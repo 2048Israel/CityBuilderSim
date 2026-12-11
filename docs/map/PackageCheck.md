@@ -1,4 +1,4 @@
-# PackageCheck.java - 2,349 lines · 89 methods · 14 constants · harnesses
+# PackageCheck.java - 2,350 lines · 89 methods · 14 constants · harnesses
 
 `ham/citybuildersim/PackageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -38,8 +38,8 @@
 | line | section |
 |---:|---|
 | 588 | 4, 5 (played) and 7: a bank that sells and a bank that keeps |
-| 2046 | 9. the player's hand by kind (LP4) |
-| 2234 | 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays |
+| 2047 | 9. the player's hand by kind (LP4) |
+| 2235 | 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays |
 
 ## Constants
 
@@ -58,7 +58,7 @@
 | 1086 | `PackageCheck.SALE_MONTHS` | `2` | LP1: the months the arrears fixture plays on: the one the leavers come in, and one more. |
 | 1088 | `PackageCheck.ROOM` | `0.9` | LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. |
 | 1288 | `PackageCheck.ADVANCED` | `0.1` | LP1: the share of its contract principal an owner of the partial-repayment fixture is behind on (the bank's advance): ten in a hundred. |
-| 1776 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
+| 1777 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
 
 ## Fields (state)
 
@@ -88,15 +88,15 @@
 | 858 | `int away, awayAfter` | The months the buyers stayed away: loans made, an offer the bank would make (it keeps less than all: a bank that keeps everything would offer none) and none offered; all of them, and after the fall. |
 | 860 | `double before, least` | The mean of the months' new lending before the fall, and its least month after it. |
 | 861 | `int leastMonth` |  |
-| 2107 | `final double[] offered` |  |
-| 2108 | `double cashBefore, reserveBefore, cashFreeBefore, spent, reserveAfter, cashFreeAfter, cashAfter, anyAfter, ...` |  |
-| 2109 | `int liveBefore` |  |
+| 2108 | `final double[] offered` |  |
+| 2109 | `double cashBefore, reserveBefore, cashFreeBefore, spent, reserveAfter, cashFreeAfter, cashAfter, anyAfter, ...` |  |
+| 2110 | `int liveBefore` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 2312 | **type** `public final class PackageCheck` | Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1). |
+| 38 | 2313 | **type** `public final class PackageCheck` | Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1). |
 | 40 | 3 | `static void check(String label, boolean pass)` |  |
 | 43 | 3 | `static void close(String label, double got, double want, double tolerance)` |  |
 | 46 | 3 | `static boolean refused(Runnable call)` |  |
@@ -127,7 +127,7 @@
 | 437 | 61 | `static void shortSales(List<Month> months)` |  |
 | 500 | 87 | `static void money(List<Month> months, List<Month> fall, Game unit)` | Section 6: a sale, the month's four lines, the buyers' purchases and the audit. |
 
-### 4, 5 (played) and 7: a bank that sells and a bank that keeps (lines 588-2045)
+### 4, 5 (played) and 7: a bank that sells and a bank that keeps (lines 588-2046)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -170,40 +170,40 @@
 | 1558 | 20 | `static double[] heldLost(Game g)` | What the bank holds of what is owed on lost homes, by their contract's kind (insured 0, uninsured 1), figured from the packages and the positions alone (LP1, REV-LP1 P1): a contract's share sold is the sum, over the l... |
 | 1584 | 30 | `static double homeBook(Game g, String when)` | The bank's home mortgage book as the refresh strikes it, read against the positions and the pool (LP1, P1-4): each kind is its contracts' loans (the households', owed on destroyed homes with them, and the pool's) less... |
 | 1622 | 56 | `static void destroyedInsured()` | 8. |
-| 1687 | 87 | `static void destroyedUnsold()` | 8. |
-| 1784 | 44 | `static void twelveMonths()` | 8. |
-| 1830 | 1 | **type** `record Pick(String cell, Household.HomeKey key, int prudent, int lax)` | An uninsured position behind that carries loans on two live contracts: its cell, its key, and the ids of the two, the older first. |
-| 1833 | 6 | `static Household.HomePosition exact(Household.HomePosition p)` | A position as it stands, every field and its list of loans exactly (copy() strikes the list in a unit of one). |
-| 1841 | 4 | `static boolean sameBits(Household.HomePosition x, Household.HomePosition y)` | Whether two positions are the same to the bit: every field and every loan on every contract. |
-| 1846 | 4 | `static Household cellOf(Game g, String key)` |  |
-| 1852 | 18 | `static Pick twoContracts(Game g)` | The uninsured position (not on a home lost) with the most homes behind, by households, of those that carry loans on two live contracts; null where none. |
-| 1872 | 5 | `static void strikeLax(Game g)` | The book's uninsured laxity struck again, as the month strikes it (Book.sell()), once a fixture has changed the contracts' laxity or loans. |
-| 1879 | 8 | `static void noteTwo(Game g, Pick pick)` | Notes the laxity of the uninsured contracts as the fixture has it: the pick's older contract at 0 (prudent), its newer at 1 (lax), no other; struck again. |
-| 1892 | 19 | `static int addPrudent(Game g, Pick pick)` | Prudent loans made after the pick's: a new uninsured contract noted at laxity 0, and loans on it, as large in dollars as the city's uninsured loans, to the first other cell's uninsured position that holds homes; the b... |
-| 1913 | 4 | **type** `record Taken(Household.HomePosition before, Household.HomePosition after, double prudent, double lax)` | One intake of defaults on a pick, as the month takes them: its position before (exactly) and after, and the share of its loans on each of the two contracts that went. |
-| 1915 | 1 | `double behindShare()` _(in PackageCheck.Taken)_ | The share of its homes that were behind. |
-| 1918 | 10 | `static Taken takeOnce(Game g, Pick pick)` |  |
-| 1930 | 5 | `static double[] spread(double[] tilt)` | What the check of the old path reads: the lowest and highest of the tilts. |
-| 1944 | 71 | `static void laxByContract()` | 8. |
-| 2021 | 24 | `static int[] againstTakeDefault(Game c, double uninsuredRate)` | Every home in arrears in half, then one intake of defaults, and every position against the same position with takeDefault() taken on it at DEFAULT_RATE (an insured one's) or `uninsuredRate`, as the intake's rates leav... |
+| 1688 | 87 | `static void destroyedUnsold()` | 8. |
+| 1785 | 44 | `static void twelveMonths()` | 8. |
+| 1831 | 1 | **type** `record Pick(String cell, Household.HomeKey key, int prudent, int lax)` | An uninsured position behind that carries loans on two live contracts: its cell, its key, and the ids of the two, the older first. |
+| 1834 | 6 | `static Household.HomePosition exact(Household.HomePosition p)` | A position as it stands, every field and its list of loans exactly (copy() strikes the list in a unit of one). |
+| 1842 | 4 | `static boolean sameBits(Household.HomePosition x, Household.HomePosition y)` | Whether two positions are the same to the bit: every field and every loan on every contract. |
+| 1847 | 4 | `static Household cellOf(Game g, String key)` |  |
+| 1853 | 18 | `static Pick twoContracts(Game g)` | The uninsured position (not on a home lost) with the most homes behind, by households, of those that carry loans on two live contracts; null where none. |
+| 1873 | 5 | `static void strikeLax(Game g)` | The book's uninsured laxity struck again, as the month strikes it (Book.sell()), once a fixture has changed the contracts' laxity or loans. |
+| 1880 | 8 | `static void noteTwo(Game g, Pick pick)` | Notes the laxity of the uninsured contracts as the fixture has it: the pick's older contract at 0 (prudent), its newer at 1 (lax), no other; struck again. |
+| 1893 | 19 | `static int addPrudent(Game g, Pick pick)` | Prudent loans made after the pick's: a new uninsured contract noted at laxity 0, and loans on it, as large in dollars as the city's uninsured loans, to the first other cell's uninsured position that holds homes; the b... |
+| 1914 | 4 | **type** `record Taken(Household.HomePosition before, Household.HomePosition after, double prudent, double lax)` | One intake of defaults on a pick, as the month takes them: its position before (exactly) and after, and the share of its loans on each of the two contracts that went. |
+| 1916 | 1 | `double behindShare()` _(in PackageCheck.Taken)_ | The share of its homes that were behind. |
+| 1919 | 10 | `static Taken takeOnce(Game g, Pick pick)` |  |
+| 1931 | 5 | `static double[] spread(double[] tilt)` | What the check of the old path reads: the lowest and highest of the tilts. |
+| 1945 | 71 | `static void laxByContract()` | 8. |
+| 2022 | 24 | `static int[] againstTakeDefault(Game c, double uninsuredRate)` | Every home in arrears in half, then one intake of defaults, and every position against the same position with takeDefault() taken on it at DEFAULT_RATE (an insured one's) or `uninsuredRate`, as the intake's rates leav... |
 
-### 9. the player's hand by kind (LP4) (lines 2046-2233)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2049 | 7 | `static TreasuryFund fundWith(double cash)` | A fund with this much cash and nothing else, for the hand's take alone. |
-| 2058 | 3 | `static boolean same(double a, double b)` | Whether two figures agree to the audit's cent, or to a part in 1e12 of the larger where that is more. |
-| 2062 | 38 | `static void handTake()` |  |
-| 2106 | 37 | **type** `static final class Hand` | One month of a selling twin: the bank short of capital as SaveFileCheck.sellingCity() leaves it (its cash cut to the middle of its band, so it sells every kind, below par too, to lend on), the fund paid into as the se... |
-| 2111 | 6 | `Hand(Game g, double[] byKind, double any)` _(in PackageCheck.Hand)_ |  |
-| 2119 | 23 | `Hand(Game g, double payIn, Runnable orders)` _(in PackageCheck.Hand)_ | The same month with this paid into the fund first (nothing for the fund the selling city left), and the player's hand as `orders` places, or withdraws, it. |
-| 2144 | 89 | `static void handByKind()` |  |
-
-### 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays (lines 2234-2349)
+### 9. the player's hand by kind (LP4) (lines 2047-2234)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2237 | 5 | `static void roomOf(Game g, double room)` | The selling city's fund drawn down to the cash that leaves its rule `room` of room under its share as the month starts; the rest to the treasury. |
-| 2243 | 62 | `static void handPlayed()` |  |
-| 2306 | 43 | `public static void main(String[] args)` |  |
+| 2050 | 7 | `static TreasuryFund fundWith(double cash)` | A fund with this much cash and nothing else, for the hand's take alone. |
+| 2059 | 3 | `static boolean same(double a, double b)` | Whether two figures agree to the audit's cent, or to a part in 1e12 of the larger where that is more. |
+| 2063 | 38 | `static void handTake()` |  |
+| 2107 | 37 | **type** `static final class Hand` | One month of a selling twin: the bank short of capital as SaveFileCheck.sellingCity() leaves it (its cash cut to the middle of its band, so it sells every kind, below par too, to lend on), the fund paid into as the se... |
+| 2112 | 6 | `Hand(Game g, double[] byKind, double any)` _(in PackageCheck.Hand)_ |  |
+| 2120 | 23 | `Hand(Game g, double payIn, Runnable orders)` _(in PackageCheck.Hand)_ | The same month with this paid into the fund first (nothing for the fund the selling city left), and the player's hand as `orders` places, or withdraws, it. |
+| 2145 | 89 | `static void handByKind()` |  |
+
+### 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays (lines 2235-2350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2238 | 5 | `static void roomOf(Game g, double room)` | The selling city's fund drawn down to the cash that leaves its rule `room` of room under its share as the month starts; the rest to the treasury. |
+| 2244 | 62 | `static void handPlayed()` |  |
+| 2307 | 43 | `public static void main(String[] args)` |  |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,939 labelled assertions.** AllChecks runs 319 of them.
+**320 harness files, 40,037 labelled assertions.** AllChecks runs 320 of them.
 
 ## Which harnesses read which class
 
@@ -139,7 +139,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, DrawnEdgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [EconomyPage](map/EconomyPage.md) | **none** |
 | [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, PromisesFlowCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
@@ -186,7 +186,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PackageCheck, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
 | [FundingBench](map/FundingBench.md) | FundingPageCheck |
-| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
 | [GamePrefs](map/GamePrefs.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, KeptCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
@@ -224,16 +224,16 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HomeContracts](map/HomeContracts.md) | HomeMarketCheck, PackageCheck |
 | [HomeFuel](map/HomeFuel.md) | BasketYearCheck, Forms1900Check, OilCheck |
 | [HomeLoan](map/HomeLoan.md) | HomeMarketCheck, PackageCheck, PolicyPreviewCheck, RES5Check |
-| [HomeMarket](map/HomeMarket.md) | HomeMarketCheck, HomePowerCheck, HousingViewCheck, MoneyPagesCheck, PackageCheck, ParkingCheck, RES5Check, SaveFileCheck |
+| [HomeMarket](map/HomeMarket.md) | HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingViewCheck, MoneyPagesCheck, PackageCheck, ParkingCheck, RES5Check, SaveFileCheck |
 | [HomePower](map/HomePower.md) | HomePowerCheck, SaveFileCheck |
-| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PrizeCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
+| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PrizeCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
 | [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, EducationCheck, Forms1900Check, HealthCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HousingViewCheck, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, SankeyCheck, SaveFileCheck |
 | [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HouseholdFlow](map/HouseholdFlow.md) | HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
 | [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, HousingViewCheck, MonetaryCheck, ParkingCheck, RES5Check, ResearchCheck |
-| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, PackageCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
+| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, PackageCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
 | [HousingMarket](map/HousingMarket.md) | BuildCardCheck, CreditCrunchCheck, HomeMarketCheck, HousingCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
 | [HousingPicture](map/HousingPicture.md) | HousingViewCheck |
 | [HousingRecipe](map/HousingRecipe.md) | BuildCardCheck, BuildingDataCheck, HomeMarketCheck, HomePowerCheck, HousingCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, ParkingCheck, RES5Check, SaveFileCheck |
@@ -22225,6 +22225,119 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L870 9. a real run: LongPlaytest's city, played with its advisor, counted month by month**
   - L967 a home share is never above zero without a station or a spur to take it, and the quay share never above zero without a yard (at the haul that struck it or at...
 
+## HomeRowsCheck.java - 96 labelled assertions
+
+> A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the
+> order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many
+> months as each other, share what is left pro rata to their homes; each row sold is paid its homes at its own ask, and a row the sale does
+> not reach is not touched. And a seller who must sell is cut to the market (WRS1, HomeMarket.markAsksDown()): at the month's markdown a row of an
+> estate, an outbound, a default, a spare home or a trade never asks over the class's quote read down to the grid, and never rises.
+> 
+> WHY: a city's rows grew with its age, not its homes: SSP1's KeptCheck city held 143,312 rows for 864 homes at month 1,224. A sale that took a
+> share of every row (pro rata to homes) never emptied one, so a seller kept a row for every spell of its homes unsold; and in a falling market
+> each row stayed on its own schedule over the market, unsold, while each month's fresh homes entered under it as a row of their own (KeptCheck's
+> city on the laptop: main 50,750 rows at month 1,229 at a median 2.0 times the quote; a twin with whole rows alone 143,837 at month 1,129 at 11.8
+> times), so whole rows alone did not bound them. A seller who must sell does not hold out over the market.
+> 
+> ...
+
+  - L101 1. a lot's sale takes its oldest rows whole and ends in the next; the rows it does not reach are not touched, to the bit
+  - L103 2. rows listed as many months share what the sale leaves them, alike, whichever the book lists first
+  - L105 3. every price kept: each row sold is paid its homes at its own ask, and no ask in the book moves
+  - L107 4. the homes sold are main's: four rows and the same homes as one row close the same, to Real Estate and to a household
+  - L109 5. money is conserved: what the buyer paid is what the sellers booked, claims and nets, for every seller kind
+  - L111 6. an old save's sixty-four rows empty as they sell: the oldest first, never more rows, and the homes sold are the rows gone
+  - L113 7. the market cut: a row of a seller who must never asks over the market, to the bit; under it keeps its schedule, an exit is not cut
+  - L115 8. a falling market keeps a seller's rows few: its homes all there, at or under the market, at most JOIN_STEPS + 1 rows
+  - L117 9. down only: a quote raised 20% a month lifts no row's ask, the rows step down from the cut point, and their months listed run on
+  - L180 fixture: a freehold class
+  - L182 fixture:
+  - L278 fixture: a lot of
+  - L305 an estate's lot of five rows
+  - L310 the sale closes its homes, none more or less
+  - L311 the oldest row, the sale reaches past, is gone from the book
+  - L313 the row it ends in is still there
+  - L314 the row it ends in is still there, listed the months it was
+  - L315 ...and sold the rest: homes left
+  - L316 ...its loan balance the share left
+  - L319 every row the sale did not reach keeps its homes, balance, owed claims, months listed and ask, to the bit
+  - L320 the homes the book lost are the homes sold
+  - L325 a second sale closes its homes
+  - L326 ...the two rows it reaches past are gone, the book is two rows
+  - L328 ...the row it ends in sold a quarter of its homes
+  - L329 ...and the youngest row is untouched, to the bit
+  - L352 the book
+  - L352 the same book, its rows reversed
+  - L357 fixture: the reversed book lists the lot's rows the other way about
+  - L362 the sale closes its homes
+  - L363 the oldest row is gone and the youngest is untouched, to the bit
+  - L367 tied row
+  - L371 the two tied rows each sold the same share of their homes
+  - L372 ...which is the share the sale left to them
+  - L376 row
+  - L378 ...and Real Estate paid the same
+  - L395 a defaulted lot of five rows
+  - L400 fixture: an estate's row beside them asks another price
+  - L406 the sale closes its homes
+  - L420 fixture: every row sold fetches more than its claims, so its cell is paid a net
+  - L421 each row sold is paid its homes times the ask: its receipt and its claims paid, over its homes sold, are the lot's ask
+  - L422 ...and a row the sale did not reach is paid nothing
+  - L423 ...the rows together fetched the lot's price for the homes sold
+  - L427 the lot's ask is each of its rows' ask, to the bit
+  - L428 no row's ask in the whole book, the estate's beside them too, moved through the sale, to the bit
+  - L429 ...and the two oldest rows, sold whole, are the rows gone from it
+  - L431 ...the estate's row is untouched whole, to the bit
+  - L453 the lot of four rows
+  - L463 fixture: the twin's lot is one row of the rows' homes, asking the same to the bit
+  - L471 Real Estate's purchase: the homes closed alike
+  - L472 ...the value closed alike
+  - L473 ...Real Estate's cash fell alike
+  - L474 the household's purchase: the homes closed alike
+  - L475 ...the value closed alike
+  - L476 ...the loan alike
+  - L477 ...the premium alike
+  - L478 ...the closing tax alike
+  - L479 ...the down payment alike
+  - L480 the month's homes closed to the estates, alike
+  - L481 ...and the value closed
+  - L483 the class's trade: its homes alike
+  - L484 ...its value alike
+  - L485 what the rows sold adds to the homes bought, Real Estate's purchase
+  - L486 ...and the household's
+  - L487 ...the twin's one row, the same
+  - L508 an estate's, a default's and a leaver's lots
+  - L516 ...Real Estate's cash fell by it
+  - L524 the estate's rest sold to a household closes its homes
+  - L525 ...the sellers booked what the household paid
+  - L526 ...and the estate has no row left
+  - L549 an old book of
+  - L553 the loaded city holds the book as saved, every row
+  - L597 the rows never rose in number, through any sale or month
+  - L598 each month's emptied rows were listed at least as long as every row that stayed: the oldest went first
+  - L599 once the sales had taken as many homes as the oldest ages held, every row of those ages was gone, every month (
+  - L601 the book is smaller for it:
+  - L602 the homes the rows lost are the homes sold
+  - L671 fixture: a row of each of the five kinds over the market and one under it, a second estate's between, and Real Estate's exit (
+  - L706 fixture: the quote is held through the month, 30% down, and the rows stand where the book put them: each kind's over the market and
+  - L710 fixture: the month took in no homes and sold none, no row came or went
+  - L720 the second estate's row, over the market too, asks its point:
+  - L722 the cut lands on the market's point, never another row's ask: not the second estate's row before the month (
+  - L725 no row's ask rose: in every seller's rows the homes asking any price are no more than before
+  - L730 the asked value's fall is the month's markdown flow, the cut booked as markdown
+  - L732 no money moved: Real Estate's cash, the households' savings and the bank's home mortgages are what they were
+  - L762 fixture: the quote falls faster than the markdown (
+  - L764 the seller's rows at the end are at most JOIN_STEPS + 1 (
+  - L766 ...every row at or under the market's point
+  - L767 ...and its homes all there: the homes it took in are the homes in its rows
+  - L792 fixture: the rows over the market were cut to its point, as section 7 shows (
+  - L793 a cut row's months listed run on: each is one more than before the cut (
+  - L824 fixture: the market rose far over every row's ask:
+  - L825 no row's ask rose in any month of the six: in every seller's rows the homes asking any price are no more than the month before's
+  - L826 ...each row's ask is the month before's, one point down, to the bit: the schedule from the cut point
+  - L827 ...the cut rows ask the point
+  - L828 ...every row's months listed ran on a month a month
+  - L829 ...an exit's too, its own schedule, never lifted
+
 ## HouseholdCheck.java - 338 labelled assertions
 
 > Verifies the residents' books and the demolition log.
@@ -35338,93 +35451,93 @@ _(no printed sections or labelled assertions found)_
   - L1670 (c) fixture: the bank holds some of the lost insured loans (
   - L1674 (d) the bank's equity moved by its net income and its capital alone in the month (unexplained
   - L1675 (d) the money audit closes to the cent in the month (residual
-- **L1688 8. the review's mends: a home destroyed on vintages no package owns, the kinds sold on others**
-  - L1698 fixture: the bank has sold no mortgage by the time of the fire
-  - L1711 fixture: households owe on a housing template with structures to burn (
-  - L1716 fixture: half the structures of the template (
-  - L1744 fixture: the
-  - L1746 fixture: ...so the bank holds all of what the lost positions owe
-  - L1752 (c)
-  - L1763 (c) the households' weighted book is the cards and all the lost positions owe (
-  - L1766 (c) ...which the kinds' average held share would have weighed short by
-  - L1770 (d) the bank's equity moved by its net income and its capital alone in the month (unexplained
-  - L1771 (d) the money audit closes to the cent in the month (residual
-- **L1785 8. the review's mends: twelve completed months**
-  - L1819 fixture: lambda was read after
-  - L1820 fixture: the share of the last twelve months and of the last eleven are apart in
-  - L1821 lambda, read between the months, is the last twelve completed months' sales over their loans (worst miss in
-  - L1823 a copy of the book (as the save takes it) reads the same lambda: the ring and where it stands are saved as they are
-  - L1825 the home market reads the same twelve months at the top of the month (its approvals widened by 1 + LAX_VOLUME x lambda)
-  - L1826 the money audit closes to the cent in each of the
-- **L1945 8. the review's mends: each contract defaults at the laxity it was made at**
-  - L1952 fixture: a selling city has an uninsured position behind that carries loans on two live contracts
-  - L1956 fixture: its twin built from the same builder has the same uninsured loans on every contract, and the same position behind (
-  - L1958 fixture: the homes behind default enough to move (
-  - L1962 fixture: the twin's new prudent contract (
-  - L1965 fixture: the first city's book laxity struck is
-  - L1968 fixture: the tilts are 1 for the prudent contract and 1 + LAX_PD for the lax (of
-  - L1970 fixture: the twin's tilt carries the added contract at 1 and the others as the first city's
-  - L1974 fixture: the position's balance is what restate() strikes from its loans before the defaults
-  - L1976 fixture: the position still holds homes after the intake in each city
-  - L1980 (a) the prudent contract (laxity 0) lost DEFAULT_RATE x behind / held of its loans in the position
-  - L1981 (a) ...and the lax one (laxity 1) lost (1 + LAX_PD) times that
-  - L1982 (b) with prudent loans added to the book and its laxity struck again, the lax contract loses what it lost
-  - L1983 (b) ...and the prudent one too
-  - L1987 (a) ...and of what its contracts owed it lost DEFAULT_RATE x their mean tilt (weighed by what each owes) x behind / held: the shares weighed by balance are t...
-  - L1992 (c) the position's balance after the defaults is what restate() strikes from its loans
-  - L1993 (c) ...its rate weight
-  - L1994 (c) ...its payment
-  - L1999 (e) fixture: the month took defaults on uninsured loans (
-  - L2000 (e) the money audit closes to the cent in the month (residual
-  - L2007 (d) fixture: in a city with no laxity noted,
-  - L2008 (d) a city with no laxity noted takes exactly what takeDefault() takes at DEFAULT_RATE: every position the same to the bit (
-  - L2012 (f) fixture: in a city whose uninsured contracts were all made at laxity 1,
-  - L2013 (f) ...each takes exactly what takeDefault() takes at DEFAULT_RATE x (1 + LAX_PD), an insured one at DEFAULT_RATE: the same to the bit (
-- **L2063 9. the player's hand by kind (LP4): the kind's own order first, then the order of any kind, never past the cash**
-  - L2068 fixture: a fund of 100 in cash orders 5 of card packages and 7 of any kind, and holds the 12 back from its rule (
-  - L2071 a card package of 6 takes the cards' order of 5 first, then 1 of the order of any kind (took
-  - L2074 an uninsured package of 4, with no order of its kind, takes 4 of the order of any kind, as LP1's hand did (took
-  - L2076 an insured package of 10 takes the 2 left of it, and no more (took
-  - L2081 a fund with 3 in cash, ordering 5 of uninsured and 7 of any kind, takes 3 for an uninsured package of 6: its kind's order first, never past its cash (took
-  - L2087 a fund overdrawn takes nothing for a package, and its orders stand (took
-  - L2090 the hand's reserve is every order, of each kind and of any (
-  - L2092 an order of a kind cancelled is gone, and its money is the rule's again (
-  - L2094 a reform scales each kind's order once (
-  - L2098 the month's end drops every order, of any kind and of each
-- **L2145 9. the player's hand by kind (LP4): an order of a kind buys that kind alone, and the bank's sale goes on whether the fund buys or not**
-  - L2154 fixture: the four selling cities are built alike (the fund's cash
-  - L2162 Game.fundBuyPackages(kind) holds no more than the fund's free cash (
-  - L2166 Game.fundCancelPackages(kind) withdraws it and frees its cash (
-  - L2176 fixture: with no order the bank, short of capital, offers and sells loans of all three kinds (
-  - L2177 with no order of a kind the hand buys none of it, and the rule buys no uninsured mortgages or cards (
-  - L2178 fixture: the orders past the offer are each more than the kind's whole sale brought (
-  - L2182 an order of
-  - L2192 the bank offers as much of each kind with orders
-  - L2193 ...and orders of the other kinds leave the insured packages to the rule as it had them with none (
-  - L2196 ...and at the month's end what the orders
-  - L2199 orders of half what each kind's whole sale brought share each kind with abroad (uninsured
-  - L2203 an order of any kind of what the cards' half cost (
-  - L2206 the cards' order is spent on cards to the cent: their balance at the fund's price (
-  - L2207 ...and the uninsured order on uninsured mortgages: the fund spent its rule's insured and the two orders to the cent (
-  - L2214 fixture: the fund holds packages of the kinds its hand bought too (uninsured
-  - L2218 the rule's room is FUND_SHARE of the fund's worth less what it holds of every kind (
-  - L2219 ...at a worth that puts twice its holdings in the share, the room is its holdings (
-  - L2220 ...and at one that puts half of them in it, the room is nothing, never under it (
-  - L2230 FundView's desk reads the book's and the fund's own figures: the room, each kind's sale, holding and order (3 insured, 5 cards), the order of any kind (2) an...
-- **L2244 10. the player's hand played (LP4): one room for hand and rule, a cancelled order, an insured order, each in a month that plays**
-  - L2255 fixture: the five selling cities are built alike (the fund worth
-  - L2265 fixture: an order of each kind was placed and withdrawn, nothing placed after it, and the month plays with nothing held back (
-  - L2267 a cancelled order buys nothing of its kind in the month that plays: the uninsured mortgages and the cards go abroad whole (the fund
-  - L2270 ...and the month is the month with no order, to the bit: the insured the rule bought (
-  - L2281 fixture: twins drawn down alike to a rule's room of half the insured offer (
-  - L2283 fixture: the room binds: with no insured order the rule buys part of the insured offer (
-  - L2286 the hand's insured purchase (
-  - L2289 ...and abroad takes what the fund did not: the bank sells as much either way (
-  - L2297 fixture: an insured order for
-  - L2298 an insured order plays and buys what it ordered (
-  - L2302 ...so the order takes the fund past its rule's share of its worth (
-  - L2338 package-check-partial-within
-  - L2339 package-check-partial-past
+- **L1689 8. the review's mends: a home destroyed on vintages no package owns, the kinds sold on others**
+  - L1697 fixture: the bank has sold no mortgage by the time of the fire
+  - L1710 fixture: households owe on a housing template with structures to burn (
+  - L1715 fixture: half the structures of the template (
+  - L1745 fixture: the
+  - L1747 fixture: ...so the bank holds all of what the lost positions owe
+  - L1753 (c)
+  - L1764 (c) the households' weighted book is the cards and all the lost positions owe (
+  - L1767 (c) ...which the kinds' average held share would have weighed short by
+  - L1771 (d) the bank's equity moved by its net income and its capital alone in the month (unexplained
+  - L1772 (d) the money audit closes to the cent in the month (residual
+- **L1786 8. the review's mends: twelve completed months**
+  - L1820 fixture: lambda was read after
+  - L1821 fixture: the share of the last twelve months and of the last eleven are apart in
+  - L1822 lambda, read between the months, is the last twelve completed months' sales over their loans (worst miss in
+  - L1824 a copy of the book (as the save takes it) reads the same lambda: the ring and where it stands are saved as they are
+  - L1826 the home market reads the same twelve months at the top of the month (its approvals widened by 1 + LAX_VOLUME x lambda)
+  - L1827 the money audit closes to the cent in each of the
+- **L1946 8. the review's mends: each contract defaults at the laxity it was made at**
+  - L1953 fixture: a selling city has an uninsured position behind that carries loans on two live contracts
+  - L1957 fixture: its twin built from the same builder has the same uninsured loans on every contract, and the same position behind (
+  - L1959 fixture: the homes behind default enough to move (
+  - L1963 fixture: the twin's new prudent contract (
+  - L1966 fixture: the first city's book laxity struck is
+  - L1969 fixture: the tilts are 1 for the prudent contract and 1 + LAX_PD for the lax (of
+  - L1971 fixture: the twin's tilt carries the added contract at 1 and the others as the first city's
+  - L1975 fixture: the position's balance is what restate() strikes from its loans before the defaults
+  - L1977 fixture: the position still holds homes after the intake in each city
+  - L1981 (a) the prudent contract (laxity 0) lost DEFAULT_RATE x behind / held of its loans in the position
+  - L1982 (a) ...and the lax one (laxity 1) lost (1 + LAX_PD) times that
+  - L1983 (b) with prudent loans added to the book and its laxity struck again, the lax contract loses what it lost
+  - L1984 (b) ...and the prudent one too
+  - L1988 (a) ...and of what its contracts owed it lost DEFAULT_RATE x their mean tilt (weighed by what each owes) x behind / held: the shares weighed by balance are t...
+  - L1993 (c) the position's balance after the defaults is what restate() strikes from its loans
+  - L1994 (c) ...its rate weight
+  - L1995 (c) ...its payment
+  - L2000 (e) fixture: the month took defaults on uninsured loans (
+  - L2001 (e) the money audit closes to the cent in the month (residual
+  - L2008 (d) fixture: in a city with no laxity noted,
+  - L2009 (d) a city with no laxity noted takes exactly what takeDefault() takes at DEFAULT_RATE: every position the same to the bit (
+  - L2013 (f) fixture: in a city whose uninsured contracts were all made at laxity 1,
+  - L2014 (f) ...each takes exactly what takeDefault() takes at DEFAULT_RATE x (1 + LAX_PD), an insured one at DEFAULT_RATE: the same to the bit (
+- **L2064 9. the player's hand by kind (LP4): the kind's own order first, then the order of any kind, never past the cash**
+  - L2069 fixture: a fund of 100 in cash orders 5 of card packages and 7 of any kind, and holds the 12 back from its rule (
+  - L2072 a card package of 6 takes the cards' order of 5 first, then 1 of the order of any kind (took
+  - L2075 an uninsured package of 4, with no order of its kind, takes 4 of the order of any kind, as LP1's hand did (took
+  - L2077 an insured package of 10 takes the 2 left of it, and no more (took
+  - L2082 a fund with 3 in cash, ordering 5 of uninsured and 7 of any kind, takes 3 for an uninsured package of 6: its kind's order first, never past its cash (took
+  - L2088 a fund overdrawn takes nothing for a package, and its orders stand (took
+  - L2091 the hand's reserve is every order, of each kind and of any (
+  - L2093 an order of a kind cancelled is gone, and its money is the rule's again (
+  - L2095 a reform scales each kind's order once (
+  - L2099 the month's end drops every order, of any kind and of each
+- **L2146 9. the player's hand by kind (LP4): an order of a kind buys that kind alone, and the bank's sale goes on whether the fund buys or not**
+  - L2155 fixture: the four selling cities are built alike (the fund's cash
+  - L2163 Game.fundBuyPackages(kind) holds no more than the fund's free cash (
+  - L2167 Game.fundCancelPackages(kind) withdraws it and frees its cash (
+  - L2177 fixture: with no order the bank, short of capital, offers and sells loans of all three kinds (
+  - L2178 with no order of a kind the hand buys none of it, and the rule buys no uninsured mortgages or cards (
+  - L2179 fixture: the orders past the offer are each more than the kind's whole sale brought (
+  - L2183 an order of
+  - L2193 the bank offers as much of each kind with orders
+  - L2194 ...and orders of the other kinds leave the insured packages to the rule as it had them with none (
+  - L2197 ...and at the month's end what the orders
+  - L2200 orders of half what each kind's whole sale brought share each kind with abroad (uninsured
+  - L2204 an order of any kind of what the cards' half cost (
+  - L2207 the cards' order is spent on cards to the cent: their balance at the fund's price (
+  - L2208 ...and the uninsured order on uninsured mortgages: the fund spent its rule's insured and the two orders to the cent (
+  - L2215 fixture: the fund holds packages of the kinds its hand bought too (uninsured
+  - L2219 the rule's room is FUND_SHARE of the fund's worth less what it holds of every kind (
+  - L2220 ...at a worth that puts twice its holdings in the share, the room is its holdings (
+  - L2221 ...and at one that puts half of them in it, the room is nothing, never under it (
+  - L2231 FundView's desk reads the book's and the fund's own figures: the room, each kind's sale, holding and order (3 insured, 5 cards), the order of any kind (2) an...
+- **L2245 10. the player's hand played (LP4): one room for hand and rule, a cancelled order, an insured order, each in a month that plays**
+  - L2256 fixture: the five selling cities are built alike (the fund worth
+  - L2266 fixture: an order of each kind was placed and withdrawn, nothing placed after it, and the month plays with nothing held back (
+  - L2268 a cancelled order buys nothing of its kind in the month that plays: the uninsured mortgages and the cards go abroad whole (the fund
+  - L2271 ...and the month is the month with no order, to the bit: the insured the rule bought (
+  - L2282 fixture: twins drawn down alike to a rule's room of half the insured offer (
+  - L2284 fixture: the room binds: with no insured order the rule buys part of the insured offer (
+  - L2287 the hand's insured purchase (
+  - L2290 ...and abroad takes what the fund did not: the bank sells as much either way (
+  - L2298 fixture: an insured order for
+  - L2299 an insured order plays and buys what it ordered (
+  - L2303 ...so the order takes the fund past its rule's share of its worth (
+  - L2339 package-check-partial-within
+  - L2340 package-check-partial-past
 
 ## PackagingCheck.java - 67 labelled assertions
 
@@ -39729,7 +39842,7 @@ _(no printed sections or labelled assertions found)_
   - L653 a second line no spur ends at stays unrailed: its works' bits are 0 and none of the cells is its
   - L655 a work on no line of the shore has bits 0
 
-## RES5Check.java - 177 labelled assertions
+## RES5Check.java - 179 labelled assertions
 
 > Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing,
 > and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.
@@ -39745,183 +39858,185 @@ _(no printed sections or labelled assertions found)_
 >  4. a fresh, dearer inflow lifts a class's mean ask by composition only: the older row keeps falling, the markdown is its own flow;
 > ...
 
-  - L83 1. an ordinary exit lists Real Estate's homes standing: structure, land, material and money stay
-  - L85 2. a distressed exit lists them too, its intent kept
-  - L87 3. an unsold row's ask falls a markdown a month with no inflow and no trade, and the quote does not lift it
-  - L90 4. a dearer inflow moves a class's mean ask by composition only: the older row keeps falling
-  - L92 5. an ask at the tick sells nothing a buyer cannot fund: the homes are held and the row kept
-  - L94 6. a class Real Estate is selling lists its exit and no ordinary lot beside it
-  - L96 7. tenants buy their own homes or refuse and stay; a vacant home sold is its buyer's to live in
-  - L100 8. an exit sells under the lender's value, and Real Estate bids on no lot in a class it is selling
-  - L102 9. a short sale: Real Estate's spare cash pays the gap or the sale is refused; no claim, no bank loss
-  - L104 10. a partial sale leaves the row and its ask; the last sale ends it
-  - L106 11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved
-  - L109 12. a redenomination scales the asks and the tick together
-  - L111 13. rows meet where their asks agree, on the ask grid: at one ask, at the tick, and never more rows for more homes
-  - L113 14. an exit's let homes at several asks are several offers to their tenants: a dearer ask hides no cheaper one
-  - L115 15. what tenants ask of their exit homes and do not get is not the class's demand: the quote stays its twin's
-  - L117 16. a fresh inflow a month or two after a markdown lifts no continuing row's ask
-  - L119 17. a quote under the tick strikes no ask under it, and nothing closes under it
-  - L121 18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick
-  - L128 20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination
-  - L130 21. a city at another price level asks on the same points of the grid, every ask its level times its twin's
-  - L132 22. a save from before RES5 of a reformed city loads the tick its money gives: the twin's that kept it, to the bit
-  - L215 a landlord six months at a loss with its homes empty plans to sell some
-  - L232 the funnel took the decision: its structures count as shed, so the distress rule waits
-  - L233 ...its homes are put up as ordinary exits, each class its share of the structures
-  - L234 ...the structures stand: no home and no structure of the kind went
-  - L235 ...its ground is its own still and no steel came of it
-  - L236 ...no money moved: Real Estate's till and every money pool are as they were
-  - L237 ...and every title is Real Estate's still
-  - L238 its line says so
-  - L239 what it holds outside its sale fell by what it put up
-  - L241 ...and its own book's room with it: the rule sees the exit (
-  - L251 the month lists them: the exit's lots hold every home put up
-  - L252 ...with no ordinary lot of Real Estate's beside them
-  - L253 ...on the titles: Real Estate's listed homes are at least the exit's
-  - L267 a landlord overdrawn after two years of losses plans to sell some of its homes
-  - L275 its homes are put up as distressed exits, and none as ordinary
-  - L276 ...the structures stand, the ground is its own, no steel, no money moved
-  - L282 ...and the intent is the row's until it is sold, a restore included
-  - L291 fixture: a freehold class with vacant homes to sell
-  - L297 fixture: the exit's row is struck at the class's quote (
-  - L322 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
-  - L323 ...the quote's 10% rise in the fourth month did not lift it
-  - L324 ...what the month took off is the month's markdown flow, the homes x the cut
-  - L325 ...no sale was made or recorded, and Real Estate holds every title still
-  - L326 ...one row still, its eight months listed counted
-  - L333 an ask falls no lower than the tick, and stays there with its homes held (
-  - L335 ...the tick is today's cent at the founding's level (ASK_TICK)
-  - L343 fixture: a freehold class
-  - L351 fixture: an estate's three homes taken in, asking the class's quote (
-  - L352 ...what came in is its own flow: three homes at that ask
-  - L374 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
-  - L375 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
-  - L387 fixture: a freehold class
-  - L394 fixture: the first row has been listed three months, marked down from the ask it was struck at
-  - L407 the new homes are a row of their own, at the quote read down to the ask grid
-  - L408 ...the old row fell its markdown all the same, its homes apart
-  - L410 ...the class's mean ask rose, by composition
-  - L411 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
-  - L412 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
-  - L421 fixture: a freehold class
-  - L427 fixture: a working cell of a thousand households, and nobody in the city with savings
-  - L431 fixture: the exit is listed at the tick
-  - L436 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
-  - L437 ...nothing moved: the title is Real Estate's, the money where it was
-  - L443 two months of a market where nobody can fund one: the row is there, every home unsold
-  - L445 ...held at the tick and maintained: no demolition, no salvage, no forced sale
-  - L452 the control: the same buyer with savings and the bank's room buys one at the ask
-  - L465 fixture: a freehold class
-  - L474 fixture: before the exit, Real Estate lists homes of the class at its pace
-  - L483 with the exit, the class lists the exit's homes and no ordinary lot
-  - L484 ...the titles listed are those homes, once
-  - L485 ...never more than Real Estate holds
-  - L488 ...and its classes it is not selling list as they did
-  - L496 fixture: a freehold class
-  - L510 the exit lists its vacant homes first, and the rest with their tenants
-  - L518 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
-  - L521 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
-  - L526 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
-  - L529 ...and both came off the exit's row
-  - L542 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
-  - L543 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
-  - L556 fixture: a freehold class
-  - L570 fixture: the exit lists its homes
-  - L575 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
-  - L582 fixture: a freehold class
-  - L598 fixture (
-  - L607 fixture: a freehold class
-  - L625 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
-  - L634 selling the class, Real Estate bids on none of it: no round trip
-  - L638 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
-  - L646 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
-  - L656 fixture: a freehold class
-  - L670 fixture: the exit is listed and its sale would release more debt than it fetches
-  - L671 a short sale Real Estate cannot fund the gap of is refused: nothing moved
-  - L681 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
-  - L683 ...the gap from Real Estate's own till: it paid the debt less the price
-  - L684 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
-  - L692 fixture: a freehold class
-  - L705 a partial sale takes its homes off the row and leaves the rest at the ask
-  - L707 ...at the row's ask
-  - L709 the last sale takes the rest
-  - L711 ...and the row is gone: nothing left to mark down
-  - L712 the month's exit sales: every home, at the ask
-  - L713 ...with their months listed
-  - L724 fixture: the live village has vacant homes of Real Estate's
-  - L729 fixture: four months of marketing, an exit still listed
-  - L732 the loaded city holds the exits as saved: rows, asks and months
-  - L738 ...and the next month asks and closes the same, to the bit
-  - L760 fixture: the village leaves forms of Real Estate's unbuilt
-  - L761 a form never built holds no standing homes and puts none up, without a fault
-  - L775 fixture: a freehold class
-  - L780 a redenomination scales what the exits ask
-  - L781 ...and the tick with it: the least an ask falls to is the same money
-  - L784 ...an ask falls to the new tick, not the old
-  - L814 no two rows of a class and intent ever ask the same: rows at one ask are one
-  - L815 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
-  - L832 fixture: more rows than classes and intents, each just above the tick
-  - L833 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
-  - L838 fixture: a freehold class
-  - L843 a thousand structures' worth put up is as many rows as one's (
-  - L876 fixture: a freehold class
-  - L894 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
-  - L906 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
-  - L908 ...and ask nothing of the fresh row they cannot pay
-  - L923 fixture: a freehold class
-  - L937 fixture: the exit lists its let homes
-  - L948 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
-  - L949 what they are left wanting is not the class's demand
-  - L950 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
-  - L984 fixture: a freehold class
-  - L987 fixture: a second freehold class, of another form
-  - L1019 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
-  - L1020 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
-  - L1021 ...and an exit's row the same
-  - L1022 ...what the rows ask is what they asked, plus what came in, less sales and markdown
-  - L1028 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
-  - L1029 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
-  - L1079 fixture: a freehold class
-  - L1085 fixture: the class is quoted under the tick (
-  - L1088 an exit put up there asks the tick, not the quote under it
-  - L1098 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
-  - L1102 ...and the exit asks the tick still, a month listed
-  - L1116 the exit's homes close at the tick, never under it
-  - L1165 fixture: a freehold class
-  - L1178 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
-  - L1180 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
-  - L1182 ...and an exit's
-  - L1188 fixture: a freehold class
-  - L1214 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
-  - L1215 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
-  - L1217 ...and an exit's
-  - L1278 fixture: a freehold class
-  - L1335 fixture: nobody bought, and the exit put homes up
-  - L1336 each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own
-  - L1337 ...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other
-  - L1341 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
-  - L1343 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
-  - L1345 ...and never more rows than points of the grid from the tick to its dearest entry (
-  - L1359 fixture: a freehold class
-  - L1377 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
+  - L85 1. an ordinary exit lists Real Estate's homes standing: structure, land, material and money stay
+  - L87 2. a distressed exit lists them too, its intent kept
+  - L89 3. an unsold row's ask falls a markdown a month with no inflow and no trade, and the quote does not lift it
+  - L92 4. a dearer inflow moves a class's mean ask by composition only: the older row keeps falling
+  - L94 5. an ask at the tick sells nothing a buyer cannot fund: the homes are held and the row kept
+  - L96 6. a class Real Estate is selling lists its exit and no ordinary lot beside it
+  - L98 7. tenants buy their own homes or refuse and stay; a vacant home sold is its buyer's to live in
+  - L102 8. an exit sells under the lender's value, and Real Estate bids on no lot in a class it is selling
+  - L104 9. a short sale: Real Estate's spare cash pays the gap or the sale is refused; no claim, no bank loss
+  - L106 10. a partial sale leaves the row and its ask; the last sale ends it
+  - L108 11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved
+  - L111 12. a redenomination scales the asks and the tick together
+  - L113 13. rows meet where their asks agree, on the ask grid: at one ask, at the tick, and never more rows for more homes
+  - L115 14. an exit's let homes at several asks are several offers to their tenants: a dearer ask hides no cheaper one
+  - L117 15. what tenants ask of their exit homes and do not get is not the class's demand: the quote stays its twin's
+  - L119 16. a fresh inflow a month or two after a markdown lifts no continuing row's ask
+  - L121 17. a quote under the tick strikes no ask under it, and nothing closes under it
+  - L123 18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick
+  - L130 20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination
+  - L132 21. a city at another price level asks on the same points of the grid, every ask its level times its twin's
+  - L134 22. a save from before RES5 of a reformed city loads the tick its money gives: the twin's that kept it, to the bit
+  - L217 a landlord six months at a loss with its homes empty plans to sell some
+  - L234 the funnel took the decision: its structures count as shed, so the distress rule waits
+  - L235 ...its homes are put up as ordinary exits, each class its share of the structures
+  - L236 ...the structures stand: no home and no structure of the kind went
+  - L237 ...its ground is its own still and no steel came of it
+  - L238 ...no money moved: Real Estate's till and every money pool are as they were
+  - L239 ...and every title is Real Estate's still
+  - L240 its line says so
+  - L241 what it holds outside its sale fell by what it put up
+  - L243 ...and its own book's room with it: the rule sees the exit (
+  - L253 the month lists them: the exit's lots hold every home put up
+  - L254 ...with no ordinary lot of Real Estate's beside them
+  - L255 ...on the titles: Real Estate's listed homes are at least the exit's
+  - L269 a landlord overdrawn after two years of losses plans to sell some of its homes
+  - L277 its homes are put up as distressed exits, and none as ordinary
+  - L278 ...the structures stand, the ground is its own, no steel, no money moved
+  - L284 ...and the intent is the row's until it is sold, a restore included
+  - L293 fixture: a freehold class with vacant homes to sell
+  - L299 fixture: the exit's row is struck at the class's quote (
+  - L324 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
+  - L325 ...the quote's 10% rise in the fourth month did not lift it
+  - L326 ...what the month took off is the month's markdown flow, the homes x the cut
+  - L327 ...no sale was made or recorded, and Real Estate holds every title still
+  - L328 ...one row still, its eight months listed counted
+  - L335 an ask falls no lower than the tick, and stays there with its homes held (
+  - L337 ...the tick is today's cent at the founding's level (ASK_TICK)
+  - L350 fixture: a freehold class
+  - L358 fixture: an estate's three homes taken in, asking the class's quote (
+  - L359 ...what came in is its own flow: three homes at that ask
+  - L381 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
+  - L382 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
+  - L394 fixture: a freehold class
+  - L401 fixture: the first row has been listed three months, marked down from the ask it was struck at
+  - L414 the new homes are a row of their own, at the quote read down to the ask grid
+  - L415 ...the old row fell its markdown all the same, its homes apart
+  - L417 ...the class's mean ask rose, by composition
+  - L418 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
+  - L419 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
+  - L428 fixture: a freehold class
+  - L434 fixture: a working cell of a thousand households, and nobody in the city with savings
+  - L438 fixture: the exit is listed at the tick
+  - L443 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
+  - L444 ...nothing moved: the title is Real Estate's, the money where it was
+  - L450 two months of a market where nobody can fund one: the row is there, every home unsold
+  - L452 ...held at the tick and maintained: no demolition, no salvage, no forced sale
+  - L459 the control: the same buyer with savings and the bank's room buys one at the ask
+  - L472 fixture: a freehold class
+  - L481 fixture: before the exit, Real Estate lists homes of the class at its pace
+  - L490 with the exit, the class lists the exit's homes and no ordinary lot
+  - L491 ...the titles listed are those homes, once
+  - L492 ...never more than Real Estate holds
+  - L495 ...and its classes it is not selling list as they did
+  - L503 fixture: a freehold class
+  - L517 the exit lists its vacant homes first, and the rest with their tenants
+  - L525 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
+  - L528 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
+  - L533 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
+  - L536 ...and both came off the exit's row
+  - L549 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
+  - L550 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
+  - L563 fixture: a freehold class
+  - L577 fixture: the exit lists its homes
+  - L582 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
+  - L589 fixture: a freehold class
+  - L605 fixture (
+  - L614 fixture: a freehold class
+  - L632 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
+  - L641 selling the class, Real Estate bids on none of it: no round trip
+  - L645 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
+  - L653 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
+  - L663 fixture: a freehold class
+  - L677 fixture: the exit is listed and its sale would release more debt than it fetches
+  - L678 a short sale Real Estate cannot fund the gap of is refused: nothing moved
+  - L688 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
+  - L690 ...the gap from Real Estate's own till: it paid the debt less the price
+  - L691 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
+  - L699 fixture: a freehold class
+  - L712 a partial sale takes its homes off the row and leaves the rest at the ask
+  - L714 ...at the row's ask
+  - L716 the last sale takes the rest
+  - L718 ...and the row is gone: nothing left to mark down
+  - L719 the month's exit sales: every home, at the ask
+  - L720 ...with their months listed
+  - L731 fixture: the live village has vacant homes of Real Estate's
+  - L736 fixture: four months of marketing, an exit still listed
+  - L739 the loaded city holds the exits as saved: rows, asks and months
+  - L745 ...and the next month asks and closes the same, to the bit
+  - L767 fixture: the village leaves forms of Real Estate's unbuilt
+  - L768 a form never built holds no standing homes and puts none up, without a fault
+  - L782 fixture: a freehold class
+  - L787 a redenomination scales what the exits ask
+  - L788 ...and the tick with it: the least an ask falls to is the same money
+  - L791 ...an ask falls to the new tick, not the old
+  - L821 no two rows of a class and intent ever ask the same: rows at one ask are one
+  - L822 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
+  - L839 fixture: more rows than classes and intents, each just above the tick
+  - L840 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
+  - L845 fixture: a freehold class
+  - L850 a thousand structures' worth put up is as many rows as one's (
+  - L883 fixture: a freehold class
+  - L901 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
+  - L913 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
+  - L915 ...and ask nothing of the fresh row they cannot pay
+  - L930 fixture: a freehold class
+  - L944 fixture: the exit lists its let homes
+  - L955 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
+  - L956 what they are left wanting is not the class's demand
+  - L957 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
+  - L991 fixture: a freehold class
+  - L994 fixture: a second freehold class, of another form
+  - L1026 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
+  - L1027 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
+  - L1028 ...and an exit's row the same
+  - L1029 ...what the rows ask is what they asked, plus what came in, less sales and markdown
+  - L1035 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
+  - L1036 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
+  - L1086 fixture: a freehold class
+  - L1092 fixture: the class is quoted under the tick (
+  - L1095 an exit put up there asks the tick, not the quote under it
+  - L1105 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
+  - L1109 ...and the exit asks the tick still, a month listed
+  - L1123 the exit's homes close at the tick, never under it
+  - L1174 fixture: a freehold class
+  - L1187 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
+  - L1189 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
+  - L1191 ...and an exit's
+  - L1198 fixture: a freehold class
+  - L1224 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
+  - L1225 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
+  - L1227 ...and an exit's
+  - L1302 fixture: a freehold class
+  - L1373 fixture: nobody bought, and the exit put homes up
+  - L1374 each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own
+  - L1375 ...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, or the market's point
+  - L1380 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
+  - L1382 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
+  - L1384 ...and never more rows than points of the grid from the tick to its dearest entry (
+  - L1387 fixture: the market fell under a leaver's intake in the falling year, so the law cuts it to the market's point in
+  - L1389 ...and the leaver's rows at the end of the falling year are no more than at its start + JOIN_STEPS + 1 (
   - L1406 fixture: a freehold class
-  - L1429 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
-  - L1430 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
-  - L1445 a redenomination keeps every row and its homes: no two meet, none is cut
-  - L1446 ...every ask scaled once, on the grid of the tick scaled with it
-  - L1447 ...every flow scaled once, and no markdown booked at the reform
-  - L1448 ...what the rows ask foots after the reform: the same sum in the new money
-  - L1533 the child at
-  - L1539 the child at
-  - L1542 the child at
-  - L1609 fixture: the live village has vacant homes of Real Estate's
-  - L1615 fixture: the city reforms its money
-  - L1618 fixture: a month on in the new money, an exit still listed on the new grid
-  - L1640 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
-  - L1645 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
-  - L1647 ...so the two hold one market: every row, ask and month the same
-  - L1650 ...and the next month asks and closes the same, to the bit
+  - L1424 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
+  - L1453 fixture: a freehold class
+  - L1476 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
+  - L1477 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
+  - L1492 a redenomination keeps every row and its homes: no two meet, none is cut
+  - L1493 ...every ask scaled once, on the grid of the tick scaled with it
+  - L1494 ...every flow scaled once, and no markdown booked at the reform
+  - L1495 ...what the rows ask foots after the reform: the same sum in the new money
+  - L1580 the child at
+  - L1586 the child at
+  - L1589 the child at
+  - L1656 fixture: the live village has vacant homes of Real Estate's
+  - L1662 fixture: the city reforms its money
+  - L1665 fixture: a month on in the new money, an exit still listed on the new grid
+  - L1687 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
+  - L1692 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
+  - L1694 ...so the two hold one market: every row, ask and month the same
+  - L1697 ...and the next month asks and closes the same, to the bit
 
 ## RailCheck.java - 51 labelled assertions
 
