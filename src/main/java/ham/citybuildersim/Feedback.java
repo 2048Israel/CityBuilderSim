@@ -136,7 +136,8 @@ public final class Feedback {
         } catch (SocketTimeoutException e) {
             return notSent("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds");
         } catch (IOException | RuntimeException e) {
-            return notSent("no connection: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+            System.out.println("Send feedback: could not reach " + where + ": " + e);     // the log has Java's words; the box, the player's
+            return notSent("no connection");
         } finally {
             if (c != null) c.disconnect();
         }

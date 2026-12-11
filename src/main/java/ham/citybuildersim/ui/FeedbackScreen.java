@@ -11,6 +11,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -95,7 +96,11 @@ final class FeedbackScreen {
         });
         contactField.textProperty().addListener((o, was, now) -> contact = now);
 
-        page.getChildren().addAll(title, goes, area, count, who, contactField, status, buttons);
+        // One left-aligned column: in a city the middle column centres what it holds, and the labels would stand apart from the boxes.
+        VBox column = new VBox(10, goes, area, count, who, contactField, status, buttons);
+        column.setAlignment(Pos.TOP_LEFT);
+        column.setMaxWidth(Region.USE_PREF_SIZE);
+        page.getChildren().addAll(title, column);
         refresh();
         area.requestFocus();
         area.positionCaret(draft.length());

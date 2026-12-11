@@ -244,7 +244,8 @@ public class LaunchNoteCheck {
         b.type("Nobody is there.");
         b.sendAndWait(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
         Feedback.sendTo(site.uri());
-        check("a refused connection says it could not send", b.status() != null && b.status().startsWith("Could not send"), b.status());
+        check("a refused connection says it could not send, for want of a connection, in the player's words, not Java's",
+                b.status() != null && b.status().startsWith("Could not send it (no connection)"), b.status());
         check("...and keeps the words", b.typed().equals("Nobody is there."), b.typed());
         b.type("Again.");
         check("writing again takes the failed send's words away", b.status() == null, b.status());
