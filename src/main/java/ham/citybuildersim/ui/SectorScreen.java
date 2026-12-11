@@ -3136,9 +3136,10 @@ final class SectorScreen {
                         ? unitPrice(spareShare) + " money + " + unitPrice(fairValue - spareShare) + " business"
                         : "on its prospects, in its first year",
                 Palette.TEXT_HEAD, onRecord
-                        ? String.format("The money it holds past %.0f months of its costs - its till, its dollars abroad and the bonds it holds - "
-                                + "at face, and its net income over the last year capitalised at %.0f%%: the world's rate plus the premium "
-                                + "the world asks of a share here. Every holder trades on this.", Exchange.BUYBACK_CUSHION_MONTHS,
+                        ? String.format("Its till, dollars abroad and bonds at face, less %.0f months of its costs and its committed lab stake "
+                                + "(%s held back). What remains, never below zero, plus its net income over the last year capitalised at %.0f%%: "
+                                + "the world's rate plus the premium the world asks of a share here. Every holder trades on this.", Exchange.BUYBACK_CUSHION_MONTHS,
+                                m(ui.game.getCompanyReserved(company)),
                                 Equity.requiredReturn(DebtManager.WORLD_BASE_RATE) * 100)
                         : "Under a year on the record it is held on its prospects: its book, or its dividend capitalised, whichever is more."));
         strip.getChildren().add(miniFigure("RETURN", String.format("%.1f%%", unsigned0(market.expectedReturn(company, price) * 100, 1)),

@@ -1,4 +1,4 @@
-# LoanPackage.java - 883 lines · 67 methods · 23 constants · model
+# LoanPackage.java - 886 lines · 67 methods · 23 constants · model
 
 `ham/citybuildersim/LoanPackage.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 866 | **type** `public final class LoanPackage` | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is re... |
+| 18 | 869 | **type** `public final class LoanPackage` | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is re... |
 | 19 | 1 | `private LoanPackage()` |  |
 | 22 | 1 | **type** `public enum Kind` | What the loans are: mortgages the city insures, mortgages it does not, or card balances. |
 | 25 | 1 | **type** `public enum Buyer` | Who bought the package: the city's own fund, or a buyer abroad. |
@@ -127,7 +127,7 @@
 | 230 | 8 | **type** `public static final class Lax` | The laxity a contract's loans were made at: the share of the kind's loans that had been sold when they were lent. |
 | 235 | 1 | `public Lax()` _(in LoanPackage.Lax)_ |  |
 | 236 | 1 | `Lax(int id, int month, double lambda)` _(in LoanPackage.Lax)_ |  |
-| 245 | 638 | **type** `public static final class Book` | The bank's book of sold packages and what its buyers remember (LP1): the live packages, the months of new loans and of sales that make a kind's laxity, the yearly default rates the buyers price on, what the home marke... |
+| 245 | 641 | **type** `public static final class Book` | The bank's book of sold packages and what its buyers remember (LP1): the live packages, the months of new loans and of sales that make a kind's laxity, the yearly default rates the buyers price on, what the home marke... |
 | 293 | 8 | `public void reset()` _(in LoanPackage.Book)_ | Forgets everything: a new city's. |
 | 303 | 14 | `public void redenominate(double scale)` _(in LoanPackage.Book)_ | Scales every sum of money it keeps by a redenomination's factor, as the bank's own are (Bank.redenominate). |
 | 319 | 6 | `public void startMonth()` _(in LoanPackage.Book)_ | Clears the month's tallies, at the top of the month. |
@@ -171,14 +171,14 @@
 | 645 | 4 | `void destroyed(boolean insured, double intake, double interest, double writtenOff)` _(in LoanPackage.Book)_ | Adds what a home destroyed settled for the pool of a kind (HomeMarket.destroyed(), between months): the contracts' loans its owners paid off, the interest past the arrears' and the loans it wrote off. |
 | 657 | 25 | `private void pool(HomeMarket market, double[][] paid)` _(in LoanPackage.Book)_ | Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. |
 | 687 | 25 | `private void settleUp(Game g, double[][] paid)` _(in LoanPackage.Book)_ | Step c: a package with under a cent on a loan and in the pool, past its term or on a repaid contract, is paid what is left at par and dropped; then the pass-through is booked, by the bank and by each buyer. |
-| 714 | 47 | `private void sell(Game g, HomeContracts contracts, double[][] cityLent)` _(in LoanPackage.Book)_ | Step e: the month's new loans of each mortgage kind, offered for sale at the buyers' prices; the laxity they were made at is noted. |
-| 768 | 28 | `private void sellCards(Game g, HouseholdBalance hb, YieldCurve city, YieldCurve world, boolean binds)` _(in LoanPackage.Book)_ | The month's new card credit, offered for sale: the same share, retention and buyers' appetite as the uninsured mortgages', at the price of the book's own yield (its interest over the book the last step left, or the ca... |
-| 801 | 3 | `private static double bid(double[] cash, double yearly)` _(in LoanPackage.Book)_ | What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not a figure, as the city's is in a month whose treasury's cash was not one (CapitalFl... |
-| 806 | 9 | `private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, dou...` _(in LoanPackage.Book)_ | Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. |
-| 817 | 8 | `private double placeCards(Game g, Buyer buyer, double piece, double price, double rate, double lax)` _(in LoanPackage.Book)_ | Sells a piece of the card book (a balance) to a buyer at a price per 100: a package of no contract, no share and no loans of its own, which lasts CARD_LIFE months. |
-| 827 | 9 | `private double enter(Game g, Sold s)` _(in LoanPackage.Book)_ | Books a package just made up: it is live, the bank's book and the buyer's holdings take it, and the month's tallies note the sale; returns the balance sold. |
-| 838 | 4 | `private void noteLax(HomeContracts.Contract c, double lambda)` _(in LoanPackage.Book)_ | Notes the laxity an uninsured contract was made at, once. |
-| 844 | 6 | `private void pruneLax(HomeContracts contracts)` _(in LoanPackage.Book)_ | Drops the laxity of the contracts that are repaid. |
-| 855 | 12 | `double[] laxTilt(HomeContracts contracts)` _(in LoanPackage.Book)_ | What each live uninsured contract's loans default at, as a multiple of the base rate, from contracts.first(false): 1 + LAX_PD times the laxity it was made at, 0 where none was noted (LP1: each contract's is taken when... |
-| 869 | 13 | `double weighLax(HomeContracts contracts, double[] lentOn)` _(in LoanPackage.Book)_ | The laxity of the live uninsured contracts weighted by what is owed on each (city dollars first lent times what a dollar owes); a contract made before it was noted counts at none. |
+| 714 | 49 | `private void sell(Game g, HomeContracts contracts, double[][] cityLent)` _(in LoanPackage.Book)_ | Step e: the month's new loans of each mortgage kind, offered for sale at the buyers' prices; the laxity they were made at is noted. |
+| 770 | 29 | `private void sellCards(Game g, HouseholdBalance hb, YieldCurve city, YieldCurve world, boolean binds)` _(in LoanPackage.Book)_ | The month's new card credit, offered for sale: the same share, retention and buyers' appetite as the uninsured mortgages', at the price of the book's own yield (its interest over the book the last step left, or the ca... |
+| 804 | 3 | `private static double bid(double[] cash, double yearly)` _(in LoanPackage.Book)_ | What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not a figure, as the city's is in a month whose treasury's cash was not one (CapitalFl... |
+| 809 | 9 | `private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, dou...` _(in LoanPackage.Book)_ | Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. |
+| 820 | 8 | `private double placeCards(Game g, Buyer buyer, double piece, double price, double rate, double lax)` _(in LoanPackage.Book)_ | Sells a piece of the card book (a balance) to a buyer at a price per 100: a package of no contract, no share and no loans of its own, which lasts CARD_LIFE months. |
+| 830 | 9 | `private double enter(Game g, Sold s)` _(in LoanPackage.Book)_ | Books a package just made up: it is live, the bank's book and the buyer's holdings take it, and the month's tallies note the sale; returns the balance sold. |
+| 841 | 4 | `private void noteLax(HomeContracts.Contract c, double lambda)` _(in LoanPackage.Book)_ | Notes the laxity an uninsured contract was made at, once. |
+| 847 | 6 | `private void pruneLax(HomeContracts contracts)` _(in LoanPackage.Book)_ | Drops the laxity of the contracts that are repaid. |
+| 858 | 12 | `double[] laxTilt(HomeContracts contracts)` _(in LoanPackage.Book)_ | What each live uninsured contract's loans default at, as a multiple of the base rate, from contracts.first(false): 1 + LAX_PD times the laxity it was made at, 0 where none was noted (LP1: each contract's is taken when... |
+| 872 | 13 | `double weighLax(HomeContracts contracts, double[] lentOn)` _(in LoanPackage.Book)_ | The laxity of the live uninsured contracts weighted by what is owed on each (city dollars first lent times what a dollar owes); a contract made before it was noted counts at none. |
 

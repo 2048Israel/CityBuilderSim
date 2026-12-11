@@ -429,7 +429,7 @@ public class Exchange {
     private final double[] fair = new double[n];     // the register's reckoning, per share, struck at the step
     /**
      * What fair value was struck on, per company, at the step and saved (EM1):
-     * its money past the cushion (total, never under nothing), its net income
+     * its money past the cushion and investment reserve (total, never under nothing), its net income
      * over the last year (total) and what its money earns it a year (total).
      * They are the inputs the holders read their return from (expectedReturn()),
      * so a step is not a function of the state it ends in without them.
@@ -647,7 +647,7 @@ public class Exchange {
         return quoteIsLastTrade(c) && month - books[c].lastTradeMonth() > STALE_MARK_MONTHS;
     }
 
-    /** The register's reckoning of a share, struck at the step: its money past the cushion at face and its earnings capitalised (Equity.fairValue(), EM1). */
+    /** The register's reckoning of a share, struck at the step: its money past the cushion and reserve at face and its earnings capitalised (Equity.fairValue(), EM1). */
     public double fair(int c)        { return fair[c]; }
 
     /** ...true when that is the exchange's valuation floor, which a company whose book and record are gone sits at (BO1: the owner family's broke rule). */
@@ -666,7 +666,7 @@ public class Exchange {
     /** Sets a company's fair value as a step would have struck it, for the checks (LP1: DenominationCheck puts one a hair over the floor and asks whether it still trades). */
     void setFairForCheck(int c, double value) { fair[c] = value; }
 
-    /** A company's money past its cushion at the last step, total: its till, its dollars abroad and its bonds, less six months of its costs, never under nothing (EM1). */
+    /** A company's money past its cushion and investment reserve at the last step, total: its till, its dollars abroad and its bonds, less six months of its costs and its committed investment, never under nothing (EM1, R3b-R). */
     public double spareOf(int c)       { return spare[c]; }
     /** ...its net income over the last year, total: what its business earned, after tax (EM1). */
     public double earningsOf(int c)    { return earnings[c]; }
@@ -769,6 +769,8 @@ public class Exchange {
          * money out of the till as surely as a wage.
          */
         double monthlyDebtService(int company);
+        /** Money committed to investment still to pay for, beside the operating cushion (R3b-R). */
+        default double reserved(int company) { return 0; }
         /**
          * ...and the money it holds, at face (EM1): its till, its dollars
          * abroad and the other sectors' bonds. A share's fair value counts
@@ -849,7 +851,7 @@ public class Exchange {
             }
             // ...the bank's money is its business and a fixture with no companies holds none: nothing past a cushion.
             boolean holdsMoney = this.companies != null && c != Equity.BANK;
-            spare[c] = holdsMoney ? Math.max(0, this.companies.money(c) - cushion(c)) : 0;
+            spare[c] = holdsMoney ? Math.max(0, this.companies.money(c) - cushion(c) - this.companies.reserved(c)) : 0;
             earnings[c] = register.getTrailingIncome(c);
             moneyIncome[c] = holdsMoney ? this.companies.moneyIncome(c) : 0;
             fair[c] = Math.max(valuationFloor(), register.fairValue(c, book[c], spare[c], worldRate));
@@ -1417,8 +1419,8 @@ public class Exchange {
             if (assets <= 0) continue;
             double excess = equity - (register.getTargetEquityShare(c) + OVER_TARGET) * assets;
             if (excess <= assets * MIN_EXCESS) continue;
-            // ...its debt service counted with its costs (0.7.11, round 2); the same cushion its spare money is struck over (EM1).
-            double cushion = cushion(c);
+            // Leave committed investment beside the same operating cushion used for spare money (R3b-R).
+            double cushion = cushion(c) + companies.reserved(c);
             double worth = register.getOutstanding(c) * fair[c];
             double cap = Math.min(excess, BUYBACK_PACE / 12 * worth);
             double cash = companies.cashAvailable(c, cap + cushion) - cushion;
@@ -2205,7 +2207,10 @@ public class Exchange {
                 if (FUND.equals(who)) return fund == null ? 0 : Math.min(fund.cashForTheRule() / price, ruleRoom(c));
                 if (FUND_HAND.equals(who)) return fund == null ? 0 : Math.max(0, fund.getCash()) / price;
                 if (companies == null || !who.equals(Equity.COMPANIES[c])) return 0;
-                return Math.max(0, Math.min(buybackBudget[c], companies.till(c))) / price;
+                // A resting bid can fill before the next step: commitments and
+                // spending since it was posted must still leave today's floor.
+                double free = companies.till(c) - cushion(c) - companies.reserved(c);
+                return Math.max(0, Math.min(buybackBudget[c], free)) / price;
             }
             if (DESK.equals(who)) return deskHolding(c);
             if (WORLD.equals(who)) return worldHolding(c);

@@ -1,6 +1,8 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.KeptBench;
+import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -311,16 +313,20 @@ final class KeptPaperFixture {
     }
 
     /** Insured young-city mortgages are the treasury's loss; first grow a native uninsured RE book large enough to test the bank. */
-    static void matureBorrower(Game g) {
+    static void matureBorrower(Game g) throws Exception {
         Bank bank = g.getBank();
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
-        int started = g.getMonth();
-        while (g.getMonth() < 6000) {
-            double available = (credit.getUninsuredPrincipal(Sectors.REAL_ESTATE)
-                    - credit.getInterimPrincipal(Sectors.REAL_ESTATE)) * BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT;
-            if (!bank.isInsolvent() && bank.equity() > 0
-                    && available > 2 * (bank.equity() + bank.getSectorAllowance(Sectors.REAL_ESTATE))) break;
-            LongPlaytest.probePlay(g, g.getMonth() + 100);
+        int started = KeptCheck.fx(g::getMonth);
+        while (KeptCheck.fx(g::getMonth) < 6000) {
+            boolean prepared = KeptCheck.fx(() -> {
+                double available = (credit.getUninsuredPrincipal(Sectors.REAL_ESTATE)
+                        - credit.getInterimPrincipal(Sectors.REAL_ESTATE)) * BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT;
+                return !bank.isInsolvent() && bank.equity() > 0
+                        && available > 2 * (bank.equity() + bank.getSectorAllowance(Sectors.REAL_ESTATE));
+            });
+            if (prepared) break;
+            // R3b-R: keep each native preparation window inside its own unchanged FX wait guard.
+            KeptCheck.fx(() -> { LongPlaytest.probePlay(g, g.getMonth() + 100); return null; });
         }
         System.out.println("  KPB1 native RE book prepared m" + started + "->" + g.getMonth()
                 + ": uninsured=" + credit.getUninsuredPrincipal(Sectors.REAL_ESTATE)
@@ -462,12 +468,12 @@ final class KeptPaperFixture {
     }
 
     /** Keep the original three audited loss months and paid paper; cause the remaining shortage after the final loss. */
-    static void scarceBankMonth(Game g, KeptBench bench) throws Exception {
+    private static boolean prepareScarceBankMonth(Game g, KeptBench bench) throws Exception {
         KeptCheck.fx(() -> { underFloorMonth(g, false); return null; });
         double means = KeptCheck.fx(() -> g.getHouseholdBalance().offeringMeans());
         double held = KeptCheck.fx(() -> g.getHouseholdBalance().totalPaper());
         java.util.Set<Debt> prior = buyPriorPaper(g, bench);
-        KeptCheck.fx(() -> {
+        return KeptCheck.fx(() -> {
             underFloorMonth(g, false);
             for (Debt debt : prior) {
                 KeptCheck.settledPaper(debt);
@@ -479,12 +485,72 @@ final class KeptPaperFixture {
                     + g.getHouseholdBalance().totalPaper() + "; native offering means=" + means + "->" + after);
             KeptCheck.check("KPB1: actual paid city paper depletes native household offering means",
                     !prior.isEmpty() && g.getHouseholdBalance().totalPaper() > held && after < means);
-            underFloorMonth(g, true);
+            return underFloorMonth(g, true);
+        });
+    }
+
+    static double[] scarceBankMonth(Game g, KeptBench bench) throws Exception {
+        prepareScarceBankMonth(g, bench);
+        double[] closed = KeptCheck.fx(() -> closedCredit(g));
+        KeptCheck.fx(() -> {
             buyNonbankShares(g);
             KeptCheck.check("KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor", belowFloor(g));
             KeptCheck.check("KPB1: the final loss leaves three native home offers and the world short of the planned paper", fundingIsShort(g));
             return null;
         });
+        return closed;
+    }
+
+    private static double[] closedCredit(Game g) {
+        Bank bank = g.getBank();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        return new double[] {g.getMonth(), bank.equity(), bank.getWeightedBook(), bank.getSectorAllowance(Sectors.REAL_ESTATE),
+                bank.getCapitalFromHome(), bank.getCapitalInjected(), bank.getNetIncome(), bank.getTradingIncome(), bank.getMarkChange(),
+                bank.getWrittenOff(Sectors.REAL_ESTATE), credit.getLoanPrincipal(Sectors.REAL_ESTATE),
+                credit.getUninsuredPrincipal(Sectors.REAL_ESTATE), credit.getInterimPrincipal(Sectors.REAL_ESTATE),
+                credit.getAssets(Sectors.REAL_ESTATE), g.getHouseholdBalance().offeringMeans(), g.getHouseholdBalance().totalPaper(),
+                g.auctionBidders().bankRoomFace(), g.getCash()};
+    }
+
+    /** A disposable native replay selects preparation; the live case must still pass every original proof. */
+    private static double[] qualifyingClose(Game g) throws Exception {
+        java.lang.reflect.Field cadence = LongPlaytest.class.getDeclaredField("probeStop");
+        cadence.setAccessible(true);
+        int previousCadence = cadence.getInt(null);
+        Runnable previousAfterMonth = KeptCheck.afterMonth;
+        KeptBench bench = null;
+        try {
+            GameFiles files = GameFiles.scratch("keptcheck-paper-candidate");
+            SaveWriter.Job job = KeptCheck.fx(() -> {
+                SaveWriter.Job saved = g.prepareSaveForChecks(10, "KPB native credit candidate");
+                return new SaveWriter.Job(files, 10, saved.data(), saved.history(), saved.map());
+            });
+            GameFiles.Result saved = job.write();
+            if (!saved.whole()) throw new IllegalStateException("KPB candidate save/history failed: " + saved.message());
+            if (job.map() != null && !Arrays.equals(job.map(), Files.readAllBytes(files.mapFile(10))))
+                throw new IllegalStateException("KPB candidate map did not save whole");
+            Game trial = KeptCheck.fx(() -> {
+                Game copy = new Game(files);
+                copy.loadGameSave(10);
+                if (copy.getLoadFailure() != null || copy.getMonth() != g.getMonth())
+                    throw new IllegalStateException("KPB candidate did not load: " + copy.getLoadFailure());
+                return copy;
+            });
+            bench = KeptCheck.fx(() -> new KeptBench(trial));
+            KeptBench trialBench = bench;
+            KeptCheck.afterMonth = () -> auditMonth(trial, "candidate loss/settlement month");
+            boolean under = prepareScarceBankMonth(trial, trialBench);
+            double[] closed = KeptCheck.fx(() -> closedCredit(trial));
+            System.out.println("  KPB1 uninjured candidate m" + g.getMonth() + ": completed native credit=" + Arrays.toString(closed));
+            return under && KeptCheck.fx(() -> trial.getHouseholdBalance().offeringMeans() > 0) ? closed : null;
+        } finally {
+            KeptCheck.afterMonth = previousAfterMonth;
+            cadence.setInt(null, previousCadence);
+            if (bench != null) {
+                KeptBench used = bench;
+                KeptCheck.fx(() -> { used.release(); return null; });
+            }
+        }
     }
 
     /** Separate native world control: use the real month and GDP, and wait real played months for an existing panic. */
@@ -567,14 +633,27 @@ final class KeptPaperFixture {
         Runnable previousAfterMonth = KeptCheck.afterMonth;
         int[] auditedMonths = {0};
         try {
-            KeptCheck.fx(() -> { worldControl(g); matureBorrower(g); return null; });
+            KeptCheck.fx(() -> { worldControl(g); return null; });
+            matureBorrower(g);
+            // R3b-R: early credit headroom alone did not survive all three original settlements and paid capital.
+            double[] qualified = KeptCheck.fx(g::getMonth) < 6000 ? qualifyingClose(g) : null;
+            while (qualified == null && KeptCheck.fx(g::getMonth) < 6000) {
+                KeptCheck.fx(() -> { LongPlaytest.probePlay(g, g.getMonth() + 100); return null; });
+                matureBorrower(g);
+                if (KeptCheck.fx(g::getMonth) >= 6000) break;
+                qualified = qualifyingClose(g);
+            }
+            KeptCheck.check("KPB1: uninjured native credit qualifies the whole loss/paid-capital sequence", qualified != null);
+            if (qualified == null) return; // The failed premise must not run an unqualified destructive proof.
             int beforeLossMonths = KeptCheck.fx(g::getMonth);
             KeptCheck.afterMonth = () -> {
                 if (previousAfterMonth != null) previousAfterMonth.run();
                 auditMonth(g, "completed loss/settlement month");
                 auditedMonths[0]++;
             };
-            scarceBankMonth(g, bench);
+            double[] actual = scarceBankMonth(g, bench);
+            System.out.println("  KPB1 selected live close: " + Arrays.toString(actual) + "; qualifying replay=" + Arrays.toString(qualified));
+            KeptCheck.check("KPB1: the selected replay and live native credit close agree", Arrays.equals(actual, qualified));
             KeptCheck.fx(() -> {
                 double oldCash = g.getCash();
                 FundingWindow funding = new FundingWindow(g, "issuer endowment");

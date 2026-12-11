@@ -1,4 +1,4 @@
-# SectorPictureCheck.java - 1,835 lines · 49 methods · 21 constants · harnesses
+# SectorPictureCheck.java - 1,845 lines · 49 methods · 21 constants · harnesses
 
 `ham/citybuildersim/SectorPictureCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [SectorView](SectorView.md) (63), [SectorPicture](SectorPicture.md) (43), [Game](Game.md) (34), [SectorFlow](SectorFlow.md) (27), [Sectors](Sectors.md) (23), [IndustryPicture](IndustryPicture.md) (20), [Good](Good.md) (19), [KeptBench](KeptBench.md) (17), [Sector](Sector.md) (14), [IndustryViewCheck](IndustryViewCheck.md) (13), [KeptCheck](KeptCheck.md) (12), [LongPlaytest](LongPlaytest.md) (11), [Trade](Trade.md) (9), [GameFiles](GameFiles.md) (8), [IndustryView](IndustryView.md) (7), [MaterialsCheck](MaterialsCheck.md) (5), [SubstationCheck](SubstationCheck.md) (5), [GoodsMarket](GoodsMarket.md) (4), [BuildCard](BuildCard.md) (4), [SectorStatements](SectorStatements.md) (4), [RefineryView](RefineryView.md) (4), [BuildingManager](BuildingManager.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Haulage](Haulage.md) (2), [FreightView](FreightView.md) (2), [PortDivision](PortDivision.md) (2), [BusinessServices](BusinessServices.md) (2), [SectorBooks](SectorBooks.md) (2), [SankeyPane](SankeyPane.md) (2), [Sankey](Sankey.md) (2)... and 3 more
+**Uses:** [SectorView](SectorView.md) (63), [SectorPicture](SectorPicture.md) (43), [Game](Game.md) (34), [SectorFlow](SectorFlow.md) (27), [Sectors](Sectors.md) (24), [IndustryPicture](IndustryPicture.md) (20), [Good](Good.md) (19), [KeptBench](KeptBench.md) (18), [Sector](Sector.md) (14), [IndustryViewCheck](IndustryViewCheck.md) (13), [KeptCheck](KeptCheck.md) (12), [LongPlaytest](LongPlaytest.md) (11), [Trade](Trade.md) (9), [GameFiles](GameFiles.md) (8), [IndustryView](IndustryView.md) (7), [MaterialsCheck](MaterialsCheck.md) (5), [SubstationCheck](SubstationCheck.md) (5), [GoodsMarket](GoodsMarket.md) (4), [BuildCard](BuildCard.md) (4), [SectorStatements](SectorStatements.md) (4), [RefineryView](RefineryView.md) (4), [BuildingManager](BuildingManager.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Haulage](Haulage.md) (2), [FreightView](FreightView.md) (2), [PortDivision](PortDivision.md) (2), [BusinessServices](BusinessServices.md) (2), [SectorBooks](SectorBooks.md) (2), [SankeyPane](SankeyPane.md) (2), [Sankey](Sankey.md) (2)... and 3 more
 
 ## Sections
 
@@ -130,7 +130,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 107 | 1729 | **type** `public class SectorPictureCheck` | The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in e... |
+| 107 | 1739 | **type** `public class SectorPictureCheck` | The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in e... |
 | 139 | 1 | **type** `record City(String name, Game game)` | A City is a played game and the name its lines go by. |
 | 152 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 157 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -226,13 +226,13 @@
 | 1643 | 5 | `static Set<String> worksPlaces(Picture p)` | The keys of the works a picture stands. |
 | 1650 | 8 | `static Map<String, double[]> worksTotals(View v)` | What the flows drawn put into and take out of each works: key to { in, out }, in the picture's measure. |
 
-### 8. the pane (lines 1659-1835)
+### 8. the pane (lines 1659-1845)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1667 | 34 | `static void thePane(List<City> cities) throws Exception` |  |
 | 1703 | 14 | `static View busiest(Game g, List<View> views, Form form)` | The drawn sector of a form with the most to show, by what its takers took in the view's measure; one whose books have a month struck, so its page draws the picture. |
 | 1719 | 4 | `static Pane firstPane(KeptBench bench)` | The pane of the first SectorPane on the page, or null. |
-| 1725 | 102 | `static void onePane(City c, Game g, KeptBench bench, View v, String monthPage) throws Exception` | One business's The month page on the bench, the pane held to what the screen promises. |
-| 1829 | 6 | `static void absorb(int ran, int failed)` | The assertions a section borrowed from KeptCheck made: they count in this one's table and its failures in this run's. |
+| 1725 | 112 | `static void onePane(City c, Game g, KeptBench bench, View v, String monthPage) throws Exception` | One business's The month page on the bench, the pane held to what the screen promises. |
+| 1839 | 6 | `static void absorb(int ran, int failed)` | The assertions a section borrowed from KeptCheck made: they count in this one's table and its failures in this run's. |
 

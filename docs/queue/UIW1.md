@@ -7,9 +7,9 @@ with this batch. A follow-up in this area that passes the filter (`docs/contract
 as a member, not queued as a row of its own. The links in the rows below are QUEUE.md's, from the repository's root.
 
 - **What it is:** the interface and its checks: no model move, no ensemble (FC2-N sets a figure only a message reads; TXR1 adds getters).
-- **Order of work:** FC2-N, TXR1, NZF1 and BSK1, each with its check, then FRP1 (SectorPictureCheck pairs in the drawn view again).
-- **Known reds now UIW1's:** none.
-- **Members:** FC2-N, TXR1, NZF1, BSK1, FRP1.
+- **Order of work:** FC2-N, TXR1, NZF1 and BSK1, each with its check, then FRP1 (SectorPictureCheck pairs in the drawn view again) and SRP1 (retained Sankey pictograms).
+- **Known reds now UIW1's:** KeptCheck's Government Overview, Household Money and Sectors Chain picture comparisons (SRP1, found while mending R3b-R).
+- **Members:** FC2-N, TXR1, NZF1, BSK1, FRP1, SRP1.
 
 ## The members
 
@@ -42,3 +42,11 @@ Its brief: docs/queue/UX20-notes.md, "★ Findings and calls"
 Its brief: [LP1 notes, "The mends' pick's reds"](docs/queue/LP1-notes.md)
 
 > A sector with crews and revenue but no building of its own gets no picture: `SectorView.View.drawn()` wants a building standing, so a Freight that crews the city's berths and bills the shippers millions (LP1's big city: 36.08M, 98 workers, no building in 2,411 months) is undrawn while the shippers' pictures show it billing. Count crews or revenue in `drawn()`, or say why not on the page; SectorPictureCheck then pairs in the drawn view again
+
+### SRP1
+
+Its brief: [R3b-R notes, "Remaining reds: rendering and scroll-law classes"](docs/queue/R3b-R-notes.md#remaining-reds-rendering-and-scroll-law-classes)
+
+> KeptCheck's retained Government Overview, Household Money and Sectors Chain pictures differ from fresh pictures inside Sankey SVG label pictograms. Main independently reproduces Government and Chain; original883 and final135 reproduce all three. The captured SVG content, paint, stroke, bounds, transforms, ancestor/clip records and stored Sankey inputs agree, while pixels exceed the existing channel bound. This identifies the component and failure class, not the missing native raster/history mechanism. Establish that mechanism and mend the retained pictograms through `SankeyPane.tag` / `Pieces.makeIcon`; preserve the existing 64-channel and .001 changed-share laws, native action cadence, wrong-figure controls and hard timing. Do not infer harmless antialiasing or full render-state equality from incomplete operands. The original883 priority capture and immutable raw hashes are retained at the paths in R3b-R's notes.
+
+The native law prints the same body for all three pages. R3b-R's registry row matches that entire body, including `(1)`; its static source-scope receipt retains the three headings and contexts. The registry matcher itself has harness/body scope, not page scope.

@@ -1735,22 +1735,32 @@ public class SectorPictureCheck {
         KeptCheck.picturesKept(g, bench, page, what + ", " + monthPage + ": the picture", KeptBench::sectorPanes, true);
         absorb(KeptCheck.checks - ran, KeptCheck.fails - was);
 
-        // The picture is the page's first child, and its pane holds the painted picture.
+        // R3b-R: the native money choice can be Real Estate, whose homes lead the picture (REU1).
+        boolean homesBefore = Sectors.REAL_ESTATE.equals(key) && v.form() == Form.MONEY;
         KeptCheck.arrive(bench, page);
         Object[] first = fx(() -> {
             bench.settle();
             List<Pane> panes = bench.sectorPanes();
             Pane pane = panes.isEmpty() ? null : panes.get(0);
-            if (pane == null) return new Object[] { panes.size(), false, null, null };
+            if (pane == null) return new Object[] { panes.size(), false, null, null, false };
             javafx.scene.Parent card = pane.getParent();
             javafx.scene.Parent pageBox = card == null ? null : card.getParent();
-            boolean firstChild = pageBox instanceof VBox box && !box.getChildren().isEmpty() && box.getChildren().get(0) == card;
-            return new Object[] { panes.size(), firstChild, KeptBench.sectorPainted(pane), KeptBench.sectorView(pane) };
+            int at = homesBefore ? 1 : 0;
+            boolean pictureInPlace = pageBox instanceof VBox box && box.getChildren().size() > at && box.getChildren().get(at) == card;
+            boolean homesFirst = pageBox instanceof VBox box && !box.getChildren().isEmpty()
+                    && KeptBench.nodesUnder(box.getChildren().get(0)).stream()
+                            .anyMatch(node -> node instanceof javafx.scene.control.Labeled label && "THE HOMES".equals(label.getText()));
+            return new Object[] { panes.size(), pictureInPlace, KeptBench.sectorPainted(pane), KeptBench.sectorView(pane), homesFirst };
         });
         IndustryPicture.Picture painted = (IndustryPicture.Picture) first[2];
         double[] view = (double[]) first[3];
         assertTrue(what + ": one pane on the page (" + first[0] + ")", (int) first[0] == 1);
-        assertTrue(what + ": ...its card the first child under the page", (boolean) first[1]);
+        if (homesBefore) {
+            assertTrue(what + ": ...its homes card the first child under the page", (boolean) first[4]);
+            assertTrue(what + ": ...its money picture the second child, after the homes", (boolean) first[1]);
+        } else {
+            assertTrue(what + ": ...its card the first child under the page", (boolean) first[1]);
+        }
         report(what + ": ...and the pane holds the painted picture, not empty, as wide as its view", painted != null && !painted.empty() && view != null && Math.abs(painted.width() - view[0]) <= .5,
                 painted == null ? "nothing painted" : String.format("%d ribbons, %.1f wide in a view %s", painted.ribbons().size(), painted.width(), view == null ? "?" : view[0] + " x " + view[1]));
 
