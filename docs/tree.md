@@ -99,7 +99,7 @@ adds its line here, not in `CLAUDE.md`.
                                    dollar first lent on each owes and pays; held by every position that carries it, saved
         HomeMarketCheck.java       HO1: sections 1-42, from the annuity to sixty-six months of a trading city's books
         RES5Check.java             RES5: sections 1-13, exits listed standing, the declining ask, the funded close, the rows bounded
-        HomeRowsCheck.java         WRS1: sections 1-6, a lot's sale takes whole rows, oldest first, every price kept
+        HomeRowsCheck.java         WRS1: sections 1-9, a lot's sale takes whole rows, oldest first; a seller who must is cut to the market
         HousingViewCheck.java      REU1: sections 1-10, five fixtures reconciled to the inventory, the market and the books, to scale; HO5: 11-13, who owns, the market as the people meet it, the bank's card and mortgage books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;

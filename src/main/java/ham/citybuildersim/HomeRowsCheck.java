@@ -22,10 +22,14 @@ import java.util.Set;
  * A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the
  * order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many
  * months as each other, share what is left pro rata to their homes; each row sold is paid its homes at its own ask, and a row the sale does
- * not reach is not touched.
+ * not reach is not touched. And a seller who must sell is cut to the market (WRS1, HomeMarket.markAsksDown()): at the month's markdown a row of an
+ * estate, an outbound, a default, a spare home or a trade never asks over the class's quote read down to the grid, and never rises.
  *
- * WHY: a sale that took a share of every row (pro rata to homes) never emptied one, so a seller kept a row for every spell of its homes unsold,
- * and a city's rows grew with its age, not its homes: SSP1's KeptCheck city held 143,312 rows for 864 homes at month 1,224.
+ * WHY: a city's rows grew with its age, not its homes: SSP1's KeptCheck city held 143,312 rows for 864 homes at month 1,224. A sale that took a
+ * share of every row (pro rata to homes) never emptied one, so a seller kept a row for every spell of its homes unsold; and in a falling market
+ * each row stayed on its own schedule over the market, unsold, while each month's fresh homes entered under it as a row of their own (KeptCheck's
+ * city on the laptop: main 50,750 rows at month 1,229 at a median 2.0 times the quote; a twin with whole rows alone 143,837 at month 1,129 at 11.8
+ * times), so whole rows alone did not bound them. A seller who must sell does not hold out over the market.
  *
  * What this has to prove (the brief of WRS1):
  *  1. a lot of five rows from five cells, listed four, three, two, one and no months, sold less than its rows and more than its oldest: the oldest
@@ -42,12 +46,25 @@ import java.util.Set;
  *     outbound's lot, rows with loans and claims, with none, and one whose loan is over its price, sold to Real Estate and to a household;
  *  6. an old save's many rows empty as they sell: sixty-four rows of one lot in eight ages, saved and loaded, then ten months of sales and
  *     months: the rows never rise in number, each month's emptied rows are the oldest, and once the sales have taken as many homes as the oldest
- *     rows held those rows are gone.
+ *     rows held those rows are gone;
+ *  7. the market cut: rows of each of the five kinds a seller who must sells by (an estate's, an outbound's, a default's, a spare home's and a
+ *     trade's), put up at a held quote, then the quote 30% down and held, one month: every row that stood over the new market point asks exactly
+ *     the class's quote read down to the grid, to the bit; a row under it stepped one point down, uncut; no row's ask rose; an exit over the market
+ *     keeps its own schedule, uncut; the asked value's fall is the month's markdown flow; no money moved; and the cut lands on the market's
+ *     point, never on another row's ask. This FAILS on main, where the rows stay over the market;
+ *  8. a falling market keeps a seller's rows few: one seller taking in homes every month for 24 months while the held quote falls 4% a month
+ *     (faster than the markdown) holds at most JOIN_STEPS + 1 rows at the end, each at or under the market, and every home. On main it held a
+ *     row a month, 24;
+ *  9. down only: after the cut, the held quote raised 20% a month for six months lifts no row's ask in any month, the rows step down their
+ *     schedule from the cut point, and the months listed are kept through the cut.
  *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
  * a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. Nothing is set but that quote and, in
  * section 2's twin, the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
+ * WRS1: every fixture holds the classes' quotes through its months (HomeMarket.holdQuotes(), again on section 6's reloaded twin: the switch is not
+ * saved): the quote a fixture sets is the market its rows are built against, and unheld a quote set over the lender's value (ASK_OVER times it)
+ * leans back about 8% within the month, so the market at the markdown would be far under the rows, and the cut would take them there.
  */
 public class HomeRowsCheck {
 
@@ -93,6 +110,12 @@ public class HomeRowsCheck {
         money();
         section("6. an old save's sixty-four rows empty as they sell: the oldest first, never more rows, and the homes sold are the rows gone");
         oldBook();
+        section("7. the market cut: a row of a seller who must never asks over the market, to the bit; under it keeps its schedule, an exit is not cut");
+        marketCut();
+        section("8. a falling market keeps a seller's rows few: its homes all there, at or under the market, at most JOIN_STEPS + 1 rows");
+        fallingMarket();
+        section("9. down only: a quote raised 20% a month lifts no row's ask, the rows step down from the cut point, and their months listed run on");
+        downOnly();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -125,6 +148,7 @@ public class HomeRowsCheck {
         Book(Game g, Key key) {
             this.g = g;
             this.hm = HomeMarketCheck.marketOf(g);
+            this.hm.holdQuotes(true);                                  // WRS1: a reloaded twin holds its quotes again (the switch is not saved)
             this.key = key;
             this.rate = hm.rate(g, true);
             this.n0 = 0;
@@ -133,6 +157,7 @@ public class HomeRowsCheck {
         Book(Game g, Key key, boolean rich) {
             this.g = g;
             this.hm = HomeMarketCheck.marketOf(g);
+            this.hm.holdQuotes(true);                                  // WRS1: the quote a fixture sets is the market, held through every month (see the header)
             this.key = key;
             this.rate = hm.rate(g, true);
             double price = HomeMarketCheck.classCapital(g, key);
@@ -575,5 +600,232 @@ public class HomeRowsCheck {
                 notGone == 0 && groupsGone > 0);
         check("the book is smaller for it: " + rowsNow + " rows of " + n + ", no more than the ages left hold", rowsNow <= n - groupsGone * ROWS_AN_AGE && rowsNow < n);
         close("the homes the rows lost are the homes sold", homes0 - total(bm.cohorts()), sold, 1e-9);
+    }
+
+    /* ================ 7 to 9: the market cut (WRS1, HomeMarket.markAsksDown()) ================ */
+
+    /**
+     * The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows
+     * that will stand under the market at half, and the market the month then falls to (30% down).
+     */
+    static final double AT_MID = .85, AT_LO = .5, FALLS_TO = .7;
+    /** The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). */
+    static final Kind[] MUST = {Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND};
+    /** A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. */
+    static final double OVER_HOMES = 1.5, UNDER_HOMES = 1, MID_HOMES = 1.2;
+    /** The second estate's row, a cell of its own (its seller's row between the first estate's and the market). */
+    static final Row MID = Row.plain(Kind.ESTATE, 0, 4, MID_HOMES);
+
+    /** Each kind's row that will stand over the market. */
+    static Row over(int i) { return Row.plain(MUST[i], 0, i, OVER_HOMES); }
+
+    /** ...and its row that will stand under it (an insured loan's: a row of its own beside the over row, of the same seller). */
+    static Row under(int i) { return new Row(MUST[i], 0, i, UNDER_HOMES, true, 0, 0, 0, 0, 0); }
+
+    static HomeMarket.Exit exitOf(Book b) {
+        for (HomeMarket.Exit e : b.hm.exits()) if (e.key().equals(b.key)) return e;
+        return null;
+    }
+
+    /** Whether two rows are one seller's, of one insurance: the rows no sale or markdown moves homes between. */
+    static boolean sameSeller(Cohort a, Cohort c) { return a.kind == c.kind && Objects.equals(a.cell, c.cell) && a.insured == c.insured; }
+
+    /**
+     * No home's ask rose through a month: in each seller's rows the homes asking at least a price are no more after than before, at every price an
+     * after row asks (the rows are the same homes: nothing came in and nothing sold).
+     */
+    static boolean noRise(List<Cohort> before, List<Cohort> after) {
+        for (Cohort a : after) {
+            double was = 0, now = 0;
+            for (Cohort c : before) if (sameSeller(a, c) && c.ask >= a.ask) was += c.homes;
+            for (Cohort c : after) if (sameSeller(a, c) && c.ask >= a.ask) now += c.homes;
+            if (now > was + 1e-9) return false;
+        }
+        return true;
+    }
+
+    /**
+     * The book the market-cut sections cut: every kind of seller who must has a row under the market (put up at half the first quote held) and a
+     * row over it (put up at that quote, the month's markdown has stepped both a point on), the second estate has a row between (put up at .85), and Real
+     * Estate's exit stands over it, beside them. Each quote is held (the Book holds them) and a month between lists the rows and marks them down:
+     * under are three points down, mid two, over and the exit one, listed as many months. Rows of two sellers never meet, and nothing sells.
+     */
+    static Book staged(String label) {
+        Book b = book(label, false, 5);
+        if (b == null) return null;
+        double top = b.hm.askAt(b.n0);
+        quote(b, AT_LO * top);
+        for (int i = 0; i < MUST.length; i++) takeIn(b, under(i), AT_LO * top);
+        b.hm.month(b.g);
+        quote(b, AT_MID * top);
+        takeIn(b, MID, AT_MID * top);
+        b.hm.month(b.g);
+        quote(b, top);
+        for (int i = 0; i < MUST.length; i++) takeIn(b, over(i), top);
+        double put = b.hm.exit(b.g, RES5Check.templateOf(b.g, b.key), 1, HomeMarket.Intent.ORDINARY);
+        b.hm.month(b.g);
+        List<Cohort> rows = b.hm.cohorts();
+        boolean kinds = rows.size() == 2 * MUST.length + 1 && exitOf(b) != null && put > 0;
+        for (int i = 0; i < MUST.length; i++) kinds &= at(b, rows, over(i)) != null && at(b, rows, under(i)) != null;
+        kinds &= at(b, rows, MID) != null;
+        check("fixture: a row of each of the five kinds over the market and one under it, a second estate's between, and Real Estate's exit ("
+                + String.format("%.2f", put) + " homes)", kinds);
+        return kinds ? b : null;
+    }
+
+    /**
+     * A staged book, the held quote then 30% down, one month: no intake, no sale, and every standing the section reads is the model's (the market's
+     * point is the class's quote read down to the grid after the month, hm.gridFloor(hm.quote(key))). On main the rows over the market keep their own
+     * schedule, one point down, and stay over it: the checks that they ask exactly the market's point, and that the cut is booked, FAIL.
+     */
+    static void marketCut() {
+        Book b = staged("wrs1-market-cut");
+        if (b == null) return;
+        HomeMarket hm = b.hm;
+        EconomyManager em = b.g.getEconomyManager();
+        String re = b.g.getSectors().realEstate().key();
+        double top = hm.askAt(b.n0);
+        quote(b, FALLS_TO * top);                                          // 30% down, held through the month
+        List<Cohort> before = hm.cohorts();
+        HomeMarket.Exit x0 = exitOf(b);
+        double marketBefore = hm.gridFloor(hm.quote(b.key));
+        Cohort mid0 = at(b, before, MID);
+        boolean stand = marketBefore > hm.tick() && mid0.ask > marketBefore && x0.ask > marketBefore;
+        for (int i = 0; i < MUST.length; i++) {
+            Cohort o = at(b, before, over(i)), u = at(b, before, under(i));
+            stand &= o.ask > mid0.ask && o.ask > marketBefore && u.ask < marketBefore && o.age == 1 && u.age == 3;
+        }
+        double schedule = 0;                                                // what the rows' own step down would take off the cohorts: a point each
+        for (Cohort c : before) schedule += c.homes * (c.ask - hm.askAt(hm.stepOf(c.ask) - 1));
+        double cash0 = em.getSectorCash(re), savings0 = HomeMarketCheck.citySavings(b.g), mortgages0 = b.g.getBank().getHomeMortgageBook(), value0 = hm.cohortValue();
+        hm.month(b.g);
+        double market = hm.gridFloor(hm.quote(b.key));
+        List<Cohort> after = hm.cohorts();
+        System.out.printf("   the market 30%% down: point %d (%.9g); over it before the month: the estate's row %.9g, the second estate's %.9g, the exit's %.9g; under: the estate's %.9g%n",
+                hm.stepOf(market), market, at(b, before, over(0)).ask, mid0.ask, x0.ask, at(b, before, under(0)).ask);
+        check("fixture: the quote is held through the month, 30% down, and the rows stand where the book put them: each kind's over the market and "
+                + "the second estate's between, each kind's under it, the exit's over it", stand && bits(market, marketBefore) && bits(hm.quote(b.key), FALLS_TO * top));
+        double sold = 0;
+        for (int s = 0; s < 6; s++) sold += hm.closedHomes(s);
+        check("fixture: the month took in no homes and sold none, no row came or went", hm.flow(HomeMarket.COHORT_VALUE_IN) == 0 && hm.flow(HomeMarket.COHORT_HOMES_IN) == 0
+                && sold == 0 && after.size() == before.size());
+        for (int i = 0; i < MUST.length; i++) {
+            Cohort o0 = at(b, before, over(i)), o1 = at(b, after, over(i)), u0 = at(b, before, under(i)), u1 = at(b, after, under(i));
+            check(String.format("%s: the row over the market asks exactly its point, to the bit (%.9g, was %.9g), its homes kept", MUST[i], o1 == null ? 0 : o1.ask, o0.ask),
+                    o1 != null && bits(o1.ask, market) && bits(o1.homes, o0.homes));
+            check(String.format("...and the row under it stepped one point down, to the bit, not cut (%.9g, was %.9g)", u1 == null ? 0 : u1.ask, u0.ask),
+                    u1 != null && bits(u1.ask, hm.askAt(hm.stepOf(u0.ask) - 1)) && u1.ask < market && bits(u1.homes, u0.homes));
+        }
+        Cohort mid1 = at(b, after, MID);
+        check("the second estate's row, over the market too, asks its point: " + String.format("%.9g", mid1 == null ? 0 : mid1.ask), mid1 != null && bits(mid1.ask, market));
+        Cohort e1 = at(b, after, over(0)), eUnder = at(b, after, under(0));
+        check("the cut lands on the market's point, never another row's ask: not the second estate's row before the month (" + String.format("%.9g", mid0.ask)
+                + "), its schedule (" + String.format("%.9g", hm.askAt(hm.stepOf(mid0.ask) - 1)) + "), nor the estate's row under the market", e1 != null && mid1 != null
+                && bits(e1.ask, market) && !bits(e1.ask, mid0.ask) && !bits(e1.ask, hm.askAt(hm.stepOf(mid0.ask) - 1)) && eUnder != null && !bits(e1.ask, eUnder.ask));
+        check("no row's ask rose: in every seller's rows the homes asking any price are no more than before", noRise(before, after));
+        HomeMarket.Exit x1 = exitOf(b);
+        check(String.format("an exit over the market keeps its own schedule, one point down and not cut (%.9g, was %.9g; the market %.9g)", x1 == null ? 0 : x1.ask, x0.ask, market),
+                x1 != null && bits(x1.ask, hm.askAt(hm.stepOf(x0.ask) - 1)) && x1.ask > market && x1.age == x0.age + 1 && bits(x1.homes, x0.homes));
+        double fall = value0 - hm.cohortValue(), booked = hm.flow(HomeMarket.MARKDOWN_COHORTS);
+        close("the asked value's fall is the month's markdown flow, the cut booked as markdown", fall, booked, 1e-9);
+        check(String.format("...and the cut is in it: more than the rows' own step down would take off (%.6g, the schedule's %.6g)", booked, schedule), booked > schedule * (1 + 1e-9));
+        check("no money moved: Real Estate's cash, the households' savings and the bank's home mortgages are what they were", em.getSectorCash(re) == cash0
+                && HomeMarketCheck.citySavings(b.g) == savings0 && b.g.getBank().getHomeMortgageBook() == mortgages0);
+    }
+
+    /**
+     * One seller of the sellers who must, an estate, taking in a tenth of a home every month for 24 months while the held quote falls 4% a month,
+     * faster than the markdown (1%): each month's homes enter at the quote's point and the older rows, over it, are cut to it, so the rows meet and
+     * the seller holds a few; nobody buys. On main each row kept its own schedule over the market while the fresh homes entered under it, a row a
+     * month: 24 at the end, and the checks of at most JOIN_STEPS + 1 rows and of every row at or under the market FAIL.
+     */
+    static void fallingMarket() {
+        Book b = book("wrs1-falling-market", false, 1);
+        if (b == null) return;
+        HomeMarket hm = b.hm;
+        double top = hm.askAt(b.n0), each = .1, fall = .04, sold = 0, bought = 0;
+        int months = 24;
+        for (int m = 0; m < months; m++) {
+            double q = top * Math.pow(1 - fall, m);
+            quote(b, q);
+            takeIn(b, Row.plain(Kind.ESTATE, m, 0, each), q);
+            hm.month(b.g);
+            for (int s = 0; s < 6; s++) sold += hm.closedHomes(s);
+            bought += hm.flow(HomeMarket.BOUGHT_HOMES);
+        }
+        List<Cohort> rows = hm.cohorts();
+        double market = hm.gridFloor(hm.quote(b.key)), homes = total(rows);
+        boolean atOrUnder = true, estates = true;
+        for (Cohort c : rows) { atOrUnder &= c.ask <= market; estates &= c.kind == Kind.ESTATE; }
+        System.out.printf("   %d rows after %d months of %.1f homes a month into a market falling %.0f%% a month (main's expectation: %d, a row a month); the market %.9g, the dearest row %.9g; homes in %.4f, in the rows %.4f%n",
+                rows.size(), months, each, 100 * fall, months, market, rows.isEmpty() ? 0 : Collections.max(rows, (x, y) -> Double.compare(x.ask, y.ask)).ask, each * months, homes);
+        check("fixture: the quote falls faster than the markdown (" + 100 * fall + "% against " + 100 * HomeMarket.MARKDOWN + "% a month), to over the tick, and nobody bought or sold",
+                fall > HomeMarket.MARKDOWN && market > hm.tick() && bought == 0 && sold == 0 && estates);
+        check("the seller's rows at the end are at most JOIN_STEPS + 1 (" + (HomeMarket.JOIN_STEPS + 1) + "): " + rows.size() + " (main's: " + months + ")", !rows.isEmpty()
+                && rows.size() <= HomeMarket.JOIN_STEPS + 1);
+        check("...every row at or under the market's point", atOrUnder);
+        close("...and its homes all there: the homes it took in are the homes in its rows", homes, each * months, 1e-9);
+    }
+
+    /**
+     * A staged book cut by a quote 30% down, held; then the quote raised 20% a month for six months, held, the market going far over every row
+     * (a lift of the rows to the market would show). Every month no ask rises (each row's ask is the month before's, a point down: the schedule from
+     * the cut point), no row comes or goes, and a row's months listed run on through the cut and after, as a listing's days on market do.
+     */
+    static void downOnly() {
+        Book b = staged("wrs1-down-only");
+        if (b == null) return;
+        HomeMarket hm = b.hm;
+        double top = hm.askAt(b.n0);
+        List<Cohort> staged = hm.cohorts();
+        quote(b, FALLS_TO * top);
+        hm.month(b.g);                                                      // the cut
+        double market = hm.gridFloor(hm.quote(b.key));
+        int at = hm.stepOf(market);
+        List<Cohort> cut = hm.cohorts();
+        boolean atMarket = true, ages = true;
+        for (int i = 0; i < MUST.length; i++) {
+            Cohort o0 = at(b, staged, over(i)), o1 = at(b, cut, over(i));
+            atMarket &= o0 != null && o1 != null && bits(o1.ask, market);
+            ages &= o0 != null && o1 != null && o1.age == o0.age + 1;
+        }
+        check("fixture: the rows over the market were cut to its point, as section 7 shows (" + String.format("%.9g", market) + ", point " + at + ")", atMarket && cut.size() == staged.size());
+        check("a cut row's months listed run on: each is one more than before the cut (" + at(b, cut, over(0)).age + ", was " + at(b, staged, over(0)).age + ")", ages);
+        List<Cohort> prev = cut;
+        HomeMarket.Exit xPrev = exitOf(b);
+        boolean never = true, steps = true, runOn = true, exits = true, same = true;
+        double q = hm.quote(b.key), dearest = 0;
+        for (int k = 1; k <= 6; k++) {
+            q *= 1.2;
+            quote(b, q);
+            hm.month(b.g);
+            List<Cohort> now = hm.cohorts();
+            same &= now.size() == prev.size() && hm.flow(HomeMarket.COHORT_VALUE_IN) == 0;
+            never &= noRise(prev, now);
+            for (Cohort c : prev) {
+                Cohort n = row(now, c.kind, c.cell, c.insured);
+                steps &= n != null && bits(n.ask, hm.askAt(hm.stepOf(c.ask) - 1));
+                runOn &= n != null && n.age == c.age + 1;
+            }
+            HomeMarket.Exit x = exitOf(b);
+            exits &= x != null && bits(x.ask, hm.askAt(hm.stepOf(xPrev.ask) - 1)) && x.age == xPrev.age + 1;
+            for (Cohort c : prev) dearest = Math.max(dearest, c.ask);
+            prev = now;
+            xPrev = x;
+        }
+        double marketEnd = hm.gridFloor(hm.quote(b.key));
+        boolean fromCut = true;
+        for (int i = 0; i < MUST.length; i++) {
+            Cohort c = at(b, prev, over(i));
+            fromCut &= c != null && bits(c.ask, hm.askAt(at - 6)) && c.age == at(b, staged, over(i)).age + 7;
+        }
+        System.out.printf("   the market from %.9g (point %d) to %.9g in six months of 20%%; the cut rows asked %.9g at the end (point %d), the dearest row of any month %.9g%n",
+                market, at, marketEnd, at(b, prev, over(0)).ask, at - 6, dearest);
+        check("fixture: the market rose far over every row's ask: " + String.format("%.9g against the dearest %.9g", marketEnd, dearest), marketEnd > 2 * dearest && same);
+        check("no row's ask rose in any month of the six: in every seller's rows the homes asking any price are no more than the month before's", never);
+        check("...each row's ask is the month before's, one point down, to the bit: the schedule from the cut point", steps);
+        check("...the cut rows ask the point " + at + " less six, and their months listed counted on through the cut and the six months", fromCut);
+        check("...every row's months listed ran on a month a month", runOn);
+        check("...an exit's too, its own schedule, never lifted", exits);
     }
 }

@@ -511,6 +511,16 @@ public final class HomeMarket {
         markdown = m;
     }
 
+    /**
+     * WRS1: whether the classes' quotes are held where a harness set them, through the month (strikeTrades() leaves them; the game never
+     * holds them; not saved). A fixture that sets a quote means the market the month's markdown cuts a row of the sellers who must to
+     * (markAsksDown()); unheld, the quote leans toward the lender's value within the month, and a quote set over it is not the market.
+     */
+    private boolean quotesHeld;
+
+    /** Holds the classes' quotes through each month, or lets them lean again (a harness's case). */
+    void holdQuotes(boolean on) { quotesHeld = on; }
+
     /* ===================== the reads ===================== */
 
     /** RES5: Real Estate's exits as they stand, copies. */
@@ -1186,7 +1196,7 @@ public final class HomeMarket {
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
             // RES5: fresh homes ask the class's quote read down to the ask grid, never under the tick (REV-RES5 4), and join a row of their
             // seller at that point or at most JOIN_STEPS under it (entering()), never one over it: no fresh homes lift a marked-down row's ask
-            // (REV-RES5 3), and each home's ask stays within JOIN_STEPS + 1 steps of its own schedule (the delta looks on 1553f908f and 80cfab01a).
+            // (REV-RES5 3), and each home's ask stays within JOIN_STEPS + 1 steps of its own schedule (the delta looks on 1553f908f and 80cfab01a), or the market's point once that falls under it (WRS1, markAsksDown()).
             double struckAt = struck(new Key(f.key().recipe(), f.key().dwelling()));
             double fresh = !(struckAt > 0) ? 0 : entering(struckAt, a -> cohorts.containsKey(
                 new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), a)));
@@ -1280,8 +1290,16 @@ public final class HomeMarket {
     /**
      * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
      * (an ask at it stays there: the home is held, never given away), and what that took off the asks is the month's markdown flow, kept
-     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again. A row's ask
-     * moves nowhere else: the quote, inflation and other sellers' homes neither lift it nor cut it.
+     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again.
+     * WRS1: a row of the sellers who must never asks over the market: when the class's quote has fallen under its ask, the row is cut to the
+     * quote's point of the grid, where the seller's fresh homes enter (struck()) and so its row there, booked as markdown with the step.
+     * Down only: a rising quote lifts no ask, and an ask under the market keeps its own schedule; Real Estate's exits keep theirs. A row's
+     * ask moves nowhere else: inflation and other sellers' homes neither lift it nor cut it. WHY (WRS1, KeptCheck's city on the laptop): in
+     * a falling market each row stayed on its own schedule over the market, unsold, while each month's fresh homes entered under it as a
+     * row of their own: main held 50,750 rows at month 1,229 at a median 2.0 times the quote, a twin 143,837 at month 1,129 at 11.8
+     * times, months and years listed, and the month cost what the city's age had piled up, not its size. A seller who must sell does not
+     * hold out over the market: a foreclosed home is listed at its broker's price opinion and cut while it does not sell, an estate at
+     * its appraisal.
      */
     void markAsksDown() {
         double cut = 1 - markdown;
@@ -1291,6 +1309,8 @@ public final class HomeMarket {
                 if (c.ask > tick) {
                     double was = c.ask;
                     c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
+                    double market = struck(c.key());
+                    if (market > 0 && c.ask > market) c.ask = market;        // WRS1: ...and never over the market's point
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
                 }
             }
@@ -1392,7 +1412,7 @@ public final class HomeMarket {
      * What homes coming in at a point of the grid `at` ask: the dearest point at or under it, at most JOIN_STEPS steps down, at which a row
      * of their seller and class already asks (`has`), so they join that row; else `at`, a row of their own. A home's ask is then its own
      * schedule (the quote it came in at, less the markdown for each month listed) less under a step of rounding and at most JOIN_STEPS
-     * steps, fixed at intake: rows meet only on a point, so nothing later cuts it again. WHY (the delta look on 80cfab01a): without it a
+     * steps, fixed at intake: rows meet only on a point, so no meeting cuts it again (a market fallen under it does: markAsksDown(), WRS1). WHY (the delta look on 80cfab01a): without it a
      * seller's rows were as many as its months of homes unsold, 55,353 in SaveFileCheck's city of 154 months, past its heap.
      */
     private double entering(double at, java.util.function.DoublePredicate has) {
@@ -2975,7 +2995,7 @@ public final class HomeMarket {
             Info i = m.infos.get(r.key());
             if (h != null && h.owned(Owner.REAL_ESTATE) > 0) r.empty += (h.vacant(Owner.REAL_ESTATE) / h.owned(Owner.REAL_ESTATE) - r.empty) / VACANCY_LAG;
             double x = pressure(r.wanted, r.offered, h != null ? h.homes : 0);
-            r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
+            if (!quotesHeld) r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
             r.monthHomes = 0; r.monthValue = 0;
         }
     }
