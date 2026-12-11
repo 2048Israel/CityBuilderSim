@@ -42,7 +42,7 @@ import java.util.Map;
  *      is true, a hold for the money or the ground only where no building in
  *      the advice's ranking could be paid for one of (0.7.101); it builds
  *      nothing it may not order - its remit, or a sea terminal its own port
- *      measure ordered (FR3) - and buys ground (0.7.77; none until then)
+ *      measure ordered and its cargo pays back (FR3) - and buys ground (0.7.77; none until then)
  *      only for its own orders - each short of ground when it was weighed,
  *      placed, of a building it may order - bare ground only, the city's
  *      ground grown in a pass by exactly what they bought; it never borrows
@@ -411,6 +411,8 @@ public class AutoBuildCheck {
     /** What a pass found, measure by measure, over the run. */
     static int passes, kept, atTarget, works, held, nothing, unexplained, borrowingPasses, ordered;
     static int outsideRemit, underReserve, overLimit, falseHolds;
+    /** Buildings outside the remit that did not rise, read after the passes that ordered something, and those mayBuild() took; the port orders, and those that do not pay back (WRS1). */
+    static int outsideRead, outsideTaken, orderingPasses, portOrders, portUnpaid;
     /** Orders of a building the payback holds (0.7.104), and those not paid back at their count as the pass weighed it. */
     static int paybackOrders, unpaid;
     /** Orders placed past the advice's first card, which the money or the ground could not pay for one of, or (0.7.104) which would not pay back - the budget would not run until then (0.7.101). */
@@ -445,17 +447,10 @@ public class AutoBuildCheck {
         // WN3: the decades' town, its twin and its copies play on the goods' literals.
         g.playOnLiterals();
         AutoBuilder ab = g.getAutoBuilder();
-        // WRS1: terminals in the catalogue, buildings outside the remit counted as the pass's own, and steps, before its first pass.
-        int[] unordered = new int[3];
         g.autoBuildProbeForTest = passReader(g);
         try {
             quietly(() -> {
                 g.run();
-                for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
-                    if (Ports.isPort(t)) unordered[0]++;
-                    if (!AutoBuilder.inRemit(t) && mayBuild(ab, t)) unordered[1]++;
-                }
-                unordered[2] = ab.steps().size();
                 // XR1 (2026-10-21): this harness measures the auto-builder, not the currency. Under THE FLOAT the
                 // decades' D$ is at 4.2 by month 600 and jumps 19% in month 609 (cash -$159,614k, the hot money
                 // stopped), and the city placed no order in the 36 months after section 4's save, so the fixture
@@ -564,9 +559,11 @@ public class AutoBuildCheck {
                 "");
         assertTrue("it builds nothing it may not order: its remit, or a sea terminal its own port measure ordered (" + outsideRemit
                 + " other buildings rose in a pass)", outsideRemit == 0);
-        assertTrue("...and with no port measure's order, before its first pass, none of the " + unordered[0] + " sea terminals nor any"
-                + " other building outside its remit counts as its own (" + unordered[1] + " did)",
-                unordered[0] > 0 && unordered[2] == 0 && unordered[1] == 0);
+        assertTrue(String.format("...and a building outside its remit that did not rise in a pass is never taken for its own: %d sea"
+                + " terminals and others read after %d passes that ordered something (%d taken)", outsideRead, orderingPasses, outsideTaken),
+                outsideRead > 0 && orderingPasses > 0 && outsideTaken == 0);
+        assertTrue(String.format("...and every sea terminal it ordered pays back, at the count placed, on the cargo of its kind no other"
+                + " berth takes: %d orders (%d not)", portOrders, portUnpaid), portUnpaid == 0);
         out.printf("    (ground bought: %d orders in %d passes, %s for %s)%n", landOrders, landPasses,
                 LandManager.areaWords(landSqFt), DecisionLog.money(landCost));
         boolean boughtGround = Observation.reached("fixture: it bought ground for its orders",
@@ -626,17 +623,39 @@ public class AutoBuildCheck {
     }
 
     /**
-     * Whether a building that rose in this pass is one it may build: a remit building, or a sea terminal that a step of
-     * this pass ordered for the port measure it serves. WHY (WRS1, 2026-12-11): the two checks read inRemit() alone, but
-     * the pass orders by orderable() since FR3, a berth on its own payback, and FR4 named the terminals out of inRemit().
-     * The decades' city traded too little for a berth until WRS1's path reached 108,787 t of general cargo a month.
+     * Whether `rose` more of a building in this pass are ones it may build: a remit building, or a sea terminal that the
+     * pass's steps ordered at least as many of, for the port measure it serves. WHY (WRS1, 2026-12-11): the two checks
+     * read inRemit() alone, but since FR3 the pass orders by orderable(), a terminal on its payback, and no terminal was
+     * ever in the remit. The decades' city traded too little for one until WRS1's path reached 108,787 t of general
+     * cargo a month. That the terminal was worth ordering is paysItsWay()'s.
      */
-    static boolean mayBuild(AutoBuilder ab, BuildingsTemplate t) {
+    static boolean mayBuild(AutoBuilder ab, BuildingsTemplate t, long rose) {
         if (AutoBuilder.inRemit(t)) return true;
         if (!AutoBuilder.orderable(t)) return false;
+        long placed = 0;
         for (AutoBuilder.Step s : ab.steps()) {
             if (s.outcome() == AutoBuilder.Outcome.ORDERED && s.measure().kind() == BuildAdvice.Kind.PORT
-                    && s.measure().serves(t) && t.getName().equals(s.building())) return true;
+                    && s.measure().serves(t) && t.getName().equals(s.building())) placed += s.ordered();
+        }
+        return placed > 0 && rose <= placed;
+    }
+
+    /**
+     * Whether n of a terminal, on site by this pass's order, pay back on their kind's tonnes no other berth takes
+     * (Ports.payingCount()); or, one of them, under SL1's rule: those tonnes pay back a smaller terminal of the kind and
+     * the kind's whole sea trade pays back this one (Ports.orderCount()).
+     */
+    static boolean paysItsWay(Game g, BuildingsTemplate t, long n) {
+        BuildingManager bm = g.getBuildingManager();
+        double[] others = Ports.berthsOnSite(bm);
+        others[t.berthCargo().ordinal()] -= n * Ports.berthMonth(t);
+        double left = g.getPorts().uncovered(t.berthCargo(), Ports.berths(bm), others);
+        double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
+        if (Ports.payingCount(left, Ports.berthMonth(t), dial) >= n) return true;
+        if (n != 1 || !Ports.berthPaysBack(g.getPorts().carriable(t.berthCargo()), Ports.berthMonth(t), dial)) return false;
+        for (BuildingsTemplate o : bm.getKnownTemplates()) {
+            if (Ports.isPort(o) && o.berthCargo() == t.berthCargo() && Ports.berthMonth(o) < Ports.berthMonth(t)
+                    && Ports.berthPaysBack(left, Ports.berthMonth(o), dial)) return true;
         }
         return false;
     }
@@ -645,9 +664,17 @@ public class AutoBuildCheck {
     static void look(Game g, AutoBuilder ab, long[] before, double[] snap) {
         passes++;
         long[] now = standingAndOnSite(g);
+        boolean anyOrder = ab.steps().stream().anyMatch(s -> s.outcome() == AutoBuilder.Outcome.ORDERED);
+        if (anyOrder) orderingPasses++;
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
             int id = t.getId();
-            if (id < before.length && now[id] > before[id] && !mayBuild(ab, t)) outsideRemit++;
+            if (id >= before.length) continue;
+            if (now[id] > before[id]) {
+                if (!mayBuild(ab, t, now[id] - before[id])) outsideRemit++;
+            } else if (anyOrder && !AutoBuilder.inRemit(t)) {
+                outsideRead++;
+                if (mayBuild(ab, t, 1)) outsideTaken++;
+            }
         }
         // The ground it bought: each for an order of its own, short of ground when weighed; bare; the city's ground grown by exactly it.
         double grew = g.getLandManager().getOwnedSqFt() - snap[0], boughtSq = 0;
@@ -660,7 +687,7 @@ public class AutoBuildCheck {
             landSqFt += s.landSqFt();
             landCost += s.landCost();
             BuildingsTemplate t = g.getBuildingManager().getTemplateByName(s.building());
-            if (s.outcome() != AutoBuilder.Outcome.ORDERED || t == null || !mayBuild(ab, t) || !(s.landShort() > 0)
+            if (s.outcome() != AutoBuilder.Outcome.ORDERED || t == null || !mayBuild(ab, t, s.ordered()) || !(s.landShort() > 0)
                     || s.landSqFt() < s.landShort()) landNotItsOwn++;
             for (LandParcel p : s.land()) if (!LandMarket.bareGround(p)) oreBought++;
         }
@@ -675,6 +702,10 @@ public class AutoBuildCheck {
                 ordered++;
                 builtBy.merge(s.measure().label(), s.ordered(), Long::sum);
                 BuildingsTemplate t = g.getBuildingManager().getTemplateByName(s.building());
+                if (Ports.isPort(t)) {
+                    portOrders++;
+                    if (!paysItsWay(g, t, s.ordered())) portUnpaid++;
+                }
                 // A building the payback holds (0.7.104): paid back at the count placed, as weighed - its running that
                 // count's, read again after the pass (the month's wages and prices stand; what it ordered is on site).
                 if (t != null && AutoBuilder.paysBackFirst(s.measure(), t)) {

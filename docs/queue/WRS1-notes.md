@@ -291,13 +291,28 @@ passed (all checks, exit 0).
   108,787 t a month, 0.653 of the terminal's 166,667 against the 0.60 it needs (`Ports.WORTH_A_BERTH`); it
   jumped from month 495, when a Pulp Mill and a Fabrication Works opened. Main's city peaks at 0.176 and never
   orders one. The trees' first 11 orders are the same and they part by month 135. So it is the path, not the
-  change: HomeMarket reads no port. The fault is main's harness's: the pass orders by `orderable()` since FR3
-  (a terminal on its payback), FR4 named the terminals out of `inRemit()`, and the two checks still read
-  `inRemit()`. Mended here, by the rule the pass keeps: `mayBuild()` takes a remit building, or a terminal that a
-  step of the same pass ordered for the port measure it serves; a new line asserts that before the first pass
-  none of the 5 terminals, nor anything else outside the remit, passes. `./batch-check.sh --here AutoBuildCheck
-  StaleCheck`: exit 0. Not touched: `inRemit()` in the harness's truth test of a hold and in `theWalk()`,
-  so a port's hold is taken as true unread (neither is red).
+  change: HomeMarket reads no port. The fault is main's harness's, and FR3's alone: the pass orders by
+  `orderable()` since FR3 (a terminal on its payback), but no terminal was ever in `inRemit()` (Industry's until
+  FR4, which the city does not build; out by name since), and the two checks read `inRemit()` alone.
+- **The mend, with REV-WRS1 r3's findings** (r3: SHIP at 4d3e042e5, one P2, two P3). `mayBuild()` takes a remit
+  building, or a terminal the same pass's steps ordered at least as many of for the port measure it serves.
+  The old check failed every terminal, so the new one must not take the pass's word for it (P2): each ordered
+  terminal is asserted to pay back at its count on its kind's tonnes no other berth takes (`paysItsWay()`,
+  `Ports.payingCount()` with the order's own berths left out). One case is added to the review's formula, SL1's:
+  `Ports.orderCount()` is at least one, so a Bulk Terminal may be ordered where only the smaller Bulk Berths pay
+  back on the uncovered tonnes and the kind's whole trade pays back the terminal; `payingCount()` is 0 there and
+  the order is right. General cargo has one terminal, so this city's order is held to the formula as written.
+  Every pass that ordered something also asserts that nothing outside the remit that did not rise is taken:
+  7,249 readings after 58 passes here, 6,125 after 49 on main's path (13,512 people, 0 port orders, green). It
+  replaces 4d3e042e5's line read once before the first pass, which the second mutant below would have passed.
+  - Mutants, each run once on the laptop on this city (`target/wrs1/mut*`): `mayBuild()` returning `orderable(t)`,
+    red (289 taken: 5 terminals by 58 passes, less the one ordered); taking any ORDERED step, with no kind, cargo
+    or name test, red (289); the payback asked for one more than the tonnes carry, red (1 of 1 not); the order's
+    own berth counted among the others, red (1 of 1 not).
+  - `./batch-check.sh --here AutoBuildCheck StaleCheck`: exit 0.
+  - Left as main's, neither red: `noneOtherPays()` still reads `inRemit()`, so a port's hold skips the ranking
+    walk and is taken as true (0 holds in this run); so does `theWalk()`. A terminal ordered to link an island
+    goes to `linkSteps()`, not `steps()`, so it would fail here, as on main.
 
 ## 5. The calls
 
