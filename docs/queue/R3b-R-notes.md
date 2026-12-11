@@ -1072,6 +1072,16 @@ existing stored Sankey inputs before generic metadata, to establish the
 missing paint state. No assertion, tolerance or model action is changed,
 and no renderer, antialiasing or fixture exemption is inferred meanwhile.
 
+Root reviewed and authorised the priority capture on 2026-12-11. It retains
+the exact original observed hooks and native actions, raw-array admission,
+hashing, writer and join protocol. Separate SVG, ancestor/clip and stored
+input quotas precede the generic metadata, with a maximum 2621952
+characters per side. Actual metadata bytes remain charged to the original
+64 MiB per-pair and 96 MiB outstanding gates. Additional FX reads and
+transient memory remain inside the native timing and heap laws. The fresh
+isolated compilation and one full named diagnostic use a separate label;
+the first run's source, classes and evidence remain preserved.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
