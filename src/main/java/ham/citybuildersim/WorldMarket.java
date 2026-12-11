@@ -1391,6 +1391,7 @@ public final class WorldMarket {
         final double[] previousEvaluated = positiveCarve ? new double[mk] : null;
         boolean havePreviousEvaluated = false;
         NativeRepair repair = null;
+        boolean persistentRepair = false;
         final double[] before = physicalCarve ? new double[t.n] : null, removed = physicalCarve ? new double[t.n] : null,
                 received = physicalCarve ? new double[t.n] : null;
         final double fHigh = Math.log1p(tol), fLow = Math.log1p(-tol);
@@ -1475,6 +1476,7 @@ public final class WorldMarket {
                         work.accel.reset();
                         lastWorst = Double.POSITIVE_INFINITY;
                         havePreviousEvaluated = false;
+                        persistentRepair = true;
                         GUARDS.incrementAndGet();
                         pass++;
                         continue; // The original loop alone certifies convergence and fills every Work field.
@@ -1488,6 +1490,19 @@ public final class WorldMarket {
                 GUARDS.incrementAndGet();
                 pass++;
                 continue;
+            }
+            if (persistentRepair) {
+                System.arraycopy(x, 0, previousEvaluated, 0, mk);
+                double[] next = repair.step(carve, previousEvaluated);
+                if (next != null) {
+                    System.arraycopy(next, 0, x, 0, mk);
+                    work.have = false;
+                    work.accel.reset();
+                    lastWorst = Double.POSITIVE_INFINITY;
+                    havePreviousEvaluated = false;
+                    pass++;
+                    continue; // The original loop still certifies every native field and convergence.
+                }
             }
             if (work.good == null || work.good.length < dim) work.good = new double[dim];
             System.arraycopy(g, 0, work.good, 0, dim);
