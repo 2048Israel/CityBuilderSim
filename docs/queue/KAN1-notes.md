@@ -1636,6 +1636,29 @@ Arm 82 has both native compiler exits zero, driver 29320 birth
 134414583926305666 and model 32864 birth 134414583974913893. It remains
 the sole own model; its active log and pairs were not read for this proof.
 No result or production promotion is claimed yet.
+### JavaFX getter side effects, checked against matching primary source
+
+Helper 84 verifies local JavaFX 21+31 (build 31), separately from Oracle
+JDK 21.0.4. In that tagged source, bounds getters validate and cache
+geometry, and coordinate conversion updates cached transforms.
+[Group's bounds implementation](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/javafx/scene/Group.java#L175-L178)
+also calls layout. [Parent's layout implementation](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/javafx/scene/Parent.java#L1197-L1205)
+explicitly handles reentrant Group bounds/transform queries during layout.
+Root independently checks both primary files. Thus these geometry reads
+can do work beyond returning an already-computed number.
+
+[SVGPath geometry](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/javafx/scene/shape/SVGPath.java#L187-L217)
+can create/cache a CPU path later copied during dirty peer synchronization.
+The base Parent child-list getter only returns its existing read-only view;
+it does not itself request layout. These are supported source paths,
+not measurements of which path ran in Household. No SVG cache, resource,
+antialiasing or lifetime malfunction is inferred, and no dependency upgrade
+is proposed. The arm 82 intervention remains the single running test.
+
+Evidence: helper `target/KAN1-geometry-primary84`, 15 pinned official source
+receipts, index SHA-256
+`159b76c9b6cb9d1d24389136e7bd5adf88173ef51569a613053e3d29a4a134a0`.
+No active artifact, source, process or controller was changed for this audit.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
