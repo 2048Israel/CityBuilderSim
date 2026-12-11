@@ -29,6 +29,21 @@ arms. The precise inner SVG geometry, property or renderer mechanism is
 not yet established; no GPU, cache, antialiasing or disposal explanation
 has been inferred from the picture alone.
 
+KeptCheck's Sectors > The chain picture is a second fixture in this
+member's area. Full pristine-main A and main B with only final KeptBench
+substituted both fail the original picture law, with equal signatures.
+All four corresponding saved images and W/H/ARGB arrays are byte-identical
+across arms: m6045 differs at 1307 pixels (maximum RGBA 99/99/99/0),
+m6058 at 1198 (77/76/71/0). Both pass the existing pixel-count allowance
+and fail its channel limit. All differing pixels are accounted for in
+18 and 17 disjoint sector/GLOBE pictogram regions respectively. The
+third shot is raw-equal within each arm; no saved cross-arm claim is made
+for it. Preserve the original three shots and both shade criteria.
+The original 950 run printed matching counts and rectangles, but retained
+no raw arrays. Its extra Household failures are not assigned to KPI1.
+Evidence: helper `target/KAN1-Sectors-AB69`, index SHA-256
+`bb340a88fd04dcdef1e1a3c36e7409c34a17984b92fd580de5bddaeb92a1e140`.
+
 ## 2. Government's monthly-flow edge
 
 The original full main KeptCheck's Government Overview picture assertion

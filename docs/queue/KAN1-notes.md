@@ -1346,6 +1346,34 @@ patch at line 1701, then reviews both actual diff hunks. The comparison
 and tolerances remain unchanged. A fresh fast compile precedes any
 candidate retry; the failed checkout and its build log remain preserved.
 
+### Further scope and lifecycle evidence
+
+Helper 69 establishes Sectors' existing chain-picture failure separately
+from Household: pristine A and benchmark-only B have byte-identical full
+saved images and ARGB arrays in all four corresponding captures. At
+m6045 their 1307 pixels pass the count limit but exceed 64 in 11/5/4
+RGB channels; at m6058 their 1198 pixels exceed it in 9/4/3. Signatures
+and deliberate spoil/mend controls pass. The differing pixels belong to
+18/17 disjoint sector/GLOBE graphics regions. This fits KPI1's pictogram
+member; the primitive paint mechanism remains unproved. Index:
+`target/KAN1-Sectors-AB69`, SHA-256
+`bb340a88fd04dcdef1e1a3c36e7409c34a17984b92fd580de5bddaeb92a1e140`.
+No Household waiver follows from that evidence.
+
+Helper 70 finds no explicit disposal guarantee at the older Government
+and foot-proof returns, on main or candidate. A subsequent Places.of or
+non-kept show calls letGo; a dropped bench reference does not. A pending
+hold in a relocated Scene is source-possible without a relevant callback,
+but no retained hold or Household cause was measured. The new seven
+lifecycle fixtures explicitly remove their listeners; a full pulse removes
+only its temporary framework registration, preserving pre-existing ones.
+Their seven passing assertions prove those local cases, not global state
+after all later fixtures. No speculative cleanup change is made. Evidence:
+helper `target/KAN1-lifecycle70`, index SHA-256
+`8c4935242932f596586a64b545038db648e78a5516a31a99e89a89b570a43fcd`.
+
+The corrected 49704236e source then passes literal `./batch-check.sh --fast`: compile 100 seconds, maps regenerated, Stale zero firm / 258 soft, batch exit zero. Native Bash 23812 (birth 134414360217706541) and Maven 5748 are absent at completion. The per-JVM 80% guard and pinned native 21.0.4 route are retained in `target/KAN1-fast-49704236e`; admission was 53.8805%. No model JVM ran in this fast check.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

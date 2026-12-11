@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,942 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,941 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -26478,7 +26478,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2543 26e. ...joined to the plan's streets: one join listed, no longer than RAMP_JOIN_REACH, and from the ramp the streets run on past it to the grid
   - L2546 26f. ...where the same plan not given it, as before RR1, leaves the ramp with no street beneath and lists no join
 
-## KeptCheck.java - 799 labelled assertions
+## KeptCheck.java - 798 labelled assertions
 
 > The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each
 > month's redraw run over last month's nodes ends exactly where a page built new would, and costs
@@ -26563,7 +26563,6 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1256 a count-up running when a month lands past COUNT_UP_TOP is stopped, and the figure is the month's
   - L1617 each month's redraw keeps the page it drew (the same top nodes,
   - L1699 the kept page's signature equals the new page's at every month (
-  - L1701 the kept page and the new page are the same picture at
   - L1722 one figure made wrong on the kept page (\"
   - L1724 ...and its picture
   - L1725 ...and the next kept draw sets it right again
