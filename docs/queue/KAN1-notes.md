@@ -1082,6 +1082,51 @@ entry points. The benchmark-only B arm and both Sankey ARGB arms remain
 unrun. They retain the original thresholds; they cannot count as pristine
 main or as gate acceptance.
 
+Root reconciles the observer administratively at 21:40. A fresh exact-PID
+CIM snapshot finds none of its seven captured JVMs or its root Bash alive.
+The helper independently confirms model, driver and shell absence with
+CIM and GetProcessById. AllChecks's retained native exit and its original
+child-wait/exitValue recording establish the real Sankey result as 1;
+the missing model native exit timestamp remains unknown. Root copies
+checks, run and controller output to
+`target/KAN1-main-Sankey-reconciled-result`, then ends only controller
+20396 after verifying its native birth. Its outer session closes -1,
+an administrative observer termination rather than a test exit. No model
+or shell is killed and no complete native-exit seal is claimed. There is
+no evidence to attribute this observer fault to a cache or MSYS.
+
+With those own processes gone, the reviewed diagnostic main Sankey arm
+starts at 21:40:46, 47.2306% committed memory, controller 42000 with native
+birth 134414268463228137. It retains the already compared arrays and
+flushes them after the original assertions; no new render or tolerance
+is introduced. Turn 61 prepares the unchanged final candidate's full
+native Money control without starting a JVM.
+
+The main Sankey diagnostic completes: each original refund transition
+(remove, re-add, remove) has 257 unequal pixels at 558,136..1036,145 in
+1456 by 450 images. The four graphics remain attached, none detached,
+and condition, same-pane and signatures pass at every transition. The
+original exact-pixel aggregate fails. These narrow-band observations
+do not yet identify an owner or rendering cause.
+
+Its controller exits naturally, recording batch 4, model 12940 exit 1
+and driver 37904 exit 1. All seven unique captured JVM generations have
+matching native exit receipts. The sole controller uncertainty is a
+later duplicate capture attempt for the already retained, exited driver;
+root checks its matching generation and terminal receipt rather than
+rerunning the test. This is distinct from the earlier missing native
+model exit. Evidence and the explicit reconciliation are archived at
+`target/KAN1-Sankey-ARGB-main-result`.
+
+The 950 diagnostic arm starts separately at 21:45:52 with 48.6595%
+committed memory, controller 8096, native birth 134414271527059709. Its
+exact two-file diagnostic patch and all original assertions are retained.
+The prepared Money repeat uses pristine 950 itself, matching the original
+failed candidate more exactly than later documentation commits; the
+subsequent Frame-only room correction is unused by Money. Root reviews
+the full controller diff: only pin, isolated paths and completion label
+change from the reviewed main Money control. It remains unrun.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
