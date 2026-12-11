@@ -2026,7 +2026,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.314"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.315"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -3023,11 +3023,11 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 28 | `LaunchNote.SHOWN` | `true` | Whether a player's window opens on the launch note before the main menu; false removes it, and Send feedback stays. |
-| 31 | `LaunchNote.FEEDBACK_ADDRESS` | `"https://beyond-compounding.com/api/feedback"` | Where Send feedback posts what the player wrote (Jerus's site, beyond-compounding.com; a 404 or 405 until it is live is "could not send"). |
-| 34 | `LaunchNote.FEEDBACK_TIMEOUT_MS` | `10_000` | How long Send waits to reach the address, and then for its answer, before it says it could not send (ms). |
-| 37 | `LaunchNote.FEEDBACK_TEXT_MAX` | `4_000` | The most a player's feedback may run to, in characters. |
-| 40 | `LaunchNote.FEEDBACK_CONTACT_MAX` | `200` | The most the optional contact may run to, in characters. |
+| 31 | `LaunchNote.SHOWN` | `true` | Whether a player's window opens on the launch note before the main menu; false removes it, and Send feedback stays. |
+| 34 | `LaunchNote.FEEDBACK_ADDRESS` | `"https://beyond-compounding.com/api/feedback"` | Where Send feedback posts what the player wrote (Jerus's site, beyond-compounding.com; a 404 or 405 until it is live is "could not send"). |
+| 37 | `LaunchNote.FEEDBACK_TIMEOUT_MS` | `10_000` | How long Send waits to reach the address, and then for its answer, before it says it could not send (ms). |
+| 40 | `LaunchNote.FEEDBACK_TEXT_MAX` | `4_000` | The most a player's feedback may run to, in characters. |
+| 43 | `LaunchNote.FEEDBACK_CONTACT_MAX` | `200` | The most the optional contact may run to, in characters. |
 
 ### LicenceFees.java ([map](map/LicenceFees.md))
 
@@ -10206,13 +10206,13 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 68 | `LaunchNoteCheck.out` | `System.out` |  |
-| 71 | `LaunchNoteCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the note must fit (FinancesPanelCheck's). |
-| 74 | `LaunchNoteCheck.HOLD_MS` | `1_500` | How long the faked site holds its answer while the harness reads the screen's thread (ms). |
-| 77 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
-| 80 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
-| 87 | `LaunchNoteCheck.NOWHERE` | `URI.create("http://feedback.invalid/api/feedback")` | Where 4's and 7's proofs of the machine rule aim: off this machine, and a name that never resolves (RFC 2606), so a broken rule fails there on DNS and nothing leaves (REV-LN1 r2: aimed at the live ... |
-| 463 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
+| 69 | `LaunchNoteCheck.out` | `System.out` |  |
+| 72 | `LaunchNoteCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the note must fit (FinancesPanelCheck's). |
+| 75 | `LaunchNoteCheck.HOLD_MS` | `1_500` | How long the faked site holds its answer while the harness reads the screen's thread (ms). |
+| 78 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
+| 81 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
+| 88 | `LaunchNoteCheck.NOWHERE` | `URI.create("http://feedback.invalid/api/feedback")` | Where 4's and 7's proofs of the machine rule aim: off this machine, and a name that never resolves (RFC 2606), so a broken rule fails there on DNS and nothing leaves (REV-LN1 r2: aimed at the live ... |
+| 471 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
 
 ### LongPlaytest.java ([map](map/LongPlaytest.md))
 
