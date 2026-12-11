@@ -422,7 +422,17 @@ public class ReloadCheck {
             g.setCashForTest(Math.max(g.getCash(), Founding.WEALTHY_CASH));
             causeGround(g);
             Map<String, Integer> refusedBefore = new LinkedHashMap<>(LongPlaytest.refusals);
-            if (!LongPlaytest.build(g, "House", CAUSED_ORDER)) throw new IllegalStateException(refusedBecause(g, CAUSED_ORDER, refusedBefore));
+            boolean placed = LongPlaytest.build(g, "House", CAUSED_ORDER);
+            // ...and, where the played city's prices have outgrown that cash, the order's own quote twice over on the ground it has just bought,
+            // and the order placed again (REV-HL2's dry run: a quote of 72,803 against the 64,709 left after the ground, at m1202 on HL2's
+            // path; the ground bought brings its foothill's preparation into the sticker, so the quote before it is not the one the order meets):
+            // the fixture needs the order placed, not a size of treasury.
+            BuildingsTemplate house = LongPlaytest.template(g, "House");
+            if (!placed && house != null) {
+                g.setCashForTest(Math.max(g.getCash(), 2 * g.quoteBuildOn(house, CAUSED_ORDER, Landmasses.CHOSEN).total));
+                placed = LongPlaytest.build(g, "House", CAUSED_ORDER);
+            }
+            if (!placed) throw new IllegalStateException(refusedBecause(g, CAUSED_ORDER, refusedBefore));
             g.simulateMonths(1);
         } finally { LongPlaytest.out = report; System.setOut(real); }
     }
