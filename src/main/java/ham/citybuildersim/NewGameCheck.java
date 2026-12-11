@@ -1754,6 +1754,9 @@ public class NewGameCheck {
         windows("set for the length of one call", "UserInterface.replayMonth");
         windows("the form a bench's window, which has no frame, draws its pages in (KeptBench, UX10)", "UserInterface.benchNarrow");
         windows("the Save of a city the player has left is still his news", "UserInterface.savesAsked");
+        // LN1: Send feedback's box is reached with a city open or none; what the player is writing to the developer is theirs, not the city's.
+        windows("the words being written in Send feedback, and its last send's, kept until a send is stored (LN1)", "FeedbackScreen.contact", "FeedbackScreen.draft",
+                "FeedbackScreen.said", "FeedbackScreen.saidSent", "FeedbackScreen.sending");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
     }
