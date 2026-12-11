@@ -2072,6 +2072,45 @@ Outer memory readings are 49.3378% and 46.7599%; each child launch also
 has its own immediate guard receipt. Capture methods and final production
 class hashes remain guarded as prepared. These images are not yet inspected
 or published and do not replace the original pictures.
+## On-demand traversal candidate after the b7 counterexample
+
+Helper 98 identifies source differences, without claiming the raster cause:
+82 short-circuits its existential branch predicate at the first text-bearing
+child; b7 preclassifies every structurally reachable branch, even below
+Labeled nodes and outside the eventual visible band, then freezes membership.
+The fitting-top change is a second difference and is not individually blamed.
+
+★ Root chooses one controlled intervention: retain the fitting-top repair,
+replace the eager pass with on-demand queries at the two former gate positions,
+and memoize only positive nonterminal Parents in a traversal-local identity
+set. No negative result or child-list snapshot is cached. For a fixed tree,
+a positive Parent expands once and a maximal negative subtree scans at most
+twice, giving linear structural work with expected identity-hash cost. A cached
+positive can over-admit geometry after text removal; this is not an assertion
+of exact lazy-effect equivalence or a bound under arbitrary graph rewrites.
+No field, listener, asynchronous or Scene retention is introduced.
+
+Root reviews the complete patch and its limits, checks forward application
+and exact resulting hash, then applies only that Kept traversal change.
+Candidate Kept SHA-256
+`553bf4f971da317d0b7de04a182b9908e64e1a5010975017e44b3c6d35ef7ed5`;
+patch SHA-256 `bcce15529654f9a93971e68df31bb3b5dcc352173c2c6fc8196ed11876d6c776`.
+Evidence index `target/KAN1-HH-regression98-evidence/evidence-index.tsv`,
+SHA-256 `190f44d8f242f7089461bba541c3457e7a1b7c94691edb3919bb973b4d6c2a55`.
+All other source bytes, fixtures and strict laws remain unchanged. Recovery
+would show traversal sensitivity while retaining the fitting repair; it would
+not identify an inner SVG/cache/antialiasing cause. An unchanged Household red
+would leave this intervention insufficient. No acceptance is claimed yet.
+
+The candidate fast check starts at 11:12:17 under 44.4184% committed memory,
+controller 37720, Bash 37140/native birth 134414755370182398. Artifact directory
+`target/KAN1-final-fast-20261211-111215-956`; full native checking waits for its
+actual successful closure. No other own runtime or helper runs beside it.
+The candidate fast check closes with actual exit 0 and source unchanged.
+Generated date-only maps and two known empty-entry trailing spaces are
+normalized; only semantic Kept maps accompany the candidate commit. The
+full native check remains required before this candidate can be accepted.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
