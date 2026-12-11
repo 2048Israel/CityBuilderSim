@@ -336,10 +336,14 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     private double principalToHouseholds, principalToBank, principalToCompanies, principalAbroad;
     /**
      * What the issuers paid this month on the households' face (principal and coupons, by the bond's record) that no cell was credited, the
-     * record less the cells' own, signed: the census moves a cell's bond stock with the orphan clamps and nothing tells the bond's record, so
-     * the two drift. HL1 names it (MoneyAudit's "- households BondFaceOrphaned"), HL2 mends it; not saved, struck and read inside one press.
+     * record less the cells' own, signed (HL1; MoneyAudit's "- households BondFaceOrphaned"). The census moved a cell's bond stock with the
+     * orphan clamps and told the bond's record nothing, so the two drifted; since HL2 the record follows its cells (followCells()), and what
+     * is left to name is a coupon recorded for a cell the census emptied before it was paid, which no measured city has had. Not saved,
+     * struck and read inside one press.
      */
     private double orphanedToHouseholds;
+    /** The households' face the records held that no cell did, moved to the world's this month as a leaver's is (HL2, followCells()). Not saved. */
+    private double strandedFace;
     private double couponsToCustody, principalToCustody, lossCustody;
     private double lossHouseholds, lossBank, lossCompanies, lossWorld;  // face written off, by holder
     private double bankLossCost;                              // what the bank's holdings cost it, written off
@@ -1108,6 +1112,8 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     /** Strikes this month's coupons by who holds each bond now: the record date. */
     public void strikeCoupons() {
         if (couponRecordOpen) return; // saved unpaid record dates never strike twice
+        // HL2 (item 7): ...who holds it being the cells: the record follows them first, so no coupon is struck on a face nobody holds.
+        followCells();
         couponRecordOpen = true; couponsCharged = bankCouponsBooked = false;
         couponIssuerDebit = couponBankPaid = 0;
         dueCustody = 0; recordDueCells.clear(); dueCustodyById.clear();
@@ -1282,6 +1288,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         couponsToHouseholds = couponsToBank = couponsToCompanies = couponsAbroad = 0;
         principalToHouseholds = principalToBank = principalToCompanies = principalAbroad = 0;
         orphanedToHouseholds = 0;
+        strandedFace = 0;
         couponsToCustody = principalToCustody = lossCustody = 0;
         lifeLossHouseholds += lossHouseholds;
         lifeLossBank += lossBank;
@@ -1969,6 +1976,33 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     }
 
     /**
+     * A BOND'S RECORD FOLLOWS ITS CELLS (HL2, item 7, 2026-12-10). A bond keeps
+     * the households' face twice, in its own record and in each cell's, and the
+     * census moves the cells' (with the orphan clamps, and the fold of a cell
+     * nobody is left in) while the record heard only of the leavers. The two
+     * drifted, and the issuer paid the record while the cells were credited
+     * their own: money no household was given (HL1's "- households
+     * BondFaceOrphaned"; the ensemble's seeds 10 and 14). So after the census
+     * (HouseholdBalance.followThePeople()) and at the record date
+     * (strikeCoupons()) the record is made the cells' own, as recountHouseholds()
+     * makes it after a load: what it held that no cell does is held from
+     * abroad, as a leaver's face is (householdLeft()), counted in
+     * getStrandedFace(). No cash moves, and the issuer's debt is as it was. A
+     * cell holding more than the record says is left for LongPlaytest.audit()
+     * to find: nothing makes one.
+     */
+    public void followCells() {
+        if (households == null) return;
+        for (CorporateBond b : bonds) {
+            double stranded = b.households - households.bondFaceHeld(b.id);
+            if (!(stranded > 1e-9 * Math.max(1, Math.abs(b.households)))) continue;
+            double before = b.households;
+            householdLeft(b.id, stranded);
+            strandedFace += before - b.households;
+        }
+    }
+
+    /**
      * Every bond's households' face, checked against the cells that hold it
      * after a load, which restores the two separately (round 2). The cells
      * are what the households own and the bond's figure is their sum; within
@@ -2020,6 +2054,8 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     public double getPrincipalAbroad()         { return principalAbroad; }
     /** The principal and coupons the issuers paid this month on the households' face that no cell was credited (HL1): the bond's record less the cells' own. */
     public double getOrphanedToHouseholds()    { return orphanedToHouseholds; }
+    /** The households' face the bonds' records held that no cell did, held from abroad since, this month (HL2, followCells()). */
+    public double getStrandedFace()            { return strandedFace; }
     /** Face written off this month's defaults, by holder. The world's is declared across the border. */
     public double getLossHouseholds()          { return lossHouseholds; }
     public double getLossBank()                { return lossBank; }
@@ -2351,6 +2387,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         couponsToHouseholds *= scale; couponsToBank *= scale; couponsToCompanies *= scale; couponsAbroad *= scale;
         principalToHouseholds *= scale; principalToBank *= scale; principalToCompanies *= scale; principalAbroad *= scale;
         orphanedToHouseholds *= scale;
+        strandedFace *= scale;
         lossHouseholds *= scale; lossBank *= scale; lossCompanies *= scale; lossWorld *= scale;
         bankLossCost *= scale; issuedFace *= scale; issuedCosts *= scale; emigrantsFace *= scale;
         lastPostedBuy *= scale; lastPostedSell *= scale; lastFilled *= scale; lastSellQuantityWaited *= scale;

@@ -18,6 +18,40 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.316 — HL2, the households' own faults mended — 2026-12-10, ready, see docs/queue/HL2-notes.md
+A family whose savings cover its card debt now repays it and is not declared bankrupt, shut out of
+credit or sent away: per household, bankruptcies and the families leaving over them fall by 34% and
+50% on two seeds. A sale nobody paid for is no longer a sale: what the households were billed and
+could not pay goes back to whoever billed it, where before it was money made from nothing. It falls
+on the shopping first, as a family in distress pays the rent or the mortgage and cuts the food (a
+homeowner whose income covers its mortgage is no longer counted behind on it): the shops take back
+the shopping and the petrol, and past it the landlords the rent and the parking ("Sales nobody paid
+for" on their statements), the bank its fees, the utility the power, and the city its own fees and
+fuel duty (a spending line of its own, "Fees nobody paid"); the card's unpaid interest stays on the
+card, late, and a student instalment on the loan; the tax comes back only on what was taxed. The public pay, pensions and wage tax reach the
+households as the month struck them, a bond's holders follow the families who hold it, and the fuel
+duty reaches the households' books in step. The households' own lines are held at nought every month
+of the long play, and the eight lines no measured city struck each have a caused month. The
+80-city ensemble passes every hard criterion against 0.9.309 (23 of 25 in all, R2 unmoved): the
+cities on autopilot end larger, and fewer of their banks fail. Early on they are smaller: in December
+1910 (month 120) 0.87 times the size they were on the four builds before (16 seeds), 0.93 times
+main's over 32 seeds replayed, and 0.97 times by month 240. Most of it comes from the families who
+now repay their card debt out of their savings: with that alone switched off, the month-120 cities
+are 1.14 times as large.
+Cost at the gate: on box: month 18.91 yardsticks (main 27.92, -32.3%), 134.5 ms (main 162.1, -17.0%), at 3315885 people, 25 sectors, 473 home-market rows; 305 harnesses, 32.0 s a harness (main 31.0, +3.2%), 9770 s summed, 2516 s wall. No rise: 18.56 yardsticks a month (103.2 ms) on the box in the ALL dry run on 61bd72969 against main's 26.42 (161.7 ms, 0.9.314); 17.18 on the first dry run, 67606461e. The fall is not isolated: the city is another one (3,315,885 people and 473 home-market rows at m2405 against 4,404,729 and 7,299), and nothing here was made for speed.
+
+### 0.9.315 — LN2, the launch note's late-January dates — 2026-12-11, ready, see docs/queue/LN2-notes.md
+The launch note no longer says March: its first paragraph is now "This demo is
+the whole game, free until the paid release in late January 2027. After that,
+the free demo stops at 1950, and your saves carry over to the full game if you
+buy it.", and straight after it "Until then, a new version may not load your
+old saves, and you may run into bugs." (Jerus, 2026-12-11: Early Access in late
+January, then the demo capped; before any Steam or itch upload of 0.9.314).
+The tutorial and feedback lines are unchanged. The cap itself is CAP1's.
+LaunchNoteCheck asserts both paragraphs word for word, their order, and that
+no paragraph says March.
+Cost at the gate: on box: month 27.92 yardsticks (main 26.42, +5.7%), 162.1 ms (main 161.7, +0.2%), at 4404729 people, 25 sectors, 7299 home-market rows; 305 harnesses, 31.0 s a harness (main 31.5, -1.5%), 9468 s summed, 2058 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's only classes are LaunchNote (two strings) and LaunchNoteCheck; LN2's LongPlaytest log equals LN1's shipped gate's line for line but for clock times (4,404,729 people, 7,299 home-market rows at month 2405), and the month took 162.1 ms against main's 161.7 (+0.2%). The +5.7% in yardsticks is the yardstick, 5.81 ms against 6.12; on this same path the box has read it 5.60 to 7.10 ms, the month 25.41 to 29.04 yardsticks (YS1). content: 0 yardsticks - how: no new simulation.
+
 ### 0.9.314 — LN1, the launch note and Send feedback — 2026-12-11, ready, see docs/queue/LN1-notes.md
 The game opens on a note while it is a free demo, closed with one OK: the
 demo is the whole game, free until March 2027; saves carry over to the full

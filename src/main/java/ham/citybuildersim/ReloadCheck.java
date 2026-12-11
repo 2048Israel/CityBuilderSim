@@ -419,7 +419,11 @@ public class ReloadCheck {
             g.getSectors().construction().takeSalvage(g.getSectors().construction().getSalvage());
             // The played treasury may be insolvent; its advisor then refuses even to borrow. This fixture needs a placed order,
             // so give it the model's wealthy founding cash before the normal ground purchase and order, as the tally is caused above.
-            g.setCashForTest(Math.max(g.getCash(), Founding.WEALTHY_CASH));
+            // ...or the order's own quote twice over, where the played city's prices have outgrown that cash (REV-HL2's dry run: 72,802 against
+            // the 64,709, at m1208 on HL2's path). Put up before the ground's price, which the ground then spends whole.
+            BuildingsTemplate house = LongPlaytest.template(g, "House");
+            double quoted = house == null ? 0 : 2 * g.quoteBuildOn(house, CAUSED_ORDER, Landmasses.CHOSEN).total;
+            g.setCashForTest(Math.max(g.getCash(), Math.max(Founding.WEALTHY_CASH, quoted)));
             causeGround(g);
             Map<String, Integer> refusedBefore = new LinkedHashMap<>(LongPlaytest.refusals);
             if (!LongPlaytest.build(g, "House", CAUSED_ORDER)) throw new IllegalStateException(refusedBecause(g, CAUSED_ORDER, refusedBefore));

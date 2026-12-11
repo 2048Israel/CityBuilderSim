@@ -266,6 +266,11 @@ passed (all checks, exit 0).
   file's known-reds row names BTL1 (REV-WRS1 P2; it named FCX1 at first, and FCX1's brief is main's again).
   HL2 makes HomePowerCheck green on its own path; when main has HL2, the merge reruns HomePowerCheck and the
   row stays only if 11 (i) is still red there.
+  - **On main with HL2** (0.9.316, merged 12-11 18:50): HL2 dropped its row when its final model passed on the
+    box (month 363 of 363, Houses 725 to 726). The merge here: `./batch-check.sh --here HomePowerCheck
+    AutoBuildCheck StaleCheck`, exit 3, 11 (i) red alone (month 362 of 362, Houses 704 to 704; 1 of 159). The
+    row stays, worded against HL2's removal, and BTL1's brief keeps WRS1's line. AutoBuildCheck green, its
+    terminal line OBSERVED (the merge's decades city, 15,877 people, ordered none; 6,750 read, 270 terminals, 54 passes, 0 taken).
 - The pick is ALL (AllChecks gained HomeRowsCheck's line): 320 harnesses, left to the dry run as R3b-R did.
   Named besides, every other harness that reads HomeMarket, on the laptop (the box held HL2's ensemble):
   HousingCheck, HousingMarketCheck, MoneyPagesCheck, ParkingCheck, WholesaleFundingCheck and LongPlaytest
@@ -346,8 +351,8 @@ passed (all checks, exit 0).
 
 - WRS2 (queued in the ship file): a seller's rows under the market meet (section 3 (5), "Past 1,229").
 - PTW1 (queued in the ship file): a second terminal of a kind on what no berth takes (section 4).
-- HL2 ships first (the orchestrator, 12-11 16:23). Then main merged, HomePowerCheck rerun there and its row
-  kept only if 11 (i) is still red, the 80 run again on that tree, and the dry run again (the pick is ALL).
+- HL2 shipped (0.9.316) and main is merged; HomePowerCheck 11 (i) is still red there, so its row stays
+  (section 4). The 80 again on that tree, then the dry run again (the pick is ALL).
 - Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
   `ab-main.txt` and `ab-final.txt`, with the floor `ab4-main.txt` and `ab4-floor.txt`, the 1,229 city's rows
   `rows-floor.txt`, past 1,229 `lk-*.txt` and `lpt-*.txt` (probe `long/`), the House probe `hp-*.txt`).
