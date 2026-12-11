@@ -28,7 +28,7 @@ adds its line here, not in `CLAUDE.md`.
         MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
-        LaunchNoteCheck.java       the launch note and Send feedback (LN1): the note at a player's launch only, its five points by their words, fits at 1536 x 864 and 1920 x 1080; the box's limits, and its post to a faked loopback site: stored, refused, not live, a redirect, the dial's timeout, the four fields, never on the screen's thread
+        LaunchNoteCheck.java       the launch note and Send feedback (LN1): the note at a player's launch only, its five points by their words, fits at 1536 x 864 and 1920 x 1080; the box's limits, and its post to a faked loopback site: stored, refused, not live, a redirect, the dial's timeout and cut, the four fields, never on the screen's thread; no post off this machine outside a player's game; no key of the box in a recorded city's input log
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -1229,7 +1229,8 @@ adds its line here, not in `CLAUDE.md`.
         HouseholdStageCheck.java   HS2's two adult stages: residence of 204 and 420 months, ageing carries the money, no teen shape
                                    among the young, the pool's group (tier, stage), the 108 working cells
         LaunchNote.java            the launch note (LN1, 2026-12-10): its switch, its words, and Send feedback's address, timeout and limits;
-                                   Feedback.java the post itself, on a thread of its own (HttpURLConnection: the exe's runtime has no java.net.http)
+                                   Feedback.java the post itself, on a thread of its own (HttpURLConnection: the exe's runtime has no java.net.http),
+                                   cut at the dial, its own ending told; off this machine only in a player's game (CityBuilderSim.main marks it)
         Credits.java               the Credits page's sections (CR1, 2026-11-09): the Earth and nations attribution files and the
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX

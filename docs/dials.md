@@ -2,9 +2,9 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,111 constants in 829 files.**
+**9,115 constants in 829 files.**
 
-## model (3590 constants)
+## model (3593 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -1765,8 +1765,11 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 48 | `Feedback.GSON` | `new GsonBuilder().disableHtmlEscaping().create()` |  |
-| 51 | `Feedback.SENDER` | `Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "feedback-send"); t.setDa...` | The thread a send is made on: never the caller's, so never the screen's. |
+| 60 | `Feedback.GSON` | `new GsonBuilder().disableHtmlEscaping().create()` |  |
+| 63 | `Feedback.SENDER` | `Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "feedback-send"); t.setDa...` | The thread a send is made on: never the caller's, so never the screen's. |
+| 70 | `Feedback.CUTTER` | `Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "feedback-cu...` | The thread that cuts a post at the dial. |
+| 83 | `Feedback.THIS_MACHINE` | `Set.of("127.0.0.1", "localhost", "[::1]", "::1")` | The hosts a post may go to outside a player's game: this machine's. |
+| 89 | `Feedback.posted` | `new ConcurrentLinkedQueue<>()` | Where every post of this run went, a connection opened for each: LaunchNoteCheck counts them against its servers' receipts. |
 
 ### FloatingRateNote.java ([map](map/FloatingRateNote.md))
 
@@ -5703,8 +5706,8 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 29 | `FeedbackScreen.SCREEN` | `"showFeedbackMenu"` | This screen's name for clearMenu(), isGameMenu() and coldMenu(). |
-| 32 | `FeedbackScreen.ROWS` | `9` | How many lines of the text box show before it scrolls. |
+| 33 | `FeedbackScreen.SCREEN` | `"showFeedbackMenu"` | This screen's name for clearMenu(), isGameMenu() and coldMenu(). |
+| 36 | `FeedbackScreen.ROWS` | `9` | How many lines of the text box show before it scrolls. |
 
 ### FinanceFigures.java ([map](map/FinanceFigures.md))
 
@@ -6420,7 +6423,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 33 | `InputRecorder.MARKER_EPSILON` | `1e-6` | The smallest change of a width, a height or a map's centre that is worth a marker: below it the polled value is the same view. |
+| 37 | `InputRecorder.MARKER_EPSILON` | `1e-6` | The smallest change of a width, a height or a map's centre that is worth a marker: below it the polled value is the same view. |
 
 ### IslandChip.java ([map](map/IslandChip.md))
 
@@ -7880,7 +7883,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3165 constants)
+## harnesses (3166 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -10203,11 +10206,12 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 60 | `LaunchNoteCheck.out` | `System.out` |  |
-| 63 | `LaunchNoteCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the note must fit (FinancesPanelCheck's). |
-| 66 | `LaunchNoteCheck.HOLD_MS` | `1_500` | How long the faked site holds its answer while the harness reads the screen's thread (ms). |
-| 69 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
-| 72 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
+| 67 | `LaunchNoteCheck.out` | `System.out` |  |
+| 70 | `LaunchNoteCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the note must fit (FinancesPanelCheck's). |
+| 73 | `LaunchNoteCheck.HOLD_MS` | `1_500` | How long the faked site holds its answer while the harness reads the screen's thread (ms). |
+| 76 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
+| 79 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
+| 450 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
 
 ### LongPlaytest.java ([map](map/LongPlaytest.md))
 

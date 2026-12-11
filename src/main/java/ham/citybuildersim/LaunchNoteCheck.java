@@ -18,6 +18,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -30,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the
@@ -43,13 +45,18 @@ import java.util.regex.Pattern;
  *   3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept.
  *   4. A send, through the box, to a faked site: a 200 that says stored clears the box and thanks; a 429,
  *      a 500 and a refused connection keep the words and say so; the body is exactly its four fields and
- *      the two headers; the screen's thread is free while it waits, and the post is never made on it.
+ *      the two headers; the screen's thread is free while it waits, and the post is never made on it;
+ *      while it sends the words cannot be changed, and a stored answer clears only what was sent.
  *   5. The site's other answers: not live (404, 405), not stored, not JSON, a redirect (not followed).
- *   6. The timeout is the dial: the connection's; a site that says stored a little inside it is heard, one past it is not.
- *   7. No harness reaches the site: the address is the brief's, the override package-private, and every
- *      post this run made went to the loopback server.
+ *   6. The timeout is the dial: the connection's; a site that says stored a little inside it is heard, one past it is
+ *      not, nor one still answering at it (the dial cuts the post); the box is told only once its post has ended,
+ *      and every ending, an Error too, is told.
+ *   7. No harness reaches the site: the address is the brief's, the override package-private, every post this run
+ *      made went to this machine and was had by the loopback servers, and outside a player's game (which only
+ *      CityBuilderSim.main marks) a send with the override cleared is refused before any connection.
  *   8. The exe's runtime can make the post: its modules carry the handshake's curves.
  *   9. In a city: the main menu's Send feedback opens the box in the middle column, and both fit.
+ *  10. A recorded city's input log keeps no key pressed in the box, and keeps the menu's.
  *
  * WHY THIS EXISTS. LN1 (Jerus, 2026-12-10): a note at every launch, and feedback that reaches him.
  */
@@ -79,13 +86,16 @@ public class LaunchNoteCheck {
             out.println("LaunchNoteCheck: skipped, JavaFX cannot start here (" + cannot + ")");
             System.exit(0);
         }
-        try (Fake site = new Fake(); Fake silent = new Fake(); Fake slow = new Fake()) {
-            // 6's two sites, posted to first and read last: their ten seconds run beside the rest. Both say
-            // stored, one a little inside the dial and one past it, so which is heard is the timeout.
+        try (Fake site = new Fake(); Fake silent = new Fake(); Fake slow = new Fake(); Fake trickle = new Fake()) {
+            // 6's three sites, posted to first and read last: their ten seconds run beside the rest. All say
+            // stored: one a little inside the dial, one past it, and one that begins inside it and ends past it.
             silent.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL);
             slow.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS - INSIDE_DIAL);
-            CompletableFuture<Feedback.Answer> past = posted(silent, "Nobody answers this one in time.");
-            CompletableFuture<Feedback.Answer> inside = posted(slow, "This one is answered just inside the dial.");
+            trickle.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS - INSIDE_DIAL);
+            trickle.trickleMs = INSIDE_DIAL + PAST_DIAL;
+            Sent past = posted(silent, "Nobody answers this one in time.");
+            Sent inside = posted(slow, "This one is answered just inside the dial.");
+            Sent slowly = posted(trickle, "This one is answered a byte at a time, across the dial.");
             Feedback.sendTo(site.uri());
 
             switchAndWho();
@@ -93,8 +103,8 @@ public class LaunchNoteCheck {
             box();
             sends(site);
             otherAnswers(site);
-            timeout(past, inside, silent, slow);
-            nothingReachesTheSite(site, silent, slow);
+            timeout(past, inside, slowly, silent, slow, trickle);
+            nothingReachesTheSite(site, silent, slow, trickle);
             exeRuntime();
             inACity();
         } catch (Throwable t) {
@@ -234,6 +244,24 @@ public class LaunchNoteCheck {
         check("the post was made on Feedback's own thread, not the screen's (" + fx + ")",
                 Feedback.lastSender != null && !Feedback.lastSender.equals(fx) && Feedback.lastSender.equals("feedback-send"), Feedback.lastSender);
 
+        // REV-LN1: words written while it sends were cleared with the sent ones.
+        b.type("Sent words.");
+        b.typeContact("me");
+        site.answer(200, "{\"ok\": true}", 3 * HOLD_MS);
+        b.pressLater("Send");
+        Thread.sleep(HOLD_MS / 5);
+        boolean locked = !b.editable();
+        b.keys("fury");
+        String afterKeys = b.typed();
+        b.type("Sent words. And more, written while it sent.");
+        b.waitAnswer(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
+        check("while it sends, the words and the contact cannot be changed: keys typed change nothing", locked && afterKeys.equals("Sent words."), afterKeys);
+        check("a stored answer clears only what still holds what was sent: words changed after Send are kept, the contact sent is cleared",
+                b.typed().equals("Sent words. And more, written while it sent.") && b.contactTyped().isEmpty() && b.status() != null && b.status().contains("thank you"),
+                b.typed() + " | " + b.contactTyped() + " | " + b.status());
+        b.keys("fury");
+        check("...and the box takes keys again once it is answered", b.editable() && b.typed().contains("fury"), b.typed());
+
         for (int code : new int[] {429, 500}) {
             site.answer(code, "{\"error\": \"no\"}", 0);
             b.type("Answered " + code + ".");
@@ -254,6 +282,16 @@ public class LaunchNoteCheck {
         site.answer(200, "{\"ok\": true}", 0);
         b.sendAndWait(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
         check("...and the words kept send when the site answers", b.status() != null && b.status().contains("thank you") && b.typed().isEmpty(), b.status());
+
+        // REV-LN1: a check that forgets its server and presses Send reaches nothing (7 holds the rest).
+        Feedback.sendTo(null);
+        int made = Feedback.posted.size();
+        b.type("A check that forgot its server.");
+        b.sendAndWait(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
+        Feedback.sendTo(site.uri());
+        check("a check that forgets its server and presses Send is refused, no connection opened, the words kept",
+                Feedback.posted.size() == made && b.status() != null && b.status().contains("only a player's game") && b.typed().equals("A check that forgot its server."),
+                (Feedback.posted.size() - made) + " posts, " + b.status());
         b.close();
     }
 
@@ -288,42 +326,80 @@ public class LaunchNoteCheck {
 
     /* ----- 6 ----- */
 
-    /** A send to that site begun, its answer to come: the pointer stays on it until the site has the post. */
-    static CompletableFuture<Feedback.Answer> posted(Fake to, String words) throws InterruptedException {
-        Feedback.sendTo(to.uri());
-        CompletableFuture<Feedback.Answer> answer = new CompletableFuture<>();
-        Feedback.sendLater(words, "", answer::complete);
-        for (int i = 0; i < 500 && to.got.isEmpty(); i++) Thread.sleep(10);
-        return answer;
+    /** A post begun through sendLater's own path, its answer to come, and whether the post had ended when the answer was told. */
+    record Sent(Feedback.Post post, CompletableFuture<Feedback.Answer> answer, CompletableFuture<Boolean> endedWhenTold) {
+        Feedback.Answer get() throws Exception { return answer.get(LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL + 5_000L, TimeUnit.MILLISECONDS); }
+        boolean ended() throws Exception { return endedWhenTold.get(1, TimeUnit.SECONDS); }
     }
 
-    static void timeout(CompletableFuture<Feedback.Answer> past, CompletableFuture<Feedback.Answer> inside, Fake silent, Fake slow) throws Exception {
+    /** A send to that site begun, its answer to come: the pointer stays on it until the site has the post. */
+    static Sent posted(Fake to, String words) throws InterruptedException {
+        Feedback.sendTo(to.uri());
+        CompletableFuture<Feedback.Answer> answer = new CompletableFuture<>();
+        CompletableFuture<Boolean> ended = new CompletableFuture<>();
+        java.util.concurrent.atomic.AtomicReference<Feedback.Post> post = new java.util.concurrent.atomic.AtomicReference<>();
+        post.set(Feedback.post(words, "", a -> {
+            ended.complete(post.get() != null && post.get().ended);
+            answer.complete(a);
+        }));
+        for (int i = 0; i < 500 && to.got.isEmpty(); i++) Thread.sleep(10);
+        return new Sent(post.get(), answer, ended);
+    }
+
+    static void timeout(Sent past, Sent inside, Sent slowly, Fake silent, Fake slow, Fake trickle) throws Exception {
         out.println("--- 6. the timeout is the dial ---");
         HttpURLConnection c = Feedback.open(silent.uri());
         check("the connection waits " + LaunchNote.FEEDBACK_TIMEOUT_MS + " ms to connect and as long to be answered, the dial",
                 c.getConnectTimeout() == LaunchNote.FEEDBACK_TIMEOUT_MS && c.getReadTimeout() == LaunchNote.FEEDBACK_TIMEOUT_MS,
                 c.getConnectTimeout() + " and " + c.getReadTimeout());
         check("...is a POST that follows no redirect", c.getRequestMethod().equals("POST") && !c.getInstanceFollowRedirects());
-        Feedback.Answer a = past.get(LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL + 5_000L, TimeUnit.MILLISECONDS);
-        check("a site that says stored " + PAST_DIAL / 1000 + " s past the dial is not heard: could not send, no answer in "
-                + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds", !a.sent() && a.words().contains("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds"), a.words());
-        Feedback.Answer b = inside.get(LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL + 5_000L, TimeUnit.MILLISECONDS);
-        check("a site that says stored " + INSIDE_DIAL / 1000 + " s inside the dial is heard: the wait is not shorter than the dial", b.sent(), b.words());
-        check("...and each site had its one post", silent.got.size() == 1 && slow.got.size() == 1, silent.got.size() + " and " + slow.got.size());
+        String late = "no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds";
+        Feedback.Answer a = past.get();
+        check("a site that says stored " + PAST_DIAL / 1000 + " s past the dial is not heard: could not send, " + late, !a.sent() && a.words().contains(late), a.words());
+        check("...and the box is told only once the post has ended: never could not send while the words are on their way", past.ended());
+        Feedback.Answer b = inside.get();
+        check("a site that says stored " + INSIDE_DIAL / 1000 + " s inside the dial is heard: the wait is not shorter than the dial", b.sent() && !inside.post().cut, b.words());
+        Feedback.Answer t = slowly.get();
+        check("a site still answering at the dial, a byte at a time until " + PAST_DIAL / 1000 + " s past it, is cut there: could not send, " + late,
+                !t.sent() && t.words().contains(late) && slowly.post().cut, t.words() + (slowly.post().cut ? "" : ", not cut"));
+        check("...and its post had ended when the box was told: one post at a time", slowly.ended());
+        check("...and each site had its one post", silent.got.size() == 1 && slow.got.size() == 1 && trickle.got.size() == 1,
+                silent.got.size() + ", " + slow.got.size() + " and " + trickle.got.size());
+        Feedback.Answer broke = Feedback.ending(null, new java.util.concurrent.CompletionException(new NoClassDefFoundError("javax/net/ssl/SSLContext")));
+        check("a post that ended in an Error is told as could not send, the words kept, never left at Sending...", !broke.sent() && broke.words().startsWith("Could not send"), broke.words());
     }
 
     /* ----- 7 ----- */
 
-    static void nothingReachesTheSite(Fake site, Fake silent, Fake slow) throws Exception {
+    static void nothingReachesTheSite(Fake site, Fake silent, Fake slow, Fake trickle) throws Exception {
         out.println("--- 7. no harness reaches the site ---");
         check("the address is the brief's, over https", LaunchNote.FEEDBACK_ADDRESS.equals("https://beyond-compounding.com/api/feedback"));
         var sendTo = Feedback.class.getDeclaredMethod("sendTo", URI.class);
         int m = sendTo.getModifiers();
         check("the override is package-private: no player, property or file reaches it", !Modifier.isPublic(m) && !Modifier.isProtected(m) && !Modifier.isPrivate(m));
-        check("every post this run made went to the loopback server", "127.0.0.1".equals(Feedback.lastTo.getHost()) && site.got.size() + silent.got.size() + slow.got.size() >= 10,
-                Feedback.lastTo + ", " + (site.got.size() + silent.got.size() + slow.got.size()) + " posts");
+        List<URI> made = List.copyOf(Feedback.posted);
+        List<URI> elsewhere = made.stream().filter(u -> !"127.0.0.1".equals(u.getHost())).toList();
+        check("every post this run made went to this machine (" + made.size() + " posts)", made.size() >= 10 && elsewhere.isEmpty(), elsewhere.toString());
+        Set<URI> fakes = Set.of(site.uri(), silent.uri(), slow.uri(), trickle.uri());
+        long toFakes = made.stream().filter(fakes::contains).count();
+        int had = site.got.size() + silent.got.size() + slow.got.size() + trickle.got.size();
+        check("...and the loopback servers had every one made to them: " + toFakes + " made, " + had + " had", toFakes == had && had > 0);
+        check("this run is no player's game", !Feedback.isPlayersGame());
+        List<String> markers = new ArrayList<>();
+        String marks = "Feedback." + "playersGame()";       // in two, so this file is not one of them
+        try (Stream<Path> all = Files.walk(Path.of("src", "main", "java"))) {
+            for (Path f : all.filter(q -> q.toString().endsWith(".java")).toList())
+                if (Files.readString(f).contains(marks)) markers.add(f.getFileName().toString());
+        }
+        check("...for only CityBuilderSim.main, a player's launch, marks one: no harness, bench or probe can", markers.equals(List.of("CityBuilderSim.java")), markers.toString());
+        var mark = Feedback.class.getDeclaredMethod("playersGame");
+        check("...and the mark is package-private, read from no property or file", !Modifier.isPublic(mark.getModifiers()) && !Modifier.isProtected(mark.getModifiers()));
         Feedback.sendTo(null);
         check("put back, the post goes to the address", Feedback.to().toString().equals(LaunchNote.FEEDBACK_ADDRESS));
+        int before = Feedback.posted.size();
+        Feedback.Answer refused = Feedback.send("A check that forgot its server.", "");
+        check("with the override cleared, outside a player's game a send is refused and opens no connection",
+                !refused.sent() && Feedback.posted.size() == before && refused.words().contains("only a player's game"), refused.words());
         Feedback.sendTo(site.uri());
     }
 
@@ -364,7 +440,29 @@ public class LaunchNoteCheck {
         check("the box fits there", faults.isEmpty(), faults.toString());
         b.press("Back");
         check("Back goes to the main menu", b.screen().equals("showMainMenu"), b.screen());
+        inputLog(b);
         b.close();
+    }
+
+    /* ----- 10 ----- */
+
+    /** The letters the box gets, none of them the window's keys, and the menu's before and after it. */
+    static final String IN_THE_BOX = "fury", BEFORE = "hjk", AFTER = "gnm";
+
+    static void inputLog(LaunchNoteBench b) throws Exception {
+        out.println("--- 10. a recorded city's input log keeps no key pressed in the box (REV-LN1) ---");
+        check("fixture: the city is recorded, its input log open", b.record(5_000));
+        b.keys(BEFORE);
+        b.press("Send feedback");
+        b.keys(IN_THE_BOX);
+        check("fixture: the keys reached the box", b.typed().contains(IN_THE_BOX), b.typed());
+        b.press("Back");
+        b.keys(AFTER);
+        List<String> keys = b.loggedKeys();
+        check("the menu's keys are logged, before the box and after it, pressed and released",
+                keys.stream().filter(k -> !k.isEmpty() && (BEFORE + AFTER).contains(k)).count() == 2L * (BEFORE + AFTER).length(), keys.toString());
+        check("no key pressed in the box is: none of its letters, pressed or released",
+                keys.stream().noneMatch(k -> !k.isEmpty() && IN_THE_BOX.contains(k)), keys.toString());
     }
 
     /* ----- the fixtures ----- */
@@ -409,6 +507,8 @@ public class LaunchNoteCheck {
         volatile int code = 200;
         volatile String answer = "{\"ok\": true}";
         volatile long holdMs = 0;
+        /** When over 0, the answer is written a byte at a time across so many ms after the hold, each byte flushed. */
+        volatile long trickleMs = 0;
         volatile URI location;
 
         Fake() throws IOException {
@@ -446,10 +546,29 @@ public class LaunchNoteCheck {
             }
             if (location != null) ex.getResponseHeaders().add("Location", location.toString());
             try {
-                reply(ex, code, answer);
+                if (trickleMs > 0) trickled(ex, code, answer, trickleMs);
+                else reply(ex, code, answer);
             } catch (IOException gone) {
-                // The client gave up first (6's silent site): nothing to answer.
+                // The client gave up first (6's silent and trickling sites): nothing to answer.
             }
+        }
+
+        private static void trickled(HttpExchange ex, int code, String answer, long overMs) throws IOException {
+            byte[] b = answer.getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(code, b.length);
+            try (OutputStream o = ex.getResponseBody()) {
+                for (byte x : b) {
+                    o.write(x);
+                    o.flush();
+                    try {
+                        Thread.sleep(overMs / b.length);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            }
+            ex.close();
         }
 
         private static void reply(HttpExchange ex, int code, String answer) throws IOException {

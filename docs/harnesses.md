@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**320 harness files, 39,993 labelled assertions.** AllChecks runs 320 of them.
+**320 harness files, 40,010 labelled assertions.** AllChecks runs 320 of them.
 
 ## Which harnesses read which class
 
@@ -29560,7 +29560,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L698 ...and buys that, not nothing
   - L699 ...no firm of the issuer's industry past the limit
 
-## LaunchNoteCheck.java - 54 labelled assertions
+## LaunchNoteCheck.java - 71 labelled assertions
 
 > LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the
 > site faked by a loopback server.
@@ -29573,72 +29573,90 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept.
 >   4. A send, through the box, to a faked site: a 200 that says stored clears the box and thanks; a 429,
 >      a 500 and a refused connection keep the words and say so; the body is exactly its four fields and
->      the two headers; the screen's thread is free while it waits, and the post is never made on it.
+>      the two headers; the screen's thread is free while it waits, and the post is never made on it;
 > ...
 
-- **L114 1. the switch is one static final, and the note shows only with it on, for a player's launch**
-  - L116 LaunchNote.SHOWN is a static final boolean
-  - L117 with the switch on, a player's launch shows the note
-  - L118 with the switch off, a player's launch never shows it
-  - L119 a bench's window never shows it, the switch on or off
-  - L120 the note and the box are game menus: no clock, no city chrome, Esc to the menu
-- **L127 2. a player's launch opens on the note, which says the five points and fits; a bench's opens on the menu**
-- **L169 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
-- **L202 4. a send through the box to a faked site**
-  - L215 while the site holds its answer, the screen's thread is free
-  - L216 ...and the box says it is sending, Send not to be pressed twice
-  - L218 the answer comes
-  - L219 a 200 that says stored thanks the player
-  - L220 ...and clears the box, words and contact
-  - L221 the site got one post
-  - L223 it is a POST to /api/feedback
-  - L224 Content-Type is application/json
-  - L225 X-Civic-Ledger is 1
-  - L226 no cookie goes with it
-  - L228 the body is exactly four fields: text, contact, version, os
-  - L229 text is what was typed, as typed
-  - L230 contact is what was given, trimmed
-  - L231 version is the game's,
-  - L233 os is the system's name and version,
-  - L234 the post was made on Feedback's own thread, not the screen's (
-  - L241 a
-  - L242 ...and keeps the words, to send again or copy
-  - L249 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
-  - L251 ...and keeps the words
-  - L253 writing again takes the failed send's words away
-  - L256 ...and the words kept send when the site answers
-- **L263 5. the site's other answers: not live, not stored, not JSON, a redirect**
-  - L267 a
-  - L270 a 200 that says not stored is could not send
-  - L272 a 200 that is not JSON is could not send
-  - L278 a redirect is could not send
-  - L279 ...and is not followed: nothing reaches where it points
-  - L282 nothing written is not sent at all
-  - L285 the body holds the text and contact to their limits, whatever is handed it
-- **L301 6. the timeout is the dial**
-  - L303 the connection waits
-  - L306 ...is a POST that follows no redirect
-  - L308 a site that says stored
-  - L311 a site that says stored
-  - L312 ...and each site had its one post
-- **L318 7. no harness reaches the site**
-  - L319 the address is the brief's, over https
-  - L322 the override is package-private: no player, property or file reaches it
-  - L323 every post this run made went to the loopback server
-  - L326 put back, the post goes to the address
-- **L333 8. the exe's runtime can make the post**
-  - L339 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
-  - L341 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
-  - L342 ...and so does the jlink line the source README gives
-  - L343 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
-- **L350 9. in a city: the main menu's Send feedback opens the box in the middle column**
-  - L354 a city is open
-  - L356 the main menu over the city has Send feedback
-  - L357 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
-  - L360 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
-  - L362 it opens the box, in the middle column
-  - L364 the box fits there
-  - L366 Back goes to the main menu
+- **L124 1. the switch is one static final, and the note shows only with it on, for a player's launch**
+  - L126 LaunchNote.SHOWN is a static final boolean
+  - L127 with the switch on, a player's launch shows the note
+  - L128 with the switch off, a player's launch never shows it
+  - L129 a bench's window never shows it, the switch on or off
+  - L130 the note and the box are game menus: no clock, no city chrome, Esc to the menu
+- **L137 2. a player's launch opens on the note, which says the five points and fits; a bench's opens on the menu**
+- **L179 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
+- **L212 4. a send through the box to a faked site**
+  - L225 while the site holds its answer, the screen's thread is free
+  - L226 ...and the box says it is sending, Send not to be pressed twice
+  - L228 the answer comes
+  - L229 a 200 that says stored thanks the player
+  - L230 ...and clears the box, words and contact
+  - L231 the site got one post
+  - L233 it is a POST to /api/feedback
+  - L234 Content-Type is application/json
+  - L235 X-Civic-Ledger is 1
+  - L236 no cookie goes with it
+  - L238 the body is exactly four fields: text, contact, version, os
+  - L239 text is what was typed, as typed
+  - L240 contact is what was given, trimmed
+  - L241 version is the game's,
+  - L243 os is the system's name and version,
+  - L244 the post was made on Feedback's own thread, not the screen's (
+  - L258 while it sends, the words and the contact cannot be changed: keys typed change nothing
+  - L259 a stored answer clears only what still holds what was sent: words changed after Send are kept, the contact sent is cleared
+  - L263 ...and the box takes keys again once it is answered
+  - L269 a
+  - L270 ...and keeps the words, to send again or copy
+  - L277 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
+  - L279 ...and keeps the words
+  - L281 writing again takes the failed send's words away
+  - L284 ...and the words kept send when the site answers
+  - L292 a check that forgets its server and presses Send is refused, no connection opened, the words kept
+- **L301 5. the site's other answers: not live, not stored, not JSON, a redirect**
+  - L305 a
+  - L308 a 200 that says not stored is could not send
+  - L310 a 200 that is not JSON is could not send
+  - L316 a redirect is could not send
+  - L317 ...and is not followed: nothing reaches where it points
+  - L320 nothing written is not sent at all
+  - L323 the body holds the text and contact to their limits, whatever is handed it
+- **L350 6. the timeout is the dial**
+  - L352 the connection waits
+  - L355 ...is a POST that follows no redirect
+  - L358 a site that says stored
+  - L359 ...and the box is told only once the post has ended: never could not send while the words are on their way
+  - L361 a site that says stored
+  - L363 a site still answering at the dial, a byte at a time until
+  - L365 ...and its post had ended when the box was told: one post at a time
+  - L366 ...and each site had its one post
+  - L369 a post that ended in an Error is told as could not send, the words kept, never left at Sending...
+- **L375 7. no harness reaches the site**
+  - L376 the address is the brief's, over https
+  - L379 the override is package-private: no player, property or file reaches it
+  - L382 every post this run made went to this machine (
+  - L386 ...and the loopback servers had every one made to them:
+  - L387 this run is no player's game
+  - L394 ...for only CityBuilderSim.main, a player's launch, marks one: no harness, bench or probe can
+  - L396 ...and the mark is package-private, read from no property or file
+  - L398 put back, the post goes to the address
+  - L401 with the override cleared, outside a player's game a send is refused and opens no connection
+- **L409 8. the exe's runtime can make the post**
+  - L415 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
+  - L417 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
+  - L418 ...and so does the jlink line the source README gives
+  - L419 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
+- **L426 9. in a city: the main menu's Send feedback opens the box in the middle column**
+  - L430 a city is open
+  - L432 the main menu over the city has Send feedback
+  - L433 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
+  - L436 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
+  - L438 it opens the box, in the middle column
+  - L440 the box fits there
+  - L442 Back goes to the main menu
+- **L453 10. a recorded city's input log keeps no key pressed in the box (REV-LN1)**
+  - L454 fixture: the city is recorded, its input log open
+  - L458 fixture: the keys reached the box
+  - L462 the menu's keys are logged, before the box and after it, pressed and released
+  - L464 no key pressed in the box is: none of its letters, pressed or released
 
 ## LicenceFeesCheck.java - 46 labelled assertions
 

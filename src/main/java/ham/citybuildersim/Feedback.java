@@ -13,9 +13,14 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -34,9 +39,16 @@ import java.util.function.Consumer;
  * uses HttpURLConnection, in java.base, because the exe's trimmed runtime has no java.net.http (Build
  * EXE.bat's MODULES); that runtime carries jdk.crypto.ec for the https handshake.
  *
+ * ONE POST AT A TIME, AND ITS OWN ENDING TOLD (REV-LN1). The dial cuts a post that has not ended (its
+ * connection closed), and the box is told only when the post has ended, by whatever ended it, an Error
+ * too; so the box never says "could not send" while the words are still on their way, and with Send
+ * off while it waits, there is never a second post beside the first.
+ *
  * NO HARNESS REACHES THE SITE. A send happens only when the box's Send is pressed. LaunchNoteCheck, the
  * one harness that presses it, first points the post at its own loopback server through sendTo(), which
  * is package-private, read from no property or file, so a player cannot redirect their words by accident.
+ * And outside a player's game, which CityBuilderSim.main alone marks, a post goes to this machine or
+ * nowhere: a harness, bench or probe that forgot sendTo is refused before any connection (REV-LN1).
  */
 public final class Feedback {
 
@@ -54,12 +66,60 @@ public final class Feedback {
         return t;
     });
 
+    /** The thread that cuts a post at the dial. */
+    private static final ScheduledExecutorService CUTTER = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "feedback-cut");
+        t.setDaemon(true);
+        return t;
+    });
+
     /** Where the post goes: the address, except in LaunchNoteCheck's run, which points it at its loopback server. */
     private static volatile URI to = URI.create(LaunchNote.FEEDBACK_ADDRESS);
 
-    /** The thread the last request was made on, and where it went: LaunchNoteCheck reads both. */
+    /** Whether this is a player's game: set by CityBuilderSim.main alone, never by a harness, bench or probe. */
+    private static volatile boolean playersGame;
+
+    /** The hosts a post may go to outside a player's game: this machine's. */
+    private static final Set<String> THIS_MACHINE = Set.of("127.0.0.1", "localhost", "[::1]", "::1");
+
+    /** The thread the last request was made on: LaunchNoteCheck reads it. */
     static volatile String lastSender;
-    static volatile URI lastTo;
+
+    /** Where every post of this run went, a connection opened for each: LaunchNoteCheck counts them against its servers' receipts. */
+    static final Queue<URI> posted = new ConcurrentLinkedQueue<>();
+
+    /**
+     * One post: its connection once open, whether the dial cut it, and whether it has ended. A cut closes
+     * the connection, which ends a wait for the answer's first line; an answer already coming is read in
+     * pieces, and the reading stops at the first piece after the cut (a close from here would wait on the
+     * stream's lock until the site had finished). The close runs on a sender thread, never the cutter's.
+     */
+    static final class Post {
+        private volatile HttpURLConnection c;
+        volatile boolean cut, ended;
+
+        void opened(HttpURLConnection c) {
+            this.c = c;
+            if (cut) SENDER.execute(c::disconnect);
+        }
+
+        void cut() {
+            if (ended) return;
+            cut = true;
+            HttpURLConnection on = c;
+            if (on != null) SENDER.execute(on::disconnect);
+        }
+    }
+
+    /** Marks this JVM a player's game, whose posts may leave the machine. CityBuilderSim.main's alone. */
+    static void playersGame() {
+        playersGame = true;
+    }
+
+    /** Whether this JVM is a player's game. */
+    static boolean isPlayersGame() {
+        return playersGame;
+    }
 
     /** The post pointed at a harness's own server; null puts it back on the address. Package-private: the harness's alone. */
     static void sendTo(URI fake) {
@@ -100,27 +160,62 @@ public final class Feedback {
 
     /**
      * Sent on the sender's own thread, the answer handed to then on a thread that is not the caller's
-     * (the box puts it on the screen's thread). No answer within the dial is "could not send".
+     * (the box puts it on the screen's thread), once the post has ended. A post not ended at the dial is
+     * cut, and is "could not send".
      */
     public static void sendLater(String text, String contact, Consumer<Answer> then) {
-        CompletableFuture.supplyAsync(() -> send(text, contact), SENDER)
-                .completeOnTimeout(notSent("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds"),
-                        LaunchNote.FEEDBACK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                .thenAcceptAsync(then, SENDER);     // async: a send done before this line is reached still answers off the caller's thread
+        post(text, contact, then);
     }
 
-    /** The post, made on the calling thread: sendLater's, and LaunchNoteCheck's for its answers. */
+    /** sendLater's post, handed back so LaunchNoteCheck can read whether the dial cut it and whether it had ended when told. */
+    static Post post(String text, String contact, Consumer<Answer> then) {
+        Post p = new Post();
+        ScheduledFuture<?> cut = CUTTER.schedule(p::cut, LaunchNote.FEEDBACK_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        CompletableFuture.supplyAsync(() -> send(text, contact, p), SENDER)
+                .handle((a, failed) -> {
+                    cut.cancel(false);
+                    return ending(a, failed);
+                })
+                .thenAcceptAsync(then, SENDER);     // async: a send done before this line is reached still answers off the caller's thread
+        return p;
+    }
+
+    /** What the box is told of a post however it ended: its answer, or, for an exception or an Error that escaped it, could not send. */
+    static Answer ending(Answer a, Throwable failed) {
+        if (failed == null && a != null) return a;
+        System.out.println("Send feedback: the post ended in " + failed);
+        return notSent("something went wrong");
+    }
+
+    /** The post, made on the calling thread with no dial but the connection's: LaunchNoteCheck's for its answers. */
     static Answer send(String text, String contact) {
+        return send(text, contact, new Post());
+    }
+
+    /** The post, made on the calling thread: sendLater's (which the dial may cut), and LaunchNoteCheck's. */
+    static Answer send(String text, String contact, Post p) {
+        try {
+            return sent(text, contact, p);
+        } finally {
+            p.ended = true;
+        }
+    }
+
+    private static Answer sent(String text, String contact, Post p) {
         if (!sendable(text)) return new Answer(false, "Write something first.");
         URI where = to;
+        if (!playersGame && !THIS_MACHINE.contains(String.valueOf(where.getHost())))
+            return notSent("only a player's game sends beyond this machine");
         lastSender = Thread.currentThread().getName();
-        lastTo = where;
         HttpURLConnection c = null;
         try {
+            posted.add(where);
             c = open(where);
+            p.opened(c);
             byte[] body = body(text, contact).getBytes(StandardCharsets.UTF_8);
             c.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = c.getOutputStream()) {
+                if (p.cut) return late();          // connected only past the dial: the words are not sent at all
                 out.write(body);
             }
             int code = c.getResponseCode();
@@ -130,12 +225,14 @@ public final class Feedback {
             }
             String answer;
             try (InputStream in = c.getInputStream()) {
-                answer = new String(in.readNBytes(64 * 1024), StandardCharsets.UTF_8);
+                answer = answer(in, p);
             }
+            if (answer == null) return late();      // the dial cut it while the answer was coming
             return stored(answer) ? new Answer(true, "Sent - thank you.") : notSent("the server did not say it was stored");
         } catch (SocketTimeoutException e) {
-            return notSent("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds");
+            return late();
         } catch (IOException | RuntimeException e) {
+            if (p.cut) return late();               // the dial closed the connection under it
             System.out.println("Send feedback: could not reach " + where + ": " + e);     // the log has Java's words; the box, the player's
             return notSent("no connection");
         } finally {
@@ -157,6 +254,18 @@ public final class Feedback {
         return c;
     }
 
+    /** The answer's body, up to 64 KB, read in pieces; null when the dial cut the post before it ended. */
+    private static String answer(InputStream in, Post p) throws IOException {
+        java.io.ByteArrayOutputStream got = new java.io.ByteArrayOutputStream();
+        byte[] piece = new byte[4096];
+        for (int n; (n = in.read(piece)) != -1; ) {
+            if (p.cut) return null;
+            got.write(piece, 0, Math.min(n, 64 * 1024 - got.size()));
+            if (got.size() >= 64 * 1024) break;
+        }
+        return got.toString(StandardCharsets.UTF_8);
+    }
+
     /** Whether the site's answer says it stored the words: {"ok": true}. */
     static boolean stored(String answer) {
         try {
@@ -167,6 +276,10 @@ public final class Feedback {
         } catch (RuntimeException notJson) {
             return false;
         }
+    }
+
+    private static Answer late() {
+        return notSent("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds");
     }
 
     private static Answer notSent(String why) {

@@ -239,6 +239,64 @@ public final class LaunchNoteBench {
     public void type(String words) throws Exception { act(() -> { ui.feedbackScreen.area().clear(); ui.feedbackScreen.area().replaceSelection(words); }); }
     public void typeContact(String words) throws Exception { act(() -> { ui.feedbackScreen.contactField().clear(); ui.feedbackScreen.contactField().replaceSelection(words); }); }
 
+    /** Whether the box's words and contact can be changed now. */
+    public boolean editable() throws Exception {
+        return read(() -> ui.feedbackScreen.area().isEditable() && ui.feedbackScreen.contactField().isEditable());
+    }
+
+    /**
+     * Letters as the keyboard sends them, pressed, typed and released, to what has the keys (the box's words
+     * when it is on show, else the page): what the scene's filters, the input log's among them, see.
+     */
+    public void keys(String letters) throws Exception {
+        act(() -> {
+            Node to = ui.feedbackScreen.area() != null && ui.feedbackScreen.area().getScene() != null ? ui.feedbackScreen.area() : stage.getScene().getRoot();
+            for (char ch : letters.toCharArray()) {
+                String s = String.valueOf(ch);
+                javafx.scene.input.KeyCode code = javafx.scene.input.KeyCode.getKeyCode(s.toUpperCase());
+                javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED,
+                        javafx.scene.input.KeyEvent.CHAR_UNDEFINED, s, code, false, false, false, false));
+                javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_TYPED,
+                        s, "", javafx.scene.input.KeyCode.UNDEFINED, false, false, false, false));
+                javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED,
+                        javafx.scene.input.KeyEvent.CHAR_UNDEFINED, s, code, false, false, false, false));
+            }
+        });
+    }
+
+    /** The city on show recorded (its folder the scratch city's), up to so many ms for the input log to open; whether it did. */
+    public boolean record(long ms) throws Exception {
+        read(() -> { ui.game.setRecording(true); return null; });
+        long until = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < until) {
+            if (read(() -> recorder().isOpen())) return true;
+            Thread.sleep(20);
+        }
+        return false;
+    }
+
+    /** The recording stopped and its input log closed: the words of every key it kept, pressed or released, in order ("" for a key with none). */
+    public List<String> loggedKeys() throws Exception {
+        java.nio.file.Path folder = read(() -> {
+            java.nio.file.Path f = ui.game.recordingFolder();
+            ui.game.setRecording(false);
+            recorder().close();
+            return f;
+        });
+        List<String> keys = new ArrayList<>();
+        for (java.nio.file.Path sitting : ham.citybuildersim.InputLog.sittings(folder))
+            for (ham.citybuildersim.InputLog.Event e : ham.citybuildersim.InputLog.read(sitting))
+                if (e.kind() == ham.citybuildersim.InputLog.Kind.KEY_DOWN || e.kind() == ham.citybuildersim.InputLog.Kind.KEY_UP)
+                    keys.add(e.words() == null ? "" : e.words());
+        return keys;
+    }
+
+    private InputRecorder recorder() throws Exception {
+        Field f = UserInterface.class.getDeclaredField("inputRecorder");
+        f.setAccessible(true);
+        return (InputRecorder) f.get(ui);
+    }
+
     /** Send pressed, and the answer waited for, up to so many milliseconds; whether it came. */
     public boolean sendAndWait(long ms) throws Exception {
         press("Send");

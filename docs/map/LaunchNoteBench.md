@@ -1,4 +1,4 @@
-# LaunchNoteBench.java - 324 lines · 42 methods · 1 constants · interface
+# LaunchNoteBench.java - 382 lines · 47 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/LaunchNoteBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > every other bench makes it, on a scratch city; the launch note, the main menu and Send feedback's box
 > read and pressed, and pictured for the notes.
 
-**Uses:** [FollowBench](FollowBench.md) (7), [UserInterface](UserInterface.md) (4), [Game](Game.md) (1), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [FeedbackScreen](FeedbackScreen.md) (1), [Founding](Founding.md) (1), [PagePictures](PagePictures.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (7), [UserInterface](UserInterface.md) (5), [InputLog](InputLog.md) (5), [InputRecorder](InputRecorder.md) (2), [Game](Game.md) (1), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [FeedbackScreen](FeedbackScreen.md) (1), [Founding](Founding.md) (1), [PagePictures](PagePictures.md) (1)
 
 **Used by (1):** [LaunchNoteCheck](LaunchNoteCheck.md)
 
@@ -18,7 +18,7 @@
 | 84 | · the window's first screen, and a city |
 | 98 | · readings |
 | 188 | · presses |
-| 264 | · the machinery |
+| 322 | · the machinery |
 
 ## Constants
 
@@ -37,7 +37,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 295 | **type** `public final class LaunchNoteBench` | The real window at its first screen, for LaunchNoteCheck (LN1): made as a player's launch makes it, or as every other bench makes it, on a scratch city; the launch note, the main menu and Send feedback's box read and ... |
+| 30 | 353 | **type** `public final class LaunchNoteBench` | The real window at its first screen, for LaunchNoteCheck (LN1): made as a player's launch makes it, or as every other bench makes it, on a scratch city; the launch note, the main menu and Send feedback's box read and ... |
 | 39 | 17 | `public LaunchNoteBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 58 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 63 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -78,7 +78,7 @@
 | 179 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
 | 186 | 1 | `public static String fxThread() throws Exception` | The name of the screen's thread. |
 
-### presses (lines 188-263)
+### presses (lines 188-321)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -88,22 +88,27 @@
 | 233 | 4 | `private static boolean isIn(Node n, Node in)` |  |
 | 239 | 1 | `public void type(String words) throws Exception` | Words typed into the box, as a paste puts them: through its limit. |
 | 240 | 1 | `public void typeContact(String words) throws Exception` |  |
-| 243 | 4 | `public boolean sendAndWait(long ms) throws Exception` | Send pressed, and the answer waited for, up to so many milliseconds; whether it came. |
-| 249 | 8 | `public boolean waitAnswer(long ms) throws Exception` | The answer to a send already pressed waited for, up to so many milliseconds; whether it came. |
-| 259 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
+| 243 | 3 | `public boolean editable() throws Exception` | Whether the box's words and contact can be changed now. |
+| 251 | 15 | `public void keys(String letters) throws Exception` | Letters as the keyboard sends them, pressed, typed and released, to what has the keys (the box's words when it is on show, else the page): what the scene's filters, the input log's among them, see. |
+| 268 | 9 | `public boolean record(long ms) throws Exception` | The city on show recorded (its folder the scratch city's), up to so many ms for the input log to open; whether it did. |
+| 279 | 14 | `public List<String> loggedKeys() throws Exception` | The recording stopped and its input log closed: the words of every key it kept, pressed or released, in order ("" for a key with none). |
+| 294 | 5 | `private InputRecorder recorder() throws Exception` |  |
+| 301 | 4 | `public boolean sendAndWait(long ms) throws Exception` | Send pressed, and the answer waited for, up to so many milliseconds; whether it came. |
+| 307 | 8 | `public boolean waitAnswer(long ms) throws Exception` | The answer to a send already pressed waited for, up to so many milliseconds; whether it came. |
+| 317 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
 
-### the machinery (lines 264-324)
+### the machinery (lines 322-382)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 267 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column (showTitleLayer takes the layer off). |
-| 271 | 7 | `private Button find(String words)` |  |
-| 280 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 287 | 4 | `private static boolean visible(Node n)` |  |
-| 292 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 297 | 1 | **type** `private interface Act` |  |
-| 297 | 1 | `void run() throws Exception` _(in LaunchNoteBench.Act)_ |  |
-| 299 | 5 | `private void act(Act a) throws Exception` |  |
-| 305 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 311 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 325 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column (showTitleLayer takes the layer off). |
+| 329 | 7 | `private Button find(String words)` |  |
+| 338 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 345 | 4 | `private static boolean visible(Node n)` |  |
+| 350 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 355 | 1 | **type** `private interface Act` |  |
+| 355 | 1 | `void run() throws Exception` _(in LaunchNoteBench.Act)_ |  |
+| 357 | 5 | `private void act(Act a) throws Exception` |  |
+| 363 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 369 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 

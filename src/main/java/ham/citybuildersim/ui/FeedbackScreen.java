@@ -21,7 +21,11 @@ import javafx.scene.layout.VBox;
  *
  * WHY THE WORDS ARE KEPT HERE. A send that fails keeps them, so they can be sent again or copied (the
  * brief); and Esc opens the main menu from anywhere, typing or not, so the box keeps what was typed
- * until it is sent rather than lose a paragraph to one key. Nothing is written to disk.
+ * until it is sent rather than lose a paragraph to one key. Nothing is written to disk: the input log
+ * of a recorded city keeps no key pressed while the box is on show (InputRecorder, REV-LN1).
+ *
+ * WHILE IT SENDS the words and the contact cannot be changed, and a stored answer clears only what still
+ * holds what was sent (REV-LN1: words typed after Send were cleared with the sent ones).
  */
 final class FeedbackScreen {
 
@@ -109,21 +113,26 @@ final class FeedbackScreen {
     /** Send pressed: the words posted on Feedback's own thread, the box waiting, the answer put on this thread when it comes. */
     private void send() {
         if (sending || !Feedback.sendable(draft)) return;
+        String text = draft, who = contact;
         sending = true;
         said = "Sending...";
         saidSent = false;
         refresh();
-        Feedback.sendLater(draft, contact, a -> Platform.runLater(() -> answered(a)));
+        Feedback.sendLater(text, who, a -> Platform.runLater(() -> answered(a, text, who)));
     }
 
-    /** A send's answer: stored clears the box and thanks; anything else keeps the words and says why. */
-    private void answered(Feedback.Answer a) {
+    /** A send's answer: stored clears what still holds what was sent, and thanks; anything else keeps the words and says why. */
+    private void answered(Feedback.Answer a, String text, String who) {
         sending = false;
         if (a.sent()) {
-            draft = "";
-            contact = "";
-            if (area != null) area.setText("");
-            if (contactField != null) contactField.setText("");
+            if (draft.equals(text)) {
+                draft = "";
+                if (area != null) area.setText("");
+            }
+            if (contact.equals(who)) {
+                contact = "";
+                if (contactField != null) contactField.setText("");
+            }
         }
         said = a.words();                   // after the clearing, whose listener forgets the last send's words
         saidSent = a.sent();
@@ -139,6 +148,8 @@ final class FeedbackScreen {
         status.setManaged(said != null);
         status.setStyle("-fx-font-size: 14px; -fx-text-fill: " + (saidSent ? Palette.GOOD : sending ? Palette.TEXT_LABEL : Palette.BAD) + ";");
         send.setDisable(sending || !Feedback.sendable(draft));
+        area.setEditable(!sending);
+        contactField.setEditable(!sending);
     }
 
     /** A text box held to so many characters: a paste past it keeps what fits. */
@@ -181,4 +192,7 @@ final class FeedbackScreen {
     Label status() { return status; }
     Button sendButton() { return send; }
     boolean sending() { return sending; }
+
+    /** Whether a key pressed now is kept out of a recorded city's input log: while the box is on show (InputRecorder). */
+    static boolean unlogged(String screen) { return SCREEN.equals(screen); }
 }
