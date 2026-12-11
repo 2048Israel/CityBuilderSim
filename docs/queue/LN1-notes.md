@@ -16,12 +16,15 @@ was lost (every step was committed).
   `FEEDBACK_TIMEOUT_MS` (10,000), `FEEDBACK_TEXT_MAX` (4,000),
   `FEEDBACK_CONTACT_MAX` (200), and the box's two lines of words.
 - **`Feedback`** (model): `body()` (exactly text, contact, version, os),
-  `sendLater()` (the post on its own daemon thread `feedback-send`, the
-  answer handed on, never on the caller's thread, `completeOnTimeout` at the
-  dial), `send()` (package-private: POST, Content-Type application/json,
-  X-Civic-Ledger 1, connect and read timeouts the dial, no redirect followed,
-  no caches), `stored()` (a 200 whose JSON says `"ok": true`), and
-  `sendTo()` (package-private, the harness's loopback override).
+  `sendLater()` (the post on its own daemon thread `feedback-send`, cut at
+  the dial, its answer handed on off the caller's thread once the post has
+  ended, by whatever ended it: `ending()`), `send()` (package-private: POST,
+  Content-Type application/json, X-Civic-Ledger 1, connect and read timeouts
+  the dial, no redirect followed, no caches, the answer read in pieces so a
+  cut stops it), `stored()` (a 200 whose JSON says `"ok": true`), `sendTo()`
+  (package-private, the harness's loopback override), and `playersGame()`
+  (package-private, called by `CityBuilderSim.main` alone: outside a
+  player's game a post goes to this machine or nowhere).
 - **`ui/LaunchNoteScreen`**: the note, a game menu on the title layer: the
   heading, the paragraphs, Send feedback and OK (Enter's). OK goes to the main
   menu.
@@ -30,7 +33,11 @@ was lost (every step was committed).
   (4,000, a paste keeps what fits), a character count, the contact (200),
   Send and Back, and what the last send said. The words are kept in the
   screen until a send is stored, so Esc (which opens the menu even while
-  typing) loses nothing.
+  typing) loses nothing. While it sends, the words and the contact cannot be
+  changed, and a stored answer clears only what still holds what was sent.
+- **`ui/InputRecorder`**: a recorded city's input log keeps no key pressed
+  while the box is on show, nor its release (the replay's ghost would carry
+  the player's words and e-mail address).
 - **`UserInterface`**: `launched` (true only in the no-arg constructor JavaFX
   uses at `CityBuilderSim.main`'s `Application.launch`), a package-private
   `UserInterface(Game, boolean)` for the bench, `opening(boolean noteOn)` at
@@ -83,8 +90,17 @@ was lost (every step was committed).
   finished before the callback is attached answers off the caller's (the
   screen's) thread; the box puts it on the screen's thread with
   `Platform.runLater`.
-- **The overall timeout** is the dial too (`completeOnTimeout`), so a slow DNS
-  lookup cannot keep "Sending..." up past 10 s.
+- **One post at a time, its own ending told** (REV-LN1's first point): the
+  dial cuts a post that has not ended, and the box is told only once the post
+  has ended, so it never says "could not send" while the words are still on
+  their way, and with Send off while it waits there is never a second post
+  beside the first. The cut closes the connection, which ends a wait for the
+  answer's first line; an answer already coming is read in 4 KB pieces and
+  the reading stops at the first piece after the cut. A close alone does not
+  stop it: on JDK 21 the stream's lock lets the reader keep reading to the
+  end (the first r2 run heard a site that trickled its answer past the dial,
+  "Sent - thank you"). A site that stored the words and whose answer was lost
+  can still get them twice from a retry; nothing on this side can tell.
 - The text was tightened from the brief's suggestion: "This demo is the whole
   game, free until March 2027, and your saves carry over to the full game if
   you buy it later. / There is no tutorial yet. / Between December and March,
@@ -97,15 +113,21 @@ was lost (every step was committed).
 
 ## How no harness, bench or PagePictures reaches the site
 
-A post happens only when the box's Send is pressed. No bench or PagePictures
-run opens the box or presses Send; LaunchNoteCheck, the one harness that
-does, points the post at its own loopback `HttpServer` (`Feedback.sendTo`)
-before any send, and asserts at its end that every post of its run reached
-that server (`Feedback.lastTo` is 127.0.0.1, eleven posts received). The
-override is package-private and read from no property or file, so a player
-cannot redirect their words by accident (asserted by its modifiers). My own
-picture driver pointed the post at a closed loopback port. The one request
-to the site this batch made is the HEAD to the homepage above, by hand.
+By construction since REV-LN1: a post leaves the machine only in a player's
+game, which `CityBuilderSim.main` alone marks (`Feedback.playersGame()`,
+package-private, read from no property or file; no harness, bench or probe
+runs that main). Anywhere else a post to any host but this machine's is
+refused before a connection is opened, so a harness that forgot its server
+and pressed Send reaches nothing. LaunchNoteCheck asserts the mark is no
+other file's, that this run is unmarked, and that with the override cleared
+a send, by hand and through the box, is refused with no connection made.
+Beside that, LaunchNoteCheck, the one harness that presses Send, points the
+post at its own loopback servers (`Feedback.sendTo`, package-private), and
+asserts every post of its run went to this machine and that the servers had
+each one made to them (`Feedback.posted` against their receipts). My picture
+driver pointed the post at a closed loopback port. The one request to the
+site this batch made is the HEAD to the homepage above, by hand. The machine
+rule was not shown red by mutation: that run would post to the site.
 
 ## The checks
 
@@ -162,6 +184,35 @@ run had two reds, both this batch's, mended:
 
 The rerun of the three on the box: suite OK, 4 harnesses (KeptTimingCheck
 with TimingCheck), LaunchNoteCheck all OK.
+
+## The review (REV-LN1, Claude): SHIP on 6827606b5, four P3s, mended
+
+1. The dial ended the wait, not the post, and an Error left the box at
+   "Sending..." for good: the cut and the answer told once the post has ended
+   (above), and `handle()` into `ending()`, so an exception or an Error that
+   escapes the post is "could not send".
+2. Words written during "Sending..." were cleared with the sent ones: the
+   words and the contact are not editable while it sends, and a stored answer
+   clears only what still holds what was sent.
+3. Section 7's label claimed every post went to the loopback server and read
+   only the last one: `Feedback.posted` holds every destination, all asserted
+   this machine's and counted against the servers' receipts; and the machine
+   rule above.
+4. "Nothing is written to disk" was untrue while a city is recorded: the input
+   log keeps no key pressed in the box (section 10: the menu's keys before and
+   after are logged, the box's letters are not, pressed or released).
+
+LaunchNoteCheck after the mends: all OK, 133 assertions, on the laptop. Red
+by mutation, in one run, each restored: (E) the answer told at the dial
+whether or not the post had ended (`completeOnTimeout` before `handle`): 6,
+"its post had ended when the box was told"; (F) no lock and a stored answer
+clearing all: 4, "keys typed change nothing" (Sent words.fury) and "clears
+only what still holds what was sent"; (G) the recorder keeping the box's keys:
+10, "no key pressed in the box is". The first r2 run, before the reading in
+pieces, was the cut's red: 6, the trickling site heard ("Sent - thank you").
+After the mends, `./batch-check.sh` LaunchNoteCheck ReplayCheck MapHooksCheck
+NewGameCheck TimingCheck (the box was dry-running R3b-R, so the laptop): suite
+OK, 6 harnesses (KeptTimingCheck with TimingCheck); `--fast` exit 0.
 
 ## Pictures
 
