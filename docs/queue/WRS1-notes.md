@@ -5,7 +5,9 @@ important"; his aim, 12-09: a month that costs in proportion to the city.
 
 **Every price kept, except that a seller who must sell cuts an ask stranded over the market down to the class's
 market point.** That is the brief's "every price kept to the bit", as the orchestrator restated it on 12-11
-(10:22) on the measure below.
+(10:22) on the measure below. REV-WRS1 (P1, 12-11) narrowed the cut: a spare home's owners and a trader live on
+and nobody has defaulted, so their row is cut no lower than the point that pays what its homes owe
+(`HomeMarket.owesPoint()`), and no cut sells them short.
 
 ## 1. The brief's account against the source: the cause differs
 
@@ -32,14 +34,20 @@ The pro rata only slowed it. I built to that cause and said so to the orchestrat
   first (months listed, `Cohort.age`); rows listed as many months share what is left pro rata. Each row is
   paid its homes at its own ask: a lot is one ask to the bit, and the money is split by homes, the last row
   taking the remainder so the gross is paid to the cent. `settle()` and `settleRemnants()` are main's.
-- **`HomeMarket.markAsksDown`**: after the month's step, `if (market > 0 && c.ask > market) c.ask = market`,
-  with `market = struck(key)` = `gridFloor(quote)`, booked in MARKDOWN_COHORTS with the step. Cohorts only:
-  Real Estate's exits keep their schedule.
+- **`HomeMarket.markAsksDown`**: after the month's step, `if (market > 0 && c.ask > market) c.ask =
+  min(c.ask, max(market, owesPoint(c)))`, with `market = struck(key)` = `gridFloor(quote)`, booked in
+  MARKDOWN_COHORTS with the step. Cohorts only: Real Estate's exits keep their schedule.
+- **`HomeMarket.owesPoint`** (REV-WRS1 P1): for a SPARE or TRADE row, the least grid point that pays what each
+  home will owe at its next sale, as `soldShort()` counts it (the balance and every claim), with the next
+  month's `accrue()` (the interest on `rateWeight`, the class's tax, fee and owner's cost) added; 0 for the
+  other kinds. The floor binds the cut only: the row's own schedule, main's 1% a month, still walks its ask
+  under its debts while it stays unsold, as on main, and a sale there is main's `soldShort()`.
 - **`HomeMarket.holdQuotes(boolean)`**: a harness switch, package-private and not saved; `strikeTrades()`
   leaves each class's quote where the harness set it.
-- **Harnesses:** HomeRowsCheck (new, sections 1-9, in AllChecks after RES5Check); RES5Check's fixtures held
+- **Harnesses:** HomeRowsCheck (new, sections 1-10, in AllChecks after RES5Check); RES5Check's fixtures held
   (sections 3, 18, 19 and `joinedMonths`) and 19's leaver restated; PackageCheck section 8's fixture
-  restated (section 4 below). FCX1's brief lists HomePowerCheck 11 (i) as its known red.
+  restated (section 4 below). HomePowerCheck 11 (i)'s known-reds row names BTL1 (REV-WRS1 P2: HL2 filed the
+  same premise there, so one batch owns it).
 
 ## 3. The five conditions
 
@@ -50,20 +58,30 @@ household no longer lives in it (`takeIn()` moves the titles off the households)
 - OUTBOUND, a leaver's home: relocation. An employer's relocation buyout is at the appraised value.
 - DEFAULT, the lender's foreclosed home (REO): listed at a broker price opinion and cut while unsold. HUD's
   homes are sold the same way.
+- These three are forced sales, and forced sales go at a discount: Campbell, Giglio and Pathak 2011 ("Forced
+  Sales and House Prices", *AER* 101(5)) find about 27% after a foreclosure and 5 to 7% after a death. They
+  are cut to the market whatever is owed; a short sale there is the lender's loss or the estate's, as on main.
 - SPARE (the spare home of two households that became one) and TRADE (the old home of an owner who bought
-  the next, HO2): vacant and carried beside the home lived in. Vacant homes sell for less, their owners
-  bearing the holding costs (Turnbull and Zahirovic-Herbert 2011, "Why do vacant houses sell for less",
-  *Real Estate Economics*).
+  the next, HO2): vacant and carried beside the home lived in, by owners who live on in the city and have
+  not defaulted. **They are cut, but never under what their homes owe** (REV-WRS1 P1, `owesPoint()`). An
+  owner in negative equity holds the ask over a falling market: Genesove and Mayer 1997 ("Equity and Time to
+  Sale in the Real Estate Market", *AER* 87(3)) find owners with high loans to value list higher, sell later
+  and get more when they do; Genesove and Mayer 2001 (*QJE* 116(4)) find loss aversion does the same. HO2's
+  own ★ in HomeMarket (the trader's javadoc) says it: "negative equity locks an owner in". Cut under the loan,
+  main's `soldShort()` would make them pay the gap from their savings and re-borrow the rest on a home that
+  is gone. HomeRowsCheck 10 asserts it (below).
 
 A household that lives in its home is never a row: no cohort holds an occupied home. **The seller that can
 wait** is Real Estate's exits (`Exit`, ORDINARY and DISTRESSED alike). Their homes stand tenanted, keep their
 tenants and their bills, and earn rent while listed (`exit()`'s javadoc). A stranded exit ask keeps RES5's
-schedule, a point a month, uncut. Its rows do not regrow: an exit row is one per class, intent and ask (no
+schedule, a point a month, uncut. A DISTRESSED exit is a forced seller too, Real Estate's distress rule
+selling, and it is not cut: the cut is the vacant homes' (the cohorts), and a distressed exit's homes are
+tenanted and earning while they wait. That is a call (section 5). Its rows do not regrow: an exit row is one per class, intent and ask (no
 cell, no insured), and `exit()` never lists more than Real Estate's titles not already listed. Measured: 5, 5
 and 4 exit rows at months 929, 1,129 and 1,229 on the batch, against 0, 2 and 18 on main.
 
-**2. Down only, booked as markdown, money conserved.** The cut is `min(ask, market)` after the step, so no ask
-rises. It goes through the step's own line: `add(MARKDOWN_COHORTS, homes x (was - ask))`. HomeRowsCheck 7
+**2. Down only, booked as markdown, money conserved.** The cut is `min(ask, max(market, owesPoint))` after the
+step, so no ask rises. It goes through the step's own line: `add(MARKDOWN_COHORTS, homes x (was - ask))`. HomeRowsCheck 7
 asserts, for each of the five kinds: a row over the market asks exactly the market point after the month (raw
 bits); a row under it steps one point and is not cut; no ask rose; the asked value's fall equals the month's
 MARKDOWN_COHORTS (3,248.915 in the fixture); and no money moved (Real Estate's cash, the households' savings
@@ -77,8 +95,13 @@ grid point at the quote (HomeRowsCheck 7: with a second seller's row standing be
 market, the cut row asks the market point, not that row's ask), and it moves only down. Rows of one seller cut
 to one point meet in `rekey()` at an ask equal to the bit, as RES5's rows always have. The markdown history:
 months listed (`age`) run on through the cut (HomeRowsCheck 9), as an MLS listing's cumulative days on market
-carry through a price change. The schedule resets at the cut, as a repriced listing's does: from the cut the
-home's own schedule is `min(own x (1 - MARKDOWN), quote)`, cut again 1% a month while unsold. RES5Check 19
+carry through a price change. That holds for a row that meets nothing. Where the cut lands on the seller's
+fresh row at the market point (its homes taken in that month), `rekey()` meets the two and `absorb()`
+homes-weights their months (`monthsOf()`): the row's months are the mean, so the oldest-first order then ranks
+the mean, not each home's own months. That is main's rule for any two rows that meet, and it keeps the homes
+times months listed, the sum COHORT_MONTHS_SOLD books as they sell, to a rounding. The schedule resets at the cut, as a repriced listing's does: from the cut the
+home's own schedule is `min(own x (1 - MARKDOWN), quote)`, cut again 1% a month while unsold (a spare home's
+or a trader's, `min(own x (1 - MARKDOWN), max(quote, what it owes))`). RES5Check 19
 holds every leaver's home within JOIN_STEPS of that schedule, every month of a falling year and a walk.
 
 **4. RES5Check 19's restatement.** The old form asserted each leaver's intake steps one grid point a month on
@@ -94,29 +117,46 @@ states a held quote as its premise ("at a quote held two years", "the quote's ri
 the market under their rows. `holdQuotes(true)` gives them the premise they state.
 
 **5. Main and the batch measured alike.** KeptCheck's city on the laptop, main (f8bf3cd03's classes) and the
-batch (26f641ce4's) run side by side, 12-11 10:56 to 11:15, the same load on both. Each window runs from the
-stop before: the month's ms wall and CPU (the playing thread), and the cohorts' ask against their class's
-quote.
+batch with the floor (d89a6f8b2's) run side by side on 12-11: main 12:47 to 12:50, the batch 12:47 to 12:51
+(its first start failed loading a class and it restarted with main at month 229, so its last window ran
+partly alone; CPU is the fairer column there). Each window runs from the stop before: the month's ms wall and CPU (the playing thread), and the cohorts' ask against their
+class's quote. The column "cut alone" is the batch before the floor (26f641ce4), run beside main at 10:56.
 
-| month | people (main / batch) | rows main | rows batch | ms a month, wall / CPU: main | batch | ask/quote median (90%): main | batch |
-|---|---|---|---|---|---|---|---|
-| 129 | 1,735 / 1,749 | 120 | 123 | 144 / 122 | 143 / 121 | 0.974 (0.982) | 0.964 (0.978) |
-| 229 | 2,483 / 2,482 | 456 | 182 | 127 / 117 | 128 / 117 | 0.956 (0.966) | 0.962 (0.971) |
-| 429 | 4,884 / 5,258 | 283 | 337 | 134 / 122 | 142 / 129 | 0.988 (1.011) | 0.980 (0.984) |
-| 629 | 8,811 / 9,840 | 673 | 873 | 185 / 172 | 203 / 189 | 0.948 (0.967) | 0.992 (0.998) |
-| 729 | 11,556 / 13,659 | 972 | 1,168 | 208 / 199 | 230 / 221 | 0.977 (1.105) | 0.995 (0.996) |
-| 929 | 14,371 / 11,168 | 333 | 977 | 231 / 212 | 203 / 184 | 0.958 (0.999) | 0.881 (0.970) |
-| 1,129 | 21,472 / 15,893 | 4,431 | 2,503 | 247 / 233 | 227 / 213 | 1.018 (1.126) | 0.691 (0.915) |
-| 1,229 | 17,133 / 15,991 | 50,750 | 1,154 | 326 / 284 | 283 / 245 | 2.021 (3.288) | 0.915 (0.994) |
+| month | people (main / batch) | rows main | rows batch | rows, cut alone | ms a month, wall / CPU: main | batch | ask/quote median (90%): main | batch |
+|---|---|---|---|---|---|---|---|---|
+| 129 | 1,735 / 1,735 | 120 | 120 | 123 | 109 / 107 | 114 / 110 | 0.974 (0.982) | 0.974 (0.982) |
+| 229 | 2,483 / 2,483 | 456 | 445 | 182 | 108 / 106 | 109 / 106 | 0.956 (0.966) | 0.958 (0.965) |
+| 429 | 4,884 / 4,899 | 283 | 251 | 337 | 113 / 108 | 110 / 106 | 0.988 (1.011) | 0.981 (0.996) |
+| 629 | 8,811 / 8,232 | 673 | 507 | 873 | 154 / 148 | 153 / 147 | 0.948 (0.967) | 0.983 (0.984) |
+| 729 | 11,556 / 11,900 | 972 | 1,667 | 1,168 | 185 / 177 | 203 / 193 | 0.977 (1.105) | 0.969 (0.998) |
+| 929 | 14,371 / 12,967 | 333 | 3,397 | 977 | 196 / 186 | 196 / 182 | 0.958 (0.999) | 0.738 (0.997) |
+| 1,129 | 21,472 / 18,743 | 4,431 | 1,801 | 2,503 | 226 / 213 | 256 / 241 | 1.018 (1.126) | 0.998 (3.627) |
+| 1,229 | 17,133 / 16,664 | 50,750 | 1,526 | 1,154 | 274 / 256 | 225 / 215 | 2.021 (3.288) | 0.999 (97.7) |
 
-The rows stay in the hundreds to low thousands (2.3 a seller at 1,229, at most 3), against main's 50,750
-(24.1 a seller, at most 42). The homes in them: 82 against 377. The batch's month follows the people: 117 to 129
-ms CPU below 5,300 people, 184 to 221 between 9,800 and 13,700, and 213 to 245 at 16,000. The last window rose
-15% at the same people (1,129 to 1,229) while the rows fell from 2,503 to 1,154, so that rise is not the home
-market. SSP1's Step 4 names what else grows with a city's age (BondFaces' lookups, the census's projection).
-Main's month, at 50,750 rows, is 284. Asks under the quote (median 0.69 at 1,129): a row cut to a fallen
-market stays down when the quote recovers (down only), until it sells or its schedule takes it lower. The
-paths part from about month 400, as any change to who buys moves them. The ensemble judges the paths.
+**The floor's cost in rows: they regrow, for traders under water.** At 1,229 the batch holds 1,526 rows
+against 1,154 with the cut alone and main's 50,750. The 1,229 city read back (probe
+`target/wrs1/rows/.../WrsRows.java`): all 604 trade rows ask over the market and owe more than it, held at their
+debts. 590 of them have been listed five years or more, and they hold 2.27 homes in all, in 28 cells. Every
+estate's, default's and leaver's row (922) is at or under the market. This is main's stranded row again,
+confined to traders under water. HO2 lets no owner under water trade, so a trade row enters with equity and
+goes under only as the market falls after it. Each month of a fall then strands that month's row over the
+market, a row a month for each trader under water. A held row walks its own 1% a month (the floor binds the
+cut, not the schedule), so it comes down to the market in time, or the market comes back to it. Where it
+asks 97.7 times the quote (the 90th percentile at 1,229, the quote fallen far under the traders' loans), that
+walk is 456 months, 38 years. The rows' peak, 3,397 at 929, is the estates' and defaults' (2,885 of them), the path's: the
+quote rising past rows that only go down (below). At 1,129 the batch's month cost more than main's (241 ms CPU
+against 213, at fewer people and fewer rows), so that window is not the rows either. At 1,229 it cost 215
+against main's 256.
+
+With the floor the rows part from main's by 229 and the people by 429; with the cut alone the people had
+parted by 129, and the floor's one difference is the spare and traded rows under water it holds. Any change
+to who buys moves the paths. The ensemble judges the paths.
+
+**Down only, against a fresh appraisal.** A row cut to a fallen market stays down when the quote recovers, until
+it sells or its schedule takes it lower: the median ask 0.738 of the quote at 929 with the floor (0.691 at 1,129
+with the cut alone). A real REO or estate is repriced both ways, on a fresh broker price opinion or the
+probate appraisal within the year, and would come back up with the market. Here it does not, by the
+brief's "down only" (condition 2); its homes are the cheaper for it while they wait.
 
 ## 4. Checks
 
@@ -125,6 +165,16 @@ paths part from about month 400, as any change to who buys moves them. The ensem
   HousingViewCheck 559, 0; SaveFileCheck and ReadPathCheck all passed.
 - HomeRowsCheck red on main, as built: sections 1-6 fail 12 checks on main's pro rata; 7-9 fail 12 without
   the cut. RES5Check 19 fails 4 without the cut.
+- **REV-WRS1 P1, on the laptop with the floor** (the box held HL2's dry run): HomeRowsCheck 123 checks, 0
+  failed; RES5Check 142, 0; HomeMarketCheck 1,718, 0; PackageCheck 0 failures; HousingMarketCheck all
+  passed. HomeRowsCheck 10 stages a spare home's and a trader's rows with loans 0.9 times the first quote held,
+  a spare home's at 1.2, and an estate's and a default's at 0.9, then the quote 30% down. The two under
+  water ask the least grid point over what each home owes after the next month's accrual (1,258.648 for
+  1,246.628 owed; the point under it 1,246.061), over the market (949.926) and under their schedule; the
+  deeper keeps its schedule; the estate's and the default's ask the market. Each of the first two is then sold
+  whole to Real Estate at its ask (1,887.972 for 1,869.942 owed): nothing from savings, nothing owed still,
+  the owners' net the 18.030 over. Without `owesPoint()` (a mutation, the floor 0) section 10 fails 10: the
+  rows ask the market, and the trade sells for 1,424.889 with 445.053 paid from its owners' savings.
 - **PackageCheck 8** ("a home destroyed on vintages no package owns"): red with the cut (main, and whole rows
   alone, green; three trees on the laptop). In the owner village, households now buy, in the three played
   months, homes the sellers who must sell at the market, of the very template the fixture burns. They buy on
@@ -140,9 +190,12 @@ paths part from about month 400, as any change to who buys moves them. The ensem
 - **HomePowerCheck 11 (i)** premise ("played to the month it opens, a House more stands"): red with the cut,
   green on main and on whole rows alone. Probe `target/wrs1/hp/.../WrsHouse.java`: the 1930 village's builders
   have 1,182 points at every post and **0 after repairs** (main's village: 2,464 and 214). The quoted House
-  (0.0025 months at every post) does not advance. Main's latent fault, the class FC2-R names (repairs past the
-  builders' month leave the sites nothing), already queued as FCX1. It passes by name: the ship file's
-  known-reds row names FCX1, and FCX1's brief lists it.
+  (0.0025 months at every post) does not advance. Main's latent fault: the card quotes the crews at every post
+  while the order's month has today's crews less the repairs, the premise HL2 filed to BTL1 ("the quote's
+  crews against the first month's", `docs/queue/BTL1.md` on HL2's branch). It passes by name: the ship
+  file's known-reds row names BTL1 (REV-WRS1 P2; it named FCX1 at first, and FCX1's brief is main's again).
+  HL2 makes HomePowerCheck green on its own path; when main has HL2, the merge reruns HomePowerCheck and the
+  row stays only if 11 (i) is still red there.
 - The pick is ALL (AllChecks gained HomeRowsCheck's line): 320 harnesses, left to the dry run as R3b-R did.
   Named besides, every other harness that reads HomeMarket, on the laptop (the box held HL2's ensemble):
   HousingCheck, HousingMarketCheck, MoneyPagesCheck, ParkingCheck, WholesaleFundingCheck and LongPlaytest
@@ -154,21 +207,28 @@ paths part from about month 400, as any change to who buys moves them. The ensem
   different sellers (cells, insured) or one seller's intakes. Price-time priority sells the longest listed
   first, and rows listed as many months share alike: an exchange's rule, pro rata for ties at one time.
 - ★ **The cut lands on the market point, cohorts only.** Recommended over a cap on rows (SSP1's, rejected)
-  and over cutting Real Estate's exits (tenanted, earning, able to wait).
+  and over cutting Real Estate's exits (tenanted, earning, able to wait), DISTRESSED ones included.
+- ★ **A spare home's and a trader's cut floored at what they owe** (REV-WRS1 P1), rather than leaving their
+  rows on their schedule: the cut still takes an owner with equity to the market, and one under water holds
+  at its debts, as Genesove and Mayer's owners do.
 - ★ **`holdQuotes` for RES5's fixtures** rather than restating their asks: they state a held quote as their
   premise, and holding it keeps every one of their assertions as written.
 - ★ **PackageCheck 8 restated, HomePowerCheck 11 (i) passed by name**: the first is the batch's real
-  behaviour reaching the fixture's premise; the second is main's repair trap (FCX1).
+  behaviour reaching the fixture's premise; the second is main's quote of crews at every post (BTL1).
 
 ## 6. Left
 
-- The stranger's review, then the batch's 80 on the box (after HL2's), then the dry run (the pick is ALL).
-- Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final, the A/B logs
-  `ab-main.txt` and `ab-final.txt`, the House probe `hp-*.txt`).
+- REV-WRS1's r2 on the mends; then main merged once HL2 has shipped, HomePowerCheck rerun there and its row
+  kept only if 11 (i) is still red; then the batch's 80 on the box (after HL2's), then the dry run (the pick
+  is ALL).
+- Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
+  `ab-main.txt` and `ab-final.txt`, with the floor `ab4-main.txt` and `ab4-floor.txt`, the 1,229 city's rows
+  `rows-floor.txt`, the House probe `hp-*.txt`).
 
 ## For the manual
 
 The housing market's sellers who must sell (estates, leavers, the bank's foreclosures, spare and traded homes)
 never ask over the market: a home left unsold as prices fall is cut to the market's price, and is never put
-back up. Real Estate's own homes for sale, tenanted, keep their 1% a month markdown. A sale takes the
+back up. A spare or traded home is cut no lower than what is owed on it: its owners hold out rather than sell
+at a loss they would have to pay. Real Estate's own homes for sale, tenanted, keep their 1% a month markdown. A sale takes the
 longest-listed homes of a price first.
