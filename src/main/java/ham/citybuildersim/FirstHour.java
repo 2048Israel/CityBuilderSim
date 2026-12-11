@@ -72,6 +72,9 @@ public final class FirstHour {
     /** The menu's button that opens the tour again, in a city. */
     public static final String MENU = "Take the tour";
 
+    /** The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. */
+    public static final String DEFAULTS = "Use the defaults (change later in Policy > Promises)";
+
     /* ===== THE RAIL, ONE LINE AN ENTRY ===== */
 
     /** One rail entry's line: the rail key (UserInterface's Tab key, in the rail's order) and "This is where X and Y". */

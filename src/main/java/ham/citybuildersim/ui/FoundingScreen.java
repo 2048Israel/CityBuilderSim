@@ -125,6 +125,13 @@ import static ham.citybuildersim.ui.Pieces.*;
  * where there is no world file). The row made the page about 80 pixels taller:
  * a generated world's no longer fit a 768-pixel window whole and scrolled
  * there; without the chips it is that much shorter again.
+ *
+ * AND THE QUICK START (TOUR1, 2026-12-11; Jerus: "Yes, send it"). A new player's first minutes were a name and a globe
+ * pick before Found would light. On the real Earth, in a player's launch (UserInterface.launched()), the page now opens
+ * with Random spot already pressed: a spot chosen and the city named for its place (FoundingName's rule, so a name the
+ * player typed first stays), and Found lights once the spot's card is measured. Every choice stays - the search, the
+ * globe, Random spot (which names the city as a search's pick does), the name field, the presets. A generated world,
+ * and the window of a bench, open as they did: no spot, no name.
  */
 public final class FoundingScreen {
 
@@ -227,7 +234,10 @@ public final class FoundingScreen {
             Platform.runLater(() -> {
                 earthData = d;
                 earth = d.here();
-                if (SCREEN.equals(ui.currentScreen)) draw();
+                if (!SCREEN.equals(ui.currentScreen)) return;
+                draw();
+                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random spot already pressed.
+                if (earth && ui.launched() && Double.isNaN(spotLat)) randomSpot();
             });
         });
         draw();
@@ -628,17 +638,21 @@ public final class FoundingScreen {
     /** A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. */
     private void pickPlace(EarthData.Place p) {
         spotPlace = p.name().trim();
-        if (name.placePicked(spotPlace)) {
-            cityName = name.text();
-            if (nameField != null) nameField.setText(cityName);
-            refresh();
-        }
+        namedFor(spotPlace);
         searchText = "";
         if (searchField != null) searchField.setText("");
         pick(p.lat(), p.lon(), true);
     }
 
-    /** Random spot: a new seed, and the place it picks. */
+    /** The city named for a place picked (FN1; TOUR1's Random spot too): the field shows the place's name unless the player has named the city themselves. */
+    private void namedFor(String place) {
+        if (!name.placePicked(place)) return;
+        cityName = name.text();
+        if (nameField != null) nameField.setText(cityName);
+        refresh();
+    }
+
+    /** Random spot: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). */
     private void randomSpot() {
         if (earthData == null || !earthData.here()) return;
         long seed = Founding.rollWorldSeed();
@@ -654,6 +668,7 @@ public final class FoundingScreen {
                 if (asked != cardAsked) return;
                 if (p == null) return;
                 spotPlace = p.name().trim();
+                namedFor(spotPlace);
                 pick(p.lat(), p.lon(), true);
             });
         });

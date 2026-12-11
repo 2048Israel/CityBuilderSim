@@ -199,6 +199,9 @@ public class UserInterface extends Application {
      */
     private final boolean launched;
 
+    /** Whether this window is a player's launch (TOUR1): the founding screen's quick start opens its Random spot only in one, so no bench waits on a globe measure it did not ask for. */
+    boolean launched() { return launched; }
+
     private Stage stage;
     VBox rootMenu;
 
@@ -3320,7 +3323,7 @@ public class UserInterface extends Application {
     private final java.util.Map<Integer, KnownSave> knownSaves = new java.util.HashMap<>();
 
     /** A slot's header, read again only when its file has changed; null for an empty or unreadable slot. */
-    private SaveHeader headerOf(int slot) {
+    SaveHeader headerOf(int slot) {
         try {
             java.nio.file.Path file = game.getGameFiles().saveFile(slot);
             if (!java.nio.file.Files.isRegularFile(file)) { knownSaves.remove(slot); return null; }
