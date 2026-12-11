@@ -1309,6 +1309,43 @@ candidate control only, without starting it. Evidence index is helper
 `target/KAN1-Household-AB67`, SHA-256
 `7e1c42877e22cc38bf33dcd79d2cad3bb56e571e9fd663809cb6ac5c54fd35ff`.
 
+### Completed B, clean Money repeat, and a corrected diagnostic patch
+
+B completes at 23:28:39: model 14256 exits 2, driver 13184 exits 1,
+and the batch exits 4 for the two existing Government and Sectors picture
+assertions. All seven captured JVM generations have native terminal
+receipts; the seal is complete with no uncertainty. Household passes.
+Stale reports zero firm findings and 258 soft. Archive:
+`target/KAN1-main-B-final-result`; log SHA-256
+`5eb31becf01f232888cfe88c13297d67c79ba9fdbb2c618bc94b840a03445389`.
+
+The unchanged pristine 950 Money repeat starts at 23:29:59, 54.6844%
+committed memory, controller 36092, native birth 134414333995735923.
+Its actual child finishes in 406.4 seconds, exit zero: all assertions
+pass and Prism faults are zero. Retained driver 18644 exits zero and the
+original child-wait TSV is zero. The observer again misses only model
+36604's native terminal receipt. Root verifies all eight captured model,
+driver, utility and Bash PIDs absent, archives the run at
+`target/KAN1-candidate950-Money-final-result`, then ends only the exact
+own metadata controller. Its outer -1 is administrative, not the test
+result. Six of seven native receipts are preserved; no missing timestamp
+is invented. Log SHA-256:
+`db69b400dd848c0f13d0c03e0154010b1f8be59f3e6023ef5dedf693da12b5d7`.
+This clean repeat does not erase or explain the earlier renderer fault.
+
+The candidate capture controller is reviewed and starts at 23:51:00,
+53.2553% committed memory, controller 41584, native birth
+134414346605270056. It uses pristine 4bbcd9 with only existing out-pair
+capture enabled. Compilation fails at KeptCheck line 942: root had
+applied the one-line name prefix to the first matching picture label,
+which has no page variable, rather than the reviewed pageShows method.
+No model JVM starts and no picture or word assertion runs. The prepared
+proposal was correct; root's insufficient-context application was wrong.
+Root removes that erroneous line and applies the supplied exact-context
+patch at line 1701, then reviews both actual diff hunks. The comparison
+and tolerances remain unchanged. A fresh fast compile precedes any
+candidate retry; the failed checkout and its build log remain preserved.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
