@@ -2337,6 +2337,8 @@ Helper 121's unrun photo preparation uses the existing production show/keepMenu 
 
 The merge's Java source combined automatically; only four generated indexes conflicted. I reviewed the actual incoming KeptCheck diff and kept its three hunks. `./batch-check.sh --here --fast` then exited 0 on the combined source, preserving Kept SHA256 `b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`. Controller 35760 and retained Bash 39360 closed and were subsequently absent. Start admission was 63.1264% committed. Archive: `target/KAN1-final-fast-20261211-191223-829`. Regeneration reports 831 files, 893,427 lines, 41,409 methods and 9,106 constants. Generated empty-line trailing spaces are removed without changing source or map content. The full merged native check, final Frame check, current photos, hard box timing and final picked checks remain required.
 
+The fresh full native KeptCheck starts from merge `eddb90911bd43c078bb48beb8eb03fa8e5b1a0cc`, main `5696ffc637953b4be2dc7d4c9c59ad892e0330f6`, with original fixtures, month sequence, 64-channel/0.001 image laws and the unchanged 7,200-second cap. Actual model PID 38220 (native birth `134415049582804056`) started at 19:22:38.280, parent driver 3992; controller 11336 and retained Bash 26092 were captured at launch. Admission was 62.1111%. Archive root: `target/KAN1-final-kept-20261211-192106-892`. Kept remains `b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`; merged KeptCheck is `a186fa140a9988799488e41f84dd6cb3a2ca1cd488b1ff9362694de179bc118e`. This records a start, not an acceptance verdict. All program source remains frozen.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
