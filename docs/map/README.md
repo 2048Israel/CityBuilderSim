@@ -4,7 +4,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 830 files, 892,652 lines, 41,364 methods, 9,130 constants. `GameVersion.VERSION` is "0.9.314", `SAVE_FORMAT` 68.
+**The tree:** 830 files, 892,655 lines, 41,364 methods, 9,130 constants. `GameVersion.VERSION` is "0.9.314", `SAVE_FORMAT` 68.
 
 ## model (335 files)
 
@@ -520,7 +520,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [AshbourneMendsCheck.java](AshbourneMendsCheck.md) | 962 | 30 | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and... | 3 |
 | [AskProceedsCheck.java](AskProceedsCheck.md) | 711 | 30 | The bond proceeds an open ask has raised pay its works, as a fenced fund pays them: the treasury holds them outside the operating reserve, the orde... | 2 |
 | [AuctionCheck.java](AuctionCheck.md) | 1,932 | 47 | The city's paper sold at auction: one clearing yield, and what it costs. | 2 |
-| [AutoBuildCheck.java](AutoBuildCheck.md) | 2,291 | 53 | Automatic building (0.7.73, batch N4): AutoBuilder's month held to its rules, in a city it builds for decades and in fixtures that cause each of th... | 3 |
+| [AutoBuildCheck.java](AutoBuildCheck.md) | 2,294 | 53 | Automatic building (0.7.73, batch N4): AutoBuilder's month held to its rules, in a city it builds for decades and in fixtures that cause each of th... | 3 |
 | [BankCheck.java](BankCheck.md) | 5,208 | 37 | The commercial bank, and the families it discharges. | 6 |
 | [BankFailureCheck.java](BankFailureCheck.md) | 735 | 23 | The hands-off bank's failures, caused separately and counted across Random cities. | 0 |
 | [BankRulesCheck.java](BankRulesCheck.md) | 1,568 | 49 | The window against collateral and the bank's rules as the player's dials. | 5 |

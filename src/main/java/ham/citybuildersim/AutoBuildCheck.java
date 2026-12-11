@@ -412,7 +412,7 @@ public class AutoBuildCheck {
     static int passes, kept, atTarget, works, held, nothing, unexplained, borrowingPasses, ordered;
     static int outsideRemit, underReserve, overLimit, falseHolds;
     /** Buildings outside the remit that did not rise, read after the passes that ordered something, and those mayBuild() took; the port orders, and those that do not pay back (WRS1). */
-    static int outsideRead, outsideTaken, orderingPasses, portOrders, portUnpaid;
+    static int outsideRead, terminalsRead, outsideTaken, orderingPasses, portOrders, portUnpaid;
     /** Orders of a building the payback holds (0.7.104), and those not paid back at their count as the pass weighed it. */
     static int paybackOrders, unpaid;
     /** Orders placed past the advice's first card, which the money or the ground could not pay for one of, or (0.7.104) which would not pay back - the budget would not run until then (0.7.101). */
@@ -559,11 +559,13 @@ public class AutoBuildCheck {
                 "");
         assertTrue("it builds nothing it may not order: its remit, or a sea terminal its own port measure ordered (" + outsideRemit
                 + " other buildings rose in a pass)", outsideRemit == 0);
-        assertTrue(String.format("...and a building outside its remit that did not rise in a pass is never taken for its own: %d sea"
-                + " terminals and others read after %d passes that ordered something (%d taken)", outsideRead, orderingPasses, outsideTaken),
-                outsideRead > 0 && orderingPasses > 0 && outsideTaken == 0);
-        assertTrue(String.format("...and every sea terminal it ordered pays back, at the count placed, on the cargo of its kind no other"
-                + " berth takes: %d orders (%d not)", portOrders, portUnpaid), portUnpaid == 0);
+        assertTrue(String.format("...and a building outside its remit that did not rise in a pass is never taken for its own: %d read,"
+                + " %d of them sea terminals, after %d passes that ordered something (%d taken)", outsideRead, terminalsRead, orderingPasses,
+                outsideTaken), terminalsRead > 0 && orderingPasses > 0 && outsideTaken == 0);
+        // ...a terminal ordered is the path's (WRS1: this city's first, a General Cargo Terminal at month 497; main's orders none).
+        if (Observation.reached("fixture: it ordered a sea terminal", portOrders > 0, "a terminal's payback at the count placed"))
+            assertTrue(String.format("...and every sea terminal it ordered pays back, at the count placed, on the cargo of its kind no other"
+                    + " berth takes: %d orders (%d not)", portOrders, portUnpaid), portUnpaid == 0);
         out.printf("    (ground bought: %d orders in %d passes, %s for %s)%n", landOrders, landPasses,
                 LandManager.areaWords(landSqFt), DecisionLog.money(landCost));
         boolean boughtGround = Observation.reached("fixture: it bought ground for its orders",
@@ -673,6 +675,7 @@ public class AutoBuildCheck {
                 if (!mayBuild(ab, t, now[id] - before[id])) outsideRemit++;
             } else if (anyOrder && !AutoBuilder.inRemit(t)) {
                 outsideRead++;
+                if (Ports.isPort(t)) terminalsRead++;
                 if (mayBuild(ab, t, 1)) outsideTaken++;
             }
         }

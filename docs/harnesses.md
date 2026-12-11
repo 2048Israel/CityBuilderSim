@@ -1564,63 +1564,63 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L549 after every pass every service it keeps is at the margin's target, has works under way, or the
   - L551 ...and every reason it gave was true: no ground for one, a bond for one past the limit, one that would not
   - L560 it builds nothing it may not order: its remit, or a sea terminal its own port measure ordered (
-  - L576 ...and bare ground only: no field bought for its ore (
-  - L584 ...nor spends the cash under a month's tax, the reserve (
-  - L585 essential works in the remit never acquire a payback veto
-- **L921 4. a saved city plays on as the one it was saved from**
-  - L935 fixture: the decades' city, auto-build on, saved
-  - L945 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
-  - L950 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
-  - L952 ...the debt it reads the limit against (0.7.81)
-  - L953 ...and the year of GDP it sets the debt against
-  - L965 fixture: the saved city turned people away from general care for its fee
-  - L1006 fixture: ...and it placed orders in those months (
-  - L1021 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
-  - L1050 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
-- **L1089 5. what holds it back, caused**
-  - L1106 fixture: the town short of road, its cash at a month's tax
-  - L1108 a debt limit of 0%: it holds and borrows nothing
-  - L1162 a first police station is a service it keeps where there is none, however far past the need one goes
-  - L1196 the first warranted school is essential and ordered without a payback veto
-  - L1201 the inbox does not invent a payback refusal for the essential school
-  - L1215 the twin with fiscal room also orders its first school without weighing a payback
-  - L1231 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
-- **L1252 6. essential cards carry no payback veto, including after a save**
-  - L1261 fixture: the missing elementary school has a category card before the essential order is placed
-  - L1265 the deficit town orders its warranted school without weighing payback
-  - L1269 the card carries no payback hold after the essential order
-  - L1270 no payback appraisal was retained for the essential card
-  - L1273 the inbox also carries no invented payback refusal
-  - L1278 saved and loaded mid-month, the essential card still has no payback hold
-  - L1281 switched off, it holds nothing back, and the card carries no line
-  - L1285 fiscal room does not reintroduce a payback veto on work already ordered
-- **L1428 7. a young city refused for a small sum keeps building (FW4)**
-  - L1496 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
-  - L1619 fixture: the elementary demand warrants a first school and stays below half its places
-  - L1730 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
-  - L1754 ...and its log says the first was more than the money would pay for
-  - L1790 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
-  - L1795 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
-  - L1828 fixture: the town short of a service, with no ground free
-  - L1843 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
-  - L1849 ...its log's order carries the ground: its square feet, price and places
-  - L1857 fixture: the zero-limit town owes central-bank advances
-  - L1873 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
-  - L1874 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
-  - L1897 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
-  - L1931 over the limit it buys no ground and places nothing, and borrows nothing
-  - L1971 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
-  - L1973 it buys none of them - no field for its ore - and holds the order for want of ground
-  - L1976 ...and the inbox says so, naming the land office
-  - L1979 ...settled the month it is switched off
-  - L2055 fixture: the funding-page bond actually puts the town over its debt limit
-  - L2079 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
-  - L2137 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
-  - L2162 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
-  - L2167 ...and the inbox says the city is over the limit, and names Build from cash anyway
-  - L2198 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
-- **L2215 8. care of every kind is essential, on a deficit (CC1-S)**
-  - L2256 a school is essential too: the same deficit does not hold it for payback
+  - L578 ...and bare ground only: no field bought for its ore (
+  - L586 ...nor spends the cash under a month's tax, the reserve (
+  - L587 essential works in the remit never acquire a payback veto
+- **L924 4. a saved city plays on as the one it was saved from**
+  - L938 fixture: the decades' city, auto-build on, saved
+  - L948 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
+  - L953 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
+  - L955 ...the debt it reads the limit against (0.7.81)
+  - L956 ...and the year of GDP it sets the debt against
+  - L968 fixture: the saved city turned people away from general care for its fee
+  - L1009 fixture: ...and it placed orders in those months (
+  - L1024 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
+  - L1053 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
+- **L1092 5. what holds it back, caused**
+  - L1109 fixture: the town short of road, its cash at a month's tax
+  - L1111 a debt limit of 0%: it holds and borrows nothing
+  - L1165 a first police station is a service it keeps where there is none, however far past the need one goes
+  - L1199 the first warranted school is essential and ordered without a payback veto
+  - L1204 the inbox does not invent a payback refusal for the essential school
+  - L1218 the twin with fiscal room also orders its first school without weighing a payback
+  - L1234 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
+- **L1255 6. essential cards carry no payback veto, including after a save**
+  - L1264 fixture: the missing elementary school has a category card before the essential order is placed
+  - L1268 the deficit town orders its warranted school without weighing payback
+  - L1272 the card carries no payback hold after the essential order
+  - L1273 no payback appraisal was retained for the essential card
+  - L1276 the inbox also carries no invented payback refusal
+  - L1281 saved and loaded mid-month, the essential card still has no payback hold
+  - L1284 switched off, it holds nothing back, and the card carries no line
+  - L1288 fiscal room does not reintroduce a payback veto on work already ordered
+- **L1431 7. a young city refused for a small sum keeps building (FW4)**
+  - L1499 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
+  - L1622 fixture: the elementary demand warrants a first school and stays below half its places
+  - L1733 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
+  - L1757 ...and its log says the first was more than the money would pay for
+  - L1793 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
+  - L1798 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
+  - L1831 fixture: the town short of a service, with no ground free
+  - L1846 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
+  - L1852 ...its log's order carries the ground: its square feet, price and places
+  - L1860 fixture: the zero-limit town owes central-bank advances
+  - L1876 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
+  - L1877 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
+  - L1900 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
+  - L1934 over the limit it buys no ground and places nothing, and borrows nothing
+  - L1974 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
+  - L1976 it buys none of them - no field for its ore - and holds the order for want of ground
+  - L1979 ...and the inbox says so, naming the land office
+  - L1982 ...settled the month it is switched off
+  - L2058 fixture: the funding-page bond actually puts the town over its debt limit
+  - L2082 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
+  - L2140 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
+  - L2165 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
+  - L2170 ...and the inbox says the city is over the limit, and names Build from cash anyway
+  - L2201 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
+- **L2218 8. care of every kind is essential, on a deficit (CC1-S)**
+  - L2259 a school is essential too: the same deficit does not hold it for payback
 
 ## BankCheck.java - 624 labelled assertions
 

@@ -313,6 +313,19 @@ passed (all checks, exit 0).
   - Left as main's, neither red: `noneOtherPays()` still reads `inRemit()`, so a port's hold skips the ranking
     walk and is taken as true (0 holds in this run); so does `theWalk()`. A terminal ordered to link an island
     goes to `linkSteps()`, not `steps()`, so it would fail here, as on main.
+- **REV-WRS1 r4** (SHIP, two P3s, no re-review). The port lines cannot pass on nothing: the between-pass line
+  counts the terminals among its readings and asserts them over 0 (289 here), and the first port order is
+  `Observation.reached("fixture: it ordered a sea terminal")`, the payback law under it (main's path orders
+  none and HL2's merge may move this one's). No run here reaches `paysItsWay()`'s SL1 branch (one Bulk Terminal
+  where only Bulk Berths pay back on the uncovered tonnes): this city orders a General Cargo Terminal, and
+  PortCheck's SL1 section (:621-654) proves the rule. `./batch-check.sh --here AutoBuildCheck StaleCheck`: exit 0.
+- **PTW1** (queued; main's rule, r4's second P3). `Ports.payingTerminal()` tests the kind's whole trade with the
+  berths standing in it. LongPlaytest's own run, replayed on the laptop with each terminal order printed
+  (`target/wrs1/term/`, `term-*.txt`, 12-11 17:28 to 18:04), orders a Bulk Terminal on the trade alone with
+  others of its name standing 6 times on main (months 1,517, 1,641, 1,792, 2,100, 2,144 and 2,145; 4.1% to
+  56.5% of its month uncovered, 2 to 16 standing) and 3 times on this tree (1,774, 1,801, 2,354; 17% to 50%).
+  A year on, the kind's berths were 90% to 100% busy each time, so in these cities it came early, not idle.
+  The first Bulk Terminal on the trade alone (none standing: month 1,403 here) is SL1's rule and is left.
 
 ## 5. The calls
 
@@ -332,6 +345,7 @@ passed (all checks, exit 0).
 ## 6. Left
 
 - WRS2 (queued in the ship file): a seller's rows under the market meet (section 3 (5), "Past 1,229").
+- PTW1 (queued in the ship file): a second terminal of a kind on what no berth takes (section 4).
 - HL2 ships first (the orchestrator, 12-11 16:23). Then main merged, HomePowerCheck rerun there and its row
   kept only if 11 (i) is still red, the 80 run again on that tree, and the dry run again (the pick is ALL).
 - Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
