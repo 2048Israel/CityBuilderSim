@@ -965,6 +965,47 @@ passes. The run continues from main UI section 17; this completed bank
 phase is not yet a full-harness verdict. Evidence is under the helper's
 `target/matched/final-lending/runs/R3b-R-final135-Lending-full-a2/`.
 
+## Final full replay: original scroll case still owed
+
+Recovery a2 completed the **full original named KeptCheck** at source135
+in **6845.6 s**, **8880 printed OK / 4 FAIL**, native exit 4, named exit 4.
+All 328 detailed audits passed and no exception was observed. Compilation,
+maps and Stale passed. All eight captured launcher/compiler/controller/
+child processes ended and the helper returned the laptop JVM slot. This
+is a completed red run, not a green verdict.
+
+The restored bank phase passes, including the new replay/live equality law.
+Lending also passes scroll/view/nodes 4/4 in both layouts on this path.
+However, the original failed gate entered at **m7375, 2957 owners and
+8905 households**; final135 enters at **m7377, 2753 owners and 8368
+households**. Its panel offset stays 2740 and its wide offset clamps
+1994→1934. No +62-pixel growth occurs. These are different native fixture
+states; a passing final path does not explain or mend the original
+m7380/2723→2785 failure. The original883 native prefix remains necessary.
+
+The four actual final reds are Government Overview's picture (eight pixels
+at both m2699 and m2712), Household Money's picture (470/554 pixels at
+m5262/m5275), The Chain's picture (818/937 pixels at m6048/m6061), and the
+registered **CKP1 Profit policyRow hover premise**. Structural signatures
+match for the three pictures, and wrong-figure/recovery controls pass.
+The existing source uses **SHADE_LEVELS 64 throughout**; parenthetical
+numbers in the failure label count alike pictures, not shade tolerance.
+Main reproduced Government and The Chain on its own native path, with
+different draw counts/geometry; Household Money was absent from that
+main run. Neither this nor matching signatures supplies the missing paint
+mechanism. No antialiasing explanation or blanket exemption is assumed.
+
+Full evidence, summaries, native model/draw/anchor/footer observations and
+individual failure excerpts remain under the helper's final a2 directory.
+The old sweep index names FS4/FS5 for KeptCheck; FS4 is shipped and FS5 is
+absent from the current queue, so an eligible queued owner must be settled
+from a traced cause. The helper is preparing a static capture plan using
+the original883 prefix, retained original image pairs and paint/node
+operands, with no extra render or altered assertion. No diagnostic JVM
+starts before that plan is reviewed. This probe serves both the missing
+original scroll fixture and the picture mechanisms, not a search for the
+already known assertion lines.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
