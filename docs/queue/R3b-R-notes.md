@@ -1101,6 +1101,63 @@ affected-node coverage and parameter/source comparisons remain the next
 offline step; no further model run is authorised. Evidence is under
 `R3b-R-probe/target/matched/original883-priority/runs/R3b-R-original883-PriorityPixels-full-a1/`.
 
+## Remaining reds: rendering and scroll-law classes
+
+The priority capture verifies every exported raw-image hash. Sixteen of
+18 images are byte-identical to the first original883 diagnostic. Only
+the retained Chain images at m6048 and m6061 differ; both fresh Chain
+images, all Government and Household images, and all first-shot controls
+match. All changed-pixel rectangles intersect captured SVG pictograms,
+and every pixel exceeding the native 64-channel bound lies inside one.
+The changed shares remain below .001; the channel law is what fails.
+
+After identity normalisation, the captured SVG content, stroke, paint,
+smooth flag, bounds, transforms, ancestors and clips have zero parameter
+differences between kept and fresh. The expanded stored Sankey inputs
+also match (1832 Government, 1430 Household and 4760 Chain leaf values).
+This is equality of recorded operands only. Private raster/cache state,
+resolved Region background/border/image paint and unsupported stored
+objects, including `ChainPane.Paint.nodes`, remain missing. Observation
+can affect later rendering history or timing. The changed retained Chain
+images make that limitation concrete; no antialiasing or private-cache
+cause is claimed.
+
+★ Classify the three picture lines as a retained Sankey SVG pictogram
+paint-variance class, and add member **SRP1** to the existing **UIW1**
+combined brief. The original883 and final135 diagnostics reproduce all
+three native failures at the same months and original pixel counts. Main's
+full native replay independently fails Government and Chain through the
+same shared component. The affected source route is `SankeyPane.tag` to
+`Pieces.makeIcon`; the existing SVG is retained while a fresh page creates
+one. No renderer or picture law is changed by these mends. This names a
+latent rendering failure class under contract 5.3, not an exact native
+paint mechanism. SRP1 must establish that remaining mechanism and mend it
+while preserving both channel and changed-share bounds; it cannot turn
+observed parameter equality into a weaker law. UIW1 is the open combined
+interface-and-checks row, and the actual red satisfies the follow-up filter.
+
+★ Name the old Lending line under existing **KAN1**, whose queued scope
+explicitly owns `KeptCheck.scrollLost`, the pixel law at the foot and
+`Kept.grownUnder`'s repeated marks. The original gate records +62 pixels
+at the foot; current main and branch Lending paths pass. The two-month
+prefix divergence and the matching 741 laptop bitfields are traced above.
+The gate's original anchors and growth operands were not recorded, so its
+exact cause remains unproved. This is a known foot/pixel-law class
+assignment, not a claim that the old words stayed anchored, that +62 was
+correct, or that Lending was mended. KAN1 retains its reality-based law
+work and hard timing requirement; no tolerance is changed here.
+
+The completed final-source KeptCheck remains **8880 OK / 4 FAIL**, native
+and named exit 4. Its three picture lines are named individually under
+UIW1; the fourth, Profit hover's missing policyRow premise, is already
+registered under CKP1. The five bank failures are mended, not exempted.
+The old gate's Lending line is named separately under KAN1 in case it
+recurs. This classification does not retroactively turn the recorded run
+into an observed exit 3. The provisional ship goes back for the required
+stranger review, followed by a fresh ALL dry run on the orchestrator's go.
+That dry run must also compare the eight default CSVs for the whole-offer
+loan-package mend; no claim that its trace is unchanged is made yet.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
