@@ -162,6 +162,57 @@ with the cut alone). A real REO or estate is repriced both ways, on a fresh brok
 probate appraisal within the year, and would come back up with the market. Here it does not, by the
 brief's "down only" (condition 2); its homes are the cheaper for it while they wait.
 
+**Past 1,229: no plateau low in KeptCheck's city, one row a seller in LongPlaytest's (REV-WRS1 r2, P2).**
+Probe `target/wrs1/long/.../WrsLong.java`, on the laptop, main's classes and the batch's side by side from
+13:10 on 12-11.
+
+KeptCheck's city: `probeTodayCity()`, the wage pinned, played to 600 as `KeptCheck.playedCity()` plays it, then
+on by `probePlay()` towards its last month (7,377 in R3b-R's laptop log). KeptCheck's sections, which act on the
+city past 600, are not replayed, so the path past 600 is the probe's. Rows (homes, rows a home), then people and
+ms CPU a month over the window before:
+
+| month (batch / main) | batch | main | people batch / main | ms CPU batch / main |
+|---|---|---|---|---|
+| 1,234 / 1,234 | 1,646 (254, 6.5) | 8,329 (87, 95) | 7,534 / 20,871 | 172 / 190 |
+| 1,734 / 1,734 | 45,423 (1,356, 34) | 100,600 (555, 181) | 6,526 / 15,277 | 229 / 346 |
+| 2,233 / 2,234 | 91,635 (1,536, 60) | 95,675 (784, 122) | 6,552 / 15,100 | 311 / 583 |
+| 2,734 / 2,731 | 136,350 (1,562, 87) | 34,155 (1,890, 18) | 6,796 / 13,737 | 342 / 441 |
+| 3,233 / 3,231 | 137,233 (1,557, 88) | 36,788 (3,403, 11) | 6,975 / 13,767 | 373 / 380 |
+| 3,731 / 3,731 | 106,079 (1,362, 78) | 87,722 (4,527, 19) | 7,456 / 13,841 | 384 / 510 |
+| 4,234 | 31,543 (1,890, 17) | | 8,137 | 348 |
+| 4,731 | 66,124 (2,672, 25) | | 8,118 | 309 |
+| 5,231 | 96,997 (3,155, 31) | | 8,135 | 355 |
+
+From month 1,700 the rows swing between about 30,000 and 140,000 **on both trees**. They do not plateau low
+on either. The batch's peak, 137,233 at 3,233, is 60,933 estate rows and 74,346 default rows, none over the
+market, 58,208 and 71,528 of them listed five years or more; 130 trade rows. Main's peak, 100,600 at 1,734,
+stood over the market (100,434); its 87,722 at 3,731 stood under it, as the batch's do. So the batch removed
+main's stranded row over the market and left a second shape that main has too: **rows under the market that
+do not sell and do not meet.** KeptCheck's city holds 6,500 to 8,100 people (main's path 13,700 to 15,300),
+with 1,356 to 3,155 vacated homes listed and few buyers for them. Real Estate buys none in a class it is
+selling out of (`realEstateBuys()`). The likely mechanism, read from the shape and not yet traced row by row:
+each seller's month of intake (a fraction of a home) enters at the market's point, its older rows walk down
+1% a month in step, and a month in which the quote rises more than a point leaves the fresh row more than
+JOIN_STEPS over the last, apart for good. The month does not follow the city: the batch's CPU at about 7,000
+people went from 172 ms (1,646 rows) to 373 (137,233 rows). **Queued: WRS2**, a seller's rows under the market
+meet (the ship file).
+
+LongPlaytest's run (its own founding and seed, its 2,400 months and audits; `monthObserved`, every 100 months):
+
+| month | rows batch (homes) | rows main (homes) | people batch / main | ms CPU batch / main |
+|---|---|---|---|---|
+| 2,000 | 538 (0.02) | 502 (0.09) | 1,788,913 / 2,061,600 | 891 / 1,132 |
+| 2,100 | 335 (0.01) | 5,455 (23.8) | 2,106,844 / 2,032,096 | 572 / 746 |
+| 2,200 | 1,023 (1.94) | 1,303 (1.74) | 2,810,934 / 2,590,930 | 560 / 744 |
+| 2,300 | 1,132 (6.42) | 2,282 (75.4) | 3,107,150 / 2,936,240 | 524 / 633 |
+| 2,400 | 913 (73.9) | 1,228 (0.97) | 4,595,610 / 3,385,744 | 3,795 / 1,167 |
+
+Here the rows plateau: at most 2 a seller on the batch through 2,000 to 2,400, a few hundred to about a
+thousand rows in a city of millions. Before 2,000 the batch's rows peaked at 19,941 (month 1,000) and 17,906
+(1,300), against main's peak of 5,640 (1,000), all under the market and dust (49 and 20 homes). The last
+window's 3,795 ms is the path's, the batch's city 36% larger and its rows 913. The batch's LongPlaytest
+passed (all checks, exit 0).
+
 ## 4. Checks
 
 - `./batch-check.sh --fast`: exit 0 (compile, maps, Stale 0 firm).
@@ -222,12 +273,13 @@ brief's "down only" (condition 2); its homes are the cheaper for it while they w
 
 ## 6. Left
 
+- WRS2 (queued in the ship file): a seller's rows under the market meet (section 3 (5), "Past 1,229").
 - REV-WRS1's r2 on the mends; then main merged once HL2 has shipped, HomePowerCheck rerun there and its row
   kept only if 11 (i) is still red; then the batch's 80 on the box (after HL2's), then the dry run (the pick
   is ALL).
 - Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
   `ab-main.txt` and `ab-final.txt`, with the floor `ab4-main.txt` and `ab4-floor.txt`, the 1,229 city's rows
-  `rows-floor.txt`, the House probe `hp-*.txt`).
+  `rows-floor.txt`, past 1,229 `lk-*.txt` and `lpt-*.txt` (probe `long/`), the House probe `hp-*.txt`).
 
 ## For the manual
 
