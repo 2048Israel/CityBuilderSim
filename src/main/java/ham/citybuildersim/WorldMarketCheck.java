@@ -1197,18 +1197,20 @@ public class WorldMarketCheck {
     static double[] rawPhysical(Scope sc,WorldMarket.SaleEvidence e) {
         WorldMarket.Traded t=e.traded();WorldData.Flows f=sc.data.trade(t.number);
         CarveTerms h=carveTerms(sc.data,t,e.phat(),e.growth(),e.tonnes());
-        double[] sales=new double[t.n];double buyers=0;
+        double[] sales=new double[t.n],foreign=new double[t.n];double buyers=0;
         for(int k=0;k<f.pairs();k++) {
             int i=f.seller[k]-1,j=f.buyer[k]-1;
             double tonnes=f.flow[k]*Math.pow(e.phat()[i],-t.eps)*1000/(t.v[i]*e.phat()[i])*h.h()[j];
-            sales[i]+=tonnes;buyers+=tonnes;
+            sales[i]+=tonnes;foreign[j]+=tonnes;buyers+=tonnes;
         }
         double worst=0,sold=0;
         for(int i:t.makers) {
             double supply=t.make[i]*(e.supplyGrowth()==null?e.growth()[i]:e.supplyGrowth()[i])*e.lambda()*1000/t.v[i]*Math.pow(e.phat()[i],WorldMarket.SUPPLY_ELASTICITY);
             worst=Math.max(worst,Math.abs(sales[i]/supply-1));sold+=sales[i];
         }
-        return new double[]{worst,Math.abs(sold-buyers)/Math.max(1,sold)};
+        double[] actual=receivedTonnes(sc.data,t,e.phat(),e.growth());double country=0;
+        for(int j:t.users)country=Math.max(country,Math.abs((foreign[j]+e.tonnes()[j])/actual[j]-1));
+        return new double[]{worst,Math.abs(sold-buyers)/Math.max(1,sold),country};
     }
 
     static void staticSaleEvents() {
@@ -1245,7 +1247,15 @@ public class WorldMarketCheck {
             for(double share:new double[]{.0001,.001,WorldMarket.SALE_REACH}) {
                 double x=share*use;WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);double[] raw=rawPhysical(sc,e);
                 maxPhysical=Math.max(maxPhysical,raw[0]);maxMass=Math.max(maxMass,raw[1]);
-                physical.see(raw[0]<=WorldMarket.RESOLVE_TOL&&raw[1]<=ARITHMETIC,()->g+"@"+share+": independent source physical balance "+raw[0]+"; mass "+raw[1]);
+                physical.see(raw[0]<=WorldMarket.RESOLVE_TOL&&raw[1]<=ARITHMETIC&&raw[2]<=WorldMarket.RESOLVE_TOL,()->g+"@"+share+": independent source physical balance "+raw[0]+"; mass "+raw[1]+"; country "+raw[2]);
+                double requested=x,delivered=WorldMarket.StaticFill.sum(e.tonnes());
+                quantity.see(Math.abs(delivered-requested)<=ARITHMETIC*requested,()->g+"@"+share+": delivered "+delivered+" of full request "+requested);
+                for(int j:e.traded().users) {
+                    int nation=j;double available=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j];
+                    quantity.see(e.tonnes()[j]>=0&&e.tonnes()[j]<=available
+                            &&e.tonnes()[j]*e.traded().unitsPerTonne/12<=available*e.traded().unitsPerTonne/12,
+                            ()->g+"@"+share+": current physical capacity exceeded at "+m.iso3(nation+1));
+                }
                 double best=Double.NEGATIVE_INFINITY;int buyer=-1;
                 for(WorldMarket.Curve.Sink sink:curve.sinks()) {
                     int j=sink.buyer()-1;double cheapest=Double.POSITIVE_INFINITY;
@@ -1574,6 +1584,7 @@ public class WorldMarketCheck {
             double sc2 = scale;
             for (double share : SHARES) {
                 double x = share * use;
+                double actualCapacity=m.saleCapacityForCheck(gi,x);
                 combos++;
                 if (side.length > 0 && x > 0) {
                     double lam = m.sellers(gi, x)[0][3], brute = bruteLevel(net, slope, cap, x);
@@ -1581,13 +1592,13 @@ public class WorldMarketCheck {
                     double taken = 0;
                     for (double[] row : m.sellers(gi, x)) {
                         taken += row[1];
-                        caps.see(row[1] <= m.saleDemand(gi, (int) row[0]) * (1 + 1e-12), () -> g + " at " + share + ": a buyer takes " + row[1] + " of the " + m.saleDemand(gi, (int) row[0]) + " it uses");
+                        caps.see(row[1] <= m.saleDemand(gi, (int) row[0],x) * (1 + 1e-12), () -> g + " at " + share + ": a buyer takes " + row[1] + " of the " + m.saleDemand(gi, (int) row[0],x) + " it uses");
                     }
-                    double got = taken, expect = Math.min(x, sold);
-                    if (x > sold) beyond++;
-                    sell.see(near(got, expect, 1e-9), () -> g + " at " + share + ": the buyers take " + got + " of " + x + " (they can take " + sold + ")");
+                    double got = taken, expect = Math.min(x, actualCapacity);
+                    if (x > actualCapacity) beyond++;
+                    sell.see(near(got, expect, 1e-9), () -> g + " at " + share + ": the buyers take " + got + " of " + x + " (they can take " + actualCapacity + ")");
                     double floor = m.model(gi, x, 0)[0];
-                    sell.see(x <= sold || floor == 0, () -> g + " at " + share + ": past every cap the floor is " + floor);
+                    sell.see(x <= actualCapacity || floor == 0, () -> g + " at " + share + ": past every cap the floor is " + floor);
                 }
                 if (makers.length > 0 && x > 0) {
                     double[] mb = m.model(gi, 0, x);
@@ -1604,10 +1615,10 @@ public class WorldMarketCheck {
                 boolean selling = x > 0 && g.exportable() && side.length > 0, buying = x > 0 && g.importable() && makers.length > 0;
                 toTally.see(selling ? near(sumTo, ux, 1e-9) : sumTo == 0, () -> g + " at " + share + ": exports allocated " + sumTo + " of " + ux);
                 fromTally.see(buying ? near(sumFrom, ux, 1e-9) : sumFrom == 0, () -> g + " at " + share + ": imports allocated " + sumFrom + " of " + ux);
-                if (selling && x <= sold * (1 - 1e-9)) {
+                if (selling && x <= actualCapacity * (1 - 1e-9)) {
                     for (int nation = 1; nation <= m.nationCount(); nation++) {
                         int nn = nation;
-                        caps.see(al.exportUnitsTo()[nation - 1] <= units(m, gi, m.saleDemand(gi, nation)) * (1 + 1e-9), () -> g + " at " + share + ": " + m.iso3(nn) + " is allotted " + al.exportUnitsTo()[nn - 1]);
+                        caps.see(al.exportUnitsTo()[nation - 1] <= units(m, gi, m.saleDemand(gi, nation,x)) * (1 + 1e-9), () -> g + " at " + share + ": " + m.iso3(nn) + " is allotted " + al.exportUnitsTo()[nn - 1]);
                     }
                 }
                 if (buying && x <= made * (1 - 1e-9)) {
