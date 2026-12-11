@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HL2-grHezX6t -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HL2, the households' own faults mended — 2026-12-10, ready, see docs/queue/HL2-notes.md
@@ -15,9 +16,13 @@ households as the month struck them, a bond's holders follow the families who ho
 duty reaches the households' books in step. The households' own lines are held at nought every month
 of the long play, and the eight lines no measured city struck each have a caused month. The
 80-city ensemble passes every hard criterion against 0.9.309 (23 of 25 in all, R2 unmoved): the
-cities on autopilot end larger, and fewer of their banks fail.
+cities on autopilot end larger, and fewer of their banks fail. Early on they are smaller: in December
+1910 (month 120) 0.87 times the size they were on the four builds before (16 seeds), 0.93 times
+main's over 32 seeds replayed, and 0.97 times by month 240. Most of it comes from the families who
+now repay their card debt out of their savings: with that alone switched off, the month-120 cities
+are 1.14 times as large.
 ## cost
-No rise: 17.18 yardsticks a month on the box in the dry run on 67606461e against main's 26.42 (0.9.314). The fall is not isolated: the city is another one (3,315,885 people and 473 home-market rows at m2405 against 4,404,729 and 7,299), and nothing here was made for speed.
+No rise: 18.56 yardsticks a month (103.2 ms) on the box in the ALL dry run on 61bd72969 against main's 26.42 (161.7 ms, 0.9.314); 17.18 on the first dry run, 67606461e. The fall is not isolated: the city is another one (3,315,885 people and 473 home-market rows at m2405 against 4,404,729 and 7,299), and nothing here was made for speed.
 ## queued
 | HSV1 | A family solvent on its home, shares or bonds is not discharged. HL2's ★2 (Household.chargeOff) tests the savings alone, so a family whose savings fall short of its card debt but whose property covers it is still declared bankrupt, shut out and sent away; the People page counts it. Canada's Bankruptcy and Insolvency Act (s. 2) admits only an "insolvent person": one who cannot meet obligations as they fall due, or whose property at a fair valuation would not pay them all; a family with the property sells or borrows against it first. Found by REV-HL2 (P3), outside HL2's brief | docs/queue/HL2-notes.md, the review |
 ## known-reds

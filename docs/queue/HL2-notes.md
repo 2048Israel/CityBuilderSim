@@ -460,11 +460,33 @@ It stopped on 29 unnamed lines in eight harnesses. Each is mended, restated or n
 **The merge with 0.9.314 (LN1) and the 80.** LN1 adds the launch note and Send feedback; no file the
 month runs is in its diff, and the rest of main since 0.9.313 is records. Of the mends above only
 LandmassCheck's touches the model, and REV-HL2 r5 found it cannot move the 80. So the 80 on 1538f9a49
-stands. The re-dry can confirm it: LongPlaytest's city should end where the first dry run's did, at
-3,315,885 people and 473 home-market rows at m2405.
+stands. The ALL dry run on 61bd72969 (run grHezX6t, green) confirms it: LongPlaytest's city ends where
+the first dry run's did, at 3,315,885 people and 473 home-market rows at m2405.
 
-**The month's cost.** The first dry run measured 17.18 yardsticks a month on the box against 26.42 on
-main's last gate (0.9.314), so there is no rise to explain. The fall is not isolated either: the city
+**The early cities are smaller (REV-HL2 r6).** At m120 (December 1910) the 80's AUTO2 cities are 0.87
+times the four builds' before HL2 (16 seeds, p .02), lower in 12 of 16 against R3b-R's, and 0.97 times
+by m240. Replayed on the laptop from the same driver (`tools/ensemble/Ensemble.java`, AUTO2, seeds 0-31
+to m121; seed 0 matches the 80's to the digit at m60, m120 and m240), with each of HL2's flows
+switched off in a scratch copy (a property read in `Game.routeUnpaid()`, `Household.chargeOff()` and
+`Household.keepOwed()`), the geometric mean of the population against main's at m120, with two
+standard errors:
+
+| build | against main | against HL2 |
+|---|---|---|
+| HL2 | 0.931 [0.845 to 1.025], lower in 21 of 32 | |
+| ★1's credit notes off (`routeUnpaid` gives nothing back) | 0.934 | 1.003 [0.926 to 1.086] |
+| ★2 off (a share whose savings cover its debt discharged, as before) | 1.060 | **1.138 [1.038 to 1.248]** |
+| the card interest and instalment not kept owed | 0.982 | 1.055 [0.979 to 1.136] |
+| all three off | 1.001 [0.917 to 1.093] | 1.076 [0.965 to 1.198] |
+
+So the gap at m120 is HL2's three flows, and most of it is ★2. At m60 it runs the other way, though:
+there HL2 is 0.944 [0.895 to 0.995] and ★2 off is 0.950 times HL2's [0.897 to 1.007]. ★2's early
+effect changes sign within the decade, and its mechanism is not traced. The families it keeps are
+neither shut out of credit nor sent away; what they do after is untraced.
+
+**The month's cost** on the ALL dry run: 18.56 yardsticks (103.2 ms) against main's 26.42 (161.7 ms).
+
+The first dry run measured 17.18 yardsticks, so there is no rise to explain. The fall is not isolated either: the city
 is another one (3,315,885 people against 4,404,729, 473 home-market rows against 7,299), and no change
 of HL2's was made for speed.
 
