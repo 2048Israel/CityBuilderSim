@@ -1981,6 +1981,23 @@ b7 commit scratch, then the 44 picked checks. The reservation succeeds at
 checks, archive and release receipt are required; no result is claimed
 while this run is active. The box is due to HL2 afterward; actual verdicts
 and the release minute will be mailed immediately at completion.
+The box claim collides with R3b-R's higher-priority dry run at 10:14.
+The orchestrator's urgent mail is read at 10:17, after KAN1's timing phase
+has already started. Root stops only the captured timeout PID 3572962,
+matching its first retained birth (14:14:13 UTC), parent, exact command
+and scratch cwd. The first stop attempt rejects a one-second discrepancy
+between the start-message time and actual birth; the second has a shell
+syntax error. Neither sends a signal. The corrected third command sends
+TERM only to that owned timeout. No unrelated process is targeted.
+
+The retained controller completes its archive and exits 124: actual timing
+exit 124, picked checks explicitly not run. Its fixed cleanup releases the
+reservation successfully at 10:19:48. All timing from this overlapping run
+is discarded; it supplies no hard verdict. Root immediately mails the
+actual results/release and readiness for the next quiet-box go. No new
+reservation or box JVM is authorized until that go. Helper 96 is asked
+only to qualify closure against the captured PID generations; absence is
+not a fabricated native child exit receipt.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
