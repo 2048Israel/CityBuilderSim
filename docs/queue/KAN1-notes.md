@@ -1127,6 +1127,21 @@ subsequent Frame-only room correction is unused by Money. Root reviews
 the full controller diff: only pin, isolated paths and completion label
 change from the reviewed main Money control. It remains unrun.
 
+The 950 Sankey arm closes at 21:49:49 with all seven captured native
+JVM exits, complete identity coverage and no observer uncertainties.
+The original check exits 1 and batch 4; its complete receipts and pixel
+captures are archived at `target/KAN1-Sankey-ARGB-950-result`.
+Turn 62 compares the stored main/candidate transitions and their scalar
+label geometry read-only; no additional render is requested.
+
+B starts separately at 21:50:23 with 49.4579% committed memory. Controller
+42796 has native birth 134414274236423202; its run directory is the
+helper's `target/KAN1-main-B-pulse/runs/20261210-215024-578`. Its exact
+reviewed controller hash and one-file source manifest pass before launch.
+The original full main KeptCheck fixture now runs with only byte-exact
+950 KeptBench substituted. Compile takes 95 seconds; model 14256 is the
+captured direct child of driver 13184. No other own JVM starts beside it.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
