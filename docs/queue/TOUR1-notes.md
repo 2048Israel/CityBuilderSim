@@ -37,3 +37,41 @@ people at m325 is under every seed (lowest 2,627), so a hand-played first city
 reads worse. That is a balance question no tutorial fixes. The advice is
 written to it: it says what the GDP and jobs figures mean and what the game
 can do about them, and never calls a stall growth.
+
+## What was built, and the calls
+
+- **One source of wording:** `FirstHour.java` (model package, pure): the
+  tour's stops (stable id, the control's node id, the rail page it opens, its
+  words), the rail's lines in the rail's order, and `next()`, the advice box's
+  next step. The tour and the box read the same constants (PLAY, BUILD, AUTO,
+  DEBT, POLICIES, QUIET, RAIL).
+- ★ **The next step's order:** PLAY while the city has not run a month; then
+  the first alert on the row that the Alerts model gives a page (red before
+  amber, the row's order), its words the alert's title and the page's label
+  (`Alerts.Page`, the page the alert card's button opens); then the first-hour
+  sequence BUILD, DEBT, POLICIES, each done once its page was opened this
+  session or the model shows it done (automatic building on; the city owes
+  anything; a decision in the log); then PLAY paused, QUIET running ("Nothing
+  is short this month. History shows how the city's year went."). Every step's
+  action is a door the game already has: play, Build, Borrow, Policy,
+  History, the alert's page. Which steps were seen is the window's, for the
+  session: nothing saved.
+- ★ **The advice never says the city grows** (step 0): the stall shows as the
+  Output, Population and Out of work warnings, and the box names their pages.
+- **The launch note:** only its "There is no tutorial yet." line changed, to
+  "A short tour is offered when you found a city, and Take the tour in the
+  menu opens it again."; LaunchNoteCheck's point 3 restated to it.
+- **Quick start** (slice 1): on the real Earth, in a player's launch, the
+  founding page opens with Random spot pressed; Random spot now names the city
+  for its place as a search pick does (FoundingName: a typed name stays).
+  ★ Gated on `UserInterface.launched()`: `OpeningBench.openFoundingScreen`
+  turns the page to Generated as the Earth data arrives, and an ungated pick
+  would race it; a bench window opens the page as before (section 1 asserts
+  it). No harness asserted the old empty opening.
+- **The defaults button** (slice 1): on a first city (no readable save in any
+  slot or the autosave, what YOUR CITIES and Continue read) "Use the defaults
+  (change later in Policy > Promises)" on the title's row (★ not a row of its
+  own: at 1536x864 that put OpeningPoliciesCheck's "four rows stand whole"
+  17.6 px over). It is "Start as it stands" by another name. ★ Enter presses
+  it only while nothing is staged; with a dial staged Enter starts the city
+  with it, as before, so staged dials are never dropped silently.
