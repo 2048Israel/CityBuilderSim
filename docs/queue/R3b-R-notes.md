@@ -1027,6 +1027,33 @@ including its five expected KPB failures, and records the actual Lending
 entry, anchor and footer route without forcing the old +62-pixel outcome.
 Preparation is under the helper's `target/matched/original883/`.
 
+## Original883 full diagnostic completed
+
+The full named original883 diagnostic completed on 2026-12-11 in
+**4637.7 s**, with **8646 printed OK / 9 FAIL**, native exit 9,
+AllChecks exit 1 and named exit 4. The five original bank failures remain,
+alongside registered CKP1 Profit hover and the three picture failures.
+All recorded launcher, controller, model and later-check processes ended;
+the helper awaited their handles before returning the JVM slot.
+
+Fresh compilation and startup verified 3469 model and 52 isolated observer
+classes from exact883, with JDK 21.0.4, required data paths and native
+memory admissions below 40%. Each picture family's failing months, pixel
+counts and bounds reproduce final135 exactly: Government m2699/m2712,
+8/8 pixels; Household m5262/m5275, 470/554; Chain m6048/m6061, 818/937.
+Each family's first scheduled pair is byte-identical. All nine pairs
+exported with hashes, no partial files, eviction or writer error, and zero
+outstanding retained bytes at completion. Peak estimated retained capture
+memory was about 43 MB. Every side's metadata reached its 524288-character
+cap, at 263-284 nodes; omitted operands remain missing evidence.
+
+Lending passes on this run, but enters at **m7377**, rather than the old
+gate's **m7375**. The original m7380/2723-to-2785 failure remains
+unexplained. No retry, forced match, blanket exemption or mend is inferred.
+The helper continues offline image/source analysis and comparison of the
+native prefix checkpoints, with no further model run authorised. Evidence:
+`R3b-R-probe/target/matched/original883/runs/R3b-R-original883-LendingPixels-full-a1/`.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
