@@ -151,7 +151,7 @@ public class LaunchNoteCheck {
             check(at + ": its heading thanks the player for playing " + GameVersion.NAME, said.contains("Thanks for playing " + GameVersion.NAME));
             check(at + ": 1, the demo is the whole game, free until March 2027", said.contains("the whole game") && said.contains("free until March 2027"));
             check(at + ": 2, the saves carry over to the full game if they buy it", said.contains("saves carry over") && said.contains("if you buy it later"));
-            check(at + ": 3, a short tour is offered when a city is founded, and the menu opens it again (TOUR1)", said.contains("A short tour is offered when you found a city") && said.contains(FirstHour.MENU + " in the menu"));
+            check(at + ": 3, a short tutorial is offered when a city is founded, and the menu opens it again (TOUR1)", said.contains("A short tutorial is offered when you found a city") && said.contains(FirstHour.MENU + " in the menu"));
             check(at + ": 4, between December and March a new version may not load old saves, and bugs may show",
                     said.contains("Between December and March") && said.contains("may not load your old saves") && said.contains("bugs"));
             check(at + ": 5, feedback is greatly appreciated, and Send feedback is where it goes",
@@ -168,7 +168,7 @@ public class LaunchNoteCheck {
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
             check(at + ": with the switch off, the same launch opens on the main menu", b.screen().equals("showMainMenu")
-                    && String.join(" ", b.words()).indexOf("A short tour is offered") < 0, b.screen());
+                    && String.join(" ", b.words()).indexOf("A short tutorial is offered") < 0, b.screen());
             b.opening(true);
             check(at + ": ...and with it on, on the note again", b.screen().equals(LaunchNoteBench.noteScreen()), b.screen());
             b.close();

@@ -46,13 +46,13 @@ public final class LaunchNote {
 
     /**
      * The note's paragraphs, in order: the whole game free until March 2027 and the saves carrying over;
-     * the tour offered at a founding (TOUR1; it said "no tutorial yet" until then); old saves that may not load and bugs between December and March; feedback, and
+     * the tutorial offered at a founding (TOUR1; it said "no tutorial yet" until then); old saves that may not load and bugs between December and March; feedback, and
      * where it goes.
      */
     public static List<String> paragraphs() {
         return List.of(
                 "This demo is the whole game, free until March 2027, and your saves carry over to the full game if you buy it later.",
-                "A short tour is offered when you found a city, and " + FirstHour.MENU + " in the menu opens it again.",
+                "A short tutorial is offered when you found a city, and " + FirstHour.MENU + " in the menu opens it again.",
                 "Between December and March, a new version may not load your old saves, and you may run into bugs.",
                 "Your feedback is greatly appreciated. Use Send feedback in the menu: it comes straight to me.");
     }

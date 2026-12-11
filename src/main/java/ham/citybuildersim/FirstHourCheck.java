@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FirstHourBench;
+import ham.citybuildersim.ui.Palette;
 
 import javafx.scene.input.KeyCode;
 
@@ -8,7 +9,10 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -28,6 +32,13 @@ import java.util.Set;
  *      staged; one press starts the city exactly as "Start the city" with nothing staged and "Start as it stands" do
  *      (every dial, the protected sectors, the decision log). Nothing is hidden. A later city's page is as it was, and
  *      the popup fits with the button at both sizes.
+ *   3. The advice box always names a next step: the model's FirstHour.next() on cities founded as a player founds one
+ *      (PLAY, then BUILD, DEBT, POLICIES as each is seen or done, then PLAY paused or QUIET running, never none); on a
+ *      city played month by month, every month the row carries an alert with a page the box names the first such alert
+ *      and the page the game gives it; and in the real window, at both sizes, month by month, the console's words are
+ *      never "nothing to suggest", where the advice has no tile they are next()'s words whole inside the console, and a
+ *      click on them does the step's own action (the clock runs; Build, Borrow and Policy open and the box moves on; an
+ *      alert's page opens as its card opens it).
  *
  * WHY THIS EXISTS. A release-plan session went through Jerus's 0.9.312 screenshots of a new player's first five minutes
  * and found a name and a globe pick before Found would light, and a wall of promises before the city appeared. TOUR1
@@ -65,6 +76,7 @@ public class FirstHourCheck {
         try {
             quickStart();
             defaultsButton();
+            nextStep();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -290,6 +302,361 @@ public class FirstHourCheck {
                 b.close();
             }
         }
+    }
+
+    /* ----- 3 ----- */
+
+    /** The row with nothing on it: an input of next(), for the steps that stand where no alert does. */
+    static final Alerts.View NO_ALERT = new Alerts.View(List.of(), List.of());
+
+    /** The most months section 3's played city is given for its row to carry SEVERAL_KINDS kinds (the 80's default city, automatic building on, carries fifteen in four hundred). */
+    static final int ROW_MONTHS = 400;
+
+    /** How many distinct kinds the played city's row must have carried before it is let go: several, so the box names more than one page. */
+    static final int SEVERAL_KINDS = 8;
+
+    /** ...and the least months it is played, so the row's kinds change under the box and the player has dismissed the box's warning at least once (every hundred months). */
+    static final int ROW_LEAST = 200;
+
+    /** The next step's width the console draws it at (BottomConsole.NEXT_WIDTH), for what the log prints. */
+    static final double NEXT_WIDTH = FirstHourBench.nextWidth();
+
+    /** The months of the real window stepped by hand, a city each. */
+    static final int BENCH_MONTHS = 24;
+
+    /** The months the bench's played city has run before its window opens (it is auto-built: its row carries warnings). */
+    static final int PLAYED_MONTHS = 120;
+
+    static void nextStep() throws Exception {
+        out.println("--- 3. the advice box always names a next step, the game's own action ---");
+        theSequence();
+        everyWarningNamesItsPage();
+        onTheBench();
+    }
+
+    /** A city founded as a player founds one (the defaults, nothing staged), then so many months on its own: unbuilt, unborrowed, no decision, the automatic building off. */
+    static Game founded(String label, int months) throws Exception {
+        Game g = game(label);
+        quietly(() -> { g.newGame(Founding.defaults()); if (months > 0) g.simulateMonths(months); return null; });
+        return g;
+    }
+
+    /** A real borrowing through the model's own issue path (Borrowing.issue, as the Borrow page's button books it): whether the paper was issued. */
+    static boolean borrowed(Game g) throws Exception {
+        Borrowing.Ask none = new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false);
+        Borrowing.Ask ask = none.with(4 * Borrowing.minimum(g, none));
+        DebtQuote shown = quietly(() -> Borrowing.quote(g, ask));
+        Borrowing.Booked booked = quietly(() -> Borrowing.issue(g, ask, shown));
+        return booked.issued();
+    }
+
+    /** What next() names for a city, its row, the clock and the steps seen. */
+    static FirstHour.Next next(Game g, Alerts.View row, boolean running, FirstHour.Step... seen) {
+        Set<FirstHour.Step> steps = EnumSet.noneOf(FirstHour.Step.class);
+        steps.addAll(List.of(seen));
+        return FirstHour.next(g, row, running, steps);
+    }
+
+    static boolean names(FirstHour.Next n, FirstHour.Step step, String words) {
+        return n != null && n.step() == step && words.equals(n.words()) && n.alert() == null && n.page() == null;
+    }
+
+    /** (a) The first hour's sequence, in the model, without the toolkit. */
+    static void theSequence() throws Exception {
+        out.println("(a) the sequence, a city founded as a player founds one");
+        Game fresh = founded("next-fresh", 0);
+        Alerts.View freshRow = fresh.getAlerts().view(fresh);
+        check("fixture: the city founded stands at its founding month with nothing on its row", fresh.getMonth() == Game.FOUNDING_MONTH && freshRow.row().isEmpty(),
+                "month " + fresh.getMonth() + ", row " + freshRow.row().size());
+        check("at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words", names(next(fresh, freshRow, false), FirstHour.Step.PLAY, FirstHour.PLAY),
+                String.valueOf(next(fresh, freshRow, false)));
+        check("...whatever the player has seen: PLAY is the first thing a founded city asks", names(next(fresh, freshRow, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
+                FirstHour.Step.PLAY, FirstHour.PLAY));
+        check("at the founding month with the clock running, nothing seen and no alert, the step is BUILD", names(next(fresh, freshRow, true), FirstHour.Step.BUILD, FirstHour.BUILD));
+
+        Game g = founded("next-played", 1);
+        check("fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing",
+                g.getMonth() > Game.FOUNDING_MONTH && g.getCityDebt() == 0 && !g.getAutoBuilder().isOn() && g.getDecisions().size() == 0,
+                "month " + g.getMonth() + ", debt " + g.getCityDebt() + ", auto " + g.getAutoBuilder().isOn() + ", decisions " + g.getDecisions().size());
+        for (boolean running : List.of(false, true)) {
+            String clock = running ? "running" : "paused";
+            check("past the founding month, " + clock + ", nothing seen and no alert: BUILD", names(next(g, NO_ALERT, running), FirstHour.Step.BUILD, FirstHour.BUILD),
+                    String.valueOf(next(g, NO_ALERT, running)));
+            check("...Build seen: DEBT, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT, FirstHour.DEBT));
+            check("...Build and Borrow seen: POLICIES, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
+        }
+        check("...Build, Borrow and Policy seen, the clock paused: PLAY again", names(next(g, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
+                FirstHour.Step.PLAY, FirstHour.PLAY));
+        check("...Build, Borrow and Policy seen, the clock running: QUIET", names(next(g, NO_ALERT, true, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
+                FirstHour.Step.QUIET, FirstHour.QUIET));
+
+        Game auto = founded("next-auto", 1);
+        auto.getAutoBuilder().setOn(true, null);
+        check("automatic building on stands for Build seen: DEBT with nothing seen", auto.getAutoBuilder().isOn() && names(next(auto, NO_ALERT, false), FirstHour.Step.DEBT, FirstHour.DEBT),
+                String.valueOf(next(auto, NO_ALERT, false)));
+        check("...and Borrow seen after it: POLICIES", names(next(auto, NO_ALERT, false, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
+
+        Game owing = founded("next-owing", 1);
+        boolean issued = borrowed(owing);
+        check("fixture: a real borrowing (Borrowing.issue) was booked and the city owes: " + Math.round(owing.getCityDebt()), issued && owing.getCityDebt() > 0, "issued " + issued);
+        FirstHour.Next afterBorrowing = next(owing, NO_ALERT, false, FirstHour.Step.BUILD);
+        check("a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next",
+                names(afterBorrowing, FirstHour.Step.POLICIES, FirstHour.POLICIES)
+                        && owing.getDecisions().entries().stream().anyMatch(e -> e.kind().equals(DecisionLog.BORROWING)),
+                afterBorrowing + ", decisions " + owing.getDecisions().entries().stream().map(DecisionLog.Entry::kind).toList());
+        Game owes = founded("next-owes", 1);
+        owes.getDebtManager().addLongTermBond(1000, 120, owes.getMonth(), .05);
+        owes.priceTheDebtMarket();
+        owes.getDebtManager().updateInterest();
+        check("fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing", owes.getCityDebt() > 0 && owes.getDecisions().size() == 0,
+                "debt " + owes.getCityDebt() + ", decisions " + owes.getDecisions().size());
+        check("...owing stands for Borrow seen: with Build seen, POLICIES", names(next(owes, NO_ALERT, false, FirstHour.Step.BUILD), FirstHour.Step.POLICIES, FirstHour.POLICIES),
+                String.valueOf(next(owes, NO_ALERT, false, FirstHour.Step.BUILD)));
+
+        Game decided = founded("next-decided", 1);
+        Sector sector = decided.getSectors().all().get(0);
+        decided.setAutoSubsidised(sector, true);
+        check("fixture: a real policy setter logged a decision (a standing subsidy for " + sector.key() + ")", decided.getDecisions().size() > 0, "decisions " + decided.getDecisions().size());
+        check("a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused", names(next(decided, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT),
+                FirstHour.Step.PLAY, FirstHour.PLAY));
+        check("...and QUIET with the clock running", names(next(decided, NO_ALERT, true, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.QUIET, FirstHour.QUIET));
+
+        // Never none: every city above, the clock either way, every set of steps seen (2^6 of them), the row empty and as it stands.
+        int cases = 0;
+        List<String> bad = new ArrayList<>();
+        for (Game city : List.of(fresh, g, auto, owing, owes, decided)) for (Alerts.View row : List.of(NO_ALERT, city.getAlerts().view(city))) for (boolean running : List.of(false, true)) {
+            for (int mask = 0; mask < 1 << FirstHour.Step.values().length; mask++) {
+                Set<FirstHour.Step> seen = EnumSet.noneOf(FirstHour.Step.class);
+                for (FirstHour.Step step : FirstHour.Step.values()) if ((mask >> step.ordinal() & 1) == 1) seen.add(step);
+                FirstHour.Next n = FirstHour.next(city, row, running, seen);
+                cases++;
+                if (n == null || n.step() == null || n.words() == null || n.words().isBlank() || n.words().toLowerCase().contains("nothing to suggest")
+                        || n.step() == FirstHour.Step.WARNING && (n.alert() == null || n.page() == null)) bad.add(city.getCityName() + " " + running + " " + seen + " -> " + n);
+            }
+        }
+        check("never none: " + cases + " cases (every city, the clock either way, every set seen, the row empty and as it stands) each name a step in words", bad.isEmpty(),
+                bad.isEmpty() ? "" : bad.subList(0, Math.min(3, bad.size())).toString());
+    }
+
+    /** (b) A city played month by month: every month the row has an alert with a page, the box names the first such alert's own page. */
+    static void everyWarningNamesItsPage() throws Exception {
+        out.println("(b) every advice line under a warning is the game's own action for it, by name");
+        Game g = founded("next-row", 0);
+        g.getAutoBuilder().setOn(true, null);
+        Set<FirstHour.Step> none = EnumSet.noneOf(FirstHour.Step.class), all = EnumSet.allOf(FirstHour.Step.class);
+        Set<Alerts.Kind> carried = EnumSet.noneOf(Alerts.Kind.class), named = EnumSet.noneOf(Alerts.Kind.class);
+        Set<Alerts.Page> pages = EnumSet.noneOf(Alerts.Page.class);
+        List<String> wrong = new ArrayList<>();
+        int months = 0, withWarning = 0, behindAnother = 0, dismissed = 0;
+        while (months < ROW_MONTHS && (carried.size() < SEVERAL_KINDS || months < ROW_LEAST)) {
+            quietly(() -> { g.simulateMonths(1); return null; });
+            months++;
+            Alerts.View row = g.getAlerts().view(g);
+            for (Alerts.Alert a : row.row()) carried.add(a.kind());
+            Alerts.Alert first = firstWithAPage(row);
+            if (first != null) {
+                withWarning++;
+                named.add(first.kind());
+                pages.add(first.reading().pages().get(0));
+                if (first != row.row().get(0)) behindAnother++;
+            }
+            checkMonth(g, row, first, wrong);
+            // Twice a hundred months the player dismisses what the box names: the box moves to the next on the row, or on to the sequence.
+            if (first != null && months % 100 == 0) {
+                g.getAlerts().dismiss(g, first.kind());
+                dismissed++;
+                Alerts.View after = g.getAlerts().view(g);
+                Alerts.Alert second = firstWithAPage(after);
+                if (after.row().stream().anyMatch(a -> a.kind() == first.kind())) wrong.add("m" + g.getMonth() + ": " + first.kind() + " still on the row after Dismiss");
+                checkMonth(g, after, second, wrong);
+            }
+        }
+        out.println("   played " + months + " months: " + withWarning + " with a warning the box names, the row carried " + carried.size() + " kinds " + carried
+                + "; the box named " + named.size() + " kinds, " + pages.size() + " pages " + pages + "; " + behindAnother + " months the first with a page was not the row's first, "
+                + dismissed + " dismissals followed");
+        check("fixture: the played city's row carried several kinds (" + carried.size() + " of at least " + SEVERAL_KINDS + ") within " + ROW_MONTHS + " months", carried.size() >= SEVERAL_KINDS,
+                carried.size() + " in " + months + " months");
+        check("fixture: months with a warning on the row were played (" + withWarning + " of " + months + ")", withWarning > 0);
+        check("every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both: " + withWarning + " months, "
+                + named.size() + " kinds", wrong.isEmpty(), wrong.isEmpty() ? "" : wrong.size() + " wrong, first " + wrong.subList(0, Math.min(2, wrong.size())));
+        check("...and a month with none is never WARNING: the clock and the seen steps change nothing under a warning", wrong.stream().noneMatch(w -> w.contains("without a page")),
+                wrong.toString());
+        // Every page the alerts name is one the window's alert card opens (AlertsScreen.go is a switch over Alerts.Page, whole by the compiler): none is left for the box to invent.
+        check("the box names only pages the Alerts model gives: " + pages.size() + " pages seen, each one an Alerts.Page the card's button opens", EnumSet.allOf(Alerts.Page.class).containsAll(pages));
+    }
+
+    static Alerts.Alert firstWithAPage(Alerts.View row) {
+        for (Alerts.Alert a : row.row()) if (!a.reading().pages().isEmpty()) return a;
+        return null;
+    }
+
+    /** One month of (b): next() against the row, with the clock either way and nothing or everything seen. */
+    static void checkMonth(Game g, Alerts.View row, Alerts.Alert first, List<String> wrong) {
+        for (boolean running : List.of(false, true)) for (Set<FirstHour.Step> seen : List.of(EnumSet.noneOf(FirstHour.Step.class), EnumSet.allOf(FirstHour.Step.class))) {
+            FirstHour.Next n = FirstHour.next(g, row, running, seen);
+            String when = "m" + g.getMonth() + " " + (running ? "running" : "paused") + " seen " + seen.size();
+            if (first == null) {
+                if (n.step() == FirstHour.Step.WARNING) wrong.add(when + ": WARNING without a page on the row");
+                continue;
+            }
+            Alerts.Page page = first.reading().pages().get(0);
+            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(first, page))
+                    && n.words().contains(first.title()) && n.words().contains(page.label());
+            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(first, page) + "\"");
+        }
+    }
+
+    /* ----- 3 (c): the real window ----- */
+
+    /** What a run of months on the bench read of the advice box. */
+    static final class Tally {
+        int months, tiles, links, fewestLast = Integer.MAX_VALUE;
+        double widest, tallest;
+        final Map<FirstHour.Step, Integer> steps = new EnumMap<>(FirstHour.Step.class);
+        final List<String> said = new ArrayList<>(), off = new ArrayList<>(), notLink = new ArrayList<>(), faults = new ArrayList<>();
+    }
+
+    static void onTheBench() throws Exception {
+        out.println("(c) the real window: the console's words, month by month, and a click on them");
+        Game played = founded("next-bench-played", 0);
+        played.getAutoBuilder().setOn(true, null);
+        quietly(() -> { played.simulateMonths(PLAYED_MONTHS); return null; });
+        for (double[] size : WINDOWS) {
+            String at = (int) size[0] + " x " + (int) size[1];
+            foundedOnTheBench(at, size);
+            playedOnTheBench(at, size, played);
+        }
+    }
+
+    /**
+     * A city founded in the window as a player founds it: PLAY at the founding month, then each step by its click (the clock run at its
+     * slowest, so no month lands on the way), then 24 months by hand.
+     */
+    static void foundedOnTheBench(String at, double[] size) throws Exception {
+        Game g = game("next-bench");
+        FirstHourBench b = bench(g, false, size);
+        quietly(() -> { b.found(Founding.defaults()); return null; });
+        quietly(() -> { b.press("Start the city"); return null; });
+        b.quickOnLeft();
+        check(at + ": a city founded opens on its map with the console on show", b.screen().equals(FirstHourBench.mapScreen()) && b.consoleShown(), b.screen());
+        Tally t = new Tally();
+        adviceNow(b, t, "founded");
+        check(at + ": at the founding month, paused, the advice says PLAY in FirstHour.PLAY's words, as a link: " + b.adviceWords(),
+                b.expectedNext().step() == FirstHour.Step.PLAY && (FirstHour.PLAY + " ›").equals(b.adviceWords()) && b.adviceIsLink(), b.adviceWords());
+        String style = b.adviceStyle();
+        check(at + ": ...the link is the accent's, the hand under the pointer, underlined only under it", style != null && style.contains(Palette.ACCENT) && style.contains("-fx-cursor: hand")
+                && style.contains("-fx-underline: false"), style);
+
+        // The clock at its slowest (the arrows' own path): a month takes 50 seconds, so none lands while the clicks below are made.
+        for (int i = 0; i < 4; i++) quietly(() -> { b.key(KeyCode.LEFT); return null; });
+        quietly(() -> { b.clickAdvice(); return null; });
+        check(at + ": a click on PLAY runs the clock, as the play button does", b.running());
+        FirstHour.Next moved = b.expectedNext();
+        check(at + ": ...and the box moves on from PLAY to " + moved.step() + ", its words on show", moved.step() == FirstHour.Step.BUILD && b.adviceWords() != null
+                && (moved.words() + " ›").equals(b.adviceWords()) && g.getMonth() == Game.FOUNDING_MONTH, moved.step() + " / " + b.adviceWords() + " / month " + g.getMonth());
+        adviceNow(b, t, "playing");
+
+        quietly(() -> { b.clickAdvice(); return null; });
+        check(at + ": a click on BUILD opens Build's screen, and Build is seen", b.screen().equals(FirstHourBench.buildScreen()) && b.seen().contains(FirstHour.Step.BUILD), b.screen() + " " + b.seen());
+        b.toGround();
+        check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.DEBT + " ›").equals(b.adviceWords()), b.adviceWords());
+        adviceNow(b, t, "debt");
+        quietly(() -> { b.clickAdvice(); return null; });
+        check(at + ": a click on DEBT opens the Finances tab's Borrow page, and Borrow is seen", b.screen().equals(FirstHourBench.financesScreen()) && "Borrow".equals(b.financeArea())
+                && b.seen().contains(FirstHour.Step.DEBT), b.screen() + " " + b.financeArea() + " " + b.seen());
+        b.toGround();
+        check(at + ": ...and the box has moved on to POLICIES", b.expectedNext().step() == FirstHour.Step.POLICIES && (FirstHour.POLICIES + " ›").equals(b.adviceWords()), b.adviceWords());
+        adviceNow(b, t, "policies");
+        quietly(() -> { b.clickAdvice(); return null; });
+        check(at + ": a click on POLICIES opens Policy, and Policy is seen", b.screen().equals(FirstHourBench.policyScreen()) && b.seen().contains(FirstHour.Step.POLICIES), b.screen() + " " + b.seen());
+        b.toGround();
+        check(at + ": ...and with all three seen and the clock running, the box says QUIET", b.expectedNext().step() == FirstHour.Step.QUIET && (FirstHour.QUIET + " ›").equals(b.adviceWords()),
+                b.adviceWords());
+        adviceNow(b, t, "quiet");
+        quietly(() -> { b.clickAdvice(); return null; });
+        check(at + ": a click on QUIET opens City History", b.screen().equals(FirstHourBench.historyScreen()), b.screen());
+        quietly(() -> { b.key(KeyCode.SPACE); return null; });
+        b.toGround();
+        check(at + ": Space pauses the clock, and at the founding month the box says PLAY again", !b.running() && b.expectedNext().step() == FirstHour.Step.PLAY
+                && (FirstHour.PLAY + " ›").equals(b.adviceWords()), b.running() + " / " + b.adviceWords());
+        report(at + " on a city founded, the first steps by click", t);
+
+        Tally months = new Tally();
+        for (int m = 1; m <= BENCH_MONTHS; m++) {
+            quietly(() -> { b.stepMonth(); return null; });
+            adviceNow(b, months, "month " + g.getMonth());
+        }
+        report(at + " on a city founded, " + BENCH_MONTHS + " months by hand", months);
+        b.close();
+    }
+
+    /** A city played before the window opened, with a row of warnings: 24 months by hand, then a click on a warning. */
+    static void playedOnTheBench(String at, double[] size, Game played) throws Exception {
+        FirstHourBench b = bench(played, false, size);
+        quietly(() -> { b.openCity(); return null; });
+        b.quickOnLeft();
+        check(at + ": a city played " + played.getMonth() + " months opens on its map with the console on show", b.consoleShown(), b.screen());
+        Tally t = new Tally();
+        adviceNow(b, t, "opened");
+        for (int m = 1; m <= BENCH_MONTHS; m++) {
+            quietly(() -> { b.stepMonth(); return null; });
+            adviceNow(b, t, "month " + played.getMonth());
+        }
+        report(at + " on a played city, " + BENCH_MONTHS + " months by hand", t);
+
+        FirstHour.Next want = b.expectedNext();
+        check(at + ": the played city's box names a warning: " + want.words(), want.step() == FirstHour.Step.WARNING && b.adviceTiles() == 0
+                && (want.words() + " ›").equals(b.adviceWords()), want.step() + " / " + b.adviceWords());
+        if (want.step() == FirstHour.Step.WARNING && b.adviceTiles() == 0) {
+            quietly(() -> { b.clickAdvice(); return null; });
+            String byLink = b.screen();
+            b.toGround();
+            quietly(() -> { b.openAlertPage(want.page(), want.alert().kind()); return null; });
+            String byCard = b.screen();
+            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label() + "): " + byLink,
+                    !byLink.equals(FirstHourBench.mapScreen()) && byLink.equals(byCard), byLink + " against " + byCard);
+        }
+        b.close();
+    }
+
+    /** One month of the console, as the player reads it. */
+    static void adviceNow(FirstHourBench b, Tally t, String when) throws Exception {
+        t.months++;
+        for (String w : b.consoleWords()) if (w.toLowerCase().contains("nothing to suggest")) t.said.add(when + ": \"" + w + "\"");
+        FirstHour.Next want = b.expectedNext();
+        if (b.adviceTiles() > 0) {
+            t.tiles++;
+        } else {
+            t.links++;
+            t.steps.merge(want.step(), 1, Integer::sum);
+            String got = b.adviceWords();
+            if (got == null || !got.equals(want.words() + " ›")) t.off.add(when + ": \"" + got + "\" against \"" + want.words() + " ›\"");
+            if (got != null && (got.contains("…") || got.contains("..."))) t.off.add(when + ": cut with an ellipsis: \"" + got + "\"");
+            if (!b.adviceIsLink()) t.notLink.add(when);
+            double[] words = b.adviceBox(), wing = b.quickWingBox();
+            if (words != null) {
+                t.widest = Math.max(t.widest, words[2]);
+                t.tallest = Math.max(t.tallest, words[3]);
+            }
+            t.fewestLast = Math.min(t.fewestLast, b.lastTiles());
+            if (words != null && (words[0] < wing[0] - .5 || words[0] + words[2] > wing[0] + wing[2] + .5)) t.faults.add(when + ": the words stand past their wing");
+        }
+        for (String f : b.consoleFaults()) t.faults.add(when + ": " + f);
+    }
+
+    static void report(String what, Tally t) {
+        out.println("   " + what + ": " + t.months + " readings, " + t.links + " with the next step's words, " + t.tiles + " with tiles; steps " + t.steps
+                + (t.links == 0 ? "" : "; the words stood up to " + Math.round(t.widest) + " x " + Math.round(t.tallest) + " px (NEXT_WIDTH " + Math.round(NEXT_WIDTH) + ", the wing " + Math.round(FirstHourBench.wingTall()) + " px tall), YOUR LAST showed "
+                + t.fewestLast + " tiles at the fewest"));
+        check(what + ": the console never says \"nothing to suggest\" (" + t.months + " readings)", t.said.isEmpty(), first(t.said));
+        check(what + ": fixture: the advice had no tile, so the next step stood in its place, in some months (" + t.links + " of " + t.months + ")", t.links > 0);
+        check(what + ": where the advice has no tile its words are next()'s, whole, no ellipsis (" + t.links + " readings)", t.off.isEmpty(), first(t.off));
+        check(what + ": ...as a link: a click and the hand (" + t.links + " readings)", t.notLink.isEmpty(), first(t.notLink));
+        check(what + ": the console stands inside its window and its wing, none cut, none over other words, none nearer than its padding to the edge", t.faults.isEmpty(), first(t.faults));
+    }
+
+    static String first(List<String> list) {
+        return list.isEmpty() ? "" : list.size() + " wrong, first " + list.get(0);
     }
 
     /* ----- what a city promises, and the saves ----- */

@@ -516,6 +516,13 @@ public class UserInterface extends Application {
     private long lastFrame;
 
     /**
+     * The first hour's steps whose page the player opened in this window for this city (TOUR1): Build's screen, Policy's, the Finances
+     * tab's Borrow area, however each was reached. FirstHour.next() reads it for the advice box's next step; emptied when the player
+     * opens another city (leaveTheLastCity()), never saved.
+     */
+    final EnumSet<FirstHour.Step> seenSteps = EnumSet.noneOf(FirstHour.Step.class);
+
+    /**
      * The clock's arithmetic (UP2): the share of the month run, the months a
      * frame may take, how long a redraw has to wait and the speed achieved. The
      * timer below calls it; ClockPace says what it does and why.
@@ -1317,6 +1324,7 @@ public class UserInterface extends Application {
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
         currentScreen = screen;
+        noteSeen(screen);
         if (!sameScreen) landScreen.officeLeft();
 
         /*
@@ -3952,6 +3960,7 @@ public class UserInterface extends Application {
 
     /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
     private void leaveTheLastCity() {
+        seenSteps.clear();
         clockRunning = false;
         pausedBecause = null;
         pausedOnKey = "";
@@ -7249,6 +7258,44 @@ public class UserInterface extends Application {
             frame.showGround();
             return;
         }
+        if (frame != null) frame.leaveMapTools();
+        pressRail(key);
+    }
+
+    /**
+     * The first hour's seen steps (TOUR1): the one seam every screen passes, clearMenu(), names the screen drawn - Build's, Policy's,
+     * and the Finances tab with its Borrow area on - and the step it is is put in seenSteps, so the advice box moves on from it.
+     */
+    private void noteSeen(String screen) {
+        if (BuildScreen.SCREEN.equals(screen)) seenSteps.add(FirstHour.Step.BUILD);
+        else if ("showPolicyMenu".equals(screen)) seenSteps.add(FirstHour.Step.POLICIES);
+        else if ("showFinanceMenu".equals(screen) && financesScreen != null && "Borrow".equals(financesScreen.financeArea)) seenSteps.add(FirstHour.Step.DEBT);
+    }
+
+    /**
+     * The advice box's next step done (TOUR1; the link in the console's quick-build wing): the game's own action for it, as its
+     * own control does it - the clock's play (then the redraw), the page the alert's card names, the rail's Build, Policy and
+     * History (opened, never closed onto the map as a second press of the rail would), and the Finances tab's Borrow at home.
+     */
+    void doNextStep(FirstHour.Next next) {
+        switch (next.step()) {
+            case PLAY -> {
+                setClockRunning(true);
+                redrawScreen.run();
+            }
+            case WARNING -> alertsScreen.go(next.page(), next.alert().kind());
+            case BUILD -> openRail("build");
+            case DEBT -> {
+                if (frame != null) frame.leaveMapTools();
+                financesScreen.open("Borrow", "At home", null);
+            }
+            case POLICIES -> openRail("policy");
+            case QUIET -> openRail("reports");
+        }
+    }
+
+    /** A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). */
+    private void openRail(String key) {
         if (frame != null) frame.leaveMapTools();
         pressRail(key);
     }

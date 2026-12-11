@@ -59,7 +59,7 @@ can do about them, and never calls a stall growth.
 - ★ **The advice never says the city grows** (step 0): the stall shows as the
   Output, Population and Out of work warnings, and the box names their pages.
 - **The launch note:** only its "There is no tutorial yet." line changed, to
-  "A short tour is offered when you found a city, and Take the tour in the
+  "A short tutorial is offered when you found a city, and Tutorial in the
   menu opens it again."; LaunchNoteCheck's point 3 restated to it.
 - **Quick start** (slice 1): on the real Earth, in a player's launch, the
   founding page opens with Random spot pressed; Random spot now names the city

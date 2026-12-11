@@ -60,17 +60,20 @@ public final class FirstHour {
     /** Nothing short, no warning, the clock running: the step is the city's year, where History draws it. */
     public static final String QUIET = "Nothing is short this month. History shows how the city's year went.";
 
+    /** Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. */
+    public static final boolean OFFERED = true;
+
     /** The offer, when a city is founded: its words. */
-    public static final String OFFER = "New to " + GameVersion.NAME + "? A short tour shows where things are.";
+    public static final String OFFER = "New to " + GameVersion.NAME + "? A short tutorial shows where things are.";
 
     /** The offer's two buttons. */
-    public static final String TAKE = "Take the tour", SKIP = "Skip";
+    public static final String TAKE = "Tutorial", SKIP = "Skip";
 
     /** A stop's two buttons, and the last stop's. */
     public static final String NEXT = "Next", SKIP_TOUR = "Skip tour", DONE = "Done";
 
     /** The menu's button that opens the tour again, in a city. */
-    public static final String MENU = "Take the tour";
+    public static final String MENU = "Tutorial";
 
     /** The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. */
     public static final String DEFAULTS = "Use the defaults (change later in Policy > Promises)";
@@ -153,7 +156,7 @@ public final class FirstHour {
      * <li>WARNING for the first alert on the row (red before amber, the row's own order) that the Alerts model gives a page;</li>
      * <li>the first of BUILD, DEBT and POLICIES not yet done: BUILD done once Build was opened this session or automatic
      * building is on; DEBT once the Borrow page was opened or the city owes anything (Game.getCityDebt()); POLICIES once
-     * Policy was opened or the city has a decision in its log;</li>
+     * Policy was opened or the city's log has a decision of POLICY_KINDS (a borrowing is not one);</li>
      * <li>with all of them done, PLAY while the clock stands, QUIET while it runs.</li>
      * </ol>
      *
@@ -173,6 +176,9 @@ public final class FirstHour {
         return running ? new Next(Step.QUIET, null, null, QUIET) : new Next(Step.PLAY, null, null, PLAY);
     }
 
+    /** The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). */
+    static final Set<String> POLICY_KINDS = Set.of(DecisionLog.TAX, DecisionLog.PROMISE);
+
     /** Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. */
     static boolean done(Game g, Step step, Set<Step> seen) {
         if (seen.contains(step)) return true;
@@ -180,7 +186,7 @@ public final class FirstHour {
             case PLAY -> g.getMonth() > Game.FOUNDING_MONTH;
             case BUILD -> g.getAutoBuilder().isOn();
             case DEBT -> g.getCityDebt() > 0;
-            case POLICIES -> g.getDecisions().size() > 0;
+            case POLICIES -> g.getDecisions().entries().stream().anyMatch(e -> POLICY_KINDS.contains(e.kind()));
             case WARNING, QUIET -> true;
         };
     }
