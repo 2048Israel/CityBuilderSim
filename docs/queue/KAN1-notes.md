@@ -2335,6 +2335,8 @@ Helper 122 compared exact main `27682ff494fa0e0576813762caf6a3a3e71a7a0e` with `
 
 Helper 121's unrun photo preparation uses the existing production show/keepMenu route for four monthly pairs in one native JVM. It is sealed under `../cl-KAN1-anchor119/target/KAN1-photos121` (index `01b022ac7585e3f844c2762145c09da527a37e185eb3f4cd9454d7beedca427e`). Its source guards deliberately require the old code and must be refreshed and reviewed after the merge. No new pictures or publication are claimed. Both helper tasks ended with no jobs remaining.
 
+The merge's Java source combined automatically; only four generated indexes conflicted. I reviewed the actual incoming KeptCheck diff and kept its three hunks. `./batch-check.sh --here --fast` then exited 0 on the combined source, preserving Kept SHA256 `b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`. Controller 35760 and retained Bash 39360 closed and were subsequently absent. Start admission was 63.1264% committed. Archive: `target/KAN1-final-fast-20261211-191223-829`. Regeneration reports 831 files, 893,427 lines, 41,409 methods and 9,106 constants. Generated empty-line trailing spaces are removed without changing source or map content. The full merged native check, final Frame check, current photos, hard box timing and final picked checks remain required.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
