@@ -8,6 +8,7 @@ import ham.citybuildersim.HouseholdBalance.HomeFlow;
 import ham.citybuildersim.sectors.RealEstate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -342,8 +343,8 @@ public final class HomeMarket {
 
     /**
      * Homes for sale this month, ONE LOT: the homes of a class a seller kind lists at one price (Real Estate's vacant, Real Estate's with a
-     * tenant, or the estates', the leavers' or the defaulters' cohorts of one asking age), with how many are left. The cohorts of a lot
-     * share what it sells pro rata to their homes. `cohort` is the lot's first cohort (null: Real Estate's), for a lot of one.
+     * tenant, or the estates', the leavers' or the defaulters' cohorts of one ask), with how many are left. A lot's sale takes its
+     * rows whole, oldest first (WRS1, sellLot()). `cohort` is the lot's first cohort (null: Real Estate's), for a lot of one.
      */
     static final class Listing {
         Cohort cohort;
@@ -1426,7 +1427,7 @@ public final class HomeMarket {
      * paid the premium and the tax) and the seller paid the price; Real Estate as the seller prepays the sold homes' share of its
      * mortgages from the proceeds, tells its books (homesSold) and records the gain; a cohort as the seller pays its claims from
      * the proceeds in priority (tax, loan, fees, costs), a shortfall on the loan going to the treasury if insured and to the bank's
-     * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's cohorts each sell their share of it.
+     * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's rows are sold whole, oldest first (sellLot()).
      */
     Closed close(Game game, Listing l, double q, String buyerCell, int tier) {
         MonthContext m = new MonthContext(game, infos(game));
@@ -1547,16 +1548,45 @@ public final class HomeMarket {
         int calls, cohorts;
     }
 
-    /** A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. */
+    /**
+     * A lot's sale of q homes for gross (WRS1): its rows sold whole, oldest first (the most months listed), as a listing service sells whole
+     * listings and an exchange fills the orders at one price in the order they came. The rows the sale reaches past are sold whole and
+     * leave the book (post()); the rows it ends in, listed as many months as each other, share what is left of it pro rata to their homes,
+     * so no seller among them goes first by the rows' order (a time priority to the month, the clock's grain). Each row sold is paid its
+     * homes' share of the gross and the last the rest of it, so what the buyers paid is what the sellers book; every row of a lot asks the
+     * same, to the bit (list()), so each home fetches its own row's ask whichever rows sell, and a row the sale does not reach is not
+     * touched. WHY (SSP1 Step 3): a sale that took a share of every row (pro rata) never emptied one, so a seller kept a row for every spell
+     * of its homes unsold, and a city's rows grew with its age, not its homes: KeptCheck's city held 143,312 rows for 864 homes at month
+     * 1,224, and its month cost four times its first.
+     */
     private void sellLot(Game game, Listing l, double q, double gross, Posting p, CreditRules rules) {
-        double total = l.homes();
-        for (Cohort c : l.cohorts) {
-            if (!(c.homes > 0)) continue;
-            double w = c.homes / total;
-            add(COHORT_MONTHS_SOLD, q * w * c.age);                      // RES5: its months on the market, for the mean over what sold
-            settle(game, c, q * w, gross * w, p, rules);
+        List<Cohort> rows = new ArrayList<>(l.cohorts.size());
+        for (Cohort c : l.cohorts) if (c.homes > 0) rows.add(c);
+        rows.sort(OLDEST_FIRST);
+        int n = rows.size(), last = -1;
+        double[] sold = new double[n];
+        double left = q;
+        for (int i = 0; i < n && left > q * ROUNDING; ) {
+            int j = i;
+            double tied = 0;
+            while (j < n && rows.get(j).age == rows.get(i).age) tied += rows.get(j++).homes;
+            boolean whole = left >= tied;                                      // the sale reaches past the month's rows: each sold whole
+            for (int k = i; k < j; k++) { sold[k] = whole ? rows.get(k).homes : rows.get(k).homes * (left / tied); last = k; }
+            left = whole ? left - tied : 0;
+            i = j;
+        }
+        double paid = 0;
+        for (int k = 0; k <= last; k++) {
+            Cohort c = rows.get(k);
+            double money = k < last ? gross * (sold[k] / q) : gross - paid;      // ...the last row sold the rest: the buyers' money, all of it booked
+            paid += money;
+            add(COHORT_MONTHS_SOLD, sold[k] * c.age);                         // RES5: its months on the market, for the mean over what sold
+            settle(game, c, sold[k], money, p, rules);
         }
     }
+
+    /** WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. */
+    private static final Comparator<Cohort> OLDEST_FIRST = (a, b) -> Integer.compare(b.age, a.age);
 
     /** What some money paid of a row's claims, in their order: the property tax, the loan's interest, its principal, the common fees, the costs; and what is left of it. */
     private record Paid(double tax, double interest, double principal, double fees, double costs, double left) { }
@@ -1688,7 +1718,7 @@ public final class HomeMarket {
     /**
      * What the closings left too little of to sell (DUST or less in a row: no listing holds it, so no later sale could reach it): Real Estate takes the
      * title at what the row asks and the row is settled whole, its claims and its net. WHY: a row dropped with its loan still on it left the bank's book
-     * short of what it lent, by a loan nobody repaid or wrote off. Run once the closings are done, not within them, so a lot's buyers share its rows alike.
+     * short of what it lent, by a loan nobody repaid or wrote off. Run once the closings are done, not within them, so every closing of a lot reaches its rows before any is settled as a remnant.
      */
     private void settleRemnants(MonthContext m) {
         Posting p = new Posting();

@@ -1,0 +1,579 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.HomeMarket.Closed;
+import ham.citybuildersim.HomeMarket.Cohort;
+import ham.citybuildersim.HomeMarket.Kind;
+import ham.citybuildersim.HomeMarket.Listing;
+import ham.citybuildersim.Household.HomeKey;
+import ham.citybuildersim.Household.HomePosition;
+import ham.citybuildersim.HouseholdBalance.HomeFlow;
+import ham.citybuildersim.HousingInventory.Key;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the
+ * order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many
+ * months as each other, share what is left pro rata to their homes; each row sold is paid its homes at its own ask, and a row the sale does
+ * not reach is not touched.
+ *
+ * WHY: a sale that took a share of every row (pro rata to homes) never emptied one, so a seller kept a row for every spell of its homes unsold,
+ * and a city's rows grew with its age, not its homes: SSP1's KeptCheck city held 143,312 rows for 864 homes at month 1,224.
+ *
+ * What this has to prove (the brief of WRS1):
+ *  1. a lot of five rows from five cells, listed four, three, two, one and no months, sold less than its rows and more than its oldest: the oldest
+ *     rows the sale reaches past are gone, the row it ends in sold the rest, every row it did not reach keeps its homes, balance, owed claims, months
+ *     listed and ask to the bit; and the same again for a second sale. This FAILS on main's pro rata, where every row shrank and none emptied;
+ *  2. two rows listed as many months, the sale ending in them: each sells the same share of its homes and both stay; and the same book with its
+ *     rows in the reverse order sells each row the same homes: no seller goes first by the rows' order;
+ *  3. every price kept: each row sold is paid its homes times its own ask, read per row in the defaulted cells' savings; the lot's ask is each row's
+ *     to the bit, and no row's ask in the whole book moved through the sale;
+ *  4. the homes sold are main's, given the same buyers: a city whose lot is five rows and a city whose lot is those rows' homes and claims as one row
+ *     close the same homes, value, loan, premium, tax and down payment, to Real Estate and to a household, and make the class the same trade;
+ *     and what the rows sold adds to what was bought;
+ *  5. money is conserved: what the buyer paid is what the sellers booked (the claims paid and the nets), for an estate's, a default's and an
+ *     outbound's lot, rows with loans and claims, with none, and one whose loan is over its price, sold to Real Estate and to a household;
+ *  6. an old save's many rows empty as they sell: sixty-four rows of one lot in eight ages, saved and loaded, then ten months of sales and
+ *     months: the rows never rise in number, each month's emptied rows are the oldest, and once the sales have taken as many homes as the oldest
+ *     rows held those rows are gone.
+ *
+ * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
+ * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
+ * a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. Nothing is set but that quote and, in
+ * section 2's twin, the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
+ */
+public class HomeRowsCheck {
+
+    static int fails = 0;
+    static int checks = 0;
+
+    /** What the rows ask, in times the class's quote: over the lender's value, so Real Estate's month buys none of them while the rows are built. */
+    static final double ASK_OVER = 50;
+    /** The homes the households are given to hand to the sellers: a freehold class holds this many vacant (RES5Check.freehold()), and no fixture's rows come to more. */
+    static final double TITLES = 20;
+    /** Real Estate's cash for a sale: more than any lot here costs. */
+    static final double RE_CASH = 1e8;
+    /** What a figure may differ from its twin's before a check calls it moved: a rounding of the arithmetic. */
+    static final double TOL = 1e-12;
+    /** The households of each cell, and what each saves when a household buys (a seller's cell is given none: its receipts are then read whole). */
+    static final double HOUSEHOLDS = 1000, RICH_SAVINGS = 1e6;
+
+    static void check(String label, boolean ok) {
+        checks++;
+        if (!ok) fails++;
+        System.out.printf("%-130s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void close(String label, double got, double want, double rel) {
+        check(String.format("%s (%.12g, want %.12g)", label, got, want), Math.abs(got - want) <= rel * Math.max(1, Math.abs(want)));
+    }
+
+    static void section(String title) {
+        System.out.println();
+        System.out.println("--- " + title + " ---");
+    }
+
+    public static void main(String[] args) {
+        section("1. a lot's sale takes its oldest rows whole and ends in the next; the rows it does not reach are not touched, to the bit");
+        wholeRows();
+        section("2. rows listed as many months share what the sale leaves them, alike, whichever the book lists first");
+        ties();
+        section("3. every price kept: each row sold is paid its homes at its own ask, and no ask in the book moves");
+        prices();
+        section("4. the homes sold are main's: four rows and the same homes as one row close the same, to Real Estate and to a household");
+        twins();
+        section("5. money is conserved: what the buyer paid is what the sellers booked, claims and nets, for every seller kind");
+        money();
+        section("6. an old save's sixty-four rows empty as they sell: the oldest first, never more rows, and the homes sold are the rows gone");
+        oldBook();
+        System.out.println();
+        System.out.println(checks + " checks, " + fails + " failed");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /* ================ fixtures ================ */
+
+    /**
+     * One row to take in: its seller kind, the month it comes in (0 the first), the cell it comes from (an outbound's none), its homes, whether its
+     * loan is insured, and its claims as multiples of the lot's ask per home: the loan a home, and what is owed in all on the row's homes.
+     */
+    record Row(Kind kind, int month, int cell, double homes, boolean insured, double loan, double owedLoan, double owedFee, double owedTax, double owedCost) {
+        static Row plain(Kind kind, int month, int cell, double homes) { return new Row(kind, month, cell, homes, false, 0, 0, 0, 0, 0); }
+        /** A row with a loan and a month of each claim, each the more for k, so no two rows' claims are alike. */
+        static Row owing(Kind kind, int month, int cell, double homes, boolean insured, double k) {
+            return new Row(kind, month, cell, homes, insured, .4 + .03 * k, .01 * k, .002 * k, .004 * k, .006 * k);
+        }
+    }
+
+    /** A home city, a freehold class, its cells (each of a thousand households) and the grid point the first rows ask. */
+    static final class Book {
+        final Game g;
+        final HomeMarket hm;
+        final Key key;
+        final double rate;
+        final List<Household> cells = new ArrayList<>();
+        final int n0;
+
+        /** A city loaded from a save, its class: no cells, and no titles handed out again. */
+        Book(Game g, Key key) {
+            this.g = g;
+            this.hm = HomeMarketCheck.marketOf(g);
+            this.key = key;
+            this.rate = hm.rate(g, true);
+            this.n0 = 0;
+        }
+
+        Book(Game g, Key key, boolean rich) {
+            this.g = g;
+            this.hm = HomeMarketCheck.marketOf(g);
+            this.key = key;
+            this.rate = hm.rate(g, true);
+            double price = HomeMarketCheck.classCapital(g, key);
+            for (int i = 0; ; i++) {
+                Household c = HomeMarketCheck.workingCell(g, i, HOUSEHOLDS, rich ? RICH_SAVINGS * price : 0);
+                if (c == null) break;
+                cells.add(c);
+            }
+            HomeMarketCheck.giveTitles(g, key, TITLES);
+            this.n0 = hm.stepOf(hm.gridFloor(ASK_OVER * hm.quote(key)));
+        }
+
+        /** A row's cell as the market keys it: a working cell's, or past the cells there are a name no household answers to (section 6's); an outbound's none. */
+        String cellName(Row r) { return r.kind() == Kind.OUTBOUND ? null : r.cell() < cells.size() ? cells.get(r.cell()).key() : "wrs1-cell-" + r.cell(); }
+    }
+
+    static Book book(String label, boolean rich, int cells) {
+        Game g = RES5Check.city(label);
+        HousingInventory.Stock s = RES5Check.freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return null; }
+        Book b = new Book(g, s.key(), rich);
+        if (b.cells.size() < cells) { check("fixture: " + cells + " cells of households (the city has " + b.cells.size() + ")", false); return null; }
+        System.out.printf("   %s: %d cells, class %d/%s, rows ask the grid's point %d%n", label, b.cells.size(), s.key().recipe(), s.key().dwelling(), b.n0);
+        return b;
+    }
+
+    /** Holds the class's quote, as a save would: the rows that come in next ask it (read down to the grid). */
+    static void quote(Book b, double q) {
+        HomeMarket.Snapshot sn = b.hm.snapshot();
+        for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(b.key)) r.quote = q;
+        b.hm.restore(sn);
+    }
+
+    /** Takes a row in, as a leaver's, an estate's or a default's homes come in: its claims in multiples of `ask`, the lot's ask per home. */
+    static void takeIn(Book b, Row r, double ask) {
+        HomeKey hk = new HomeKey(b.key.recipe(), b.key.dwelling(), r.insured());
+        HomePosition p = HomeMarketCheck.totalPosition(r.homes(), ask, r.loan() * ask, b.rate, r.owedLoan() * ask * r.homes(), r.owedFee() * ask * r.homes(),
+                r.owedTax() * ask * r.homes(), r.owedCost() * ask * r.homes());
+        b.hm.takeIn(b.g, List.of(new HomeFlow(b.cellName(r), hk, p)), r.kind());
+    }
+
+    /**
+     * The rows built month by month: at month m the quote is held at the grid point the rows already in have been marked down to, and the rows of
+     * month m come in at it; a month's market then lists and marks down every row. After `months` months every row asks the grid's point `months`
+     * steps under the first, to the bit, and has been listed the months since it came in.
+     */
+    static void build(Book b, Row[] rows, int months) {
+        double ask = b.hm.askAt(b.n0 - months);
+        for (int m = 0; m <= months; m++) {
+            quote(b, b.hm.askAt(b.n0 - m));
+            for (Row r : rows) if (r.month() == m) takeIn(b, r, ask);
+            if (m < months) b.hm.month(b.g);
+        }
+    }
+
+    static boolean bits(double a, double b) { return Double.doubleToRawLongBits(a) == Double.doubleToRawLongBits(b); }
+
+    static Cohort row(List<Cohort> rows, Kind kind, String cell, boolean insured) {
+        for (Cohort c : rows) if (c.kind == kind && Objects.equals(c.cell, cell) && c.insured == insured) return c;
+        return null;
+    }
+
+    static Cohort at(Book b, List<Cohort> rows, Row r) { return row(rows, r.kind(), b.cellName(r), r.insured()); }
+
+    /** Two copies of a row alike in every figure, to the bit. */
+    static boolean same(Cohort a, Cohort b) {
+        return a != null && b != null && a.age == b.age && a.insured == b.insured && bits(a.homes, b.homes) && bits(a.basis, b.basis) && bits(a.balance, b.balance)
+                && bits(a.rateWeight, b.rateWeight) && bits(a.owedLoan, b.owedLoan) && bits(a.owedFee, b.owedFee) && bits(a.owedTax, b.owedTax)
+                && bits(a.owedCost, b.owedCost) && bits(a.lateLoan, b.lateLoan) && bits(a.lateRate, b.lateRate) && bits(a.lateInterest, b.lateInterest) && bits(a.ask, b.ask);
+    }
+
+    static Listing lot(Book b, Kind kind) { return HomeMarketCheck.listingOf(b.hm.list(b.g, b.hm.infos(b.g)), kind, b.key); }
+
+    /** The book as built: every row in, its homes, its months listed (the months since it came in), one ask to the bit, and each kind's rows one lot. */
+    static boolean fixture(String what, Book b, Row[] rows, int months) {
+        List<Cohort> now = b.hm.cohorts();
+        double ask = b.hm.askAt(b.n0 - months);
+        boolean ok = now.size() == rows.length, ages = true, asks = true, homes = true, lots = true;
+        Set<Kind> kinds = new LinkedHashSet<>();
+        StringBuilder listed = new StringBuilder();
+        for (Row r : rows) {
+            kinds.add(r.kind());
+            Cohort c = at(b, now, r);
+            if (c == null) { ok = false; continue; }
+            ages &= c.age == months - r.month();
+            asks &= bits(c.ask, ask);
+            homes &= Math.abs(c.homes - r.homes()) <= TOL * r.homes();
+            listed.append(c.age).append(' ');
+        }
+        for (Kind k : kinds) {
+            int n = 0;
+            for (Row r : rows) if (r.kind() == k) n++;
+            Listing l = lot(b, k);
+            lots &= l != null && l.cohorts.size() == n && bits(l.price, ask);
+        }
+        System.out.printf("   %s: %d rows, months listed %s, every ask %.9g%n", what, now.size(), listed.toString().trim(), ask);
+        check(what + ": every row is in at its homes, listed the months since it came in, all at one ask to the bit, a seller kind's rows one lot",
+                ok && ages && asks && homes && lots && b.hm.flow(HomeMarket.BOUGHT_HOMES) == 0);
+        return ok && ages && asks && homes && lots;
+    }
+
+    /** What the sellers book of a sale: the claims they were paid and the nets they were left, less what their owners paid in from their savings. */
+    static double booked(HomeMarket hm) {
+        return hm.flow(HomeMarket.CLAIM_TAX) + hm.flow(HomeMarket.CLAIM_INTEREST) + hm.flow(HomeMarket.CLAIM_PRINCIPAL) + hm.flow(HomeMarket.CLAIM_FEES)
+                + hm.flow(HomeMarket.CLAIM_COSTS) + hm.flow(HomeMarket.NET_HEIRS) + hm.flow(HomeMarket.NET_DEFAULTED) + hm.flow(HomeMarket.NET_SPARE)
+                + hm.flow(HomeMarket.NET_TRADE) + hm.flow(HomeMarket.NET_OUTBOUND) - hm.flow(HomeMarket.SPARE_FROM_SAVINGS);
+    }
+
+    /** A sale as it was made: what closed, the lot's ask, the book before and after, Real Estate's cash fall and what the sellers booked. */
+    record Sale(Closed closed, double ask, List<Cohort> before, List<Cohort> after, double reFall, double booked) { }
+
+    /** A lot of a kind sold q homes, to Real Estate (buyer null: its cash set high) or to a household cell (the first tier, the bank given room). Null if there is no lot. */
+    static Sale sell(Book b, Kind kind, double q, String buyer) {
+        EconomyManager em = b.g.getEconomyManager();
+        String re = b.g.getSectors().realEstate().key();
+        em.setSectorCash(re, RE_CASH);
+        Listing l = lot(b, kind);
+        if (l == null) { check("fixture: a lot of " + kind, false); return null; }
+        if (buyer != null) HomeMarketCheck.bankRoom(b.g, 10 * l.price * q);
+        List<Cohort> before = b.hm.cohorts();
+        double cash0 = em.getSectorCash(re), booked0 = booked(b.hm);
+        Closed c = b.hm.close(b.g, l, q, buyer, 0);
+        return new Sale(c, l.price, before, b.hm.cohorts(), cash0 - em.getSectorCash(re), booked(b.hm) - booked0);
+    }
+
+    static double total(List<Cohort> rows) { double t = 0; for (Cohort c : rows) t += c.homes; return t; }
+
+    /** The homes the rows lost in a sale, summed. */
+    static double lost(Sale s) { return total(s.before()) - total(s.after()); }
+
+    /* ================ 1 ================ */
+
+    /**
+     * Five rows of one lot (an estate's, five cells, listed four, three, two, one and no months, each with its own loan and claims), then two sales
+     * to Real Estate, each reaching past some rows and ending in the next. The book is built through the model (build()). On main's pro rata every
+     * row of the lot sold a share, so the oldest row would stay with its homes cut, and the checks that it is gone and that the rows after the
+     * one the sale ends in are untouched, to the bit, would fail.
+     */
+    static void wholeRows() {
+        Book b = book("wrs1-whole-rows", false, 5);
+        if (b == null) return;
+        Row[] rows = {Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 1, 1, 2.0, false, 2), Row.owing(Kind.ESTATE, 2, 2, 2.5, true, 3),
+            Row.owing(Kind.ESTATE, 3, 3, 4.0, false, 4), Row.owing(Kind.ESTATE, 4, 4, 1.5, true, 5)};
+        build(b, rows, 4);
+        if (!fixture("an estate's lot of five rows", b, rows, 4)) return;
+        // the first sale: the oldest row whole and half the next
+        double q1 = rows[0].homes() + .5 * rows[1].homes();
+        Sale s1 = sell(b, Kind.ESTATE, q1, null);
+        if (s1 == null) return;
+        check("the sale closes its homes, none more or less", s1.closed().homes() == q1);
+        check("the oldest row, the sale reaches past, is gone from the book", at(b, s1.after(), rows[0]) == null && s1.after().size() == rows.length - 1);
+        Cohort second = at(b, s1.after(), rows[1]), second0 = at(b, s1.before(), rows[1]);
+        if (second == null) { check("the row it ends in is still there", false); return; }
+        check("the row it ends in is still there, listed the months it was", second != null && second.age == second0.age && bits(second.ask, second0.ask));
+        close("...and sold the rest: homes left", second.homes, second0.homes - (q1 - rows[0].homes()), TOL);
+        close("...its loan balance the share left", second.balance, second0.balance * (second0.homes - (q1 - rows[0].homes())) / second0.homes, 1e-9);
+        boolean untouched = true;
+        for (int i = 2; i < rows.length; i++) untouched &= same(at(b, s1.before(), rows[i]), at(b, s1.after(), rows[i]));
+        check("every row the sale did not reach keeps its homes, balance, owed claims, months listed and ask, to the bit", untouched);
+        close("the homes the book lost are the homes sold", lost(s1), q1, TOL);
+        // the second: what is left of the second row, the third whole and a quarter of the fourth
+        double q2 = second.homes + rows[2].homes() + .25 * rows[3].homes();
+        Sale s2 = sell(b, Kind.ESTATE, q2, null);
+        if (s2 == null) return;
+        check("a second sale closes its homes", s2.closed().homes() == q2);
+        check("...the two rows it reaches past are gone, the book is two rows", at(b, s2.after(), rows[1]) == null && at(b, s2.after(), rows[2]) == null && s2.after().size() == 2);
+        Cohort fourth = at(b, s2.after(), rows[3]), fourth0 = at(b, s2.before(), rows[3]);
+        close("...the row it ends in sold a quarter of its homes", fourth == null ? 0 : fourth.homes, .75 * fourth0.homes, 1e-9);
+        check("...and the youngest row is untouched, to the bit", same(at(b, s2.before(), rows[4]), at(b, s2.after(), rows[4])));
+        System.out.printf("   rows before %d, after the first sale %d, after the second %d; homes %.4f, %.4f, %.4f%n", rows.length, s1.after().size(), s2.after().size(),
+                total(s1.before()), total(s1.after()), total(s2.after()));
+    }
+
+    /* ================ 2 ================ */
+
+    /** The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. */
+    static final Row[] TIED = {Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2.0, false, 2), Row.owing(Kind.ESTATE, 2, 2, 5.0, true, 3),
+        Row.owing(Kind.ESTATE, 3, 3, 1.5, false, 4)};
+
+    /**
+     * Rows listed as many months, the sale ending in them: built through the model, in two cities alike. The second's book is restored from its
+     * snapshot with the rows in the reverse order, as a save may hold them; the lot's rows are then listed the other way about (the fixture checks it).
+     */
+    static void ties() {
+        Book a = book("wrs1-ties-forward", false, 4), r = book("wrs1-ties-reverse", false, 4);
+        if (a == null || r == null) return;
+        build(a, TIED, 3);
+        build(r, TIED, 3);
+        HomeMarket.Snapshot sn = r.hm.snapshot();
+        Collections.reverse(sn.cohorts);
+        r.hm.restore(sn);
+        if (!fixture("the book", a, TIED, 3) || !fixture("the same book, its rows reversed", r, TIED, 3)) return;
+        List<String> forward = new ArrayList<>(), backward = new ArrayList<>();
+        for (Cohort c : lot(a, Kind.ESTATE).cohorts) forward.add(c.cell);
+        for (Cohort c : lot(r, Kind.ESTATE).cohorts) backward.add(c.cell);
+        Collections.reverse(backward);
+        check("fixture: the reversed book lists the lot's rows the other way about", forward.equals(backward) && forward.size() == TIED.length);
+        double tied = TIED[1].homes() + TIED[2].homes(), share = .4;
+        double q = TIED[0].homes() + share * tied;
+        Sale sa = sell(a, Kind.ESTATE, q, null), sr = sell(r, Kind.ESTATE, q, null);
+        if (sa == null || sr == null) return;
+        check("the sale closes its homes", sa.closed().homes() == q && sr.closed().homes() == q);
+        check("the oldest row is gone and the youngest is untouched, to the bit", at(a, sa.after(), TIED[0]) == null && same(at(a, sa.before(), TIED[3]), at(a, sa.after(), TIED[3])));
+        double[] sold = new double[2];
+        for (int i = 0; i < 2; i++) {
+            Cohort was = at(a, sa.before(), TIED[i + 1]), now = at(a, sa.after(), TIED[i + 1]);
+            check("tied row " + (i + 1) + " stays in the book", was != null && now != null && now.homes > 0);
+            sold[i] = now == null ? 0 : 1 - now.homes / was.homes;
+        }
+        System.out.printf("   the tied rows sold %.15f and %.15f of their homes (%.1f and %.1f homes)%n", sold[0], sold[1], TIED[1].homes(), TIED[2].homes());
+        close("the two tied rows each sold the same share of their homes", sold[0], sold[1], TOL);
+        close("...which is the share the sale left to them", sold[0], share, TOL);
+        for (int i = 0; i < 3; i++) {
+            Cohort fa = at(a, sa.before(), TIED[i]), na = at(a, sa.after(), TIED[i]), fr = at(r, sr.before(), TIED[i]), nr = at(r, sr.after(), TIED[i]);
+            double homesA = fa.homes - (na == null ? 0 : na.homes), homesR = fr.homes - (nr == null ? 0 : nr.homes);
+            close("row " + i + " sold the same homes with the book's rows reversed", homesR, homesA, TOL);
+        }
+        close("...and Real Estate paid the same", sr.reFall(), sa.reFall(), TOL);
+    }
+
+    /* ================ 3 ================ */
+
+    /**
+     * Five defaulted rows of five cells (their households keep no savings, so what a cell is paid is what its savings come to), no loan on them,
+     * listed four, three, one, one and no months; an estate's row at another ask beside them. A sale reaches past two rows and ends in the tied two.
+     * Each row's receipt is read in its cell's savings: a row's proceeds pay its owed tax and costs first (a month's accrual puts them on every
+     * row, the more the older), so what each home FETCHED is its receipt and the share of the claims paid; and the book's asks before and after.
+     */
+    static void prices() {
+        Book b = book("wrs1-prices", false, 5);
+        if (b == null) return;
+        Row[] rows = {Row.plain(Kind.DEFAULT, 0, 0, 2.0), Row.plain(Kind.DEFAULT, 1, 1, 3.0), Row.plain(Kind.DEFAULT, 3, 2, 1.5), Row.plain(Kind.DEFAULT, 3, 3, 2.5),
+            Row.plain(Kind.DEFAULT, 4, 4, 1.0)};
+        build(b, rows, 4);
+        if (!fixture("a defaulted lot of five rows", b, rows, 4)) return;
+        Row other = Row.plain(Kind.ESTATE, 0, 5, 1.0);
+        quote(b, b.hm.askAt(b.n0 - 6));
+        takeIn(b, other, b.hm.askAt(b.n0 - 6));
+        Cohort estate = at(b, b.hm.cohorts(), other);
+        check("fixture: an estate's row beside them asks another price", estate != null && !bits(estate.ask, b.hm.askAt(b.n0 - 4)));
+        double q = rows[0].homes() + rows[1].homes() + .5 * (rows[2].homes() + rows[3].homes());
+        double[] before = new double[rows.length];
+        for (int i = 0; i < rows.length; i++) before[i] = b.cells.get(i).savings() * b.cells.get(i).households();
+        Sale s = sell(b, Kind.DEFAULT, q, null);
+        if (s == null) return;
+        check("the sale closes its homes", s.closed().homes() == q);
+        double fetched = 0;
+        boolean each = true, reached = true, covered = true;
+        for (int i = 0; i < rows.length; i++) {
+            Cohort was = at(b, s.before(), rows[i]), now = at(b, s.after(), rows[i]);
+            double sold = was.homes - (now == null ? 0 : now.homes);
+            double receipt = b.cells.get(i).savings() * b.cells.get(i).households() - before[i];
+            double claims = sold / was.homes * (was.owedTax + was.owedLoan + was.balance + was.owedFee + was.owedCost);
+            fetched += receipt + claims;
+            System.out.printf("   row %d (listed %d months): sold %.6f of %.1f homes, paid its claims %.6f and its cell %.6f: %.12g a home, the ask %.12g%n",
+                    i, was.age, sold, was.homes, claims, receipt, sold > 0 ? (receipt + claims) / sold : 0, s.ask());
+            if (sold > 0) { each &= Math.abs((receipt + claims) / sold - s.ask()) <= TOL * s.ask(); covered &= sold * s.ask() > claims; }
+            else reached &= receipt == 0;
+        }
+        check("fixture: every row sold fetches more than its claims, so its cell is paid a net", covered);
+        check("each row sold is paid its homes times the ask: its receipt and its claims paid, over its homes sold, are the lot's ask", each);
+        check("...and a row the sale did not reach is paid nothing", reached);
+        close("...the rows together fetched the lot's price for the homes sold", fetched, q * s.ask(), TOL);
+        boolean askBits = true, kept = true;
+        for (Cohort c : s.before()) if (c.kind == Kind.DEFAULT) askBits &= bits(c.ask, s.ask());
+        for (Cohort c : s.after()) kept &= bits(c.ask, row(s.before(), c.kind, c.cell, c.insured).ask);
+        check("the lot's ask is each of its rows' ask, to the bit", askBits);
+        check("no row's ask in the whole book, the estate's beside them too, moved through the sale, to the bit", kept);
+        check("...and the two oldest rows, sold whole, are the rows gone from it", s.after().size() == s.before().size() - 2 && at(b, s.after(), rows[0]) == null
+                && at(b, s.after(), rows[1]) == null);
+        check("...the estate's row is untouched whole, to the bit", same(at(b, s.before(), other), at(b, s.after(), other)));
+    }
+
+    /* ================ 4 ================ */
+
+    /** What a class traded in the month so far: the homes and the value its closings made. */
+    static double[] trade(Book b) {
+        for (HomeMarket.ClassRow r : b.hm.snapshot().classes) if (r.key().equals(b.key)) return new double[] {r.monthHomes, r.monthValue};
+        return new double[] {-1, -1};
+    }
+
+    /**
+     * Two cities built the same way, the same purchases: one holds an estate's lot of four rows (four cells, four months listed, claims on each), the
+     * other the same homes and claims as ONE row asking the same, where the old pro rata and the oldest-first sale are the same sale. Real Estate
+     * buys more than half the lot, then a household buys a fifth of it more (its loan and its closing charges asked of it).
+     */
+    static void twins() {
+        Book a = book("wrs1-twins-rows", true, 5), c = book("wrs1-twins-one", true, 5);
+        if (a == null || c == null) return;
+        Row[] rows = {Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 1, 1, 2.0, false, 2), Row.owing(Kind.ESTATE, 2, 2, 2.5, true, 3),
+            Row.owing(Kind.ESTATE, 3, 3, 4.0, false, 4)};
+        build(a, rows, 3);
+        if (!fixture("the lot of four rows", a, rows, 3)) return;
+        double ask = a.hm.askAt(a.n0 - 3);
+        HomePosition one = new HomePosition();
+        for (Cohort r : a.hm.cohorts()) {
+            one.homes += r.homes; one.basis += r.basis; one.balance += r.balance; one.rateWeight += r.rateWeight;
+            one.owedLoan += r.owedLoan; one.owedFee += r.owedFee; one.owedTax += r.owedTax; one.owedCost += r.owedCost;
+        }
+        quote(c, ask);
+        c.hm.takeIn(c.g, List.of(new HomeFlow(c.cells.get(0).key(), new HomeKey(c.key.recipe(), c.key.dwelling(), true), one)), Kind.ESTATE);
+        List<Cohort> pooled = c.hm.cohorts();
+        check("fixture: the twin's lot is one row of the rows' homes, asking the same to the bit", pooled.size() == 1 && bits(pooled.get(0).ask, ask)
+                && Math.abs(pooled.get(0).homes - total(a.hm.cohorts())) <= TOL * one.homes);
+        double all = one.homes;
+        String hhA = a.cells.get(rows.length).key(), hhC = c.cells.get(rows.length).key();
+        double[] q = {.55 * all, .2 * all};
+        Sale a1 = sell(a, Kind.ESTATE, q[0], null), c1 = sell(c, Kind.ESTATE, q[0], null);
+        Sale a2 = sell(a, Kind.ESTATE, q[1], hhA), c2 = sell(c, Kind.ESTATE, q[1], hhC);
+        if (a1 == null || c1 == null || a2 == null || c2 == null) return;
+        close("Real Estate's purchase: the homes closed alike", a1.closed().homes(), c1.closed().homes(), TOL);
+        close("...the value closed alike", a1.closed().value(), c1.closed().value(), TOL);
+        close("...Real Estate's cash fell alike", a1.reFall(), c1.reFall(), TOL);
+        close("the household's purchase: the homes closed alike", a2.closed().homes(), c2.closed().homes(), TOL);
+        close("...the value closed alike", a2.closed().value(), c2.closed().value(), TOL);
+        close("...the loan alike", a2.closed().loan(), c2.closed().loan(), TOL);
+        close("...the premium alike", a2.closed().premium(), c2.closed().premium(), TOL);
+        close("...the closing tax alike", a2.closed().tax(), c2.closed().tax(), TOL);
+        close("...the down payment alike", a2.closed().down(), c2.closed().down(), TOL);
+        close("the month's homes closed to the estates, alike", a.hm.closedHomes(1), c.hm.closedHomes(1), TOL);
+        close("...and the value closed", a.hm.closedValue(1), c.hm.closedValue(1), TOL);
+        double[] ta = trade(a), tc = trade(c);
+        close("the class's trade: its homes alike", ta[0], tc[0], TOL);
+        close("...its value alike", ta[1], tc[1], TOL);
+        close("what the rows sold adds to the homes bought, Real Estate's purchase", lost(a1), q[0], TOL);
+        close("...and the household's", lost(a2), q[1], TOL);
+        close("...the twin's one row, the same", lost(c1) + lost(c2), q[0] + q[1], TOL);
+        System.out.printf("   %d rows to %d rows after the sales; homes closed %.6f and %.6f of %.3f; value %.6f%n", rows.length, a2.after().size(), a.hm.closedHomes(1),
+                c.hm.closedHomes(1), all, a.hm.closedValue(1));
+    }
+
+    /* ================ 5 ================ */
+
+    /**
+     * Three lots, an estate's of four rows, a defaulted of three and a leaver's of two, listed a few months each: loans and claims on some rows, none
+     * on others, a loan on one over what its homes ask (an insured one, the treasury's loss), and a month's fees. Each lot is sold more than half to
+     * Real Estate, the estate's rest to a household; what the buyer paid is the closing's value (and Real Estate's cash fall), and the sellers book
+     * the claims they were paid and the nets they were left, less their savings paid in (HomeMarket.booked()).
+     */
+    static void money() {
+        Book b = book("wrs1-money", true, 8);
+        if (b == null) return;
+        Row[] rows = {Row.owing(Kind.ESTATE, 0, 0, 1.2, true, 1), Row.plain(Kind.ESTATE, 1, 1, 1.8), new Row(Kind.ESTATE, 2, 2, .9, true, 1.5, .05, .02, .03, .02),
+            Row.owing(Kind.ESTATE, 3, 3, 1.5, false, 2),
+            Row.owing(Kind.DEFAULT, 0, 4, 1.0, false, 3), Row.plain(Kind.DEFAULT, 2, 5, 1.4), new Row(Kind.DEFAULT, 3, 6, .8, false, .95, .03, .01, .02, .01),
+            Row.owing(Kind.OUTBOUND, 1, 0, .7, true, 2), Row.owing(Kind.OUTBOUND, 3, 0, .6, false, 4)};
+        build(b, rows, 3);
+        if (!fixture("an estate's, a default's and a leaver's lots", b, rows, 3)) return;
+        for (Kind kind : new Kind[] {Kind.ESTATE, Kind.DEFAULT, Kind.OUTBOUND}) {
+            double homes = 0;
+            for (Cohort c : b.hm.cohorts()) if (c.kind == kind) homes += c.homes;
+            Sale s = sell(b, kind, .6 * homes, null);
+            if (s == null) return;
+            check(kind + ": the sale closes its homes", s.closed().homes() == .6 * homes);
+            close(kind + ": the sellers booked what Real Estate paid", s.booked(), s.closed().value(), 1e-9);
+            close("...Real Estate's cash fell by it", s.reFall(), s.closed().value(), 1e-9);
+            System.out.printf("   %s: %.4f homes sold for %.6f, booked %.6f; rows %d to %d%n", kind, s.closed().homes(), s.closed().value(), s.booked(), s.before().size(),
+                    s.after().size());
+        }
+        double estate = 0;
+        for (Cohort c : b.hm.cohorts()) if (c.kind == Kind.ESTATE) estate += c.homes;
+        Sale h = sell(b, Kind.ESTATE, estate, b.cells.get(7).key());
+        if (h == null) return;
+        check("the estate's rest sold to a household closes its homes", Math.abs(h.closed().homes() - estate) <= TOL * estate);
+        close("...the sellers booked what the household paid", h.booked(), h.closed().value(), 1e-9);
+        check("...and the estate has no row left", h.after().stream().noneMatch(c -> c.kind == Kind.ESTATE));
+    }
+
+    /* ================ 6 ================ */
+
+    /** Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. */
+    static final int SALE_MONTHS = 10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8;
+    /** The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. */
+    static final double DUST = 1e-9;
+
+    /**
+     * An old save's book (a long city's on main held rows for every spell of its homes unsold): sixty-four rows of an estate's lot, eight a month
+     * for eight months, so eight months listed, eight rows of each, at one ask. The city is saved and loaded as RES5Check's section 11 does, and the
+     * loaded city sells a twelfth of the book's homes to Real Estate and goes a month, ten times. Nothing is set but the cells' names (no household
+     * answers to them: an estate's net then leaves the city) and the quote that holds the asks together.
+     */
+    static void oldBook() {
+        Book b = book("wrs1-old-book", false, 0);
+        if (b == null) return;
+        int n = BOOK_AGES * ROWS_AN_AGE;
+        Row[] rows = new Row[n];
+        for (int i = 0; i < n; i++) rows[i] = Row.owing(Kind.ESTATE, i / ROWS_AN_AGE, i, .15 + .003 * i, i % 2 == 0, 1 + i % 5);
+        build(b, rows, BOOK_AGES - 1);
+        if (!fixture("an old book of " + n + " rows", b, rows, BOOK_AGES - 1)) return;
+        Game back = HomeMarketCheck.reloaded(b.g, "wrs1 old book");
+        HomeMarket bm = HomeMarketCheck.marketOf(back);
+        bm.setHouseholdBuying(false);
+        check("the loaded city holds the book as saved, every row", HomeMarketCheck.identical(b.hm.snapshot(), bm.snapshot()) && bm.cohorts().size() == n);
+        Book l = new Book(back, b.key);
+        List<Cohort> start = bm.cohorts();
+        double homes0 = total(start);
+        // the groups of rows by the months they were listed, the oldest first, and what the oldest k groups held
+        Map<Integer, List<String>> groups = new java.util.TreeMap<>(Collections.reverseOrder());
+        Map<Integer, Double> held = new java.util.TreeMap<>(Collections.reverseOrder());
+        for (Cohort c : start) {
+            groups.computeIfAbsent(c.age, k -> new ArrayList<>()).add(c.cell);
+            held.merge(c.age, c.homes, Double::sum);
+        }
+        double perSale = homes0 / SALES_OF_THE_BOOK, sold = 0;
+        int rowsNow = n, rises = 0, notOldest = 0, notGone = 0, groupsGone = 0;
+        System.out.printf("   %d rows, %.4f homes, in %d ages; a sale of %.4f homes a month%n", n, homes0, groups.size(), perSale);
+        for (int month = 1; month <= SALE_MONTHS; month++) {
+            Sale s = sell(l, Kind.ESTATE, perSale, null);
+            if (s == null) return;
+            Map<String, Cohort> now = new LinkedHashMap<>();
+            for (Cohort c : s.after()) now.put(c.cell, c);
+            int emptied = 0, youngestOut = -1, oldestIn = -1;
+            for (Cohort c : s.before()) {
+                if (now.containsKey(c.cell)) oldestIn = Math.max(oldestIn, c.age);
+                else { emptied++; youngestOut = youngestOut < 0 ? c.age : Math.min(youngestOut, c.age); }
+            }
+            if (emptied > 0 && youngestOut < oldestIn) notOldest++;
+            if (s.after().size() > s.before().size()) rises++;
+            sold += s.closed().homes();
+            bm.month(back);
+            if (bm.cohorts().size() > s.after().size()) rises++;
+            // the ages the homes sold so far cover, the oldest first: every row of them is gone
+            double cover = 0;
+            groupsGone = 0;
+            boolean gone = true;
+            for (Map.Entry<Integer, Double> e : held.entrySet()) {
+                cover += e.getValue();
+                if (cover > sold + DUST) break;
+                groupsGone++;
+                for (String cell : groups.get(e.getKey())) gone &= row(bm.cohorts(), Kind.ESTATE, cell, true) == null && row(bm.cohorts(), Kind.ESTATE, cell, false) == null;
+            }
+            if (!gone) notGone++;
+            rowsNow = bm.cohorts().size();
+            System.out.printf("   month %2d: %2d rows before the sale, %2d after it, %2d emptied (the youngest listed %d months, 0: none), %2d after the month; %.4f of %.4f homes sold, %d oldest ages gone%n",
+                    month, s.before().size(), s.after().size(), emptied, Math.max(0, youngestOut), rowsNow, sold, homes0, groupsGone);
+        }
+        check("the rows never rose in number, through any sale or month", rises == 0);
+        check("each month's emptied rows were listed at least as long as every row that stayed: the oldest went first", notOldest == 0);
+        check("once the sales had taken as many homes as the oldest ages held, every row of those ages was gone, every month (" + groupsGone + " ages by the last)",
+                notGone == 0 && groupsGone > 0);
+        check("the book is smaller for it: " + rowsNow + " rows of " + n + ", no more than the ages left hold", rowsNow <= n - groupsGone * ROWS_AN_AGE && rowsNow < n);
+        close("the homes the rows lost are the homes sold", homes0 - total(bm.cohorts()), sold, 1e-9);
+    }
+}
