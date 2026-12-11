@@ -60,8 +60,9 @@ own words, and it is the requirement.
   them does not publish. A month over main's on the same machine by more than
   5% stops the gate unless the ship file's `## cost` measures it new simulation
   in proportion (`rise: N yardsticks`, `content: N yardsticks`, how each was
-  measured). WHY (SSP1): the home market's rows grew with a city's age, the
-  month fourfold.
+  measured) or the batch's diff holds nothing a month runs (`model: untouched`
+  says so there; only the diff proves it). WHY (SSP1): the home market's rows
+  grew with a city's age, the month fourfold.
 - **A harness is the finding** (`README.md`, *The checks*): a fixture must
   cause the condition; assert against the model's own constants; count how
   often a mechanic fires in a real run; never move a harness's premise to let a

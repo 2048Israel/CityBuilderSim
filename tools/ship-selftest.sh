@@ -89,7 +89,7 @@ if [ "$MODE" != fast ]; then
     { printf 'MapCheck\n'; cut -d ' ' -f1 "$OUT/reds.txt"; } | sort -u | awk '{print "0.1\t" $0 "\t0"}' > "$OUT/times.tsv"
     rm -f "$OUT/LongPlaytest.log"; [ -n "$STUB_NOBENCH" ] || printf '%s\n' \
         "  MONTH COST 100.0 ms a month (400 months timed, 100.0 ms of wall a month); at month 2405: 9000 people, 25 sectors, 900 rows of the home market" \
-        "  MONTH IN YARDSTICKS 20.00 yardsticks a month (the yardstick 5.00 ms, 20 times in the window)" > "$OUT/LongPlaytest.log"   # SSP1: tools/cost.sh's figures
+        "  MONTH IN YARDSTICKS ${STUB_STICKS:-20.00} yardsticks a month (the yardstick 5.00 ms, 20 times in the window)" > "$OUT/LongPlaytest.log"   # SSP1: tools/cost.sh's figures
     printf '%s\n' "${STUB_MACHINE:-laptop}" > "$OUT/measured-on.txt"   # REV-SSP1's re-check: AllChecks' seal of the machine it ran on
     awk -F ' [|] ' '
         { h=$1; text=substr($0,index($0," | ")+3); if (!(h in seen)) order[++n]=h; seen[h]=1
@@ -108,6 +108,7 @@ cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
 for helper in known-reds batch-id cost; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
 cp "$SRC/src/main/java/ham/citybuildersim/KnownReds.java" "$TA/main/src/main/java/ham/citybuildersim/"
 printf '\nMapCheck | stub known | FIX | 2026-11-12 | fixture\n' >> "$TA/main/docs/notes/known-reds.txt"
+printf '2026-12-11\t0.9.1\tAA1\tbench\t100.0\t20.00\t9000\t25\t900\t9\t1\t1\n' >> "$TA/main/docs/notes/cost.tsv"   # YS1: the row a gate on "bench" is judged against
 IDS="TST TS2 NS GV GG GN GX GH GQ GC GE GB DOC TM ER NC NC2 OS SH"; FAKE=""
 for i in $IDS; do FAKE="$FAKE| $i | A fake queued batch $i | [x](y) |
 "; done
@@ -426,6 +427,13 @@ done
 LABEL="cost: a full gate says its cost"; ok said 'cost: on '
 LABEL="cost: a full gate without the month's figures does not publish (REV-SSP1 3)"
 STUB_NOBENCH=1 run --dry-run batch/HF; ok sh -c "[ $RC != 0 ] && grep -q -F 'cost not recorded' $TA/out.txt"
+LABEL="...a month over the margin on a changed model stops, the change named (YS1)"
+STUB_MACHINE=bench STUB_STICKS=21.20 run --dry-run batch/HF; ok sh -c "[ $RC != 0 ] && grep -q -F 'OVER THE MARGIN (5%), the model not untouched (src/main/java/ham/citybuildersim/SimulationEngine.java)' $TA/out.txt"
+LABEL="...the same reading where the branch changes nothing a month runs passes (YS1)"
+STUB_MACHINE=bench STUB_STICKS=21.20 run --dry-run batch/AR; ok sh -c "[ $RC = 0 ] && grep -q -F 'over the margin, the model untouched' $TA/out.txt"
+mk batch/HC; shipf HC; printf '## cost\n\nmodel: untouched\n' >> "$TA/work/docs/queue/HC-ship.md"; jv HC SimulationEngine; fin HC batch/HC
+LABEL="...and ## cost's word that the model is untouched does not pass a changed one (YS1)"
+STUB_MACHINE=bench STUB_STICKS=21.20 run --dry-run batch/HC; ok sh -c "[ $RC != 0 ] && grep -q -F 'SimulationEngine.java), as ## cost says it is' $TA/out.txt"
 mk batch/RF; shipf RF; jv RF SimulationEngine; fin RF batch/RF
 STUB_MACHINE=box CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
 LABEL="a launcher dry run seals checks and both commits"; ok sh -c "[ $LRC = 0 ] && test -f $TA/kept/checks.complete && test -s $TA/kept/branch.commit && test -s $TA/kept/main.commit"
