@@ -1280,7 +1280,6 @@ public final class HomeMarket {
         return put;
     }
 
-    /** An exit's homes sold: off its row, with what they fetched and their months on the market. */
     /**
      * REV-WRS1 P1: the least point of the grid the market may cut a row of owners who live on to (a spare home's, a trader's): the one
      * that pays what each of its homes will owe when next it can sell, the month's interest and charges accrued first (accrue()), so a
@@ -1296,6 +1295,7 @@ public final class HomeMarket {
         return at >= each ? at : askAt(stepOf(at) + 1);
     }
 
+    /** An exit's homes sold: off its row, with what they fetched and their months on the market. */
     private void soldFromExit(Exit e, double q, double gross) {
         double sold = Math.min(q, e.homes);
         e.homes = Math.max(0, e.homes - q);
