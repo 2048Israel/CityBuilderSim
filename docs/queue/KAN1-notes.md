@@ -2319,6 +2319,14 @@ I restored only Mutant Kept, then applied the reviewed Region-guarded collector,
 
 I applied the reviewed one-line `ux20ServicesPage` monthly-call repair after all three comparison runs closed: `realDraw(bench, bench::showServices)`. KeptCheck SHA is now `b8c9d625086e43425bf900a5e33b6b5faf40294134c469c95092dc45d3d5d524`. The independent word oracle, 1.5 px law, exact month call, parts/fold assertions and fresh-page comparison remain unchanged. This is KAN1's Services draw seam, separate from the expensive paper-fixture preparation SSP1 may change. Full default native KeptCheck will determine both this armed fixture's result and the guarded collector's Household result; neither is presumed green.
 
+## Guard's native targeted result and full verification
+
+Helper 120 confirmed native D3D execution with all 64 assertions passing: 31 original anchor/pulse cases, the clipped-word case, 21 Government cases and 11 foot cases. The clip premise is true and the real word stays 155.0 -> 155.0 px with scroll 625.0; the passing conjunction establishes accepted hold. There are no assertion failures or printed runtime exceptions. The TSV is 21.3 seconds/exit 0; the retained Bash exits 0. The same HEAD, fixed fixture and protected source were retained throughout the three-way comparison. Its index `target/KAN1-guard120-evidence/index.tsv` has SHA256 `cafed4649e227e3165799d712342f5b166b95318450fe27572c1f5706687c7bf`. The initial documentation-read PID omission disclosed in helper 119's audit does not supply a missing process identity; no process was ended by guessing it. Helper 120 captured all its initial and later process receipts.
+
+Full default native `./batch-check.sh --here KeptCheck` is running on code `556018b78b9862193abb1e0d5e04697c71fb30e0`, main `27682ff49`, guarded Kept `b189f1d...` and repaired KeptCheck `b8c9d625...`. Its archive target is `target/KAN1-final-kept-20261211-182753-563`. It started at 61.96% committed with the existing absolute memory guards, native Oracle 21.0.4 and C:/ data paths; inherited backend/debug option variables were cleared before the fixed full-run options were set. Driver 37036 and model 33208 were captured with native births; the model started at 18:30:18.448. No other builder JVM or Where lookup will be started alongside it. No full result or Household acceptance is available yet.
+
+The provisional static pick at this code and main is 44 of 320 harnesses, retained in `target/KAN1-provisional-pick-556.txt`; it must be recomputed if code or main changes. Its threading/UI-wide review line remains required. Helper 121 is only preparing refreshed native monthly-picture operations against these pins; it cannot launch, alter root source or publish images while full verification runs.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
