@@ -1153,7 +1153,8 @@ public class HouseholdBalance {
      * ...the same hole bill by bill (HL2, REV-HL2: each seller writes off its own bad debt). A cell's unfunded falls on its shopping
      * first; past it its owners' bills take theirs (payOwnerBills(), REV-HL2 r3) and the fixed bills share the rest (spreadUnfunded(),
      * REV-HL2 r2); summed over the households, and the row fees by row too, for Game.routeUnpaid() to split among their sellers. The
-     * parts add up to getUnfunded().
+     * parts add up to getUnfunded(); the rows' fees add up to getUnpaid(ROW_FEES) and the fees of the rows with nobody left in them to
+     * charge, getFeesToNobody() (REV-HL2's dry run).
      */
     private final double[] lastUnpaid = new double[Unpaid.values().length];
     private final double[] lastUnpaidRowFees = new double[ROWS];

@@ -446,6 +446,12 @@ It stopped on 29 unnamed lines in eight harnesses. Each is mended, restated or n
   3,998, its treasury below nought, senior care 3.3% against 15%, general care 0.65 against 0.80, and
   its dead unburied at the 0.15 cap from 1949 where main's are from 1947. That is the care and the
   unburied dead that ELDERS_1951_ABOVE's note names, HDT1's class (the rows in the ship file).
+  `Game.routeUnpaid`'s `cash -= toCity` is the one HL2 flow that takes from the treasury, but it is not
+  what put the treasury below nought (REV-HL2 r5; a probe of the default city to December 1951). The
+  city's "Fees nobody paid" summed to 141 over all those years. When the treasury first fell below
+  nought in June 1911, at -2,944, the sum was 24, and the treasury closed 1951 at -1,749. No row was
+  billed with nobody in it (the empty-row fees summed nought). What nobody paid went to the sectors
+  instead: 35,166 by 1951, all but those 141.
 
 ## For the manual
 

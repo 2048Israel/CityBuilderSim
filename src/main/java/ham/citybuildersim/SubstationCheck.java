@@ -456,7 +456,8 @@ public final class SubstationCheck {
         // REV-HL2's dry run: the trade the wires restore is the steel town's own, Heavy Industry's and Manufacturing's crossings (the
         // scrap in, the steel and the fabricated steel out): about 24,000 t without the wires and 55,000 t with them on main and on HL2.
         // The boundary's whole tonnes also carry a pulp mill the investor stands in the town without wires and not in the other (34,000 t
-        // of pulpwood, residues and pulp at m37 on both trees), so the whole was a coin: main's sectors 63,451 t against 63,832 t.
+        // of pulpwood, residues and pulp at m37 on both trees), so the whole was a coin: the boundary's tonnes 54,435 against 70,249 on
+        // main and 70,365 against 65,723 on HL2 (the sectors' own crossings, summed, 63,451 against 63,832 on main).
         check("PW5-F1: RailCheck's m37 squeeze is missing carry and VOLL, not a whole-substation charge; physical wires restore supply and trade",
                 rail[0].districts == 0 && rail[0].cents == 0 && rail[0].ratio < 1
                         && rail[0].energyCents > rail[1].energyCents
