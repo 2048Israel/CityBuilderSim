@@ -1375,6 +1375,8 @@ public final class WorldMarket {
      * solve ran to its sweeps and the next January started from the same prices (on drawn worlds 9 and 10 crude's solve left the numbers in 2165 and
      * 2191 and never came back; spec-world-prices 3.7). A pass whose size is not finite puts back the plain step from the last pass whose size was
      * (or the base year's prices and scale, log 0, if none), resets the acceleration and counts as a sweep; guards() counts them for the process.
+     * With physical city deliveries and fixed supply scale, a buyer near its spending floor can couple the makers too tightly for own-price steps.
+     * That rollback first tries one residual-decreasing coupled step from the previous evaluated state, inside the same sweep budget.
      */
     static int solve(Traded t, double[] gHat, double[] supplyGrowth, double[] carve, boolean pin, double level, double tol,
                      double[] phat, double[] lam, int lamAt, Work work) {
@@ -1384,6 +1386,11 @@ public final class WorldMarket {
         final int mk = makers.length, dim = mk + (pin ? 1 : 0);
         final double[] u = work.u, a = work.a, phi = work.phi, h = work.h, x = work.x, g = work.g, lnMake = work.lnMake;
         final boolean physicalCarve = carve != null && t.sellerValues;
+        boolean positiveCarve = false;
+        if (physicalCarve && !pin) for (double c : carve) if (c > 0) { positiveCarve = true; break; }
+        final double[] previousEvaluated = positiveCarve ? new double[mk] : null;
+        boolean havePreviousEvaluated = false;
+        NativeRepair repair = null;
         final double[] before = physicalCarve ? new double[t.n] : null, removed = physicalCarve ? new double[t.n] : null,
                 received = physicalCarve ? new double[t.n] : null;
         final double fHigh = Math.log1p(tol), fLow = Math.log1p(-tol);
@@ -1459,6 +1466,20 @@ public final class WorldMarket {
             // Use its log magnitude when physical delivery approaches a buyer's remaining demand.
             double size = physicalCarve ? Math.max(Math.max(Math.abs(fMax), Math.abs(fMin)), levelError) : Math.max(worst, levelError);
             if (!Double.isFinite(size) || physicalCarve && work.have && size > ACCEL_BACK * lastWorst) {
+                if (positiveCarve && havePreviousEvaluated) {
+                    if (repair == null) repair = new NativeRepair(t, gHat, supplyGrowth, lam[lamAt], phat);
+                    double[] next = repair.step(carve, previousEvaluated);
+                    if (next != null) {
+                        System.arraycopy(next, 0, x, 0, mk);
+                        work.have = false;
+                        work.accel.reset();
+                        lastWorst = Double.POSITIVE_INFINITY;
+                        havePreviousEvaluated = false;
+                        GUARDS.incrementAndGet();
+                        pass++;
+                        continue; // The original loop alone certifies convergence and fills every Work field.
+                    }
+                }
                 if (work.have) System.arraycopy(work.good, 0, x, 0, dim);
                 else Arrays.fill(x, 0, dim, 0);
                 work.have = false;
@@ -1473,11 +1494,114 @@ public final class WorldMarket {
             work.have = true;
             if (size > ACCEL_BACK * lastWorst) work.accel.reset();
             lastWorst = size;
+            if (positiveCarve) { System.arraycopy(x, 0, previousEvaluated, 0, mk); havePreviousEvaluated = true; }
             work.accel.mix(x, g, dim);
             pass++;
         }
         if (pin) lam[lamAt] = exp(x[mk]);
         return pass;
+    }
+
+    /** One coupled correction of the existing fixed-scale physical equations; never a completed price by itself. */
+    private static final class NativeRepair {
+        final Traded t;
+        final int n, k;
+        final double[] growth, supplyGrowth, template;
+        final double lambda;
+        final int[] makerAt;
+        final double[][] pair;
+        final int[][] pairUsers;
+
+        NativeRepair(Traded t, double[] growth, double[] supplyGrowth, double lambda, double[] initial) {
+            this.t = t; this.growth = growth; this.supplyGrowth = supplyGrowth; this.lambda = lambda;
+            template = initial.clone(); n = t.n; k = t.makers.length;
+            makerAt = new int[n]; Arrays.fill(makerAt, -1);
+            for (int c = 0; c < k; c++) makerAt[t.makers[c]] = c;
+            pair = new double[n][k];
+            for (int j : t.users) {
+                if (t.ownX[j] > 0) pair[j][makerAt[j]] = t.ownX[j];
+                for (int z = t.bStart[j]; z < t.bStart[j + 1]; z++) pair[j][makerAt[t.bMaker[z]]] += t.bX[z];
+            }
+            // Preserve the dense Jacobian's buyer summation order while skipping zero coefficients.
+            pairUsers = new int[k][];
+            for (int r = 0; r < k; r++) {
+                int count = 0; for (int j : t.users) if (pair[j][r] != 0) count++;
+                pairUsers[r] = new int[count]; int at = 0;
+                for (int j : t.users) if (pair[j][r] != 0) pairUsers[r][at++] = j;
+            }
+        }
+
+        private record Equations(double[] f, double[][] jacobian, double merit) { }
+
+        Equations equations(double[] carve, double[] u, boolean jacobian) {
+            double eps = t.eps, e = eps + 1, demandPower = e - DEMAND_ELASTICITY, coefficient = e + SUPPLY_ELASTICITY;
+            double[] ph = template.clone(), a = new double[n], h = new double[n];
+            double[][] dh = jacobian ? new double[n][k] : null;
+            for (int c = 0; c < k; c++) { int i = t.makers[c]; ph[i] = exp(u[c]); a[i] = exp(-eps * u[c]); }
+            for (int j : t.users) {
+                double ces = t.ownPi[j] * a[j];
+                for (int z = t.bStart[j]; z < t.bStart[j + 1]; z++) ces += t.bPi[z] * a[t.bMaker[z]];
+                double before = growth[j] * exp(-(demandPower / eps) * log(ces));
+                double receipts = t.received(j, a, ph, 0), removed = carve[j] > 0 ? carve[j] * t.d0[j] / receipts : 0;
+                double limit = RESOLVE_FLOOR * before;
+                boolean floor = carve[j] > 0 && before - removed <= limit;
+                h[j] = carve[j] > 0 ? Math.max(before - removed, limit) : before;
+                if (jacobian) {
+                    double[] monetary = new double[k];
+                    if (t.ownPi[j] > 0) monetary[makerAt[j]] = t.ownPi[j] * a[j] / ces;
+                    for (int z = t.bStart[j]; z < t.bStart[j + 1]; z++) monetary[makerAt[t.bMaker[z]]] += t.bPi[z] * a[t.bMaker[z]] / ces;
+                    for (int c = 0; c < k; c++) {
+                        int i = t.makers[c]; double physical = pair[j][c] * a[i] * 1000 / (t.v[i] * ph[i]) / receipts;
+                        dh[j][c] = floor ? demandPower * monetary[c] * h[j] : demandPower * monetary[c] * before - e * physical * removed;
+                    }
+                }
+            }
+            double[] f = new double[k]; double[][] matrix = jacobian ? new double[k][k] : null; double merit = 0;
+            for (int r = 0; r < k; r++) {
+                int i = t.makers[r]; double foreign = 0;
+                for (int z = t.sStart[i]; z < t.sStart[i + 1]; z++) foreign += t.sX[z] * h[t.sBuyer[z]];
+                double total = foreign + t.ownX[i] * h[i];
+                f[r] = log(total) - log(t.make[i] * (supplyGrowth == null ? growth[i] : supplyGrowth[i])) - log(lambda) - coefficient * u[r];
+                merit = Math.max(merit, Math.abs(f[r]));
+                if (jacobian) for (int c = 0; c < k; c++) {
+                    double d = 0; for (int j : pairUsers[r]) d += pair[j][r] * dh[j][c];
+                    matrix[r][c] = d / total - (r == c ? coefficient : 0);
+                }
+            }
+            return new Equations(f, matrix, merit);
+        }
+
+        /** Singular or nonfinite directions leave the existing rollback/failure law in charge. */
+        static double[] direction(Equations equations) {
+            int k = equations.f.length; double[][] a = new double[k][k + 1];
+            for (int r = 0; r < k; r++) { System.arraycopy(equations.jacobian[r], 0, a[r], 0, k); a[r][k] = -equations.f[r]; }
+            for (int c = 0; c < k; c++) {
+                int pivot = c; for (int r = c + 1; r < k; r++) if (Math.abs(a[r][c]) > Math.abs(a[pivot][c])) pivot = r;
+                double[] swap = a[c]; a[c] = a[pivot]; a[pivot] = swap;
+                if (!Double.isFinite(a[c][c]) || a[c][c] == 0) return null;
+                for (int r = c + 1; r < k; r++) { double ratio = a[r][c] / a[c][c]; for (int z = c; z <= k; z++) a[r][z] -= ratio * a[c][z]; }
+            }
+            double[] delta = new double[k];
+            for (int r = k - 1; r >= 0; r--) {
+                double v = a[r][k]; for (int c = r + 1; c < k; c++) v -= a[r][c] * delta[c];
+                delta[r] = v / a[r][r]; if (!Double.isFinite(delta[r])) return null;
+            }
+            return delta;
+        }
+
+        double[] step(double[] carve, double[] evaluated) {
+            Equations before = equations(carve, evaluated, true);
+            if (!Double.isFinite(before.merit)) return null;
+            double[] delta = direction(before); if (delta == null) return null;
+            double maximum = 0; for (double v : delta) maximum = Math.max(maximum, Math.abs(v));
+            double scale = maximum > MAX_STEP ? MAX_STEP / maximum : 1;
+            for (double fraction = 1; fraction >= SALE_MIN_STAGE; fraction *= .5) {
+                double[] next = evaluated.clone(); for (int c = 0; c < next.length; c++) next[c] += fraction * scale * delta[c];
+                Equations after = equations(carve, next, false);
+                if (Double.isFinite(after.merit) && after.merit < before.merit) return next;
+            }
+            return null;
+        }
     }
 
     /** Derivative of a maker's log clearing residual with respect to its log price, including every physically carved buyer. */
