@@ -797,7 +797,7 @@ letter nodes remain, and 31 letters become 32. Revenue's word observers at
 12157/12164/12215/12222 all pass four of four months: panel/wide and folds
 closed/all-open. Their lines print no absolute month IDs, so attach no new
 7109 coordinate receipt. The complete pulse now lets those real settled word
-findings pass; unrelated raster comparisons are not waived by that success.
+findings pass; separate raster comparisons are not waived by that success.
 
 Retain the closed native log and process receipts in root
 `target/KAN1-kept-final-950629`; log SHA256 is
@@ -928,6 +928,57 @@ memory is 53.3774% before resuming the helper. A main reproduction can establish
 that a failure class exists independently of KAN1; it cannot identify the
 resource-clearing actor, the differing Sankey transition, or a pixel cause by
 itself. No known-red or queued exemption follows automatically.
+
+Main advances to 3003617b8, adding only QUEUE and the TOUR1 brief; merge it
+as 40b4597d1. Application and harness sources still match c73. Root reviews
+both turn-54 controller diffs: only fixed selectors, expected model identity,
+private paths and receipt names change; the Kept output setting is removed.
+Generation predicates and guards remain byte-identical. Both new clones are
+clean detached c73, without reused classes. Money and Sankey remain unrun;
+each requires the preceding full control's actual exits, fresh seal and release.
+
+Turn 55 freezes a 741,749-byte prefix of A, reaching section 74, Trade. Its
+last explicit pixel month is 3220, not a precise current Game-month reading.
+Of 36 completed three-month picture assertions, 35 pass and one fails:
+original c73 Government Overview section 70, m2712, line 6247. It reports two
+of three alike, zero signature differences, and eight pixels at
+440,879..443,880. That reproduces the candidate 950 finding's assertion,
+month, count and rectangle independently of KAN1. No candidate 950 ARGB pair
+was retained, so do not claim raw cross-revision pixel identity.
+
+The saved main kept/fresh PNGs are both 1456 by 900, with exactly eight raw
+differences in that same 4 by 2 rectangle. Their maximum RGBA deltas are
+105/102/97/0; all alpha values are 255. Eight pixels is within the unchanged
+0.001 share limit (1310.4), but four pixels exceed the existing 64 RGB-channel
+limit, so the original comparison fails. Its exact owning element and paint
+mechanism are still unknown. This is a reproduced main failure class, not a
+claim that all three candidate picture findings are outside the batch.
+
+As a negative control, Industry Operations m1545 has 551 raw differences at
+1198,397..1215,552, maximum RGB deltas 48/47/45 and unchanged alpha. It passes
+both existing criteria, matching the original three-of-three assertion.
+Trade's saved m3207/m3220 pairs each differ by one red-channel value at one
+pixel and also pass. Saved unequal pairs alone therefore identify no red.
+The dependency-free read-only decoder validates all PNG chunks/CRCs and
+filters; all eight inspected originals retain stable hashes, lengths and
+timestamps. No package, extra snapshot, image transformation or source change
+is introduced. Evidence is in the helper's `target/KAN1-main-A-pixel-55`,
+index SHA256 `ba7f88722331027112581802b829621e8de6f99787d72a9fec2cd3bd879a5c65`.
+
+Startup identifies native D3D9Ex/Prism D3DPipeline, Intel UHD Graphics,
+igdumdim64.dll 32.0.101.6790 and Windows build 26300. JDK 21.0.4 is pinned by
+the launcher; this log does not independently print Runtime.version().
+Household and Sectors' chain are not reached in the frozen prefix, and the
+whole control remains running. Do not attach its future verdict to this prefix.
+
+Prepare separate main/candidate Sankey diagnostics while A runs, without
+starting them. Its single aggregate pixel assertion loses which transition
+failed, so a reproduced aggregate main red could otherwise hide a new
+candidate transition. The proposed diagnostic retains only already-compared
+immutable ARGB arrays and primitive labels, flushes them after the original
+five assertions, and adds no snapshot, pulse or changed law. Original main
+controls stay pristine and run first. Turn 56 prepares only isolated scratch
+patches for review; committed memory is 51.2495% before resuming it.
 
 ## For the manual
 
