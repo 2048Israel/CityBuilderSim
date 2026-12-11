@@ -1916,13 +1916,41 @@ public abstract class Household {
         double seized = Math.min(ended, cashBefore * offShare);
         seizedSavings = seized; savings -= seized; repaid += seized;
         debt = Math.max(0, debt - ended);
-        bankrupt = offShare * households;
-        shutOut += offShare;
-        bankruptcyLeaving += offShare * HouseholdBalance.LEAVE_ON_BANKRUPTCY;
-        bankruptcyCash += Math.max(0, cashBefore * offShare - seized) * HouseholdBalance.LEAVE_ON_BANKRUPTCY;
+        /*
+         * A SHARE THAT CAN PAY IS NOT BANKRUPT (HL2, call 2, 2026-12-10). The share
+         * holds the cell's savings (the seizure above says so), and when they
+         * cover the balance that ends it has just repaid it in full: nothing is
+         * written off, so nobody is discharged, shut out or leaving. Until HL2
+         * it was marked bankrupt all the same, a third of the 1900 city's
+         * bankrupt household-months (seeds 0 and 1, months 240-900) and as
+         * many of those who left over a bankruptcy. A share whose savings fall
+         * short is discharged as before, its savings to the bank first (HL1).
+         */
+        if (cashBefore * offShare < ended) {
+            bankrupt = offShare * households;
+            shutOut += offShare;
+            bankruptcyLeaving += offShare * HouseholdBalance.LEAVE_ON_BANKRUPTCY;
+            bankruptcyCash += Math.max(0, cashBefore * offShare - seized) * HouseholdBalance.LEAVE_ON_BANKRUPTCY;
+        }
         cardWrittenOff = Math.max(0, ended - seized);
         boundCards();
         return cardWrittenOff * households;
+    }
+
+    /**
+     * What this cell could not fund of its card's interest and its student instalment stays owed, per household (HL2, REV-HL2 r2): a
+     * lender does not forgive a missed payment. The interest goes on the card's balance, lent by the bank with the month's borrowing
+     * (borrowed, so Game's lendToHouseholds() moves it and the bank books the interest in full), and late on it (REV-HL2 r3): a payment
+     * missed at the ceiling is arrears, which chargeOff() ends or cures as any late balance. The instalment settle() took off the loan
+     * goes back on it as arrears, the treasury booking only what was paid.
+     */
+    void keepOwed(double cardInterest, double instalment) {
+        double onCard = Math.max(0, cardInterest), onLoan = Math.min(Math.max(0, instalment), studentRepaid);
+        debt += onCard;
+        lateDebt += onCard;
+        borrowed += onCard;
+        studentDebt += onLoan;
+        studentRepaid -= onLoan;
     }
 
     /** Nothing to strike: the working is blank, the position stands. */
