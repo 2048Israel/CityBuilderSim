@@ -1598,6 +1598,21 @@ necessary in that run. A pass and especially reversion to the B pair would
 support this specific intervention, without naming an unmeasured SVG
 cache, peer or lifetime cause. Any final production change still needs
 its actual anchor, picture and hard timing checks.
+The isolated arm 82 starts at 06:24:33, 36.1470% committed memory,
+controller 17660, native birth 134414582731614501, root wait 47628.
+Root verifies controller SHA-256
+`9e59f2bcc6f5190ded59c96401c76b094f1f27898a3095f3f0ac8a862cea47c3`
+immediately before launch, after reviewing the delta from 74 and the
+strict source preflight. Run: helper
+`target/KAN1-words-geometry82/runs/20261211-062434-208`.
+The preflight passes: only Kept.java differs, exact reviewed patch, fresh
+classes absent before launch. Observer bodies remain those of 74; the
+source guard and posthash recorder are the already reviewed C72 bodies.
+No completion or production fix is claimed while it runs.
+
+Helper 83 separately compares the frozen candidate 74 Sectors pictures
+with main A/B. It may not read the active arm or start a JVM. This fills
+the remaining outside-batch proof without disturbing the experiment.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
