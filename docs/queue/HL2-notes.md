@@ -386,6 +386,25 @@ The early city moves most: HomePowerCheck's 1900 village has five to ten times f
 bankruptcies than main's through 1930, and twice its people by then. The brief's "nine in ten" was HL1's
 city; on today's long-run cities the covered share is a third to two fifths. The ensemble reads both.
 
+## The ensemble (80 cities, on 1538f9a49: HL2 on 0.9.313, against docs/ensemble/0.9.309.md)
+
+Run on the gate box on 12-11 (28 minutes), after the merge with R3b-R's 0.9.313, so the 80 judges
+what ships; committed as `docs/ensemble/HL2.md`. Batch verdict PASS: the hard criteria 10 of 10 (the
+money audit failed in no month of any run, no LongPlaytest finding in any of the 80), 23 of 25 in
+all. The two FAILs are info criteria that fail on the baseline too: AUTO2 A2 (the longest spell of
+yoy above 10% from m240, 20 months against the baseline's 24) and HIGH R2. **R2**, unemployment at
+15% minus its twin: median +0.18 points [-4.18 to +6.03] against +0.50 wanted, 0.9.309's +0.20 and
+R3b-R's own 80's +0.26: unmoved by HL2. AUTO2 A3 went FAIL to PASS (the deflation spell's longest
+13 months on the baseline, 8 here); ZERO_HOT H2 is vacuous (no burst to stop).
+
+The cities on autopilot end larger and lose fewer banks. AUTO2's final population 6,628,887 median
+[4,756,295 to 8,896,020] against 0.9.309's 4,993,938 and R3b-R's own 80's 4,946,555 (the seeds do
+not pair; within one and a half times); 40,000 people at m781 against m824; bank failures 31 in 13
+runs of 16 against 33 in 15. The other four end as large or larger (ZERO_SLACK 3,499,552 against
+2,754,018, SHOCK 55,907 against 40,680, ZERO_HOT and HIGH within 2%), and their bank failures fall
+too (23, 18, 18, 17 against 25, 22, 21, 21). Inflation holds:
+AUTO2 A1 2.69% a year from m240 (2.68% on the baseline); SHOCK, HIGH and ZERO_SLACK pass as before.
+
 ## For the manual
 
 - The People page counts fewer bankruptcies and fewer families leaving over them: a family whose

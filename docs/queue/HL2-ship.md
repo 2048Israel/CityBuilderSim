@@ -13,7 +13,9 @@ fuel duty (a spending line of its own, "Fees nobody paid"); the card's unpaid in
 card, late, and a student instalment on the loan; the tax comes back only on what was taxed. The public pay, pensions and wage tax reach the
 households as the month struck them, a bond's holders follow the families who hold it, and the fuel
 duty reaches the households' books in step. The households' own lines are held at nought every month
-of the long play, and the eight lines no measured city struck each have a caused month.
+of the long play, and the eight lines no measured city struck each have a caused month. The
+80-city ensemble passes every hard criterion against 0.9.309 (23 of 25 in all, R2 unmoved): the
+cities on autopilot end larger, and fewer of their banks fail.
 ## queued
 | HSV1 | A family solvent on its home, shares or bonds is not discharged. HL2's ★2 (Household.chargeOff) tests the savings alone, so a family whose savings fall short of its card debt but whose property covers it is still declared bankrupt, shut out and sent away; the People page counts it. Canada's Bankruptcy and Insolvency Act (s. 2) admits only an "insolvent person": one who cannot meet obligations as they fall due, or whose property at a fair valuation would not pay them all; a family with the property sells or borrows against it first. Found by REV-HL2 (P3), outside HL2's brief | docs/queue/HL2-notes.md, the review |
 ## known-reds
