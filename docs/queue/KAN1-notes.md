@@ -1374,6 +1374,38 @@ helper `target/KAN1-lifecycle70`, index SHA-256
 
 The corrected 49704236e source then passes literal `./batch-check.sh --fast`: compile 100 seconds, maps regenerated, Stale zero firm / 258 soft, batch exit zero. Native Bash 23812 (birth 134414360217706541) and Maven 5748 are absent at completion. The per-JVM 80% guard and pinned native 21.0.4 route are retained in `target/KAN1-fast-49704236e`; admission was 53.8805%. No model JVM ran in this fast check.
 
+### Corrected candidate capture and conditional source control
+
+The fresh named full KeptCheck starts on corrected source 49704236e at
+00:27:16 on December 11, admitted at 47.5913% committed memory.
+Controller 16508 has native birth 134414368369526027; root wait session
+81324 retains it. Run: helper
+`target/KAN1-candidate-Kept-capture71/runs/20261211-002718-402`.
+Both Maven processes exit zero, compile 93 seconds. Driver 32436 and
+model 29792 are captured with native births 134414369523697187 and
+134414369573109759. This is still running when this checkpoint is written;
+no final verdict is claimed. The full original fixture, native 21.0.4,
+three picture shots, shade limits, single-JVM ordering and existing
+out-pair capture remain unchanged. Controller SHA-256:
+`ad7a311c4f32cffb1c10120dba9192a53dba4bbb0e8146f2aa73ad2bc839c213`.
+
+Helper 72 prepares, without compiling or starting, the source control
+proposed in 67: pristine c73 plus only byte-exact 950 KeptBench and
+production Kept. All other source, including the complete original
+KeptCheck, remains main's. No API shim or additional candidate file is
+needed by the static dependency audit; no compiler proof is claimed.
+Root reviews the adaptation from controller 71 and its exact source
+preflight. It remains conditional on a repeated Household failure and
+complete termination, archival and release of run 71. It is not a gate
+verdict. Bundle: helper `target/KAN1-main-C-kept72`, index SHA-256
+`82a31d1d4e79181db959370d8d9d0b1d728148bb0a1b505eb1ddcefbc6d779d2`.
+
+The regenerated harness index extracts 798 static labels rather than
+799 because the page prefix begins with a method call. The actual
+picture assertion is still present with the same boolean and limits.
+Date-only map differences are discarded; the changed harness index keeps
+its actual generation date.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
