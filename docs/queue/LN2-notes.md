@@ -64,3 +64,32 @@ then" old saves may not load. Not this batch's: the edition is Jerus's call.
 The orchestrator, 14:44 12-11: SHIP, no review (the two strings are his word
 for word, and the order makes "Until then" read right). No dry run (the pick
 is not ALL). The marker dropped last, at the head of origin/batch/LN2.
+
+## The gate's stop (19:36 box time, cbs-gate-LN2-pGQeNwtx)
+
+The suite was known red only (14 harnesses), Stale 0 firm; the one stop was
+the month's cost: 27.92 yardsticks against main's 26.42, +5.7% (margin 5%).
+It is the yardstick, not the month:
+
+- LN2's LongPlaytest log against LN1's shipped gate's (cbs-gate-LN1-MVjwnjaM):
+  703 lines each, the differing ones only run seconds, clock times and the two
+  cost lines. The month: 162.1 ms against 161.7.
+- Every box reading of this same path (4,404,729 people, 7,299 rows):
+
+  | run | month ms | yardstick ms | yardsticks |
+  |---|---|---|---|
+  | R3b-R GZgWneoF | 170.3 | 6.62 | 25.72 |
+  | R3b-R Ig60r7Sy (main, 0.9.313) | 180.5 | 7.10 | 25.41 |
+  | LN1 LwKzH4Pd | 162.7 | 5.60 | 29.04 |
+  | LN1 MVjwnjaM (main, 0.9.314) | 161.7 | 6.12 | 26.42 |
+  | LN2 pGQeNwtx | 162.1 | 5.81 | 27.92 |
+
+  A spread of 14% on an unmoved path, against a 5% margin: YS1's finding, with
+  one more reading for it.
+
+★ `## cost` says rise 0, content 0, which is what was measured.
+`tools/cost.sh` counts an explanation only when both are above 0, so it does
+not pass a reading over the margin on this section, and no positive figure is
+written to make it: there is no new simulation to claim. A fresh reading
+within the margin passes (LN1's second did), or YS1's verified untouched-model
+statement does. No gate-run line is in the ship file, so a gate measures afresh.
