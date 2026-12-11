@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — R3b-R, The labs' stake reserved from the Exchange's buyback — 2026-12-11, ready, see docs/queue/R3b-R-notes.md
 The Exchange leaves Business Services' committed lab stake beside its
