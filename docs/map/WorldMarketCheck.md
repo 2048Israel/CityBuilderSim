@@ -1,4 +1,4 @@
-# WorldMarketCheck.java - 2,589 lines · 76 methods · 32 constants · harnesses
+# WorldMarketCheck.java - 2,600 lines · 77 methods · 32 constants · harnesses
 
 `ham/citybuildersim/WorldMarketCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >   8. THE STAND-IN: a generated world's site is a coastal nation drawn by its
 > ... (45 more lines in the source)
 
-**Uses:** [WorldMarket](WorldMarket.md) (292), [Nations](Nations.md) (137), [Good](Good.md) (136), [WorldData](WorldData.md) (37), [BuildingsTemplate](BuildingsTemplate.md) (12), [Timing](Timing.md) (6), [WorldChain](WorldChain.md) (6), [WorldDataCheck](WorldDataCheck.md) (1), [BuildingCatalog](BuildingCatalog.md) (1), [PriceLevel](PriceLevel.md) (1), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [WorldMarket](WorldMarket.md) (293), [Nations](Nations.md) (137), [Good](Good.md) (136), [WorldData](WorldData.md) (37), [BuildingsTemplate](BuildingsTemplate.md) (12), [Timing](Timing.md) (6), [WorldChain](WorldChain.md) (6), [WorldDataCheck](WorldDataCheck.md) (1), [BuildingCatalog](BuildingCatalog.md) (1), [PriceLevel](PriceLevel.md) (1), [LongPlaytest](LongPlaytest.md) (1)
 
 ## Sections
 
@@ -75,17 +75,17 @@
 | 897 | 3. THE FLOOR IS NEVER ABOVE THE CEILING |
 | 1005 | 4. A BIG CITY MOVES ITS PRICE, A SMALL ONE BARELY |
 | 1123 | 5. THE MONTH'S STEP IS NEAR A RE-SOLVE |
-| 1433 | 6. SEEDS |
-| 1496 | 7. THE SAVE ROUND TRIP |
-| 1540 | 8. THE STAND-IN |
-| 1589 | 9. THE PIECES |
-| 1749 | 10. THE WOOD CASE |
-| 1788 | 11. THE TIMINGS |
-| 1842 | 12. THE CHAIN HOLDS |
-| 2226 | 13. THE RECIPE TABLE IS buildings.json's |
-| 2309 | 14. THE GUARD KEEPS THE SOLVE TO THE NUMBERS |
-| 2373 | 15. THE COPPER CHARGE |
-| 2453 | 16. THE MANUFACTURES HELD TO THEIR CHAIN (MA2) |
+| 1444 | 6. SEEDS |
+| 1507 | 7. THE SAVE ROUND TRIP |
+| 1551 | 8. THE STAND-IN |
+| 1600 | 9. THE PIECES |
+| 1760 | 10. THE WOOD CASE |
+| 1799 | 11. THE TIMINGS |
+| 1853 | 12. THE CHAIN HOLDS |
+| 2237 | 13. THE RECIPE TABLE IS buildings.json's |
+| 2320 | 14. THE GUARD KEEPS THE SOLVE TO THE NUMBERS |
+| 2384 | 15. THE COPPER CHARGE |
+| 2464 | 16. THE MANUFACTURES HELD TO THEIR CHAIN (MA2) |
 
 ## Constants
 
@@ -110,19 +110,19 @@
 | 179 | `WorldMarketCheck.WORKS_MEDIAN` | `.10` | The original works' median feed/sales over its literal stays within this of1; the independent physical budget uses the same tolerance. |
 | 182 | `WorldMarketCheck.RECIPE_TOL` | `.03` | A recipe row's share of an input is within this (absolute) of the works' uses and makes at the literals' mid-band prices: a few points, as the dial is rounded to the hundredth. |
 | 1128 | `WorldMarketCheck.NAMED` | `{ Good.LUMBER, Good.IRON, Good.CRUDE, Good.GRAINS, Good.MACHINERY, Good.CARS }` | The goods the study and the brief name, always printed. |
-| 1847 | `WorldMarketCheck.CHAIN_GROUND` | `7` | The ground seed the stand-in site of section 12 is drawn from (setStandIn: the site a generated world's city is founded at); the single-world sections use 7 as well. |
-| 1850 | `WorldMarketCheck.CHAIN_SEEDS` | `{ 1, 5, 9, Nations.DEFAULT_SEED }` | The Random seeds section 12 plays beside the Historical path: 9 is the guard's world (its crude left the numbers in 2165 on main), 48213 the game's default. |
-| 1853 | `WorldMarketCheck.CHAIN_LAST` | `2200, CHAIN_EVERY = 5` | The last January section 12 reads, and the years between the Januaries it reads (from the calendar's first). |
-| 1856 | `WorldMarketCheck.EXTRA_WORKS` | `{ "Electrolytic Refinery", "Electric Arc Furnace" }` | The works section 12 holds beside the recipe's own: the cathode's and the arc furnace's, which no row of the table names. |
-| 2314 | `WorldMarketCheck.GUARD_SEED` | `9` | The drawn world whose crude left the numbers in 2165 on main (spec-world-prices 3.7), and the last January section 14 plays it to. |
-| 2315 | `WorldMarketCheck.GUARD_LAST` | `2170` |  |
-| 2378 | `WorldMarketCheck.CHARGE_FROM` | `1900, CHARGE_TO = 2230` | The years the charge's swing is read over: the calendar's first to well past the paths' end. |
-| 2381 | `WorldMarketCheck.PEAKS_FROM` | `1990, PEAKS_TO = 2030` | The years round the record's peaks the local maxima are listed over (printed beside them, not asserted). |
-| 2458 | `WorldMarketCheck.HOLD_LAST` | `2100` | The last January section 16 reads every year of, from the calendar's first (MA2's brief: to 2100). |
-| 2461 | `WorldMarketCheck.HOLD_DRAWN_SEED` | `5` | The drawn world section 16 reads beside the default and Historical paths, every CHAIN_EVERY years: a Random seed that is not the default. |
-| 2464 | `WorldMarketCheck.HOLD_BERTH_YEAR` | `Nations.FIRST_YEAR + 1524 / 12` | The January the berth stands from in section 16's city that builds one: hold seed 0's tip (m1524, the study's section 6), the year of its first sea terminal. |
-| 2467 | `WorldMarketCheck.HOLD_EXPORT` | `75_525.0 / 12` | The fabricated steel that city exports a month from its berth on, game units: hold seed 0's in the year to m1800 (75,525, docs/studies/manufacturing-margin/out/hold-s0.md), the scale the study saw it slip at. |
-| 2470 | `WorldMarketCheck.HOLD_CAUSE` | `.10` | How far off its chain main's fabricated steel stood, at the least, at some January at the stand-in with a berth: the cause is there to read (main's stood at up to 2.19 of its chain on the default path, 2.41 on Histori... |
+| 1858 | `WorldMarketCheck.CHAIN_GROUND` | `7` | The ground seed the stand-in site of section 12 is drawn from (setStandIn: the site a generated world's city is founded at); the single-world sections use 7 as well. |
+| 1861 | `WorldMarketCheck.CHAIN_SEEDS` | `{ 1, 5, 9, Nations.DEFAULT_SEED }` | The Random seeds section 12 plays beside the Historical path: 9 is the guard's world (its crude left the numbers in 2165 on main), 48213 the game's default. |
+| 1864 | `WorldMarketCheck.CHAIN_LAST` | `2200, CHAIN_EVERY = 5` | The last January section 12 reads, and the years between the Januaries it reads (from the calendar's first). |
+| 1867 | `WorldMarketCheck.EXTRA_WORKS` | `{ "Electrolytic Refinery", "Electric Arc Furnace" }` | The works section 12 holds beside the recipe's own: the cathode's and the arc furnace's, which no row of the table names. |
+| 2325 | `WorldMarketCheck.GUARD_SEED` | `9` | The drawn world whose crude left the numbers in 2165 on main (spec-world-prices 3.7), and the last January section 14 plays it to. |
+| 2326 | `WorldMarketCheck.GUARD_LAST` | `2170` |  |
+| 2389 | `WorldMarketCheck.CHARGE_FROM` | `1900, CHARGE_TO = 2230` | The years the charge's swing is read over: the calendar's first to well past the paths' end. |
+| 2392 | `WorldMarketCheck.PEAKS_FROM` | `1990, PEAKS_TO = 2030` | The years round the record's peaks the local maxima are listed over (printed beside them, not asserted). |
+| 2469 | `WorldMarketCheck.HOLD_LAST` | `2100` | The last January section 16 reads every year of, from the calendar's first (MA2's brief: to 2100). |
+| 2472 | `WorldMarketCheck.HOLD_DRAWN_SEED` | `5` | The drawn world section 16 reads beside the default and Historical paths, every CHAIN_EVERY years: a Random seed that is not the default. |
+| 2475 | `WorldMarketCheck.HOLD_BERTH_YEAR` | `Nations.FIRST_YEAR + 1524 / 12` | The January the berth stands from in section 16's city that builds one: hold seed 0's tip (m1524, the study's section 6), the year of its first sea terminal. |
+| 2478 | `WorldMarketCheck.HOLD_EXPORT` | `75_525.0 / 12` | The fabricated steel that city exports a month from its berth on, game units: hold seed 0's in the year to m1800 (75,525, docs/studies/manufacturing-margin/out/hold-s0.md), the scale the study saw it slip at. |
+| 2481 | `WorldMarketCheck.HOLD_CAUSE` | `.10` | How far off its chain main's fabricated steel stood, at the least, at some January at the stand-in with a berth: the cause is there to read (main's stood at up to 2.19 of its chain on the default path, 2.41 on Histori... |
 
 ## Fields (state)
 
@@ -138,23 +138,23 @@
 | 230 | `final double baseMillis` |  |
 | 516 | `double v` |  |
 | 517 | `String at` |  |
-| 1860 | `final String name` |  |
-| 1861 | `final BuildingsTemplate template` |  |
-| 1862 | `final List<Good> used` |  |
-| 1864 | `double literal` | The feed (each use at the literal import price) over the sales (each make at the literal export price); NaN where a good has no such literal, and why. |
-| 1865 | `String why` |  |
-| 1866 | `double low` |  |
-| 1867 | `String lowAt` |  |
-| 1868 | `int read, unpriced` |  |
-| 1869 | `final List<Double> ratios` |  |
-| 1870 | `final List<Double> budgets` |  |
-| 1871 | `String budgetFirst` |  |
+| 1871 | `final String name` |  |
+| 1872 | `final BuildingsTemplate template` |  |
+| 1873 | `final List<Good> used` |  |
+| 1875 | `double literal` | The feed (each use at the literal import price) over the sales (each make at the literal export price); NaN where a good has no such literal, and why. |
+| 1876 | `String why` |  |
+| 1877 | `double low` |  |
+| 1878 | `String lowAt` |  |
+| 1879 | `int read, unpriced` |  |
+| 1880 | `final List<Double> ratios` |  |
+| 1881 | `final List<Double> budgets` |  |
+| 1882 | `String budgetFirst` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 124 | 2466 | **type** `public class WorldMarketCheck` | The world market (batch WN3; the project's spec-nations.md 4): the nations' January solve held to the equations it solves, the calibration held to the game's literals, and the city's band held to what makes it a band ... |
+| 124 | 2477 | **type** `public class WorldMarketCheck` | The world market (batch WN3; the project's spec-nations.md 4): the nations' January solve held to the equations it solves, the calibration held to the game's literals, and the city's band held to what makes it a band ... |
 | 184 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 189 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 195 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -218,7 +218,7 @@
 | 1085 | 7 | `static double carvedResidual(WorldData data, WorldMarket.Traded t, int maker, double[] ph, double[] growth, double[] tonnes)` |  |
 | 1094 | 27 | `static void physicalCarveDerivatives(Scope sc, WorldMarket m)` | Centre differences of actual clearing residuals test an interior carve, depletion, and the active spending floor. |
 
-### 5. THE MONTH'S STEP IS NEAR A RE-SOLVE (lines 1123-1432)
+### 5. THE MONTH'S STEP IS NEAR A RE-SOLVE (lines 1123-1443)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -226,94 +226,95 @@
 | 1199 | 3 | `static double[] rawPhysical(Scope sc, WorldMarket.SaleEvidence e)` | Sales and supply reconstructed from the source file, without the native Work residual or its compressed arrays. |
 | 1202 | 18 | `static double[] rawPhysical(Scope sc, WorldMarket.Traded t, double[] ph, double[] growth, double[] supplyGrowth, double lambda,...` |  |
 | 1222 | 22 | `static void physicalReference(Scope sc)` | The clipped spending floor once let a maker-converged reference oversell 22 countries. |
-| 1246 | 28 | `static void preciseSaleArithmetic()` | An absolute-price, exact-input solve independently checks the two-word affine origin. |
-| 1275 | 20 | `static void staticSaleEvents()` |  |
-| 1297 | 78 | `static void boundedForecast(Scope sc, WorldMarket m)` | The actual production core, its package-private mutation factories and independent raw physical balance. |
-| 1376 | 31 | `static void responseSnapshots(Scope sc, WorldMarket m)` |  |
-| 1409 | 23 | `static void lumber(Scope sc, WorldMarket m)` | Lumber at the four volumes, as the study's 4.4 table has it: the buyers, what the city nets this month, with the world's answer, re-solved, off. |
+| 1245 | 9 | `static void compensatedMass(Scope sc)` |  |
+| 1256 | 28 | `static void preciseSaleArithmetic()` | An absolute-price, exact-input solve independently checks the two-word affine origin. |
+| 1285 | 20 | `static void staticSaleEvents()` |  |
+| 1307 | 79 | `static void boundedForecast(Scope sc, WorldMarket m)` | The actual production core, its package-private mutation factories and independent raw physical balance. |
+| 1387 | 31 | `static void responseSnapshots(Scope sc, WorldMarket m)` |  |
+| 1420 | 23 | `static void lumber(Scope sc, WorldMarket m)` | Lumber at the four volumes, as the study's 4.4 table has it: the buyers, what the city nets this month, with the world's answer, re-solved, off. |
 
-### 6. SEEDS (lines 1433-1495)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1438 | 12 | `static double[] bands(WorldMarket m)` | Every good's {floor, ceiling} at the site, for exports and imports of 1% and 2% of the world's use, in the game's money. |
-| 1451 | 44 | `static void theSeeds(Scope sc)` |  |
-
-### 7. THE SAVE ROUND TRIP (lines 1496-1539)
+### 6. SEEDS (lines 1444-1506)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1500 | 39 | `static void theSave(Scope sc)` |  |
+| 1449 | 12 | `static double[] bands(WorldMarket m)` | Every good's {floor, ceiling} at the site, for exports and imports of 1% and 2% of the world's use, in the game's money. |
+| 1462 | 44 | `static void theSeeds(Scope sc)` |  |
 
-### 8. THE STAND-IN (lines 1540-1588)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1544 | 35 | `static void theStandIn(Scope sc)` |  |
-| 1581 | 7 | `static Tally merged(Tally a, Tally b)` | Two tallies as one. |
-
-### 9. THE PIECES (lines 1589-1748)
+### 7. THE SAVE ROUND TRIP (lines 1507-1550)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1597 | 15 | `static double bruteLevel(double[] net, double[] slope, double[] cap, double x)` | The level at which sinks take x tonnes together, each taking min(cap, slope (net - level)+), found by bisection on the total and so with none of the market's sorted events; -infinity past the caps. |
-| 1614 | 3 | `static boolean sameLevel(double a, double b, double scale)` | Two levels are the same: equal infinities, or within a share of the scale of the netbacks they are among. |
-| 1618 | 116 | `static void thePieces(Scope sc)` |  |
-| 1736 | 5 | `static double greatCircle(double lat1, double lon1, double lat2, double lon2)` | The great circle distance between two points, km, by the haversine. |
-| 1743 | 5 | `static double scaleOf(double[] a)` | The sum of an array. |
+| 1511 | 39 | `static void theSave(Scope sc)` |  |
 
-### 10. THE WOOD CASE (lines 1749-1787)
+### 8. THE STAND-IN (lines 1551-1599)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1753 | 29 | `static void theWoodCase(Scope sc)` |  |
-| 1783 | 4 | `static double demandShare(WorldMarket m, int gi, int nation)` |  |
+| 1555 | 35 | `static void theStandIn(Scope sc)` |  |
+| 1592 | 7 | `static Tally merged(Tally a, Tally b)` | Two tallies as one. |
 
-### 11. THE TIMINGS (lines 1788-1841)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1792 | 49 | `static void theTimings(Scope sc)` |  |
-
-### 12. THE CHAIN HOLDS (lines 1842-2225)
+### 9. THE PIECES (lines 1600-1759)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1859 | 51 | **type** `static final class Works` | One works as section 12 reads it: its template, the goods it uses and makes, its feed over its sales at the literals, and what the Januaries read. |
-| 1873 | 20 | `Works(String name, BuildingsTemplate template)` _(in WorldMarketCheck.Works)_ |  |
-| 1895 | 14 | `double margin(WorldMarket m)` _(in WorldMarketCheck.Works)_ | The feed over the sales in the game's money from the market's bands (a use at the ceiling, a make at the floor), NaN where a good is not priced there. |
-| 1912 | 4 | `static double floorOver(WorldMarket m, Good g)` | A good's played floor over its literal export price, NaN where the market has no positive floor for it. |
-| 1918 | 7 | `static Map<String, BuildingsTemplate> buildingsByName()` | The templates of buildings.json by name, through the game's own loader; null where it cannot be read. |
-| 1930 | 24 | `static double physicalBill(WorldMarket m, Works w, Good output, int maker, double[][] landed, double[][] ownQuotes)` | Independent bills use catalogue quantities and literal conversion, never Base's fitted conversion or its input-index formula. |
-| 1956 | 12 | `static double[] sourceQuote(WorldMarket m, Good g, WorldMarket.Legs legs, double[] prices)` | Read the actual zero-volume world quote's source and route, including for a counterfactual maker-price vector. |
-| 1970 | 5 | `static String windowed(double[] worst)` | A figure's worst in each fifty years, as a line. |
-| 1981 | 44 | `static void additivePassThrough(Scope sc, WorldMarket m, Nations nations, WorldMarket.Legs legs, String where, Tally bounds, Ta...` | Aurubis Annual Report 2022/23 p.128 prices copper products as metal plus cathode premium and a conversion surcharge. |
-| 2026 | 199 | `static void theChainHolds(Scope sc)` |  |
+| 1608 | 15 | `static double bruteLevel(double[] net, double[] slope, double[] cap, double x)` | The level at which sinks take x tonnes together, each taking min(cap, slope (net - level)+), found by bisection on the total and so with none of the market's sorted events; -infinity past the caps. |
+| 1625 | 3 | `static boolean sameLevel(double a, double b, double scale)` | Two levels are the same: equal infinities, or within a share of the scale of the netbacks they are among. |
+| 1629 | 116 | `static void thePieces(Scope sc)` |  |
+| 1747 | 5 | `static double greatCircle(double lat1, double lon1, double lat2, double lon2)` | The great circle distance between two points, km, by the haversine. |
+| 1754 | 5 | `static double scaleOf(double[] a)` | The sum of an array. |
 
-### 13. THE RECIPE TABLE IS buildings.json's (lines 2226-2308)
+### 10. THE WOOD CASE (lines 1760-1798)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2231 | 6 | `static double mid(Good g)` | A good's mid-band literal price, (import + export) / 2 for a two-sided good, its one literal otherwise, NaN for a good with neither. |
-| 2238 | 70 | `static void theRecipeTable()` |  |
+| 1764 | 29 | `static void theWoodCase(Scope sc)` |  |
+| 1794 | 4 | `static double demandShare(WorldMarket m, int gi, int nation)` |  |
 
-### 14. THE GUARD KEEPS THE SOLVE TO THE NUMBERS (lines 2309-2372)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2317 | 55 | `static void theGuard(Scope sc)` |  |
-
-### 15. THE COPPER CHARGE (lines 2373-2452)
+### 11. THE TIMINGS (lines 1799-1852)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2383 | 69 | `static void theCopperCharge(Scope sc)` |  |
+| 1803 | 49 | `static void theTimings(Scope sc)` |  |
 
-### 16. THE MANUFACTURES HELD TO THEIR CHAIN (MA2) (lines 2453-2589)
+### 12. THE CHAIN HOLDS (lines 1853-2236)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2473 | 7 | `static double bandRead(WorldMarket m, int gi)` | A good's band at the city's site with nothing traded, from the band the game reads (band(g, 0, 0)), over its literals' as the anchor reads it; NaN where it cannot be read. |
-| 2489 | 91 | `static void theManufacturesHeld(Scope sc)` | MA2: the city meets fabricated steel, machinery and the four vehicles at their chain's band (WorldMarket.hold): at its site, its berth as it stands, each one's band with nothing traded is its inputs' bands there by th... |
-| 2582 | 6 | `static boolean sameNations(WorldMarket a, WorldMarket b, Good g)` | Whether two markets give every nation the same mill price and buyer price for a good, to the bit. |
+| 1870 | 51 | **type** `static final class Works` | One works as section 12 reads it: its template, the goods it uses and makes, its feed over its sales at the literals, and what the Januaries read. |
+| 1884 | 20 | `Works(String name, BuildingsTemplate template)` _(in WorldMarketCheck.Works)_ |  |
+| 1906 | 14 | `double margin(WorldMarket m)` _(in WorldMarketCheck.Works)_ | The feed over the sales in the game's money from the market's bands (a use at the ceiling, a make at the floor), NaN where a good is not priced there. |
+| 1923 | 4 | `static double floorOver(WorldMarket m, Good g)` | A good's played floor over its literal export price, NaN where the market has no positive floor for it. |
+| 1929 | 7 | `static Map<String, BuildingsTemplate> buildingsByName()` | The templates of buildings.json by name, through the game's own loader; null where it cannot be read. |
+| 1941 | 24 | `static double physicalBill(WorldMarket m, Works w, Good output, int maker, double[][] landed, double[][] ownQuotes)` | Independent bills use catalogue quantities and literal conversion, never Base's fitted conversion or its input-index formula. |
+| 1967 | 12 | `static double[] sourceQuote(WorldMarket m, Good g, WorldMarket.Legs legs, double[] prices)` | Read the actual zero-volume world quote's source and route, including for a counterfactual maker-price vector. |
+| 1981 | 5 | `static String windowed(double[] worst)` | A figure's worst in each fifty years, as a line. |
+| 1992 | 44 | `static void additivePassThrough(Scope sc, WorldMarket m, Nations nations, WorldMarket.Legs legs, String where, Tally bounds, Ta...` | Aurubis Annual Report 2022/23 p.128 prices copper products as metal plus cathode premium and a conversion surcharge. |
+| 2037 | 199 | `static void theChainHolds(Scope sc)` |  |
+
+### 13. THE RECIPE TABLE IS buildings.json's (lines 2237-2319)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2242 | 6 | `static double mid(Good g)` | A good's mid-band literal price, (import + export) / 2 for a two-sided good, its one literal otherwise, NaN for a good with neither. |
+| 2249 | 70 | `static void theRecipeTable()` |  |
+
+### 14. THE GUARD KEEPS THE SOLVE TO THE NUMBERS (lines 2320-2383)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2328 | 55 | `static void theGuard(Scope sc)` |  |
+
+### 15. THE COPPER CHARGE (lines 2384-2463)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2394 | 69 | `static void theCopperCharge(Scope sc)` |  |
+
+### 16. THE MANUFACTURES HELD TO THEIR CHAIN (MA2) (lines 2464-2600)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2484 | 7 | `static double bandRead(WorldMarket m, int gi)` | A good's band at the city's site with nothing traded, from the band the game reads (band(g, 0, 0)), over its literals' as the anchor reads it; NaN where it cannot be read. |
+| 2500 | 91 | `static void theManufacturesHeld(Scope sc)` | MA2: the city meets fabricated steel, machinery and the four vehicles at their chain's band (WorldMarket.hold): at its site, its berth as it stands, each one's band with nothing traded is its inputs' bands there by th... |
+| 2593 | 6 | `static boolean sameNations(WorldMarket a, WorldMarket b, Good g)` | Whether two markets give every nation the same mill price and buyer price for a good, to the bit. |
 

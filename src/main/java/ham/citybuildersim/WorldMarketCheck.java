@@ -1242,6 +1242,16 @@ public class WorldMarketCheck {
         }
     }
 
+    static void compensatedMass(Scope sc) {
+        double[] quantities = new double[sc.data.nationCount()];
+        quantities[0] = 1;
+        Arrays.fill(quantities, 1, quantities.length, Math.ulp(quantities[0]) / 4);
+        BigDecimal exact = BigDecimal.ZERO;
+        for (double quantity : quantities) exact = exact.add(new BigDecimal(quantity));
+        assertTrue("full-request mass measurement retains the small positive country quantities",
+                same(WorldMarket.StaticFill.accurateSum(quantities), exact.doubleValue()));
+    }
+
     /** An absolute-price, exact-input solve independently checks the two-word affine origin. */
     static void preciseSaleArithmetic() {
         WorldMarket.StaticFill events=new WorldMarket.StaticFill(new double[]{10,8},new double[]{1,1},new double[]{1,2},2);
@@ -1370,6 +1380,7 @@ public class WorldMarketCheck {
         out.println("production forecast mutations rejected: no native response "+removed+", old straight step "+straight+", factor12 response "+scaled);
         if(sc.name.equals("full"))assertTrue("original accuracy and ordinary bars reject all three actual production-core mutations",removed>0&&straight>0&&scaled>0);
         staticSaleEvents();
+        compensatedMass(sc);
         responseSnapshots(sc,m);
     }
 
