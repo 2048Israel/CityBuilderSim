@@ -135,15 +135,19 @@ class's quote. The column "cut alone" is the batch before the floor (26f641ce4),
 
 **The floor's cost in rows: they regrow, for traders under water.** At 1,229 the batch holds 1,526 rows
 against 1,154 with the cut alone and main's 50,750. The 1,229 city read back (probe
-`target/wrs1/rows/.../WrsRows.java`): all 604 trade rows ask over the market and owe more than it, held at their
-debts. 590 of them have been listed five years or more, and they hold 2.27 homes in all, in 28 cells. Every
-estate's, default's and leaver's row (922) is at or under the market. This is main's stranded row again,
-confined to traders under water. HO2 lets no owner under water trade, so a trade row enters with equity and
+`target/wrs1/rows/.../WrsRows.java`): all 604 trade rows ask over the market and owe more than it: over the market,
+walking down from their debts. 590 of them have been listed five years or more, and they hold 2.27 homes in all, in 28 cells. Every
+estate's, default's and leaver's row (922) is at or under the market. That is 266 rows a home against main's 135 at
+1,229: main's stranded row again, the age-driven shape, confined to traders under water. HO2 lets no owner under water trade, so a trade row enters with equity and
 goes under only as the market falls after it. Each month of a fall then strands that month's row over the
-market, a row a month for each trader under water. A held row walks its own 1% a month (the floor binds the
+market, a row a month for each trader under water. Such a row walks its own 1% a month (the floor binds the
 cut, not the schedule), so it comes down to the market in time, or the market comes back to it. Where it
 asks 97.7 times the quote (the 90th percentile at 1,229, the quote fallen far under the traders' loans), that
-walk is 456 months, 38 years. The rows' peak, 3,397 at 929, is the estates' and defaults' (2,885 of them), the path's: the
+walk is 456 months, 38 years. A real owner that far under water has a way out the model lacks: at about 62%
+negative equity the median owner defaults strategically (Bhutta, Dokko and Shan 2017, "Consumer Ruthlessness
+and Mortgage Default during the 2007 to 2009 Housing Bust", *J. Finance* 72(6)); a spare or trade row has
+no path to default. That gap is main's (its rows walked their schedule over the market too), and it is a
+follow-up only if a player sees those asks (section 6). The rows' peak, 3,397 at 929, is the estates' and defaults' (2,885 of them), the path's: the
 quote rising past rows that only go down (below). At 1,129 the batch's month cost more than main's (241 ms CPU
 against 213, at fewer people and fewer rows), so that window is not the rows either. At 1,229 it cost 215
 against main's 256.

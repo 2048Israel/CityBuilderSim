@@ -8,7 +8,7 @@ as a member, not queued as a row of its own. The links in the rows below are QUE
 
 - **What it is:** moves the model: an ensemble on the final tree, and serial box time; PW2-F adds a saved field.
 - **Order of work:** PW2-F's per-building progress (the saved field) first, then SW5 and SW6 on it, then SW7 and FC2-C (the foreign crews); one ensemble at the end.
-- **Known reds now BTL1's:** 1 row: SW6's PowerPlanCheck.
+- **Known reds now BTL1's:** 2 rows: SW6's PowerPlanCheck; WRS1's HomePowerCheck 11 (i), "played to the month it opens, a House more stands" (the card quotes the crews at every post, the order's month has them less the repairs).
 - **Members:** PW2-F, FC2-C, SW5, SW6, SW7.
 
 ## The members

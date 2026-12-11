@@ -7,7 +7,7 @@ cuts an ask stranded over the market down to the class's market point. The estat
 foreclosures are cut to the market whatever is owed; the spare and traded homes, whose owners live on, no lower
 than what their homes owe, so no cut sells them short. Real Estate's tenanted exits keep their 1% a month. The
 cut is down only, booked as markdown. KeptCheck's city on the laptop at month 1,229: 1,526 rows against main's
-50,750 (604 of them traders' held at their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
+50,750 (604 of them traders', over the market, walking down from their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
 the sale, the prices, the money, the saves, the cut and the floor; RES5Check 19's leaver restated to the
 market; PackageCheck 8's fire comes before its three months of buying.
 ## known-reds
