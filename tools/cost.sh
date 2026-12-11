@@ -5,8 +5,8 @@
 # measured-on.txt, the machine AllChecks measured them on; prints one line against LEDGER's last row of that machine and that edition
 # of the yardstick, adds its row. CHANGED lists the paths the batch changes. Exit 0: within CBS_COST_MARGIN (5%) in yardsticks, over
 # it with a measured '## cost' ('rise: N yardsticks', 'content: N yardsticks', each with how; the proportion is the reviewer's) or
-# with the model untouched by CHANGED, or the first such row (said); 5: over, neither; 4: a figure missing or not a number, nothing
-# recorded; 2: usage. Yardsticks, not ms: the box's load moves the ms; seconds a harness are recorded, not judged (-7% to +13%) (SSP1).
+# with the model untouched by CHANGED, or the first such row (said); 5: over, neither; 4: a figure missing or not a number; 2: usage;
+# a row only on 0. Yardsticks, not ms: the box's load moves the ms; seconds a harness are recorded, not judged (-7% to +13%) (SSP1).
 # WHY (SSP1, 2026-12-09): the played month grew fourfold with its age and no gate said so; (REV-SSP1, 12-10) a gate with no figures
 # passed, and the month was judged against any machine's last row; (YS1, 12-11) the first yardstick spread 14% on one model and stopped
 # LN1 and LN2, two batches of text, and '## cost' could not say so.
@@ -67,5 +67,5 @@ printf '%s\n%s\n' "$LAST" "$ROW" | awk -F'\t' -v margin="${CBS_COST_MARGIN:-5}" 
     }'
 RC=$?
 [ "$RC" != 6 ] || { RC=0; ROW=$(printf '%s\tnoise' "$ROW"); }
-[ ! -f "$L" ] || printf '%s\n' "$ROW" >> "$L"
+[ "$RC" != 0 ] || [ ! -f "$L" ] || printf '%s\n' "$ROW" >> "$L"
 exit $RC

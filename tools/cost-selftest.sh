@@ -28,7 +28,7 @@ check "...the line against the box's last row" "$OUT" "on box: month 20.80 yards
 check "...its row added, the machine named, the nightly set left out" "$(tail -1 "$T/l.tsv" | cut -f2-)" "$(printf '0.9.2\tBB1\tbox\t104.0\t20.80\t9000\t46\t900\t2\t150\t60\t1')"
 
 log 106.0 21.20; ledger; run "$T/ship.md"
-check "over the margin, no ## cost: exit 5" "$RC" 5
+check "over the margin, no ## cost: exit 5, no row (a stopped gate's merge is taken back whole: ship-selftest)" "$RC|$(wc -l < "$T/l.tsv" | tr -d ' ')" "5|3"
 NOLIST="the model not untouched (no list of what it changes)"
 check "...said" "${OUT##*; }" "OVER THE MARGIN (5%), $NOLIST"
 
