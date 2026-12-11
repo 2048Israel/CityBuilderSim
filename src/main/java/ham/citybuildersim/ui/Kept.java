@@ -1216,7 +1216,15 @@ public final class Kept {
          * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
          */
         private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops) {
+            Set<Node> branches = Collections.newSetFromMap(new IdentityHashMap<>());
+            wordsBranch(n, branches);
+            words(n, origin, lo, hi, words, tops, branches);
+        }
+
+        private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops,
+                                  Set<Node> branches) {
             if (!n.isVisible() || n instanceof ScrollPane) return;
+            if (!branches.contains(n)) return;
             javafx.geometry.Bounds b = n.getLayoutBounds();
             double top = origin + b.getMinY();
             if (top > hi || origin + b.getMaxY() < lo) return;
@@ -1227,8 +1235,20 @@ public final class Kept {
                 tops.add(top);
             }
             if (n instanceof javafx.scene.Parent p) {
-                for (Node c : p.getChildrenUnmodifiable()) words(c, origin + c.localToParent(0, 0).getY(), lo, hi, words, tops);
+                for (Node c : p.getChildrenUnmodifiable()) {
+                    if (branches.contains(c)) words(c, origin + c.localToParent(0, 0).getY(), lo, hi, words, tops, branches);
+                }
             }
+        }
+
+        /** Collect possible word branches once without measuring graphics; nested scrollers remain boundaries. */
+        private static boolean wordsBranch(Node n, Set<Node> branches) {
+            boolean found = n instanceof javafx.scene.control.Labeled || n instanceof javafx.scene.text.Text || n instanceof ScrollPane;
+            if (n instanceof javafx.scene.Parent p && !(n instanceof ScrollPane)) {
+                for (Node c : p.getChildrenUnmodifiable()) if (wordsBranch(c, branches)) found = true;
+            }
+            if (found) branches.add(n);
+            return found;
         }
 
         /**

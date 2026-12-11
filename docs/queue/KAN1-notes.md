@@ -1803,6 +1803,7 @@ The closed main boundary failure is delegated separately as task 90 at
 ### A routed End on a fitting page exposes a real top-boundary defect
 
 Helper 90 establishes that all three native fixture/Home controls pass;
+the native window is 1920x1080 and the fixture town is at month 19.
 this is a real main counterexample, not an invalid fixture. The content
 stays 809.6 high, the viewport changes from 839.2 to 779.2, and the
 focused descendant receives one End and two Home events. End leaves
@@ -1849,6 +1850,52 @@ The production Kept hash for this proof is
 `332829cd4d47713bcfe10ba09e3c14720ee6fde7339f28fa53fade099833d9a5`.
 This is the boundary repair's complete step; the independent text-free
 traversal repair and its final combined checks remain outstanding.
+
+### One structural pass keeps the traversal's cost proportional
+
+Helper 91 confirms the successful diagnostic's repeated subtree predicates
+take O(N*D) structural visits, and can be quadratic for an in-band Parent
+chain ending at one label. This does not meet the content-cost rule.
+★ Replace those repeated searches with one structural classification pass
+and a local identity set, reused by the geometric traversal. Each node and
+edge is visited a bounded number of times; expected collection work and
+storage are O(N), with O(D) recursive stack. This is a work bound, not a
+wall-clock timing verdict.
+
+The prepass uses only type tests, child lists and local set insertion. It
+reads no text, bounds, transforms, visibility, CSS, layout or rendering
+property. The geometric pass skips text-free children before transforms
+and bounds, keeping candidate order, existing visibility/band tests,
+Labeled/Text handling, text-bearing graphics and nested-scroll boundaries.
+The set is synchronous and local; no Node or Scene reference survives in
+a field, listener, cache or async task. Static equivalence assumes a stable
+child/type graph; lazy geometry changing that graph and actual raster or
+timing behavior still require the final checks.
+
+Root reviews both the complete 21-addition/one-removal patch and its delta
+from successful 82, then applies it independently of the fitting repair.
+The patch SHA-256 is
+`cced234344f1ab60c279dd8af584d6e195ef44d36d5f01e160bffd9021a06975`;
+the combined production Kept hash is
+`ca0d05b0458f47f8f36c0c4676a778ed01cc6698373214b9068446babd65a0a5`.
+Evidence: `target/KAN1-words-linear91-evidence`, index SHA-256
+`b17e0465a2c7c40d821fdb91535ec9f8b550945416d1248857ecb5795179fa9b`.
+The prep wrapper's missing native exit properties remain recorded; the
+separate retained-handle static verifier actually exits 0. No helper JVM
+or runtime equivalence claim is involved.
+
+Final-source `--fast` starts at 08:47:41 with 40.1995% committed, controller
+30792 and Bash 13348, native birth 134414668617520906; its source stays
+frozen during the check. Helper 92 is asked only to prepare the existing
+eight-shot native AFTER route on those exact code bytes, retaining the old
+950 pictures and original BEFORE arm. Final native/picked checks and a new
+box hard timing verdict are still required before review handoff.
+
+The final-source fast check closes with actual batch exit 0 and the same
+combined Kept hash. Its complete checks and root receipts are frozen in
+`target/KAN1-final-fast-20261211-084739-857`. This proves compilation and
+the repository checks for the combined source; it does not substitute for
+the pending native/picked assertions or box timing.
 
 ## For the manual
 
