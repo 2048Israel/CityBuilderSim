@@ -1006,6 +1006,27 @@ starts before that plan is reviewed. This probe serves both the missing
 original scroll fixture and the picture mechanisms, not a search for the
 already known assertion lines.
 
+## Original-snapshot observer approved
+
+The original883 observer's compact diff and static inverse audit preserve
+all 795 literal-label assertion sites, 942 check calls, original model
+actions, FX dispatches and snapshot cadence. It binds the existing single
+`alike` result and retains the original result counters. Only the three
+identified picture pages retain their existing pixel arrays and bounded
+FX-thread metadata. No extra render or layout is requested. A single worker
+exports immutable data after the first original failed pixel decision;
+the driver joins it after the original verdict. Capture limits and missing
+Canvas, raster and effect operands are explicit, as is the possibility
+that observation changes later timing. Native timing and heap laws remain.
+
+Root reviewed the diff, metadata reads, queue admission, export and join
+on 2026-12-11 and authorised one full original883 diagnostic. Fresh model
+and isolated observer compilation must precede it; retained final135
+classes cannot represent883. The run keeps the original native prefix,
+including its five expected KPB failures, and records the actual Lending
+entry, anchor and footer route without forcing the old +62-pixel outcome.
+Preparation is under the helper's `target/matched/original883/`.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
