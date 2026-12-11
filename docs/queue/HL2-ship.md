@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HL2-grHezX6t -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HL2, the households' own faults mended — 2026-12-10, ready, see docs/queue/HL2-notes.md
 A family whose savings cover its card debt now repays it and is not declared bankrupt, shut out of
