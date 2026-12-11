@@ -1054,6 +1054,24 @@ The helper continues offline image/source analysis and comparison of the
 native prefix checkpoints, with no further model run authorised. Evidence:
 `R3b-R-probe/target/matched/original883/runs/R3b-R-original883-LendingPixels-full-a1/`.
 
+The static prefix comparison aligns 153 month checkpoints. The first 94
+match through Household entry m5225. Section 84 then collects 76 occupied
+cells on the laptop, against 74 in the gate: two additional OUT choices,
+`ELDER_ALONE:ELITE` and `UNEMPLOYED:ON_EI`. The unchanged harness plays
+one month per choice, causing 88 rather than 86 choices and the later
+two-month shift. No wall-clock loop causes this difference. The gate lacks
+the earlier cell counts needed to explain their different membership.
+
+Original883 and final135 match on 160 aligned Lending observer events and
+all 741 recorded numeric bitfields. This proves the mended source did not
+change this laptop path; it does not reconstruct the older gate's anchors.
+The picture crops localise all three failures to Sankey label pictograms,
+whose affected SVG descendants fall beyond the metadata quota. ★ Root
+chose a further capture prioritising those SVGs, their ancestors and
+existing stored Sankey inputs before generic metadata, to establish the
+missing paint state. No assertion, tolerance or model action is changed,
+and no renderer, antialiasing or fixture exemption is inferred meanwhile.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
