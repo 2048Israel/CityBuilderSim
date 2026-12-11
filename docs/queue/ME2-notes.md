@@ -292,3 +292,15 @@ the checked 0.9.310 text. The diff against that main contains documentation and
 the edition's script/fragments/output only. The generated manual files remain
 the exact pull committed by Claude. The orchestrator explicitly requested the
 local fast check and no review, box run or ensemble.
+
+`./batch-check.sh --fast --here` after the merge: exit 0, compile OK (83
+seconds), Stale 0 firm findings / 258 soft. Started at 49.87% committed memory,
+owned PID 15788, log `target/ME2-final-fast.txt`. The pick against current main
+is NONE of 319 harnesses; its review line says no money, saves or threading
+changes. `tools/known-reds.sh` validates the untagged ship file with exit 0.
+The fast check regenerated 827 reference files (824 `docs/map/*.md` and
+`docs/dials.md`, `docs/harnesses.md`, `docs/month-order.md`). A delegated diff
+check found only the generated date changing from 2026-12-10 to 2026-12-11,
+with no version, index or source-reference changes. Those routine date
+regenerations were restored to main's files. Its kept diff is
+`target/ME2-final-generated.diff`; the edition and pulled manual were unchanged.
