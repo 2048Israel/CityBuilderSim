@@ -2127,6 +2127,21 @@ The same separate guarded compiler and one native picture JVM remain
 conditional on whole check closure, an acceptable candidate, and fresh
 memory. A failing candidate leaves this optional bundle unused. No claim
 improves the original BEFORE provenance or adds missing month assertions.
+Helper 100 qualifies the launch from one bounded control-stream read and
+one OS snapshot. Compilation completed in 11 seconds; the native AllChecks
+driver is PID 28660/native birth 134414758077710672, launched at 11:16:47.
+Its explicit run marker names the exact current artifact directory. The
+relative classpath and exited wrapper parent explain root's failed absolute
+classpath/ancestry inventories; those empty searches were never absence
+proof. The helper does not identify the model from its limited snapshot.
+
+Root makes one further snapshot from that birth-verified driver: actual
+KeptCheck child 7272/native birth 134414758101319669, parent 28660; its
+console child is 37600/native birth 134414758101422720. The model started
+at 11:16:50. No admission hold is claimed, and there are no signal, source,
+layout or test actions. The batch remains active. Helper 100's evidence
+index is copied to `target/KAN1-launch100-evidence/evidence-index.tsv`,
+SHA-256 `e1cb3d67272bbc10f12aa004942304774577f4c1b8101823556b5f1ddc4c6f5b`.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
