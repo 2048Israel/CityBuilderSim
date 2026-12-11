@@ -39,7 +39,19 @@ origin/main 559325c54 (0.9.314 + records).
 
 ## Checks
 
-(filled below as they run)
+- Red on main, from the source: main's paragraph 1 says "free until March
+  2027" and its third "Between December and March", so the new assertions (no
+  paragraph says March; the sentences word for word) are red there by their
+  text; no JVM spent proving it.
+- `./batch-check.sh LaunchNoteCheck StaleCheck` (laptop, the box held by WRS1's
+  ensemble): exit 0; compile, suite 2 harnesses OK, LaunchNoteCheck 0 FAIL (the
+  six points, the order and "no March" at 1536 x 864 and 1920 x 1080, and the
+  note still fits at both), Stale 0 firm, tree only the generated docs
+  (committed).
+- The pick (`sh tools/pick.sh origin/main HEAD`): LaunchNoteCheck TimingCheck;
+  review not needed (no money, saves or threading). `./batch-check.sh
+  TimingCheck` (laptop; the name also takes KeptTimingCheck): exit 0, suite 2
+  harnesses OK. Not ALL, so no dry run; no 80 (text only).
 
 ## For the manual
 
