@@ -1,6 +1,6 @@
 # RealEstate.java - 1,319 lines · 118 methods · 11 constants · sectors
 
-`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The landlords. Own every home in the city and let them by the month.
 > 

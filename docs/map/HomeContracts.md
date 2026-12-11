@@ -1,6 +1,6 @@
 # HomeContracts.java - 201 lines · 20 methods · 0 constants · model
 
-`ham/citybuildersim/HomeContracts.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeContracts.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a
 > dollar first lent on it owes and pays now. A cell's position holds, for each, the dollars first lent it still carries

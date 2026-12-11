@@ -1,6 +1,6 @@
 # GamePrefs.java - 336 lines · 41 methods · 3 constants · model
 
-`ham/citybuildersim/GamePrefs.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GamePrefs.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > How the player likes the window, kept between runs.
 > 
@@ -25,7 +25,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (3), [GameLog](GameLog.md) (2)
 
-**Used by (28):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
+**Used by (29):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

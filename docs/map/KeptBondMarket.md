@@ -1,6 +1,6 @@
 # KeptBondMarket.java - 225 lines · 11 methods · 3 constants · model
 
-`ham/citybuildersim/KeptBondMarket.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptBondMarket.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > KeptCheck's own bond market: native business bonds sold through BondMarket.issue, by a sector of the
 > city at the market's clearing coupon for it, until a bond page's premise holds (KBM1).

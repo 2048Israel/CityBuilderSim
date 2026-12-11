@@ -1,6 +1,6 @@
 # HomePower.java - 208 lines · 21 methods · 0 constants · model
 
-`ham/citybuildersim/HomePower.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomePower.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > What the households' homes pay the utility for their power (PW8): the kW the homes the households live in draw, cell by cell,
 > the bill struck on it at the month's end, and the bill the settlement charged.

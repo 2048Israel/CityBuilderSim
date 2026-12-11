@@ -1,6 +1,6 @@
 # GapFundingCheck.java - 432 lines · 20 methods · 2 constants · harnesses
 
-`ham/citybuildersim/GapFundingCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GapFundingCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The model behind the page a short order opens (GapFunding): how the gap past the cash is paid, and for how long.
 > 
