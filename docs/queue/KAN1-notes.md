@@ -1531,6 +1531,39 @@ unrun and unapplied to the production tree. Its proposed reads follow both
 final raw image captures; they describe later retained-node state, rather
 than proving the earlier raster cause. No result or fix follows from that
 proposal alone. Main is fetched again and remains at 3003617b8.
+### Production Kept alone reproduces the extra Household failure
+
+Helper 80 recovers C72's complete log and reported result: 5703.7 seconds,
+13 failed assertions. Ten failures are original pixel/foot laws under the
+new anchoring semantics; the other three are the Government, Household and
+Sectors picture laws. No law is weakened by this diagnostic classification.
+
+Household 83 has one of three pictures raw-equal and one of three within
+the unchanged shade limit. Its five other assertions, signatures, repair
+and 73-cell grid pass. Both saved kept/fresh pairs at m5262 and m5275 are
+byte-identical to candidate 74 as PNGs and full width/height/ARGB arrays.
+The m5275 fresh image is also exact main A/B; its kept image differs from
+each A/B kept image by the same 388 pixels, maximum 102/99/93/0. Thus C
+reproduces the candidate's extra failure without its new warmups, observers
+or assertion prefix. B and C have the full original c73 fixture, identical
+final benchmark, direct model arguments, JDK and data. The sole application
+source change, production Kept, is sufficient in this observed control.
+The inner paint/callback mechanism remains unproved.
+
+C72's post-run Kept and benchmark hashes still match 950 exactly, and
+KeptCheck matches c73. Helper evidence is `target/KAN1-C72-result80`, index
+SHA-256 `e21df82992c055af3c76773da63ece48e9eb887dff36e66594035773bf7cbbd3`;
+root preserves it inside the observed-result archive. Only the two native
+compiler exit receipts survive. The model's reported exit 13 is not
+relabeled a native receipt. At 06:01 a fresh scoped CIM check finds no C
+Java process or any occupant of its six captured PIDs. Root releases the
+runtime lane in a separate reconciliation, retaining testAccepted=false
+and the unexplained controller gap. No process is stopped.
+
+Helper 81 receives a static mechanism slice: inspect what geometry the
+word traversal reads and recommend one discriminating next arm. It may
+prepare a scratch patch but may not compile, launch or alter production.
+The Household failure stays ours and receives no known-red row.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
