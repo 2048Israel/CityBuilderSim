@@ -1,4 +1,4 @@
-# SubstationCheck.java - 552 lines · 31 methods · 3 constants · harnesses
+# SubstationCheck.java - 553 lines · 31 methods · 3 constants · harnesses
 
 `ham/citybuildersim/SubstationCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 538 | **type** `public final class SubstationCheck` | Substations at both sides of their carry, the order that keeps the peak covered, and their costs in the bills (PW5). |
+| 15 | 539 | **type** `public final class SubstationCheck` | Substations at both sides of their carry, the order that keeps the peak covered, and their costs in the bills (PW5). |
 | 21 | 1 | `static void check(String label, boolean ok)` |  |
 | 22 | 1 | `static boolean near(double a, double b)` |  |
 | 23 | 1 | `static void quietly(Runnable work)` |  |
@@ -57,10 +57,10 @@
 | 378 | 3 | **type** `record WireFinding(long districts, double peak, double cents, double energyCents, double ratio, double dies...` |  |
 | 383 | 11 | `static String gridReading(Game g)` | Current stock and both real dispatch snapshots, for a fixture that loses its intended condition. |
 | 395 | 6 | `static boolean gridCovered(Game g)` |  |
-| 403 | 64 | `static void smallTownFinding()` | PW5-F1: whole districts have a utilization cost; omitted wires cause a different, physical squeeze. |
-| 469 | 4 | `static double madeOf(IndustryView.View v, Good good)` | What an industry made of a good in the month: none where it has no row. |
-| 476 | 35 | `static WireFinding townFinding(String label, Game g)` | PL1 (2026-11-30): the draw follows the run, so the fixtures' peaks are no longer one figure (a town's works run at the hands it has), and a mine that draws less at part run is priced out a month later than on the fixe... |
-| 512 | 24 | `static void historicalTownFinding()` |  |
-| 537 | 5 | `static void bondTownWires()` |  |
-| 543 | 9 | `public static void main(String[] args) throws Exception` |  |
+| 403 | 65 | `static void smallTownFinding()` | PW5-F1: whole districts have a utilization cost; omitted wires cause a different, physical squeeze. |
+| 470 | 4 | `static double madeOf(IndustryView.View v, Good good)` | What an industry made of a good in the month: none where it has no row. |
+| 477 | 35 | `static WireFinding townFinding(String label, Game g)` | PL1 (2026-11-30): the draw follows the run, so the fixtures' peaks are no longer one figure (a town's works run at the hands it has), and a mine that draws less at part run is priced out a month later than on the fixe... |
+| 513 | 24 | `static void historicalTownFinding()` |  |
+| 538 | 5 | `static void bondTownWires()` |  |
+| 544 | 9 | `public static void main(String[] args) throws Exception` |  |
 

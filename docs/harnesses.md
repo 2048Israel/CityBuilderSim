@@ -45695,10 +45695,10 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L415 PW5-F1: the ordinary works fixture uses one district and native world quotes, with its original coal chain working
   - L418 PW5-F1: a whole underused district costs more per kWh than main's flat wires; its capital is not prorated to the load
   - L426 PW5-F1: three unnecessary districts price the coal mines out of their home market: both coals cost more than they sell for at home and abroad, and
-  - L460 PW5-F1: RailCheck's m37 squeeze is missing carry and VOLL, not a whole-substation charge; physical wires restore supply and trade
-  - L522 the shared historical town's measured peak fits its free founding wires and GRID needs no district
-  - L531 PW5-F1: the explicitly priced district adds the study's whole 110 repair points and a wires price to a town below its carry
-  - L540 the money audit's hand-built bond town carries its billed and closing peaks after its full warmup
+  - L461 PW5-F1: RailCheck's m37 squeeze is missing carry and VOLL, not a whole-substation charge; physical wires restore supply and trade
+  - L523 the shared historical town's measured peak fits its free founding wires and GRID needs no district
+  - L532 PW5-F1: the explicitly priced district adds the study's whole 110 repair points and a wires price to a town below its carry
+  - L541 the money audit's hand-built bond town carries its billed and closing peaks after its full warmup
 
 ## SulphideLeachCheck.java - 32 labelled assertions
 
