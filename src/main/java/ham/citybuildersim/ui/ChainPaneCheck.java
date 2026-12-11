@@ -45,12 +45,11 @@ public final class ChainPaneCheck {
             ChainPictureCheck.check("6. every box is inside the picture's fit viewport", fits, null);
             state.camera.set(4, 120, 180); state.onlyAbroad = true;
             pane = draw(pool, chain, state);
-            // REV-HL2's dry run (2026-12-11): JavaFX's renderer rasterizes a shape directly the first time it is painted and from its cached mask
-            // after, one level apart in a colour channel along a curve's anti-aliased edge (1,257 pixels of the steel city's hatched closing ribbon
-            // at m29 on HL2's path; 1,256 on main's where that city is the first the JVM draws, though main's suite order passed). The kept redraw
-            // and a page built new both read the cached mask and agree to the pixel, so the page is painted once before its pixels are taken,
-            // and so is the page built new (the laptop's suite order left 111 of its pixels on their first rasterization): the check compares
-            // the three pages in the renderer's steady state, not one page's first rasterization with another's cached mask.
+            // REV-HL2's dry run (2026-12-11): a page's first paint can differ from every later paint of the same page, nothing redrawn between: 1,257
+            // pixels along the edge of the steel city's hatched closing ribbon at m29, by up to 4 levels of 255 in a channel (1,256 and up to 5 on
+            // main's tree where that city is the first the JVM draws; main's suite order passed). It is the renderer's, we take it, a shape's first
+            // rasterization against its cached mask (inferred, not traced into JavaFX). So the page is painted once before its pixels are
+            // taken, and so is the page built new (111 of its pixels, the laptop's suite order), and the three are still held equal to the pixel.
             pixels(pane);
             int[] before = pixels(pane);
             Sankey.Layout painted = pane.drawer().laidOut();
