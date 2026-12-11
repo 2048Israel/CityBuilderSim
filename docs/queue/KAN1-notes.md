@@ -15,7 +15,7 @@ The completed b7 run passed all 31 anchor/pulse laws and 8766/8769 assertions.
 Its other two failures are independently main-proven Government/Sectors KPI1
 residuals, with exact complete image comparisons. The latest candidate fast
 check passed, but neither candidate is ready. The provisional ship file
-remains untracked. A separate diagnostic clone will restore the exact arm-82
+remains untracked. A separate diagnostic clone is testing the exact arm-82
 recursive traversal while retaining the fitting-top repair, to isolate the
 differences. That potentially quadratic predicate is not shippable.
 
@@ -2213,11 +2213,22 @@ fix and its potentially quadratic work forbids shipping it. All harness
 months, draws, pulses, assertions and tolerances remain original. No second
 arm, extra getter, diagnostic mutation, runtime launch or acceptance is
 part of the preparation. Root reviews before any separate launch.
-## For the manual
-
-A kept page holds the words being read when a month adds or removes rows above the window.
-The top stays the top. A log or console parked at its end follows new entries.
+## Controlled recursive traversal isolation, 11 December
 
 ★ **Controlled isolation 103 (Dec 11, 13:15; not a production candidate).** The on-demand candidate remains rejected by the preserved Household 83 counterexample. Root reviewed the complete one-file words patch, the three remaining differences from successful82, controller, entry, source manifest and existing admission wrappers. The new detached 3f050 clone uses exact successful82 recursive words, retaining the fitting-TOP `end=-2` repair and every other byte. Expected Kept SHA256 ad483021b133a5db100aa7e5be2bc9511256a8cce77a3c60169d70a59665c201. Controller SHA256 7a83dd19f3d03c1283165c00c9e279fd901eaca9d45691e990e30bbe4d067e6c; source manifest 0bf616a87a2a89eebdba1e2da87ceeb9fb006ef2db524f2cd3f98bb04d076991; patch bae919a3e7356dd98f8c4b91cb58f31ced967fcc570f5bbefea138869a5ce782. The previous whole batch's actual exit 4, archived output, and qualified runtime closure at 12:51:38 release the lane. This experiment runs the original full named native KeptCheck, with original months, 31 gates, SHADE_LEVELS=64 and share .001, private existing ARGB output, native Oracle21.0.4 and per-JVM fresh <80% admission. It does not add geometry or metadata observers. The repeated recursive predicate can be quadratic and is **never shippable**, even if Household passes. A pass would isolate traversal sensitivity while holding the fitting repair fixed; it would not prove an inner raster mechanism. A bounded counterexample may justify stopping the remaining diagnostic; any such result is partial and cannot be called a full green. No production fix, Household waiver, final cost verdict, final pictures, mends or readiness is claimed. Bundle: sibling `cl-KAN1-trace/target/KAN1-HH-isolate103`.
 
 The diagnostic actually started at 13:15:17, memory 50.3772%; controller PID 35820/native birth 134414829119845440, Bash 30356/native birth 134414829178350754, root exec session 62342. Its unique archive is cl-KAN1-trace/target/KAN1-HH-isolate103/runs/20261211-131516-648-c52f91c2. Outcome is pending; root source remains the rejected 3f050 candidate.
+
+
+## Main advanced during the pinned diagnostic
+
+★ Main `405a5a06bf1b1468f202d328c06ea1598b57734d` (R3b-R, 0.9.313) is merged as `b4b8a34e6420ff3b5941743e09f7bee295c2b14d`. Helper104 compared it to f8bf: nine Java files and 23 documentation files changed, with no direct overlap with KAN1's 14 changed program files. This is nevertheless a model/fixture advance: Exchange reserves labs' stakes, a fully paid loan offer keeps its exact face, and KeptPaperFixture adds preparation and qualification work. No default-trace equality or cost equality is claimed. The untouched active103 clone deliberately remains 3f050 plus exact82 words. Its result isolates that old-model context only; current merged final code requires fresh relevant checks and timing. Tools, build configuration and tracked resources were unchanged in this advance. Ignored data, classes and dependencies were outside the comparison. Root preserved helper104's index under `target/KAN1-main-advance104-evidence`, SHA256 5246d844ea84459c0b764c362b30fb885a205169979a701e07b7efc9181b6b3e. No helper jobs remain.
+
+Only the generated map index conflicted. Root kept upstream's new paper-fixture row, both KAN1 entries, the published version, and additive disjoint-source totals; the final fast check must regenerate and verify those totals. No runtime was started to resolve the map. Root did not author-edit the publisher's records; their changes came from the upstream merge.
+
+Actual103 native launch identities were captured independently: driver34788/native birth134414830907442606 at13:18:10.744 and model33696/native birth134414830969972234 at13:18:16.997. The explicit run-marker driver and its immediate Java child identify the original full named KeptCheck, with the normal relative classpath. The two earlier launch snapshots contained Maven only, and do not establish an admission stall or absence of a later model. No active application log or pixels were read for this qualification. Earliest optional single bounded Household83 read is14:33:17, measured75minutes from actual model start; this is not a completion deadline. Production Kept remains the rejected553bf4 source; no new Household exemption, final-green claim or readiness is made.
+
+## For the manual
+
+A kept page holds the words being read when a month adds or removes rows above the window.
+The top stays the top. A log or console parked at its end follows new entries.
