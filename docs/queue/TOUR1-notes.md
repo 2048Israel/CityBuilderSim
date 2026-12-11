@@ -1,0 +1,39 @@
+# TOUR1 - the first hour: notes
+
+Builder: Claude (Opus), batch/TOUR1, cut from origin/main 639610256, merged 559325c54.
+
+## Step 0: is a typical first half hour a decline? (mailed 12-11 14:39)
+
+Source: `docs/ensemble/0.9.313.md`, label R3b-R (commit 33b6113fc), its 80 CSVs
+copied from the gate box to `target/tour1-step0/R3b-R/`. Policy AUTO2, the
+game's default start (a new game turns the central bank's autopilot on); 16
+seeds. ZERO_SLACK, SHOCK and HIGH equal AUTO2 at m325 in all 16 seeds.
+
+30 minutes = month 325: the default speed (1x) is 5 s a month, 12 months a
+real minute, so 30 unpaused minutes is m360; Jerus's screenshot city read
+1927 (founded 1900, `CityCalendar.EPOCH_YEAR`), month ~325, which fits 1x with
+about a tenth of the time paused.
+
+GDP change is the GDP tile's "a year, real" (`YearBook.realGrowthTail`): the
+last twelve months' real GDP against the twelve before.
+
+| month | population | real GDP a year | unemployment | pop fell over the year | GDP falling |
+|---|---|---|---|---|---|
+| 12 | 225 [213-228] | - | 0.4% [0-9.7] | 0/16 | - |
+| 120 | 2,536 [2,006-3,408] | -19.1% [-43.7 to +22.5] | 17.2% [6.9-29.5] | 0/16 | 11/16 |
+| 240 | 4,778 [3,433-6,639] | -4.9% [-10.8 to +2.8] | 16.9% [7.5-24.8] | 11/16 | 13/16 |
+| **325** | **4,372 [3,192-6,116]** | **-1.4% [-21.2 to +8.5]** | **11.4% [9.1-12.9]** | 3/16 | 10/16 |
+| 360 | 5,071 [3,326-6,428] | +9.1% [-7.6 to +36.3] | 8.7% [4.2-11.1] | 1/16 | 4/16 |
+
+At m325, 15 of 16 seeds sit below the population peak they reached at
+m145-285 (median 88.5% of it). Warnings: the CSVs carry no player alert
+count (`findings_*` are audit findings, 0 throughout), so none is reported.
+
+Verdict, plainly: the typical first half hour is a boom to about 1917-20 and
+then a stall: people about 12% off their peak, real GDP slightly falling,
+unemployment near 11%; it turns near m360. The 80 is auto-built (AutoBuilder
+on, spending past cash; a new game starts with it off), and Jerus's 1,272
+people at m325 is under every seed (lowest 2,627), so a hand-played first city
+reads worse. That is a balance question no tutorial fixes. The advice is
+written to it: it says what the GDP and jobs figures mean and what the game
+can do about them, and never calls a stall growth.
