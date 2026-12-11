@@ -1,4 +1,4 @@
-<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-LN1-LwKzH4Pd -->
+<!-- readiness: provisional -->
 ## changelog
 ### {next} — LN1, the launch note and Send feedback — 2026-12-11, ready, see docs/queue/LN1-notes.md
 The game opens on a note while it is a free demo, closed with one OK: the
