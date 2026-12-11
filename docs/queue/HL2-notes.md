@@ -98,7 +98,10 @@ cannot pay.
   arrears for a hole that was groceries, its homes behind ramping toward default, and Retail kept
   sales the family went without. It now takes the owners' share of the hole past the shopping only
   (`max(0, unfunded - shopping)`), the mortgage the first of the priority debts once the food is cut;
-  what it books is arrears on the homes, no seller's write-off, so the routing is not touched.
+  what it books is arrears on the homes, no seller's write-off, so the routing is not touched. The
+  mortgage comes first against the shopping only (REV-HL2 r4, a note): past the shopping an owner's
+  hole falls on its home bills whole, and only what is left is spread pro rata over the fixed bills,
+  the card's interest among them, so the home is put before the card and not beside it.
 - ★2 **A household whose savings cover its debt repays it and is not discharged.** Taken as
   recommended (`Household.chargeOff`): a share whose savings cover the share's debt repays it in full
   and is neither bankrupt, shut out nor leaving; only one that cannot is discharged, its savings to the
