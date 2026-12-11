@@ -1613,6 +1613,29 @@ No completion or production fix is claimed while it runs.
 Helper 83 separately compares the frozen candidate 74 Sectors pictures
 with main A/B. It may not read the active arm or start a JVM. This fills
 the remaining outside-batch proof without disturbing the experiment.
+### The current named Sectors failure is exactly main's
+
+Helper 83 compares completed candidate 74 with main A/B, using only frozen
+archives. All four corresponding full PNGs and width/height/ARGB arrays
+at m6045/m6058 are byte-identical across all three arms: 12 pairwise cross
+comparisons, zero differing pixels. Within each arm, the respective
+1307/1198 changed pixels pass the 1310.4 count allowance and fail the
+unchanged 64-channel limit, maxima 99/99/99/0 and 77/76/71/0. Signatures,
+deliberate spoil and repair pass. This is one aggregate assertion failure;
+its printed (1) means one of three shots is within the shade limits.
+
+★ Add only the exact named Sectors fragment to the untracked provisional
+ship draft, assigned to KPI1's already-queued sector-pictogram member.
+It cannot match Household. No matcher, tolerance or fixture is changed.
+The m6034 pair is raw-equal within each arm but has no saved cross-arm
+arrays; original 950 arrays also remain absent. Inner SVG painting is not
+inferred. Evidence: helper `target/KAN1-Sectors-candidate83`, index SHA-256
+`f346953e9b9beccbbd7fa4dc83ff623dcb2f4caed28a029bdf0c29efe1838999`.
+
+Arm 82 has both native compiler exits zero, driver 29320 birth
+134414583926305666 and model 32864 birth 134414583974913893. It remains
+the sole own model; its active log and pairs were not read for this proof.
+No result or production promotion is claimed yet.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

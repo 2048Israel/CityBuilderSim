@@ -44,6 +44,14 @@ no raw arrays. Its extra Household failures are not assigned to KPI1.
 Evidence: helper `target/KAN1-Sectors-AB69`, index SHA-256
 `bb340a88fd04dcdef1e1a3c36e7409c34a17984b92fd580de5bddaeb92a1e140`.
 
+The completed named candidate 74 extends this exact class to the inline
+`Sectors, The chain, picture:` assertion. All four corresponding full PNGs
+and width/height/ARGB arrays are byte-identical across A, B and 74; all
+12 pairwise cross comparisons contain zero differing pixels. The full
+candidate keeps signatures and spoil/repair checks green. Evidence:
+helper `target/KAN1-Sectors-candidate83`, index SHA-256
+`f346953e9b9beccbbd7fa4dc83ff623dcb2f4caed28a029bdf0c29efe1838999`.
+This proof does not cover Household or identify an inner SVG mechanism.
 ## 2. Government's monthly-flow edge
 
 The original full main KeptCheck's Government Overview picture assertion
