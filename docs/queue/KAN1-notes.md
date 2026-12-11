@@ -1564,6 +1564,40 @@ Helper 81 receives a static mechanism slice: inspect what geometry the
 word traversal reads and recommend one discriminating next arm. It may
 prepare a scratch patch but may not compile, launch or alter production.
 The Household failure stays ours and receives no known-red row.
+### One experiment on redundant nontext geometry reads
+
+Helper 81 finds that words reads each admitted node's layout bounds and
+every child's local-to-parent transform before child rejection. A Label's
+skin and graphic branches are traversed, including the SVG paths, although
+those paths cannot emit words. A blanket return after Label is unsafe:
+a graphic can itself contain text.
+
+★ Choose one diagnostic mutation: a structural presearch retains every
+Labeled, Text, nested-scroller stop and ancestor that can lead to one.
+Only branches containing none of these types are skipped before direct
+bounds and transform reads. Existing visibility/band tests, text extraction,
+coordinates, ordering, mark matching and put remain unchanged on retained
+branches. This is a static argument for the same existing node graph;
+getter side effects and added repeated-search cost are not yet measured.
+Necessary ancestor bounds may still compute graphic geometry internally.
+
+The reviewed patch is SHA-256
+`5d459a60ed942f38d10c06a836ce8abfebf7c7c07b8bf406d5b6ed36ee4b67a9`;
+proposed Kept SHA-256
+`013ce887fa1404e9b2911ba04f3abd0d0c4c3fb459a7356854d57257a679a4fb`.
+Evidence: helper `target/KAN1-words-geometry81`, index SHA-256
+`ca29b6b5aa052cd03bc9800be446845c068d9061ce59a66d251f69133c36fe01`.
+It is not yet a production fix. Helper 82 is asked to prepare a fresh
+497 clone with this single mutation and the full named native KeptCheck,
+including all 31 anchor gates and unchanged months, pulses and limits.
+Root must review the preparation before starting it. No metadata hook or
+counter is combined with this arm, and no new JVM has started yet.
+
+If the exact extra Household pair persists, the removed visits were not
+necessary in that run. A pass and especially reversion to the B pair would
+support this specific intervention, without naming an unmeasured SVG
+cache, peer or lifetime cause. Any final production change still needs
+its actual anchor, picture and hard timing checks.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
