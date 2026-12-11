@@ -1437,6 +1437,35 @@ model 30696 have native births 134414426646717524 and
 134414426693529919. The full original named fixture and capture settings
 remain fixed. Its result is pending at this checkpoint.
 
+### Household's extra failure recurs in the fresh candidate
+
+Helper 75 reads the completed Household 83 section, bounded by 84 at
+lines 9937-9959, from capture 74. The actual named picture assertion
+fails: one of three shots alike, one raw-equal; signatures have zero
+differences. The other five assertions, including deliberate spoil,
+picture failure and repair, pass, as do the 73-cell counts.
+
+At m5262 there are 387 changed pixels in 984,319..1136,462, maximum
+RGBA 109/109/102/0; at m5275, 474 in 982,319..1136,462, maximum
+114/114/107/0. Both pass the existing count allowance 4959.136 and
+fail the unchanged 64-channel criterion. All over-limit pixels lie in
+985..1023 by 322..461. Alpha differences are zero.
+
+The complete fresh m5275 image and W/H/ARGB array are byte-identical to
+both main A and B. The candidate kept image differs from each A/B kept
+image at 388 pixels, maximum 102/99/93/0. Thus the extra kept-side
+failure is real; it is not classified as KPI1's existing main failure.
+There are no saved A/B m5262 arrays and no original 950 arrays, so no
+cross-arm raw identity is claimed for those. Existing images were closed,
+CRC-valid and stable during the read. Evidence: helper
+`target/KAN1-Household-candidate75`, index SHA-256
+`f71521c66070676231ce7d1c1ac4c08bc9aec5551024fe09d8835df7a395a995`.
+
+The source-control condition is now met, but capture 74 must finish and
+be archived before C72 starts. C remains exactly main plus final
+KeptBench and production Kept, preserving the entire original fixture.
+No cause is guessed, no waiver added and no comparison limit changed.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
