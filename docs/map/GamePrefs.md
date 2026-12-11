@@ -1,4 +1,4 @@
-# GamePrefs.java - 336 lines · 41 methods · 3 constants · model
+# GamePrefs.java - 371 lines · 50 methods · 6 constants · model
 
 `ham/citybuildersim/GamePrefs.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -25,32 +25,33 @@
 
 **Uses:** [GameFiles](GameFiles.md) (3), [GameLog](GameLog.md) (2)
 
-**Used by (29):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
+**Used by (32):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [Sound](Sound.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 200 | THE BOTTOM CONSOLE (UX14) |
-| 273 | THE FILE |
+| 200 | THE SOUND (SND1) |
+| 235 | THE BOTTOM CONSOLE (UX14) |
+| 308 | THE FILE |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 205 | `GamePrefs.ConsoleWing.QUICK_BUILD` |  |
-| 205 | `GamePrefs.ConsoleWing.DEBT` |  |
-| 205 | `GamePrefs.ConsoleWing.GAUGES` |  |
-| 205 | `GamePrefs.ConsoleWing.LENSES` |  |
-| 208 | `GamePrefs.ConsoleFigure.DEBT_TO_GDP` |  |
-| 208 | `GamePrefs.ConsoleFigure.OWED` |  |
-| 208 | `GamePrefs.ConsoleFigure.RATING` |  |
-| 208 | `GamePrefs.ConsoleFigure.NEXT_DUE` |  |
-| 208 | `GamePrefs.ConsoleFigure.YOUR_RATE` |  |
-| 208 | `GamePrefs.ConsoleFigure.INFLATION` |  |
-| 208 | `GamePrefs.ConsoleFigure.UNEMPLOYMENT` |  |
-| 208 | `GamePrefs.ConsoleFigure.BUDGET` |  |
-| 208 | `GamePrefs.ConsoleFigure.POLICY_RATE` |  |
+| 240 | `GamePrefs.ConsoleWing.QUICK_BUILD` |  |
+| 240 | `GamePrefs.ConsoleWing.DEBT` |  |
+| 240 | `GamePrefs.ConsoleWing.GAUGES` |  |
+| 240 | `GamePrefs.ConsoleWing.LENSES` |  |
+| 243 | `GamePrefs.ConsoleFigure.DEBT_TO_GDP` |  |
+| 243 | `GamePrefs.ConsoleFigure.OWED` |  |
+| 243 | `GamePrefs.ConsoleFigure.RATING` |  |
+| 243 | `GamePrefs.ConsoleFigure.NEXT_DUE` |  |
+| 243 | `GamePrefs.ConsoleFigure.YOUR_RATE` |  |
+| 243 | `GamePrefs.ConsoleFigure.INFLATION` |  |
+| 243 | `GamePrefs.ConsoleFigure.UNEMPLOYMENT` |  |
+| 243 | `GamePrefs.ConsoleFigure.BUDGET` |  |
+| 243 | `GamePrefs.ConsoleFigure.POLICY_RATE` |  |
 
 ## Constants
 
@@ -59,6 +60,9 @@
 | 34 | `GamePrefs.FILE` | `"settings.json"` |  |
 | 120 | `GamePrefs.DEFAULT_PINNED_LEFT` | `"realGdp"` | The two small charts pinned at the top of the Reports page, by series name - the name HistorySave and the page's own list know a line by. |
 | 123 | `GamePrefs.DEFAULT_PINNED_RIGHT` | `"population"` | ...and the right-hand one, the population. |
+| 210 | `GamePrefs.DEFAULT_SOUND_MASTER` | `80` | The master volume a first launch plays at, 0 to 100: the music and the effects are each a share of it. |
+| 213 | `GamePrefs.DEFAULT_SOUND_MUSIC` | `40` | The music's volume a first launch plays at, 0 to 100: low, under the game, as the brief asks. |
+| 216 | `GamePrefs.DEFAULT_SOUND_EFFECTS` | `70` | The effects' volume a first launch plays at, 0 to 100. |
 
 ## Fields (state)
 
@@ -75,17 +79,21 @@
 | 178 | `private boolean resourcesOnMap` | Whether the map draws the deposits: at its far views (a view holding more tiles than MapFrame.NEAR_TILES_MOST, the scale bar's 2 km under 75 px or so) an icon a deposit in its resource's colour with its mark (DepositM... |
 | 184 | `private boolean bordersOnMap` | Whether the map draws the nations' borders, dashed white - at the far views, and up close where one crosses the city's ground (WN2; Jerus: "a map button to ... |
 | 195 | `private boolean tradeRoutesOnMap` | Whether the map draws the city's trade as routes: on the Earth's globe a lane from the city toward each partner over D$0.3M a month at today's prices (TradeLanes.minLane(): TP1), the lanes that go the same way shared,... |
-| 210 | `private String consoleLeft` |  |
-| 211 | `private String consoleRight` |  |
-| 212 | `private List<String> consoleLeftFigures` |  |
-| 213 | `private List<String> consoleRightFigures` |  |
-| 317 | `private transient boolean detached` |  |
+| 218 | `private boolean soundMuted` |  |
+| 219 | `private int soundMaster` |  |
+| 220 | `private int soundMusic` |  |
+| 221 | `private int soundEffects` |  |
+| 245 | `private String consoleLeft` |  |
+| 246 | `private String consoleRight` |  |
+| 247 | `private List<String> consoleLeftFigures` |  |
+| 248 | `private List<String> consoleRightFigures` |  |
+| 352 | `private transient boolean detached` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 305 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
+| 32 | 340 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
 | 46 | 1 | `public boolean isFullScreen()` |  |
 | 47 | 1 | `public void setFullScreen(boolean value)` |  |
 | 63 | 1 | `public boolean isPanelDashboard()` |  |
@@ -109,34 +117,48 @@
 | 197 | 1 | `public boolean isTradeRoutesOnMap()` |  |
 | 198 | 1 | `public void setTradeRoutesOnMap(boolean value)` |  |
 
-### THE BOTTOM CONSOLE (UX14) (lines 200-272)
+### THE SOUND (SND1) (lines 200-234)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 205 | 1 | **type** `public enum ConsoleWing` | The console's two wings, each chosen independently of the city on show. |
-| 208 | 1 | **type** `public enum ConsoleFigure` | The figures a player can keep on either wing. |
-| 216 | 7 | `public static List<ConsoleFigure> defaultConsoleFigures(ConsoleWing wing)` | A wing's initial figures: the debt's five, C's four gauges, and none for building or lenses. |
-| 225 | 5 | `public ConsoleWing getConsoleWing(boolean left)` | Missing or unrecognised choices read as A: quick build left, money and debt right. |
-| 232 | 6 | `public void setConsoleWing(boolean left, ConsoleWing wing)` | A whole wing swapped starts with its own figures; the other wing is untouched. |
-| 240 | 11 | `public List<ConsoleFigure> getConsoleFigures(boolean left)` | A validated, immutable selection; unknown or repeated names in an older settings file are harmless. |
-| 253 | 6 | `public void setConsoleFigures(boolean left, List<ConsoleFigure> figures)` | The selection is copied, so a caller cannot change a preference by keeping its list. |
-| 260 | 3 | `private static List<String> names(List<ConsoleFigure> figures)` |  |
-| 264 | 1 | `public ConsoleWing getConsoleLeft()` |  |
-| 265 | 1 | `public ConsoleWing getConsoleRight()` |  |
-| 266 | 1 | `public void setConsoleLeft(ConsoleWing wing)` |  |
-| 267 | 1 | `public void setConsoleRight(ConsoleWing wing)` |  |
-| 268 | 1 | `public List<ConsoleFigure> getConsoleLeftFigures()` |  |
-| 269 | 1 | `public List<ConsoleFigure> getConsoleRightFigures()` |  |
-| 270 | 1 | `public void setConsoleLeftFigures(List<ConsoleFigure> figures)` |  |
-| 271 | 1 | `public void setConsoleRightFigures(List<ConsoleFigure> figures)` |  |
+| 223 | 1 | `public boolean isSoundMuted()` |  |
+| 224 | 1 | `public void setSoundMuted(boolean value)` |  |
+| 225 | 1 | `public int getSoundMaster()` |  |
+| 226 | 1 | `public void setSoundMaster(int value)` |  |
+| 227 | 1 | `public int getSoundMusic()` |  |
+| 228 | 1 | `public void setSoundMusic(int value)` |  |
+| 229 | 1 | `public int getSoundEffects()` |  |
+| 230 | 1 | `public void setSoundEffects(int value)` |  |
+| 233 | 1 | `static int volume(int v)` | A volume held to 0 to 100. |
 
-### THE FILE (lines 273-336)
+### THE BOTTOM CONSOLE (UX14) (lines 235-307)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 277 | 3 | `private static Path fileIn(GameFiles files)` |  |
-| 282 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
-| 307 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
-| 315 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
-| 326 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
+| 240 | 1 | **type** `public enum ConsoleWing` | The console's two wings, each chosen independently of the city on show. |
+| 243 | 1 | **type** `public enum ConsoleFigure` | The figures a player can keep on either wing. |
+| 251 | 7 | `public static List<ConsoleFigure> defaultConsoleFigures(ConsoleWing wing)` | A wing's initial figures: the debt's five, C's four gauges, and none for building or lenses. |
+| 260 | 5 | `public ConsoleWing getConsoleWing(boolean left)` | Missing or unrecognised choices read as A: quick build left, money and debt right. |
+| 267 | 6 | `public void setConsoleWing(boolean left, ConsoleWing wing)` | A whole wing swapped starts with its own figures; the other wing is untouched. |
+| 275 | 11 | `public List<ConsoleFigure> getConsoleFigures(boolean left)` | A validated, immutable selection; unknown or repeated names in an older settings file are harmless. |
+| 288 | 6 | `public void setConsoleFigures(boolean left, List<ConsoleFigure> figures)` | The selection is copied, so a caller cannot change a preference by keeping its list. |
+| 295 | 3 | `private static List<String> names(List<ConsoleFigure> figures)` |  |
+| 299 | 1 | `public ConsoleWing getConsoleLeft()` |  |
+| 300 | 1 | `public ConsoleWing getConsoleRight()` |  |
+| 301 | 1 | `public void setConsoleLeft(ConsoleWing wing)` |  |
+| 302 | 1 | `public void setConsoleRight(ConsoleWing wing)` |  |
+| 303 | 1 | `public List<ConsoleFigure> getConsoleLeftFigures()` |  |
+| 304 | 1 | `public List<ConsoleFigure> getConsoleRightFigures()` |  |
+| 305 | 1 | `public void setConsoleLeftFigures(List<ConsoleFigure> figures)` |  |
+| 306 | 1 | `public void setConsoleRightFigures(List<ConsoleFigure> figures)` |  |
+
+### THE FILE (lines 308-371)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 312 | 3 | `private static Path fileIn(GameFiles files)` |  |
+| 317 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
+| 342 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
+| 350 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
+| 361 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
 

@@ -30,7 +30,7 @@
 
 **Uses:** [GapFunding](GapFunding.md) (64), [Game](Game.md) (34), [BuildingsTemplate](BuildingsTemplate.md) (22), [Borrowing](Borrowing.md) (10), [CentralBank](CentralBank.md) (10), [Auction](Auction.md) (7), [BorrowCheck](BorrowCheck.md) (6), [DebtQuote](DebtQuote.md) (5), [TreasuryCheck](TreasuryCheck.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (1), [TreasuryLine](TreasuryLine.md) (1), [PriceLevel](PriceLevel.md) (1)
 
-**Used by (1):** [FundingPageCheck](FundingPageCheck.md)
+**Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
 ## Sections
 

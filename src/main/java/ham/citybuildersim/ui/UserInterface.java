@@ -1166,7 +1166,7 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> { if (frame != null) frame.file(); });
         // THE CLICK (SND1): a primary press on anything pressable - a button, or what the game marks with the hand - clicks.
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
-            if (sound.audible() && e.getButton() == javafx.scene.input.MouseButton.PRIMARY && Sound.pressable(e.getPickResult().getIntersectedNode()))
+            if (sound.audible() && e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getTarget() instanceof javafx.scene.Node n && Sound.pressable(n))
                 sound.play(Sound.Effect.CLICK);
         });
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
@@ -4312,7 +4312,7 @@ public class UserInterface extends Application {
        was buried behind a menu and matters now, because the menu at the foot
        of the rail is a click from here, from anywhere.
        ===================================================================== */
-    private void showSettingsMenu() {
+    void showSettingsMenu() {
         clearMenu("showSettingsMenu", () -> showSettingsMenu());
         VBox page = menuPage();
 
@@ -4338,7 +4338,8 @@ public class UserInterface extends Application {
                     showSettingsMenu();
                 }));
         column.getChildren().add(volumeRow("Volume", prefs.getSoundMaster(), "Everything the game plays.", prefs::setSoundMaster));
-        column.getChildren().add(volumeRow("Music", prefs.getSoundMusic(), "The music, a share of the volume above.", prefs::setSoundMusic));
+        column.getChildren().add(volumeRow("Music", prefs.getSoundMusic(), Sound.musicListed() ? "The music, a share of the volume above."
+                : "The music, a share of the volume above. This version has none yet: it comes in a later one.", prefs::setSoundMusic));
         column.getChildren().add(volumeRow("Effects", prefs.getSoundEffects(),
                 "A press, a building placed, a bond sold, a warning and a milestone, a share of the volume above.", prefs::setSoundEffects));
 

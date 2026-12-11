@@ -143,22 +143,54 @@ public final class Sound {
     /** A window's sound: JavaFX's in a player's game, silent everywhere else. */
     static Sound forWindow() {
         if (!audibleHere(playersGame, System.getProperties())) return new Sound();
-        ThreadPoolExecutor thread = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE_MOST), r -> {
-            Thread t = new Thread(r, THREAD);
-            t.setDaemon(true);
-            return t;
-        }, new ThreadPoolExecutor.DiscardPolicy());
+        ThreadPoolExecutor thread = thread(THREAD);
         List<Credits.SoundFile> music = new ArrayList<>();
         try {
             for (Credits.SoundFile f : Credits.sounds()) if (f.music()) music.add(f);
         } catch (RuntimeException e) {
             System.out.println("Sound: the sounds' list could not be read, so no music: " + e);
         }
-        return new Sound(new Fx(), thread, () -> System.nanoTime() / 1_000_000, new Random(), music, Sound.class::getResource);
+        Sound s = new Sound(new Fx(), thread, () -> System.nanoTime() / 1_000_000, new Random(), music, Sound.class::getResource);
+        if (CHECK.equalsIgnoreCase(System.getProperty("cbs.sound", ""))) s.hello();
+        return s;
+    }
+
+    /**
+     * -Dcbs.sound=check: the window, once made, plays the click and says in the log whether it did. A smoke run of the exe has no
+     * hand to press anything, and the media natives load only with the first sound; this is its proof that they do.
+     */
+    static final String CHECK = "check";
+
+    /** The click played without a press, and a line saying it played or why not: -Dcbs.sound=check's. */
+    void hello() {
+        if (speaker == null) return;
+        String file = Effect.CLICK.resource();
+        run(() -> {
+            URL url = find.apply(file);
+            if (url == null) {
+                fail(file, "it is not in this build");
+                return;
+            }
+            try {
+                speaker.effect(url, effectGain);
+                say("the speaker is ready: " + file + " played at a gain of " + effectGain);
+            } catch (Throwable t) {
+                fail(file, String.valueOf(t));
+            }
+        });
     }
 
     /** The sound thread's name. */
     static final String THREAD = "cbs-sound";
+
+    /** The sound thread: one daemon, QUEUE_MOST tasks waiting at most, one more dropped rather than waited for. */
+    static ThreadPoolExecutor thread(String name) {
+        return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE_MOST), r -> {
+            Thread t = new Thread(r, name);
+            t.setDaemon(true);
+            return t;
+        }, new ThreadPoolExecutor.DiscardPolicy());
+    }
 
     /* ----- the state ----- */
 
@@ -328,6 +360,16 @@ public final class Sound {
 
     /** The track playing, or null. */
     Credits.SoundFile playing() { return playing; }
+
+    /** Whether the build lists any music (Credits.SOUNDS): Settings says so under the Music volume when it does not. */
+    static boolean musicListed() {
+        try {
+            for (Credits.SoundFile f : Credits.sounds()) if (f.music()) return true;
+        } catch (RuntimeException e) {
+            // An unreadable list is no music, as forWindow() finds it.
+        }
+        return false;
+    }
 
     /** Everything stopped, as the window closes. */
     void close() {

@@ -29,7 +29,7 @@
 
 **Uses:** [Borrowing](Borrowing.md) (192), [Game](Game.md) (25), [Auction](Auction.md) (23), [DebtQuote](DebtQuote.md) (23), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [DebtManager](DebtManager.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [Debt](Debt.md) (2), [Rollover](Rollover.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1)
 
-**Used by (4):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md)
+**Used by (5):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [SoundCheck](SoundCheck.md)
 
 ## Sections
 
