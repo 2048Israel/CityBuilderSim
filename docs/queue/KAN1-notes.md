@@ -3,6 +3,28 @@
 Builder KAN1, Codex (GPT-6.1-Sol), `batch/KAN1`, starting main `98a7b0ab5` (0.9.310).
 Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-GSS1 1–3.
 
+## Current verdict: Household blocks shipping
+
+Candidate b7/Kept `ca0d05b0…` is not green. Its complete native KeptCheck
+finishes with 8766/8769 assertions passing: all 31 anchor/pulse laws pass,
+but Household money has a new strict shade failure. The Government Overview
+and Sectors chain failures are the two independently main-proven KPI1
+residuals; their complete saved pairs still match main exactly. Household
+has no exemption. The provisional ship file remains untracked.
+
+The linear traversal plus fitting-top candidate therefore does not repeat
+the successful recursive traversal arm 82's Household result. The inner
+cause and which intervening change matters remain unmeasured. Helper 98
+is assigned a source/operation-order diagnosis and one controlled next
+recommendation; no automatic fix or runtime arm is authorized.
+
+Fast and full native FrameCheck passed earlier. Native full KeptCheck
+is now closed and archived. Fresh final hard timing and the 44-check pick
+remain owed. The attempted box timing was cancelled because it overlapped
+a higher-priority dry run and supplies no performance verdict. Root has
+yielded the next box slot rather than time a known-red candidate. Eight
+b7 AFTER pictures captured in one native JVM with exit 0 are preserved
+privately; publication is held until a repaired candidate is final.
 ## Reality and the calls
 
 ★1 Read [CSS Scroll Anchoring 1](https://drafts.csswg.org/css-scroll-anchoring-1/),
@@ -1998,6 +2020,58 @@ actual results/release and readiness for the next quiet-box go. No new
 reservation or box JVM is authorized until that go. Helper 96 is asked
 only to qualify closure against the captured PID generations; absence is
 not a fabricated native child exit receipt.
+Helper 96 checks the closed archive and makes one read-only remote OS
+check at 14:26:57 UTC: all 16 captured own PID generations are absent.
+The model/driver native handles were not retained, so their individual
+exit codes and never-recorded descendants cannot be reconstructed from
+absence. Timing remains invalid. Evidence index
+`target/KAN1-box-closure96-evidence/evidence-index.tsv`, SHA-256
+`f8d2798b78a30687363f4ad3f2c0d6c5158404f4ee483dd5127847d17c6faf0a`;
+archive SHA-256 `152560c61b18112ded8c852a31fb974b6640a8256e9a0b143e9e82fe42d3279b`.
+No helper jobs remain.
+## Complete b7 native result: the Household regression remains
+
+Retained Bash completes with actual exit 4; source hashes before/after
+are identical. Checks are archived in
+`target/KAN1-final-kept-20261211-085810-854`; all four captured controller,
+Bash, driver and model PIDs are absent at 10:37:59. This qualifies runtime
+closure without inventing individual driver/model native exit handles.
+Suite/TSV reports KeptCheck 3 in 5853.5 seconds. Helper 97 reads the closed
+log once: SHA-256
+`298a6f721dda44db8bb52864d52d59f9e77c0d0d4a17053537b2c4d733082b7f`,
+8766/8769 assertions OK, exactly three asserted failures, no exception or
+stack markers. All 31 anchor/pulse laws and every other original numeric,
+fitting and counter assertion pass; KRT1 and held-KBP1 are both zero.
+
+Household section 83 passes five of six laws: signatures have zero
+differences, all 73 grid cells open, spoil 91.4% is detected and repair
+passes. Raw/alike pictures pass only 1/3. At month 5262, 387 pixels differ
+at 984,319..1136,462, max RGBA 109/109/102/0; at 5275, 474 pixels differ
+at 982,319..1136,462, max 114/114/107/0. The original share allowance
+4959.136 passes; the unchanged 64-channel law fails. The complete final
+FRESH PNG/ARGB at 5275 exactly matches pristine B; final KEPT differs
+from B by 388 pixels, max 102/99/93/0. It is not arm 82's passing kept
+image. The cause is unknown. No tolerance, mask, fixture or waiver changes.
+
+All 24 corresponding complete Government/Sectors PNG and ARGB comparisons
+against A/B/74/82 are exact. The original two precise KPI1 entries cover
+those failures only. Household remains a new batch defect. Root mails
+this real block at 10:51 and yields the pending quiet-box slot to HL2;
+no reservation or owned box runtime remains. Helper 98 receives only
+source/mechanism diagnosis and optional private patch preparation, with
+no JVM, mutation, probe or source application authorized.
+
+Evidence index `target/KAN1-final-native97-evidence/evidence-index.tsv`,
+SHA-256 `131f9ef72737ca3f3e0a1524a633a2293855f90b944308d010e13cf3273ddd21`.
+
+The photo fixture compiles with native javac 31008, birth
+134414735939166752, actual exit 0. The subsequent single native Java JVM
+30332, birth 134414736607221614, also exits 0 and writes all eight AFTER
+files privately under helper `target/KAN1-final-pictures92/pictures/after-final`.
+Outer memory readings are 49.3378% and 46.7599%; each child launch also
+has its own immediate guard receipt. Capture methods and final production
+class hashes remain guarded as prepared. These images are not yet inspected
+or published and do not replace the original pictures.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
