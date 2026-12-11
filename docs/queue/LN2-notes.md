@@ -58,3 +58,9 @@ origin/main 559325c54 (0.9.314 + records).
 The manual's launch-note text, if it quotes it, says "free until the paid
 release in late January 2027", the demo stops at 1950 after that, and "until
 then" old saves may not load. Not this batch's: the edition is Jerus's call.
+
+## The go
+
+The orchestrator, 14:44 12-11: SHIP, no review (the two strings are his word
+for word, and the order makes "Until then" read right). No dry run (the pick
+is not ALL). The marker dropped last, at the head of origin/batch/LN2.
