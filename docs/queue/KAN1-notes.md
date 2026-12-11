@@ -980,6 +980,65 @@ five assertions, and adds no snapshot, pulse or changed law. Original main
 controls stay pristine and run first. Turn 56 prepares only isolated scratch
 patches for review; committed memory is 51.2495% before resuming it.
 
+The full original main A finishes naturally. Kept 27568 exits 2 (TSV
+5625.1 seconds), AllChecks 39916 exits 1, and KnownReds 3456 exits 4;
+batch 42292 and controller 37936 consequently exit 4. This final 4 denotes
+unaccepted reds, not four failed assertions. Both Maven processes, Maps
+23916 and Stale 34324 exit 0; Stale reports 0 firm, 258 soft. The suite has
+one actual harness, 5631 seconds. Its 20:55:34 seal confirms all seven
+captured JVM generations exited, with no identity uncertainty. Archive the
+complete checks, run, original PNGs and controller under root
+`target/KAN1-main-A-final-result`; the closed Kept log SHA256 is
+`dd6cac54b10287845b8969a653e77486c02199bba9408184e2a236807111e4f1`.
+
+Exactly two original main assertions fail: Government Overview 70 (line
+6247) and Sectors' chain 108 (line 11774). Sectors' m6045/m6058 counts and
+rectangles match the recorded candidate findings: 1307 and 1198 pixels,
+with RGB maxima 99/99/99 and 77/76/71, unchanged alpha, and no signature
+differences. Both counts fit the existing share allowance; both violate
+the unchanged channel limit. These two assertion classes exist independently
+on main, but their exact paint cause and raw cross-revision identity remain
+unproved. No known-red exemption is added yet.
+
+Household 83, line 9871, passes all three original main shade comparisons.
+Shots are m5251, m5262 and m5275. The first two are raw-equal, established
+by the original loop's exact-match accounting and its rule of printing every
+unequal shot, not by missing files alone. Main m5275 is 1456 by 3406, with
+313 differing pixels at 982,319..1023,462, RGB maxima 36/34/33 and unchanged
+alpha; it passes both existing criteria. Candidate 950 instead has two
+failing shots and wider rectangles. Its extra Household failure is still
+ours to trace; main's other failed aggregates cannot excuse it. The bounded
+comparison evidence is in the helper's `target/KAN1-main-A-household-57`,
+and the complete process/assertion audit in `target/KAN1-main-A-final-audit58`.
+
+★12 Isolate the benchmark contribution next. Prepare main c73's complete
+application and original full KeptCheck with only the byte-exact 950
+KeptBench substituted. This retains A's entire original prefix and changes
+only the Scene pulse dispatch, with no candidate Kept, FrameBench, anchor
+controls or settled word observers. Call it B, a modified-benchmark
+diagnostic, not pristine main or a gate verdict. It can isolate that
+contribution on the original prefix; it cannot establish complete 950
+equivalence or a paint mechanism by itself. Keep the original full named
+check, months, assertions, settles, pixel limits and 7200-second cap.
+Turn 58 prepares B's one-file manifest and controller without starting it.
+
+Root also reviews turn 56's two Sankey diagnostic patches: exactly two
+files and 83 inserted lines per arm. The five original assertions live in
+SankeyPaneSections, so the flush belongs there. The original comparison
+line and all five assertions remain exact; stored ARGB arrays and primitive
+receipts are flushed afterward through the existing encoder. The two
+patches differ only in their original KeptBench blob headers. Neither is
+compiled or run. Original pristine Money and Sankey controls run first.
+
+After A's actual exits, archive and lane release, start pristine main
+MoneyPages at 21:01:39, with 49.4837% committed memory. Controller 14160
+has native creation FILETIME 134414244996785872; root session 64282 waits
+without an operator kill deadline. Its reviewed controller hash still
+matches and its c73 clone is clean. Run directory is the helper's
+`target/KAN1-main-Money-control/runs/20261210-210141-056`. Compile passes
+in 96 seconds; the full original native check is still running. No other
+own model JVM starts beside it.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
