@@ -45,7 +45,7 @@ import java.util.regex.Pattern;
  *      a 500 and a refused connection keep the words and say so; the body is exactly its four fields and
  *      the two headers; the screen's thread is free while it waits, and the post is never made on it.
  *   5. The site's other answers: not live (404, 405), not stored, not JSON, a redirect (not followed).
- *   6. The timeout is the dial: the connection's, and a site that never answers.
+ *   6. The timeout is the dial: the connection's; a site that says stored a little inside it is heard, one past it is not.
  *   7. No harness reaches the site: the address is the brief's, the override package-private, and every
  *      post this run made went to the loopback server.
  *   8. The exe's runtime can make the post: its modules carry the handshake's curves.
@@ -57,8 +57,6 @@ public class LaunchNoteCheck {
 
     static int fails = 0;
 
-    /** When 6's silent site's send was answered (System.nanoTime). */
-    static volatile long answeredAt;
     private static final PrintStream out = System.out;
 
     /** The two windows the note must fit (FinancesPanelCheck's). */
@@ -66,6 +64,12 @@ public class LaunchNoteCheck {
 
     /** How long the faked site holds its answer while the harness reads the screen's thread (ms). */
     static final long HOLD_MS = 1_500;
+
+    /** How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. */
+    static final long INSIDE_DIAL = 2_000;
+
+    /** How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. */
+    static final long PAST_DIAL = 5_000;
 
     public static void main(String[] args) throws Exception {
         // Drawn in software, as the other window harnesses are.
@@ -75,15 +79,13 @@ public class LaunchNoteCheck {
             out.println("LaunchNoteCheck: skipped, JavaFX cannot start here (" + cannot + ")");
             System.exit(0);
         }
-        try (Fake site = new Fake(); Fake silent = new Fake()) {
-            Feedback.sendTo(site.uri());
-            // 6's silent site, started first and read last: its ten seconds run beside the rest.
-            silent.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS + 5_000L);
-            Feedback.sendTo(silent.uri());
-            long began = System.nanoTime();
-            CompletableFuture<Feedback.Answer> hung = new CompletableFuture<>();
-            Feedback.sendLater("Nobody answers this one.", "", a -> { answeredAt = System.nanoTime(); hung.complete(a); });
-            Thread.sleep(200);                      // the post is on its way to the silent site before the pointer moves
+        try (Fake site = new Fake(); Fake silent = new Fake(); Fake slow = new Fake()) {
+            // 6's two sites, posted to first and read last: their ten seconds run beside the rest. Both say
+            // stored, one a little inside the dial and one past it, so which is heard is the timeout.
+            silent.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL);
+            slow.answer(200, "{\"ok\": true}", LaunchNote.FEEDBACK_TIMEOUT_MS - INSIDE_DIAL);
+            CompletableFuture<Feedback.Answer> past = posted(silent, "Nobody answers this one in time.");
+            CompletableFuture<Feedback.Answer> inside = posted(slow, "This one is answered just inside the dial.");
             Feedback.sendTo(site.uri());
 
             switchAndWho();
@@ -91,8 +93,8 @@ public class LaunchNoteCheck {
             box();
             sends(site);
             otherAnswers(site);
-            timeout(hung, began, silent);
-            nothingReachesTheSite(site, silent);
+            timeout(past, inside, silent, slow);
+            nothingReachesTheSite(site, silent, slow);
             exeRuntime();
             inACity();
         } catch (Throwable t) {
@@ -286,30 +288,40 @@ public class LaunchNoteCheck {
 
     /* ----- 6 ----- */
 
-    static void timeout(CompletableFuture<Feedback.Answer> hung, long began, Fake silent) throws Exception {
+    /** A send to that site begun, its answer to come: the pointer stays on it until the site has the post. */
+    static CompletableFuture<Feedback.Answer> posted(Fake to, String words) throws InterruptedException {
+        Feedback.sendTo(to.uri());
+        CompletableFuture<Feedback.Answer> answer = new CompletableFuture<>();
+        Feedback.sendLater(words, "", answer::complete);
+        for (int i = 0; i < 500 && to.got.isEmpty(); i++) Thread.sleep(10);
+        return answer;
+    }
+
+    static void timeout(CompletableFuture<Feedback.Answer> past, CompletableFuture<Feedback.Answer> inside, Fake silent, Fake slow) throws Exception {
         out.println("--- 6. the timeout is the dial ---");
         HttpURLConnection c = Feedback.open(silent.uri());
         check("the connection waits " + LaunchNote.FEEDBACK_TIMEOUT_MS + " ms to connect and as long to be answered, the dial",
                 c.getConnectTimeout() == LaunchNote.FEEDBACK_TIMEOUT_MS && c.getReadTimeout() == LaunchNote.FEEDBACK_TIMEOUT_MS,
                 c.getConnectTimeout() + " and " + c.getReadTimeout());
         check("...is a POST that follows no redirect", c.getRequestMethod().equals("POST") && !c.getInstanceFollowRedirects());
-        Feedback.Answer a = hung.get(LaunchNote.FEEDBACK_TIMEOUT_MS + 10_000L, TimeUnit.MILLISECONDS);
-        double took = (answeredAt - began) / 1e6;
-        check("a site that never answers is could not send", !a.sent() && a.words().contains("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds"), a.words());
-        check("...said at the dial, not before and not long after", took >= LaunchNote.FEEDBACK_TIMEOUT_MS - 50 && took < LaunchNote.FEEDBACK_TIMEOUT_MS + 3_000, Math.round(took) + " ms");
-        check("...and the silent site had the post", silent.got.size() == 1, silent.got.size() + "");
+        Feedback.Answer a = past.get(LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL + 5_000L, TimeUnit.MILLISECONDS);
+        check("a site that says stored " + PAST_DIAL / 1000 + " s past the dial is not heard: could not send, no answer in "
+                + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds", !a.sent() && a.words().contains("no answer in " + LaunchNote.FEEDBACK_TIMEOUT_MS / 1000 + " seconds"), a.words());
+        Feedback.Answer b = inside.get(LaunchNote.FEEDBACK_TIMEOUT_MS + PAST_DIAL + 5_000L, TimeUnit.MILLISECONDS);
+        check("a site that says stored " + INSIDE_DIAL / 1000 + " s inside the dial is heard: the wait is not shorter than the dial", b.sent(), b.words());
+        check("...and each site had its one post", silent.got.size() == 1 && slow.got.size() == 1, silent.got.size() + " and " + slow.got.size());
     }
 
     /* ----- 7 ----- */
 
-    static void nothingReachesTheSite(Fake site, Fake silent) throws Exception {
+    static void nothingReachesTheSite(Fake site, Fake silent, Fake slow) throws Exception {
         out.println("--- 7. no harness reaches the site ---");
         check("the address is the brief's, over https", LaunchNote.FEEDBACK_ADDRESS.equals("https://beyond-compounding.com/api/feedback"));
         var sendTo = Feedback.class.getDeclaredMethod("sendTo", URI.class);
         int m = sendTo.getModifiers();
         check("the override is package-private: no player, property or file reaches it", !Modifier.isPublic(m) && !Modifier.isProtected(m) && !Modifier.isPrivate(m));
-        check("every post this run made went to the loopback server", "127.0.0.1".equals(Feedback.lastTo.getHost()) && site.got.size() + silent.got.size() >= 10,
-                Feedback.lastTo + ", " + (site.got.size() + silent.got.size()) + " posts");
+        check("every post this run made went to the loopback server", "127.0.0.1".equals(Feedback.lastTo.getHost()) && site.got.size() + silent.got.size() + slow.got.size() >= 10,
+                Feedback.lastTo + ", " + (site.got.size() + silent.got.size() + slow.got.size()) + " posts");
         Feedback.sendTo(null);
         check("put back, the post goes to the address", Feedback.to().toString().equals(LaunchNote.FEEDBACK_ADDRESS));
         Feedback.sendTo(site.uri());

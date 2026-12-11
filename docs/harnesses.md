@@ -29576,69 +29576,69 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      the two headers; the screen's thread is free while it waits, and the post is never made on it.
 > ...
 
-- **L112 1. the switch is one static final, and the note shows only with it on, for a player's launch**
-  - L114 LaunchNote.SHOWN is a static final boolean
-  - L115 with the switch on, a player's launch shows the note
-  - L116 with the switch off, a player's launch never shows it
-  - L117 a bench's window never shows it, the switch on or off
-  - L118 the note and the box are game menus: no clock, no city chrome, Esc to the menu
-- **L125 2. a player's launch opens on the note, which says the five points and fits; a bench's opens on the menu**
-- **L167 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
-- **L200 4. a send through the box to a faked site**
-  - L213 while the site holds its answer, the screen's thread is free
-  - L214 ...and the box says it is sending, Send not to be pressed twice
-  - L216 the answer comes
-  - L217 a 200 that says stored thanks the player
-  - L218 ...and clears the box, words and contact
-  - L219 the site got one post
-  - L221 it is a POST to /api/feedback
-  - L222 Content-Type is application/json
-  - L223 X-Civic-Ledger is 1
-  - L224 no cookie goes with it
-  - L226 the body is exactly four fields: text, contact, version, os
-  - L227 text is what was typed, as typed
-  - L228 contact is what was given, trimmed
-  - L229 version is the game's,
-  - L231 os is the system's name and version,
-  - L232 the post was made on Feedback's own thread, not the screen's (
-  - L239 a
-  - L240 ...and keeps the words, to send again or copy
-  - L247 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
-  - L249 ...and keeps the words
-  - L251 writing again takes the failed send's words away
-  - L254 ...and the words kept send when the site answers
-- **L261 5. the site's other answers: not live, not stored, not JSON, a redirect**
-  - L265 a
-  - L268 a 200 that says not stored is could not send
-  - L270 a 200 that is not JSON is could not send
-  - L276 a redirect is could not send
-  - L277 ...and is not followed: nothing reaches where it points
-  - L280 nothing written is not sent at all
-  - L283 the body holds the text and contact to their limits, whatever is handed it
-- **L290 6. the timeout is the dial**
-  - L292 the connection waits
-  - L295 ...is a POST that follows no redirect
-  - L298 a site that never answers is could not send
-  - L299 ...said at the dial, not before and not long after
-  - L300 ...and the silent site had the post
-- **L306 7. no harness reaches the site**
-  - L307 the address is the brief's, over https
-  - L310 the override is package-private: no player, property or file reaches it
-  - L311 every post this run made went to the loopback server
-  - L314 put back, the post goes to the address
-- **L321 8. the exe's runtime can make the post**
-  - L327 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
-  - L329 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
-  - L330 ...and so does the jlink line the source README gives
-  - L331 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
-- **L338 9. in a city: the main menu's Send feedback opens the box in the middle column**
-  - L342 a city is open
-  - L344 the main menu over the city has Send feedback
-  - L345 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
-  - L348 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
-  - L350 it opens the box, in the middle column
-  - L352 the box fits there
-  - L354 Back goes to the main menu
+- **L114 1. the switch is one static final, and the note shows only with it on, for a player's launch**
+  - L116 LaunchNote.SHOWN is a static final boolean
+  - L117 with the switch on, a player's launch shows the note
+  - L118 with the switch off, a player's launch never shows it
+  - L119 a bench's window never shows it, the switch on or off
+  - L120 the note and the box are game menus: no clock, no city chrome, Esc to the menu
+- **L127 2. a player's launch opens on the note, which says the five points and fits; a bench's opens on the menu**
+- **L169 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
+- **L202 4. a send through the box to a faked site**
+  - L215 while the site holds its answer, the screen's thread is free
+  - L216 ...and the box says it is sending, Send not to be pressed twice
+  - L218 the answer comes
+  - L219 a 200 that says stored thanks the player
+  - L220 ...and clears the box, words and contact
+  - L221 the site got one post
+  - L223 it is a POST to /api/feedback
+  - L224 Content-Type is application/json
+  - L225 X-Civic-Ledger is 1
+  - L226 no cookie goes with it
+  - L228 the body is exactly four fields: text, contact, version, os
+  - L229 text is what was typed, as typed
+  - L230 contact is what was given, trimmed
+  - L231 version is the game's,
+  - L233 os is the system's name and version,
+  - L234 the post was made on Feedback's own thread, not the screen's (
+  - L241 a
+  - L242 ...and keeps the words, to send again or copy
+  - L249 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
+  - L251 ...and keeps the words
+  - L253 writing again takes the failed send's words away
+  - L256 ...and the words kept send when the site answers
+- **L263 5. the site's other answers: not live, not stored, not JSON, a redirect**
+  - L267 a
+  - L270 a 200 that says not stored is could not send
+  - L272 a 200 that is not JSON is could not send
+  - L278 a redirect is could not send
+  - L279 ...and is not followed: nothing reaches where it points
+  - L282 nothing written is not sent at all
+  - L285 the body holds the text and contact to their limits, whatever is handed it
+- **L301 6. the timeout is the dial**
+  - L303 the connection waits
+  - L306 ...is a POST that follows no redirect
+  - L308 a site that says stored
+  - L311 a site that says stored
+  - L312 ...and each site had its one post
+- **L318 7. no harness reaches the site**
+  - L319 the address is the brief's, over https
+  - L322 the override is package-private: no player, property or file reaches it
+  - L323 every post this run made went to the loopback server
+  - L326 put back, the post goes to the address
+- **L333 8. the exe's runtime can make the post**
+  - L339 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
+  - L341 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
+  - L342 ...and so does the jlink line the source README gives
+  - L343 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
+- **L350 9. in a city: the main menu's Send feedback opens the box in the middle column**
+  - L354 a city is open
+  - L356 the main menu over the city has Send feedback
+  - L357 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
+  - L360 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
+  - L362 it opens the box, in the middle column
+  - L364 the box fits there
+  - L366 Back goes to the main menu
 
 ## LicenceFeesCheck.java - 46 labelled assertions
 
@@ -34086,14 +34086,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1784 19. what the window keeps of a city (NGR1)**
-  - L1810 the fixture: the window, its tabs and their parts are found (
-  - L1836 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1837 ...and every one so named is there to be
-  - L1838 nothing is dialled up, staged or read of the new city
-  - L1839 the caps are the defaults
-  - L1840 the business open is the new city's, of the same trade
-  - L1842 the clock is paused, on the city's first day
+- **L1787 19. what the window keeps of a city (NGR1)**
+  - L1813 the fixture: the window, its tabs and their parts are found (
+  - L1839 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1840 ...and every one so named is there to be
+  - L1841 nothing is dialled up, staged or read of the new city
+  - L1842 the caps are the defaults
+  - L1843 the business open is the new city's, of the same trade
+  - L1845 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
