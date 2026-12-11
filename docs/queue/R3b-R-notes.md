@@ -951,6 +951,20 @@ builder controller. No model or harness law changed during recovery.
 An intervening workspace-routing network failure likewise made no source
 change. The final full KeptCheck result remains owed.
 
+Recovery **a2 passed the complete bank phase in the full named run** on
+the same135 source. The retained `KPB1-completed.log` has 453 printed OK
+rows, including 70 detailed KCP audit rows, with no failure or exception.
+Both early candidates were rejected; native preparation again selected
+m2700→2703. All 18 live closing fields match the replay, and the **new
+`Arrays.equals` assertion explicitly passes**. Equity, weighted book,
+paid capital, write-off, five native Retail subscriptions, remaining
+household means and three-home/world scarcity reproduce the focused
+proof's digits. All eight actual asks total 81,494,180.54494712; the native
+bank-share control funds them, and every original issuer/panel/control law
+passes. The run continues from main UI section 17; this completed bank
+phase is not yet a full-harness verdict. Evidence is under the helper's
+`target/matched/final-lending/runs/R3b-R-final135-Lending-full-a2/`.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
