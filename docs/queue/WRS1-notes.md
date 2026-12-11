@@ -179,12 +179,17 @@ ms CPU a month over the window before:
 | 2,734 / 2,731 | 136,350 (1,562, 87) | 34,155 (1,890, 18) | 6,796 / 13,737 | 342 / 441 |
 | 3,233 / 3,231 | 137,233 (1,557, 88) | 36,788 (3,403, 11) | 6,975 / 13,767 | 373 / 380 |
 | 3,731 / 3,731 | 106,079 (1,362, 78) | 87,722 (4,527, 19) | 7,456 / 13,841 | 384 / 510 |
-| 4,234 | 31,543 (1,890, 17) | | 8,137 | 348 |
-| 4,731 | 66,124 (2,672, 25) | | 8,118 | 309 |
+| 4,234 / 4,231 | 31,543 (1,890, 17) | 193,463 (5,532, 35) | 8,137 / 13,976 | 348 / 781 |
+| 4,731 / 4,731 | 66,124 (2,672, 25) | 316,839 (6,557, 48) | 8,118 / 19,248 | 309 / 1,522 |
 | 5,231 | 96,997 (3,155, 31) | | 8,135 | 355 |
+| 5,731 | 103,107 (3,443, 30) | | 7,844 | 370 |
+| 6,231 | 104,531 (3,543, 30) | | 8,495 | 387 |
+| 6,731 | 93,649 (3,835, 24) | | 7,853 | 426 |
+| 7,231 | 140,080 (4,621, 30) | | 7,477 | 686 |
+| 7,382 | 145,746 (4,568, 32) | | 8,815 | 981 |
 
-From month 1,700 the rows swing between about 30,000 and 140,000 **on both trees**. They do not plateau low
-on either. The batch's peak, 137,233 at 3,233, is 60,933 estate rows and 74,346 default rows, none over the
+From month 1,700 the rows swing **on both trees**: between about 30,000 and 146,000 on the batch to its last
+month, 7,382, and from 34,155 to 316,839 on main by 4,731. They plateau low on neither. The batch's peak, 137,233 at 3,233, is 60,933 estate rows and 74,346 default rows, none over the
 market, 58,208 and 71,528 of them listed five years or more; 130 trade rows. Main's peak, 100,600 at 1,734,
 stood over the market (100,434); its 87,722 at 3,731 stood under it, as the batch's do. So the batch removed
 main's stranded row over the market and left a second shape that main has too: **rows under the market that
@@ -196,6 +201,16 @@ each seller's month of intake (a fraction of a home) enters at the market's poin
 JOIN_STEPS over the last, apart for good. The month does not follow the city: the batch's CPU at about 7,000
 people went from 172 ms (1,646 rows) to 373 (137,233 rows). **Queued: WRS2**, a seller's rows under the market
 meet (the ship file).
+
+Past 3,731 the two part. Main's rows climbed to 193,463 (4,231) and 316,839 (4,731), 57,589 and 48,808 of them
+over the market, its month 781 and then 1,522 ms CPU at 14,000 to 19,000 people; its run went on past these
+notes. The batch's stayed between 31,543 and 145,746 to 7,382, its estate and default rows all under the
+market. Its traders' rows over the market came back late: 45 at 6,731 and 5,646 of 140,080 rows at 7,231, all
+held at their debts, then 3,004 of 145,746 at 7,382, 2,974 held (26,120 trade rows on 214 homes, 22,691 of
+them listed five years or more). That is the floor's cost in this city, about 2% of the rows at the end:
+traders under water, over the market, walking down from their debts. The batch's month rose to 686 and 981 ms
+CPU in those last two windows (7,477 and 8,815 people, wall 1,186 and 1,550 under a dozen builders), more than
+its rows account for beside 3,233's 373 ms; not traced.
 
 LongPlaytest's run (its own founding and seed, its 2,400 months and audits; `monthObserved`, every 100 months):
 
