@@ -3,9 +3,9 @@
 Builder KAN1, Codex (GPT-6.1-Sol), `batch/KAN1`, starting main `98a7b0ab5` (0.9.310).
 Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-GSS1 1–3.
 
-## Current verdict: Household and Services block shipping
+## Current verdict: merged-model verification remains open
 
-The completed main-405 linear control took 6,832.9 seconds and reached the normal five-failure footer, below the unchanged 7,200-second limit. It was not a timeout. All 31 anchor/pulse assertions passed. Household still fails the original channel-64 shade law, and Services / Safety / Overview with open folds loses its reading position by 10 px. Neither has an exemption. The Policy profit-hover fixture's missing-row failure matches the published CKP1/HT1-H3 fixture class; its exact runtime eligibility remains unmeasured. Government and Sectors retain the separately traced residuals. The LN1 merge and the new clipped-word fixture are being checked; no final combined-source acceptance is claimed.
+The completed main-405 linear control took 6,832.9 seconds and reached the normal five-failure footer, below the unchanged 7,200-second limit. It was not a timeout. All 31 anchor/pulse assertions passed. Household failed the original channel-64 shade law, and Services / Safety / Overview with open folds lost its reading position by 10 px. Neither has an exemption. The subsequent guarded linear collector passes the native targeted laws; the Services fixture now invokes its production hold. Their full combined-model acceptance remains open. HL2 shipped a new model during the full LN1-context run; that superseded run was stopped rather than treated as current acceptance. The Policy missing-row fixture and the separately traced Government/Sectors residuals retain their recorded ownership.
 
 ### Earlier comparator evidence
 
@@ -2326,6 +2326,14 @@ Helper 120 confirmed native D3D execution with all 64 assertions passing: 31 ori
 Full default native `./batch-check.sh --here KeptCheck` is running on code `556018b78b9862193abb1e0d5e04697c71fb30e0`, main `27682ff49`, guarded Kept `b189f1d...` and repaired KeptCheck `b8c9d625...`. Its archive target is `target/KAN1-final-kept-20261211-182753-563`. It started at 61.96% committed with the existing absolute memory guards, native Oracle 21.0.4 and C:/ data paths; inherited backend/debug option variables were cleared before the fixed full-run options were set. Driver 37036 and model 33208 were captured with native births; the model started at 18:30:18.448. No other builder JVM or Where lookup will be started alongside it. No full result or Household acceptance is available yet.
 
 The provisional static pick at this code and main is 44 of 320 harnesses, retained in `target/KAN1-provisional-pick-556.txt`; it must be recomputed if code or main changes. Its threading/UI-wide review line remains required. Helper 121 is only preparing refreshed native monthly-picture operations against these pins; it cannot launch, alter root source or publish images while full verification runs.
+
+## HL2 supersedes the in-flight model, 11 December
+
+Helper 122 compared exact main `27682ff494fa0e0576813762caf6a3a3e71a7a0e` with `5696ffc637953b4be2dc7d4c9c59ad892e0330f6` (HL2 and LN2). Its three incoming KeptCheck hunks do not overlap KAN1's 28. Keep the independent Fund Activity lifetime repair and Research lookup alignment alongside every KAN1 word law, picture route and Services production redraw. HL2 also changes settlement, bankruptcy, payroll, save and accounting behavior; BudgetLines adds an expense row. An old-model full check cannot establish the merged city's figures or page geometry. The source comparison index is `../cl-KAN1-anchor119/target/KAN1-main-HL2-122/index.tsv`, SHA256 `85da13c6ee3b86d9b36ee3afd1bb98e6b93080c1a7a23651e61add4b19972183`.
+
+★ Stop superseded full run 47512, then close and archive its wrapper before merging. At 19:06:38 I retained the handle and verified model PID 33208's native birth `134415018184480553` before stopping only that process. The initial ten-second wait expired; a later qualified observation found both model and driver absent. This is a partial cancelled run, with no full or Household verdict. Its compiled source remains `556018b78b9862193abb1e0d5e04697c71fb30e0`; it must not be reported as HL2 evidence. No live application log or image was read. Receipts remain in `target/KAN1-final-kept-20261211-182753-563`.
+
+Helper 121's unrun photo preparation uses the existing production show/keepMenu route for four monthly pairs in one native JVM. It is sealed under `../cl-KAN1-anchor119/target/KAN1-photos121` (index `01b022ac7585e3f844c2762145c09da527a37e185eb3f4cd9454d7beedca427e`). Its source guards deliberately require the old code and must be refreshed and reviewed after the merge. No new pictures or publication are claimed. Both helper tasks ended with no jobs remaining.
 
 ## For the manual
 

@@ -1,6 +1,6 @@
 # KeptScrollReading.java - 107 lines · 10 methods · 0 constants · model
 
-`ham/citybuildersim/KeptScrollReading.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptScrollReading.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The words a player was reading, measured independently of Kept's scroll hold (KAN1).
 > WHY: a pixel-only oracle blesses rows sliding when content above the window changes.
