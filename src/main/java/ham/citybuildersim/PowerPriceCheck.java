@@ -120,6 +120,8 @@ public class PowerPriceCheck {
         double fuelLocal, fuelImported, upkeep, revenue, payroll, bought, income, waterIncome, net, treasury, charges, waterPower;
         /** Before: the kW the households' homes were measured at and the share the grid lights, their bills struck at it; after: what their settlement billed (PW8). */
         double homesKw, homesLit, homesStruck, homesBilled;
+        /** After: what no savings paid of the homes' power bill, which the utility does not book (HouseholdBalance.Unpaid.POWER, HL2). */
+        double homesUnpaid;
         /** The homes' tariff their struck bill was struck at, city money a kWh (the rate case's, PW8). */
         double homesTariff;
         /** After: the coal drawn for the city this month: units from Coal Mining, units from the world, what each cost. */
@@ -243,6 +245,7 @@ public class PowerPriceCheck {
         st.treasury = g.getEconomyManager().getUtilityIncome();
         st.charges = g.getEconomyManager().getSectorElectricityCharges();
         st.homesBilled = g.getHouseholdBalance().getLastPowerBilled();
+        st.homesUnpaid = g.getHouseholdBalance().getUnpaid(HouseholdBalance.Unpaid.POWER);
         double[] d = cityDraw(g, Good.THERMAL_COAL);
         st.localUnits = d[0]; st.importedUnits = d[1]; st.localCost = d[2]; st.importedCost = d[3];
         st.exchange = g.getMarkets().getExchangeRate();
@@ -633,8 +636,12 @@ public class PowerPriceCheck {
                 near(st.income, want, 1e-9) || Math.abs(st.income - want) <= 1e-9 * st.revenue, f(st.income) + " against " + f(want));
         // PW8: the households pay their homes' power to the utility beside the sectors' statements (HomePower).
         check("fixture: the town's households were billed for their homes' power (PW8)", st.homesBilled > 0, f(st.homesBilled));
-        check("the revenue is what the sectors' statements charged for electricity and the households' bills for their homes' (PW8)",
-                near(st.revenue, st.charges + st.homesBilled, 1e-12), f(st.revenue) + " against " + f(st.charges) + " and " + f(st.homesBilled));
+        // HL2 (REV-HL2): ...less what no savings paid of the homes' bills, which the utility takes back as its own share of the bills nobody paid
+        // (Game.routeUnpaid()), as a real utility writes off a bill it was never paid. This town's Houses draw a plant's worth of power between them
+        // (town()), past what many of its families can pay.
+        check("the revenue is what the sectors' statements charged for electricity and what the households paid of their homes' bills, the bills less what no savings paid (PW8, HL2)",
+                near(st.revenue, st.charges + st.homesBilled - st.homesUnpaid, 1e-12),
+                f(st.revenue) + " against " + f(st.charges) + " and " + f(st.homesBilled) + " less " + f(st.homesUnpaid));
         check("the services' net the treasury takes is the electricity income and the water income, to 1e-9",
                 Math.abs(st.net - (st.income + st.waterIncome)) <= 1e-9 * Math.max(Math.abs(st.net), st.revenue), f(st.net));
         UtilitiesHandler u = c.u;
@@ -741,9 +748,10 @@ public class PowerPriceCheck {
             // ...and since PW8 the households' homes, the share the grid lights at the homes' tariff the bill was struck at (RateCase), Real Estate's ratio (the strike's).
             double[] estate = st.held.get(Sectors.REAL_ESTATE);
             served += st.homesKw * st.homesLit * estate[1] * season * hours * st.homesTariff;
+            served -= st.homesUnpaid;   // HL2: what no savings paid of the homes' bills the utility does not book (section 5)
             check("fixture: in " + name + " the households' homes drew power and were billed what was struck (PW8)",
                     st.homesKw > 0 && st.homesBilled > 0 && near(st.homesBilled, st.homesStruck, 1e-9), f(st.homesBilled) + " against " + f(st.homesStruck));
-            check(name + ": the utility's revenue is every billed class's kWh served at its price, so its margin no longer takes the season's kWh, to 1e-9",
+            check(name + ": the utility's revenue is every billed class's kWh served at its price, less what no savings paid of the homes', so its margin no longer takes the season's kWh, to 1e-9",
                     near(st.revenue, served, 1e-9) || Math.abs(st.revenue - served) <= 1e-9 * st.revenue, f(st.revenue) + " against " + f(served));
             System.out.printf("   %s: season %.4f, Retail %s kWh billed %s (the mean-kWh bill %s), the revenue %s%n",
                     name, season, f(retailKwh), f(retailBill), f(meanBill), f(st.revenue));

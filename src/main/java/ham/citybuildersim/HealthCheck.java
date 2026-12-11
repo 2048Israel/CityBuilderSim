@@ -1245,6 +1245,7 @@ public class HealthCheck {
         double[] bedsShortMonths = new double[scales.length];
         double[] clinicsEnd = new double[scales.length];
         double[] cardDraws = new double[scales.length];
+        double[] interestKept = new double[scales.length];   // the cards' unpaid interest kept on their balances (HL2), not a draw
         double[] maxCardRoom = new double[scales.length];
         int[] closedCreditMonths = new int[scales.length];
         // ...and the clinics each month added, struck in the free twin's months and laid again in the others', so the same buildings stand in every twin (the
@@ -1377,12 +1378,20 @@ public class HealthCheck {
                     standing = keepBedsAhead(town, standing, bedsAdded, step++, k == 0);
                     town.simulateMonths(1);
                     boolean closed = true;
+                    double lent = 0;
                     for (Household c : town.getHouseholdBalance().cells()) {
-                        cardDraws[k] += c.borrowed() * c.households();
+                        lent += c.borrowed() * c.households();
                         double cardRoom = c.creditRoom(c.disposable());
                         maxCardRoom[k] = Math.max(maxCardRoom[k], cardRoom);
-                        closed &= c.borrowed() == 0 && cardRoom == 0;
+                        closed &= cardRoom == 0;
                     }
+                    // REV-HL2's dry run: a shut lender still charges interest on the balances it is owed, and what a family could not pay
+                    // of it goes on the balance as arrears (Household.keepOwed(), booked as lent so the bank's interest is booked in full).
+                    // No new credit: the draws are what the cells borrowed past it.
+                    double kept = town.getHouseholdBalance().getCardInterestKept();
+                    interestKept[k] += kept;
+                    cardDraws[k] += lent - kept;
+                    closed &= Math.abs(lent - kept) <= 1e-9 * Math.max(1, kept);
                     if (closed) closedCreditMonths[k]++;
                     if (m == window - 1 && k == 2) {
                         for (Household c : town.getHouseholdBalance().cells()) {
@@ -1444,8 +1453,8 @@ public class HealthCheck {
                     hc.getPricedOutTotal(), hc.getPricedOut(CareType.CHILDCARE),
                     hc.getPricedOut(CareType.GENERAL), hc.getPricedOut(CareType.SENIOR),
                     hungerAtEnd[k] * 100, hungerYear[k] * 100, hungerYearPriced[k] * 100, hungerYearShelf[k] * 100);
-            System.out.printf("  native closed lender: %d/%d months with no card draw or planned card room; total advances %.12g, largest room %.12g%n",
-                    closedCreditMonths[k], window, cardDraws[k], maxCardRoom[k]);
+            System.out.printf("  native closed lender: %d/%d months with no card draw or planned card room; total advances %.12g, largest room %.12g; the unpaid interest kept on the balances %.12g%n",
+                    closedCreditMonths[k], window, cardDraws[k], maxCardRoom[k], interestKept[k]);
         }
         assertTrue("WN3: the bank stays shut through every native month, including the next plan",
                 closedCreditMonths[0] == window && closedCreditMonths[1] == window && closedCreditMonths[2] == window);
