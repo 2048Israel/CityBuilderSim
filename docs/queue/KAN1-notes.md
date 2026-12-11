@@ -2142,6 +2142,38 @@ at 11:16:50. No admission hold is claimed, and there are no signal, source,
 layout or test actions. The batch remains active. Helper 100's evidence
 index is copied to `target/KAN1-launch100-evidence/evidence-index.tsv`,
 SHA-256 `e1cb3d67272bbc10f12aa004942304774577f4c1b8101823556b5f1ddc4c6f5b`.
+## Closed b7 photographs audited and seen
+
+Helper 101 reads the closed capture receipts and all 24 corresponding PNG
+files once. All eight b7 AFTER files are byte-identical to the original 950
+AFTER and old-Kept BEFORE files. Every CRC, IDAT and exact IEND validates;
+all four within-arm month-turn pairs differ, as their financial figures
+update. Spending is 1456×587, content 563/viewport 443 (120 overflow);
+Lending is 1456×900, content 2288/viewport 655 (1633 overflow). The four
+original `lost(1.5)` results are null. These are quiet illustrations, not
+caused-red or raster-cause proof, and no new assertion has been added.
+
+The direct compiler/model native handles report exit 0, immediate admission
+49.7636%/47.5127%. Oracle 21.0.4 and Windows JavaFX 21 jars are recorded,
+with no backend override; the selected Prism pipeline/adapter is not logged.
+Historical 3556 class-entry hashes and classpath guards agree; no active
+class reads occur during this audit. The 950→b7 tracked program delta
+contains only FrameCheck, KeptCheck, FrameBench and Kept. Remaining model,
+resources, build and runner blobs match; ignored data/dependencies/classes
+and physical runtime bytes are outside that static equality claim.
+
+Root views all eight actual b7 PNGs. Spending's debt/services cards retain
+their visible positions across months 20→21; foot links remain readable
+across 21→22. Lending's cards, sold-loan section, pricing rows and foot
+details likewise remain in place across 22→23/23→24 while figures change.
+The middle naturally clips the row crossing the viewport boundary; the
+foot's last details remain clear. No image is edited or published. Current
+3f050 acceptance and the matching native recapture remain pending.
+
+Evidence: `target/KAN1-photos-audit101-evidence/index.tsv`, SHA-256
+`e1970679bc0ca9d27e00f868d74df17098a28f65a433fbfeeace85603c2e488e`,
+with full eight-image SHA-256 results in `eight-image-results.tsv`.
+The BEFORE compiled-overlay limitation remains unchanged.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
