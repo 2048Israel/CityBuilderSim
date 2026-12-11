@@ -45357,110 +45357,110 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      it plays gives way to the next, and when none can play the music stops with a line.
 > ...
 
-- **L101 1. every effect is in the build, short, quiet and the generator's own**
-  - L102 the generator makes exactly the window's effects, by the same names
-  - L125 the generator is the same twice running (no clock, no unseeded noise)
-- **L164 2. every sound is listed with its licence, and credited**
-  - L168 the list has one row a file, no file twice (
-  - L177 every file under audio/ has its row, and every row its file
-  - L183 every row's file is in the build at the place its row names
-  - L184 every row says its title, who made it, its licence and where it came from
-  - L189 the effect rows are the window's effects, every one
-  - L190 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
-  - L199 docs/notes/audio.md names every file with its licence on its line
-  - L202 the Credits page has \"The sounds\", from the list
-  - L206 ...naming every sound by its title, and whose it is
-  - L215 a row without its six columns is refused, never read as a sound without a licence
-- **L221 3. the volumes are kept, and make the gain**
-  - L223 a new player's sound is on, at the defaults: volume
-  - L227 the music sits below the effects by default, the volume above both
-  - L233 a volume is kept to 0-100
-  - L237 a folder with no prefs reads the defaults
-  - L242 the mute and the three volumes are written and read back (scratch)
-  - L248 a prefs file written before SND1 reads the defaults for the sound
-  - L251 muted, every gain is 0
-  - L252 at 100 and 100 the gain is 1, the file as made
-  - L253 the gain is the volumes' product squared: 50 and 100 give a quarter
-  - L257 ...rising with every step of the slider, 0 at 0
-  - L258 ...and never above 1, whatever a file says
-  - L262 a Sound takes the prefs' gains at once: muted, both 0
-  - L265 ...unmuted, the gains the formula gives
-- **L271 4. a missing or unplayable file is silence and a line**
-  - L277 a file missing from the build is not played, and says so:
-  - L282 ...and is not tried again, nor said twice
-  - L285 a file the speaker cannot play is silent and says so, never thrown:
-  - L288 ...and the other effects still play
-  - L294 music with one track missing and one unopenable plays the one that can:
-  - L297 ...that one ended, it plays again, the only one left
-  - L299 ...and failing while it plays, the music stops with a line:
-  - L303 ...and nothing more is asked of the speaker
-  - L309 a track that fails while it plays gives way to another (
-  - L312 the music starts once, however often it is asked
-  - L315 a build without music asks the speaker for nothing, and says nothing
-- **L321 5. the shuffle: every track once a round, never one twice running**
-  - L339 over
-  - L340 ...and no track ever plays twice running, a round's end to the next's start included
-  - L341 ...and the order is shuffled:
-  - L349 two tracks alternate, ten plays running
-- **L355 6. the gaps: a burst is one sound**
-  - L367 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
-  - L373 different effects at the same moment each play: a gap is its own effect's
-  - L379 muted, no effect asks the speaker for anything
-  - L384 ...nor at an effects volume of 0
-  - L388 an effect plays at the effects' gain
-- **L394 7. never on the caller's thread**
-  - L400 the sound thread has done it
-  - L402 the speaker is asked on the sound thread, not the caller's (
-  - L407 the volumes moved, the playing track's gain is set there too
-  - L414 fixture: the speaker is busy, an effect held on the sound thread
-  - L423 ...and once it is free
-  - L425 ...the one held and the
-  - L431 closed, the speaker is let go on the sound thread
-- **L437 8. the month: a red alert stings, a milestone chimes**
-  - L441 a city's first month only listens: its red and its milestone are not news
-  - L444 a red that was red last month is quiet
-  - L446 an alert new to red stings
-  - L449 a month heard is heard once, however often the window redraws in it
-  - L452 red again
-  - L455 red again after
-  - L458 a new milestone chimes, over a sting in the same month
-  - L461 ...and once: the same milestone next month is quiet
-  - L465 another city's first month only listens, whatever the last one heard
-  - L471 muted, the news is heard and nothing is played
-- **L477 9. silent by default**
-  - L478 a window made in this JVM, a harness's, is silent
-  - L480 a player's game, nothing set, may sound
-  - L481 ...nothing that is not a player's game may
-  - L484 ...a player's game on Monocle's headless glass (the gate box) is silent
-  - L487 ...and with -Dcbs.sound=off, as a smoke run may start it
-  - L490 -Dcbs.sound=
-  - L493 ...and its window plays the click unpressed and says so in the log:
-  - L498 ...or, the natives failing, says why:
-  - L506 only CityBuilderSim.main, a player's launch, marks a game as a player's
-  - L509 ...inside its main()
-- **L514 9. (at the end) no sound thread ran**
-  - L516 after every bench and window here, no thread called
-- **L536 10. the window's hooks, heard**
-  - L537 the window a harness makes has a silent Sound of its own
-  - L542 a primary press on a button (
-  - L546 a secondary press, and a press where nothing can be pressed, are quiet
-  - L562 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
-  - L571 a run of
-  - L577 short of cash, the run opens the funding page and places nothing, so nothing is heard
-  - L580 the bond pressed for the run: the click, the bond sold, then the run placed
-  - L588 the clock's month is heard as it lands (month
-  - L590 ...and heard once
-  - L616 Borrow pressed on Finances: the bond is sold, and heard
-- **L624 11. Settings: the mute and the volumes**
-  - L633 Settings has the sound's block: its head, its switch on
-  - L634 ...the three volumes by name
-  - L635 ...each at the kept value
-  - L636 ...and, the build having no music, the Music volume says it comes later
-  - L639 the city's folder is the fixture's scratch, never a player's (
-  - L645 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
-  - L650 the switch turned off: the mute kept on disk, the gains 0
-  - L652 ...and the page drawn again says OFF
-  - L654 turned on again, kept so
+- **L102 1. every effect is in the build, short, quiet and the generator's own**
+  - L103 the generator makes exactly the window's effects, by the same names
+  - L126 the generator is the same twice running (no clock, no unseeded noise)
+- **L165 2. every sound is listed with its licence, and credited**
+  - L169 the list has one row a file, no file twice (
+  - L178 every file under audio/ has its row, and every row its file
+  - L184 every row's file is in the build at the place its row names
+  - L185 every row says its title, who made it, its licence and where it came from
+  - L190 the effect rows are the window's effects, every one
+  - L191 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
+  - L200 docs/notes/audio.md names every file with its licence on its line
+  - L203 the Credits page has \"The sounds\", from the list
+  - L207 ...naming every sound by its title, and whose it is
+  - L216 a row without its six columns is refused, never read as a sound without a licence
+- **L222 3. the volumes are kept, and make the gain**
+  - L224 a new player's sound is on, at the defaults: volume
+  - L228 the music sits below the effects by default, the volume above both
+  - L234 a volume is kept to 0-100
+  - L238 a folder with no prefs reads the defaults
+  - L243 the mute and the three volumes are written and read back (scratch)
+  - L249 a prefs file written before SND1 reads the defaults for the sound
+  - L252 muted, every gain is 0
+  - L253 at 100 and 100 the gain is 1, the file as made
+  - L254 the gain is the volumes' product squared: 50 and 100 give a quarter
+  - L258 ...rising with every step of the slider, 0 at 0
+  - L259 ...and never above 1, whatever a file says
+  - L263 a Sound takes the prefs' gains at once: muted, both 0
+  - L266 ...unmuted, the gains the formula gives
+- **L272 4. a missing or unplayable file is silence and a line**
+  - L278 a file missing from the build is not played, and says so:
+  - L283 ...and is not tried again, nor said twice
+  - L286 a file the speaker cannot play is silent and says so, never thrown:
+  - L289 ...and the other effects still play
+  - L295 music with one track missing and one unopenable plays the one that can:
+  - L298 ...that one ended, it plays again, the only one left
+  - L300 ...and failing while it plays, the music stops with a line:
+  - L304 ...and nothing more is asked of the speaker
+  - L310 a track that fails while it plays gives way to another (
+  - L313 the music starts once, however often it is asked
+  - L316 a build without music asks the speaker for nothing, and says nothing
+- **L322 5. the shuffle: every track once a round, never one twice running**
+  - L340 over
+  - L341 ...and no track ever plays twice running, a round's end to the next's start included
+  - L342 ...and the order is shuffled:
+  - L350 two tracks alternate, ten plays running
+- **L356 6. the gaps: a burst is one sound**
+  - L368 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
+  - L374 different effects at the same moment each play: a gap is its own effect's
+  - L380 muted, no effect asks the speaker for anything
+  - L385 ...nor at an effects volume of 0
+  - L389 an effect plays at the effects' gain
+- **L395 7. never on the caller's thread**
+  - L401 the sound thread has done it
+  - L403 the speaker is asked on the sound thread, not the caller's (
+  - L408 the volumes moved, the playing track's gain is set there too
+  - L415 fixture: the speaker is busy, an effect held on the sound thread
+  - L424 ...and once it is free
+  - L426 ...the one held and the
+  - L432 closed, the speaker is let go on the sound thread
+- **L438 8. the month: a red alert stings, a milestone chimes**
+  - L442 a city's first month only listens: its red and its milestone are not news
+  - L445 a red that was red last month is quiet
+  - L447 an alert new to red stings
+  - L450 a month heard is heard once, however often the window redraws in it
+  - L453 red again
+  - L456 red again after
+  - L459 a new milestone chimes, over a sting in the same month
+  - L462 ...and once: the same milestone next month is quiet
+  - L466 another city's first month only listens, whatever the last one heard
+  - L472 muted, the news is heard and nothing is played
+- **L478 9. silent by default**
+  - L479 a window made in this JVM, a harness's, is silent
+  - L481 a player's game, nothing set, may sound
+  - L482 ...nothing that is not a player's game may
+  - L485 ...a player's game on Monocle's headless glass (the gate box) is silent
+  - L488 ...and with -Dcbs.sound=off, as a smoke run may start it
+  - L491 -Dcbs.sound=
+  - L494 ...and its window plays the click unpressed and says so in the log:
+  - L499 ...or, the natives failing, says why:
+  - L507 only CityBuilderSim.main, a player's launch, marks a game as a player's
+  - L510 ...inside its main()
+- **L515 9. (at the end) no sound thread ran**
+  - L517 after every bench and window here, no thread called
+- **L537 10. the window's hooks, heard**
+  - L538 the window a harness makes has a silent Sound of its own
+  - L543 a primary press on a button (
+  - L547 a secondary press, and a press where nothing can be pressed, are quiet
+  - L563 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
+  - L572 a run of
+  - L578 short of cash, the run opens the funding page and places nothing, so nothing is heard
+  - L581 the bond pressed for the run: the click, the bond sold, then the run placed
+  - L589 the clock's month is heard as it lands (month
+  - L591 ...and heard once
+  - L617 Borrow pressed on Finances: the bond is sold, and heard
+- **L625 11. Settings: the mute and the volumes**
+  - L634 Settings has the sound's block: its head, its switch on
+  - L635 ...the three volumes by name
+  - L636 ...each at the kept value
+  - L637 ...and, the build having no music, the Music volume says it comes later
+  - L640 the city's folder is the fixture's scratch, never a player's (
+  - L646 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
+  - L651 the switch turned off: the mute kept on disk, the gains 0
+  - L653 ...and the page drawn again says OFF
+  - L655 turned on again, kept so
 
 ## StaffingDrawCheck.java - 148 labelled assertions
 
