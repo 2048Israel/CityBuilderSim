@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**321 harness files, 40,122 labelled assertions.** AllChecks runs 321 of them.
+**321 harness files, 40,123 labelled assertions.** AllChecks runs 321 of them.
 
 ## Which harnesses read which class
 
@@ -363,7 +363,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PopulationCohorts](map/PopulationCohorts.md) | ArrivalMixCheck, AshbourneCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, DialysisCheck, DrawnEdgeCheck, EducationCheck, EssentialWorksCheck, FoundingSchoolsCheck, HealthCheck, HomeMarketCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SicknessCheck, StaffingDrawCheck, WorksFinanceCheck |
 | [PopulationManager](map/PopulationManager.md) | AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BusinessServicesCheck, ChildcareCheck, ConstructionControlCheck, CrimeCheck, EducationCheck, EssentialWorksCheck, ForeignCrewsCheck, HealthCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, NewGameCheck, NewUnitCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, PromisesFlowCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, YearBookCheck, ZoningCheck |
 | [PortDivision](map/PortDivision.md) | ChainPictureCheck, FreightViewCheck, LandlordPortCheck, LongPlaytest, PanelPagesCheck, PlantFreightCheck, PolicyPreviewCheck, SectorPictureCheck |
-| [Ports](map/Ports.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, CopperMiningCheck, ForestryCheck, FreightViewCheck, GatewayCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PanelPagesCheck, PartnerCallsCheck, PolicyPreviewCheck, PortCheck, PublicLicenceCheck, QuarryingCheck, QuayCraneCheck, RailCheck, ReadPathCheck, RefineryCheck, ResearchCheck, SaveFileCheck, SectorsViewCheck, TradeBandCheck, WoodProductsCheck |
+| [Ports](map/Ports.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, CopperMiningCheck, ForestryCheck, FreightViewCheck, GatewayCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PanelPagesCheck, PartnerCallsCheck, PolicyPreviewCheck, PortCheck, PublicLicenceCheck, QuarryingCheck, QuayCraneCheck, RailCheck, ReadPathCheck, RefineryCheck, ResearchCheck, SaveFileCheck, SectorsViewCheck, TradeBandCheck, WoodProductsCheck |
 | [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, ElectrolyserCheck, EssentialWorksCheck, HomeMarketCheck, HomePowerCheck, HousingCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
 | [PowerDraw](map/PowerDraw.md) | CopperRefiningCheck, MaterialsCheck, PowerDrawCheck, PowerFloorCheck, PowerWiresCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PanelPagesCheck, PowerViewCheck, ReadPathCheck |
@@ -1514,7 +1514,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1923 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
   - L1928 ...and its headlines say automatic building came up short at its cap, and how many times it sold
 
-## AutoBuildCheck.java - 80 labelled assertions
+## AutoBuildCheck.java - 81 labelled assertions
 
 > Automatic building (0.7.73, batch N4): AutoBuilder's month held to its
 > rules, in a city it builds for decades and in fixtures that cause each of
@@ -1530,97 +1530,98 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > 
 > ...
 
-- **L177 10. the 1900 city: automatic building answers missing power**
-  - L187 fixture: 1900 power demand is above its founding supply
-  - L191 the 1900 power shortage orders a known works
-  - L193 the works is essential under the model's rule
-- **L205 11. the pass reads the labour figures held, the bare ones to the bit, after its own builds too (AP5)**
-  - L215 fixture: 1900 power demand is above its founding supply, so the pass has a works to order
-  - L216 fixture: no scope is open to begin with
-  - L238 the pass ordered a building, so the posts it holds were moved by its own order
-  - L239 the pass read labour figures held, and every one was compared with the bare figure
-  - L240 ...and not one of them differed from it, to the bit, after the pass's own orders too
-  - L241 the posts were built afresh after an order in the pass, not held over it
-  - L242 ...and held reads outnumber the fills and builds they were read from, so the hold is worth having
-  - L243 the pass's own scope was the harness's, one deeper, and nothing is held once both are closed
-- **L250 9. essential works and their land from cash over the debt limit (AW1)**
-  - L278 cash above the debt limit orders both power and streets through the normal builder
-  - L280 the orders buy the ground they need from cash and issue no debt
-- **L288 1. the settings**
-  - L292 a new city has it off
-  - L293 ...its spare margin at DEFAULT_SLACK, 15%, its debt limit at DEFAULT_DEBT_LIMIT, 240% of a year's GDP
-  - L304 the margin's slider keeps to its ends, 0 and SLACK_MOST, and to whole per cents
-  - L310 ...the debt limit's to 0 and DEBT_LIMIT_MOST, six years of GDP - past 300%, as Jerus asked - and DEBT_STEP's
-  - L319 switching it, moving a slider and Build from cash anyway are decisions, in the construction kind
-  - L325 off,
-  - L332 a save from before it (no state) loads with it off, at its defaults, with nothing done
-  - L341 one from 0.7.73 to 0.7.80 keeps its switch and margin, and reads the default limit and the toggle off:
-- **L362 2. the advice's card**
-  - L392 fixture: the town is short of something the advice has a card for, at the advice's own margin (SLACK)
-  - L394 fixture: ...a building the payback does not hold (0.7.104: an essential service, or one the treasury does
-  - L404 the pass's first order is the card
-- **L430 3. a city on it for decades**
-  - L541 it ran a pass every month
-  - L546 after every pass every service it keeps is at the margin's target, has works under way, or the
-  - L548 ...and every reason it gave was true: no ground for one, a bond for one past the limit, one that would not
-  - L557 it builds nothing outside its remit (
-  - L567 ...and bare ground only: no field bought for its ore (
-  - L575 ...nor spends the cash under a month's tax, the reserve (
-  - L576 essential works in the remit never acquire a payback veto
-- **L862 4. a saved city plays on as the one it was saved from**
-  - L876 fixture: the decades' city, auto-build on, saved
-  - L886 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
-  - L891 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
-  - L893 ...the debt it reads the limit against (0.7.81)
-  - L894 ...and the year of GDP it sets the debt against
-  - L906 fixture: the saved city turned people away from general care for its fee
-  - L947 fixture: ...and it placed orders in those months (
-  - L962 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
-  - L991 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
-- **L1030 5. what holds it back, caused**
-  - L1047 fixture: the town short of road, its cash at a month's tax
-  - L1049 a debt limit of 0%: it holds and borrows nothing
-  - L1103 a first police station is a service it keeps where there is none, however far past the need one goes
-  - L1137 the first warranted school is essential and ordered without a payback veto
-  - L1142 the inbox does not invent a payback refusal for the essential school
-  - L1156 the twin with fiscal room also orders its first school without weighing a payback
-  - L1172 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
-- **L1193 6. essential cards carry no payback veto, including after a save**
-  - L1202 fixture: the missing elementary school has a category card before the essential order is placed
-  - L1206 the deficit town orders its warranted school without weighing payback
-  - L1210 the card carries no payback hold after the essential order
-  - L1211 no payback appraisal was retained for the essential card
-  - L1214 the inbox also carries no invented payback refusal
-  - L1219 saved and loaded mid-month, the essential card still has no payback hold
-  - L1222 switched off, it holds nothing back, and the card carries no line
-  - L1226 fiscal room does not reintroduce a payback veto on work already ordered
-- **L1369 7. a young city refused for a small sum keeps building (FW4)**
-  - L1437 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
-  - L1560 fixture: the elementary demand warrants a first school and stays below half its places
-  - L1671 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
-  - L1695 ...and its log says the first was more than the money would pay for
-  - L1731 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
-  - L1736 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
-  - L1769 fixture: the town short of a service, with no ground free
-  - L1784 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
-  - L1790 ...its log's order carries the ground: its square feet, price and places
-  - L1798 fixture: the zero-limit town owes central-bank advances
-  - L1814 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
-  - L1815 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
-  - L1838 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
-  - L1872 over the limit it buys no ground and places nothing, and borrows nothing
-  - L1912 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
-  - L1914 it buys none of them - no field for its ore - and holds the order for want of ground
-  - L1917 ...and the inbox says so, naming the land office
-  - L1920 ...settled the month it is switched off
-  - L1996 fixture: the funding-page bond actually puts the town over its debt limit
-  - L2020 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
-  - L2078 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
-  - L2103 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
-  - L2108 ...and the inbox says the city is over the limit, and names Build from cash anyway
-  - L2139 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
-- **L2156 8. care of every kind is essential, on a deficit (CC1-S)**
-  - L2197 a school is essential too: the same deficit does not hold it for payback
+- **L178 10. the 1900 city: automatic building answers missing power**
+  - L188 fixture: 1900 power demand is above its founding supply
+  - L192 the 1900 power shortage orders a known works
+  - L194 the works is essential under the model's rule
+- **L206 11. the pass reads the labour figures held, the bare ones to the bit, after its own builds too (AP5)**
+  - L216 fixture: 1900 power demand is above its founding supply, so the pass has a works to order
+  - L217 fixture: no scope is open to begin with
+  - L239 the pass ordered a building, so the posts it holds were moved by its own order
+  - L240 the pass read labour figures held, and every one was compared with the bare figure
+  - L241 ...and not one of them differed from it, to the bit, after the pass's own orders too
+  - L242 the posts were built afresh after an order in the pass, not held over it
+  - L243 ...and held reads outnumber the fills and builds they were read from, so the hold is worth having
+  - L244 the pass's own scope was the harness's, one deeper, and nothing is held once both are closed
+- **L251 9. essential works and their land from cash over the debt limit (AW1)**
+  - L279 cash above the debt limit orders both power and streets through the normal builder
+  - L281 the orders buy the ground they need from cash and issue no debt
+- **L289 1. the settings**
+  - L293 a new city has it off
+  - L294 ...its spare margin at DEFAULT_SLACK, 15%, its debt limit at DEFAULT_DEBT_LIMIT, 240% of a year's GDP
+  - L305 the margin's slider keeps to its ends, 0 and SLACK_MOST, and to whole per cents
+  - L311 ...the debt limit's to 0 and DEBT_LIMIT_MOST, six years of GDP - past 300%, as Jerus asked - and DEBT_STEP's
+  - L320 switching it, moving a slider and Build from cash anyway are decisions, in the construction kind
+  - L326 off,
+  - L333 a save from before it (no state) loads with it off, at its defaults, with nothing done
+  - L342 one from 0.7.73 to 0.7.80 keeps its switch and margin, and reads the default limit and the toggle off:
+- **L363 2. the advice's card**
+  - L393 fixture: the town is short of something the advice has a card for, at the advice's own margin (SLACK)
+  - L395 fixture: ...a building the payback does not hold (0.7.104: an essential service, or one the treasury does
+  - L405 the pass's first order is the card
+- **L431 3. a city on it for decades**
+  - L549 it ran a pass every month
+  - L554 after every pass every service it keeps is at the margin's target, has works under way, or the
+  - L556 ...and every reason it gave was true: no ground for one, a bond for one past the limit, one that would not
+  - L565 it builds nothing it may not order: its remit, or a sea terminal its own port measure ordered (
+  - L567 ...and with no port measure's order, before its first pass, none of the
+  - L579 ...and bare ground only: no field bought for its ore (
+  - L587 ...nor spends the cash under a month's tax, the reserve (
+  - L588 essential works in the remit never acquire a payback veto
+- **L890 4. a saved city plays on as the one it was saved from**
+  - L904 fixture: the decades' city, auto-build on, saved
+  - L914 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
+  - L919 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
+  - L921 ...the debt it reads the limit against (0.7.81)
+  - L922 ...and the year of GDP it sets the debt against
+  - L934 fixture: the saved city turned people away from general care for its fee
+  - L975 fixture: ...and it placed orders in those months (
+  - L990 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
+  - L1019 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
+- **L1058 5. what holds it back, caused**
+  - L1075 fixture: the town short of road, its cash at a month's tax
+  - L1077 a debt limit of 0%: it holds and borrows nothing
+  - L1131 a first police station is a service it keeps where there is none, however far past the need one goes
+  - L1165 the first warranted school is essential and ordered without a payback veto
+  - L1170 the inbox does not invent a payback refusal for the essential school
+  - L1184 the twin with fiscal room also orders its first school without weighing a payback
+  - L1200 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
+- **L1221 6. essential cards carry no payback veto, including after a save**
+  - L1230 fixture: the missing elementary school has a category card before the essential order is placed
+  - L1234 the deficit town orders its warranted school without weighing payback
+  - L1238 the card carries no payback hold after the essential order
+  - L1239 no payback appraisal was retained for the essential card
+  - L1242 the inbox also carries no invented payback refusal
+  - L1247 saved and loaded mid-month, the essential card still has no payback hold
+  - L1250 switched off, it holds nothing back, and the card carries no line
+  - L1254 fiscal room does not reintroduce a payback veto on work already ordered
+- **L1397 7. a young city refused for a small sum keeps building (FW4)**
+  - L1465 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
+  - L1588 fixture: the elementary demand warrants a first school and stays below half its places
+  - L1699 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
+  - L1723 ...and its log says the first was more than the money would pay for
+  - L1759 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
+  - L1764 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
+  - L1797 fixture: the town short of a service, with no ground free
+  - L1812 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
+  - L1818 ...its log's order carries the ground: its square feet, price and places
+  - L1826 fixture: the zero-limit town owes central-bank advances
+  - L1842 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
+  - L1843 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
+  - L1866 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
+  - L1900 over the limit it buys no ground and places nothing, and borrows nothing
+  - L1940 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
+  - L1942 it buys none of them - no field for its ore - and holds the order for want of ground
+  - L1945 ...and the inbox says so, naming the land office
+  - L1948 ...settled the month it is switched off
+  - L2024 fixture: the funding-page bond actually puts the town over its debt limit
+  - L2048 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
+  - L2106 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
+  - L2131 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
+  - L2136 ...and the inbox says the city is over the limit, and names Build from cash anyway
+  - L2167 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
+- **L2184 8. care of every kind is essential, on a deficit (CC1-S)**
+  - L2225 a school is essential too: the same deficit does not hold it for payback
 
 ## BankCheck.java - 624 labelled assertions
 

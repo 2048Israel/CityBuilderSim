@@ -282,6 +282,22 @@ passed (all checks, exit 0).
   (22 months against 19). The people, by `tools/ensemble/README.md`'s "Reading a lag": AUTO2's final
   median 0.96 of the baseline's (4.76 million against 4.95), ZERO_SLACK 0.87, SHOCK 0.84, HIGH 0.97,
   ZERO_HOT 0.99, T1 at month 771 against 757; all within 1.5x, which says nothing.
+- **The dry run's one new red, AutoBuildCheck 3** (box, 85e390d32, `cbs-gate-WRS1-m4RL0WbR`, 12-11 16:14): "it
+  builds nothing outside its remit (1 ...)" and "it buys ground only for its own held orders (1 of 32 not)".
+  Traced on the laptop by the harness's own `decades()` with prints (`target/wrs1/ab/`, `auto-*.txt`), the batch
+  against this tree with main's HomeMarket; both match the box to the digit (18,342 people and 77 orders; main
+  13,512 and 60). Both lines are one order: month 497, at 19,675 people, the General cargo berths measure ordered
+  one General Cargo Terminal on its payback, short of 476,013 sq ft, and bought 1,240,002. General cargo was
+  108,787 t a month, 0.653 of the terminal's 166,667 against the 0.60 it needs (`Ports.WORTH_A_BERTH`); it
+  jumped from month 495, when a Pulp Mill and a Fabrication Works opened. Main's city peaks at 0.176 and never
+  orders one. The trees' first 11 orders are the same and they part by month 135. So it is the path, not the
+  change: HomeMarket reads no port. The fault is main's harness's: the pass orders by `orderable()` since FR3
+  (a terminal on its payback), FR4 named the terminals out of `inRemit()`, and the two checks still read
+  `inRemit()`. Mended here, by the rule the pass keeps: `mayBuild()` takes a remit building, or a terminal that a
+  step of the same pass ordered for the port measure it serves; a new line asserts that before the first pass
+  none of the 5 terminals, nor anything else outside the remit, passes. `./batch-check.sh --here AutoBuildCheck
+  StaleCheck`: exit 0. Not touched: `inRemit()` in the harness's truth test of a hold and in `theWalk()`,
+  so a port's hold is taken as true unread (neither is red).
 
 ## 5. The calls
 
@@ -301,8 +317,8 @@ passed (all checks, exit 0).
 ## 6. Left
 
 - WRS2 (queued in the ship file): a seller's rows under the market meet (section 3 (5), "Past 1,229").
-- The dry run (the pick is ALL). Main is merged at 0.9.314 (LN1), without HL2: once HL2 has shipped, main is
-  merged again, HomePowerCheck rerun there and its row kept only if 11 (i) is still red.
+- HL2 ships first (the orchestrator, 12-11 16:23). Then main merged, HomePowerCheck rerun there and its row
+  kept only if 11 (i) is still red, the 80 run again on that tree, and the dry run again (the pick is ALL).
 - Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
   `ab-main.txt` and `ab-final.txt`, with the floor `ab4-main.txt` and `ab4-floor.txt`, the 1,229 city's rows
   `rows-floor.txt`, past 1,229 `lk-*.txt` and `lpt-*.txt` (probe `long/`), the House probe `hp-*.txt`).
