@@ -502,7 +502,7 @@ else
             say "cost: $COST"
             case $CRC in   # REV-SSP1: any exit but 0 stops the gate
                 0) ;;
-                5) die "the month's cost is over main's past the margin and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
+                5) die "the month's cost is over main's past the margin, the batch changes the model (the line names a file) and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
                 *) die "the gate's cost is not recorded (tools/cost.sh exit $CRC): a gate without its figures does not publish" ;;
             esac
             [ ! -f docs/notes/cost.tsv ] || git add -- docs/notes/cost.tsv
