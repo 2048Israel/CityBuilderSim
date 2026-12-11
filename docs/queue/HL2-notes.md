@@ -68,11 +68,14 @@ cannot pay.
     billed;
   - **the card's interest** stays owed (REV-HL2 r2): what a cell could not fund of it goes on the
     card's balance (`Household.keepOwed()`), lent with the month's borrowing, and the bank books the
-    interest in full, as a card issuer adds unpaid interest to the balance. It is no sale nobody paid;
+    interest in full, as a card issuer adds unpaid interest to the balance. It is no sale nobody paid.
+    It is late on the balance too (REV-HL2 r3): a payment missed at the ceiling is arrears, which
+    `chargeOff()` ends or cures as any late balance;
   - **the student instalment** goes back on the loan as arrears (`keepOwed()`): the treasury books the
     instalments paid and writes nothing off, as main did. The student loan's interest a cell could not
     fund is given up, the treasury booking what was paid (nought at the default rate; not REV-HL2's
-    ask, and named here);
+    ask, and named here). Owed, not gone without, the card's interest and the instalment kept come off
+    the cell's unfunded (REV-HL2 r3), so `isCutOff()` and the eviction read what it went without;
   - **the power** to the utility, which books the paid bill (`getLastPowerPaid()`, the billed less the
     unpaid, saved in `DataSave.householdPowerUnpaid`).
 
@@ -89,10 +92,12 @@ cannot pay.
   the cent: the city's part of the row fees row by row, the budget's line, the bank's card interest
   in full and the cards lent the unpaid part, the treasury's instalments paid and none written off.
 
-  HO1's `payOwnerBills()` (main's) takes an owner cell's hole for its home bills before the shopping,
-  the opposite order. It books those bills as arrears on the homes, no seller's write-off, so the
-  routing is not touched; on the shopping-first reading an owner who could pay its mortgage did, and
-  the order is named here for HO1's owner, not mended in this batch.
+  The owners too (REV-HL2 r3). HO1's `payOwnerBills()` took an owner cell's hole for its home bills
+  before the shopping, the opposite order: an owner whose income covered its mortgage was booked in
+  arrears for a hole that was groceries, its homes behind ramping toward default, and Retail kept
+  sales the family went without. It now takes the owners' share of the hole past the shopping only
+  (`max(0, unfunded - shopping)`), the mortgage the first of the priority debts once the food is cut;
+  what it books is arrears on the homes, no seller's write-off, so the routing is not touched.
 - ★2 **A household whose savings cover its debt repays it and is not discharged.** Taken as
   recommended (`Household.chargeOff`): a share whose savings cover the share's debt repays it in full
   and is neither bankrupt, shut out nor leaving; only one that cannot is discharged, its savings to the
@@ -232,7 +237,9 @@ worktree (not committed).
     opens at m363. A fixture that waited for crews to spare (52 points at m369) did not hold: a
     Boutique ordered the next month shared m370's 55 points by weight and the House opened at m371.
     No House was removed on either tree. Filed in BTL1's brief, SW5's area (the quote and the opening
-    must agree); the fixture is unchanged.
+    must agree); the fixture is unchanged. On the final model (REV-HL2 r3) the premise passes on the
+    box (month 363 of 363, Houses 725 to 726), so its known-reds row is dropped: by the same test as
+    a restatement, kept only while red on the mended flow. The quote's fault stands in BTL1's brief.
   - **ScaleCheck**'s known red queued to HL2 ("...savings: the copy is K times the city's within
     0.0160") is green on HL2: worst 1.58e-3. Its cause was income and rent handed to cells too small to
     settle, then bankruptcies at K = 10,000 and none at K = 10; on HL2 the copies agree (not traced further).
