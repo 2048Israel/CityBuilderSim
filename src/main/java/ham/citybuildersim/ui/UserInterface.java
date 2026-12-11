@@ -5192,6 +5192,7 @@ public class UserInterface extends Application {
         refreshConstructionTab(inCity, open);
         // ...and the frame for the screen on show (UX2): the sheet as the panel, wide, or away, the map under it, the alert row over it.
         frame.place();
+        hearTheMonth();     // (SND1) the month's news from the alert row just laid: once a month, nothing read in a silent window
     }
 
     /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
@@ -6670,10 +6671,7 @@ public class UserInterface extends Application {
                     game.toggleNextMonth();
                     return stopIfSomethingHappened();
                 });
-                if (landed > 0) {
-                    redrawPending = true;
-                    hearTheMonth();     // (SND1) a warning new to the city, or a milestone: nothing read in a silent window
-                }
+                if (landed > 0) redrawPending = true;
                 if (!pressHeld && redrawPending && (released || pace.redrawDue())) {
                     redrawPending = false;
                     drawPaced();
@@ -6688,14 +6686,18 @@ public class UserInterface extends Application {
     }
 
     /**
-     * A month the clock landed, told to the sound (SND1): an alert red that was not, or a milestone, the People page's own
-     * (PeopleScreen.milestone()). The readings are taken only in a player's window; a silent one reads nothing.
+     * The month on show, told to the sound (SND1) as the frame lays it (placeFrame()): an alert red that was not, or a milestone, the
+     * People page's own (PeopleScreen.milestone()). The reds are the alert row's, from the view it was just laid with, never measured
+     * again; with no row on show (a menu) the month waits until there is one. Sound.month() takes a month once, so the redraws after
+     * the first in a month cost a comparison. The readings are taken only in a player's window; a silent one reads nothing.
      */
     void hearTheMonth() {
-        if (!sound.audible() || game == null || !cityOpen || replayOn()) return;
+        if (!sound.audible() || game == null || !cityOpen || replayOn() || frame == null) return;
+        Alerts.View shown = alertRow().view();
+        if (shown == null) return;
         sound.month(game.getMonth(), () -> {
             List<Alerts.Kind> reds = new ArrayList<>();
-            for (Alerts.Alert a : game.getAlerts().view(game).row()) if (a.isBad()) reds.add(a.kind());
+            for (Alerts.Alert a : shown.row()) if (a.isBad()) reds.add(a.kind());
             return reds;
         }, peopleScreen::milestone);
     }

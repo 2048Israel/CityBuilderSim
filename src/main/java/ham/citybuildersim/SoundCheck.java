@@ -53,8 +53,10 @@ import javafx.scene.layout.HBox;
  *   9. Silent by default: a window made in a harness is silent, as is a player's game on Monocle or with -Dcbs.sound=off; no sound thread
  *      runs in this JVM; only CityBuilderSim.main marks a player's game. -Dcbs.sound=check plays the click unpressed and says whether
  *      it played: a smoke run's proof that the media natives load.
- *  10. The window's hooks, heard through the ear: a primary press on a button clicks, other presses do not; an order placed, a bond sold
- *      for a run, Borrow pressed; the clock's month.
+ *  10. The window's hooks, heard through the ear: the window starts at the volumes kept with the game (written to the town's scratch
+ *      before it opens); a primary press on a button clicks, other presses do not; an order placed, a bond sold for a run, plots bought
+ *      on a bond, a letter's toast, Borrow pressed; the first month only listened to, and a month landed by the window's own clock heard
+ *      with exactly the reds the model has.
  *  11. Settings: the mute and the three volumes at the kept values, a note while the build has no music, and a change written to the
  *      city's scratch folder.
  *
@@ -519,6 +521,9 @@ public class SoundCheck {
 
     /* ----- 10, 11 ----- */
 
+    /** The volumes the window's player left before it opens (section 10): none of them a default. */
+    static final int LEFT_MASTER = 50, LEFT_MUSIC = 20, LEFT_EFFECTS = 60;
+
     static void window() throws Exception {
         Game g;
         FundingBench b;
@@ -530,12 +535,25 @@ public class SoundCheck {
         System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try {
             g = FollowBench.fx(() -> BorrowCheck.town("sound-window"));
+            // The volumes a player left, on the town's scratch before its window opens: none of them the defaults, so only the window's
+            // own reading at start can give these gains (a Sound starts at 0, so a mute alone would prove nothing).
+            GamePrefs left = GamePrefs.load(g.getGameFiles());
+            left.setSoundMuted(false);
+            left.setSoundMaster(LEFT_MASTER);
+            left.setSoundMusic(LEFT_MUSIC);
+            left.setSoundEffects(LEFT_EFFECTS);
+            left.save(g.getGameFiles());
             b = new FundingBench(g);
         } finally {
             System.setOut(was);
         }
         out.println("--- 10. the window's hooks, heard ---");
         check("the window a harness makes has a silent Sound of its own", !SoundBench.windowsOwnAudible(b.frame));
+        double[] own = SoundBench.windowsOwnGains(b.frame);
+        check("...set at its start to the volumes kept with the game (" + LEFT_MASTER + ", music " + LEFT_MUSIC + ", effects " + LEFT_EFFECTS
+                        + "), so a player's volumes and mute outlive a launch",
+                own[0] == SoundBench.gain(false, LEFT_MASTER, LEFT_EFFECTS) && own[1] == SoundBench.gain(false, LEFT_MASTER, LEFT_MUSIC)
+                        && own[0] > 0, Arrays.toString(own));
         SoundBench s = new SoundBench().into(b.frame);
         String click = SoundBench.file(Sound.Effect.CLICK), placed = SoundBench.file(Sound.Effect.PLACED), bond = SoundBench.file(Sound.Effect.BOND);
         try {
@@ -582,13 +600,55 @@ public class SoundCheck {
                         s.ear.files("effect").equals(List.of(click, bond, placed)), s.ear.files("effect").toString());
             }
 
+            List<Integer> plots = FollowBench.fx(() -> g.nextLandParcels(5));
+            b.change(() -> g.setCashForTest(g.landPriceLocal(plots) * .5));
+            b.openLand(plots);
+            boolean landOpen = "showLandMenu".equals(b.screen()) && plots.equals(b.landFunding());
+            check("five plots bought short of cash open their funding in the land office", landOpen, b.screen());
+            if (landOpen) {
+                s.ear.heard.clear();
+                s.advance(10_000);
+                quietly(() -> b.press(FundingBench.Press.BOND));
+                check("the bond pressed for the plots: the click, then the bond sold", s.ear.files("effect").equals(List.of(click, bond)),
+                        s.ear.files("effect").toString());
+            }
+
             s.ear.heard.clear();
             s.advance(60_000);
-            SoundBench.hearTheMonth(b.frame);
+            FollowBench.fx(() -> { s.forget(); return null; });     // as another city opening: the next month laid is a first
+            b.redraw();
             int month = FollowBench.fx(g::getMonth);
-            check("the clock's month is heard as it lands (month " + month + "), the city's first only listened to", s.heardMonth() == month && s.ear.heard.isEmpty());
-            SoundBench.hearTheMonth(b.frame);
-            check("...and heard once", s.heardMonth() == month && s.ear.heard.isEmpty());
+            List<String> listened = SoundBench.modelReds(b.frame);
+            String paused = String.valueOf(Alerts.Kind.AUTOSAVE);
+            check("the month on show is heard as the frame is laid (month " + month + "), a city's first only listened to",
+                    s.heardMonth() == month && s.ear.heard.isEmpty() && new TreeSet<>(s.redsHeard()).equals(new TreeSet<>(listened)),
+                    "heard " + s.heardMonth() + ", " + s.redsHeard() + " against " + listened);
+            b.change(() -> g.getInbox().autosavesPaused(month, true, "The disk is full."));    // an alert red from the next measure on
+            List<String> within = SoundBench.modelReds(b.frame);
+            check("...and heard once: the autosave's alert turned red within the month is no news until the next",
+                    s.heardMonth() == month && s.ear.heard.isEmpty() && !listened.contains(paused) && within.contains(paused), within.toString());
+            s.advance(60_000);
+            int landed = SoundBench.clockOneMonth(b.frame, 20_000);
+            boolean heard = s.hears(landed, 10_000);
+            List<String> reds = SoundBench.modelReds(b.frame);
+            check("a month landed by the window's own clock (" + month + " to " + landed + ") is heard when its frame is laid", landed > month && heard,
+                    "heard " + s.heardMonth());
+            check("...handed exactly the alerts the model has red, the autosave's among them",
+                    reds.contains(paused) && new TreeSet<>(s.redsHeard()).equals(new TreeSet<>(reds)), s.redsHeard() + " against " + reds);
+            check("...and the autosave's alert newly red, it stings", "WARNING".equals(s.newsHeard())
+                            && s.ear.files("effect").contains(SoundBench.file(Sound.Effect.WARNING)), s.newsHeard() + " " + s.ear.files("effect"));
+            b.change(() -> g.getInbox().autosavesPaused(landed, false, ""));
+
+            Notice letter = new Notice("found:sound", "A letter", List.of("A letter the clock stops for."), FollowBench.fx(g::getMonth));
+            s.ear.heard.clear();
+            s.advance(60_000);
+            b.change(() -> g.getInbox().all().add(letter));
+            check("an urgent letter toasted stings once", s.ear.files("effect").equals(List.of(SoundBench.file(Sound.Effect.WARNING))),
+                    s.ear.files("effect").toString());
+            s.advance(60_000);
+            b.redraw();
+            check("...and once only: drawn again, it is not toasted again", s.ear.files("effect").size() == 1);
+            b.change(() -> g.getInbox().all().remove(letter));
 
             settings(g, b, s);
         } finally {

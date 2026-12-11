@@ -397,8 +397,18 @@ public final class Sound {
     private final Map<Object, Integer> redSeen = new HashMap<>();
     private String milestoneHeard;
 
+    /** What the last month heard was handed as red, and its news (null for none): the harness's reading. */
+    private List<Object> redsHeard = List.of();
+    private Effect newsHeard;
+
     /** The month the window last heard, Integer.MIN_VALUE before the first. */
     int heardMonth() { return heardMonth; }
+
+    /** The reds the last month heard was handed. */
+    List<Object> redsHeard() { return redsHeard; }
+
+    /** The last month heard's news: MILESTONE, WARNING, or null for none (a first month, or nothing new); muted, it is still decided, and not played. */
+    Effect newsHeard() { return newsHeard; }
 
     /**
      * A month landed: a milestone not heard before chimes, else an alert red now that was not red in the last QUIET_MONTHS months stings.
@@ -409,7 +419,9 @@ public final class Sound {
         if (speaker == null || month == heardMonth) return;
         heardMonth = month;
         boolean sting = false;
-        for (Object kind : reds.get()) {
+        List<Object> handed = new ArrayList<>(reds.get());
+        redsHeard = List.copyOf(handed);
+        for (Object kind : handed) {
             Integer was = redSeen.put(kind, month);
             if (!fresh && (was == null || month - was > QUIET_MONTHS)) sting = true;
         }
@@ -417,8 +429,8 @@ public final class Sound {
         boolean chime = !fresh && m != null && !m.equals(milestoneHeard);
         if (m != null) milestoneHeard = m;
         fresh = false;
-        if (chime) play(Effect.MILESTONE);
-        else if (sting) play(Effect.WARNING);
+        newsHeard = chime ? Effect.MILESTONE : sting ? Effect.WARNING : null;
+        if (newsHeard != null) play(newsHeard);
     }
 
     /** Another city is on screen: nothing of the last one's news is this one's. */
@@ -427,6 +439,8 @@ public final class Sound {
         fresh = true;
         redSeen.clear();
         milestoneHeard = null;
+        redsHeard = List.of();
+        newsHeard = null;
     }
 
     /* ----- JavaFX's speaker ----- */

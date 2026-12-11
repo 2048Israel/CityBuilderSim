@@ -166,6 +166,10 @@ public final class SoundBench {
     public void month(int month, Collection<?> reds, String milestone) { sound.month(month, () -> reds, () -> milestone); }
     public void forget() { sound.forget(); }
     public int heardMonth() { return sound.heardMonth(); }
+    /** The reds the last month heard was handed, as their names. */
+    public List<String> redsHeard() { List<String> out = new ArrayList<>(); for (Object k : sound.redsHeard()) out.add(String.valueOf(k)); return out; }
+    /** The last month heard's news: "MILESTONE", "WARNING", or null for none. */
+    public String newsHeard() { return sound.newsHeard() == null ? null : sound.newsHeard().name(); }
     public String lastSaid() { return sound.lastSaid; }
     public boolean audible() { return sound.audible(); }
     public void close() { sound.close(); }
@@ -203,14 +207,56 @@ public final class SoundBench {
     /** A window's own Sound, before a bench swaps it: whether it would make sound. */
     public static boolean windowsOwnAudible(FrameBench f) throws Exception { return FollowBench.fx(() -> f.ui.sound.audible()); }
 
+    /** A window's own Sound's gains, effects then music: what the prefs it started with set (UserInterface.start()). */
+    public static double[] windowsOwnGains(FrameBench f) throws Exception {
+        return FollowBench.fx(() -> new double[] {f.ui.sound.effectGain(), f.ui.sound.musicGain()});
+    }
+
     /** This bench's Sound put in the window's place, on the FX thread, so its hooks are heard. */
     public SoundBench into(FrameBench f) throws Exception {
         FollowBench.fx(() -> { f.ui.sound = sound; return null; });
         return this;
     }
 
-    /** The window's month told to its Sound, as the clock's frame tells it when a month lands. */
-    public static void hearTheMonth(FrameBench f) throws Exception { FollowBench.fx(() -> { f.ui.hearTheMonth(); return null; }); }
+    /** The clock's speed a month is landed at: a month a second, so the clock is stopped inside the next. */
+    static final double CLOCK_SPEED = 5;
+
+    /**
+     * One month landed by the window's own clock, as the play button runs it, and the clock stopped once it has: the redraw the landing
+     * asks for is the clock's own. The month landed, or the one it stood at when none did within `ms`.
+     */
+    public static int clockOneMonth(FrameBench f, long ms) throws Exception {
+        int from = FollowBench.fx(() -> f.ui.game.getMonth());
+        FollowBench.fx(() -> {
+            for (int i = 0; i < UserInterface.SPEEDS.length; i++) if (UserInterface.SPEEDS[i] == CLOCK_SPEED) f.ui.speedIndex = i;
+            f.ui.clockRunning = true;
+            return null;
+        });
+        long until = System.currentTimeMillis() + ms;
+        int now = from;
+        while (now == from && System.currentTimeMillis() < until) {
+            Thread.sleep(5);
+            now = FollowBench.fx(() -> f.ui.game.getMonth());
+        }
+        FollowBench.fx(() -> { f.ui.clockRunning = false; return null; });
+        return FollowBench.fx(() -> f.ui.game.getMonth());
+    }
+
+    /** Whether this Sound has heard `month` within `ms`: the clock's frame draws a landed month once the clock stops. */
+    public boolean hears(int month, long ms) throws InterruptedException {
+        long until = System.currentTimeMillis() + ms;
+        while (sound.heardMonth() != month && System.currentTimeMillis() < until) Thread.sleep(10);
+        return sound.heardMonth() == month;
+    }
+
+    /** The alert kinds the model has red now, measured afresh: what the window's row should hand the sound. */
+    public static List<String> modelReds(FrameBench f) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.Alerts.Alert a : f.ui.game.getAlerts().view(f.ui.game).row()) if (a.isBad()) out.add(String.valueOf(a.kind()));
+            return out;
+        });
+    }
 
     /** A press of this mouse button on the first shown, enabled button on the window, through the scene's filters; its words, or null. */
     public static String pressButton(FrameBench f, MouseButton which) throws Exception {
@@ -222,13 +268,24 @@ public final class SoundBench {
             if (at[0] == null) return null;
             Event.fireEvent(at[0], press(at[0], which));
             at[0].disarm();     // pressed, never released: nothing fires
+            letGo(f);
             return at[0].getText();
         });
     }
 
     /** A primary press on the window's ground, where nothing can be pressed. */
     public static void pressGround(FrameBench f) throws Exception {
-        FollowBench.fx(() -> { Event.fireEvent(f.ui.frame.ground, press(f.ui.frame.ground, MouseButton.PRIMARY)); return null; });
+        FollowBench.fx(() -> { Event.fireEvent(f.ui.frame.ground, press(f.ui.frame.ground, MouseButton.PRIMARY)); letGo(f); return null; });
+    }
+
+    /**
+     * The pointer moved with no button down, as the window lets a press go that it never saw released (UserInterface.letAllGo()): else
+     * the press would hold the clock's redraw for ever.
+     */
+    private static void letGo(FrameBench f) {
+        Node at = f.ui.frame.ground;
+        Event.fireEvent(at, new MouseEvent(MouseEvent.MOUSE_MOVED, 0, 0, 0, 0, MouseButton.NONE, 0,
+                false, false, false, false, false, false, false, true, false, true, null));
     }
 
     /** Whether the window's click rule takes a press on a fresh node like this: a disabled button, a hand, a bare label. */

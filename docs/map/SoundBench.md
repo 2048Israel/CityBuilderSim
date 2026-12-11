@@ -1,4 +1,4 @@
-# SoundBench.java - 311 lines · 54 methods · 1 constants · interface
+# SoundBench.java - 368 lines · 60 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/SoundBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > <p>WHY THIS EXISTS. Sound's playing is package-private and its window's one is silent in every harness by design; this is the one
 > door to both, as the other benches are to their screens.
 
-**Uses:** [Sound](Sound.md) (17), [FrameBench](FrameBench.md) (17), [FollowBench](FollowBench.md) (11), [PagePictures](PagePictures.md) (5), [Credits](Credits.md) (4), [GamePrefs](GamePrefs.md) (2)
+**Uses:** [FrameBench](FrameBench.md) (20), [Sound](Sound.md) (17), [FollowBench](FollowBench.md) (17), [PagePictures](PagePictures.md) (5), [Credits](Credits.md) (4), [GamePrefs](GamePrefs.md) (2), [UserInterface](UserInterface.md) (2), [Alerts](Alerts.md) (1)
 
 **Used by (1):** [SoundCheck](SoundCheck.md)
 
@@ -19,15 +19,16 @@
 | line | section |
 |---:|---|
 | 157 | · the hand on the Sound |
-| 186 | · Sound's dials and rules, for the check to assert against |
-| 201 | · a window's Sound |
-| 243 | · Settings |
+| 190 | · Sound's dials and rules, for the check to assert against |
+| 205 | · a window's Sound |
+| 300 | · Settings |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 302 | `SoundBench.VOLUMES` | `List.of("Volume", "Music", "Effects")` | The volumes' names in Settings, as their rows say them. |
+| 222 | `SoundBench.CLOCK_SPEED` | `5` | The clock's speed a month is landed at: a month a second, so the clock is stopped inside the next. |
+| 359 | `SoundBench.VOLUMES` | `List.of("Volume", "Music", "Effects")` | The volumes' names in Settings, as their rows say them. |
 
 ## Fields (state)
 
@@ -48,7 +49,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 271 | **type** `public final class SoundBench` | A Sound with an ear for a speaker (SND1): SoundCheck's way into ui.Sound, which plays nothing outside a player's game. |
+| 41 | 328 | **type** `public final class SoundBench` | A Sound with an ear for a speaker (SND1): SoundCheck's way into ui.Sound, which plays nothing outside a player's game. |
 | 44 | 1 | **type** `public record Heard(String what, String file, double gain, String thread)` | One thing the ear was asked: "effect", "track", "gain" or "close", the file under /audio/ (or ""), the gain, the asking thread. |
 | 47 | 75 | **type** `public static final class Ear implements Sound.Speaker` | A speaker that plays nothing and remembers everything; told which files fail, now or once started. |
 | 59 | 1 | `public void failOn(String file)` _(in SoundBench.Ear)_ | This file (its path under /audio/) throws when it is asked for, as a file the platform cannot open. |
@@ -66,7 +67,7 @@
 | 150 | 1 | `public SoundBench()` | A bench with no music, nothing missing, on the caller's thread. |
 | 153 | 3 | `public static Credits.SoundFile track(String file, String title)` | A music row as Credits reads one: the file under /audio/, its title, the rest the bench's. |
 
-### the hand on the Sound (lines 157-185)
+### the hand on the Sound (lines 157-189)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -80,49 +81,55 @@
 | 166 | 1 | `public void month(int month, Collection<?> reds, String milestone)` |  |
 | 167 | 1 | `public void forget()` |  |
 | 168 | 1 | `public int heardMonth()` |  |
-| 169 | 1 | `public String lastSaid()` |  |
-| 170 | 1 | `public boolean audible()` |  |
-| 171 | 1 | `public void close()` |  |
-| 173 | 1 | `public void hello()` | What -Dcbs.sound=check does as the window opens: the click, and a line. |
-| 176 | 9 | `public boolean drained(long ms) throws InterruptedException` | Whether the bench's own thread has done all it was given, within `ms`. |
+| 170 | 1 | `public List<String> redsHeard()` | The reds the last month heard was handed, as their names. |
+| 172 | 1 | `public String newsHeard()` | The last month heard's news: "MILESTONE", "WARNING", or null for none. |
+| 173 | 1 | `public String lastSaid()` |  |
+| 174 | 1 | `public boolean audible()` |  |
+| 175 | 1 | `public void close()` |  |
+| 177 | 1 | `public void hello()` | What -Dcbs.sound=check does as the window opens: the click, and a line. |
+| 180 | 9 | `public boolean drained(long ms) throws InterruptedException` | Whether the bench's own thread has done all it was given, within `ms`. |
 
-### Sound's dials and rules, for the check to assert against (lines 186-200)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 188 | 1 | `public static double gain(boolean muted, int master, int part)` |  |
-| 189 | 1 | `public static boolean audibleHere(boolean players, Properties p)` |  |
-| 191 | 1 | `public static boolean windowAudible()` | Whether a window made in this JVM would make sound. |
-| 192 | 1 | `public static boolean musicListed()` |  |
-| 193 | 1 | `public static String threadName()` |  |
-| 194 | 1 | `public static String checkWord()` |  |
-| 195 | 1 | `public static long gapMs(Sound.Effect e)` |  |
-| 196 | 1 | `public static int quietMonths()` |  |
-| 197 | 1 | `public static int queueMost()` |  |
-| 199 | 1 | `public static String file(Sound.Effect e)` | The effect's file under /audio/. |
-
-### a window's Sound (lines 201-242)
+### Sound's dials and rules, for the check to assert against (lines 190-204)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 204 | 1 | `public static boolean windowsOwnAudible(FrameBench f) throws Exception` | A window's own Sound, before a bench swaps it: whether it would make sound. |
-| 207 | 4 | `public SoundBench into(FrameBench f) throws Exception` | This bench's Sound put in the window's place, on the FX thread, so its hooks are heard. |
-| 213 | 1 | `public static void hearTheMonth(FrameBench f) throws Exception` | The window's month told to its Sound, as the clock's frame tells it when a month lands. |
-| 216 | 12 | `public static String pressButton(FrameBench f, MouseButton which) throws Exception` | A press of this mouse button on the first shown, enabled button on the window, through the scene's filters; its words, or null. |
-| 230 | 3 | `public static void pressGround(FrameBench f) throws Exception` | A primary press on the window's ground, where nothing can be pressed. |
-| 235 | 1 | `public static boolean pressable(Node n)` | Whether the window's click rule takes a press on a fresh node like this: a disabled button, a hand, a bare label. |
-| 237 | 5 | `private static MouseEvent press(Node n, MouseButton which)` |  |
+| 192 | 1 | `public static double gain(boolean muted, int master, int part)` |  |
+| 193 | 1 | `public static boolean audibleHere(boolean players, Properties p)` |  |
+| 195 | 1 | `public static boolean windowAudible()` | Whether a window made in this JVM would make sound. |
+| 196 | 1 | `public static boolean musicListed()` |  |
+| 197 | 1 | `public static String threadName()` |  |
+| 198 | 1 | `public static String checkWord()` |  |
+| 199 | 1 | `public static long gapMs(Sound.Effect e)` |  |
+| 200 | 1 | `public static int quietMonths()` |  |
+| 201 | 1 | `public static int queueMost()` |  |
+| 203 | 1 | `public static String file(Sound.Effect e)` | The effect's file under /audio/. |
 
-### Settings (lines 243-311)
+### a window's Sound (lines 205-299)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 246 | 1 | `public static void openSettings(FrameBench f) throws Exception` | Settings opened as its menu opens it. |
-| 249 | 1 | `public static GamePrefs prefs(FrameBench f) throws Exception` | The window's prefs, as it holds them now. |
-| 252 | 7 | `public static List<Double> sliders(FrameBench f) throws Exception` | The volumes' sliders on show, their values top to bottom. |
-| 261 | 11 | `public static void slide(FrameBench f, int index, double value) throws Exception` | The volume slider at this index (VOLUMES') moved to `value`, let go as a hand lets go of it. |
-| 274 | 10 | `public static List<String> words(FrameBench f) throws Exception` | The words shown on the window, labels and buttons, top to bottom. |
-| 286 | 14 | `public static boolean toggle(FrameBench f, String name) throws Exception` | The toggle after the label saying `name` fired, as a click fires it; false when there is none. |
-| 305 | 4 | `private static boolean volume(Slider s)` | Whether a slider is one of Settings' volumes on show: its row's first words name one. |
-| 310 | 1 | `private static Parent root(FrameBench f)` |  |
+| 208 | 1 | `public static boolean windowsOwnAudible(FrameBench f) throws Exception` | A window's own Sound, before a bench swaps it: whether it would make sound. |
+| 211 | 3 | `public static double[] windowsOwnGains(FrameBench f) throws Exception` | A window's own Sound's gains, effects then music: what the prefs it started with set (UserInterface.start()). |
+| 216 | 4 | `public SoundBench into(FrameBench f) throws Exception` | This bench's Sound put in the window's place, on the FX thread, so its hooks are heard. |
+| 228 | 16 | `public static int clockOneMonth(FrameBench f, long ms) throws Exception` | One month landed by the window's own clock, as the play button runs it, and the clock stopped once it has: the redraw the landing asks for is the clock's own. |
+| 246 | 5 | `public boolean hears(int month, long ms) throws InterruptedException` | Whether this Sound has heard `month` within `ms`: the clock's frame draws a landed month once the clock stops. |
+| 253 | 7 | `public static List<String> modelReds(FrameBench f) throws Exception` | The alert kinds the model has red now, measured afresh: what the window's row should hand the sound. |
+| 262 | 13 | `public static String pressButton(FrameBench f, MouseButton which) throws Exception` | A press of this mouse button on the first shown, enabled button on the window, through the scene's filters; its words, or null. |
+| 277 | 3 | `public static void pressGround(FrameBench f) throws Exception` | A primary press on the window's ground, where nothing can be pressed. |
+| 285 | 5 | `private static void letGo(FrameBench f)` | The pointer moved with no button down, as the window lets a press go that it never saw released (UserInterface.letAllGo()): else the press would hold the clock's redraw for ever. |
+| 292 | 1 | `public static boolean pressable(Node n)` | Whether the window's click rule takes a press on a fresh node like this: a disabled button, a hand, a bare label. |
+| 294 | 5 | `private static MouseEvent press(Node n, MouseButton which)` |  |
+
+### Settings (lines 300-368)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 303 | 1 | `public static void openSettings(FrameBench f) throws Exception` | Settings opened as its menu opens it. |
+| 306 | 1 | `public static GamePrefs prefs(FrameBench f) throws Exception` | The window's prefs, as it holds them now. |
+| 309 | 7 | `public static List<Double> sliders(FrameBench f) throws Exception` | The volumes' sliders on show, their values top to bottom. |
+| 318 | 11 | `public static void slide(FrameBench f, int index, double value) throws Exception` | The volume slider at this index (VOLUMES') moved to `value`, let go as a hand lets go of it. |
+| 331 | 10 | `public static List<String> words(FrameBench f) throws Exception` | The words shown on the window, labels and buttons, top to bottom. |
+| 343 | 14 | `public static boolean toggle(FrameBench f, String name) throws Exception` | The toggle after the label saying `name` fired, as a click fires it; false when there is none. |
+| 362 | 4 | `private static boolean volume(Slider s)` | Whether a slider is one of Settings' volumes on show: its row's first words name one. |
+| 367 | 1 | `private static Parent root(FrameBench f)` |  |
 

@@ -1,4 +1,4 @@
-# Sound.java - 482 lines · 37 methods · 10 constants · interface
+# Sound.java - 496 lines · 39 methods · 10 constants · interface
 
 `ham/citybuildersim/ui/Sound.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 | 259 | · the effects |
 | 313 | · the music |
 | 393 | · the month's news |
-| 432 | · JavaFX's speaker |
+| 446 | · JavaFX's speaker |
 
 ## Enum constants
 
@@ -94,14 +94,16 @@
 | 396 | `private boolean fresh` |  |
 | 397 | `private final Map<Object, Integer> redSeen` |  |
 | 398 | `private String milestoneHeard` |  |
-| 440 | `private final Map<URL, javafx.scene.media.AudioClip> clips` |  |
-| 441 | `private javafx.scene.media.MediaPlayer player` |  |
+| 401 | `private List<Object> redsHeard` | What the last month heard was handed as red, and its news (null for none): the harness's reading. |
+| 402 | `private Effect newsHeard` |  |
+| 454 | `private final Map<URL, javafx.scene.media.AudioClip> clips` |  |
+| 455 | `private javafx.scene.media.MediaPlayer player` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 430 | **type** `public final class Sound` | The game's sound (SND1): the one class that plays anything. |
+| 53 | 444 | **type** `public final class Sound` | The game's sound (SND1): the one class that plays anything. |
 
 ### the dials (lines 55-105)
 
@@ -169,22 +171,24 @@
 | 375 | 5 | `void close()` | Everything stopped, as the window closes. |
 | 385 | 7 | `static boolean pressable(javafx.scene.Node n)` | Whether a press on this node is a press on something pressable, it or a parent: a button that is not disabled, or a node the game marks with the hand cursor (its chips, tiles and rows). |
 
-### the month's news (lines 393-431)
+### the month's news (lines 393-445)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 401 | 1 | `int heardMonth()` | The month the window last heard, Integer.MIN_VALUE before the first. |
-| 408 | 15 | `void month(int month, Supplier<Collection<?>> reds, Supplier<String> milestone)` | A month landed: a milestone not heard before chimes, else an alert red now that was not red in the last QUIET_MONTHS months stings. |
-| 425 | 6 | `void forget()` | Another city is on screen: nothing of the last one's news is this one's. |
+| 405 | 1 | `int heardMonth()` | The month the window last heard, Integer.MIN_VALUE before the first. |
+| 408 | 1 | `List<Object> redsHeard()` | The reds the last month heard was handed. |
+| 411 | 1 | `Effect newsHeard()` | The last month heard's news: MILESTONE, WARNING, or null for none (a first month, or nothing new); muted, it is still decided, and not played. |
+| 418 | 17 | `void month(int month, Supplier<Collection<?>> reds, Supplier<String> milestone)` | A month landed: a milestone not heard before chimes, else an alert red now that was not red in the last QUIET_MONTHS months stings. |
+| 437 | 8 | `void forget()` | Another city is on screen: nothing of the last one's news is this one's. |
 
-### JavaFX's speaker (lines 432-482)
+### JavaFX's speaker (lines 446-496)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 438 | 44 | **type** `private static final class Fx implements Speaker` | The real one, on the sound thread alone: AudioClips kept by file, one MediaPlayer at a time. |
-| 444 | 3 | `public void effect(URL file, double gain)` _(in Sound.Fx)_ |  |
-| 449 | 9 | `public void track(URL file, double gain, Runnable ended, Consumer<String> failed)` _(in Sound.Fx)_ |  |
-| 460 | 6 | `public void trackGain(double gain)` _(in Sound.Fx)_ |  |
-| 468 | 5 | `public void close()` _(in Sound.Fx)_ |  |
-| 474 | 7 | `private void stopTrack()` _(in Sound.Fx)_ |  |
+| 452 | 44 | **type** `private static final class Fx implements Speaker` | The real one, on the sound thread alone: AudioClips kept by file, one MediaPlayer at a time. |
+| 458 | 3 | `public void effect(URL file, double gain)` _(in Sound.Fx)_ |  |
+| 463 | 9 | `public void track(URL file, double gain, Runnable ended, Consumer<String> failed)` _(in Sound.Fx)_ |  |
+| 474 | 6 | `public void trackGain(double gain)` _(in Sound.Fx)_ |  |
+| 482 | 5 | `public void close()` _(in Sound.Fx)_ |  |
+| 488 | 7 | `private void stopTrack()` _(in Sound.Fx)_ |  |
 
