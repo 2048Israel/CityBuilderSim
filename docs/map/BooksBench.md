@@ -1,6 +1,6 @@
 # BooksBench.java - 740 lines · 95 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/BooksBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BooksBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what
 > words are cut short, and what words lie over others.
