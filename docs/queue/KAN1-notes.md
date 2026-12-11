@@ -1763,6 +1763,43 @@ The runtime lane is released; whether this is a failed premise or a real
 physical-top counterexample is assigned to the next helper, without
 calling the probe a production defect in advance.
 
+### The full traversal verdict preserves every word law
+
+Helper 89 reads the frozen final 82 log once: exactly two asserted failures,
+the precisely named Government Overview and Sectors chain picture laws.
+There are no exception or stack markers. All 31 anchor/pulse gates pass,
+including top, middle, foot, repeated words, logs' first overflow, toast,
+native reorder and the PRE/layout/POST lifecycle cleanup. Government's
+four caused fold forms each hold all four words; shrinking Revenue rows
+hold at TOP 0, MID 18.5 and FOOT 37. The above-window foot shift is
+315 to 366; its word stays fixed. The head and clamped cases also hold.
+All four long Revenue forms retain their words and parts, with zero fresh
+signature differences. Letters holds its surviving word at 9.6 while
+the content grows 409.6 to 460.8 and scroll changes 400 to 451.
+
+All 18 corresponding full PNG and width/height/ARGB comparisons from 82
+to pristine main A, B and candidate 74 are exact. Government m2712 has
+the same eight channel failures at 440,879..443,880. Sectors m6045 and
+m6058 have the same 1307 and 1198 changed pixels and exact discrepancy
+maps as before. Each passes the unchanged .001 count limit and fails the
+unchanged 64-channel limit. These are the two specific KPI1 findings;
+there is no Household waiver. The already frozen 87 Household evidence
+is reused without another image read.
+
+Evidence: `target/KAN1-words82-verdict89-evidence`, index SHA-256
+`1ca3b577df0e47c02e5cc5964ffa1d6ebdc1529f8450111e9cf060b421b594bd`.
+The native result, known-main picture proofs and qualified runtime release
+are separate records; the controller's incomplete flag remains untouched.
+
+★ Accept the text-free geometry avoidance as the repair direction after
+this complete controlled result. Before promotion, review its repeated
+subtree searches against the standing content-cost rule; do not ship a
+diagnostic implementation whose cost could grow with tree depth as well
+as content. Any replacement must retain the same word candidates,
+nested-scroll stops and geometry avoidance, and receive final checks.
+The closed main boundary failure is delegated separately as task 90 at
+37.3526% committed memory; no production conclusion is assumed from it.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
