@@ -1426,6 +1426,17 @@ The exact same source 49704236e needs a fresh full named run, fresh
 classes and a separate new controller. No production change follows
 from the restart. All earlier completed archives remain independent.
 
+The replacement capture 74 starts at 02:02:27, admitted at 32.3795%
+committed memory, still on source 49704236e. Root reviews the path-only
+adaptation from 71; all fifteen controller function bodies are unchanged.
+Controller SHA-256 is `2ca8d32bff1a090e15c4353d10aeaf4e4e6f43a618c33700f088b09bac88c99e`.
+Controller 30596 has native birth 134414425470420196; root wait session
+is 48947. Run: helper `target/KAN1-candidate-Kept-capture74/runs/20261211-020228-351`.
+Both compiler JVMs exit zero, compile 95 seconds. New driver 23096 and
+model 30696 have native births 134414426646717524 and
+134414426693529919. The full original named fixture and capture settings
+remain fixed. Its result is pending at this checkpoint.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
