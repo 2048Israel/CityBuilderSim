@@ -2064,6 +2064,15 @@ public final class WorldMarket {
                 need(Math.abs(StaticFill.sum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
                 return q;
             }
+            /** Recompute the current-cap full request without the coarse fill's mass-repair roundoff. */
+            double[] precisePlan(double x,double[] caps) {
+                StaticFill water=new StaticFill(net,mu,caps,buyers.length);
+                need(x<=water.capacity(),"full request exceeds physical capacity");
+                double[] compact=water.precise(x).quantities(),q=new double[t.n];
+                for(int k=0;k<compact.length;k++)q[buyers[k]]=compact[k];
+                need(Math.abs(StaticFill.sum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
+                return q;
+            }
             double[] potential(double h){
                 need(h>=0&&Double.isFinite(h),"invalid scalar delta level");
                 double[] p=new double[t.n];
@@ -2302,7 +2311,7 @@ public final class WorldMarket {
                 Physical physical=physical(q,ph,actual);
                 double merit=Math.max(Math.max(residual,physical.maker()),Math.max(physical.country(),Math.max(replay,potentialResidual)));
                 boolean complete=residual<=RESOLVE_TOL&&physical.maker()<=RESOLVE_TOL&&physical.country()<=RESOLVE_TOL&&replay<=RESOLVE_TOL&&potentialResidual<=RESOLVE_TOL;
-                double mass=Math.abs(StaticFill.sum(q)/x-1),replan=0,kkt=0,level=top-h;double[] replanned=plan(x,caps);
+                double mass=Math.abs(StaticFill.sum(q)/x-1),replan=0,kkt=0,level=top-h;double[] replanned=precisePlan(x,caps);
                 boolean geometry=Double.isFinite(h)&&Double.isFinite(mass)&&mass<=SALE_MASS_TOL;
                 for(int k=0;k<buyers.length;k++){
                     int j=buyers[k];double v=q[j],d=actual[j];
@@ -2367,7 +2376,7 @@ public final class WorldMarket {
             }
             void audit(Eval e,double x){
                 double mass=Math.abs(e.quantity/x-1);need(mass<=SALE_MASS_TOL,"original SALE_MASS_TOL mass failed");
-                double[] caps=available(e.state.actual()),replanned=plan(x,caps);double replan=0,kkt=0;
+                double[] caps=available(e.state.actual()),replanned=precisePlan(x,caps);double replan=0,kkt=0;
                 double level=top-e.h;
                 for(int k=0;k<buyers.length;k++){
                     int j=buyers[k];double q=e.state.q()[j],d=e.state.actual()[j];replan=Math.max(replan,Math.abs(q-replanned[j])/Math.max(1,d));
