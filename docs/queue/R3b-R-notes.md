@@ -1214,6 +1214,8 @@ there is no new production thread. The original failed ALL run is not
 reusable. The marker stays provisional for the stranger's delta review
 and a fresh ALL dry run on the orchestrator's go.
 
+`cbs-gate-R3b-R-Ig60r7Sy` (71fd07dfb / f8bf3cd03, ALL green, 2446 s): month +4.3% (25.41/24.36 yardsticks) is consistent with the larger played path (+14.3% endpoint people, 4.61× home-market cohorts; earlier paired CSVs: +6.97% m2000–2399 mean people, +19.81% homes); reserve-only CPU cost is not isolated, and fresh eight-CSV equality remains unverified because the kept copy contains no CSVs.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
