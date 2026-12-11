@@ -1466,6 +1466,50 @@ be archived before C72 starts. C remains exactly main plus final
 KeptBench and production Kept, preserving the entire original fixture.
 No cause is guessed, no waiver added and no comparison limit changed.
 
+### Completed candidate and the pure production source control
+
+Capture 74 finishes at 03:41:37: native model exit 3, 5754.1 seconds;
+driver exit 1 and original Bash exit 4. Its only three assertion failures
+are the named Government (2), Household (1) and Sectors (1) pictures.
+Both compiler JVMs, Maps and Stale exit zero; KnownReds exits 4. All
+seven mandatory generations have one actual native terminal receipt.
+Stale has zero firm findings and 258 soft. Archive:
+`target/KAN1-candidate74-final-result`; full log SHA-256
+`90183aec3add14bf549b786f39a6b3a923058e632468321721d304e9268c897e`.
+
+The metadata controller exits 1 for a separate warning, “Unexpected
+direct driver JVM PID=30696”, despite capturing that model and its real
+exit. The warning row's creation time and command line were not stored;
+its exact cause is not invented or its original complete=false erased.
+Root checks all seven terminal receipts, original Bash exit and final
+seals, then verifies no live JVM matches the unique old run or classpath
+and the original controller has ended. Reused driver/Bash PIDs belong to
+later generations and receive no action. The archive's separate runtime
+reconciliation releases the lane without calling the test green.
+
+Helper 76 confirms that Kept.draw and all code before Places are
+byte-identical to main. Changed Places methods are reachable in the
+earlier Government/foot fixtures; unchanged callbacks invoke changed
+put and capture more places. The direct Household 83 path does not hold
+a Place, but an indirect pending callback is unmeasured. Over-limit
+pixels belong to Rent's HOMES, Fuel fares and fees' COIN and Left over's
+SAFE graphics. This identifies owners, not the changed-paint mechanism.
+Index: helper `target/KAN1-source-Household76`, SHA-256
+`9cd9f41e730b1be01dd2c49f5b96acb54e7bf366105bcb3dbb79fc57d598cfe0`.
+
+The pure C72 source control starts at 03:59:47, 31.5791% committed memory,
+controller 31828, birth 134414495872668988, root wait session 71545.
+Its source preflight verifies exactly two modified files on c73: final
+KeptBench and production Kept. It has no new observers, anchor warmups,
+named assertion prefix, shim or probe. Both compiler JVMs exit zero;
+driver 13328 and model 22452 have births 134414497088474782 and
+134414497134351422. Run: helper
+`target/KAN1-main-C-kept72/runs/20261211-035948-167`.
+This preserves the full original fixture to isolate the production file
+relative to B. Original pixel/foot laws can fail under the new semantics;
+all outcomes are retained, and this diagnostic is not a gate verdict.
+No result is claimed while it runs.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
