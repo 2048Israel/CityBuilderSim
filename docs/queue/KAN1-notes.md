@@ -1406,6 +1406,26 @@ picture assertion is still present with the same boolean and limits.
 Date-only map differences are discarded; the changed harness index keeps
 its actual generation date.
 
+### PC restart interrupts the candidate, without a verdict
+
+The PC restarts at 01:30:07 on December 11, ending capture 71 before
+Household 83 completes. Helper 73's single stable read at 01:28:13 has
+852903 bytes and reaches section 49, Government Spending at month 4259.
+It does not extract a Household assertion or read its images. Snapshot
+SHA-256 is `02c834930ca41dd9d8a4864118af0d7198f8fa4c52cfc16c4ed37c38a113420b`;
+helper evidence index is `d5a3a6675d3d6f9e76a7760fe6afaf8c047a0a3a45b7fd964d858a6a2f0fee81`.
+
+On resume, root verifies boot UTC 05:30:07.500, later than all captured
+controller, shell and JVM births. The two compiler exits are zero;
+model and driver have no terminal receipt, final TSV or final seals.
+No test result is invented, and no process is ended by a reused PID.
+Archive: `target/KAN1-candidate71-restart-interrupted`, including checks,
+run receipts, existing captures and explicit restart reconciliation.
+This interrupted run cannot satisfy acceptance or trigger conditional C.
+The exact same source 49704236e needs a fresh full named run, fresh
+classes and a separate new controller. No production change follows
+from the restart. All earlier completed archives remain independent.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
