@@ -187,7 +187,7 @@ public final class PartnersView {
     /**
      * What moves what the next unit nets, three differences in the band's unit (thousands of world dollars a game unit; GoodBoard.inCityMoney() turns one
      * into the city's money), each as the amount it takes off (negative) or adds (positive): own is the month's line at the volume the city sells against
-     * the line at none (the January plan's local effect; NaN past every buyer's cap), world the adjustment from that plan to the actual monthly quote
+     * the line at none (the January reference's local effect; NaN past every buyer's cap), world the adjustment from that reference to the actual monthly quote
      * (WorldMarket.Curve.worldAnswerAt, with its sign turned), and freight the starting haul to the first buyer
      * (the first sink's freight, negative; NaN with no buyer). Later route changes enter the plan rather than charging every unit that first haul.
      */
@@ -195,7 +195,7 @@ public final class PartnersView {
 
     /**
      * One good's board: its curve, the volumes of the month last tallied (game units a month; exportUnits is what the city sold the world, importUnits what
-     * it bought), the band's floor and ceiling at those volumes (Curve.floorAt and ceilingAt, the band's unit), with route markers from the January plan:
+     * it bought), the band's floor and ceiling at those volumes (Curve.floorAt and ceilingAt, the band's unit), with route markers from the January reference:
      * its marginal buyer (Curve.levelAt; the first buyer at none) and the marginal import seller (Curve.costLevelAt)
      * - what the good's market sells it for and buys it at this month (GoodsMarket.exportPrice() and importPrice(), thousands of the city's money a unit;
      * NaN where it does not), and Moves. perUnit is the thousands of the city's money in one of the band's units: the market's own exchange rate

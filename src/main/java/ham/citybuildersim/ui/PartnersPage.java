@@ -64,7 +64,7 @@ import static ham.citybuildersim.ui.TradeScreen.words;
  * <p>
  * WHY. Jerus: "if canda only needs 10 tons of wood, more wood would have to be sold esle where say portugal, thus transportation costs are higher". The
  * model answered that in WN3 (a curve a good); nothing showed it. The page answers it for each good the city trades: the line of what the next unit nets as
- * the city sells more, the places on it where a farther buyer joins, and January's planned buyers for the city's current sale.
+ * the city sells more, the places on it where a farther buyer joins, and the buyers taking the city's current sale.
  * <p>
  * WHAT SURVIVES THE REDRAW. TradeScreen redraws every month; the nation shown, the span, the good and the goods' fold are fields here (and the folds
  * TradeScreen's openLines), so a month landing leaves the page where the player left it.
@@ -370,12 +370,12 @@ final class PartnersPage {
        WHERE THE NEXT UNIT GOES
        ===================================================================== */
 
-    static final String NEXT_INFO = "January's plan brings in more buyers as the city sells more. The violet line follows that plan's netback; "
+    static final String NEXT_INFO = "The violet line is January's reference netback as the city sells more; "
             + "the dashed line includes the market's price response and competing suppliers. Across is the share of the world's yearly use "
-            + "(a log scale: each tick is ten times the one before). The dot is last month's sale, and the ticks show where buyers join the plan.";
+            + "(a log scale: each tick is ten times the one before). The dot is last month's sale, and the ticks show where buyers join that reference.";
 
-    static final String SELL_INFO = "January's plan divides last month's sales between these buyers, using how much each market can take "
-            + "and how its price responds to more supply. Farther buyers join as the plan's netback falls. The dashed line includes the market's wider response.";
+    static final String SELL_INFO = "These buyers take last month's sales, using how much each market can take "
+            + "and how its price responds to more supply. Price changes also affect how much each buyer uses. The dashed line includes the market's wider response.";
 
     static final String BUY_INFO = "The nations that sold what the city bought last month, cheapest landed cost first: the price at the nation's "
             + "mill, the freight to the city, and the same level for every seller taking. A dearer seller joins when the city buys enough to need it.";
@@ -384,7 +384,7 @@ final class PartnersPage {
             + "and the market's price response. The ceiling is what the world would "
             + "charge to bring one in at the volume it bought. The city's market sits between them, with the railway's freight moving both ends.";
 
-    static final String MOVES_INFO = "The January plan shows how extra selling changes the local netback. The market adjustment adds the response "
+    static final String MOVES_INFO = "The January reference shows how extra selling changes the local netback. The market adjustment adds the response "
             + "of competing suppliers and the effect of imports. Freight starts from the first buyer's haul; later routes enter the plan as buyers join.";
 
     /** The second card and the three under it, for the good chosen. */
@@ -591,7 +591,7 @@ final class PartnersPage {
             c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them, netting the same.")));
         }
         // UX12: in the panel what the (i) says, and the next buyers the chart's key names, are not said again here.
-        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("January's plan sets these routes; the market adjustment changes what the next unit nets.", null)));
+        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("The market's response changes what buyers can use and what the next unit nets.", null)));
         List<WorldMarket.Curve.Sink> next = curve.nextBuyers(x, 3);
         if (!next.isEmpty() && !ui.narrowNow()) {
             StringBuilder s = new StringBuilder("Next to buy: ");
@@ -702,7 +702,7 @@ final class PartnersPage {
         if (Double.isFinite(b.floor())) {
             any = true;
             c.getChildren().add(bandRow("The floor", trade.unitD(b.inCityMoney(b.floor())),
-                    "January's planned buyer: " + nations.name(b.floorNation()) + ". The floor includes the market's response at last month's sales."));
+                    "January's reference buyer: " + nations.name(b.floorNation()) + ". The floor includes the market's response at last month's sales."));
         }
         if (Double.isFinite(b.sellsAt())) {
             any = true;
@@ -734,7 +734,7 @@ final class PartnersPage {
 
     /* ----- WHAT MOVES IT ----- */
 
-    /** WHAT MOVES IT: the January plan, its market adjustment and starting freight, each a small diverging line in D$ a unit. */
+    /** WHAT MOVES IT: the January reference, its market adjustment and starting freight, each a small diverging line in D$ a unit. */
     private VBox movesCard(PartnersView.GoodBoard b) {
         Good g = b.good();
         VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets"));
