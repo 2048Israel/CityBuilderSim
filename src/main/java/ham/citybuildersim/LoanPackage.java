@@ -741,8 +741,10 @@ public final class LoanPackage {
                     double priceFund = bid(flows.cash(), city.zero(wal) + spread(kind)), priceAbroad = bid(flows.cash(), world.zero(wal) + spread(kind));
                     double left = offer;
                     if (priceFund > 0 && left > 0 && (priceFund >= 100 || binds)) {       // the fund's hand: the player's order, where the bank sells at all
-                        double spend = fund.takePackageOrder(kind, left * priceFund / 100);
-                        left -= place(g, kind, Buyer.FUND, c, lent, Math.min(left, spend * 100 / priceFund), priceFund, lax);
+                        double cost = left * priceFund / 100;
+                        double spend = fund.takePackageOrder(kind, cost);
+                        // R3b-R: a fully paid offer keeps its face with that buyer, without a cash-to-face round trip.
+                        left -= place(g, kind, Buyer.FUND, c, lent, spend > 0 && spend >= cost ? left : Math.min(left, spend * 100 / priceFund), priceFund, lax);
                     }
                     if (insured && priceFund > 0 && left > 0 && (priceFund >= 100 || binds)) {   // ...then its rule, within its share of its value and its cash
                         double room = fundRoom(g.fundValue());
@@ -782,8 +784,9 @@ public final class LoanPackage {
                     double priceFund = bid(flows.cash(), city.zero(wal) + SPREAD_CARDS), priceAbroad = bid(flows.cash(), world.zero(wal) + SPREAD_CARDS);
                     double left = offer;
                     if (priceFund > 0 && (priceFund >= 100 || binds)) {                   // the fund's hand only: the player's order
-                        double spend = fund.takePackageOrder(Kind.CARDS, left * priceFund / 100);
-                        left -= placeCards(g, Buyer.FUND, Math.min(left, spend * 100 / priceFund), priceFund, rate, lax);
+                        double cost = left * priceFund / 100;
+                        double spend = fund.takePackageOrder(Kind.CARDS, cost);
+                        left -= placeCards(g, Buyer.FUND, spend > 0 && spend >= cost ? left : Math.min(left, spend * 100 / priceFund), priceFund, rate, lax);
                     }
                     if (priceAbroad > 0 && left > 0 && (priceAbroad >= 100 || binds))     // ...and abroad takes the rest
                         placeCards(g, Buyer.ABROAD, left, priceAbroad, rate, lax);

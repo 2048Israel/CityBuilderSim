@@ -66,7 +66,7 @@
 
 **Uses:** [Exchange](Exchange.md) (195), [Equity](Equity.md) (134), [OrderBook](OrderBook.md) (76), [HouseholdBalance](HouseholdBalance.md) (56), [TreasuryFund](TreasuryFund.md) (35), [Bank](Bank.md) (28), [PayTier](PayTier.md) (26), [FamilyStructure](FamilyStructure.md) (17), [Sectors](Sectors.md) (16), [MoneyAudit](MoneyAudit.md) (15), [Household](Household.md) (11), [Game](Game.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (1), [PriceLevel](PriceLevel.md) (1), [TaxPolicy](TaxPolicy.md) (1), [TempDirs](TempDirs.md) (1)
 
-**Used by (9):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DenominationCheck](DenominationCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (10):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DenominationCheck](DenominationCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [PrizeCheck](PrizeCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Sections
 

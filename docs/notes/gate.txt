@@ -1,11 +1,15 @@
-# gate of Merge batch/SSP1: the suite back under 20 minutes on the box (Jerus, 12-09: "yes due what you recommended", at the top): a whole-suite run took 4,045 s on 12-09 against 636 s on 11-22 (312 harnesses against 225, CPU-bound); time every harness, find what grew (new heavy harnesses, a dearer model month), and cut the run without weakening an assertion (a shared played city, fewer months where the premise is caused, duplicate fixtures, model hot spots). MSC1, GB6 and HA1-CLOCK are harness run time it may absorb, 0.9.312
-# date: 2026-12-10
+# gate of Merge batch/R3b-R: the labs' stake reserved from the Exchange's buyback: `Exchange.Companies.reserved(c)`, what a company holds for finds not yet made (Game's from the labs on site and standing, as PrizeCheck 20 reckons the stake), kept out of the buyback's spare beside `cushion(c)` (R3b's call 4); PrizeCheck 20's third law then asserts the reserve, with a fixture where Business Services qualifies, its active-lab and no-buyback laws kept; the trace probably unmoved, to be shown, 0.9.313
+# date: 2026-12-11
 # earth-2.bin: named
-# nightly: 2026-12-10 03:15 0.9.310 98a7b0ab5 4,000 months: OK in 729 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-10-98a7b0ab5-ektbHDDP
-# suite: 314 harnesses run in 2599s: 300 passed, 14 failed
+# nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
+# suite: 307 harnesses run in 2446s: 292 passed, 15 failed
+# cost: on box: month 25.41 yardsticks (main 24.36, +4.3%), 180.5 ms (main 147.2, +22.6%), at 4404729 people, 25 sectors, 7299 home-market rows; 304 harnesses, 31.2 s a harness (main 31.7, -1.5%), 9488 s summed, 2446 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
+HousingDoorCheck | exit 1
+HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
+HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -20,20 +24,14 @@ MonetaryCheck | that higher-rate supply shortage raises the same class's rents l
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 4 FAILED
 DenominationCheck | exit 1
-DenominationCheck | the desk's room in Retail is shares, so it is untouched        FAIL  15,668.79698700 != 0.00000000
-DenominationCheck | the desk's room in Real Estate is shares, so it is untouched   FAIL  712,608.31649965 != 0.00000000
-DenominationCheck | the desk's room in Industry is shares, so it is untouched      FAIL  100,246.41433890 != 0.00000000
-DenominationCheck | the desk's room in Freight is shares, so it is untouched       FAIL  215.64393316 != 0.00000000
-DenominationCheck | the desk's room in Luxury Retail is shares, so it is untouched FAIL  0.89122038 != 0.00000000
-DenominationCheck | the desk's room in Restaurants is shares, so it is untouched   FAIL  4,642.65535530 != 0.00000000
-DenominationCheck | a decade on, output is the same                                FAIL  3.3981143199 != 3.3981273391  (3.83e-06 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  42.6584461398 != 42.6586523240  (4.83e-06 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000555529 != 0.0000555536  (1.35e-05 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.7218652602 != 0.7218695592  (5.96e-06 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0056086159 != 0.0056086382  (3.96e-06 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  265.4374747428 != 265.4379093356  (1.64e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  187.7835363936 != 187.7804296602  (1.65e-05 apart)
-DenominationCheck | 13 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  3.3982960740 != 3.3983091956  (3.86e-06 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  42.6593586204 != 42.6594409798  (1.93e-06 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000555599 != 0.0000555606  (1.35e-05 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.7219010316 != 0.7219049781  (5.47e-06 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0056087008 != 0.0056087109  (1.80e-06 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  265.4409070637 != 265.4412861585  (1.43e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  187.7800451931 != 187.7800081191  (1.97e-07 apart)
+DenominationCheck | 7 FAILED
 PriceLevelCheck | exit 1
 PriceLevelCheck | --twin-town: the twins part only where rounding parts two cities of one level (month 65: 0 same-level pairs and 1 across) FAIL
 PriceLevelCheck | 1 FAILED
@@ -43,6 +41,10 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 2
+KeptCheck | Policy's Taxes › Profit page: a policyRow was found on the page of this city, to put the pointer on FAIL
+KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
+KeptCheck | 2 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
@@ -54,12 +56,12 @@ CausesOfDeathCheck | 3 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 ChainPictureCheck | exit 1
 ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
 ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED

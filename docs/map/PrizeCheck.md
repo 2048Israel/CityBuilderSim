@@ -1,4 +1,4 @@
-# PrizeCheck.java - 2,033 lines · 76 methods · 10 constants · harnesses
+# PrizeCheck.java - 2,157 lines · 88 methods · 10 constants · harnesses
 
 `ham/citybuildersim/PrizeCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      back from a save as the saved month had them, not 0 until the next; a save without them reads them empty.
 > ... (4 more lines in the source)
 
-**Uses:** [Research](Research.md) (274), [Game](Game.md) (54), [DiscoveryCheck](DiscoveryCheck.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (14), [TreasuryLine](TreasuryLine.md) (10), [JobType](JobType.md) (6), [Inbox](Inbox.md) (6), [Equity](Equity.md) (5), [MoneyAudit](MoneyAudit.md) (5), [BusinessInvestment](BusinessInvestment.md) (3), [Sector](Sector.md) (3), [SectorBooks](SectorBooks.md) (3), [GameFiles](GameFiles.md) (3), [EquipmentCheck](EquipmentCheck.md) (3), [Exchange](Exchange.md) (3), [ResearchCatalog](ResearchCatalog.md) (2), [WageBand](WageBand.md) (2), [WageLadder](WageLadder.md) (2), [Household](Household.md) (2), [BuildingManager](BuildingManager.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BusinessServices](BusinessServices.md) (2), [Observation](Observation.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [EconomyManager](EconomyManager.md) (2), [PayTier](PayTier.md) (1), [Sectors](Sectors.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [PopulationManager](PopulationManager.md) (1), [BuildingType](BuildingType.md) (1)... and 1 more
+**Uses:** [Research](Research.md) (274), [Game](Game.md) (56), [DiscoveryCheck](DiscoveryCheck.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (14), [Equity](Equity.md) (12), [Exchange](Exchange.md) (12), [MoneyAudit](MoneyAudit.md) (10), [TreasuryLine](TreasuryLine.md) (10), [JobType](JobType.md) (6), [SectorBooks](SectorBooks.md) (6), [Inbox](Inbox.md) (6), [HouseholdBalance](HouseholdBalance.md) (5), [Household](Household.md) (4), [OrderBook](OrderBook.md) (4), [BusinessInvestment](BusinessInvestment.md) (3), [Sector](Sector.md) (3), [GameFiles](GameFiles.md) (3), [EquipmentCheck](EquipmentCheck.md) (3), [ExchangeCheck](ExchangeCheck.md) (3), [ResearchCatalog](ResearchCatalog.md) (2), [WageBand](WageBand.md) (2), [WageLadder](WageLadder.md) (2), [BuildingManager](BuildingManager.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BusinessServices](BusinessServices.md) (2), [Observation](Observation.md) (2), [EconomyManager](EconomyManager.md) (2), [PayTier](PayTier.md) (1), [Sectors](Sectors.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)... and 3 more
 
 **Used by (1):** [ResearchViewCheck](ResearchViewCheck.md)
 
@@ -133,12 +133,18 @@
 | 1688 | `Game g` |  |
 | 1689 | `Entry target` |  |
 | 1690 | `double prize, potBefore` |  |
+| 2126 | `final Game city` |  |
+| 2127 | `SectorBooks.SectorMonth costs` |  |
+| 2128 | `final int company` |  |
+| 2129 | `final Equity register` |  |
+| 2130 | `final Exchange exchange` |  |
+| 2131 | `double cash, bought` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 90 | 1944 | **type** `public class PrizeCheck` | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4). |
+| 90 | 2068 | **type** `public class PrizeCheck` | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4). |
 | 95 | 4 | `static void check(String label, boolean ok)` |  |
 | 101 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 106 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -325,9 +331,22 @@
 |---:|---:|---|---|
 | 1962 | 27 | `static void sectionNineteen()` |  |
 
-### 20. the stake stays in the till (R3b) (lines 1990-2033)
+### 20. the stake stays in the till (R3b) (lines 1990-2157)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1992 | 41 | `static void sectionTwenty()` |  |
+| 1992 | 131 | `static void sectionTwenty()` |  |
+| 2125 | 32 | **type** `static final class StakeBuyer implements Exchange.Companies` | A debt-free lab company's cash comes from its share offering and a year of retained profits (R3b-R). |
+| 2133 | 12 | `StakeBuyer(Game city, SectorBooks.SectorMonth costs, double free)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2145 | 1 | `double[] book()` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2146 | 1 | `void spend(double amount)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2147 | 1 | `public double reserved(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2148 | 1 | `public double cashAvailable(int c, double wanted)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2149 | 1 | `public double till(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2150 | 1 | `public void payBuyback(int c, double paid)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2151 | 1 | `public double assets(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2152 | 1 | `public double equity(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2153 | 1 | `public double money(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2154 | 1 | `public double monthlyOperatingCost(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
+| 2155 | 1 | `public double monthlyDebtService(int c)` _(in PrizeCheck.StakeBuyer)_ |  |
 
