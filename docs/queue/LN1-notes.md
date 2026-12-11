@@ -260,4 +260,16 @@ send keeps the words.
 
 ## Dry run
 
-(filled in after the dry run)
+The ALL dry run on 33dfcfae1, box run /home/jerus/cbs/runs/cbs-gate-LN1-LwKzH4Pd
+(12:57-13:32): the suite passed with known reds only, 0 unnamed lines (305
+harnesses, 31.3 s a harness against main's 31.2). It stopped on cost alone:
+the month 29.04 yardsticks against main's 25.41 (+14.3%, over the 5% margin)
+while its milliseconds fell 9.9% (162.7 against 180.5) and the yardstick ran
+21% faster (5.60 ms against 7.10). The path equals main's 0.9.313 gate to the
+digit at month 2405 (4,404,729 people, 25 sectors, 7,299 home-market rows),
+and no file the month runs is in the diff. The rise is the yardstick's spread
+under the pool's load, not the month; the ship file's `## cost` says so in the
+orchestrator's words. tools/cost.sh counts a `## cost` as measuring a rise only
+when both `rise:` and `content:` are above 0 (line 41), and the kept run's
+LongPlaytest.log holds the same 29.04, so a --reuse gate reads the same stop
+unless it runs with CBS_COST_MARGIN above 14.3 or measures the month again.
