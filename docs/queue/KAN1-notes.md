@@ -12,12 +12,14 @@ after the complete section-83 counterexample; it is not a full-run verdict.
 The source cause remains unproven, and Household has no exemption.
 
 The completed b7 run passed all 31 anchor/pulse laws and 8766/8769 assertions.
-Its other two failures are independently main-proven Government/Sectors KPI1
+Its other two failures are independently main-proven Government/Sectors UIW1/SRP1
 residuals, with exact complete image comparisons. The latest candidate fast
 check passed, but neither candidate is ready. The provisional ship file
-remains untracked. A separate diagnostic clone is testing the exact arm-82
+remains untracked. A separate diagnostic clone has tested the exact arm-82
 recursive traversal while retaining the fitting-top repair, to isolate the
-differences. That potentially quadratic predicate is not shippable.
+differences. It timed out in old paper preparation before reaching Household
+or the anchor gates, so it does not answer that question. The potentially
+quadratic predicate is not shippable.
 
 Fresh final hard timing and the 44-check pick remain owed. The overlapping
 box timing was cancelled and supplies no performance verdict; the pending
@@ -2227,6 +2229,20 @@ The diagnostic actually started at 13:15:17, memory 50.3772%; controller PID 358
 Only the generated map index conflicted. Root kept upstream's new paper-fixture row, both KAN1 entries, the published version, and additive disjoint-source totals; the final fast check must regenerate and verify those totals. No runtime was started to resolve the map. Root did not author-edit the publisher's records; their changes came from the upstream merge.
 
 Actual103 native launch identities were captured independently: driver34788/native birth134414830907442606 at13:18:10.744 and model33696/native birth134414830969972234 at13:18:16.997. The explicit run-marker driver and its immediate Java child identify the original full named KeptCheck, with the normal relative classpath. The two earlier launch snapshots contained Maven only, and do not establish an admission stall or absence of a later model. No active application log or pixels were read for this qualification. Earliest optional single bounded Household83 read is14:33:17, measured75minutes from actual model start; this is not a completion deadline. Production Kept remains the rejected553bf4 source; no new Household exemption, final-green claim or readiness is made.
+
+## Combined follow-up ownership after R3b-R
+
+★ Helper105 found that current main's open UIW1 combined row already includes SRP1 retained Sankey/picture rendering. Under contract1's follow-up filter, the proposed KPI1 row therefore joins UIW1 instead of creating another queued batch. Root removed only that proposed queued row from the untracked ship draft, retargeted the same three exact assertion fragments to UIW1, renamed the detailed evidence to `KAN1-picture-evidence.md`, and linked it from SRP1. No QUEUE edit, tolerance, matcher change or broader assertion fragment was made. The eight Government clipped-edge pixels remain a separate case with an unknown primitive; area ownership is not a shared-cause finding. Helper105's evidence index is `target/KAN1-followup105-evidence/index.tsv`, SHA256 f34abaa57909d2e884bb2d3ff796816ceee6d91847b492bbd14a6620a0eff1b6.
+
+Current main also contains a generic KeptCheck SHADE_LEVELS(1) known-red row whose literal matching can classify both Sectors and the new Household failure. That published row is not edited here and is **not authority to accept KAN1's own Household counterexample**. Any eventual acceptance must inspect the original raw Household assertions independently of the overall known-red classification and require them to pass. No new Household waiver is added. The draft ship remains untracked/provisional; its validation and final checks remain owed.
+
+Diagnostic103 has now returned actual batch4 with unchanged source and a complete controller archive. At13:37:59 all five captured process generations and the explicit Java run marker were absent (`root-runtime-closure.json`), qualifying runtime closure without inventing unobserved native child exits or a whole harness verdict. Helper106 is reading the archived output to establish whether Household was reached; there is no Household/all31 claim from this exit code alone, and no follow-on JVM has started.
+
+## Recursive isolation did not reach its comparison
+
+Helper106 read the archived103 log once: 21,433bytes/211lines, stable SHA256 01b6a0f3404c0788bbc03c163be9127b934db70b402ab3dfc97dd6b46083d5c7. It printed113 OK assertions, no assertion FAIL, and one TimeoutException. The last completed prelude was KGF1 Government folds; KPB1 native paper was entered. The last actual scratch month printed was1553 (RE preparation616 to1553); no exit month is inferred. The stack reaches `KeptCheck.fx` via old `KeptPaperFixture.paperProof`: its single FX future wraps worldControl plus matureBorrower, and missed the original600second caller wait. The whole KeptCheck driver's TSV reports889.1seconds/exit1; batch4 also includes two NEW records, exit1 and TimeoutException, not two assertion failures. All31 and Household were never reached; no images/ARGB were read. Compile took146seconds/exit0; Stale reported0firm/258soft.
+
+★ The measured cause is the combined FX future exceeding its wait, not a diagnosed deadlock, recursive-getter contribution or raster defect. Main405's independently shipped paper fixture now separates worldControl and gives each100month native window the same original FX wait. That is already merged; KAN1 does not raise a timeout or alter a fixture to claim success. Diagnostic103 stays an unanswered old-model experiment. Root's qualified runtime closure remains13:37:59; unobserved model native handle exits are not invented. Helper106 index: `target/KAN1-diagnostic106-evidence/index.tsv`, SHA256 75a301bda0cf80e8e7fca4792894eb5cbd50c2349426f6897627c394b91a332e. No helper jobs remain.
 
 ## For the manual
 

@@ -1,8 +1,8 @@
-# KPI1: kept flow graphics paint as fresh ones
+# KAN1 picture evidence for UIW1 / SRP1
 
 KAN1's native main controls find two pre-existing kept/fresh graphics
-failures. These small siblings share this follow-up, with separate
-findings; no common low-level mechanism has been established. Both pass
+failures. These small siblings join the existing UIW1 / SRP1 combined follow-up
+with separate findings; no common low-level mechanism has been established. Both pass
 the filter because their named checks are red without them. They are
 separate from CKP1's uncaused check premises.
 
@@ -40,7 +40,7 @@ and fail its channel limit. All differing pixels are accounted for in
 third shot is raw-equal within each arm; no saved cross-arm claim is made
 for it. Preserve the original three shots and both shade criteria.
 The original 950 run printed matching counts and rectangles, but retained
-no raw arrays. Its extra Household failures are not assigned to KPI1.
+no raw arrays. Its extra Household failures are not assigned to these main-proven cases.
 Evidence: helper `target/KAN1-Sectors-AB69`, index SHA-256
 `bb340a88fd04dcdef1e1a3c36e7409c34a17984b92fd580de5bddaeb92a1e140`.
 
