@@ -15,7 +15,8 @@ effects and no music. The music player, its volume and its credits all land
 ready and empty. The music follows (`## pending`, SND1-M) once a source with
 clear, perpetual rights to use it in a game is chosen. Adding a track is
 then one file under `audio/music/`, one row in `audio/credits.tsv` and one
-line in `docs/notes/audio.md`; no code changes.
+line in `docs/notes/audio.md`. The first track's batch also mends the two
+latent faults the review found (below, and in `docs/notes/audio.md`).
 
 ## What was built
 
@@ -80,8 +81,10 @@ line in `docs/notes/audio.md`; no code changes.
     bill sold for a run.
   - LandScreen plays the land bought on a loan; BorrowScreen plays Borrow.
   - `refreshToasts` plays the warning for a letter that stops the clock.
-  - The clock frame plays the month's news (`hearTheMonth`); another city
-    forgets the last one's news; the window's stop closes the sound.
+  - The frame, as it lays the alert row (`placeFrame`), hands the month's
+    news to the sound (`hearTheMonth`). The reds come from the view the row
+    was just laid with, so nothing is measured again. Another city forgets
+    the last one's news, and the window's stop closes the sound.
 - **Settings, "Sound":** a switch (the mute) and three sliders (Volume,
   Music, Effects) in steps of 5. A move is heard at once; letting go saves
   it and plays a click at the new level. While the build has no music, the
@@ -90,7 +93,7 @@ line in `docs/notes/audio.md`; no code changes.
   the defaults.
 - **`SoundCheck`** with **`ui/SoundBench`**, a Sound whose speaker only
   records what it is asked. The bench also swaps that Sound into the real
-  window, so its hooks can be heard. The check has 11 sections and 129
+  window, so its hooks can be heard. The check has 11 sections and 137
   assertions; see its header.
 
 ## Calls taken (★ = a call Jerus may want to look at)
@@ -131,17 +134,27 @@ redirected to `target/exe/smoke` and `-Dcbs.sound=check`. Its log:
     Saves: ...\target\exe\smoke\appdata\CityBuilderSim
     Sound: the speaker is ready: /audio/effects/click.wav played at a gain of 0.3136
 
-The click played 3 s after launch. `jfxmedia.dll` and `gstreamer-lite.dll`
-were extracted into the scratch home's `.openjfx\cache\21+31\amd64`. The
-process was stopped by its own PID. Jerus's `%APPDATA%\CityBuilderSim`
-showed 3,823 files before and after, with 0 differences. Both images and
-the scratch were deleted afterwards. No Computer Use was involved.
+The click played 3 s after launch. `jfxmedia.dll`, `gstreamer-lite.dll`,
+`glib-lite.dll` and `fxplugins.dll` were extracted into the scratch home's
+`.openjfx\cache\21+31\amd64`.
+
+The first smoke run was stopped by its own PID, so after the review it was
+run again at the mends (ea6d633eb) and closed the way a player closes it.
+That image measured 613,188,333 B (folder) and 533,919,403 B (zip). The
+exe is a launcher; it starts a child `CityBuilderSim.exe` that owns the
+window "Civic Ledger 0.9.314". The run sent that window a normal close
+(`CloseMainWindow`, the WM_CLOSE the title bar's X sends). Both processes
+exited with code 0. The log holds only its start-up lines, the speaker's
+among them, with no exception or error after the close. Jerus's `%APPDATA%\CityBuilderSim` showed 3,823
+files before and after, with 0 differences. The images, the linked
+`data\` and the scratch were deleted afterwards. No Computer Use was
+involved.
 
 ## Checks
 
 - `./batch-check.sh --fast`: green (the maps regenerated; Stale 0 firm
   after CLAUDE.md's interface count went from 120 to 122 files).
-- SoundCheck: 129 of 129. Its sections:
+- SoundCheck: 137 of 137. Its sections:
   - 1: the effects in the jar, and the generator's own bytes.
   - 2: the list, the notes and the Credits page.
   - 3: the prefs on scratch and the gain.
@@ -153,15 +166,73 @@ the scratch were deleted afterwards. No Computer Use was involved.
   - 8: the month.
   - 9: silence in a harness, and the check switch.
   - 10: the window's hooks, heard in the real window on BorrowCheck's town:
-    a click; a run placed; the funding page's bond giving click, bond,
-    placed; Borrow; the month.
+    - the window starts at the volumes kept with the game (50, music 20,
+      effects 60, written to the town's scratch before it opens);
+    - a click; a run placed; the funding page's bond giving click, bond,
+      placed;
+    - plots bought on a bond in the land office giving click, bond;
+    - an urgent letter's toast stinging once; Borrow;
+    - the month laid by the frame, a first only listened to, and once a
+      month;
+    - a month landed by the window's own clock at 5x, heard with exactly
+      the reds a fresh measure gives, and stinging for the autosave's
+      alert turned red within the month before.
   - 11: Settings' rows; a slider written on scratch; the switch.
 - CreditsCheck and PackagingCheck: all ok. CreditsCheck's section list
   gains "The sounds", and its version check covers javafx-media too.
 - Named for the screens the diff touches, all green on the laptop (the box
   held HL2's gate): FundingPageCheck (262 assertions), BorrowScreenCheck,
   ToastCheck, LaunchNoteCheck and FrameCheck.
+- At the mends, `./batch-check.sh` with SoundCheck, CreditsCheck and those
+  five: 7 of 7 green, compile, maps and Stale (0 firm) too. It ran on the
+  laptop, because ensemble WRS1b took the box.
 - The pick is ALL (pom.xml), so a dry run is owed.
+
+## The review's mends (REV-SND1, on 509804973)
+
+The review found the code sound in its threading, silence, failure
+handling, prefs and build. It found one P1, a gap in the check, plus
+three more items:
+
+1. **P1: nothing tested the volumes kept at launch, or the clock's
+   month.** The bench swapped its Sound in after `start()`, so deleting
+   `sound.levels(prefs)` stayed green. The month's label claimed the clock
+   but called `hearTheMonth()` directly.
+   - Now the town's scratch holds volumes before its window opens, and
+     the window's own silent Sound must have their gains. They are
+     volumes rather than a mute alone, so the reading proves the values.
+   - A month is landed by the window's own clock. While doing that, the
+     bench's presses turned out to leave the window's press held: they
+     fire `MOUSE_PRESSED` and no release, and that held the clock's
+     redraw. The bench now lets go with a pointer move, as the window's
+     own `letAllGo()` rule allows.
+2. **Section 10 reached no other hook.** It now drives:
+   - the land office's bond;
+   - a letter's toast;
+   - a clock month whose reds must equal the model's freshly measured
+     reds, which catches an inverted `isBad()`.
+3. **`hearTheMonth` measured the alerts again on the FX thread** in every
+   frame that landed a month. It now runs in `placeFrame()`, right after
+   `frame.place()` lays the row, and reads the row's `view()`. The month
+   is then heard where the row is drawn, whatever drew it (the clock or a
+   press). The clock frame's line is back to the base's.
+4. **For SND1-M, not this batch:** the queue drops the music's control
+   tasks too, and a track's end lacks the failure's `playing == t` guard.
+   Both are written into `docs/notes/audio.md` and the ship file's SND1-M
+   row.
+5. **The smoke run, closed normally:** see "The exe" above.
+
+Each deletion goes red. Every mutation was compiled alone into
+`target/classes`, run through `AllChecks -f SoundCheck` and restored from
+the commit:
+
+| mutation | SoundCheck |
+|---|---|
+| `sound.levels(prefs)` deleted from `start()` | red: the window starts at the defaults' gains (0.3136, 0.1024) |
+| `hearTheMonth()` deleted from `placeFrame()` | red: 4 lines, the month never heard |
+| the letter's WARNING deleted from `refreshToasts` | red: the letter is silent |
+| the land's BOND deleted from `LandScreen.buyOnTheLoan` | red: click only |
+| `isBad()` inverted in `hearTheMonth` | red: the reds heard are the alerts that are not red |
 
 ## Not this batch's
 
