@@ -1,6 +1,6 @@
 # DenominationCheck.java - 1,617 lines · 50 methods · 6 constants · harnesses
 
-`ham/citybuildersim/DenominationCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DenominationCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > A currency reform is a change of units, and this is how we know.
 > 

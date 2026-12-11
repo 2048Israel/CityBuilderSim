@@ -1,6 +1,6 @@
 # NeedsBench.java - 201 lines · 27 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/NeedsBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/NeedsBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the
 > sidebar's rows as they are drawn, and the other screens' rings of the same needs.

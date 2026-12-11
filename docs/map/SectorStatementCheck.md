@@ -1,6 +1,6 @@
 # SectorStatementCheck.java - 1,540 lines · 35 methods · 9 constants · harnesses
 
-`ham/citybuildersim/SectorStatementCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorStatementCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The sector statements (0.7.74, batch S1): SectorStatements' formal
 > statements held to the model's own figures, every sector and the bank,
