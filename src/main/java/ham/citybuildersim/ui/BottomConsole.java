@@ -406,8 +406,7 @@ final class BottomConsole {
         if (kind == ConsoleWing.LENSES) column.getChildren().add(Kept.scope("lenses", () -> lensButtons(false)));
         else column.getChildren().add(Kept.scope(kind, () -> figures(left, kind == ConsoleWing.GAUGES, room)));
         if (kind == ConsoleWing.DEBT) {
-            HBox actions = Kept.row(6, Kept.scope("borrow", () -> button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, "Borrow over the map",
-                    () -> { open(null); ui.openBorrowTicket(); })));
+            HBox actions = Kept.row(6, Kept.scope("borrow", () -> borrowButton("Borrow over the map")));
             if (room >= BUYBACK_MIN_WIDTH) actions.getChildren().add(Kept.scope("buyback", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN,
                     "Buy back a piece", () -> open("buyback"))));
             if (room >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(Kept.scope("rollover", () -> button(Icons.EXCHANGE, "Rollover",
@@ -1077,8 +1076,17 @@ final class BottomConsole {
         }));
         if (desk.lines().isEmpty()) content.getChildren().add(words("No city paper outstanding.", 12, Palette.TEXT_MUTED));
         content.getChildren().add(ui.financesScreen.rolloverCard(rollover, ui::redraw, true));
-        content.getChildren().add(Kept.row(8, Kept.scope("borrow", () -> button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, "Open the borrow ticket",
-                () -> { open(null); ui.openBorrowTicket(); }))));
+        content.getChildren().add(Kept.row(8, Kept.scope("borrow", () -> borrowButton("Open the borrow ticket"))));
+    }
+
+    /**
+     * The console's Borrow button, in a wing or on the debt card (the one on show carries the id): the control the tour's debt stop
+     * points at (FirstHour.DEBT_CONTROL, TOUR1). The id is given at every draw, so a kept node never holds one it was not given.
+     */
+    private HBox borrowButton(String tip) {
+        HBox b = button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, tip, () -> { open(null); ui.openBorrowTicket(); });
+        Kept.give(b.idProperty(), FirstHour.DEBT_CONTROL);
+        return b;
     }
 
     /** One figure of a piece: its caption, the figure and its line, behind a hairline after the first. */

@@ -173,6 +173,7 @@ final class OpeningPolicies {
         UserInterface.hideTooltips();
         ui.openCity();
         pool.forget();
+        ui.offerTour();     // (TOUR1) the city is open: a player's window offers the tutorial, once for this founding
     }
 
     /* ----- the keys ----- */

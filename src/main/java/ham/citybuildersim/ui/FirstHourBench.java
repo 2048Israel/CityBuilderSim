@@ -436,6 +436,223 @@ public final class FirstHourBench {
         return hit[0];
     }
 
+    /* ----- the tutorial: the offer, the stops and the menu's button (TOUR1) ----- */
+
+    /** The tour's own dials, for the harness to assert against: the ring's padding, the card's margin from the window and its gap from the ring, and its width. */
+    public static double ringPad() { return Tour.RING_PAD; }
+    public static double cardMargin() { return Tour.MARGIN; }
+    public static double cardGap() { return Tour.GAP; }
+    public static double cardWidth() { return Tour.CARD_WIDTH; }
+
+    /** The ids of the tour's own layer, card and ring. */
+    public static String layerId() { return Tour.LAYER_ID; }
+
+    /** The speed step the clock starts a city at (1x): a clock run at the slowest step, 0, lands no month while a check is made. */
+    public static int normalSpeed() { return UserInterface.NORMAL_SPEED; }
+
+    /** The offer or a stop is up. */
+    public boolean tourUp() throws Exception { return read(() -> ui.tour.up()); }
+
+    /** The offer is what is up. */
+    public boolean offerUp() throws Exception { return read(() -> ui.tour.offering()); }
+
+    /** The stop on show (0 for the first) and how many stops there are. */
+    public int tourIndex() throws Exception { return read(() -> ui.tour.index()); }
+    public int tourCount() throws Exception { return read(() -> ui.tour.count()); }
+
+    /** The window's size, as the scene has it. */
+    public double[] windowSize() throws Exception { return read(() -> new double[] {ui.windowStack.getWidth(), ui.windowStack.getHeight()}); }
+
+    /** The rail page the screen on show belongs to ("" for none): what a stop's page is held against. */
+    public String railPage() throws Exception { return read(() -> ui.tabFor(ui.currentScreen)); }
+
+    /** The rail's own keys, top to foot (UserInterface.railKeys(), from the tabs the rail is drawn from). */
+    public List<String> railKeys() throws Exception { return read(() -> ui.railKeys()); }
+
+    /** The ids on the rail's buttons as the window drew them, top to foot (null for a button with none). */
+    public List<String> railIds() throws Exception {
+        return read(() -> {
+            List<String> ids = new ArrayList<>();
+            for (Node n : ui.tabRail.getChildren()) ids.add(n.getId());
+            return ids;
+        });
+    }
+
+    /** Every node of the window (under its own layers, not the tour's) that carries this id, shown or not. */
+    public int carriers(String id) throws Exception {
+        return read(() -> {
+            int[] n = {0};
+            walk(ui.windowStack.getChildren().get(0), k -> { if (id.equals(k.getId())) n[0]++; });
+            return n[0];
+        });
+    }
+
+    /** The clock set as a player leaves it: running or paused, at this step of the speed ladder. */
+    public void clock(boolean running, int speed) throws Exception {
+        act(() -> {
+            ui.speedIndex = speed;
+            ui.setClockRunning(running);
+        });
+    }
+
+    /** The clock's step on the speed ladder. */
+    public int speed() throws Exception { return read(() -> ui.speedIndex); }
+
+    /** The main menu opened as Esc opens it, over the city. */
+    public void menu() throws Exception { act(() -> ui.showMainMenu()); }
+
+    /** A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). */
+    public void loadSlot(int slot) throws Exception {
+        act(() -> {
+            java.lang.reflect.Method m = UserInterface.class.getDeclaredMethod("loadSlot", int.class);
+            m.setAccessible(true);
+            m.invoke(ui, slot);
+        });
+    }
+
+    /** What a stop stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none). */
+    public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, boolean whole, double[] controlBox, double[] ring,
+                        double[] card, String words, String counter, List<String> buttons, boolean topmost, boolean covers, List<String> faults) {}
+
+    /**
+     * The stop on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
+     * own layers, whether it is on show and whole, the ring, the card, the card's words, its counter and buttons, and what is wrong with the card.
+     */
+    public Stand stand() throws Exception {
+        return read(() -> {
+            Tour t = ui.tour;
+            FirstHour.Stop s = t.stop();
+            double w = ui.windowStack.getWidth(), h = ui.windowStack.getHeight();
+            List<Node> carriers = new ArrayList<>();
+            if (s != null) walk(ui.windowStack.getChildren().get(0), n -> { if (s.control().equals(n.getId())) carriers.add(n); });
+            Node on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
+            double[] box = null;
+            boolean whole = false;
+            if (on != null) {
+                Bounds full = on.localToScene(on.getLayoutBounds()), seen = Tour.visibleBounds(on);
+                box = box(full);
+                whole = seen != null && Math.abs(seen.getWidth() - full.getWidth()) < 1 && Math.abs(seen.getHeight() - full.getHeight()) < 1
+                        && full.getMinX() >= -1 && full.getMinY() >= -1 && full.getMaxX() <= w + 1 && full.getMaxY() <= h + 1;
+            }
+            javafx.scene.shape.Rectangle r = t.ring();
+            double[] ring = r != null && r.isVisible() ? new double[] {r.getX(), r.getY(), r.getWidth(), r.getHeight()} : null;
+            VBox c = t.card();
+            double[] card = c == null ? null : box(c.localToScene(c.getLayoutBounds()));
+            String words = null, counter = null;
+            List<String> buttons = new ArrayList<>();
+            if (c != null) {
+                if (c.lookup("#" + Tour.WORDS_ID) instanceof Labeled l) words = l.getText();
+                if (c.lookup("#" + Tour.COUNT_ID) instanceof Labeled l) counter = l.getText();
+                walk(c, n -> { if (n instanceof Button b) buttons.add(b.getText()); });
+            }
+            javafx.scene.layout.Pane layer = t.layer();
+            boolean covers = layer != null && layer.getWidth() >= w - .5 && layer.getHeight() >= h - .5 && layer.localToScene(layer.getLayoutBounds()).getMinX() < .5
+                    && layer.localToScene(layer.getLayoutBounds()).getMinY() < .5;
+            return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), s == null ? null : s.control(), carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
+                    card, words, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
+        });
+    }
+
+    private static double[] box(Bounds b) { return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()}; }
+
+    /** The tour card's button with these words pressed (Next, Skip tour, Done, Tutorial, Skip). */
+    public void tourPress(String words) throws Exception {
+        act(() -> {
+            Button[] hit = {null};
+            walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(b.getText())) hit[0] = b; });
+            if (hit[0] == null) throw new IllegalStateException("no tour button \"" + words + "\"");
+            hit[0].fire();
+        });
+    }
+
+    /** The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. */
+    public String pickedAt(double x, double y) throws Exception { return read(() -> { Node n = topAt(x, y); return n == null ? null : n.getId() != null ? n.getId() : n.getClass().getSimpleName(); }); }
+
+    private Node topAt(double x, double y) {
+        List<Node> layers = ui.windowStack.getChildren();
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            Node n = layers.get(i);
+            if (n.isVisible() && !n.isMouseTransparent() && n.contains(n.parentToLocal(x, y))) return n;
+        }
+        return null;
+    }
+
+    /** A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. */
+    public void pressAt(double x, double y) throws Exception {
+        act(() -> {
+            Node target = topAt(x, y);
+            if (target == null) return;
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false,
+                        type == MouseEvent.MOUSE_PRESSED, false, false, true, false, true, null));
+            }
+        });
+    }
+
+    /** A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. */
+    public void scrollAt(double x, double y) throws Exception {
+        act(() -> {
+            Node target = topAt(x, y);
+            if (target == null) return;
+            Event.fireEvent(target, new javafx.scene.input.ScrollEvent(javafx.scene.input.ScrollEvent.SCROLL, x, y, x, y, false, false, false, false, true, false,
+                    0, -120, 0, -120, javafx.scene.input.ScrollEvent.HorizontalTextScrollUnits.NONE, 0, javafx.scene.input.ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+        });
+    }
+
+    /** The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. */
+    public double pageScroll() throws Exception {
+        return read(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            return sp == null ? -1 : sp.getVvalue();
+        });
+    }
+
+    /** The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. */
+    public double[] centreOf(String id) throws Exception {
+        return read(() -> {
+            Node[] hit = {null};
+            walk(ui.windowStack.getChildren().get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && Tour.shown(n)) hit[0] = n; });
+            if (hit[0] == null) return null;
+            Bounds b = hit[0].localToScene(hit[0].getLayoutBounds());
+            return new double[] {b.getCenterX(), b.getCenterY()};
+        });
+    }
+
+    /** The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. */
+    public void dropId(String id) throws Exception {
+        act(() -> walk(ui.windowStack.getChildren().get(0), n -> { if (id.equals(n.getId())) n.setId(null); }));
+    }
+
+    /** How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). */
+    public int layerCount() throws Exception { return read(() -> ui.windowStack.getChildren().size()); }
+
+    /** A rail page opened as its button opens it. */
+    public void rail(String key) throws Exception { act(() -> ui.openRail(key)); }
+
+    /** The window made another size, and drawn at it. */
+    public void resize(double width, double height) throws Exception {
+        act(() -> {
+            stage.setWidth(width);
+            stage.setHeight(height);
+        });
+    }
+
+    /** The window as it stands, as a PNG named for the stop, into this folder (the notes' pictures). */
+    public void tourPicture(File folder, String name) throws Exception {
+        folder.mkdirs();
+        picture(new File(folder, name + ".png"));
+    }
+
+    /** A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. */
+    public static String buildings(Game g) {
+        StringBuilder out = new StringBuilder();
+        for (var t : g.getBuildingManager().getTemplates()) {
+            long n = g.getBuildingManager().countByName(t.getName());
+            if (n > 0) out.append(t.getName()).append('=').append(n).append(' ');
+        }
+        return out.toString().trim();
+    }
+
     /* ----- what is wrong with the page ----- */
 
     /**

@@ -81,6 +81,7 @@ public class UserInterface extends Application {
     final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
+    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the stops, the menu's Tutorial
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -201,6 +202,15 @@ public class UserInterface extends Application {
 
     /** Whether this window is a player's launch (TOUR1): the founding screen's quick start opens its Random spot only in one, so no bench waits on a globe measure it did not ask for. */
     boolean launched() { return launched; }
+
+    /**
+     * The tutorial offered (TOUR1), as the opening policies close on a city just founded: only in a player's window (launched()) and
+     * only while FirstHour.OFFERED, never in a replay. A loaded save, Continue, a save's card and every harness's window never reach it:
+     * nothing but a founding's popup calls it.
+     */
+    void offerTour() {
+        if (launched && FirstHour.OFFERED && !replayOn()) tour.offer();
+    }
 
     private Stage stage;
     VBox rootMenu;
@@ -496,7 +506,7 @@ public class UserInterface extends Application {
      * header's arrows (0.7.21) keep the stops and have no drag.
      */
     static final double[] SPEEDS = {0.1, 0.25, 0.5, 1, 2, 5, 10, 20, SPEED_TOP};
-    private static final int NORMAL_SPEED = 3;              // 1x
+    static final int NORMAL_SPEED = 3;              // 1x (package-private since TOUR1: FirstHourBench starts a clock at another speed)
 
     int speedIndex = NORMAL_SPEED;
 
@@ -995,6 +1005,10 @@ public class UserInterface extends Application {
                 }
                 return;
             }
+
+            // THE TUTORIAL (TOUR1) takes every key while it is up: Enter or Right is Next, Esc is Skip tour, and the rest are swallowed (Space runs no
+            // clock, a letter reaches no field). F11 stays the window's own.
+            if (tour.up() && e.getCode() != javafx.scene.input.KeyCode.F11) { tour.key(e.getCode()); e.consume(); return; }
 
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
@@ -1516,6 +1530,9 @@ public class UserInterface extends Application {
      * cannot know which screen to redraw by name.
      */
     void redraw() { redrawScreen.run(); }
+
+    /** How the screen on show is drawn again (clearMenu's `again`): what the tour puts back when it ends (TOUR1), as Continue puts back the screen Esc was pressed on. */
+    Runnable screenAgain() { return redrawScreen; }
 
     /** The screen Esc was pressed on, so Continue (Resume until 0.7.21) can go back to it. */
     private Runnable resumeTo;
@@ -2807,6 +2824,7 @@ public class UserInterface extends Application {
             redrawScreen.run();
         });
         Kept.give(play.visibleProperty(), inCity);
+        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last stop points at it (TOUR1)
 
         /*
          * THE DAY, which is the only thing in the header that moves between
@@ -3481,10 +3499,27 @@ public class UserInterface extends Application {
          */
         Button feedback = FeedbackScreen.quietButton("Send feedback");
         Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        StackPane.setAlignment(feedback, Pos.TOP_RIGHT);
-        StackPane.setMargin(feedback, new javafx.geometry.Insets(32, 40, 0, 0));
+        /*
+         * THE TUTORIAL (TOUR1), beside Send feedback and in its style: with a city open, a button that closes the menu and starts the
+         * tour at its first stop (the clock is as it was before the menu was opened; the tour pauses it and puts it back). Not with no
+         * city open, nor in a replay. Beside the feedback button, not in the column: the column already reaches the version line at 864.
+         */
+        javafx.scene.Node corner = feedback;
+        if (cityOpen && !replayOn()) {
+            Button tutorial = FeedbackScreen.quietButton(FirstHour.MENU);
+            Kept.give(tutorial.onActionProperty(), e -> {
+                game.resumeGame();
+                if (resumeTo != null) resumeTo.run(); else openCity();
+                tour.start();
+            });
+            HBox pair = new HBox(10, tutorial, feedback);
+            pair.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+            corner = pair;
+        }
+        StackPane.setAlignment(corner, Pos.TOP_RIGHT);
+        StackPane.setMargin(corner, new javafx.geometry.Insets(32, 40, 0, 0));
 
-        layer.getChildren().addAll(column, version, feedback);
+        layer.getChildren().addAll(column, version, corner);
 
         // The column's distance from the top: the mockups' 110 on a tall
         // window, less on a short one, so the last button clears the foot.
@@ -3960,6 +3995,7 @@ public class UserInterface extends Application {
 
     /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
     private void leaveTheLastCity() {
+        tour.drop();            // (TOUR1) a tour of the last city is not this one's
         seenSteps.clear();
         clockRunning = false;
         pausedBecause = null;
@@ -5765,7 +5801,7 @@ public class UserInterface extends Application {
      * A screen not in here lights nothing, which is correct: the save menu and
      * the debt-issuance flow are not places on the rail.
      */
-    private String tabFor(String screen) {
+    String tabFor(String screen) {      // package-private since TOUR1: FirstHourCheck asks which rail page a stop has on show
         switch (screen) {
             case "handleAllBuildingMenus": case ConstructionScreen.SCREEN:
             case "showNoDepositMenu": case "showNoLandMenu":
@@ -5845,8 +5881,10 @@ public class UserInterface extends Application {
         List<javafx.scene.Node> buttons = new ArrayList<>();
         for (Tab tab : tabs()) {
             final Tab t = tab;
-            buttons.add(Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
-                    t.key().equals(active), () -> railPress(t.key()))));
+            VBox cell = Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
+                    t.key().equals(active), () -> railPress(t.key())));
+            Kept.give(cell.idProperty(), FirstHour.railControl(t.key()));      // the tour's stable id (TOUR1): each entry, given at every draw
+            buttons.add(cell);
         }
         // The destinations alone since UX2: Menu is the strip's (menuButton()), and the minimap went with the map under every page.
         Kept.set(tabRail.getChildren(), buttons);
@@ -6950,7 +6988,7 @@ public class UserInterface extends Application {
     }
 
     /** Play, or pause. The one control the whole game now runs on. */
-    private void setClockRunning(boolean run) {
+    void setClockRunning(boolean run) {     // package-private since TOUR1: the tour pauses the clock while it is up and puts it back as it was
         if (run && replayOn()) return;      // (TR1) a replay's clock never runs
         clockRunning = run;
         if (run) {
@@ -7295,7 +7333,7 @@ public class UserInterface extends Application {
     }
 
     /** A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). */
-    private void openRail(String key) {
+    void openRail(String key) {     // package-private since TOUR1: the tour's stops open their page as the rail does
         if (frame != null) frame.leaveMapTools();
         pressRail(key);
     }

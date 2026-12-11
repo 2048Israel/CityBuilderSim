@@ -2163,9 +2163,16 @@ public final class BuildScreen {
         page.setMinWidth(BuildPanel.INNER);
         page.setMaxWidth(BuildPanel.INNER);
         page.getChildren().add(Kept.scope("job head", () -> sectionHead(BuildPanel.CITYS_JOB, null)));
-        for (BuildAdvice.Category c : BuildAdvice.categories()) {
-            if (c.cityBuilds()) page.getChildren().add(Kept.scope("job:" + c.name(), () -> jobLine(c, all)));
-        }
+        // The city's categories as one column (TOUR1): the one control the tour's build stop points at, the lines laid as they were (the page's own gap between them).
+        page.getChildren().add(Kept.scope("jobs", () -> {
+            VBox jobs = Kept.column(6);
+            jobs.setFillWidth(true);
+            for (BuildAdvice.Category c : BuildAdvice.categories()) {
+                if (c.cityBuilds()) jobs.getChildren().add(Kept.scope("job:" + c.name(), () -> jobLine(c, all)));
+            }
+            Kept.give(jobs.idProperty(), FirstHour.BUILD_CONTROL);
+            return jobs;
+        }));
         page.getChildren().add(Kept.scope("advice head", () -> sectionHead("WHAT WOULD HELP MOST", null)));
         if (advice.isEmpty()) page.getChildren().add(Kept.scope("advice", () -> adviceRow(advice)));
         for (BuildAdvice.Suggestion s : advice) page.getChildren().add(Kept.scope(List.of("advice", s.measure(), suggestionName(s)), () -> suggestionLine(s)));
@@ -2308,6 +2315,7 @@ public final class BuildScreen {
             BuildAdvice.Category c = mine.get(i);
             grid.add(Kept.scope(c.name(), () -> jobTile(c, all)), i, 0);
         }
+        Kept.give(grid.idProperty(), FirstHour.BUILD_CONTROL);      // the row the tour's build stop points at (TOUR1)
         return grid;
     }
 
@@ -3288,6 +3296,7 @@ public final class BuildScreen {
         card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
                 + (ab.isOn() ? Palette.GOOD : Palette.EDGE) + ";");
+        Kept.give(card.idProperty(), FirstHour.AUTO_CONTROL);       // the card with the switch: where the tour's automatic building stop points (TOUR1)
         return card;
     }
 
