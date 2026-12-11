@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### ME2 — The manual's edition — 2026-12-11, ready, see docs/queue/ME2-notes.md
 The manual was published in place from Version 22 (`1794279014-df0c`) as Version 23 (`1796956099-dfc2`), checked against build 0.9.310: 113 post-ME1 manual-note sections plus WG1-M audited, superseded texts dropped, wages, families and homes, health, lending, utilities and the current interface updated.
