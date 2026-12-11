@@ -429,29 +429,42 @@ It stopped on 29 unnamed lines in eight harnesses. Each is mended, restated or n
   54,435 omitted against 70,249 with the wires; HL2: 70,365 against 65,723). The steel chain the
   squeeze is about is ~24,000 t without the wires and 55,000-56,000 t with them on both trees. The leg
   now reads the heavy-industry and manufacturing tonnes.
-- **ReloadCheck: fixture, mended.** The caused House order was refused "no money" at m1202 on HL2's
-  path, with 64,709 against a quote of 72,803. The ground the order buys brings its foothill's
-  preparation into the sticker, so the quote taken before the ground is not the one the order meets.
-  When refused, the fixture puts up twice the quote on the bought ground and places the order again.
-- **ChainPictureCheck 7: restated.** All 1,257 pixels that differed were on one hatched closing
-  ribbon of the steel city at m29, each one level apart in a colour channel along the curve's
-  anti-aliased edge. JavaFX's renderer rasterizes a shape directly the first time it paints it, and
-  from its cached mask after. The kept redraw and a page built new agree to the pixel. A probe that
-  draws that city first in a JVM shows the same 1,256 pixels on main's tree, so main passed on the
-  order its suite draws in. `ChainPaneCheck` now paints the page, and the page built new, once before
-  taking their pixels, and the line prints the counts. On the laptop's suite order with the first paint
-  alone, the page built new kept 111 pixels on their first rasterization.
-- **CausesOfDeathCheck 1951 adults, seniors and elders: named under HDT1.** These come from the
-  default city's path. By 1951 HL2's city is smaller and poorer than main's: 2,697 people against
-  3,998, its treasury below nought, senior care 3.3% against 15%, general care 0.65 against 0.80, and
-  its dead unburied at the 0.15 cap from 1949 where main's are from 1947. That is the care and the
-  unburied dead that ELDERS_1951_ABOVE's note names, HDT1's class (the rows in the ship file).
-  `Game.routeUnpaid`'s `cash -= toCity` is the one HL2 flow that takes from the treasury, but it is not
-  what put the treasury below nought (REV-HL2 r5; a probe of the default city to December 1951). The
-  city's "Fees nobody paid" summed to 141 over all those years. When the treasury first fell below
-  nought in June 1911, at -2,944, the sum was 24, and the treasury closed 1951 at -1,749. No row was
-  billed with nobody in it (the empty-row fees summed nought). What nobody paid went to the sectors
-  instead: 35,166 by 1951, all but those 141.
+- **ReloadCheck: fixture, mended.** The caused House order was refused "no money" at m1208 on HL2's
+  path: the fixture's cash floor, the wealthy founding's 64,709, was under the order's quote of 72,802
+  (the same before and after the ground is bought; the ground's own 478,513 was put up and spent). The
+  floor is now the larger of that cash and twice the quote, put up before the ground's price.
+- **ChainPictureCheck 7: restated.** The pixels that differed were between a page's first paint and
+  its second, with nothing redrawn between. A probe drawing the steel city (m29) first in its JVM has
+  1,257 of them, all on the edge of its hatched closing ribbon and up to 4 levels of 255 in a channel
+  (1,055 of them by 1). Main's tree has 1,256, up to 5 levels, so main passed on the order its suite
+  draws in. From the second paint on, the kept page and a page built new agree to the pixel on both
+  trees. We take it for JavaFX's first rasterization of a shape against its cached mask; that is
+  inferred, not traced into JavaFX. `ChainPaneCheck` now paints the page, and the page built new, once
+  before taking their pixels, still holds them equal to the pixel, and prints the counts.
+- **CausesOfDeathCheck 1951 adults, seniors and elders: named under HDT1.** The default city takes
+  another path on HL2's households. In December 1951 it is smaller, 2,697 people against main's 3,992,
+  and its care thinner: senior care 3.3% against 14.9%, general care 0.655 against 0.795, 38% of its
+  people priced out of care against 22%, the sick 28.4% against 25.5%. Both cities' dead are unburied
+  at the 0.15 cap that year. Thin care and the unburied dead are what ELDERS_1951_ABOVE's note names,
+  HDT1's class (the rows in the ship file). **Which of HL2's flows moved the path is not isolated.**
+  It is not a poorer treasury: main's closed 1951 at -3,605, HL2's at -1,749 (first below nought in
+  June 1915 and in June 1911). Nor is it the city's own unpaid fees, `Game.routeUnpaid`'s
+  `cash -= toCity` (REV-HL2 r5): 24 in all when HL2's treasury first stood below nought, at -2,944,
+  and 141 by the end of 1951. All the sales nobody paid sum to 35,166 by then: the shopping 16,243,
+  the rent 16,433, the rows' fees 2,207 (the city's 141 among them, the rest Retail's) and the bank's
+  account fee 278. The own lines' largest month in that city is under 1e-11, and no row was billed
+  with nobody in it.
+
+**The merge with 0.9.314 (LN1) and the 80.** LN1 adds the launch note and Send feedback; no file the
+month runs is in its diff, and the rest of main since 0.9.313 is records. Of the mends above only
+LandmassCheck's touches the model, and REV-HL2 r5 found it cannot move the 80. So the 80 on 1538f9a49
+stands. The re-dry can confirm it: LongPlaytest's city should end where the first dry run's did, at
+3,315,885 people and 473 home-market rows at m2405.
+
+**The month's cost.** The first dry run measured 17.18 yardsticks a month on the box against 26.42 on
+main's last gate (0.9.314), so there is no rise to explain. The fall is not isolated either: the city
+is another one (3,315,885 people against 4,404,729, 473 home-market rows against 7,299), and no change
+of HL2's was made for speed.
 
 ## For the manual
 
