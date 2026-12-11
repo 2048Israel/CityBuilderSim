@@ -1897,6 +1897,55 @@ combined Kept hash. Its complete checks and root receipts are frozen in
 the repository checks for the combined source; it does not substitute for
 the pending native/picked assertions or box timing.
 
+### Final source is frozen for native proof and resource coordination
+
+Production code is committed and pushed as
+`b7c93db6f7c84d3c154252b8b0fb811d2e4319f5`. A fresh fetch still gives main
+`3003617b88ad3dca0fa8db0b056d362a190552fa`, already an ancestor; the static
+pick remains 44, not ALL, with the same required UI-wide/threading review.
+Root asks `KAN1 box?` once, mail `20261211-085338-148`, for 45 minutes of
+hard timing and those picked checks, or a timing-only window if necessary.
+No reservation or box execution precedes the orchestrator's go.
+
+The final native named KeptCheck starts at 08:58:12 with 41.3038%
+committed memory, controller 24884, Bash 29056/native birth
+134414674927213538. A read-only OS snapshot records actual driver
+28004/native birth 134414675095086206 and model 33700/native birth
+134414675117515643. These are start identities, not terminal receipts.
+The existing private ARGB capture and native Prism verbose option remain;
+months, draws, pulses, assertions and tolerances remain unchanged. The
+runner will preserve the actual batch exit, complete checks and matching
+production hash. The run is still active; no second laptop JVM is started.
+
+Helper 92 prepares the refreshed AFTER arm on exact b7 source, changing
+only one diagnostic output-directory line. Root reviews the entire patch,
+launcher delta, source/class hash guards and retained native-handle capture.
+The photo methods, KeptBench and public property route are byte-identical
+to the original 950 route. All eight captures remain one native JVM, with
+Government Spending at months 20→21/21→22 and Lending at 22→23/23→24,
+at the original middle/foot positions and scene sizes. The original BEFORE
+and 950 AFTER files are preserved; nothing is published by the helper.
+
+The audit corrects an overstatement in root's prep brief: the original
+route prints actual months/lost words and checks overflow; it has no
+exact-month or source-signature assertions. Its old BEFORE launcher used
+a compiled Kept overlay, rather than an independently sealed pristine
+c73 application. Retain that provenance limitation. These quiet-month
+illustrations are not the caused main-red proof; the unadapted main
+harness runs provide that proof. No extra assertions or altered capture
+methodology are introduced to improve the pictures' claim.
+
+Conditional photo launch waits for this whole native check to close, then
+fresh memory and the reviewed hashes: compile
+`1d93838b9bf0fbabb8d5ecc90b3c33a54ce26d80d9ba914c144bec505276a529`,
+AFTER runner
+`280da0bc9f459b3012acb80c4d5290cef9eafe65d9482c64fd6190d112933237`.
+Prepared evidence: helper `target/KAN1-final-pictures92`, index SHA-256
+`1f8407712f8e31a204f3daa1ecc95df15e4f90b53eb90e715e519c7556a21baf`.
+No capture or compilation is claimed yet. Helper 93 is assigned only the
+static box-runner preparation at 40.8501% committed; no SSH, reservation
+or JVM is permitted by that prep task.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
