@@ -45,6 +45,13 @@ public final class ChainPaneCheck {
             ChainPictureCheck.check("6. every box is inside the picture's fit viewport", fits, null);
             state.camera.set(4, 120, 180); state.onlyAbroad = true;
             pane = draw(pool, chain, state);
+            // REV-HL2's dry run (2026-12-11): JavaFX's renderer rasterizes a shape directly the first time it is painted and from its cached mask
+            // after, one level apart in a colour channel along a curve's anti-aliased edge (1,257 pixels of the steel city's hatched closing ribbon
+            // at m29 on HL2's path; 1,256 on main's where that city is the first the JVM draws, though main's suite order passed). The kept redraw
+            // and a page built new both read the cached mask and agree to the pixel, so the page is painted once before its pixels are taken,
+            // and so is the page built new (the laptop's suite order left 111 of its pixels on their first rasterization): the check compares
+            // the three pages in the renderer's steady state, not one page's first rasterization with another's cached mask.
+            pixels(pane);
             int[] before = pixels(pane);
             Sankey.Layout painted = pane.drawer().laidOut();
             double x = state.camera.x(), y = state.camera.y();
@@ -64,10 +71,20 @@ public final class ChainPaneCheck {
             ChainPane.State freshState = new ChainPane.State();
             freshState.camera.set(4, x, y); freshState.onlyAbroad = true;
             ChainPane fresh = draw(new Kept.Pool(), chain, freshState);
-            ChainPictureCheck.check("7. kept redraw equals a page built new at the same camera and switch", Arrays.equals(before, after) && Arrays.equals(after, pixels(fresh)), null);
+            pixels(fresh);
+            int[] built = pixels(fresh);
+            ChainPictureCheck.check("7. kept redraw equals a page built new at the same camera and switch", Arrays.equals(before, after) && Arrays.equals(after, built),
+                    differing(before, after) + " pixels differ from the page before, " + differing(after, built) + " from the page built new");
             ChainPictureCheck.check("6. the pane's foot is its camera's layout", kept.foot().equals(ChainView.foot(kept.drawer().laidOut(), chain)), kept.foot());
             return null;
         });
+    }
+
+    private static int differing(int[] a, int[] b) {
+        if (a.length != b.length) return Math.max(a.length, b.length);
+        int n = 0;
+        for (int i = 0; i < a.length; i++) if (a[i] != b[i]) n++;
+        return n;
     }
 
     public static void afterLoad(ChainView.Chain empty) throws Exception {
