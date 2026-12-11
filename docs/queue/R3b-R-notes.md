@@ -877,6 +877,56 @@ edits are included in the following full named check, rather than claiming
 the focused run executed them. This focused proof does not stand in for
 the full KeptCheck replay or the remaining Lending scroll diagnosis.
 
+## Lending: full original main replay, 2026-12-11
+
+The helper ran the original **full named `--here KeptCheck`** at
+c73b3ca551e4603fd40ac4ce4c951acd4c38f167 on JERUSALEM, actual JDK
+21.0.4+8-LTS-274 and the same required C:/ earth/world files. Passive
+hooks retained the original native prefix, all 795 assertion sites and
+the draw cadence; startup checked the source, token, CodeSources and all
+48 observer class hashes. No earlier probe overlays were on its classpath.
+The full child completed in **5632.7 s**, **8736 OK / 2 FAIL**, native
+exit 2; named exit 4. This main probe is not called green.
+
+Its two reds are separate picture laws: Government Overview at m2712,
+eight pixels in 440,879–443,880, and The Chain at m6045/m6058, 1307/1198
+pixels respectively. Kept/new structural signatures differed by zero,
+and wrong-figure and recovery controls passed. No queued exemption is
+inferred from these measurements. All original bank loss, paid capital,
+paper, scarcity and payer controls passed, including the exact three
+previously matched main loss rows. All 302 detailed KCP audits passed.
+
+Lending's actual section-115 entry was **m7374**, panel draws m7379–7382
+and wide draws m7387–7390. No age was forced: the failed original branch
+gate entered at m7375. Both main layouts passed scroll 4/4, view 4/4,
+nodes 4/4 and fresh view equality. Panel content shrank 3136→3121 with
+viewport 715; its offset clamped from 2421 to 2406 at the first draw,
+then stayed 2406. Wide stayed at offset 1769, content 2398, viewport 629.
+The original shrinking-clamp law accepts this. The actual selected
+`grownUnder` mark was “HOW THE NEXT LOAN IS PRICED”. The positive 62-pixel
+branch case still needs its own matched trace before a classification.
+
+Immutable evidence is in the helper worktree under
+`target/matched/lending/runs/R3b-R-c73-Lending-full-a1/`: full logs,
+guards, observer events, raw and structured draw/anchor/footer decisions,
+source, token and manifest. All compiler/JVM starts had fresh native memory
+checks below 80%; recorded values were 48.1432–53.8046%. Every captured
+process ended and the laptop slot was returned before the next GO.
+
+★ Give the final named laptop replay a **10800-second builder controller
+budget**, using the existing `cbs.harness.seconds` property in its private
+launcher, rather than the usual 7200. Main alone measured 5633 s, while
+the restored bank proof's focused run measured 2438 s. The original named
+command, all harness laws, FX wait and hard timing assertions stay intact;
+no repository launcher or timing constant is edited. Current source is
+135dd8462 (c33fa91ae's code plus finance proof notes); the final observer
+must be regenerated from it and execute its new equality/bound guards.
+
+For the interpretation, [W3C CSS Scroll Anchoring, section 2](https://www.w3.org/TR/css-scroll-anchoring-1/#description)
+describes holding the visible anchor stable by adjusting the scroll offset.
+That supports measuring words and anchors alongside the offset; it does
+not settle this branch's result before those observations are obtained.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
