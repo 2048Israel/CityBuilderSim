@@ -536,7 +536,7 @@ public class SoundCheck {
         try {
             g = FollowBench.fx(() -> BorrowCheck.town("sound-window"));
             // The volumes a player left, on the town's scratch before its window opens: none of them the defaults, so only the window's
-            // own reading at start can give these gains (a Sound starts at 0, so a mute alone would prove nothing).
+            // own reading at start can give these gains (a Sound starts at the defaults' gains, its constructor's levels(new GamePrefs())).
             GamePrefs left = GamePrefs.load(g.getGameFiles());
             left.setSoundMuted(false);
             left.setSoundMaster(LEFT_MASTER);
