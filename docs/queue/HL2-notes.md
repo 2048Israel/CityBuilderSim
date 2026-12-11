@@ -445,8 +445,10 @@ It stopped on 29 unnamed lines in eight harnesses. Each is mended, restated or n
   another path on HL2's households. In December 1951 it is smaller, 2,697 people against main's 3,992,
   and its care thinner: senior care 3.3% against 14.9%, general care 0.655 against 0.795, 38% of its
   people priced out of care against 22%, the sick 28.4% against 25.5%. Both cities' dead are unburied
-  at the 0.15 cap that year. Thin care and the unburied dead are what ELDERS_1951_ABOVE's note names,
-  HDT1's class (the rows in the ship file). **Which of HL2's flows moved the path is not isolated.**
+  at the 0.15 cap that year, so the unburied are not the gap; the thinner care is, which
+  ELDERS_1951_ABOVE's note names, HDT1's class (the rows in the ship file). REV-HL2 r6 held the naming:
+  at m612 of the 80 the default city's 0.68 times main's is within what 38 of 96 build pairs do, and
+  HL2's cities are lower in 8 of 16 seeds (geometric mean 1.03 times). **Which of HL2's flows moved the path is not isolated.**
   It is not a poorer treasury: main's closed 1951 at -3,605, HL2's at -1,749 (first below nought in
   June 1915 and in June 1911). Nor is it the city's own unpaid fees, `Game.routeUnpaid`'s
   `cash -= toCity` (REV-HL2 r5): 24 in all when HL2's treasury first stood below nought, at -2,944,
