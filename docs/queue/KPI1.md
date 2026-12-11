@@ -1,12 +1,12 @@
-# KPI1: a kept sector pictogram paints as a fresh one
+# KPI1: kept flow graphics paint as fresh ones
 
-KAN1's native main control finds a pre-existing failure of SankeyCheck's
-exact-pixel law. This follow-up passes the filter because that named check
-is red without it. It is separate from CKP1's uncaused check premises:
-the refund fixture here causes all three transitions and preserves its
-graphic ownership, pane identity and signatures.
+KAN1's native main controls find two pre-existing kept/fresh graphics
+failures. These small siblings share this follow-up, with separate
+findings; no common low-level mechanism has been established. Both pass
+the filter because their named checks are red without them. They are
+separate from CKP1's uncaused check premises.
 
-## The finding
+## 1. Sankey's sector pictograms
 
 Pristine main c73b3ca551e4603fd40ac4ce4c951acd4c38f167, also the application
 source of main 3003617b88ad3dca0fa8db0b056d362a190552fa, fails the original
@@ -29,9 +29,33 @@ arms. The precise inner SVG geometry, property or renderer mechanism is
 not yet established; no GPU, cache, antialiasing or disposal explanation
 has been inferred from the picture alone.
 
+## 2. Government's monthly-flow edge
+
+The original full main KeptCheck's Government Overview picture assertion
+also fails, at m2712: eight pixels at 440,879..443,880 in 1456 by 900
+images, maximum RGBA difference 105/102/97/0. Its existing pixel-count
+allowance passes; its existing channel limit fails. The other two shots
+are raw-equal, and the signatures do not differ.
+
+The complete kept and fresh images are independently byte-identical
+between pristine main A and main B with only byte-exact 950 KeptBench
+substituted. Both original assertions fail. Thus this instance does not
+require the benchmark's full-Scene pulse substitution. The original 950
+production run printed the same month, count and rectangle, but its raw
+arrays were not retained: do not claim cross-revision raw identity there.
+
+These eight pixels are two clipped ink rows at the monthly-flow card's
+viewport edge. The exact primitive is unknown; do not assume a sector
+icon or merge its cause with member 1 without evidence. Trace that edge
+through the existing snapshot and clip geometry, and mend the actual
+cause. Preserve the original three shots, signature checks, 64-channel
+criterion and 0.001-share allowance. Do not crop out the edge or relax
+the law. A/B evidence is retained in the helper worktree's
+`target/KAN1-Gov-AB-pixels64` and `target/KAN1-Gov-AB-archive65`.
+
 ## Build and check
 
-Reproduce the original full named SankeyCheck on current main first.
+Reproduce the original full named SankeyCheck and KeptCheck on current main first.
 Trace the reused pictogram and its fresh counterpart at the existing
 snapshot points: primitive inner-path and holder bounds, transforms,
 stroke, style, clipping and lifecycle receipts can identify the cause
@@ -40,7 +64,7 @@ whether the defect is in drawing or in the harness's comparison premise.
 Mend the proven cause so the exact original pixel law passes alongside
 the four ownership, identity and signature assertions.
 
-Keep every transition and all five existing laws. Do not drop pictogram
+Keep every transition and all five existing Sankey laws. Do not drop pictogram
 pixels, change the backend, add tolerance, remove the comparison or mask
 the effect with a different fixture. No model or save change is intended.
 

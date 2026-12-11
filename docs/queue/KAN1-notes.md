@@ -1231,6 +1231,26 @@ verdict or evidence about the later Household comparison.
 Helper evidence: `target/KAN1-Gov-AB-pixels64`, index SHA-256
 `e4758217de61b00e7135f55c8b1a476ad470f74717c1827eebdf14c1051eaf5a`.
 
+Turn 65 verifies the same equality against root's completed A archive,
+not an active A file. Width/height/ARGB digests are
+`f27ae33ab07601b8b6c8df5580ca4e9c2e2ece544177656a69d1bedb103c1cff`
+for both kept images and
+`8ff8f719d7bb7da47f499cf1590000bd8354200320d1eff63aac2867a683fe49`
+for both fresh images. It preserves B's completed Government assertion
+prefix and records Household as not yet reached at its one observation.
+Its index is helper `target/KAN1-Gov-AB-archive65`, SHA-256
+`a680c8348d609fa9625c2923173572554c35d1bed81c69bd08f6b0a4381b6369`.
+
+★14 Put the independently reproduced Government flow-edge finding
+beside the Sankey pictograms as a separate KPI1 member. Both are small
+kept/fresh flow-graphics failures with actual named main reds, so one
+follow-up meets the sibling filter. This does not establish a common
+primitive or mechanism. Its brief preserves Government's count and
+channel limits and requires identifying the clipped primitive. It does
+not cover Household or Sectors' assertions. Turn 66 reviews the exact
+KnownReds context matcher statically so Government's repeated assertion
+text cannot inadvertently cover those other screens or other laws.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
