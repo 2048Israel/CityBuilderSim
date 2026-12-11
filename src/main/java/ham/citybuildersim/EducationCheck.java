@@ -1435,7 +1435,7 @@ public class EducationCheck {
         HouseholdBalance[] twins = new HouseholdBalance[3];   // never told a rate, told 0, told 5%
         Household[] families = new Household[3];
         double[] owedEach = new double[3];
-        boolean studentsBorrowedFree = true;
+        boolean studentsBorrowedFree = true, graduatesPaid = true;
         for (int t = 0; t < 3; t++) {
             HouseholdBalance grad = new HouseholdBalance();
             if (t == 1) grad.setStudentLoanRate(0);
@@ -1451,13 +1451,17 @@ public class EducationCheck {
             singlesIn[0] = 10;
             double[] payW = new double[R];
             payW[unskilled] = 10 * 3.460 * PriceLevel.FACTOR;
+            // ...in a home their take-home covers with the interest at 5% (REV-HL2's dry run): at the students' .1 the rent was past the
+            // pay (0.0896), and since HL2 a graduate short of its fixed bills keeps part of its instalment owed (BankCheck 6b).
             grad.advanceMonth((s, tier) -> s == FamilyStructure.SINGLE_ADULT && tier == PayTier.UNSKILLED
-                    ? singlesIn[0] : 0, payW, .1, new double[R], new double[R], .3, .05, 1);
+                    ? singlesIn[0] : 0, payW, .05, new double[R], new double[R], .3, .05, 1);
+            if (grad.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).unfunded() != 0) graduatesPaid = false;
             twins[t] = grad;
             families[t] = grad.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
         }
         assertTrue("fixture: the students borrowed, and were charged nothing for it while they studied - at any rate",
                 studentsBorrowedFree);
+        assertTrue("fixture: the graduates' take-home covers their rent, their instalment and, at 5%, its interest", graduatesPaid);
         assertTrue("a balance never told a rate is interest free, as it always was",
                 families[0].studentInterest() == 0
                         && families[0].studentRepaid() == owedEach[0] / Household.STUDENT_LOAN_MONTHS);
