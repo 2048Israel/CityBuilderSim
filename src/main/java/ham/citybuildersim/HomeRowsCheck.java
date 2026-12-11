@@ -23,7 +23,8 @@ import java.util.Set;
  * order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many
  * months as each other, share what is left pro rata to their homes; each row sold is paid its homes at its own ask, and a row the sale does
  * not reach is not touched. And a seller who must sell is cut to the market (WRS1, HomeMarket.markAsksDown()): at the month's markdown a row of an
- * estate, an outbound, a default, a spare home or a trade never asks over the class's quote read down to the grid, and never rises.
+ * estate, an outbound, a default, a spare home or a trade never asks over the class's quote read down to the grid, and never rises; but a spare
+ * home's owners and a trader live on and nobody has defaulted, so their row is cut no lower than what its homes owe (REV-WRS1, owesPoint()).
  *
  * WHY: a city's rows grew with its age, not its homes: SSP1's KeptCheck city held 143,312 rows for 864 homes at month 1,224. A sale that took a
  * share of every row (pro rata to homes) never emptied one, so a seller kept a row for every spell of its homes unsold; and in a falling market
@@ -56,7 +57,11 @@ import java.util.Set;
  *     (faster than the markdown) holds at most JOIN_STEPS + 1 rows at the end, each at or under the market, and every home. On main it held a
  *     row a month, 24;
  *  9. down only: after the cut, the held quote raised 20% a month for six months lifts no row's ask in any month, the rows step down their
- *     schedule from the cut point, and the months listed are kept through the cut.
+ *     schedule from the cut point, and the months listed are kept through the cut;
+ * 10. a seller who lives on (REV-WRS1): a spare home's and a trader's rows under their loans, over the market the month falls to, are cut no
+ *     lower than the least point of the grid that pays what each home will owe at its next sale, and never over their schedule; a deeper one keeps
+ *     its schedule; an estate's and a default's rows under water alike are cut to the market; and each of the first two, sold whole at its ask after
+ *     the month's accrual, is not sold short: nothing from its owners' savings, nothing owed still. This FAILS without HomeMarket.owesPoint().
  *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
@@ -116,6 +121,8 @@ public class HomeRowsCheck {
         fallingMarket();
         section("9. down only: a quote raised 20% a month lifts no row's ask, the rows step down from the cut point, and their months listed run on");
         downOnly();
+        section("10. a seller who lives on: a spare home's or a trader's row under its loan is never cut below what it owes, and its sale is never short");
+        livesOn();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -827,5 +834,104 @@ public class HomeRowsCheck {
         check("...the cut rows ask the point " + at + " less six, and their months listed counted on through the cut and the six months", fromCut);
         check("...every row's months listed ran on a month a month", runOn);
         check("...an exit's too, its own schedule, never lifted", exits);
+    }
+
+    /* ================ 10: a seller who lives on (REV-WRS1 P1, HomeMarket.owesPoint()) ================ */
+
+    /** Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. */
+    static final double UNDER_WATER = .9, DEEP = 1.2;
+
+    /** A row of section 10, put up at the first quote held: its loan in times that quote, and a month of each claim. */
+    static Row wet(Kind kind, int cell, boolean insured, double loan) { return new Row(kind, 0, cell, OVER_HOMES, insured, loan, .002, .001, .001, .001); }
+
+    /** The lot that holds a row, and the row alone in it: null otherwise. */
+    static Listing lotWith(Book b, Row r) {
+        for (Listing l : b.hm.list(b.g, b.hm.infos(b.g))) {
+            if (l.cohort == null || !l.key.equals(b.key)) continue;
+            for (Cohort c : l.cohorts) if (c.kind == r.kind() && Objects.equals(c.cell, b.cellName(r)) && c.insured == r.insured()) return l.cohorts.size() == 1 ? l : null;
+        }
+        return null;
+    }
+
+    /** What a row's homes owe in all, as a sale counts it (HomeMarket.soldShort()): the loan and every claim. */
+    static double owed(Cohort c) { return c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost; }
+
+    /**
+     * A book of five rows put up at a held quote and listed a month, each with a loan: a spare home's and a trader's under water (their loans 0.9
+     * times that quote, over the market the month then falls to and under their schedule), a spare home's deeper (1.2 times, over the schedule too),
+     * and an estate's and a default's under water alike. Then the quote 30% down and held, one month: the cut. Then the next month's accrual (the
+     * month's step b, HomeMarket.accrue(), before its sales) and each under-water row of the two who live on sold whole, to Real Estate, at its lot's
+     * ask. A spare home's owners and a trader live on and nobody has defaulted, so the market cuts their row no lower than the least point of the
+     * grid that pays what each home will owe; the sale then never sells them short (no savings paid in, nothing owed still on a home that is gone).
+     * Without the floor (HomeMarket.owesPoint()) their rows ask the market's point, and the checks of their asks and of the sales FAIL.
+     */
+    static void livesOn() {
+        Book b = book("wrs1-lives-on", true, 5);
+        if (b == null) return;
+        HomeMarket hm = b.hm;
+        EconomyManager em = b.g.getEconomyManager();
+        String re = b.g.getSectors().realEstate().key();
+        double top = hm.askAt(b.n0);
+        Row spare = wet(Kind.SPARE, 0, false, UNDER_WATER), trade = wet(Kind.TRADE, 1, false, UNDER_WATER), deep = wet(Kind.SPARE, 2, true, DEEP),
+                estate = wet(Kind.ESTATE, 3, false, UNDER_WATER), defaulted = wet(Kind.DEFAULT, 4, false, UNDER_WATER);
+        Row[] rows = {spare, trade, deep, estate, defaulted};
+        quote(b, top);
+        for (Row r : rows) takeIn(b, r, top);
+        hm.month(b.g);                                                      // listed, a point down
+        quote(b, FALLS_TO * top);                                           // 30% down, held through the month
+        List<Cohort> before = hm.cohorts();
+        double sold = 0;
+        hm.month(b.g);                                                      // the cut
+        for (int s = 0; s < 6; s++) sold += hm.closedHomes(s);
+        double market = hm.gridFloor(hm.quote(b.key));
+        List<Cohort> after = hm.cohorts();
+        hm.accrue();                                                        // the next month's step b: what each home will owe at its sale
+        List<Cohort> owing = hm.cohorts();                                  // ...the rows as they stand then (cohorts() copies them)
+        boolean stand = after.size() == rows.length && sold == 0 && hm.flow(HomeMarket.BOUGHT_HOMES) == 0 && market > hm.tick();
+        for (Row r : rows) {
+            Cohort c0 = at(b, before, r), c1 = at(b, after, r);
+            if (c0 == null || c1 == null) { stand = false; continue; }
+            Cohort o = at(b, owing, r);
+            double each = o == null ? 0 : owed(o) / o.homes, schedule = hm.askAt(hm.stepOf(c0.ask) - 1);
+            stand &= c0.ask > market && each > market && (r == deep ? each > schedule : each < schedule);
+            System.out.printf("   %s (cell %d): asked %.9g before the month, its schedule %.9g, owes %.9g a home at its next sale; asks %.9g; the market %.9g%n",
+                    r.kind(), r.cell(), c0.ask, schedule, each, c1.ask, market);
+        }
+        check("fixture: the quote held 30% down, every row over the market before the month and each home owing more than the market's point; the "
+                + "under-water rows owe under their schedule, the deeper over it; nothing sold", stand);
+        if (!stand) return;
+        for (Row r : new Row[] {spare, trade}) {
+            Cohort c0 = at(b, before, r), c1 = at(b, after, r);
+            double each = owed(at(b, owing, r)) / c1.homes;
+            check(String.format("%s under water: the cut stops at the least point of the grid that pays what each home will owe (%.9g, owing %.9g; the point under it %.9g)",
+                    r.kind(), c1.ask, each, hm.askAt(hm.stepOf(c1.ask) - 1)), c1.ask >= each && hm.askAt(hm.stepOf(c1.ask) - 1) < each && bits(c1.ask, hm.gridFloor(c1.ask)));
+            check(String.format("...over the market's point and no higher than its schedule (%.9g, the schedule %.9g), its homes kept", c1.ask, hm.askAt(hm.stepOf(c0.ask) - 1)),
+                    c1.ask > market && c1.ask <= hm.askAt(hm.stepOf(c0.ask) - 1) && bits(c1.homes, c0.homes));
+        }
+        Cohort d0 = at(b, before, deep), d1 = at(b, after, deep);
+        check(String.format("a spare home deeper under water, over its schedule too, keeps its schedule, a point down and never lifted (%.9g, was %.9g)", d1.ask, d0.ask),
+                bits(d1.ask, hm.askAt(hm.stepOf(d0.ask) - 1)));
+        for (Row r : new Row[] {estate, defaulted}) {
+            Cohort c1 = at(b, after, r);
+            check(String.format("%s under water alike: a seller who must is cut to the market's point whatever is owed (%.9g)", r.kind(), c1.ask), bits(c1.ask, market));
+        }
+        for (Row r : new Row[] {spare, trade}) {
+            Listing l = lotWith(b, r);
+            Cohort c = at(b, hm.cohorts(), r);
+            if (l == null || c == null) { check("fixture: " + r.kind() + "'s row alone in its lot", false); continue; }
+            em.setSectorCash(re, RE_CASH);
+            double homes = c.homes, due = owed(c), savings0 = HomeMarketCheck.citySavings(b.g), fromSavings0 = hm.flow(HomeMarket.SPARE_FROM_SAVINGS),
+                    still0 = hm.flow(HomeMarket.OWED_ON_SPARE), net0 = hm.flow(r.kind() == Kind.TRADE ? HomeMarket.NET_TRADE : HomeMarket.NET_SPARE);
+            Closed s = hm.close(b.g, l, homes, null, 0);
+            double fromSavings = hm.flow(HomeMarket.SPARE_FROM_SAVINGS) - fromSavings0, still = hm.flow(HomeMarket.OWED_ON_SPARE) - still0,
+                    net = hm.flow(r.kind() == Kind.TRADE ? HomeMarket.NET_TRADE : HomeMarket.NET_SPARE) - net0;
+            System.out.printf("   %s sold %.4f homes for %.9g, owing %.9g: from savings %.9g, owed still %.9g, the owners' net %.9g%n", r.kind(), s.homes(), s.value(), due,
+                    fromSavings, still, net);
+            check(r.kind() + "'s row sold whole at its ask, after the month's accrual: " + String.format("%.9g for %.9g owed", s.value(), due),
+                    Math.abs(s.homes() - homes) <= TOL * homes && s.value() >= due && at(b, hm.cohorts(), r) == null);
+            check("...and not sold short: its owners paid nothing in from their savings and owe nothing on a home that is gone", fromSavings == 0 && still == 0);
+            close("...the owners kept what the sale paid over what was owed", net, s.value() - due, 1e-9);
+            check("...and the households' savings did not fall", HomeMarketCheck.citySavings(b.g) >= savings0);
+        }
     }
 }

@@ -1281,6 +1281,21 @@ public final class HomeMarket {
     }
 
     /** An exit's homes sold: off its row, with what they fetched and their months on the market. */
+    /**
+     * REV-WRS1 P1: the least point of the grid the market may cut a row of owners who live on to (a spare home's, a trader's): the one
+     * that pays what each of its homes will owe when next it can sell, the month's interest and charges accrued first (accrue()), so a
+     * cut never sells it short (soldShort()). 0 for the other rows, whose sellers sell at the market whatever is owed.
+     */
+    double owesPoint(Cohort c) {
+        if (!(c.kind == Kind.SPARE || c.kind == Kind.TRADE) || !(c.homes > 0)) return 0;
+        ClassRow r = classes.get(c.key());
+        double owed = c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost + c.rateWeight / 12
+                + (r == null ? 0 : (r.tax + r.fee + r.ownerCost) * c.homes);
+        if (!(owed > 0)) return 0;
+        double each = owed / c.homes, at = gridFloor(each);
+        return at >= each ? at : askAt(stepOf(at) + 1);
+    }
+
     private void soldFromExit(Exit e, double q, double gross) {
         double sold = Math.min(q, e.homes);
         e.homes = Math.max(0, e.homes - q);
@@ -1299,7 +1314,10 @@ public final class HomeMarket {
      * row of their own: main held 50,750 rows at month 1,229 at a median 2.0 times the quote, a twin 143,837 at month 1,129 at 11.8
      * times, months and years listed, and the month cost what the city's age had piled up, not its size. A seller who must sell does not
      * hold out over the market: a foreclosed home is listed at its broker's price opinion and cut while it does not sell, an estate at
-     * its appraisal.
+     * its appraisal (Campbell, Giglio and Pathak 2011, AER 101(5): forced sales after a foreclosure or a death go at a discount).
+     * REV-WRS1 P1: a spare home's owners and a trader live on in the city and nobody has defaulted, so the market cuts their row no lower
+     * than the point that pays what its homes owe (owesPoint()): an owner under water holds an ask over a falling market (Genesove and
+     * Mayer 1997, AER 87(3), the equity constraint), and the cut never makes them sell short (soldShort()).
      */
     void markAsksDown() {
         double cut = 1 - markdown;
@@ -1310,7 +1328,7 @@ public final class HomeMarket {
                     double was = c.ask;
                     c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
                     double market = struck(c.key());
-                    if (market > 0 && c.ask > market) c.ask = market;        // WRS1: ...and never over the market's point
+                    if (market > 0 && c.ask > market) c.ask = Math.min(c.ask, Math.max(market, owesPoint(c)));     // WRS1: ...never over the market's point, an owner's never under its debts' (P1)
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
                 }
             }
