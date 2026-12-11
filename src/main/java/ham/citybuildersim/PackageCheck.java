@@ -1679,8 +1679,9 @@ public final class PackageCheck {
     /**
      * 8. REV-LP1 P1, the bank holds a destroyed vintage whole, whatever the kind's other vintages sold (LP1): a package owns a share of one contract's loans, so what the bank holds of a loan owed on a lost
      * home is the share of its contract no package owns, and not the kind's average held share. A household position carries loans on every contract it was lent on, so the vintages are made by when the
-     * fire comes: the city is founded as sellingCity() does, and after the three months of buying, before the bank has sold a mortgage, half the structures of the template its households owe most on burn, their owners with
-     * nothing saved, so some positions of both kinds are lost and carry loans on the old contracts alone. Then the bank sells as sellingCity() has it sell, five months, on the new contracts: each kind is partly sold,
+     * fire comes: the city is founded as sellingCity() does, and before the bank has sold a mortgage, half the structures of the template its households owe most on burn, their owners with
+     * nothing saved, so some positions of both kinds are lost and carry loans on the old contracts alone. Then the three months of buying (WRS1: after the fire, not before it, since a seller who must sells at
+     * the market and the burned template's owners bought on the new contracts in them, insured 19 and 20), and the bank sells as sellingCity() has it sell, five months, on the new contracts: each kind is partly sold,
      * on vintages no lost position carries a loan on. The refresh weighs all that the lost positions owe at RISK_HOUSEHOLD, as the households', and the rest of each kind at its weight, to the cent; where the kind's average
      * held share would have weighed less of it. A month played on, the money audit closes.
      */
@@ -1693,8 +1694,6 @@ public final class PackageCheck {
         BuildingManager bm = g.getBuildingManager();
         LoanPackage.Book book = bank.packages();
         HomeContracts contracts = hb.homeContracts();
-        HomeMarketCheck.marketOf(g).setHouseholdBuying(true);
-        SaveFileCheck.quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(g, 0); });
         check("fixture: the bank has sold no mortgage by the time of the fire", book.soldBalance(LoanPackage.Kind.INSURED) == 0 && book.soldBalance(LoanPackage.Kind.UNINSURED) == 0);
 
         Map<Integer, Double> owed = new HashMap<>();                                    // the template its households owe most on
@@ -1716,6 +1715,8 @@ public final class PackageCheck {
         check("fixture: half the structures of the template (" + n + " of " + exposed + ") burn", g.homesDestroyed(t, n) == n);
         double[] fired = homeLoans(g);
         System.out.printf("   owed on lost homes after the fire: insured %.6f of %.6f, uninsured %.6f of %.6f%n", fired[2], fired[0], fired[3], fired[1]);
+        HomeMarketCheck.marketOf(g).setHouseholdBuying(true);                         // the three months of buying, after the fire (WRS1)
+        SaveFileCheck.quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(g, 0); });
 
         double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
         bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));

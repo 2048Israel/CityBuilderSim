@@ -8,7 +8,7 @@ as a member, not queued as a row of its own. The links in the rows below are QUE
 
 - **What it is:** moves the model, and money: an ensemble on the final tree, serial box time, and a stranger's review.
 - **Order of work:** FC2-R first (where repairs past the builders' month go), then FC2-G (a regime with no money, or the crews' bill waiting on the reserves); one ensemble.
-- **Known reds now FCX1's:** none.
+- **Known reds now FCX1's:** HomePowerCheck 11 (i), "played to the month it opens, a House more stands" (WRS1, 2026-12-11): on WRS1's path the 1930 village's builders have 1,182 points at every post and none after repairs, so the House its card quotes at 0.0025 months never advances (FC2-R; `docs/queue/WRS1-notes.md` section 4).
 - **Members:** FC2-G, FC2-R.
 
 ## The members
