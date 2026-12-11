@@ -1,4 +1,4 @@
-# PartnersCheck.java - 1,076 lines · 25 methods · 7 constants · harnesses
+# PartnersCheck.java - 1,040 lines · 25 methods · 7 constants · harnesses
 
 `ham/citybuildersim/PartnersCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 >      before's afterTheStrike in the month's money (a reform between them scales it); the timing fires, the two months do not foot as they stand, and the
 >      services and the city's own goods both count alike are counted. bridgeFails() is the law LongPlaytest keeps on the playtest's young town and its big city too.
 
-**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (36), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (30), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (2):** [LongPlaytest](LongPlaytest.md), [PlantFreightCheck](PlantFreightCheck.md)
 
@@ -50,14 +50,14 @@
 |---:|---|
 | 107 | · 9, the law (section 9 and LongPlaytest keep it) |
 | 276 | · 1 |
-| 473 | · 2 |
-| 511 | · 3 |
-| 615 | · 4 |
-| 741 | · 5 |
-| 830 | · 6 |
-| 900 | · 8 |
-| 986 | · 7 |
-| 1024 | · 9 |
+| 449 | · 2 |
+| 487 | · 3 |
+| 591 | · 4 |
+| 717 | · 5 |
+| 806 | · 6 |
+| 876 | · 8 |
+| 950 | · 7 |
+| 988 | · 9 |
 
 ## Constants
 
@@ -93,7 +93,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 1021 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
+| 56 | 985 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
 | 65 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 71 | 3 | `static void close(String label, double got, double want, double tol)` | A figure the arithmetic gives, judged to a tolerance (relative to the larger, with an absolute floor of the tolerance). |
 | 76 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -116,59 +116,59 @@
 | 240 | 8 | `String counts()` _(in PartnersCheck.Bridge)_ | The counts as one line. |
 | 250 | 25 | `public static void main(String[] args)` |  |
 
-### 1 (lines 276-472)
+### 1 (lines 276-448)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 279 | 4 | `static double[][] volumes(double lastOut, double lastIn, double use)` | The volumes a good is asked at: last month's, none, one side alone, and shares of the world's use up to all of it (game units a month). |
 | 290 | 18 | `static int widenTheTrade(Game city)` | Gives the city's tally of the month a trade with many nations, the condition the board needs: a town of five hundred houses sells and buys at the nation next door and nowhere else (the first sink takes it all), so a f... |
-| 309 | 163 | `static void theCurveIsTheBand(Game city)` |  |
+| 309 | 139 | `static void theCurveIsTheBand(Game city)` |  |
 
-### 2 (lines 473-510)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 475 | 35 | `static Game aLoadedCityHasItsCurves(Game city)` |  |
-
-### 3 (lines 511-614)
+### 2 (lines 449-486)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 513 | 101 | `static void theTableFoots(Game city)` |  |
+| 451 | 35 | `static Game aLoadedCityHasItsCurves(Game city)` |  |
 
-### 4 (lines 615-740)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 617 | 123 | `static void aNationsPage(Game city, Path file)` |  |
-
-### 5 (lines 741-829)
+### 3 (lines 487-590)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 743 | 86 | `static void theVaultInEight(Game city)` |  |
+| 489 | 101 | `static void theTableFoots(Game city)` |  |
 
-### 6 (lines 830-899)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 832 | 67 | `static void aPublishedCurveNeverChanges(Game city, Game back)` |  |
-
-### 8 (lines 900-985)
+### 4 (lines 591-716)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 902 | 83 | `static void aGoodsBoard(Game city)` |  |
+| 593 | 123 | `static void aNationsPage(Game city, Path file)` |  |
 
-### 7 (lines 986-1023)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 988 | 35 | `static void anEarthCity()` |  |
-
-### 9 (lines 1024-1076)
+### 5 (lines 717-805)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1026 | 50 | `static void theMonthAndTheServices()` |  |
+| 719 | 86 | `static void theVaultInEight(Game city)` |  |
+
+### 6 (lines 806-875)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 808 | 67 | `static void aPublishedCurveNeverChanges(Game city, Game back)` |  |
+
+### 8 (lines 876-949)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 878 | 71 | `static void aGoodsBoard(Game city)` |  |
+
+### 7 (lines 950-987)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 952 | 35 | `static void anEarthCity()` |  |
+
+### 9 (lines 988-1040)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 990 | 50 | `static void theMonthAndTheServices()` |  |
 
