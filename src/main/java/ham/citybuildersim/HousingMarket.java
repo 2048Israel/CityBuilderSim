@@ -130,7 +130,35 @@ public final class HousingMarket {
     public List<HousingChoice.Lease> leases() { return leases; }
     public List<ClassState> classes() { return classes.values().stream().map(ClassState::copy).toList(); }
     public HousingChoice.Result result() { return result; }
-    public double rentFor(String cell,double count) { return count>0?leases.stream().filter(l->l.cell().equals(cell)||l.cell().startsWith(cell+"#")).mapToDouble(HousingChoice.Lease::bill).sum()/count:0; }
+    /** A cell's bills over its count: its own leases' and those of every key it carries before a '#' (sharing and pool keys), summed in the leases' order. */
+    public double rentFor(String cell,double count) {
+        if(!(count>0))return 0;
+        List<HousingChoice.Lease> now=leases;
+        RentIndex r=rentIndex;
+        if(r==null||r.of()!=now)rentIndex=r=RentIndex.of(now);
+        double[] bills=r.bills().get(cell);
+        return (bills==null?0:Arrays.stream(bills).sum())/count;
+    }
+    /**
+     * rentFor()'s index of one lease list (SSP1): each lease's bill under its cell and under every key before a '#' in it, in the
+     * leases' order, so a cell's sum is the stream's over the same bills in the same order. WHY: rentFor() scanned every lease for
+     * every cell, three or four times a month, so its cost grew with the cells times the leases (4.5% of a month at 1,224); a lease
+     * list is never changed in place (List.copyOf, toList()), so one built on it holds until the market's leases are replaced.
+     */
+    private record RentIndex(List<HousingChoice.Lease> of,Map<String,double[]> bills) {
+        static RentIndex of(List<HousingChoice.Lease> leases){
+            Map<String,List<Double>> by=new HashMap<>();
+            for(var l:leases){
+                String s=l.cell();
+                by.computeIfAbsent(s,k->new ArrayList<>()).add(l.bill());
+                for(int i=s.indexOf('#');i>=0;i=s.indexOf('#',i+1))by.computeIfAbsent(s.substring(0,i),k->new ArrayList<>()).add(l.bill());
+            }
+            Map<String,double[]> bills=new HashMap<>(by.size()*2);
+            by.forEach((k,v)->bills.put(k,v.stream().mapToDouble(Double::doubleValue).toArray()));
+            return new RentIndex(leases,bills);
+        }
+    }
+    private RentIndex rentIndex;
     public double receipts() { return leases.stream().mapToDouble(HousingChoice.Lease::bill).sum(); }
     /**
      * THE ASKED BURDEN (RES3c, 2026-11-25): what a mover weighs, every household's cheapest suitable class's ask, the

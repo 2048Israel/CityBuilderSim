@@ -6299,6 +6299,31 @@ public class Game {
         decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's loan packages");
     }
 
+    /** LP4: orders this much of the fund's cash spent on the bank's loan packages of one kind alone, at the next month's sale at their price; what is not spent that month is dropped. */
+    public void fundBuyPackages(LoanPackage.Kind kind, double money) {
+        double spend = Math.min(money, fundCashFree());
+        if (!(spend > 0)) return;
+        fund.orderPackages(kind, spend);
+        decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's " + packageWords(kind));
+    }
+
+    /** LP4: withdraws the order for packages of one kind before the month's sale takes it; its cash is the rule's again. @return true if there was one */
+    public boolean fundCancelPackages(LoanPackage.Kind kind) {
+        double was = fund.cancelPackageOrder(kind);
+        if (!(was > 0)) return false;
+        decisions.record(DecisionLog.FUND, "Cancelled: buy " + decisions.amount(was) + " of the bank's " + packageWords(kind));
+        return true;
+    }
+
+    /** A kind of loan package in the decisions' words (LP4). */
+    private static String packageWords(LoanPackage.Kind kind) {
+        return switch (kind) {
+            case INSURED -> "insured mortgage packages";
+            case UNINSURED -> "uninsured mortgage packages";
+            case CARDS -> "card packages";
+        };
+    }
+
     /** Sells this much face of a bond the fund holds, at its value, at the next step. */
     public void fundSellBond(int bondId, double face) { fundSellBond(bondId, face, 0); }
 

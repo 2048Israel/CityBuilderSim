@@ -36,7 +36,7 @@ public final class SteadyBench {
     /** A node that moves less than this between two measures has not moved (px): a layout's rounding. */
     public static final double STILL = 0.5;
 
-    /** How long a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms). */
+    /** The longest a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms); it is measured sooner once still (Arrival, SSP1). */
     public static final int ARRIVE_MS = 1500;
 
     /** A page scroller holds more than its window when its content is this much taller (px), as the pictures take it. */
@@ -92,7 +92,7 @@ public final class SteadyBench {
         for (PagePictures.Page p : walk) {
             if (p.name().equals(page)) {
                 FollowBench.fx(() -> { p.open().run(); return null; });
-                Thread.sleep(ARRIVE_MS);
+                Arrival.await(ui, stage, ARRIVE_MS);   // SSP1: until the page is still, at most ARRIVE_MS (was a fixed ARRIVE_MS)
                 settle();
                 return;
             }

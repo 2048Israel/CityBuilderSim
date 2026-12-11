@@ -4068,14 +4068,23 @@ public final class KeptBench {
         return ui.financesScreen.fundAsk;
     }
 
-    /** The positive cash-step labels on the fund page, as the player sees them. */
+    /** The positive cash-step labels of PAY IN, DRAW OUT on the fund page, as the player sees them. */
     public List<String> fundStepLabels() {
         List<String> labels = new ArrayList<>();
         each(column, n -> {
-            if (n instanceof Label l && l.getText().startsWith("+") && !l.getText().contains("point") && l.getOnMouseClicked() != null)
+            // LP4: THE BANK'S LOANS' ticket steps an amount of its own on the same page, and is not PAY IN, DRAW OUT's.
+            if (n instanceof Label l && l.getText().startsWith("+") && !l.getText().contains("point") && l.getOnMouseClicked() != null && !inCard(l, FundScreen.LOANS_TITLE))
                 labels.add(l.getText());
         });
         return labels;
+    }
+
+    /** Whether a node stands in the card captioned with these words: a card's first row is its caption, its title the caption's first label (FinancesScreen.caption). */
+    private static boolean inCard(Node n, String title) {
+        for (Node p = n.getParent(); p != null; p = p.getParent())
+            if (p instanceof VBox card && !card.getChildren().isEmpty() && card.getChildren().get(0) instanceof HBox head && !head.getChildren().isEmpty()
+                    && head.getChildren().get(0) instanceof Label l && title.equals(l.getText())) return true;
+        return false;
     }
 
     /** The order ticket's or PAY IN, DRAW OUT's least money step, in the model's thousands. */

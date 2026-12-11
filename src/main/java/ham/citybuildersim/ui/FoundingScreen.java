@@ -23,7 +23,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Statement.*;
 import static ham.citybuildersim.ui.Pieces.*;
@@ -189,11 +188,7 @@ public final class FoundingScreen {
     private final Globe globe = new Globe();
 
     /** The worker the card is measured on, one at a time. */
-    private static final ExecutorService CARDS = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "founding-card");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService CARDS = MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false);
 
     /** Which measurement is the latest: a card that comes back for an older one is dropped. */
     private long cardAsked;
@@ -1253,11 +1248,7 @@ public final class FoundingScreen {
         private javafx.animation.AnimationTimer keys;
 
         /** The worker the globe is drawn on: one at a time, the newest asked for. */
-        private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "founding-globe");
-            t.setDaemon(true);
-            return t;
-        });
+        private final ExecutorService worker = MapView.Worker.named("founding-globe", Thread.NORM_PRIORITY, true);
 
         /** The globe's canvas with its zoom buttons, made again with the page. */
         StackPane node(FoundingScreen screen) {
