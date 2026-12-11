@@ -1150,8 +1150,8 @@ public class HouseholdBalance {
     public enum Unpaid { SHOPPING, RENT, BOARD, ROW_FEES, ACCOUNT_FEE, PARKING, POWER, STUDENT_INTEREST, PAST_THE_BILLS }
 
     /**
-     * ...the same hole bill by bill (HL2, REV-HL2: each seller writes off its own bad debt). A cell's unfunded, what is left of it once
-     * its owners' bills took theirs (payOwnerBills()), falls on its shopping first and on the fixed bills only past it (spreadUnfunded(),
+     * ...the same hole bill by bill (HL2, REV-HL2: each seller writes off its own bad debt). A cell's unfunded falls on its shopping
+     * first; past it its owners' bills take theirs (payOwnerBills(), REV-HL2 r3) and the fixed bills share the rest (spreadUnfunded(),
      * REV-HL2 r2); summed over the households, and the row fees by row too, for Game.routeUnpaid() to split among their sellers. The
      * parts add up to getUnfunded().
      */
@@ -1765,13 +1765,15 @@ public class HouseholdBalance {
             c.settle(disposablePer[i] + boarded.in(c), rentDue, feesDue, spentPer,
                     foodPricePerHead, riskFreeAnnual, liquidity, localPerUsd);
             // HO1: what an owner cell could not fund of its bills is arrears on its homes, never a bill paid to anyone: off its unfunded line.
-            if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue);
+            // ...its hole past its shopping only (REV-HL2 r3): the shops go unpaid first, then the mortgage, the first of the priority debts.
+            if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue, spentPer);
             c.accountFee = accountDue;
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
-            // ...less what of it stays owed, the card's interest and the student instalment (REV-HL2 r2): no seller's sale went unpaid.
-            double kept = spreadUnfunded(c, spentPer, rentOwn, boardOut, feesPer[i], accountDue, parkingDue, powerDue);
-            lastUnfunded += (c.unfunded - kept) * c.households;
-            lastUnfundedBeyondShopping += Math.max(0, c.unfunded - spentPer - kept) * c.households;
+            // ...less what of it stays owed, the card's interest and the student instalment (REV-HL2 r2): no seller's sale went unpaid, and
+            // spreadUnfunded() takes both off the cell's unfunded (REV-HL2 r3), owed and not gone without, so the eviction and isCutOff() read the rest.
+            spreadUnfunded(c, spentPer, rentOwn, boardOut, feesPer[i], accountDue, parkingDue, powerDue);
+            lastUnfunded += c.unfunded * c.households;
+            lastUnfundedBeyondShopping += Math.max(0, c.unfunded - spentPer) * c.households;
             settledIncome += disposablePer[i] * c.households;
             settledFees += feesPer[i] * c.households;
             settledShopping += spentPer * c.households;
@@ -5915,7 +5917,7 @@ public class HouseholdBalance {
 
     /**
      * Lays a settled cell's unfunded hole on the bills it netted (HL2, REV-HL2; REV-HL2 r2), its shopping first, and adds the parts to the
-     * month's, per household as settle() was handed them or struck them; returns the part that stays owed, per household.
+     * month's, per household as settle() was handed them or struck them; the part that stays owed comes off the cell's unfunded.
      *
      * THE SHOPPING FIRST. settle() charges the fixed bills to the income first (afterFixed) and funds only the gap past them, so a cell
      * whose income covered its rent paid its rent: what it could not fund is the shopping, and only a take-home short of the fixed bills
@@ -5929,17 +5931,18 @@ public class HouseholdBalance {
      * PAST_THE_BILLS.
      *
      * ...AND TWO OF THEM STAY OWED. A lender does not forgive a missed payment: the card's interest goes on the card's balance, the
-     * student instalment back on the loan as arrears (Household.keepOwed()), so neither is a write-off nor an unpaid sale. The student
-     * loan's interest is given up, as before: the treasury books what it was paid.
+     * student instalment back on the loan as arrears (Household.keepOwed()), so neither is a write-off nor an unpaid sale. Owed, not
+     * gone without, both come off the cell's unfunded (REV-HL2 r3): isCutOff() and the eviction read what the cell went without. The
+     * student loan's interest is given up, as before: the treasury books what it was paid.
      */
-    private double spreadUnfunded(Household c, double shopping, double rent, double board, double rowFees, double accountFee, double parking, double power) {
+    private void spreadUnfunded(Household c, double shopping, double rent, double board, double rowFees, double accountFee, double parking, double power) {
         double hole = Math.max(0, c.unfunded);
-        if (!(hole > 0)) return 0;
+        if (!(hole > 0)) return;
         double hh = c.households;
         double toShops = Math.min(hole, Math.max(0, shopping));
         lastUnpaid[Unpaid.SHOPPING.ordinal()] += toShops * hh;
         double past = hole - toShops;
-        if (!(past > 0)) return 0;
+        if (!(past > 0)) return;
         double[] bill = new double[Unpaid.values().length];
         bill[Unpaid.RENT.ordinal()] = Math.max(0, rent);
         bill[Unpaid.BOARD.ordinal()] = Math.max(0, board);
@@ -5957,9 +5960,9 @@ public class HouseholdBalance {
         lastUnpaidRowFees[c.row()] += bill[Unpaid.ROW_FEES.ordinal()] * share * hh;
         double interestKept = cardInterest * share, instalmentKept = instalment * share;
         c.keepOwed(interestKept, instalmentKept);
+        c.unfunded = Math.max(0, c.unfunded - interestKept - instalmentKept);
         lastCardInterestKept += interestKept * hh;
         lastInstalmentKept += instalmentKept * hh;
-        return interestKept + instalmentKept;
     }
 
     /**
@@ -8052,13 +8055,15 @@ public class HouseholdBalance {
     }
 
     /**
-     * Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole times the share
+     * Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole past its
+     * `shopping` (REV-HL2 r3: the family goes without at the shops before it misses its mortgage, the first of the priority debts, as
+     * spreadUnfunded() lays the rest) times the share
      * of its households that were billed (the hole is spread over its households), the paid fraction f of every part is recorded for its
      * recipient, and the rest is arrears (the interest, tax, fee and cost owed, and the principal overdue at its own rate; homes behind rise
      * with the share unpaid and fall as the owed is cured). The contracts' month is the whole city's, after the cells' (homeMonth()).
      */
-    private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill) {
-        double unpaid = Math.min(bill, Math.max(0, c.unfunded) * Math.min(1, c.owners() + c.owingOnLost()));
+    private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill, double shopping) {
+        double unpaid = Math.min(bill, Math.max(0, c.unfunded - Math.max(0, shopping)) * Math.min(1, c.owners() + c.owingOnLost()));
         double f = bill > 0 ? Math.max(0, Math.min(1, 1 - unpaid / bill)) : 1;
         double hh = c.households;
         for (OwnerLine l : lines) {
@@ -8108,12 +8113,15 @@ public class HouseholdBalance {
     }
 
     /** One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them and the loans' month with them, and what they came to a household: the harness's month, of a city of one owner cell. */
-    double settleOwners(Household c, double hole) {
+    double settleOwners(Household c, double hole) { return settleOwners(c, hole, 0); }
+
+    /** ...with `shopping` a household's shopping that month, which the hole falls on before the owner bills (REV-HL2 r3). */
+    double settleOwners(Household c, double hole, double shopping) {
         java.util.List<OwnerLine> lines = ownerLinesOf(c);
         double bill = 0;
         for (OwnerLine l : lines) bill += l.total();
         c.unfunded = hole;
-        if (bill > 0) payOwnerBills(c, lines, bill);
+        if (bill > 0) payOwnerBills(c, lines, bill, shopping);
         homeMonth();
         return bill;
     }

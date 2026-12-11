@@ -1291,14 +1291,15 @@ public class BankCheck {
         double owedEach = .1 * Household.STUDENT_LOAN_MONTHS;          // a graduate's loan: a $0.1k instalment
         int keptMonth = -1, srCells = 0;
         double srShopUnpaid = 0, srRentUnpaid = 0, srInterestShare = 0, srInstalmentShare = 0, srUnfunded = 0, srParts = 0;
-        double srInterestKept = 0, srInstalmentKept = 0, srLent = 0;
+        double srInterestKept = 0, srInstalmentKept = 0, srLent = 0, srCellUnfunded = 0;
+        Household srCell = null;
         for (int m = 1; m <= 120 && keptMonth < 0; m++) {
             shortOfRent.advanceMonth((s, t) -> couples[s.ordinal()][t.ordinal()], srTake, rent, srFees, srEats, foodPerHead, .05, 1);
             if (m == 1) for (Household c : shortOfRent.cells()) if (c.row() == r && c.households > 0) c.studentDebt = owedEach;
             double interestKept = shortOfRent.getCardInterestKept(), instalmentKept = shortOfRent.getInstalmentKept();
             if (!(interestKept > 0 && instalmentKept > 0)) continue;
             keptMonth = m;
-            for (Household c : shortOfRent.cells()) if (c.row() == r && c.households > 0) srCells++;
+            for (Household c : shortOfRent.cells()) if (c.row() == r && c.households > 0) { srCells++; srCell = c; srCellUnfunded = c.unfunded() * c.households; }
             srShopUnpaid = shortOfRent.getUnpaid(HouseholdBalance.Unpaid.SHOPPING);
             srRentUnpaid = shortOfRent.getUnpaid(HouseholdBalance.Unpaid.RENT);
             srInterestShare = interestKept / shortOfRent.totalInterest();
@@ -1322,6 +1323,15 @@ public class BankCheck {
         close("the interest and the instalment kept owed are no sale nobody paid: the unfunded is the bills' parts alone", srUnfunded, srParts, 1e-9);
         assertTrue("...the card's unpaid interest is on its balance, lent with the month's borrowing (" + srLent + " of it " + srInterestKept + ")",
                 srLent >= srInterestKept * (1 - 1e-12));
+        // REV-HL2 r3: owed, not gone without, so off the cell's own unfunded too, which isCutOff() and the eviction read
+        close("...and off the cell's own unfunded: what it went without is the bills' parts alone", srCellUnfunded, srParts, 1e-9);
+        // ...and a payment missed at the ceiling is arrears: the interest kept goes on the balance late, where chargeOff() ends or cures it
+        if (srCell != null) {
+            double lateWas = srCell.lateDebt(), debtWas = srCell.debt, onCard = srInterestKept / srCell.households;
+            srCell.keepOwed(onCard, 0);
+            close("the card's interest kept owed is late on its balance, for the charge-off to end or cure (REV-HL2 r3)", srCell.lateDebt() - lateWas, onCard, 1e-12);
+            close("...the same sum on the balance", srCell.debt - debtWas, onCard, 1e-12);
+        }
 
         /* ================= 7. and the city opens its own ================= */
         out.println("\n--- and a city with nobody watching opens one itself ---");
