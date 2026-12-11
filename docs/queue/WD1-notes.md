@@ -2,6 +2,8 @@
 
 Started 2026-12-10 on batch/WD1, main 0.9.310. The requirement is QUEUE.md's WD1 row and docs/queue/WD1.md, including LC3-L and WN3-D.
 
+Current status: **unready under REV-WD1 r3**. The later sections record rejected target experiments as well as decisions; their diagnostic greens are not a final suite verdict. The global routing expansion and local-smallness exemptions are withdrawn. The production cleanup, original binding price laws, named final checks and review still remain.
+
 Final replacement bake: [world-2.bin](https://github.com/2048Israel/CityBuilderSim/releases/download/world-2/world-2.bin), 8,753,778 bytes, SHA-256 `852e2d0bb147de7620f53b9c045a1134da4f89d1c85ddbcdd83cf7a3e746a27e`, made 2026-12-10 after the stranger's findings. The re-cut fixture is 260,419 bytes, SHA-256 `e75e563bbdb082b020dcb6e8467d673c65005e89687fc18e5c6ca73efb4fb84f`; its provenance names this full file. The rankings resource was regenerated. The first upload (`ff6d1c41…`) is superseded before WD1 ships; its diagnostic results below remain labelled. LC3's world-1 SHA remains `fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1`.
 
 Independent reference-reader proof on the baked binary: all 60 physical world totals match WD1-production.tsv exactly (worst relative error 0). The main-file red witnesses now agree with FAO at roundoff: USA GRAINS 454,991,646.8899999 versus 454,991,646.89 tonnes, Canada 63,660,404.999999985 versus 63,660,405.00. Python -I reader PID 36228 exited 0; no JVM or source edits.
