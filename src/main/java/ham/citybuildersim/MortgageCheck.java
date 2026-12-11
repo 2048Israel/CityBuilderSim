@@ -1231,6 +1231,8 @@ public class MortgageCheck {
     /** One month of the landlords' books as the dividend step reads them: what it earned and repaid, what it paid its owners, what the desk lent it, and the till as the dividend found it. */
     static final class LandlordMonth {
         double income, principal, paid, shortfall, till = -1;
+        /** The rent the month's settlement found no savings paid, which the next strike takes back off the landlords (Game.routeUnpaid(), HL2). */
+        double rentUnpaid;
     }
 
     /** One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. */
@@ -1245,6 +1247,7 @@ public class MortgageCheck {
         month.principal = Math.max(0, now.repaid()) + Math.max(0, now.bondsRepaid());
         month.paid = now.dividendsPaid();
         month.shortfall = econ.getBusinessDebtManager().getShortfallLentThisMonth(RE);
+        month.rentUnpaid = g.getHouseholdBalance().getUnpaid(HouseholdBalance.Unpaid.RENT);
         return month;
     }
 
@@ -1299,12 +1302,16 @@ public class MortgageCheck {
 
         java.util.List<LandlordMonth> months = new java.util.ArrayList<>();
         LandlordMonth start = null;
-        for (int i = 0; i < START_UP_MONTHS && (start == null || !(start.income > 0)); i++) {
+        // ...and left no rent for the next strike to take back (HL2: the landlords take back the rent no savings paid, Game.routeUnpaid()). The
+        // town's first tenants move in with next to nothing saved and do not pay their first month's rent in full: their take-home is short of
+        // the rent itself, since what a family cannot fund falls on its shopping first (REV-HL2 r2), so the month after their first earns less
+        // than the principal a tenth of the first month's income would set. Main's form of this fixture is red on that path.
+        for (int i = 0; i < START_UP_MONTHS && (start == null || !(start.income > 0) || start.rentUnpaid > MoneyAudit.CENT); i++) {
             start = playLandlordMonth(g);
             months.add(start);
         }
-        assertTrue(String.format("fixture: the landlords' standing homes earned before the mortgages, %.4f a month", start.income),
-                start.income > 0 && g.getBuildingManager().getTotalHomes() >= HOMES_STANDING);
+        assertTrue(String.format("fixture: the landlords' standing homes earned before the mortgages, %.4f a month, and their tenants paid the rent (%.4f unpaid)",
+                start.income, start.rentUnpaid), start.income > 0 && start.rentUnpaid <= MoneyAudit.CENT && g.getBuildingManager().getTotalHomes() >= HOMES_STANDING);
         if (!(start.income > 0)) return;
 
         // ...the month that earns more than its principal: a mortgage whose first month repays a tenth of the income before it.

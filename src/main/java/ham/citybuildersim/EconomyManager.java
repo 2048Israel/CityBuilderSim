@@ -1588,7 +1588,8 @@ public class EconomyManager {
             Sector.Statement st = s.statement();
             double taxable = st.localSales - exemptSales(s);
             salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue
-                    - st.upkeepAsAgent);                       // what it paid on as an agent is another's sale, taxed where that one sold it (HO1)
+                    - st.upkeepAsAgent                         // what it paid on as an agent is another's sale, taxed where that one sold it (HO1)
+                    + st.unpaidExempt);                        // ...and a rent nobody paid, taken off with the credit note, was never taxed (HL2, REV-HL2)
             salesTaxLedger.recordExport(s.key(), st.exports);
             for (Map.Entry<String, Double> e : st.purchasesBySupplier.entrySet()) {
                 Sector supplier = sectors.byKey(e.getKey());
@@ -1661,7 +1662,7 @@ public class EconomyManager {
      * credit.
      */
     private double salesTaxSoFar(Sector s, Sector.Ledger p) {
-        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - p.upkeepAsAgent;
+        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - p.upkeepAsAgent + p.unpaidExempt;
         double due = Math.max(0, taxable) * taxPolicy.effectiveSalesRate(s);
         for (Map.Entry<String, Double> e : p.purchasesBySupplier.entrySet()) {
             Sector supplier = sectors.byKey(e.getKey());

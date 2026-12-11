@@ -1,4 +1,4 @@
-# EconomyManager.java - 3,080 lines · 310 methods · 10 constants · model
+# EconomyManager.java - 3,081 lines · 310 methods · 10 constants · model
 
 `ham/citybuildersim/EconomyManager.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -43,20 +43,20 @@
 | 1228 | · the builders' sales tax |
 | 1310 | THE REBATES ON A NEW HOME, AND THE CITY'S (0.7.19, revised) |
 | 1526 | · the strike |
-| 1687 | INSOLVENCY, at the bottom of the investment step |
-| 1823 | WHAT THE BANK PAID THE SECTORS FOR THE MONEY IN THEIR TILLS |
-| 1840 | THE OWNERS AND THE MONEY ABROAD |
-| 2006 | THE MONTH, IN THE MIDDLE AND AT THE BOTTOM |
-| 2032 | THE CITY'S BOOKS |
-| 2156 | · WHAT THE POLICY TAB ASKS (0.7.36) |
-| 2223 | · EI and the student grant (2026-09-11) |
-| 2322 | · the services |
-| 2365 | THE TRANSIT BOOKS (2026-09-16) |
-| 2432 | · pensions |
-| 2475 | THE NATIONAL ACCOUNTS |
-| 2869 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
-| 2886 | SAVE AND RESTORE |
-| 2919 | PRINTERS, RESET, THE REFORM |
+| 1688 | INSOLVENCY, at the bottom of the investment step |
+| 1824 | WHAT THE BANK PAID THE SECTORS FOR THE MONEY IN THEIR TILLS |
+| 1841 | THE OWNERS AND THE MONEY ABROAD |
+| 2007 | THE MONTH, IN THE MIDDLE AND AT THE BOTTOM |
+| 2033 | THE CITY'S BOOKS |
+| 2157 | · WHAT THE POLICY TAB ASKS (0.7.36) |
+| 2224 | · EI and the student grant (2026-09-11) |
+| 2323 | · the services |
+| 2366 | THE TRANSIT BOOKS (2026-09-16) |
+| 2433 | · pensions |
+| 2476 | THE NATIONAL ACCOUNTS |
+| 2870 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
+| 2887 | SAVE AND RESTORE |
+| 2920 | PRINTERS, RESET, THE REFORM |
 
 ## Constants
 
@@ -70,8 +70,8 @@
 | 1373 | `EconomyManager.NRRP_CAP` | `6.3 * PriceLevel.FACTOR` | ...and its most a unit, in founding thousands: $6,300. |
 | 1375 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
 | 1377 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
-| 1849 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is the sum of two figure... |
-| 2988 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 1850 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is the sum of two figure... |
+| 2989 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -135,51 +135,51 @@
 | 1131 | `private final Map<String, Double> maintenanceBySector` |  |
 | 1169 | `private java.util.function.DoubleSupplier streetUtilisation` | GRAVEL'S REPAIRS RISE WITH ITS TRAFFIC (FR7 2.2, Jerus's star 5, 2026-10-18): a Gravel Road is charged at the share of BuildingsTemplate.gravelRepairsAt() at the streets' utilisation as it stands (InfrastructureManage... |
 | 1380 | `private java.util.function.DoubleSupplier foundingToToday` | Today's money for a founding dollar: the month's price index over the unit. |
-| 1691 | `private double overdraftForgivenThisMonth` |  |
-| 1692 | `private final Map<String, Double> overdraftForgivenBySector` |  |
-| 1693 | `private final Map<String, Double> overdraftForgivenThisMonthBySector` |  |
-| 1827 | `private final Map<String, Double> depositInterestPaid` |  |
-| 1844 | `private OutwardInvestment outward` |  |
-| 1959 | `private BondMarket bondMarket` | The bond market (0.7.12), wired by Game: its maturities are paid at the credit settle, and the other sectors' bonds a company holds are among its assets. |
-| 1973 | `private Equity equity` |  |
-| 1977 | `private final Map<String, Double> equityRaised` |  |
-| 1978 | `private final Map<String, Double> dividendsPaid` |  |
-| 1979 | `private final Map<String, Double> sharesBoughtBack` |  |
-| 1984 | `private final Map<String, Double> stolen` | Taken from each sector's till by thieves this month. |
-| 2036 | `private double salesTax` |  |
-| 2037 | `private double totalWageTax` |  |
-| 2038 | `private double totalBankTax` |  |
-| 2039 | `private double totalContributions` |  |
-| 2040 | `private double interest` |  |
-| 2044 | `private double foreignInterest` | CD9 (CD7-E, 2026-11-08): the month's coupons abroad, every money's, in D$: the foreign paper's interest, paid at once (Game.payForeignInterest through TreasuryLine.FOREIGN_INTEREST) and handed here where the budget's ... |
-| 2045 | `private double utilityIncome` |  |
-| 2046 | `private double debt` |  |
-| 2047 | `private double GDP` |  |
-| 2048 | `private double yearGDP` |  |
-| 2225 | `private double totalEiPremiums` |  |
-| 2226 | `private double eiBenefits` |  |
-| 2227 | `private double studentGrants` |  |
-| 2230 | `private double totalHealthPremiums` | The month's health premium off every wage, struck in getTaxIncome() beside the EI premium (2026-09-19). |
-| 2243 | `private double studentLoanInterest` | The interest the graduates paid the treasury on their student loans this month (2026-09-21): a revenue line beside the premiums, set by Game off the household ledger the month it is struck. |
-| 2252 | `private double centralBankRemittance, centralBankInterest` | THE CENTRAL BANK'S TWO BUDGET LINES (0.7.0), set by Game where the central bank settles with the treasury at the top of the month: the remittance in, the interest on the advances out. |
-| 2263 | `private double fundTransfer` | THE TRANSFER FROM THE CITY'S FUND (0.7.14), set by Game where the treasury settles, for the central bank's lines' reason: Game moves the cash there. |
-| 2269 | `private double foodAssistance` | FOOD ASSISTANCE (0.7.43), set by Game where the treasury pays it, after the month's sale - for the central bank's lines' reason: Game moves the cash there. |
-| 2283 | `private double cityRepairsPaid, arrearsPaidDown, reserveCrudeBought, reserveCrudeSold` | THE FOUR LINES 0.7.102 TOOK INSIDE THE BUDGET'S TOTALS (A15), set by Game where the treasury pays or takes them, for the central bank's lines' reason: the repairs to the city's own buildings as paid (chargeBuildingMai... |
-| 2295 | `private double publicIpCharges` | The licence the city's own patented works paid abroad at the last strike (R2c-P; Game.settlePublicLicences()), a budget line, an import and part of the services valued at cost. |
-| 2324 | `private double healthcareBill, healthcareFees` |  |
-| 2333 | `private double educationBill, educationFees` |  |
-| 2346 | `private double safetyBill` | What the police and the prisons cost this month: payroll and upkeep, no fees - nobody pays to be policed or jailed. |
-| 2356 | `private double researchPayroll, researchCosts` | What the city's research grants cost this month (R3; Game.settleResearchBill()): the pay of the posts they bought (inside the households' wage bill already, PopulationManager.getTotalWage() counts the posts as jobs) a... |
-| 2399 | `private double transitBill, transitFares` |  |
-| 2407 | `private double transitUpkeep` | The part of the transit bill that is upkeep (HL1): the infrastructure's and the ports', bought of Business Services; the rest is the crews' wages. |
-| 2428 | `private double subsidiesPaid` | What the city paid this month to hold protected sectors at break-even. |
-| 2434 | `private double seniors` |  |
+| 1692 | `private double overdraftForgivenThisMonth` |  |
+| 1693 | `private final Map<String, Double> overdraftForgivenBySector` |  |
+| 1694 | `private final Map<String, Double> overdraftForgivenThisMonthBySector` |  |
+| 1828 | `private final Map<String, Double> depositInterestPaid` |  |
+| 1845 | `private OutwardInvestment outward` |  |
+| 1960 | `private BondMarket bondMarket` | The bond market (0.7.12), wired by Game: its maturities are paid at the credit settle, and the other sectors' bonds a company holds are among its assets. |
+| 1974 | `private Equity equity` |  |
+| 1978 | `private final Map<String, Double> equityRaised` |  |
+| 1979 | `private final Map<String, Double> dividendsPaid` |  |
+| 1980 | `private final Map<String, Double> sharesBoughtBack` |  |
+| 1985 | `private final Map<String, Double> stolen` | Taken from each sector's till by thieves this month. |
+| 2037 | `private double salesTax` |  |
+| 2038 | `private double totalWageTax` |  |
+| 2039 | `private double totalBankTax` |  |
+| 2040 | `private double totalContributions` |  |
+| 2041 | `private double interest` |  |
+| 2045 | `private double foreignInterest` | CD9 (CD7-E, 2026-11-08): the month's coupons abroad, every money's, in D$: the foreign paper's interest, paid at once (Game.payForeignInterest through TreasuryLine.FOREIGN_INTEREST) and handed here where the budget's ... |
+| 2046 | `private double utilityIncome` |  |
+| 2047 | `private double debt` |  |
+| 2048 | `private double GDP` |  |
+| 2049 | `private double yearGDP` |  |
+| 2226 | `private double totalEiPremiums` |  |
+| 2227 | `private double eiBenefits` |  |
+| 2228 | `private double studentGrants` |  |
+| 2231 | `private double totalHealthPremiums` | The month's health premium off every wage, struck in getTaxIncome() beside the EI premium (2026-09-19). |
+| 2244 | `private double studentLoanInterest` | The interest the graduates paid the treasury on their student loans this month (2026-09-21): a revenue line beside the premiums, set by Game off the household ledger the month it is struck. |
+| 2253 | `private double centralBankRemittance, centralBankInterest` | THE CENTRAL BANK'S TWO BUDGET LINES (0.7.0), set by Game where the central bank settles with the treasury at the top of the month: the remittance in, the interest on the advances out. |
+| 2264 | `private double fundTransfer` | THE TRANSFER FROM THE CITY'S FUND (0.7.14), set by Game where the treasury settles, for the central bank's lines' reason: Game moves the cash there. |
+| 2270 | `private double foodAssistance` | FOOD ASSISTANCE (0.7.43), set by Game where the treasury pays it, after the month's sale - for the central bank's lines' reason: Game moves the cash there. |
+| 2284 | `private double cityRepairsPaid, arrearsPaidDown, reserveCrudeBought, reserveCrudeSold` | THE FOUR LINES 0.7.102 TOOK INSIDE THE BUDGET'S TOTALS (A15), set by Game where the treasury pays or takes them, for the central bank's lines' reason: the repairs to the city's own buildings as paid (chargeBuildingMai... |
+| 2296 | `private double publicIpCharges` | The licence the city's own patented works paid abroad at the last strike (R2c-P; Game.settlePublicLicences()), a budget line, an import and part of the services valued at cost. |
+| 2325 | `private double healthcareBill, healthcareFees` |  |
+| 2334 | `private double educationBill, educationFees` |  |
+| 2347 | `private double safetyBill` | What the police and the prisons cost this month: payroll and upkeep, no fees - nobody pays to be policed or jailed. |
+| 2357 | `private double researchPayroll, researchCosts` | What the city's research grants cost this month (R3; Game.settleResearchBill()): the pay of the posts they bought (inside the households' wage bill already, PopulationManager.getTotalWage() counts the posts as jobs) a... |
+| 2400 | `private double transitBill, transitFares` |  |
+| 2408 | `private double transitUpkeep` | The part of the transit bill that is upkeep (HL1): the infrastructure's and the ports', bought of Business Services; the rest is the crews' wages. |
+| 2429 | `private double subsidiesPaid` | What the city paid this month to hold protected sectors at break-even. |
+| 2435 | `private double seniors` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 3052 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
+| 29 | 3053 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
 
 ### THE CITY'S PARTS (lines 31-61)
 
@@ -412,240 +412,240 @@
 | 1522 | 1 | `public double getMaintenancePointsTotal()` | Builders' time, which comes straight off what the city can put up. |
 | 1524 | 1 | `public double getMaintenanceCharge(String key)` | One sector's bill, for the screens. |
 
-### the strike (lines 1526-1686)
+### the strike (lines 1526-1687)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1534 | 8 | `public void strikeSectors()` | Strikes every sector's statement, settles the VAT from the same figures, and banks the month. |
 | 1556 | 16 | `void settleSupplierCredit()` | THE SUPPLIERS' CREDIT, SETTLED AT THE STRIKE (0.7.44; SupplierCredit). |
-| 1582 | 55 | `public double settleSalesTax()` | The month's sales tax, STRUCK FROM THE TRADES. |
-| 1639 | 3 | `private double exemptSales(Sector s)` | The exempt part of a sector's local sales: what it sold of goods the tax never touches. |
-| 1644 | 9 | `private static double exemptOf(Sector s, double localSales)` | ...of these local sales: all of them for a sector making only exempt goods, none otherwise. |
-| 1663 | 18 | `private double salesTaxSoFar(Sector s, Sector.Ledger p)` | The sales tax a sector's month owes SO FAR, off its ledger as it stands (0.7.12 round 6): settleSalesTax()'s arithmetic for one sector - its taxable sales at its own rate, less the credit on what it bought at each sup... |
-| 1683 | 1 | `public String getDeepestRefundSector()` | Whoever the city owes this month, or null. |
-| 1684 | 1 | `public double getSectorSalesTax(String key)` |  |
-| 1685 | 1 | `public double getSectorSalesTax(Sector s)` |  |
+| 1582 | 56 | `public double settleSalesTax()` | The month's sales tax, STRUCK FROM THE TRADES. |
+| 1640 | 3 | `private double exemptSales(Sector s)` | The exempt part of a sector's local sales: what it sold of goods the tax never touches. |
+| 1645 | 9 | `private static double exemptOf(Sector s, double localSales)` | ...of these local sales: all of them for a sector making only exempt goods, none otherwise. |
+| 1664 | 18 | `private double salesTaxSoFar(Sector s, Sector.Ledger p)` | The sales tax a sector's month owes SO FAR, off its ledger as it stands (0.7.12 round 6): settleSalesTax()'s arithmetic for one sector - its taxable sales at its own rate, less the credit on what it bought at each sup... |
+| 1684 | 1 | `public String getDeepestRefundSector()` | Whoever the city owes this month, or null. |
+| 1685 | 1 | `public double getSectorSalesTax(String key)` |  |
+| 1686 | 1 | `public double getSectorSalesTax(Sector s)` |  |
 
-### INSOLVENCY, at the bottom of the investment step (lines 1687-1822)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1709 | 36 | `public double settleInsolvency()` | End of the month: work out who is beyond saving and write their debt down to what their assets support - since 0.7.8 each sector's slice of defaulted firms, since 0.7.12 round 4 the part that could not pay its month w... |
-| 1746 | 1 | `public double getOverdraftForgiven()` |  |
-| 1747 | 1 | `public double getOverdraftForgivenThisMonth(String key)` |  |
-| 1748 | 1 | `public double getOverdraftForgivenTotal(String key)` |  |
-| 1764 | 38 | `public void settleBusinessCredit(int month)` | Repay what matured - and since 0.7.11 the principal a mortgage's payment took - then borrow if that left the sector short. |
-| 1810 | 12 | `double monthObligations(Sector s, double matured)` | What the month asked a sector to pay (round 4): the costs on this month's statement - the goods it paid for this month, its payroll, utilities and repairs - its interest and its taxes, and the principal that fell due,... |
-
-### WHAT THE BANK PAID THE SECTORS FOR THE MONEY IN THEIR TILLS (lines 1823-1839)
+### INSOLVENCY, at the bottom of the investment step (lines 1688-1823)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1829 | 1 | `public void clearDepositInterest()` |  |
-| 1831 | 4 | `public void recordDepositInterest(String sector, double amount)` |  |
-| 1836 | 3 | `public double getDepositInterestPaid(String sector)` |  |
+| 1710 | 36 | `public double settleInsolvency()` | End of the month: work out who is beyond saving and write their debt down to what their assets support - since 0.7.8 each sector's slice of defaulted firms, since 0.7.12 round 4 the part that could not pay its month w... |
+| 1747 | 1 | `public double getOverdraftForgiven()` |  |
+| 1748 | 1 | `public double getOverdraftForgivenThisMonth(String key)` |  |
+| 1749 | 1 | `public double getOverdraftForgivenTotal(String key)` |  |
+| 1765 | 38 | `public void settleBusinessCredit(int month)` | Repay what matured - and since 0.7.11 the principal a mortgage's payment took - then borrow if that left the sector short. |
+| 1811 | 12 | `double monthObligations(Sector s, double matured)` | What the month asked a sector to pay (round 4): the costs on this month's statement - the goods it paid for this month, its payroll, utilities and repairs - its interest and its taxes, and the principal that fell due,... |
 
-### THE OWNERS AND THE MONEY ABROAD (lines 1840-2005)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1845 | 1 | `public void setOutwardInvestment(OutwardInvestment outward)` |  |
-| 1846 | 1 | `public OutwardInvestment getOutwardInvestment()` |  |
-| 1890 | 14 | `public double purchaseBudget(Sector s, double dividend, int month)` | WHAT A SECTOR CAN PAY FOR AS THE MARKETS CLEAR (0.7.12 round 6) - see Sector, BUY ONLY WHAT IT CAN PAY FOR. |
-| 1906 | 5 | `public double readPurchaseBudget(Sector s, double dividend, int month)` | purchaseBudget() as a reading (PL1): the same figure, and no supplier's credit opened, so a budget that is not the clearing's leaves the clearing's credit as it stands. |
-| 1913 | 34 | `private double[] ownBudget(Sector s, double dividend, int month)` | {what its till and its lender cover, to no less than nothing or infinite; the till the settle will find}: purchaseBudget() before its suppliers' credit, read and nothing moved. |
-| 1949 | 3 | `private static double supplierCreditLimit(Sector s)` | What a buyer's suppliers will wait for this clearing: the grocers' (Retail.supplierCreditLimit()); nothing for anybody else. |
-| 1954 | 3 | `public double getForeignAssets(String sector)` | What one sector holds abroad, in the city's money at the rate it was last valued at. |
-| 1960 | 1 | `public void setBondMarket(BondMarket market)` |  |
-| 1961 | 1 | `public BondMarket getBondMarket()` |  |
-| 1968 | 4 | `public double getBondAssets(String sector)` | What one sector holds of the other sectors' bonds, at face - an asset beside its cash and what it holds abroad (0.7.12) - and, since CD2 (slice 4), of the city's own paper, at face: the books carry both as bonds it ho... |
-| 1974 | 1 | `public void setEquity(Equity equity)` |  |
-| 1975 | 1 | `public Equity getEquity()` |  |
-| 1981 | 1 | `public void clearEquityFlows()` |  |
-| 1985 | 4 | `public void recordStolen(String sector, double amount)` |  |
-| 1989 | 1 | `public double getStolen(String sector)` |  |
-| 1990 | 4 | `public void recordSharesBoughtBack(String sector, double amount)` |  |
-| 1994 | 1 | `public double getSharesBoughtBack(String sector)` |  |
-| 1995 | 4 | `public void recordEquityRaised(String sector, double amount)` |  |
-| 1999 | 4 | `public void recordDividendPaid(String sector, double amount)` |  |
-| 2003 | 1 | `public double getEquityRaised(String sector)` |  |
-| 2004 | 1 | `public double getDividendsPaid(String sector)` |  |
-
-### THE MONTH, IN THE MIDDLE AND AT THE BOTTOM (lines 2006-2031)
+### WHAT THE BANK PAID THE SECTORS FOR THE MONEY IN THEIR TILLS (lines 1824-1840)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2011 | 3 | `public void updateEcon()` | The economy's inputs for the month, set from the simulation. |
-| 2021 | 5 | `public void finalEconUpdate(Game game)` | The bottom of the month: every market clears, every maker produces. |
-| 2028 | 3 | `public void refreshEconPrices()` | What the load path needs of the bottom of the month, and nothing else: the draw the expense lines need. |
+| 1830 | 1 | `public void clearDepositInterest()` |  |
+| 1832 | 4 | `public void recordDepositInterest(String sector, double amount)` |  |
+| 1837 | 3 | `public double getDepositInterestPaid(String sector)` |  |
 
-### THE CITY'S BOOKS (lines 2032-2155)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2050 | 1 | `public void setBankTax(double amount)` |  |
-| 2051 | 1 | `public double getBankTax()` |  |
-| 2054 | 1 | `public double getProfitTax(Sector s)` | The profit tax one sector paid this month, as its statement carries it. |
-| 2057 | 5 | `public double getBusinessTax()` | Every sector's profit tax but the food industry's, plus the bank's - the "business tax" line. |
-| 2064 | 1 | `public double getIndustrialTax()` | The food industry's, on its own line, as the screens have always shown it. |
-| 2065 | 1 | `public double getHeavyIndustryTax()` |  |
-| 2066 | 1 | `public double getConstructionTax()` |  |
-| 2067 | 1 | `public double getSalesTax()` |  |
-| 2068 | 1 | `public double getWageTax()` |  |
-| 2069 | 1 | `public double getUtilityIncome()` |  |
-| 2072 | 3 | `public double wageTaxOnPayroll(double[] payrollPerType)` | The banded wage tax on one sector's payroll, asked of the policy rather than multiplied out in the UI. |
-| 2076 | 1 | `public double getTaxIncome()` |  |
-| 2087 | 1 | `public double getTaxIncomeNow()` | The same take at today's rates, WRITING NOTHING (0.7.31, the Government spec's B8): what Game.getIncome() - the header's EARNED - reads every time the header draws. |
-| 2090 | 37 | `private double taxTake(boolean strike)` | The tax take, summed; struck into the month's fields only when `strike`. |
-| 2135 | 4 | `public double getFuelDuty()` | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7): what the drivers paid the treasury a litre on their petrol this month, struck at the pump (sectors.Retail.sellFuel(), at 6d) and read from the forecourts' month - saved a... |
-| 2150 | 5 | `public double getPortDues()` | THE PORT DUES (FR3, docs/queue/FR3.md 1 and 3; D9): what Freight's Ports division paid the city this month on the tonnes that crossed its berths (sectors.PortDivision.getDuesPaid()), struck in Freight.haul() before th... |
-
-### WHAT THE POLICY TAB ASKS (0.7.36) (lines 2156-2222)
+### THE OWNERS AND THE MONEY ABROAD (lines 1841-2006)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2170 | 3 | `public double profitTaxUnder(Sector s, TaxPolicy p)` | One sector's profit tax under a policy (M2): its last struck pre-tax income at that policy's rate, nothing on a loss - Sector.strike()'s rule. |
-| 2183 | 6 | `public double salesTaxUnder(Sector s, TaxPolicy p)` | One sector's sales tax under a policy (M2): its net remittance scaled by the ratio of the two rates, or its taxable sales at the rate when it was charged nothing. |
-| 2191 | 5 | `public double propertyTaxUnder(Sector s, TaxPolicy p)` | One sector's property tax under a policy (M2): its land at today's price on that policy's roll share - its zone's ground at the zone's since 0.7.107 - and its finished buildings, at that policy's monthly rate - getPro... |
-| 2198 | 3 | `public double wageTaxUnder(WageBand band, TaxPolicy p)` | One wage band's wage tax under a policy (M2): every job type in it, staffed, at that policy's rate for the band - TaxPolicy.wageTaxPerTier()'s rule. |
-| 2203 | 7 | `public double payrollIn(WageBand band)` | The staffed payroll one wage band carries this month: what its wage tax is struck on. |
-| 2212 | 1 | `public double getWageBill()` | The wage bill the pension contribution and both premiums are struck on (M3): the month's total wage, as getTaxIncome() reads it. |
-| 2215 | 1 | `public double premiumAt(double rate)` | A premium at this rate off that bill (M3): the EI and health premiums' own rule. |
-| 2218 | 1 | `public double contributionsAt(double rate)` | Pension contributions at this rate off that bill (M3): SocialSecurity's own rule. |
-| 2221 | 1 | `public double pensionsPaidUnder(TaxPolicy p)` | What the pensions would come to under a policy (M4): today's seniors at its pension. |
+| 1846 | 1 | `public void setOutwardInvestment(OutwardInvestment outward)` |  |
+| 1847 | 1 | `public OutwardInvestment getOutwardInvestment()` |  |
+| 1891 | 14 | `public double purchaseBudget(Sector s, double dividend, int month)` | WHAT A SECTOR CAN PAY FOR AS THE MARKETS CLEAR (0.7.12 round 6) - see Sector, BUY ONLY WHAT IT CAN PAY FOR. |
+| 1907 | 5 | `public double readPurchaseBudget(Sector s, double dividend, int month)` | purchaseBudget() as a reading (PL1): the same figure, and no supplier's credit opened, so a budget that is not the clearing's leaves the clearing's credit as it stands. |
+| 1914 | 34 | `private double[] ownBudget(Sector s, double dividend, int month)` | {what its till and its lender cover, to no less than nothing or infinite; the till the settle will find}: purchaseBudget() before its suppliers' credit, read and nothing moved. |
+| 1950 | 3 | `private static double supplierCreditLimit(Sector s)` | What a buyer's suppliers will wait for this clearing: the grocers' (Retail.supplierCreditLimit()); nothing for anybody else. |
+| 1955 | 3 | `public double getForeignAssets(String sector)` | What one sector holds abroad, in the city's money at the rate it was last valued at. |
+| 1961 | 1 | `public void setBondMarket(BondMarket market)` |  |
+| 1962 | 1 | `public BondMarket getBondMarket()` |  |
+| 1969 | 4 | `public double getBondAssets(String sector)` | What one sector holds of the other sectors' bonds, at face - an asset beside its cash and what it holds abroad (0.7.12) - and, since CD2 (slice 4), of the city's own paper, at face: the books carry both as bonds it ho... |
+| 1975 | 1 | `public void setEquity(Equity equity)` |  |
+| 1976 | 1 | `public Equity getEquity()` |  |
+| 1982 | 1 | `public void clearEquityFlows()` |  |
+| 1986 | 4 | `public void recordStolen(String sector, double amount)` |  |
+| 1990 | 1 | `public double getStolen(String sector)` |  |
+| 1991 | 4 | `public void recordSharesBoughtBack(String sector, double amount)` |  |
+| 1995 | 1 | `public double getSharesBoughtBack(String sector)` |  |
+| 1996 | 4 | `public void recordEquityRaised(String sector, double amount)` |  |
+| 2000 | 4 | `public void recordDividendPaid(String sector, double amount)` |  |
+| 2004 | 1 | `public double getEquityRaised(String sector)` |  |
+| 2005 | 1 | `public double getDividendsPaid(String sector)` |  |
 
-### EI and the student grant (2026-09-11) (lines 2223-2321)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2233 | 1 | `public double getHealthPremiums()` | What the health premium raised this month, employee side, off the whole wage bill. |
-| 2254 | 4 | `public void setCentralBankLines(double remittance, double interest)` |  |
-| 2259 | 1 | `public double getCentralBankRemittance()` |  |
-| 2260 | 1 | `public double getCentralBankInterest()` |  |
-| 2265 | 1 | `public void setFundTransfer(double transfer)` |  |
-| 2266 | 1 | `public double getFundTransfer()` |  |
-| 2271 | 1 | `public void setFoodAssistance(double paid)` |  |
-| 2272 | 1 | `public double getFoodAssistance()` |  |
-| 2285 | 1 | `public void setCityRepairsPaid(double paid)` |  |
-| 2286 | 1 | `public void setArrearsPaidDown(double paid)` |  |
-| 2287 | 4 | `public void setReserveCrude(double bought, double sold)` |  |
-| 2291 | 1 | `public double getCityRepairsPaid()` |  |
-| 2292 | 1 | `public double getArrearsPaidDown()` |  |
-| 2298 | 1 | `public void setPublicIpCharges(double charges)` | Sets the month's public works' licence (R2c-P); a figure that is not finite or is below 0 is 0. |
-| 2299 | 1 | `public double getPublicIpCharges()` |  |
-| 2302 | 1 | `public void setStudentLoanInterest(double interest)` | Sets the month's student-loan interest, the treasury's. |
-| 2305 | 1 | `public double getStudentLoanInterest()` | What the graduates paid in interest on their student loans this month. |
-| 2308 | 4 | `public void setOutsidePayments(double eiBenefits, double studentGrants)` | The month's EI bill and grant bill as the treasury paid them: set by Game where it pays them, at the top of the month (payEiBenefits() since 0.7.3, payStudentGrants() since 0.7.1), and on the load path. |
-| 2313 | 1 | `public double getEiPremiums()` |  |
-| 2314 | 1 | `public double getEiBenefits()` |  |
-| 2315 | 1 | `public double getStudentGrants()` |  |
-| 2318 | 3 | `public double getEiCoverage()` | What the premiums cover of the EI bill. |
-
-### the services (lines 2322-2364)
+### THE MONTH, IN THE MIDDLE AND AT THE BOTTOM (lines 2007-2032)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2325 | 4 | `public void setHealthcare(double grossCost, double fees)` |  |
-| 2329 | 1 | `public double getHealthcareBill()` |  |
-| 2330 | 1 | `public double getHealthcareFees()` |  |
-| 2331 | 1 | `public double getHealthcareNet()` |  |
-| 2334 | 4 | `public void setEducation(double grossCost, double fees)` |  |
-| 2338 | 1 | `public double getEducationBill()` |  |
-| 2339 | 1 | `public double getEducationFees()` |  |
-| 2340 | 1 | `public double getEducationNet()` |  |
-| 2347 | 1 | `public void setSafety(double grossCost)` |  |
-| 2348 | 1 | `public double getSafetyBill()` |  |
-| 2357 | 4 | `public void setResearch(double payroll, double costs)` |  |
-| 2361 | 1 | `public double getResearchPayroll()` |  |
-| 2362 | 1 | `public double getResearchCosts()` |  |
-| 2363 | 1 | `public double getResearchBill()` |  |
+| 2012 | 3 | `public void updateEcon()` | The economy's inputs for the month, set from the simulation. |
+| 2022 | 5 | `public void finalEconUpdate(Game game)` | The bottom of the month: every market clears, every maker produces. |
+| 2029 | 3 | `public void refreshEconPrices()` | What the load path needs of the bottom of the month, and nothing else: the draw the expense lines need. |
 
-### THE TRANSIT BOOKS (2026-09-16) (lines 2365-2431)
+### THE CITY'S BOOKS (lines 2033-2156)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2400 | 4 | `public void setTransit(double grossCost, double fares)` |  |
-| 2404 | 1 | `public double getTransitBill()` |  |
-| 2410 | 3 | `public void setTransitUpkeep(double upkeep)` | Sets the month's transit upkeep, clamped to [0, the bill] (HL1). |
-| 2415 | 1 | `public double getTransitUpkeep()` | The transit bill's upkeep (HL1), never more than the bill. |
-| 2418 | 1 | `public double getTransitWages()` | The transit bill's wages (HL1): what is left of the bill once the upkeep is taken out. |
-| 2419 | 1 | `public double getTransitFares()` |  |
-| 2422 | 1 | `public double getTransitNet()` | Negative when the fare more than covers the wages, which a player can arrange. |
-| 2425 | 1 | `public double transitNetAt(double fares)` | ...with another month of fares against this month's bill (0.7.38): the fare dial card's net, its fares InfrastructureManager.faresAt(). |
-| 2429 | 1 | `public void setSubsidiesPaid(double v)` |  |
-| 2430 | 1 | `public double getSubsidiesPaid()` |  |
+| 2051 | 1 | `public void setBankTax(double amount)` |  |
+| 2052 | 1 | `public double getBankTax()` |  |
+| 2055 | 1 | `public double getProfitTax(Sector s)` | The profit tax one sector paid this month, as its statement carries it. |
+| 2058 | 5 | `public double getBusinessTax()` | Every sector's profit tax but the food industry's, plus the bank's - the "business tax" line. |
+| 2065 | 1 | `public double getIndustrialTax()` | The food industry's, on its own line, as the screens have always shown it. |
+| 2066 | 1 | `public double getHeavyIndustryTax()` |  |
+| 2067 | 1 | `public double getConstructionTax()` |  |
+| 2068 | 1 | `public double getSalesTax()` |  |
+| 2069 | 1 | `public double getWageTax()` |  |
+| 2070 | 1 | `public double getUtilityIncome()` |  |
+| 2073 | 3 | `public double wageTaxOnPayroll(double[] payrollPerType)` | The banded wage tax on one sector's payroll, asked of the policy rather than multiplied out in the UI. |
+| 2077 | 1 | `public double getTaxIncome()` |  |
+| 2088 | 1 | `public double getTaxIncomeNow()` | The same take at today's rates, WRITING NOTHING (0.7.31, the Government spec's B8): what Game.getIncome() - the header's EARNED - reads every time the header draws. |
+| 2091 | 37 | `private double taxTake(boolean strike)` | The tax take, summed; struck into the month's fields only when `strike`. |
+| 2136 | 4 | `public double getFuelDuty()` | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7): what the drivers paid the treasury a litre on their petrol this month, struck at the pump (sectors.Retail.sellFuel(), at 6d) and read from the forecourts' month - saved a... |
+| 2151 | 5 | `public double getPortDues()` | THE PORT DUES (FR3, docs/queue/FR3.md 1 and 3; D9): what Freight's Ports division paid the city this month on the tonnes that crossed its berths (sectors.PortDivision.getDuesPaid()), struck in Freight.haul() before th... |
 
-### pensions (lines 2432-2474)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2435 | 1 | `public void setSeniors(double seniors)` |  |
-| 2436 | 1 | `public double getSeniors()` |  |
-| 2437 | 1 | `public double getContributions()` |  |
-| 2438 | 1 | `public double getPensionsPaid()` |  |
-| 2439 | 1 | `public double getPensionShortfall()` |  |
-| 2440 | 5 | `public double getPensionCoverage()` |  |
-| 2447 | 8 | `public double getExpenses()` | What the city pays out this month. |
-| 2462 | 1 | `public double getForeignInterest()` | The month's coupons abroad, every money's, in D$ (CD9, CD7-E): in getExpenses(), so EARNED carries the interest the budget does - the foreign coupon is in the budget's interest and was not in EARNED, which left getEar... |
-| 2463 | 1 | `public void setForeignInterest(double value)` |  |
-| 2466 | 1 | `public double getInterestAccrued()` | The interest alone, which is the only part of getExpenses() that is CARRIED (CD9: the domestic coupon's, not the foreign one in getForeignInterest()). |
-| 2467 | 1 | `public void setInterest(double value)` |  |
-| 2468 | 1 | `public void updateInterestExpense(double interest)` |  |
-| 2470 | 1 | `public double getTotalIncome()` |  |
-| 2472 | 1 | `public void setUtilityIncome(double income)` |  |
-| 2473 | 1 | `public void setDebt(double debt)` |  |
-
-### THE NATIONAL ACCOUNTS (lines 2475-2868)
+### WHAT THE POLICY TAB ASKS (0.7.36) (lines 2157-2223)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2490 | 186 | `public void updateNationalAccounts(double constructionWorkDone, double governmentServices, double interest, double capitalSpend...` | Measures the month's output and the government's books, from the statements the sectors have just struck. |
-| 2684 | 7 | `static double heldPrice(GoodsMarket m)` | What one unit of a held good is counted at (0.7.58): what one costs to bring in this month (GoodsMarket.landedPrice()) - the local price while somebody in the city has it on offer, the import price while nobody does -... |
-| 2700 | 6 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid, doub...` | The month's strike, with the debt's two lines (CD3): the discount the city's paper amortised (DebtManager.getAmortisedBooked()), which is the non-cash part of the budget's interest, and the gain on paper retired in th... |
-| 2714 | 7 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid, doub...` | ...and the inflation uplift on linked bonds (CD5): the month's indexation booked (DebtManager.getUpliftBooked()), an expense that is not cash, and the part of it paid in cash in a linker's last month (getUpliftPaid()). |
-| 2732 | 27 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid)` | Repopulates the government's revenue and expenditure block after a load, and nothing else - running the whole measure would be running a month of the economy with the calendar standing still. |
-| 2769 | 4 | `private void setMortgageInsuranceLines()` | THE MORTGAGE INSURANCE'S TWO BUDGET LINES (0.7.11), off the lender's month: the premiums on the mortgages written, which the treasury took as each was written, and the claims - what the month's write-downs took off in... |
-| 2774 | 1 | `public double getLastFoodVolume()` |  |
-| 2786 | 32 | `public void restoreNationalAccounts(double[] a)` | A NEW SLOT RATHER THAN A CHANGED ONE, because slot 11 changed SCALE. |
-| 2820 | 1 | `public void bookHomesPower(double billed)` | The homes' power the month's settlement billed, into the month's C (PW8, REV-PW8 P1-3; NationalAccounts.bookHomesPower()). |
-| 2822 | 26 | `public double[] getNationalAccountsState()` |  |
-| 2849 | 1 | `double[] governmentMonthToSave()` |  |
-| 2850 | 1 | `void restoreGovernmentMonth(double[] m)` |  |
-| 2852 | 1 | `public double getMonthGdp()` |  |
-| 2853 | 1 | `public double getYearGdp()` |  |
-| 2854 | 1 | `public double getGDP()` |  |
-| 2856 | 1 | `public double getTaxRate()` | The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). |
-| 2858 | 10 | `public void setPreviousGdp(HistorySave historySave)` |  |
+| 2171 | 3 | `public double profitTaxUnder(Sector s, TaxPolicy p)` | One sector's profit tax under a policy (M2): its last struck pre-tax income at that policy's rate, nothing on a loss - Sector.strike()'s rule. |
+| 2184 | 6 | `public double salesTaxUnder(Sector s, TaxPolicy p)` | One sector's sales tax under a policy (M2): its net remittance scaled by the ratio of the two rates, or its taxable sales at the rate when it was charged nothing. |
+| 2192 | 5 | `public double propertyTaxUnder(Sector s, TaxPolicy p)` | One sector's property tax under a policy (M2): its land at today's price on that policy's roll share - its zone's ground at the zone's since 0.7.107 - and its finished buildings, at that policy's monthly rate - getPro... |
+| 2199 | 3 | `public double wageTaxUnder(WageBand band, TaxPolicy p)` | One wage band's wage tax under a policy (M2): every job type in it, staffed, at that policy's rate for the band - TaxPolicy.wageTaxPerTier()'s rule. |
+| 2204 | 7 | `public double payrollIn(WageBand band)` | The staffed payroll one wage band carries this month: what its wage tax is struck on. |
+| 2213 | 1 | `public double getWageBill()` | The wage bill the pension contribution and both premiums are struck on (M3): the month's total wage, as getTaxIncome() reads it. |
+| 2216 | 1 | `public double premiumAt(double rate)` | A premium at this rate off that bill (M3): the EI and health premiums' own rule. |
+| 2219 | 1 | `public double contributionsAt(double rate)` | Pension contributions at this rate off that bill (M3): SocialSecurity's own rule. |
+| 2222 | 1 | `public double pensionsPaidUnder(TaxPolicy p)` | What the pensions would come to under a policy (M4): today's seniors at its pension. |
 
-### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2869-2885)
+### EI and the student grant (2026-09-11) (lines 2224-2322)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2874 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
-| 2875 | 1 | `public double getIronLocalPrice()` |  |
-| 2878 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
+| 2234 | 1 | `public double getHealthPremiums()` | What the health premium raised this month, employee side, off the whole wage bill. |
+| 2255 | 4 | `public void setCentralBankLines(double remittance, double interest)` |  |
+| 2260 | 1 | `public double getCentralBankRemittance()` |  |
+| 2261 | 1 | `public double getCentralBankInterest()` |  |
+| 2266 | 1 | `public void setFundTransfer(double transfer)` |  |
+| 2267 | 1 | `public double getFundTransfer()` |  |
+| 2272 | 1 | `public void setFoodAssistance(double paid)` |  |
+| 2273 | 1 | `public double getFoodAssistance()` |  |
+| 2286 | 1 | `public void setCityRepairsPaid(double paid)` |  |
+| 2287 | 1 | `public void setArrearsPaidDown(double paid)` |  |
+| 2288 | 4 | `public void setReserveCrude(double bought, double sold)` |  |
+| 2292 | 1 | `public double getCityRepairsPaid()` |  |
+| 2293 | 1 | `public double getArrearsPaidDown()` |  |
+| 2299 | 1 | `public void setPublicIpCharges(double charges)` | Sets the month's public works' licence (R2c-P); a figure that is not finite or is below 0 is 0. |
+| 2300 | 1 | `public double getPublicIpCharges()` |  |
+| 2303 | 1 | `public void setStudentLoanInterest(double interest)` | Sets the month's student-loan interest, the treasury's. |
+| 2306 | 1 | `public double getStudentLoanInterest()` | What the graduates paid in interest on their student loans this month. |
+| 2309 | 4 | `public void setOutsidePayments(double eiBenefits, double studentGrants)` | The month's EI bill and grant bill as the treasury paid them: set by Game where it pays them, at the top of the month (payEiBenefits() since 0.7.3, payStudentGrants() since 0.7.1), and on the load path. |
+| 2314 | 1 | `public double getEiPremiums()` |  |
+| 2315 | 1 | `public double getEiBenefits()` |  |
+| 2316 | 1 | `public double getStudentGrants()` |  |
+| 2319 | 3 | `public double getEiCoverage()` | What the premiums cover of the EI bill. |
 
-### SAVE AND RESTORE (lines 2886-2918)
+### the services (lines 2323-2365)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2890 | 1 | `public List<SectorState> getSectorStates()` |  |
-| 2891 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
-| 2894 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
-| 2907 | 1 | `public List<Markets.State> getMarketStates()` |  |
-| 2908 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
-| 2910 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
-| 2913 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+| 2326 | 4 | `public void setHealthcare(double grossCost, double fees)` |  |
+| 2330 | 1 | `public double getHealthcareBill()` |  |
+| 2331 | 1 | `public double getHealthcareFees()` |  |
+| 2332 | 1 | `public double getHealthcareNet()` |  |
+| 2335 | 4 | `public void setEducation(double grossCost, double fees)` |  |
+| 2339 | 1 | `public double getEducationBill()` |  |
+| 2340 | 1 | `public double getEducationFees()` |  |
+| 2341 | 1 | `public double getEducationNet()` |  |
+| 2348 | 1 | `public void setSafety(double grossCost)` |  |
+| 2349 | 1 | `public double getSafetyBill()` |  |
+| 2358 | 4 | `public void setResearch(double payroll, double costs)` |  |
+| 2362 | 1 | `public double getResearchPayroll()` |  |
+| 2363 | 1 | `public double getResearchCosts()` |  |
+| 2364 | 1 | `public double getResearchBill()` |  |
 
-### PRINTERS, RESET, THE REFORM (lines 2919-3080)
+### THE TRANSIT BOOKS (2026-09-16) (lines 2366-2432)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2923 | 3 | `public void printWageTaxInfo()` |  |
-| 2927 | 35 | `public void printCityStats()` |  |
-| 2964 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
-| 2969 | 18 | `public void resetEconomyManager()` |  |
-| 2990 | 4 | `static { ... }` |  |
-| 3002 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
-| 3076 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
+| 2401 | 4 | `public void setTransit(double grossCost, double fares)` |  |
+| 2405 | 1 | `public double getTransitBill()` |  |
+| 2411 | 3 | `public void setTransitUpkeep(double upkeep)` | Sets the month's transit upkeep, clamped to [0, the bill] (HL1). |
+| 2416 | 1 | `public double getTransitUpkeep()` | The transit bill's upkeep (HL1), never more than the bill. |
+| 2419 | 1 | `public double getTransitWages()` | The transit bill's wages (HL1): what is left of the bill once the upkeep is taken out. |
+| 2420 | 1 | `public double getTransitFares()` |  |
+| 2423 | 1 | `public double getTransitNet()` | Negative when the fare more than covers the wages, which a player can arrange. |
+| 2426 | 1 | `public double transitNetAt(double fares)` | ...with another month of fares against this month's bill (0.7.38): the fare dial card's net, its fares InfrastructureManager.faresAt(). |
+| 2430 | 1 | `public void setSubsidiesPaid(double v)` |  |
+| 2431 | 1 | `public double getSubsidiesPaid()` |  |
+
+### pensions (lines 2433-2475)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2436 | 1 | `public void setSeniors(double seniors)` |  |
+| 2437 | 1 | `public double getSeniors()` |  |
+| 2438 | 1 | `public double getContributions()` |  |
+| 2439 | 1 | `public double getPensionsPaid()` |  |
+| 2440 | 1 | `public double getPensionShortfall()` |  |
+| 2441 | 5 | `public double getPensionCoverage()` |  |
+| 2448 | 8 | `public double getExpenses()` | What the city pays out this month. |
+| 2463 | 1 | `public double getForeignInterest()` | The month's coupons abroad, every money's, in D$ (CD9, CD7-E): in getExpenses(), so EARNED carries the interest the budget does - the foreign coupon is in the budget's interest and was not in EARNED, which left getEar... |
+| 2464 | 1 | `public void setForeignInterest(double value)` |  |
+| 2467 | 1 | `public double getInterestAccrued()` | The interest alone, which is the only part of getExpenses() that is CARRIED (CD9: the domestic coupon's, not the foreign one in getForeignInterest()). |
+| 2468 | 1 | `public void setInterest(double value)` |  |
+| 2469 | 1 | `public void updateInterestExpense(double interest)` |  |
+| 2471 | 1 | `public double getTotalIncome()` |  |
+| 2473 | 1 | `public void setUtilityIncome(double income)` |  |
+| 2474 | 1 | `public void setDebt(double debt)` |  |
+
+### THE NATIONAL ACCOUNTS (lines 2476-2869)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2491 | 186 | `public void updateNationalAccounts(double constructionWorkDone, double governmentServices, double interest, double capitalSpend...` | Measures the month's output and the government's books, from the statements the sectors have just struck. |
+| 2685 | 7 | `static double heldPrice(GoodsMarket m)` | What one unit of a held good is counted at (0.7.58): what one costs to bring in this month (GoodsMarket.landedPrice()) - the local price while somebody in the city has it on offer, the import price while nobody does -... |
+| 2701 | 6 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid, doub...` | The month's strike, with the debt's two lines (CD3): the discount the city's paper amortised (DebtManager.getAmortisedBooked()), which is the non-cash part of the budget's interest, and the gain on paper retired in th... |
+| 2715 | 7 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid, doub...` | ...and the inflation uplift on linked bonds (CD5): the month's indexation booked (DebtManager.getUpliftBooked()), an expense that is not cash, and the part of it paid in cash in a linker's last month (getUpliftPaid()). |
+| 2733 | 27 | `public void refreshGovernmentAccounts(double landSales, double capitalSpending, double landPurchases, double interestPaid)` | Repopulates the government's revenue and expenditure block after a load, and nothing else - running the whole measure would be running a month of the economy with the calendar standing still. |
+| 2770 | 4 | `private void setMortgageInsuranceLines()` | THE MORTGAGE INSURANCE'S TWO BUDGET LINES (0.7.11), off the lender's month: the premiums on the mortgages written, which the treasury took as each was written, and the claims - what the month's write-downs took off in... |
+| 2775 | 1 | `public double getLastFoodVolume()` |  |
+| 2787 | 32 | `public void restoreNationalAccounts(double[] a)` | A NEW SLOT RATHER THAN A CHANGED ONE, because slot 11 changed SCALE. |
+| 2821 | 1 | `public void bookHomesPower(double billed)` | The homes' power the month's settlement billed, into the month's C (PW8, REV-PW8 P1-3; NationalAccounts.bookHomesPower()). |
+| 2823 | 26 | `public double[] getNationalAccountsState()` |  |
+| 2850 | 1 | `double[] governmentMonthToSave()` |  |
+| 2851 | 1 | `void restoreGovernmentMonth(double[] m)` |  |
+| 2853 | 1 | `public double getMonthGdp()` |  |
+| 2854 | 1 | `public double getYearGdp()` |  |
+| 2855 | 1 | `public double getGDP()` |  |
+| 2857 | 1 | `public double getTaxRate()` | The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). |
+| 2859 | 10 | `public void setPreviousGdp(HistorySave historySave)` |  |
+
+### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2870-2886)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2875 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
+| 2876 | 1 | `public double getIronLocalPrice()` |  |
+| 2879 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
+
+### SAVE AND RESTORE (lines 2887-2919)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2891 | 1 | `public List<SectorState> getSectorStates()` |  |
+| 2892 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
+| 2895 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
+| 2908 | 1 | `public List<Markets.State> getMarketStates()` |  |
+| 2909 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
+| 2911 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
+| 2914 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+
+### PRINTERS, RESET, THE REFORM (lines 2920-3081)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2924 | 3 | `public void printWageTaxInfo()` |  |
+| 2928 | 35 | `public void printCityStats()` |  |
+| 2965 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
+| 2970 | 18 | `public void resetEconomyManager()` |  |
+| 2991 | 4 | `static { ... }` |  |
+| 3003 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
+| 3077 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
 

@@ -2614,6 +2614,22 @@ public class DataSave implements Cloneable {
     public double getTransitBill()       { return transitBill; }
 
     /**
+     * What the next sync hands the households on as the payers paid it (HL2, item 4; Game.handOnPublicPay): the public
+     * payrolls, the pensions and the wage tax the last strike read. Absent (null) in a save from before HL2, read NaN, where
+     * the sync strikes them live as it always did.
+     */
+    private Double handOnPublicPay, handOnPensions, handOnWageTax;
+
+    public void setHandOn(double publicPay, double pensions, double wageTax) {
+        this.handOnPublicPay = Double.isFinite(publicPay) ? publicPay : null;
+        this.handOnPensions = Double.isFinite(pensions) ? pensions : null;
+        this.handOnWageTax = Double.isFinite(wageTax) ? wageTax : null;
+    }
+    public double getHandOnPublicPay() { return handOnPublicPay == null ? Double.NaN : handOnPublicPay; }
+    public double getHandOnPensions()  { return handOnPensions == null ? Double.NaN : handOnPensions; }
+    public double getHandOnWageTax()   { return handOnWageTax == null ? Double.NaN : handOnWageTax; }
+
+    /**
      * ...and the commute as 6d struck it (0.7.49): the share of the working
      * cells' workers with no car of their own, and a journey's fuel in the
      * month's money. Carried for the reasons Game.carriedCaptiveShare gives:
@@ -2713,6 +2729,11 @@ public class DataSave implements Cloneable {
     private double householdPowerBilled;
     public void setHouseholdPowerBilled(double v) { this.householdPowerBilled = v; }
     public double getHouseholdPowerBilled()       { return householdPowerBilled; }
+
+    /** HL2 (REV-HL2): the part of that bill the cells could not fund (HouseholdBalance.getUnpaid(POWER)), which the utility did not book. A save without it reads none. */
+    private double householdPowerUnpaid;
+    public void setHouseholdPowerUnpaid(double v) { this.householdPowerUnpaid = v; }
+    public double getHouseholdPowerUnpaid()       { return householdPowerUnpaid; }
 
     /** PW8: ...and the same by the row (HouseholdBalance.getLastPowerByRow()), for the row's own statement. */
     private double[] householdPowerByRow;

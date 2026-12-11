@@ -321,7 +321,7 @@ public class HouseholdAccounts {
         }
     }
 
-    /** What the people paid the bank in account fees this month. */
+    /** What the people were charged in account fees this month; what no savings paid of it the bank takes back (HouseholdBalance.Unpaid.ACCOUNT_FEE, HL2). */
     public double getAccountFees() { return accountFees; }
     public double getRowAccountFees(int row) { return rowAccountFees[row]; }
 

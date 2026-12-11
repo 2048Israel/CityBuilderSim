@@ -508,9 +508,13 @@ public class OutsideCheck {
             singles[0] = 10;
             double[] payW = new double[R];
             payW[unskilled] = 10 * 3.460 * PriceLevel.FACTOR;
+            // ...in a home its take-home covers (REV-HL2's dry run): at the students' .1 the rent was past the pay (0.0896), and since
+            // HL2 a graduate short of its fixed bills keeps part of its instalment owed (BankCheck 6b), which is not this fixture's subject.
+            double paidRent = .05;
             grad.advanceMonth((s, tier) -> s == FamilyStructure.SINGLE_ADULT && tier == PayTier.UNSKILLED ? singles[0] : 0,
-                    payW, .1, new double[R], new double[R], .3, .05, 1);
+                    payW, paidRent, new double[R], new double[R], .3, .05, 1);
             Household family = grad.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+            assertTrue("fixture: the graduates' take-home covers their rent and their instalment", family.unfunded() == 0);
             check("the graduates repay a 114th of what they brought", family.studentRepaid(), owed / 114, 1e-9);
             check("...and owe the rest", family.studentDebt(), owed - owed / 114, 1e-9);
 
@@ -520,13 +524,14 @@ public class OutsideCheck {
             college.setOutsideCensus(c -> c instanceof StudentHousehold ? 10 : 0);
             java.util.function.ToDoubleBiFunction<FamilyStructure, PayTier> ten =
                     (s, tier) -> s == FamilyStructure.SINGLE_ADULT && tier == PayTier.UNSKILLED ? 10 : 0;
-            college.advanceMonth(ten, payW, .1, new double[R], new double[R], .3, .05, 1);
+            college.advanceMonth(ten, payW, paidRent, new double[R], new double[R], .3, .05, 1);
             double each = college.students().studentDebt();
             assertTrue("fixture: the students owe something", each > 0);
             Household worker = college.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
             assertTrue("fixture: the workers owe nothing", worker.studentDebt() == 0);
             college.setGraduates(5);
-            college.advanceMonth(ten, payW, .1, new double[R], new double[R], .3, .05, 1);
+            college.advanceMonth(ten, payW, paidRent, new double[R], new double[R], .3, .05, 1);
+            assertTrue("fixture: the workers' take-home covers their rent and the instalments they took on", worker.unfunded() == 0);
             check("five graduates leave a student body that did not change size", college.getLastGraduated(), 5, 0);
             check("...with their loans, to the working households", worker.studentDebt() + worker.studentRepaid(),
                     each * 5 / 10, 1e-9);

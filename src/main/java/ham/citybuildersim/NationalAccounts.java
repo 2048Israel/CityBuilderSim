@@ -959,6 +959,18 @@ public class NationalAccounts {
     /** What the city's insurance paid the bank this month on the owners' loans: part of the claims' line. */
     public double getHomeClaims()      { return homeClaims; }
 
+    /**
+     * WHAT THE CITY WROTE OFF OF ITS OWN CHARGES (HL2, REV-HL2): the healthcare fees, the tuition, the fares and the fuel duty in a petrol bill
+     * that the city booked when it charged them and that no household could pay (Game.routeUnpaid()). A bad debt, as a utility's or a
+     * landlord's is: the revenue lines keep what was charged and this line takes off what never came in, so the budget foots on the cash.
+     * Struck at the bottom of the month from the month's settlement (Game.getFeesUnpaidToCity()).
+     */
+    private double feesUnpaid;
+
+    public void setFeesUnpaid(double amount) { feesUnpaid = Math.max(0, amount); }
+    /** The city's own charges no household could pay this month: a spending line, "Fees nobody paid" (BudgetLines). */
+    public double getFeesUnpaid()      { return feesUnpaid; }
+
     /** The premiums the landlords and the buyers of homes paid the city's insurance this month - a revenue line. */
     public double getMortgagePremiums() { return mortgagePremiums + homePremiums; }
 
@@ -1342,11 +1354,13 @@ public class NationalAccounts {
             publicIpCharges, capitalGainsTax, dividendTax, capitalTaxAssessed, capitalTaxOutstanding, capitalTaxWrittenOff, capitalTaxConsolidated,
             custody[0], custody[1], custody[2], custody[3], custody[4], custody[5], custody[6], custody[7],
             // ...and the owners of homes' four (HO1): an older save reads zero, a city whose homes were all landlords'.
-            homePropertyTax, homeClosingTax, homePremiums, homeClaims };
+            homePropertyTax, homeClosingTax, homePremiums, homeClaims,
+            // ...and the charges nobody paid (HL2): an older save reads zero, which is right: its households paid every bill they were charged.
+            feesUnpaid };
     }
 
     void restoreGovernment(double[] saved) {
-        // Fifty-eight since the owners' lines (HO1); forty since the public works' licence (R2c-P); thirty-nine since the research grants' bill (R3); thirty-eight since the exchange on foreign debt (CD7); thirty-seven since the linked bonds' uplift (CD5); thirty-five since the city's paper on amortised cost (CD3); thirty-three
+        // Fifty-nine since the charges nobody paid (HL2); fifty-eight since the owners' lines (HO1); forty since the public works' licence (R2c-P); thirty-nine since the research grants' bill (R3); thirty-eight since the exchange on foreign debt (CD7); thirty-seven since the linked bonds' uplift (CD5); thirty-five since the city's paper on amortised cost (CD3); thirty-three
         // since the repairs, the arrears and the reserve's crude (0.7.102);
         // twenty-nine since food assistance; twenty-eight since the city's fund; twenty-seven since the mortgage
         // insurance; twenty-five since the central bank; twenty-three since
@@ -1357,7 +1371,8 @@ public class NationalAccounts {
                 && saved.length != 21 && saved.length != 22 && saved.length != 23
                 && saved.length != 25 && saved.length != 27 && saved.length != 28
                 && saved.length != 29 && saved.length != 33 && saved.length != 35
-                && saved.length != 37 && saved.length != 38 && saved.length != 39 && saved.length != 40 && saved.length != 42 && saved.length != 46 && saved.length != 54 && saved.length != 58)) return;
+                && saved.length != 37 && saved.length != 38 && saved.length != 39 && saved.length != 40 && saved.length != 42 && saved.length != 46 && saved.length != 54 && saved.length != 58 && saved.length != 59)) return;
+        setFeesUnpaid(saved.length >= 59 ? saved[58] : 0);
         setHomeLines(saved.length >= 58 ? saved[54] : 0, saved.length >= 58 ? saved[55] : 0, saved.length >= 58 ? saved[56] : 0, saved.length >= 58 ? saved[57] : 0);
         custody = saved.length >= 54 ? java.util.Arrays.copyOfRange(saved, 46, 54) : new double[8];
         setCapitalTaxClaims(saved.length >= 46 ? saved[42] : 0, saved.length >= 46 ? saved[43] : 0,
@@ -1604,7 +1619,9 @@ public class NationalAccounts {
                 // paid down and the crude it bought for its reserve: journalled until then.
                 + cityRepairs + arrearsPaid + reserveCrudeBought
                 // ...and the linked bonds' indexation, booked (CD5): an expense beside the interest, mostly not cash.
-                + inflationUplift;
+                + inflationUplift
+                // ...and the city's own charges no household could pay, written off (HL2).
+                + feesUnpaid;
     }
 
     /**
@@ -1636,6 +1653,7 @@ public class NationalAccounts {
     public void reset() {
         capitalGainsTax = dividendTax = 0;
         setHomeLines(0, 0, 0, 0);
+        setFeesUnpaid(0);
         custody = new double[8];
         setCapitalTaxClaims(0, 0, 0, 0);
         history.clear();
@@ -1681,6 +1699,7 @@ public class NationalAccounts {
         taxSales *= scale;  taxWage *= scale;
         capitalGainsTax *= scale; dividendTax *= scale;
         setHomeLines(homePropertyTax * scale, homeClosingTax * scale, homePremiums * scale, homeClaims * scale);
+        feesUnpaid *= scale;
         for (int k : new int[] {0, 1, 2, 3, 6, 7}) custody[k] *= scale;
         capitalTaxAssessed *= scale; capitalTaxOutstanding *= scale; capitalTaxWrittenOff *= scale; capitalTaxConsolidated *= scale;
         utilityIncome *= scale;  landSales *= scale;

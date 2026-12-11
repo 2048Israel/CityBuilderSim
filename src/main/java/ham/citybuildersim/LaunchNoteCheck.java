@@ -39,8 +39,9 @@ import java.util.stream.Stream;
  *
  * What it has to prove:
  *   1. The switch is one static final, and the note shows only with it on, for a player's launch.
- *   2. A window made as a player's launch makes it opens on the note, which says the five points in
- *      their words and fits at 1536 x 864 and 1920 x 1080; OK goes to the main menu. A window made as
+ *   2. A window made as a player's launch makes it opens on the note, which says the six points in
+ *      their words (LN2: the paid release in late January 2027, the demo stopping at 1950 after it, and
+ *      "Until then" straight after them; no paragraph says March) and fits at 1536 x 864 and 1920 x 1080; OK goes to the main menu. A window made as
  *      every bench makes it opens on the main menu, so the note holds no bench.
  *   3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept.
  *   4. A send, through the box, to a faked site: a 200 that says stored clears the box and thanks; a 429,
@@ -142,19 +143,26 @@ public class LaunchNoteCheck {
     /* ----- 2 ----- */
 
     static void noteAtLaunch() throws Exception {
-        out.println("--- 2. a player's launch opens on the note, which says the five points and fits; a bench's opens on the menu ---");
+        out.println("--- 2. a player's launch opens on the note, which says the six points and fits; a bench's opens on the menu ---");
+        List<String> paragraphs = LaunchNote.paragraphs();
+        check("LN2: no paragraph of the note says March", paragraphs.stream().noneMatch(p -> p.contains("March")), paragraphs.toString());
+        check("LN2: \"Until then\" is the paragraph straight after the one that names the late-January release",
+                paragraphs.get(0).contains("late January 2027") && paragraphs.get(1).startsWith("Until then,"), paragraphs.toString());
         for (double[] size : WINDOWS) {
             String at = (int) size[0] + " x " + (int) size[1];
             LaunchNoteBench b = bench("launched", true, size);
             check(at + ": a player's launch opens on the note, as the switch says", b.screen().equals(LaunchNoteBench.noteScreen()) == LaunchNote.SHOWN, b.screen());
             String said = String.join(" ", b.words());
             check(at + ": its heading thanks the player for playing " + GameVersion.NAME, said.contains("Thanks for playing " + GameVersion.NAME));
-            check(at + ": 1, the demo is the whole game, free until March 2027", said.contains("the whole game") && said.contains("free until March 2027"));
-            check(at + ": 2, the saves carry over to the full game if they buy it", said.contains("saves carry over") && said.contains("if you buy it later"));
-            check(at + ": 3, there is no tutorial yet", said.contains("There is no tutorial yet"));
-            check(at + ": 4, between December and March a new version may not load old saves, and bugs may show",
-                    said.contains("Between December and March") && said.contains("may not load your old saves") && said.contains("bugs"));
-            check(at + ": 5, feedback is greatly appreciated, and Send feedback is where it goes",
+            check(at + ": 1, the demo is the whole game, free until the paid release in late January 2027",
+                    said.contains("This demo is the whole game, free until the paid release in late January 2027."));
+            check(at + ": 2, after that the free demo stops at 1950", said.contains("After that, the free demo stops at 1950"));
+            check(at + ": 3, the saves carry over to the full game if they buy it", said.contains("your saves carry over to the full game if you buy it."));
+            check(at + ": 4, until then a new version may not load old saves, and bugs may show",
+                    said.contains("Until then, a new version may not load your old saves, and you may run into bugs."));
+            check(at + ": no word of the note says March", !said.contains("March"));
+            check(at + ": 5, there is no tutorial yet", said.contains("There is no tutorial yet"));
+            check(at + ": 6, feedback is greatly appreciated, and Send feedback is where it goes",
                     said.contains("feedback is greatly appreciated") && said.contains("Send feedback in the menu"));
             check(at + ": it is drawn over the title's backdrop", b.overBackdrop());
             List<String> faults = b.faults();

@@ -629,8 +629,9 @@ public class HouseholdFlowCheck {
         assertTrue("...money left the city and an estate repaid the bank",
                 mix.bal.getTakenAway() > 0 && mix.bal.getEstateRepaid() > 0 && mix.bal.getWrittenOff() > 0);
         assertTrue("...and the pool still had a reshuffle to net", mix.bal.getPoolSavings() > 0);
-        check("no savings stranded by the census", mix.bal.getCensusStranded(), 0);
-        check("...and none made by it", mix.bal.getCensusCreated(), 0);
+        // HL2: the census's own two lines are deleted, every cell weighing in the savings pool; what they watched is the savings held.
+        check("no savings stranded by the census and none made by it: the savings held, and what left, are what was held",
+                heldAfter[0] + gone[0], heldBefore[0]);
 
         /* ======= 7. the orphans weigh by their people ======= */
         out.println("\n--- the orphans weigh by their people ---");
@@ -643,6 +644,7 @@ public class HouseholdFlowCheck {
         fading.expectOutside(children, 10 - ORPHANS_LEFT)
                 .expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, ORPHANS_LEFT);
         double fadingShares = across(fading.bal, HouseholdFlowCheck::sharesOf);
+        double[] fadingHeld = held(fading.bal);
         fading.run();
 
         check("the register is whole: the shares across the city are as they were",
@@ -652,7 +654,8 @@ public class HouseholdFlowCheck {
                 total(singles, c -> c.shares[0]), ORPHANS_LEFT * 3);
         check("...none left the city", sharesTakenAway(fading.bal), 0);
         check("the released savings reached them too", total(singles, c -> c.savings), ORPHANS_LEFT * 5);
-        check("no savings are stranded in a pool nobody is handed", fading.bal.getCensusStranded(), 0);
+        check("no savings are stranded in a pool nobody is handed: the savings held, and what left, are what was held",
+                held(fading.bal)[0] + left(fading.bal)[0], fadingHeld[0]);
 
         // Five households of orphans arrive, holding something, while the unskilled couples with a child shrink by five.
         // The couples owe, and drive: what they release of that is no child's to claim (HS1's review).
@@ -663,10 +666,12 @@ public class HouseholdFlowCheck {
         arriving.expectOutside(youngsters, 4 + ORPHANS_ARRIVE)
                 .expect(FamilyStructure.COUPLE_CHILD, PayTier.UNSKILLED, 20 - ORPHANS_ARRIVE);
         double youngSavings = total(youngsters, c -> c.savings), youngShares = total(youngsters, c -> c.shares[0]);
+        double[] arrivingHeld = held(arriving.bal);
         arriving.run();
 
         double released = ORPHANS_ARRIVE * 200;
-        check("a growing orphan cell makes no savings", arriving.bal.getCensusCreated(), 0);
+        check("a growing orphan cell makes no savings: the savings held, and what left, are what was held",
+                held(arriving.bal)[0] + left(arriving.bal)[0], arrivingHeld[0]);
         check("...it claimed from the pool: the savings it gained are what the pool handed it",
                 total(youngsters, c -> c.savings) - youngSavings, arriving.bal.getPoolSavings());
         assertTrue("...and it gained some", arriving.bal.getPoolSavings() > 0);

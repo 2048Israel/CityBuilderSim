@@ -1,4 +1,4 @@
-# MortgageCheck.java - 1,349 lines · 30 methods · 5 constants · harnesses
+# MortgageCheck.java - 1,356 lines · 30 methods · 5 constants · harnesses
 
 `ham/citybuildersim/MortgageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > the played town happened to do. Each is set, not waited for:
 > ... (13 more lines in the source)
 
-**Uses:** [Mortgage](Mortgage.md) (96), [Bank](Bank.md) (63), [BusinessDebtManager](BusinessDebtManager.md) (38), [Game](Game.md) (24), [LongPlaytest](LongPlaytest.md) (7), [MoneyAudit](MoneyAudit.md) (7), [Equity](Equity.md) (7), [GameFiles](GameFiles.md) (6), [EconomyManager](EconomyManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [BusinessDebt](BusinessDebt.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Sectors](Sectors.md) (2), [BusinessLoan](BusinessLoan.md) (2), [DebtManager](DebtManager.md) (2), [Founding](Founding.md) (1), [TempDirs](TempDirs.md) (1), [Formats](Formats.md) (1), [RealEstate](RealEstate.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BondMarket](BondMarket.md) (1), [Ladder](Ladder.md) (1), [BankRules](BankRules.md) (1), [TaxPolicy](TaxPolicy.md) (1), [DemolitionLog](DemolitionLog.md) (1), [SectorBooks](SectorBooks.md) (1)
+**Uses:** [Mortgage](Mortgage.md) (96), [Bank](Bank.md) (63), [BusinessDebtManager](BusinessDebtManager.md) (38), [Game](Game.md) (24), [MoneyAudit](MoneyAudit.md) (9), [LongPlaytest](LongPlaytest.md) (7), [Equity](Equity.md) (7), [GameFiles](GameFiles.md) (6), [EconomyManager](EconomyManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [BusinessDebt](BusinessDebt.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Sectors](Sectors.md) (2), [BusinessLoan](BusinessLoan.md) (2), [DebtManager](DebtManager.md) (2), [Founding](Founding.md) (1), [TempDirs](TempDirs.md) (1), [Formats](Formats.md) (1), [RealEstate](RealEstate.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BondMarket](BondMarket.md) (1), [Ladder](Ladder.md) (1), [BankRules](BankRules.md) (1), [TaxPolicy](TaxPolicy.md) (1), [DemolitionLog](DemolitionLog.md) (1), [SectorBooks](SectorBooks.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
 
 **Used by (1):** [BuildersFirstCheck](BuildersFirstCheck.md)
 
@@ -103,12 +103,13 @@
 | 95 | `static PrintStream out` |  |
 | 96 | `static PrintStream quiet` |  |
 | 1233 | `double income, principal, paid, shortfall, till` |  |
+| 1235 | `double rentUnpaid` | The rent the month's settlement found no savings paid, which the next strike takes back off the landlords (Game.routeUnpaid(), HL2). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 1258 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
+| 92 | 1265 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
 | 98 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 103 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 109 | 6 | `static void same(String label, String actual, String expected)` |  |
@@ -190,14 +191,14 @@
 | 1107 | 6 | `static void closeAMonth(Bank b, double interest, double payroll)` | One closed month of a hand-built bank: this interest, these costs. |
 | 1114 | 99 | `static void branchesClose(Path root)` |  |
 
-### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1214-1349)
+### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1214-1356)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1223 | 4 | `static void standLandlords(Game g)` | HOMES_STANDING homes stand for the landlords to own (in a town whose works stand: the founding town builds none at once), and they are held from ordering: what a by-hand fixture owes against, and what keeps nothing bu... |
-| 1232 | 3 | **type** `static final class LandlordMonth` | One month of the landlords' books as the dividend step reads them: what it earned and repaid, what it paid its owners, what the desk lent it, and the till as the dividend found it. |
-| 1237 | 13 | `static LandlordMonth playLandlordMonth(Game g)` | One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. |
-| 1252 | 3 | `static double rolled(LandlordMonth books, LandlordMonth paying)` | What the shortfall desk rolled of a month's principal, in the month that pays on it (Game.dividendDue(): never more than what fell due). |
-| 1262 | 13 | `static Mortgage borrowByHand(Game g, double firstMonthPrincipal)` | A mortgage written by hand on the landlords whose first month repays `firstMonthPrincipal` of principal: the annuity less its interest at PAYOUT_FIXTURE_RATE, per dollar of shortfall, from a bare lender's own mortgage... |
-| 1276 | 73 | `static void payoutsAfterPrincipal(Path root)` |  |
+| 1232 | 5 | **type** `static final class LandlordMonth` | One month of the landlords' books as the dividend step reads them: what it earned and repaid, what it paid its owners, what the desk lent it, and the till as the dividend found it. |
+| 1239 | 14 | `static LandlordMonth playLandlordMonth(Game g)` | One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. |
+| 1255 | 3 | `static double rolled(LandlordMonth books, LandlordMonth paying)` | What the shortfall desk rolled of a month's principal, in the month that pays on it (Game.dividendDue(): never more than what fell due). |
+| 1265 | 13 | `static Mortgage borrowByHand(Game g, double firstMonthPrincipal)` | A mortgage written by hand on the landlords whose first month repays `firstMonthPrincipal` of principal: the annuity less its interest at PAYOUT_FIXTURE_RATE, per dollar of shortfall, from a bare lender's own mortgage... |
+| 1279 | 77 | `static void payoutsAfterPrincipal(Path root)` |  |
 

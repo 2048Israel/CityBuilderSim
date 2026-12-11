@@ -1881,6 +1881,26 @@ public class HomeMarketCheck {
         double month = uc.homePositions().get(owed).rateWeight / 12;
         close("the loan done, what is behind is billed whole, with the month's interest on it", u.settleOwners(uc, 0), left + month, 1e-9);
         check("...and paid, it is gone", uc.homePositions().isEmpty());
+
+        // REV-HL2 r3: an owner's hole falls on its shopping first, as a renter's does; the mortgage is the first of the priority debts
+        HouseholdBalance w = loansTown(x -> rate);
+        lend(w, 0, false, 200, 200 * loan, rate, AM);
+        HomePosition wAll = w.loseHomes(1, 1).get(0).total();
+        wAll.homes = wAll.basis = 0;
+        wAll.lost = 200;
+        Household wc = loansCell(w);
+        w.oweOnLost(wc.key(), owed, wAll);
+        double pay = HomeLoan.payment(loan, rate, AM), shop = 2 * pay;
+        double wBill = w.settleOwners(wc, shop, shop);                                  // a hole as deep as the month's shopping, no deeper
+        HomePosition wq = wc.homePositions().get(owed);
+        check("fixture: the households that owe were billed (" + wBill + ")", wBill > 0);
+        check("a hole within the shopping leaves the home's bill paid: nothing owed beside the contract, nobody behind ("
+                + (wq.owedLoan + wq.latePrincipal) + ", " + wq.behind + ")", wq.owedLoan + wq.latePrincipal == 0 && wq.behind == 0);
+        close("...and the whole hole is still the cell's, the shops' to take back", wc.unfunded, shop, 1e-12);
+        wBill = w.settleOwners(wc, shop + .5 * pay, shop);                              // half a payment past it, for each household
+        wq = wc.homePositions().get(owed);
+        close("past the shopping the households that owe bear their share of the rest: half of their bill unpaid", wq.owedLoan + wq.latePrincipal, wBill / 2, 1e-9);
+        close("...and they go behind toward that share of them", wq.behind, .2 * .5 / HomeMarket.ARREARS_MONTHS, 1e-9);
     }
 
 
@@ -5785,7 +5805,7 @@ public class HomeMarketCheck {
         lines.setHomeLines(3, 5, 7, 11);
         double[] saved = lines.governmentToSave();
         older.setHomeLines(3, 5, 7, 11);
-        older.restoreGovernment(java.util.Arrays.copyOf(saved, saved.length - 4));
+        older.restoreGovernment(java.util.Arrays.copyOf(saved, 54)); // the length before HO1's four
         NationalAccounts again = new NationalAccounts();
         again.restoreGovernment(saved);
         check("the lines are saved and read back, and an older save's are nothing", again.getHomePropertyTax() == 3 && again.getHomeClosingTax() == 5 && again.getHomePremiums() == 7
@@ -6677,8 +6697,10 @@ public class HomeMarketCheck {
             Sector.Statement st = g.getSectors().realEstate().statement();
             double upkeep = st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0), other = st.otherRevenue;
             recovered += upkeep > MoneyAudit.CENT ? 1 : 0;
-            // ...what it lets and sells besides is taxed as it was, and what its own people did for the owners with it; what it paid on for them is not
-            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other - st.upkeepAsAgent)) <= 1e-9 * Math.max(1, Math.abs(other)))
+            // ...what it lets and sells besides is taxed as it was, and what its own people did for the owners with it; what it paid on for them is not.
+            // HL2 (REV-HL2): the rent no savings paid comes off its other revenue as a credit note (Game.routeUnpaid()), and since the rent was never
+            // taxed, the note takes no tax back: the base has it put back (Statement.unpaidExempt), as a real landlord's exempt rent written off.
+            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other + st.unpaidExempt - st.upkeepAsAgent)) <= 1e-9 * Math.max(1, Math.abs(other)))
                     || st.upkeepAsAgent > upkeep * (1 + 1e-12)) taxedOff++;
             passedOn += st.upkeepAsAgent > MoneyAudit.CENT ? 1 : 0;
         }

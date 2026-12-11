@@ -182,6 +182,10 @@ public final class SectorState {
         public double householdServices;
         /** Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. A save without it reads none. */
         public double parkingLet;
+        /** Sector.Ledger.unpaidSales (HL2): the sales the households' settlement found nobody paid for, given back at the next strike. A save without it reads none, which is what a city before HL2 had pending. */
+        public double unpaidSales;
+        /** Sector.Ledger.unpaidExempt (HL2, REV-HL2): the part of those exempt from the sales tax, the rent. A save without it reads none. */
+        public double unpaidExempt;
         /** Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. An older save reads none. */
         public double paidToCity;
         /** Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. Unsaved until REV-FC2b, when a load struck the receipts into revenue with no line naming them. An older save reads none, which is what it had pending: no save before FC2 sold work abroad. */
@@ -207,6 +211,8 @@ public final class SectorState {
             s.upkeepAsAgent = l.upkeepAsAgent;
             s.householdServices = l.householdServices;
             s.parkingLet = l.parkingLet;
+            s.unpaidSales = l.unpaidSales;
+            s.unpaidExempt = l.unpaidExempt;
             s.paidToCity = l.paidToCity;
             s.servicesSold = new LinkedHashMap<>(l.servicesSold);
             return s;
@@ -238,6 +244,8 @@ public final class SectorState {
             l.upkeepAsAgent = upkeepAsAgent;
             l.householdServices = householdServices;
             l.parkingLet = parkingLet;
+            l.unpaidSales = unpaidSales;
+            l.unpaidExempt = unpaidExempt;
             l.paidToCity = paidToCity;
             if (servicesSold != null) l.servicesSold.putAll(servicesSold);
             return l;
@@ -255,6 +263,8 @@ public final class SectorState {
         public Map<String, Double> otherParts = new LinkedHashMap<>();
         /** Sector.Statement.upkeepAsAgent (HO1); a save without it reads none. */
         public double upkeepAsAgent;
+        /** Sector.Statement.unpaidExempt (HL2, REV-HL2); a save without it reads none. */
+        public double unpaidExempt;
         /** The named non-goods part of the input line. Absent in a save from before rail: empty is right. */
         public Map<String, Double> otherInputs = new LinkedHashMap<>();
         /** Sector.Statement.paidEarlier (0.7.8); an older save reads none. */
@@ -285,6 +295,7 @@ public final class SectorState {
             s.bought = splitsOf(t.bought);
             s.otherParts = new LinkedHashMap<>(t.otherParts);
             s.upkeepAsAgent = t.upkeepAsAgent;
+            s.unpaidExempt = t.unpaidExempt;
             s.otherInputs = new LinkedHashMap<>(t.otherInputs);
             s.paidEarlier = t.paidEarlier;
             s.capitalBySupplier = new LinkedHashMap<>(t.capitalBySupplier);
@@ -311,6 +322,7 @@ public final class SectorState {
             t.bought = splitsTo(bought);
             t.otherParts = otherParts == null ? new LinkedHashMap<>() : new LinkedHashMap<>(otherParts);
             t.upkeepAsAgent = upkeepAsAgent;
+            t.unpaidExempt = unpaidExempt;
             t.otherInputs = otherInputs == null ? new LinkedHashMap<>() : new LinkedHashMap<>(otherInputs);
             t.paidEarlier = paidEarlier;
             t.capitalBySupplier = capitalBySupplier == null ? new LinkedHashMap<>() : new LinkedHashMap<>(capitalBySupplier);

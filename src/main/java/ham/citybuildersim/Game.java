@@ -4362,11 +4362,13 @@ public class Game {
      * people cannot be shown paying a different figure from the one the
      * landlords and shops were shown receiving.
      *
-     * The wage tax is computed here from this month's wage bill at the current
-     * rate, which is the identical formula EconomyManager uses. Reading its
-     * stored total instead would import a one-month lag: that field is assigned
-     * during the PREVIOUS month's finalUpdateEconomy(), so it would pair this
-     * month's wages with last month's tax.
+     * The wage tax the households are charged is the one the treasury struck
+     * (HL2, item 4): the last strike's figure, kept by keepHandOn() and handed
+     * on here with the public pay and the pensions it struck, so the households
+     * pay what the treasury banked and not a second strike of it at bands the
+     * restrike has moved. It is spread over the tiers as this month's live
+     * wages would bear it (shiftedBy()), so the total is the struck one to the
+     * cent and the split a month's fill off. Live before any strike has kept it.
      */
     private void updateHouseholdAccounts(){
         wireTypedStatements();
@@ -4436,7 +4438,23 @@ public class Game {
         }
     }
 
+    /**
+     * A copy of the tiers' figures moved by `by` in proportion to each (HL2, item 4): the rows take a handed-on figure's
+     * difference from the live one as they take the figure. The array itself when there is nothing to move it by.
+     */
+    private static double[] shiftedBy(double[] perTier, double by) {
+        if (perTier == null || by == 0 || !Double.isFinite(by)) return perTier;
+        double sum = 0;
+        for (double v : perTier) sum += v;
+        if (!(sum > 0)) return perTier;
+        double[] out = perTier.clone();
+        double f = Math.max(0, (sum + by) / sum);
+        for (int i = 0; i < out.length; i++) out[i] *= f;
+        return out;
+    }
+
     private void syncHouseholdAccounts(boolean accrue){
+        feesUnpaidToCity = 0;
 
         NationalAccounts na = economyManager.getNationalAccounts();
 
@@ -4472,6 +4490,18 @@ public class Game {
          */
         double contributions = economyManager.getContributions();
         double pensions = economyManager.getPensionsPaid();
+        /*
+         * ...HANDED ON AS THE PAYERS PAID THEM (HL2, item 4, 2026-12-10). The settlement hands on the public payrolls, the
+         * pensions and the wage tax at the figures the last strike read (keepHandOn()), never struck again after the restrike;
+         * the sectors' own payrolls, struck by their own books in this press, stay live. The tiers' rows below take the
+         * difference. A load's refresh moves no money and reads the live figures, as before.
+         */
+        double liveWages = wages, liveWageTax = wageTax;
+        if (accrue) {
+            if (Double.isFinite(handOnPublicPay)) wages += handOnPublicPay - MoneyAudit.publicWagesLive(this);
+            if (Double.isFinite(handOnPensions)) pensions = handOnPensions;
+            if (Double.isFinite(handOnWageTax)) wageTax = handOnWageTax;
+        }
 
         /*
          * What the people paid the health service, taken from the SAME figure
@@ -4654,8 +4684,8 @@ public class Game {
         }
 
         /* ---- and the same month, split seven ways ---- */
-        double[] wagePerTier = populationManager.getStaffedWagePerTier();
-        double[] taxPerTier = tax.wageTaxPerTier(staffedPerType, null);
+        double[] wagePerTier = shiftedBy(populationManager.getStaffedWagePerTier(), wages - liveWages);
+        double[] taxPerTier = shiftedBy(tax.wageTaxPerTier(staffedPerType, null), wageTax - liveWageTax);
 
         double[] interestPerRow = new double[rowCount];
         for (int r = 0; r < rowCount; r++) {
@@ -4789,6 +4819,10 @@ public class Game {
             receiveHomeMarketCash(TreasuryJournal.HOME_PROPERTY_TAX, householdBalance.homeBillsTax());
             homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
             homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
+            // HL2 (call 1, 2026-12-10): what the settlement found no household paid of what the sellers booked - the bills a household
+            // could not fund, the shopping no settled cell was there to pay - was never a sale; since REV-HL2 each bill's share goes
+            // back to its own seller (routeUnpaid()).
+            routeUnpaid(fees);
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;
@@ -4852,14 +4886,16 @@ public class Game {
              * write-off is not among them: it costs the bank its BOOK, not its
              * cash, since the money went out the door in some earlier month.
              */
+            // HL2 (REV-HL2 r2): the card interest a cell could not fund is on its balance (Household.keepOwed()), lent with the borrowing
+            // and booked in full with the rest: the bank's income, the families' debt, never a write-off.
             bank.lendToHouseholds(householdBalance.totalBorrowed());
-            bank.takeFromHouseholds(householdBalance.totalRepaid(),
-                    householdBalance.totalInterest());
+            bank.takeFromHouseholds(householdBalance.totalRepaid(), householdBalance.totalInterest());
             bank.writeOffHouseholds(householdBalance.getWrittenOff());
             // ...and its fees (0.7.7): the account fees they paid, cash from
             // outside the pools and declared; and the fee on what they drew,
             // added to what they owe, which moves no cash at all.
-            bank.takeAccountFees(householdBalance.totalAccountFees());
+            // ...the paid part (HL2, REV-HL2), what the cells could not fund of it the bank's own write-off; its customers are all it charged.
+            bank.takeAccountFees(Math.max(0, householdBalance.totalAccountFees() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE)));
             // ...and who paid them: the bank's customers, whom its branches
             // share (0.7.19, Bank's THE BRANCHES, BY THEIR CUSTOMERS) - the
             // fees over the month's fee, so customers x fee is the fees taken.
@@ -4880,6 +4916,7 @@ public class Game {
              */
             unemployment.noteEvicted(householdBalance.getEvicted());
             studentLoansLent = householdBalance.totalStudentBorrowed();
+            // HL2 (REV-HL2 r2): the instalment a cell could not fund is back on its loan as arrears (Household.keepOwed()): only what was paid came back.
             studentLoansRepaid = householdBalance.totalStudentRepaid();
             studentLoansWrittenOff = householdBalance.getStudentDebtTakenAway();
             /*
@@ -4891,7 +4928,7 @@ public class Game {
              * bridge's first row, and naming it twice would count it twice.
              * Nothing at the default rate, and x + 0.0 is x.
              */
-            studentLoanInterest = householdBalance.totalStudentInterest();
+            studentLoanInterest = Math.max(0, householdBalance.totalStudentInterest() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INTEREST));
             cash += studentLoansRepaid + studentLoanInterest;
             // The loans themselves: lent at enrolment, a promise (0.7.0).
             treasuryPays(TreasuryLine.STUDENT_LOANS, studentLoansLent);
@@ -4904,6 +4941,51 @@ public class Game {
         }
     }
 
+
+    /**
+     * EACH BILL NOBODY PAID GOES BACK TO ITS OWN SELLER (HL2, REV-HL2 P2, 2026-12-10). What the settlement found no household could
+     * fund was never paid; until REV-HL2 all of it was a credit note on Retail, though 36-43% of it was bills Retail never sold. It
+     * is spread over the bills a cell netted (HouseholdBalance.Unpaid, pro rata, as settle() funds the gap as one sum), and each part
+     * goes back to who booked it. The shopping, the petrol less its duty and the homes' lamp oil and coal to Retail, whose sales
+     * they were, the sales tax on them reversed with them. The rent to Real Estate, exempt as housing is, so the credit note
+     * reverses no tax (Sector.bookUnpaidSales(amount, true)), and the bays let to it, taxed. The clinic's and the schools' fees, the
+     * fares and the petrol's duty to the city, which banked them at its strike and pays them back here (feesUnpaidToCity, MoneyAudit's
+     * "- treasury FeesUnpaid"), written off on the budget's own line (NationalAccounts.getFeesUnpaid(), "Fees nobody paid"). The bank's account fee and card interest, the student loan's instalment and interest, and the homes'
+     * power are booked after this, the paid part only (the sync's bank and student lines, HouseholdBalance.getLastPowerPaid()). The
+     * board, owed households by households, and a hole deeper than every bill have no seller of their own and stay on Retail;
+     * neither was struck in a measured month (HL2's notes).
+     */
+    private void routeUnpaid(double[] fees) {
+        HouseholdBalance hb = householdBalance;
+        double fuelBill = motoring.getFuelBill();
+        // The petrol's share that is the city's duty: of the sale the rows are charged, the one Retail struck it in (Retail.sellFuel()).
+        double dutyShare = fuelBill > 0 ? Math.max(0, Math.min(1, getSectors().retail().getFuelDuty() / fuelBill)) : 0;
+        double toCity = 0, retailFees = 0;
+        for (int r = 0; r < fees.length; r++) {
+            double unpaid = hb.getUnpaidRowFees(r);
+            if (!(unpaid > 0)) continue;
+            if (!(fees[r] > 0)) { retailFees += unpaid; continue; }
+            // The row's fees are split among its cells by head, so every cell's is the row's mix: the city's part of it, the rest Retail's.
+            double citys = households.getRowHealthcare(r) + households.getRowTuition(r) + households.getRowFares(r)
+                    + households.getRowFuel(r) * dutyShare;
+            double part = Math.max(0, Math.min(unpaid, unpaid * citys / fees[r]));
+            toCity += part;
+            retailFees += unpaid - part;
+        }
+        feesUnpaidToCity = toCity;
+        // ...which the budget writes off on its own line, struck at the bottom of the month (NationalAccounts.getFeesUnpaid()): no journal entry.
+        if (toCity > 0) cash -= toCity;
+        var homes = getSectors().realEstate();
+        homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.RENT), true);
+        homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.PARKING));
+        getSectors().retail().bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.SHOPPING) + retailFees
+                + hb.getUnpaid(HouseholdBalance.Unpaid.BOARD) + hb.getUnpaid(HouseholdBalance.Unpaid.PAST_THE_BILLS)
+                + hb.getUnsettledShopping());
+    }
+
+    /** What the city gave back of the fees, fares and fuel duty it banked that no household could fund, at this month's settlement (HL2, REV-HL2; routeUnpaid()). */
+    private double feesUnpaidToCity;
+    public double getFeesUnpaidToCity() { return feesUnpaidToCity; }
 
     /* =====================================================================
        THE HOUSEHOLDS BUY CARS - its own class since 2026-09-18: Motoring.java.
@@ -15645,6 +15727,7 @@ public class Game {
         considerPreferredOffer();
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
+        keepHandOn(lastMoneyAudit);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
         /*
          * ...AND THE SAME MONTH, READ AS A BALANCE OF PAYMENTS.
@@ -15814,6 +15897,7 @@ public class Game {
         // refinancing: repayment destroys domestic money, crossing no city edge.
         centralBank.settleWindow(bank.windowFunding());
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
+        keepHandOn(lastMoneyAudit);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
         // Declared by BOTH strikes (0.7.14): retain the month's valuation
         // until the final audit has read it, including a resolution before a press.
@@ -15825,6 +15909,8 @@ public class Game {
 
         economyManager.getNationalAccounts().setInvestmentTaxes(householdBalance.getCapitalGainsTax(), householdBalance.getDividendTax());
         strikeHomeLines();
+        // HL2 (REV-HL2): ...and the city's own charges no household could pay, written off on the budget's line.
+        economyManager.getNationalAccounts().setFeesUnpaid(feesUnpaidToCity);
         economyManager.getNationalAccounts().setCapitalTaxClaims(householdBalance.getCapitalTaxAssessed(),
                 householdBalance.getCapitalTaxOutstanding(), householdBalance.getCapitalTaxWrittenOff(), householdBalance.getCapitalTaxConsolidated());
         economyManager.getNationalAccounts().setEstateCustody(estateCustody);
@@ -16651,9 +16737,10 @@ public class Game {
                 + careOut + schoolsOut + researchOut + safetyOut + transitOut);
         // The utility books what its customers were charged - see
         // UtilitiesHandler.setBilledRevenue() - and since 0.7.112 what the
-        // works sold it of their own power, which it pays them.
+        // works sold it of their own power, which it pays them; of the homes' power,
+        // what the cells paid (HL2, REV-HL2: the unfunded share is its own write-off).
         servicesManager.getUtilitiesHandler().setBilledRevenue(
-                economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+                economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
                 economyManager.getSectorWaterCharges(),
                 economyManager.getSectorPowerSold());
         economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -19273,6 +19360,7 @@ public class Game {
         // ...and the homes' power: the bills struck for the next settlement and the ones the last settled, and what the cells were billed of it, in all and by the row (PW8).
         dataSave.setHomePower(homePower.forSave());
         dataSave.setHouseholdPowerBilled(householdBalance.getLastPowerBilled());
+        dataSave.setHouseholdPowerUnpaid(householdBalance.getUnpaid(HouseholdBalance.Unpaid.POWER));
         double[] powerByRow = new double[Household.ROWS];
         for (int r = 0; r < powerByRow.length; r++) powerByRow[r] = householdBalance.getLastPowerByRow(r);
         dataSave.setHouseholdPowerByRow(powerByRow);
@@ -19390,6 +19478,8 @@ public class Game {
         dataSave.setCarsPerHousehold(householdBalance.carsPerHousehold());
         // ...and the month's transit bill as 6d struck it (0.7.49). See carriedTransitBill.
         dataSave.setTransitBill(economyManager.getTransitBill());
+        // ...and what the next sync hands on as the payers paid it (HL2, item 4). See handOnPublicPay.
+        dataSave.setHandOn(handOnPublicPay, handOnPensions, handOnWageTax);
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
         dataSave.setCaptiveShare(getInfrastructureManager().getCaptiveShare());
         dataSave.setFuelPerJourney(getInfrastructureManager().getFuelPerJourney());
@@ -21649,7 +21739,10 @@ public class Game {
                 new TreasuryJournal.Entry("Gain (loss) on debt retired", na.getRetiredGain()),
                 // ...and the exchange on the foreign debt (CD7): booked at the reprice in the budget's
                 // result, and no cash moves on it, so it is not in EARNED either.
-                new TreasuryJournal.Entry("Exchange gain (loss) on foreign debt", na.getDebtExchangeGain()));
+                new TreasuryJournal.Entry("Exchange gain (loss) on foreign debt", na.getDebtExchangeGain()),
+                // ...and the city's own charges no household could pay (HL2, REV-HL2): EARNED reads the fees, fares and duty as charged, and
+                // the budget writes off what never came in on its own line.
+                new TreasuryJournal.Entry("Fees nobody paid", -na.getFeesUnpaid()));
     }
 
     /** What the steps leave between EARNED and the budget: the dials moved since the month was struck, and nothing in a month nobody moved one. */
@@ -21693,6 +21786,34 @@ public class Game {
 
     /** Last month's households' identity, struck beside the pools' (HL1, 2026-11-11). See MoneyAudit.Households. */
     private MoneyAudit.Households lastHouseholdsAudit = MoneyAudit.Households.NONE;
+
+    /*
+     * WHAT THE PAYERS PAID, HANDED ON AS PAID (HL2, item 4, 2026-12-10). The public payrolls (the bank's, the utilities',
+     * care's, the schools', research's, safety's and transit's wages), the pensions and the wage tax are struck by their
+     * payers in the month, where MoneyAudit.strike() reads them, and reach the households' savings at the next press's sync.
+     * Until HL2 the sync struck them a second time, live: after the restrike had moved the pension and the tax bands to the new
+     * level and the census had moved the public posts' fill. The households were handed a figure nobody paid: the own line
+     * PublicWagesRestruck (1,246 over months 240-900 of the 1900 city, seed 0), and between the windows a gap no window saw.
+     * Kept from the final strike (keepHandOn()), saved, handed on by the sync, carried meanwhile by
+     * MoneyAudit.householdsInTransit(). NaN before any strike, in a new city or an older save: the sync then reads the live
+     * figures, as before.
+     */
+    private double handOnPublicPay = Double.NaN, handOnPensions = Double.NaN, handOnWageTax = Double.NaN;
+
+    /** The public payrolls the last strike debited, which the next sync hands the households (HL2); NaN before any strike. */
+    double getHandOnPublicPay() { return handOnPublicPay; }
+    /** ...the pensions the treasury paid. */
+    double getHandOnPensions()  { return handOnPensions; }
+    /** ...and the wage tax it struck, which the next sync charges. */
+    double getHandOnWageTax()   { return handOnWageTax; }
+
+    /** Keeps the three figures the households are handed on at the next sync from the strike that read them (HL2, item 4). */
+    private void keepHandOn(MoneyAudit.Result struck) {
+        if (struck == null || struck == MoneyAudit.Result.NONE) return;
+        handOnPublicPay = MoneyAudit.publicPayrollsStruck(struck);
+        handOnPensions = struck.figure(MoneyAudit.PENSIONS_PAID);
+        handOnWageTax = struck.figure(MoneyAudit.WAGE_TAX);
+    }
 
     /**
      * How much moved after the audit struck, which must be nothing.
@@ -22948,7 +23069,7 @@ public class Game {
 
     // Utilities read $0 on the finances screen after every load.
     servicesManager.getUtilitiesHandler().setBilledRevenue(
-            economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+            economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
             economyManager.getSectorWaterCharges(),
             economyManager.getSectorPowerSold());
     economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -23329,6 +23450,7 @@ public class Game {
             // revenue and its plan restrike (refreshHouseholdAccounts()) read them; a save from before has none, and bills none this month.
             homePower.restore(loaded.getHomePower());
             householdBalance.restorePowerBilled(loaded.getHouseholdPowerBilled());
+            householdBalance.restorePowerUnpaid(loaded.getHouseholdPowerUnpaid());
             householdBalance.restorePowerByRow(loaded.getHouseholdPowerByRow());
             bank.setCash(loaded.getBankCash());
             bank.setBranchesCapitalised(loaded.getBankBranchesCapitalised());
@@ -23559,6 +23681,9 @@ public class Game {
             labourMarket.setCostOfLiving(loaded.getCostOfLiving());
             carriedCarOwnership = loaded.getCarsPerHousehold();
             carriedTransitBill = loaded.getTransitBill();
+            handOnPublicPay = loaded.getHandOnPublicPay();
+            handOnPensions = loaded.getHandOnPensions();
+            handOnWageTax = loaded.getHandOnWageTax();
             carriedCaptiveShare = loaded.getCaptiveShare();
             carriedFuel = loaded.getFuelPerJourney();
             carriedFuelMonth = loaded.getHouseholdFuel();
@@ -24550,7 +24675,7 @@ public class Game {
             // by LongPlaytest as "utility income differs across a save" in
             // five months of four thousand - the months a ratio moved.
             servicesManager.getUtilitiesHandler().setBilledRevenue(
-                    economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+                    economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
                     economyManager.getSectorWaterCharges(),
                     economyManager.getSectorPowerSold());
             economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -25050,6 +25175,8 @@ public class Game {
         rollover.redenominate(scale);
         // ...and what automatic building's open asks have raised and still have to (CD2, D30).
         autoBuilder.redenominate(scale);
+        // ...and what the next sync hands on as the payers paid it (HL2; NaN stays NaN).
+        handOnPublicPay *= scale;  handOnPensions *= scale;  handOnWageTax *= scale;
         buildingManager.redenominate(scale);
         healthcare.redenominate(scale);
         education.redenominate(scale);

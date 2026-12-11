@@ -401,6 +401,10 @@ public class EducationCheck {
         double[] owed = g.getPopulationManager().getStaffedWagePerTier();
         double owedAll = 0;
         for (double x : owed) owedAll += x;
+        // HL2 (item 4): the public posts are paid as the last strike paid them (Game.keepHandOn()), not struck again on the live fill, so
+        // what the payers paid is the live fill with the public part as the strike read it: a public post filled after the strike is paid
+        // at the next one, as a payroll paid in arrears is.
+        double paidByPayers = owedAll + (Double.isFinite(g.getHandOnPublicPay()) ? g.getHandOnPublicPay() - MoneyAudit.publicWagesLive(g) : 0);
         quietly(() -> g.simulateMonths(1));
         HouseholdAccounts rows = g.getHouseholds();
         double paidAll = 0;
@@ -410,14 +414,14 @@ public class EducationCheck {
         MoneyAudit.Households books = g.getLastHouseholdsAudit();
         System.out.printf("   month %d opens with %.2f professional household(s) counted and the professional tier owed $%,.4f on the live fill"
                         + " (the month before: %.2f households, $%,.4f); its row paid $%,.4f; the tiers' wages $%,.4f owed, $%,.4f paid;"
-                        + " unsettled income $%,.4f%n",
-                lagMonth, counted, owed[prof], emptyBefore, paidBefore, rows.getRowWages(prof), owedAll, paidAll, unsettled);
+                        + " unsettled income $%,.4f; the payers paid $%,.4f (the public posts as the last strike paid them)%n",
+                lagMonth, counted, owed[prof], emptyBefore, paidBefore, rows.getRowWages(prof), owedAll, paidAll, unsettled, paidByPayers);
         assertTrue("fixture: with no university head and none let in, the census builds no professional household and the tier is paid nothing",
                 emptyBefore == 0 && paidBefore == 0 && seeded);
         assertTrue("fixture: the graduates fill professional posts after the next census, so a month opens owing the tier wages with none of its households counted",
                 g.getMonth() == lagMonth && counted == 0 && owed[prof] > MoneyAudit.CENT);
         assertTrue("that month the professional row is handed nothing", rows.getRowWages(prof) == 0 && rows.getRowTax(prof) == 0);
-        assertTrue("...the tiers' wages go to the rows that hold households, every cent of what the tiers were owed", Math.abs(paidAll - owedAll) <= MoneyAudit.CENT);
+        assertTrue("...the tiers' wages go to the rows that hold households, every cent of what the payers paid them", Math.abs(paidAll - paidByPayers) <= MoneyAudit.CENT);
         assertTrue("...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)", Math.abs(unsettled) <= MoneyAudit.CENT);
         assertTrue("...and the month's money audit and the households' books close",
                 audit != null && audit != MoneyAudit.Result.NONE && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.inflows + audit.outflows)
@@ -1431,7 +1435,7 @@ public class EducationCheck {
         HouseholdBalance[] twins = new HouseholdBalance[3];   // never told a rate, told 0, told 5%
         Household[] families = new Household[3];
         double[] owedEach = new double[3];
-        boolean studentsBorrowedFree = true;
+        boolean studentsBorrowedFree = true, graduatesPaid = true;
         for (int t = 0; t < 3; t++) {
             HouseholdBalance grad = new HouseholdBalance();
             if (t == 1) grad.setStudentLoanRate(0);
@@ -1447,13 +1451,17 @@ public class EducationCheck {
             singlesIn[0] = 10;
             double[] payW = new double[R];
             payW[unskilled] = 10 * 3.460 * PriceLevel.FACTOR;
+            // ...in a home their take-home covers with the interest at 5% (REV-HL2's dry run): at the students' .1 the rent was past the
+            // pay (0.0896), and since HL2 a graduate short of its fixed bills keeps part of its instalment owed (BankCheck 6b).
             grad.advanceMonth((s, tier) -> s == FamilyStructure.SINGLE_ADULT && tier == PayTier.UNSKILLED
-                    ? singlesIn[0] : 0, payW, .1, new double[R], new double[R], .3, .05, 1);
+                    ? singlesIn[0] : 0, payW, .05, new double[R], new double[R], .3, .05, 1);
+            if (grad.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).unfunded() != 0) graduatesPaid = false;
             twins[t] = grad;
             families[t] = grad.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
         }
         assertTrue("fixture: the students borrowed, and were charged nothing for it while they studied - at any rate",
                 studentsBorrowedFree);
+        assertTrue("fixture: the graduates' take-home covers their rent, their instalment and, at 5%, its interest", graduatesPaid);
         assertTrue("a balance never told a rate is interest free, as it always was",
                 families[0].studentInterest() == 0
                         && families[0].studentRepaid() == owedEach[0] / Household.STUDENT_LOAN_MONTHS);
