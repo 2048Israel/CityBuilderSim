@@ -1946,6 +1946,41 @@ No capture or compilation is claimed yet. Helper 93 is assigned only the
 static box-runner preparation at 40.8501% committed; no SSH, reservation
 or JVM is permitted by that prep task.
 
+## Final source and box run, 11 December
+
+The published ME2/manual/map and queue changes move main from
+`3003617b88ad3dca0fa8db0b056d362a190552fa` to
+`f8bf3cd03ee9579ca7d0ee8b0fab385cce7a7663`. Helper 95 checks all 857
+changed paths: 824 maps, 32 other documents and QUEUE; no application,
+harness, build or runner input changes. Its index is
+`target/KAN1-main-advance95-evidence/evidence-index.tsv`, SHA-256
+`f5639c3acff633e1090be98b044896d4a1936d933b6f370c319f0a618d1b6f81`.
+Merge `6eb5b18fa3f0cd692702daf775b0615ffa1db6d7` preserves every tested
+source byte from b7 and Kept SHA-256 `ca0d05b0458f47f8f36c0c4676a778ed01cc6698373214b9068446babd65a0a5`.
+The native run remains labelled b7; the merged commit is not claimed as run.
+
+The first box controller exits locally before reservation or SSH because
+its exact-main guard rejects an intervening queue change. No timing or
+picked-check verdict comes from that attempt. Its original receipts remain
+in `target/KAN1-final-box93-root*`; helper 94 traces the failure.
+
+★ On the orchestrator's explicit 09:45 instruction, preserve the frozen
+code baseline and accept documentation-only main advances. Root reviews
+the small 93→96 controller diff, PowerShell syntax and Bash syntax, then
+verifies the executable remote body against its reviewed template and
+exact frozen known-red payload. Any changed path outside docs/QUEUE, or
+any changed shell script, still stops before a JVM. No check or tolerance
+changes. The ignored operational bundle is `target/KAN1-final-box96`;
+remote SHA-256 `f8fa75a7f63200a43252eb733aad2fb1bd965427b0a997c0cbee02911e4c4487`,
+local SHA-256 `4296c1c43636d99706ba4e8e72c88907a700e7f46f6e41724e589aeb75767129`.
+
+The 09:19 go authorizes reserve KAN1 45, hard `--timing --here` in a clean
+b7 commit scratch, then the 44 picked checks. The reservation succeeds at
+10:14; root controller 5420/native birth 134414720470852688 retains SSH
+9764/native birth 134414720511869530. Separate actual phase exits, full
+checks, archive and release receipt are required; no result is claimed
+while this run is active. The box is due to HL2 afterward; actual verdicts
+and the release minute will be mailed immediately at completion.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
