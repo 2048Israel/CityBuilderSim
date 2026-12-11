@@ -1193,6 +1193,28 @@ primitive. Do not guess one. The evidence index in the helper's
 `8d7e6dc0157781f36400e17a7f41e3d30e5f252efc566722c761c65ad9a753d6`.
 No additional exemption is drawn from this ownership mapping.
 
+Turn 64 checks the exact Money stack against original OpenJFX 21+31.
+[D3DTexture.getContext](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/com/sun/prism/d3d/D3DTexture.java#L84)
+blindly dereferences the ManagedResource payload. Its lock is a resource
+counter, not a mutex or validity check. Disposal and resource-pool
+pruning can free and null that Java payload; a zero native device handle
+is a different condition and was not established here.
+
+[OpenJFX PR 1951](https://github.com/openjdk/jfx/pull/1951#issuecomment-3467741288)
+records the same RTT creation, target change, pending vertex flush and
+mask-update path after pruning. The upstream issue is JDK-8368629,
+formerly JDK-8352209; the
+[integrated fix 8bf8ae6](https://github.com/openjdk/jfx/commit/8bf8ae6c1782e13b1e17fe89062356b96c9b71ad)
+guards invalid mask/update use, with further mask-lifetime work left open.
+Those guards are absent from the pinned original 21 source. No 21
+backport or dependency change is assumed. This establishes a matching
+upstream failure class, not which particular resource was released in
+our Money run or its actor. No thread race, device reset or GPU-pressure
+cause is inferred. The same-candidate native repeat remains owed after
+B's whole-run completion. Evidence index:
+helper `target/KAN1-renderer-source64`, SHA-256
+`ce79c153d1da452a199aaee1a6691b57a4054e6587869b827a1f641b0c2d6f7f`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
