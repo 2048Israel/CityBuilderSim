@@ -1178,6 +1178,21 @@ read-only while B runs. Turn 62's index is in the helper worktree's
 `target/KAN1-Sankey-pixels62`, SHA-256
 `2a0a0ebdb3d62328c8c528c466c8f100dbb93ecbe27b2a7d2bafdc37a7036afc`.
 
+Turn 63 maps main A's separate Sectors failures to 17 pictogram regions
+at m6045 and 16 at m6058, through SectorScreen, ChainPane,
+SankeyPane.tag and Pieces.makeIcon. Main Household m5275's tolerated
+313 pixels are its Rent/HOMES, basket/BASKET, Fuel-fares-fees/COIN and
+Leftover/SAFE flow graphics. Its maximum channel difference is only 36;
+that passing main comparison does not become another red. These share
+the production graphic class with Sankey, but a common low-level cause
+is not proved, nor are absent candidate arrays reconstructed from
+matching counts. Government's eight pixels sit at THE MONTH AS A FLOW's
+viewport edge; two ink rows alone cannot identify a particular glyph or
+primitive. Do not guess one. The evidence index in the helper's
+`target/KAN1-paint-owners63` has SHA-256
+`8d7e6dc0157781f36400e17a7f41e3d30e5f252efc566722c761c65ad9a753d6`.
+No additional exemption is drawn from this ownership mapping.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
