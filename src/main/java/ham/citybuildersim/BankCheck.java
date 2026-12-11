@@ -1332,6 +1332,20 @@ public class BankCheck {
             close("the card's interest kept owed is late on its balance, for the charge-off to end or cure (REV-HL2 r3)", srCell.lateDebt() - lateWas, onCard, 1e-12);
             close("...the same sum on the balance", srCell.debt - debtWas, onCard, 1e-12);
         }
+        // REV-HL2's dry run: a row billed its fees with nobody left in it to charge (the clinic's, the schools', the fares and the fuel
+        // are last month's: LandmassCheck's Rotterdam, 1.63 on an emptied row in m1178) is a bill nobody paid, given back to its seller
+        // with the unfunded rows' fees (Game.routeUnpaid() reads getUnpaidRowFees() row by row), and not the households' own line.
+        int emptied = (r + 1) % rows;
+        HouseholdBalance nobodyLeft = new HouseholdBalance();
+        double[] nlFees = new double[rows];
+        nlFees[emptied] = 1.63;
+        nobodyLeft.advanceMonth((s, t) -> couples[s.ordinal()][t.ordinal()], srTake, rent, nlFees, srEats, foodPerHead, .05, 1);
+        boolean nlNobody = true;
+        for (Household c : nobodyLeft.cells()) if (c.row() == emptied && c.households > 0) nlNobody = false;
+        assertTrue("fixture: a row billed fees with no household in it", nlNobody);
+        close("its fees go back to their seller as that row's unpaid fees", nobodyLeft.getUnpaidRowFees(emptied), nlFees[emptied], 1e-12);
+        close("...in what nobody paid, which the sellers take back", nobodyLeft.getUnpaidSales() - nobodyLeft.getUnfunded() - nobodyLeft.getUnsettledShopping(), nlFees[emptied], 1e-12);
+        close("...and none of it on the households' own line (UnsettledFees nought)", nobodyLeft.getUnsettledFees(), 0, 1e-12);
 
         /* ================= 7. and the city opens its own ================= */
         out.println("\n--- and a city with nobody watching opens one itself ---");

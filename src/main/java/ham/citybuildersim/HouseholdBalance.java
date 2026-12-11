@@ -1161,6 +1161,8 @@ public class HouseholdBalance {
     private double lastUnsettledIncome;
     /** ...the fees the row was billed for treatment and tuition that no settled cell was charged. */
     private double lastUnsettledFees;
+    /** ...and the fees of a row with no household left in it to charge, given back to their sellers as an unfunded bill is (REV-HL2's dry run). */
+    private double lastFeesToNobody;
     /** ...the row's shopping that no settled cell paid: the sellers booked the sale, the cell that was to pay it was skipped. */
     private double lastUnsettledShopping;
     /** Rent booked without a positive household recipient; retained as an explicit reconciliation guard. */
@@ -1560,6 +1562,7 @@ public class HouseholdBalance {
         java.util.Arrays.fill(lastUnpaidRowFees, 0);
         lastUnsettledIncome = 0;
         lastUnsettledFees = 0;
+        lastFeesToNobody = 0;
         lastUnsettledShopping = 0;
         lastUnsettledRent = 0;
         lastParkingBilled = 0;
@@ -1722,6 +1725,7 @@ public class HouseholdBalance {
         plannedSpend = 0;
         // HL1 (2026-11-11): what the rows were handed, to set against what the cells that settled were (the difference is the cells too small to settle).
         double settledIncome = 0, settledFees = 0, settledShopping = 0;
+        boolean[] rowHeld = new boolean[ROWS];   // a row with a household in it to charge its fees (REV-HL2's dry run)
         for (int i = 0; i < cells.length; i++) {
             Household c = cells[i];
             if (!(c.households > 0)) {
@@ -1777,6 +1781,7 @@ public class HouseholdBalance {
             settledIncome += disposablePer[i] * c.households;
             settledFees += feesPer[i] * c.households;
             settledShopping += spentPer * c.households;
+            rowHeld[c.row()] = true;
 
             /*
              * EVICTION (2026-09-11). Jerus: once EI is over and the savings are
@@ -1835,7 +1840,21 @@ public class HouseholdBalance {
          */
         homeMonth();                // HO1: ...and the owners' loans are a month on, every cell's bill paid or behind
         lastUnsettledIncome += sumOfRows(rowDisposable) - settledIncome;
-        lastUnsettledFees += sumOfRows(rowFees) - settledFees;
+        /*
+         * ...AND THE FEES OF A ROW WITH NOBODY LEFT IN IT (REV-HL2's dry run, 2026-12-11). The clinic's and the schools' fees, the
+         * fares and the fuel are a row's from the month before, so a row whose people all left or moved a tier since is billed with
+         * no household in it to charge: LandmassCheck's Rotterdam city, 1.63 on row 3 in m1178 of 1,200, the own line's one month.
+         * A bill nobody was there to pay was never paid: it goes back to its seller as an unfunded row's fees do (Game.routeUnpaid(),
+         * the city its part, Retail the rest), and the own line keeps what a row with households in it left unhanded, a fault.
+         */
+        double feesToNobody = 0;
+        for (int r = 0; rowFees != null && r < ROWS && r < rowFees.length; r++) {
+            if (rowHeld[r] || !(rowFees[r] > 0)) continue;
+            lastUnpaidRowFees[r] += rowFees[r];
+            feesToNobody += rowFees[r];
+        }
+        lastFeesToNobody += feesToNobody;
+        lastUnsettledFees += sumOfRows(rowFees) - settledFees - feesToNobody;
         lastUnsettledShopping += sumOfRows(rowShopping) - settledShopping;
 
         /*
@@ -5967,11 +5986,15 @@ public class HouseholdBalance {
 
     /**
      * What the month's settlement found nobody paid of what the sellers booked as sold to the households (HL2, call 1): the bills a
-     * household could not fund and the shopping no settled cell was there to pay. A sale nobody paid for was never a sale:
+     * household could not fund, the shopping no settled cell was there to pay, and the fees of a row with nobody left in it to
+     * charge (getFeesToNobody()). A sale nobody paid for was never a sale:
      * Game.routeUnpaid() gives each bill's share (getUnpaid()) back to its own seller, the sectors' by a credit note
      * (Sector.bookUnpaidSales()), the city's out of its cash, the bank's, the utility's and the student loans' booked paid only.
      */
-    public double getUnpaidSales()       { return lastUnfunded + lastUnsettledShopping; }
+    public double getUnpaidSales()       { return lastUnfunded + lastUnsettledShopping + lastFeesToNobody; }
+
+    /** The fees of the month's rows with no household left in them to charge, given back to their sellers in getUnpaidSales() (REV-HL2's dry run). */
+    public double getFeesToNobody()      { return lastFeesToNobody; }
 
     /** Income the month's rows were handed with no positive recipient weight (HL1 reconciliation). */
     public double getUnsettledIncome()   { return lastUnsettledIncome; }
@@ -7417,6 +7440,7 @@ public class HouseholdBalance {
         for (int r = 0; r < ROWS; r++) lastUnpaidRowFees[r] *= scale;
         lastUnsettledIncome *= scale;
         lastUnsettledFees *= scale;
+        lastFeesToNobody *= scale;
         lastUnsettledShopping *= scale;
         lastUnsettledRent *= scale;
         lastParkingBilled *= scale;
