@@ -7129,14 +7129,17 @@ public class LongPlaytest {
         out.printf(Locale.ROOT, "  %s%.1f ms a month (%d months timed, %.1f ms of wall a month); at month %d: %d people, %d sectors, %d rows of the home market%n",
                 MONTH_COST_LINE, month, benchMonths, benchWall / 1e6 / benchMonths, g.getMonth(),
                 g.getEconomyManager().getPopulation(), Sectors.KEYS.length, rows);
-        out.printf(Locale.ROOT, "  %s%.2f yardsticks a month (the yardstick %.2f ms, %d times in the window)%n", YARDSTICK_LINE, month / stick, stick, yardRuns);
+        out.printf(Locale.ROOT, "  %s%.2f yardsticks a month (yardstick %d: %.2f ms, %d times in the window)%n", YARDSTICK_LINE, month / stick, YARDSTICK, stick, yardRuns);
     }
 
     /** The line's opening words for the month in yardsticks, the figure a gate judges (the ms move with the box's load, this does not). */
     static final String YARDSTICK_LINE = "MONTH IN YARDSTICKS ";
 
-    /** How often, in months, the yardstick is taken in the window, and five times before it, untimed, for its compiling. */
-    static final int YARDSTICK_EVERY = 20;
+    /** The yardstick's edition: raise it when the yardstick's work changes, for tools/cost.sh judges a gate only against rows of the same edition. */
+    static final int YARDSTICK = 2;
+
+    /** How many months before the window the yardstick is already taken, untimed, for its compiling. */
+    static final int YARDSTICK_WARMUP = 100;
 
     /** The yardstick's CPU, in nanoseconds, and how many were timed (yardstick()). */
     static long yardCpu;
@@ -7144,29 +7147,67 @@ public class LongPlaytest {
     static volatile double yardSink;
 
     /**
-     * SSP1: the yardstick, a fixed piece of work of the month's kind (a hash map of boxed keys, arrays read at random past the caches,
-     * powers and logarithms), timed on the model's thread by the same clock between months of the window. WHY: the month alone on the
-     * gate box took 168.8 ms of CPU and 183.6-184.8 with two more like it at once (the cores' clock, the caches); a yardstick taken under
-     * the same load moves with it, so the month over the yardstick reads the game, not the box. Reads and writes nothing of the game's.
+     * SSP1, YS1: the yardstick, a fixed piece of work timed on the model's thread by the same clock before every month of the window, a
+     * third of it each in memory read at random past the core's own caches, in powers and logarithms, and in calls to objects of three
+     * kinds. The month over the yardstick reads the game, not the box: a load that slows one slows the other as much. Reads and writes
+     * nothing of the game's. WHY (YS1, 2026-12-11): the first one, 20 samples of one long method filling a fresh 16 MB array, read 4.97
+     * to 9.72 ms in five runs side by side where the month moved 1.6%, spread 14% on one model at the gate and stopped two batches of
+     * text. Small methods compile whole, the ground is made once outside the clock, and 400 samples meet the load the months meet:
+     * docs/queue/YS1-notes.md has the kernels tried and the spread left.
      */
     static void yardstick(boolean timed) {
+        double s = Yard.INTS[0];
         long cpu0 = THREADS.getCurrentThreadCpuTime();
-        long seed = 42;
-        java.util.HashMap<Integer, double[]> m = new java.util.HashMap<>();
-        for (int i = 0; i < 60_000; i++) {
-            seed = seed * 6364136223846793005L + 1442695040888963407L;
-            m.computeIfAbsent((int) (seed >>> 48), k -> new double[4])[i & 3] += i;
-        }
-        int[] big = new int[1 << 22];
-        for (int i = 0; i < big.length; i++) big[i] = i * 31;
-        double s = 0;
-        for (int r = 0; r < 2_000_000; r++) {
-            seed = seed * 6364136223846793005L + 1442695040888963407L;
-            s += big[(int) (seed >>> 42)];
-        }
-        for (double[] v : m.values()) s += Math.log1p(v[0]) * StrictMath.pow(1.01, v[1] % 50);
-        yardSink = s;
+        for (int i = 0; i < 40; i++) s += Yard.reads();
+        for (int i = 0; i < 260; i++) s += Yard.powers();
+        for (int i = 0; i < 64; i++) s += Yard.calls();
         if (timed) { yardCpu += THREADS.getCurrentThreadCpuTime() - cpu0; yardRuns++; }
+        yardSink = s;
+    }
+
+    /** The yardstick's ground, made at its first untimed taking, and its three kinds of work, each a third of its time on the gate box. */
+    static final class Yard {
+        interface Shape { double area(double s); }
+        record Square(double x) implements Shape { public double area(double s) { return x * x * s; } }
+        record Circle(double r) implements Shape { public double area(double s) { return 3.14 * r * r + s; } }
+        record Wedge(double a, double b) implements Shape { public double area(double s) { return a * b / (2 + s); } }
+
+        static final int[] INTS = new int[1 << 22];
+        static final double[] A = new double[4096], B = new double[4096];
+        static final Shape[] SHAPES = new Shape[4096];
+        static long seed = 42;
+        static {
+            for (int i = 0; i < INTS.length; i++) INTS[i] = i * 31;
+            for (int i = 0; i < A.length; i++) {
+                A[i] = 1 + draw(24) * 1e-6;
+                B[i] = 1 + draw(24) * 1e-6;
+                int k = draw(4);
+                SHAPES[i] = k < 6 ? new Square(k) : k < 11 ? new Circle(k) : new Wedge(k, 2);
+            }
+        }
+
+        static int draw(int bits) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            return (int) (seed >>> 64 - bits);
+        }
+
+        static double reads() {
+            double s = 0;
+            for (int i = 0; i < 10_000; i++) s += INTS[draw(22)];
+            return s;
+        }
+
+        static double powers() {
+            double s = 0;
+            for (int i = 0; i < 400; i++) s += Math.log1p(A[i]) * Math.exp(-B[i] * 1e-3) + Math.pow(1.01, B[i] % 50);
+            return s;
+        }
+
+        static double calls() {
+            double s = 0;
+            for (Shape x : SHAPES) s += x.area(s * 1e-9);
+            return s;
+        }
     }
 
     static void countTheHolders(Game g) {
@@ -7281,7 +7322,7 @@ public class LongPlaytest {
             breadOpening = g.getSectors().industry().getStock(Good.BREAD);
             if (retirementWatch != null) retirementWatch.before(g);
             boolean timed = g.getMonth() >= BENCH_FROM && g.getMonth() < BENCH_TO;   // SSP1: the month-cost benchmark (monthCost())
-            if (g.getMonth() >= BENCH_FROM - 5 * YARDSTICK_EVERY && g.getMonth() < BENCH_TO && g.getMonth() % YARDSTICK_EVERY == 0) yardstick(timed);
+            if (g.getMonth() >= BENCH_FROM - YARDSTICK_WARMUP && g.getMonth() < BENCH_TO) yardstick(timed);
             long cpu0 = timed ? THREADS.getCurrentThreadCpuTime() : 0, wall0 = timed ? System.nanoTime() : 0;
             int completed = g.simulateMonths(1);
             if (timed) { benchCpu += THREADS.getCurrentThreadCpuTime() - cpu0; benchWall += System.nanoTime() - wall0; benchMonths += completed; }

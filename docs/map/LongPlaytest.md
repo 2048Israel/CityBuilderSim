@@ -1,4 +1,4 @@
-# LongPlaytest.java - 11,251 lines · 247 methods · 180 constants · harnesses
+# LongPlaytest.java - 11,292 lines · 255 methods · 184 constants · harnesses
 
 `ham/citybuildersim/LongPlaytest.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -68,31 +68,31 @@
 | 4879 | THE PORTS (0.7.86, batch O9; docs/studies/spec-oil.md 5's O9 row) |
 | 5278 | THE GROUND, WATCHED ACROSS A SKIP (LP-G1, 2026-11-23) |
 | 7037 | RUNNING MONTHS |
-| 7422 | SAVE / RELOAD, MID-RUN |
-| 7734 | (untitled) |
-| 7742 | · what the accounts added back (0.7.136, batch FX1) |
-| 7767 | · the city's fund and the bank's rescue (0.7.14) |
-| 7868 | · the fund's cost basis (0.7.39) |
-| 7916 | · an Insane founding (0.7.14) |
-| 8032 | · · founding: a few months at a time, by hand |
-| 8129 | · · then the real rhythm |
-| 8266 | · · the report |
-| 8387 | · · BUSINESS SERVICES - and the point of printing it is the MECHANISM, |
-| 9986 | THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) |
-| 10353 | · 1. a city that prospers |
-| 10398 | · AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16). |
-| 10463 | · AND LAND PAID FOR OUT OF THE VAULT (0.7.6). |
-| 10492 | · 2. a city under stress |
-| 10555 | · AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK. |
-| 10604 | · 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES |
-| 10659 | · OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the |
-| 10735 | · OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9): |
-| 10798 | · THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5; |
-| 10913 | · 12. the services' upkeep is bought of Business Services |
-| 11007 | · 13. the households' books close |
-| 11040 | · 14. a cent that vanishes from a household is seen |
-| 11067 | · 15. a bond's face that no cell holds is named |
-| 11186 | · 16. what comes off the payslips is in transit a press |
+| 7463 | SAVE / RELOAD, MID-RUN |
+| 7775 | (untitled) |
+| 7783 | · what the accounts added back (0.7.136, batch FX1) |
+| 7808 | · the city's fund and the bank's rescue (0.7.14) |
+| 7909 | · the fund's cost basis (0.7.39) |
+| 7957 | · an Insane founding (0.7.14) |
+| 8073 | · · founding: a few months at a time, by hand |
+| 8170 | · · then the real rhythm |
+| 8307 | · · the report |
+| 8428 | · · BUSINESS SERVICES - and the point of printing it is the MECHANISM, |
+| 10027 | THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) |
+| 10394 | · 1. a city that prospers |
+| 10439 | · AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16). |
+| 10504 | · AND LAND PAID FOR OUT OF THE VAULT (0.7.6). |
+| 10533 | · 2. a city under stress |
+| 10596 | · AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK. |
+| 10645 | · 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES |
+| 10700 | · OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the |
+| 10776 | · OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9): |
+| 10839 | · THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5; |
+| 10954 | · 12. the services' upkeep is bought of Business Services |
+| 11048 | · 13. the households' books close |
+| 11081 | · 14. a cent that vanishes from a household is seen |
+| 11108 | · 15. a bond's face that no cell holds is named |
+| 11227 | · 16. what comes off the payslips is in transit a press |
 
 ## Constants
 
@@ -265,19 +265,23 @@
 | 7017 | `LongPlaytest.refusals` | `new LinkedHashMap<>()` | Why the advisor could not do the thing it wanted to. |
 | 7115 | `LongPlaytest.THREADS` | `java.lang.management.ManagementFactory.getThreadMXBean()` | The model's thread, whose CPU the benchmark reads (the model runs on the thread that calls simulateMonths). |
 | 7136 | `LongPlaytest.YARDSTICK_LINE` | `"MONTH IN YARDSTICKS "` | The line's opening words for the month in yardsticks, the figure a gate judges (the ms move with the box's load, this does not). |
-| 7139 | `LongPlaytest.YARDSTICK_EVERY` | `20` | How often, in months, the yardstick is taken in the window, and five times before it, untimed, for its compiling. |
-| 7745 | `LongPlaytest.ADDED_BACK_TERMS` | `{ "food", "materials", "luxuries", "held goods" }` | The inventory terms in NationalAccounts.getWrittenOffAddedBack()'s order. |
-| 7747 | `LongPlaytest.addedBackMonths` | `new int [ ADDED_BACK_TERMS.length ], addedBackFirst = { - 1, - 1, - 1, - 1 },...` | Months each term added a write-off back, the first, and the largest with its month. |
-| 7749 | `LongPlaytest.addedBackWorst` | `new double [ ADDED_BACK_TERMS.length ]` |  |
-| 7751 | `LongPlaytest.EVENTS_PRINTED` | `12` | The events printed as they happen, each term's first few: enough to say where a trace moved. |
-| 7804 | `LongPlaytest.stakes` | `new ArrayList<>()` |  |
-| 7812 | `LongPlaytest.mostHeld` | `new double [ Equity.COMPANIES.length ]` |  |
-| 7963 | `LongPlaytest.COPPER_WORKS` | `{ "Copper Smelter", "Electrolytic Refinery", "Scrap Copper Refinery", "Rod Mi...` | The copper works the summary counts at the end (CU2), by their names in buildings.json; CopperRefiningCheck's played count reads the line. |
-| 9849 | `LongPlaytest.DISTINCT_ROUNDS` | `64` | The most letters distinctCuts() adds to a name: past the longest key there is nothing left to add. |
-| 9998 | `LongPlaytest.PROBE_QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } ...` |  |
-| 10004 | `LongPlaytest.PROBE_MONTH_NANOS` | `new long [ 20_000 ]` | Per-month wall time of the probe's run(g, 1), nanoseconds, by month index. |
-| 10123 | `LongPlaytest.CLEAN_UP_WALKS` | `3` | The most times cleanUp() walks a scratch tree to have it gone: a file renamed or deleted under one walk is found, or not, by the next (RN1-H-M). |
-| 10183 | `LongPlaytest.MoneyFixtures.OWN_LINES` | `MoneyAudit.OWN_LINES` | The households' own lines (HL1), by the label MoneyAudit.households() notes them under. |
+| 7139 | `LongPlaytest.YARDSTICK` | `2` | The yardstick's edition: raise it when the yardstick's work changes, for tools/cost.sh judges a gate only against rows of the same edition. |
+| 7142 | `LongPlaytest.YARDSTICK_WARMUP` | `100` | How many months before the window the yardstick is already taken, untimed, for its compiling. |
+| 7175 | `LongPlaytest.Yard.INTS` | `new int [ 1<<22 ]` |  |
+| 7176 | `LongPlaytest.Yard.A` | `new double [ 4096 ], B = new double [ 4096 ]` |  |
+| 7177 | `LongPlaytest.Yard.SHAPES` | `new Shape [ 4096 ]` |  |
+| 7786 | `LongPlaytest.ADDED_BACK_TERMS` | `{ "food", "materials", "luxuries", "held goods" }` | The inventory terms in NationalAccounts.getWrittenOffAddedBack()'s order. |
+| 7788 | `LongPlaytest.addedBackMonths` | `new int [ ADDED_BACK_TERMS.length ], addedBackFirst = { - 1, - 1, - 1, - 1 },...` | Months each term added a write-off back, the first, and the largest with its month. |
+| 7790 | `LongPlaytest.addedBackWorst` | `new double [ ADDED_BACK_TERMS.length ]` |  |
+| 7792 | `LongPlaytest.EVENTS_PRINTED` | `12` | The events printed as they happen, each term's first few: enough to say where a trace moved. |
+| 7845 | `LongPlaytest.stakes` | `new ArrayList<>()` |  |
+| 7853 | `LongPlaytest.mostHeld` | `new double [ Equity.COMPANIES.length ]` |  |
+| 8004 | `LongPlaytest.COPPER_WORKS` | `{ "Copper Smelter", "Electrolytic Refinery", "Scrap Copper Refinery", "Rod Mi...` | The copper works the summary counts at the end (CU2), by their names in buildings.json; CopperRefiningCheck's played count reads the line. |
+| 9890 | `LongPlaytest.DISTINCT_ROUNDS` | `64` | The most letters distinctCuts() adds to a name: past the longest key there is nothing left to add. |
+| 10039 | `LongPlaytest.PROBE_QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } ...` |  |
+| 10045 | `LongPlaytest.PROBE_MONTH_NANOS` | `new long [ 20_000 ]` | Per-month wall time of the probe's run(g, 1), nanoseconds, by month index. |
+| 10164 | `LongPlaytest.CLEAN_UP_WALKS` | `3` | The most times cleanUp() walks a scratch tree to have it gone: a file renamed or deleted under one walk is found, or not, by the next (RN1-H-M). |
+| 10224 | `LongPlaytest.MoneyFixtures.OWN_LINES` | `MoneyAudit.OWN_LINES` | The households' own lines (HL1), by the label MoneyAudit.households() notes them under. |
 
 ## Fields (state)
 
@@ -530,59 +534,60 @@
 | 7096 | `static double couponsToWorldRun, principalToWorldRun, peakWorldPaper` |  |
 | 7105 | `static int peakCompressionMonth` | The most the central bank's holdings took off the long end, and when: the twenty-year paper a borrowing seed sells matures inside the run, so by month 4,002 the central bank usually holds none of it and the endpoint's... |
 | 7106 | `static double peakCompression, longRateAtPeak, heldShareAtPeak` |  |
-| 7142 | `static long yardCpu` | The yardstick's CPU, in nanoseconds, and how many were timed (yardstick()). |
-| 7143 | `static int yardRuns` |  |
-| 7144 | `static volatile double yardSink` |  |
-| 7205 | `static int monthsCurveInverted, monthsCurveSteep` | THE CURVE, COUNTED (CD1, 2026-10-20). |
-| 7206 | `static double widestExpectedMove` |  |
-| 7256 | `private static boolean pw5DistrictReported` | Harness-only first-district census, enabled with -Dcbs.pw5.firstDistrict=true. |
-| 7259 | `static java.util.function.BiConsumer<Game, Boolean> passiveObserver` | Optional harness-only passive reader; default null, no model seam. |
-| 7736 | `static double lifetimeWriteOffs` |  |
-| 7738 | `static double lowestPaidIn` | The bank's paid-in capital at its lowest, the month, and the most its two parts were ever off its equity (0.7.13, round 2). |
-| 7739 | `static int lowestPaidInMonth` |  |
-| 7740 | `static double lifetimeHouseholdWriteOffs` |  |
-| 7770 | `static int buttonPresses` | Presses of the Bank tab's button that resolved the bank (-Dplaytest.rescue=BUTTON). |
-| 7772 | `static int offersFunded` | Offers accepted after borrowing for them on the funding page's bond, and what that bond raised. |
-| 7773 | `static double offerFundingRaised` |  |
-| 7799 | `int month` |  |
-| 7800 | `double at` |  |
-| 7801 | `int under50` |  |
-| 7802 | `double lowest` |  |
-| 7805 | `static int resolutionsSeen` |  |
-| 7807 | `static double fundPeak, fundCashShareSum` | The fund's value, its cash and the most of any company its market book held, over the run. |
-| 7808 | `static int fundMonths` |  |
-| 7810 | `static double warrantSharesSeen, warrantValueTaken` | The warrants' shares taken at expiry, at the price the month they were taken (share counts move with the exchange's splits, so the count alone does not add up across a run). |
-| 7811 | `static int warrantExercises` |  |
-| 7814 | `static int overCapCompanyMonths, companyMonthsWithShares, idleTransferMonths` | The fund against its cap (RB1): company-months its market book held over OWNERSHIP_LIMIT, of company-months with shares; the months it paid anything of its transfer from idle cash, and that money. |
-| 7815 | `static double idleTransferPaid` |  |
-| 7879 | `static double[] ledgerBefore` | THE FUND'S LEDGER, MONTH BY MONTH (FundLedger; the project's spec-fund-0739.md, 3.7, rule 3 - count a mechanic in a real run): the identity FundLedgerCheck holds on a fixture - realized + the change in unrealized = th... |
-| 7880 | `static double ledgerWorst` |  |
-| 7881 | `static int ledgerRuleRows, ledgerHandRows, ledgerMatured, ledgerWrittenDown, ledgerRescues` |  |
-| 7919 | `static DebtQuote dayZeroBond, dayZeroNote` | What an Insane city was quoted on day 0 for its village, and what it borrowed in its first year. |
-| 7920 | `static double villageInvoice, firstYearBorrowed` |  |
-| 7921 | `static int insaneBorrowings` |  |
-| 7966 | `static java.util.function.Consumer<Game> primaryCreated, monthObserved` | Optional primary-state observers (QR1): founding baseline, then audited months; null in the normal harness. |
-| 10006 | `private static int probeStop` |  |
-| 10158 | `static int fails` |  |
-| 10179 | `static double worstDrift` | The worst post-audit drift any month of the last play() saw. |
-| 10180 | `static String worstDriftPool` |  |
-| 10187 | `int months` |  |
-| 10189 | `double seized` | What the bankrupt's savings repaid the bank with over the run (HouseholdBalance.getSeizedAtBankruptcy()). |
-| 10190 | `MoneyAudit.Households worst` |  |
-| 10191 | `final java.util.Map<String, Integer> fired` |  |
-| 10193 | `static HouseholdsRun lastRun` |  |
-| 10213 | `private final Game city` |  |
-| 10214 | `private double previous` |  |
-| 10215 | `int months` |  |
-| 10216 | `double worstResidual` |  |
-| 10218 | `double movedMostBy` | The press the amount in transit moved most in: by how much (signed) and the audit struck that month. |
-| 10219 | `MoneyAudit.Households movedMostIn` |  |
+| 7145 | `static long yardCpu` | The yardstick's CPU, in nanoseconds, and how many were timed (yardstick()). |
+| 7146 | `static int yardRuns` |  |
+| 7147 | `static volatile double yardSink` |  |
+| 7178 | `static long seed` |  |
+| 7246 | `static int monthsCurveInverted, monthsCurveSteep` | THE CURVE, COUNTED (CD1, 2026-10-20). |
+| 7247 | `static double widestExpectedMove` |  |
+| 7297 | `private static boolean pw5DistrictReported` | Harness-only first-district census, enabled with -Dcbs.pw5.firstDistrict=true. |
+| 7300 | `static java.util.function.BiConsumer<Game, Boolean> passiveObserver` | Optional harness-only passive reader; default null, no model seam. |
+| 7777 | `static double lifetimeWriteOffs` |  |
+| 7779 | `static double lowestPaidIn` | The bank's paid-in capital at its lowest, the month, and the most its two parts were ever off its equity (0.7.13, round 2). |
+| 7780 | `static int lowestPaidInMonth` |  |
+| 7781 | `static double lifetimeHouseholdWriteOffs` |  |
+| 7811 | `static int buttonPresses` | Presses of the Bank tab's button that resolved the bank (-Dplaytest.rescue=BUTTON). |
+| 7813 | `static int offersFunded` | Offers accepted after borrowing for them on the funding page's bond, and what that bond raised. |
+| 7814 | `static double offerFundingRaised` |  |
+| 7840 | `int month` |  |
+| 7841 | `double at` |  |
+| 7842 | `int under50` |  |
+| 7843 | `double lowest` |  |
+| 7846 | `static int resolutionsSeen` |  |
+| 7848 | `static double fundPeak, fundCashShareSum` | The fund's value, its cash and the most of any company its market book held, over the run. |
+| 7849 | `static int fundMonths` |  |
+| 7851 | `static double warrantSharesSeen, warrantValueTaken` | The warrants' shares taken at expiry, at the price the month they were taken (share counts move with the exchange's splits, so the count alone does not add up across a run). |
+| 7852 | `static int warrantExercises` |  |
+| 7855 | `static int overCapCompanyMonths, companyMonthsWithShares, idleTransferMonths` | The fund against its cap (RB1): company-months its market book held over OWNERSHIP_LIMIT, of company-months with shares; the months it paid anything of its transfer from idle cash, and that money. |
+| 7856 | `static double idleTransferPaid` |  |
+| 7920 | `static double[] ledgerBefore` | THE FUND'S LEDGER, MONTH BY MONTH (FundLedger; the project's spec-fund-0739.md, 3.7, rule 3 - count a mechanic in a real run): the identity FundLedgerCheck holds on a fixture - realized + the change in unrealized = th... |
+| 7921 | `static double ledgerWorst` |  |
+| 7922 | `static int ledgerRuleRows, ledgerHandRows, ledgerMatured, ledgerWrittenDown, ledgerRescues` |  |
+| 7960 | `static DebtQuote dayZeroBond, dayZeroNote` | What an Insane city was quoted on day 0 for its village, and what it borrowed in its first year. |
+| 7961 | `static double villageInvoice, firstYearBorrowed` |  |
+| 7962 | `static int insaneBorrowings` |  |
+| 8007 | `static java.util.function.Consumer<Game> primaryCreated, monthObserved` | Optional primary-state observers (QR1): founding baseline, then audited months; null in the normal harness. |
+| 10047 | `private static int probeStop` |  |
+| 10199 | `static int fails` |  |
+| 10220 | `static double worstDrift` | The worst post-audit drift any month of the last play() saw. |
+| 10221 | `static String worstDriftPool` |  |
+| 10228 | `int months` |  |
+| 10230 | `double seized` | What the bankrupt's savings repaid the bank with over the run (HouseholdBalance.getSeizedAtBankruptcy()). |
+| 10231 | `MoneyAudit.Households worst` |  |
+| 10232 | `final java.util.Map<String, Integer> fired` |  |
+| 10234 | `static HouseholdsRun lastRun` |  |
+| 10254 | `private final Game city` |  |
+| 10255 | `private double previous` |  |
+| 10256 | `int months` |  |
+| 10257 | `double worstResidual` |  |
+| 10259 | `double movedMostBy` | The press the amount in transit moved most in: by how much (signed) and the audit struck that month. |
+| 10260 | `MoneyAudit.Households movedMostIn` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 11207 | **type** `public class LongPlaytest` | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. |
+| 45 | 11248 | **type** `public class LongPlaytest` | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. |
 
 ### FINDINGS (lines 69-87)
 
@@ -894,96 +899,110 @@
 | 7023 | 8 | `static BuildingsTemplate template(Game g, String name)` |  |
 | 7033 | 3 | `static String byId(int id)` | A building named by its permanent id in a fixture's list of orders, "#11", which template() reads (0.7.120, batch I3): the lists name the arc furnaces and the Iron Mine so, a name being a label the chains rename. |
 
-### RUNNING MONTHS (lines 7037-7421)
+### RUNNING MONTHS (lines 7037-7462)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 7108 | 5 | `static void countTheGlut(Game g)` |  |
 | 7124 | 10 | `static void monthCost(Game g)` | SSP1: the month's cost, the benchmark the gate records: the model thread's CPU over months BENCH_FROM to BENCH_TO of this city, a month, and what the city holds at the end, its size beside its cost. |
-| 7152 | 19 | `static void yardstick(boolean timed)` | SSP1: the yardstick, a fixed piece of work of the month's kind (a hash map of boxed keys, arrays read at random past the caches, powers and logarithms), timed on the model's thread by the same clock between months of ... |
-| 7172 | 24 | `static void countTheHolders(Game g)` |  |
-| 7208 | 8 | `static void countTheCurve(Game g)` |  |
-| 7217 | 10 | `static void countTheCentralBank(Game g)` |  |
-| 7228 | 13 | `static void countTheCitysPaper(Game g)` |  |
-| 7242 | 3 | `static void run(Game g, int months)` |  |
-| 7251 | 3 | `static void runPlayer(Game g, int months)` | The automated player's months, with its January wealth decision (GV1). |
-| 7261 | 160 | `private static void run(Game g, int months, boolean playGovernmentPolicy)` |  |
+| 7158 | 9 | `static void yardstick(boolean timed)` | SSP1, YS1: the yardstick, a fixed piece of work timed on the model's thread by the same clock before every month of the window, a third of it each in memory read at random past the core's own caches, in powers and log... |
+| 7169 | 43 | **type** `static final class Yard` | The yardstick's ground, made at its first untimed taking, and its three kinds of work, each a third of its time on the gate box. |
+| 7170 | 1 | **type** `interface Shape` _(in LongPlaytest.Yard)_ |  |
+| 7170 | 1 | `double area(double s)` _(in LongPlaytest.Yard.Shape)_ |  |
+| 7171 | 1 | **type** `record Square(double x) implements Shape` _(in LongPlaytest.Yard)_ |  |
+| 7171 | 1 | `public double area(double s)` _(in LongPlaytest.Yard.Square)_ |  |
+| 7172 | 1 | **type** `record Circle(double r) implements Shape` _(in LongPlaytest.Yard)_ |  |
+| 7172 | 1 | `public double area(double s)` _(in LongPlaytest.Yard.Circle)_ |  |
+| 7173 | 1 | **type** `record Wedge(double a, double b) implements Shape` _(in LongPlaytest.Yard)_ |  |
+| 7173 | 1 | `public double area(double s)` _(in LongPlaytest.Yard.Wedge)_ |  |
+| 7179 | 9 | `static { ... }` _(in LongPlaytest.Yard)_ |  |
+| 7189 | 4 | `static int draw(int bits)` _(in LongPlaytest.Yard)_ |  |
+| 7194 | 5 | `static double reads()` _(in LongPlaytest.Yard)_ |  |
+| 7200 | 5 | `static double powers()` _(in LongPlaytest.Yard)_ |  |
+| 7206 | 5 | `static double calls()` _(in LongPlaytest.Yard)_ |  |
+| 7213 | 24 | `static void countTheHolders(Game g)` |  |
+| 7249 | 8 | `static void countTheCurve(Game g)` |  |
+| 7258 | 10 | `static void countTheCentralBank(Game g)` |  |
+| 7269 | 13 | `static void countTheCitysPaper(Game g)` |  |
+| 7283 | 3 | `static void run(Game g, int months)` |  |
+| 7292 | 3 | `static void runPlayer(Game g, int months)` | The automated player's months, with its January wealth decision (GV1). |
+| 7302 | 160 | `private static void run(Game g, int months, boolean playGovernmentPolicy)` |  |
 
-### SAVE / RELOAD, MID-RUN (lines 7422-7733)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7431 | 296 | `static void roundTrip(Game g, GameFiles files, int slot)` |  |
-| 7728 | 5 | `static void same(int month, String what, double actual, double expected)` |  |
-
-### (untitled) (lines 7734-7741)
-
-### what the accounts added back (0.7.136, batch FX1) (lines 7742-7766)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7754 | 12 | `static void countAddedBack(Game g)` | The month's write-offs the accounts added back, counted term by term, and each term's first few printed - nothing printed for a harness that borrows run() with no report to print to. |
-
-### the city's fund and the bank's rescue (0.7.14) (lines 7767-7867)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7781 | 10 | `static void acceptTheOffer(Game g)` | ACCEPTS THE BANK'S OFFER, the way the page lets a player: a treasury short of it takes the funding page's first offer - the build screen's twenty-year bond, sized to the gap - and then pays. |
-| 7798 | 6 | **type** `static final class Stake` | THE CITY'S STAKE IN ITS BANK AFTER EACH RESCUE: at the resolution, then five, ten and twenty-five years on, and the first months it is under half and under a tenth - until the next resolution takes it back to everything. |
-| 7817 | 50 | `static void watchTheStake(Game g)` |  |
-
-### the fund's cost basis (0.7.39) (lines 7868-7915)
+### SAVE / RELOAD, MID-RUN (lines 7463-7774)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7883 | 7 | `static double[] ledgerSnap(Game g)` |  |
-| 7891 | 21 | `static void watchTheLedger(Game g)` |  |
-| 7914 | 1 | `static String pct(double v)` | A stake, in words: "84.4%", or "-" before it was read. |
+| 7472 | 296 | `static void roundTrip(Game g, GameFiles files, int slot)` |  |
+| 7769 | 5 | `static void same(int month, String what, double actual, double expected)` |  |
 
-### an Insane founding (0.7.14) (lines 7916-9985)
+### (untitled) (lines 7775-7782)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 7930 | 10 | `static void borrowForTheVillage(Game g)` | THE PLAYER OF AN INSANE CITY BORROWS FIRST: the build screen's twenty-year bond, sized to the village's invoice at a new city's prices (Founding.whatItBuys()), before it places a house - the treasury holds nothing and... |
-| 7948 | 13 | `static boolean buildOnTheFundingPage(Game g, String name, int quantity)` | ...AND BUILDS THE REST OF IT THE SAME WAY: a stage the treasury is short of is borrowed for on the funding page's bond, sized to the gap (Game.buildFundingGap()), and placed - the page a player is shown, where the adv... |
-| 7968 | 1772 | `public static void main(String[] args) throws Exception` |  |
-| 9747 | 4 | `static String landmassesLine(LandManager ground)` | The report's line for the city's ground by landmass (ET5), printed after ITS GROUND AT THE END: "  ITS LANDMASSES AT THE END: Home 177.7 km2, Island 2 3.1 km2 (not linked); terminals off home 0" (LandmassView.reportLi... |
-| 9758 | 20 | `static void keepCity(Game g, Path root, Path keep)` | The run's last city saved as slot 10 and copied into keep/data/saves (FR7, 2026-10-18), for FR7's headless renders of a played city's map (FR7's render tool, beside its notes in docs/queue/FR7/). |
-| 9791 | 5 | `static String shortTag(String key)` | A sector's name in three or four characters, for the checkpoint line. |
-| 9798 | 11 | `static String tagAt(String key, int extra)` | shortTag()'s rule with the first word `extra` letters longer: the initials of a name of several words, the first three letters (and `extra` more) of one. |
-| 9818 | 4 | `static String cut(String key, int letters)` | A company's name cut to `letters` characters for a trace line (0.7.136, batch FX1): the whole of a shorter one - "Oil", which the bank trace's substring(0, 4) threw on - and, where two of Equity.COMPANIES (the sectors... |
-| 9828 | 19 | `static Map<String, String> distinctCuts(String[] keys, java.util.function.BiFunction<String, Integer, String> cut)` | Each key's cut, `cut.apply(key, extra)`, its `extra` raised a step at a time for every key whose cut another shares, until no two are alike - or the cuts stop growing, after a key's whole length (0.7.136). |
-| 9859 | 17 | `static String creditEra(Game g)` | The business economy at a checkpoint, on one line: per sector its cash, write-downs and months of ban left, then hunger and the shelf. |
-| 9885 | 33 | `static String bankEra(Game g)` | The bank as a business at a checkpoint, on one line (0.7.7): its price build-up at the dial - funds-transfer price, running costs, expected loss and capital charge, adding to prime - then what it paid savers and what ... |
-| 9920 | 7 | `static double depositBeta()` | The run's deposit rate regressed on the dial: the share of a move in the policy rate savers saw, over every month. |
-| 9928 | 57 | `static String era(Game g, String label)` |  |
-
-### THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) (lines 9986-11251)
+### what the accounts added back (0.7.136, batch FX1) (lines 7783-7807)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 10014 | 3 | `public static Game probeCity(GameFiles files, String earthSpot)` | For ui.UiProbe: the city main() founds - Danzik on the flag's preset, or the real Earth round {@code earthSpot} when it is not null - with the first builds and six months played, on {@code files}. |
-| 10023 | 3 | `public static Game probeTodayCity(GameFiles files, String earthSpot)` | ...today's city, whatever -Dplaytest.founded says (R1g): for the harnesses whose subject is today's city, every discovery known at the founding and its equipment fitted, or a moment written on today's played path (Kep... |
-| 10027 | 34 | `private static Game probeFounded(GameFiles files, Founding city)` |  |
-| 10067 | 27 | `public static void probePlay(Game g, int toMonth)` | For ui.UiProbe: the playtest's loop (long skips, the advisor's looks and moves) played on {@code g} until it reaches {@code toMonth}; each month is timed for probeMonthMs(). |
-| 10096 | 8 | `public static double probeMonthMs(int from, int to)` | For ui.UiProbe: the mean model month, in milliseconds, over the months from (inclusive) to (exclusive) that probePlay() has timed; NaN when none. |
-| 10105 | 8 | `private static void probeRun(Game g, int months)` |  |
-| 10114 | 7 | `static String money(double v)` |  |
-| 10131 | 9 | `static void cleanUp(Path root)` | Deletes a scratch tree, as far as it can, and never throws. |
-| 10156 | 1095 | **type** `static final class MoneyFixtures` | Money is conserved: every dollar that leaves a pool arrives in another, or crosses the city's boundary in a way the audit can name. |
-| 10160 | 4 | `static void assertTrue(String label, boolean ok)` _(in LongPlaytest.MoneyFixtures)_ |  |
-| 10165 | 5 | `static void quietly(Runnable work)` _(in LongPlaytest.MoneyFixtures)_ |  |
-| 10171 | 6 | `static BuildingsTemplate t(Game g, String name)` _(in LongPlaytest.MoneyFixtures)_ |  |
-| 10186 | 7 | **type** `static final class HouseholdsRun` _(in LongPlaytest.MoneyFixtures)_ | The households' identity (HL1) over one play(): the months struck, the worst, the ones that did not close, and how often each own line fired. |
-| 10196 | 3 | `static boolean householdsClose(MoneyAudit.Households h)` _(in LongPlaytest.MoneyFixtures)_ | The households' identity closes by the test the pools' does (LongPlaytest.audit()): a cent, or a part in ten million of what moved. |
-| 10201 | 3 | `static boolean closes(double residual, MoneyAudit.Households h)` _(in LongPlaytest.MoneyFixtures)_ | The same test for a residual that is not the households' own: `residual` read against what the month moved, a cent or a part in ten million. |
-| 10212 | 34 | **type** `static final class OldMetalTransit` _(in LongPlaytest.MoneyFixtures)_ | HL1's old-metal fixtures, press by press: what a yard's pending ledger holds of the households' old metal at the press's end (MoneyAudit.oldMetalInTransit(): in their savings, not yet out of the pools) and how the hou... |
-| 10222 | 4 | `OldMetalTransit(Game city)` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | Read once the yard is built and before the first press: the amount in transit then is the first press's opening figure. |
-| 10228 | 12 | `void pressed()` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | Read at the end of every press. |
-| 10242 | 3 | `double residualWithoutCarrier()` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | The residual of the press the amount moved most in, had the carrier not been counted. |
-| 10248 | 32 | `static MoneyAudit.Result play(String label, Game g, int months, boolean verbose)` _(in LongPlaytest.MoneyFixtures)_ | Runs `months` and returns the worst relative residual seen, printing the worst month. |
-| 10282 | 27 | `static Game upkeepCity(GameFiles files, boolean office)` _(in LongPlaytest.MoneyFixtures)_ | HL1's fixture: a played city with care, schools, police, a bus network and three bank branches (the bank's charter is exempt from its operating cost) put up for the last month and held, and Contact Centres if `office`. |
-| 10316 | 26 | `static Game foundingCity(GameFiles files)` _(in LongPlaytest.MoneyFixtures)_ | HL1's bond fixture: section 1's founding city rebuilt (the build list the first play() of this file starts from) and played 120 months, the town whose sectors have issued bonds the households hold, and whose household... |
-| 10344 | 4 | `static double upkeepBills(Game c)` _(in LongPlaytest.MoneyFixtures)_ | The five upkeeps the treasury paid and the bank's operating cost, each off the getter the audit reads (Game.buyUpkeep()). |
-| 10349 | 901 | `static void run(String[] args)` _(in LongPlaytest.MoneyFixtures)_ |  |
+| 7795 | 12 | `static void countAddedBack(Game g)` | The month's write-offs the accounts added back, counted term by term, and each term's first few printed - nothing printed for a harness that borrows run() with no report to print to. |
+
+### the city's fund and the bank's rescue (0.7.14) (lines 7808-7908)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7822 | 10 | `static void acceptTheOffer(Game g)` | ACCEPTS THE BANK'S OFFER, the way the page lets a player: a treasury short of it takes the funding page's first offer - the build screen's twenty-year bond, sized to the gap - and then pays. |
+| 7839 | 6 | **type** `static final class Stake` | THE CITY'S STAKE IN ITS BANK AFTER EACH RESCUE: at the resolution, then five, ten and twenty-five years on, and the first months it is under half and under a tenth - until the next resolution takes it back to everything. |
+| 7858 | 50 | `static void watchTheStake(Game g)` |  |
+
+### the fund's cost basis (0.7.39) (lines 7909-7956)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7924 | 7 | `static double[] ledgerSnap(Game g)` |  |
+| 7932 | 21 | `static void watchTheLedger(Game g)` |  |
+| 7955 | 1 | `static String pct(double v)` | A stake, in words: "84.4%", or "-" before it was read. |
+
+### an Insane founding (0.7.14) (lines 7957-10026)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7971 | 10 | `static void borrowForTheVillage(Game g)` | THE PLAYER OF AN INSANE CITY BORROWS FIRST: the build screen's twenty-year bond, sized to the village's invoice at a new city's prices (Founding.whatItBuys()), before it places a house - the treasury holds nothing and... |
+| 7989 | 13 | `static boolean buildOnTheFundingPage(Game g, String name, int quantity)` | ...AND BUILDS THE REST OF IT THE SAME WAY: a stage the treasury is short of is borrowed for on the funding page's bond, sized to the gap (Game.buildFundingGap()), and placed - the page a player is shown, where the adv... |
+| 8009 | 1772 | `public static void main(String[] args) throws Exception` |  |
+| 9788 | 4 | `static String landmassesLine(LandManager ground)` | The report's line for the city's ground by landmass (ET5), printed after ITS GROUND AT THE END: "  ITS LANDMASSES AT THE END: Home 177.7 km2, Island 2 3.1 km2 (not linked); terminals off home 0" (LandmassView.reportLi... |
+| 9799 | 20 | `static void keepCity(Game g, Path root, Path keep)` | The run's last city saved as slot 10 and copied into keep/data/saves (FR7, 2026-10-18), for FR7's headless renders of a played city's map (FR7's render tool, beside its notes in docs/queue/FR7/). |
+| 9832 | 5 | `static String shortTag(String key)` | A sector's name in three or four characters, for the checkpoint line. |
+| 9839 | 11 | `static String tagAt(String key, int extra)` | shortTag()'s rule with the first word `extra` letters longer: the initials of a name of several words, the first three letters (and `extra` more) of one. |
+| 9859 | 4 | `static String cut(String key, int letters)` | A company's name cut to `letters` characters for a trace line (0.7.136, batch FX1): the whole of a shorter one - "Oil", which the bank trace's substring(0, 4) threw on - and, where two of Equity.COMPANIES (the sectors... |
+| 9869 | 19 | `static Map<String, String> distinctCuts(String[] keys, java.util.function.BiFunction<String, Integer, String> cut)` | Each key's cut, `cut.apply(key, extra)`, its `extra` raised a step at a time for every key whose cut another shares, until no two are alike - or the cuts stop growing, after a key's whole length (0.7.136). |
+| 9900 | 17 | `static String creditEra(Game g)` | The business economy at a checkpoint, on one line: per sector its cash, write-downs and months of ban left, then hunger and the shelf. |
+| 9926 | 33 | `static String bankEra(Game g)` | The bank as a business at a checkpoint, on one line (0.7.7): its price build-up at the dial - funds-transfer price, running costs, expected loss and capital charge, adding to prime - then what it paid savers and what ... |
+| 9961 | 7 | `static double depositBeta()` | The run's deposit rate regressed on the dial: the share of a move in the policy rate savers saw, over every month. |
+| 9969 | 57 | `static String era(Game g, String label)` |  |
+
+### THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) (lines 10027-11292)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 10055 | 3 | `public static Game probeCity(GameFiles files, String earthSpot)` | For ui.UiProbe: the city main() founds - Danzik on the flag's preset, or the real Earth round {@code earthSpot} when it is not null - with the first builds and six months played, on {@code files}. |
+| 10064 | 3 | `public static Game probeTodayCity(GameFiles files, String earthSpot)` | ...today's city, whatever -Dplaytest.founded says (R1g): for the harnesses whose subject is today's city, every discovery known at the founding and its equipment fitted, or a moment written on today's played path (Kep... |
+| 10068 | 34 | `private static Game probeFounded(GameFiles files, Founding city)` |  |
+| 10108 | 27 | `public static void probePlay(Game g, int toMonth)` | For ui.UiProbe: the playtest's loop (long skips, the advisor's looks and moves) played on {@code g} until it reaches {@code toMonth}; each month is timed for probeMonthMs(). |
+| 10137 | 8 | `public static double probeMonthMs(int from, int to)` | For ui.UiProbe: the mean model month, in milliseconds, over the months from (inclusive) to (exclusive) that probePlay() has timed; NaN when none. |
+| 10146 | 8 | `private static void probeRun(Game g, int months)` |  |
+| 10155 | 7 | `static String money(double v)` |  |
+| 10172 | 9 | `static void cleanUp(Path root)` | Deletes a scratch tree, as far as it can, and never throws. |
+| 10197 | 1095 | **type** `static final class MoneyFixtures` | Money is conserved: every dollar that leaves a pool arrives in another, or crosses the city's boundary in a way the audit can name. |
+| 10201 | 4 | `static void assertTrue(String label, boolean ok)` _(in LongPlaytest.MoneyFixtures)_ |  |
+| 10206 | 5 | `static void quietly(Runnable work)` _(in LongPlaytest.MoneyFixtures)_ |  |
+| 10212 | 6 | `static BuildingsTemplate t(Game g, String name)` _(in LongPlaytest.MoneyFixtures)_ |  |
+| 10227 | 7 | **type** `static final class HouseholdsRun` _(in LongPlaytest.MoneyFixtures)_ | The households' identity (HL1) over one play(): the months struck, the worst, the ones that did not close, and how often each own line fired. |
+| 10237 | 3 | `static boolean householdsClose(MoneyAudit.Households h)` _(in LongPlaytest.MoneyFixtures)_ | The households' identity closes by the test the pools' does (LongPlaytest.audit()): a cent, or a part in ten million of what moved. |
+| 10242 | 3 | `static boolean closes(double residual, MoneyAudit.Households h)` _(in LongPlaytest.MoneyFixtures)_ | The same test for a residual that is not the households' own: `residual` read against what the month moved, a cent or a part in ten million. |
+| 10253 | 34 | **type** `static final class OldMetalTransit` _(in LongPlaytest.MoneyFixtures)_ | HL1's old-metal fixtures, press by press: what a yard's pending ledger holds of the households' old metal at the press's end (MoneyAudit.oldMetalInTransit(): in their savings, not yet out of the pools) and how the hou... |
+| 10263 | 4 | `OldMetalTransit(Game city)` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | Read once the yard is built and before the first press: the amount in transit then is the first press's opening figure. |
+| 10269 | 12 | `void pressed()` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | Read at the end of every press. |
+| 10283 | 3 | `double residualWithoutCarrier()` _(in LongPlaytest.MoneyFixtures.OldMetalTransit)_ | The residual of the press the amount moved most in, had the carrier not been counted. |
+| 10289 | 32 | `static MoneyAudit.Result play(String label, Game g, int months, boolean verbose)` _(in LongPlaytest.MoneyFixtures)_ | Runs `months` and returns the worst relative residual seen, printing the worst month. |
+| 10323 | 27 | `static Game upkeepCity(GameFiles files, boolean office)` _(in LongPlaytest.MoneyFixtures)_ | HL1's fixture: a played city with care, schools, police, a bus network and three bank branches (the bank's charter is exempt from its operating cost) put up for the last month and held, and Contact Centres if `office`. |
+| 10357 | 26 | `static Game foundingCity(GameFiles files)` _(in LongPlaytest.MoneyFixtures)_ | HL1's bond fixture: section 1's founding city rebuilt (the build list the first play() of this file starts from) and played 120 months, the town whose sectors have issued bonds the households hold, and whose household... |
+| 10385 | 4 | `static double upkeepBills(Game c)` _(in LongPlaytest.MoneyFixtures)_ | The five upkeeps the treasury paid and the bank's operating cost, each off the getter the audit reads (Game.buyUpkeep()). |
+| 10390 | 901 | `static void run(String[] args)` _(in LongPlaytest.MoneyFixtures)_ |  |
 
