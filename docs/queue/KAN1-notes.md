@@ -1659,6 +1659,34 @@ Evidence: helper `target/KAN1-geometry-primary84`, 15 pinned official source
 receipts, index SHA-256
 `159b76c9b6cb9d1d24389136e7bd5adf88173ef51569a613053e3d29a4a134a0`.
 No active artifact, source, process or controller was changed for this audit.
+### Top/first-overflow boundary: source finding, native cause still required
+
+Helper 85 checks matching JavaFX source. End/Home have no overflow test;
+End can leave a fitting pane at vvalue 1 while its physical offset is zero.
+The hidden scrollbar path need not normalize that value. However, the
+[content-height listener](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.controls/src/main/java/javafx/scene/control/skin/ScrollPaneSkin.java#L195-L219)
+can correct the value on growth: appending rows is not automatically a
+counterexample. A same-content viewport-only crossing is a distinct path.
+The [key mappings](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.controls/src/main/java/com/sun/javafx/scene/control/behavior/ScrollPaneBehavior.java#L127-L135)
+and [fitting layout path](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.controls/src/main/java/javafx/scene/control/skin/ScrollPaneSkin.java#L1149-L1195)
+are primary evidence of a possible route, not an observed application bug.
+
+The existing firstOverflow fixture starts at fraction zero and appends
+rows; centralBankPicks 106 checks direct fraction .6 on a fitting pane.
+Neither proves the real-key, unchanged-content viewport crossing. CSS's
+zero suppression concerns the physical offset, rather than a latent
+fraction. Evidence: helper `target/KAN1-fitting-primary85`, index SHA-256
+`5c552c15c0bc69eeb99aa05803f3b6b1faf1ffadb379453fa2130fe65a8e47fb`.
+
+★ Prepare a small native FrameCheck probe before deciding on any further
+production change: actual descendant focus and End routing, physical-zero
+premise, same content height across a feasible viewport crossing, independent
+word/physical-top assertions at the existing .5 tolerance, and a Home
+control. Helper 86 may add the probe to an isolated pristine-main clone,
+using common FrameBench APIs; it may not run it, change KeptCheck's prefix,
+fix production or touch arm 82. Root will run it only after the current
+model's whole-run result and runtime release. No defect or fix is claimed
+from this static audit alone.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
