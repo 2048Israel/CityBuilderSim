@@ -1,6 +1,6 @@
 # MapBench.java - 1,301 lines · 168 methods · 17 constants · interface
 
-`ham/citybuildersim/ui/MapBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the
 > canvas clicked where it is drawn, and the card, the lit set and their words read as they stand.

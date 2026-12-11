@@ -1,6 +1,6 @@
 # SteadyBench.java - 328 lines · 23 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/SteadyBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SteadyBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The real window on a city, page by page, measured for UiSteadyCheck (UX1): every node on the scene, where it
 > sits, and where every scroller stands, before and after a redraw.

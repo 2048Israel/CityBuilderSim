@@ -1,6 +1,6 @@
 # BorrowCheck.java - 629 lines · 28 methods · 6 constants · harnesses
 
-`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one
 > door that books it.

@@ -1,6 +1,6 @@
 # BankSheetFlow.java - 197 lines · 13 methods · 7 constants · model
 
-`ham/citybuildersim/BankSheetFlow.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankSheetFlow.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The commercial bank's statement of financial position as a Sankey (UX22, docs/queue/UX22.md 9; mockup 18): where
 > its money comes from, the bank at its TOTAL ASSETS, the loans at their gross, and what it holds - every band a
