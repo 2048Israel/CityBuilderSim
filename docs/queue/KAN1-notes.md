@@ -1215,6 +1215,22 @@ B's whole-run completion. Evidence index:
 helper `target/KAN1-renderer-source64`, SHA-256
 `ce79c153d1da452a199aaee1a6691b57a4054e6587869b827a1f641b0c2d6f7f`.
 
+At B's completed Government section, turn 64 also compares the stable
+m2712 images to pristine A. Corresponding complete PNGs and width,
+height and ARGB arrays are byte-identical: zero cross-arm differences
+for both kept and fresh. Both pairs have exactly the same eight changed
+pixels and old/new values, map SHA-256
+`ecf30cec6d71e6bc5da57a5e889dc6092b042d02ecd52fc281a361cc990f7df5`.
+The maximum RGBA difference remains 105/102/97/0 and the original
+channel criterion fails, while its count allowance passes. B's original
+Government assertion is FAIL at line 6266; no assertion or tolerance was
+changed. The isolated benchmark substitution is not required to produce
+this instance. The original 950 raw pair remains absent, and the exact
+clipped flow-edge primitive remains unknown. This is not a whole-B
+verdict or evidence about the later Household comparison.
+Helper evidence: `target/KAN1-Gov-AB-pixels64`, index SHA-256
+`e4758217de61b00e7135f55c8b1a476ad470f74717c1827eebdf14c1051eaf5a`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
