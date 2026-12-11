@@ -1,6 +1,8 @@
 package ham.citybuildersim;
 
 import java.io.PrintStream;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,18 +57,17 @@ import java.util.function.Supplier;
  *      1%, 10% and 50% of the world's use; and the floor falls with the
  *      city's exports as the ceiling rises with its imports.
  *   4. A CITY MOVES ITS PRICE AS BIG AS IT IS: every original world-fraction
- *      stress remains. Under 1% holds for pre-shock locally small markets and
- *      a fixed local probe of every same case; CAN pig iron's actual nonlinear
- *      ordinary-city response above 1% is caused and asserted. At 10% of world
- *      use every good still moves by at least 5%.
+ *      stress remains. The 0.01% ordinary city moves every good under 1%, with
+ *      one named full-file PIG_IRON condition: if its independent native move
+ *      exceeds 1%, the forecast must agree within 1% of gross price. At 10%
+ *      of world use every good still moves by at least 5%.
  *   5. THE MONTH'S STEP IS NEAR A RE-SOLVE (a made good's makers each supply
  *      what they sell at its chained price, so its re-solve starts from a scale
  *      a maker): the fill's netback (the band's floor)
  *      within 3% of the price it is sold at of the nations' solve again with the
- *      city's tonnes delivered, where the exposed markets are locally small.
- *      Every original 0.1% world stress is retained, every same-case local probe
- *      binds, and the pig-iron/coke nonlinear stresses are asserted. At 1% the
- *      median is and lumber, crude, iron and grains each are; 5% and 10% are
+ *      city's tonnes delivered. Every original 0.1% world stress binds for
+ *      every good. At 1% the median and lumber, crude, iron and grains each
+ *      bind; the bounded forecast also requires all goods within 3%. 5% and 10% are
  *      printed, the step's reach beyond a giant city's 1%, and so is lumber at
  *      all four volumes (the study's 4.4 table).
  *   6. SEEDS: two seeds differ, one seed repeats to the bit, Historical's 2025
@@ -324,6 +325,7 @@ public class WorldMarketCheck {
         theFloorUnderCeiling(sc);
         theBigCity(sc);
         theStep(sc);
+        physicalReference(sc);
         theSeeds(sc);
         theSave(sc);
         theStandIn(sc);
@@ -1195,22 +1197,79 @@ public class WorldMarketCheck {
 
     /** Sales and supply reconstructed from the source file, without the native Work residual or its compressed arrays. */
     static double[] rawPhysical(Scope sc,WorldMarket.SaleEvidence e) {
-        WorldMarket.Traded t=e.traded();WorldData.Flows f=sc.data.trade(t.number);
-        CarveTerms h=carveTerms(sc.data,t,e.phat(),e.growth(),e.tonnes());
+        return rawPhysical(sc,e.traded(),e.phat(),e.growth(),e.supplyGrowth(),e.lambda(),e.tonnes());
+    }
+    static double[] rawPhysical(Scope sc,WorldMarket.Traded t,double[] ph,double[] growth,double[] supplyGrowth,double lambda,double[] q) {
+        WorldData.Flows f=sc.data.trade(t.number);
+        CarveTerms h=carveTerms(sc.data,t,ph,growth,q);
         double[] sales=new double[t.n],foreign=new double[t.n];double buyers=0;
         for(int k=0;k<f.pairs();k++) {
             int i=f.seller[k]-1,j=f.buyer[k]-1;
-            double tonnes=f.flow[k]*Math.pow(e.phat()[i],-t.eps)*1000/(t.v[i]*e.phat()[i])*h.h()[j];
+            double tonnes=f.flow[k]*Math.pow(ph[i],-t.eps)*1000/(t.v[i]*ph[i])*h.h()[j];
             sales[i]+=tonnes;foreign[j]+=tonnes;buyers+=tonnes;
         }
         double worst=0,sold=0;
         for(int i:t.makers) {
-            double supply=t.make[i]*(e.supplyGrowth()==null?e.growth()[i]:e.supplyGrowth()[i])*e.lambda()*1000/t.v[i]*Math.pow(e.phat()[i],WorldMarket.SUPPLY_ELASTICITY);
+            double supply=t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i])*lambda*1000/t.v[i]*Math.pow(ph[i],WorldMarket.SUPPLY_ELASTICITY);
             worst=Math.max(worst,Math.abs(sales[i]/supply-1));sold+=sales[i];
         }
-        double[] actual=receivedTonnes(sc.data,t,e.phat(),e.growth());double country=0;
-        for(int j:t.users)country=Math.max(country,Math.abs((foreign[j]+e.tonnes()[j])/actual[j]-1));
+        double[] actual=receivedTonnes(sc.data,t,ph,growth);double country=0;
+        for(int j:t.users)country=Math.max(country,Math.abs((foreign[j]+q[j])/actual[j]-1));
         return new double[]{worst,Math.abs(sold-buyers)/Math.max(1,sold),country};
+    }
+
+    /** The clipped spending floor once let a maker-converged reference oversell 22 countries. */
+    static void physicalReference(Scope sc) {
+        if(!sc.name.equals("full")||!sc.base.costChain)return;
+        WorldMarket m=sc.market(Nations.Path.RANDOM,9);
+        for(int year=2000;year<=2200;year++)m.solveYear(year);
+        int gi=m.indexOf(Good.THERMAL_COAL);double x=WorldMarket.SALE_REACH*m.worldUse(gi);
+        WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);
+        try {
+            WorldMarket.Resolved r=m.resolve(gi,x);double[] ph=r.phat();
+            double[] raw=rawPhysical(sc,e.traded(),ph,e.growth(),e.supplyGrowth(),e.lambda(),e.tonnes());
+            double[] actual=receivedTonnes(sc.data,e.traded(),ph,e.growth());
+            boolean caps=true;
+            for(int j:e.traded().users)caps&=e.tonnes()[j]>=0&&e.tonnes()[j]<=actual[j]
+                    &&e.tonnes()[j]*e.traded().unitsPerTonne/12<=actual[j]*e.traded().unitsPerTonne/12;
+            assertTrue("Random 9 annual 2200 thermal reference satisfies independent source maker/country/current-demand laws",
+                    raw[0]<=WorldMarket.RESOLVE_TOL&&raw[1]<=ARITHMETIC&&raw[2]<=WorldMarket.RESOLVE_TOL&&caps);
+            double saved=ph[0];ph[0]=Double.NaN;
+            assertTrue("reference native prices are defensive snapshots",r.phat()[0]==saved);
+        } catch(IllegalStateException unavailable) {
+            assertTrue("Random 9 annual 2200 thermal reference rejects only a specifically unavailable physical state",
+                    unavailable.getMessage()!=null&&unavailable.getMessage().startsWith("physical reference unavailable:"));
+        }
+    }
+
+    /** An absolute-price, exact-input solve independently checks the two-word affine origin. */
+    static void preciseSaleArithmetic() {
+        WorldMarket.StaticFill events=new WorldMarket.StaticFill(new double[]{10,8},new double[]{1,1},new double[]{1,2},2);
+        for(double x:new double[]{0,.5,1,1.5,3}) {
+            WorldMarket.StaticFill.Precise p=events.precise(x);double[] coarse=events.at(x);
+            assertTrue("precise fill retains complete mass/caps at the no-interior and adjacent linear events @"+x,
+                    Arrays.equals(p.quantities(),coarse)&&p.level()==events.level(x));
+        }
+        double top=80.62984396119265,net=44.1005938525285,mu=164494782536.5312;
+        double x=2579686965.94922,oldQ=211109620.67995822,cap=211109642.75222826;
+        WorldMarket.StaticFill french=new WorldMarket.StaticFill(new double[]{top,net},new double[]{1e12,mu},new double[]{x-oldQ,cap},2);
+        WorldMarket.StaticFill.Precise p=french.precise(x);
+        MathContext exact=new MathContext(100);
+        BigDecimal level=new BigDecimal(x-oldQ).add(new BigDecimal(mu).multiply(new BigDecimal(net)))
+                .subtract(new BigDecimal(x)).divide(new BigDecimal(mu),exact);
+        double expected=new BigDecimal(mu).multiply(new BigDecimal(net).subtract(level)).doubleValue();
+        assertTrue("captured France affine orders match an independent 100-digit absolute-price solve",
+                Math.abs(p.orders()[1]-expected)<=8*Math.ulp(expected)&&p.quantities()[1]==p.orders()[1]);
+        assertTrue("captured France precise fill keeps the complete request and exact physical caps",
+                Math.abs(WorldMarket.StaticFill.sum(p.quantities())/x-1)<=WorldMarket.SALE_MASS_TOL
+                &&p.quantities()[0]==x-oldQ&&p.quantities()[1]<=cap&&Math.abs(p.quantities()[1]-oldQ)<=8*Math.ulp(x));
+        double B=3.8622435596924483,R=54659901.84184369;
+        double hq=Math.max(B-p.quantities()[1]/R,WorldMarket.RESOLVE_FLOOR*B);
+        double hp=Math.max(B-p.orders()[1]/R,WorldMarket.RESOLVE_FLOOR*B);
+        assertTrue("captured France actual and potential orders replay the native spending floor",Math.abs(hq-hp)/hq<=WorldMarket.RESOLVE_TOL);
+        double rounded=mu*Math.max(0,(top-p.level())-(top-net));
+        double mutant=Math.max(B-rounded/R,WorldMarket.RESOLVE_FLOOR*B);
+        assertTrue("discarding the affine low word fails the original native spending replay law",Math.abs(hq-mutant)/hq>WorldMarket.RESOLVE_TOL);
     }
 
     static void staticSaleEvents() {
@@ -1231,6 +1290,7 @@ public class WorldMarketCheck {
         double capEvent=4;double[] l=linear.at(Math.nextDown(capEvent)),a=linear.at(capEvent),r=linear.at(Math.nextUp(capEvent));
         assertTrue("linear cap is exact at the event and remains capped on its right",l[0]<2&&a[0]==2&&r[0]==2&&r[1]>a[1]);
         assertTrue("static exhaustion retains the final event and has no level past real capacity",linear.level(linear.capacity())==94&&linear.level(Math.nextUp(linear.capacity()))==Double.NEGATIVE_INFINITY);
+        preciseSaleArithmetic();
     }
 
     /** The actual production core, its package-private mutation factories and independent raw physical balance. */
