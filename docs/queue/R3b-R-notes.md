@@ -1148,8 +1148,11 @@ correct, or that Lending was mended. KAN1 retains its reality-based law
 work and hard timing requirement; no tolerance is changed here.
 
 The completed final-source KeptCheck remains **8880 OK / 4 FAIL**, native
-and named exit 4. Its three picture lines are named individually under
-UIW1; the fourth, Profit hover's missing policyRow premise, is already
+and named exit 4. Its three picture lines print the identical full body,
+`the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (1) FAIL`.
+One exact-body UIW1 registry row names these three occurrences; the receipt
+retains each page's heading and context. This is the registry's harness/body
+scope, not a page-specific matcher. The fourth, Profit hover's missing policyRow premise, is already
 registered under CKP1. The five bank failures are mended, not exempted.
 The old gate's Lending line is named separately under KAN1 in case it
 recurs. This classification does not retroactively turn the recorded run
@@ -1157,6 +1160,59 @@ into an observed exit 3. The provisional ship goes back for the required
 stranger review, followed by a fresh ALL dry run on the orchestrator's go.
 That dry run must also compare the eight default CSVs for the whole-offer
 loan-package mend; no claim that its trace is unchanged is made yet.
+
+The helper's final static receipt verifies all seven renderer blobs
+(`SankeyPane`, `Pieces`, `GovernmentScreen`, `PeopleScreen`, `ChainPane`,
+`Kept`, `Icons`) identical across original883, final135, main3003617b8,
+ad7c669fc and f8bf3cd03. The last two main updates are queue/manual
+documentation only, merged here without changing the final Java source.
+Every over-64 pixel centre is covered on both sides: Government 4/4 in
+each failed pair; Household 58/58 then 54/54; Chain 4/4 then 29/29.
+The exact labels, node coordinates, colours and source pins are in the
+priority run's `static-source-scope/`. The final 97-file, 212331823-byte
+evidence manifest has SHA-256
+`8e0e4789f4f3f0010dbae075366a8ce293d57fa48ebc55ec0cfac33a0986c823`.
+The helper completed quiescent with no owned job left. Its recommendation
+allows this observed known-class assignment under UIW1, with root owning
+the classification and every missing-state limitation above.
+
+## Mends ready for the delta review, 2026-12-11
+
+Root rejudged a byte-identical **copy** of the completed final135 a2
+AllChecks suite through the repository's common `KnownReds` source-mode
+judge, using main's gate record plus `tools/known-reds.sh`'s combined
+registry and this provisional ship file. The common rejudge flag ignores
+the old tags; no approval override is used. The classified judgment is
+**exit 3**, `known red only - 1 harnesses`. The native run remains exit 4.
+The initial judgment before the new rows identifies exactly the three
+identical picture bodies, with their exit and tally. CKP1 was already
+registered. The old Lending line is not present on this final laptop path.
+
+Evidence is in root's `target/R3b-R-kept-rejudge/{initial,classified}/`.
+The retained original and both copies have SHA-256
+`F96EEF06B02A5BAD6C94BD7C15F356BEC1D0809A04B0FE6479EF95B9456BC427`;
+the original is checked again after judgment. Classified judge PID 24348
+started immediately after a native **53.4409720807897%** committed-memory
+sample on JDK 21.0.4, with both required C:/ data properties. Its handle
+was captured, exit 3 awaited and its absence confirmed. No model was run.
+Root also verified the helper's final manifest hash independently.
+
+The final Java source is identical to checked source135 after merging
+main's queue and ME2 documentation updates (root merge 93a3532fe, main
+f8bf3cd03). The final named results are PackageCheck **372 OK / 0 FAIL**
+(108 s), FinancesPanelCheck **1231 / 0** (234 s), SectorPictureCheck
+**220 / 0** (807.9 s), and full KeptCheck **8880 / 4** (6845.6 s), now
+classified as known reds only. The final-source fast check passed in
+101 s, with compile, maps, Stale (0 firm, 258 soft) and tree green.
+
+`sh tools/pick.sh origin/main HEAD` selects **ALL 319 harnesses**, because
+Game has 271 readers. Its review floor says money in `ui/FundScreen`.
+The delta also needs money review of `LoanPackage`'s whole paid offer;
+the fixture's save work is scratch slot 10 only, with no saved-field or
+format change. Its FX preparation retains the native 600-second guard;
+there is no new production thread. The original failed ALL run is not
+reusable. The marker stays provisional for the stranger's delta review
+and a fresh ALL dry run on the orchestrator's go.
 
 ## For the manual
 
