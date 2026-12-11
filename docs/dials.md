@@ -1,6 +1,6 @@
 # The dials
 
-Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **9,092 constants in 825 files.**
 
@@ -5943,7 +5943,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 37 | `FrameBench.ARRIVE_MS` | `600` | The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). |
-| 687 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
+| 757 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
 
 ### FundScreen.java ([map](map/FundScreen.md))
 
@@ -9310,10 +9310,10 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 143 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
 | 146 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
 | 149 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
-| 857 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
-| 860 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
-| 863 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, A...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
-| 1021 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
+| 894 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
+| 897 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
+| 900 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, A...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
+| 1058 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
 
 ### FreightViewCheck.java ([map](map/FreightViewCheck.md))
 

@@ -1310,6 +1310,7 @@ public final class Kept {
             final ScrollPane at;
             final Node content;
             final double value, px;
+            /** -2: initially fitting top, -1: top, 0: middle, 1: foot. */
             final int end;
             double tall, window;
             /** Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. */
@@ -1420,11 +1421,11 @@ public final class Kept {
             if (place(sp) != null) return;
             watch(sp);
             double run = run(sp), span = sp.getVmax() - sp.getVmin();
-            // A fitting ordinary page has no place to hold. A log still owns its end when its first entries overflow.
+            // A fitting page is physically at the top, even when End leaves a positive fraction.
             boolean log = Boolean.TRUE.equals(sp.getProperties().get("kept.followEnd"));
-            if (span <= 0 || run <= 0 && !log) return;
+            if (span <= 0) return;
             double v = sp.getVvalue();
-            int end = run <= 0 ? 1 : v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
+            int end = run <= 0 ? (log ? 1 : -2) : v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
             Place p = new Place(sp, v, (v - sp.getVmin()) / span * run, end);
             if (end >= 0 && !p.followsEnd) mark(p);
             places.add(p);
@@ -1481,6 +1482,8 @@ public final class Kept {
             p.window = sp.getViewportBounds().getHeight();
             double span = sp.getVmax() - sp.getVmin(), run = Math.max(0, p.tall - p.window);
             if (span <= 0) return;
+            // Keep a fitting page's numeric value; its physical top matters when it first overflows.
+            if (p.end == -2 && run <= 0) return;
             double to;
             if (run <= 0 || p.end < 0) to = sp.getVmin();
             else if (p.followsEnd) to = sp.getVmax();

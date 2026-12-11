@@ -526,6 +526,76 @@ public final class FrameBench {
         });
     }
 
+    /** A fitting native page: real routed End, then only the window becomes shorter, under the existing hold. */
+    public Object[] fittingBoundary(double shorten) throws Exception {
+        ScrollPane pane = read(() -> ui.frame.scroller());
+        if (pane == null) throw new IllegalStateException("fitting boundary: no native frame scroller");
+        Node original = read(pane::getContent), oldFocus = read(() -> stage.getScene().getFocusOwner());
+        double oldValue = read(pane::getVvalue), height = read(() -> pane.getViewportBounds().getHeight() - shorten / 2);
+        double[] win = window();
+        if (!read(() -> height > 2 * shorten && win[1] - shorten >= stage.getMinHeight()))
+            throw new IllegalStateException("fitting boundary: insufficient native window room");
+        Node[] fixture = read(() -> {
+            var target = new javafx.scene.control.Button("Fitting boundary key target");
+            var word = new Label("Fitting boundary unique visible witness");
+            var body = new javafx.scene.layout.VBox(target, word);
+            body.setSpacing(shorten);
+            body.setMinHeight(height); body.setPrefHeight(height); body.setMaxHeight(height);
+            return new Node[] {body, target, word};
+        });
+        var body = (javafx.scene.layout.VBox) fixture[0];
+        var target = (javafx.scene.control.Button) fixture[1];
+        Label word = (Label) fixture[2];
+        int[] routed = new int[2];
+        javafx.event.EventHandler<KeyEvent> heard = e -> {
+            if (e.getTarget() == target && e.getCode() == KeyCode.END) routed[0]++;
+            if (e.getTarget() == target && e.getCode() == KeyCode.HOME) routed[1]++;
+        };
+        boolean[] held = new boolean[1];
+        int beforeMonth = read(g::getMonth);
+        try {
+            act(() -> {
+                pane.setContent(body);
+                pane.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+                stage.requestFocus();
+                target.requestFocus();
+            });
+            key(KeyCode.HOME);
+            double[] homeFit = read(() -> fittingShot(pane, body, word, target));
+            key(KeyCode.END);
+            double[] endFit = read(() -> fittingShot(pane, body, word, target));
+            act(() -> held[0] = Kept.Places.across(pane, () -> stage.setHeight(win[1] - shorten)));
+            double[] crossed = read(() -> fittingShot(pane, body, word, target));
+            key(KeyCode.HOME);
+            double[] homeLong = read(() -> fittingShot(pane, body, word, target));
+            return new Object[] {new double[][] {homeFit, endFit, crossed, homeLong}, routed.clone(), held[0],
+                    read(() -> stage.getWidth() == win[0]), beforeMonth == read(g::getMonth)};
+        } finally {
+            act(() -> {
+                pane.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                Kept.Places.letGo();
+                pane.setContent(original);
+                stage.setWidth(win[0]); stage.setHeight(win[1]);
+            });
+            // Restoration only: the fixture above obtains its values exclusively through Home/End.
+            act(() -> { pane.setVvalue(oldValue); if (oldFocus != null) oldFocus.requestFocus(); });
+        }
+    }
+
+    /** Read the real viewport/content/word transforms, independently of vvalue-to-pixel and Places helpers. */
+    private static double[] fittingShot(ScrollPane pane, Node content, Label word, Node target) {
+        Node viewport = pane.lookup(".viewport");
+        if (viewport == null) throw new IllegalStateException("fitting boundary: no skin viewport");
+        Bounds page = viewport.sceneToLocal(content.localToScene(content.getLayoutBounds()));
+        Bounds mark = viewport.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+        int[] unique = new int[1];
+        walk(content, n -> { if (n instanceof Labeled l && word.getText().equals(l.getText())) unique[0]++; });
+        return new double[] {content.getLayoutBounds().getHeight(), viewport.getLayoutBounds().getHeight(),
+                pane.getVvalue(), -page.getMinY(), mark.getMinY(), mark.getMaxY(), unique[0],
+                pane.getVmin(), pane.getVmax(), pane.getScene().getFocusOwner() == target ? 1 : 0,
+                pane.getContent() == content ? 1 : 0, target.isFocused() ? 1 : 0};
+    }
+
     /** What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). */
     public List<String> stripRight() throws Exception {
         return read(() -> {

@@ -330,6 +330,36 @@ public class FrameCheck {
         b.open("ground", null, null);
     }
 
+    /** Appended native boundary law; no model month, content growth, or direct value placement. */
+    static void fittingBoundary(FrameBench b) throws Exception {
+        out.println("--- 16. a fitting page's real End does not become a scroll when its window first overflows ---");
+        b.open("government", null, FrameBench.governmentPages().get(0));
+        Object[] receipt = b.fittingBoundary(GROW_PX);
+        double[][] shot = (double[][]) receipt[0];
+        int[] keys = (int[]) receipt[1];
+        double[] homeFit = shot[0], endFit = shot[1], crossed = shot[2], homeLong = shot[3];
+        out.println("boundary H,V,value,physical px,word top/bottom,count,min,max,focus owner,same content,focused: "
+                + java.util.Arrays.deepToString(shot) + "; End/Home routed " + java.util.Arrays.toString(keys)
+                + "; across held " + receipt[2]);
+        boolean fits = endFit[0] <= endFit[1] && endFit[10] == 1 && endFit[9] == 1 && endFit[11] == 1 && keys[0] == 1
+                && endFit[2] == endFit[8] && near(endFit[3], 0, STILL_PX)
+                && endFit[6] == 1 && endFit[4] >= 0 && endFit[5] <= endFit[1];
+        boolean crosses = crossed[10] == 1 && crossed[0] == endFit[0] && crossed[1] < endFit[1]
+                && crossed[0] - crossed[1] > STILL_PX && (boolean) receipt[3] && (boolean) receipt[4];
+        check("fixture: actual descendant focus and routed End reach vmax while the unique word fits at physical TOP", fits);
+        check("fixture: only native window height crosses the same content/height into positive overflow, without a month", crosses);
+        check("Home controls route to the same descendant, restoring physical TOP before and after overflow", keys[1] == 2
+                && homeFit[9] == 1 && homeLong[9] == 1 && homeFit[2] == homeFit[7] && homeLong[2] == homeLong[7]
+                && near(homeFit[3], 0, STILL_PX) && near(homeLong[3], 0, STILL_PX)
+                && near(homeLong[4], homeFit[4], STILL_PX));
+        if (fits && crosses) {
+            check("an ordinary fitting page stays at physical TOP on its first viewport overflow (" + crossed[3] + " px)",
+                    near(crossed[3], 0, STILL_PX));
+            check("...its surviving unique visible word stays at the same viewport pixel (" + endFit[4] + " -> " + crossed[4] + ")",
+                    crossed[6] == 1 && crossed[4] >= 0 && crossed[5] <= crossed[1] && near(crossed[4], endFit[4], STILL_PX));
+        }
+    }
+
     static void run() throws Exception {
         GameFiles files = GameFiles.scratch("framecheck");
         GamePrefs prefs = GamePrefs.load(files);
@@ -351,6 +381,11 @@ public class FrameCheck {
         out.printf("the window at %.0fx%.0f, the playtest's young town at month %d%n", win[0], win[1], g.getMonth());
         double railRight = FrameBench.rail(), stripFoot = FrameBench.strip();
         double wideWidth = win[0] - railRight - FrameBench.gutter();
+        if (Boolean.getBoolean("framecheck.fittingOnly")) {
+            try { fittingBoundary(b); }
+            finally { b.shut(); }
+            return;
+        }
 
         out.println("--- 1. the city opens on its map ---");
         double[] ground = b.groundBox(), canvas = b.canvasOnGround();
@@ -849,6 +884,8 @@ public class FrameCheck {
         b.open("ground", null, null);
 
         alertRow(g, b, win, railRight, stripFoot);
+
+        fittingBoundary(b);
 
         b.shut();
     }

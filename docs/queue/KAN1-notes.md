@@ -1800,6 +1800,56 @@ nested-scroll stops and geometry avoidance, and receive final checks.
 The closed main boundary failure is delegated separately as task 90 at
 37.3526% committed memory; no production conclusion is assumed from it.
 
+### A routed End on a fitting page exposes a real top-boundary defect
+
+Helper 90 establishes that all three native fixture/Home controls pass;
+this is a real main counterexample, not an invalid fixture. The content
+stays 809.6 high, the viewport changes from 839.2 to 779.2, and the
+focused descendant receives one End and two Home events. End leaves
+numeric value 1 with physical offset approximately zero. The height-only
+crossing then produces physical offset 30.400001525878906 and moves the
+same unique, fully visible word from 92.00001525878906 to
+61.599998474121094. Both unchanged .5-pixel laws fail. Home restores
+physical zero and the original word coordinate; content identity, width,
+focus and month remain unchanged throughout.
+
+The matching FX21 skin's height compensation requires a content-height
+change; this fixture changes only viewport height. Its existing numeric
+value therefore becomes an actual scroll on first overflow. Main and the
+candidate's `take` both skipped ordinary fitting pages, so `across` held
+nothing. Primary source: [height compensation](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.controls/src/main/java/javafx/scene/control/skin/ScrollPaneSkin.java#L195-L219)
+and [position calculation](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.controls/src/main/java/javafx/scene/control/skin/ScrollPaneSkin.java#L1186-L1195).
+
+★ Capture an ordinary fitting page as a distinct physical-top intent.
+Leave its numeric value alone while it still fits; put it at the top if
+it first overflows. This preserves the old positive fitting numeric-value
+law without confusing a latent fraction with a physical place. Explicit
+logs retain their separate end-following intent. The repair changes only
+`take`'s fitting classification and one guarded return in `put`; scene,
+content, span, draw ownership, player input and pulse cleanup protections
+remain intact. The exact red-on-main native Frame case is appended after
+the original cases, preserving its fixture and all tolerances.
+
+Root applies this patch and starts `--fast` at 08:32:56, at 37.0978%
+committed, Bash PID 7564/native birth 134414659760768195. Green proof is
+still pending. Helper 91 independently reviews the word traversal cost in
+its own detached clone; it may not touch this active check or root files.
+Evidence: `target/KAN1-fitting-diagnosis90-evidence`, index SHA-256
+`0de063540ed5ba2bed1bb8938d2a7a0c83fa73ca33cf3cfb08c188e6aa78a2c5`;
+main probe log SHA-256
+`21f35f54cbbc3aad9d142db2afe4906b31a1602fcdb988bc3dee66d8ad9715fa`.
+
+The boundary step's fast check closes with exit 0. Its complete native
+`./batch-check.sh --here FrameCheck` also closes with exit 0, including
+every original case and the appended fitting-top case. This run does not
+set `framecheck.fittingOnly`. Its Bash PID is 32312/native birth
+134414661749582263, admitted at 37.0230% committed; the frozen checks and
+actual root exit are in `target/KAN1-boundary-frame-20261211-083613`.
+The production Kept hash for this proof is
+`332829cd4d47713bcfe10ba09e3c14720ee6fde7339f28fa53fade099833d9a5`.
+This is the boundary repair's complete step; the independent text-free
+traversal repair and its final combined checks remain outstanding.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
