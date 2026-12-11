@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**320 harness files, 40,037 labelled assertions.** AllChecks runs 320 of them.
+**320 harness files, 40,044 labelled assertions.** AllChecks runs 320 of them.
 
 ## Which harnesses read which class
 
@@ -332,7 +332,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OldMetal](map/OldMetal.md) | BankCheck, BuildCardCheck, BuildingStackCheck, CapitalFlowCheck, CopperBufferCheck, CopperRefiningCheck, DistressBleedCheck, IndustryViewCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, PowerDrawCheck, ReadPathCheck, SaveFileCheck, UndemandedFeedCheck |
 | [OpeningBench](map/OpeningBench.md) | OpeningPoliciesCheck |
 | [OpeningPolicies](map/OpeningPolicies.md) | **none** |
-| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
+| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [OreView](map/OreView.md) | LandCheck |
 | [OrphanHousehold](map/OrphanHousehold.md) | OutsideCheck |
 | [OutwardInvestment](map/OutwardInvestment.md) | AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CapitalFlowCheck, ExchangeCheck, HoldersCheck, LongPlaytest, MarketCheck |
@@ -39281,7 +39281,7 @@ _(no printed sections or labelled assertions found)_
   - L1724 lanes.given
   - L1725 lanes.feed
 
-## PrizeCheck.java - 217 labelled assertions
+## PrizeCheck.java - 224 labelled assertions
 
 > A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts
 > (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4).
@@ -39531,9 +39531,16 @@ _(no printed sections or labelled assertions found)_
   - L1983 with cash back the next month pays it down: nothing is owed on the prizes' line, and Business Services' till received the labs' share from the city as arrear...
   - L1987 ...and the prize paid that month stays 0: it came as arrears, not as a prize
 - **L1993 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
-  - L2027 the Exchange's buyback spent nothing of it in any of the
-  - L2028 ...because it never qualified to bid: a record that is bad (
-  - L2030 ...and its till (at most
+  - L2002 fixture: eligible owners receive the model-quoted lab liquidity buffer
+  - L2026 fixture: two qualified buyback bids rest before the native lab commitment
+  - L2108 the Exchange's buyback spent nothing of it in any of the
+  - L2109 ...because it never qualified to bid: a record that is bad (
+  - L2111 ...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month
+  - L2114 the Exchange counts only money above the cushion and reserve as spare
+  - L2115 a qualified company with free cash still buys back shares while leaving the stake
+  - L2116 fixture: a native lab commitment and spending precede sales into the unchanged resting bids
+  - L2118 a delayed sale into a resting buyback bid spends none of the newly committed lab stake
+  - L2120 a delayed sale buys only the cash still free and leaves the cushion plus the new reserve
 
 ## PromisesFlowCheck.java - 7 labelled assertions
 
