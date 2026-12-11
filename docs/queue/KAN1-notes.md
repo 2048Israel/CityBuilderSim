@@ -1687,6 +1687,44 @@ using common FrameBench APIs; it may not run it, change KeptCheck's prefix,
 fix production or touch arm 82. Root will run it only after the current
 model's whole-run result and runtime release. No defect or fix is claimed
 from this static audit alone.
+### The isolated traversal intervention restores the passing Household pair
+
+Helper 87 reads arm 82's active log once at 07:46:31, with unchanged size
+and modification time across that read. Household 83 is complete and bounded
+by 84. All six assertions pass: two of three shots are raw-equal, all three
+meet the original shade limits, signatures differ zero times, and the grid,
+deliberate spoil and next-draw repair pass.
+
+The existing m5275 kept and fresh PNGs and full width/height/ARGB arrays
+are each byte-identical to passing B. Their within-pair discrepancy is
+again 313 pixels, maximum 36/34/33/0, with no channel difference above 64.
+The .001 count allowance and 64-channel rule both pass. The new kept image
+differs from each C/74 kept image by the previously identified 388 pixels;
+the fresh image is exact B/C/74. Thus this single intervention removes
+the observed extra Household failure and restores the complete B pair,
+rather than merely moving the result inside a tolerance.
+
+There is no saved m5262 pair in 82 or B: the unchanged counters and schedule
+establish raw equality within 82 there, not cross-arm equality. Both the
+kept loop and picture loop span 25 months; the latter samples offsets
+1/12/25, yielding m5251/m5262/m5275. Helper's initial wording of that
+schedule is corrected; the months, results and hashes are unchanged.
+The inner getter/layout/cache path is still unmeasured. Whole-run word
+laws, native completion and runtime release remain root's outstanding
+conditions before promotion. No Household waiver is introduced.
+
+Evidence: helper `target/KAN1-Household-geometry87`, index SHA-256
+`8e32dc15592a442939f18d759be850af1c00931f5a4a3cacf220dfb7be4010ff`;
+section SHA-256
+`0e187b50fd8f127c8aefab742838283445049e498df28239511491c68c4f404f`.
+
+Root also reviews helper 86's complete 107-line appended native boundary
+probe: actual focused Button key routing, fixed content height, independent
+viewport/word transforms, original .5 tolerance and Home control. It changes
+only FrameBench and FrameCheck, and the same patch applies to main c73 and
+497 without a shim. It remains uncompiled and unrun. Helper 88 is asked to
+prepare its exact guarded named main run, but may not start it until root
+has reconciled and archived whole arm 82.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
