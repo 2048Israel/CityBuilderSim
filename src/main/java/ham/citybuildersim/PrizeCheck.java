@@ -1991,29 +1991,110 @@ public class PrizeCheck {
 
     static void sectionTwenty() {
         System.out.println("\n--- 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find ---");
-        Game g = labCityWithAMarket("prize-stake", true, F, 1);
+        Field f = Field.MEDICINE;
+        Game g = labCityWithAMarket("prize-stake", true, f, 1);
         Research r = g.getResearch();
         EconomyManager e = g.getEconomyManager();
         int company = Equity.indexOf(BS);
-        r.setPrize(F, justWantsALab(g, F));
-        int months = 36, withStake = 0, qualified = 0, pastCushion = 0;
-        double raised = 0, bought = 0, stakeAtOrder = Double.NaN, tillMost = 0, cushionLeast = Double.POSITIVE_INFINITY;
+        r.setPrize(f, justWantsALab(g, f));
+        double quotedStake = r.labStake(f, g.getMonth() + 1, g.getPopulationManager().getWagesPerType().clone());
+        double supplied = 2 * (g.getBusinessInvestment().getCostOf(g.labTemplate(f), 1) + quotedStake) / HouseholdBalance.SHARE_OF_EXCESS;
+        check("fixture: eligible owners receive the model-quoted lab liquidity buffer", supplied > 0 && creditOwners(g, supplied) == supplied);
+        StakeBuyer[] delayed = new StakeBuyer[2];
+        HouseholdBalance[] delayedOwners = new HouseholdBalance[2];
+        double[] restingBid = new double[2], restingBudget = new double[2];
+        boolean bidsRest = g.getCompanyReserved(company) == 0;
+        for (int j = 0; j < delayed.length; j++) {
+            delayed[j] = new StakeBuyer(g, g.getSectorBooks().get(BS), supplied);
+            StakeBuyer b = delayed[j];
+            // A native household buys the offering from the world before the
+            // company posts: no world holder automatically sells into the bid.
+            delayedOwners[j] = ExchangeCheck.savers(b.till(company), 0);
+            Household owner = ExchangeCheck.couple(delayedOwners[j]);
+            b.exchange.attach(b.register, delayedOwners[j], null, b, g.getMonth());
+            double issue = b.register.getForeignShares(company);
+            double price = b.register.bookPerShare(company, b.equity(company));
+            b.exchange.tradeForCheck(company, Exchange.WORLD, OrderBook.Side.SELL, price, issue);
+            b.exchange.tradeForCheck(company, Exchange.CELL + owner.key(), OrderBook.Side.BUY, price, issue);
+            bidsRest &= b.register.getForeignShares(company) == 0 && owner.shares(company) > 0;
+            // Only the company posts at this boundary; the owner sells later.
+            b.exchange.takeMonth(b.register, null, null, b, b.book(), .04, 0, g.getMonth());
+            restingBid[j] = b.exchange.bestBidOf(company, BS);
+            restingBudget[j] = b.exchange.getBuybackBudget(company);
+            bidsRest &= Double.isFinite(restingBid[j]) && restingBudget[j] > 0 && b.bought == 0;
+        }
+        check("fixture: two qualified buyback bids rest before the native lab commitment", bidsRest);
+        boolean delayedTested = false, delayedFunded = true, delayedReserveLeft = true, delayedFreeBought = true;
+        int months = 36, withStake = 0, qualified = 0, reservedMonths = 0, freeMonths = 0;
+        double raised = 0, bought = 0, stakeAtOrder = Double.NaN;
+        boolean reserveLeft = true, spareRight = true, freeBought = true;
         Equity.Regime regime = null;
         String firstBuyer = null;
         for (int i = 1; i <= months; i++) {
-            playHanded(g, 1);
+            // Keep a purse at the current native threshold, so a completed or
+            // crowded-out problem does not leave the lab without work (R3b-R).
+            r.setPrize(f, justWantsALab(g, f));
+            playHandedMore(g, 1);
             SectorBooks.SectorMonth books = g.getSectorBooks().get(BS);
-            double labs = g.labsStanding(F) + g.labsOnSite(F);
-            double stake = labs * r.labStake(F, g.getMonth() + 1, g.getPopulationManager().getWagesPerType().clone());
+            double labs = g.labsStanding(f) + g.labsOnSite(f);
+            double stake = g.getCompanyReserved(company);
             if (stake > 0) withStake++;
             if (Double.isNaN(stakeAtOrder) && labs > 0 && stake > 0) stakeAtOrder = stake;
             raised += e.getEquityRaised(BS);
             bought += e.getSharesBoughtBack(BS);
             regime = g.getEquity().getRegime(company);
             double cushion = Exchange.BUYBACK_CUSHION_MONTHS * (Math.max(0, books.operatingCost()) + Math.max(0, books.interest()) + Math.max(0, books.repaid()) + Math.max(0, books.bondsRepaid()));
-            tillMost = Math.max(tillMost, e.getSectorCash(BS));
-            cushionLeast = Math.min(cushionLeast, cushion);
-            if (e.getSectorCash(BS) > cushion) pastCushion++;
+            if (stake > 0 && !delayedTested) {
+                delayedTested = true;
+                delayedFunded &= g.labsOnSite(f) > 0;
+                for (int j = 0; j < delayed.length; j++) {
+                    StakeBuyer b = delayed[j];
+                    b.costs = books;
+                    double floor = cushion + b.reserved(company);
+                    double free = j == 0 ? 0 : restingBudget[j] / 2;
+                    double spent = b.till(company) - floor - free;
+                    delayedFunded &= spent > 0;
+                    // Other spending uses the free cash after the lab is
+                    // committed, while the earlier bid and budget still rest.
+                    if (spent > 0) b.spend(spent);
+                    b.exchange.startMonth(g.getMonth());
+                    b.exchange.attach(b.register, delayedOwners[j], null, b, g.getMonth());
+                    delayedFunded &= b.exchange.getBuybackBudget(company) == restingBudget[j]
+                            && b.exchange.bestBidOf(company, BS) == restingBid[j];
+                    double sharesBefore = b.register.getOutstanding(company);
+                    Household owner = ExchangeCheck.couple(delayedOwners[j]);
+                    b.exchange.tradeForCheck(company, Exchange.CELL + owner.key(), OrderBook.Side.SELL,
+                            restingBid[j], owner.shares(company) * owner.households());
+                    boolean kept = b.till(company) + MoneyAudit.tolerance(floor) >= floor;
+                    if (j == 0) delayedReserveLeft &= kept && b.bought == 0;
+                    else delayedFreeBought &= kept && b.bought > 0
+                            && Math.abs(b.bought - free) <= MoneyAudit.tolerance(floor)
+                            && Math.abs(b.exchange.getBuybackToHouseholds(company) - b.bought) <= MoneyAudit.tolerance(floor)
+                            && b.register.getOutstanding(company) < sharesBefore;
+                }
+            }
+            if (stake > 0) {
+                // A company at the exchange boundary, funded by a native share
+                // offering and retained profits: GOOD and equity headroom follow
+                // from those books, rather than a regime or equity field set by hand.
+                for (boolean free : new boolean[] {false, true}) {
+                    double freeCash = Math.max(stake, cushion);
+                    StakeBuyer buyer = new StakeBuyer(g, books, free ? freeCash : 0);
+                    double floor = cushion + stake;
+                    boolean qualifies = buyer.register.getRegime(company) == Equity.Regime.GOOD
+                            && buyer.register.getForeignShares(company) > 0
+                            && buyer.equity(company) > (buyer.register.getTargetEquityShare(company) + Exchange.OVER_TARGET) * buyer.assets(company);
+                    if (qualifies) { if (free) freeMonths++; else reservedMonths++; }
+                    double sharesBefore = buyer.register.getOutstanding(company);
+                    buyer.exchange.takeMonth(buyer.register, null, null, buyer, buyer.book(), .04, 0, g.getMonth());
+                    spareRight &= Math.abs(buyer.exchange.spareOf(company) - (free ? freeCash : 0)) <= MoneyAudit.tolerance(floor);
+                    buyer.exchange.tradeForCheck(company, Exchange.WORLD, OrderBook.Side.SELL,
+                            buyer.exchange.fair(company), buyer.register.getForeignShares(company));
+                    reserveLeft &= buyer.till(company) + MoneyAudit.tolerance(floor) >= floor;
+                    if (free) freeBought &= buyer.bought > 0 && buyer.register.getOutstanding(company) < sharesBefore;
+                    else reserveLeft &= buyer.bought == 0;
+                }
+            }
             // The Exchange's own rule for a company to bid for its shares (postCompanies()): a record that is neither bad nor new, and equity past its target by OVER_TARGET.
             boolean buyer = regime != Equity.Regime.BAD && regime != Equity.Regime.NEW && books.totalAssets() > 0
                     && books.equity() - (g.getEquity().getTargetEquityShare(company) + Exchange.OVER_TARGET) * books.totalAssets() > books.totalAssets() * Exchange.MIN_EXCESS;
@@ -2027,7 +2108,50 @@ public class PrizeCheck {
         if (labOrdered) check("the Exchange's buyback spent nothing of it in any of the " + months + " months: Business Services bought none of its shares back (" + bought + ")", bought == 0, String.valueOf(bought));
         if (labOrdered) check("...because it never qualified to bid: a record that is bad (" + regime + " at the end) and equity far under its target, in no month of the " + months + " a buyer in the Exchange's own rule" + (firstBuyer == null ? "" : ", the first " + firstBuyer),
                 qualified == 0, qualified + " months");
-        if (labOrdered) check("...and its till (at most " + String.format("%,.0f", tillMost) + ") never stood above the six months of costs it keeps (at least " + String.format("%,.0f", cushionLeast) + "), so there was no money for a buyback to take past the cushion even had it qualified",
-                pastCushion == 0, pastCushion + " months");
+        check("...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month",
+                labOrdered && reservedMonths == withStake && freeMonths == withStake && reserveLeft,
+                reservedMonths + " reserved and " + freeMonths + " free-cash qualifying months; reserve left " + reserveLeft);
+        if (labOrdered) check("the Exchange counts only money above the cushion and reserve as spare", spareRight, String.valueOf(spareRight));
+        if (labOrdered) check("a qualified company with free cash still buys back shares while leaving the stake", freeMonths > 0 && freeBought, String.valueOf(freeBought));
+        check("fixture: a native lab commitment and spending precede sales into the unchanged resting bids",
+                bidsRest && delayedTested && delayedFunded);
+        check("a delayed sale into a resting buyback bid spends none of the newly committed lab stake",
+                delayedTested && delayedReserveLeft, String.valueOf(delayedReserveLeft));
+        check("a delayed sale buys only the cash still free and leaves the cushion plus the new reserve",
+                delayedTested && delayedFreeBought, String.valueOf(delayedFreeBought));
+    }
+
+    /** A debt-free lab company's cash comes from its share offering and a year of retained profits (R3b-R). */
+    static final class StakeBuyer implements Exchange.Companies {
+        final Game city;
+        SectorBooks.SectorMonth costs;
+        final int company = Equity.indexOf(BS);
+        final Equity register = new Equity();
+        final Exchange exchange = new Exchange();
+        double cash, bought;
+
+        StakeBuyer(Game city, SectorBooks.SectorMonth costs, double free) {
+            this.city = city;
+            this.costs = costs;
+            double total = reserved(company) + Exchange.BUYBACK_CUSHION_MONTHS
+                    * (monthlyOperatingCost(company) + monthlyDebtService(company)) + free;
+            cash = register.offer(company, total / 2, 0, null, .04);
+            double profit = (total - cash) / Equity.RECORD_MONTHS;
+            for (int m = 0; m < Equity.RECORD_MONTHS; m++) {
+                cash += profit;
+                register.recordMonth(company, profit, 0);
+            }
+        }
+        double[] book() { double[] b = new double[Equity.COMPANIES.length]; b[company] = equity(company); return b; }
+        void spend(double amount) { cash -= amount; }
+        @Override public double reserved(int c) { return c == company ? city.getCompanyReserved(c) : 0; }
+        @Override public double cashAvailable(int c, double wanted) { return till(c); }
+        @Override public double till(int c) { return c == company ? cash : 0; }
+        @Override public void payBuyback(int c, double paid) { cash -= paid; bought += paid; }
+        @Override public double assets(int c) { return till(c); }
+        @Override public double equity(int c) { return assets(c); }
+        @Override public double money(int c) { return till(c); }
+        @Override public double monthlyOperatingCost(int c) { return c == company ? Math.max(0, costs.operatingCost()) : 0; }
+        @Override public double monthlyDebtService(int c) { return c == company ? Math.max(0, costs.interest()) + Math.max(0, costs.repaid()) + Math.max(0, costs.bondsRepaid()) : 0; }
     }
 }
