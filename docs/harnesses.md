@@ -41539,72 +41539,72 @@ _(no printed sections or labelled assertions found)_
 > JSON compared leaf by leaf. Every history series matched for 24 months; the
 > ...
 
-  - L531 saving
-  - L547 markets that imported
-  - L548 markets that exported
-  - L555 markets with units drawn since the strike
-  - L557 markets carrying the tally the harness set
-  - L564 cities in a sudden stop
-  - L565 ...of them with the stop's words
-  - L566 cities with a hot money peak
-  - L567 ...of them with the stock below its peak
-  - L568 cities with a widest spread
-  - L569 the sudden stop: its words
-  - L570 the sudden stop: isStopped
-  - L571 the sudden stop: months left
-  - L572 the hot money: the most that was ever here
-  - L573 the hot money: the widest the gap ever got
-  - L575 Quarrying: the limestone carried
-  - L578 sectors with shares this month
-  - L579 sectors with shares last month
-  - L581 sectors carrying the shares the harness set, this month
-  - L582 sectors carrying the shares the harness set, last month
-  - L586 weights above zero
-  - L588 indexes based
-  - L589 the price index: rent weight
-  - L590 the price index: food weight
-  - L594 landlords with a closed homes' share
-  - L596 ...with a count under the places they own
-  - L598 landlords counting no place while they own some, their share whole
-  - L600 Real Estate: the places it owns
-  - L601 Real Estate: the closed homes' share
-  - L606 markets with draws since the month closed
-  - L651 sectors that counted a revaluation
-  - L652 ...of them one not zero
-  - L657 crews that drew materials
-  - L658 Construction: isDrawnKnown
-  - L659 Construction: drawn at home
-  - L660 Construction: drawn imported
-  - L668 hand-ordered seller rows that hold the order a month on
-  - L675 landlords whose count moved in the month on, their share with it
-  - L677 Real Estate: the places it owns, a month on
-  - L678 Real Estate: the closed homes' share, a month on
-  - L681 investment notes the live city left
-  - L761 the report: outbreaks
-  - L762 the report: months in outbreak
-  - L763 the report: months sick
-  - L764 the report: worst work ratio
-  - L765 the report: peak unburied
-  - L824 fixture: the history holds more than a hundred series with the month's entry, at every checkpoint
-  - L842 fixture: the save holds over 10,000 numbers, at every checkpoint
-- **L853 3. the causes, one by one**
-  - L879 fixture 3e, by the constant: every point stands past PriceIndex.SETTLING_MONTHS, and its price index is based, so the weights are the spending's and not the ...
-  - L884 fixture 3f: time skips were run on both cities from the same month, one with an outbreak and one with months sick
-  - L890 fixture 3f, by hand: the caused point's own skips had an outbreak and months sick, from the outbreak put in force on both twins
-  - L899 3f.
-  - L961 fixture
-  - L968 fixture
-  - L981 fixture
-- **L1050 5. a city loaded from its month-end autosave plays its next month as the one that kept running**
-  - L1052 the autosave was loaded
-  - L1055 fixture: the month the autosave fell due in wrote slot
-  - L1059 fixture: ...a month that drew from the markets, so it had draws to close at its end
-  - L1061 5. month
-  - L1063 5. month
-  - L1065 5. ...and every figure in its save, to the cent
-  - L1075 the file -D
-- **L1129 1. a played city, reloaded, plays its next month as the one that kept running: every history series**
-- **L1135 4. on the real Earth**
+  - L525 saving
+  - L541 markets that imported
+  - L542 markets that exported
+  - L549 markets with units drawn since the strike
+  - L551 markets carrying the tally the harness set
+  - L558 cities in a sudden stop
+  - L559 ...of them with the stop's words
+  - L560 cities with a hot money peak
+  - L561 ...of them with the stock below its peak
+  - L562 cities with a widest spread
+  - L563 the sudden stop: its words
+  - L564 the sudden stop: isStopped
+  - L565 the sudden stop: months left
+  - L566 the hot money: the most that was ever here
+  - L567 the hot money: the widest the gap ever got
+  - L569 Quarrying: the limestone carried
+  - L572 sectors with shares this month
+  - L573 sectors with shares last month
+  - L575 sectors carrying the shares the harness set, this month
+  - L576 sectors carrying the shares the harness set, last month
+  - L580 weights above zero
+  - L582 indexes based
+  - L583 the price index: rent weight
+  - L584 the price index: food weight
+  - L588 landlords with a closed homes' share
+  - L590 ...with a count under the places they own
+  - L592 landlords counting no place while they own some, their share whole
+  - L594 Real Estate: the places it owns
+  - L595 Real Estate: the closed homes' share
+  - L600 markets with draws since the month closed
+  - L645 sectors that counted a revaluation
+  - L646 ...of them one not zero
+  - L651 crews that drew materials
+  - L652 Construction: isDrawnKnown
+  - L653 Construction: drawn at home
+  - L654 Construction: drawn imported
+  - L662 hand-ordered seller rows that hold the order a month on
+  - L669 landlords whose count moved in the month on, their share with it
+  - L671 Real Estate: the places it owns, a month on
+  - L672 Real Estate: the closed homes' share, a month on
+  - L675 investment notes the live city left
+  - L755 the report: outbreaks
+  - L756 the report: months in outbreak
+  - L757 the report: months sick
+  - L758 the report: worst work ratio
+  - L759 the report: peak unburied
+  - L818 fixture: the history holds more than a hundred series with the month's entry, at every checkpoint
+  - L836 fixture: the save holds over 10,000 numbers, at every checkpoint
+- **L847 3. the causes, one by one**
+  - L873 fixture 3e, by the constant: every point stands past PriceIndex.SETTLING_MONTHS, and its price index is based, so the weights are the spending's and not the ...
+  - L878 fixture 3f: time skips were run on both cities from the same month, one with an outbreak and one with months sick
+  - L884 fixture 3f, by hand: the caused point's own skips had an outbreak and months sick, from the outbreak put in force on both twins
+  - L893 3f.
+  - L955 fixture
+  - L962 fixture
+  - L975 fixture
+- **L1044 5. a city loaded from its month-end autosave plays its next month as the one that kept running**
+  - L1046 the autosave was loaded
+  - L1049 fixture: the month the autosave fell due in wrote slot
+  - L1053 fixture: ...a month that drew from the markets, so it had draws to close at its end
+  - L1055 5. month
+  - L1057 5. month
+  - L1059 5. ...and every figure in its save, to the cent
+  - L1069 the file -D
+- **L1123 1. a played city, reloaded, plays its next month as the one that kept running: every history series**
+- **L1129 4. on the real Earth**
 
 ## ReplayCheck.java - 200 labelled assertions
 
