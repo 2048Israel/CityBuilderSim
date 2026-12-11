@@ -927,6 +927,30 @@ describes holding the visible anchor stable by adjusting the scroll offset.
 That supports measuring words and anchors alongside the offset; it does
 not settle this branch's result before those observations are obtained.
 
+## Restart during final validation, 2026-12-11
+
+The final135 full named run's startup verified its source, 48 isolated
+observer classes and 3469 final model classes, with actual JDK 21.0.4,
+required C:/ data and effective builder budget 10800 s. Native memory
+admission was below 54%. It reproduced and rejected the original
+m1555→1558 bank state to the digit, with no failure or exception observed.
+
+Windows restarted at **01:30:07**, during the next native preparation.
+The interrupted child, controller and launcher did not survive; there is
+**no exit code or suite verdict**. Its 175 printed OK observations and
+empty suite file are not a pass. Evidence is preserved under the helper's
+`target/matched/final-lending/runs/R3b-R-final135-Lending-full-a1/reboot-incomplete-20261211-0130/`.
+The old model PID had been reused by a system process after boot and was
+left untouched. The completed main replay and the other named checks
+precede the restart and retain their original evidence.
+
+MemWatch's explicit recovery instruction authorised redoing the interrupted
+work. The helper verified the same135 source is clean and prepares a fresh
+a2 full named run with the same data, isolated observer and 10800-second
+builder controller. No model or harness law changed during recovery.
+An intervening workspace-routing network failure likewise made no source
+change. The final full KeptCheck result remains owed.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
