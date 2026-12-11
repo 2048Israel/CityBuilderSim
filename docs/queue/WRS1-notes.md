@@ -270,6 +270,18 @@ passed (all checks, exit 0).
   Named besides, every other harness that reads HomeMarket, on the laptop (the box held HL2's ensemble):
   HousingCheck, HousingMarketCheck, MoneyPagesCheck, ParkingCheck, WholesaleFundingCheck and LongPlaytest
   (2,400 months audited), all green (exit 0).
+- **The 80**, on the box at 165735b13 (main 0.9.314 merged) against 0.9.313, 12-11 14:31 to 15:01: PASS,
+  hard 10 of 10 (M1 and F1 in every policy), 23 of 26 in all; committed as `docs/ensemble/WRS1.md`. One
+  verdict changed, AUTO2 A3 (info), PASS to FAIL: seed 14's year-on-year stood under -10% for 12 months
+  from month 2,359 (12 fails, 11 passes; lowest -13.3% at 2,365), its people rising from 3.66 to 3.88
+  million through it. Main's last fourteen baselines' longest spells ran 5 to 19 and failed at 13, 16 and
+  19, so 12 is main's spread. **R2** (HIGH, unemployment minus its twin, info): median -0.01 points [-1.70
+  to 5.71] against 0.9.313's 0.26 [-0.72 to 3.84], FAIL as main's last three (0.16, 0.20, 0.26); the
+  median of +0.50 last passed at 0.9.303's 0.56. The 15% rate raises the HIGH city's unemployment over its
+  twin's by nothing at the median here, by a quarter point on main: unmoved in kind. A2 fails as on main
+  (22 months against 19). The people, by `tools/ensemble/README.md`'s "Reading a lag": AUTO2's final
+  median 0.96 of the baseline's (4.76 million against 4.95), ZERO_SLACK 0.87, SHOCK 0.84, HIGH 0.97,
+  ZERO_HOT 0.99, T1 at month 771 against 757; all within 1.5x, which says nothing.
 
 ## 5. The calls
 
@@ -289,9 +301,8 @@ passed (all checks, exit 0).
 ## 6. Left
 
 - WRS2 (queued in the ship file): a seller's rows under the market meet (section 3 (5), "Past 1,229").
-- REV-WRS1's r2 on the mends; then main merged once HL2 has shipped, HomePowerCheck rerun there and its row
-  kept only if 11 (i) is still red; then the batch's 80 on the box (after HL2's), then the dry run (the pick
-  is ALL).
+- The dry run (the pick is ALL). Main is merged at 0.9.314 (LN1), without HL2: once HL2 has shipped, main is
+  merged again, HomePowerCheck rerun there and its row kept only if 11 (i) is still red.
 - Scratch on the laptop: `target/wrs1/` (the probes, the class trees main, batch, final and p1, the A/B logs
   `ab-main.txt` and `ab-final.txt`, with the floor `ab4-main.txt` and `ab4-floor.txt`, the 1,229 city's rows
   `rows-floor.txt`, past 1,229 `lk-*.txt` and `lpt-*.txt` (probe `long/`), the House probe `hp-*.txt`).
