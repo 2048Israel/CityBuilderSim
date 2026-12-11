@@ -2325,7 +2325,7 @@ public final class WorldMarket {
             Eval certify(Eval accepted,double x){
                 double[] ph=accepted.state.ph();
                 Certificate original=certificate(ph,x,false);
-                if(original!=null&&original.complete())return certified(original,x);
+                if(original!=null&&original.complete()&&original.geometry())return certified(original,x);
                 Certificate current=certificate(ph,x,true);
                 if(current==null||!current.geometry()||!Double.isFinite(current.merit()))return null;
                 if(current.complete())return certified(current,x);
