@@ -939,7 +939,7 @@ public class KeptCheck {
         if (firstDiffer != null) System.out.println("  first difference: " + firstDiffer);
         check("the kept page's signature equals the new page's at every month (" + differ + " differ)", differ == 0);
         System.out.printf("  %d of %d months the very same pixels%n", shotsSame, shotAt.size());
-        check("the kept page and the new page are the same picture at " + shotAt.size() + " months, to SHADE_LEVELS ("
+        check(page.name() + ": the kept page and the new page are the same picture at " + shotAt.size() + " months, to SHADE_LEVELS ("
                 + shotsAlike + ")", shotsAlike == shotAt.size());
 
         // The fixture that causes a difference: one figure on the kept page made wrong by hand.

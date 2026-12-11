@@ -1251,6 +1251,30 @@ not cover Household or Sectors' assertions. Turn 66 reviews the exact
 KnownReds context matcher statically so Government's repeated assertion
 text cannot inadvertently cover those other screens or other laws.
 
+★15 That review finds the registry cannot currently carry screen context:
+AllChecks.redOf drops displayed section headings; KnownReds.reds also
+drops them, and matches compares only harness and literal assertion
+substring. The old Government picture line is identical to any Household
+or Sectors line with two matching shots. A count-only acknowledgement
+would therefore be unsafe. Keep the shared matcher unchanged and prefix
+the actual picture assertion with its existing pure page.name() getter.
+Root reviews and applies turn 66's one-line proposal in
+KeptCheck.pageShows(Game, KeptBench, Page, int). This is the precise
+SSP1 separation: only the picture assertion's diagnostic label changes;
+no fixture, cost, month, comparison, ordering, FX work, pulse or tolerance
+changes. Removing that prefix restores the entire method byte-exactly.
+
+The proposed future Government fragment includes its inline page name;
+21 static cases show that the two other pages cannot match it, even if
+all three report two matching shots. These are static checks, not an
+executed newly formatted harness. Original retained logs remain intact.
+The ongoing B clone is untouched. Compile waits for its JVM to finish.
+Static evidence is in helper `target/KAN1-known-red-scope66`, index
+`a8901a6061b617019f38b1ae69bfedb784b04ddcbec8dae02a3419d0eff89147`;
+the reviewed proposal is `target/KAN1-picture-label-proposal66`, patch
+SHA-256 `aee82ad29e3b1132eb25319bd802549c334196ca1c475238b01b2c0a13969192`,
+index `e7ec03e9b6b09187f2a4fab3aa744d8348070c39a6ec630ebe3af479d161babf`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
