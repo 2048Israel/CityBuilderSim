@@ -1,6 +1,6 @@
 # Frame.java - 824 lines · 38 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/Frame.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Frame.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel,
 > {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with the path line

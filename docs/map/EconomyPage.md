@@ -1,6 +1,6 @@
 # EconomyPage.java - 378 lines · 15 methods · 12 constants · interface
 
-`ham/citybuildersim/ui/EconomyPage.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/EconomyPage.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Sectors' first chip, THE ECONOMY (UX20, mockup 12; it was Government's Output page, 0.7.31): what the city makes and who buys it,
 > beside the list's who makes it. The year's output on top with the month, the real growth and the trend beside it; the two things the

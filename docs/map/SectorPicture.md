@@ -1,6 +1,6 @@
 # SectorPicture.java - 1,555 lines · 78 methods · 15 constants · model
 
-`ham/citybuildersim/SectorPicture.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorPicture.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Every other sector's month laid out as a picture, to scale (UX25): what it bought and from whom at the left, one block for
 > each kind of its works with its run and the gate one more would fail, the tank of what it made under its sector's roof, and who

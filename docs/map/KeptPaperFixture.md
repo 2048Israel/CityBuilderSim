@@ -1,6 +1,6 @@
 # KeptPaperFixture.java - 621 lines · 26 methods · 2 constants · model
 
-`ham/citybuildersim/KeptPaperFixture.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptPaperFixture.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1).
 > WHY: a bank below even the regulator's floor can legitimately sell too few new shares; a page's

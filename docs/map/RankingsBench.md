@@ -1,6 +1,6 @@
 # RankingsBench.java - 241 lines · 34 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/RankingsBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/RankingsBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Rankings tab in the game's own window, for RankingsCheck's panel section: the tab opened by the screen's own door, the card and the
 > tiles as the screen's pure methods say them, a tile, a chip or a line pressed as a player's hand presses it, and what does not fit on the

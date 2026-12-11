@@ -1,6 +1,6 @@
 # ChainView.java - 481 lines · 41 methods · 3 constants · model
 
-`ham/citybuildersim/ChainView.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChainView.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Sectors chain as a pure model (UX21): every sector in its place in the chain from the ground to the shops, what it
 > bought and what it sold in the city and abroad, and the goods the town buys abroad that a sector here would make - read

@@ -1,6 +1,6 @@
 # PowerFloorCheck.java - 260 lines · 16 methods · 5 constants · harnesses
 
-`ham/citybuildersim/PowerFloorCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerFloorCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The order floors count the power a run saves (PWF1, 2026-12-02). Since PL1 a works' power bill follows what it makes (PowerDraw: a standing
 > share of its draw that is there whatever it makes, the rest in proportion to its activity), so the running part of its power is a cost a month

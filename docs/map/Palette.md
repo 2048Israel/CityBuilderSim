@@ -1,6 +1,6 @@
 # Palette.java - 790 lines · 27 methods · 84 constants · interface
 
-`ham/citybuildersim/ui/Palette.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Palette.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Every colour, size and spacing this game is allowed to use, in one place.
 > 

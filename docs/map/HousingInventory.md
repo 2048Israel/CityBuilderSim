@@ -1,6 +1,6 @@
 # HousingInventory.java - 369 lines · 39 methods · 2 constants · model
 
-`ham/citybuildersim/HousingInventory.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingInventory.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Aggregate housing titles, occupants and listings over the physical stacks.
 > WHY (RES2): listings and titles partition existing homes; neither creates

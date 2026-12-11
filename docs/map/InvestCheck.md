@@ -1,6 +1,6 @@
 # InvestCheck.java - 2,452 lines · 24 methods · 2 constants · harnesses
 
-`ham/citybuildersim/InvestCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InvestCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Verifies the private investment engine: forecasting, the demand tests, and
 > the brake. Not part of the game.

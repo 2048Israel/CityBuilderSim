@@ -1,6 +1,6 @@
 # ConstructionBench.java - 588 lines · 69 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/ConstructionBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ConstructionBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The construction page in the game's own window, for ConstructionPageCheck: the page opened by the doors it has, the four figures, the
 > queue's gauge, the list's groups and rows, the finish bars on their one time line and Pull down's list read off the nodes as they are

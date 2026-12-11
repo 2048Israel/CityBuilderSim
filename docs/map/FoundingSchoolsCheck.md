@@ -1,6 +1,6 @@
 # FoundingSchoolsCheck.java - 438 lines · 27 methods · 4 constants · harnesses
 
-`ham/citybuildersim/FoundingSchoolsCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FoundingSchoolsCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The founding schools (EDU2, 2026-11-30): a founded city holds school places at every level its year had, and a few of a research faculty.
 > 

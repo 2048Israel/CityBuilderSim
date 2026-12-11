@@ -1,6 +1,6 @@
 # IndustryRingCheck.java - 284 lines · 10 methods · 6 constants · harnesses
 
-`ham/citybuildersim/IndustryRingCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryRingCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands
 > in a ring beyond the homes" (layoutRingFlags, layoutRingBeyond, layoutRingEdge) and

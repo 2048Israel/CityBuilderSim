@@ -1,6 +1,6 @@
 # DrawnEdgeCheck.java - 659 lines · 27 methods · 9 constants · harnesses
 
-`ham/citybuildersim/DrawnEdgeCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DrawnEdgeCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole
 > inside the plot, and a toast never covers the bottom console.

@@ -1,0 +1,14 @@
+{
+  "sections": 26,
+  "ids": 26,
+  "internal_links": 404,
+  "external_links": 0,
+  "unchanged_resources": 3,
+  "added_fragments": 27,
+  "source_sha256": "4c9e70845d42ea4a36b718bdb2140d59c7d73b1e2ad315704262eeb95d22aca7",
+  "wrapped_bytes": 1225534,
+  "wrapped_sha256": "ce5d300d781fe92253646af631e97970555a01547b7c4f9ea943b67a77c50fd6",
+  "publish_bytes": 1225371,
+  "publish_sha256": "decf8b15628e095c41f43eb5e82bf4b8730d63280808d92cb42293782792962d",
+  "negative_controls": 9
+}

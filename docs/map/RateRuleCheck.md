@@ -1,6 +1,6 @@
 # RateRuleCheck.java - 1,375 lines · 53 methods · 39 constants · harnesses
 
-`ham/citybuildersim/RateRuleCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RateRuleCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2).
 > 

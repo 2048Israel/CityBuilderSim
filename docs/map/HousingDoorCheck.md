@@ -1,6 +1,6 @@
 # HousingDoorCheck.java - 624 lines · 12 methods · 8 constants · harnesses
 
-`ham/citybuildersim/HousingDoorCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingDoorCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The landlords' order at the lender's door (HN1, 2026-11-18): a played
 > city's households held from the homes that fit them while the plan passed

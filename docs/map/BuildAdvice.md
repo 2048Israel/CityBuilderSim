@@ -1,6 +1,6 @@
 # BuildAdvice.java - 3,704 lines · 210 methods · 17 constants · model
 
-`ham/citybuildersim/BuildAdvice.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildAdvice.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > What the city should build next, and why: the Build tab's categories and
 > the measures its five city categories open on, each measure's figure

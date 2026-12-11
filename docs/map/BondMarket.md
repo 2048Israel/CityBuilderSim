@@ -1,6 +1,6 @@
 # BondMarket.java - 2,378 lines · 196 methods · 16 constants · model
 
-`ham/citybuildersim/BondMarket.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondMarket.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The corporate bond market: every bond the city's businesses have issued,
 > who holds each, the order book each trades on, and the rule each

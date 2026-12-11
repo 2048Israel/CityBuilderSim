@@ -1,6 +1,6 @@
 # FundScreen.java - 3,357 lines · 154 methods · 43 constants · interface
 
-`ham/citybuildersim/ui/FundScreen.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FundScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules docked beside the panel - and a page a security with the order ticket beside the fund's position in it.
 > 

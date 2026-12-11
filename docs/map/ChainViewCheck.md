@@ -1,6 +1,6 @@
 # ChainViewCheck.java - 445 lines · 18 methods · 5 constants · harnesses
 
-`ham/citybuildersim/ChainViewCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChainViewCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Sectors chain's model, checked (UX21): ChainView puts each sector in one stage by the one rule, each link's money is
 > the sums of its SectorFlow's rows, the chain's totals are the links' sums, the breaks are exactly the goods bought abroad

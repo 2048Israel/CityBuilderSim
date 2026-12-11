@@ -1,6 +1,6 @@
 # StepsCheck.java - 382 lines · 11 methods · 0 constants · harnesses
 
-`ham/citybuildersim/StepsCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StepsCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Magnitude controls follow the figure and bond lots follow the month's money.
 > 

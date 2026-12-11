@@ -1,6 +1,6 @@
 # KeptTextCheck.java - 127 lines · 8 methods · 1 constants · harnesses
 
-`ham/citybuildersim/KeptTextCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptTextCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > A kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KLB1): the
 > two states of JavaFX 21's own that no draw of the game sets, and that the kept pages' nodes carried from the draws before.

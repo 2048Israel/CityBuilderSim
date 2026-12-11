@@ -1,6 +1,6 @@
 # HousingView.java - 510 lines · 47 methods · 4 constants · model
 
-`ham/citybuildersim/HousingView.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingView.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10
 > and 14): every residential form standing or on site with its dwelling classes, each class's homes split by who holds them and

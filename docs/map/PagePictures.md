@@ -1,6 +1,6 @@
 # PagePictures.java - 654 lines · 28 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/PagePictures.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PagePictures.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The picture tool (UX1): a copied city's every rail page and sub-page as the real window draws it at
 > 1920x1080, one PNG each, for the interface rework's study and every UI batch's before-and-after.

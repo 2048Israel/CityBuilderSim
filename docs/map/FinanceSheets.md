@@ -1,6 +1,6 @@
 # FinanceSheets.java - 411 lines · 27 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/FinanceSheets.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FinanceSheets.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The wide tables of Finances, made from the model's getters and drawn by {@link SheetTable} (batch UX11, mockup 3).
 > 

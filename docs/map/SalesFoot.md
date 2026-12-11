@@ -1,6 +1,6 @@
 # SalesFoot.java - 97 lines · 3 methods · 0 constants · model
 
-`ham/citybuildersim/SalesFoot.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SalesFoot.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > A sector's month in the trade record against its books, and the bridge between them, each side to the cent
 > (batch CCB1, built in MTI1, 2026-12-02): the goods GoodsMarket.getTrades() shows it sold and bought this month,

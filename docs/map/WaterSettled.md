@@ -1,6 +1,6 @@
 # WaterSettled.java - 84 lines · 5 methods · 1 constants · model
 
-`ham/citybuildersim/WaterSettled.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WaterSettled.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's water as its last month settled it: what was asked and not
 > served, and what one more works of each kind would treat (SW2; read by

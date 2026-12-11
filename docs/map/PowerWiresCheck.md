@@ -1,6 +1,6 @@
 # PowerWiresCheck.java - 2,336 lines · 110 methods · 31 constants · harnesses
 
-`ham/citybuildersim/PowerWiresCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerWiresCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G).
 > 

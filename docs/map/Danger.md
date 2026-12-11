@@ -1,6 +1,6 @@
 # Danger.java - 100 lines · 14 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/Danger.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Danger.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > What colour a figure of the two banks is drawn in when it is a danger (UX12): every line here asks the model where
 > its own minimum, floor or target stands (this year's inflation, the header), and none holds a number of its own.

@@ -1,6 +1,6 @@
 # BuildScreen.java - 6,785 lines · 285 methods · 25 constants · interface
 
-`ham/citybuildersim/ui/BuildScreen.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The build tab: the Overview it opens on and the fourteen categories' pages
 > (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card of

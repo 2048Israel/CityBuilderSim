@@ -1,6 +1,6 @@
 # LabourCheck.java - 2,573 lines · 31 methods · 35 constants · harnesses
 
-`ham/citybuildersim/LabourCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LabourCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Verifies the labour market: who can hold a job, and what it costs. Not part
 > of the game.

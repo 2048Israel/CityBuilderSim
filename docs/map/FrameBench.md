@@ -1,6 +1,6 @@
 # FrameBench.java - 1,265 lines · 142 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail
 > button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed from outside.

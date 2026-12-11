@@ -1,6 +1,6 @@
 # EdgeBench.java - 467 lines · 40 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them
 > against its plot, and the toasts against the bottom console.

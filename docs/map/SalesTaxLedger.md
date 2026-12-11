@@ -1,6 +1,6 @@
 # SalesTaxLedger.java - 248 lines · 24 methods · 1 constants · model
 
-`ham/citybuildersim/SalesTaxLedger.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SalesTaxLedger.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The month's sales tax, as tax payable less input tax credits.
 > 

@@ -1,6 +1,6 @@
 # PolicyPagesCheck.java - 2,182 lines · 81 methods · 25 constants · harnesses
 
-`ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
