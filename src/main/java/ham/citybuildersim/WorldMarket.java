@@ -1466,7 +1466,8 @@ public final class WorldMarket {
             // A negative log residual can grow without bound while its relative error rounds to one.
             // Use its log magnitude when physical delivery approaches a buyer's remaining demand.
             double size = physicalCarve ? Math.max(Math.max(Math.abs(fMax), Math.abs(fMin)), levelError) : Math.max(worst, levelError);
-            if (!Double.isFinite(size) || physicalCarve && work.have && size > ACCEL_BACK * lastWorst) {
+            if (!Double.isFinite(size) || positiveCarve && havePreviousEvaluated && size >= lastWorst
+                    || physicalCarve && work.have && size > ACCEL_BACK * lastWorst) {
                 if (positiveCarve && havePreviousEvaluated) {
                     if (repair == null) repair = new NativeRepair(t, gHat, supplyGrowth, lam[lamAt], phat);
                     double[] next = repair.step(carve, previousEvaluated);
@@ -1919,6 +1920,16 @@ public final class WorldMarket {
             return q;
         }
         static double sum(double[] q) { double v=0; for(double x:q)v+=x; return v; }
+        /** Compensated measurement keeps full-request mass independent of addition order. */
+        static double accurateSum(double[] q) {
+            double sum=0, correction=0;
+            for(double value:q) {
+                double next=sum+value;
+                correction+=Math.abs(sum)>=Math.abs(value)?(sum-next)+value:(value-next)+sum;
+                sum=next;
+            }
+            return sum+correction;
+        }
         /** Rounding residue goes to an interior sink, never through a scale of the whole plan. */
         void repair(double[] q,double requested) {
             double left=requested-sum(q); if(left==0)return;
@@ -2085,7 +2096,7 @@ public final class WorldMarket {
                 need(x<=water.capacity(),"full request exceeds physical capacity");
                 double[] compact=water.precise(x).quantities(),q=new double[t.n];
                 for(int k=0;k<compact.length;k++)q[buyers[k]]=compact[k];
-                need(Math.abs(StaticFill.sum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
+                need(Math.abs(StaticFill.accurateSum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
                 return q;
             }
             double[] potential(double h){
