@@ -187,16 +187,16 @@ public final class PartnersView {
     /**
      * What moves what the next unit nets, three differences in the band's unit (thousands of world dollars a game unit; GoodBoard.inCityMoney() turns one
      * into the city's money), each as the amount it takes off (negative) or adds (positive): own is the month's line at the volume the city sells against
-     * the line at none (what its own selling has already cost it; NaN past every buyer's cap), world the world's answer by January at the month's volumes
-     * (WorldMarket.Curve.worldAnswerAt, with its sign turned: a city that sells more than it buys lowers the world's price), and freight what the haul to
-     * the first buyer takes (the first sink's freight, negative; NaN with no buyer).
+     * the line at none (the January plan's local effect; NaN past every buyer's cap), world the adjustment from that plan to the actual monthly quote
+     * (WorldMarket.Curve.worldAnswerAt, with its sign turned), and freight the starting haul to the first buyer
+     * (the first sink's freight, negative; NaN with no buyer). Later route changes enter the plan rather than charging every unit that first haul.
      */
     public record Moves(double own, double world, double freight) { }
 
     /**
      * One good's board: its curve, the volumes of the month last tallied (game units a month; exportUnits is what the city sold the world, importUnits what
-     * it bought), the band's floor and ceiling at those volumes (Curve.floorAt and ceilingAt, the band's unit) with the nations that set them - the buyer
-     * that joined last at the volume sold (Curve.levelAt; the first buyer at none) and the seller that joined last at the volume bought (Curve.costLevelAt)
+     * it bought), the band's floor and ceiling at those volumes (Curve.floorAt and ceilingAt, the band's unit), with route markers from the January plan:
+     * its marginal buyer (Curve.levelAt; the first buyer at none) and the marginal import seller (Curve.costLevelAt)
      * - what the good's market sells it for and buys it at this month (GoodsMarket.exportPrice() and importPrice(), thousands of the city's money a unit;
      * NaN where it does not), and Moves. perUnit is the thousands of the city's money in one of the band's units: the market's own exchange rate
      * (GoodsMarket.getExchangeRate(), the rate its exportPrice() and importPrice() are struck at), so that no screen invents a conversion.
