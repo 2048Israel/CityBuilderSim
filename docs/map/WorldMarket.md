@@ -1,4 +1,4 @@
-# WorldMarket.java - 3,650 lines · 238 methods · 51 constants · model
+# WorldMarket.java - 3,659 lines · 239 methods · 51 constants · model
 
 `ham/citybuildersim/WorldMarket.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -74,15 +74,15 @@
 | 1283 | THE YEAR'S INPUTS - growth and the price path, from the nations |
 | 1319 | THE SOLVE - one good's January, the nations alone |
 | 1734 | THE MARKET - one city's site, solved year and band |
-| 2878 | · where the city stands |
-| 2930 | · the January solve |
-| 3018 | · what a solved year implies: prices, demand, supply, and then at the site the sorted sides |
-| 3207 | · the hold: the city's view of the manufactures (MA2) |
-| 3241 | · the city's month: the fills and the band |
-| 3291 | · reads for the wiring and the screens |
-| 3338 | · the save |
-| 3410 | FOR THE CHECK - what a harness reads that the game does not |
-| 3615 | SORTING - indices by a key, stable, no boxing |
+| 2887 | · where the city stands |
+| 2939 | · the January solve |
+| 3027 | · what a solved year implies: prices, demand, supply, and then at the site the sorted sides |
+| 3216 | · the hold: the city's view of the manufactures (MA2) |
+| 3250 | · the city's month: the fills and the band |
+| 3300 | · reads for the wiring and the screens |
+| 3347 | · the save |
+| 3419 | FOR THE CHECK - what a harness reads that the game does not |
+| 3624 | SORTING - indices by a key, stable, no boxing |
 
 ## Enum constants
 
@@ -144,10 +144,10 @@
 | 1281 | `WorldMarket.STAND_IN` | `0x57A4D1` | Draws a stand-in's nation (Nations.scramble's "what"). |
 | 1626 | `WorldMarket.GUARDS` | `new java.util.concurrent.atomic.AtomicLong()` | How many passes the solve's guard has put back, this process (see solve): 0 on a solve that never left the numbers. |
 | 1744 | `WorldMarket.SOLVES` | `new LinkedHashMap<>(16,.75f, true) { @ Override protected boolean removeEldes...` |  |
-| 2639 | `WorldMarket.Curve.POINTS_FROM_SHARE` | `1e-5` | Where the points() grid starts, as a share of the world's use of the good a year (WN6). |
-| 2641 | `WorldMarket.Curve.POINTS_TO_SHARE` | `.30` | Where the points() grid stops at the latest, as a share of the world's use a year: sooner if the sale side's caps end first (WN6). |
-| 2643 | `WorldMarket.Curve.POINTS` | `48` | How many points() draws (WN6: the chart's resolution). |
-| 3258 | `WorldMarket.SCARCITY_MULTIPLE` | `4` | Where the ceiling stops when the city buys more than every seller makes, as a multiple of the cheapest landed cost: past every cap the fill has no level (infinity), and a market's strike needs a finite ceiling. |
+| 2648 | `WorldMarket.Curve.POINTS_FROM_SHARE` | `1e-5` | Where the points() grid starts, as a share of the world's use of the good a year (WN6). |
+| 2650 | `WorldMarket.Curve.POINTS_TO_SHARE` | `.30` | Where the points() grid stops at the latest, as a share of the world's use a year: sooner if the sale side's caps end first (WN6). |
+| 2652 | `WorldMarket.Curve.POINTS` | `48` | How many points() draws (WN6: the chart's resolution). |
+| 3267 | `WorldMarket.SCARCITY_MULTIPLE` | `4` | Where the ceiling stops when the city buys more than every seller makes, as a multiple of the cheapest landed cost: past every cap the fill has no level (infinity), and a market's strike needs a finite ceiling. |
 
 ## Fields (state)
 
@@ -229,46 +229,46 @@
 | 2029 | `double[][] pair` |  |
 | 2030 | `int attempts` |  |
 | 2031 | `final ArrayList<Eval> queryStates` |  |
-| 2498 | `double[] buyerPrice, nationsBuyer` | What the cheapest landed seller asks each buyer, as the city's fills read it; nationsBuyer the nations' own (the same but for a held good, MA2). |
-| 2499 | `double slope` |  |
-| 2500 | `int ns, nb` |  |
-| 2501 | `int[] sNation, sBuyer, bNation` |  |
-| 2502 | `StaticFill sell` |  |
-| 2503 | `Levels buy` |  |
-| 2504 | `SaleKernel kernel` |  |
-| 2505 | `private final Map<Double, SaleReply> responses` |  |
-| 2665 | `private final Good good` |  |
-| 2666 | `private final double sigma, unitsPerTonne, worldUse` |  |
-| 2667 | `private final int n` |  |
-| 2668 | `private final Fill fill` |  |
-| 2669 | `private final List<Sink> sinks` |  |
-| 2670 | `private final List<Seller> sellers` |  |
-| 2825 | `private final Base base` |  |
-| 2826 | `private final Nations nations` |  |
-| 2827 | `private final int n, goodCount` |  |
-| 2828 | `private final int[] priceIdx` |  |
-| 2829 | `private final Work work` |  |
-| 2830 | `private double[] phat, lambda, gHat` |  |
-| 2831 | `private int[] passes` |  |
-| 2832 | `private int year` |  |
-| 2833 | `private long solveNanos` |  |
-| 2834 | `private double[][] price, demand, supply, elastic, aSolved, phiSolved` |  |
-| 2835 | `private Fill[] fills` |  |
-| 2836 | `private boolean fillsFresh` |  |
-| 2838 | `private volatile Curve[] curves` | Each good's curve (null for a good with no price scale), rebuilt with the fills and published through this field for the screen's thread (WN6). |
-| 2840 | `private double siteLat` |  |
-| 2841 | `private boolean berth` |  |
-| 2842 | `private Legs legs` |  |
-| 2844 | `private boolean holds` | Whether the city's view holds the HELD goods to their chain (MA2): always, but for the check's reading as before it (holdChain). |
-| 2846 | `private double[][] met` | The mill prices the city meets each good's makers at (US$ a tonne, as price): price itself but for a held good (hold). |
-| 2848 | `private double[] heldView` | The city's view of every good's prices over the base year's (goods x nations, as phat), the held goods moved; null where nothing is held. |
-| 2850 | `private double[] heldMove` | Each good's move in the city's view this year, in logs: 0 for a good not held, NaN where its chain could not be read at the site. |
+| 2507 | `double[] buyerPrice, nationsBuyer` | What the cheapest landed seller asks each buyer, as the city's fills read it; nationsBuyer the nations' own (the same but for a held good, MA2). |
+| 2508 | `double slope` |  |
+| 2509 | `int ns, nb` |  |
+| 2510 | `int[] sNation, sBuyer, bNation` |  |
+| 2511 | `StaticFill sell` |  |
+| 2512 | `Levels buy` |  |
+| 2513 | `SaleKernel kernel` |  |
+| 2514 | `private final Map<Double, SaleReply> responses` |  |
+| 2674 | `private final Good good` |  |
+| 2675 | `private final double sigma, unitsPerTonne, worldUse` |  |
+| 2676 | `private final int n` |  |
+| 2677 | `private final Fill fill` |  |
+| 2678 | `private final List<Sink> sinks` |  |
+| 2679 | `private final List<Seller> sellers` |  |
+| 2834 | `private final Base base` |  |
+| 2835 | `private final Nations nations` |  |
+| 2836 | `private final int n, goodCount` |  |
+| 2837 | `private final int[] priceIdx` |  |
+| 2838 | `private final Work work` |  |
+| 2839 | `private double[] phat, lambda, gHat` |  |
+| 2840 | `private int[] passes` |  |
+| 2841 | `private int year` |  |
+| 2842 | `private long solveNanos` |  |
+| 2843 | `private double[][] price, demand, supply, elastic, aSolved, phiSolved` |  |
+| 2844 | `private Fill[] fills` |  |
+| 2845 | `private boolean fillsFresh` |  |
+| 2847 | `private volatile Curve[] curves` | Each good's curve (null for a good with no price scale), rebuilt with the fills and published through this field for the screen's thread (WN6). |
+| 2849 | `private double siteLat` |  |
+| 2850 | `private boolean berth` |  |
+| 2851 | `private Legs legs` |  |
+| 2853 | `private boolean holds` | Whether the city's view holds the HELD goods to their chain (MA2): always, but for the check's reading as before it (holdChain). |
+| 2855 | `private double[][] met` | The mill prices the city meets each good's makers at (US$ a tonne, as price): price itself but for a held good (hold). |
+| 2857 | `private double[] heldView` | The city's view of every good's prices over the base year's (goods x nations, as phat), the held goods moved; null where nothing is held. |
+| 2859 | `private double[] heldMove` | Each good's move in the city's view this year, in logs: 0 for a good not held, NaN where its chain could not be read at the site. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 3582 | **type** `public final class WorldMarket` | The world market: each traded good's price in each of the 196 nations on a smooth spatial equilibrium (a CES gravity model), solved once a year, and the band the city sees in it - the import ceiling it pays and the ex... |
+| 69 | 3591 | **type** `public final class WorldMarket` | The world market: each traded good's price in each of the 196 nations on a smooth spatial equilibrium (a CES gravity model), solved once a year, and the band the city sees in it - the import ceiling it pays and the ex... |
 
 ### THE DIALS - each with its source: (est.) is the game's estimate (lines 71-205)
 
@@ -382,7 +382,7 @@
 | 1662 | 43 | `void mix(double[] x, double[] g, int dim)` _(in WorldMarket.Accel)_ | Replaces x with the next iterate, given g = G(x). |
 | 1707 | 25 | `private boolean cholesky(int n)` _(in WorldMarket.Accel)_ | Solves ata gamma = atb for the first n unknowns by Cholesky; false if the matrix is not positive definite. |
 
-### THE MARKET - one city's site, solved year and band (lines 1734-2877)
+### THE MARKET - one city's site, solved year and band (lines 1734-2886)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -415,215 +415,216 @@
 | 1952 | 16 | `double level(double x)` _(in WorldMarket.StaticFill)_ | Read the event bracket analytically, without inverting rounded allocations. |
 | 1968 | 1 | `double take(int k, double level)` _(in WorldMarket.StaticFill)_ |  |
 | 1969 | 1 | `double joinAt(int k)` _(in WorldMarket.StaticFill)_ |  |
-| 1973 | 515 | **type** `private static final class SaleKernel` | Read-only January native state. |
+| 1973 | 524 | **type** `private static final class SaleKernel` | Read-only January native state. |
 | 1977 | 16 | `SaleKernel(Traded t, double phi, double lambda, double[] growth, double[] supplyGrowth, double[] start, double[] pJan, Legs legs)` _(in WorldMarket.SaleKernel)_ |  |
 | 1993 | 8 | `double[] actualDemand(double[] ph)` _(in WorldMarket.SaleKernel)_ |  |
 | 2001 | 19 | `Physical physical(double[] q, double[] ph, double[] d)` _(in WorldMarket.SaleKernel)_ |  |
 | 2020 | 1 | **type** `private record Physical(double maker, double country, int rawOver, int gameOver, double over, int floors, d...` _(in WorldMarket.SaleKernel)_ |  |
 | 2021 | 1 | **type** `private record PlanState(double[] q, double[] ph, double[] actual, int passes, double residual, Physical ph...` _(in WorldMarket.SaleKernel)_ |  |
-| 2024 | 396 | **type** `private final class Plan` _(in WorldMarket.SaleKernel)_ | One canonical full-quantity solve. |
+| 2024 | 405 | **type** `private final class Plan` _(in WorldMarket.SaleKernel)_ | One canonical full-quantity solve. |
 | 2032 | 10 | `Plan(Fill f)` _(in WorldMarket.SaleKernel.Plan)_ |  |
 | 2042 | 3 | `void need(boolean valid, String reason)` _(in WorldMarket.SaleKernel.Plan)_ |  |
 | 2045 | 9 | `void ensurePairs()` _(in WorldMarket.SaleKernel.Plan)_ |  |
 | 2054 | 5 | `double[] available(double[] actual)` _(in WorldMarket.SaleKernel.Plan)_ |  |
 | 2059 | 8 | `double[] plan(double x, double[] caps)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2067 | 6 | `double[] potential(double h)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2073 | 1 | **type** `record Native(double[] ph, int passes, double residual, boolean converged)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2074 | 11 | `Native trial(double[] orders, double[] seed, double tolerance)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2085 | 3 | `Native nativeOrders(double[] p, double[] seed)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2088 | 11 | `Native nativeAtTolerance(double[] p, double[] seed, double tolerance, String purpose)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2099 | 1 | **type** `record Eval(double h, double quantity, double[] orders, PlanState state, double hError, int capCount)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2100 | 24 | `boolean sameNativeEquations(Eval accepted, double[] orders)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2124 | 15 | `Eval evaluate(double h, double[] seed)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2139 | 11 | `Eval advance(Eval lower, double target)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2150 | 19 | `Eval delivered(double h, double[] orders, Native n)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2169 | 1 | **type** `record Derivative(double Qprime, double minPivot, double[] du, boolean plateau)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2170 | 41 | `Derivative derivative(Eval e)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2211 | 3 | `void countCertification()` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2214 | 13 | `double spendingReplay(double[] actualOrders, double[] potentialOrders, double[] ph)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2227 | 9 | `double seedNativeResidual(double[] q, double[] ph, boolean roundTrip)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2236 | 1 | **type** `private record FullData(double[] f, double[][] jacobian, double[] q, double[] potential)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2237 | 47 | `FullData fullSystem(double x, double[] u)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2284 | 3 | **type** `private record Certificate(double[] ph, double[] q, double[] potential, double h, double residual, double r...` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2287 | 30 | `Certificate certificate(double[] ph, double x, boolean precise)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2317 | 5 | `Eval certified(Certificate c, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2322 | 3 | `double[] fullPrices(double[] u)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2325 | 30 | `Eval certify(Eval accepted, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2355 | 13 | `Eval root(Eval e, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2368 | 13 | `void audit(Eval e, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2381 | 38 | `Eval responsive(double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
-| 2420 | 6 | `double share(int i, int j)` _(in WorldMarket.SaleKernel)_ |  |
-| 2426 | 15 | `SaleReply finish(Fill f, double[] q, double[] ph, int passes, double residual, double responseScale)` _(in WorldMarket.SaleKernel)_ |  |
-| 2441 | 5 | `SaleReply trial(Fill f, double[] q, double[] seed, double scale)` _(in WorldMarket.SaleKernel)_ |  |
-| 2446 | 5 | `boolean converged(SaleReply r)` _(in WorldMarket.SaleKernel)_ |  |
-| 2452 | 23 | `double physicalResidual(SaleReply r)` _(in WorldMarket.SaleKernel)_ | Reconstruct physical sales from the raw bilateral values, independently of Work's native residual. |
-| 2475 | 12 | `SaleReply value(Fill f, double[] target, double scale)` _(in WorldMarket.SaleKernel)_ |  |
-| 2488 | 2 | **type** `private record SaleReply(double[] tonnes, double raw, double[] buyer, int[] supplier, double[] maker, doubl...` |  |
-| 2496 | 86 | **type** `private static final class Fill` | The city's freight sides of one good at its site. |
-| 2508 | 4 | `double[] referenceTonnes(double x)` _(in WorldMarket.Fill)_ |  |
-| 2512 | 1 | `double[] saleTonnes(double x)` _(in WorldMarket.Fill)_ |  |
-| 2513 | 5 | `synchronized SaleReply response(double x)` _(in WorldMarket.Fill)_ |  |
-| 2519 | 18 | `SaleReply forecast(double x, int mutation)` _(in WorldMarket.Fill)_ | Mutation factories call the same forecast core, never a public runtime option. |
-| 2537 | 1 | `double saleRaw(double x)` _(in WorldMarket.Fill)_ |  |
-| 2538 | 1 | `synchronized int responseCount()` _(in WorldMarket.Fill)_ |  |
-| 2546 | 8 | `double[] model(double x, double m)` _(in WorldMarket.Fill)_ | A good's floor and ceiling in US$ a tonne for x tonnes a year sold and m bought: the fills, less the world's answer within the year (x - m over the world's slope). |
-| 2556 | 9 | `double[] buyers(Good g, double unitsPerTonne, int n, double exportUnits)` _(in WorldMarket.Fill)_ | Who took a month's exports, by nation (index nation - 1, n of them), game units: the one formula allocate() and Curve.buyersAt() read (WN6). |
-| 2567 | 14 | `double[] sellers(Good g, double unitsPerTonne, int n, double importUnits)` _(in WorldMarket.Fill)_ | Who sold a month's imports, by nation (index nation - 1, n of them), game units: the one formula allocate() and Curve.sellersAt() read (WN6). |
-| 2584 | 4 | **type** `record Resolved(double step, double realised, double price, int served, int passes, int firstBuyerSupplier,...` | The result of a re-solve (see resolve): the month's step and the nations' answer with the city's tonnes delivered, and the gross price at the actual plan's buyers (tonne-weighted), in US$ a tonne; realised is the all-... |
-| 2585 | 1 | `{ ... }` _(in WorldMarket.Resolved)_ |  |
-| 2586 | 1 | `public double[] phat()` _(in WorldMarket.Resolved)_ |  |
-| 2588 | 2 | **type** `record SaleEvidence(Traded traded, double[] growth, double[] supplyGrowth, double lambda, double[] tonnes, ...` |  |
-| 2590 | 6 | `SaleEvidence saleEvidence(int gi, double x)` |  |
-| 2596 | 3 | `java.util.function.DoubleUnaryOperator forecastForCheck(int gi, int mutation)` |  |
-| 2599 | 1 | `Legs legsForCheck()` |  |
-| 2600 | 1 | `double saleDemand(int gi, int nation)` |  |
-| 2601 | 6 | `static Curve saleCurveForCheck(double[] net, double[] slope, double[] cap, double unitsPerTonne)` |  |
-| 2608 | 1 | `double saleLevelForCheck(int gi, double x)` | Actual delivery plan level, with the same endpoint capacities on the bounded tail. |
-| 2610 | 1 | `double saleDemand(int gi, int nation, double x)` | Current physical demand in the native prefix, or its frozen endpoint on the tail. |
-| 2612 | 1 | `double saleCapacityForCheck(int gi, double x)` | Actual delivery capacity, distinct from the January reference shown by Curve. |
-| 2613 | 1 | `double rawSaleForCheck(int gi, double x)` |  |
-| 2614 | 1 | `int responseCount(int gi)` |  |
-| 2617 | 1 | **type** `public record Allocation(double[] exportUnitsTo, double[] importUnitsFrom)` | Who took this month's exports and who sold this month's imports, by nation (index nation - 1), in game units. |
-| 2637 | 187 | **type** `public static final class Curve` | One good's curve at the city's site, frozen when the fills were last rebuilt (WN6; docs/studies/spec-nations.md 8, the Trade screen's Partners board): everything the screen draws of "where the next tonne goes" - the e... |
-| 2646 | 2 | **type** `public record Sink(int supplier, int buyer, double netback, double freight, double buyerPrice, double slope...` _(in WorldMarket.Curve)_ | One sink of the sale side: a binding supplier whose best buyer takes the city's tonnes. |
-| 2650 | 2 | **type** `public record Seller(int nation, double mill, double landed, double freight, double slopeUnits, double capU...` _(in WorldMarket.Curve)_ | One seller of the purchase side: a maker landed at the city. |
-| 2660 | 1 | **type** `public record Level(double level, int nation, int supplier, int taking)` _(in WorldMarket.Curve)_ | The level of one side at a volume, and the nation that sets it. |
-| 2663 | 1 | **type** `public record Point(double share, double units, double net, double world)` _(in WorldMarket.Curve)_ | One point of the chart: a share of the world's use, the same in game units a month, the month's line (netAt) and the world's line with no imports (floorAt(units, 0)). |
-| 2672 | 26 | `private Curve(Good good, double sigma, double unitsPerTonne, double worldUse, int n, Fill fill, double[] mill)` _(in WorldMarket.Curve)_ |  |
-| 2699 | 1 | `public Good good()` _(in WorldMarket.Curve)_ |  |
-| 2702 | 1 | `public double sigma()` _(in WorldMarket.Curve)_ | The price scale: the band's unit is sigma times US$ a tonne. |
-| 2705 | 1 | `public double unitsPerTonne()` _(in WorldMarket.Curve)_ | Game units in a tonne. |
-| 2708 | 1 | `public double worldUseTonnesYear()` _(in WorldMarket.Curve)_ | The world's use of the good in the year solved: every nation's demand summed (the nations' own, without the city's), tonnes a year. |
-| 2711 | 1 | `public double worldUseUnitsMonth()` _(in WorldMarket.Curve)_ | The world's use of the good in game units a month. |
-| 2714 | 1 | `public double worldSlope()` _(in WorldMarket.Curve)_ | The world's answer within the year, in the model's own unit: tonnes a year (sold less bought) it takes to move the world price one US$ a tonne. |
-| 2717 | 1 | `public double worldSlopeUnits()` _(in WorldMarket.Curve)_ | The world's answer in the screen's units: game units a month (sold less bought) that move the band one unit. |
-| 2720 | 1 | `public double shareOfWorldUse(double unitsMonth)` _(in WorldMarket.Curve)_ | A volume in game units a month as a share of the world's use a year (the share points() and the records use). |
-| 2723 | 1 | `public double saleCapacityUnits()` _(in WorldMarket.Curve)_ | January's reference capacity, game units a month; actual delivery capacities respond to prices. |
-| 2726 | 1 | `public double purchaseCapacityUnits()` _(in WorldMarket.Curve)_ | What the purchase side's sellers sell together, game units a month (past it the ceiling is the scarcity bound). |
-| 2729 | 1 | `public List<Sink> sinks()` _(in WorldMarket.Curve)_ | January's reference sinks, best netback first (the reference order they join). |
-| 2732 | 1 | `public List<Seller> sellers()` _(in WorldMarket.Curve)_ | The purchase side's sellers, cheapest landed first (the order they join). |
-| 2734 | 1 | `private double tonnes(double units)` _(in WorldMarket.Curve)_ |  |
-| 2737 | 4 | `double[] band(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band, {floor, ceiling}: WorldMarket.band()'s own body (it calls this), so the two agree to the bit. |
-| 2743 | 3 | `public double netAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | January's reference line at this export volume; -infinity past its reference caps, NaN with no buyers. |
-| 2748 | 1 | `public double floorAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band's floor at last month's exports and imports: exactly band()[0]. |
-| 2751 | 1 | `public double ceilingAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band's ceiling at last month's exports and imports: exactly band()[1]. |
-| 2754 | 4 | `public double worldAnswerAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The market adjustment from January's plan level to the raw bounded floor, including the original import offset; undefined past exhaustion. |
-| 2760 | 1 | `public double[] buyersAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | Who takes this month's exports, game units by nation (index nation - 1): exactly allocate()'s exportUnitsTo. |
-| 2763 | 1 | `public double[] sellersAt(double importUnitsMonth)` _(in WorldMarket.Curve)_ | Who sells this month's imports, game units by nation (index nation - 1): exactly allocate()'s importUnitsFrom. |
-| 2766 | 4 | `public int buyersTaking(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | How many actual buyers take exports at this volume, as buyersAt reads them. |
-| 2772 | 10 | `public Level levelAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | January's reference level and next reference buyer/supplier, with the actual buyer count; floorAt includes the native response. |
-| 2784 | 8 | `public Level costLevelAt(double importUnitsMonth)` _(in WorldMarket.Curve)_ | The landed cost every taking seller asks at this volume of imports, and the seller that joined last (what sets the ceiling); at 0, the cheapest landed seller. |
-| 2794 | 5 | `public List<Sink> nextBuyers(double exportUnitsMonth, int k)` _(in WorldMarket.Curve)_ | Currently unserved buyers in January reference order; their join volumes and world shares remain January references. |
-| 2801 | 1 | `public List<Point> points()` _(in WorldMarket.Curve)_ | The chart's grid, POINTS of them. |
-| 2808 | 15 | `public List<Point> points(int count)` _(in WorldMarket.Curve)_ | The chart's grid: count points log-spaced in the share of the world's use from POINTS_FROM_SHARE to POINTS_TO_SHARE or the sale side's capacity, whichever is less, each {share, game units a month, the month's line (ne... |
-| 2853 | 24 | `public WorldMarket(Base base, Nations nations)` | A market on a Base for a world's nations, standing at the reference city (Halifax, no berth) until it is told where. |
+| 2068 | 8 | `double[] precisePlan(double x, double[] caps)` _(in WorldMarket.SaleKernel.Plan)_ | Recompute the current-cap full request without the coarse fill's mass-repair roundoff. |
+| 2076 | 6 | `double[] potential(double h)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2082 | 1 | **type** `record Native(double[] ph, int passes, double residual, boolean converged)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2083 | 11 | `Native trial(double[] orders, double[] seed, double tolerance)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2094 | 3 | `Native nativeOrders(double[] p, double[] seed)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2097 | 11 | `Native nativeAtTolerance(double[] p, double[] seed, double tolerance, String purpose)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2108 | 1 | **type** `record Eval(double h, double quantity, double[] orders, PlanState state, double hError, int capCount)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2109 | 24 | `boolean sameNativeEquations(Eval accepted, double[] orders)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2133 | 15 | `Eval evaluate(double h, double[] seed)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2148 | 11 | `Eval advance(Eval lower, double target)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2159 | 19 | `Eval delivered(double h, double[] orders, Native n)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2178 | 1 | **type** `record Derivative(double Qprime, double minPivot, double[] du, boolean plateau)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2179 | 41 | `Derivative derivative(Eval e)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2220 | 3 | `void countCertification()` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2223 | 13 | `double spendingReplay(double[] actualOrders, double[] potentialOrders, double[] ph)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2236 | 9 | `double seedNativeResidual(double[] q, double[] ph, boolean roundTrip)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2245 | 1 | **type** `private record FullData(double[] f, double[][] jacobian, double[] q, double[] potential)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2246 | 47 | `FullData fullSystem(double x, double[] u)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2293 | 3 | **type** `private record Certificate(double[] ph, double[] q, double[] potential, double h, double residual, double r...` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2296 | 30 | `Certificate certificate(double[] ph, double x, boolean precise)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2326 | 5 | `Eval certified(Certificate c, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2331 | 3 | `double[] fullPrices(double[] u)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2334 | 30 | `Eval certify(Eval accepted, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2364 | 13 | `Eval root(Eval e, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2377 | 13 | `void audit(Eval e, double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2390 | 38 | `Eval responsive(double x)` _(in WorldMarket.SaleKernel.Plan)_ |  |
+| 2429 | 6 | `double share(int i, int j)` _(in WorldMarket.SaleKernel)_ |  |
+| 2435 | 15 | `SaleReply finish(Fill f, double[] q, double[] ph, int passes, double residual, double responseScale)` _(in WorldMarket.SaleKernel)_ |  |
+| 2450 | 5 | `SaleReply trial(Fill f, double[] q, double[] seed, double scale)` _(in WorldMarket.SaleKernel)_ |  |
+| 2455 | 5 | `boolean converged(SaleReply r)` _(in WorldMarket.SaleKernel)_ |  |
+| 2461 | 23 | `double physicalResidual(SaleReply r)` _(in WorldMarket.SaleKernel)_ | Reconstruct physical sales from the raw bilateral values, independently of Work's native residual. |
+| 2484 | 12 | `SaleReply value(Fill f, double[] target, double scale)` _(in WorldMarket.SaleKernel)_ |  |
+| 2497 | 2 | **type** `private record SaleReply(double[] tonnes, double raw, double[] buyer, int[] supplier, double[] maker, doubl...` |  |
+| 2505 | 86 | **type** `private static final class Fill` | The city's freight sides of one good at its site. |
+| 2517 | 4 | `double[] referenceTonnes(double x)` _(in WorldMarket.Fill)_ |  |
+| 2521 | 1 | `double[] saleTonnes(double x)` _(in WorldMarket.Fill)_ |  |
+| 2522 | 5 | `synchronized SaleReply response(double x)` _(in WorldMarket.Fill)_ |  |
+| 2528 | 18 | `SaleReply forecast(double x, int mutation)` _(in WorldMarket.Fill)_ | Mutation factories call the same forecast core, never a public runtime option. |
+| 2546 | 1 | `double saleRaw(double x)` _(in WorldMarket.Fill)_ |  |
+| 2547 | 1 | `synchronized int responseCount()` _(in WorldMarket.Fill)_ |  |
+| 2555 | 8 | `double[] model(double x, double m)` _(in WorldMarket.Fill)_ | A good's floor and ceiling in US$ a tonne for x tonnes a year sold and m bought: the fills, less the world's answer within the year (x - m over the world's slope). |
+| 2565 | 9 | `double[] buyers(Good g, double unitsPerTonne, int n, double exportUnits)` _(in WorldMarket.Fill)_ | Who took a month's exports, by nation (index nation - 1, n of them), game units: the one formula allocate() and Curve.buyersAt() read (WN6). |
+| 2576 | 14 | `double[] sellers(Good g, double unitsPerTonne, int n, double importUnits)` _(in WorldMarket.Fill)_ | Who sold a month's imports, by nation (index nation - 1, n of them), game units: the one formula allocate() and Curve.sellersAt() read (WN6). |
+| 2593 | 4 | **type** `record Resolved(double step, double realised, double price, int served, int passes, int firstBuyerSupplier,...` | The result of a re-solve (see resolve): the month's step and the nations' answer with the city's tonnes delivered, and the gross price at the actual plan's buyers (tonne-weighted), in US$ a tonne; realised is the all-... |
+| 2594 | 1 | `{ ... }` _(in WorldMarket.Resolved)_ |  |
+| 2595 | 1 | `public double[] phat()` _(in WorldMarket.Resolved)_ |  |
+| 2597 | 2 | **type** `record SaleEvidence(Traded traded, double[] growth, double[] supplyGrowth, double lambda, double[] tonnes, ...` |  |
+| 2599 | 6 | `SaleEvidence saleEvidence(int gi, double x)` |  |
+| 2605 | 3 | `java.util.function.DoubleUnaryOperator forecastForCheck(int gi, int mutation)` |  |
+| 2608 | 1 | `Legs legsForCheck()` |  |
+| 2609 | 1 | `double saleDemand(int gi, int nation)` |  |
+| 2610 | 6 | `static Curve saleCurveForCheck(double[] net, double[] slope, double[] cap, double unitsPerTonne)` |  |
+| 2617 | 1 | `double saleLevelForCheck(int gi, double x)` | Actual delivery plan level, with the same endpoint capacities on the bounded tail. |
+| 2619 | 1 | `double saleDemand(int gi, int nation, double x)` | Current physical demand in the native prefix, or its frozen endpoint on the tail. |
+| 2621 | 1 | `double saleCapacityForCheck(int gi, double x)` | Actual delivery capacity, distinct from the January reference shown by Curve. |
+| 2622 | 1 | `double rawSaleForCheck(int gi, double x)` |  |
+| 2623 | 1 | `int responseCount(int gi)` |  |
+| 2626 | 1 | **type** `public record Allocation(double[] exportUnitsTo, double[] importUnitsFrom)` | Who took this month's exports and who sold this month's imports, by nation (index nation - 1), in game units. |
+| 2646 | 187 | **type** `public static final class Curve` | One good's curve at the city's site, frozen when the fills were last rebuilt (WN6; docs/studies/spec-nations.md 8, the Trade screen's Partners board): everything the screen draws of "where the next tonne goes" - the e... |
+| 2655 | 2 | **type** `public record Sink(int supplier, int buyer, double netback, double freight, double buyerPrice, double slope...` _(in WorldMarket.Curve)_ | One sink of the sale side: a binding supplier whose best buyer takes the city's tonnes. |
+| 2659 | 2 | **type** `public record Seller(int nation, double mill, double landed, double freight, double slopeUnits, double capU...` _(in WorldMarket.Curve)_ | One seller of the purchase side: a maker landed at the city. |
+| 2669 | 1 | **type** `public record Level(double level, int nation, int supplier, int taking)` _(in WorldMarket.Curve)_ | The level of one side at a volume, and the nation that sets it. |
+| 2672 | 1 | **type** `public record Point(double share, double units, double net, double world)` _(in WorldMarket.Curve)_ | One point of the chart: a share of the world's use, the same in game units a month, the month's line (netAt) and the world's line with no imports (floorAt(units, 0)). |
+| 2681 | 26 | `private Curve(Good good, double sigma, double unitsPerTonne, double worldUse, int n, Fill fill, double[] mill)` _(in WorldMarket.Curve)_ |  |
+| 2708 | 1 | `public Good good()` _(in WorldMarket.Curve)_ |  |
+| 2711 | 1 | `public double sigma()` _(in WorldMarket.Curve)_ | The price scale: the band's unit is sigma times US$ a tonne. |
+| 2714 | 1 | `public double unitsPerTonne()` _(in WorldMarket.Curve)_ | Game units in a tonne. |
+| 2717 | 1 | `public double worldUseTonnesYear()` _(in WorldMarket.Curve)_ | The world's use of the good in the year solved: every nation's demand summed (the nations' own, without the city's), tonnes a year. |
+| 2720 | 1 | `public double worldUseUnitsMonth()` _(in WorldMarket.Curve)_ | The world's use of the good in game units a month. |
+| 2723 | 1 | `public double worldSlope()` _(in WorldMarket.Curve)_ | The world's answer within the year, in the model's own unit: tonnes a year (sold less bought) it takes to move the world price one US$ a tonne. |
+| 2726 | 1 | `public double worldSlopeUnits()` _(in WorldMarket.Curve)_ | The world's answer in the screen's units: game units a month (sold less bought) that move the band one unit. |
+| 2729 | 1 | `public double shareOfWorldUse(double unitsMonth)` _(in WorldMarket.Curve)_ | A volume in game units a month as a share of the world's use a year (the share points() and the records use). |
+| 2732 | 1 | `public double saleCapacityUnits()` _(in WorldMarket.Curve)_ | January's reference capacity, game units a month; actual delivery capacities respond to prices. |
+| 2735 | 1 | `public double purchaseCapacityUnits()` _(in WorldMarket.Curve)_ | What the purchase side's sellers sell together, game units a month (past it the ceiling is the scarcity bound). |
+| 2738 | 1 | `public List<Sink> sinks()` _(in WorldMarket.Curve)_ | January's reference sinks, best netback first (the reference order they join). |
+| 2741 | 1 | `public List<Seller> sellers()` _(in WorldMarket.Curve)_ | The purchase side's sellers, cheapest landed first (the order they join). |
+| 2743 | 1 | `private double tonnes(double units)` _(in WorldMarket.Curve)_ |  |
+| 2746 | 4 | `double[] band(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band, {floor, ceiling}: WorldMarket.band()'s own body (it calls this), so the two agree to the bit. |
+| 2752 | 3 | `public double netAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | January's reference line at this export volume; -infinity past its reference caps, NaN with no buyers. |
+| 2757 | 1 | `public double floorAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band's floor at last month's exports and imports: exactly band()[0]. |
+| 2760 | 1 | `public double ceilingAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The band's ceiling at last month's exports and imports: exactly band()[1]. |
+| 2763 | 4 | `public double worldAnswerAt(double exportUnitsMonth, double importUnitsMonth)` _(in WorldMarket.Curve)_ | The market adjustment from January's plan level to the raw bounded floor, including the original import offset; undefined past exhaustion. |
+| 2769 | 1 | `public double[] buyersAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | Who takes this month's exports, game units by nation (index nation - 1): exactly allocate()'s exportUnitsTo. |
+| 2772 | 1 | `public double[] sellersAt(double importUnitsMonth)` _(in WorldMarket.Curve)_ | Who sells this month's imports, game units by nation (index nation - 1): exactly allocate()'s importUnitsFrom. |
+| 2775 | 4 | `public int buyersTaking(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | How many actual buyers take exports at this volume, as buyersAt reads them. |
+| 2781 | 10 | `public Level levelAt(double exportUnitsMonth)` _(in WorldMarket.Curve)_ | January's reference level and next reference buyer/supplier, with the actual buyer count; floorAt includes the native response. |
+| 2793 | 8 | `public Level costLevelAt(double importUnitsMonth)` _(in WorldMarket.Curve)_ | The landed cost every taking seller asks at this volume of imports, and the seller that joined last (what sets the ceiling); at 0, the cheapest landed seller. |
+| 2803 | 5 | `public List<Sink> nextBuyers(double exportUnitsMonth, int k)` _(in WorldMarket.Curve)_ | Currently unserved buyers in January reference order; their join volumes and world shares remain January references. |
+| 2810 | 1 | `public List<Point> points()` _(in WorldMarket.Curve)_ | The chart's grid, POINTS of them. |
+| 2817 | 15 | `public List<Point> points(int count)` _(in WorldMarket.Curve)_ | The chart's grid: count points log-spaced in the share of the world's use from POINTS_FROM_SHARE to POINTS_TO_SHARE or the sale side's capacity, whichever is less, each {share, game units a month, the month's line (ne... |
+| 2862 | 24 | `public WorldMarket(Base base, Nations nations)` | A market on a Base for a world's nations, standing at the reference city (Halifax, no berth) until it is told where. |
 
-### where the city stands (lines 2878-2929)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2881 | 8 | `public void setSite(double lat, double lon, boolean berth)` | Puts the city at a point (an Earth city), with or without a berth: its host is the owner of the point. |
-| 2891 | 9 | `public void setStandIn(long groundSeed, boolean berth)` | Puts the city where a generated world's ground seed says (D23): a coastal nation drawn by its output, at its node, that nation its host. |
-| 2902 | 7 | `public void setBerth(boolean berth)` | Gives the city a berth, or takes it away; the legs are worked out again only if that changes it. |
-| 2911 | 1 | `public int standIn(long groundSeed)` | The nation a generated world's ground seed stands the city in (D23; see Base.standIn): the one setStandIn uses, 1-based. |
-| 2914 | 1 | `public int host()` | The nation the city stands in, 1-based. |
-| 2917 | 1 | `public boolean berth()` | Whether the city has a berth. |
-| 2926 | 3 | `int baseYearRead()` | The year growth() and level() read as the base (EP1): the trade table's year (Base.baseYear, 2019) on Historical, whose stand-in century holds the file's first year's world, so its founding ratio is what it was; on a ... |
-
-### the January solve (lines 2930-3017)
+### where the city stands (lines 2887-2938)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2942 | 56 | `public void solveYear(int year)` | Solves every good for a year, from the last year solved (or from p-hat = 1 and lambda = 1 for the first), and reads the band structures at the site. |
-| 3000 | 1 | `public int solvedYear()` | The year solved, -1 before the first. |
-| 3003 | 1 | `public double lastSolveMillis()` | The time the last solveYear took, milliseconds (the cache's answer included). |
-| 3006 | 4 | `public int passes(Good g)` | The sweeps a good's last solve took (0 for a good the market does not model or from the cache's answer's own count). |
-| 3011 | 6 | `private static long fingerprint(double[] a, double[] b)` |  |
+| 2890 | 8 | `public void setSite(double lat, double lon, boolean berth)` | Puts the city at a point (an Earth city), with or without a berth: its host is the owner of the point. |
+| 2900 | 9 | `public void setStandIn(long groundSeed, boolean berth)` | Puts the city where a generated world's ground seed says (D23): a coastal nation drawn by its output, at its node, that nation its host. |
+| 2911 | 7 | `public void setBerth(boolean berth)` | Gives the city a berth, or takes it away; the legs are worked out again only if that changes it. |
+| 2920 | 1 | `public int standIn(long groundSeed)` | The nation a generated world's ground seed stands the city in (D23; see Base.standIn): the one setStandIn uses, 1-based. |
+| 2923 | 1 | `public int host()` | The nation the city stands in, 1-based. |
+| 2926 | 1 | `public boolean berth()` | Whether the city has a berth. |
+| 2935 | 3 | `int baseYearRead()` | The year growth() and level() read as the base (EP1): the trade table's year (Base.baseYear, 2019) on Historical, whose stand-in century holds the file's first year's world, so its founding ratio is what it was; on a ... |
 
-### what a solved year implies: prices, demand, supply, and then at the site the sorted sides (lines 3018-3206)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3020 | 57 | `private void deriveSolution()` |  |
-| 3078 | 21 | `private void refill()` |  |
-| 3101 | 19 | `private double pairShare(int gi, Traded t, int k, int j)` | The supplier's share of what a buyer receives: physical tonnes for seller-valued files, the legacy composite share otherwise. |
-| 3122 | 84 | `private Fill fill(int gi, double[] p, double[] d, double[] s)` | One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). |
-
-### the hold: the city's view of the manufactures (MA2) (lines 3207-3240)
+### the January solve (lines 2939-3026)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3222 | 18 | `private void hold()` | Sets the prices the city meets each good's makers at (met): the nations' own (price), but for a HELD good, whose makers' prices the city meets moved as one (Base.hold, the anchor's root-find on the city's own legs, it... |
+| 2951 | 56 | `public void solveYear(int year)` | Solves every good for a year, from the last year solved (or from p-hat = 1 and lambda = 1 for the first), and reads the band structures at the site. |
+| 3009 | 1 | `public int solvedYear()` | The year solved, -1 before the first. |
+| 3012 | 1 | `public double lastSolveMillis()` | The time the last solveYear took, milliseconds (the cache's answer included). |
+| 3015 | 4 | `public int passes(Good g)` | The sweeps a good's last solve took (0 for a good the market does not model or from the cache's answer's own count). |
+| 3020 | 6 | `private static long fingerprint(double[] a, double[] b)` |  |
 
-### the city's month: the fills and the band (lines 3241-3290)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3248 | 5 | `double[] model(int gi, double x, double m)` | A good's floor and ceiling in US$ a tonne for x tonnes a year sold and m bought: the fills, less the world's answer within the year (x - m over the world's slope). |
-| 3264 | 6 | `public double[] band(Good g, double exportUnitsLastMonth, double importUnitsLastMonth)` | The band for a good in the game's money, thousands of world dollars a game unit: {floor, ceiling}, from last month's exports and imports in game units. |
-| 3277 | 8 | `public Allocation allocate(Good g, double exportUnits, double importUnits)` | Who took this month's exports and who sold this month's imports, from the same fills at those volumes: the tonnes a binding supplier's sink takes are its slope times what its best buyer's netback leaves over the fill'... |
-| 3286 | 4 | `private static void scale(double[] a, double sum, double total)` |  |
-
-### reads for the wiring and the screens (lines 3291-3337)
+### what a solved year implies: prices, demand, supply, and then at the site the sorted sides (lines 3027-3215)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3294 | 1 | `public boolean trades(Good g)` | Whether the market models this good and the city has a side of it. |
-| 3301 | 5 | `public Curve curve(Good g)` | A good's curve at the site (WN6): null for a good the market does not model or one with no price scale, and before a year is solved. |
-| 3308 | 1 | `public int nationCount()` | How many nations there are. |
-| 3311 | 1 | `public String iso3(int nation)` | A nation's ISO code, 1-based. |
-| 3314 | 1 | `public String name(int nation)` | A nation's name. |
-| 3317 | 1 | `public double nodeLat(int nation)` | The latitude of a nation's node. |
-| 3320 | 1 | `public double nodeLon(int nation)` | The longitude of a nation's node. |
-| 3323 | 5 | `public double millPrice(Good g, int nation)` | A nation's mill price for a good in the game's money (sigma times the model's), NaN for a nation that makes none or a good not modelled. |
-| 3330 | 7 | `public double buyerPrice(Good g, int nation)` | What the cheapest landed seller asks a nation's buyers for a good, in the game's money; NaN where none reaches. |
+| 3029 | 57 | `private void deriveSolution()` |  |
+| 3087 | 21 | `private void refill()` |  |
+| 3110 | 19 | `private double pairShare(int gi, Traded t, int k, int j)` | The supplier's share of what a buyer receives: physical tonnes for seller-valued files, the legacy composite share otherwise. |
+| 3131 | 84 | `private Fill fill(int gi, double[] p, double[] d, double[] s)` | One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). |
 
-### the save (lines 3338-3409)
+### the hold: the city's view of the manufactures (MA2) (lines 3216-3249)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3341 | 1 | `public double[] savedPrices()` | Every modelled good's mill prices over the base year's, dense, good-major (goods x nations): what the save keeps of the solve. |
-| 3344 | 1 | `public double[] savedScales()` | Every modelled good's supply scale, in the same order. |
-| 3355 | 35 | `public double[] lnTermsOfTrade()` | Each nation's terms of trade in the year solved, in logs against the base year (index nation - 1; WN4, spec-exchange-rates 3.7): the log of its export price index over its import price index. |
-| 3395 | 14 | `public boolean restore(int year, double[] prices, double[] scales)` | Restores a solved year from what the save kept, deriving everything without solving: the bands and allocations are bit for bit what the solve gave. |
+| 3231 | 18 | `private void hold()` | Sets the prices the city meets each good's makers at (met): the nations' own (price), but for a HELD good, whose makers' prices the city meets moved as one (Base.hold, the anchor's root-find on the city's own legs, it... |
 
-### FOR THE CHECK - what a harness reads that the game does not (lines 3410-3614)
+### the city's month: the fills and the band (lines 3250-3299)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3414 | 1 | `Base base()` |  |
-| 3417 | 1 | `int indexOf(Good g)` | A good's index among the modelled, -1 if none. |
-| 3420 | 1 | `double[] phat(int gi)` | A good's mill prices over the base year's, as solved. |
-| 3422 | 1 | `double lambda(int gi)` |  |
-| 3424 | 1 | `double[] gHat()` |  |
-| 3427 | 1 | `double levelTarget(int gi)` | The mean mill price's target for a good this year. |
-| 3430 | 1 | `double[] supply(int gi)` | A good's makers' supply this year, tonnes a year, a copy: what they sell at the solved price, a root's as the solve has it. |
-| 3433 | 1 | `double charge(Good g)` | The charge this year's copper carries into a good (Base.charge): 0 for a good that carries none. |
-| 3436 | 1 | `double ownLevelTarget(int gi)` | The level of the price path a good's own part follows this year (the manufactures index's for a made good with an own part): the target of its solve. |
-| 3439 | 1 | `double anchorTarget(int gi)` | The level a root's reference band is anchored to this year: its path's level over the level the literals stand on. |
-| 3442 | 1 | `int muv()` | The manufactures index's good (machinery) among the modelled, -1 if it is not modelled. |
-| 3445 | 1 | `double demand(int gi, int nation)` | A nation's use of a good this year (1-based), tonnes a year. |
-| 3448 | 4 | `double worldUse(int gi)` | The world's use of a good this year, tonnes a year. |
-| 3454 | 5 | `double[] extremes(int gi)` | A good's city-side figures: {first netback, cheapest landed cost, the world's slope}, US$ a tonne and tonnes a year per US$ a tonne. |
-| 3461 | 6 | `double[][] sellers(int gi, double x)` | Served buyers: {nation (1-based), actual tonnes a year, January netback, January reference level, January binding supplier}; best reference netback first. |
-| 3469 | 7 | `double[][] sellSide(int gi)` | January's reference sinks, best netback first: {buyer nation (1-based), slope, netback, binding supplier nation, reference capacity tonnes a year}. |
-| 3478 | 7 | `double[][] buySide(int gi)` | A good's makers at the site by landed cost, cheapest first: {nation (1-based), slope, landed cost US$ a tonne, cap tonnes a year}. |
-| 3487 | 5 | `double[] capacities(int gi)` | January's reference sale capacity and the sellers' purchase capacity: {tonnes a year, tonnes a year}. |
-| 3494 | 5 | `static void forgetSolves()` | Forgets the solved years every market shares, so the next solve is a fresh one (a harness proves a solve repeats itself, not that the cache does). |
-| 3501 | 5 | `void holdChain(boolean on)` | For the check: whether the city's view holds the HELD goods (MA2), so a harness can read the market as before it beside the hold; true unless told. |
-| 3508 | 1 | `double siteRead(int gi)` | A good's band at the city's site with nothing traded over its literals', as the hold reads it, in the city's view (a held good as held). |
-| 3511 | 1 | `double chainRead(int gi)` | What the chain makes of a made good's band at the city's site this year, its inputs read in the city's view (Base.chainRead, its own part on the year's level). |
-| 3514 | 4 | `double heldMove(int gi)` | A good's move in the city's view this year, in logs: 0 for a good not held, NaN where its chain could not be read. |
-| 3519 | 4 | `private double[] view()` |  |
-| 3525 | 7 | `double servedPrice(int gi, double x)` | The landed price at the buyers the fill at x tonnes a year serves, before the sale, weighted by the tonnes; the best buyer's where it sells nothing. |
-| 3534 | 6 | `double joinsAt(int gi, int nation)` | January's reference sales volume at which a buyer nation (1-based) joins, or NaN if it never does. |
-| 3547 | 67 | `Resolved resolve(int gi, double x)` | The check's re-solve of the month's step: the fill at x tonnes a year sold, then the nations' solve again with the tonnes the fill delivers taken out of their buyers' demand (their spending on the nations' goods P-hat... |
+| 3257 | 5 | `double[] model(int gi, double x, double m)` | A good's floor and ceiling in US$ a tonne for x tonnes a year sold and m bought: the fills, less the world's answer within the year (x - m over the world's slope). |
+| 3273 | 6 | `public double[] band(Good g, double exportUnitsLastMonth, double importUnitsLastMonth)` | The band for a good in the game's money, thousands of world dollars a game unit: {floor, ceiling}, from last month's exports and imports in game units. |
+| 3286 | 8 | `public Allocation allocate(Good g, double exportUnits, double importUnits)` | Who took this month's exports and who sold this month's imports, from the same fills at those volumes: the tonnes a binding supplier's sink takes are its slope times what its best buyer's netback leaves over the fill'... |
+| 3295 | 4 | `private static void scale(double[] a, double sum, double total)` |  |
 
-### SORTING - indices by a key, stable, no boxing (lines 3615-3650)
+### reads for the wiring and the screens (lines 3300-3346)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3620 | 3 | `static void sortBy(int[] idx, int len, double[] key, boolean descending)` | Sorts idx[0..len) by key[idx], descending or ascending; equal keys keep the order they were given in. |
-| 3624 | 22 | `private static void mergeSort(int[] a, int[] tmp, int lo, int hi, double[] key, boolean desc)` |  |
-| 3647 | 3 | `private static boolean before(double[] key, int x, int y, boolean desc)` |  |
+| 3303 | 1 | `public boolean trades(Good g)` | Whether the market models this good and the city has a side of it. |
+| 3310 | 5 | `public Curve curve(Good g)` | A good's curve at the site (WN6): null for a good the market does not model or one with no price scale, and before a year is solved. |
+| 3317 | 1 | `public int nationCount()` | How many nations there are. |
+| 3320 | 1 | `public String iso3(int nation)` | A nation's ISO code, 1-based. |
+| 3323 | 1 | `public String name(int nation)` | A nation's name. |
+| 3326 | 1 | `public double nodeLat(int nation)` | The latitude of a nation's node. |
+| 3329 | 1 | `public double nodeLon(int nation)` | The longitude of a nation's node. |
+| 3332 | 5 | `public double millPrice(Good g, int nation)` | A nation's mill price for a good in the game's money (sigma times the model's), NaN for a nation that makes none or a good not modelled. |
+| 3339 | 7 | `public double buyerPrice(Good g, int nation)` | What the cheapest landed seller asks a nation's buyers for a good, in the game's money; NaN where none reaches. |
+
+### the save (lines 3347-3418)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3350 | 1 | `public double[] savedPrices()` | Every modelled good's mill prices over the base year's, dense, good-major (goods x nations): what the save keeps of the solve. |
+| 3353 | 1 | `public double[] savedScales()` | Every modelled good's supply scale, in the same order. |
+| 3364 | 35 | `public double[] lnTermsOfTrade()` | Each nation's terms of trade in the year solved, in logs against the base year (index nation - 1; WN4, spec-exchange-rates 3.7): the log of its export price index over its import price index. |
+| 3404 | 14 | `public boolean restore(int year, double[] prices, double[] scales)` | Restores a solved year from what the save kept, deriving everything without solving: the bands and allocations are bit for bit what the solve gave. |
+
+### FOR THE CHECK - what a harness reads that the game does not (lines 3419-3623)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3423 | 1 | `Base base()` |  |
+| 3426 | 1 | `int indexOf(Good g)` | A good's index among the modelled, -1 if none. |
+| 3429 | 1 | `double[] phat(int gi)` | A good's mill prices over the base year's, as solved. |
+| 3431 | 1 | `double lambda(int gi)` |  |
+| 3433 | 1 | `double[] gHat()` |  |
+| 3436 | 1 | `double levelTarget(int gi)` | The mean mill price's target for a good this year. |
+| 3439 | 1 | `double[] supply(int gi)` | A good's makers' supply this year, tonnes a year, a copy: what they sell at the solved price, a root's as the solve has it. |
+| 3442 | 1 | `double charge(Good g)` | The charge this year's copper carries into a good (Base.charge): 0 for a good that carries none. |
+| 3445 | 1 | `double ownLevelTarget(int gi)` | The level of the price path a good's own part follows this year (the manufactures index's for a made good with an own part): the target of its solve. |
+| 3448 | 1 | `double anchorTarget(int gi)` | The level a root's reference band is anchored to this year: its path's level over the level the literals stand on. |
+| 3451 | 1 | `int muv()` | The manufactures index's good (machinery) among the modelled, -1 if it is not modelled. |
+| 3454 | 1 | `double demand(int gi, int nation)` | A nation's use of a good this year (1-based), tonnes a year. |
+| 3457 | 4 | `double worldUse(int gi)` | The world's use of a good this year, tonnes a year. |
+| 3463 | 5 | `double[] extremes(int gi)` | A good's city-side figures: {first netback, cheapest landed cost, the world's slope}, US$ a tonne and tonnes a year per US$ a tonne. |
+| 3470 | 6 | `double[][] sellers(int gi, double x)` | Served buyers: {nation (1-based), actual tonnes a year, January netback, January reference level, January binding supplier}; best reference netback first. |
+| 3478 | 7 | `double[][] sellSide(int gi)` | January's reference sinks, best netback first: {buyer nation (1-based), slope, netback, binding supplier nation, reference capacity tonnes a year}. |
+| 3487 | 7 | `double[][] buySide(int gi)` | A good's makers at the site by landed cost, cheapest first: {nation (1-based), slope, landed cost US$ a tonne, cap tonnes a year}. |
+| 3496 | 5 | `double[] capacities(int gi)` | January's reference sale capacity and the sellers' purchase capacity: {tonnes a year, tonnes a year}. |
+| 3503 | 5 | `static void forgetSolves()` | Forgets the solved years every market shares, so the next solve is a fresh one (a harness proves a solve repeats itself, not that the cache does). |
+| 3510 | 5 | `void holdChain(boolean on)` | For the check: whether the city's view holds the HELD goods (MA2), so a harness can read the market as before it beside the hold; true unless told. |
+| 3517 | 1 | `double siteRead(int gi)` | A good's band at the city's site with nothing traded over its literals', as the hold reads it, in the city's view (a held good as held). |
+| 3520 | 1 | `double chainRead(int gi)` | What the chain makes of a made good's band at the city's site this year, its inputs read in the city's view (Base.chainRead, its own part on the year's level). |
+| 3523 | 4 | `double heldMove(int gi)` | A good's move in the city's view this year, in logs: 0 for a good not held, NaN where its chain could not be read. |
+| 3528 | 4 | `private double[] view()` |  |
+| 3534 | 7 | `double servedPrice(int gi, double x)` | The landed price at the buyers the fill at x tonnes a year serves, before the sale, weighted by the tonnes; the best buyer's where it sells nothing. |
+| 3543 | 6 | `double joinsAt(int gi, int nation)` | January's reference sales volume at which a buyer nation (1-based) joins, or NaN if it never does. |
+| 3556 | 67 | `Resolved resolve(int gi, double x)` | The check's re-solve of the month's step: the fill at x tonnes a year sold, then the nations' solve again with the tonnes the fill delivers taken out of their buyers' demand (their spending on the nations' goods P-hat... |
+
+### SORTING - indices by a key, stable, no boxing (lines 3624-3659)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3629 | 3 | `static void sortBy(int[] idx, int len, double[] key, boolean descending)` | Sorts idx[0..len) by key[idx], descending or ascending; equal keys keep the order they were given in. |
+| 3633 | 22 | `private static void mergeSort(int[] a, int[] tmp, int lo, int hi, double[] key, boolean desc)` |  |
+| 3656 | 3 | `private static boolean before(double[] key, int x, int y, boolean desc)` |  |
 
