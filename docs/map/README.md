@@ -4,7 +4,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 829 files, 891,540 lines, 41,316 methods, 9,116 constants. `GameVersion.VERSION` is "0.9.314", `SAVE_FORMAT` 68.
+**The tree:** 829 files, 891,551 lines, 41,316 methods, 9,116 constants. `GameVersion.VERSION` is "0.9.315", `SAVE_FORMAT` 68.
 
 ## model (335 files)
 
@@ -196,7 +196,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LandmassView.java](LandmassView.md) | 683 | 50 | What the screens and the investors' words say of the city's landmasses: pure functions of the model's figures, so that the words are written in one... | 19 |
 | [Landmasses.java](Landmasses.md) | 1,268 | 101 | The city's ground counted by landmass, and which landmasses the city's buildings may stand on: its books by landmass (each landmass's owned dry gro... | 40 |
 | [LargeExposures.java](LargeExposures.md) | 395 | 28 | The commercial bank's borrowers and connected groups, and the large-exposure limit held against them (LE1): who in an industry owes the bank what, ... | 4 |
-| [LaunchNote.java](LaunchNote.md) | 74 | 6 | The launch note: what a player is told each time the game starts, while it is a free demo (LN1), and where Send feedback posts what they write. | 5 |
+| [LaunchNote.java](LaunchNote.md) | 77 | 6 | The launch note: what a player is told each time the game starts, while it is a free demo (LN1), and where Send feedback posts what they write. | 5 |
 | [LicenceFees.java](LicenceFees.md) | 609 | 50 | The patent rent on discoveries imported by a city founded the 1900 way. | 28 |
 | [LoanPackage.java](LoanPackage.md) | 886 | 67 | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their princip... | 15 |
 | [LongTermBond.java](LongTermBond.md) | 208 | 21 | A bond: a fixed coupon every month on the whole face, and the face at the end - at 2, 5, 10, 20, 30 or 50 years, sold in lines that reopen (CD2). | 36 |
@@ -690,7 +690,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LandlordPortCheck.java](LandlordPortCheck.md) | 827 | 33 | The landlord port, held to FR3's brief (docs/queue/FR3.md): the city builds and keeps the sea terminals and Freight's Ports division works them. | 1 |
 | [LandmassCheck.java](LandmassCheck.md) | 3,516 | 102 | The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the Earth's data at every plot, ... | 9 |
 | [LargeExposureCheck.java](LargeExposureCheck.md) | 751 | 25 | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. | 0 |
-| [LaunchNoteCheck.java](LaunchNoteCheck.md) | 603 | 28 | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. | 0 |
+| [LaunchNoteCheck.java](LaunchNoteCheck.md) | 611 | 28 | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. | 0 |
 | [LicenceFeesCheck.java](LicenceFeesCheck.md) | 550 | 15 | Licence fees leave a running firm's money and enter this month's current account. | 4 |
 | [LongPlaytest.java](LongPlaytest.md) | 11,251 | 247 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
 | [LuxuryRetailCheck.java](LuxuryRetailCheck.md) | 323 | 11 | What a luxury shop's post sells: its payroll over its margin at BEA's mark (LX1, 2026-11-17). | 0 |

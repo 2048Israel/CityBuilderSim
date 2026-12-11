@@ -1,9 +1,9 @@
-# gate of Merge batch/LN1: the launch note (Jerus, 2026-12-10, from the desk chat: "a note that pops up when you luanch the demo"; his correction: "no tutorial and that saves will transfer"): every launch, one OK, five points: the whole game free until March 2027, saves carry over if they buy it, no tutorial yet, December-March saves may not load in a newer version and bugs may show, feedback welcome; and a Send feedback button (the note, the menu, in a city) posting the text, an optional contact, the version and the OS to beyond-compounding.com/api/feedback off the FX thread (Jerus 18:28: "comments inside get sent to me directly", "Build it"). One static final switch, the address a static final, never blocks a harness or bench. Versioned, a review (the window's start), no 80. Players see it; at the top., 0.9.314
+# gate of Merge batch/LN2: the launch note's dates (Jerus, 2026-12-11, from the desk chat: Early Access in late January 2027, then the demo capped at 1950; "LN1 still hasnt been uploaded to steam so we can still switch that"): paragraph 1 "free until the paid release in late January 2027. After that, the free demo stops at 1950...", paragraph 2 "Until then, a new version may not load your old saves..."; no Steam or itch build may carry 0.9.314's March wording, 0.9.315
 # date: 2026-12-11
 # earth-2.bin: named
 # nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
-# suite: 305 harnesses run in 2063s: 291 passed, 14 failed
-# cost: on box: month 26.42 yardsticks (main 25.41, +4.0%), 161.7 ms (main 180.5, -10.4%), at 4404729 people, 25 sectors, 7299 home-market rows; 305 harnesses, 31.5 s a harness (main 31.2, +1.0%), 9615 s summed, 2063 s wall
+# suite: 305 harnesses run in 2058s: 291 passed, 14 failed
+# cost: on box: month 27.92 yardsticks (main 26.42, +5.7%), 162.1 ms (main 161.7, +0.2%), at 4404729 people, 25 sectors, 7299 home-market rows; 305 harnesses, 31.0 s a harness (main 31.5, -1.5%), 9468 s summed, 2058 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
