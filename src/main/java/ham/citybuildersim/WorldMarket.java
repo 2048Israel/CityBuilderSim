@@ -2136,7 +2136,7 @@ public final class WorldMarket {
                 for(;;){
                     double error=upper.quantity-x;
                     if(Math.abs(error)/x<=SALE_ROOT_TOL){Eval certified=root(upper,x);if(certified!=null)return certified;}
-                    if(Math.abs(error)/x<=SALE_FORECAST_TOL){Eval certified=certify(upper,x);if(certified!=null)return certified;}
+                    if(Math.abs(error)/x<=RESOLVE_TOL){Eval certified=certify(upper,x);if(certified!=null)return certified;}
                     Derivative d=derivative(upper);double span=upper.h-lower.h,midpoint=lower.h+span*.5;
                     double next=d.plateau?midpoint:upper.h-error/d.Qprime;
                     if(!(next>lower.h&&next<upper.h))next=lower.h+span*(x-lower.quantity)/(upper.quantity-lower.quantity);
@@ -2144,7 +2144,7 @@ public final class WorldMarket {
                     Eval mid=advance(lower,next);
                     need(mid.quantity>=lower.quantity-SALE_MASS_TOL*x&&mid.quantity<=upper.quantity+SALE_MASS_TOL*x,"Q monotonic diagnostic failed within scalar bracket; STOP");
                     if(Math.abs(mid.quantity-x)/x<=SALE_ROOT_TOL){Eval certified=root(mid,x);if(certified!=null)return certified;}
-                    if(Math.abs(mid.quantity-x)/x<=SALE_FORECAST_TOL){Eval certified=certify(mid,x);if(certified!=null)return certified;}
+                    if(Math.abs(mid.quantity-x)/x<=RESOLVE_TOL){Eval certified=certify(mid,x);if(certified!=null)return certified;}
                     if(mid.quantity<x)lower=mid;else upper=mid;
                 }
             }
