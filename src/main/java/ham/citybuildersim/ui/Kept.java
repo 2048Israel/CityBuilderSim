@@ -1216,43 +1216,48 @@ public final class Kept {
          * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
          */
         private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops) {
-            Set<Node> branches = Collections.newSetFromMap(new IdentityHashMap<>());
-            words(n, origin, lo, hi, words, tops, branches);
-        }
-
-        private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops,
-                                  Set<Node> branches) {
-            if (!n.isVisible() || n instanceof ScrollPane) return;
-            if (!wordsBranch(n, branches)) return;
-            javafx.geometry.Bounds b = n.getLayoutBounds();
-            double top = origin + b.getMinY();
-            if (top > hi || origin + b.getMaxY() < lo) return;
-            String w = n instanceof javafx.scene.control.Labeled l ? l.getText()
-                    : n instanceof javafx.scene.text.Text t && !(n.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
-            if (w != null && !w.isBlank() && top >= lo) {
-                words.add(w);
-                tops.add(top);
-            }
-            if (n instanceof javafx.scene.Parent p) {
-                for (Node c : p.getChildrenUnmodifiable()) {
-                    if (wordsBranch(c, branches)) words(c, origin + c.localToParent(0, 0).getY(), lo, hi, words, tops, branches);
-                }
-            }
-        }
-
-        /** Find word branches on demand; remember positive parents only for this traversal. */
-        private static boolean wordsBranch(Node n, Set<Node> branches) {
-            if (n instanceof javafx.scene.control.Labeled || n instanceof javafx.scene.text.Text || n instanceof ScrollPane
-                    || branches.contains(n)) return true;
-            if (n instanceof javafx.scene.Parent p) {
-                for (Node c : p.getChildrenUnmodifiable()) {
-                    if (wordsBranch(c, branches)) {
-                        branches.add(n);
-                        return true;
+            List<Node> nodes = new ArrayList<>();
+            List<Integer> parents = new ArrayList<>();
+            wordsBranch(n, -1, nodes, parents);
+            double[] origins = new double[nodes.size()];
+            boolean[] attached = new boolean[nodes.size()];
+            for (int i = 0; i < nodes.size(); i++) {
+                Node at = nodes.get(i);
+                int parent = parents.get(i);
+                if (!at.isVisible() || parent >= 0 && (!attached[parent] || at.getParent() != nodes.get(parent))) continue;
+                origins[i] = parent < 0 ? origin : origins[parent] + at.localToParent(0, 0).getY();
+                // A Region's layout bounds are its height, even when a clipped child lies outside it.
+                if (at instanceof javafx.scene.layout.Region r && (origins[i] > hi || origins[i] + r.getHeight() < lo)) continue;
+                attached[i] = true;
+                String w = at instanceof javafx.scene.control.Labeled l ? l.getText()
+                        : at instanceof javafx.scene.text.Text t && !(at.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
+                if (w != null && !w.isBlank()) {
+                    javafx.geometry.Bounds b = at.getLayoutBounds();
+                    double top = origins[i] + b.getMinY();
+                    if (!(top > hi || origins[i] + b.getMaxY() < lo) && top >= lo) {
+                        words.add(w);
+                        tops.add(top);
                     }
                 }
             }
-            return false;
+        }
+
+        /** Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. */
+        private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents) {
+            if (!n.isVisible() || n instanceof ScrollPane) return;
+            boolean word = n instanceof javafx.scene.control.Labeled
+                    || n instanceof javafx.scene.text.Text && !(n.getParent() instanceof javafx.scene.control.Labeled);
+            if (!word && !(n instanceof javafx.scene.Parent)) return;
+            int index = nodes.size();
+            nodes.add(n);
+            parents.add(parent);
+            if (n instanceof javafx.scene.Parent p) {
+                for (Node c : p.getChildrenUnmodifiable()) wordsBranch(c, index, nodes, parents);
+            }
+            if (!word && nodes.size() == index + 1) {
+                nodes.remove(index);
+                parents.remove(index);
+            }
         }
 
         /**
