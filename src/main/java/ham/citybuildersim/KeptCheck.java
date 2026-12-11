@@ -2829,7 +2829,7 @@ public class KeptCheck {
                     Map<String, javafx.scene.Node> was = bench.servicesParts();
                     List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
                     month(g);
-                    bench.drawKept(services);
+                    realDraw(bench, bench::showServices);
                     bench.passes();
                     int h = 0, s = 0;
                     List<String> made = new ArrayList<>();

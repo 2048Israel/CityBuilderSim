@@ -2315,6 +2315,10 @@ Helper 119 verified the intended native mutation witness: the clipped-word premi
 
 I restored only Mutant Kept, then applied the reviewed Region-guarded collector, exact SHA `b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`. Its separate call returned actual batch 0, unchanged source and a complete archive (`target/KAN1-targeted-Guard-evidence`). Captured process generations, the exact run marker and immediate Java children were absent at 18:22; this remains qualified closure, not unobserved native exit codes. Helper 120 is reviewing actual native case execution. All three runs have closed against the unchanged baseline, ending the source freeze; independent Services fixture work can proceed while that immutable log review finishes. Neither a full Household pass nor a hard timing result is claimed.
 
+## Services now requests the production hold
+
+I applied the reviewed one-line `ux20ServicesPage` monthly-call repair after all three comparison runs closed: `realDraw(bench, bench::showServices)`. KeptCheck SHA is now `b8c9d625086e43425bf900a5e33b6b5faf40294134c469c95092dc45d3d5d524`. The independent word oracle, 1.5 px law, exact month call, parts/fold assertions and fresh-page comparison remain unchanged. This is KAN1's Services draw seam, separate from the expensive paper-fixture preparation SSP1 may change. Full default native KeptCheck will determine both this armed fixture's result and the guarded collector's Household result; neither is presumed green.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
