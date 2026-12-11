@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.314 — LN1, the launch note and Send feedback — 2026-12-11, ready, see docs/queue/LN1-notes.md
+The game opens on a note while it is a free demo, closed with one OK: the
+demo is the whole game, free until March 2027; saves carry over to the full
+game; there is no tutorial yet; between December and March a new version may
+not load old saves and bugs may show; feedback is greatly appreciated
+(`LaunchNote.SHOWN`, one switch; a bench's or harness's window never shows
+it). Send feedback, on the note and at the main menu's top right (a city open
+too), opens a box that posts what the player types, an optional contact, the
+version and the Windows version to beyond-compounding.com/api/feedback, on a
+thread of its own with a 10 s timeout; a failed send keeps the words. The
+exe's runtime gains jdk.crypto.ec for the https handshake. LaunchNoteCheck.
+Cost at the gate: on box: month 26.42 yardsticks (main 25.41, +4.0%), 161.7 ms (main 180.5, -10.4%), at 4404729 people, 25 sectors, 7299 home-market rows; 305 harnesses, 31.5 s a harness (main 31.2, +1.0%), 9615 s summed, 2063 s wall. rise: 0 yardsticks - how: the model is untouched (no file the month runs is in the diff); the dry run's path equals main's 0.9.313 gate to the digit (4,404,729 people, 7,299 home-market rows at month 2405); the month's ms fell 9.9% (162.7 against 180.5) while the yardstick ran 21% faster (5.60 ms against 7.10), so the +14.3% in yardsticks is the yardstick's spread under the pool's load, not the month.
+
 ### 0.9.313 — R3b-R, The labs' stake reserved from the Exchange's buyback — 2026-12-11, ready, see docs/queue/R3b-R-notes.md
 The Exchange leaves Business Services' committed lab stake beside its
 operating cushion before buying back shares. The reserve comes from labs

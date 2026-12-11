@@ -5,10 +5,14 @@ import ham.citybuildersim.Game;
 import ham.citybuildersim.InputLog;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
+
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * The window's input kept for the replay's ghost (TR1, 2026-10-31): while "Record this city" is on, the mouse and the keys
@@ -43,6 +47,8 @@ final class InputRecorder {
     private long openedNanos;
     /** The last move or drag kept, so the filters do not build the events the writer would drop (InputLog.MOVE_EVERY_MS). */
     private long lastMoveMs = Long.MIN_VALUE;
+    /** The keys pressed while Send feedback's box was on show, held back with their releases: what a player writes to the developer, an e-mail address too, is not the replay's (LN1). */
+    private final Set<KeyCode> unlogged = EnumSet.noneOf(KeyCode.class);
 
     // The markers as last logged: a new value is logged, the same is not.
     private double markedW = Double.NaN, markedH = Double.NaN;
@@ -124,6 +130,11 @@ final class InputRecorder {
 
     private void key(KeyEvent e, boolean down) {
         if (writer == null) return;
+        if (down && FeedbackScreen.unlogged(ui.currentScreen)) {
+            unlogged.add(e.getCode());
+            return;
+        }
+        if (!down && unlogged.remove(e.getCode())) return;
         String text = e.getText();
         writer.add(InputLog.Event.key(ms(), down, InputLog.keyCode(e.getCode().getName()),
                 mods(e.isShiftDown(), e.isControlDown(), e.isAltDown(), e.isMetaDown()), text == null || text.isEmpty() ? null : text));

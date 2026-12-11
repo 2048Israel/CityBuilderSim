@@ -58,3 +58,67 @@ game.
 - **The model is untouched:** no 80. A review at mends, because the change is
   UI-wide. Versioned.
 - It starts after LN1 has shipped, since it edits LN1's note text.
+
+## Widened into the first hour (Jerus, 2026-12-11, from the desk chat: "Yes, send it")
+
+**Why.** A release-plan session went through Jerus's 0.9.312 screenshots of a
+new player's first five minutes:
+
+- founding takes a name and a globe pick before the button works;
+- the opening policies are a wall of text before the city appears;
+- month 1 sits paused on an empty plan, the advice box saying "nothing to
+  suggest". It says the same at month 325 with four warnings up;
+- at 30 minutes the player cannot tell whether they are doing well.
+
+Players are on the demo now, and the videos and the store push come next.
+Jerus agreed to widen TOUR1 rather than ship the tour alone. Everything above
+stands: the five stops, the clock paused, Skip in one click, re-openable,
+stable ids with a harness that goes red, and LN1's "no tutorial yet" line
+updated. Added:
+
+0. **First, before any advice text is written:** answer "is a typical first
+   half hour a decline?" from the 80-run ensemble's CSVs. His screenshot city
+   had 1,272 people in 1927, GDP -50.3%, 11.6% unemployed and 4 warnings.
+   Report the medians for the default start at about 30 minutes of play
+   (population, GDP change, unemployment, warnings) to the desk chat as info
+   mail, copied to the orchestrator.
+   - If it is typical, the first half hour reads as decline. That is a balance
+     question no tutorial fixes: say so plainly, and do not paper over it in
+     the advice's wording.
+   - Either way, the advice text is honest about it.
+1. **Quick start.** "Found a city" opens with a random spot already chosen and
+   its name filled in, so "Found the city" works in one click. Every choice
+   stays available.
+2. **Opening policies on a first city.** One button, "Use the defaults (change
+   later in Policy > Promises)", one click past the form. Nothing is hidden,
+   and later cities work as today. The builder decides what counts as a first
+   city (for example, no saved cities).
+3. **The advice box always names a next step.** Where it would say "nothing to
+   suggest", it shows a fixed short sequence matching the tour's stops: press
+   play, what to build first, the first bond, the policies. Under a warning it
+   shows the action the game already knows for that warning.
+   - Never invented advice: wrong advice is worse than an empty box.
+   - The tour and the box draw on one source of wording.
+4. **Plainer labels for the first hour.** Start from "rate in ~37 mo",
+   "nobody spare", "Rollover: same structure" and "hoarding", and find the
+   rest.
+
+Not this batch's: the store page's 0.8.60 screenshots (Jerus's Steamworks
+click) and the manual.
+
+**How it is checked, added to the above:**
+- each of 1-4 has a harness section;
+- the quick start founds a city in one click on a fresh profile (scratch,
+  never slots 1-9);
+- the defaults button leaves the policies exactly as the form's defaults
+  would;
+- the advice box never shows "nothing to suggest" on a founded city;
+- every advice line under a warning is the game's own action for it (by
+  name);
+- the relabelled strings are found through their ids, with no harness
+  matching the old words left red.
+
+Pictures of the first five minutes, before and after, go on the laptop at
+1536x864. A review is owed, because the change is UI-wide and the founding
+path changes. Versioned, no 80 unless the model moves. It starts after LN1
+ships.

@@ -1,4 +1,4 @@
-# CityBuilderSim.java - 55 lines · 2 methods · 0 constants · interface
+# CityBuilderSim.java - 58 lines · 2 methods · 0 constants · interface
 
 `ham/citybuildersim/CityBuilderSim.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -11,13 +11,13 @@
 > launcher class that merely calls launch() sidesteps that check, which is the
 > only reason the packaged jar runs at all. See claude/packaging-and-distribution.md.
 
-**Uses:** [GameLog](GameLog.md) (2), [GameFiles](GameFiles.md) (1), [UserInterface](UserInterface.md) (1)
+**Uses:** [GameLog](GameLog.md) (2), [GameFiles](GameFiles.md) (1), [Feedback](Feedback.md) (1), [UserInterface](UserInterface.md) (1)
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 33 | **type** `public class CityBuilderSim` | The way in. |
-| 25 | 17 | `public static void main(String[] args)` |  |
-| 51 | 4 | `private static void installCrashHandler()` | Catches what nothing else did. |
+| 23 | 36 | **type** `public class CityBuilderSim` | The way in. |
+| 25 | 20 | `public static void main(String[] args)` |  |
+| 54 | 4 | `private static void installCrashHandler()` | Catches what nothing else did. |
 

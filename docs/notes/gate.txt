@@ -1,9 +1,9 @@
-# gate of Merge batch/R3b-R: the labs' stake reserved from the Exchange's buyback: `Exchange.Companies.reserved(c)`, what a company holds for finds not yet made (Game's from the labs on site and standing, as PrizeCheck 20 reckons the stake), kept out of the buyback's spare beside `cushion(c)` (R3b's call 4); PrizeCheck 20's third law then asserts the reserve, with a fixture where Business Services qualifies, its active-lab and no-buyback laws kept; the trace probably unmoved, to be shown, 0.9.313
+# gate of Merge batch/LN1: the launch note (Jerus, 2026-12-10, from the desk chat: "a note that pops up when you luanch the demo"; his correction: "no tutorial and that saves will transfer"): every launch, one OK, five points: the whole game free until March 2027, saves carry over if they buy it, no tutorial yet, December-March saves may not load in a newer version and bugs may show, feedback welcome; and a Send feedback button (the note, the menu, in a city) posting the text, an optional contact, the version and the OS to beyond-compounding.com/api/feedback off the FX thread (Jerus 18:28: "comments inside get sent to me directly", "Build it"). One static final switch, the address a static final, never blocks a harness or bench. Versioned, a review (the window's start), no 80. Players see it; at the top., 0.9.314
 # date: 2026-12-11
 # earth-2.bin: named
 # nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
-# suite: 307 harnesses run in 2446s: 292 passed, 15 failed
-# cost: on box: month 25.41 yardsticks (main 24.36, +4.3%), 180.5 ms (main 147.2, +22.6%), at 4404729 people, 25 sectors, 7299 home-market rows; 304 harnesses, 31.2 s a harness (main 31.7, -1.5%), 9488 s summed, 2446 s wall
+# suite: 305 harnesses run in 2063s: 291 passed, 14 failed
+# cost: on box: month 26.42 yardsticks (main 25.41, +4.0%), 161.7 ms (main 180.5, -10.4%), at 4404729 people, 25 sectors, 7299 home-market rows; 305 harnesses, 31.5 s a harness (main 31.2, +1.0%), 9615 s summed, 2063 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -41,10 +41,6 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-KeptCheck | exit 2
-KeptCheck | Policy's Taxes › Profit page: a policyRow was found on the page of this city, to put the pointer on FAIL
-KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | 2 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
@@ -62,6 +58,10 @@ ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
+KeptCheck | exit 2
+KeptCheck | Policy's Taxes › Profit page: a policyRow was found on the page of this city, to put the pointer on FAIL
+KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
+KeptCheck | 2 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
 CopperRefiningCheck | 1 FAILED

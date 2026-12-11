@@ -59,8 +59,10 @@ rem  The module list is not guesswork - jdeps was run against this exact jar
 rem  and reported these. jdk.unsupported matters more than it looks: gson
 rem  reaches for sun.misc.Unsafe, and that module is not part of the default
 rem  java.se set. jdk.localedata is added on top so the money and number
-rem  formatting behaves on machines that are not set to English.
-set "MODULES=java.base,java.desktop,java.scripting,java.sql,jdk.jfr,jdk.unsupported,jdk.localedata"
+rem  formatting behaves on machines that are not set to English. jdk.crypto.ec
+rem  is Send feedback's (LN1): on Java 21 the elliptic curves an https
+rem  handshake needs are there, and without it the site refuses the handshake.
+set "MODULES=java.base,java.desktop,java.scripting,java.sql,jdk.jfr,jdk.unsupported,jdk.localedata,jdk.crypto.ec"
 
 echo.
 echo  ===  Building %APPNAME% %APPVER%  ===

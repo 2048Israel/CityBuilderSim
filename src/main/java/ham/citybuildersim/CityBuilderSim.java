@@ -37,6 +37,9 @@ public class CityBuilderSim {
 
         installCrashHandler();
 
+        // A player's game, the one JVM whose Send feedback may leave the machine: no harness, bench or probe runs this main (LN1).
+        Feedback.playersGame();
+
         Application.launch(UserInterface.class, args);
     }
 

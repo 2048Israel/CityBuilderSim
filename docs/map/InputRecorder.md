@@ -1,4 +1,4 @@
-# InputRecorder.java - 246 lines · 16 methods · 1 constants · interface
+# InputRecorder.java - 257 lines · 16 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/InputRecorder.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
@@ -18,67 +18,68 @@
 > Kept in the recording's folder beside the months, per sitting, and closed (flushed) before Quit's System.exit and when the
 > window closes, so a sitting's end is on disk.
 
-**Uses:** [InputLog](InputLog.md) (22), [Game](Game.md) (4), [UserInterface](UserInterface.md) (2), [CityMap](CityMap.md) (2)
+**Uses:** [InputLog](InputLog.md) (22), [Game](Game.md) (4), [UserInterface](UserInterface.md) (2), [CityMap](CityMap.md) (2), [FeedbackScreen](FeedbackScreen.md) (1)
 
-**Used by (1):** [UserInterface](UserInterface.md)
+**Used by (2):** [LaunchNoteBench](LaunchNoteBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 146 | · the markers |
+| 157 | · the markers |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 33 | `InputRecorder.MARKER_EPSILON` | `1e-6` | The smallest change of a width, a height or a map's centre that is worth a marker: below it the polled value is the same view. |
+| 37 | `InputRecorder.MARKER_EPSILON` | `1e-6` | The smallest change of a width, a height or a map's centre that is worth a marker: below it the polled value is the same view. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 35 | `private final UserInterface ui` |  |
-| 36 | `private Scene installedScene` |  |
-| 37 | `private boolean sceneWasOwned` |  |
-| 38 | `private InputLog.Writer writer` |  |
-| 40 | `private Game openFor` | The game and the recording the open writer is of: another city, or another id, closes it and opens the next. |
-| 41 | `private String openId` |  |
-| 43 | `private long openedNanos` | When the log was opened (System.nanoTime()): every event's ms is the time since. |
-| 45 | `private long lastMoveMs` | The last move or drag kept, so the filters do not build the events the writer would drop (InputLog.MOVE_EVERY_MS). |
-| 48 | `private double markedW` | The markers as last logged: a new value is logged, the same is not. |
-| 49 | `private String markedScreen` |  |
-| 50 | `private double[] markedView` |  |
-| 51 | `private CityMap.Standing markedCard` |  |
-| 52 | `private int markedSpeed` |  |
-| 53 | `private int markedRunning` |  |
-| 54 | `private int markedMonth` |  |
-| 56 | `private final AnimationTimer poll` |  |
+| 39 | `private final UserInterface ui` |  |
+| 40 | `private Scene installedScene` |  |
+| 41 | `private boolean sceneWasOwned` |  |
+| 42 | `private InputLog.Writer writer` |  |
+| 44 | `private Game openFor` | The game and the recording the open writer is of: another city, or another id, closes it and opens the next. |
+| 45 | `private String openId` |  |
+| 47 | `private long openedNanos` | When the log was opened (System.nanoTime()): every event's ms is the time since. |
+| 49 | `private long lastMoveMs` | The last move or drag kept, so the filters do not build the events the writer would drop (InputLog.MOVE_EVERY_MS). |
+| 51 | `private final Set<KeyCode> unlogged` | The keys pressed while Send feedback's box was on show, held back with their releases: what a player writes to the developer, an e-mail address too, is not the replay's (LN1). |
+| 54 | `private double markedW` | The markers as last logged: a new value is logged, the same is not. |
+| 55 | `private String markedScreen` |  |
+| 56 | `private double[] markedView` |  |
+| 57 | `private CityMap.Standing markedCard` |  |
+| 58 | `private int markedSpeed` |  |
+| 59 | `private int markedRunning` |  |
+| 60 | `private int markedMonth` |  |
+| 62 | `private final AnimationTimer poll` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 217 | **type** `final class InputRecorder` | The window's input kept for the replay's ghost (TR1, 2026-10-31): while "Record this city" is on, the mouse and the keys of the sitting - and the markers beside them: the window's size, the screen open, the expanded m... |
-| 71 | 3 | `InputRecorder(UserInterface ui)` |  |
-| 76 | 23 | `void install(Scene scene)` | Listens to the scene's mouse and keys, and starts the markers' timer. |
-| 101 | 7 | `void close()` | Flushes and closes the sitting's log, if one is open: before Quit's System.exit, and when the window closes. |
-| 110 | 1 | `boolean isOpen()` | Whether the log is being written now. |
-| 112 | 3 | `private long ms()` |  |
-| 116 | 8 | `private void move(MouseEvent e, boolean dragging)` |  |
-| 125 | 6 | `private void key(KeyEvent e, boolean down)` |  |
-| 133 | 8 | `private static int button(MouseButton b)` | The log's button numbers: 1 primary, 2 middle, 3 secondary, 0 none. |
-| 142 | 3 | `private static int mods(boolean shift, boolean ctrl, boolean alt, boolean meta)` |  |
+| 34 | 224 | **type** `final class InputRecorder` | The window's input kept for the replay's ghost (TR1, 2026-10-31): while "Record this city" is on, the mouse and the keys of the sitting - and the markers beside them: the window's size, the screen open, the expanded m... |
+| 77 | 3 | `InputRecorder(UserInterface ui)` |  |
+| 82 | 23 | `void install(Scene scene)` | Listens to the scene's mouse and keys, and starts the markers' timer. |
+| 107 | 7 | `void close()` | Flushes and closes the sitting's log, if one is open: before Quit's System.exit, and when the window closes. |
+| 116 | 1 | `boolean isOpen()` | Whether the log is being written now. |
+| 118 | 3 | `private long ms()` |  |
+| 122 | 8 | `private void move(MouseEvent e, boolean dragging)` |  |
+| 131 | 11 | `private void key(KeyEvent e, boolean down)` |  |
+| 144 | 8 | `private static int button(MouseButton b)` | The log's button numbers: 1 primary, 2 middle, 3 secondary, 0 none. |
+| 153 | 3 | `private static int mods(boolean shift, boolean ctrl, boolean alt, boolean meta)` |  |
 
-### the markers (lines 146-246)
+### the markers (lines 157-257)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 149 | 4 | `private boolean active()` | Whether the city on screen is being recorded and no replay is on. |
-| 155 | 47 | `private void tick()` | One frame: the log opened, kept or closed for the city on screen, and the markers that changed since the last frame. |
-| 203 | 4 | `private void markView(double[] view)` |  |
-| 212 | 4 | `private void markGround()` | The plain ground's view as it stands, logged before a press or a release when it is not the one logged last, to the last digit (REV-UX5 1): what a click opens is under its point in the view the click was made in, and ... |
-| 218 | 15 | `private void open(Game g)` | Opens a log for the city's recording: the markers forgotten, so the new log starts with the window, the screen, the view, the clock and the month. |
-| 234 | 3 | `private static boolean differs(double a, double b)` |  |
-| 239 | 7 | `private static boolean viewMoved(double[] now, double[] was)` | Whether the map's view {globe, a, b, scale, roll, plain} is another than the last one logged. |
+| 160 | 4 | `private boolean active()` | Whether the city on screen is being recorded and no replay is on. |
+| 166 | 47 | `private void tick()` | One frame: the log opened, kept or closed for the city on screen, and the markers that changed since the last frame. |
+| 214 | 4 | `private void markView(double[] view)` |  |
+| 223 | 4 | `private void markGround()` | The plain ground's view as it stands, logged before a press or a release when it is not the one logged last, to the last digit (REV-UX5 1): what a click opens is under its point in the view the click was made in, and ... |
+| 229 | 15 | `private void open(Game g)` | Opens a log for the city's recording: the markers forgotten, so the new log starts with the window, the screen, the view, the clock and the month. |
+| 245 | 3 | `private static boolean differs(double a, double b)` |  |
+| 250 | 7 | `private static boolean viewMoved(double[] now, double[] was)` | Whether the map's view {globe, a, b, scale, roll, plain} is another than the last one logged. |
 
