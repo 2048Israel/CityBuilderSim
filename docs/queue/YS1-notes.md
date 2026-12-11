@@ -66,9 +66,33 @@ harnesses, which is a gate's load):
 4. `docs/contract.md`'s rule says both; `cost-selftest.sh` and
    `ship-selftest.sh` gain the cases.
 
+## The spread left
+
+The second edition, the class shipped, on 0.9.316 (3,315,885 people, 473
+rows), eleven LongPlaytests on the box under four loads, each green:
+
+| load | month ms | yardstick ms | yardsticks |
+|---|---|---|---|
+| five at once (1-5) | 107.7 to 109.6 | 6.33 to 6.44 | 16.79 to 17.11 |
+| a gate's load (2) | 108.4, 109.3 | 6.34, 6.40 | 17.08, 17.08 |
+| three at once (3) | 98.5 to 100.0 | 5.94, 5.95 | 16.59 to 16.83 |
+| alone | 93.3 | 5.61 | 16.64 |
+
+The yardsticks spread 3.1% (16.59 to 17.11), a standard deviation of 1.06%
+a reading, where the ms alone spread 17.5%: the load the yardstick is there
+to cancel moved the month 17% and the figure 3%. The first edition spread
+14.3% over five readings of one model at gates; its own probe here, 10% at
+one load and 19% across them. Their mean is main's row in the ledger (104.8
+ms, 16.91 yardsticks, yardstick 2).
+
 ## Calls taken
 
-- ★ **The margin stays 5%.** MARGIN-TEXT
+- ★ **The margin stays 5%** (`CBS_COST_MARGIN`'s default in `tools/cost.sh`,
+  still a dial), from the spread left: one reading's deviation is 1.06%, so two
+  readings of one model differ by about 1.5%, and 5% is more than three of
+  those and 1.6 times the widest gap of the eleven. Noise stops a changed model
+  about once in two thousand gates, if the readings are normal; 3% would stop
+  one in forty, and a wider margin would let a real 5% rise through.
 - ★ **The diff passes an untouched model, the claim is optional.** `model:
   untouched` under `## cost` is allowed and checked; it adds nothing the diff
   has not proved, so a batch without it is not stopped for leaving it out.
@@ -88,7 +112,38 @@ harnesses, which is a gate's load):
 
 ## Checks
 
-CHECKS-TEXT
+- `tools/cost-selftest.sh`: 44 of 44, the YS1 cases among them: a noisy
+  reading on an unchanged model passes and is marked `noise`, the next batch
+  is judged past it; the same reading on a changed model stops, the file named
+  (Game, a sector, LongPlaytest, a root view, a shown name under `sectors/`,
+  `buildings.json`, `pom.xml`); a real rise stops; `model: untouched` over a
+  changed model stops; a claim with no list of changes stops; a second
+  edition's first row is recorded, not judged, and the next judged only
+  against it; and on the tree it runs in, no class a month runs calls the four
+  shown ones.
+- `tools/ship-selftest.sh`: 252 of 252 on the laptop, its three new cases
+  through a real merge: a changed model at +6% stops naming the file, an
+  untouched one passes as noise, and the claim over a changed model stops.
+  The first run found `cost.sh` adding its row on exit 5, which the undone
+  merge left as an uncommitted change: a row now goes in only on 0.
+- **LN2's kept run would pass.** Its checks (`cbs-gate-LN2-pGQeNwtx`, 27.92
+  yardsticks against main's 26.42, +5.7%) through the new `cost.sh` with its
+  own list of changes: exit 0, "over the margin, the model untouched (nothing
+  the month runs is changed): noise, no baseline". `main`'s `cost.sh` on the
+  same files: exit 5. The same reading with `HomeMarket.java` added to the
+  list: exit 5, the file named. LN1's stopped dry run (`LwKzH4Pd`, 29.04
+  against 25.41, +14.3%) passes the same way.
+- The gate-load run above (17.08) against main's new row, `Game.java` in its
+  list: +1.0%, exit 0, judged.
+- LongPlaytest green in all eleven box runs; `./batch-check.sh --fast`:
+  green (compiled, the maps regenerated, Stale 0 firm findings).
+- YS1's own gate is not a full one (124 harnesses, not ALL), so `cost.sh`
+  does not run at it; the first full gate after it is judged against main's
+  row in yardstick 2.
+- **One in, one out:** `git diff --numstat origin/main` over `ship.sh`,
+  `tools/` and `docs/contract.md`: +94 -40. The scripts and the rule
+  +42 -28; the self-tests +52 -12, the cases the brief orders and the
+  editions' two, new cases with no older ones they replace.
 
 ## For the manual
 
