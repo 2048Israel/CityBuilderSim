@@ -1510,6 +1510,27 @@ relative to B. Original pixel/foot laws can fail under the new semantics;
 all outcomes are retained, and this diagnostic is not a gate verdict.
 No result is claimed while it runs.
 
+### C72 completion recovered after a network interruption
+
+The API resumes after the 05:38 network interruption. The Windows boot is
+still 01:30, and C72's controller, driver and model are absent when checked.
+The full log finishes at 05:36:56, with 13 failed assertions and Stale's
+zero firm findings and 258 soft. This source control still uses the original
+pixel and foot laws, so that count alone is not a candidate verdict.
+
+The controller has no final exit file; its process journal ends after
+capturing the model, with only the two compiler terminal receipts present.
+No missing native exit or seal is invented. Root preserves the checks, run
+and controller files in `target/KAN1-main-C72-observed-result`; log SHA-256
+`0cf1ea7b3fd1daf9e0d02d8946d1becfd2f1e8fa3a83c0f8cd4b9cf1b339b2ad`.
+Helper 80 receives a read-only recovery and Household comparison request.
+No new JVM starts while that evidence is being reconciled.
+
+The optional helper 77 metadata patch is reviewed but remains uncompiled,
+unrun and unapplied to the production tree. Its proposed reads follow both
+final raw image captures; they describe later retained-node state, rather
+than proving the earlier raster cause. No result or fix follows from that
+proposal alone. Main is fetched again and remains at 3003617b8.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
