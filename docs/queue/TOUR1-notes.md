@@ -75,3 +75,21 @@ can do about them, and never calls a stall growth.
   17.6 px over). It is "Start as it stands" by another name. ★ Enter presses
   it only while nothing is staged; with a dial staged Enter starts the city
   with it, as before, so staged dials are never dropped silently.
+- ★ **The policies step** is done by a decision of `FirstHour.POLICY_KINDS`
+  (tax, promise: what Policy itself writes), not by any decision: slice 2
+  found a real borrowing logs a `borrowing` decision, which skipped the step.
+- ★ **The names are the brief's:** the offer is "Tutorial" or "Skip", a stop's
+  buttons "Next" and "Skip tour", the menu's "Tutorial"; the launch note's
+  line says "A short tutorial is offered when you found a city, and Tutorial
+  in the menu opens it again."
+- ★ **The relabels** (from a survey of the chrome a new player meets first;
+  each old string's readers moved to ids): the inflation tile's "rate in ~37
+  mo"; the out-of-work tile's and the needs bar's "nobody spare" / "none
+  spare" / "healthy slack" / "slack"; the rollover's "same structure" (the
+  console's tail, the Finances chips and hub, `Rollover`'s words, one wording);
+  the console's "the book: N pieces" and "at face"; the GDP tile's "growth
+  from m24"; the alert chip's "trust", "capital", "busts", "owed"; the
+  government wealth bands' "thin" and "hoarding". Left as they were: "idle"
+  (the needs bar's 12-character figure), "exp 2.0%" (AlertsCheck reads its
+  words, and its long form is plain), the "BBB" chip, "· 14 mo" on the
+  Building chip and "· tight" (a constant every ring shares).
