@@ -5355,6 +5355,18 @@ public class Game {
                 SectorBooks.SectorMonth m = sectorBooks.get(Equity.COMPANIES[company]);
                 return Math.max(0, m.interest()) + Math.max(0, m.repaid()) + Math.max(0, m.bondsRepaid());
             }
+            @Override public double reserved(int company) {
+                if (!Sectors.BUSINESS_SERVICES.equals(Equity.COMPANIES[company])) return 0;
+                double reserve = 0;
+                double[] wages = populationManager.getWagesPerType().clone();
+                for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
+                    long labs = labsStanding(f) + labsOnSite(f);
+                    if (labs == 0) continue;
+                    double stake = research.labStake(f, month + 1, wages);
+                    if (Double.isFinite(stake) && stake > 0) reserve += labs * stake;
+                }
+                return reserve;
+            }
             // ...and its money, at face, and what it earns a year (EM1): the closed
             // month's sheet, whose till, dollars abroad and bonds a share's fair value
             // counts past the cushion, and whose deposit interest and bond coupons - off
@@ -5373,6 +5385,9 @@ public class Game {
             // (Bank.buysBackOwnShares(), issuesOwnShares()); it was "flush" here - twice
             // the minimum, nothing owed a regulator, a record neither bad nor new.
         };
+
+    /** The company's investment reserve, as read by the Exchange before a buyback (R3b-R). */
+    public double getCompanyReserved(int company) { return exchangeCompanies.reserved(company); }
 
     /**
      * Re-reads the bank off the city it is banking.

@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.313 — R3b-R, The labs' stake reserved from the Exchange's buyback — 2026-12-11, ready, see docs/queue/R3b-R-notes.md
+The Exchange leaves Business Services' committed lab stake beside its
+operating cushion before buying back shares. The reserve comes from labs
+on site and standing, and is also excluded from spare money in share fair
+value. Each fill rechecks current cash, cushion and stake, protecting even
+an earlier bid after new commitments or spending. Fair-value explanations
+name the retained stake. PrizeCheck keeps its active-lab and no-buyback laws.
+Native issues and retained profits cause qualified buyers and actual buybacks
+from extra cash. Its old cushion red is retired, with its exit and tally.
+Fully funded loan-package orders take the whole offer of their kind.
+Versioned: the existing share valuation shows the revised spare money.
+The 80-city ensemble passes M1/F1 against 0.9.307 (24/26 active criteria).
+Cost at the gate: on box: month 25.41 yardsticks (main 24.36, +4.3%), 180.5 ms (main 147.2, +22.6%), at 4404729 people, 25 sectors, 7299 home-market rows; 304 harnesses, 31.2 s a harness (main 31.7, -1.5%), 9488 s summed, 2446 s wall.
+
 ### ME2 — The manual's edition — 2026-12-11, ready, see docs/queue/ME2-notes.md
 The manual was published in place from Version 22 (`1794279014-df0c`) as Version 23 (`1796956099-dfc2`), checked against build 0.9.310: 113 post-ME1 manual-note sections plus WG1-M audited, superseded texts dropped, wages, families and homes, health, lending, utilities and the current interface updated.
 Claude rebuilt and compared the publish payload byte for byte: 1,225,371 bytes, SHA256 `decf8b15628e095c41f43eb5e82bf4b8730d63280808d92cb42293782792962d`.
