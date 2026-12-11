@@ -119,15 +119,22 @@ package-private, read from no property or file; no harness, bench or probe
 runs that main). Anywhere else a post to any host but this machine's is
 refused before a connection is opened, so a harness that forgot its server
 and pressed Send reaches nothing. LaunchNoteCheck asserts the mark is no
-other file's, that this run is unmarked, and that with the override cleared
-a send, by hand and through the box, is refused with no connection made.
+other file's and that no source runs `CityBuilderSim.main` in-process, that
+this run is unmarked, and that a send aimed off this machine, by hand and
+through the box, is refused with no connection made. Both proofs aim at
+`http://feedback.invalid/api/feedback` (RFC 2606, never resolves), not the
+live address (REV-LN1 r2): the rule reads only the host, so it refuses that
+as it refuses the live one, and a broken rule fails there on DNS.
 Beside that, LaunchNoteCheck, the one harness that presses Send, points the
 post at its own loopback servers (`Feedback.sendTo`, package-private), and
 asserts every post of its run went to this machine and that the servers had
 each one made to them (`Feedback.posted` against their receipts). My picture
 driver pointed the post at a closed loopback port. The one request to the
-site this batch made is the HEAD to the homepage above, by hand. The machine
-rule was not shown red by mutation: that run would post to the site.
+site this batch made is the HEAD to the homepage above, by hand. Red by
+mutation (the rule off, `if (false && ...)`), on the laptop: both proofs and
+"every post this run made went to this machine" ([http://feedback.invalid/...]),
+and the run's log shows the posts it tried: 127.0.0.1 and `feedback.invalid`
+(UnknownHostException), nothing else.
 
 ## The checks
 
@@ -213,6 +220,14 @@ pieces, was the cut's red: 6, the trickling site heard ("Sent - thank you").
 After the mends, `./batch-check.sh` LaunchNoteCheck ReplayCheck MapHooksCheck
 NewGameCheck TimingCheck (the box was dry-running R3b-R, so the laptop): suite
 OK, 6 harnesses (KeptTimingCheck with TimingCheck); `--fast` exit 0.
+
+REV-LN1 r2: SHIP once its finding 1 was mended. (1, P2) Both proofs of the
+machine rule cleared the override and so aimed at the live address, passing
+only because the rule refused: a regression would have sent every run's
+words to the site. Now aimed at `feedback.invalid`, and the rule shown red by
+mutation (above). (2, P3) The marker scan also catches `CityBuilderSim.main(`
+and `CityBuilderSim::main`, an in-process launch by a harness. LaunchNoteCheck
+on the box after: all OK, 134 assertions; `--fast` exit 0.
 
 ## Pictures
 
