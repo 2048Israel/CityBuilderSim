@@ -2111,6 +2111,22 @@ Generated date-only maps and two known empty-entry trailing spaces are
 normalized; only semantic Kept maps accompany the candidate commit. The
 full native check remains required before this candidate can be accepted.
 
+Helper 99 prepares the matching photo clone at exact 3f050 plus only the
+original private output-directory diagnostic line. Root reviews its complete
+92→99 script diff: five launch bodies are byte-identical, and the existing
+source-diff guard broadens from Java to all src/tools/batch/pom inputs.
+All controller hashes and source-manifest hash are checked. The original
+KeptCheck file, photo methods, property route and entire KeptBench are
+byte-identical to the prior route. No classes are read or compiled during
+preparation, no pictures are taken, and the output does not yet exist.
+
+Prepared bundle: helper `target/KAN1-on-demand-pictures99`; index copied to
+`target/KAN1-on-demand-pictures99-evidence/evidence-index.tsv`, SHA-256
+`adc37c356dc3f390716b6b3b62592b25b3f5e097fc3022ef22dc05ab14843215`.
+The same separate guarded compiler and one native picture JVM remain
+conditional on whole check closure, an acceptable candidate, and fresh
+memory. A failing candidate leaves this optional bundle unused. No claim
+improves the original BEFORE provenance or adds missing month assertions.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
