@@ -28,7 +28,7 @@ The world outside each city uses reported production where the sources cover the
 
 This requires save format 69 (oldest loadable 69): old saved world prices cannot be restored against different production and seller prices. Earlier builds keep their world-1 asset and can still open their own older cities; new builds use the separate world-2 asset. The local launcher and packaged game both fetch/carry the verified new file.
 
-Trade > Partners describes what the next unit nets. The final monthly response and its screen wording are still under the price-step mend recorded below; no within-month global routing or average-sale-price design is adopted.
+Trade > Partners distinguishes the violet January reference and its route markers from the dashed monthly quote and actual buyer allocation. Buyers' physical use responds to the changed prices, rather than being frozen at a January quota; price and allocation share the same completed sale plan. The native-valued range and larger-city tail are documented below. The final source harness and production timing verdict remain owed at this checkpoint; no within-month global routing or average-sale-price design is adopted.
 
 ## Production and seller prices (implementation)
 
