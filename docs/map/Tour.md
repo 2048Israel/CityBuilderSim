@@ -1,4 +1,4 @@
-# Tour.java - 579 lines · 41 methods · 8 constants · interface
+# Tour.java - 581 lines · 41 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/Tour.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 > stop has opened a page, the screen on show when it began is drawn again (the way Continue goes back). The offer's Skip, that has
 > opened nothing, leaves the screen alone. Nothing here is saved.
 
-**Uses:** [FirstHour](FirstHour.md) (14), [Palette](Palette.md) (13), [UserInterface](UserInterface.md) (3)
+**Uses:** [FirstHour](FirstHour.md) (15), [Palette](Palette.md) (13), [UserInterface](UserInterface.md) (3)
 
 **Used by (2):** [FirstHourBench](FirstHourBench.md), [UserInterface](UserInterface.md)
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 525 | **type** `final class Tour` | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11): a layer above everything the window draws - the header, the rail, the console, the toasts - that shades the window, cuts a hole at one control, rings it ... |
+| 55 | 527 | **type** `final class Tour` | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11): a layer above everything the window draws - the header, the rail, the console, the toasts - that shades the window, cuts a hole at one control, rings it ... |
 | 82 | 1 | **type** `private enum Mode` |  |
 | 117 | 1 | `Tour(UserInterface ui)` |  |
 
@@ -149,15 +149,15 @@
 | 494 | 4 | `private void follow()` | A pulse's look: the card is placed again when the window or the control moved since it was. |
 | 500 | 10 | `private double[] keyNow()` | The window's size and the control's box as they stand (NaN for no control), what place() was made for. |
 
-### finding the control, and bringing it into view (lines 511-579)
+### finding the control, and bringing it into view (lines 511-581)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 514 | 4 | `private Node current()` | The control the stop names, where the window shows it: the one held while it is still on show, else the first on show with the id. |
-| 520 | 7 | `private Node find(String id)` | The first node under the window's own layers (not this one) with this id that is on show, or null. |
-| 528 | 4 | `private static void walk(Node n, Consumer<Node> each)` |  |
-| 534 | 5 | `static boolean shown(Node n)` | Whether a node is on show: in the scene, every ancestor visible, and some of it inside every scroller it stands in. |
-| 541 | 13 | `static Bounds visibleBounds(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 559 | 15 | `private static boolean scrollInto(Node n)` | Every scroller the control stands in scrolled so it stands whole in its viewport, centred where it can be; the ones it already stands whole in are left where they are. |
-| 575 | 4 | `private boolean inCard(Object target)` |  |
+| 514 | 6 | `private Node current()` | The control the stop names, where the window shows it: the one held while it is still on show, else the first on show with the id, else with its fallback's. |
+| 522 | 7 | `private Node find(String id)` | The first node under the window's own layers (not this one) with this id that is on show, or null. |
+| 530 | 4 | `private static void walk(Node n, Consumer<Node> each)` |  |
+| 536 | 5 | `static boolean shown(Node n)` | Whether a node is on show: in the scene, every ancestor visible, and some of it inside every scroller it stands in. |
+| 543 | 13 | `static Bounds visibleBounds(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 561 | 15 | `private static boolean scrollInto(Node n)` | Every scroller the control stands in scrolled so it stands whole in its viewport, centred where it can be; the ones it already stands whole in are left where they are. |
+| 577 | 4 | `private boolean inCard(Object target)` |  |
 

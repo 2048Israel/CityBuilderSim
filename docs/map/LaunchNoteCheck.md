@@ -30,7 +30,7 @@
 > 
 > WHY THIS EXISTS. LN1 (Jerus, 2026-12-10): a note at every launch, and feedback that reaches him.
 
-**Uses:** [Feedback](Feedback.md) (48), [LaunchNote](LaunchNote.md) (34), [LaunchNoteBench](LaunchNoteBench.md) (18), [GameVersion](GameVersion.md) (4), [FirstHour](FirstHour.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [Founding](Founding.md) (1)
+**Uses:** [Feedback](Feedback.md) (48), [LaunchNote](LaunchNote.md) (34), [LaunchNoteBench](LaunchNoteBench.md) (18), [GameVersion](GameVersion.md) (4), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [FirstHour](FirstHour.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
