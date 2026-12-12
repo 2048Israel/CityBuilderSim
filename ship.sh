@@ -397,15 +397,17 @@ show_unnamed() {   # WG2: keep every line even when the screen shows twelve
 }
 heads() { sed 's/ |.*//' "$1" | sort -u | tr '\n' ' ' | sed 's/ *$//'; }   # the harness of each red line of a file
 shortlines() { awk '{ printf "%s%s", sep, substr($0, 1, 150); sep = "; " }' "$1"; }   # the lines of a file in one, each cut at 150
-GAME=$(printf '%s\n' "$CHANGED" | grep '^src/main/java/.*\.java$' | grep -v -E '/tools/|/(LongPlaytest|[^/]*Check)\.java$' | grep .)
-FULL=0; [ -z "$GAME" ] && ! printf '%s\n' "$CHANGED" | grep -q -E '^pom\.xml$|^src/main/resources/|^batch-check\.sh$' || FULL=1
-[ "$PICKED" != ALL ] || FULL=1
-SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE=""; TAKEN=""
-[ "$#" = 0 ] || SELECTION="manual $*"
+# PKR1 (Jerus, 2026-12-11): the whole suite only for a merge that touches the simulation, as tools/pick.sh's scope line says, or picks ALL.
+SIM=$(sed -n 's/^scope  *simulation - \(.*\): the whole suite at the gate$/\1/p' "$T/pick.txt")
+ALLWHY=$(sed -n 's/^pick  *ALL [0-9]* harnesses - \(.*\) ([0-9]* files\{0,1\} changed since .*/\1/p' "$T/pick.txt")
+FULL=0; [ -z "$SIM" ] && [ "$PICKED" != ALL ] || FULL=1
+if [ -n "$SIM" ]; then WHOLE="the simulation: $SIM"; else WHOLE="ALL: ${ALLWHY:-the pick}"; fi
+SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE="the whole suite - $WHOLE; "; TAKEN=""
+[ "$#" = 0 ] || { SELECTION="manual $*"; SCOPE=""; }
 if [ "$DOCSONLY" = 1 ]; then SELECTION=docs
 elif [ "$FULL" = 0 ]; then
     SELECTION="pick $PICKED"
-    SCOPE="no game code: $(printf '%s\n' "$PICKED" | awk '$0 != "NONE" {print NF} $0 == "NONE" {print 0}') harnesses; "
+    SCOPE="leaves the simulation alone, its pick: $(printf '%s\n' "$PICKED" | awk '$0 != "NONE" {print NF} $0 == "NONE" {print 0}') harnesses; "
 fi
 SELECTION="$SELECTION version=$V"
 # Changed scripts with a companion self-test run once, as part of the retained evidence.
@@ -497,11 +499,12 @@ else
         grep -q 'no earth-2.bin here' "$T/suite.out" && EARTH="not named: the Earth harnesses' full-file sections did not run"
         SUMMARY=$(grep 'harness.* run in ' "$T/suite.txt" | tail -1)
         if [ "$FULL" = 1 ] && [ "$#" = 0 ]; then   # SSP1: the game's speed and the suite's cost (docs/contract.md 1)
-            COST=$(sh tools/cost.sh target/checks "$V" "$ID" docs/notes/cost.tsv "$T/ship-on-branch"); CRC=$?
+            printf '%s\n' "$CHANGED" > "$T/changed"
+            COST=$(sh tools/cost.sh target/checks "$V" "$ID" docs/notes/cost.tsv "$T/ship-on-branch" "$T/changed"); CRC=$?
             say "cost: $COST"
             case $CRC in   # REV-SSP1: any exit but 0 stops the gate
                 0) ;;
-                5) die "the month's cost is over main's past the margin and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
+                5) die "the month's cost is over main's past the margin, the batch changes the model (the line names a file) and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
                 *) die "the gate's cost is not recorded (tools/cost.sh exit $CRC): a gate without its figures does not publish" ;;
             esac
             [ ! -f docs/notes/cost.tsv ] || git add -- docs/notes/cost.tsv
@@ -515,6 +518,7 @@ else
             echo "# gate of $MSG"
             echo "# date: $(date +%Y-%m-%d)"
             echo "# earth-2.bin: $EARTH"
+            echo "# selection: ${SCOPE%; }"
             NIGHTLY=$HOME/.cbs-nightly.txt   # tools/nightly.sh's last verdict (GT1)
             [ ! -f "$NIGHTLY" ] || echo "# nightly: $(head -n 1 "$NIGHTLY" | tr -d '\r')"
             echo "# suite: ${SUMMARY:-none}"

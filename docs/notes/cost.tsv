@@ -1,4 +1,5 @@
-date	version	batch	machine	month_ms	yardsticks	people	sectors	home_market_rows	harnesses	summed_s	wall_s
+date	version	batch	machine	month_ms	yardsticks	people	sectors	home_market_rows	harnesses	summed_s	wall_s	yardstick	note
+2026-12-11	0.9.316	main	box	104.8	16.91	3315885	25	473	305	9770	2516	2
 2026-12-10	0.9.310	main	box	136.3	24.98	3854192	25	1582	304	9784	-
 2026-12-10	0.9.312	SSP1	box	147.2	24.36	3854192	25	1582	304	9633	2599
 2026-12-11	0.9.313	R3b-R	box	180.5	25.41	4404729	25	7299	304	9488	2446

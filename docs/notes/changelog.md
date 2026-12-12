@@ -18,6 +18,40 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### PKR1 — a batch that leaves the simulation alone runs its pick, not the whole suite — 2026-12-12, ready, see docs/queue/PKR1-notes.md
+A batch that leaves the simulation alone (screens, sound, text, scripts, packaging) now runs its picked harnesses, the maps, Stale
+and the changed scripts' self-tests at its dry run and its gate, where any game class, resource or pom.xml line ran the whole suite
+(Jerus, 12-11 22:10: "Yes, send it"). One that touches it (the month, money, saves, sectors, buildings.json, a ui/ class the long
+playtest reads) keeps the whole suite, and in doubt it does. tools/pick.sh says which on a new "scope" line, the one place the rule
+is written; the merge's Gate: line and a full gate's gate.txt say what ran and why. Registering a harness in AllChecks picks the
+added harness, not ALL, and a pom.xml diff that only adds a dependency or <file> lines picks PackagingCheck, CreditsCheck and the
+dependency's users. Step 0: the 6 NEW reds in such batches since 11-20 were all held by their pick; SND1 would have run 32
+harnesses, NewGameCheck among them. The nightly is unchanged (rule 3 dropped on his word, 23:37); before an upload to Steam or
+itch the whole suite has passed on that build. Untagged; a self-test case for every rule.
+
+### YS1 — the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
+The gate's check that the game grows no slower stopped two batches of text at random: its yardstick, the
+fixed piece of work the month is measured in, spread 14% over five readings of one unchanged model. Its
+second edition, a third each of memory read at random, powers and logarithms, and calls to objects, timed
+before every month of the window, spread 3.1% over eleven runs on the box under four loads where the month
+in milliseconds moved 17.5%; the margin stays 5%. A batch whose diff changes nothing a month runs now
+passes a reading over the margin, its row marked as noise and never a baseline, and its ship file may say
+"model: untouched", which the diff must bear out. A real rise on a changed model still stops. The ledger
+judges each edition of the yardstick against its own rows, main's measured in the second at 0.9.316 (16.91
+yardsticks a month). Nothing a player sees changes.
+
+### 0.9.318 — FRZ1, the old monthly report leaves the console — 2026-12-11, ready, see docs/queue/FRZ1-notes.md
+Jerus froze 0.9.317 twice from NetBeans on a console nobody read, and asked
+of the monthly CITY FINANCIAL REPORT "why is that even therer?". The old text
+report from before JavaFX now prints only with Settings' "Monthly reports" on
+(off by default; it printed every month regardless): Game.printStartOfMonth
+and printEndOfTurn return unless it is, and the materials and
+finished-construction lines (BuildingManager, BuildingsStacks) are gone. No
+model figure changes, no saved field. PlaytestFixCheck reads the report with
+the switch on and proves a month prints none of it with it off. Narrowed and
+shipped on Jerus's word (12-11 23:01) without the whole suite; the console
+half of the log on its own thread and the menu click moved to FRZ2.
+
 ### SND1-F — NewGameCheck names ui/Sound's window-kept fields — 2026-12-11, ready, see docs/queue/SND1-F-notes.md
 NewGameCheck names ui/Sound's window-kept fields (SND1's one red, passed on Jerus's word in 0.9.317). The check is green again. Its three lines in docs/notes/gate.txt stay until the next full gate, FRZ1's, rewrites that record with NewGameCheck green; only ship.sh writes the gate's record.
 
