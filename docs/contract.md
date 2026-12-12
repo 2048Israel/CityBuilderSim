@@ -31,22 +31,30 @@ own words, and it is the requirement.
   the project as `claude/<title>.md`, in prose (what was found, what was
   decided), only for a batch that changes how the game plays or leaves calls
   for Jerus. The README's counts are not the record; the changelog is.
-- **A batch that is decided is queued the same turn** (2026-10-11), by whoever
-  takes the decision; one only in a note, a todo line or a chat is not queued.
-  A shipped batch's row is deleted in its merge; what it left undone goes under
-  Pending, and only Jerus's review moves a row out of there, save one the
-  orchestrator settles (section 6). A batch's name is never reused (childcare
-  is CC1, because C1 became the build card's).
-- **The follow-up filter** (2026-12-09: "yes filter"; "yes small into one
-  batch. see what that does"). A batch, a review, a nightly or a check queues
-  a follow-up (a ship file's `## queued` row too) only if a player would see
-  it, a check or the gate is red without it (a known-reds row names it), or
-  Jerus asked for it; anything else stays a line in its notes or ship file.
-  Small sibling rows are one combined batch, its brief `docs/queue/<ID>.md`
-  listing each member's row and brief; a follow-up that passes, in an open
-  combined row's area, joins that brief as a member (a branch may edit it),
-  never a row, and its known red names the combined id. The rows taken off:
-  `docs/queue/filtered-2026-12-09.md`.
+- **A batch Jerus decides is queued the same turn** (2026-10-11), by whoever
+  takes his decision down; one only in a note, a todo line or a chat is not
+  queued. Nothing else is queued (the rule below). A shipped batch's row is
+  deleted in its merge; only Jerus's review moves a row out of Pending, save
+  one the orchestrator settles (section 6). A batch's name is never reused
+  (childcare is CC1, because C1 became the build card's).
+- **No batch adds rows** (2026-12-11, Jerus: "if i were to let claude run for
+  2 years, in 2 years the queue would be 500, with more and more endless work
+  heading no where"; "Yes, cut it"). What a batch, a review, a nightly or a
+  check finds is mended in that batch if a player would notice it, otherwise
+  dropped: no row, no Pending, no note that asks for one. A ship file's
+  `## queued` and `## pending` stay empty. A row comes in two ways alone:
+  Jerus asks, or a player, he included, hits it. Until the late-January 2027
+  launch `QUEUE.md` holds 12 rows; a new row takes a place among them, and if
+  none is free he is asked which leaves. The rest is parked,
+  `docs/queue/parked-2026-12-11.md`; its head says how a row comes out.
+- **The suite has a budget** (2026-12-11, Jerus: "the game just getting slower
+  and the suite exploding in size"): 60 summed minutes on the box for every
+  harness together, `docs/notes/cost.tsv`'s `summed_s` at 3,600 (9,239 that
+  day; SCT1 brings it there). A new harness or a longer fixture replaces at
+  least its own seconds; the builder says in the ship file what it replaced,
+  and no batch is sent back for it (Jerus, 23:31, on hard limits at the gate:
+  "that would cause build times to go through the roof"). No harness moves to
+  the nightly to meet it (23:37: "basically, every night red always").
 - **One in, one out** (2026-10-27: "the beaurcracy has grown way too much"; the
   rules a session read went from 309 to 724 lines in four days): a batch that
   changes the process (the scripts, the checks' machinery, the rules a session
@@ -198,10 +206,9 @@ own words, and it is the requirement.
   foreground subagent (`slice` or `Explore`, one at a time, below), or a
   sub-session through MemWatch, `cbs-bus start <ID>-<what> --as <ID> --cwd
   <its own worktree> --file <brief>`, started by the batch and reporting to it
-  by bus (DX-RES3 for RES3, 2026-11-23); a Codex builder uses its own native
-  subagents, a separate session only for work with its own branch (desk chat,
-  2026-12-11, MemWatch SPEC 21: Codex turns compact at 200,000 tokens and take
-  mail by their own hooks).
+  by bus (DX-RES3 for RES3, 2026-11-23). A Codex builder uses its own native
+  subagents, and a separate session only for work with its own branch
+  (MemWatch SPEC 21, Jerus 2026-12-11).
   Before starting one, read MemWatch's committed %; nesting stops three
   levels below a session. The builder keeps the decisions, the diff review,
   the records and the commit, and reads the helper's report, not what the
@@ -278,8 +285,8 @@ own words, and it is the requirement.
    needs its two em-dash separators (GG1: lost bytes reached the record).
    Only the record files and ensemble names take `{next}` (GG1: labels shipped
    with it unfilled). A queued row's first cell is the new batch's own id,
-   never the word NEW, and it passes the follow-up filter (section 1); one in
-   an open combined row's area goes in that row's brief instead.
+   never the word NEW; until the launch a ship file queues none (section 1:
+   no batch adds rows).
    `sh tools/known-reds.sh ID docs/queue/ID-ship.md` checks the rows.
 3. **A red caused outside the batch** (main's latent fault, a known class)
    passes by name: a `## known-reds` row naming its queued fix (in `## queued`
@@ -306,8 +313,9 @@ own words, and it is the requirement.
    timeout 7200000, never `nohup ... &` (SR1c: the gate cancels itself when the
    shell that started it returns), then repeat
    `sh tools/wait.sh --line target/ID-dry.txt 'gate +exit [0-9]|^exit [0-9]' --for 9`
-   in the foreground (timeout 600000; a Codex builder `--for 29`, and mail sent
-   mid-wait is heard when it ends) until it ends, pushing nothing meanwhile.
+   in the foreground (timeout 600000) until it ends, pushing nothing meanwhile;
+   a Codex builder uses `--for 29` (SPEC 21, 2026-12-11: a Codex wait returns
+   within 30 minutes, and mail sent to it mid-wait is heard when the wait ends).
    Exit 0 is green; otherwise read its `ship.log` and `unnamed.txt`. Put
    `<!-- gate-run: RUN_DIRECTORY -->` on the ship file's **first line** (lower,
    it falls inside `## known-reds` and the gate stops on a malformed row;
@@ -358,8 +366,9 @@ own words, and it is the requirement.
   `CBS_PICK_FANOUT` (50) readers and for `Timing`, `KnownReds` or
   `batch-check.sh`; `AllChecks` adding only names picks the added, `pom.xml`
   adding only dependencies or `<file>` lines picks `PackagingCheck`,
-  `CreditsCheck` and the dependency's users, any other edit of either ALL; a changed harness picks itself, the
-  harnesses that borrow its fixtures, and `TimingCheck`. Its review line names
+  `CreditsCheck` and the dependency's users, any other edit of either ALL; a
+  changed harness picks itself, the harnesses that borrow its fixtures, and
+  `TimingCheck`. Its review line names
   money, saves and threading in the diff.
 - **A stranger's review** only where money, saves or threading change (the
   bank, bonds, the treasury and funds; `DataSave`, `HistorySave`, the load
