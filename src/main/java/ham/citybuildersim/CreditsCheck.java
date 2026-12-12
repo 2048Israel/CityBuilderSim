@@ -97,8 +97,8 @@ public class CreditsCheck {
     /** The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. */
     static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception {
         System.out.println("--- the libraries' release notices and licences ---");
-        check("the game's own notice first; the icons and the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source",
-                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "The icons", "Gson", "OpenJFX",
+        check("the game's own notice first; the icons, the sounds and the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source",
+                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "The icons", "The sounds", "Gson", "OpenJFX",
                         "The Java runtime", "Microsoft's runtime libraries", "The source code")), null);
         String provenance = Credits.readResource("/credits/sources.properties");
         check("the jar carries the legal texts' release provenance", provenance != null, null);
@@ -149,9 +149,10 @@ public class CreditsCheck {
                     "/project/dependencies/dependency[artifactId='gson']/version", pom)), sources.getProperty("gson.source"));
             check("OpenJFX's legal release version is pinned to pom.xml", sources.getProperty("openjfx.version").equals(xpath.evaluate(
                     "/project/properties/javafx.version", pom)), sources.getProperty("openjfx.source"));
-            check("both OpenJFX dependencies use the audited version", "${javafx.version}".equals(xpath.evaluate(
+            check("every OpenJFX dependency, the media module's (SND1) too, uses the audited version", "${javafx.version}".equals(xpath.evaluate(
                     "/project/dependencies/dependency[artifactId='javafx-controls']/version", pom)) && "${javafx.version}".equals(xpath.evaluate(
-                    "/project/dependencies/dependency[artifactId='javafx-fxml']/version", pom)), null);
+                    "/project/dependencies/dependency[artifactId='javafx-fxml']/version", pom)) && "${javafx.version}".equals(xpath.evaluate(
+                    "/project/dependencies/dependency[artifactId='javafx-media']/version", pom)), null);
             dependencyNotices();
         }
     }

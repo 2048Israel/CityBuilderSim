@@ -1,6 +1,6 @@
 # PolicyPreview.java - 736 lines · 58 methods · 2 constants · model
 
-`ham/citybuildersim/PolicyPreview.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPreview.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What a staged set of the Policy tab's dials would do, by the model's own
 > arithmetic (0.7.36): the tax take under another policy, line by line, and

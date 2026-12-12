@@ -1,6 +1,6 @@
 # Substations.java - 80 lines · 8 methods · 7 constants · model
 
-`ham/citybuildersim/Substations.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Substations.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's wires: the district Substation (100 MW) and the small distribution substation (5 MW), and their own costs in the power bill.
 > WHY. PW1 charged a flat 5.94 cents a kWh for wires that nothing built or maintained.

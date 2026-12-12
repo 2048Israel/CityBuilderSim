@@ -1,6 +1,6 @@
 # HouseholdDebtPanel.java - 173 lines · 7 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/HouseholdDebtPanel.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HouseholdDebtPanel.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The debt survey on Household money, after HS3's stage page (HC1/HC2).
 

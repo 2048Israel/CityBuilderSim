@@ -1,6 +1,6 @@
 # Retail.java - 1,560 lines · 114 methods · 17 constants · sectors
 
-`ham/citybuildersim/sectors/Retail.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Retail.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The shops. Buy food on the food market, keep it on a shelf, sell it to the
 > households as groceries at a price they strike themselves.

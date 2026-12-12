@@ -1,6 +1,6 @@
 # GapFunding.java - 117 lines · 12 methods · 2 constants · model
 
-`ham/citybuildersim/GapFunding.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GapFunding.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap
 > at the term the card's dropdown names, each quoted with its rate and what it costs a month by the model's own doors, and booked by them.

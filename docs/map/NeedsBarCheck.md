@@ -1,6 +1,6 @@
 # NeedsBarCheck.java - 796 lines · 34 methods · 3 constants · harnesses
 
-`ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
 > is met, and the sidebar, Build's rings and the Services rings say the same (UX4).

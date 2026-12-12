@@ -1,6 +1,6 @@
 # SingleEdgesBench.java - 231 lines · 11 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/SingleEdgesBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SingleEdgesBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The single-screen edge words as their actual painters drew them (UXE2).
 > WHY. A canvas can clip words without producing an ellipsis or a node outside its parent;

@@ -1,6 +1,6 @@
 # Consumption.java - 827 lines · 38 methods · 7 constants · model
 
-`ham/citybuildersim/Consumption.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Consumption.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What a household eats, and what changes it.
 > 

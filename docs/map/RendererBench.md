@@ -1,6 +1,6 @@
 # RendererBench.java - 120 lines · 8 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/RendererBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/RendererBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Harness boundary for retired windows and renderer faults; no graphics backend, cache flags or budgets change.
 > 

@@ -1,6 +1,6 @@
 # FundingBench.java - 304 lines · 42 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land
 > office's, which every short purchase does - read as the player reads them (the words on show) and pressed as the player presses them (the
@@ -12,7 +12,7 @@
 
 **Uses:** [FrameBench](FrameBench.md) (10), [GapFunding](GapFunding.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Pieces](Pieces.md) (6), [PagePictures](PagePictures.md) (5), [BuildScreen](BuildScreen.md) (3), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [LandScreen](LandScreen.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [Borrowing](Borrowing.md) (1)
 
-**Used by (1):** [FundingPageCheck](FundingPageCheck.md)
+**Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
 ## Sections
 

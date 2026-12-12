@@ -1,6 +1,6 @@
 # HoldingsRules.java - 97 lines · 14 methods · 5 constants · model
 
-`ham/citybuildersim/HoldingsRules.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HoldingsRules.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The central bank's saved rules for its holdings of the city's paper: how
 > fast the book moves toward the holdings dial, how it shrinks, its share of

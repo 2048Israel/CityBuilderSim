@@ -1,6 +1,6 @@
 # ParkingCheck.java - 2,105 lines · 83 methods · 17 constants · harnesses
 
-`ham/citybuildersim/ParkingCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ParkingCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
 > a synthetic fixture built from the recipes; no Game).

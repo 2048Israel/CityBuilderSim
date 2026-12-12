@@ -1,6 +1,6 @@
 # LaunchNoteScreen.java - 68 lines · 2 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/LaunchNoteScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LaunchNoteScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The launch note (LN1): the first screen of a player's window while LaunchNote.SHOWN, over the title's
 > backdrop, with OK to the main menu and Send feedback to the box. Its words are LaunchNote's.

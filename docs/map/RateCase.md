@@ -1,6 +1,6 @@
 # RateCase.java - 102 lines · 9 methods · 1 constants · model
 
-`ham/citybuildersim/RateCase.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RateCase.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The homes' power tariff (PW8): what a household pays a kWh its home is delivered, set once a year by a rate case on the test year
 > past, each month's kWh delivered at the tariff's rule (UtilitiesHandler.getTariffPricePerKwh(): the cost of service, the plants'
