@@ -116,6 +116,9 @@ public final class Sound {
         /** One effect, at a gain from 0 to 1; throws when it cannot. */
         void effect(URL file, double gain) throws Exception;
 
+        /** One effect loaded and not played, so the first press that wants it does not wait for it; throws when it cannot. */
+        void prepare(URL file) throws Exception;
+
         /** A track started at a gain, the last stopped; `ended` runs when it ends, `failed` with the reason when it cannot play, on any thread. */
         void track(URL file, double gain, Runnable ended, Consumer<String> failed) throws Exception;
 
@@ -154,8 +157,33 @@ public final class Sound {
             System.out.println("Sound: the sounds' list could not be read, so no music: " + e);
         }
         Sound s = new Sound(new Fx(), thread, () -> System.nanoTime() / 1_000_000, new Random(), music, Sound.class::getResource);
+        s.prepare();
         if (CHECK.equalsIgnoreCase(System.getProperty("cbs.sound", ""))) s.hello();
         return s;
+    }
+
+    /**
+     * Every effect loaded on the sound thread as the window opens, none played (FRZ2). The media natives and the files used to be read
+     * at the first press, so the first click after a start came late: half a second after its press on an idle laptop, more than six
+     * on a busy one, and in the main menu, where the first presses are.
+     */
+    void prepare() {
+        if (speaker == null) return;
+        run(() -> {
+            for (Effect e : Effect.values()) {
+                String file = e.resource();
+                URL url = find.apply(file);
+                if (url == null) {
+                    fail(file, "it is not in this build");
+                    continue;
+                }
+                try {
+                    speaker.prepare(url);
+                } catch (Throwable t) {
+                    fail(file, String.valueOf(t));
+                }
+            }
+        });
     }
 
     /**
@@ -492,7 +520,17 @@ public final class Sound {
 
         @Override
         public void effect(URL file, double gain) {
-            clips.computeIfAbsent(file, f -> new javafx.scene.media.AudioClip(f.toExternalForm())).play(gain);
+            clip(file).play(gain);
+        }
+
+        @Override
+        public void prepare(URL file) {
+            clip(file);
+        }
+
+        /** The file's clip, made (and the natives loaded, the first time) when it is first wanted. */
+        private javafx.scene.media.AudioClip clip(URL file) {
+            return clips.computeIfAbsent(file, f -> new javafx.scene.media.AudioClip(f.toExternalForm()));
         }
 
         @Override

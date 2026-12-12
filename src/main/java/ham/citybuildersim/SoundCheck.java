@@ -469,6 +469,23 @@ public class SoundCheck {
             late.ear.letGo();
             late.close();
         }
+
+        // FRZ2: as an audible window opens, every effect is loaded, so its first click does not wait for the media natives.
+        String readyName = name + "-ready";
+        SoundBench ready = new SoundBench(List.of(), Set.of(), 1, readyName);
+        try {
+            ready.prepare();
+            List<String> all = Arrays.stream(Sound.Effect.values()).map(SoundBench::file).toList();
+            check("as the window opens, every effect is loaded on the sound thread, and none is played (FRZ2)", ready.drained(5_000)
+                    && ready.ear.files("prepare").equals(all) && ready.ear.heard.stream().allMatch(h -> h.what().equals("prepare") && h.thread().equals(readyName)));
+        } finally {
+            ready.close();
+        }
+        SoundBench unready = new SoundBench(List.of(), Set.of(SoundBench.file(Sound.Effect.BOND)), 1, null);
+        quietly(unready::prepare);
+        quietly(() -> unready.play(Sound.Effect.BOND));
+        check("...and one that cannot be loaded is said once, and stays silent at its press: " + unready.lastSaid(), unready.ear.files("effect").isEmpty()
+                && unready.lastSaid() != null && unready.lastSaid().contains(SoundBench.file(Sound.Effect.BOND)));
     }
 
     /* ----- 8 ----- */

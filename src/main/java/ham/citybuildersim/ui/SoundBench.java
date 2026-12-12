@@ -104,6 +104,13 @@ public final class SoundBench {
         }
 
         @Override
+        public void prepare(URL file) throws Exception {
+            String f = name(file);
+            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
+            heard.add(new Heard("prepare", f, 0, Thread.currentThread().getName()));
+        }
+
+        @Override
         public void track(URL file, double gain, Runnable ended, Consumer<String> failed) throws Exception {
             String f = name(file);
             if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
@@ -181,6 +188,8 @@ public final class SoundBench {
     public void close() { sound.close(); }
     /** What -Dcbs.sound=check does as the window opens: the click, and a line. */
     public void hello() { sound.hello(); }
+    /** What every audible window does as it opens (FRZ2): each effect loaded, none played. */
+    public void prepare() { sound.prepare(); }
 
     /** Whether the bench's own thread has done all it was given, within `ms`. */
     public boolean drained(long ms) throws InterruptedException {
