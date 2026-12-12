@@ -9,7 +9,7 @@
 
 **Uses:** [JobType](JobType.md) (3), [CityCalendar](CityCalendar.md) (2)
 
-**Used by (5):** [BuildingsTemplate](BuildingsTemplate.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [NewUnit](NewUnit.md), [RecipeChanges](RecipeChanges.md), [Recipes](Recipes.md)
+**Used by (8):** [BuildingsTemplate](BuildingsTemplate.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnit](NewUnit.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md)
 
 ## Constants
 
