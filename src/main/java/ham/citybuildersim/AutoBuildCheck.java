@@ -644,8 +644,8 @@ public class AutoBuildCheck {
 
     /**
      * Whether n of a terminal, on site by this pass's order, pay back on their kind's tonnes no other berth takes
-     * (Ports.payingCount()); or, one of them, under SL1's rule: those tonnes pay back a smaller terminal of the kind and
-     * the kind's whole sea trade pays back this one (Ports.orderCount()).
+     * (Ports.payingCount()). A single terminal can qualify on whole sea trade when none of its template stands
+     * and those uncovered tonnes pay back a smaller terminal of its cargo kind (SL1, PTW1).
      */
     static boolean paysItsWay(Game g, BuildingsTemplate t, long n) {
         BuildingManager bm = g.getBuildingManager();
@@ -654,7 +654,8 @@ public class AutoBuildCheck {
         double left = g.getPorts().uncovered(t.berthCargo(), Ports.berths(bm), others);
         double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
         if (Ports.payingCount(left, Ports.berthMonth(t), dial) >= n) return true;
-        if (n != 1 || !Ports.berthPaysBack(g.getPorts().carriable(t.berthCargo()), Ports.berthMonth(t), dial)) return false;
+        if (n != 1 || bm.getQuantity(t.getId()) != 0
+                || !Ports.berthPaysBack(g.getPorts().carriable(t.berthCargo()), Ports.berthMonth(t), dial)) return false;
         for (BuildingsTemplate o : bm.getKnownTemplates()) {
             if (Ports.isPort(o) && o.berthCargo() == t.berthCargo() && Ports.berthMonth(o) < Ports.berthMonth(t)
                     && Ports.berthPaysBack(left, Ports.berthMonth(o), dial)) return true;
