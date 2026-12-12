@@ -1,0 +1,135 @@
+# WRS2 — a seller's rows under the market meet
+
+The brief is WRS2 in QUEUE.md and WRS1's notes §3(5). The month should cost
+in proportion to the city.
+
+## The rows before the change
+
+The first probe followed the working tree before changing the model. It used
+KeptCheck's Danzik fixture: a scratch city from LongPlaytest.probeTodayCity(),
+minimum wage pinned at the going rate, played by probePlay() to its nominal
+month 600, then onward without KeptCheck's screen actions. The observer read
+individual rows each month from 1,722 to 1,734. It did not stop the advisor or
+reset its sequence between checkpoints.
+
+At 1,722, one uninsured estate seller (SINGLE_ADULT:UNSKILLED, recipe 156,
+dwelling H55) had 52 rows under a quote at grid step 802. At 1,734 the quote
+was at step 854 and the same seller had 59 rows. For example:
+
+| Month | Market step | Fresh row | Previous month's fresh row | Next older row |
+|---|---:|---:|---:|---:|
+| 1,728 | 822 | 818 | 815 → 814 | 811 → 810 |
+| 1,729 | 825 | 821 | 818 → 817 | 814 → 813 |
+| 1,730 | 830 | 824 | 821 → 820 | 817 → 816 |
+| 1,734 | 854 | 844 | 832 → 831 (at age 3) | |
+
+The 0.0243575736637 homes that made the fresh row at 1,728 were still in
+their own row at 1,730 with the same quantity. Rows aged 145, 150 and 152
+also stepped one point at 1,734 (642 → 641, 639 → 638, 635 → 634), with
+their quantities unchanged. The city bought 3.33e-9 homes that month. The
+three-point quote rises plus the old rows' one-point markdown sent fresh
+offers outside the two-step intake band. A slow enough month still let
+offers meet at intake, as at 1,733, when 0.0483604151159 homes shared a row.
+The raw row trace is target/wrs2/trace-base.out.
+
+## The rule
+
+- ★ Keep individual asks through one quote cycle. After the month's sales,
+  regular markdown and WRS1 market cut, unsold rows below the market and
+  above the tick can share the cheapest existing ask in their 12-point
+  band. The band's width uses the 12-month quote lag. No meeting raises
+  an ask or cuts more than 11 markdown steps (10.47%) at once. The tick
+  takes homes that reach it on their existing markdown, as before.
+- ★ Group by seller kind, cell, class and insurance. Owners who would go
+  short at the meeting price keep their scheduled asks. The usual rekey
+  carries every claim, balance, home and homes-weighted age to the merged
+  row. The additional drop in asked value goes to the same markdown flow.
+  Exits still follow their individual schedules. Sales earlier in the month
+  see their original lots and prices. Later sales charge the individual lot
+  price exactly, including the price of a merged lot.
+- The ordinary save fields already describe a merged row and all its claims.
+  An earlier save loads its rows and prices as stored. The subsequent market
+  month handles them the same way as the live book. Save format stays 68.
+- ★ RES5Check 19 now reads and checks intake against the actual intake flows.
+  Inferring it from closing quantities mistook a meeting of older offers
+  for missing intake and made its WRS1 cut counter fall to zero. The same
+  120-month path now passes its exact exit schedule, leaver schedule after
+  independently predicted repricings, grid, and no-rise checks. The falling
+  year still causes 12 cuts in 12 months. It also causes seasoned meetings
+  in 22 months. Section 18 still holds fresh offers' schedules beside an
+  older, cheaper row and beside an ancient row at the tick.
+
+## Paired sweep
+
+The laptop ran main first and the batch immediately after. The box was
+serving gates. Both ran on c80f5dc72 (FRZ2) outside the home market, with the
+main market overlaid for the first JVM, and the WRS2 algorithm in the second
+(f213e1722). The same observer recorded the requested months during the
+continuous replay above. This gives aligned months on the two trees. The
+advisory stops and later play diverge from WRS1's historical path. CPU is
+for the simulation thread, the average over the interval ending at the
+listed month. Wall includes contention and GC. Other builders' load was
+higher during main's run.
+
+| Month | People main / WRS2 | Rows main / WRS2 | Sellers main / WRS2 | CPU ms main / WRS2 | Wall ms main / WRS2 |
+|---|---:|---:|---:|---:|---:|
+| 129 | 1,722 / 1,722 | 135 / 135 | 135 / 135 | 147 / 139 | 397 / 252 |
+| 229 | 2,542 / 2,542 | 167 / 167 | 167 / 167 | 104 / 118 | 318 / 202 |
+| 429 | 5,691 / 5,691 | 187 / 187 | 186 / 186 | 104 / 101 | 277 / 132 |
+| 629 | 9,762 / 9,762 | 230 / 230 | 226 / 226 | 107 / 105 | 309 / 192 |
+| 729 | 12,406 / 12,406 | 184 / 184 | 181 / 181 | 114 / 102 | 287 / 161 |
+| 929 | 10,403 / 10,403 | 815 / 815 | 746 / 746 | 148 / 148 | 349 / 229 |
+| 1,129 | 6,132 / 6,130 | 705 / 707 | 637 / 639 | 163 / 158 | 408 / 243 |
+| 1,229 | 6,206 / 6,431 | 472 / 870 | 404 / 586 | 207 / 184 | 546 / 265 |
+| 1,234 | 6,193 / 6,408 | 472 / 875 | 404 / 591 | 238 / 169 | 438 / 210 |
+| 1,734 | 7,710 / 7,192 | 8,135 / 7,587 | 941 / 872 | 204 / 208 | 487 / 288 |
+| 2,233 | 6,388 / 6,793 | 20,941 / 15,192 | 932 / 1,207 | 205 / 178 | 539 / 221 |
+| 2,234 | 6,385 / 6,790 | 20,866 / 15,227 | 932 / 1,207 | 250 / 219 | 420 / 266 |
+| 2,734 | 6,542 / 7,028 | 32,901 / 16,383 | 1,035 / 1,285 | 213 / 148 | 571 / 196 |
+| 3,233 | 5,855 / 5,954 | 57,742 / 31,912 | 999 / 1,185 | 258 / 207 | 681 / 280 |
+| 3,731 | 5,792 / 6,413 | 93,234 / 38,517 | 897 / 1,054 | 385 / 256 | 1,000 / 357 |
+| 4,234 | 5,878 / 6,167 | 116,840 / 49,208 | 844 / 1,007 | 517 / 287 | 1,682 / 367 |
+| 4,731 | 5,802 / 6,051 | 144,049 / 59,514 | 920 / 1,162 | 820 / 490 | 2,660 / 701 |
+| 5,231 | 5,980 / 6,126 | 157,112 / 70,623 | 1,021 / 1,147 | 993 / 725 | 2,691 / 1,047 |
+| 5,731 | 6,062 / 6,443 | 178,835 / 96,087 | 911 / 1,517 | 1,368 / 1,253 | 4,430 / 1,833 |
+| 6,231 | 6,074 / 6,517 | 186,993 / 99,570 | 895 / 1,403 | 1,670 / 1,641 | 4,384 / 2,580 |
+| 6,731 | 6,061 / 6,538 | 191,666 / 102,203 | 884 / 1,352 | 1,804 / 1,760 | 4,086 / 2,885 |
+| 7,231 | 6,068 / 6,563 | 201,611 / 105,367 | 848 / 1,265 | 1,904 / 1,783 | 3,343 / 2,212 |
+| 7,382 | 6,038 / 6,532 | 200,201 / 106,390 | 783 / 1,278 | 1,842 / 1,939 | 2,819 / 2,792 |
+
+Across months 1,735–7,382, the mean fell from 946 to 824 ms CPU (13%).
+At month 7,382 the book held 47% fewer rows, with 78% fewer estate rows
+(148,299 → 32,639). The last CPU window was 5.2% higher while WRS2's city
+had 8.2% more people and 63% more sellers. The city still accumulated rows
+and its late month still grew costly. A seller can have several price bands,
+new offers, or protected debts. The sweep gives the measured fall for this
+city. The gate measures the standard LongPlaytest yardstick separately.
+
+The instrumented sources, JVM PIDs, and paired logs remain in target/wrs2/.
+Neither run used a player save.
+
+## Checks
+
+- HomeRowsCheck's new fixture was red against the original market, on the
+  meeting and the resulting sale of its combined quantity. Green afterward
+  (133 checks). With both rows aged into the band, the older price is kept
+  to the bit, the two total one home, age is homes-weighted, claims survive
+  reload, and the buyer's outlay equals what the sellers and creditors book.
+  A fully fundable trader row whose debt exceeds its proposed meeting price
+  keeps its own ask to the bit.
+- RES5Check 143 checks green. The existing saves, floor, currency, exits,
+  claims and no-rise laws still pass. The amended 120-month fixture
+  witnesses both forms of repricing and checks them against every intake.
+- Pick on c80f5dc72 returned 3, only HomePowerCheck's existing BTL1 premise
+  (the advised House does not finish in the quoted month). All other picked
+  harnesses passed. Fast returned 0, with zero firm Stale findings.
+  The same pick on aeb8ee2a7 (PTW1) again returned 3 for that line alone.
+  Fast again returned 0 with zero firm Stale findings.
+- The paired trace changed. The 80 and the simulation gate are still owed.
+
+## For the manual
+
+Estates, departing households, lenders and households selling an extra or
+previous home can combine old unsold offers below the market. After a year,
+offers from the same seller for the same class can take the lowest price
+within their discount band. A household's debt can keep its price separate.

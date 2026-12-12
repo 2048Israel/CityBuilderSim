@@ -62,7 +62,6 @@ import java.util.Set;
  *     lower than the least point of the grid that pays what each home will owe at its next sale, and never over their schedule; a deeper one keeps
  *     its schedule; an estate's and a default's rows under water alike are cut to the market; and each of the first two, sold whole at its ask after
  *     the month's accrual, is not sold short: nothing from its owners' savings, nothing owed still. This FAILS without HomeMarket.owesPoint().
- *
  * 11. two of one seller's asks survive a rising market, then meet within a discount band after a quote cycle; the price, age, homes and claims
  *     of the meeting hold through a save and the next sale, while another cell, insurance or an owner's debt keeps its own row.
  *
