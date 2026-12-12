@@ -1,4 +1,4 @@
-# FoundingScreen.java - 1,575 lines · 69 methods · 20 constants · interface
+# FoundingScreen.java - 1,662 lines · 72 methods · 21 constants · interface
 
 `ham/citybuildersim/ui/FoundingScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -62,224 +62,228 @@
 > here (EarthSite.gameData()); where it is not, Earth is greyed and a line
 > says in plain words where the file goes and, since 0.7.125, how it gets
 > there (EarthSite.dataWords()). On Earth the panel widens to two
-> ... (37 more lines in the source)
+> ... (44 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (133), [Founding](Founding.md) (62), [Currency](Currency.md) (34), [EarthSite](EarthSite.md) (28), [World](World.md) (20), [Nations](Nations.md) (17), [GlobeFrame](GlobeFrame.md) (15), [EarthProj](EarthProj.md) (14), [EarthData](EarthData.md) (12), [MapFrame](MapFrame.md) (4), [GlobePicture](GlobePicture.md) (4), [UserInterface](UserInterface.md) (2), [FoundingName](FoundingName.md) (2), [MapView](MapView.md) (2), [SignFont](SignFont.md) (2), [Resource](Resource.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [PolicyScreen](PolicyScreen.md) (2), [TileRaster](TileRaster.md) (2), [Kept](Kept.md) (1), [Icons](Icons.md) (1), [Geology](Geology.md) (1), [CityCalendar](CityCalendar.md) (1), [WorldData](WorldData.md) (1), [WorldEconomy](WorldEconomy.md) (1), [MapTiles](MapTiles.md) (1)
+**Uses:** [Palette](Palette.md) (133), [Founding](Founding.md) (63), [Currency](Currency.md) (34), [EarthSite](EarthSite.md) (34), [World](World.md) (21), [EarthData](EarthData.md) (18), [Nations](Nations.md) (17), [EarthProj](EarthProj.md) (16), [GlobeFrame](GlobeFrame.md) (15), [MapFrame](MapFrame.md) (4), [GlobePicture](GlobePicture.md) (4), [UserInterface](UserInterface.md) (2), [FoundingName](FoundingName.md) (2), [MapView](MapView.md) (2), [SignFont](SignFont.md) (2), [Resource](Resource.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [PolicyScreen](PolicyScreen.md) (2), [TileRaster](TileRaster.md) (2), [Kept](Kept.md) (1), [Icons](Icons.md) (1), [Geology](Geology.md) (1), [CityCalendar](CityCalendar.md) (1), [WorldData](WorldData.md) (1), [WorldEconomy](WorldEconomy.md) (1), [MapTiles](MapTiles.md) (1)
 
-**Used by (3):** [OpeningBench](OpeningBench.md), [SlopeRenders](SlopeRenders.md), [UserInterface](UserInterface.md)
+**Used by (4):** [FirstHourBench](FirstHourBench.md), [OpeningBench](OpeningBench.md), [SlopeRenders](SlopeRenders.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 139 | · the choices, between redraws |
-| 177 | · what a keystroke refreshes |
-| 268 | THE PAGE |
-| 285 | · · the name |
-| 360 | · · what it starts with |
-| 404 | · · the ground |
-| 407 | · · the world beyond the city |
-| 410 | · · found it |
-| 495 | THE WORLD: EARTH OR GENERATED (0.7.121) |
-| 710 | · the card |
-| 957 | THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4) |
-| 1032 | WHAT A KEYSTROKE CHANGES |
-| 1061 | THE CHOICES, AS THE MODEL READS THEM |
-| 1182 | THE GLOBE (0.7.121, batch E4; spec-earth 2: "the globe from the 4' |
-| 1404 | · W, A, S and D (0.7.135; spec-globe 3.11, ★E9: the founding globe takes the keys while it has the focus) |
-| 1552 | · the close tier's ground |
+| 146 | · the choices, between redraws |
+| 184 | · what a keystroke refreshes |
+| 281 | THE PAGE |
+| 298 | · · the name |
+| 373 | · · what it starts with |
+| 417 | · · the ground |
+| 420 | · · the world beyond the city |
+| 423 | · · found it |
+| 508 | THE WORLD: EARTH OR GENERATED (0.7.121) |
+| 797 | · the card |
+| 1044 | THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4) |
+| 1119 | WHAT A KEYSTROKE CHANGES |
+| 1148 | THE CHOICES, AS THE MODEL READS THEM |
+| 1269 | THE GLOBE (0.7.121, batch E4; spec-earth 2: "the globe from the 4' |
+| 1491 | · W, A, S and D (0.7.135; spec-globe 3.11, ★E9: the founding globe takes the keys while it has the focus) |
+| 1639 | · the close tier's ground |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 132 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
-| 191 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
-| 242 | `FoundingScreen.PANEL` | `760` | The panel's width, as the mockups draw it. |
-| 245 | `FoundingScreen.PANEL_PAD` | `40` | The panel's padding, left and right: what the cards and fields share is the rest. |
-| 248 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
-| 251 | `FoundingScreen.PATH_SEED_FIELD` | `130` | The path's seed field (WN1): 130 px, room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits the Earth's left column (LEFT). |
-| 254 | `FoundingScreen.EARTH_PANEL` | `1200` | The panel on Earth (0.7.121): two columns, the city's and the world's, 40 apart - 1,200 px, inside a 1,280 window with the page's margins. |
-| 257 | `FoundingScreen.COLUMN_GAP` | `40` | Between the two columns on Earth. |
-| 260 | `FoundingScreen.GLOBE_W` | `GlobeFrame.FOUNDING_W` | The globe's width, the right column's: 560 px (GlobeFrame.FOUNDING_W since 0.7.135, so a harness draws what it draws). |
-| 263 | `FoundingScreen.GLOBE_H` | `GlobeFrame.FOUNDING_H` | The globe's height: 270 px, so the page still fits an 868-pixel window with the longest card under it (the words probe's, 0.7.121; GlobeFrame.FOUNDING_H since 0.7.135). |
-| 266 | `FoundingScreen.LEFT` | `EARTH_PANEL - 2 * PANEL_PAD - COLUMN_GAP - GLOBE_W` | The left column's width on Earth: what the panel leaves. |
-| 753 | `FoundingScreen.NO_SPOT_WORDS` | `"None yet.Drag the globe or hold W, A, S and D to turn it, zoom with the whee...` | The card's line before a spot is picked; how the globe is used. |
-| 1072 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
-| 1211 | `FoundingScreen.Globe.MOST_KM_PX` | `2 * EarthProj.RADIUS_M / 1000 /(GlobeFrame.FIT_SHARE * GLOBE_H)` | The widest view: the whole planet, 12,742 km, across GlobeFrame.FIT_SHARE (nine tenths) of the globe's height. |
-| 1214 | `FoundingScreen.Globe.GROUND_KM_PX` | `GlobeFrame.FOUNDING_HANDOFF_KM` | From here closer the ground is drawn round the view's centre, not through the globe: GlobeFrame.FOUNDING_HANDOFF_KM, 2.32 km a pixel (★E9; 4 until 0.7.135). |
-| 1217 | `FoundingScreen.Globe.LEAST_KM_PX` | `5 * World.PLOT_M / 1000.0` | The closest view: 150 m a pixel, five plots (spec-earth 2's 150 m view). |
-| 1220 | `FoundingScreen.Globe.PICK_KM_PX` | `0.3` | How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. |
-| 1223 | `FoundingScreen.Globe.STEP` | `MapFrame.ZOOM_STEP` | A wheel notch's zoom, the map's: MapFrame.ZOOM_STEP. |
-| 1226 | `FoundingScreen.Globe.SPACE` | `0xff0b1118` | Space round the globe: the page's stage. |
-| 1229 | `FoundingScreen.Globe.COLOURS` | `GlobePicture.colours(false)` | The ground's colours, as the map draws them where the city owns it (GlobePicture.colours()): the founding globe dims nothing. |
+| 139 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
+| 198 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
+| 255 | `FoundingScreen.PANEL` | `760` | The panel's width, as the mockups draw it. |
+| 258 | `FoundingScreen.PANEL_PAD` | `40` | The panel's padding, left and right: what the cards and fields share is the rest. |
+| 261 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
+| 264 | `FoundingScreen.PATH_SEED_FIELD` | `130` | The path's seed field (WN1): 130 px, room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits the Earth's left column (LEFT). |
+| 267 | `FoundingScreen.EARTH_PANEL` | `1200` | The panel on Earth (0.7.121): two columns, the city's and the world's, 40 apart - 1,200 px, inside a 1,280 window with the page's margins. |
+| 270 | `FoundingScreen.COLUMN_GAP` | `40` | Between the two columns on Earth. |
+| 273 | `FoundingScreen.GLOBE_W` | `GlobeFrame.FOUNDING_W` | The globe's width, the right column's: 560 px (GlobeFrame.FOUNDING_W since 0.7.135, so a harness draws what it draws). |
+| 276 | `FoundingScreen.GLOBE_H` | `GlobeFrame.FOUNDING_H` | The globe's height: 270 px, so the page still fits an 868-pixel window with the longest card under it (the words probe's, 0.7.121; GlobeFrame.FOUNDING_H since 0.7.135). |
+| 279 | `FoundingScreen.LEFT` | `EARTH_PANEL - 2 * PANEL_PAD - COLUMN_GAP - GLOBE_W` | The left column's width on Earth: what the panel leaves. |
+| 682 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
+| 840 | `FoundingScreen.NO_SPOT_WORDS` | `"None yet.Drag the globe or hold W, A, S and D to turn it, zoom with the whee...` | The card's line before a spot is picked; how the globe is used. |
+| 1159 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
+| 1298 | `FoundingScreen.Globe.MOST_KM_PX` | `2 * EarthProj.RADIUS_M / 1000 /(GlobeFrame.FIT_SHARE * GLOBE_H)` | The widest view: the whole planet, 12,742 km, across GlobeFrame.FIT_SHARE (nine tenths) of the globe's height. |
+| 1301 | `FoundingScreen.Globe.GROUND_KM_PX` | `GlobeFrame.FOUNDING_HANDOFF_KM` | From here closer the ground is drawn round the view's centre, not through the globe: GlobeFrame.FOUNDING_HANDOFF_KM, 2.32 km a pixel (★E9; 4 until 0.7.135). |
+| 1304 | `FoundingScreen.Globe.LEAST_KM_PX` | `5 * World.PLOT_M / 1000.0` | The closest view: 150 m a pixel, five plots (spec-earth 2's 150 m view). |
+| 1307 | `FoundingScreen.Globe.PICK_KM_PX` | `0.3` | How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. |
+| 1310 | `FoundingScreen.Globe.STEP` | `MapFrame.ZOOM_STEP` | A wheel notch's zoom, the map's: MapFrame.ZOOM_STEP. |
+| 1313 | `FoundingScreen.Globe.SPACE` | `0xff0b1118` | Space round the globe: the page's stage. |
+| 1316 | `FoundingScreen.Globe.COLOURS` | `GlobePicture.colours(false)` | The ground's colours, as the map draws them where the city owns it (GlobePicture.colours()): the founding globe dims nothing. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 135 | `private final UserInterface ui` | The window this screen draws into: its game, its root, its clearMenu(). |
-| 142 | `private String cityName` | The name as the field reads, mirrored from `name`, which knows whether a place or the player wrote it (FN1). |
-| 143 | `private final FoundingName name` |  |
-| 144 | `private boolean ownCurrency` |  |
-| 145 | `private String typedName` |  |
-| 147 | `private String typedSign` | The typed money's sign and its place (FM1): "$" before the figure until the player types another or moves it. |
-| 148 | `private boolean signAfter` |  |
-| 149 | `private Founding.Preset preset` |  |
-| 151 | `private String customCash` | A custom founding, as typed: millions of the city's money, and millions of US dollars. |
-| 153 | `private String worldSeed` | The world's seed, as typed or rolled. |
-| 155 | `private Nations.Path path` | The path of the world beyond the city (WN1): Historical or Random. |
-| 157 | `private boolean historicalEquipment` | The equipment chosen (R1d): the "1900" chip or "All fitted". |
-| 159 | `private boolean startOnGold` | The "start on gold" box beside the money (FB14; GD3-F, spec-gold-money 4.3): off until ticked, kept in the founding (Founding.withGold()). |
-| 161 | `private String pathSeed` | The path's seed, as typed or rolled: not the ground's (WN1). |
-| 164 | `private boolean earth` | The real Earth or the generated world (0.7.121): Earth when its data is here. |
-| 166 | `private EarthSite.Data earthData` | What the game found when it looked for the Earth's data; null while it is looking. |
-| 168 | `private double spotLat` | The spot picked, degrees; NaN until one is. |
-| 170 | `private String spotPlace` | The place it was picked by, from the search or Random spot; null for a click. |
-| 172 | `private EarthSite.Card card` | The card for the spot, and the key it was measured for; null while it is measured. |
-| 173 | `private World.Key cardKey` |  |
-| 175 | `private String searchText` | The search as typed. |
-| 179 | `private Label currencyLine, whyNot, boundsLine, goldLine` |  |
-| 180 | `private Button found, beforeChip, afterChip` |  |
-| 182 | `private final java.util.Map<Founding.Preset, Label> cardFigures` | The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. |
-| 183 | `private final java.util.Map<Founding.Preset, Tooltip> cardTips` |  |
-| 184 | `private TextField nameField, searchField` |  |
-| 185 | `private VBox cardBox, hitsBox` |  |
-| 188 | `private final Globe globe` | The globe, kept across redraws: its view and its last picture. |
-| 194 | `private long cardAsked` | Which measurement is the latest: a card that comes back for an older one is dropped. |
-| 1232 | `double lat` | The view: its centre, degrees, and its scale, km a pixel. |
-| 1235 | `private final GlobeFrame wide` | The wide view's arithmetic: the map's globe, a canvas's size, north up (it never comes near the map's handoff, where it would turn). |
-| 1237 | `private Canvas canvas` |  |
-| 1238 | `private WritableImage picture` |  |
-| 1240 | `private double drawnLat` | The view the picture was drawn for. |
-| 1241 | `private long asked` |  |
-| 1242 | `private double pressX, pressY, lastX, lastY` |  |
-| 1243 | `private boolean dragging` |  |
-| 1245 | `private boolean keyW, keyA, keyS, keyD` | W, A, S and D held, and when they last turned it. |
-| 1246 | `private long keyNanos` |  |
-| 1248 | `private javafx.animation.AnimationTimer keys` | The frames that turn it while a key is held: made at the first key (an AnimationTimer needs the toolkit, which a harness's window has not started). |
-| 1251 | `private final ExecutorService worker` | The worker the globe is drawn on: one at a time, the newest asked for. |
+| 142 | `private final UserInterface ui` | The window this screen draws into: its game, its root, its clearMenu(). |
+| 149 | `private String cityName` | The name as the field reads, mirrored from `name`, which knows whether a place or the player wrote it (FN1). |
+| 150 | `private final FoundingName name` |  |
+| 151 | `private boolean ownCurrency` |  |
+| 152 | `private String typedName` |  |
+| 154 | `private String typedSign` | The typed money's sign and its place (FM1): "$" before the figure until the player types another or moves it. |
+| 155 | `private boolean signAfter` |  |
+| 156 | `private Founding.Preset preset` |  |
+| 158 | `private String customCash` | A custom founding, as typed: millions of the city's money, and millions of US dollars. |
+| 160 | `private String worldSeed` | The world's seed, as typed or rolled. |
+| 162 | `private Nations.Path path` | The path of the world beyond the city (WN1): Historical or Random. |
+| 164 | `private boolean historicalEquipment` | The equipment chosen (R1d): the "1900" chip or "All fitted". |
+| 166 | `private boolean startOnGold` | The "start on gold" box beside the money (FB14; GD3-F, spec-gold-money 4.3): off until ticked, kept in the founding (Founding.withGold()). |
+| 168 | `private String pathSeed` | The path's seed, as typed or rolled: not the ground's (WN1). |
+| 171 | `private boolean earth` | The real Earth or the generated world (0.7.121): Earth when its data is here. |
+| 173 | `private EarthSite.Data earthData` | What the game found when it looked for the Earth's data; null while it is looking. |
+| 175 | `private double spotLat` | The spot picked, degrees; NaN until one is. |
+| 177 | `private String spotPlace` | The place it was picked by, from the search or Random spot; null for a click. |
+| 179 | `private EarthSite.Card card` | The card for the spot, and the key it was measured for; null while it is measured. |
+| 180 | `private World.Key cardKey` |  |
+| 182 | `private String searchText` | The search as typed. |
+| 186 | `private Label currencyLine, whyNot, boundsLine, goldLine` |  |
+| 187 | `private Button found, beforeChip, afterChip` |  |
+| 189 | `private final java.util.Map<Founding.Preset, Label> cardFigures` | The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. |
+| 190 | `private final java.util.Map<Founding.Preset, Tooltip> cardTips` |  |
+| 191 | `private TextField nameField, searchField` |  |
+| 192 | `private VBox cardBox, hitsBox` |  |
+| 195 | `private final Globe globe` | The globe, kept across redraws: its view and its last picture. |
+| 204 | `private volatile long cardAsked` | Which measurement is the latest: a card that comes back for an older one is dropped. |
+| 1319 | `double lat` | The view: its centre, degrees, and its scale, km a pixel. |
+| 1322 | `private final GlobeFrame wide` | The wide view's arithmetic: the map's globe, a canvas's size, north up (it never comes near the map's handoff, where it would turn). |
+| 1324 | `private Canvas canvas` |  |
+| 1325 | `private WritableImage picture` |  |
+| 1327 | `private double drawnLat` | The view the picture was drawn for. |
+| 1328 | `private long asked` |  |
+| 1329 | `private double pressX, pressY, lastX, lastY` |  |
+| 1330 | `private boolean dragging` |  |
+| 1332 | `private boolean keyW, keyA, keyS, keyD` | W, A, S and D held, and when they last turned it. |
+| 1333 | `private long keyNanos` |  |
+| 1335 | `private javafx.animation.AnimationTimer keys` | The frames that turn it while a key is held: made at the first key (an AnimationTimer needs the toolkit, which a harness's window has not started). |
+| 1338 | `private final ExecutorService worker` | The worker the globe is drawn on: one at a time, the newest asked for. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 129 | 1447 | **type** `public final class FoundingScreen` | Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into. |
-| 137 | 1 | `FoundingScreen(UserInterface ui)` |  |
+| 136 | 1527 | **type** `public final class FoundingScreen` | Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into. |
+| 144 | 1 | `FoundingScreen(UserInterface ui)` |  |
 
-### the choices, between redraws (lines 139-176)
+### the choices, between redraws (lines 146-183)
 
-### what a keystroke refreshes (lines 177-267)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 197 | 43 | `void show()` | From the main menu: a fresh page on the defaults, whatever was typed last time. |
-
-### THE PAGE (lines 268-494)
+### what a keystroke refreshes (lines 184-280)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 271 | 216 | `void draw()` |  |
-| 489 | 5 | `private static Label caption(String text)` | A section's caption over its controls, as the mockups set it. |
+| 207 | 46 | `void show()` | From the main menu: a fresh page on the defaults, whatever was typed last time. |
 
-### THE WORLD: EARTH OR GENERATED (0.7.121) (lines 495-709)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 500 | 14 | `private HBox kindChips()` | The two joined chips, Earth \| Generated: Earth greyed while its data is being looked for or is not here. |
-| 516 | 8 | `private static Button signChip(String sign, TextField into)` | One of the signs the font draws, as a small button that types itself into the sign's field. |
-| 525 | 10 | `private static Button kindChip(String words, boolean on, boolean first, boolean usable)` |  |
-| 537 | 22 | `private VBox generatedBlock()` | THE WORLD on a generated world: the chips, and the seed's row as since 0.7.56; where the Earth's data is not here, why. |
-| 560 | 9 | `private Button diceButton(String tip, Runnable roll)` |  |
-| 571 | 30 | `private VBox earthBlock()` | THE WORLD on the real Earth: the chips, the search and Random spot, the globe with the hits over it, and the card. |
-| 603 | 19 | `private void showHits()` | The search's hits over the globe: each its name and where it is; none while nothing is typed. |
-| 623 | 4 | `private List<EarthData.Place> hits()` |  |
-| 629 | 11 | `private void pickPlace(EarthData.Place p)` | A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. |
-| 642 | 19 | `private void randomSpot()` | Random spot: a new seed, and the place it picks. |
-| 663 | 6 | `void pick(double lat, double lon, boolean closer)` | A spot picked - by a click, the search or Random spot: the view centred on it (and closer, `closer`), its card measured. |
-| 671 | 38 | `private void measure()` | The card for the spot as chosen now, measured on the worker; the card shows the measuring until it comes back. |
-
-### the card (lines 710-956)
+### THE PAGE (lines 281-507)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 713 | 38 | `private void fillCard()` | The card's words under the globe: where the spot is, then what is within 5 km, its geology and iron, and why not or what to know. |
-| 757 | 3 | `public static String seedWords(long seed)` | The card's last line: what the seed decides on Earth. |
-| 762 | 10 | `public static String geologyWords(EarthSite.Card c)` | The card's geology line: the province and its class, and the multiplier of each resource in fields. |
-| 774 | 4 | `public static String siteWords(EarthSite.Card c)` | The card's first line: where the site is, from the nearest place, and how far the snap moved it. |
-| 780 | 4 | `public static String groundWords(EarthSite.Card c)` | The card's ground line; ice's share after the sea's where there is any (0.7.127). |
-| 786 | 4 | `public static String waterWords(EarthSite.Card c)` | The card's water line. |
-| 792 | 5 | `public static String ironWords(EarthSite.Card c)` | The card's iron line. |
-| 798 | 7 | `private static Label cardLine(String words, String colour)` |  |
-| 807 | 11 | `static String kindWords(Geology.Kind k)` | A geologic class in the card's words, as the map's hover writes it. |
-| 820 | 5 | `static String share(double s)` | A share as the card writes it: a whole per cent, and "under 1%" for a little. |
-| 827 | 3 | `static String distance(double km)` | A distance as the card writes it: a tenth of a km under ten, whole km from there. |
-| 837 | 51 | `private VBox presetCard(Founding.Preset p)` | One of the four starts, as a card: its name, its money, and one line on how hard it is - never on what the money buys (Jerus: "even the screen shouldnt say what the money could buy"). |
-| 890 | 11 | `private String insaneWords()` | Insane's card's tip: the advances, and the land bond on the plots this world's centre holds (Founding.landBondUsd(), 0.7.106) - the default world's while the seed will not parse; on Earth (0.7.121) the spot's, once it... |
-| 903 | 4 | `private Currency chosenMoney()` | The money the page is choosing now: the typed one, the city's derived one, or the "$" before while a typed pair does not pass yet. |
-| 909 | 4 | `private String cardWords(Founding.Preset p)` | A card's figures, the treasury and the vault, written in the money being chosen. |
-| 915 | 4 | `private String tipWords(Founding.Preset p)` | A card's tip: the same figures in full. |
-| 925 | 17 | `private String goldWords()` | The "start on gold" box's line (FB14): what the founding puts into gold, in the money being chosen - Founding.goldUsd() at the opening rate, the law's 40% of the treasury and never more than the vault, which is all of... |
-| 944 | 7 | `private String boundsWords()` | The Custom fields' bounds, in the money being chosen. |
-| 953 | 3 | `private static String compact(String amount)` | A whole amount without its ".0": "D$100.0M" is "D$100M", and "2.0B kr" "2B kr", on a card, where the room is a card's. |
+| 284 | 216 | `void draw()` |  |
+| 502 | 5 | `private static Label caption(String text)` | A section's caption over its controls, as the mockups set it. |
 
-### THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4) (lines 957-1031)
+### THE WORLD: EARTH OR GENERATED (0.7.121) (lines 508-796)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 967 | 22 | `private static String[] pathWords(Nations.Path p)` | The path's three texts: the line under the row, the (i)'s whole words, and the chip's tooltip, which is the whole words' first sentence. |
-| 991 | 13 | `private VBox equipmentBlock()` | The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record. |
-| 1006 | 25 | `private VBox pathBlock()` | The two path chips, its seed and the words for the path chosen. |
+| 513 | 15 | `private HBox kindChips()` | The two joined chips, Earth \| Generated: Earth greyed while its data is being looked for or is not here. |
+| 530 | 8 | `private static Button signChip(String sign, TextField into)` | One of the signs the font draws, as a small button that types itself into the sign's field. |
+| 539 | 10 | `private static Button kindChip(String words, boolean on, boolean first, boolean usable)` |  |
+| 551 | 22 | `private VBox generatedBlock()` | THE WORLD on a generated world: the chips, and the seed's row as since 0.7.56; where the Earth's data is not here, why. |
+| 574 | 9 | `private Button diceButton(String tip, Runnable roll)` |  |
+| 585 | 30 | `private VBox earthBlock()` | THE WORLD on the real Earth: the chips, the search and Random spot, the globe with the hits over it, and the card. |
+| 617 | 19 | `private void showHits()` | The search's hits over the globe: each its name and where it is; none while nothing is typed. |
+| 637 | 4 | `private List<EarthData.Place> hits()` |  |
+| 643 | 7 | `private void pickPlace(EarthData.Place p)` | A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. |
+| 652 | 6 | `private void namedFor(String place)` | The city named for a place picked (FN1; TOUR1's Random spot too): the field shows the place's name unless the player has named the city themselves. |
+| 660 | 20 | `private void randomSpot()` | Random spot: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). |
+| 689 | 3 | `static boolean goodStart(EarthSite.Card c)` | Whether a spot's card makes a good first city: a city may be founded there, not on ice or in a desert, with a river or lake within the card's reach for its first water plant (EarthSite.NO_FRESH_WORDS, NO_WATER_WORDS: ... |
+| 701 | 47 | `private void quickStart()` | The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the wo... |
+| 750 | 6 | `void pick(double lat, double lon, boolean closer)` | A spot picked - by a click, the search or Random spot: the view centred on it (and closer, `closer`), its card measured. |
+| 758 | 38 | `private void measure()` | The card for the spot as chosen now, measured on the worker; the card shows the measuring until it comes back. |
 
-### WHAT A KEYSTROKE CHANGES (lines 1032-1060)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1035 | 25 | `private void refresh()` |  |
-
-### THE CHOICES, AS THE MODEL READS THEM (lines 1061-1181)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1066 | 4 | `private Currency currency()` | The money as chosen, or null when a typed name, code or sign does not pass. |
-| 1075 | 5 | `private Currency signedAs(boolean after)` | A money that is only the typed sign, in the given place, for the place chips' captions: the "$" where the sign does not pass yet. |
-| 1082 | 3 | `private double cash()` | The treasury in thousands, or NaN when a custom figure will not parse. |
-| 1087 | 3 | `private double reserveUsd()` | The vault in thousands of US dollars, or NaN. |
-| 1092 | 3 | `private Long seed()` | The world's seed as typed, or null when it is not a whole number. |
-| 1097 | 3 | `private Long pathSeed()` | The path's seed as typed (WN1), or null when it is not a whole number. |
-| 1108 | 22 | `private String problem()` | Why Found is not lit, or null: the model's reason, or the screen's when a field will not parse - and on Earth (0.7.121) no spot yet, the card still being measured, or its refusal. |
-| 1132 | 10 | `private Founding generatedChoices()` | The founding as chosen on its seed's generated world: the city's own choices, which problem() asks first. |
-| 1144 | 4 | `private Founding choices()` | The founding as chosen: on Earth (0.7.121) round the spot picked. |
-| 1153 | 15 | `boolean foundIfReady()` | Found it if it can be - Found's button and the Enter key. |
-| 1169 | 8 | `private static double millions(String typed)` |  |
-| 1178 | 3 | `private static String trim(double v)` |  |
-
-### THE GLOBE (0.7.121, batch E4; spec-earth 2: "the globe from the 4' (lines 1182-1551)
+### the card (lines 797-1043)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1208 | 343 | **type** `final class Globe` |  |
-| 1254 | 51 | `StackPane node(FoundingScreen screen)` _(in FoundingScreen.Globe)_ | The globe's canvas with its zoom buttons, made again with the page. |
-| 1306 | 8 | `private Button zoomButton(String words, String tip)` _(in FoundingScreen.Globe)_ |  |
-| 1316 | 7 | `void centre(double atLat, double atLon, boolean closer)` _(in FoundingScreen.Globe)_ | The view centred on a spot, and as close as a pick opens (`closer`) if it is wider than that. |
-| 1325 | 1 | `private boolean isWide()` _(in FoundingScreen.Globe)_ | Whether the view is wide: drawn through the map's globe. |
-| 1328 | 4 | `private GlobeFrame wide()` _(in FoundingScreen.Globe)_ | The wide view's frame, on the view. |
-| 1334 | 24 | `private void zoomAt(double px, double py, double by)` _(in FoundingScreen.Globe)_ | A zoom by a factor (under one closer) at a canvas point: the point under it stays under it - through the map's globe while wide, round the view's centre close - snapped to whole plots close. |
-| 1360 | 5 | `private double snapped(double km)` _(in FoundingScreen.Globe)_ | A scale as drawn: close, a whole number of plots a pixel. |
-| 1367 | 10 | `private void turn(double x0, double y0, double x1, double y1)` _(in FoundingScreen.Globe)_ | The view turned by the pointer from (x0, y0) to (x1, y1): the point grabbed stays under it - the map's globe's drag while wide, the plane round the view's centre slid close. |
-| 1379 | 8 | `private void slide(double dx, double dy)` _(in FoundingScreen.Globe)_ | Close, the ground slid by (dx, dy) pixels: the new centre is the point that lay (dx, dy) back from it, on the plane round the old. |
-| 1389 | 6 | `double[] latLonAt(double px, double py)` _(in FoundingScreen.Globe)_ | The latitude and longitude under a canvas point, in the view as it is drawn; null off the planet. |
-| 1397 | 6 | `double[] at(double atLat, double atLon)` _(in FoundingScreen.Globe)_ | Where a latitude and longitude lie on the canvas in the view as drawn, or null where it is not seen. |
-| 1407 | 17 | `private boolean key(javafx.scene.input.KeyCode k, boolean down)` _(in FoundingScreen.Globe)_ | A key down or up on the focused globe: true when it was one of the four. |
-| 1426 | 3 | `private void letGo()` _(in FoundingScreen.Globe)_ | The focus gone: the keys let go, whose key-ups it would not hear. |
-| 1431 | 21 | `private void keysFrame()` _(in FoundingScreen.Globe)_ | A frame of the keys held: the globe turned by MapFrame.keyVelocity() over the time since the last - the map's globe's keyPan() while wide, the ground slid close. |
-| 1454 | 40 | `void redraw()` _(in FoundingScreen.Globe)_ | The picture asked for again, on the worker: the newest wins. |
-| 1496 | 5 | `private World.Key spotKey()` _(in FoundingScreen.Globe)_ | The spot's own world's key while the view is centred on it (the city's ground), else null. |
-| 1503 | 47 | `void repaint()` _(in FoundingScreen.Globe)_ | The canvas painted: the last picture (where its centre lies now, at the view's scale), the spot, and the site with its 5 km once the card has one. |
+| 800 | 38 | `private void fillCard()` | The card's words under the globe: where the spot is, then what is within 5 km, its geology and iron, and why not or what to know. |
+| 844 | 3 | `public static String seedWords(long seed)` | The card's last line: what the seed decides on Earth. |
+| 849 | 10 | `public static String geologyWords(EarthSite.Card c)` | The card's geology line: the province and its class, and the multiplier of each resource in fields. |
+| 861 | 4 | `public static String siteWords(EarthSite.Card c)` | The card's first line: where the site is, from the nearest place, and how far the snap moved it. |
+| 867 | 4 | `public static String groundWords(EarthSite.Card c)` | The card's ground line; ice's share after the sea's where there is any (0.7.127). |
+| 873 | 4 | `public static String waterWords(EarthSite.Card c)` | The card's water line. |
+| 879 | 5 | `public static String ironWords(EarthSite.Card c)` | The card's iron line. |
+| 885 | 7 | `private static Label cardLine(String words, String colour)` |  |
+| 894 | 11 | `static String kindWords(Geology.Kind k)` | A geologic class in the card's words, as the map's hover writes it. |
+| 907 | 5 | `static String share(double s)` | A share as the card writes it: a whole per cent, and "under 1%" for a little. |
+| 914 | 3 | `static String distance(double km)` | A distance as the card writes it: a tenth of a km under ten, whole km from there. |
+| 924 | 51 | `private VBox presetCard(Founding.Preset p)` | One of the four starts, as a card: its name, its money, and one line on how hard it is - never on what the money buys (Jerus: "even the screen shouldnt say what the money could buy"). |
+| 977 | 11 | `private String insaneWords()` | Insane's card's tip: the advances, and the land bond on the plots this world's centre holds (Founding.landBondUsd(), 0.7.106) - the default world's while the seed will not parse; on Earth (0.7.121) the spot's, once it... |
+| 990 | 4 | `private Currency chosenMoney()` | The money the page is choosing now: the typed one, the city's derived one, or the "$" before while a typed pair does not pass yet. |
+| 996 | 4 | `private String cardWords(Founding.Preset p)` | A card's figures, the treasury and the vault, written in the money being chosen. |
+| 1002 | 4 | `private String tipWords(Founding.Preset p)` | A card's tip: the same figures in full. |
+| 1012 | 17 | `private String goldWords()` | The "start on gold" box's line (FB14): what the founding puts into gold, in the money being chosen - Founding.goldUsd() at the opening rate, the law's 40% of the treasury and never more than the vault, which is all of... |
+| 1031 | 7 | `private String boundsWords()` | The Custom fields' bounds, in the money being chosen. |
+| 1040 | 3 | `private static String compact(String amount)` | A whole amount without its ".0": "D$100.0M" is "D$100M", and "2.0B kr" "2B kr", on a card, where the room is a card's. |
 
-### the close tier's ground (lines 1552-1575)
+### THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4) (lines 1044-1118)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1555 | 20 | `static int[] groundPixels(World.Key spot, double lat0, double lon0, double kmPx)` | The ground close: the city's own far view (MapTiles.nodeTerrain()) on an Earth world centred on the view - the spot's own when it is there - a whole number of plots a pixel, each pixel's colour by its cover and relief... |
+| 1054 | 22 | `private static String[] pathWords(Nations.Path p)` | The path's three texts: the line under the row, the (i)'s whole words, and the chip's tooltip, which is the whole words' first sentence. |
+| 1078 | 13 | `private VBox equipmentBlock()` | The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record. |
+| 1093 | 25 | `private VBox pathBlock()` | The two path chips, its seed and the words for the path chosen. |
+
+### WHAT A KEYSTROKE CHANGES (lines 1119-1147)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1122 | 25 | `private void refresh()` |  |
+
+### THE CHOICES, AS THE MODEL READS THEM (lines 1148-1268)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1153 | 4 | `private Currency currency()` | The money as chosen, or null when a typed name, code or sign does not pass. |
+| 1162 | 5 | `private Currency signedAs(boolean after)` | A money that is only the typed sign, in the given place, for the place chips' captions: the "$" where the sign does not pass yet. |
+| 1169 | 3 | `private double cash()` | The treasury in thousands, or NaN when a custom figure will not parse. |
+| 1174 | 3 | `private double reserveUsd()` | The vault in thousands of US dollars, or NaN. |
+| 1179 | 3 | `private Long seed()` | The world's seed as typed, or null when it is not a whole number. |
+| 1184 | 3 | `private Long pathSeed()` | The path's seed as typed (WN1), or null when it is not a whole number. |
+| 1195 | 22 | `private String problem()` | Why Found is not lit, or null: the model's reason, or the screen's when a field will not parse - and on Earth (0.7.121) no spot yet, the card still being measured, or its refusal. |
+| 1219 | 10 | `private Founding generatedChoices()` | The founding as chosen on its seed's generated world: the city's own choices, which problem() asks first. |
+| 1231 | 4 | `private Founding choices()` | The founding as chosen: on Earth (0.7.121) round the spot picked. |
+| 1240 | 15 | `boolean foundIfReady()` | Found it if it can be - Found's button and the Enter key. |
+| 1256 | 8 | `private static double millions(String typed)` |  |
+| 1265 | 3 | `private static String trim(double v)` |  |
+
+### THE GLOBE (0.7.121, batch E4; spec-earth 2: "the globe from the 4' (lines 1269-1638)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1295 | 343 | **type** `final class Globe` |  |
+| 1341 | 51 | `StackPane node(FoundingScreen screen)` _(in FoundingScreen.Globe)_ | The globe's canvas with its zoom buttons, made again with the page. |
+| 1393 | 8 | `private Button zoomButton(String words, String tip)` _(in FoundingScreen.Globe)_ |  |
+| 1403 | 7 | `void centre(double atLat, double atLon, boolean closer)` _(in FoundingScreen.Globe)_ | The view centred on a spot, and as close as a pick opens (`closer`) if it is wider than that. |
+| 1412 | 1 | `private boolean isWide()` _(in FoundingScreen.Globe)_ | Whether the view is wide: drawn through the map's globe. |
+| 1415 | 4 | `private GlobeFrame wide()` _(in FoundingScreen.Globe)_ | The wide view's frame, on the view. |
+| 1421 | 24 | `private void zoomAt(double px, double py, double by)` _(in FoundingScreen.Globe)_ | A zoom by a factor (under one closer) at a canvas point: the point under it stays under it - through the map's globe while wide, round the view's centre close - snapped to whole plots close. |
+| 1447 | 5 | `private double snapped(double km)` _(in FoundingScreen.Globe)_ | A scale as drawn: close, a whole number of plots a pixel. |
+| 1454 | 10 | `private void turn(double x0, double y0, double x1, double y1)` _(in FoundingScreen.Globe)_ | The view turned by the pointer from (x0, y0) to (x1, y1): the point grabbed stays under it - the map's globe's drag while wide, the plane round the view's centre slid close. |
+| 1466 | 8 | `private void slide(double dx, double dy)` _(in FoundingScreen.Globe)_ | Close, the ground slid by (dx, dy) pixels: the new centre is the point that lay (dx, dy) back from it, on the plane round the old. |
+| 1476 | 6 | `double[] latLonAt(double px, double py)` _(in FoundingScreen.Globe)_ | The latitude and longitude under a canvas point, in the view as it is drawn; null off the planet. |
+| 1484 | 6 | `double[] at(double atLat, double atLon)` _(in FoundingScreen.Globe)_ | Where a latitude and longitude lie on the canvas in the view as drawn, or null where it is not seen. |
+| 1494 | 17 | `private boolean key(javafx.scene.input.KeyCode k, boolean down)` _(in FoundingScreen.Globe)_ | A key down or up on the focused globe: true when it was one of the four. |
+| 1513 | 3 | `private void letGo()` _(in FoundingScreen.Globe)_ | The focus gone: the keys let go, whose key-ups it would not hear. |
+| 1518 | 21 | `private void keysFrame()` _(in FoundingScreen.Globe)_ | A frame of the keys held: the globe turned by MapFrame.keyVelocity() over the time since the last - the map's globe's keyPan() while wide, the ground slid close. |
+| 1541 | 40 | `void redraw()` _(in FoundingScreen.Globe)_ | The picture asked for again, on the worker: the newest wins. |
+| 1583 | 5 | `private World.Key spotKey()` _(in FoundingScreen.Globe)_ | The spot's own world's key while the view is centred on it (the city's ground), else null. |
+| 1590 | 47 | `void repaint()` _(in FoundingScreen.Globe)_ | The canvas painted: the last picture (where its centre lies now, at the view's scale), the spot, and the site with its 5 km once the card has one. |
+
+### the close tier's ground (lines 1639-1662)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1642 | 20 | `static int[] groundPixels(World.Key spot, double lat0, double lon0, double kmPx)` | The ground close: the city's own far view (MapTiles.nodeTerrain()) on an Earth world centred on the view - the spot's own when it is there - a whole number of plots a pixel, each pixel's colour by its cover and relief... |
 

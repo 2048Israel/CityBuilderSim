@@ -18,6 +18,21 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.319 — TOUR1, the first hour — 2026-12-11, ready, see docs/queue/TOUR1-notes.md
+A city founded now offers a short tutorial, Tutorial or Skip, and Tutorial in
+the menu opens it again: where to build, automatic building and the investors,
+borrowing, the policies, then the rail one entry at a time, the clock paused
+while it is up and put back after. On a new profile the founding page opens on
+a random place of the real Earth with fresh water in reach and its name filled
+in, and a first city's opening policies have "Use the defaults (change later
+in Policy > Promises)".
+The advice box never says "nothing to suggest": with no build advised it names
+the next step in the tutorial's words (play, Build, Borrow, Policy, History),
+and under a warning the page the game names for it. Plainer labels on the
+strip, the console and the alert chip ("first rate in ~37 months", "no workers
+free", "like for like", "idle cash", "bank trust"). Nothing saved changes.
+Cost at the gate: on box: month 18.27 yardsticks (main 17.78, +2.8%), 128.5 ms (main 123.1, +4.4%), at 3315885 people, 25 sectors, 473 home-market rows; 307 harnesses, 30.8 s a harness (main 30.2, +2.0%), 9452 s summed, 2432 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's model-side classes are FirstHour (words and a reader of the city), the display words of GovernmentView, CityNeeds and Rollover made constants and relabelled, and LaunchNote's one line; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: FirstHourCheck is new, 203 s on the box (12-12, beside KeptCheck; 320 s on the laptop run alone); it replaces none of its own seconds: the first hour had no harness to fold into it. Its one overlap, LaunchNoteCheck's assertion of the tutorial's offer, was a true repeat of FirstHourCheck 4 and is dropped (TOUR1-notes.md, the review, 3).
+
 ### PKR1 — a batch that leaves the simulation alone runs its pick, not the whole suite — 2026-12-12, ready, see docs/queue/PKR1-notes.md
 A batch that leaves the simulation alone (screens, sound, text, scripts, packaging) now runs its picked harnesses, the maps, Stale
 and the changed scripts' self-tests at its dry run and its gate, where any game class, resource or pom.xml line ran the whole suite

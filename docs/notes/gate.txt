@@ -1,15 +1,10 @@
-# gate of Merge batch/SND1: the game's first sound (Jerus, 2026-12-11, from the desk chat: "i just realized the game has no sounds"; "yes queue it, shouldnt be big right? just a single quick batch?"): javafx-media carried by the exe, one ui/ sound class (effects synthesized to WAV; 3-5 calm music tracks on shuffle), volumes and mute in settings, credits and a licence list, silent in harnesses; any download asks him first by phone; before the late-January launch, may run beside TOUR1, 0.9.317
+# gate of Merge batch/TOUR1: the first hour (Jerus, 2026-12-10 and 12-11, from the desk chat: the tour, "just a screen tutorial like when starting city player can click tuorial or not"; widened 12-11, "Yes, send it": first the 80's medians at 30 minutes (is the first half hour a decline?), a one-click quick start, the opening policies' defaults in one click on a first city, an advice box that always names a next step from one source of wording with the tour, plainer first-hour labels): Tutorial or Skip when a city is founded; five stops in his order (where to build; auto construction and investors; issuing debt; policies briefly; the rail one entry at a time, "this is where X and Y"); the clock paused, Skip one click, reopenable from the menu; stops a list of stable ids a harness walks; never blocks a harness or bench; after LN1 (edits its "no tutorial yet" line), 0.9.319
 # date: 2026-12-12
 # earth-2.bin: named
-# nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
-# suite: 308 harnesses run in 2359s: 292 passed, 16 failed
-# cost: on box: month 18.75 yardsticks (main 18.91, -0.8%), 129.9 ms (main 134.5, -3.4%), at 3315885 people, 25 sectors, 473 home-market rows; 306 harnesses, 30.2 s a harness (main 32.0, -5.7%), 9239 s summed, 2359 s wall
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | exit 1
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | 1 FAILED
-NewGameCheck | exit 1
-NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
-NewGameCheck | 1 FAILED
+# selection: the whole suite - the simulation: CityNeeds.java, FirstHour.java, GovernmentView.java, +1 more
+# nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
+# suite: 309 harnesses run in 2432s: 294 passed, 15 failed
+# cost: on box: month 18.27 yardsticks (main 17.78, +2.8%), 128.5 ms (main 123.1, +4.4%), at 3315885 people, 25 sectors, 473 home-market rows; 307 harnesses, 30.8 s a harness (main 30.2, +2.0%), 9452 s summed, 2432 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

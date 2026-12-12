@@ -1018,8 +1018,8 @@ final class PeopleScreen {
     /** OUT OF WORK's note: the count, and the verdict the old page printed under it. */
     static String outOfWorkNote(double jobless, double unemployed, long unfilled) {
         if (jobless < OUT_OF_WORK_SHORT) {
-            return unfilled > 0 ? "nobody spare · every new job goes unfilled"
-                    : people(unemployed) + " with nothing to do · nobody spare";
+            return unfilled > 0 ? CityNeeds.NO_WORKERS_FREE + " · every new job goes unfilled"
+                    : people(unemployed) + " with nothing to do · " + CityNeeds.NO_WORKERS_FREE;
         }
         String n = people(unemployed) + " with nothing to do";
         return jobless > OUT_OF_WORK_FAR ? n + " · far too many"

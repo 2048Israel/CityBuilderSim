@@ -996,7 +996,7 @@ public class FinancesPanelCheck {
                     chips.stream().map(c -> c[0] + "=" + c[1]).toList().toString());
             check("...the rollover's chip says its setting in words", chips.size() == 3 && chips.get(0)[1].contains(switch (g.getRolloverMode()) {
                 case MANUAL -> "by hand";
-                case SAME_STRUCTURE -> "same structure";
+                case SAME_STRUCTURE -> Rollover.LIKE_FOR_LIKE;
                 case TWELVE_MONTH_BILL -> "month bills";
             }), chips.isEmpty() ? "" : chips.get(0)[1]);
             check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "automatic" : "button"),
