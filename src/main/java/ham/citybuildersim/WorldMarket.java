@@ -215,6 +215,27 @@ public final class WorldMarket {
     private static double availableCapacity(double demand){return (1-RESOLVE_FLOOR)*demand;}
     static boolean hasRoom(double tonnes,double cap,double unitsPerTonne){return monthly(tonnes,unitsPerTonne)<monthly(cap,unitsPerTonne);}
 
+    /** The six observed bill ULPs, summed upward so the bound itself cannot round down. */
+    static double bidRoundoff(double gross,double freight,double winningGross,double winningFreight) {
+        double net=gross-freight,winning=winningGross-winningFreight,bound=0;
+        if(!(gross>=0&&freight>=0&&winningGross>=0&&winningFreight>=0))return Double.NaN;
+        for(double term:new double[]{gross,freight,net,winningGross,winningFreight,winning}) {
+            if(!Double.isFinite(term))return Double.NaN;
+            bound=Math.nextUp(bound+Math.ulp(term));
+        }
+        return bound;
+    }
+    /** Certify arithmetic equality of the bills, never a relative or economic tolerance.
+     * finish forms gross = nonnegative maker + phi*pairFreight, then net = gross - phi*cityFreight.
+     * The pair multiply and gross add each err by at most half a gross ULP: its nonnegative
+     * product is no larger than gross. One gross ULP therefore covers both; a freight ULP
+     * and a net ULP cover the city's multiply and subtraction. Sum those three for each bill.
+     */
+    static boolean sameNativeBid(double gross,double freight,double winningGross,double winningFreight) {
+        double bound=bidRoundoff(gross,freight,winningGross,winningFreight);
+        return Double.isFinite(bound)&&(winningGross-winningFreight)-(gross-freight)<=bound;
+    }
+
     /* =====================================================================
        A TRADED GOOD - the base year's pairs, in two layouts, and the good's calibration
        ===================================================================== */
@@ -2488,6 +2509,23 @@ public final class WorldMarket {
             Work w=new Work(t.n);int passes=solve(t,growth,supplyGrowth,carve,false,1,RESOLVE_TOL,ph,new double[]{lambda},0,w);
             return finish(f,q,ph,passes,w.worst,scale);
         }
+        /** A full single-buyer native equilibrium can replace January's multi-buyer surrogate. */
+        SaleReply singleBuyer(Fill f,double x) {
+            int top=-1;for(int k=0;k<f.ns;k++)if(top<0||f.sell.net[k]>f.sell.net[top])top=k;
+            if(top<0||x>f.sell.cap[top]||monthly(x,t.unitsPerTonne)>monthly(f.sell.cap[top],t.unitsPerTonne))return null;
+            int buyer=f.sBuyer[top];double[] q=new double[t.n];q[buyer]=x;
+            // The existing fast path already solves and certifies this identical fixed plan.
+            if(Arrays.equals(q,f.referenceTonnes(x)))return null;
+            SaleReply r=trial(f,q,zero,1);
+            if(!converged(r)||Math.abs(StaticFill.accurateSum(r.tonnes)/x-1)>SALE_MASS_TOL)return null;
+            for(int j:t.users) {
+                double d=r.demand[j],cap=availableCapacity(d),v=r.tonnes[j];
+                if(!(d>0&&Double.isFinite(d)&&v>=0&&v<=cap&&monthly(v,t.unitsPerTonne)<=monthly(cap,t.unitsPerTonne)))return null;
+            }
+            Physical p=physical(q,r.phat,r.demand);
+            if(!(p.maker<=RESOLVE_TOL&&p.country<=RESOLVE_TOL))return null;
+            return r.next>=0&&sameNativeBid(r.buyer[buyer],phi*fc[buyer],r.buyer[r.next],phi*fc[r.next])?r:null;
+        }
         boolean converged(SaleReply r) {
             if(r.passes>=SOLVE_MAX_PASSES||!(r.residual<=RESOLVE_TOL))return false;
             for(int i:t.makers)if(!(r.phat[i]>0&&Double.isFinite(r.phat[i])&&Double.isFinite(r.maker[i])))return false;
@@ -2583,6 +2621,7 @@ public final class WorldMarket {
                 return kernel.finish(this,nativeReply.tonnes,nativeReply.phat,nativeReply.passes,nativeReply.residual,mutation==1?0:12);
             }
             if(x==0)return kernel.finish(this,new double[buyerPrice.length],kernel.zero,0,0,1);
+            SaleReply single=kernel.singleBuyer(this,x);if(single!=null)return single;
             SaleKernel.Plan.Eval value=kernel.new Plan(this).responsive(x);
             return kernel.finish(this,value.state.q(),value.state.ph(),value.state.passes(),value.state.residual(),1);
         }

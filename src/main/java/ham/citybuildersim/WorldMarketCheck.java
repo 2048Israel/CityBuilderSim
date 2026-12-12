@@ -1232,6 +1232,7 @@ public class WorldMarketCheck {
         out.println("--- the month's step against a re-solve with the city's tonnes in, in shares of the price (" + sc.name + ") ---");
         WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
         m.solveYear(WorldMarket.REFERENCE_YEAR);
+        if(sc.base.costChain&&sc.name.equals("full"))nativeRouting(sc,m);
         if(sc.base.costChain)physicalCarveDerivatives(sc,m);
         for (double share : STEPS) {
 
@@ -1293,6 +1294,37 @@ public class WorldMarketCheck {
         }
         lumber(sc, m);
         if(sc.base.costChain)boundedForecast(sc,m);
+    }
+
+    /** The original pig-iron request exposes routing against a stale January surrogate. */
+    static void nativeRouting(Scope sc,WorldMarket m) {
+        double roundoff=WorldMarket.bidRoundoff(4,1,4,1),outside=4+Math.nextUp(roundoff);
+        assertTrue("native bill arithmetic certificate accepts an exact tie and one rounding ULP",
+                WorldMarket.sameNativeBid(4,1,4,1)&&WorldMarket.sameNativeBid(4,1,Math.nextUp(4d),1));
+        assertTrue("native bill arithmetic certificate rejects a gap beyond nextUp of its bound",
+                outside-4>Math.nextUp(WorldMarket.bidRoundoff(4,1,outside,1))
+                &&!WorldMarket.sameNativeBid(4,1,outside,1));
+        assertTrue("native bill arithmetic certificate rejects a genuinely inferior bid and nonfinite bills",
+                !WorldMarket.sameNativeBid(4,1,5,1)
+                &&!WorldMarket.sameNativeBid(4,1,Double.POSITIVE_INFINITY,1)
+                &&!WorldMarket.sameNativeBid(4,1,Double.NaN,1));
+        Good g=Good.PIG_IRON;int gi=m.indexOf(g);double x=.001*m.worldUse(gi);
+        WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);WorldMarket.Traded t=e.traded();
+        double[] quotes=referenceQuotes(sc,m,g,e,e.phat()),fc=m.legsForCheck().fc();
+        Tally routing=new Tally();double gap=0;int served=0;
+        for(int j:t.users)if(e.tonnes()[j]>0) {
+            served++;double bid=quotes[j]-sc.base.phi(g)*fc[j];
+            for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
+                int better=sink.buyer()-1;double cap=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[better];
+                double moved=e.tonnes()[better]+e.tonnes()[j];
+                if(better==j||moved>cap||moved*t.unitsPerTonne/12>cap*t.unitsPerTonne/12)continue;
+                double best=quotes[better]-sc.base.phi(g)*fc[better];gap=Math.max(gap,best-bid);
+                routing.see(WorldMarket.sameNativeBid(quotes[j],sc.base.phi(g)*fc[j],quotes[better],sc.base.phi(g)*fc[better]),
+                        ()->"positive exports to "+m.iso3(j+1)+" at "+bid+" while "+m.iso3(better+1)+" offers "+best+" and has room for those tonnes");
+            }
+        }
+        assertTrue("native routing fixture delivers the original full .001Q request",served>0&&near(WorldMarket.StaticFill.sum(e.tonnes()),x,ARITHMETIC));
+        tally("actual native pig-iron routing never serves an inferior bid when a better eligible buyer has room (worst gap "+gap+")",routing);
     }
 
 
@@ -1406,7 +1438,7 @@ public class WorldMarketCheck {
 
     /** The actual production core, its package-private mutation factories and independent raw physical balance. */
     static void boundedForecast(Scope sc,WorldMarket m) {
-        Tally decomposition=new Tally(),anchors=new Tally(),physical=new Tally(),reference=new Tally(),tail=new Tally(),quantity=new Tally(),next=new Tally(),imports=new Tally();
+        Tally decomposition=new Tally(),anchors=new Tally(),physical=new Tally(),reference=new Tally(),average=new Tally(),tail=new Tally(),quantity=new Tally(),next=new Tally(),imports=new Tally();
         int removed=0,straight=0,scaled=0;double maxPhysical=0,maxMass=0;
         WorldMarket.Legs legs=m.legsForCheck();
         for(Good g:sc.base.goods())if(g.exportable()&&sc.base.sigma(g)>0) {
@@ -1443,8 +1475,10 @@ public class WorldMarketCheck {
                         ()->g+"@"+share+": NEXT "+actualBuyer+" vs "+expectedBuyer+" / "+expected+"; model "+m.model(gi,x,0)[0]
                                 +"; actual bid "+chosen);
                 WorldMarket.Resolved fresh=m.resolve(gi,x);
-                reference.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh original-January native mismatch");
+                reference.see(Math.abs(fresh.step()-Math.max(0,fresh.marginal()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh native marginal mismatch");
                 if(share==.001) {
+                    average.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,
+                            ()->g+"@"+share+": original weighted-average mismatch "+fresh.step()+" vs "+fresh.realised()+" / "+fresh.price());
                     if(Math.abs(m.forecastForCheck(gi,1).applyAsDouble(x)-Math.max(0,fresh.realised()))/fresh.price()>STEP_TOL)removed++;
                     if(Math.abs(m.forecastForCheck(gi,2).applyAsDouble(x)-Math.max(0,fresh.realised()))/fresh.price()>STEP_TOL)straight++;
                 }
@@ -1478,7 +1512,8 @@ public class WorldMarketCheck {
         }
         tally("zero sale preserves original January maker anchors and the live/Curve body",anchors);
         tally("every native-prefix quote satisfies the independent raw-file physical <=1e-7 guard (max "+maxPhysical+", mass "+maxMass+")",physical);
-        tally("fresh original-January native references agree under the original accuracy bar",reference);
+        tally("fresh native marginal quotes agree under the three-share accuracy bar",reference);
+        tally("original .001Q weighted-average realised references retain the all-goods accuracy bar",average);
         tally("all-maker minima and all exactly-uncapped buyers determine native NEXT, including unserved users",next);
         tally("the one-percent reach is continuous and its tail keeps the original binding world increment",tail);
         tally("the original full tail requests and the physical cap domain are retained",quantity);
