@@ -992,6 +992,13 @@ public class FrameCheck {
                 + " the wait until that job's reply", held.pictured());
         check("a job that never comes back fails the wait at its limit, saying so (" + held.failed() + ")",
                 held.failed() != null && held.failed().contains("did not arrive in " + HELD_LIMIT_MS + " ms") && held.failed().contains(" of the interface's workers"));
+        // SCT1: a toast's timer plays for its whole stay, and a page with one up read as moving until the wait's old length ran out.
+        long[] timer = b.toastMoving(FrameBench.ARRIVE_MS);
+        String counted = timer == null ? "no notice" : timer[0] + " playing; counted " + timer[1] + " on the stack, " + timer[2] + " off it, " + timer[3] + " near its fade";
+        check("fixture: the city has a notice whose toast is raised, its timer playing (" + counted + ")", timer != null && timer[0] >= 1);
+        check("a toast in its hold, its fade more than the wait's " + FrameBench.ARRIVE_MS + " ms off, is not counted as moving the page, on the stack or"
+                + " pushed off it (" + counted + ")", timer != null && timer[1] == timer[0] - 1 && timer[2] == timer[0] - 1);
+        check("...and one within the wait of its fade is, as every other animation is (" + counted + ")", timer != null && timer[3] == timer[0]);
     }
 
     /**
