@@ -86,7 +86,7 @@
 | 1607 | `GovernmentScreen.ECONOMY_INFO` | `"A year of revenue against a year of output is the only honest way to " + "co...` | P8: why a month against a year. |
 | 1614 | `GovernmentScreen.NO_YEAR` | `"There is no output recorded yet, so nothing here can be put in " + "proporti...` | P7: no month of output yet. |
 | 1703 | `GovernmentScreen.LIST_COLUMNS` | `{ 100, 60, 70 }` | The column heads' widths: a month, of the budget, of GDP. |
-| 1706 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 64 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
+| 1706 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 86 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
 | 1709 | `GovernmentScreen.LIST_DOOR` | `96` | ...and the door's at the end of a row: "set it ›", "Land office ›". |
 | 1837 | `GovernmentScreen.DIVIDEND_RATE_WORDS` | `"per holder"` | What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). |
 | 2088 | `GovernmentScreen.FUND_INFO` | `String.format("The withdrawal dial's share of everything the city's fund hold...` | P20: the fund's transfer. |

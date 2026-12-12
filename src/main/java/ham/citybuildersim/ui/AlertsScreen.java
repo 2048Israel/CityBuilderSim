@@ -936,7 +936,7 @@ final class AlertsScreen {
         return switch (p) {
             case UTILITIES -> Icons.UTILITIES;
             case ROADS -> Icons.ROADS;
-            case HEALTHCARE -> Icons.HEALTH;
+            case HEALTHCARE, HEALTH -> Icons.HEALTH;
             case EDUCATION -> Icons.EDUCATION;
             case SAFETY -> Icons.SAFETY;
             case HOMES -> Icons.HOMES;
@@ -969,6 +969,7 @@ final class AlertsScreen {
             case UTILITIES -> ui.buildScreen.openCategory(BuildAdvice.UTILITIES);
             case ROADS -> ui.buildScreen.openCategory(BuildAdvice.ROADS);
             case HEALTHCARE -> ui.buildScreen.openCategory(BuildAdvice.HEALTHCARE);
+            case HEALTH -> ui.servicesScreen.open("Health", null);
             case EDUCATION -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION);
             case SAFETY -> ui.buildScreen.openCategory(BuildAdvice.SAFETY);
             case HOMES -> ui.buildScreen.openCategory(BuildAdvice.HOMES);

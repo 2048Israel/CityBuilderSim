@@ -591,6 +591,23 @@ public class AlertsCheck {
         }
         assertTrue("every kind was caused", caused.size() == Alerts.Kind.values().length);
 
+        Game wave = founded("flu-words");
+        set(wave.getHealth(), "influenzaRate", .088);
+        set(wave.getHealth(), "sickRate", .33);
+        double[] lastDeaths = (double[]) get(wave.getCausesOfDeath(), "lastDeaths");
+        lastDeaths[CausesOfDeath.Cause.INFLUENZA.ordinal()] = .25;
+        wave.getInbox().takeMonth(wave);
+        Alerts.Reading flu = of(wave, Alerts.Kind.DISEASE);
+        assertTrue("the calendar wave names the workforce share off sick with influenza and opens Services: Health",
+                flu.holds() && flu.figure().equals("8.8%") && flu.line().contains("of the workforce off sick from this wave")
+                        && flu.line().contains("historical calendar") && flu.pages().equals(List.of(Alerts.Page.HEALTH)));
+        assertTrue("the influenza notice says fewer than one modeled death when the positive count is below half",
+                String.join(" ", wave.getInbox().live("influenza").getBody()).contains("Fewer than one modeled death this month."));
+        set(wave.getHealth(), "outbreakSeverity", .1);
+        set(wave.getHealth(), "outbreakStarted", wave.getMonth());
+        assertTrue("a coincident ordinary outbreak still offers Build: healthcare", of(wave, Alerts.Kind.DISEASE).pages()
+                .equals(List.of(Alerts.Page.HEALTH, Alerts.Page.HEALTHCARE)));
+
         // The rows the list shows and the alerts that hold are the same rows, in a city with many.
         Game town = town("many", 5);
         EnumSet<Alerts.Kind> holds = EnumSet.noneOf(Alerts.Kind.class);

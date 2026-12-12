@@ -3,6 +3,8 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.GameVersion;
+import ham.citybuildersim.Notice;
 
 import javafx.application.Platform;
 import javafx.geometry.Bounds;
@@ -10,8 +12,11 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
@@ -62,6 +67,24 @@ public final class LaunchNoteBench {
 
     /** The mockups' gap, from which a short window closes it (UserInterface.MENU_GAP). */
     public static double menuGapWide() { return UserInterface.MENU_GAP; }
+
+    /** Whether the entire version label is in the margin to the left of the menu column. */
+    public boolean versionBesideMenu() throws Exception {
+        return read(() -> {
+            Button quit = find("Quit");
+            if (quit == null) return false;
+            Node column = quit.getParent();
+            double left = column.localToScene(column.getLayoutBounds()).getMinX();
+            boolean[] beside = {false};
+            walk(page(), n -> {
+                if (visible(n) && n instanceof Label label && GameVersion.VERSION.equals(label.getText())) {
+                    Bounds bounds = n.localToScene(n.getLayoutBounds());
+                    beside[0] = bounds.getMinX() >= 0 && bounds.getMaxX() < left;
+                }
+            });
+            return beside[0];
+        });
+    }
 
     /** Why JavaFX cannot start here, or null when it is up. */
     public static String startJavaFx() {
@@ -305,6 +328,46 @@ public final class LaunchNoteBench {
             Button b = find(words);
             if (b == null) throw new IllegalStateException("no button \"" + words + "\" on show");
             b.fire();
+        });
+    }
+
+    /** The shared confirmation above an already focused main-menu button. */
+    public void confirmFrom(String words) throws Exception {
+        act(() -> {
+            find(words).requestFocus();
+            ui.confirm("Test confirmation", "Confirm to continue", List.of(), "Confirm", () -> { });
+        });
+    }
+
+    public void dialogKey(KeyCode key, boolean shift) throws Exception {
+        act(() -> {
+            Node focus = stage.getScene().getFocusOwner();
+            if (focus != null) javafx.event.Event.fireEvent(focus, new KeyEvent(KeyEvent.KEY_PRESSED,
+                    KeyEvent.CHAR_UNDEFINED, "", key, shift, false, false, false));
+        });
+    }
+
+    public String focusedButton() throws Exception {
+        return read(() -> stage.getScene().getFocusOwner() instanceof Button b ? buttonWords(b) : "");
+    }
+
+    /** Open a letter through its heading, on the live Letters page. */
+    public void openLetter(Notice notice) throws Exception {
+        act(() -> {
+            ui.game.getInbox().restoreFrom(List.of(notice));
+            ui.alertsScreen.openLetters();
+            Node[] heading = new Node[1];
+            walk(page(), n -> {
+                if (n instanceof Label label && label.getText().endsWith(notice.getTitle())) {
+                    for (Node p = n.getParent(); p != null; p = p.getParent()) {
+                        if (p.getOnMouseClicked() == null) continue;
+                        heading[0] = p;
+                        break;
+                    }
+                }
+            });
+            if (heading[0] == null) throw new IllegalStateException("no letter heading: " + notice.getTitle());
+            FrameBench.click(heading[0]);
         });
     }
 

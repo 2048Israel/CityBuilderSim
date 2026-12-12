@@ -455,22 +455,25 @@ public class LaunchNoteCheck {
         check("Send feedback stands inside the window, over no other button and no word, beside the city's longest column",
                 b.over("Send feedback").isEmpty(), b.over("Send feedback").toString());
         // SCW1 (MFT1): the version line under the city's column - Quit, its last button, stood over it at 1536 x 864 until then.
+        long sizing = System.nanoTime();
         List<String> quitOver = b.over("Quit");
         check("at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it",
                 quitOver.isEmpty(), quitOver.toString());
-        for (double[] small : new double[][] {{1366, 768}, {1366, 690}}) {
+        check("at 1536 x 864 the version sits beside the column and the buttons keep their usual gaps",
+                b.versionBesideMenu() && b.menuGap() == LaunchNoteBench.menuGapWide(), "gap " + b.menuGap());
+        for (double[] small : new double[][] {{1366, 768}, {1366, 690}, {1366, 625}}) {
             b.size(small[0], small[1]);
             quitOver = b.over("Quit");
-            check(String.format("...and at %.0f x %.0f (%s) the column closes its gaps under the mockups' %.0f (%.1f) and Quit still clears the version line",
-                            small[0], small[1], small[1] < 700 ? "a 1366 x 768 screen's window, maximized under its title and taskbar" : "a 1366 x 768 screen",
-                            LaunchNoteBench.menuGapWide(), b.menuGap()),
-                    quitOver.isEmpty() && b.menuGap() < LaunchNoteBench.menuGapWide(), quitOver + ", gap " + b.menuGap());
+            check(String.format("...and at %.0f x %.0f Quit and the version fit without overlap", small[0], small[1]),
+                    quitOver.isEmpty(), quitOver + ", gap " + b.menuGap());
         }
         b.size(WINDOWS[1][0], WINDOWS[1][1]);
         check("...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear",
-                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty(), b.menuGap() + " " + b.over("Quit"));
+                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty() && !b.versionBesideMenu(),
+                b.menuGap() + " " + b.over("Quit"));
         b.size(WINDOWS[0][0], WINDOWS[0][1]);
         check("...and back at 1536 x 864 it is placed as before: Quit clear of the version line", b.over("Quit").isEmpty(), b.over("Quit").toString());
+        out.printf("   The menu size cases took %.3f s%n", (System.nanoTime() - sizing) / 1e9);
         List<String> faults = b.faults();
         check("it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
         b.press("Send feedback");
@@ -480,6 +483,23 @@ public class LaunchNoteCheck {
         b.press("Back");
         check("Back goes to the main menu", b.screen().equals("showMainMenu"), b.screen());
         inputLog(b);
+
+        long desk = System.nanoTime();
+        b.confirmFrom("Settings");
+        check("the confirmation starts on Cancel", "Cancel".equals(b.focusedButton()), b.focusedButton());
+        b.dialogKey(javafx.scene.input.KeyCode.TAB, true);
+        check("Shift+Tab from Cancel stays in the confirmation, where Space can only act on its own buttons",
+                "Confirm".equals(b.focusedButton()), b.focusedButton());
+        b.dialogKey(javafx.scene.input.KeyCode.TAB, false);
+        check("Tab from the last confirmation button returns to Cancel", "Cancel".equals(b.focusedButton()), b.focusedButton());
+        b.dialogKey(javafx.scene.input.KeyCode.ESCAPE, false);
+        check("closing the confirmation returns keyboard focus to the button underneath", "Settings".equals(b.focusedButton()), b.focusedButton());
+
+        b.openLetter(new Notice("found:tool-steel", "From abroad: High-speed tool steel", List.of("The work is known abroad."), 6));
+        check("a technology letter with no destination offers no Deal with this button", !b.hasButton("Deal with this →"));
+        b.openLetter(new Notice("autobuild-land", "Automatic building bought a plot", List.of("You can see it in the Land office."), 7));
+        check("a land purchase letter offers its Land office destination", b.hasButton("See the land office →"));
+        out.printf("   Confirmation and letter cases took %.3f s%n", (System.nanoTime() - desk) / 1e9);
         b.close();
     }
 

@@ -1703,7 +1703,7 @@ final class GovernmentScreen {
     static final double[] LIST_COLUMNS = {100, 60, 70};
 
     /** ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). */
-    static final double[] TAX_COLUMNS = {100, 60, 70, 64};
+    static final double[] TAX_COLUMNS = {100, 60, 70, 86};
 
     /** ...and the door's at the end of a row: "set it ›", "Land office ›". */
     static final double LIST_DOOR = 96;

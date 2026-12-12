@@ -1,4 +1,4 @@
-# AlertsScreen.java - 1,039 lines · 70 methods · 8 constants · interface
+# AlertsScreen.java - 1,040 lines · 70 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/AlertsScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -34,7 +34,7 @@
 | 734 | · Letters: the notices no alert tells, as the inbox listed them |
 | 746 | · History: the record as a time line, one bar to an alert |
 | 930 | THE DOORS: the page that mends an alert, for each Alerts.Page |
-| 1022 | · pieces |
+| 1023 | · pieces |
 
 ## Enum constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 995 | **type** `final class AlertsScreen` | The alerts' page (UX3): one alert in the panel - what is happening, its figures, its last two years against the steps it worsens by, what to do about it, and putting it away - and the lists of the open ones, the dismi... |
+| 45 | 996 | **type** `final class AlertsScreen` | The alerts' page (UX3): one alert in the panel - what is happening, its figures, its last two years against the steps it worsens by, what to do about it, and putting it away - and the lists of the open ones, the dismi... |
 | 65 | 7 | **type** `enum Order` | How the Open list is ordered (UX23): by the page that answers it, the oldest first, or the worst first. |
 | 70 | 1 | `Order(String label)` _(in AlertsScreen.Order)_ |  |
 | 74 | 7 | **type** `enum Range` | How far back History draws, in months, 0 for from the first alert in the record. |
@@ -186,18 +186,18 @@
 | 920 | 4 | `private Alerts.Page pageOf(Alerts.Kind k)` | The page that answers a kind: the first its reading names, or its group's where the reading names none. |
 | 925 | 4 | `private static Alerts.Kind kindOf(String name)` |  |
 
-### THE DOORS: the page that mends an alert, for each Alerts.Page (lines 930-1021)
+### THE DOORS: the page that mends an alert, for each Alerts.Page (lines 930-1022)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 935 | 25 | `private static String iconOf(Alerts.Page p)` | A page's icon on its button. |
-| 966 | 44 | `void go(Alerts.Page p, Alerts.Kind from)` | The page opened: the doors the needs' rows and the notices' buttons have opened since 0.7.24, one for each page an alert can name. |
-| 1012 | 9 | `private void link()` | The first unlinked landmass the city owns ground on: the card of what would link it, or the land office where the shore must be bought first. |
+| 966 | 45 | `void go(Alerts.Page p, Alerts.Kind from)` | The page opened: the doors the needs' rows and the notices' buttons have opened since 0.7.24, one for each page an alert can name. |
+| 1013 | 9 | `private void link()` | The first unlinked landmass the city owns ground on: the card of what would link it, or the land office where the shore must be bought first. |
 
-### pieces (lines 1022-1039)
+### pieces (lines 1023-1040)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1024 | 7 | `private static VBox card()` |  |
-| 1032 | 7 | `private static Label words(String text, String style)` |  |
+| 1025 | 7 | `private static VBox card()` |  |
+| 1033 | 7 | `private static Label words(String text, String style)` |  |
 

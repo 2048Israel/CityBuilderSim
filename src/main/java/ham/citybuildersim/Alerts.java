@@ -110,7 +110,7 @@ public final class Alerts {
 
     /** A page that mends an alert: what a button opens, and the words on it. The interface holds the door for each. */
     public enum Page {
-        UTILITIES("Build: utilities"), ROADS("Build: roads"), HEALTHCARE("Build: healthcare"), EDUCATION("Build: education"),
+        UTILITIES("Build: utilities"), ROADS("Build: roads"), HEALTHCARE("Build: healthcare"), HEALTH("Services: Health"), EDUCATION("Build: education"),
         SAFETY("Build: safety"), HOMES("Build: homes"), SHOPS("Build: shops"), FOOD_PROMISE("Policy: the food promise"),
         LAND("The land office"), LANDMASS("Link the ground"), BUILDERS("The builders' books"), CONSTRUCTION("The construction page"),
         AUTO_BUILD("Automatic building"), FINANCES("The city's finances"), RATE("What the city pays to borrow"),
@@ -517,11 +517,17 @@ public final class Alerts {
             Health health = game.getHealth();
             boolean outbreak = health.isOutbreak(), flu = stands("influenza");
             int running = Math.max(1, game.getMonth() - health.getOutbreakStarted() + 1);
+            String fluShare = words(Unit.FINE_SHARE, health.getInfluenzaRate());
+            String illness = flu ? fluShare + " of the workforce off sick from this wave."
+                    + " The wave follows the historical calendar."
+                    : words(Unit.FINE_SHARE, health.getSickRate()) + " of the workforce off sick";
+            if (outbreak) illness += flu ? " An ordinary outbreak is also running." : " · month " + running + " of the outbreak";
+            Page[] doors = !flu ? new Page[] {Page.HEALTHCARE}
+                    : outbreak ? new Page[] {Page.HEALTH, Page.HEALTHCARE} : new Page[] {Page.HEALTH};
             put(Kind.DISEASE, outbreak || flu, true, finite(health.getSickRate()), SICK_STEPS, true, Unit.FINE_SHARE,
                     flu ? title("influenza", "Influenza is in the city") : "An outbreak is running",
-                    words(Unit.FINE_SHARE, health.getSickRate()) + " of the city off sick"
-                            + (outbreak ? " · month " + running + " of the outbreak" : ""),
-                    outbreak && flu ? 2 : 1, null, body("influenza"), Page.HEALTHCARE);
+                    illness, outbreak && flu ? 2 : 1, null, body("influenza"), doors);
+            if (flu) out.put(Kind.DISEASE, out.get(Kind.DISEASE).headed(fluShare));
 
             CityNeeds.Need schools = need(CityNeeds.Kind.BASIC_SCHOOLS);
             if (schools != null) served(Kind.SCHOOLS, schools, "Schools: " + schools.school().getLabel().toLowerCase(), Page.EDUCATION);

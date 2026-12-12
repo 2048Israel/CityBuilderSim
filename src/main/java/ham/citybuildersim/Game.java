@@ -1681,13 +1681,15 @@ public class Game {
         }
         double total = (goods + work) / (1 - buildersSalesRate());
         double over = total - payer.getCash();
-        if (over > SHORTFALL_DUST * Math.max(1, total)) payer.borrow(over, month);
+        boolean fundsShortfall = over > SHORTFALL_DUST * Math.max(1, total);
+        if (fundsShortfall) payer.borrow(over, month);
         if (payer == government) {
             // The city's own money goes out through its journal, as the player's buildings do (processBuildOrder()): a capital line.
             total = treasuryPays(TreasuryLine.BUILDINGS, total);
             cityCapitalSpending += total;
         } else {
-            payer.spend(total);
+            if (fundsShortfall) payer.spendAfterFundingShortfall(total);
+            else payer.spend(total);
             // ...and the share of the builders' tax on it the owner gets back, by the build orders' own rule (buildFor(): a business's credit,
             // a landlord's rebate), so the credit is struck on that share and no more (R1d).
             Sector owner = getSectors().byKey(payer.getName());
@@ -5342,19 +5344,17 @@ public class Game {
                 String sector = Equity.COMPANIES[c];
                 double due = dividendDue(c);
                 if (due <= 0) continue;
-                double till = economyManager.getSectorCash(sector);
-                if (till < due) till += outward.recall(sector, due - till, economyManager);
-                paid = Math.min(due, Math.max(0, till));
-                /*
-                 * ...AND NOTHING WHEN SPENDING THE TILL LEFT ONLY ROUNDOFF (SCW1, NZF1). Real Estate paid the
-                 * residue from spending what it borrowed, 1.4e-14 thousands, as its entire dividend. Check the
-                 * size of that subtraction as well as the share floor: even a small payout can be real.
-                 * Leave the residue in the till so no cash disappears.
-                 */
-                if (paid > 0 && paid < due && paid <= equity.noValue() * equity.getShares(c)) {
-                    double spent = getInvestedThisMonth(sector);
-                    if (spent > 0 && paid <= 8 * Math.ulp(spent)) paid = 0;
+                Sector company = getSectors().byKey(sector);
+                double till = company.getCash();
+                // Borrowing the invoice's exact shortfall can leave a rounding residue after paying it.
+                // Keep that cash in the till (NZF1). A genuine recall still funds the dividend in full.
+                double available = till - company.spendingResidue();
+                if (available < due) {
+                    double recalled = outward.recall(sector, due - available, economyManager);
+                    available += recalled;
+                    till += recalled;
                 }
+                paid = Math.min(due, Math.max(0, available));
                 if (paid > 0) {
                     economyManager.setSectorCash(sector, till - paid);
                     economyManager.recordDividendPaid(sector, paid);
@@ -8732,6 +8732,7 @@ public class Game {
             @Override public String getName() { return payer.getName(); }
             @Override public double getCash() { return payer.getCash(); }
             @Override public void spend(double amount) { payer.spend(amount); }
+            @Override public void spendAfterFundingShortfall(double amount) { payer.spendAfterFundingShortfall(amount); }
             @Override public void receive(double amount) { payer.receive(amount); }
             @Override public boolean canBorrow(double amount) {
                 boolean yes = payer.canBorrow(amount);
@@ -8803,6 +8804,7 @@ public class Game {
             @Override public String getName() { return own.getName(); }
             @Override public double getCash() { return own.getCash(); }
             @Override public void spend(double amount) { own.spend(amount); }
+            @Override public void spendAfterFundingShortfall(double amount) { own.spendAfterFundingShortfall(amount); }
             @Override public boolean canBorrow(double amount) {
                 boolean yes = credit.canFundMortgage(sector, amount, amount + own.getCash());
                 if (!yes) refusal[0] = credit.getMortgageRefusal();
@@ -8975,8 +8977,16 @@ public class Game {
             }
 
             @Override public void spend(double amount) {
-                economyManager.setSectorCash(sector,
-                        economyManager.getSectorCash(sector) - amount);
+                economyManager.setSectorCash(sector, economyManager.getSectorCash(sector) - amount);
+                recordSpending(amount);
+            }
+
+            @Override public void spendAfterFundingShortfall(double amount) {
+                getSectors().byKey(sector).spendAfterFundingShortfall(amount);
+                recordSpending(amount);
+            }
+
+            private void recordSpending(double amount) {
                 /*
                  * RECORDED, because this is the fourth way a sector's cash
                  * moves and it was the one nothing wrote down. Businesses buy
@@ -12696,9 +12706,10 @@ public class Game {
                 return false;
             }
             payer.borrow(shortfall, month);
+            payer.spendAfterFundingShortfall(totalCost);
+        } else {
+            payer.spend(totalCost);
         }
-
-        payer.spend(totalCost);
 
         // The land money goes to the city; the rest goes to construction below.
         landManager.allocate(landNeeded, zoned, works);
@@ -15152,6 +15163,7 @@ public class Game {
         cityInterestPaid = 0;
         economyManager.getBusinessDebtManager().startAuditMonth();
         sectorInvested.clear();
+        for (Sector sector : getSectors().all()) sector.clearSpendingResidue();
         salvageThisMonth.clear();
         salvageBySector.clear();
         salvageUsedThisMonth = 0;
@@ -15593,7 +15605,7 @@ public class Game {
                 double held = Math.max(0, economyManager.getSectorCash(s));
                 if (held <= 0) continue;
                 double share = sectorInterest * held / depositBase;
-                economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
+                getSectors().byKey(s).addCash(share);
                 economyManager.recordDepositInterest(s, share);
             }
         }

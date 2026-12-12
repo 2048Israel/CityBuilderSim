@@ -1,4 +1,4 @@
-# SectorBooks.java - 1,082 lines · 61 methods · 3 constants · model
+# SectorBooks.java - 1,089 lines · 61 methods · 3 constants · model
 
 `ham/citybuildersim/SectorBooks.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 | 595 | THE TWO MONTHS |
 | 641 | THE MONTH |
 | 839 | SAVE AND RESTORE |
-| 1027 | A REFORM |
+| 1034 | A REFORM |
 
 ## Constants
 
@@ -60,7 +60,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 1052 | **type** `public final class SectorBooks` | A month of books for every business in the city, and last month's too. |
+| 31 | 1059 | **type** `public final class SectorBooks` | A month of books for every business in the city, and last month's too. |
 | 40 | 442 | **type** `public record SectorMonth(String sector, int month, double revenue, double inputs, double payroll, double e...` | One sector's month. |
 | 327 | 3 | `public double equity()` _(in SectorBooks.SectorMonth)_ | What the sheet says the owners have. |
 | 332 | 3 | `public double totalLiabilities()` _(in SectorBooks.SectorMonth)_ | What it owes: its loans and bonds, and since 0.7.44 its suppliers. |
@@ -116,11 +116,11 @@
 | 650 | 24 | `public void takeMonth(Game game)` |  |
 | 676 | 15 | `private static Debt readDebt(Game game, String key)` | R1 and R2 as the month's books read them (0.7.74): EconomyManager's splits, copied - null when it kept neither. |
 | 692 | 5 | `private static double[][] copy(double[][] a)` |  |
-| 699 | 8 | `private static Shares readShares(Game game, String key)` | A company's share as the month closes (0.7.74): null for one that is not listed or has no shares. |
+| 699 | 8 | `private static Shares readShares(Game game, String key, double paid)` | A company's share as the month closes (0.7.74): null for one that is not listed or has no shares. |
 | 718 | 95 | `private SectorMonth read(Game game, Sector sector)` | One sector's figures, off the statement it struck this month and the flows the city recorded against its name. |
 | 823 | 15 | `public void derivePaidIn(Equity register)` | A SAVE FROM BEFORE 0.7.75 KEPT NO SHARE CAPITAL (R3): its two months read nothing there. |
 
-### SAVE AND RESTORE (lines 839-1026)
+### SAVE AND RESTORE (lines 839-1033)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -133,17 +133,17 @@
 | 906 | 4 | `private static boolean finite(double[][] rows)` |  |
 | 917 | 6 | `public void restoreDebt(Map<String, double[][]> saved, Map<String, double[][]> savedBefore)` | ...and put back by the load path after restoreFrom() (FW2): a loaded city's sheets split their debt, and its income statements their interest, as the saved city's did. |
 | 932 | 12 | `public Map<String, double[]> sharesToSave(boolean thisMonth)` | Each company's share as the books took it, this month's or last month's (FW6, 2026-10-25), for the save: the record's figures in SHARES_SLOTS slots, as fresh arrays. |
-| 949 | 6 | `public void restoreShares(Map<String, double[]> saved, Map<String, double[]> savedBefore)` | ...and put back by the load path after restoreFrom() (FW6): the Sectors screen's share report reads this month and last as the saved city's did, not "not counted" for two months. |
-| 956 | 4 | `private static Shares sharesOf(double[] a)` |  |
-| 967 | 12 | `public Map<String, Map<String, double[]>> stockToSave()` | Each business's stock by good as the month closed, for the save (FW6, 2026-10-25): {units, price} by the good's name, as fresh arrays, a business with no stock as an empty map (it was counted: its next revaluation is ... |
-| 985 | 14 | `public void restoreStock(Map<String, Map<String, double[]>> saved)` | ...and put back by the load path after restoreFrom() (FW6): the month after a load counts its revaluation, last month's units at this month's prices, as the city that kept running does. |
-| 1000 | 26 | `public void restoreFrom(java.util.List<SectorMonth> saved, java.util.List<SectorMonth> savedBefore)` |  |
+| 949 | 12 | `public void restoreShares(Map<String, double[]> saved, Map<String, double[]> savedBefore)` | ...and put back by the load path after restoreFrom() (FW6): the Sectors screen's share report reads this month and last as the saved city's did, not "not counted" for two months. |
+| 962 | 5 | `private static Shares sharesOf(double[] a, SectorMonth month)` |  |
+| 974 | 12 | `public Map<String, Map<String, double[]>> stockToSave()` | Each business's stock by good as the month closed, for the save (FW6, 2026-10-25): {units, price} by the good's name, as fresh arrays, a business with no stock as an empty map (it was counted: its next revaluation is ... |
+| 992 | 14 | `public void restoreStock(Map<String, Map<String, double[]>> saved)` | ...and put back by the load path after restoreFrom() (FW6): the month after a load counts its revaluation, last month's units at this month's prices, as the city that kept running does. |
+| 1007 | 26 | `public void restoreFrom(java.util.List<SectorMonth> saved, java.util.List<SectorMonth> savedBefore)` |  |
 
-### A REFORM (lines 1027-1082)
+### A REFORM (lines 1034-1089)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1038 | 10 | `public void redenominate(double scale)` |  |
-| 1049 | 25 | `private static SectorMonth scaled(SectorMonth m, double s)` |  |
-| 1076 | 6 | `private static double[] scaledByRelief(double[] v, double s)` | The land by class with its three prices rescaled and its three areas left (ET3); null stays null. |
+| 1045 | 10 | `public void redenominate(double scale)` |  |
+| 1056 | 25 | `private static SectorMonth scaled(SectorMonth m, double s)` |  |
+| 1083 | 6 | `private static double[] scaledByRelief(double[] v, double s)` | The land by class with its three prices rescaled and its three areas left (ET3); null stays null. |
 

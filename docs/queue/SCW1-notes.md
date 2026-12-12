@@ -44,12 +44,16 @@ none had been mended by a later batch.
   (`Money.unitPrice(chargedFuelDuty()) + "/L"`, or "none"), port dues as
   Policy writes them (`PolicyScreen.times`, or "none"), capital gains tax as
   its inclusion ("50% incl."), and dividend tax as `DIVIDEND_RATE_WORDS`,
-  "per holder".
-- **NZF1** (`Game.payDividends`): a partial payment at or below the share
-  floor times the share count counts as roundoff only within eight
-  floating-point steps of zero at the scale of the month's premises spending.
-  The residue stays in the till. Real small dividends still pay out and
-  the Investors page reads the actual payment.
+  "per holder". Wide Revenue gives the rates 86 px, including the room
+  needed for a per-litre duty with a three-letter currency sign.
+- **NZF1** (`Game.payDividends`, `Sector`, `SectorBooks`): a company marks a
+  residual amount only after the lender funds a specific invoice's shortfall
+  and the full invoice is paid. A positive remainder within eight steps at
+  the scale of that invoice stays in the till. Genuine cash and recalls
+  are eligible for dividends at their full value. Investors reads what the
+  company paid, including the Fund's share and excluding payments from shorts.
+  Existing save records already carry the gross dividend in the cash-flow
+  statement, which also supplies the corrected amount on load.
 - **BSK1** (`PolicyScreen.basketShare`): "got every basket" at .995 and over,
   "got no basket" for nothing, "got almost no basket" for a share under
   .005, otherwise "got 0.58 of a basket", zero kept.
@@ -60,12 +64,9 @@ none had been mended by a later batch.
   it)." Both figures are the model's (`getWorkers()`,
   `statement().revenue`, printed through `IndustryView.money`).
 - **MFT1** (`UserInterface`'s main menu, `place` and `tightenMenu`): the
-  column is fitted between a top of at least `MENU_TOP_LEAST` and the
-  version line, in three stages, each only when the last was not enough.
-  The gaps close (12 to 4 between buttons, 30 to 8 under the strapline),
-  then the buttons give up spare height and some vertical padding, then
-  the version line can come down from 36 to 8 px off the foot. At 1920 x
-  1080 the menu's before and after PNGs have the same SHA-256.
+  version moves into the left margin if the column reaches the footer.
+  The column keeps its full spacing at 1536 x 864 and fits the window
+  independently of the version on shorter windows.
 
 ## Calls taken
 
@@ -82,44 +83,67 @@ none had been mended by a later batch.
   no building would need works with no template on the card, and the money
   form's invariants (every block a building's) re-proved for it. The card
   states the condition and the two figures; the books carry the rest.
-- ★ **MFT1 fits in stages, gaps first.** The mockups' spacing is kept
-  wherever it fits, so the 1920 x 1080 menu is unchanged; the faces shrink
-  only after the gaps are closed, and the version line moves only when the
-  faces alone leave too little room.
+- ★ **MFT1 uses the left margin.** The label has room between the window's
+  left edge and the column. At 1920 x 1080 it fits under the column as before.
 - ★ **NZF1 mended at its source.** The brief's "never round away a real
-  value" ruled out a format fix; the payment was the fault. The floor is
-  the one the year's dividend per share already used. The partial-payment
-  and eight-step spending bounds distinguish the rounding residue from a
-  genuine small payment below the floor.
+  value" ruled out a format fix. The invoice and the loan's shortfall give
+  the expected zero after paying. The telltale small balance is tracked at
+  that debit, separate from money received afterward.
 - **FC2-N's rate is the till's.** Under a ban no slice borrows, so the rate
   a refusal can honestly name is the one it would pay with no new debt.
-  The wording change in `consider()` (no "borrows" under a ban) is not
-  asserted.
+  `CreditCheck` exercises the advisor's entire refusal with that rate.
 
 ## Checks
 
-Each new assertion was red on main and green here; no harness added.
+The fault assertions were red on main and green here. The equal-sized real
+receipt and the full-HD layout also pass on main as controls. No harness was added.
 
-- `CreditCheck`, "what a banned refusal names (SCW1, FC2-N)": a banned order
-  of three shops, a till of two, through the side-effect-free `sliceFor` at
-  no profit: the rate is a figure and equals the till's rate.
-- `BooksPanelCheck` 3 (revenue rows): each of the four levies says its dial
-  in its rate cell as Policy states it, read through the page's own
-  `rateOf` (the stocked town draws only the rows a month collected).
-- `BooksPanelCheck` 5 (Investors): two decimal receipts that cover a bill
-  leave a rounding residue when the bill is subtracted. At the payout the
-  residue stays in Real Estate's till and the dividend per share says $0.
-  A genuine small payment below the share floor pays out in full and is
-  visible on the same page. The earlier decimal-pattern check also caught
-  valid small exchange quotes and was dropped.
+- `CreditCheck` causes a banned order to carry at prime and fail at its own
+  cash-only rate. The advisor's actual refusal says 28.00%; main wrote NaN%.
+- `BooksPanelCheck` posts collections against all four levies and reads their
+  rows. Wide Revenue fits the full CAD duty per litre.
+- `BooksPanelCheck` stages an invoice funded by a mortgage and checks its
+  residue stays in the till, Investors says $0, and a recall of the same
+  amount from an exactly emptied till still pays. A dividend split between
+  the Fund and other holders shows the full company payment in Investors.
 - `PanelPagesCheck` 11: the orphans' row says what they got as the model
   has it, and four literals (0, .58, .003, 1).
 - `SectorPictureCheck` 9 (new section): Freight's buildings retired, ore
   shipped for a month: nothing standing or on site, workers and takings,
   no picture, and the card names both figures.
-- `LaunchNoteCheck` 9: nothing over Quit at 1536 x 864, 1366 x 768 and
-  1366 x 690 (gaps closed below the mockups' at the last two), the mockups'
-  gap back at 1920 x 1080, and nothing over Quit on return to 1536 x 864.
+- `LaunchNoteCheck` 9: the version clears Quit at 1536 x 864, 1366 x 768,
+  1366 x 690 and 1366 x 625, keeps the mockups' layout at 1920 x 1080,
+  and clears Quit on return to 1536 x 864.
+
+### Review and desk findings (December 12)
+
+REV-SCW1's four P1s are covered above. `target/scw1-review-named.txt` holds
+the green BooksPanelCheck, AlertsCheck, FirstHourCheck, NeedsBarCheck and
+InboxCheck from the first review run. `target/scw1-review-green.txt` holds
+the rerun with CreditCheck, LaunchNoteCheck and the amended NeedsBarCheck.
+The before run is `target/scw1-review-red.txt`, from a scratch worktree on
+`dceca0dc5` plus the new harnesses and the declarations they compile against.
+
+- DS-FIRST #5: the tour's final stop says Done before Space and explains
+  the speed arrows. The optional Borrow advice says when it applies.
+  `FirstHourCheck` checks both phrases.
+- DS-FIRST #13: the influenza alert reads the wave's share of the workforce
+  and links to Services: Health. An ordinary outbreak can still link to
+  building care, including during the wave. The letter names the calendar
+  and a positive modeled toll below half a person. `AlertsCheck` holds each.
+- DS-SCREENS #1 and #17: confirmations keep keyboard focus and return it on
+  close. A letter without a destination has no action button. The main menu
+  and Letters checks in `LaunchNoteCheck` exercise Shift+Tab, Esc and a
+  technology letter alongside a letter with a destination.
+- DS-SCREENS #3 is left for a separate change. It needs the actual scheduled
+  principal installments in the Finances landing, debt list and year filter,
+  and the console's reading, plus checks across those views.
+
+Default LongPlaytest passed on `ed439b3dc` and `dceca0dc5`. Both finished
+at month 2,405. Before the review mends, SCW1 ended with 4,077,101 people,
+$18.7T cash and $346.7B GDP/month, against 6,289,853 people, $5.8T cash and
+$485.1B GDP/month on main. Logs are `target/scw1-trace-ed439b3dc.log` and
+`target/scw1-trace-dceca0dc5.log`. The review-directed ensemble uses the mends.
 
 The seven named harnesses passed on the merged FG1 base (`target/scw1-final-named.txt`).
 They were LaunchNoteCheck, PanelPagesCheck, BooksPanelCheck, CreditCheck,
@@ -130,24 +154,26 @@ After the menu's padding was kept through CSS and hover (`b307c1ec9`),
 `target/scw1-menu-check.txt`). The map generation and Stale passed with
 zero firm findings.
 
-Measured additions on the laptop were 1.36 s for four menu resizes and
-overlap reads, 0.41 s for the two dividend cases, and 0.16 s for retiring
-Freight's buildings and playing the next month. About 1.9 s total, with no
-new harness and no existing fixture removed.
+The changed test sections measured 1.60 s for menu resizes and overlap reads,
+1.76 s for confirmations and letters, 0.40 s for the four levy rows, 0.42 s for
+the dividend cases and 0.16 s for Freight's next month. About 4.4 s total.
+`target/scw1-review-fast.txt` and `target/scw1-review-timing.txt` are green.
 
 ## Pictures
 
 The 20 window PNGs are under `Documents/Civic Ledger/trailer-pictures/SCW1`,
 before and after at both 1536 x 864 and 1920 x 1080. Both sides use FG1 main
-`dceca0dc5` and scratch cities. The after code is `b307c1ec9`.
+`dceca0dc5` and scratch cities. The menu and Investors pairs were recaptured
+after the review mends. Revenue, Household money and Freight's cards use the
+original captures, from `b307c1ec9`.
 
 - Main menu over a city. The version line clears Quit at 1536 x 864. The
   full-HD pair is byte-identical.
 - Revenue, with receipts staged in the four levy rows on both sides.
 - Household money, with the orphans' basket row brought into view.
 - Real Estate Investors, scrolled to the dividend per share. The same
-  staged rounding residue paid `1.42109e-14` thousands on main and zero
-  on SCW1.
+  mortgage-funded invoice left a rounding residue of `2.22045e-16`
+  thousands on each tree. Main paid it out, and SCW1 paid zero.
 - Freight's month without its own buildings, with 145 workers and $1.16M
   in takings on both sides. The Industry card now names them.
 

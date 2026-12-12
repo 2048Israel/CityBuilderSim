@@ -1,4 +1,4 @@
-# FirstHour.java - 209 lines · 8 methods · 16 constants · model
+# FirstHour.java - 211 lines · 8 methods · 18 constants · model
 
 `ham/citybuildersim/FirstHour.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -36,20 +36,20 @@
 | line | section |
 |---:|---|
 | 37 | THE WORDS (one source: the tour's stops and the advice box's steps) |
-| 85 | THE RAIL, ONE LINE AN ENTRY |
-| 106 | THE TOUR'S STOPS |
-| 145 | THE ADVICE BOX'S NEXT STEP |
+| 87 | THE RAIL, ONE LINE AN ENTRY |
+| 108 | THE TOUR'S STOPS |
+| 147 | THE ADVICE BOX'S NEXT STEP |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 152 | `FirstHour.Step.PLAY` |  |
-| 152 | `FirstHour.Step.WARNING` |  |
-| 152 | `FirstHour.Step.BUILD` |  |
-| 152 | `FirstHour.Step.DEBT` |  |
-| 152 | `FirstHour.Step.POLICIES` |  |
-| 152 | `FirstHour.Step.QUIET` |  |
+| 154 | `FirstHour.Step.PLAY` |  |
+| 154 | `FirstHour.Step.WARNING` |  |
+| 154 | `FirstHour.Step.BUILD` |  |
+| 154 | `FirstHour.Step.DEBT` |  |
+| 154 | `FirstHour.Step.POLICIES` |  |
+| 154 | `FirstHour.Step.QUIET` |  |
 
 ## Constants
 
@@ -57,53 +57,55 @@
 |---:|---|---|---|
 | 40 | `FirstHour.PLAY` | `"Press play(Space) to run the months."` | The clock's step: the city founded paused, nothing runs until play. |
 | 43 | `FirstHour.PLAY_MORE` | `"At 1× a month takes five seconds; the arrows beside it change the speed."` | ...and the tour's last stop says how fast, past the shared line. |
-| 46 | `FirstHour.BUILD` | `"Build is where the city orders its works: power, water, roads, care, schools...` | Where the city builds: the five categories the city builds (BuildAdvice.Category.cityBuilds()), and how an order finds its ground. |
-| 50 | `FirstHour.AUTO` | `"Automatic building orders those works for you as the city grows." + "Investo...` | Automatic building, and the investors (Build's THE MARKET BUILDS THESE: the categories the city does not build). |
-| 54 | `FirstHour.DEBT` | `"Borrow issues the city's bonds: cash now for what it builds, repaid with int...` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
-| 57 | `FirstHour.POLICIES` | `"Policy holds every number the city sets: taxes, the wage floor, the rate and...` | Where the policies are, briefly: PolicyScreen's dials. |
-| 65 | `FirstHour.QUIET` | `"No warning is up.History shows how the city's year went."` | The row empty, the clock running: the step is the city's year, where History draws it. |
-| 68 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
-| 71 | `FirstHour.OFFER` | `"New to " + GameVersion.NAME + "? A short tutorial shows where things are."` | The offer, when a city is founded: its words. |
-| 74 | `FirstHour.TAKE` | `"Tutorial", SKIP = "Skip"` | The offer's two buttons. |
-| 77 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tour", DONE = "Done"` | A stop's two buttons, and the last stop's. |
-| 80 | `FirstHour.MENU` | `"Tutorial"` | The menu's button that opens the tour again, in a city. |
-| 83 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Promises)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
-| 91 | `FirstHour.RAIL` | `List.of(new RailLine("build", "This is where the city orders its works, and w...` | The rail in its order, a line each. |
-| 121 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "to...` | The control ids the interface sets, beside the rail's: Build's Overview categories, its automatic building, the console's Borrow, the clock's play. |
-| 196 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
+| 44 | `FirstHour.TOUR_PLAY` | `"Click Done, then press Space to start the city.Use the speed arrows to choos...` |  |
+| 47 | `FirstHour.BUILD` | `"Build is where the city orders its works: power, water, roads, care, schools...` | Where the city builds: the five categories the city builds (BuildAdvice.Category.cityBuilds()), and how an order finds its ground. |
+| 51 | `FirstHour.AUTO` | `"Automatic building orders those works for you as the city grows." + "Investo...` | Automatic building, and the investors (Build's THE MARKET BUILDS THESE: the categories the city does not build). |
+| 55 | `FirstHour.DEBT` | `"Borrow issues the city's bonds: cash now for what it builds, repaid with int...` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
+| 56 | `FirstHour.TRY_BORROW` | `"If a project needs funding, open Borrow to see what it would cost."` |  |
+| 59 | `FirstHour.POLICIES` | `"Policy holds every number the city sets: taxes, the wage floor, the rate and...` | Where the policies are, briefly: PolicyScreen's dials. |
+| 67 | `FirstHour.QUIET` | `"No warning is up.History shows how the city's year went."` | The row empty, the clock running: the step is the city's year, where History draws it. |
+| 70 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
+| 73 | `FirstHour.OFFER` | `"New to " + GameVersion.NAME + "? A short tutorial shows where things are."` | The offer, when a city is founded: its words. |
+| 76 | `FirstHour.TAKE` | `"Tutorial", SKIP = "Skip"` | The offer's two buttons. |
+| 79 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tour", DONE = "Done"` | A stop's two buttons, and the last stop's. |
+| 82 | `FirstHour.MENU` | `"Tutorial"` | The menu's button that opens the tour again, in a city. |
+| 85 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Promises)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
+| 93 | `FirstHour.RAIL` | `List.of(new RailLine("build", "This is where the city orders its works, and w...` | The rail in its order, a line each. |
+| 123 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "to...` | The control ids the interface sets, beside the rail's: Build's Overview categories, its automatic building, the console's Borrow, the clock's play. |
+| 198 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 177 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's stops and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11). |
+| 33 | 179 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's stops and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11). |
 | 35 | 1 | `private FirstHour()` |  |
 
-### THE WORDS (one source: the tour's stops and the advice box's steps) (lines 37-84)
+### THE WORDS (one source: the tour's stops and the advice box's steps) (lines 37-86)
 
-### THE RAIL, ONE LINE AN ENTRY (lines 85-105)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 88 | 1 | **type** `public record RailLine(String key, String words)` | One rail entry's line: the rail key (UserInterface's Tab key, in the rail's order) and "This is where X and Y". |
-
-### THE TOUR'S STOPS (lines 106-144)
+### THE RAIL, ONE LINE AN ENTRY (lines 87-107)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 113 | 3 | **type** `public record Stop(String id, String control, String page, String words, String fallback)` | One stop: its stable id, the id of the control it points at (UserInterface sets it on the node), the rail key of the page it opens first (null: the page stays), its words, and the control it points at where its own is... |
-| 114 | 1 | `public Stop(String id, String control, String page, String words)` _(in FirstHour.Stop)_ |  |
-| 118 | 1 | `public static String railControl(String key)` | The control id of a rail entry's button. |
-| 129 | 12 | `public static List<Stop> stops(Game g)` | The tour, in Jerus's order: where to build; automatic building and the investors; issuing debt; policies, briefly; the rail, one entry at a time; and play. |
-| 143 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the tour's last stop (FirstGoal.tourLine()); null past the top. |
+| 90 | 1 | **type** `public record RailLine(String key, String words)` | One rail entry's line: the rail key (UserInterface's Tab key, in the rail's order) and "This is where X and Y". |
 
-### THE ADVICE BOX'S NEXT STEP (lines 145-209)
+### THE TOUR'S STOPS (lines 108-146)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 152 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
-| 155 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
-| 158 | 1 | `public static String warningWords(Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
-| 177 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
-| 199 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
+| 115 | 3 | **type** `public record Stop(String id, String control, String page, String words, String fallback)` | One stop: its stable id, the id of the control it points at (UserInterface sets it on the node), the rail key of the page it opens first (null: the page stays), its words, and the control it points at where its own is... |
+| 116 | 1 | `public Stop(String id, String control, String page, String words)` _(in FirstHour.Stop)_ |  |
+| 120 | 1 | `public static String railControl(String key)` | The control id of a rail entry's button. |
+| 131 | 12 | `public static List<Stop> stops(Game g)` | The tour, in Jerus's order: where to build; automatic building and the investors; issuing debt; policies, briefly; the rail, one entry at a time; and play. |
+| 145 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the tour's last stop (FirstGoal.tourLine()); null past the top. |
+
+### THE ADVICE BOX'S NEXT STEP (lines 147-211)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 154 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
+| 157 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
+| 160 | 1 | `public static String warningWords(Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
+| 179 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
+| 201 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
 

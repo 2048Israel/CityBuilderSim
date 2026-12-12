@@ -1928,6 +1928,8 @@ public abstract class Sector implements Shipper {
        =================================================================== */
 
     private double cash;
+    /** This month's floating-point excess from funding and paying the same invoice. The cash stays in the till. */
+    private double spendingResidue;
 
     /** Set for the month at the top of it, before the statement runs. No money moves on setting. */
     private double interestExpense;
@@ -1942,8 +1944,19 @@ public abstract class Sector implements Shipper {
     private double landValue, buildingsValue, bondsPayable;
 
     public final double getCash()            { return cash; }
-    public final void setCash(double cash)   { this.cash = cash; }
+    public final void setCash(double cash) {
+        this.cash = cash;
+        spendingResidue = 0;
+    }
     public final void addCash(double amount) { this.cash += amount; }
+
+    final void spendAfterFundingShortfall(double amount) {
+        setCash(cash - amount);
+        if (cash > 0 && cash <= 8 * Math.ulp(amount)) spendingResidue = cash;
+    }
+
+    final double spendingResidue() { return Math.min(Math.max(0, cash), spendingResidue); }
+    final void clearSpendingResidue() { spendingResidue = 0; }
 
     public void setInterestExpense(double v)    { interestExpense = Math.max(0, v); }
     public void setPropertyTaxExpense(double v) { propertyTaxExpense = Math.max(0, v); }

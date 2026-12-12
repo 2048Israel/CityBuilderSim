@@ -333,11 +333,24 @@ public final class BooksBench {
     /** A multiple as Policy writes it, "x1.00" (SCW1, TXR1: Revenue's port dues). */
     public static String times(double scale) { return PolicyScreen.times(scale); }
 
-    /** What Revenue's rate cell says for a tax line, as its row prints it (GovernmentScreen.rateOf(); SCW1, TXR1). */
-    public String revenueRate(String line) throws Exception { return FollowBench.fx(() -> ui.governmentScreen.rateOf(line)); }
-
-    /** What Revenue's dividend tax row says for its rate, which it has none of its own (SCW1, TXR1). */
-    public static String dividendRateWords() { return GovernmentScreen.DIVIDEND_RATE_WORDS; }
+    /** Whether the words are drawn in a Wide Revenue row with enough laid-out room. */
+    public boolean wideRevenueRateFits(String line, String words) throws Exception {
+        return FollowBench.fx(() -> {
+            String key = GovernmentScreen.lineKey("Revenue", line);
+            boolean[] fits = {false};
+            every(sheet(), row -> {
+                if (!key.equals(row.getProperties().get(Pieces.RANK_KEY))) return;
+                every(row, n -> {
+                    if (!(n instanceof Label rate) || !words.equals(rate.getText())) return;
+                    Text measure = new Text(words);
+                    measure.setFont(rate.getFont());
+                    fits[0] = rate.getWidth() - rate.getInsets().getLeft() - rate.getInsets().getRight()
+                            >= Math.ceil(measure.getLayoutBounds().getWidth());
+                });
+            });
+            return fits[0];
+        });
+    }
 
     /** The words under the ladder: what the share returns, yields and had bought back. */
     public static String returnsWords(double expectedReturn, double yield, double boughtBack) { return SectorScreen.returnsWords(expectedReturn, yield, boughtBack); }
