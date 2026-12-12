@@ -1,10 +1,10 @@
-# gate of Merge batch/WRS1: a lot's sale takes whole rows, oldest first, as a listing service sells whole listings, every price kept to the bit, with its own 80. Today a sale takes a share of every row (`HomeMarket`'s pro rata), so a row never empties and a long-played city's rows outgrow its homes: KeptCheck's city at month 1,224 holds 143,312 rows for 864 homes, its month 491 ms on the laptop; a bound that moved prices made it 223 ms, one that kept them 702 (SSP1's measure). It passes the filter: Jerus asked for a month that costs in proportion (12-09); 12-11: "Move wrs1 closer, thats important" (moved up to after LN1), 0.9.320
+# gate of Merge batch/FRZ2: the sound row (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"; FRZ1's two leftovers with SND1-M): the console can never stall the game, and a click in the menu (cut from FRZ1, Jerus 2026-12-11 23:01): the console half of the log on its own daemon thread with a bounded queue that drops, proved by a console that never returns; "no sounds in menu" and "sounds died after a few clicks" proved or mended on his real paths; and SND1-M, the music: first the two latent faults REV-SND1 found in ui/Sound, then 3 to 5 calm tracks on shuffle; its tracks are his to pick; the rest does not wait for them, 0.9.322
 # date: 2026-12-12
 # earth-2.bin: named
-# selection: the whole suite - the simulation: HomeMarket.java
+# selection: the whole suite - the simulation: GameLog.java
 # nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
-# suite: 310 harnesses run in 2078s: 296 passed, 14 failed
-# cost: on box: month 14.95 yardsticks (main 18.27, -18.2%), 96.5 ms (main 128.5, -24.9%), at 3221519 people, 25 sectors, 888 home-market rows; 308 harnesses, 30.6 s a harness (main 30.8, -0.7%), 9412 s summed, 2078 s wall
+# suite: 309 harnesses run in 2055s: 295 passed, 14 failed
+# cost: on box: month 15.07 yardsticks (main 16.22, -7.1%), -0.7% at matched load (main scaled to 15.18, the yardstick 6.12 ms against 7.52), 92.2 ms (main 122.0, -24.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.7 s a harness (main 30.2, +1.7%), 9501 s summed, 2055 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

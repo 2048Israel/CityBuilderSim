@@ -18,6 +18,26 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.322 — FRZ2, the console off the game's thread, and the menu's clicks measured — 2026-12-12, ready, see docs/queue/FRZ2-notes.md
+The console can no longer stop the game (FRZ1's freeze was a println on a full pipe). GameLog still writes its file on the caller's thread, and it hands the console's copy to a daemon thread of the console's own. That thread holds at most half a log's worth of lines: past that a line is dropped, said once in the file and once in the console. Jerus's "no sounds in menu" and "sounds died after a few clicks" were measured on his laptop from NetBeans and from the exe, both on scratch. Every press clicks in Windows' mix, about 265 ms late (JavaFX's AudioClip). His speakers' amplifiers sleep after a few seconds of quiet and take 1.3 s to wake, longer than any click lasts, so the click is unchanged; music will keep them awake. An audible window now loads every effect as it opens, so the first press no longer waits for the media natives (once 6.6 s on the busy laptop). SND1-M's two faults are mended ahead of its tracks. A full sound queue drops only effects, never the music's start, next track, volume or close. And a play's end moves the music on only while that play is still playing. RobustnessCheck and SoundCheck prove each.
+Cost at the gate: on box: month 15.07 yardsticks (main 16.22, -7.1%), -0.7% at matched load (main scaled to 15.18, the yardstick 6.12 ms against 7.52), 92.2 ms (main 122.0, -24.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.7 s a harness (main 30.2, +1.7%), 9501 s summed, 2055 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's classes are GameLog (the console's copy of each line), ui/Sound, ui/SoundBench and three harnesses; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: no harness added and nothing replaced. RobustnessCheck gains one section on fakes (eight consoles: 5,500 lines, then 300,000 empty, one-byte and line-end writes, then an 803-line overflow, then one 10 MB write, two streams on one file, and 30 rows and a tail; daemon threads, no window) and SoundCheck nine lines on bare benches (a Sound and a fake speaker, no window), whose waits end when the sound thread drains: milliseconds. On the box before REV-FRZ2's mends, FRZ2's pick ran RobustnessCheck in 6.0 s and SoundCheck in 8.4 s; SND1's full gate on main ran them in 7.7 s and 7.0 s; RobustnessCheck ran 2.8 to 8.2 s across the day's gates. After the mends, on the laptop (the box busy), 14.2 s and 22.0 s: 2.4 and 2.6 times the box, as the pick's other harnesses ran 2.5 to 3 times. After REV-FRZ2-r2's three more fixtures, on the laptop again, 13.3 s and 21.1 s.
+
+### 0.9.321 — CAP1, the demo stops at January 1950 — 2026-12-12, ready, see docs/queue/CAP1-notes.md
+Jerus (12-11): Early Access in late January 2027, "and then cap the demo" at
+1950. The demo build (Build EXE.bat demo, docs/steam/demo.md) carries a marker
+in its jar; CityBuilderSim.main reads it (DemoCap). There the clock stops when a
+city reaches January 1950 (Game.ourMonth refuses the month, the window's clock
+stops), and a closing screen gives the city's fifty years, says the save carries
+over to the full game and opens its store page (app 5571850); every screen stays
+open, play brings the screen back, a new city gets its own fifty years. The paid
+build has no marker: its month is unchanged, no 80, no saved field. DemoCapCheck
+(new, ~90 s on the laptop) proves both builds and a capped save playing on in
+the paid one. It replaced no harness's seconds: none on main asserted the cap,
+and 85 s of its own are one fixture every window section shares, a city the paid
+build plays 587 months to January 1949; a month counter jumped on a young city
+would cost less and prove no fifty-year save.
+Cost at the gate: on box: month 16.22 yardsticks (main 14.95, +8.5%), +3.3% at matched load (main scaled to 15.70, the yardstick 7.52 ms against 6.45), 122.0 ms (main 96.5, +26.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.2 s a harness (main 30.6, -1.0%), 9345 s summed, 2127 s wall.
+
 ### SCT1-C — the month's cost judged at matched load — 2026-12-12, ready, see docs/queue/SCT1-C-notes.md
 The cost check stopped batches for the box's load, not their code: the second yardstick still climbs with the
 load, and CAP1 (one boolean a month) read +6.0% at a yardstick of 7.34 ms against main's 6.45, stopped twice;
