@@ -122,3 +122,17 @@ sum about 4,400 s of medians; the box's figure comes from the gate.
 Kept as they are: SlopeCheck, ShortSellingCheck, OrderSearchCheck and
 LandmassCheck's real runs; MonetaryCheck's 16 seeds; BorrowScreenCheck's real
 clock; LongPlaytest.
+
+## What was done
+
+### 2. CentralBankCheck's 23 finding cities (df065744d)
+
+Played only with `-Dcbs.strictCities=true` (named in the harness's header and in
+`STRICT_CITIES`'s sentence). Without it every shape reads the probe city's gap,
+so the line's fixtures (one reversed holds, the share's edge) run on the same
+twenty-four values; the finding line says it was not read and how to read it.
+Laptop: 3,763 s before (the clock run, 12-12 03:35-04:38), 266 s after, green.
+Condition (2), the orchestrator's: `shapedCity`'s `setAutopilot(true)` made
+`false` on purpose, the 23 cities off: "fixture: the city is at its branch, on
+the rule, at Standard and the default target" FAIL, and section 21's
+ruled-dial line with it (2 FAILED); restored, green.
