@@ -1326,7 +1326,7 @@ public class LandmassCheck {
         int homeId = c.books().home();
         Deposit field = ic.away.field();
         int before = c.lm.getSites(Resource.IRON);
-        LandParcel parcel = buyAround(c, field.x(), field.y());
+        LandParcel parcel = buyFieldBeforeMissingOffer(c, field);
         Landmasses lms = c.books();
         report("premise: the square holds the mainland's field whole, and the field is centred on a dry plot of a landmass that is not home's",
                 parcel.getSites(Resource.IRON) >= field.sites() && parcel.getAmount(Resource.IRON) > 0 && c.w.landmassAt(field.x(), field.y()) == ic.away.landmass()
@@ -1352,6 +1352,45 @@ public class LandmassCheck {
         } else {
             out.println("  no field of iron on the home landmass within reach of the island city: the control was not run");
         }
+    }
+
+    /** The field purchase already used by section 4, through a batch that stops early and through a single Buy. */
+    private static LandParcel buyFieldBeforeMissingOffer(City batch, Deposit field) {
+        City single = new City("landmass-island-single", batch.key, 0);
+        LandMarket bm = batch.lm.getMarket(), sm = single.lm.getMarket();
+        long x = field.x() - SQUARE / 2, y = field.y() - SQUARE / 2;
+        GridOffers.Rect rect = new GridOffers.Rect(0, 0, batch.lm.getCityLand().level(), x, y, x + SQUARE, y + SQUARE);
+        LandParcel parcel = bm.measure(rect), twin = sm.measure(rect);
+        bm.putOffers(List.of(parcel));
+        sm.putOffers(List.of(twin));
+        // The section's works need the founding cash after this field has been bought.
+        double cash = batch.g.getCash() + parcel.localPrice(batch.g.getForeignAccounts().getRate());
+        batch.g.setCashForTest(cash);
+        single.g.setCashForTest(cash);
+        check("both cities have the same affordable Earth field offer", parcel.same(twin)
+                && batch.g.canAffordParcel(parcel) && single.g.canAffordParcel(twin));
+        HydroSites bh = batch.lm.getHydroSites(), sh = single.lm.getHydroSites();
+        long hydroBefore = bh.recounts(), fieldsBefore = batch.lm.unlinkedSiteRefreshes();
+        int[] bought = new int[2];
+        quietly(() -> {
+            bought[0] = batch.g.buyLandParcels(List.of(parcel.getId(), Integer.MAX_VALUE));
+            bought[1] = single.g.buyLandParcel(twin.getId()) ? 1 : 0;
+        });
+        check("a missing second offer leaves the first bought and both site summaries refreshed once", bought[0] == 1 && bought[1] == 1
+                && bh.recounts() == hydroBefore + 1 && batch.lm.unlinkedSiteRefreshes() == fieldsBefore + 1);
+        check("the partial batch buys the same ground at the same price as a single click, with the same receipt and replacement offers",
+                batch.lm.getCityLand().grid().sameAs(single.lm.getCityLand().grid())
+                && Double.doubleToLongBits(batch.g.getCash()) == Double.doubleToLongBits(single.g.getCash())
+                && batch.books().rows().equals(single.books().rows()) && LandCheck.listingsAlike(bm.getListing(), sm.getListing())
+                && batch.g.getLastLandReceipt().equals(single.g.getLastLandReceipt()));
+        boolean sameSites = bh.sites().equals(sh.sites()) && bh.linked().equals(sh.linked()) && bh.segmentsRead() == sh.segmentsRead();
+        for (Resource r : Resource.values()) {
+            if (!r.inFields()) continue;
+            sameSites &= batch.lm.getSites(r) == single.lm.getSites(r) && batch.lm.getSites(r, true) == single.lm.getSites(r, true);
+            for (Deposit.FieldType type : r.typesOf()) sameSites &= batch.lm.getSites(r, type) == single.lm.getSites(r, type);
+        }
+        check("after a partial batch the Earth hydro and resource sites agree with a single click", sameSites);
+        return parcel;
     }
 
     /* =====================================================================

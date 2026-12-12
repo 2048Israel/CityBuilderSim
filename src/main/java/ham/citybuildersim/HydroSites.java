@@ -234,6 +234,11 @@ public final class HydroSites {
     /** How many river segments the last read looked at (those that meet a wanted cell), 0 where nothing was read: HydroCheck's "a generated world reads nothing at all". */
     private int segmentsRead;
 
+    private long recounts;
+
+    /** Site recounts, for the purchase harness. */
+    long recounts() { return recounts; }
+
     /** A bare one: no sites. */
     public HydroSites() { }
 
@@ -244,6 +249,7 @@ public final class HydroSites {
      * dam plot the land owns, each given the landmass of the dry ground beside its dam. Call refresh() after.
      */
     void recount(World world, CityLand land) {
+        recounts++;
         owned = List.of();
         linked = List.of();
         segmentsRead = 0;
