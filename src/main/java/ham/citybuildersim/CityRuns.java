@@ -2467,25 +2467,36 @@ public final class CityRuns {
             yards.set(0, box);
             return;
         }
+        long[] box = stationThroughHub(y, asked, g, mines, others, pieces, inPieces);
+        if (box == null) return;
+        sawBox(witness, y[0], y[1], y[2], y[3]);
+        sawBox(witness, box[0], box[1], box[2], box[3]);
+        yards.set(0, box);
+    }
+
+    /** A full-length box through the hub that extends the shorter platform and its approach. */
+    private long[] stationThroughHub(long[] y, int[] asked, Ground g, List<long[]> mines, List<long[]> others,
+            Pieces pieces, boolean inPieces) {
         // When no existing stretch fits, a straight approach can carry the station through the hub.
+        if (Math.max(y[2], y[3]) >= YARD_LONG) return null;
         int gate = straightStationArm();
-        if (gate < 0) return;
+        if (gate < 0) return null;
         Arm a = rail.arms.get(gate);
         boolean row = DY[a.home] == 0;
         int[] size = boxSize(row, asked[0], asked[1], YARD_LONG);
         int dir = row ? DX[a.home] : DY[a.home];
         long hub = row ? rail.hubX : rail.hubY;
+        long oldStart = y[row ? 0 : 1], oldEnd = oldStart + y[row ? 2 : 3];
         for (int back = YARD_LONG - 2; back >= 1; back--) {
             long first = dir > 0 ? hub - back : hub - (YARD_LONG - 1 - back);
+            // Grow the standing platform through the hub. Keep its existing ground at the other end.
+            if (first > oldStart || first + YARD_LONG < oldEnd) continue;
             long[] box = { row ? first : y[0], row ? y[1] : first, size[0], size[1] };
             if (!yardFits(box, g, mines, others)) continue;
             if (inPieces && pieces.pieceOf(box[0] + box[2] / 2, box[1] + box[3] / 2) != 0) continue;
-            if (!stationTrack(gate, box, g)) continue;
-            sawBox(witness, y[0], y[1], y[2], y[3]);
-            sawBox(witness, box[0], box[1], box[2], box[3]);
-            yards.set(0, box);
-            return;
+            if (stationTrack(gate, box, g)) return box;
         }
+        return null;
     }
 
     /** The gate's straight quarter line through the hub, eligible to grow through the station. */
@@ -2991,12 +3002,16 @@ public final class CityRuns {
             // The station's own lead is rebuilt with the other yard ways after dropWays().
             int gate = straightStationArm();
             if (gate >= 0 && !yards.isEmpty()) stationTrack(gate, yards.get(0), g);
-            long[] budget = { Math.max(0, trackPlots - rail.plots) };
             Ctx ctx = new Ctx(mines, works);
             if (!sizes.isEmpty() && yards.isEmpty()) {
-                long[] first = deal == null ? ctx.nearestMineSpot(sizes.get(0)[0], sizes.get(0)[1], g) : ctx.homeFirstSpot(sizes.get(0)[0], sizes.get(0)[1], g, pieces);
-                if (first != null) addYard(first, sizes.get(0));
+                int[] asked = sizes.get(0);
+                long[] first = deal == null ? ctx.nearestMineSpot(asked[0], asked[1], g) : ctx.homeFirstSpot(asked[0], asked[1], g, pieces);
+                if (first != null) {
+                    long[] across = stationThroughHub(first, asked, g, mines, List.of(), pieces, deal != null);
+                    addYard(across != null ? across : first, asked);
+                }
             }
+            long[] budget = { Math.max(0, trackPlots - rail.plots) };
             laySidings(spurs, ctx, g, budget);
             // A yard laid beside a group of works has a branch to be laid with the rest; with no works there is no such yard
             // (and a city of thousands of yards does not weigh every one each month).
