@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**321 harness files, 40,184 labelled assertions.** AllChecks runs 321 of them.
+**321 harness files, 40,185 labelled assertions.** AllChecks runs 321 of them.
 
 ## Which harnesses read which class
 
@@ -34185,14 +34185,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1787 19. what the window keeps of a city (NGR1)**
-  - L1813 the fixture: the window, its tabs and their parts are found (
-  - L1839 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1840 ...and every one so named is there to be
-  - L1841 nothing is dialled up, staged or read of the new city
-  - L1842 the caps are the defaults
-  - L1843 the business open is the new city's, of the same trade
-  - L1845 the clock is paused, on the city's first day
+- **L1790 19. what the window keeps of a city (NGR1)**
+  - L1816 the fixture: the window, its tabs and their parts are found (
+  - L1842 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1843 ...and every one so named is there to be
+  - L1844 nothing is dialled up, staged or read of the new city
+  - L1845 the caps are the defaults
+  - L1846 the business open is the new city's, of the same trade
+  - L1848 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
@@ -37339,7 +37339,7 @@ _(no printed sections or labelled assertions found)_
   - L596 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
   - L604 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
 
-## PlaytestFixCheck.java - 27 labelled assertions
+## PlaytestFixCheck.java - 28 labelled assertions
 
 > Verifies the small fixes of a played city (PT1): words and the log, nothing
 > the month does. Not part of the game.
@@ -37384,8 +37384,9 @@ _(no printed sections or labelled assertions found)_
   - L198 with debt and no GDP it has a dash and no Infinity:
   - L200 with a GDP it prints the per cent:
   - L205 premise: a founded city has no GDP before its first month
-  - L210 month 1's log prints a debt-to-GDP line, and it is not NaN:
-  - L212 month 1's log prints the interest rate with its sign after the figure:
+  - L212 with Monthly reports on, month 1's log prints a debt-to-GDP line, and it is not NaN:
+  - L214 with Monthly reports on, month 1's log prints the interest rate with its sign after the figure:
+  - L221 with Monthly reports off (FRZ1), month 2 prints none of the old report's lines:
 
 ## PolicyCheck.java - 81 labelled assertions
 

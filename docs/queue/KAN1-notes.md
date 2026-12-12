@@ -5,7 +5,7 @@ Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-G
 
 ## Current verdict: merged native picture checks remain open
 
-SND1's combined source passes the fast check and native FrameCheck. The preceding full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to the candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. The merged source's 45-harness pick is running; current picture evidence and hard box timing remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
+The FRZ1 merge passes the fast check. The preceding SND1 merge passed native FrameCheck; its 45-harness pick was cancelled when main advanced in program code. The earlier full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to that candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. Current native checks, picture evidence and hard box timing remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
 
 ### Earlier comparator evidence (superseded)
 
@@ -2611,6 +2611,76 @@ immutable. Its early prep native receipt gaps are recorded, not repaired
 retrospectively. No compile, JVM or controller ran there. Helper 136 is also
 refreshing the old photo and box proposals to 02b/907; these remain static,
 denied proposals. No box go, reservation or run has been taken.
+
+## FRZ1 merge and the cancelled old-source pick
+
+While the 02b pick ran, shared `origin/main` advanced to
+`76d7e2d727da1585a5c9d74d3b7e76881992ff7f`, including FRZ1 0.9.318
+and the SCT1 brief correction. Helper 137 compared all 1,035 main program
+blobs: 1,029 equal and six modified, with no additions or removals. Root
+reviewed the bounded six-file patch. BuildingManager and BuildingsStacks
+remove construction console output after their state updates; Game gates
+its monthly text under reports/graphs. NewGameCheck recognizes five existing
+Sound window fields. PlaytestFixCheck switches reports on to test its text
+and off to cause the quiet default. Resources, pom, scripts, shared UI and
+Kept fixtures are unchanged. None of these six paths overlaps our 14 program
+paths. No runtime or model equivalence is inferred from this inspection.
+Static 137 index:
+`2a6ef1e536dfab2e13ab27852e8ef2a1de1acf928dfab4c657cb62c1a27fe2bc`.
+
+★ Cancel the old-source pick and check the combined program. The reason is
+the independently observed upstream program advance, before reading its
+application output. Its partial output is preserved and supplies no
+45-harness verdict. The root tool and batch exit 1 are cancellation results.
+The initial native kill of verified Bash 11424's tree left detached wrapper
+38252 and its exact run-marker Java driver 21780 alive. I retained their
+verified native handles and closed that owned tree too. Its final admission
+child 45340 ended naturally. Native taskkill returned 128 and 255 because
+parents had already ended while their children were terminated; the retained
+process exits and final absence checks establish closure, rather than those
+codes. No process was selected by image name or outside the owned run.
+
+The first closure attempt also grouped five PID rows into one array; that
+failed receipt is retained. No merge or JVM followed either failed closure.
+At 01:15:06.945 all ten recorded generations were individually absent,
+no exact marked Java remained, and admission child 45340 was absent.
+`target/KAN1-pick70999-cancel/qualified-root-closure-final.json` records true
+closure. The late partial check tree was copied to its `final-partial-checks`
+after closure; the earlier controller copy is explicitly incomplete. Root
+has not interpreted either partial application log.
+
+★ Preserve the unexecuted 136 photo/box/134r proposals as denied historical
+preparation and refresh them from the actual next merged commit. The media
+correction adds exactly three cached files: generic JavaFX media 21 JAR
+(303 bytes), Windows JAR (1,109,310), and pom (886). Staged 134r changes four
+of 35 files, 31 identical, with 28 approved inputs/19 dependency files and
+three count-guard literals. It has no operational release index. Cached
+inputs do not claim to be a generated runtime classpath. Helper 136 ended
+both turns with all known jobs terminal. Final partial evidence index:
+`e4c629e9a32d844020e857b33d963a19cf56d1d7011eadea8a781437a749ce39`.
+
+The actual merge has only two generated conflicts, harnesses and the map
+index. I took main's generated versions and regenerated the combined tree.
+Seven earlier generated working changes were saved before restoring them
+for the merge. No source or authored note was discarded. The fast check
+exits 0 with unchanged Kept; controller 32600 and Bash 18748 generations,
+and all exact marked Java, were absent at 01:26:29.015. Internal Java actual
+exit receipts are not claimed. Archive:
+`target/KAN1-final-fast-20261212-012025-595`. Maps report **835 files,
+895,397 lines, 41,561 methods, 9,135 constants**, version 0.9.318/save 68.
+The interface remains 123 files. Only the two own generated row-tail spaces
+and the two own map blank EOFs were trimmed; the diff against main is clean.
+
+★ Have helper 138 prepare the next long check's controller by copying the
+already-reviewed 131 native observer, retained handles, actual exits and
+qualified closure into a separate root runner. The original runner remains
+immutable. This also sets the admission receipt directory before static
+Pick, keeps its ALL refusal, and explicitly binds the root worktree. The
+initial brief omitted two hex characters from its input digest; root and
+helper independently verified and corrected it to the actual unchanged
+`c27e886d9dd1d3c61078ec22fcad43475d2fb901d73bbfbb0b3e99fb281fbcb6`.
+No application source, observer algorithm, image getter or check changes.
+The proposal is unrun and awaits review.
 
 ## For the manual
 

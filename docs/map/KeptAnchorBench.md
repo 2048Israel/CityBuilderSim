@@ -1,6 +1,6 @@
 # KeptAnchorBench.java - 323 lines · 19 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/KeptAnchorBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/KeptAnchorBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Small caused scroll fixtures beside the real-page cases, without playing a city (KAN1).
 > WHY: top, middle, foot, ambiguous words and a log's different intent need both sides proved.
