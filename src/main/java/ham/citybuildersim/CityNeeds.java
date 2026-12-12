@@ -365,7 +365,10 @@ public final class CityNeeds {
      */
     public static final double JOBLESS_SHORT = .03, JOBLESS_HIGH = .07, JOBLESS_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK;
 
-    /** The verdict on a share out of work (UX4): 0 a healthy slack, 1 high or nobody spare, 2 far too many - strictly past each line, as the People page always struck it. */
+    /** What is said where the share out of work is under JOBLESS_SHORT, so a new job has no one to fill it (TOUR1: it said "nobody spare"): the Jobs circle's reading, the OUT OF WORK tile's line and the People page's note read it. */
+    public static final String NO_WORKERS_FREE = "no workers free";
+
+    /** The verdict on a share out of work (UX4): 0 normal, 1 high or no workers free, 2 far too many - strictly past each line, as the People page always struck it. */
     public static int joblessLevel(double jobless) {
         return jobless > JOBLESS_FAR ? 2 : jobless > JOBLESS_HIGH || jobless < JOBLESS_SHORT ? 1 : 0;
     }
@@ -923,7 +926,7 @@ public final class CityNeeds {
         double jobless = people.getUnemploymentRate();
         double open = 0;
         for (long v : people.getJobVacancy()) open += v;
-        String reading = String.format("%.1f%% out of work", jobless * 100) + (jobless < JOBLESS_SHORT ? ", nobody spare" : "");
+        String reading = String.format("%.1f%% out of work", jobless * 100) + (jobless < JOBLESS_SHORT ? ", " + NO_WORKERS_FREE : "");
         return new Need("JOBS", reading, joblessLevel(jobless), Math.max(0, Math.min(1, jobless / JOBLESS_HIGH)),
                 Kind.JOBS, Go.JOBS, CareType.NONE, EducationType.NONE, jobless, JOBLESS_HIGH, JOBLESS_FAR, true,
                 0, Double.NaN, people.getUnemployed(), open);

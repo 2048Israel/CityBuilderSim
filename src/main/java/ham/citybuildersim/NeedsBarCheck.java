@@ -54,6 +54,14 @@ import java.util.Set;
  *   9. WHO THE CITY DOES NOT REACH (the review's): care with beds to spare and a fee half its people cannot pay is served as
  *      the month applies it, on every ring; the dead nobody dealt with read nothing; a cemetery that fills with the dead
  *      waiting is one need on the sidebar, the tile, the page it opens and Services' card, the advice's order as it was.
+ *
+ *  10. THE FIRST GOAL UNDER THE BAR (FG1, ui.GoalCard; FirstGoalCheck holds the goal itself): a card of the bar's width
+ *      GoalCard.GAP under its foot, clear of the zoom and the console, never under the map's key (aside while the key covers
+ *      its place, back when it folds), at 1920x1080 and 1536x864, naming
+ *      FirstGoal's goal on the header's people in FirstGoal's words; every city region's words, and past the top, whole in
+ *      it; a click opens the Rankings on people with the region open; away under the wide sheet, on the menu and in
+ *      cinematic mode, beside the construction panel with the bar; a redraw keeps its node; the tour's last stop says the
+ *      same goal.
  */
 public class NeedsBarCheck {
 
@@ -254,7 +262,7 @@ public class NeedsBarCheck {
             healthy |= m.enough();
         }
         check("JOBS: its ring, colour and word agree from nobody to four in ten out of work", bad == null, bad == null ? "" : bad);
-        check("...JOBS: nobody spare is tight and whole, high is short and amber, far too many red, between them met", shortEnd && high && far && healthy);
+        check("...JOBS: " + CityNeeds.NO_WORKERS_FREE + " is tight and whole, high is short and amber, far too many red, between them met", shortEnd && high && far && healthy);
         CityNeeds.Need gap = row(CityNeeds.Kind.TREASURY, CityNeeds.Go.FINANCES, CareType.NONE, EducationType.NONE, 1, 2, 3, true, 0, 0);
         check("a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level",
                 gap.met() == null && gap.verdictLevel() == gap.level());
@@ -411,6 +419,7 @@ public class NeedsBarCheck {
         try {
             theTown(g, f);
             theBar(f, b);
+            theGoal(g, f, b);
             thePages(g, f, b);
             theOneReading(g, f, b);
             theStill(f, b);
@@ -451,6 +460,10 @@ public class NeedsBarCheck {
             CityNeeds.Need listed = null;
             for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.HOMES) listed = n;
             check("the homes' row on its own is NEEDS YOU's", sameRow(listed, CityNeeds.homes(g, CityNeeds.PLAIN)));
+            // TOUR1: the Jobs reading's plain words, found through their id and not their letters.
+            CityNeeds.Need work = CityNeeds.jobs(g);
+            check("the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there",
+                    work.reading().contains(CityNeeds.NO_WORKERS_FREE) == (g.getPopulationManager().getUnemploymentRate() < CityNeeds.JOBLESS_SHORT), work.reading());
 
             // The ground: caused short (none free), tight or short of its line (some), and met.
             LandManager land = g.getLandManager();
@@ -560,6 +573,121 @@ public class NeedsBarCheck {
         check("the game menu has none of it", "menu".equals(f.mode()) && b.bar() == null, f.mode() + " " + box(b.bar()));
         f.open("ground", null, null);
         check("...and the map has it again", "ground".equals(f.mode()) && b.bar() != null);
+    }
+
+    /* ----------------------------- 10. the first goal ----------------------------- */
+
+    /** Runs after theBar(): the window at 1920x1080 on the ground. */
+    static void theGoal(Game g, FrameBench f, NeedsBench b) throws Exception {
+        out.println("--- 10. the first goal under the bar (FG1) ---");
+        WorldMeasures wm = WorldMeasures.load();
+        int asides = 0;
+        for (double[] size : new double[][] {{1920, 1080}, {LAPTOP_W, LAPTOP_H}}) {
+            f.size(size[0], size[1]);
+            double[] win = f.window(), bar = b.bar(), zoom = f.zoomBox(), console = b.console();
+            String at = String.format(" (%.0fx%.0f)", win[0], win[1]);
+            NeedsBench.Goal card = b.goal();
+            double[] c = card.box();
+            check("a card of the bar's width, " + (int) NeedsBench.goalGap() + " px under its foot, clear of the zoom and the console, in the window" + at,
+                    c != null && bar != null && near(c[0], bar[0], PX) && near(c[2], bar[2], PX) && near(c[1], bar[1] + bar[3] + NeedsBench.goalGap(), PX)
+                            && clear(c, zoom) && (console == null || clear(c, console)) && c[1] + c[3] < win[1],
+                    box(c) + " bar " + box(bar) + " zoom " + box(zoom) + " console " + box(console));
+            long people = OnFx.people(g);
+            FirstGoal.Goal goal = FirstGoal.of(wm, people);
+            List<String> words = List.of(goal.pastTheTop() ? FirstGoal.HEAD_TOP : FirstGoal.HEAD, FirstGoal.name(goal), FirstGoal.figure(goal), FirstGoal.yours(goal));
+            check("...it names FirstGoal's goal on the header's " + FirstGoal.count(people) + " people, in FirstGoal's words: " + words + at,
+                    card.goal() != null && card.goal().people() == people && words.equals(card.words()) && FirstGoal.tip(wm, goal).equals(card.tip())
+                            && near(card.filled(), Math.round(NeedsBench.goalRoom() * goal.share()) / NeedsBench.goalRoom(), .01),
+                    card.words() + " " + card.filled());
+            check("...none of its words cut" + at, !card.cut(), card.words().toString());
+            f.zoomButton(2);
+            double[] key = b.over(0);
+            double[] keyed = b.goal().box();
+            boolean aside = b.goalAside();
+            if (aside) asides++;
+            check("...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place" + at,
+                    key != null && c != null && (aside ? keyed == null && !clear(key, c) : keyed != null && clear(key, keyed)),
+                    box(key) + " card " + box(keyed) + (aside ? " (aside)" : ""));
+            f.zoomButton(2);
+            double[] back = b.goal().box();
+            check("...and with the key folded it is back where it stood" + at, !b.goalAside() && within(back, c, PX), box(back) + " was " + box(c));
+        }
+        check("fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused", asides > 0, String.valueOf(asides));
+        // At the laptop's size, where the room under it is least: every region's words in it, then past the top.
+        List<FirstGoal.Rung> ladder = FirstGoal.ladder(wm);
+        boolean whole = true, clearOf = true, drawn = true;
+        String bad = "";
+        double[] zoom = f.zoomBox();
+        List<FirstGoal.Goal> goals = new java.util.ArrayList<>();
+        for (int i = 0; i <= ladder.size(); i++) goals.add(FirstGoal.of(wm, i == 0 ? 0 : (long) Math.floor(ladder.get(i - 1).people()) + 1));
+        List<NeedsBench.Goal> cards = b.goalsAs(goals);
+        for (int i = 0; i < goals.size(); i++) {
+            FirstGoal.Goal goal = goals.get(i);
+            NeedsBench.Goal card = cards.get(i);
+            boolean ok = card.box() != null && card.goal() == goal && FirstGoal.name(goal).equals(card.words().get(1));
+            drawn &= ok;
+            whole &= ok && !card.cut();
+            clearOf &= ok && clear(card.box(), zoom);
+            if (!ok || card.cut() || !clear(card.box(), zoom)) bad += FirstGoal.name(goal) + " " + box(card.box()) + "; ";
+        }
+        check("every city region's name and people, and past the top, drawn whole in it at 1536x864 (" + (ladder.size() + 1) + ")", drawn && whole, bad);
+        check("...and clear of the zoom, whatever its lines", clearOf, bad);
+        b.goalAs(null);
+
+        f.size(1920, 1080);
+        NeedsBench.Goal before = b.goal();
+        f.redraw();
+        check("a redraw keeps the card's node", before.node() != 0 && before.node() == b.goal().node());
+        FirstGoal.Goal mine = before.goal();
+        FirstGoal.Rung opens = mine.pastTheTop() ? mine.top() : mine.next();
+        b.goalClick();
+        String[] r = b.rankings();
+        check("a click opens the Rankings on people, Real world 2025, with " + opens.name() + " open", "showRankingsMenu".equals(r[0])
+                && FirstGoal.MEASURE.equals(r[1]) && opens.place().id().equals(r[2]) && "REAL_2025".equals(r[3]), java.util.Arrays.toString(r));
+        f.close();
+        f.open("ground", null, null);
+
+        f.rail("finances");
+        f.pathButton("Wide");
+        check("under the wide sheet it is away", "wide".equals(f.mode()) && b.goal().box() == null, f.mode() + " " + box(b.goal().box()));
+        f.close();
+        f.open("ground", null, null);
+        f.building();
+        double[] beside = b.bar(), card = b.goal().box();
+        check("with the construction panel out it stands under the bar, beside the panel", f.constructionOpen() && beside != null && card != null
+                && near(card[0], beside[0], PX) && card[1] > beside[1] + beside[3], box(card) + " bar " + box(beside));
+        f.building();
+        f.cinematic(true);
+        check("cinematic mode takes it away", b.goal().box() == null);
+        f.cinematic(false);
+        f.menu();
+        check("the game menu has none of it", b.goal().box() == null);
+        f.open("ground", null, null);
+        check("...and the map has it again", b.goal().box() != null);
+
+        String tour = OnFx.lastStop(g);
+        check("the tour's last stop ends with the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\"",
+                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.endsWith(FirstHour.PLAY_MORE)
+                        : tour.endsWith(" " + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g)))), tour);
+    }
+
+    /** The city's figures the section reads, on the FX thread where the window's draws read them. */
+    static final class OnFx {
+        static long people(Game g) throws Exception {
+            long[] p = new long[1];
+            ham.citybuildersim.ui.FollowBench.fx(() -> { p[0] = g.getPopulationManager().getPopulation(); return null; });
+            return p[0];
+        }
+
+        static String lastStop(Game g) throws Exception {
+            String[] s = new String[1];
+            ham.citybuildersim.ui.FollowBench.fx(() -> {
+                List<FirstHour.Stop> stops = FirstHour.stops(g);
+                s[0] = stops.get(stops.size() - 1).words();
+                return null;
+            });
+            return s[0];
+        }
     }
 
     /* ----------------------------- 6. the pages ----------------------------- */

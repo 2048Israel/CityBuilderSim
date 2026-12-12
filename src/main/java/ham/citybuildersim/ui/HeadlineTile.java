@@ -23,6 +23,9 @@ import static ham.citybuildersim.ui.UserInterface.TILE_LABEL;
  * area's colour on the top row with its (i), and under it the figure with its change line beside it, the longest of its
  * wordings that fits, or none. Its least width is the wider of its label and its figure, which are never cut; lined() is its
  * width with the shortest wording beside the figure, which HeadlineRow gives every tile while the row has the room for all.
+ * A figure with a shorter wording (Headline.shorter, TOUR1: the first rate's "first rate in ~37 months" and "in ~37 months")
+ * is measured by its shorter, and the longer is drawn only where it stands with the shortest line beside it: the longer
+ * takes no tile's line, and no window's strip is wider for it.
  *
  * WHY its own file (UX2): a class inside UserInterface from UP2 until then; the strip's two rows and the line that yields
  * grew it, and the window's class was not to grow with the frame.
@@ -62,7 +65,7 @@ final class HeadlineTile extends Region {
         return foot;
     }
 
-    /** The word an open alert gives the treasury's line ("hoarding", "broke"): the first alert about it on the row (red before amber), its title's state where it has one, else the kind's own; "" for a tile that has none or no alert. */
+    /** The word an open alert gives the treasury's line ("idle cash", "broke"): the first alert about it on the row (red before amber), its title's state where it has one, else the kind's own; "" for a tile that has none or no alert. */
     static String stateOf(Alerts.View view, Tile tile) {
         if (view == null || tile != Tile.TREASURY) return "";
         for (Alerts.Alert a : view.row()) {
@@ -85,6 +88,8 @@ final class HeadlineTile extends Region {
     private final Label label = new Label();
     private final HBox labelRow = new HBox(4, label);
     private final Label figure = new Label();
+    /** The figure's shorter wording, drawn in its place where the tile has not the room for the longer (Headline.shorter). */
+    private final Label shorter = new Label();
     private final List<Label> changes = new ArrayList<>();
     /** The (i) in the label's row, or null for a tile with none. */
     private javafx.scene.Node info;
@@ -99,7 +104,8 @@ final class HeadlineTile extends Region {
         labelRow.setMinWidth(Region.USE_PREF_SIZE);
         // The figure is the one thing a tile never cuts.
         figure.setMinWidth(Region.USE_PREF_SIZE);
-        getChildren().addAll(labelRow, figure);
+        shorter.setMinWidth(Region.USE_PREF_SIZE);
+        getChildren().addAll(labelRow, figure, shorter);
     }
 
     /**
@@ -121,6 +127,8 @@ final class HeadlineTile extends Region {
         figure.setText(t.value());
         figure.setStyle(Fonts.monoSemiBold() + " -fx-font-size: " + TILE_FIGURE + "px;"
                 + " -fx-text-fill: " + t.valueTone() + ";");
+        shorter.setText(t.shorter());
+        shorter.setStyle(figure.getStyle());
         String[] wordings = t.change();
         while (changes.size() < wordings.length) {
             Label c = new Label();
@@ -156,12 +164,27 @@ final class HeadlineTile extends Region {
 
     /** The least width: the label and the figure, which are never cut (the line beside the figure is left out first). */
     @Override protected double computeMinWidth(double height) {
-        return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), figure.prefWidth(-1)) + snappedRightInset();
+        return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), least()) + snappedRightInset();
+    }
+
+    /** The figure's width as the tile is measured: its shorter wording's where it has one. */
+    private double least() {
+        return Math.min(figure.prefWidth(-1), shorter.prefWidth(-1));
+    }
+
+    /** The width with the figure's longer wording and its shortest line beside it: lined() for a tile whose figure has one wording. */
+    double linedLonger() {
+        return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), figure.prefWidth(-1) + beside(shortest())) + snappedRightInset();
+    }
+
+    /** Whether the figure's longer wording is drawn in a width: where it stands with the shortest line beside it, or it is the only wording. */
+    private boolean whole(double w) {
+        return figure.getText().equals(shorter.getText()) || figure.prefWidth(-1) + beside(shortest()) <= w + .5;
     }
 
     /** The width with its shortest line beside the figure: what HeadlineRow gives every tile when the row has the room. */
     double lined() {
-        return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), figure.prefWidth(-1) + beside(shortest()))
+        return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), least() + beside(shortest()))
                 + snappedRightInset();
     }
 
@@ -185,8 +208,14 @@ final class HeadlineTile extends Region {
         double w = getWidth() - x - snappedRightInset();
         double top = labelRow.prefHeight(-1);
         labelRow.resizeRelocate(x, y, labelRow.prefWidth(-1), top);
-        double fw = figure.prefWidth(-1), fh = figure.prefHeight(-1);
-        figure.resizeRelocate(x, y + top, fw, fh);
+        // The figure's longer wording where it stands with the shortest line beside it, else its shorter in its place (TOUR1).
+        boolean longer = whole(w);
+        Label drawn = longer ? figure : shorter, hidden = longer ? shorter : figure;
+        Kept.give(drawn.visibleProperty(), true);
+        Kept.give(hidden.visibleProperty(), false);
+        double fw = drawn.prefWidth(-1), fh = drawn.prefHeight(-1);
+        drawn.resizeRelocate(x, y + top, fw, fh);
+        hidden.resizeRelocate(0, 0, 0, 0);
         // The longest wording that fits beside the figure; none if none does (UX2: the shortest, cut, until then), its words in the tooltip.
         double room = w - fw - TILE_GAP;
         Label shown = null;

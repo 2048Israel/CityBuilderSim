@@ -23,7 +23,7 @@
 
 **Uses:** [Founding](Founding.md) (3)
 
-**Used by (2):** [FoundingScreen](FoundingScreen.md), [NewGameCheck](NewGameCheck.md)
+**Used by (3):** [FirstHourCheck](FirstHourCheck.md), [FoundingScreen](FoundingScreen.md), [NewGameCheck](NewGameCheck.md)
 
 ## Fields (state)
 

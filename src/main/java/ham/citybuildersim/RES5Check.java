@@ -44,7 +44,9 @@ import java.util.Map;
  * rows with that cap before it scaled the flows):
  * 19. each home's ask, put up beside a seller's rows month after month for ten years at a quote steady, rising, falling and wandering,
  *     stays under its own schedule by less than JOIN_STEPS + 1 markdowns (1 - .99^3 = 2.9701% at 1%) and never rises; at a steady quote a seller adds a row at most
- *     every JOIN_STEPS + 1 months, and never more rows than the grid's points;
+ *     every JOIN_STEPS + 1 months, and never more rows than the grid's points. WRS1: a leaver's (a seller who must) is cut to the market where the
+ *     market fell under it, so each leaver's intake is at min(its point a month before - 1, the market's point), its schedule repriced
+ *     (own = min(own x (1 - MARKDOWN), the quote)), and the falling year cuts some and keeps the leaver's rows few; an exit's are not cut;
  * 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
  *     scaled once, no markdown, and what the rows ask foots before and after.
  * The ALL dry run on d801fa34f (PriceLevelCheck's twins parted: the tick was today's cent in a city founded at 1900's prices):
@@ -120,8 +122,8 @@ public class RES5Check {
         subTick();
         section("18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick");
         ownSchedule();
-        section(String.format("19. each home's ask against its own schedule, for years of homes put up beside a seller's rows: never over it, nor"
-                + " JOIN_STEPS + 1 markdowns under (1 - %.2f^%d = %.4f%%)", 1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1,
+        section(String.format("19. each home's ask against its own schedule, or the market's point when the market fell under a leaver's, for years of homes put up"
+                + " beside a seller's rows: never over it, nor JOIN_STEPS + 1 markdowns under (1 - %.2f^%d = %.4f%%)", 1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1,
                 100 * (1 - Math.pow(1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1))));
         eachHome();
         joinedMonths();
@@ -335,10 +337,15 @@ public class RES5Check {
         check("...the tick is today's cent at the founding's level (ASK_TICK)", hm.tick() == HomeMarket.ASK_TICK);
     }
 
-    /** ...and a seller who must sell (an estate's homes, as the month takes them in) the same: its own ask, marked down, not the quote's. */
+    /**
+     * ...and a seller who must sell (an estate's homes, as the month takes them in) the same: its own ask, marked down, not the quote's.
+     * WRS1: the quote it sets is held through the month (holdQuotes), as its premise says, since a row of the sellers who must is cut to the
+     * market at the markdown.
+     */
     static void cohortsDecline() {
         Game g = city("res5-cohorts");
         HomeMarket hm = HomeMarketCheck.marketOf(g);
+        hm.holdQuotes(true);
         HousingInventory.Stock s = freehold(g);
         if (s == null) { check("fixture: a freehold class", false); return; }
         Key key = s.key();
@@ -1155,12 +1162,14 @@ public class RES5Check {
      * the younger cut after one month listed; and past the cap every entering row met an ancient one at the tick and asked the tick). Asks
      * are points of the grid (HomeMarket.askAt()), so a fresh ask is the quote's point, under it by less than a step, and a month's markdown
      * is a step. Through the month: a leaver's homes, taken in by the month's intake, and an exit's, in one class (Real Estate bids for no
-     * leaver's homes in a class it is selling out of), nobody buying.
+     * leaver's homes in a class it is selling out of), nobody buying. WRS1: the quote it sets is held through the month (holdQuotes), as its
+     * premise says, since a row of the sellers who must is cut to the market at the markdown.
      */
     static void ownSchedule() {
         double cut = 1 - HomeMarket.MARKDOWN;
         Game g = city("res5-schedule");
         HomeMarket hm = HomeMarketCheck.marketOf(g);
+        hm.holdQuotes(true);
         HousingInventory.Stock s = freehold(g);
         if (s == null) { check("fixture: a freehold class", false); return; }
         Key key = s.key();
@@ -1184,6 +1193,7 @@ public class RES5Check {
         // ---- an ancient row at the tick, and homes entering beside it
         Game g2 = city("res5-ancient");
         HomeMarket hm2 = HomeMarketCheck.marketOf(g2);
+        hm2.holdQuotes(true);
         HousingInventory.Stock s2 = freehold(g2);
         if (s2 == null) { check("fixture: a freehold class", false); return; }
         Key key2 = s2.key();
@@ -1245,6 +1255,13 @@ public class RES5Check {
         return out;
     }
 
+    /** WRS1: what a leaver's homes put up so far ask by the model, each intake at the point its month's markdown left it (index 4: its point a month before less one, or the market's point under it), the homes at each. */
+    static Map<Integer, Double> modelCut(List<double[]> leavers) {
+        Map<Integer, Double> out = new java.util.TreeMap<>();
+        for (double[] in : leavers) out.merge((int) in[4], in[3], Double::sum);
+        return out;
+    }
+
     /** The one point at which `after` holds `homes` more than `before`, the rest the same; -1 if not so. */
     static int added(Map<Integer, Double> before, Map<Integer, Double> after, double homes) {
         if (after == null) return -1;
@@ -1268,12 +1285,19 @@ public class RES5Check {
      * MARKDOWN a month listed, less under JOIN_STEPS + 1 steps and never over it, every month. WHY (REV-RES5's delta look on 80cfab01a): the
      * cap that met a seller's two nearest asks at the lower bounded its rows but not a home's cut: a met row could be the dearer again, and
      * thirteen asks far apart cut far more than 1%; section 19's old check stopped at the first meeting.
+     * WRS1: the quote it sets is held through the month (holdQuotes), as its premise says, since a row of the sellers who must is cut to the
+     * market at the markdown. In the falling phase the market truly falls under the leaver's rows, so the leaver's law is restated: each
+     * intake's point after each month's markdown is min(its point a month before - 1, the market's point that month), never under the tick,
+     * its own schedule is the repriced one, own = min(own before x (1 - MARKDOWN), the quote that month) (a cut listing's new price, cut
+     * again while unsold), the bounds are against that, and the falling year has cut leaver's rows and kept them few. An exit is not cut:
+     * its expectations are what they were.
      */
     static void eachHome() {
         double cut = 1 - HomeMarket.MARKDOWN;
         int join = HomeMarket.JOIN_STEPS, months = 120, steady = 24;
         Game g = city("res5-each-home");
         HomeMarket hm = HomeMarketCheck.marketOf(g);
+        hm.holdQuotes(true);
         HousingInventory.Stock s = freehold(g);
         if (s == null) { check("fixture: a freehold class", false); return; }
         Key key = s.key();
@@ -1286,7 +1310,7 @@ public class RES5Check {
         List<double[]> leavers = new ArrayList<>(), exits = new ArrayList<>();
         boolean found = true, onlyThese = true, within = true, never = true, nobody = true;
         double worst = 1, best = 0;
-        int mostL = 0, mostE = 0, steadyL = 0, steadyE = 0, exitMonths = 0;
+        int mostL = 0, mostE = 0, steadyL = 0, steadyE = 0, exitMonths = 0, cutMonths = 0, cutFalling = 0, fallStartL = -1, fallEndL = -1;
         Map<Integer, Double> lastL = new java.util.TreeMap<>(), lastE = new java.util.TreeMap<>();
         for (int month = 1; month <= months; month++) {
             if (month > steady && month <= steady + 12) q *= 1.05;
@@ -1306,19 +1330,31 @@ public class RES5Check {
             }
             hm.month(g);
             nobody &= !(hm.flow(HomeMarket.EXIT_HOMES_SOLD) > 0) && !(soldHomes(hm) > 0);
+            // WRS1: the leaver's older intakes, repriced by the month's markdown: a point down, or the market's point if that is under it
+            // (the market's point: the class's quote after the month read down to the grid), and the schedule repriced the same, own = min(own x cut, quote)
+            double quoteNow = hm.quote(key);
+            int marketAt = hm.stepOf(hm.gridFloor(quoteNow));
+            boolean cutNow = false;
+            for (double[] in : leavers) {
+                int down = Math.max(0, (int) in[4] - 1);
+                if (down > marketAt) { in[4] = Math.max(0, marketAt); cutNow = true; } else in[4] = down;
+                in[5] = Math.min(in[5] * cut, quoteNow);
+            }
+            if (cutNow) { cutMonths++; if (month > steady + 12 && month <= steady + 24) cutFalling++; }
             Map<Integer, Double> pl = points(hm, key, true), pe = points(hm, key, false);
-            int at = pl == null ? -1 : added(model(leavers, month), pl, each);
+            int at = pl == null ? -1 : added(modelCut(leavers), pl, each);
             found &= at >= 0;
-            leavers.add(new double[] {month, q, at + 1, each});
-            onlyThese &= pl != null && pe != null && close(model(leavers, month), pl) && close(model(exits, month), pe);
+            leavers.add(new double[] {month, q, at + 1, each, at, q * cut});
+            onlyThese &= pl != null && pe != null && close(modelCut(leavers), pl) && close(model(exits, month), pe);
             // no row's ask rose: every point the seller holds a month on is at most its dearest a month before, less a point
             int freshAt = hm.stepOf(hm.gridFloor(q));
             never &= noRise(lastL, pl, freshAt) && noRise(lastE, pe, freshAt);
             if (pl != null) lastL = pl;
             if (pe != null) lastE = pe;
             for (List<double[]> side : List.of(leavers, exits)) for (double[] in : side) {
-                int p = Math.max(0, (int) in[2] - (month - (int) in[0] + 1));
-                double ask = hm.askAt(p), own = in[1] * Math.pow(cut, month - in[0] + 1);
+                boolean leaver = side == leavers;                            // WRS1: a leaver's point and schedule are the repriced ones, an exit's its own
+                int p = leaver ? (int) in[4] : Math.max(0, (int) in[2] - (month - (int) in[0] + 1));
+                double ask = hm.askAt(p), own = leaver ? in[5] : in[1] * Math.pow(cut, month - in[0] + 1);
                 if (p == 0) continue;                                     // held at the tick: above its schedule, never under
                 within &= ask <= own * (1 + 1e-12) && ask > own * Math.pow(cut, join + 1) * (1 - 1e-12);
                 worst = Math.min(worst, ask / own);
@@ -1327,6 +1363,8 @@ public class RES5Check {
             mostL = Math.max(mostL, pl == null ? 0 : pl.size());
             mostE = Math.max(mostE, pe == null ? 0 : pe.size());
             if (month == steady) { steadyL = pl == null ? -1 : pl.size(); steadyE = pe == null ? -1 : pe.size(); }
+            if (month == steady + 12) fallStartL = pl == null ? -1 : pl.size();
+            if (month == steady + 24) fallEndL = pl == null ? -1 : pl.size();
         }
         int dearest = 0;
         for (List<double[]> side : List.of(leavers, exits)) for (double[] in : side) dearest = Math.max(dearest, (int) in[2]);
@@ -1334,9 +1372,10 @@ public class RES5Check {
                 months, exitMonths, steady, worst, best, Math.pow(cut, join + 1), mostL, mostE, steadyL, steadyE, steady, dearest);
         check("fixture: nobody bought, and the exit put homes up " + exitMonths + " months", nobody && exitMonths >= steady);
         check("each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own", found);
-        check("...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other",
-                onlyThese);
-        check(String.format("...no ask ever over its own schedule, nor JOIN_STEPS + 1 markdowns under it, a cut of %.4f%% (%d months, every intake every month)",
+        check("...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, or the market's point"
+                + " when the market fell under it (a leaver's; an exit's is not cut), and no other", onlyThese);
+        check(String.format("...no ask ever over its own schedule, or the market's point when the market fell under it (a leaver's is the repriced one, cut again while unsold),"
+                + " nor JOIN_STEPS + 1 markdowns under it, a cut of %.4f%% (%d months, every intake every month)",
                 100 * (1 - Math.pow(cut, join + 1)), months), within);
         check("...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask", never);
         int bound = (steady + join) / (join + 1);
@@ -1344,6 +1383,11 @@ public class RES5Check {
                 + " (" + steadyL + " a leaver's, " + steadyE + " an exit's)", steadyL > 0 && steadyL <= bound && steadyE > 0 && steadyE <= bound);
         check("...and never more rows than points of the grid from the tick to its dearest entry (" + mostL + ", " + mostE + ", the grid " + (dearest + 1) + ")",
                 mostL <= dearest + 1 && mostE <= dearest + 1);
+        // WRS1: the real effect is there. The market truly fell under the leaver's rows in the falling year, and the cut kept them few
+        check("fixture: the market fell under a leaver's intake in the falling year, so the law cuts it to the market's point in " + cutFalling + " of its 12 months ("
+                + cutMonths + " in all); the checks above read the rows against it", cutFalling > 0);
+        check("...and the leaver's rows at the end of the falling year are no more than at its start + JOIN_STEPS + 1 (" + fallEndL + " against " + fallStartL
+                + " + " + (join + 1) + ")", fallStartL > 0 && fallEndL > 0 && fallEndL <= fallStartL + join + 1);
     }
 
     /**
@@ -1351,10 +1395,13 @@ public class RES5Check {
      * join its row a step under their own point, are one row whose months listed are its homes' mean (a month and a quarter a month on, one
      * as the month counts them), not the older homes' (two). WHY (the delta look on 80cfab01a): rows met only at one ask before; a join
      * meets fresh homes with a row listed a month or two, and the months a sale reports (COHORT_MONTHS_SOLD) are its homes', not its oldest's.
+     * WRS1: the quote it sets is held through the month (holdQuotes), as its premise says, since a row of the sellers who must is cut to the
+     * market at the markdown.
      */
     static void joinedMonths() {
         Game g = city("res5-joined-months");
         HomeMarket hm = HomeMarketCheck.marketOf(g);
+        hm.holdQuotes(true);
         HousingInventory.Stock s = freehold(g);
         if (s == null) { check("fixture: a freehold class", false); return; }
         Key key = s.key();

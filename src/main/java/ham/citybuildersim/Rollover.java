@@ -209,11 +209,14 @@ public final class Rollover {
         }
     }
 
-    /** The setting in words, for the log and the Finances tab: "by hand", "in the same structure", "into 12-month bills". */
+    /** What the rollover in SAME_STRUCTURE is called wherever it is shown (TOUR1: it said "same structure"): the chip, the console's tail, the hub's chip and line and the log read it. */
+    public static final String LIKE_FOR_LIKE = "like for like";
+
+    /** The setting in words, for the log and the Finances tab: "by hand", "like for like", "into 12-month bills". */
     public static String words(Mode mode) {
         return switch (mode == null ? Mode.MANUAL : mode) {
             case MANUAL            -> "by hand";
-            case SAME_STRUCTURE    -> "in the same structure";
+            case SAME_STRUCTURE    -> LIKE_FOR_LIKE;
             case TWELVE_MONTH_BILL -> "into " + BILL_MONTHS + "-month bills";
         };
     }

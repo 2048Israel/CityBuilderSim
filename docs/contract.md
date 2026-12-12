@@ -65,11 +65,13 @@ own words, and it is the requirement.
   never faster. Every full gate records (`tools/cost.sh`, `docs/notes/cost.tsv`)
   the month's cost in yardsticks (LongPlaytest's months 2000-2400) and the
   suite's seconds a harness, the orchestrator's weekly trend; a gate without
-  them does not publish. A month over main's on the same machine by more than
-  5% stops the gate unless the ship file's `## cost` measures it new simulation
-  in proportion (`rise: N yardsticks`, `content: N yardsticks`, and how) or the
+  them does not publish. A month over main's on the same machine, main's
+  matched to the run's load by the yardstick's ms, by more than 5% stops the
+  gate unless the ship file's `## cost` measures it new simulation in
+  proportion (`rise: N yardsticks`, `content: N yardsticks`, and how) or the
   batch's diff holds nothing a month runs (`model: untouched` may say so; the
-  diff proves it). WHY (SSP1): the month grew fourfold with a city's age.
+  diff proves it). WHY (SSP1): the month grew fourfold with a city's age;
+  (SCT1-C) the box's load alone stopped CAP1.
 - **A harness is the finding** (`README.md`, *The checks*): a fixture must
   cause the condition; assert against the model's own constants; count how
   often a mechanic fires in a real run; never move a harness's premise to let a

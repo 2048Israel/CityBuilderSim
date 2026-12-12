@@ -99,7 +99,7 @@ public class PromisesFlowCheck {
     /** What the laws found on one run of months, law by law. */
     static final class Tally {
         final String name;
-        int months, premiumsZero, premiumsLive, sectorsZero, sectorsLive, sectorsNone, sectorsIdle, pastMonths, expected;
+        int months, premiumsZero, premiumsLive, sectorsZero, sectorsLive, sectorsNone, sectorsIdle, sectorsPlayer, pastMonths, expected;
         final Map<String, Integer> active = new LinkedHashMap<>();
         final List<String> bands = new ArrayList<>(), promises = new ArrayList<>(), foot = new ArrayList<>(), head = new ArrayList<>(),
                 zeros = new ArrayList<>(), layout = new ArrayList<>();
@@ -115,12 +115,17 @@ public class PromisesFlowCheck {
 
     static final List<Tally> TALLIES = new ArrayList<>();
 
+    /** What unprotect() took off after the month just played: the playtest's own protection, read by the subsidies' law (WRS1). */
+    static List<String> takenOff = List.of();
+
     /** Takes every standing subsidy off: what a player does on the Subsidies page. */
     static void unprotect(Game g) {
+        takenOff = List.copyOf(g.getSubsidisedSectors());
         for (String key : g.getSubsidisedSectors()) g.setAutoSubsidised(key, false);
     }
 
     static void play(Game g) {
+        takenOff = List.of();
         PrintStream real = System.out;
         System.setOut(QUIET);
         try {
@@ -418,6 +423,10 @@ public class PromisesFlowCheck {
             else t.note(t.zeros, at + " the sectors' zero says '" + words + "' with " + g.getSubsidisedSectors() + " protected");
         }
         if (!none && sectors > 0 && !named.contains(PromisesFlow.SECTORS) && s.node(PromisesFlow.SECTORS) != null) t.sectorsLive++;
+        // ...or the playtest's own: it protects Construction afresh each pass, so a month Construction lost money it was paid before unprotect() took that off, a protected
+        // month and drawn (WRS1: the city of millions' first month, the town's stacks ten times over at once, paid Construction $46,215; the two after it, nothing).
+        if (none && sectors > 0 && takenOff.equals(List.of(Sectors.CONSTRUCTION)) && Math.abs(g.getSubsidyPaid(Sectors.CONSTRUCTION) - sectors) <= CENT
+                && !named.contains(PromisesFlow.SECTORS) && s.node(PromisesFlow.SECTORS) != null) t.sectorsPlayer++;
     }
 
     /** A source or promise at $0 is in the zeros and has no node; one above has a node, a band, and is not in the zeros. Returns 1 for one drawn. */
@@ -476,8 +485,10 @@ public class PromisesFlowCheck {
                 + max.months + ", " + bigMild.premiumsLive + " of " + bigMild.months + ")",
                 mild.premiumsLive == mild.months && max.premiumsLive == max.months && bigMild.premiumsLive == bigMild.months);
         check("the subsidies paid nothing and were named, not drawn: none protected (" + young.sectorsNone + " months) and one protected that needed none ("
-                + young.sectorsIdle + " months) of " + young.months + ", and with none protected " + on.sectorsNone + " of " + on.months + " and " + big.sectorsNone + " of " + big.months,
-                young.sectorsNone == MONTHS / 2 && young.sectorsIdle == MONTHS - MONTHS / 2 && on.sectorsNone == on.months && big.sectorsNone == big.months);
+                + young.sectorsIdle + " months) of " + young.months + ", and with none protected " + on.sectorsNone + " of " + on.months + " and " + big.sectorsNone + " of " + big.months
+                + "; the rest the playtest's own Construction, protected in the month and paid its loss, drawn (" + young.sectorsPlayer + ", " + on.sectorsPlayer + ", " + big.sectorsPlayer + ")",
+                young.sectorsNone > 0 && young.sectorsNone + young.sectorsPlayer == MONTHS / 2 && young.sectorsIdle == MONTHS - MONTHS / 2
+                && on.sectorsNone > 0 && on.sectorsNone + on.sectorsPlayer == on.months && big.sectorsNone > 0 && big.sectorsNone + big.sectorsPlayer == big.months);
         check("...with a sector protected and paid they were drawn and not named (" + mild.sectorsLive + " of " + mild.months + ", " + max.sectorsLive + " of " + max.months
                 + ", " + bigMild.sectorsLive + " of " + bigMild.months + ")",
                 mild.sectorsLive == mild.months && max.sectorsLive == max.months && bigMild.sectorsLive == bigMild.months);

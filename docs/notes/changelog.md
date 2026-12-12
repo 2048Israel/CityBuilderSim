@@ -18,6 +18,86 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.323 — FG1, a first goal — 2026-12-12, ready, see docs/queue/FG1-notes.md
+A card under Needs names the city's first goal: the next real city region up
+the Rankings to pass in people, "NEXT TO PASS · Hobart · 60,001 people" to
+begin with, a bar of how far the city is and its own people beside it. Pass it
+and the next one up shows (Tartu, Dunedin, Reykjavik... Jakarta at 41.9
+million); past all 62 the card says so. Its hover names the region's nation,
+the figure's year and source and how many people to go; a click opens the
+Rankings on people with that region open. The figures are the Rankings' own
+(Real world 2025). The tutorial's last stop ends with the goal. Under the wide
+sheet, on the menu, in cinematic mode and while the map's key covers its place
+it is away. Nothing saved changes.
+Cost at the gate: on box: month 15.00 yardsticks (main 15.07, -0.5%), -2.0% at matched load (main scaled to 15.30, the yardstick 6.42 ms against 6.12), 96.3 ms (main 92.2, +4.4%), at 3221519 people, 25 sectors, 888 home-market rows; 310 harnesses, 30.9 s a harness (main 30.7, +0.5%), 9577 s summed, 2075 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's model-side class is FirstGoal, a reading of the city's people against WorldMeasures' file at every draw, and FirstHour's one seam line; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: FirstGoalCheck is new, 0.9 s on the laptop (pure, no window). NeedsBarCheck section 10, the card in the window the check already makes, adds 6-7 s on the laptop (56 s on main, 62 s on the branch, run back to back the same way); its walk of the 63 goals draws the card alone and reads it in one visit to the FX thread (23 s with a page's settle for each). It replaces none of its own seconds: the card had no harness to fold into, and the one candidate in NeedsBarCheck, section 5's hover walk (about 16 s of settles), waits on the map's frame draw, so it is left as it was.
+
+### 0.9.322 — FRZ2, the console off the game's thread, and the menu's clicks measured — 2026-12-12, ready, see docs/queue/FRZ2-notes.md
+The console can no longer stop the game (FRZ1's freeze was a println on a full pipe). GameLog still writes its file on the caller's thread, and it hands the console's copy to a daemon thread of the console's own. That thread holds at most half a log's worth of lines: past that a line is dropped, said once in the file and once in the console. Jerus's "no sounds in menu" and "sounds died after a few clicks" were measured on his laptop from NetBeans and from the exe, both on scratch. Every press clicks in Windows' mix, about 265 ms late (JavaFX's AudioClip). His speakers' amplifiers sleep after a few seconds of quiet and take 1.3 s to wake, longer than any click lasts, so the click is unchanged; music will keep them awake. An audible window now loads every effect as it opens, so the first press no longer waits for the media natives (once 6.6 s on the busy laptop). SND1-M's two faults are mended ahead of its tracks. A full sound queue drops only effects, never the music's start, next track, volume or close. And a play's end moves the music on only while that play is still playing. RobustnessCheck and SoundCheck prove each.
+Cost at the gate: on box: month 15.07 yardsticks (main 16.22, -7.1%), -0.7% at matched load (main scaled to 15.18, the yardstick 6.12 ms against 7.52), 92.2 ms (main 122.0, -24.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.7 s a harness (main 30.2, +1.7%), 9501 s summed, 2055 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's classes are GameLog (the console's copy of each line), ui/Sound, ui/SoundBench and three harnesses; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: no harness added and nothing replaced. RobustnessCheck gains one section on fakes (eight consoles: 5,500 lines, then 300,000 empty, one-byte and line-end writes, then an 803-line overflow, then one 10 MB write, two streams on one file, and 30 rows and a tail; daemon threads, no window) and SoundCheck nine lines on bare benches (a Sound and a fake speaker, no window), whose waits end when the sound thread drains: milliseconds. On the box before REV-FRZ2's mends, FRZ2's pick ran RobustnessCheck in 6.0 s and SoundCheck in 8.4 s; SND1's full gate on main ran them in 7.7 s and 7.0 s; RobustnessCheck ran 2.8 to 8.2 s across the day's gates. After the mends, on the laptop (the box busy), 14.2 s and 22.0 s: 2.4 and 2.6 times the box, as the pick's other harnesses ran 2.5 to 3 times. After REV-FRZ2-r2's three more fixtures, on the laptop again, 13.3 s and 21.1 s.
+
+### 0.9.321 — CAP1, the demo stops at January 1950 — 2026-12-12, ready, see docs/queue/CAP1-notes.md
+Jerus (12-11): Early Access in late January 2027, "and then cap the demo" at
+1950. The demo build (Build EXE.bat demo, docs/steam/demo.md) carries a marker
+in its jar; CityBuilderSim.main reads it (DemoCap). There the clock stops when a
+city reaches January 1950 (Game.ourMonth refuses the month, the window's clock
+stops), and a closing screen gives the city's fifty years, says the save carries
+over to the full game and opens its store page (app 5571850); every screen stays
+open, play brings the screen back, a new city gets its own fifty years. The paid
+build has no marker: its month is unchanged, no 80, no saved field. DemoCapCheck
+(new, ~90 s on the laptop) proves both builds and a capped save playing on in
+the paid one. It replaced no harness's seconds: none on main asserted the cap,
+and 85 s of its own are one fixture every window section shares, a city the paid
+build plays 587 months to January 1949; a month counter jumped on a young city
+would cost less and prove no fifty-year save.
+Cost at the gate: on box: month 16.22 yardsticks (main 14.95, +8.5%), +3.3% at matched load (main scaled to 15.70, the yardstick 7.52 ms against 6.45), 122.0 ms (main 96.5, +26.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.2 s a harness (main 30.6, -1.0%), 9345 s summed, 2127 s wall.
+
+### SCT1-C — the month's cost judged at matched load — 2026-12-12, ready, see docs/queue/SCT1-C-notes.md
+The cost check stopped batches for the box's load, not their code: the second yardstick still climbs with the
+load, and CAP1 (one boolean a month) read +6.0% at a yardstick of 7.34 ms against main's 6.45, stopped twice;
+TOUR1 (text) took three gates. Jerus, 12-12: "Do recommended for monthcheck", judge at matched load.
+`tools/cost.sh` now scales main's yardsticks by (the run's yardstick ms / main's) ^ 0.32, each ms a row's
+month ms / yardsticks, and judges the 5% margin on that, both ways: a lighter load than main's is judged more
+strictly. The exponent is least squares on logs over fourteen readings of one unchanged month on the box, 5.6
+to 7.1 ms (YS1's eleven alone gave 0.19, short of today's heavier gates by 2 to 4%). The line prints the raw
+comparison and the matched one; the ledger, its rows and the margin are unchanged. At matched load none of
+today's four stops would have stopped (CAP1 +1.7% and +1.1%, TOUR1 +3.4% and +0.5%). Seven new cost-selftest
+cases (a load-only rise passes, a real 6% rise stops at the same, a heavier and a lighter load), 51 of 51;
+ship-selftest 264 of 264 on the box; contract 1's sentence says it. Tools only, untagged.
+
+### 0.9.320 — WRS1, a lot's sale takes whole rows, oldest first; a seller who must cuts to the market, an owner no lower than its debts — 2026-12-11, ready, see docs/queue/WRS1-notes.md
+The home market's rows no longer grow with a city's age. A lot's sale takes its rows whole, oldest first (rows
+listed as long share pro rata), each paid at its own ask; every price kept, except that a seller who must sell
+cuts an ask stranded over the market down to the class's market point. The estates, the leavers and the bank's
+foreclosures are cut to the market whatever is owed; the spare and traded homes, whose owners live on, no lower
+than what their homes owe, so no cut sells them short. Real Estate's tenanted exits keep their 1% a month. The
+cut is down only, booked as markdown. KeptCheck's city on the laptop at month 1,229: 1,526 rows against main's
+50,750 (604 of them traders', over the market, walking down from their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
+the sale, the prices, the money, the saves, the cut and the floor; RES5Check 19's leaver restated to the
+market; PackageCheck 8's fire comes before its three months of buying, and its burned lot's market stands six months
+unsold first (the rows a sale leaves are its newest); PromisesFlowCheck 4 counts the playtest's own Construction
+subsidy as a protected month; AutoBuildCheck 3 takes a sea terminal
+its own port measure ordered, where its cargo pays it back (FR3's rule). Past 1,229 KeptCheck's city swings
+between about 30,000 and 146,000 rows here to 7,382, mostly under the market (WRS2 queued), and past 300,000 on main;
+LongPlaytest's holds two a seller. The 80-city ensemble passes every hard criterion against 0.9.316
+(23 of 25 in all, R2 unmoved; two seeds' deflation spells of 21 and 14 months in the dip every seed has at
+month 2,365, which main's 0.9.303 ran 16 months).
+Cost at the gate: on box: month 14.95 yardsticks (main 18.27, -18.2%), 96.5 ms (main 128.5, -24.9%), at 3221519 people, 25 sectors, 888 home-market rows; 308 harnesses, 30.6 s a harness (main 30.8, -0.7%), 9412 s summed, 2078 s wall.
+
+### 0.9.319 — TOUR1, the first hour — 2026-12-11, ready, see docs/queue/TOUR1-notes.md
+A city founded now offers a short tutorial, Tutorial or Skip, and Tutorial in
+the menu opens it again: where to build, automatic building and the investors,
+borrowing, the policies, then the rail one entry at a time, the clock paused
+while it is up and put back after. On a new profile the founding page opens on
+a random place of the real Earth with fresh water in reach and its name filled
+in, and a first city's opening policies have "Use the defaults (change later
+in Policy > Promises)".
+The advice box never says "nothing to suggest": with no build advised it names
+the next step in the tutorial's words (play, Build, Borrow, Policy, History),
+and under a warning the page the game names for it. Plainer labels on the
+strip, the console and the alert chip ("first rate in ~37 months", "no workers
+free", "like for like", "idle cash", "bank trust"). Nothing saved changes.
+Cost at the gate: on box: month 18.27 yardsticks (main 17.78, +2.8%), 128.5 ms (main 123.1, +4.4%), at 3315885 people, 25 sectors, 473 home-market rows; 307 harnesses, 30.8 s a harness (main 30.2, +2.0%), 9452 s summed, 2432 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's model-side classes are FirstHour (words and a reader of the city), the display words of GovernmentView, CityNeeds and Rollover made constants and relabelled, and LaunchNote's one line; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: FirstHourCheck is new, 203 s on the box (12-12, beside KeptCheck; 320 s on the laptop run alone); it replaces none of its own seconds: the first hour had no harness to fold into it. Its one overlap, LaunchNoteCheck's assertion of the tutorial's offer, was a true repeat of FirstHourCheck 4 and is dropped (TOUR1-notes.md, the review, 3).
+
 ### PKR1 — a batch that leaves the simulation alone runs its pick, not the whole suite — 2026-12-12, ready, see docs/queue/PKR1-notes.md
 A batch that leaves the simulation alone (screens, sound, text, scripts, packaging) now runs its picked harnesses, the maps, Stale
 and the changed scripts' self-tests at its dry run and its gate, where any game class, resource or pom.xml line ran the whole suite

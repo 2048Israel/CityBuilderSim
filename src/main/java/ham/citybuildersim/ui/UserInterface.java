@@ -81,6 +81,8 @@ public class UserInterface extends Application {
     final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
+    final DemoEndScreen    demoEndScreen    = new DemoEndScreen(this);    // the demo's closing screen (CAP1): its clock stopped at January 1950
+    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the stops, the menu's Tutorial
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -198,6 +200,18 @@ public class UserInterface extends Application {
      * every harness, bench and PagePictures makes its own with its city, so none of them ever sees the note.
      */
     private final boolean launched;
+
+    /** Whether this window is a player's launch (TOUR1): the founding screen's quick start opens its Random spot only in one, so no bench waits on a globe measure it did not ask for. */
+    boolean launched() { return launched; }
+
+    /**
+     * The tutorial offered (TOUR1), as the opening policies close on a city just founded: only in a player's window (launched()) and
+     * only while FirstHour.OFFERED, never in a replay. A loaded save, Continue, a save's card and every harness's window never reach it:
+     * nothing but a founding's popup calls it.
+     */
+    void offerTour() {
+        if (launched && FirstHour.OFFERED && !replayOn()) tour.offer();
+    }
 
     private Stage stage;
     VBox rootMenu;
@@ -493,7 +507,7 @@ public class UserInterface extends Application {
      * header's arrows (0.7.21) keep the stops and have no drag.
      */
     static final double[] SPEEDS = {0.1, 0.25, 0.5, 1, 2, 5, 10, 20, SPEED_TOP};
-    private static final int NORMAL_SPEED = 3;              // 1x
+    static final int NORMAL_SPEED = 3;              // 1x (package-private since TOUR1: FirstHourBench starts a clock at another speed)
 
     int speedIndex = NORMAL_SPEED;
 
@@ -511,6 +525,13 @@ public class UserInterface extends Application {
 
     boolean clockRunning;
     private long lastFrame;
+
+    /**
+     * The first hour's steps whose page the player opened in this window for this city (TOUR1): Build's screen, Policy's, the Finances
+     * tab's Borrow area, however each was reached. FirstHour.next() reads it for the advice box's next step; emptied when the player
+     * opens another city (leaveTheLastCity()), never saved.
+     */
+    final EnumSet<FirstHour.Step> seenSteps = EnumSet.noneOf(FirstHour.Step.class);
 
     /**
      * The clock's arithmetic (UP2): the share of the month run, the months a
@@ -787,7 +808,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
+                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
         // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
         frame.dock.standOn(stagePane);
 
@@ -986,6 +1007,10 @@ public class UserInterface extends Application {
                 }
                 return;
             }
+
+            // THE TUTORIAL (TOUR1) takes every key while it is up: Enter or Right is Next, Esc is Skip tour, and the rest are swallowed (Space runs no
+            // clock, a letter reaches no field). F11 stays the window's own.
+            if (tour.up() && e.getCode() != javafx.scene.input.KeyCode.F11) { tour.key(e.getCode()); e.consume(); return; }
 
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
@@ -1321,6 +1346,7 @@ public class UserInterface extends Application {
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
         currentScreen = screen;
+        noteSeen(screen);
         if (!sameScreen) landScreen.officeLeft();
 
         /*
@@ -1513,6 +1539,9 @@ public class UserInterface extends Application {
      */
     void redraw() { redrawScreen.run(); }
 
+    /** How the screen on show is drawn again (clearMenu's `again`): what the tour puts back when it ends (TOUR1), as Continue puts back the screen Esc was pressed on. */
+    Runnable screenAgain() { return redrawScreen; }
+
     /** The screen Esc was pressed on, so Continue (Resume until 0.7.21) can go back to it. */
     private Runnable resumeTo;
 
@@ -1532,7 +1561,7 @@ public class UserInterface extends Application {
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
             "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST,
-            LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN);
+            LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN, DemoEndScreen.SCREEN);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -2180,19 +2209,26 @@ public class UserInterface extends Application {
      * @param more   the (i)'s popover, or null for a tile with none
      * @param keys   the lines City History draws when the tile is clicked
      * @param foot   the colour of the 2 px foot an open alert about the tile's figure gives it (UX23; HeadlineTile.footOf), "" for none
+     * @param shorter the figure in fewer words, drawn where the tile has not the room for `value` with its shortest line (TOUR1;
+     *                HeadlineTile): `value` itself for every tile but the INFLATION tile before its first rate
      */
     record Headline(String label, String area, String value, String valueTone,
                             String[] change, String changeTone,
-                            String tip, String more, String[] keys, String foot) {
+                            String tip, String more, String[] keys, String foot, String shorter) {
 
         Headline(String label, String area, String value, String valueTone, String[] change, String changeTone,
                  String tip, String more, String[] keys) {
-            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "");
+            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "", value);
         }
 
         /** The same tile with the foot an alert gives it. */
         Headline footed(String colour) {
-            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour);
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour, shorter);
+        }
+
+        /** The same tile with its figure's shorter wording. */
+        Headline shortened(String words) {
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, foot, words);
         }
     }
 
@@ -2216,6 +2252,29 @@ public class UserInterface extends Application {
     public static double[] sparkSeries(HistorySave h, String key) {
         return "unemployment".equals(key) ? YearBook.unemploymentTail(h, SPARK_MONTHS) : h.alignedTail(key, SPARK_MONTHS);
     }
+
+    /** What the INFLATION tile's figure says ahead of the months before the first rate (TOUR1: it said "rate in ~37 mo"): "first rate in ~37 months". */
+    static final String FIRST_RATE = "first rate in ";
+
+    /** ...and the same in fewer words, drawn where the tile has not the room for the longer beside its shortest line (Headline.shorter): "in ~37 months". */
+    static final String FIRST_RATE_NARROW = "in ";
+
+    /** The INFLATION tile's figure before the first rate: FIRST_RATE (FIRST_RATE_NARROW where asked) and the months, with a ~ while the basket is not yet fixed (a month with no shopping does not count). */
+    static String firstRateFigure(boolean based, int months, boolean narrow) {
+        return (narrow ? FIRST_RATE_NARROW : FIRST_RATE) + (based ? "" : "~") + months + (months == 1 ? " month" : " months");
+    }
+
+    /** What the OUT OF WORK tile's line says where the jobs have no one left to fill them, in its narrow form (TOUR1: "none spare"); the wide form is CityNeeds.NO_WORKERS_FREE. */
+    static final String NONE_FREE = "none free";
+
+    /** What the OUT OF WORK tile's line says where the share out of work is between the two lines (TOUR1: "healthy slack" and "slack"). */
+    static final String JOBLESS_NORMAL = "normal";
+
+    /** What the GDP tile's line says in the year after the first, until two years of output give a growth to read (TOUR1: "growth from month 24"). */
+    static final String GROWTH_AT_24 = "growth at month 24";
+
+    /** ...and the same in the narrow form (TOUR1: "growth from m24"). */
+    static final String GROWTH_AT_24_NARROW = "growth at m24";
 
     /** The five, in the mockups' order: people, output, prices, work, the price of money - TREASURY is its own block since 0.7.24 (moneyBlock()). */
     private List<Headline> headlines() {
@@ -2277,7 +2336,7 @@ public class UserInterface extends Application {
             gdpLine = words("annualised · first year", "first year");
         } else if (Double.isNaN(grew)) {
             // A year recorded but not two: growth needs a year to compare with.
-            gdpLine = words("growth from month 24", "growth from m24");
+            gdpLine = words(GROWTH_AT_24, GROWTH_AT_24_NARROW);
         } else if (Math.abs(grew) < .0005) {
             gdpLine = words("flat, real, 12 mo", "flat, real", "flat");
         } else {
@@ -2328,7 +2387,7 @@ public class UserInterface extends Application {
              * fixed; before that the least it can be, since a month with no
              * shopping does not count towards it.
              */
-            inflValue = (prices.isBased() ? "rate in " : "rate in ~") + prices.monthsUntilRate() + " mo";
+            inflValue = firstRateFigure(prices.isBased(), prices.monthsUntilRate(), false);
             inflLine = words("target " + DebtManager.targetWords(target));
             inflTone = Palette.TEXT_MUTED;
         }
@@ -2341,11 +2400,13 @@ public class UserInterface extends Application {
          * expected inflation is what the wages and every money constant move
          * on next month. "N points over the target" is in the tooltip.
          */
+        // The figure is never cut, so the first rate's longer wording is its shorter's where the tile has not the room (HeadlineTile).
         out.add(new Headline("INFLATION", Palette.MONEY, inflValue,
                 prices.hasRate() ? inflTone : Palette.TEXT_HEAD, yearly(prices.hasRate(), anchorLine(game)), anchorTone(game),
                 inflationTip(game, prices.hasRate() ? inflLine[0] : null),
                 inflationMore(game),
-                new String[] {"inflation", "priceIndex"}));
+                new String[] {"inflation", "priceIndex"})
+                .shortened(prices.hasRate() ? inflValue : firstRateFigure(prices.isBased(), prices.monthsUntilRate(), true)));
 
         /* -------------- OUT OF WORK, with a shortage read as watch -------------- */
         double jobless = pm.getUnemploymentRate();
@@ -2356,12 +2417,12 @@ public class UserInterface extends Application {
         String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words(people(pm.getUnemployed()) + " people", people(pm.getUnemployed()))
                 : jobless < PeopleScreen.OUT_OF_WORK_SHORT
                         ? (unfilled > 0 ? words("jobs going unfilled", "jobs unfilled", "unfilled")
-                                        : words("nobody spare", "none spare"))
-                : words("healthy slack", "slack");
+                                        : words(CityNeeds.NO_WORKERS_FREE, NONE_FREE))
+                : words(JOBLESS_NORMAL);
         out.add(new Headline("OUT OF WORK", Palette.PEOPLE,
                 String.format("%.1f%%", unsigned0(jobless * 100, 1)), workTone, workLine, workTone,
-                String.format("%s people out of work%s.%nGreen from %.0f%% to %.0f%%; amber under %.0f%% - nobody"
-                        + " spare, so new jobs go unfilled - and over %.0f%%; red over %.0f%%.%nPast %.0f%% out of"
+                String.format("%s people out of work%s.%nGreen from %.0f%% to %.0f%%; amber under %.0f%% - %s,"
+                        + " so new jobs go unfilled - and over %.0f%%; red over %.0f%%.%nPast %.0f%% out of"
                         + " work fewer people move here for work, past %.0f%% nobody does, and the jobless over"
                         + " %.0f%% drift away, once the city is %d years old.%nBig cities in rich countries: Tokyo 2.4%%, New York 5.0%%,"
                         + " London 5.5%%, Halifax 5.5%%, Toronto 8.0%%, Madrid 9.0%%. 20%% is a city in crisis:"
@@ -2369,7 +2430,7 @@ public class UserInterface extends Application {
                         people(pm.getUnemployed()),
                         unfilled > 0 ? ", and " + formatter.format(unfilled) + " posts going unfilled" : "",
                         PeopleScreen.OUT_OF_WORK_SHORT * 100, PeopleScreen.OUT_OF_WORK_HIGH * 100,
-                        PeopleScreen.OUT_OF_WORK_SHORT * 100, PeopleScreen.OUT_OF_WORK_HIGH * 100,
+                        PeopleScreen.OUT_OF_WORK_SHORT * 100, CityNeeds.NO_WORKERS_FREE, PeopleScreen.OUT_OF_WORK_HIGH * 100,
                         PeopleScreen.OUT_OF_WORK_FAR * 100,
                         Migration.HEALTHY_OUT_OF_WORK * 100, Migration.ARRIVALS_STOP_OUT_OF_WORK * 100,
                         Migration.HEALTHY_OUT_OF_WORK * 100, Migration.BRAKE_FROM_MONTH / 12, click),
@@ -2497,7 +2558,7 @@ public class UserInterface extends Application {
                 + (Money.nothing(income) ? Palette.TEXT_MUTED : income > 0 ? Palette.GOOD : Palette.BAD) + ";");
         month.setMinWidth(Region.USE_PREF_SIZE);
 
-        // An open alert about the treasury gives it its state word, "hoarding", in the alert's colour, and a foot of it (UX23).
+        // An open alert about the treasury gives it its state word, "idle cash", in the alert's colour, and a foot of it (UX23).
         Alerts.View alerts = game.getAlerts().view(game);
         String foot = HeadlineTile.footOf(alerts, HeadlineTile.Tile.TREASURY), state = HeadlineTile.stateOf(alerts, HeadlineTile.Tile.TREASURY);
         List<javafx.scene.Node> beside = new ArrayList<>(List.of(figure, month));
@@ -2797,12 +2858,13 @@ public class UserInterface extends Application {
         play.setStyle("-fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 18;"
                 + " -fx-border-color: transparent; -fx-padding: 0; -fx-cursor: hand;");
         // Its tooltip through Kept, installed once and its words set at each draw (they follow the clock).
-        Kept.tip(play, clockRunning ? "Pause  (Space)" : "Run the clock  (Space)", 250);
+        Kept.tip(play, clockRunning ? "Pause  (Space)" : atTheCap() ? DemoCap.clockWords() : "Run the clock  (Space)", 250);
         Kept.give(play.onActionProperty(), e -> {
             setClockRunning(!clockRunning);
             redrawScreen.run();
         });
         Kept.give(play.visibleProperty(), inCity);
+        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last stop points at it (TOUR1)
 
         /*
          * THE DAY, which is the only thing in the header that moves between
@@ -2854,15 +2916,17 @@ public class UserInterface extends Application {
          * not press anything and time stopped. One line, under the date,
          * beside the button they are about to press to start it again.
          */
-        if (inCity && pausedBecause != null && !clockRunning) {
-            final String because = pausedBecause;
+        // (CAP1) The demo's cap says so first, a loaded city at the cap too, whatever else stopped it.
+        final boolean capped = atTheCap();
+        if (inCity && (pausedBecause != null || capped) && !clockRunning) {
+            final String because = capped ? DemoCap.clockWords() : pausedBecause;
             // In a scope of its own: a line that comes and goes does not shift the nodes after it.
             // Beside the month and the speed since UX2: the strip has two rows, not three.
             second.getChildren().add(Kept.scope("why", () -> {
                 Label why = Kept.label(because);
                 why.setStyle("-fx-font-size: 11px; -fx-text-fill: " + Palette.WARN + ";");
                 why.setMaxWidth(DATE_WIDTH + 40);
-                Kept.tip(why, "The clock stopped itself: " + because
+                Kept.tip(why, capped ? DemoCap.storeLine() : "The clock stopped itself: " + because
                         + "\nSettings, \"Stop for anything important\", turns this off.", 1000);
                 return why;
             }));
@@ -3327,7 +3391,7 @@ public class UserInterface extends Application {
     private final java.util.Map<Integer, KnownSave> knownSaves = new java.util.HashMap<>();
 
     /** A slot's header, read again only when its file has changed; null for an empty or unreadable slot. */
-    private SaveHeader headerOf(int slot) {
+    SaveHeader headerOf(int slot) {
         try {
             java.nio.file.Path file = game.getGameFiles().saveFile(slot);
             if (!java.nio.file.Files.isRegularFile(file)) { knownSaves.remove(slot); return null; }
@@ -3477,10 +3541,27 @@ public class UserInterface extends Application {
          */
         Button feedback = FeedbackScreen.quietButton("Send feedback");
         Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        StackPane.setAlignment(feedback, Pos.TOP_RIGHT);
-        StackPane.setMargin(feedback, new javafx.geometry.Insets(32, 40, 0, 0));
+        /*
+         * THE TUTORIAL (TOUR1), beside Send feedback and in its style: with a city open, a button that closes the menu and starts the
+         * tour at its first stop (the clock is as it was before the menu was opened; the tour pauses it and puts it back). Not with no
+         * city open, nor in a replay. Beside the feedback button, not in the column: the column already reaches the version line at 864.
+         */
+        javafx.scene.Node corner = feedback;
+        if (cityOpen && !replayOn()) {
+            Button tutorial = FeedbackScreen.quietButton(FirstHour.MENU);
+            Kept.give(tutorial.onActionProperty(), e -> {
+                game.resumeGame();
+                if (resumeTo != null) resumeTo.run(); else openCity();
+                tour.start();
+            });
+            HBox pair = new HBox(10, tutorial, feedback);
+            pair.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+            corner = pair;
+        }
+        StackPane.setAlignment(corner, Pos.TOP_RIGHT);
+        StackPane.setMargin(corner, new javafx.geometry.Insets(32, 40, 0, 0));
 
-        layer.getChildren().addAll(column, version, feedback);
+        layer.getChildren().addAll(column, version, corner);
 
         // The column's distance from the top: the mockups' 110 on a tall
         // window, less on a short one, so the last button clears the foot.
@@ -3957,8 +4038,11 @@ public class UserInterface extends Application {
 
     /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
     private void leaveTheLastCity() {
+        tour.drop();            // (TOUR1) a tour of the last city is not this one's
+        seenSteps.clear();
         clockRunning = false;
         pausedBecause = null;
+        capToShow = false;      // (CAP1) a closing screen owed to the last city is not shown over this one
         pausedOnKey = "";
         clockAt = -1;
         pace.stopped();
@@ -5833,7 +5917,7 @@ public class UserInterface extends Application {
      * A screen not in here lights nothing, which is correct: the save menu and
      * the debt-issuance flow are not places on the rail.
      */
-    private String tabFor(String screen) {
+    String tabFor(String screen) {      // package-private since TOUR1: FirstHourCheck asks which rail page a stop has on show
         switch (screen) {
             case "handleAllBuildingMenus": case ConstructionScreen.SCREEN:
             case "showNoDepositMenu": case "showNoLandMenu":
@@ -5913,8 +5997,10 @@ public class UserInterface extends Application {
         List<javafx.scene.Node> buttons = new ArrayList<>();
         for (Tab tab : tabs()) {
             final Tab t = tab;
-            buttons.add(Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
-                    t.key().equals(active), () -> railPress(t.key()))));
+            VBox cell = Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
+                    t.key().equals(active), () -> railPress(t.key())));
+            Kept.give(cell.idProperty(), FirstHour.railControl(t.key()));      // the tour's stable id (TOUR1): each entry, given at every draw
+            buttons.add(cell);
         }
         // The destinations alone since UX2: Menu is the strip's (menuButton()), and the minimap went with the map under every page.
         Kept.set(tabRail.getChildren(), buttons);
@@ -6668,10 +6754,17 @@ public class UserInterface extends Application {
 
                 // The frame clamp, and why it is there, are ClockPace.FRAME_CLAMP's now.
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
+                    if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
                     game.toggleNextMonth();
-                    return stopIfSomethingHappened();
+                    return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
+                // (CAP1) The month that reached the cap is drawn by the closing screen's way back, not here: the screen is up first.
+                if (capToShow) {
+                    capToShow = false;
+                    showDemoEnd();
+                    return;
+                }
                 if (!pressHeld && redrawPending && (released || pace.redrawDue())) {
                     redrawPending = false;
                     drawPaced();
@@ -7038,14 +7131,60 @@ public class UserInterface extends Application {
     }
 
     /** Play, or pause. The one control the whole game now runs on. */
-    private void setClockRunning(boolean run) {
+    void setClockRunning(boolean run) {     // package-private since TOUR1: the tour pauses the clock while it is up and puts it back as it was
         if (run && replayOn()) return;      // (TR1) a replay's clock never runs
+        if (run && atTheCap()) {            // (CAP1) the demo build's clock at its cap: the closing screen again, and no month
+            clockRunning = false;
+            showDemoEnd();
+            return;
+        }
         clockRunning = run;
         if (run) {
             pausedBecause = null;
             lastFrame = 0;          // do not bank the time spent paused
             pace.restart();         // ...nor the months it ran before (UP2)
         }
+    }
+
+    /* =====================================================================
+       THE DEMO'S END (CAP1, 2026-12-12).
+
+       Jerus, 2026-12-11: Early Access in late January 2027, "and then cap the
+       demo", at 1950. In the demo build (DemoCap.isDemoBuild(), a marker
+       only "Build EXE.bat demo" puts in the jar) the clock stops when the
+       city reaches January 1950, the closing screen comes up, and every
+       press of play there brings it back instead of a month. Game.ourMonth
+       refuses the month as well, so no other path plays past it. Every
+       screen and the history stay open; a new city plays its own fifty
+       years. The paid build never has the marker, so none of this runs.
+       ===================================================================== */
+
+    /** Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it; leaveTheLastCity drops it (NGR1). */
+    private boolean capToShow;
+
+    /** Whether the city on show is at the demo build's cap. */
+    private boolean atTheCap() {
+        return game != null && DemoCap.stops(game.getMonth());
+    }
+
+    /** At the cap, the clock stopped and the closing screen asked for; false, and nothing done, anywhere else. */
+    private boolean stopAtTheCap() {
+        if (!atTheCap()) return false;
+        clockRunning = false;
+        capToShow = true;
+        return true;
+    }
+
+    /** The closing screen, Continue's way back kept as Esc keeps it (showMainMenu) so "Read the city" returns to the screen it covered. */
+    void showDemoEnd() {
+        if (!currentScreen.isEmpty() && !isGameMenu(currentScreen)) resumeTo = redrawScreen;
+        demoEndScreen.show();
+    }
+
+    /** Back from the closing screen to the city, on the screen it covered: Continue's way (showMainMenu). */
+    void backToTheCity() {
+        game.resumeGame();
+        if (resumeTo != null) resumeTo.run(); else openCity();
     }
 
     /** "0.25×", "1×", "10×" - no trailing zeros on the round ones; the header's speed reads it (0.7.21: "×", the mockups', for "x"). */
@@ -7348,6 +7487,44 @@ public class UserInterface extends Application {
             frame.showGround();
             return;
         }
+        if (frame != null) frame.leaveMapTools();
+        pressRail(key);
+    }
+
+    /**
+     * The first hour's seen steps (TOUR1): the one seam every screen passes, clearMenu(), names the screen drawn - Build's, Policy's,
+     * and the Finances tab with its Borrow area on - and the step it is is put in seenSteps, so the advice box moves on from it.
+     */
+    private void noteSeen(String screen) {
+        if (BuildScreen.SCREEN.equals(screen)) seenSteps.add(FirstHour.Step.BUILD);
+        else if ("showPolicyMenu".equals(screen)) seenSteps.add(FirstHour.Step.POLICIES);
+        else if ("showFinanceMenu".equals(screen) && financesScreen != null && "Borrow".equals(financesScreen.financeArea)) seenSteps.add(FirstHour.Step.DEBT);
+    }
+
+    /**
+     * The advice box's next step done (TOUR1; the link in the console's quick-build wing): the game's own action for it, as its
+     * own control does it - the clock's play (then the redraw), the page the alert's card names, the rail's Build, Policy and
+     * History (opened, never closed onto the map as a second press of the rail would), and the Finances tab's Borrow at home.
+     */
+    void doNextStep(FirstHour.Next next) {
+        switch (next.step()) {
+            case PLAY -> {
+                setClockRunning(true);
+                redrawScreen.run();
+            }
+            case WARNING -> alertsScreen.go(next.page(), next.alert().kind());
+            case BUILD -> openRail("build");
+            case DEBT -> {
+                if (frame != null) frame.leaveMapTools();
+                financesScreen.open("Borrow", "At home", null);
+            }
+            case POLICIES -> openRail("policy");
+            case QUIET -> openRail("reports");
+        }
+    }
+
+    /** A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). */
+    void openRail(String key) {     // package-private since TOUR1: the tour's stops open their page as the rail does
         if (frame != null) frame.leaveMapTools();
         pressRail(key);
     }

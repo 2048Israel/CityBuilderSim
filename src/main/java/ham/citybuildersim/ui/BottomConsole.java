@@ -406,8 +406,7 @@ final class BottomConsole {
         if (kind == ConsoleWing.LENSES) column.getChildren().add(Kept.scope("lenses", () -> lensButtons(false)));
         else column.getChildren().add(Kept.scope(kind, () -> figures(left, kind == ConsoleWing.GAUGES, room)));
         if (kind == ConsoleWing.DEBT) {
-            HBox actions = Kept.row(6, Kept.scope("borrow", () -> button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, "Borrow over the map",
-                    () -> { open(null); ui.openBorrowTicket(); })));
+            HBox actions = Kept.row(6, Kept.scope("borrow", () -> borrowButton("Borrow over the map")));
             if (room >= BUYBACK_MIN_WIDTH) actions.getChildren().add(Kept.scope("buyback", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN,
                     "Buy back a piece", () -> open("buyback"))));
             if (room >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(Kept.scope("rollover", () -> button(Icons.EXCHANGE, "Rollover",
@@ -441,13 +440,22 @@ final class BottomConsole {
     /** ...and its colour: the area each wing's doors lead to. */
     static String wingColour(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> Palette.BUILDING_LIGHT; case DEBT, GAUGES -> Palette.MONEY_LIGHT; case LENSES -> Palette.TEXT_LABEL; }; }
 
-    /** "the book: 2 pieces ›", from the city's own list of its paper; "no city paper ›" while it owes none. */
+    /** What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". */
+    static final String DEBTS = "debts: ";
+
+    /** ...and what it says while the city owes none (TOUR1: it said "no city paper"). */
+    static final String NO_DEBTS = "no debts";
+
+    /** What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. */
+    static final String OWED_NOTE = "to repay";
+
+    /** "debts: 2 ›", from the city's own list of its paper; "no debts ›" while it owes none. */
     static String bookWords(Game g) {
         int n = g.getDebtManager().getDebt().size();
-        return (n == 0 ? "no city paper" : "the book: " + n + (n == 1 ? " piece" : " pieces")) + " ›";
+        return (n == 0 ? NO_DEBTS : DEBTS + n) + " ›";
     }
 
-    /** How what falls due rolls now, in the rollover chips' own words: "same structure". */
+    /** How what falls due rolls now, in the rollover chips' own words: "like for like". */
     static String rollsWords(Game g) {
         return FinancesScreen.ROLLOVER_CHIPS[g.getRolloverMode().ordinal()].toLowerCase(Locale.ROOT);
     }
@@ -581,17 +589,28 @@ final class BottomConsole {
         Arrays.fill(invoices, Double.NaN);
         while (a > 0 && quickWidth(leads, from, adviceWords(advised, a, invoices), a, null, 0) > room
                 && quickWidth(leads, from, null, a, null, 0) > room) a--;
-        String said = adviceWords(advised, a, invoices);
-        if (quickWidth(leads, from, said, a, null, 0) > room) said = null;
-        while (l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) > room && quickWidth(leads, from, said, a, null, l) > room) l--;
-        String lastSaid = l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) <= room ? lastWords(last, l) : null;
+        // Where the advice has no tile at all, the city's next step stands under its caption in its place, in lines NEXT_WIDTH wide or
+        // as wide as the row's room leaves (TOUR1): YOUR LAST and More keep their places, and the words keep every word whole.
+        FirstHour.Next step = advised.isEmpty() ? FirstHour.next(g, frame.alerts.view(), ui.clockRunning, ui.seenSteps) : null;
+        String said = step == null ? adviceWords(advised, a, invoices) : step.words() + NEXT_ARROW;
+        double under = captionWidth(ADVICE_HEAD);
+        if (step == null) {
+            if (quickWidth(leads, from, said, a, null, 0) > room) said = null;
+            while (l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) > room && quickWidth(leads, from, said, a, null, l) > room) l--;
+        } else {
+            double floor = nextFloor(said), lead = from + (leads ? CHOOSER + 4 + 4 : 0) + NEXT_SLACK;
+            while (l > 0 && room - lastWidth(null, l) - lead < floor) l--;
+            under = Math.max(floor, Math.min(NEXT_WIDTH, room - lastWidth(null, l) - lead));
+        }
+        String lastSaid = l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l, under) <= room ? lastWords(last, l) : null;
         if (inWing) { shownAdvice = a; shownLast = l; }
         List<Node> adviceTiles = new ArrayList<>(), lastTiles = new ArrayList<>();
         for (Pick p : advised.subList(0, a)) adviceTiles.add(quickTile(p, tileOf.get(p)));
         for (Pick p : last.subList(0, l)) lastTiles.add(quickTile(p, tileOf.get(p)));
         Node lead = leads ? Kept.scope("choose", () -> chooser(false)) : null;
         String adviceSub = said;
-        row.getChildren().add(Kept.scope("advice", () -> group(lead, from, ADVICE_HEAD, adviceSub, Palette.BUILDING_LIGHT, adviceTiles)));
+        double adviceUnder = under;
+        row.getChildren().add(Kept.scope("advice", () -> group(lead, from, ADVICE_HEAD, adviceSub, Palette.BUILDING_LIGHT, adviceTiles, adviceUnder, step)));
         if (!lastTiles.isEmpty()) {
             row.getChildren().add(Kept.scope("divider", BottomConsole::divider));
             row.getChildren().add(Kept.scope("last", () -> group(null, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSaid, Palette.TEXT_LABEL, lastTiles)));
@@ -612,8 +631,32 @@ final class BottomConsole {
         return row;
     }
 
+    /** What the pointer says of the next step's link: where its click goes, in the game's own words for it. */
+    private static String nextTip(FirstHour.Next next) {
+        return switch (next.step()) {
+            case PLAY -> "Run the clock  (Space)";
+            case WARNING -> "Open " + next.page().label();
+            case BUILD -> "Open Build";
+            case DEBT -> "Open Borrow";
+            case POLICIES -> "Open Policy";
+            case QUIET -> "Open City History";
+        };
+    }
+
     /** The two groups' captions. */
     static final String ADVICE_HEAD = "THE ADVICE", LAST_HEAD = "YOUR LAST";
+
+    /** The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). */
+    static final double NEXT_WIDTH = 3 * TILE_WIDTH;
+
+    /** The next step's words leave this much of the row's room unused, for the layout snaps each piece up to a whole pixel and a row filled to its last pixel put More past the wing's end. */
+    static final double NEXT_SLACK = 2;
+
+    /** The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. */
+    static final int NEXT_LINES = 4;
+
+    /** What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. */
+    static final String NEXT_ARROW = "\u00A0›";
 
     /** A pick's tile, kept by its name: a click orders one, the map choosing its site. */
     private Node quickTile(Pick p, BuildTiles.Tile tile) {
@@ -624,11 +667,11 @@ final class BottomConsole {
 
     /**
      * The advice's words for its first `a` picks: "· all three ≈ $3.4M", priced as placing those shown (the first three's invoice
-     * is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); "· nothing to suggest" where it has none,
-     * and null where it has picks but the row shows none of them.
+     * is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null where the row shows none of its
+     * picks, and where it has none the city's next step stands in its place (quick(): FirstHour.next, never "nothing to suggest").
      */
     private String adviceWords(List<Pick> advised, int a, double[] invoices) {
-        if (a == 0) return advised.isEmpty() ? "· nothing to suggest" : null;
+        if (a == 0) return null;
         if (a == Math.min(3, adviceAs != null ? adviceAs.size() : advice.size())) invoices[a] = adviceInvoice;
         else if (Double.isNaN(invoices[a])) {
             LinkedHashMap<BuildingsTemplate, Long> run = new LinkedHashMap<>();
@@ -647,9 +690,34 @@ final class BottomConsole {
 
     /** The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. */
     private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
-        double w = groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised);
-        if (last > 0) w += 1 + 2 * DIVIDER_SIDE + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last);
+        return quickWidth(leads, from, adviceSub, advised, lastSub, last, captionWidth(ADVICE_HEAD));
+    }
+
+    /** ...with the advice's words, where it has no tiles, in lines no wider than `under` (the caption's, or the next step's). */
+    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under) {
+        return groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised, under) + lastWidth(lastSub, last);
+    }
+
+    /** What the row takes past the advice's group: the divider and YOUR LAST's group where it has tiles, and More. */
+    private static double lastWidth(String lastSub, int last) {
+        double w = last > 0 ? 1 + 2 * DIVIDER_SIDE + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
         return w + MORE_WIDTH;
+    }
+
+    /**
+     * The least width the next step's words (with their arrow) are broken at: each word whole, and in no more than NEXT_LINES lines
+     * so they stand whole in the wing's height. Found by halving, since a width gives no more lines than a narrower one.
+     */
+    static double nextFloor(String words) {
+        double lo = 0;
+        for (String word : words.split(" ")) lo = Math.max(lo, wordsWidth(word));
+        double hi = Math.max(lo, wordsWidth(words));
+        if (underCaption(words, lo).split("\n").length <= NEXT_LINES) return lo;
+        while (hi - lo > 1) {
+            double mid = Math.floor((lo + hi) / 2);
+            if (underCaption(words, mid).split("\n").length <= NEXT_LINES) hi = mid; else lo = mid;
+        }
+        return hi;
     }
 
     /**
@@ -658,10 +726,15 @@ final class BottomConsole {
      * with no tiles, its words' lines under the caption (underCaption()).
      */
     static double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
+        return groupWidth(leads, from, name, sub, tiles, captionWidth(name));
+    }
+
+    /** ...with the words of a group that has no tiles broken at `under` (the caption's width, or the advice's next step's). */
+    static double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under) {
         double lead = from + (leads ? CHOOSER + 4 + 4 : 0);
         double head = lead + captionWidth(name) + (sub == null || tiles == 0 ? 0 : 4 + wordsWidth(sub));
-        double under = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, captionWidth(name)));
-        return Math.max(Math.max(head, under), tiles * TILE_WIDTH);
+        double lines = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, under));
+        return Math.max(Math.max(head, lines), tiles * TILE_WIDTH);
     }
 
     /** A caption's width as caption() draws it (9 px semibold). */
@@ -700,7 +773,15 @@ final class BottomConsole {
      * its words (sub) left off where null. A group with no tiles says its words under its caption, where its tiles would stand,
      * broken into lines as wide as the caption (UXE1: on one line "THE ADVICE · nothing to suggest" took the room of two of YOUR LAST's).
      */
-    private static VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
+    private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
+        return group(lead, from, name, sub, tone, members, captionWidth(name), null);
+    }
+
+    /**
+     * ...where a group with no tiles breaks its words at `width` instead, and as a link where it names the city's next step
+     * (`step`, or null): hand under the pointer, lit and underlined as a door is, a click doing the step's own action.
+     */
+    private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members, double width, FirstHour.Next step) {
         boolean under = members.isEmpty() && sub != null;
         HBox head = sub == null || under ? Kept.row(4, caption(name, tone)) : Kept.row(4, caption(name, tone), words(sub, 9.5, Palette.TEXT_MUTED));
         if (lead != null) { head.getChildren().addFirst(lead); HBox.setMargin(lead, new javafx.geometry.Insets(0, 4, 0, 0)); }
@@ -711,7 +792,8 @@ final class BottomConsole {
         Node body;
         if (under) {
             // Its lines broken here, not by a width set on the label: a kept label keeps a width into its next draw's role (UXE1).
-            Label said = words(underCaption(sub, captionWidth(name)), 9.5, Palette.TEXT_MUTED);
+            String lines = underCaption(sub, width);
+            Label said = step == null ? words(lines, 9.5, Palette.TEXT_MUTED) : link(lines, 9.5, nextTip(step), () -> ui.doNextStep(step));
             Pieces.vMargin(said, new javafx.geometry.Insets(0, 0, 0, from + (lead != null ? CHOOSER + 4 + 4 : 0)));
             body = said;
         } else {
@@ -946,7 +1028,7 @@ final class BottomConsole {
     static Reading reading(Game g, ConsoleFigure key, Debt due) {
         return switch (key) {
             case DEBT_TO_GDP -> new Reading("DEBT / GDP", g.getDebtToGdp(), FinancesScreen.pc1(g.getDebtToGdp()), "of annual GDP", 0, 1);
-            case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), "at face", 0, g.getCityDebt());
+            case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), OWED_NOTE, 0, g.getCityDebt());
             case RATING -> new Reading("RATED", Double.NaN, "" + g.getCreditRating(), "city credit", 0, 1);
             case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
             case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, RATE_MAX);
@@ -1003,8 +1085,17 @@ final class BottomConsole {
         }));
         if (desk.lines().isEmpty()) content.getChildren().add(words("No city paper outstanding.", 12, Palette.TEXT_MUTED));
         content.getChildren().add(ui.financesScreen.rolloverCard(rollover, ui::redraw, true));
-        content.getChildren().add(Kept.row(8, Kept.scope("borrow", () -> button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, "Open the borrow ticket",
-                () -> { open(null); ui.openBorrowTicket(); }))));
+        content.getChildren().add(Kept.row(8, Kept.scope("borrow", () -> borrowButton("Open the borrow ticket"))));
+    }
+
+    /**
+     * The console's Borrow button, in a wing or on the debt card (the one on show carries the id): the control the tour's debt stop
+     * points at (FirstHour.DEBT_CONTROL, TOUR1). The id is given at every draw, so a kept node never holds one it was not given.
+     */
+    private HBox borrowButton(String tip) {
+        HBox b = button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, tip, () -> { open(null); ui.openBorrowTicket(); });
+        Kept.give(b.idProperty(), FirstHour.DEBT_CONTROL);
+        return b;
     }
 
     /** One figure of a piece: its caption, the figure and its line, behind a hairline after the first. */
@@ -1102,7 +1193,7 @@ final class BottomConsole {
 
     /**
      * The console's button (UX27): BUTTON_TALL high and radius 6, its icon BUTTON_ICON and its words 11 px, with an
-     * optional quieter tail ("Rollover" + ": same structure ›"). Plain on the control ground, or MONEY filled (Borrow).
+     * optional quieter tail ("Rollover" + ": like for like ›"). Plain on the control ground, or MONEY filled (Borrow).
      */
     static HBox button(String svg, String text, String tail, Look look, String tip, Runnable run) {
         Label main = Kept.label(text);
@@ -1203,11 +1294,17 @@ final class BottomConsole {
     /** A card's close, which its tip and its accessible text say. */
     static final String CLOSE = "Close onto the map";
 
-    /** A door in words, the accent's ("the book: 1 piece ›"), underlined under the pointer. */
+    /** A door in words, the accent's ("debts: 1 ›"), underlined under the pointer. */
     static Label link(String text, String tip, Runnable run) {
+        return link(text, 10.5, tip, run);
+    }
+
+    /** ...at a size: the advice's next step is a door at the words' own 9.5 px. */
+    static Label link(String text, double size, String tip, Runnable run) {
         Label l = Kept.label(text);
+        l.setWrapText(false);
         l.setMinWidth(Region.USE_PREF_SIZE);
-        Runnable dress = () -> l.setStyle("-fx-font-size: 10.5px; -fx-text-fill: " + (l.isHover() ? Palette.ACCENT_LIGHT : Palette.ACCENT)
+        Runnable dress = () -> l.setStyle("-fx-font-size: " + size + "px; -fx-text-fill: " + (l.isHover() ? Palette.ACCENT_LIGHT : Palette.ACCENT)
                 + "; -fx-underline: " + l.isHover() + "; -fx-cursor: hand;");
         dress.run();
         if (Kept.isNew(l)) l.hoverProperty().addListener((o, was, is) -> dress.run());

@@ -8,6 +8,7 @@ import ham.citybuildersim.HouseholdBalance.HomeFlow;
 import ham.citybuildersim.sectors.RealEstate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -342,8 +343,8 @@ public final class HomeMarket {
 
     /**
      * Homes for sale this month, ONE LOT: the homes of a class a seller kind lists at one price (Real Estate's vacant, Real Estate's with a
-     * tenant, or the estates', the leavers' or the defaulters' cohorts of one asking age), with how many are left. The cohorts of a lot
-     * share what it sells pro rata to their homes. `cohort` is the lot's first cohort (null: Real Estate's), for a lot of one.
+     * tenant, or the estates', the leavers' or the defaulters' cohorts of one ask), with how many are left. A lot's sale takes its
+     * rows whole, oldest first (WRS1, sellLot()). `cohort` is the lot's first cohort (null: Real Estate's), for a lot of one.
      */
     static final class Listing {
         Cohort cohort;
@@ -509,6 +510,16 @@ public final class HomeMarket {
         if (!(m >= 0 && m < 1)) throw new IllegalArgumentException("A markdown is a share under 1");
         markdown = m;
     }
+
+    /**
+     * WRS1: whether the classes' quotes are held where a harness set them, through the month (strikeTrades() leaves them; the game never
+     * holds them; not saved). A fixture that sets a quote means the market the month's markdown cuts a row of the sellers who must to
+     * (markAsksDown()); unheld, the quote leans toward the lender's value within the month, and a quote set over it is not the market.
+     */
+    private boolean quotesHeld;
+
+    /** Holds the classes' quotes through each month, or lets them lean again (a harness's case). */
+    void holdQuotes(boolean on) { quotesHeld = on; }
 
     /* ===================== the reads ===================== */
 
@@ -1185,7 +1196,7 @@ public final class HomeMarket {
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
             // RES5: fresh homes ask the class's quote read down to the ask grid, never under the tick (REV-RES5 4), and join a row of their
             // seller at that point or at most JOIN_STEPS under it (entering()), never one over it: no fresh homes lift a marked-down row's ask
-            // (REV-RES5 3), and each home's ask stays within JOIN_STEPS + 1 steps of its own schedule (the delta looks on 1553f908f and 80cfab01a).
+            // (REV-RES5 3), and each home's ask stays within JOIN_STEPS + 1 steps of its own schedule (the delta looks on 1553f908f and 80cfab01a), or the market's point once that falls under it (WRS1, markAsksDown()).
             double struckAt = struck(new Key(f.key().recipe(), f.key().dwelling()));
             double fresh = !(struckAt > 0) ? 0 : entering(struckAt, a -> cohorts.containsKey(
                 new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), a)));
@@ -1269,6 +1280,21 @@ public final class HomeMarket {
         return put;
     }
 
+    /**
+     * REV-WRS1 P1: the least point of the grid the market may cut a row of owners who live on to (a spare home's, a trader's): the one
+     * that pays what each of its homes will owe when next it can sell, the month's interest and charges accrued first (accrue()), so a
+     * cut never sells it short (soldShort()). 0 for the other rows, whose sellers sell at the market whatever is owed.
+     */
+    double owesPoint(Cohort c) {
+        if (!(c.kind == Kind.SPARE || c.kind == Kind.TRADE) || !(c.homes > 0)) return 0;
+        ClassRow r = classes.get(c.key());
+        double owed = c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost + c.rateWeight / 12
+                + (r == null ? 0 : (r.tax + r.fee + r.ownerCost) * c.homes);
+        if (!(owed > 0)) return 0;
+        double each = owed / c.homes, at = gridFloor(each);
+        return at >= each ? at : askAt(stepOf(at) + 1);
+    }
+
     /** An exit's homes sold: off its row, with what they fetched and their months on the market. */
     private void soldFromExit(Exit e, double q, double gross) {
         double sold = Math.min(q, e.homes);
@@ -1279,8 +1305,19 @@ public final class HomeMarket {
     /**
      * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
      * (an ask at it stays there: the home is held, never given away), and what that took off the asks is the month's markdown flow, kept
-     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again. A row's ask
-     * moves nowhere else: the quote, inflation and other sellers' homes neither lift it nor cut it.
+     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again.
+     * WRS1: a row of the sellers who must never asks over the market: when the class's quote has fallen under its ask, the row is cut to the
+     * quote's point of the grid, where the seller's fresh homes enter (struck()) and so its row there, booked as markdown with the step.
+     * Down only: a rising quote lifts no ask, and an ask under the market keeps its own schedule; Real Estate's exits keep theirs. A row's
+     * ask moves nowhere else: inflation and other sellers' homes neither lift it nor cut it. WHY (WRS1, KeptCheck's city on the laptop): in
+     * a falling market each row stayed on its own schedule over the market, unsold, while each month's fresh homes entered under it as a
+     * row of their own: main held 50,750 rows at month 1,229 at a median 2.0 times the quote, a twin 143,837 at month 1,129 at 11.8
+     * times, months and years listed, and the month cost what the city's age had piled up, not its size. A seller who must sell does not
+     * hold out over the market: a foreclosed home is listed at its broker's price opinion and cut while it does not sell, an estate at
+     * its appraisal (Campbell, Giglio and Pathak 2011, AER 101(5): forced sales after a foreclosure or a death go at a discount).
+     * REV-WRS1 P1: a spare home's owners and a trader live on in the city and nobody has defaulted, so the market cuts their row no lower
+     * than the point that pays what its homes owe (owesPoint()): an owner under water holds an ask over a falling market (Genesove and
+     * Mayer 1997, AER 87(3), the equity constraint), and the cut never makes them sell short (soldShort()).
      */
     void markAsksDown() {
         double cut = 1 - markdown;
@@ -1290,6 +1327,8 @@ public final class HomeMarket {
                 if (c.ask > tick) {
                     double was = c.ask;
                     c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
+                    double market = struck(c.key());
+                    if (market > 0 && c.ask > market) c.ask = Math.min(c.ask, Math.max(market, owesPoint(c)));     // WRS1: ...never over the market's point, an owner's never under its debts' (P1)
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
                 }
             }
@@ -1391,7 +1430,7 @@ public final class HomeMarket {
      * What homes coming in at a point of the grid `at` ask: the dearest point at or under it, at most JOIN_STEPS steps down, at which a row
      * of their seller and class already asks (`has`), so they join that row; else `at`, a row of their own. A home's ask is then its own
      * schedule (the quote it came in at, less the markdown for each month listed) less under a step of rounding and at most JOIN_STEPS
-     * steps, fixed at intake: rows meet only on a point, so nothing later cuts it again. WHY (the delta look on 80cfab01a): without it a
+     * steps, fixed at intake: rows meet only on a point, so no meeting cuts it again (a market fallen under it does: markAsksDown(), WRS1). WHY (the delta look on 80cfab01a): without it a
      * seller's rows were as many as its months of homes unsold, 55,353 in SaveFileCheck's city of 154 months, past its heap.
      */
     private double entering(double at, java.util.function.DoublePredicate has) {
@@ -1426,7 +1465,7 @@ public final class HomeMarket {
      * paid the premium and the tax) and the seller paid the price; Real Estate as the seller prepays the sold homes' share of its
      * mortgages from the proceeds, tells its books (homesSold) and records the gain; a cohort as the seller pays its claims from
      * the proceeds in priority (tax, loan, fees, costs), a shortfall on the loan going to the treasury if insured and to the bank's
-     * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's cohorts each sell their share of it.
+     * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's rows are sold whole, oldest first (sellLot()).
      */
     Closed close(Game game, Listing l, double q, String buyerCell, int tier) {
         MonthContext m = new MonthContext(game, infos(game));
@@ -1547,16 +1586,45 @@ public final class HomeMarket {
         int calls, cohorts;
     }
 
-    /** A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. */
+    /**
+     * A lot's sale of q homes for gross (WRS1): its rows sold whole, oldest first (the most months listed), as a listing service sells whole
+     * listings and an exchange fills the orders at one price in the order they came. The rows the sale reaches past are sold whole and
+     * leave the book (post()); the rows it ends in, listed as many months as each other, share what is left of it pro rata to their homes,
+     * so no seller among them goes first by the rows' order (a time priority to the month, the clock's grain). Each row sold is paid its
+     * homes' share of the gross and the last the rest of it, so what the buyers paid is what the sellers book; every row of a lot asks the
+     * same, to the bit (list()), so each home fetches its own row's ask whichever rows sell, and a row the sale does not reach is not
+     * touched. WHY (SSP1 Step 3): a sale that took a share of every row (pro rata) never emptied one, so a seller kept a row for every spell
+     * of its homes unsold, and a city's rows grew with its age, not its homes: KeptCheck's city held 143,312 rows for 864 homes at month
+     * 1,224, and its month cost four times its first.
+     */
     private void sellLot(Game game, Listing l, double q, double gross, Posting p, CreditRules rules) {
-        double total = l.homes();
-        for (Cohort c : l.cohorts) {
-            if (!(c.homes > 0)) continue;
-            double w = c.homes / total;
-            add(COHORT_MONTHS_SOLD, q * w * c.age);                      // RES5: its months on the market, for the mean over what sold
-            settle(game, c, q * w, gross * w, p, rules);
+        List<Cohort> rows = new ArrayList<>(l.cohorts.size());
+        for (Cohort c : l.cohorts) if (c.homes > 0) rows.add(c);
+        rows.sort(OLDEST_FIRST);
+        int n = rows.size(), last = -1;
+        double[] sold = new double[n];
+        double left = q;
+        for (int i = 0; i < n && left > q * ROUNDING; ) {
+            int j = i;
+            double tied = 0;
+            while (j < n && rows.get(j).age == rows.get(i).age) tied += rows.get(j++).homes;
+            boolean whole = left >= tied;                                      // the sale reaches past the month's rows: each sold whole
+            for (int k = i; k < j; k++) { sold[k] = whole ? rows.get(k).homes : rows.get(k).homes * (left / tied); last = k; }
+            left = whole ? left - tied : 0;
+            i = j;
+        }
+        double paid = 0;
+        for (int k = 0; k <= last; k++) {
+            Cohort c = rows.get(k);
+            double money = k < last ? gross * (sold[k] / q) : gross - paid;      // ...the last row sold the rest: the buyers' money, all of it booked
+            paid += money;
+            add(COHORT_MONTHS_SOLD, sold[k] * c.age);                         // RES5: its months on the market, for the mean over what sold
+            settle(game, c, sold[k], money, p, rules);
         }
     }
+
+    /** WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. */
+    private static final Comparator<Cohort> OLDEST_FIRST = (a, b) -> Integer.compare(b.age, a.age);
 
     /** What some money paid of a row's claims, in their order: the property tax, the loan's interest, its principal, the common fees, the costs; and what is left of it. */
     private record Paid(double tax, double interest, double principal, double fees, double costs, double left) { }
@@ -1688,7 +1756,7 @@ public final class HomeMarket {
     /**
      * What the closings left too little of to sell (DUST or less in a row: no listing holds it, so no later sale could reach it): Real Estate takes the
      * title at what the row asks and the row is settled whole, its claims and its net. WHY: a row dropped with its loan still on it left the bank's book
-     * short of what it lent, by a loan nobody repaid or wrote off. Run once the closings are done, not within them, so a lot's buyers share its rows alike.
+     * short of what it lent, by a loan nobody repaid or wrote off. Run once the closings are done, not within them, so every closing of a lot reaches its rows before any is settled as a remnant.
      */
     private void settleRemnants(MonthContext m) {
         Posting p = new Posting();
@@ -2945,7 +3013,7 @@ public final class HomeMarket {
             Info i = m.infos.get(r.key());
             if (h != null && h.owned(Owner.REAL_ESTATE) > 0) r.empty += (h.vacant(Owner.REAL_ESTATE) / h.owned(Owner.REAL_ESTATE) - r.empty) / VACANCY_LAG;
             double x = pressure(r.wanted, r.offered, h != null ? h.homes : 0);
-            r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
+            if (!quotesHeld) r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
             r.monthHomes = 0; r.monthValue = 0;
         }
     }

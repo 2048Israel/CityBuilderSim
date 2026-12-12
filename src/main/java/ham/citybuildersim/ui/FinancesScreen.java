@@ -1913,7 +1913,7 @@ final class FinancesScreen {
     String rolloverWords() {
         return switch (ui.game.getRolloverMode()) {
             case MANUAL -> "paid by hand";
-            case SAME_STRUCTURE -> "rolls as the same structure";
+            case SAME_STRUCTURE -> "rolls " + Rollover.LIKE_FOR_LIKE;
             case TWELVE_MONTH_BILL -> "rolls into " + Rollover.BILL_MONTHS + "-month bills";
         };
     }
@@ -2244,7 +2244,8 @@ final class FinancesScreen {
      * cash, then the central bank's advances.
      */
     /** The rollover's three settings as chips, in Rollover.Mode's order. */
-    static final String[] ROLLOVER_CHIPS = { "By hand", "Same structure", Rollover.BILL_MONTHS + "-month bills" };
+    static final String[] ROLLOVER_CHIPS = { "By hand", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + Rollover.LIKE_FOR_LIKE.substring(1),
+        Rollover.BILL_MONTHS + "-month bills" };
 
     /** Each setting's one line (the spec's T35). */
     static final String[] ROLLOVER_LINES = {
@@ -2508,12 +2509,12 @@ final class FinancesScreen {
         return rows;
     }
 
-    /** The rollover and the rescue, as Borrow and the fund's Rules & cash (its Holdings until 0.7.39) point at them (the spec's D3): "What falls due rolls as the same structure; a failed bank is resolved automatically." */
+    /** The rollover and the rescue, as Borrow and the fund's Rules & cash (its Holdings until 0.7.39) point at them (the spec's D3): "What falls due rolls like for like; a failed bank is resolved automatically." */
     String settingsWords() {
         Game g = ui.game;
         String roll = switch (g.getRolloverMode()) {
             case MANUAL -> "What falls due is paid by hand";
-            case SAME_STRUCTURE -> "What falls due rolls as the same structure";
+            case SAME_STRUCTURE -> "What falls due rolls " + Rollover.LIKE_FOR_LIKE;
             case TWELVE_MONTH_BILL -> "What falls due rolls into " + Rollover.BILL_MONTHS + "-month bills";
         };
         String rescue = g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC
