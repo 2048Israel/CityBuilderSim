@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**323 harness files, 40,427 labelled assertions.** AllChecks runs 323 of them.
+**324 harness files, 40,504 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -164,7 +164,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancesPanel](map/FinancesPanel.md) | **none** |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
-| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck |
+| [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, NeedsBarCheck |
+| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
 | [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
@@ -203,6 +204,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GhostLayer](map/GhostLayer.md) | **none** |
 | [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapHooksCheck, MapWaitCheck |
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, FrameCheck, GlobeCheck, MapCheck, MapWaitCheck |
+| [GoalCard](map/GoalCard.md) | **none** |
 | [GoldMining](map/GoldMining.md) | BuildingDataCheck, GoldMiningCheck, GroundInputCheck |
 | [GoldPrice](map/GoldPrice.md) | GoldMiningCheck, GoldPriceCheck, GoldStandardCheck, PegAnchorCheck, TradeCostCheck, VaultMoneysCheck |
 | [Good](map/Good.md) | AgricultureCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CardCheck, CementConcreteCheck, ChainViewCheck, CoalMiningCheck, ConstructionControlCheck, ConsumptionCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DenominationCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomePowerCheck, HomeRailCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, PanelPagesCheck, PartnerCallsCheck, PartnersCheck, PlantFreightCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, RestaurantsCheck, RoadCheck, SankeyCheck, SaveFileCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WellCheck, WoodProductsCheck, WorldMarketCheck, WorldMoneysCheck, ZoningCheck |
@@ -519,7 +521,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
-| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
+| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
@@ -14483,6 +14485,54 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1727 ...it says the fund's free cash is
   - L1730 a month played takes every order from the fund, of any kind and of each
   - L1731 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
+
+## FirstGoalCheck.java - 26 labelled assertions
+
+> The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people",
+> one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. Pure - no window,
+> no city: the card that draws it and the tour's last stop are NeedsBarCheck's section 10, in the real window.
+> 
+> WHAT THIS HAS TO PROVE:
+> 
+>   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
+>      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
+>      a copy - held for the file, so asked again it is the same list and no redraw sorts it (REV-FG1); and, as a data
+>      guard on today's file, the regions the file counts.
+> 
+>   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
+> ...
+
+- **L83 1. the ladder is the file's**
+  - L87 every city region with a people figure is on it, and nothing else (
+  - L91 data guard, today's file: every one of its
+  - L93 the ladder is held for the file: asked again it is the very same list, unmodifiable, sorted once
+  - L108 ...each rung's figure the file's own object through Place.figure(\"
+  - L109 ...smallest first, a tie by name
+- **L116 2. a city between two regions names the next**
+  - L121 fixture:
+  - L124 the goal is
+  - L127 ...in a line: \"
+  - L128 ...the card's words: its name and \"
+  - L132 ...the regions passed counted:
+  - L133 ...to go: one past its figure, less the city's
+  - L134 ...the bar between empty and full, the city's people over the region's
+  - L138 ...the hover names the region, its nation, the figure's year, the city's people and what is left
+  - L142 a founded city of no one names the smallest region,
+  - L145 ...and the tour's line says it
+- **L153 3. it moves on when the city passes it**
+  - L157 at
+  - L159 ...one person past it, the next one up,
+  - L177 walked up the whole ladder, each region is named until the city passes it, never one already passed
+  - L178 ...and the count passed only rises, to
+- **L184 4. past the top nothing is wrong**
+  - L189 past
+  - L192 ...the words name the largest region and say none is left, with no null or NaN in them
+  - L196 ...and the tour's last stop takes no goal line
+  - L200 a file with no region's people: an empty ladder, no goal and no top, words that say so
+- **L208 5. it reads the file it is given**
+  - L216 a copy with
+  - L222 a copy with
+  - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
 ## FirstHourCheck.java - 85 labelled assertions
 
@@ -34147,7 +34197,7 @@ _(no printed sections or labelled assertions found)_
 - **L664 what Random counts across all the nations (full)**
   - L678 some nation-years fell more than 5% and not all of them: the share is between 1% and 20%
 
-## NeedsBarCheck.java - 64 labelled assertions
+## NeedsBarCheck.java - 80 labelled assertions
 
 > The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
 > is met, and the sidebar, Build's rings and the Services rings say the same (UX4).
@@ -34163,80 +34213,97 @@ _(no printed sections or labelled assertions found)_
 >      ring whole exactly when the need is met and a gap in it that shows when it is short; red only short; "served"
 > ...
 
-- **L197 1. every kind's verdict, from nothing met to three times over**
-  - L209 ...
-  - L223 ...
-  - L242 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
-  - L256 JOBS: its ring, colour and word agree from nobody to four in ten out of work
-  - L257 ...JOBS:
-  - L259 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
-- **L282 2. a circle says its state**
-  - L309 the jobs' circle says the share idle, red and open at a half (\"
-  - L312 every circle was read by a fixture
-  - L314 a circle with nothing asked of it is met, with a dash and no per cent
-  - L317 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
-  - L320 a circle's ring at 99.6% is open, reads 99% and short
-- **L328 2b. amber before the list names it**
-  - L332 crime at
-- **L347 3. one need speaks for a circle**
-  - L350 fixture: one enough, two amber and one red
-  - L352 the worst verdict speaks, wherever it stands
-  - L354 ...of equals, the least met
-  - L357 ...of those, the first in order
-  - L358 ...and of all enough, the least of them
-  - L360 with none of its rows there is none
-- **L427 4. the town's eleven circles**
-  - L446 eleven circles in their order, the people's, the services' and the ground's together
-  - L447 each the least met of its own rows, with that row's verdict
-  - L450 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
-  - L453 the homes' row on its own is NEEDS YOU's
-  - L456 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
-  - L472 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
-- **L486 5. the bar at the window's right edge**
-  - L492 over the map:
-  - L514 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
-  - L515 ...inside the bar, one under the other
-  - L517 ...no word or figure cut, and room for a figure of
-  - L522 ...the map's key, out, is clear of it
-  - L535 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
-  - L549 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
-  - L556 with the construction panel out the bar stands beside it
-  - L560 cinematic mode takes it away
-  - L562 ...and gives it back
-  - L564 the game menu has none of it
-  - L566 ...and the map has it again
-- **L572 6. a click opens the need's page**
-  - L573 on the map no circle is lit
-  - L586 ...closed onto the map, where none is
-  - L590 Services ›
-  - L593 Government lights none
-  - L597 over the land office's map it stands under the head, on the pane
-  - L602 ...the buying card is clear of it
-  - L606 from the land office's map a circle opens its page, and the map's head goes
-- **L614 7. one reading: the sidebar, Build's rings and Services'**
-  - L642 month
-  - L646 Services'
-  - L648 Services' death care
-  - L653 Services'
-  - L662 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L674 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L681 9. who the city does not reach**
-  - L704 care half its people cannot pay for is served as the month applies it
-  - L707 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
-  - L708 
-  - L712 ...and the sidebar's Health is no better
-  - L713 ...while the list is read on the places, as it was: the fee is the lever
-  - L716 fixture: a kind of care had places to spare past those who could pay
-  - L727 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
-  - L728 
-  - L744 fixture: the cemetery is full and the dead wait, both red
-  - L748 ...Build's ring and Services' card are the plots', as the one that speaks for them
-  - L749 
-  - L750 ...the advice's order is the dead's first, as it was
-  - L756 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
-- **L768 8. a redraw and a month move no circle**
-  - L777 an unchanged redraw on
-  - L779 a month on
+- **L205 1. every kind's verdict, from nothing met to three times over**
+  - L217 ...
+  - L231 ...
+  - L250 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
+  - L264 JOBS: its ring, colour and word agree from nobody to four in ten out of work
+  - L265 ...JOBS:
+  - L267 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
+- **L290 2. a circle says its state**
+  - L317 the jobs' circle says the share idle, red and open at a half (\"
+  - L320 every circle was read by a fixture
+  - L322 a circle with nothing asked of it is met, with a dash and no per cent
+  - L325 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
+  - L328 a circle's ring at 99.6% is open, reads 99% and short
+- **L336 2b. amber before the list names it**
+  - L340 crime at
+- **L355 3. one need speaks for a circle**
+  - L358 fixture: one enough, two amber and one red
+  - L360 the worst verdict speaks, wherever it stands
+  - L362 ...of equals, the least met
+  - L365 ...of those, the first in order
+  - L366 ...and of all enough, the least of them
+  - L368 with none of its rows there is none
+- **L436 4. the town's eleven circles**
+  - L455 eleven circles in their order, the people's, the services' and the ground's together
+  - L456 each the least met of its own rows, with that row's verdict
+  - L459 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
+  - L462 the homes' row on its own is NEEDS YOU's
+  - L465 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
+  - L481 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
+- **L495 5. the bar at the window's right edge**
+  - L501 over the map:
+  - L523 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
+  - L524 ...inside the bar, one under the other
+  - L526 ...no word or figure cut, and room for a figure of
+  - L531 ...the map's key, out, is clear of it
+  - L544 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
+  - L558 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
+  - L565 with the construction panel out the bar stands beside it
+  - L569 cinematic mode takes it away
+  - L571 ...and gives it back
+  - L573 the game menu has none of it
+  - L575 ...and the map has it again
+- **L582 10. the first goal under the bar (FG1)**
+  - L591 a card of the bar's width,
+  - L598 ...it names FirstGoal's goal on the header's
+  - L602 ...none of its words cut
+  - L608 ...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place
+  - L613 ...and with the key folded it is back where it stood
+  - L615 fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused
+  - L633 every city region's name and people, and past the top, drawn whole in it at 1536x864 (
+  - L634 ...and clear of the zoom, whatever its lines
+  - L640 a redraw keeps the card's node
+  - L645 a click opens the Rankings on people, Real world 2025, with
+  - L652 under the wide sheet it is away
+  - L657 with the construction panel out it stands under the bar, beside the panel
+  - L661 cinematic mode takes it away
+  - L664 the game menu has none of it
+  - L666 ...and the map has it again
+  - L669 the tour's last stop ends with the same goal: \"
+- **L696 6. a click opens the need's page**
+  - L697 on the map no circle is lit
+  - L710 ...closed onto the map, where none is
+  - L714 Services ›
+  - L717 Government lights none
+  - L721 over the land office's map it stands under the head, on the pane
+  - L726 ...the buying card is clear of it
+  - L730 from the land office's map a circle opens its page, and the map's head goes
+- **L738 7. one reading: the sidebar, Build's rings and Services'**
+  - L766 month
+  - L770 Services'
+  - L772 Services' death care
+  - L777 Services'
+  - L786 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L798 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L805 9. who the city does not reach**
+  - L828 care half its people cannot pay for is served as the month applies it
+  - L831 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
+  - L832 
+  - L836 ...and the sidebar's Health is no better
+  - L837 ...while the list is read on the places, as it was: the fee is the lever
+  - L840 fixture: a kind of care had places to spare past those who could pay
+  - L851 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
+  - L852 
+  - L868 fixture: the cemetery is full and the dead wait, both red
+  - L872 ...Build's ring and Services' card are the plots', as the one that speaks for them
+  - L873 
+  - L874 ...the advice's order is the dead's first, as it was
+  - L880 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
+- **L892 8. a redraw and a month move no circle**
+  - L901 an unchanged redraw on
+  - L903 a month on
 
 ## NewGameCheck.java - 184 labelled assertions
 
@@ -34456,14 +34523,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1790 19. what the window keeps of a city (NGR1)**
-  - L1816 the fixture: the window, its tabs and their parts are found (
-  - L1842 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1843 ...and every one so named is there to be
-  - L1844 nothing is dialled up, staged or read of the new city
-  - L1845 the caps are the defaults
-  - L1846 the business open is the new city's, of the same trade
-  - L1848 the clock is paused, on the city's first day
+- **L1791 19. what the window keeps of a city (NGR1)**
+  - L1817 the fixture: the window, its tabs and their parts are found (
+  - L1843 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1844 ...and every one so named is there to be
+  - L1845 nothing is dialled up, staged or read of the new city
+  - L1846 the caps are the defaults
+  - L1847 the business open is the new city's, of the same trade
+  - L1849 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
@@ -42940,7 +43007,7 @@ _(no printed sections or labelled assertions found)_
   - L1194 in the network once one stands: the street capacity is what it was, the pool is up by the highway, and the
   - L1207 the streets' ranking never names the Elevated Highway
 
-## RobustnessCheck.java - 66 labelled assertions
+## RobustnessCheck.java - 93 labelled assertions
 
 > What the game does when something is already broken.
 > 
@@ -43022,15 +43089,43 @@ _(no printed sections or labelled assertions found)_
 - **L343 6. the log**
   - L355 the log lives beside the saves
   - L358 the previous run's log has its own name
-  - L386 fixture: 150 bytes behind a 100-byte cap reach it
-  - L387 past the cap, ordinary output is not written
-  - L388 ...and the file says where it stopped, once
-  - L398 a failure thrown on each of 10,000 frames goes in once
-  - L399 ...whole, as failure() prints it
-  - L402 a different failure past the cap goes in as well
-  - L410 fixture: distinct failures fill the room:
-  - L411 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
-  - L416 ...after which the file takes nothing more
+  - L387 fixture: 150 bytes behind a 100-byte cap reach it
+  - L388 past the cap, ordinary output is not written
+  - L389 ...and the file says where it stopped, once
+  - L399 a failure thrown on each of 10,000 frames goes in once
+  - L400 ...whole, as failure() prints it
+  - L403 a different failure past the cap goes in as well
+  - L411 fixture: distinct failures fill the room:
+  - L412 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
+  - L417 ...after which the file takes nothing more
+- **L428 the console never stops the game (FRZ2)**
+  - L451 fixture: the console's write is entered and never returns
+  - L453 the game's thread prints 5,000 lines past the console's room and goes on
+  - L454 ...the stuck write is on the console's own thread, not the game's
+  - L456 ...a daemon, so it never holds the game open at its exit
+  - L457 ...and holds no more than its room meanwhile
+  - L459 the file has every line, written on the game's thread
+  - L461 ...and says once that the console lost lines
+  - L489 fixture: the console reads again and prints all it holds
+  - L490 a console that reads again is sent what it held, in order, from the first line
+  - L491 ...then, once, on a line of its own where the gap is, how many lines it lost there
+  - L493 ...then the lines after the gap, and nothing else
+  - L515 fixture: 100,000 empty writes, 100,000 of one byte and no line's end, then 100,000 line ends, to a console that never reads
+  - L517 ...it holds no more lines than its room has for (REV-FRZ2):
+  - L519 ...and no more than its room in all
+  - L573 fixture: the console reads again and prints all it holds
+  - L574 fixture: the 600-line println reached the console in more than one write, the first ending inside a line, at byte
+  - L576 every line the console printed is whole: none cut where a write ended or the room ran out (REV-FRZ2):
+  - L578 ...the 600 lines arrive in order, each whole, past the write's cut, until the room ran out:
+  - L581 ...then, once, on a line of its own, how many lines it lost, and the line after the gap
+  - L585 the file has every line, each whole, and nothing else but its notice
+  - L588 ...which is a line of its own, said once
+  - L599 one write of 10,000,000 bytes and no line end, to a console with room for 1,000, takes no memory past its room (REV-FRZ2-r2):
+  - L604 ...and the next line's first 900 bytes, waiting for its end, count in what it holds:
+  - L627 fixture: the other stream writes a part of a line while the notice is going in
+  - L628 the notice is a line of its own though the other stream wrote meanwhile: its part waited for the notice (REV-FRZ2-r2)
+  - L657 fixture: the console lost lines and prints all it holds
+  - L658 at the exit the console is told of its gap, then sent the last part of a line, which no line end queued (REV-FRZ2-r2)
 
 ## RunWorksCheck.java - 120 labelled assertions
 
@@ -45728,7 +45823,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L984 ...and no building stands on it: buildings and the runs off the steep never exceed the flat and foothill, the works' and the runs' parts on the steep alone, ...
   - L987 ...the points billed for preparation are what the foothill prepared comes to (an instant build prepares without charge, so never more)
 
-## SoundCheck.java - 100 labelled assertions
+## SoundCheck.java - 108 labelled assertions
 
 > SND1's harness: the game's first sound - the effects tools.SoundEffects makes, the list that credits them, the volumes Settings keeps,
 > and ui.Sound, which plays them through a speaker that here only writes down what it is asked (SoundBench's ear).
@@ -45744,118 +45839,126 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      it plays gives way to the next, and when none can play the music stops with a line.
 > ...
 
-- **L104 1. every effect is in the build, short, quiet and the generator's own**
-  - L105 the generator makes exactly the window's effects, by the same names
-  - L128 the generator is the same twice running (no clock, no unseeded noise)
-- **L167 2. every sound is listed with its licence, and credited**
-  - L171 the list has one row a file, no file twice (
-  - L180 every file under audio/ has its row, and every row its file
-  - L186 every row's file is in the build at the place its row names
-  - L187 every row says its title, who made it, its licence and where it came from
-  - L192 the effect rows are the window's effects, every one
-  - L193 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
-  - L202 docs/notes/audio.md names every file with its licence on its line
-  - L205 the Credits page has \"The sounds\", from the list
-  - L209 ...naming every sound by its title, and whose it is
-  - L218 a row without its six columns is refused, never read as a sound without a licence
-- **L224 3. the volumes are kept, and make the gain**
-  - L226 a new player's sound is on, at the defaults: volume
-  - L230 the music sits below the effects by default, the volume above both
-  - L236 a volume is kept to 0-100
-  - L240 a folder with no prefs reads the defaults
-  - L245 the mute and the three volumes are written and read back (scratch)
-  - L251 a prefs file written before SND1 reads the defaults for the sound
-  - L254 muted, every gain is 0
-  - L255 at 100 and 100 the gain is 1, the file as made
-  - L256 the gain is the volumes' product squared: 50 and 100 give a quarter
-  - L260 ...rising with every step of the slider, 0 at 0
-  - L261 ...and never above 1, whatever a file says
-  - L265 a Sound takes the prefs' gains at once: muted, both 0
-  - L268 ...unmuted, the gains the formula gives
-- **L274 4. a missing or unplayable file is silence and a line**
-  - L280 a file missing from the build is not played, and says so:
-  - L285 ...and is not tried again, nor said twice
-  - L288 a file the speaker cannot play is silent and says so, never thrown:
-  - L291 ...and the other effects still play
-  - L297 music with one track missing and one unopenable plays the one that can:
-  - L300 ...that one ended, it plays again, the only one left
-  - L302 ...and failing while it plays, the music stops with a line:
-  - L306 ...and nothing more is asked of the speaker
-  - L312 a track that fails while it plays gives way to another (
-  - L315 the music starts once, however often it is asked
-  - L318 a build without music asks the speaker for nothing, and says nothing
-- **L324 5. the shuffle: every track once a round, never one twice running**
-  - L342 over
-  - L343 ...and no track ever plays twice running, a round's end to the next's start included
-  - L344 ...and the order is shuffled:
-  - L352 two tracks alternate, ten plays running
-- **L358 6. the gaps: a burst is one sound**
-  - L370 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
-  - L376 different effects at the same moment each play: a gap is its own effect's
-  - L382 muted, no effect asks the speaker for anything
-  - L387 ...nor at an effects volume of 0
-  - L391 an effect plays at the effects' gain
-- **L397 7. never on the caller's thread**
-  - L403 the sound thread has done it
-  - L405 the speaker is asked on the sound thread, not the caller's (
-  - L410 the volumes moved, the playing track's gain is set there too
-  - L417 fixture: the speaker is busy, an effect held on the sound thread
-  - L426 ...and once it is free
-  - L428 ...the one held and the
-  - L434 closed, the speaker is let go on the sound thread
-- **L440 8. the month: a red alert stings, a milestone chimes**
-  - L444 a city's first month only listens: its red and its milestone are not news
-  - L447 a red that was red last month is quiet
-  - L449 an alert new to red stings
-  - L452 a month heard is heard once, however often the window redraws in it
-  - L455 red again
-  - L458 red again after
-  - L461 a new milestone chimes, over a sting in the same month
-  - L464 ...and once: the same milestone next month is quiet
-  - L468 another city's first month only listens, whatever the last one heard
-  - L474 muted, the news is heard and nothing is played
-- **L480 9. silent by default**
-  - L481 a window made in this JVM, a harness's, is silent
-  - L483 a player's game, nothing set, may sound
-  - L484 ...nothing that is not a player's game may
-  - L487 ...a player's game on Monocle's headless glass (the gate box) is silent
-  - L490 ...and with -Dcbs.sound=off, as a smoke run may start it
-  - L493 -Dcbs.sound=
-  - L496 ...and its window plays the click unpressed and says so in the log:
-  - L501 ...or, the natives failing, says why:
-  - L509 only CityBuilderSim.main, a player's launch, marks a game as a player's
-  - L512 ...inside its main()
-- **L517 9. (at the end) no sound thread ran**
-  - L519 after every bench and window here, no thread called
-- **L550 10. the window's hooks, heard**
-  - L551 the window a harness makes has a silent Sound of its own
-  - L553 ...set at its start to the volumes kept with the game (
-  - L561 a primary press on a button (
-  - L565 a secondary press, and a press where nothing can be pressed, are quiet
-  - L581 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
-  - L590 a run of
-  - L596 short of cash, the run opens the funding page and places nothing, so nothing is heard
-  - L599 the bond pressed for the run: the click, the bond sold, then the run placed
-  - L607 five plots bought short of cash open their funding in the land office
-  - L612 the bond pressed for the plots: the click, then the bond sold
-  - L623 the month on show is heard as the frame is laid (month
-  - L628 ...and heard once: the autosave's alert turned red within the month is no news until the next
-  - L634 a month landed by the window's own clock (
-  - L636 ...handed exactly the alerts the model has red, the autosave's among them
-  - L638 ...and the autosave's alert newly red, it stings
-  - L646 an urgent letter toasted stings once
-  - L650 ...and once only: drawn again, it is not toasted again
-  - L677 Borrow pressed on Finances: the bond is sold, and heard
-- **L685 11. Settings: the mute and the volumes**
-  - L694 Settings has the sound's block: its head, its switch on
-  - L695 ...the three volumes by name
-  - L696 ...each at the kept value
-  - L697 ...and, the build having no music, the Music volume says it comes later
-  - L700 the city's folder is the fixture's scratch, never a player's (
-  - L706 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
-  - L711 the switch turned off: the mute kept on disk, the gains 0
-  - L713 ...and the page drawn again says OFF
-  - L715 turned on again, kept so
+- **L105 1. every effect is in the build, short, quiet and the generator's own**
+  - L106 the generator makes exactly the window's effects, by the same names
+  - L129 the generator is the same twice running (no clock, no unseeded noise)
+- **L168 2. every sound is listed with its licence, and credited**
+  - L172 the list has one row a file, no file twice (
+  - L181 every file under audio/ has its row, and every row its file
+  - L187 every row's file is in the build at the place its row names
+  - L188 every row says its title, who made it, its licence and where it came from
+  - L193 the effect rows are the window's effects, every one
+  - L194 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
+  - L203 docs/notes/audio.md names every file with its licence on its line
+  - L206 the Credits page has \"The sounds\", from the list
+  - L210 ...naming every sound by its title, and whose it is
+  - L219 a row without its six columns is refused, never read as a sound without a licence
+- **L225 3. the volumes are kept, and make the gain**
+  - L227 a new player's sound is on, at the defaults: volume
+  - L231 the music sits below the effects by default, the volume above both
+  - L237 a volume is kept to 0-100
+  - L241 a folder with no prefs reads the defaults
+  - L246 the mute and the three volumes are written and read back (scratch)
+  - L252 a prefs file written before SND1 reads the defaults for the sound
+  - L255 muted, every gain is 0
+  - L256 at 100 and 100 the gain is 1, the file as made
+  - L257 the gain is the volumes' product squared: 50 and 100 give a quarter
+  - L261 ...rising with every step of the slider, 0 at 0
+  - L262 ...and never above 1, whatever a file says
+  - L266 a Sound takes the prefs' gains at once: muted, both 0
+  - L269 ...unmuted, the gains the formula gives
+- **L275 4. a missing or unplayable file is silence and a line**
+  - L281 a file missing from the build is not played, and says so:
+  - L286 ...and is not tried again, nor said twice
+  - L289 a file the speaker cannot play is silent and says so, never thrown:
+  - L292 ...and the other effects still play
+  - L298 music with one track missing and one unopenable plays the one that can:
+  - L301 ...that one ended, it plays again, the only one left
+  - L303 ...and failing while it plays, the music stops with a line:
+  - L307 ...and nothing more is asked of the speaker
+  - L313 a track that fails while it plays gives way to another (
+  - L317 ...and the failed one's end, told late, does not cut the other short (FRZ2)
+  - L319 ...while the other's own end moves the music on
+  - L321 the music starts once, however often it is asked
+  - L324 a build without music asks the speaker for nothing, and says nothing
+- **L330 5. the shuffle: every track once a round, never one twice running**
+  - L348 over
+  - L349 ...and no track ever plays twice running, a round's end to the next's start included
+  - L350 ...and the order is shuffled:
+  - L358 two tracks alternate, ten plays running
+- **L364 6. the gaps: a burst is one sound**
+  - L376 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
+  - L382 different effects at the same moment each play: a gap is its own effect's
+  - L388 muted, no effect asks the speaker for anything
+  - L393 ...nor at an effects volume of 0
+  - L397 an effect plays at the effects' gain
+- **L403 7. never on the caller's thread**
+  - L409 the sound thread has done it
+  - L411 the speaker is asked on the sound thread, not the caller's (
+  - L416 the volumes moved, the playing track's gain is set there too
+  - L423 fixture: the speaker is busy, an effect held on the sound thread
+  - L442 ...and once it is free
+  - L444 ...the one held and the
+  - L447 ...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close
+  - L451 ...and the slider's
+  - L457 closed, the speaker is let go on the sound thread, once however often the window closes
+  - L472 fixture: the queue was full, one press past it dropped
+  - L473 the music asked to start while the queue is full of effects starts once the speaker is free (FRZ2)
+  - L486 as the window opens, every effect is loaded on the sound thread, and none is played (FRZ2)
+  - L503 ...and one in the build the speaker cannot load is tried once, as the window opens, said once, and stays silent at its presses
+- **L511 8. the month: a red alert stings, a milestone chimes**
+  - L515 a city's first month only listens: its red and its milestone are not news
+  - L518 a red that was red last month is quiet
+  - L520 an alert new to red stings
+  - L523 a month heard is heard once, however often the window redraws in it
+  - L526 red again
+  - L529 red again after
+  - L532 a new milestone chimes, over a sting in the same month
+  - L535 ...and once: the same milestone next month is quiet
+  - L539 another city's first month only listens, whatever the last one heard
+  - L545 muted, the news is heard and nothing is played
+- **L551 9. silent by default**
+  - L552 a window made in this JVM, a harness's, is silent
+  - L554 a player's game, nothing set, may sound
+  - L555 ...nothing that is not a player's game may
+  - L558 ...a player's game on Monocle's headless glass (the gate box) is silent
+  - L561 ...and with -Dcbs.sound=off, as a smoke run may start it
+  - L564 -Dcbs.sound=
+  - L567 ...and its window plays the click unpressed and says so in the log:
+  - L572 ...or, the natives failing, says why:
+  - L580 only CityBuilderSim.main, a player's launch, marks a game as a player's
+  - L583 ...inside its main()
+- **L588 9. (at the end) no sound thread ran**
+  - L590 after every bench and window here, no thread called
+- **L621 10. the window's hooks, heard**
+  - L622 the window a harness makes has a silent Sound of its own
+  - L624 ...set at its start to the volumes kept with the game (
+  - L632 a primary press on a button (
+  - L636 a secondary press, and a press where nothing can be pressed, are quiet
+  - L652 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
+  - L661 a run of
+  - L667 short of cash, the run opens the funding page and places nothing, so nothing is heard
+  - L670 the bond pressed for the run: the click, the bond sold, then the run placed
+  - L678 five plots bought short of cash open their funding in the land office
+  - L683 the bond pressed for the plots: the click, then the bond sold
+  - L694 the month on show is heard as the frame is laid (month
+  - L699 ...and heard once: the autosave's alert turned red within the month is no news until the next
+  - L705 a month landed by the window's own clock (
+  - L707 ...handed exactly the alerts the model has red, the autosave's among them
+  - L709 ...and the autosave's alert newly red, it stings
+  - L717 an urgent letter toasted stings once
+  - L721 ...and once only: drawn again, it is not toasted again
+  - L748 Borrow pressed on Finances: the bond is sold, and heard
+- **L756 11. Settings: the mute and the volumes**
+  - L765 Settings has the sound's block: its head, its switch on
+  - L766 ...the three volumes by name
+  - L767 ...each at the kept value
+  - L768 ...and, the build having no music, the Music volume says it comes later
+  - L771 the city's folder is the fixture's scratch, never a player's (
+  - L777 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
+  - L782 the switch turned off: the mute kept on disk, the gains 0
+  - L784 ...and the page drawn again says OFF
+  - L786 turned on again, kept so
 
 ## StaffingDrawCheck.java - 148 labelled assertions
 

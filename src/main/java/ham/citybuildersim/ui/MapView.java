@@ -5819,6 +5819,9 @@ final class MapView {
     /** Whether the legend is out (Frame's legend button). */
     boolean legendShown() { return legendOut; }
 
+    /** The legend's node, null before the pane is built: the goal card (FG1, GoalCard) stands aside where it covers its place. */
+    javafx.scene.Node legendNode() { return legendBox; }
+
     /** The legend out or put away: hidden on the ground by default, plain and with the land office's tools alike. */
     void legendShown(boolean out) {
         if (legendOut == out) return;

@@ -47,7 +47,8 @@ import javafx.scene.layout.HBox;
  *   5. The shuffle: every track once before any plays again, never the same twice running; a track that ends is followed by the next.
  *   6. The gaps: an effect again inside its gap is one sound, past it two; muted, nothing is asked of the speaker.
  *   7. Never on the caller's thread: the speaker is asked on the sound thread, and a press while it is busy returns at once, a full queue
- *      dropping what does not fit.
+ *      dropping effects that do not fit, never the music's own tasks, and a slider's moves meanwhile one volume task (FRZ2). Every
+ *      effect loaded as the window opens; one that cannot load is tried once and said once.
  *   8. The month: a city's first month only listens; an alert new to red stings once, again only after QUIET_MONTHS months quiet; a new
  *      milestone chimes, over a sting; once a month; another city forgets the last one's news.
  *   9. Silent by default: a window made in a harness is silent, as is a player's game on Monocle or with -Dcbs.sound=off; no sound thread
@@ -311,8 +312,13 @@ public class SoundCheck {
         quietly(() -> n.ear.breakTrack("unplayable"));
         check("a track that fails while it plays gives way to another (" + first + ", then " + n.playing() + ")", n.playing() != null && !n.playing().equals(first)
                 && n.ear.files("track").size() == 2);
+        String second = n.playing();
+        quietly(() -> n.ear.endOf(0));
+        check("...and the failed one's end, told late, does not cut the other short (FRZ2)", second.equals(n.playing()) && n.ear.files("track").size() == 2);
+        quietly(() -> n.ear.endOf(1));
+        check("...while the other's own end moves the music on", n.ear.files("track").size() == 3);
         quietly(n::music);
-        check("the music starts once, however often it is asked", n.ear.files("track").size() == 2);
+        check("the music starts once, however often it is asked", n.ear.files("track").size() == 3);
         SoundBench none = new SoundBench();
         quietly(none::music);
         check("a build without music asks the speaker for nothing, and says nothing", none.ear.heard.isEmpty() && none.lastSaid() == null);
@@ -422,16 +428,81 @@ public class SoundCheck {
                 pressed++;
             }
             check(pressed + " presses while the speaker is busy have all returned, and it is busy still: a press never waits for it", s.ear.waiting);
+            // FRZ2: behind the full queue, the music's own tasks: its volume, its next track, the window's close.
+            int tracks = s.ear.files("track").size(), gains = s.ear.files("gain").size(), dragged = 0;
+            for (int v = 60; v >= 5; v--) {    // REV-FRZ2: the Music slider dragged down meanwhile, a move for each step
+                GamePrefs at = new GamePrefs();
+                at.setSoundMusic(v);
+                s.levels(at);
+                dragged++;
+            }
+            s.ear.end();
+            s.close();
             s.ear.letGo();
             check("...and once it is free", s.drained(5_000));
             int played = s.ear.files("effect").size() - before;
             check("...the one held and the " + SoundBench.queueMost() + " the queue holds play, the other " + (pressed - SoundBench.queueMost())
                     + " are dropped: " + played + " played", played == 1 + SoundBench.queueMost());
+            List<SoundBench.Heard> last = s.ear.heard.stream().filter(h -> !h.what().equals("effect")).toList();
+            check("...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close",
+                    last.size() >= 3 && last.get(last.size() - 1).what().equals("close") && s.ear.files("track").size() == tracks + 1
+                    && last.stream().anyMatch(h -> h.what().equals("gain") && h.gain() == s.musicGain()));
+            List<SoundBench.Heard> moved = s.ear.heard.stream().filter(h -> h.what().equals("gain")).skip(gains).toList();
+            check("...and the slider's " + dragged + " moves meanwhile are one volume task, set where it stopped (REV-FRZ2): " + moved.size(),
+                    moved.size() == 1 && moved.get(0).gain() == s.musicGain());
         } finally {
             s.ear.letGo();
             s.close();
         }
-        check("closed, the speaker is let go on the sound thread", s.drained(5_000) && s.ear.files("close").size() == 1);
+        check("closed, the speaker is let go on the sound thread, once however often the window closes", s.drained(5_000)
+                && s.ear.files("close").size() == 1 && s.ear.heard.stream().filter(h -> h.what().equals("close")).allMatch(h -> h.thread().equals(name)));
+
+        // FRZ2: the music asked to start while the queue is full of effects.
+        SoundBench late = new SoundBench(List.of(SoundBench.track("music/a.ogg", "A")), Set.of(), 1, name + "-late");
+        try {
+            late.ear.holdNext();
+            late.play(Sound.Effect.CLICK);
+            for (int i = 0; i < 500 && !late.ear.waiting; i++) Thread.sleep(5);
+            for (int i = 0; i <= SoundBench.queueMost(); i++) {
+                late.advance(10_000);
+                late.play(Sound.Effect.CLICK);
+            }
+            late.music();
+            late.ear.letGo();
+            check("fixture: the queue was full, one press past it dropped", late.drained(5_000) && late.ear.files("effect").size() == 1 + SoundBench.queueMost());
+            check("the music asked to start while the queue is full of effects starts once the speaker is free (FRZ2)",
+                    late.ear.files("track").equals(List.of("music/a.ogg")));
+        } finally {
+            late.ear.letGo();
+            late.close();
+        }
+
+        // FRZ2: as an audible window opens, every effect is loaded, so its first click does not wait for the media natives.
+        String readyName = name + "-ready";
+        SoundBench ready = new SoundBench(List.of(), Set.of(), 1, readyName);
+        try {
+            ready.prepare();
+            List<String> all = Arrays.stream(Sound.Effect.values()).map(SoundBench::file).toList();
+            check("as the window opens, every effect is loaded on the sound thread, and none is played (FRZ2)", ready.drained(5_000)
+                    && ready.ear.files("prepare").equals(all) && ready.ear.heard.stream().allMatch(h -> h.what().equals("prepare") && h.thread().equals(readyName)));
+        } finally {
+            ready.close();
+        }
+        // REV-FRZ2: a file in the build that the speaker cannot load, its tries and its notices counted.
+        String bond = SoundBench.file(Sound.Effect.BOND);
+        SoundBench unready = new SoundBench(List.of(), Set.of(), 1, null);
+        unready.ear.failOn(bond);
+        String said = printed(() -> {
+            unready.prepare();
+            unready.play(Sound.Effect.BOND);
+            unready.advance(10_000);
+            unready.play(Sound.Effect.BOND);
+        });
+        long notices = said.lines().filter(l -> l.contains(bond)).count();
+        List<String> tried = unready.ear.refused.stream().map(h -> h.what() + " " + h.file()).toList();
+        check("...and one in the build the speaker cannot load is tried once, as the window opens, said once, and stays silent at its presses"
+                + " with no second try: " + tried + ", " + notices + " notice(s)", tried.equals(List.of("prepare " + bond)) && notices == 1
+                && unready.ear.files("effect").isEmpty() && unready.ear.files("prepare").size() == Sound.Effect.values().length - 1);
     }
 
     /* ----- 8 ----- */
@@ -724,6 +795,15 @@ public class SoundCheck {
         PrintStream was = System.out;
         System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try { work.run(); } finally { System.setOut(was); }
+    }
+
+    /** What the work prints, kept rather than shown: a notice counted (REV-FRZ2). */
+    static String printed(Work work) throws Exception {
+        PrintStream was = System.out;
+        java.io.ByteArrayOutputStream said = new java.io.ByteArrayOutputStream();
+        System.setOut(new PrintStream(said, true, java.nio.charset.StandardCharsets.UTF_8));
+        try { work.run(); } finally { System.setOut(was); }
+        return said.toString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     static <T> T quietlyGet(Get<T> work) throws Exception {
