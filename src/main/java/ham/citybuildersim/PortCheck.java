@@ -110,6 +110,10 @@ import java.util.List;
  *      tonnes over the berths'; and a large box's picture is painted within
  *      HarbourYard.PICTURE_MS.
  *
+ *   12. REPEAT BULK TERMINALS (PTW1): the first large terminal can follow
+ *      smaller berths on the whole trade. Once it stands, the next has to
+ *      pay back on the tonnes the completed stacks leave uncovered.
+ *
  * Timing harness (Timing.HARNESSES, since HB1): 10b judges a frame's boats drawn() and 11 a picture's painting through Timing, so the lines are soft under
  * -Dcbs.timing=soft and hard at the gate.
  *
@@ -264,6 +268,7 @@ public class PortCheck {
         acrossASave(port);
         theHarbourQuay();
         theYardsPicture();
+        repeatBulkTerminals(port);
 
         for (GameFiles f : FILES.values()) LongPlaytest.cleanUp(f.getDirectory().getParent());
         out.println();
@@ -2412,5 +2417,57 @@ public class PortCheck {
         }
         timed("painting the large box's picture (a full container yard, RAIL | OPEN_LOW | TRAIN) takes no more than HarbourYard.PICTURE_MS (0.5 ms)",
                 Timing.within(best, HarbourYard.PICTURE_MS) && sink != 0, String.format("%.3f ms a picture", best));
+    }
+
+    /* ============================ 12. REPEAT BULK TERMINALS ============================ */
+
+    static void repeatBulkTerminals(Game g) {
+        out.println("\n--- 12. PTW1: first and repeat Bulk Terminal orders on the coast ---");
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate berth = template(g, "Bulk Berth"), terminal = template(g, "Bulk Terminal");
+        int dryBulk = Ports.Cargo.DRY_BULK.ordinal();
+        double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
+        double berthMonth = Ports.berthMonth(berth), terminalMonth = Ports.berthMonth(terminal);
+        double share = Ports.WORTH_A_BERTH / dial;
+        double berthLine = share * berthMonth, terminalLine = share * terminalMonth;
+        int smallStanding = (int) Math.ceil(terminalLine / berthMonth);
+        quietly(() -> buildings.addStack(berth, smallStanding, true));
+        double standing = Ports.berths(buildings)[dryBulk];
+        assertTrue("PTW1 fixture: only Bulk Berths stand; the first upgrade relies on the whole trade",
+                standing == smallStanding * berthMonth && berthMonth >= berthLine && berthMonth < terminalLine
+                        && standing + berthMonth > terminalLine);
+        checkBulkOrder(g, "SL1 first upsizing orders one Bulk Terminal", standing + berthMonth, terminal, 1);
+
+        quietly(() -> buildings.addStack(terminal, 1, true));
+        standing = Ports.berths(buildings)[dryBulk];
+        double tradeAtLine = standing + terminalLine;
+        double tradeBelow = Math.nextDown(tradeAtLine);
+        int smallOrders = Ports.payingCount(tradeBelow - standing, berthMonth, dial);
+        assertTrue("PTW1 fixture: a completed Bulk Terminal stands; just below its line the smaller berth pays",
+                buildings.getQuantity(terminal.getId()) == 1 && tradeAtLine - standing == terminalLine
+                        && tradeBelow > terminalLine && tradeBelow - standing < terminalLine && smallOrders > 0);
+        checkBulkOrder(g, "PTW1 below the Bulk Berth's break-even orders nothing",
+                Math.nextDown(standing + berthLine), null, 0);
+        checkBulkOrder(g, "PTW1 just below break-even orders " + smallOrders + " x Bulk Berth", tradeBelow, berth, smallOrders);
+        checkBulkOrder(g, "PTW1 exactly at break-even orders one Bulk Terminal", tradeAtLine, terminal, 1);
+        checkBulkOrder(g, "PTW1 enough for two repeats orders two Bulk Terminals", standing + 2 * terminalMonth, terminal, 2);
+    }
+
+    static void checkBulkOrder(Game g, String label, double trade, BuildingsTemplate expected, int count) {
+        Ports.Cargo kind = Ports.Cargo.DRY_BULK;
+        BuildingManager buildings = g.getBuildingManager();
+        Ports ports = g.getPorts();
+        ports.beginMonth();
+        ports.tally(Good.IRON, trade, 0, 0);
+        double uncovered = ports.uncovered(kind, Ports.berths(buildings), Ports.berthsOnSite(buildings));
+        double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
+        BuildAdvice.Suggestion card = BuildAdvice.suggestFor(g, null, BuildAdvice.Measure.port(kind),
+                g.getCash(), g.getLandManager().getAvailableSqFt());
+        report(label + " on the advice card", card == null ? expected == null : card.template() == expected && card.count() == count,
+                card == null ? "no order" : card.count() + " x " + card.template().getName());
+        BuildingsTemplate picked = LongPlaytest.terminalFor(g, kind, uncovered, ports.carriable(kind), dial);
+        int pickedCount = picked == null ? 0 : Ports.orderCount(picked, uncovered, dial);
+        report(label + " for the test player", picked == expected && pickedCount == count,
+                picked == null ? "no order" : pickedCount + " x " + picked.getName());
     }
 }
