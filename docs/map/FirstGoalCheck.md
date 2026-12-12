@@ -1,4 +1,4 @@
-# FirstGoalCheck.java - 237 lines · 11 methods · 1 constants · harnesses
+# FirstGoalCheck.java - 257 lines · 12 methods · 1 constants · harnesses
 
 `ham/citybuildersim/FirstGoalCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,8 @@
 > 
 >   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
 >      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
->      a copy - and the regions the file counts.
+>      a copy - held for the file, so asked again it is the same list and no redraw sorts it (REV-FG1); and, as a data
+>      guard on today's file, the regions the file counts.
 > 
 >   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
 >      name and figure: "Next to pass: <region> at <people> people.", the regions passed counted, the people to go one
@@ -24,77 +25,78 @@
 >      at all gives an empty ladder and words that say so, not an exception.
 > 
 >   5. IT READS THE FILE IT IS GIVEN: a doctored copy with one region's people changed moves the goal to it; one with a
->      region's people taken out drops it from the ladder (absent, never 0).
+>      region's people taken out drops it from the ladder (absent, never 0); the held ladder follows the file given.
 
-**Uses:** [FirstGoal](FirstGoal.md) (87), [WorldMeasures](WorldMeasures.md) (17), [WorldDataCheck](WorldDataCheck.md) (1)
+**Uses:** [FirstGoal](FirstGoal.md) (93), [WorldMeasures](WorldMeasures.md) (17), [WorldDataCheck](WorldDataCheck.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 69 | · 1. the ladder |
-| 98 | · 2. between two regions |
-| 135 | · 3. moving on |
-| 166 | · 4. past the top |
-| 190 | · 5. the file it is given |
-| 212 | · the doctored copies |
+| 80 | · 1. the ladder |
+| 113 | · 2. between two regions |
+| 150 | · 3. moving on |
+| 181 | · 4. past the top |
+| 205 | · 5. the file it is given |
+| 232 | · the doctored copies |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 41 | `FirstGoalCheck.out` | `System.out` |  |
+| 42 | `FirstGoalCheck.out` | `System.out` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 40 | `static int fails` |  |
+| 41 | `static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 200 | **type** `public class FirstGoalCheck` | The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people", one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. |
-| 43 | 1 | `static void check(String label, boolean ok)` |  |
-| 45 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 50 | 15 | `public static void main(String[] args)` |  |
-| 67 | 1 | `static long floor(FirstGoal.Rung r)` | The floor of a figure: the most people a city may have and not have passed it. |
+| 39 | 219 | **type** `public class FirstGoalCheck` | The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people", one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. |
+| 44 | 1 | `static void check(String label, boolean ok)` |  |
+| 46 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 52 | 8 | `static boolean unmodifiable(List<FirstGoal.Rung> l)` | Whether a list refuses a change (the held ladder is shared by every draw). |
+| 61 | 15 | `public static void main(String[] args)` |  |
+| 78 | 1 | `static long floor(FirstGoal.Rung r)` | The floor of a figure: the most people a city may have and not have passed it. |
 
-### 1. the ladder (lines 69-97)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 71 | 26 | `static List<FirstGoal.Rung> theLadder(WorldMeasures wm)` |  |
-
-### 2. between two regions (lines 98-134)
+### 1. the ladder (lines 80-112)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 100 | 34 | `static void between(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
+| 82 | 30 | `static List<FirstGoal.Rung> theLadder(WorldMeasures wm)` |  |
 
-### 3. moving on (lines 135-165)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 137 | 28 | `static void movesOn(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
-
-### 4. past the top (lines 166-189)
+### 2. between two regions (lines 113-149)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 168 | 21 | `static void pastTheTop(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
+| 115 | 34 | `static void between(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
 
-### 5. the file it is given (lines 190-211)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 192 | 19 | `static void theFileGiven()` |  |
-
-### the doctored copies (lines 212-237)
+### 3. moving on (lines 150-180)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 215 | 11 | `static WorldMeasures doctored(Consumer<JsonObject> change)` | The real file parsed, changed by the change, and read again as a file (WorldMeasuresCheck's way). |
-| 228 | 9 | `static List<JsonObject> regions(JsonObject root)` | The file's city regions, as objects to change. |
+| 152 | 28 | `static void movesOn(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
+
+### 4. past the top (lines 181-204)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 183 | 21 | `static void pastTheTop(WorldMeasures wm, List<FirstGoal.Rung> ladder)` |  |
+
+### 5. the file it is given (lines 205-231)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 207 | 24 | `static void theFileGiven()` |  |
+
+### the doctored copies (lines 232-257)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 235 | 11 | `static WorldMeasures doctored(Consumer<JsonObject> change)` | The real file parsed, changed by the change, and read again as a file (WorldMeasuresCheck's way). |
+| 248 | 9 | `static List<JsonObject> regions(JsonObject root)` | The file's city regions, as objects to change. |
 

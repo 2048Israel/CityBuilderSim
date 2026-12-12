@@ -160,6 +160,23 @@ Brief: `docs/queue/FG1.md`. Built by Claude (Opus), headless, on 63fc0ce2f
   0.9.320; 44cd4d61f, only generated docs conflicted, regenerated):
   NeedsBarCheck, FirstGoalCheck and FirstHourCheck OK on the merge.
 
+## The review
+
+REV-FG1 (Claude, a stranger's, 10:03, on 2cd3dbd6c): SHIP, nothing P1; the
+reading, cost, Kept and the FX thread, the click and hover, FirstHour, the
+harnesses and the key-aside call judged right. Its two small findings, mended:
+
+1. `FirstGoal.ladder` built and sorted the 62 rungs at every `Frame.place`,
+   so at every redraw; the brief asked for no sorted list per redraw. It is
+   held now in one slot keyed on the `WorldMeasures` instance, rebuilt only
+   for another (`load()` keeps one instance, nothing changes it), the same
+   `Figure` objects, unmodifiable as it is shared. FirstGoalCheck 1 asserts
+   the same list asked again; 5 that a doctored copy builds its own and the
+   real file's comes back with its very Figures.
+2. FirstGoalCheck 1's "every one of its N city regions has its people"
+   checked today's file, not the law (section 5 proves a missing figure is
+   left off): labelled a data guard.
+
 ## The pictures (for the trailer)
 
 On the laptop in `Documents\Civic Ledger\trailer-pictures\FG1\`, 78 PNGs:

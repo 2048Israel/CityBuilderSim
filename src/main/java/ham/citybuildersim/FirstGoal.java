@@ -58,17 +58,28 @@ public final class FirstGoal {
 
     /**
      * The ladder: every city region of the file with a figure for MEASURE, smallest first, a tie by name (the board's own
-     * order for a tie, Rankings.rank()). A region the file gives no figure is not on it: absent, never 0.
+     * order for a tie, Rankings.rank()). A region the file gives no figure is not on it: absent, never 0. Held for the file
+     * it was built from and built again only for another (WorldMeasures.load() keeps one instance and nothing changes it),
+     * so the card's redraws sort nothing (REV-FG1); unmodifiable, as it is shared.
      */
     public static List<Rung> ladder(WorldMeasures wm) {
+        Held h = held;
+        if (h != null && h.wm() == wm) return h.ladder();
         List<Rung> out = new ArrayList<>();
         for (WorldMeasures.Place p : wm.regions()) {
             WorldMeasures.Figure f = p.figure(MEASURE);
             if (f != null && Double.isFinite(f.value()) && f.value() > 0) out.add(new Rung(p, f));
         }
         out.sort(Comparator.comparingDouble(Rung::people).thenComparing(Rung::name));
-        return out;
+        List<Rung> ladder = List.copyOf(out);
+        held = new Held(wm, ladder);
+        return ladder;
     }
+
+    /** The ladder last built and the file it was built from, one slot: a fixture's copy of the file takes it, the next draw's load() takes it back. */
+    private record Held(WorldMeasures wm, List<Rung> ladder) { }
+
+    private static volatile Held held;
 
     /** Whether a city of `people` has passed a rung: more people than its figure (the same figure ties on the board, a shared rank, so it is not passed). */
     public static boolean passed(long people, Rung r) {

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,408 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,410 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -14441,7 +14441,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1730 a month played takes every order from the fund, of any kind and of each
   - L1731 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
 
-## FirstGoalCheck.java - 24 labelled assertions
+## FirstGoalCheck.java - 26 labelled assertions
 
 > The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people",
 > one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. Pure - no window,
@@ -14451,41 +14451,43 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 >   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
 >      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
->      a copy - and the regions the file counts.
+>      a copy - held for the file, so asked again it is the same list and no redraw sorts it (REV-FG1); and, as a data
+>      guard on today's file, the regions the file counts.
 > 
 >   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
->      name and figure: "Next to pass: <region> at <people> people.", the regions passed counted, the people to go one
 > ...
 
-- **L72 1. the ladder is the file's**
-  - L76 every city region with a people figure is on it, and nothing else (
-  - L78 ...the regions the file counts: every one of its
-  - L93 ...each rung's figure the file's own object through Place.figure(\"
-  - L94 ...smallest first, a tie by name
-- **L101 2. a city between two regions names the next**
-  - L106 fixture:
-  - L109 the goal is
-  - L112 ...in a line: \"
-  - L113 ...the card's words: its name and \"
-  - L117 ...the regions passed counted:
-  - L118 ...to go: one past its figure, less the city's
-  - L119 ...the bar between empty and full, the city's people over the region's
-  - L123 ...the hover names the region, its nation, the figure's year, the city's people and what is left
-  - L127 a founded city of no one names the smallest region,
-  - L130 ...and the tour's line says it
-- **L138 3. it moves on when the city passes it**
-  - L142 at
-  - L144 ...one person past it, the next one up,
-  - L162 walked up the whole ladder, each region is named until the city passes it, never one already passed
-  - L163 ...and the count passed only rises, to
-- **L169 4. past the top nothing is wrong**
-  - L174 past
-  - L177 ...the words name the largest region and say none is left, with no null or NaN in them
-  - L181 ...and the tour's last stop takes no goal line
-  - L185 a file with no region's people: an empty ladder, no goal and no top, words that say so
-- **L193 5. it reads the file it is given**
-  - L201 a copy with
-  - L207 a copy with
+- **L83 1. the ladder is the file's**
+  - L87 every city region with a people figure is on it, and nothing else (
+  - L91 data guard, today's file: every one of its
+  - L93 the ladder is held for the file: asked again it is the very same list, unmodifiable, sorted once
+  - L108 ...each rung's figure the file's own object through Place.figure(\"
+  - L109 ...smallest first, a tie by name
+- **L116 2. a city between two regions names the next**
+  - L121 fixture:
+  - L124 the goal is
+  - L127 ...in a line: \"
+  - L128 ...the card's words: its name and \"
+  - L132 ...the regions passed counted:
+  - L133 ...to go: one past its figure, less the city's
+  - L134 ...the bar between empty and full, the city's people over the region's
+  - L138 ...the hover names the region, its nation, the figure's year, the city's people and what is left
+  - L142 a founded city of no one names the smallest region,
+  - L145 ...and the tour's line says it
+- **L153 3. it moves on when the city passes it**
+  - L157 at
+  - L159 ...one person past it, the next one up,
+  - L177 walked up the whole ladder, each region is named until the city passes it, never one already passed
+  - L178 ...and the count passed only rises, to
+- **L184 4. past the top nothing is wrong**
+  - L189 past
+  - L192 ...the words name the largest region and say none is left, with no null or NaN in them
+  - L196 ...and the tour's last stop takes no goal line
+  - L200 a file with no region's people: an empty ladder, no goal and no top, words that say so
+- **L208 5. it reads the file it is given**
+  - L216 a copy with
+  - L222 a copy with
+  - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
 ## FirstHourCheck.java - 85 labelled assertions
 

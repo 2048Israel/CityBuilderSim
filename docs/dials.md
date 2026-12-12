@@ -1779,8 +1779,8 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 29 | `FirstGoal.MEASURE` | `"people"` | The measure the goal climbs: the Rankings' people (everyone alive; each region's latest figure in the file's window). |
-| 96 | `FirstGoal.HEAD` | `"NEXT TO PASS"` | The card's head while there is a region to pass. |
-| 99 | `FirstGoal.HEAD_TOP` | `"CITY REGIONS"` | ...and past the top. |
+| 107 | `FirstGoal.HEAD` | `"NEXT TO PASS"` | The card's head while there is a region to pass. |
+| 110 | `FirstGoal.HEAD_TOP` | `"CITY REGIONS"` | ...and past the top. |
 
 ### FirstHour.java ([map](map/FirstHour.md))
 
@@ -9251,7 +9251,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 41 | `FirstGoalCheck.out` | `System.out` |  |
+| 42 | `FirstGoalCheck.out` | `System.out` |  |
 
 ### FirstHourCheck.java ([map](map/FirstHourCheck.md))
 

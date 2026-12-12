@@ -19,7 +19,8 @@ import java.util.function.Consumer;
  *
  *   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
  *      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
- *      a copy - and the regions the file counts.
+ *      a copy - held for the file, so asked again it is the same list and no redraw sorts it (REV-FG1); and, as a data
+ *      guard on today's file, the regions the file counts.
  *
  *   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
  *      name and figure: "Next to pass: <region> at <people> people.", the regions passed counted, the people to go one
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
  *      at all gives an empty ladder and words that say so, not an exception.
  *
  *   5. IT READS THE FILE IT IS GIVEN: a doctored copy with one region's people changed moves the goal to it; one with a
- *      region's people taken out drops it from the ladder (absent, never 0).
+ *      region's people taken out drops it from the ladder (absent, never 0); the held ladder follows the file given.
  */
 public class FirstGoalCheck {
 
@@ -45,6 +46,16 @@ public class FirstGoalCheck {
     static void check(String label, boolean ok, String detail) {
         if (!ok) fails++;
         out.printf("%-110s %s%s%n", label, ok ? "OK" : "FAIL", ok || detail.isEmpty() ? "" : "  " + detail);
+    }
+
+    /** Whether a list refuses a change (the held ladder is shared by every draw). */
+    static boolean unmodifiable(List<FirstGoal.Rung> l) {
+        try {
+            l.add(null);
+            return false;
+        } catch (UnsupportedOperationException e) {
+            return true;
+        }
     }
 
     public static void main(String[] args) {
@@ -75,8 +86,12 @@ public class FirstGoalCheck {
         for (WorldMeasures.Place p : wm.regions()) if (p.figure(FirstGoal.MEASURE) != null) withFigure++;
         check("every city region with a people figure is on it, and nothing else (" + ladder.size() + " of " + wm.regions().size() + ")",
                 ladder.size() == withFigure && withFigure > 0 && ladder.stream().allMatch(r -> r.place().kind() == WorldMeasures.Kind.REGION));
-        check("...the regions the file counts: every one of its " + wm.countRegions() + " city regions has its people",
+        // A guard on today's file, not FirstGoal's law (section 5 proves a region with no figure is left off): a new file
+        // dropping a region's people shows here.
+        check("data guard, today's file: every one of its " + wm.countRegions() + " city regions has its people",
                 wm.regions().size() == wm.countRegions() && ladder.size() == wm.countRegions());
+        check("the ladder is held for the file: asked again it is the very same list, unmodifiable, sorted once",
+                FirstGoal.ladder(wm) == ladder && unmodifiable(ladder));
         boolean same = true, order = true;
         String bad = "";
         for (int i = 0; i < ladder.size(); i++) {
@@ -207,6 +222,11 @@ public class FirstGoalCheck {
         check("a copy with " + first.name() + "'s people taken out: off the ladder, absent and not 0, and the next smallest is the goal",
                 FirstGoal.ladder(gone).size() == ladder.size() - 1 && FirstGoal.ladder(gone).stream().noneMatch(r -> r.place().id().equals(first.place().id()))
                         && h.next() != null && h.next().place().id().equals(ladder.get(1).place().id()), String.valueOf(h.next()));
+        List<FirstGoal.Rung> back = FirstGoal.ladder(real);
+        boolean sameRungs = back.size() == ladder.size();
+        for (int i = 0; sameRungs && i < back.size(); i++) sameRungs = back.get(i).figure() == ladder.get(i).figure();
+        check("the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures",
+                FirstGoal.ladder(small) != ladder && FirstGoal.ladder(small).stream().anyMatch(r -> r.people() == 1000) && sameRungs);
     }
 
     /* ----------------------------- the doctored copies ----------------------------- */
