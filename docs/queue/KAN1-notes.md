@@ -2785,6 +2785,54 @@ their older inputs. Their guards and source inventories must be refreshed in
 new copies after merging. Root must qualify whole-run closure before any new
 JVM. No box permission, reservation or runtime result is implied here.
 
+## Original final pick closed; Bank reload coverage recovered
+
+The original native pick on program `56ae62aa` / main `76d7e2d7` finished at
+10:59:58 UTC on 12 December: 48 run, 45 passed, three failed, 19,157 seconds.
+AllChecks' native exit 3 counts failed harnesses; KnownReds' native exit 4
+classifies the new Bank lines, and Bash exits 4. Recovery tool 57760 reports
+exit 1 separately. None of these is a green original batch verdict.
+Root independently qualified all 52 recorded controller, Bash, driver and
+native identities absent or of another generation, with no exact marked JVM,
+known wrapper or child left. All 48 captured native exits are recorded, but
+only 44 harness model generations were captured: four outcomes have aggregate
+records, with the observer's early/subsecond gaps preserved. Closure is in
+`target/KAN1-whole-pick-closure147.json`.
+
+Kept's three picture assertions reuse the complete immutable 144 evidence.
+Sankey's strict transition-pixel assertion also fails; the applied run snapshot
+names legacy UIW1 and its existing pristine-main/six-complete-operand control.
+Present repository known-red files contain no corresponding Sankey rule.
+Its actual trace and operand evidence remain in [the picture record](KAN1-picture-evidence.md);
+SCW1's existing SRP1 part is the current owner, not a new queue request.
+No threshold, assertion or pictogram pixel has been removed.
+
+FrameCheck passes 199 assertions and its normal footer, all sections 1-16:
+section 13 has 52 passes, including both above/below-foot changes and the
+real PRE/layout/POST reorder; section 16's five controls pass. KeptTiming is
+explicitly skipped under soft timing, so supplies no hard clocks verdict.
+LongPlaytest passes 153 assertions, finishes its 2,405 months, reports no
+findings and matches every audit/reload within that run. This is no new-main
+trace-equality claim. Root verified all 54 files of helper 147, index SHA256
+`fcd4b4f1ec9bd83fb87121156684d1c388cecc704604bcec183518a6544fd408`.
+
+★ Recover the incomplete Bank coverage with its exact short main, preserving
+source, compiled class, fixture, classpath and checks. The separate native
+rerun `target/KAN1-Bank-reload147-20261212-070454-244` exits 0: 47 sections,
+655 OK, no failure, normal footer, including section 12 and later save/reload,
+allowance, income, statement and money/conservation checks. Both controller
+and native PID generations are absent; its qualified closure records unchanged
+source and class bytes. The original missing-file write mechanism remains
+unresolved; this result does not rewrite the original batch's exit 4.
+The existing native launcher reads committed memory immediately before Java
+and admits below 80%; only the timing output path changes in the original main
+arguments. Inherited JVM options are cleared and dataset/serial/timeout options
+restored; unused old prism/dump options are omitted. No save or fixture changes.
+
+The regenerated indexes differed only by two trailing spaces and blank EOF
+lines; root reviewed and restored that formatting noise before merging.
+No box go, reservation, hard timing or new picture capture has occurred.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
