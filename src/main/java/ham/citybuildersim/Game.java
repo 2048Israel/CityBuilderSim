@@ -7737,8 +7737,10 @@ public class Game {
         }
         if (affordable <= 0) {
             if (atPrime) refusedOnPrice.add(decision.sector);
-            // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays.
-            boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash;
+            // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays
+            // - and under a ban, where it may not borrow, the till's (SCW1, FC2-N; Slices.passes()).
+            boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash
+                    && !economyManager.getBusinessDebtManager().isBorrowingBlocked(decision.sector);
             lastInvestment.put(slot, atPrime
                     ? String.format("Declined %s - not even one would cover its interest on its whole cost at %.2f%%,"
                             + " the rate its own risk costs%s",
@@ -8169,8 +8171,13 @@ public class Game {
         boolean passes(long n) {
             double cost = businessInvestment.getCostOf(decision.template, n);
             double borrowed = Math.max(cost - cash, 0);
-            // Under a ban the largest slice is the one its own cash pays for.
-            if (banned && borrowed > 0) return false;
+            // Under a ban the largest slice is the one its own cash pays for...
+            if (banned && borrowed > 0) {
+                // ...so the refusal's rate is the first slice the countdown asks, one its till pays for, at the rate its own
+                // risk costs it with no new debt (SCW1, FC2-N: until then firstRate stayed NaN, "at NaN%" in the refusal).
+                if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
+                return false;
+            }
             Judged at = judged(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = at.rate();
             if (at.askedDesk()) deskCalls++;

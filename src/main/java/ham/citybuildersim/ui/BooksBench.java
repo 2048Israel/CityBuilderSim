@@ -327,6 +327,15 @@ public final class BooksBench {
     /** A share's price as the ladder and the report write it. */
     public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
 
+    /** A dial's share as Policy writes it, a whole percent (SCW1, TXR1: Revenue's capital gains inclusion). */
+    public static String pct0(double share) { return PolicyScreen.pct0(share); }
+
+    /** A multiple as Policy writes it, "x1.00" (SCW1, TXR1: Revenue's port dues). */
+    public static String times(double scale) { return PolicyScreen.times(scale); }
+
+    /** What Revenue's dividend tax row says for its rate, which it has none of its own (SCW1, TXR1). */
+    public static String dividendRateWords() { return GovernmentScreen.DIVIDEND_RATE_WORDS; }
+
     /** The words under the ladder: what the share returns, yields and had bought back. */
     public static String returnsWords(double expectedReturn, double yield, double boughtBack) { return SectorScreen.returnsWords(expectedReturn, yield, boughtBack); }
 

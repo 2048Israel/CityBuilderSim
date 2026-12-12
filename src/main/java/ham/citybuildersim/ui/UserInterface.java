@@ -3434,7 +3434,7 @@ public class UserInterface extends Application {
         javafx.scene.layout.Pane name = Branding.title(GameVersion.NAME, 54);
         Label line = new Label("A city, its money, and everyone in it.");
         line.setStyle("-fx-font-size: 17px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, 30, 0));
+        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT, 0));
 
         /* =================================================================
            WHAT "CONTINUE" MEANS DEPENDS ON WHETHER THERE IS ANYTHING TO CONTINUE
@@ -3507,7 +3507,7 @@ public class UserInterface extends Application {
         // Asks first (0.7.20); see showQuitDialog.
         Kept.give(quit.onActionProperty(), e -> showQuitDialog());
 
-        VBox column = new VBox(12, name, line, resume);
+        VBox column = new VBox(MENU_GAP, name, line, resume);
         // A city in play still needs saving to a slot: Save keeps its place,
         // under Continue, and is not there when there is nothing to save.
         if (cityOpen) {
@@ -3528,7 +3528,7 @@ public class UserInterface extends Application {
                 ? "Logging is not running."
                 : "Its log: " + GameLog.file())));
         StackPane.setAlignment(version, Pos.BOTTOM_LEFT);
-        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
+        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT, MENU_LEFT));
 
         /*
          * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
@@ -3562,10 +3562,31 @@ public class UserInterface extends Application {
 
         // The column's distance from the top: the mockups' 110 on a tall
         // window, less on a short one, so the last button clears the foot.
+        // SCW1 (MFT1): the foot is the version line's top, measured, less MENU_CLEAR; a column that
+        // still reaches it (a city's, at 1536 x 864: Quit stood over the version) closes its gaps and
+        // the strapline's foot, then its buttons' spare height, each only as far as it must.
         Runnable place = () -> {
             column.applyCss();      // its sizes are the stylesheet's, before the first layout
+            version.applyCss();
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
-            double top = Math.max(24, Math.min(110, (tall - column.prefHeight(-1)) / 2.4));
+            double foot = tall - MENU_FOOT - version.prefHeight(-1) - MENU_CLEAR;
+            tightenMenu(column, line, 0, 0);
+            double h = column.prefHeight(-1);
+            double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
+            if (top + h > foot) {
+                top = MENU_TOP_LEAST;
+                double need = top + h - foot;
+                tightenMenu(column, line, 1, 0);
+                double closed = h - column.prefHeight(-1);        // what closing the gaps gives: linear in the share closed
+                if (need <= closed) {
+                    tightenMenu(column, line, need / closed, 0);
+                } else {
+                    tightenMenu(column, line, 1, 1);
+                    double faces = h - closed - column.prefHeight(-1);   // what the buttons' spare height gives besides
+                    // A button's height falls to its face faster than the share, so the share of the need asks no less than it.
+                    tightenMenu(column, line, 1, faces > 0 ? Math.min(1, (need - closed) / faces) : 1);
+                }
+            }
             StackPane.setMargin(column, new javafx.geometry.Insets(top, 0, 0, MENU_LEFT));
         };
         place.run();
@@ -3582,6 +3603,40 @@ public class UserInterface extends Application {
 
     /** How far in from the window's left the menu's column and version sit. */
     static final double MENU_LEFT = 96;
+
+    /** How far above the window's foot the menu's version line sits. */
+    static final double MENU_FOOT = 36;
+
+    /** The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). */
+    static final double MENU_CLEAR = 12;
+
+    /** The least distance from the window's top to the menu's column, on a short window. */
+    static final double MENU_TOP_LEAST = 24;
+
+    /** The gap between the menu column's rows where the window has room: the mockups' 12. */
+    static final double MENU_GAP = 12;
+
+    /** The least that gap closes to on a short window, so the column clears the version line (SCW1, MFT1). */
+    static final double MENU_GAP_LEAST = 4;
+
+    /** The room under the strapline, over Continue, where the window has room: the mockups' 30. */
+    static final double MENU_HEAD_FOOT = 30;
+
+    /** The least that room closes to on a short window (SCW1, MFT1). */
+    static final double MENU_HEAD_FOOT_LEAST = 8;
+
+    /** A menu button's least height where the window has room, the mockups' 56; on a short window it falls to its face, words and padding. */
+    static final double MENU_FACE = 56;
+
+    /**
+     * The menu's column at two shares of closed, each from 0 (the mockups') to 1 (the least): its gaps and the
+     * strapline's foot, then its buttons' height over their faces (SCW1, MFT1). Each placing starts from 0, 0.
+     */
+    static void tightenMenu(VBox column, Label line, double gaps, double faces) {
+        column.setSpacing(MENU_GAP - (MENU_GAP - MENU_GAP_LEAST) * gaps);
+        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT - (MENU_HEAD_FOOT - MENU_HEAD_FOOT_LEAST) * gaps, 0));
+        for (javafx.scene.Node n : column.getChildren()) if (n instanceof Button b) b.setMinHeight(MENU_FACE * (1 - faces));
+    }
 
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
@@ -3604,7 +3659,7 @@ public class UserInterface extends Application {
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
-        button.setMinHeight(56);
+        button.setMinHeight(MENU_FACE);
         String ground = primary ? Palette.MONEY : Palette.RAISED;
         String lit = primary ? Palette.ACCENT_LIGHT : Palette.PINNED;
         String rest = "-fx-padding: 12 20 12 20; -fx-background-radius: 10; -fx-border-radius: 10;"

@@ -55,6 +55,19 @@ public final class LaunchNoteBench {
         settle();
     }
 
+    /** The window at another size, as a player drags it, and still (SCW1, MFT1). */
+    public void size(double width, double height) throws Exception {
+        act(() -> { stage.setWidth(width); stage.setHeight(height); });
+    }
+
+    /** The gap between the main menu column's rows, as it is placed now (the column is Quit's parent), or NaN with no Quit (SCW1, MFT1). */
+    public double menuGap() throws Exception {
+        return read(() -> find("Quit") != null && find("Quit").getParent() instanceof javafx.scene.layout.VBox v ? v.getSpacing() : Double.NaN);
+    }
+
+    /** The mockups' gap, from which a short window closes it (UserInterface.MENU_GAP). */
+    public static double menuGapWide() { return UserInterface.MENU_GAP; }
+
     /** Why JavaFX cannot start here, or null when it is up. */
     public static String startJavaFx() {
         return FollowBench.startJavaFx();

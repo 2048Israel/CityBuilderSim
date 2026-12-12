@@ -819,8 +819,25 @@ public class BooksPanelCheck {
         Map<String, Double> rates = Map.of("Business tax", p.getProfitTaxRate(), "Sales tax", p.getSalesTaxRate(), "Wage tax", p.getWageTaxRate(),
                 "Property tax", p.getPropertyTaxRate(), "Pension contributions", p.getContributionRate(), "EI premiums", p.getEiPremiumRate(),
                 "Health premiums", p.getHealthPremiumRate());
+        // ...and the four levies that are not a share, as Policy states each dial (SCW1, TXR1: until then their cells were empty).
+        Map<String, String> levies = Map.of("Fuel duty", p.chargedFuelDuty() <= 0 ? "none" : BooksBench.unitPrice(p.chargedFuelDuty()) + "/L",
+                "Port dues", p.getPortDues() <= 0 ? "none" : BooksBench.times(p.getPortDues()),
+                "Capital gains tax", BooksBench.pct0(p.getCapitalGainsInclusion()) + " incl.",
+                "Dividend tax", BooksBench.dividendRateWords());
         List<String> drawn = new ArrayList<>();
         for (String row : b.all("gov.row.")) drawn.add(row.substring("gov.row.".length(), row.indexOf(" | ")));
+        String leviesWrong = "";
+        int leviesDrawn = 0;
+        for (Map.Entry<String, String> levy : levies.entrySet()) {
+            if (!drawn.contains(levy.getKey())) continue;
+            leviesDrawn++;
+            List<String> cells = List.of(String.valueOf(b.at("gov.row." + levy.getKey())).split(" \\| "));
+            if (!cells.contains(levy.getValue())) leviesWrong += " " + levy.getKey() + " should say " + levy.getValue() + ": " + cells;
+        }
+        check("fixture: the fuel duty, the port dues, the capital gains tax and the dividend tax each took something this month, a row each",
+                leviesDrawn == levies.size(), drawn.toString());
+        check("each of the four levies that are not a share says its dial as Policy states it: a litre's duty, the dues' multiple,"
+                + " the share of a gain included, and the dividend tax that it has no rate of its own", leviesWrong.isEmpty(), leviesWrong);
         String wrong = "", mixed = "";
         int rated = 0, apart = 0;
         boolean sawRest = false;

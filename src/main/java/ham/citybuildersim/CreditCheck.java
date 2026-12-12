@@ -1226,11 +1226,38 @@ public class CreditCheck {
          * $74k of interim loans against $35k owned, a leverage of 2.1 and a rate of 29.6%, the curve's end. A shop's
          * profit ($0.15k a month on $13.7k) does not carry its interest on its whole cost at that, and the advisor, which
          * judges the whole cost whoever pays (Game.Slices.passes()), declined the order it was judged on ("not even one
-         * would cover its interest ... at NaN%": the ban returns before the rate is read, so firstRate stays NaN in the
-         * words) - a retailer that could not carry a shop at its own risk, not a ban on a till that covers one. So the till
+         * would cover its interest ... at NaN%": the ban returned before the rate was read, so firstRate stayed NaN in the
+         * words, until SCW1 below) - a retailer that could not carry a shop at its own risk, not a ban on a till that covers one. So the till
          * stands for the quarter first, the planner held: its cash is owned, the readings go to a leverage of 0.9 and
          * the rate to 7.3%, and what the ban is judged on is the ban.
          */
+        /*
+         * WHAT THE REFUSAL SAID THERE (SCW1, FC2-N). Before the till stands, at the held-broke readings, an order of
+         * three shops on a till of two: the whole order would borrow, the ban turns it away, and the till's two are judged
+         * at the rate its own risk costs it. The refusal a player reads names that rate as a figure - "at NaN%" until
+         * SCW1, the ban returning before the rate was read. Asked by reflection as CreditCrunchCheck asks consider(); a
+         * refusal books nothing but the advisor's words and the month's refused-on-price set, cleared at the month's start.
+         */
+        {
+            java.lang.reflect.Method considerOne = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class);
+            considerOne.setAccessible(true);
+            java.lang.reflect.Method investorOf = Game.class.getDeclaredMethod("sectorInvestor", String.class);
+            investorOf.setAccessible(true);
+            econ.setSectorCash(sector, 2 * shopCost);
+            long standingThen = banned.getBuildingManager().getQuantity(shop.getId()) + banned.getBuildingManager().getUnderConstructionById()[shop.getId()];
+            considerOne.invoke(banned, new BusinessInvestment.Decision(sector, shop, 3, "CreditCheck's banned order of three shops", true),
+                    investorOf.invoke(banned, sector));
+            String refusal = banned.getLastInvestment(sector);
+            String tillRate = String.format("%.2f%%", ledger.projectRate(sector, 0) * 100);
+            System.out.println("   at the held-broke readings, three shops on a till of two: " + refusal);
+            assertTrue("fixture: the banned retailer at its held-broke readings declines three shops on a till of two, though one"
+                            + " would carry its interest at prime (the refusal that names a rate), and builds none",
+                    refusal.contains("not even one would cover its interest") && refusal.contains("%,")
+                            && banned.getBuildingManager().getQuantity(shop.getId()) + banned.getBuildingManager().getUnderConstructionById()[shop.getId()] == standingThen);
+            assertTrue("the refusal names the rate as a figure, never NaN", !refusal.contains("NaN"));
+            assertTrue("...the rate its own risk costs it on its till, with no new debt (" + tillRate + "), not the debt it may not take on",
+                    refusal.contains("at " + tillRate + ",") && !refusal.contains("at the debt it would take on"));
+        }
         banned.getBusinessInvestment().holdSector(sector);
         for (int mm = 0; mm <= BusinessDebtManager.STATEMENT_MONTHS; mm++) {
             econ.setSectorCash(sector, 2 * shopCost);
