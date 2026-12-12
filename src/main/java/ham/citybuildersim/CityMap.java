@@ -1602,6 +1602,18 @@ public final class CityMap {
             if (n > 0) i += out ? -1 : 1;
         }
         if (each > 0) notePassed(kind, each, first != -2 ? first : i);
+        // Small homes round up to a plot in the normal deal. Use the spare owned ground before putting them all on one band's carry.
+        if (n > 0 && types[t].cls() == BuildingVisual.HOME && each == 1 && types[t].plots() < each) {
+            for (int at = 0; at < districts.size() && n > 0; at++) {
+                District d = districts.get(at);
+                long room = (long) Math.floor(d.owned - Math.max(d.usedCells, d.used()) - Math.max(0, roadLacking(d)));
+                long k = Math.min(n, Math.max(0, room));
+                if (k == 0) continue;
+                add(d, at, t, k);
+                n -= k;
+                touched++;
+            }
+        }
         if (n > 0) {
             District most = roomiest();
             add(most, most.index, t, n);

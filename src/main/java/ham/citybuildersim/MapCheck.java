@@ -1868,8 +1868,26 @@ public class MapCheck {
         out.printf("      ...three months of works and flats more, %,d packed (%,d before): %,d of the boxes that stood moved%n", later.size(), then.size(), shifted);
         check("...adding both works and flats keeps every box that stood and adds new boxes", then.size() > 0 && shifted == 0 && later.size() > then.size());
         rimArrivalOrder(r.types, r.works);
+        rimHomesFit(r.types);
         laidByHand(r.types);
         pastByHand(r.types);
+    }
+
+    /** The whole-plot reserve fills before the small houses have used the land in this square city. */
+    static void rimHomesFit(BuildingVisual.Type[] types) {
+        int house = idNamed("House"), side = 2, ground = 1000;
+        long seed = Founding.DEFAULT_WORLD_SEED;
+        long[] place = dryPlace(World.of(seed));
+        long[] model = new long[types.length];
+        CityMap m = CityMap.square(seed, place[0], place[1], types, side, ground, model);
+        long regularRoom = m.districts().stream().mapToLong(d -> d.room()).sum();
+        long extra = Math.round(regularRoom * (1 - types[house].plots()));
+        model[house] = regularRoom + extra;
+        check("fixture: houses have fractional catalog land and need the spare capacity after the district reserve fills",
+                extra > 0 && m.reconcile(model, 1));
+        long counted = m.districts().stream().mapToLong(d -> d.counts[house]).sum();
+        check("small homes can take unused land in other districts without exceeding any district's plots",
+                counted == model[house] && m.districts().stream().allMatch(d -> d.usedCells() <= d.owned));
     }
 
     /** One vacant tile where the first house and a later, larger works compete for the first plot. */

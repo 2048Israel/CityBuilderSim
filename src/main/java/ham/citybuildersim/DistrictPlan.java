@@ -3730,6 +3730,14 @@ public final class DistrictPlan {
                 if (best < 0 && whole && closeSpine(out, c)) best = tryPlace(c, w, h, false);
                 if (best >= 0) cellAt = c;
             }
+            // A small house can use spare frontage in an estate once the homes cells are full.
+            if (best < 0 && g == 0 && w == 1 && h == 1 && in.types[bandType[g][i]].plots() < 1 && !moveOffField) {
+                for (int c = 0; c < CELLS && best < 0; c++) {
+                    if (out.cellKind[c] != ESTATE || nearMine(c)) continue;
+                    best = tryPlace(c, w, h, false);
+                    if (best >= 0) cellAt = c;
+                }
+            }
             // FIELDS (spec 2.6): a resource's sites are built on last - by a building nothing else holds, at its turn; in
             // the band's own cells first, then those it shares. Not by one a mine moved (moveOff(), A MINE'S GROUND LEFT ONCE).
             int nMine = bNMine, nShared = bNShared;

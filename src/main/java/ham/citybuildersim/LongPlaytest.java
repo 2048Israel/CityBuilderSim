@@ -6061,6 +6061,8 @@ public class LongPlaytest {
     static final List<String> layoutBandsAt = new ArrayList<>();
     /** How many months apart the report reads the ring through the run, not only at its end (NRG1). */
     static final int LAYOUT_RING_EVERY = 500;
+    /** RIM1 measures housing capacity at the last month of the seed-zero nightly city. */
+    static final int LAYOUT_PACKED_WATCH_MONTH = 4000;
     /** The homes' band's outer edge for the ring: the distance from the founding site that nine boxes of the band in ten stand within (NRG1). */
     static final double LAYOUT_RING_HOMES_EDGE = 0.9;
     /** Industry is a ring outside the city when more than this share of its boxes stands beyond the homes' edge: a third, above every real metro's share found, Osaka's at most 23.6% (NRG1). */
@@ -6193,6 +6195,18 @@ public class LongPlaytest {
         if (layoutPackedDrawn != spread.packedDrawn) {
             flag(month, "the map's ring and packing counted different numbers of boxes",
                     spread.packedDrawn + " read, " + layoutPackedDrawn + " packed", Math.abs(layoutPackedDrawn - spread.packedDrawn));
+        }
+        if (month == LAYOUT_PACKED_WATCH_MONTH && Integer.getInteger("playtest.seed", 0) == 0) {
+            BuildingsTemplate house = g.getBuildingManager().getTemplateByName("House");
+            BuildingVisual.Type t = m.types()[house.getId()];
+            double allowance = Math.max(0, 1 - t.plots() / BuildingVisual.cells(t));
+            long drawn = (long) (layoutRing[1] + layoutRing[3] + layoutRing[5]);
+            long limit = (long) Math.ceil(drawn * allowance);
+            if (drawn == 0 || layoutPackedDrawn > limit) {
+                flag(month, "the map packs more than the difference between the house lot and its drawn plots",
+                        String.format("%,d packed of %,d drawn, at most %,d (%.2f%%)", layoutPackedDrawn, drawn, limit, 100 * allowance),
+                        Math.max(1, layoutPackedDrawn - limit));
+            }
         }
         double[] homes = layoutSpread[0], industry = layoutSpread[1];
         if (homes.length > 0 && industry.length > 0) {
