@@ -345,3 +345,27 @@ and the provisional ship file are as reviewed.
 ## For the manual
 
 Internal suite maintenance.
+
+## Services fixture mend (12-12)
+
+★ The orchestrator approved causing the movement after the WRS1 trace.
+Each form still advances the original city four real months. At the first
+two redraws, `Crime.advanceMonth` gives the same population and police
+coverage zero staffed cells, then enough cells for the prisoners and
+the new admissions. Both kept and fresh draws read this native model
+result. The fixture restores the original crime state before the next
+real month. The last two comparisons read the played city's figures.
+
+The movement line and all 16 figure, dot and node checks remain. A new
+assertion requires the model's unheld verdict and the kept Safety words
+to change together. WRS1's box path failed the original line with zero
+moves as recorded above. With the fixture, the full laptop KeptCheck
+reported three moves in both forms, 16 of 16 matching labels and dots,
+and zero fresh-page differences. The Safety line read "2 unheld" to
+"in hand", with unheld verdicts 1 to 0, in both forms. Exit 3 covered
+only the existing Sankey picture and Lending scroll lines. The 4,508.3 s
+laptop log is `target/SCT1x-kept-mend-laptop.log`.
+
+The named check started on the box and yielded to WD1's ensemble, then
+finished on the laptop. The merged tree passed `--fast` with zero firm
+Stale findings. The box confirmation is pending a free slot.
