@@ -208,6 +208,12 @@ SCW1 are among the 12).
   now: the mills roll at most ROD_FEED_SHARE (1.0) of the cathode the city's own
   refineries make and its Wire & Cable Works take as rod (today 0.29 of it;
   main's 363, 16 times).
+  Its red is arithmetic, not a run (REV-SCT1, P3): main's 363 mills beside 2
+  refineries and 81 wire works read 16.0 times the bound, FC2's box path about
+  1.7 times. The mutation run (WorldChain's rod row deleted, rod priced apart
+  from its cathode) lost its box connection behind CAP1's gate, twice; the
+  probe CuProbe (not kept) read the line's figures from the real templates:
+  0.290 on today's works line, 16.012 on main's.
 
 ### 1. Arrival's toast timers, on the box and the laptop
 
