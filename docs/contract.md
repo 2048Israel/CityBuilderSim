@@ -51,7 +51,10 @@ own words, and it is the requirement.
   and the suite exploding in size"): 60 summed minutes on the box for every
   harness together, `docs/notes/cost.tsv`'s `summed_s` at 3,600 (9,239 that
   day; SCT1 brings it there). A new harness or a longer fixture replaces at
-  least its own seconds, checked at the gate.
+  least its own seconds; the builder says in the ship file what it replaced,
+  and no batch is sent back for it (Jerus, 23:31, on hard limits at the gate:
+  "that would cause build times to go through the roof"). No harness moves to
+  the nightly to meet it (23:37: "basically, every night red always").
 - **One in, one out** (2026-10-27: "the beaurcracy has grown way too much"; the
   rules a session read went from 309 to 724 lines in four days): a batch that
   changes the process (the scripts, the checks' machinery, the rules a session
@@ -203,7 +206,9 @@ own words, and it is the requirement.
   foreground subagent (`slice` or `Explore`, one at a time, below), or a
   sub-session through MemWatch, `cbs-bus start <ID>-<what> --as <ID> --cwd
   <its own worktree> --file <brief>`, started by the batch and reporting to it
-  by bus (DX-RES3 for RES3, 2026-11-23); a Codex builder uses the sub-session.
+  by bus (DX-RES3 for RES3, 2026-11-23). A Codex builder uses its own native
+  subagents, and a separate session only for work with its own branch
+  (MemWatch SPEC 21, Jerus 2026-12-11).
   Before starting one, read MemWatch's committed %; nesting stops three
   levels below a session. The builder keeps the decisions, the diff review,
   the records and the commit, and reads the helper's report, not what the
@@ -307,7 +312,9 @@ own words, and it is the requirement.
    timeout 7200000, never `nohup ... &` (SR1c: the gate cancels itself when the
    shell that started it returns), then repeat
    `sh tools/wait.sh --line target/ID-dry.txt 'gate +exit [0-9]|^exit [0-9]' --for 9`
-   in the foreground (timeout 600000) until it ends, pushing nothing meanwhile.
+   in the foreground (timeout 600000) until it ends, pushing nothing meanwhile;
+   a Codex builder uses `--for 29` (SPEC 21, 2026-12-11: a Codex wait returns
+   within 30 minutes, and mail sent to it mid-wait is heard when the wait ends).
    Exit 0 is green; otherwise read its `ship.log` and `unnamed.txt`. Put
    `<!-- gate-run: RUN_DIRECTORY -->` on the ship file's **first line** (lower,
    it falls inside `## known-reds` and the gate stops on a malformed row;

@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.318 — FRZ1, the old monthly report leaves the console — 2026-12-11, ready, see docs/queue/FRZ1-notes.md
+Jerus froze 0.9.317 twice from NetBeans on a console nobody read, and asked
+of the monthly CITY FINANCIAL REPORT "why is that even therer?". The old text
+report from before JavaFX now prints only with Settings' "Monthly reports" on
+(off by default; it printed every month regardless): Game.printStartOfMonth
+and printEndOfTurn return unless it is, and the materials and
+finished-construction lines (BuildingManager, BuildingsStacks) are gone. No
+model figure changes, no saved field. PlaytestFixCheck reads the report with
+the switch on and proves a month prints none of it with it off. Narrowed and
+shipped on Jerus's word (12-11 23:01) without the whole suite; the console
+half of the log on its own thread and the menu click moved to FRZ2.
+
 ### SND1-F — NewGameCheck names ui/Sound's window-kept fields — 2026-12-11, ready, see docs/queue/SND1-F-notes.md
 NewGameCheck names ui/Sound's window-kept fields (SND1's one red, passed on Jerus's word in 0.9.317). The check is green again. Its three lines in docs/notes/gate.txt stay until the next full gate, FRZ1's, rewrites that record with NewGameCheck green; only ship.sh writes the gate's record.
 
