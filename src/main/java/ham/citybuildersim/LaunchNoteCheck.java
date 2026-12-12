@@ -458,11 +458,14 @@ public class LaunchNoteCheck {
         List<String> quitOver = b.over("Quit");
         check("at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it",
                 quitOver.isEmpty(), quitOver.toString());
-        b.size(1366, 700);
-        quitOver = b.over("Quit");
-        check("...and on a 1366 x 768 laptop's window (700 high) the column closes its gaps under the mockups' "
-                        + LaunchNoteBench.menuGapWide() + " (" + b.menuGap() + ") and Quit still clears the version line",
-                quitOver.isEmpty() && b.menuGap() < LaunchNoteBench.menuGapWide(), quitOver + ", gap " + b.menuGap());
+        for (double[] small : new double[][] {{1366, 768}, {1366, 690}}) {
+            b.size(small[0], small[1]);
+            quitOver = b.over("Quit");
+            check(String.format("...and at %.0f x %.0f (%s) the column closes its gaps under the mockups' %.0f (%.1f) and Quit still clears the version line",
+                            small[0], small[1], small[1] < 700 ? "a 1366 x 768 screen's window, maximized under its title and taskbar" : "a 1366 x 768 screen",
+                            LaunchNoteBench.menuGapWide(), b.menuGap()),
+                    quitOver.isEmpty() && b.menuGap() < LaunchNoteBench.menuGapWide(), quitOver + ", gap " + b.menuGap());
+        }
         b.size(WINDOWS[1][0], WINDOWS[1][1]);
         check("...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear",
                 b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty(), b.menuGap() + " " + b.over("Quit"));

@@ -3564,12 +3564,13 @@ public class UserInterface extends Application {
         // window, less on a short one, so the last button clears the foot.
         // SCW1 (MFT1): the foot is the version line's top, measured, less MENU_CLEAR; a column that
         // still reaches it (a city's, at 1536 x 864: Quit stood over the version) closes its gaps and
-        // the strapline's foot, then its buttons' spare height, each only as far as it must.
+        // the strapline's foot, then its buttons' spare height, then the version line comes down toward
+        // the window's foot (MENU_FOOT to MENU_FOOT_LEAST), each only as far as it must.
         Runnable place = () -> {
             column.applyCss();      // its sizes are the stylesheet's, before the first layout
             version.applyCss();
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
-            double foot = tall - MENU_FOOT - version.prefHeight(-1) - MENU_CLEAR;
+            double foot = tall - MENU_FOOT - version.prefHeight(-1) - MENU_CLEAR, lowered = 0;
             tightenMenu(column, line, 0, 0);
             double h = column.prefHeight(-1);
             double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
@@ -3585,8 +3586,10 @@ public class UserInterface extends Application {
                     double faces = h - closed - column.prefHeight(-1);   // what the buttons' spare height gives besides
                     // A button's height falls to its face faster than the share, so the share of the need asks no less than it.
                     tightenMenu(column, line, 1, faces > 0 ? Math.min(1, (need - closed) / faces) : 1);
+                    lowered = Math.max(0, Math.min(MENU_FOOT - MENU_FOOT_LEAST, need - closed - faces));
                 }
             }
+            StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT - lowered, MENU_LEFT));
             StackPane.setMargin(column, new javafx.geometry.Insets(top, 0, 0, MENU_LEFT));
         };
         place.run();
@@ -3606,6 +3609,9 @@ public class UserInterface extends Application {
 
     /** How far above the window's foot the menu's version line sits. */
     static final double MENU_FOOT = 36;
+
+    /** The least it comes down to, on a window too short for the column closed (SCW1, MFT1). */
+    static final double MENU_FOOT_LEAST = 8;
 
     /** The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). */
     static final double MENU_CLEAR = 12;

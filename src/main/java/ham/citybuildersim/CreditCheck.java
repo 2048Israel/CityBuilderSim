@@ -1232,31 +1232,23 @@ public class CreditCheck {
          * the rate to 7.3%, and what the ban is judged on is the ban.
          */
         /*
-         * WHAT THE REFUSAL SAID THERE (SCW1, FC2-N). Before the till stands, at the held-broke readings, an order of
-         * three shops on a till of two: the whole order would borrow, the ban turns it away, and the till's two are judged
-         * at the rate its own risk costs it. The refusal a player reads names that rate as a figure - "at NaN%" until
-         * SCW1, the ban returning before the rate was read. Asked by reflection as CreditCrunchCheck asks consider(); a
-         * refusal books nothing but the advisor's words and the month's refused-on-price set, cleared at the month's start.
+         * WHAT A BANNED REFUSAL NAMES (SCW1, FC2-N). At the held-broke readings, before the till stands: an order of three
+         * shops on a till of two, the whole order borrowing. The rate a refusal prints (Game.Afford.firstRate(), consider()'s
+         * "not even one would cover its interest on its whole cost at X%") was NaN under a ban - "at NaN%", the ban returning
+         * before the rate was read. It is the first slice asked, one the till pays for: the rate its own risk costs it with no
+         * new debt. Asked through sliceFor(), which books nothing, at no profit a shop so no slice carries.
          */
         {
-            java.lang.reflect.Method considerOne = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class);
-            considerOne.setAccessible(true);
-            java.lang.reflect.Method investorOf = Game.class.getDeclaredMethod("sectorInvestor", String.class);
-            investorOf.setAccessible(true);
-            econ.setSectorCash(sector, 2 * shopCost);
-            long standingThen = banned.getBuildingManager().getQuantity(shop.getId()) + banned.getBuildingManager().getUnderConstructionById()[shop.getId()];
-            considerOne.invoke(banned, new BusinessInvestment.Decision(sector, shop, 3, "CreditCheck's banned order of three shops", true),
-                    investorOf.invoke(banned, sector));
-            String refusal = banned.getLastInvestment(sector);
-            String tillRate = String.format("%.2f%%", ledger.projectRate(sector, 0) * 100);
-            System.out.println("   at the held-broke readings, three shops on a till of two: " + refusal);
-            assertTrue("fixture: the banned retailer at its held-broke readings declines three shops on a till of two, though one"
-                            + " would carry its interest at prime (the refusal that names a rate), and builds none",
-                    refusal.contains("not even one would cover its interest") && refusal.contains("%,")
-                            && banned.getBuildingManager().getQuantity(shop.getId()) + banned.getBuildingManager().getUnderConstructionById()[shop.getId()] == standingThen);
-            assertTrue("the refusal names the rate as a figure, never NaN", !refusal.contains("NaN"));
-            assertTrue("...the rate its own risk costs it on its till, with no new debt (" + tillRate + "), not the debt it may not take on",
-                    refusal.contains("at " + tillRate + ",") && !refusal.contains("at the debt it would take on"));
+            BusinessInvestment.Decision three = new BusinessInvestment.Decision(sector, shop, 3, "CreditCheck's banned order of three shops", true);
+            Game.Afford found = banned.sliceFor(three, 2 * shopCost, 0);
+            double tillRate = ledger.projectRate(sector, 0);
+            System.out.printf("   at the held-broke readings, three shops on a till of two at no profit: %d carried, the refusal's rate %.4f%% (the till's %.4f%%)%n",
+                    found.quantity(), found.firstRate() * 100, tillRate * 100);
+            assertTrue("fixture: the ban is live, three shops cost more than a till of two, and at no profit none carries",
+                    ledger.isBorrowingBlocked(sector) && banned.getBusinessInvestment().getCostOf(shop, 3) > 2 * shopCost && found.quantity() == 0);
+            assertTrue("the refusal's rate under a ban is a figure, never NaN", !Double.isNaN(found.firstRate()));
+            assertTrue("...the rate its own risk costs it on its till, with no new debt: the first slice asked, one the till pays for",
+                    found.firstRate() == tillRate);
         }
         banned.getBusinessInvestment().holdSector(sector);
         for (int mm = 0; mm <= BusinessDebtManager.STATEMENT_MONTHS; mm++) {

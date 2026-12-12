@@ -146,6 +146,9 @@ public class SectorPictureCheck {
     static int section = 0;
     static String cityNow = "";
 
+    /** The freight fixture, built in section 4; section 9, the last, retires Freight's own buildings in it (SCW1, FRP1). */
+    static City freightCity;
+
     /** Whether the run is --young: only the young town is played, so a row only the big city could show is named and not failed. */
     static boolean youngOnly = false;
 
@@ -211,6 +214,7 @@ public class SectorPictureCheck {
         moneyFootsToTheBooks(cities);
         afterALoad(cities);
         thePane(cities);
+        noBuildingOfItsOwn();
         endSection();
 
         out.println("\n--- the counts, section by section and city by city ---");
@@ -955,6 +959,7 @@ public class SectorPictureCheck {
         /* ----- Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name ----- */
         Map<String, List<String>> pairs = new LinkedHashMap<>();
         City freight = freightFixture();
+        freightCity = freight;   // section 9 retires its own buildings, last (SCW1, FRP1)
         List<City> pairingCities = new ArrayList<>(cities);
         pairingCities.add(freight);
         for (City c : pairingCities) {
@@ -1034,6 +1039,46 @@ public class SectorPictureCheck {
             if (youngOnly && at == null) note("the rows pair: " + bill[0] + " and \"" + bill[1] + "\" (the big city decides)", detail);
             else report("the rows pair in a drawn view of a city: " + bill[0] + " and \"" + bill[1] + "\"", at != null, detail);
         }
+    }
+
+    /* ============================ 9. a sector that works with no building of its own ============================ */
+
+    /**
+     * SCW1 (FRP1): a sector with crews and takings but no building of its own has no works to draw (SectorPicture.blocks()
+     * draws works standing or on site), and its card says so with the model's figures - it read "has nothing standing"
+     * while the shippers' pictures showed it billing (LP1's big city: Freight crewing the berths, 98 workers, $36.08M a
+     * month, no building in 2,411 months). The fixture causes it: the freight fixture's own Freight buildings retired, its
+     * planner held, the city's two Bulk Terminals and ore across them kept, one month run. Run last: it changes the fixture.
+     */
+    static void noBuildingOfItsOwn() {
+        section(9, "a sector that works with no building of its own says so on its card, with the model's figures");
+        City c = freightCity;
+        cityNow = c.name();
+        Game g = c.game();
+        BuildingManager bm = g.getBuildingManager();
+        Sector freight = g.getSectors().freight();
+        long[] retired = { 0 };
+        quietly(() -> {
+            for (BuildingsTemplate t : bm.getTemplatesBySector(Sectors.FREIGHT)) retired[0] += bm.retire(t, bm.getQuantity(t.getId()));
+            g.getBusinessInvestment().holdSector(Sectors.FREIGHT);
+            BuildingsTemplate terminal = bm.getTemplateByName("Bulk Terminal");
+            g.getSectors().byKey(Sectors.MINING).output(Good.IRON).exported = 2 * terminal.berthTonnesAYear() / 12 / Good.IRON.tonnesPerUnit();
+            MaterialsCheck.handWorkers(g);
+            SubstationCheck.peakWires(g);
+            g.simulateMonths(1);
+            g.getBusinessInvestment().releaseSector(Sectors.FREIGHT);
+        });
+        View v = SectorView.of(g, freight);
+        double workers = freight.getWorkers(), took = freight.statement().revenue;
+        String says = SectorPicture.emptyWords(v);
+        out.printf("   %d of Freight's own buildings retired; a month on: standing %d, on site %d, %.1f workers, took in %s; the card says \"%s\"%n",
+                retired[0], v.standing(), v.onSite(), workers, IndustryView.money(took), says);
+        report("fixture: Freight has no building of its own standing or on site, and still works the berths: workers and takings this month",
+                retired[0] > 0 && v.standing() == 0 && v.onSite() == 0 && workers >= .5 && took > 0, retired[0] + " retired, " + workers + " workers, " + took);
+        report("...so it has no works to draw: no picture", !v.drawn() && SectorPicture.picture(g, v, 1200, 600).empty(), "drawn " + v.drawn());
+        report("...and its card says it works with no building of its own, with its workers and the month's takings, not that nothing stands",
+                says.contains("no building of its own") && says.contains(String.format("%,.0f", workers)) && says.contains(IndustryView.money(took))
+                        && !says.endsWith("has nothing standing."), says);
     }
 
     /* ============================ 6. the money form foots to the books ============================ */

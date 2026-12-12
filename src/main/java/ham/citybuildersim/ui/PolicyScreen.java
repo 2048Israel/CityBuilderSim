@@ -6487,13 +6487,13 @@ final class PolicyScreen {
 
     /**
      * Baskets got per basket needed, as a row says it: "got 0.58 of a basket", "got every basket", "got no basket" for
-     * nothing, and a share too small for two places in words. SCW1 (BSK1): the zero was cut and nothing printed as
+     * nothing, and a share too small for two places in words ("got almost no basket"). SCW1 (BSK1): the zero was cut and nothing printed as
      * "got .00 of a basket", the orphans' alarm "fed .00 of a basket".
      */
     static String basketShare(double share) {
         if (share >= .995) return "got every basket";
         if (!(share > 0)) return "got no basket";
-        if (share < .005) return "got under 0.01 of a basket";
+        if (share < .005) return "got almost no basket";
         return "got " + String.format("%.2f", share) + " of a basket";
     }
 

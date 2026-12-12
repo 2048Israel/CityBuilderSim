@@ -333,6 +333,9 @@ public final class BooksBench {
     /** A multiple as Policy writes it, "x1.00" (SCW1, TXR1: Revenue's port dues). */
     public static String times(double scale) { return PolicyScreen.times(scale); }
 
+    /** What Revenue's rate cell says for a tax line, as its row prints it (GovernmentScreen.rateOf(); SCW1, TXR1). */
+    public String revenueRate(String line) throws Exception { return FollowBench.fx(() -> ui.governmentScreen.rateOf(line)); }
+
     /** What Revenue's dividend tax row says for its rate, which it has none of its own (SCW1, TXR1). */
     public static String dividendRateWords() { return GovernmentScreen.DIVIDEND_RATE_WORDS; }
 
