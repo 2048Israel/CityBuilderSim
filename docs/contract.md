@@ -85,13 +85,17 @@ own words, and it is the requirement.
 - **The month is a sequence, not a set.** `Game.nextMonth()` and
   `SimulationEngine.simulateMonth()` hold it; `docs/month-order.md` lists it.
   A line that lands in one phase and not the other is the classic bug here.
-- **Old saves need not load until the game is published** (2026-10-10; being on
-  itch.io is not that yet, 2026-10-27: "Not yet"; he says when). Write no
-  conversion code. A change that would make an old save load *wrongly* (not
-  merely incompletely: Gson leaves a missing key alone) bumps `SAVE_FORMAT`
-  and raises `GameVersion.OLDEST_LOADABLE_FORMAT` to it in the same batch, said
-  in its notes; the loader then refuses the save and names the build that
-  still opens it.
+- **From the late-January 2027 launch build, saves carry forward** (SAVE1,
+  Jerus, 2026-12-11: "at luanch saves must no longer break"). Until then a
+  change that would read a save wrongly bumps `SAVE_FORMAT` and raises
+  `GameVersion.OLDEST_LOADABLE_FORMAT` with it. At launch pin
+  `GameVersion.LAUNCH_SAVE_FORMAT` to the last free demo's format, not the
+  launch build's; that floor never rises. Every later public format, including
+  opt-in beta formats, ships its tested n-to-n+1 converter with the bump.
+  Conversion runs oldest first, logs the steps, and keeps the original save,
+  history and map before any overwrite. Each default release keeps native
+  young and grown fixtures for its format; the compatibility check loads old
+  formats and continues the newest cities. Never replace historical fixtures.
 - **Every `println` is the log.** There is no separate logging call.
 - **Line endings: the repository stores LF** (`.gitattributes`), the `.bat`
   files CRLF. Never convert a file wholesale; `git ls-files --eol` shows no
