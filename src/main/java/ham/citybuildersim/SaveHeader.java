@@ -10,15 +10,21 @@ package ham.citybuildersim;
  * agree, and the day they stop agreeing the menu lies about what is in a slot -
  * which is the one thing a save menu must never do.
  *
- * So this parses the save itself. gson fills whichever fields it recognises and
- * ignores the rest, so these field names are deliberately IDENTICAL to the ones
- * in DataSave: the same JSON deserialises into either class, and the header can
- * never describe a different city from the file it came from.
+ * The raw save and history go through the same converter chain as a load before
+ * Gson reads these fields, which match DataSave. The original format still
+ * determines eligibility; migrated fields supply the city's displayed figures.
  *
- * The cost is reading the whole file to show one line. At roughly 15 KB a save
- * and eleven slots, that is nothing.
+ * The menu reads the file itself rather than trusting separate metadata that
+ * could outlive a failed save.
  */
 public class SaveHeader {
+
+    /** Called only after raw conversion (or with safe unsupported-format metadata); eligibility keeps the original format. */
+    static SaveHeader converted(com.google.gson.JsonObject json, int sourceFormat) {
+        SaveHeader header = new com.google.gson.Gson().fromJson(json, SaveHeader.class);
+        header.saveFormat = sourceFormat;
+        return header;
+    }
 
     /* Field names must match DataSave exactly - see above. */
     private int month;

@@ -1022,6 +1022,11 @@ public class Game {
         SaveConversions.Prepared prepared = prepareLoad(slot);
         if (prepared == null) return;
 
+        restorePrepared(slot, prepared);
+    }
+
+    /** The complete restore, shared with the isolated validation before the active city is changed. */
+    private void restorePrepared(int slot, SaveConversions.Prepared prepared) {
         /*
          * REBUILD THE WORLD FIRST, exactly as newGame() does.
          *
@@ -1150,6 +1155,10 @@ public class Game {
 
     /** Why the last load did not happen, or null. Read by the UI. */
     private String loadFailure;
+
+    /** Validation belongs to this throwaway Game, including the city its restore rebuilds. */
+    @OutlivesTheCity("the throwaway Game validates a restore without announcing it as a player's load")
+    private boolean validatingSave;
 
     public String getLoadFailure() { return loadFailure; }
     
@@ -23208,6 +23217,7 @@ public class Game {
             SaveConversions.Prepared prepared = SaveConversions.prepare(gameFiles, slot);
             loadFailure = refusal(slot, prepared.data());
             if (loadFailure != null) return null;
+            validatePrepared(prepared);
             prepared.preserveOriginals(gameFiles, slot);
             return prepared;
         } catch (SaveConversions.Refused e) {
@@ -23225,17 +23235,25 @@ public class Game {
         return null;
     }
 
+    /** Exercise every restore and derived rebuild before replacing any part of the city in play. */
+    private void validatePrepared(SaveConversions.Prepared prepared) throws IOException {
+        Currency previous = Currency.writing();
+        try {
+            GameFiles stagedFiles = GameFiles.scratch("save-restore-validation");
+            prepared.copyMapTo(stagedFiles, 10);
+            Game staged = new Game(stagedFiles);
+            staged.validatingSave = true;
+            staged.restorePrepared(10, prepared.freshCopy());
+            if (staged.getLoadFailure() != null)
+                throw new IllegalArgumentException(staged.getLoadFailure());
+        } finally {
+            Currency.use(previous);
+        }
+    }
+
     // Load game
     public void loadGame(int slot) {
-        // A cold direct load needs the same physical catalogue as the menu load (RES2).
-        // Otherwise every building is skipped, so the restored titles have no physical stock.
-        if (!initialized) {
-            loadGameSave(slot);
-            return;
-        }
-        awaitSaves();
-        SaveConversions.Prepared prepared = prepareLoad(slot);
-        if (prepared != null) loadGame(slot, prepared);
+        loadGameSave(slot);
     }
 
     /** Both public loaders consume the same completed parse; no converter runs twice during a load. */
@@ -24276,7 +24294,7 @@ public class Game {
 
             loadHistory(slot, prepared);
 
-            System.out.println("Game loaded successfully.");
+            if (!validatingSave) System.out.println("Game loaded successfully.");
 
         } catch (RuntimeException e) {
             /*
@@ -24293,6 +24311,7 @@ public class Game {
              * worse than none - the city would be part this save and part
              * whatever was loaded before it, with no way for the player to tell.
              */
+            if (validatingSave) throw e;
             GameLog.failure("Corrupt save in " + GameFiles.slotLabel(slot), e);
             loadFailure = "This save file is damaged and could not be read.";
             return;
@@ -24919,18 +24938,18 @@ public class Game {
     /** The history already parsed and converted before the world was rebuilt. */
     private void loadHistory(int slot, SaveConversions.Prepared prepared) {
         if (!prepared.historyPresent()) {
-            System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
+            if (!validatingSave) System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
             return;
         }
         if (prepared.historyProblem() != null) {
-            GameLog.failure("Could not read the history for " + GameFiles.slotLabel(slot)
+            if (!validatingSave) GameLog.failure("Could not read the history for " + GameFiles.slotLabel(slot)
                     + " - graphs will start empty", prepared.historyProblem());
             return;
         }
         historySave.restoreFrom(prepared.history());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
-        System.out.println("History loaded successfully.");
+        if (!validatingSave) System.out.println("History loaded successfully.");
     }
 
     public void loadHistory(int slot) {

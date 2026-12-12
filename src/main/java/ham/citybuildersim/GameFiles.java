@@ -300,8 +300,7 @@ public final class GameFiles {
         if (!Files.isRegularFile(file)) return null;
 
         try {
-            return new com.google.gson.Gson()
-                    .fromJson(Files.readString(file), SaveHeader.class);
+            return SaveConversions.readHeader(this, slot);
         } catch (IOException | RuntimeException e) {
             // Not a crash, and not silence either. A corrupt file in one slot
             // must not stop the other ten drawing - but it does go in the log,

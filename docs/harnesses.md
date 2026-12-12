@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**322 harness files, 40,203 labelled assertions.** AllChecks runs 322 of them.
+**322 harness files, 40,208 labelled assertions.** AllChecks runs 322 of them.
 
 ## Which harnesses read which class
 
@@ -119,7 +119,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CreditRulesPane](map/CreditRulesPane.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck, SoundCheck |
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, PanelPagesCheck, ScaleCheck |
-| [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
+| [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveCompatibilityCheck, SaveFileCheck, YearBookCheck |
 | [Danger](map/Danger.md) | MoneyPagesCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
 | [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DrawnEdgeCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
@@ -419,7 +419,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SaveConversions](map/SaveConversions.md) | SaveCompatibilityCheck |
 | [SaveCopy](map/SaveCopy.md) | SaveSlotCheck |
 | [SaveDump](map/SaveDump.md) | **none** |
-| [SaveHeader](map/SaveHeader.md) | ModernEngineeringCheck, ReloadCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck |
+| [SaveHeader](map/SaveHeader.md) | ModernEngineeringCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck |
 | [SaveWriter](map/SaveWriter.md) | LicenceFeesCheck, ModernEngineeringCheck, PublicLicenceCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveSlotCheck |
 | [SavedCities](map/SavedCities.md) | HistoryCheck, KeptCheck, RankingsCheck |
 | [SchoolAttendance](map/SchoolAttendance.md) | SchoolAttendanceCheck |
@@ -42965,7 +42965,7 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 25 labelled assertions
+## SaveCompatibilityCheck.java - 30 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
@@ -42975,28 +42975,33 @@ _(no printed sections or labelled assertions found)_
   - L56 every loadable format has its complete converter chain
   - L61 compatibility checks completed
   - L69 native source city writes through the real writer
-  - L93 a gap disables the menu and is found before any converter executes
-  - L95 a format bump without its converter is red
-  - L99 steps run oldest first on raw keys, including the history
-  - L106 a throwing converter leaves the active managers, date, cash and history alone
-  - L114 malformed transformed history is refused before rebuilding the active city
-  - L118 failed conversions preserve all source files and create no original
-  - L125 an original that cannot be preserved prevents the load and every overwrite
-  - L133 the menu admits a complete conversion chain
-  - L141 actual native load recovers a raw key today's DataSave would discard
-  - L143 conversion log names source, target and steps
-  - L146 initialized direct load uses the same prepared converter exactly once
-  - L158 queued converted overwrite
-  - L161 permanent save, history and map originals survive queued and direct repeated writes
-  - L166 the temporary test registry is restored
-  - L184 native released-format fixtures are present
-  - L190 fixture directory matches its native format
-  - L195 native
-  - L198 native
-  - L206 native map bytes match their manifest
-  - L210 prelaunch format below the current floor is refused intact
-  - L216 native
-  - L222 newest
+  - L95 a gap disables the menu and is found before any converter executes
+  - L97 a format bump without its converter is red
+  - L101 steps run oldest first on raw keys, including the history
+  - L108 the converted legacyCash header displays its real cash and original format
+  - L122 an object-to-number header conversion enables Load with exact figures
+  - L126 menu conversion preserves source bytes and creates no original
+  - L135 a throwing converter leaves the active managers, date, cash and history alone
+  - L143 malformed transformed history is refused before rebuilding the active city
+  - L169 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
+  - L174 an unrestorable save reports one clear failure without announcing a successful load
+  - L179 failed conversions preserve all source files and create no original
+  - L186 an original that cannot be preserved prevents the load and every overwrite
+  - L194 the menu admits a complete conversion chain
+  - L203 actual native load recovers a raw key today's DataSave would discard
+  - L205 conversion log names source, target and steps
+  - L208 initialized direct load uses the same prepared converter exactly once
+  - L220 queued converted overwrite
+  - L223 permanent save, history and map originals survive queued and direct repeated writes
+  - L228 the temporary test registry is restored
+  - L246 native released-format fixtures are present
+  - L252 fixture directory matches its native format
+  - L257 native
+  - L260 native
+  - L268 native map bytes match their manifest
+  - L272 prelaunch format below the current floor is refused intact
+  - L278 native
+  - L284 newest
 
 ## SaveFileCheck.java - 1076 labelled assertions
 

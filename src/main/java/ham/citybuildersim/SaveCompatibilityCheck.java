@@ -47,7 +47,7 @@ public final class SaveCompatibilityCheck {
         System.exit(checks() ? 0 : 1);
     }
 
-    /** Called by the existing save harness, so adding conversion checks adds no suite registry entry. */
+    /** Registered by AllChecks; native capture is a separate publisher operation. */
     static boolean checks() {
         fails = 0;
         System.out.println("--- SAVE1 conversion chain and native release fixtures ---");
@@ -72,6 +72,8 @@ public final class SaveCompatibilityCheck {
         Game running = new Game(files);
         quiet(() -> { running.loadGameSave(10); return null; });
         Object managers = running.getBuildingManager(), historyObject = running.getHistorySave();
+        Object world = running.getWorld(), economy = running.getEconomyManager();
+        Object people = running.getPopulationManager(), debt = running.getDebtManager();
         int month = running.getMonth();
         double cash = running.getCash();
         JsonObject legacy = object(nativeSave), history = object(nativeHistory);
@@ -101,6 +103,33 @@ public final class SaveCompatibilityCheck {
                     && prepared.history().getPopulation().equals(nativeCity.getHistorySave().getPopulation()));
         }
         order.clear();
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            SaveHeader header = files.readHeader(10);
+            check("the converted legacyCash header displays its real cash and original format", header != null
+                    && Double.compare(header.getCash(), cash) == 0 && header.getMonth() == month
+                    && header.getSaveFormat() == from && files.slotIsLoadable(10));
+        }
+        JsonObject oldHeaderType = object(nativeSave);
+        JsonObject amount = new JsonObject();
+        amount.addProperty("amount", cash);
+        oldHeaderType.add("cash", amount);
+        byte[] objectCashSave = bytes(oldHeaderType);
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) ->
+                s.add("cash", s.getAsJsonObject("cash").get("amount"))))) {
+            Files.write(files.saveFile(10), objectCashSave);
+            Files.write(files.historyFile(10), nativeHistory);
+            SaveHeader header = files.readHeader(10);
+            check("an object-to-number header conversion enables Load with exact figures", header != null
+                    && files.slotIsLoadable(10) && header.getMonth() == month
+                    && header.getPopulation() == nativeCity.getPopulationManager().getPopulation()
+                    && Double.compare(header.getCash(), cash) == 0);
+            check("menu conversion preserves source bytes and creates no original", Arrays.equals(objectCashSave, Files.readAllBytes(files.saveFile(10)))
+                    && Arrays.equals(nativeHistory, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+        } finally {
+            Files.write(files.saveFile(10), legacySave);
+            Files.write(files.historyFile(10), legacyHistory);
+        }
+        order.clear();
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> { throw new IllegalStateException("broken step"); }))) {
             quiet(() -> { running.loadGameSave(10); return null; });
             check("a throwing converter leaves the active managers, date, cash and history alone", running.getLoadFailure() != null
@@ -114,6 +143,38 @@ public final class SaveCompatibilityCheck {
             check("malformed transformed history is refused before rebuilding the active city", running.getLoadFailure() != null
                     && running.getBuildingManager() == managers && running.getHistorySave() == historyObject
                     && running.getMonth() == month && Double.compare(running.getCash(), cash) == 0);
+        }
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> {
+            restore.convert(s, h);
+            s.add("buildings", com.google.gson.JsonNull.INSTANCE);
+            s.addProperty("month", month + 7);
+            s.addProperty("cash", cash + 12345);
+        }))) {
+            for (boolean direct : List.of(false, true)) {
+                Currency previous = Currency.writing();
+                ByteArrayOutputStream failureLog = new ByteArrayOutputStream();
+                PrintStream old = System.out;
+                try {
+                    System.setOut(new PrintStream(failureLog, true, StandardCharsets.UTF_8));
+                    if (direct) running.loadGame(10); else running.loadGameSave(10);
+                } finally { System.setOut(old); }
+                String failureText = failureLog.toString(StandardCharsets.UTF_8);
+                check((direct ? "direct load" : "menu load") + " rejects unrestorable buildings before changing any active city state",
+                        running.getLoadFailure() != null && !running.getLoadFailure().isBlank()
+                        && running.getBuildingManager() == managers && running.getHistorySave() == historyObject
+                        && running.getWorld() == world && running.getEconomyManager() == economy
+                        && running.getPopulationManager() == people && running.getDebtManager() == debt
+                        && running.getMonth() == month && Double.compare(running.getCash(), cash) == 0
+                        && Currency.writing() == previous);
+                check("failed full restore validation keeps all native source bytes and creates no originals or conversion success log",
+                        Arrays.equals(legacySave, Files.readAllBytes(files.saveFile(10)))
+                        && Arrays.equals(legacyHistory, Files.readAllBytes(files.historyFile(10)))
+                        && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0
+                        && !failureText.contains("Converted "));
+                check("an unrestorable save reports one clear failure without announcing a successful load",
+                        failureText.lines().filter(line -> line.contains("Corrupt save in " + GameFiles.slotLabel(10))).count() == 1
+                        && !failureText.contains("Game loaded successfully."));
+            }
         }
         check("failed conversions preserve all source files and create no original", Arrays.equals(legacySave, Files.readAllBytes(files.saveFile(10)))
                 && Arrays.equals(legacyHistory, Files.readAllBytes(files.historyFile(10)))
@@ -131,6 +192,7 @@ public final class SaveCompatibilityCheck {
         order.clear();
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
             check("the menu admits a complete conversion chain", files.slotIsLoadable(10));
+            order.clear(); // A menu lookup converts its own header; the following actual load still runs its route once.
             ByteArrayOutputStream log = new ByteArrayOutputStream();
             PrintStream old = System.out;
             Game converted = new Game(files);
