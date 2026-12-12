@@ -155,6 +155,30 @@ DemoCapCheck all ok (86 s on the laptop), PackagingCheck all ok.
   overlap had missed it: NewGameCheck reads every field of the window, and
   pick.sh's ALL left it to the dry run.
 
+## The month's cost: two stops, and the A/B (no rise)
+
+- The fresh dry (cbs-gate-CAP1-4LUjahG1) passed the whole suite with known
+  reds only and stopped on cost: 15.77 yardsticks against main's 14.95
+  (+5.5%, margin 5%), at yardstick 2 7.37 ms against main's 6.45: the box
+  was busier. The gate (eIcTdsN0) stopped again: 15.85 (+6.0%), yardstick
+  7.35 ms. Main's 14.95 is one reading, WRS1's own gate.
+- The A/B, the record (Jerus 08:59: cost is judged at matched load; SCT1-C
+  builds that into tools/cost.sh). On the box, 12-12 13:06-13:14, box.lock
+  held exclusive so no gate timed beside it: LongPlaytest of main 4ffaf4719
+  (a scratch clone, compiled) and of main + CAP1 (eIcTdsN0's merged clone)
+  side by side under one load, two rounds, `~/cbs/runs/cap1-ab`:
+
+  | round | main | main + CAP1 | yardstick 2 |
+  |---|---|---|---|
+  | 1 | 14.84 (92.0 ms) | 14.74 (90.6 ms) | 6.20 / 6.15 ms |
+  | 2 | 14.22 (80.8 ms) | 14.46 (82.1 ms) | 5.68 / 5.68 ms |
+
+  Mean 14.53 against 14.60, +0.5%, inside the two rounds' own spread (-0.7%,
+  +1.7%). Both trees played the same city to month 2405, 3,221,519 people, 25
+  sectors, 888 home-market rows: the paid month is the same month. No rise,
+  so `## cost` carries none (the orchestrator's call); the next gate is a
+  fresh one after SCT1-C is on main.
+
 ## The suite's budget
 
 DemoCapCheck is new, about 90 s on the laptop (the box runs it in about

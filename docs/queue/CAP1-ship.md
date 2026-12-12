@@ -1,3 +1,4 @@
+<!-- readiness: provisional -->
 ## changelog
 ### {next} — CAP1, the demo stops at January 1950 — 2026-12-12, ready, see docs/queue/CAP1-notes.md
 Jerus (12-11): Early Access in late January 2027, "and then cap the demo" at
