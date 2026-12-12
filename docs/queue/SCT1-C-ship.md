@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### SCT1-C — the month's cost judged at matched load — 2026-12-12, ready, see docs/queue/SCT1-C-notes.md
 The cost check stopped batches for the box's load, not their code: the second yardstick still climbs with the
