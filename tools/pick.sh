@@ -95,14 +95,12 @@ git show "$MB:docs/harnesses.md" 2>/dev/null | awk '
       r = c[3]; gsub(/[ *]/, "", r); if (r == "none") r = ""
       printf "%s\t%s\n", n, r }' > "$TMP/index"
 
-# --- what touches the simulation: the one place it is written (docs/contract.md 6) ---------
-# Jerus, 2026-12-11 (PKR1): a batch that leaves the simulation alone (sound, screens, text, packaging) runs its pick at
-# the gate; one that touches it (the month, money, saves, the sectors, buildings.json, anything that moves the
-# playtest) runs the whole suite; "when in doubt, it does". The "scope" line says which. Every changed path touches it
-# but: ui/ classes (no model class imports one) save those a MONTH harness reads; tools/ classes and the harnesses;
-# the NOSIM classes, unless a model class names one in code; GameVersion's VERSION line (a merge sets it); resources
-# under NOSIM_RES; pom.xml adding only dependencies and <file> lines (rule 5); AllChecks.java adding only names
-# (rule 4); paths outside src/ and pom.xml but tools/earth and tools/world, which bake the data the month reads.
+# --- what touches the simulation, written here alone (PKR1, Jerus 2026-12-11; docs/contract.md 6) ---------
+# Touching it runs the whole suite at the gate, else the pick; "when in doubt, it does"; the "scope" line says which.
+# Every changed path touches it but: ui/ classes (no model class imports one) save those a MONTH harness reads; tools/
+# classes and the harnesses; the NOSIM classes, unless a model class names one in code; GameVersion's VERSION line (a
+# merge sets it); resources under NOSIM_RES; pom.xml and AllChecks.java as rules 5 and 4 below; paths outside src/ and
+# pom.xml but tools/earth and tools/world, which bake the data the month reads.
 MONTH="LongPlaytest"
 NOSIM="CityBuilderSim Credits GamePrefs LaunchNote Feedback"
 NOSIM_RES='^src/main/resources/(audio|fonts|icons)/'

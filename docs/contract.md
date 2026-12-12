@@ -302,12 +302,11 @@ own words, and it is the requirement.
    then end the turn. A stranger's review may run first; its findings and the
    go come by mail, which resumes the builder.
 5. **A dry run only when the pick is ALL, or when the branch edits the
-   publisher** (`ship.sh`, `tools/gate*.sh`); it checks what the gate will
-   (section 6), and a publisher edit adds `--branch-gate` to run
+   publisher** (`ship.sh`, `tools/gate*.sh`), which adds `--branch-gate` to run
    the branch's own `ship.sh` (GF1, LM1: the gate runs main's, so a publisher
    edit otherwise first runs for real at the next batch's gate). Ask "ID dry
-   run?" and wait for the go (the orchestrator keeps one heavy slot). Merge
-   origin/main first if it moved. Start
+   run?" and wait for the go (the orchestrator keeps one heavy slot). It runs
+   what the gate will (section 6). Merge origin/main first if it moved. Start
    `sh tools/gate.sh ID --dry-run > target/ID-dry.txt 2>&1`
    (`--no-tag` too for an untagged batch) as a background Bash call with
    timeout 7200000, never `nohup ... &` (SR1c: the gate cancels itself when the
@@ -346,18 +345,15 @@ own words, and it is the requirement.
   --dry-run`, 5.5), the data files named, the run's logs kept in its run
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
-  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
-  make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; a
-  diff that leaves the simulation alone (screens, sound, text, scripts, tools,
-  packaging), the compile, the picked harnesses, the maps, Stale and the
-  changed scripts' self-tests; one that touches it (the month, money, saves,
-  sectors, `buildings.json`, anything that moves the playtest) or picks ALL,
-  the whole suite (PKR1, 2026-12-11: "Yes, send it"). What touches it is
-  written once, in `tools/pick.sh`, whose `scope` line says which and why;
-  when in doubt, it does. The record says which ran and why (the merge's
-  `Gate:` line; a full gate's `# selection:` in `gate.txt`). Before an upload
-  to Steam or itch the whole suite has passed on that build (Jerus, 12-11
-  23:37; `gate.txt`'s first line names the merge that last ran it). A kept
+  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11; PKR1,
+  2026-12-11): only `.md` outside `docs/ensemble/`, `--fast` alone; a diff
+  that leaves the simulation alone (screens, sound, text, scripts,
+  packaging), the pick, the maps, Stale and the changed scripts' self-tests;
+  one that touches it (the month, money, saves, sectors, `buildings.json`) or
+  picks ALL, the whole suite. `tools/pick.sh` alone says which, on its
+  `scope` line; in doubt, it does. The merge's `Gate:` line says what ran and
+  why. Before an upload to Steam or itch the whole suite has passed on that
+  build (`gate.txt`'s first line names the merge that last ran it). A kept
   launcher run of the same commits is reused, not rerun ("Yes, reuse it"); only
   a run the launcher made in a fresh clone counts. Main's known reds are
   `docs/notes/known-reds.txt` and `docs/notes/gate.txt`, one judge for
