@@ -2467,6 +2467,70 @@ public final class CityRuns {
             yards.set(0, box);
             return;
         }
+        // When no existing stretch fits, a straight approach can carry the station through the hub.
+        int gate = straightStationArm();
+        if (gate < 0) return;
+        Arm a = rail.arms.get(gate);
+        boolean row = DY[a.home] == 0;
+        int[] size = boxSize(row, asked[0], asked[1], YARD_LONG);
+        int dir = row ? DX[a.home] : DY[a.home];
+        long hub = row ? rail.hubX : rail.hubY;
+        for (int back = YARD_LONG - 2; back >= 1; back--) {
+            long first = dir > 0 ? hub - back : hub - (YARD_LONG - 1 - back);
+            long[] box = { row ? first : y[0], row ? y[1] : first, size[0], size[1] };
+            if (!yardFits(box, g, mines, others)) continue;
+            if (inPieces && pieces.pieceOf(box[0] + box[2] / 2, box[1] + box[3] / 2) != 0) continue;
+            if (!stationTrack(gate, box, g)) continue;
+            sawBox(witness, y[0], y[1], y[2], y[3]);
+            sawBox(witness, box[0], box[1], box[2], box[3]);
+            yards.set(0, box);
+            return;
+        }
+    }
+
+    /** The gate's straight quarter line through the hub, eligible to grow through the station. */
+    private int straightStationArm() {
+        int gate = gateArm(rail, gateway);
+        if (gate < 0 || mainArm() != gate || !rail.hubLaid) return -1;
+        Arm a = rail.arms.get(gate);
+        if (a.segs == 0 || a.segHead[0] != a.home || (a.home & 1) != 0) return -1;
+        long line = DY[a.home] == 0 ? rail.hubY : rail.hubX;
+        return Math.floorMod(line, CELL) == RAIL_AT ? gate : -1;
+    }
+
+    /** Lay the track across a full-length station spanning the hub, with an approach outside its box. */
+    private boolean stationTrack(int gate, long[] box, Ground g) {
+        Arm a = rail.arms.get(gate);
+        int head = a.home, dx = DX[head], dy = DY[head];
+        boolean row = dy == 0;
+        long first = box[row ? 0 : 1], last = first + box[row ? 2 : 3] - 1;
+        long hub = row ? rail.hubX : rail.hubY, line = row ? rail.hubY : rail.hubX;
+        int dir = row ? dx : dy;
+        if (first >= hub || last <= hub || line < box[row ? 1 : 0]
+                || line >= box[row ? 1 : 0] + box[row ? 3 : 2] || last - first + 1 != YARD_LONG) return false;
+        int lead = (int) (dir > 0 ? last - hub + 1 : hub - first + 1);
+        int back = YARD_LONG - lead;
+        if (a.segSteps[0] < lead && a.segs != 1) return false;
+        boolean missingBack = false;
+        for (int k = -back; k <= lead; k++) {
+            long x = rail.hubX + (long) k * dx, y = rail.hubY + (long) k * dy;
+            boolean missing = !covered(rail, x, y);
+            if ((missing || k > a.segSteps[0]) && (!dry(g.at(x, y, head)) || covered(highways, x, y))) return false;
+            missingBack |= k < 0 && missing;
+        }
+        while (a.steps < lead) {
+            long x = a.x + dx, y = a.y + dy;
+            saw(rail, x, y);
+            a.push(head);
+            a.steps++;
+            lay(rail, gate, a.segs - 1, x, y);
+            a.x = x;
+            a.y = y;
+        }
+        if (missingBack) {
+            layWay(STATION_WAY, rail.hubX + dx, rail.hubY + dy, new int[][] { { (head + 4) & 7, back + 1 } });
+        }
+        return true;
     }
 
     /** Every box a yard could take, the nearest a mine first: the YARD_LONG boxes, then (where none fits, in the order of the tiers) the cell's interior's, then the footprint's own; two a cell the track runs straight through on its line, one at either end of it. */
@@ -2921,10 +2985,13 @@ public final class CityRuns {
         }
         if (!sizes.isEmpty() && !rail.started) start(rail, g, rx, ry, gateway);
         if (trackPlots == 0 && sizes.isEmpty() && yards.isEmpty() && rail.plots == 0 && rail.started) rail.reset();
-        long[] budget = { Math.max(0, trackPlots - rail.plots) };
         if (rail.started) {
             // (TN1) The station's yard laid short is laid again longer where the ground now allows it (lengthenStation()).
             lengthenStation(sizes, g, mines, pieces, deal != null);
+            // The station's own lead is rebuilt with the other yard ways after dropWays().
+            int gate = straightStationArm();
+            if (gate >= 0 && !yards.isEmpty()) stationTrack(gate, yards.get(0), g);
+            long[] budget = { Math.max(0, trackPlots - rail.plots) };
             Ctx ctx = new Ctx(mines, works);
             if (!sizes.isEmpty() && yards.isEmpty()) {
                 long[] first = deal == null ? ctx.nearestMineSpot(sizes.get(0)[0], sizes.get(0)[1], g) : ctx.homeFirstSpot(sizes.get(0)[0], sizes.get(0)[1], g, pieces);
@@ -3685,6 +3752,9 @@ public final class CityRuns {
 
     /** The corridor of the arms laid to a harbour's quay lines: one the net never lists, so a quay spur is no siding, branch or spine to anything that reads the net (sidings(), the Rail Spurs, the loading sheds, the sidecar's format) and dropWays() takes it off with any arm past SIDING that is no piece's spine. */
     static final int QUAY = Integer.MAX_VALUE;
+
+    /** Track behind the hub serving the freight station alone, with no route out to the world. */
+    static final int STATION_WAY = QUAY - 1;
 
     /** How far from the main line a quay spur's end may lie, in plots, counted along its way: half a district. */
     public static final int QUAY_REACH = CityMap.DISTRICT / 2;
@@ -5284,7 +5354,8 @@ public final class CityRuns {
             for (int i = 0; i < na; i++) {
                 int corridor = in.readInt(), home = in.readByte(), head = in.readByte();
                 long sx = in.readLong(), sy = in.readLong();
-                if (home < 0 || home > 7 || head < 0 || head > 7 || corridor < 0 || (corridor >= nc && corridor != QUAY)) return null;
+                if (home < 0 || home > 7 || head < 0 || head > 7 || corridor < 0
+                        || (corridor >= nc && corridor != QUAY && corridor != STATION_WAY)) return null;
                 Arm a = new Arm(corridor, home, sx, sy);
                 a.joined = in.readBoolean();
                 int segs = in.readInt();
