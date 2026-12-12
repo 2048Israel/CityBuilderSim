@@ -4,6 +4,7 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.CareType;
 import ham.citybuildersim.CityNeeds;
 import ham.citybuildersim.EducationType;
+import ham.citybuildersim.FirstGoal;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.scene.Node;
@@ -149,6 +150,62 @@ public final class NeedsBench {
             List<BuildAdvice.Measure> measures = c == null ? List.of() : BuildAdvice.measuresOf(c.name());
             return measures.isEmpty() ? null : f.ui.buildScreen.measureOn(c, measures, all());
         });
+    }
+
+    /* ----- the first goal under the bar (FG1, GoalCard) ----- */
+
+    /** The gap between the bar's foot and the goal card. */
+    public static double goalGap() { return GoalCard.GAP; }
+
+    /** The room the card's words have: the bar's width less the card's padding either side. */
+    public static double goalRoom() { return NeedsBar.WIDTH - GoalCard.SIDE_LEFT - GoalCard.SIDE_RIGHT; }
+
+    /** The bottom console's box in the scene, or null while it is not shown. */
+    public double[] console() throws Exception { return f.read(() -> FrameBench.box(f.ui.frame.console.box)); }
+
+    /**
+     * The goal card as drawn: its box in the scene (null while not shown), its words (head, name, figure, the city's own),
+     * whether any of them is cut or stands past the card, its hover, the bar's fill over its room, and the goal it was drawn from; node is the card's identity.
+     */
+    public record Goal(double[] box, int node, List<String> words, boolean cut, String tip, double filled, FirstGoal.Goal goal) { }
+
+    public Goal goal() throws Exception {
+        return f.read(() -> {
+            GoalCard c = f.ui.frame.goal;
+            double[] box = FrameBench.box(c.box);
+            if (box == null || c.head == null) return new Goal(null, 0, List.of(), false, null, Double.NaN, c.goal());
+            List<String> words = new ArrayList<>();
+            boolean cut = false;
+            for (Label l : new Label[] {c.head, c.name, c.figure, c.yours}) {
+                words.add(l.getText());
+                // A label is whole when the text its skin shows is all of its own (no ellipsis, no line dropped) and it lies inside the card.
+                Node shown = l.lookup(".text");
+                cut |= !(shown instanceof javafx.scene.text.Text t) || !l.getText().equals(t.getText());
+                double[] at = FrameBench.box(l);
+                cut |= at == null || at[0] < box[0] - .5 || at[0] + at[2] > box[0] + box[2] + .5 || at[1] + at[3] > box[1] + box[3] + .5;
+            }
+            Node card = c.box.getChildren().isEmpty() ? null : c.box.getChildren().get(0);
+            javafx.scene.control.Tooltip tip = card == null ? null : Kept.tipOf(card);
+            double room = goalRoom();
+            return new Goal(box, System.identityHashCode(card), words, cut, tip == null ? null : tip.getText(), c.fill.getWidth() / room, c.goal());
+        });
+    }
+
+    /** A fixture's goal drawn in the card in place of the city's, and the window redrawn; null puts the city's back. */
+    public void goalAs(FirstGoal.Goal g) throws Exception {
+        f.act(() -> {
+            f.ui.frame.goal.goalAs(g);
+            f.ui.redraw();
+        });
+    }
+
+    /** The card clicked as the mouse does. */
+    public void goalClick() throws Exception { f.act(() -> FrameBench.click(f.ui.frame.goal.box.getChildren().get(0))); }
+
+    /** Where the Rankings stand: {the screen on show, the measure, the place whose drawer is open, the board}. */
+    public String[] rankings() throws Exception {
+        return f.read(() -> new String[] {f.ui.currentScreen, f.ui.rankingsScreen.measure, f.ui.rankingsScreen.drawer,
+                String.valueOf(f.ui.rankingsScreen.settings.board())});
     }
 
     /* ----- the same needs on the other screens ----- */

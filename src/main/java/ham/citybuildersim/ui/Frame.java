@@ -92,6 +92,9 @@ final class Frame {
     /** The needs sidebar (UX4): the bar over the map, its circles alone in the gutter under the wide sheet. */
     final NeedsBar needs;
 
+    /** The city's first goal (FG1): a card under the needs sidebar, shown where the bar stands whole. */
+    final GoalCard goal;
+
     /** The borrow screen's quote (UX15), docked over the map at the panel's right while its page is in the panel: laid here, drawn by the page's own draw (BorrowScreen.draw()). */
     final VBox borrowDock = new VBox();
     final Kept.Pool borrowPool = new Kept.Pool();
@@ -162,6 +165,7 @@ final class Frame {
         this.alerts = new AlertRow(ui);
         this.cards = new MapCards(ui);
         this.needs = new NeedsBar(ui);
+        this.goal = new GoalCard(ui, needs);
         this.ticket = new BorrowTicket(ui, this);
         this.console = new BottomConsole(ui, this);
         this.dock = new PageDock(ui);
@@ -306,6 +310,7 @@ final class Frame {
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrowPage() ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
+        goal.place(needs, !menu && map != null && !cinematic && now != WIDE);
         Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
         dock.place();
         ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic, now == PANEL || now == WIDE);
