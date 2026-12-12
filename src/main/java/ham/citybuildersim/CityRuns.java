@@ -2482,6 +2482,7 @@ public final class CityRuns {
         int gate = straightStationArm();
         if (gate < 0) return null;
         Arm a = rail.arms.get(gate);
+        if (a.segs != 1) return null; // A main line already turning past the hub follows its own alignment.
         boolean row = DY[a.home] == 0;
         int[] size = boxSize(row, asked[0], asked[1], YARD_LONG);
         int dir = row ? DX[a.home] : DY[a.home];
