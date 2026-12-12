@@ -2,7 +2,7 @@
 
 Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**320 harness files, 40,152 labelled assertions.** AllChecks runs 320 of them.
+**320 harness files, 40,155 labelled assertions.** AllChecks runs 320 of them.
 
 ## Which harnesses read which class
 
@@ -36518,7 +36518,7 @@ _(no printed sections or labelled assertions found)_
   - L1318 fixture: forks on every view
   - L1319 a frame's forks take no more than BOAT_FRAME_MS (0.5 ms): an L0 screen, an L1 one and 8 districts
 
-## PartnersCheck.java - 102 labelled assertions
+## PartnersCheck.java - 105 labelled assertions
 
 > The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8,
 > boards 2 and 3, 9, D29): each good's curve at the city's site (WorldMarket.Curve), the partners table and a nation's page (PartnersView), and the
@@ -36534,117 +36534,120 @@ _(no printed sections or labelled assertions found)_
 >   1. THE CURVE IS THE BAND (a world-file city, Historical, a fixed seed, run to trade): for every good with a curve, at last month's exports and
 > ...
 
-- **L310 1. the curve is the band: floors and ceilings and allocations to the bit, the joins in order**
-  - L313 fixture: a city of
-  - L419 goods were tested:
-  - L420 a good with no curve has a band of nothing
-  - L421 floorAt equals band()'s floor to the bit, at last month's volumes and at shares of the world's use up to all of it
-  - L422 ceilingAt equals band()'s ceiling to the bit, likewise
-  - L423 buyersAt equals allocate()'s exports by nation to the bit
-  - L424 sellersAt equals allocate()'s imports by nation to the bit
-  - L425 the buyers taking are the sinks above the level, each netting at least it, and the sellers likewise; the level's nation is the last one taking
-  - L426 ...with several buyers taking at some volume, so the order is tested
-  - L427 the buyers added up are the volume sold (past the sinks' caps they are scaled up to it)
-  - L428 the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise
-  - L429 the next buyers all join beyond the volume, none is taking, and there are as many as are left up to three
-  - L430 the month's line never rises with the volume
-  - L431 the grid is ascending shares up to the level's end, its lines the curve's own at the same volume
-  - L432 grids were drawn:
-  - L433 the world's line is never above the month's (nothing below nothing)
-  - L438 a market that has solved no year has no curve for any good
-  - L446 ...and a good the market does not model has none (
-- **L452 2. a loaded city has its curves before its first month, the original's to the bit**
-  - L455 saved to its scratch folder
-  - L459 the loaded city has its market, solved in the year it was saved in, and no month played since
-  - L479 curves were compared:
-  - L480 every good has a curve in the loaded city exactly where it has one in the original
-  - L481 ...with the same sinks and sellers, world use and slope, to the bit
-  - L482 ...the same grid
-  - L483 ...and the same floor and ceiling at every volume asked, which are the loaded band's
-- **L490 3. the partners table foots, both spans**
-  - L497 fixture: the city has traded this month (
-  - L504 fixture: the city stands somewhere (
-  - L507 a city with no market built has no table and no page
-  - L544 month: the no-partner remainders are the snapshot's (
-  - L546 month: the rows plus the remainders are the month's trade with the nations plus what no partner took
-  - L549 year: the tally keeps no remainder for the year, and the totals say so (NaN)
-  - L588 the year to date is at least the month, nation by nation
-- **L594 4. a nation's page: its goods foot, its years are the history's, its ranks the card's, its land Game's**
-  - L603 fixture: the world file has
-  - L609 the page of the biggest partner,
-  - L621 its goods' value out adds to the year's sold to it, thousands
-  - L622 ...and value in to the year's bought of it
-  - L623 ...with
-  - L624 its month and year figures are the snapshot's
-  - L629 fixture: the history holds
-  - L641 its finished years are the history's, oldest first (
-  - L651 its ranks (
-  - L653 its figures are the nations' for the year
-  - L661 the page's rows are the map card's rows, word for word, ranks and all (
-  - L663 ...so the page's ranks are the card's:
-  - L674 ...for every seventh nation of the
-  - L676 the world file would not open for the map:
-  - L679 its land is what Game tallied: 12.5 km2 for US$3.4M
-  - L684 its land factor now (
-  - L687 the city has no land sellers, and the page says so (NaN, no mark)
-  - L690 ...and the table's row of it says the same
-  - L693 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
-  - L699 fixture: Germany is on the euro, the vault's second money
-  - L704 fixture: the city holds euros (
-  - L707 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
-  - L708 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
-  - L712 a nation on a money that is none of the eight (
-  - L714 a number that is no nation has no page
-- **L720 5. the vault in eight: the worths add to the vault, the move is the history's**
-  - L725 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
-  - L729 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
-  - L730 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
-  - L735 fixture: the vault holds US$, euros and yen now
-  - L745 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
-  - L746 the worths add to the vault's US$ worth
-  - L747 ...to the bit, the total being the vault's
-  - L748 the D$ worths add to the vault's D$ worth
-  - L749 the shares add to 1
-  - L751 a vault of three moneys shows all three, their shares as their worths over the vault's (
-  - L761 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
-  - L762 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
-  - L786 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
-  - L787 ...and every one of the seven, and gold, has one
-  - L789 the month's cross revaluation (
-  - L793 the driver's move against the US$ (
-  - L797 saved after the month
-  - L803 a loaded city shows the same month's move for each money, and holds the same balances
-- **L809 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
-  - L819 fixture: a good with a curve of several buyers to watch (
-  - L864 the market solved
-  - L866 the curve read before the solves is the same after them: its floor
-  - L871 the years' floors differ (
-  - L872 a thread reading all the while (
-- **L879 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
-  - L888 a good with no curve (
-  - L930 each board's volumes are the tally's month (the snapshot's and the live record's agree)
-  - L931 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
-  - L932 ...what moves it the curve's own selling, the world's answer and the first sink's freight
-  - L933 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
-  - L942 the board offers every good with a curve once (
-  - L944 ...the sold ones those the books sold abroad, largest first
-  - L946 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
-- **L953 7. an Earth city: distances from its own spot, land factors from the land sellers**
-  - L963 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
-  - L977 each row's distance is the great circle from Halifax's own spot to the nation's node
-  - L978 ...and its land factor and mark are the land sellers' for the month
-  - L981 the host nation's (
-  - L984 ...and a distance of its node from the spot that is not nothing and not the world's width (
-- **L991 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
-  - L1009 the law was asked of at least
-  - L1011 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
-  - L1013 the timing fired: in
-  - L1014 the two months do not foot as they stand: in
-  - L1015 services fired in
-  - L1016 the city's own goods, in both alike, fired in
-  - L1030 fixture: the city's money was divided by
-  - L1037 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
-  - L1038 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
+- **L311 1. the curve is the band: exact actual deliveries, coherent January reference levels and joins**
+  - L315 fixture: a city of
+  - L443 goods were tested:
+  - L444 a good with no curve has a band of nothing
+  - L445 floorAt equals band()'s floor to the bit, at last month's volumes and at shares of the world's use up to all of it
+  - L446 ceilingAt equals band()'s ceiling to the bit, likewise
+  - L447 buyersAt equals allocate()'s exports by nation to the bit
+  - L448 sellersAt equals allocate()'s imports by nation to the bit
+  - L449 reference buyers and the next uncapped setter agree with their level; actual buyer counts and purchase levels agree
+  - L450 ...with several buyers taking at some volume, so the order is tested
+  - L451 actual buyers sum to the sale including overflow, and the reference plan sums to its capped request
+  - L452 the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise
+  - L453 the next reference buyers join beyond the volume, none takes in that plan, and up to three remain
+  - L454 the month's line never rises with the volume
+  - L455 the grid is ascending shares up to the level's end, its lines the curve's own at the same volume
+  - L456 grids were drawn:
+  - L457 the world's line is never above January's zero-volume price
+  - L458 the world's line reconstructs from the reference minus its signed adjustment within arithmetic rounding
+  - L463 a market that has solved no year has no curve for any good
+  - L471 ...and a good the market does not model has none (
+  - L480 reference exact cap selects the unserved next entrant with its zero quantity
+  - L483 reference exhaustion keeps both capped buyers and no next setter
+- **L490 2. a loaded city has its curves before its first month, the original's to the bit**
+  - L493 saved to its scratch folder
+  - L497 the loaded city has its market, solved in the year it was saved in, and no month played since
+  - L517 curves were compared:
+  - L518 every good has a curve in the loaded city exactly where it has one in the original
+  - L519 ...with the same sinks and sellers, world use and slope, to the bit
+  - L520 ...the same grid
+  - L521 ...and the same floor and ceiling at every volume asked, which are the loaded band's
+- **L528 3. the partners table foots, both spans**
+  - L535 fixture: the city has traded this month (
+  - L542 fixture: the city stands somewhere (
+  - L545 a city with no market built has no table and no page
+  - L582 month: the no-partner remainders are the snapshot's (
+  - L584 month: the rows plus the remainders are the month's trade with the nations plus what no partner took
+  - L587 year: the tally keeps no remainder for the year, and the totals say so (NaN)
+  - L626 the year to date is at least the month, nation by nation
+- **L632 4. a nation's page: its goods foot, its years are the history's, its ranks the card's, its land Game's**
+  - L641 fixture: the world file has
+  - L647 the page of the biggest partner,
+  - L659 its goods' value out adds to the year's sold to it, thousands
+  - L660 ...and value in to the year's bought of it
+  - L661 ...with
+  - L662 its month and year figures are the snapshot's
+  - L667 fixture: the history holds
+  - L679 its finished years are the history's, oldest first (
+  - L689 its ranks (
+  - L691 its figures are the nations' for the year
+  - L699 the page's rows are the map card's rows, word for word, ranks and all (
+  - L701 ...so the page's ranks are the card's:
+  - L712 ...for every seventh nation of the
+  - L714 the world file would not open for the map:
+  - L717 its land is what Game tallied: 12.5 km2 for US$3.4M
+  - L722 its land factor now (
+  - L725 the city has no land sellers, and the page says so (NaN, no mark)
+  - L728 ...and the table's row of it says the same
+  - L731 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
+  - L737 fixture: Germany is on the euro, the vault's second money
+  - L742 fixture: the city holds euros (
+  - L745 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
+  - L746 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
+  - L750 a nation on a money that is none of the eight (
+  - L752 a number that is no nation has no page
+- **L758 5. the vault in eight: the worths add to the vault, the move is the history's**
+  - L763 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
+  - L767 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
+  - L768 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
+  - L773 fixture: the vault holds US$, euros and yen now
+  - L783 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
+  - L784 the worths add to the vault's US$ worth
+  - L785 ...to the bit, the total being the vault's
+  - L786 the D$ worths add to the vault's D$ worth
+  - L787 the shares add to 1
+  - L789 a vault of three moneys shows all three, their shares as their worths over the vault's (
+  - L799 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
+  - L800 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
+  - L824 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
+  - L825 ...and every one of the seven, and gold, has one
+  - L827 the month's cross revaluation (
+  - L831 the driver's move against the US$ (
+  - L835 saved after the month
+  - L841 a loaded city shows the same month's move for each money, and holds the same balances
+- **L847 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
+  - L857 fixture: a good with a curve of several buyers to watch (
+  - L902 the market solved
+  - L904 the curve read before the solves is the same after them: its floor
+  - L909 the years' floors differ (
+  - L910 a thread reading all the while (
+- **L917 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
+  - L926 a good with no curve (
+  - L968 each board's volumes are the tally's month (the snapshot's and the live record's agree)
+  - L969 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
+  - L970 ...what moves it the curve's own selling, the world's answer and the first sink's freight
+  - L971 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
+  - L980 the board offers every good with a curve once (
+  - L982 ...the sold ones those the books sold abroad, largest first
+  - L984 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
+- **L991 7. an Earth city: distances from its own spot, land factors from the land sellers**
+  - L1001 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
+  - L1015 each row's distance is the great circle from Halifax's own spot to the nation's node
+  - L1016 ...and its land factor and mark are the land sellers' for the month
+  - L1019 the host nation's (
+  - L1022 ...and a distance of its node from the spot that is not nothing and not the world's width (
+- **L1029 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
+  - L1047 the law was asked of at least
+  - L1049 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
+  - L1051 the timing fired: in
+  - L1052 the two months do not foot as they stand: in
+  - L1053 services fired in
+  - L1054 the city's own goods, in both alike, fired in
+  - L1068 fixture: the city's money was divided by
+  - L1075 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
+  - L1076 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
 
 ## PassThroughCheck.java - 67 labelled assertions
 

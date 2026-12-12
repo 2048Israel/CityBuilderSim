@@ -2686,11 +2686,11 @@ public final class WorldMarket {
                              double joinsAtUnits, double joinsAtShare) { }
 
         /**
-         * The level of one side at a volume, and the nation that sets it. On the sale side level is the netback every taking buyer is brought down to
-         * (levelAt), nation the buyer of the sink that joined last, supplier its binding supplier; on the purchase side level is the landed cost
+         * The level of one side at a volume, and the nation that sets it. On the sale side this is January's reference plan (levelAt): nation names
+         * a next uncapped reference buyer and supplier its binding supplier; taking counts reference buyers. Actual deliveries are buyersAt(). On the purchase side level is the landed cost
          * every taking seller is brought up to (costLevelAt), nation the seller that joined last, supplier the same. With nothing taking (a
          * volume of 0) the level is the first sink's netback and nation names the first sink: the nation the next tonne goes to. taking is how many are
-         * taking; nation and supplier are 0 and level NaN on a side that has none. A level is -infinity (sale) or +infinity (purchase) past every cap.
+         * taking; nation and supplier are 0 on an exhausted sale side, or 0 with level NaN on a side that has none. A level is -infinity (sale) or +infinity (purchase) past every cap.
          */
         public record Level(double level, int nation, int supplier, int taking) { }
 
@@ -2719,7 +2719,7 @@ public final class WorldMarket {
                 s[k] = new Sink(fill.sNation[k] + 1, j + 1, sigma * net, sigma * (fill.buyerPrice[j] - net), sigma * fill.buyerPrice[j],
                         fill.sell.slope[k] * perMonth / sigma, monthly(fill.sell.cap[k],unitsPerTonne), joins * perMonth, worldUse > 0 ? joins / worldUse : Double.NaN);
             }
-            Arrays.sort(s,Comparator.comparingDouble(Sink::netback).reversed().thenComparingInt(Sink::buyer));
+            Arrays.sort(s,Comparator.comparingDouble(Sink::netback).reversed().thenComparingDouble(Sink::joinsAtUnits).thenComparingInt(Sink::buyer));
             sinks = List.of(s);
             Seller[] b = new Seller[fill.nb];
             for (int k = 0; k < fill.nb; k++) {
@@ -2794,6 +2794,16 @@ public final class WorldMarket {
         /** Who takes this month's exports, game units by nation (index nation - 1): exactly allocate()'s exportUnitsTo. */
         public double[] buyersAt(double exportUnitsMonth) { return fill.buyers(good, unitsPerTonne, n, exportUnitsMonth); }
 
+        /** January's reference shipment plan, game units by nation, capped at its reference capacity; actual deliveries are buyersAt(). */
+        public double[] referenceBuyersAt(double exportUnitsMonth) {
+            double[] q = new double[n];
+            if (good.exportable() && exportUnitsMonth > 0 && fill.ns > 0) {
+                q = fill.referenceTonnes(tonnes(exportUnitsMonth));
+                for (int j = 0; j < n; j++) q[j] = monthly(q[j], unitsPerTonne);
+            }
+            return q;
+        }
+
         /** Who sells this month's imports, game units by nation (index nation - 1): exactly allocate()'s importUnitsFrom. */
         public double[] sellersAt(double importUnitsMonth) { return fill.sellers(good, unitsPerTonne, n, importUnitsMonth); }
 
@@ -2803,16 +2813,17 @@ public final class WorldMarket {
             int taking=0;for(double q:fill.saleTonnes(tonnes(exportUnitsMonth)))if(q>0)taking++;return taking;
         }
 
-        /** January's reference level and next reference buyer/supplier, with the actual buyer count; floorAt includes the native response. */
+        /** January's reference level, next uncapped reference buyer/supplier and reference buyer count; floorAt includes the native response. */
         public Level levelAt(double exportUnitsMonth) {
             if(!good.exportable()||fill.ns==0)return new Level(Double.NaN,0,0,0);
             double x=tonnes(exportUnitsMonth);
-            double[] q=fill.referenceTonnes(x);int next=-1;double best=Double.NEGATIVE_INFINITY;
+            double[] q=fill.referenceTonnes(x);int next=-1,taking=0;double best=Double.NEGATIVE_INFINITY;
+            for(double amount:q)if(amount>0)taking++;
             for(int k=0;k<fill.ns;k++)if(q[fill.sBuyer[k]]<fill.sell.cap[k]) {
                 double offer=fill.sell.net[k]-fill.sell.fall[k]*q[fill.sBuyer[k]];
                 if(offer>best){best=offer;next=k;}
             }
-            return new Level(netAt(exportUnitsMonth),next<0?0:fill.sBuyer[next]+1,next<0?0:fill.sNation[next]+1,buyersTaking(exportUnitsMonth));
+            return new Level(netAt(exportUnitsMonth),next<0?0:fill.sBuyer[next]+1,next<0?0:fill.sNation[next]+1,taking);
         }
 
         /** The landed cost every taking seller asks at this volume of imports, and the seller that joined last (what sets the ceiling); at 0, the cheapest landed seller. */
@@ -2825,9 +2836,9 @@ public final class WorldMarket {
             return new Level(sigma * -lam, fill.bNation[k] + 1, fill.bNation[k] + 1, taking);
         }
 
-        /** Currently unserved buyers in January reference order; their join volumes and world shares remain January references. */
+        /** Buyers not yet taking in January's reference plan, in reference join order; actual deliveries are buyersAt(). */
         public List<Sink> nextBuyers(double exportUnitsMonth,int k) {
-            double[] q=buyersAt(exportUnitsMonth);List<Sink> next=new ArrayList<>();
+            double[] q=referenceBuyersAt(exportUnitsMonth);List<Sink> next=new ArrayList<>();
             for(Sink sink:sinks)if(q[sink.buyer-1]==0&&next.size()<Math.max(0,k))next.add(sink);
             return List.copyOf(next);
         }

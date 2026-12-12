@@ -28,8 +28,9 @@ import java.util.function.Supplier;
  * What this has to prove:
  *   1. THE CURVE IS THE BAND (a world-file city, Historical, a fixed seed, run to trade): for every good with a curve, at last month's exports and
  *      imports and at volumes up the world's use, floorAt/ceilingAt equal band() to the bit and buyersAt/sellersAt equal allocate()'s arrays to the
- *      bit; the buyers taking at a volume are the sinks above the level and each nets at least it; the joins ascend; the next buyers all join beyond the
- *      volume and none is taking; the month's line never rises with the volume and the world's line is never above it; the grid ends where the level does.
+ *      bit; January's reference buyers and next uncapped setter agree with its level; actual buyer counts and mass agree with actual deliveries; the joins
+ *      ascend and upcoming reference buyers join beyond the volume; the reference line never rises, the world's line stays below January's zero-volume
+ *      price and reconstructs from the reference and its signed adjustment; the grid ends where the reference level does.
  *   2. A LOADED CITY HAS ITS CURVES: saved to a scratch folder and loaded, before any month, the curves are the original's to the bit (sinks, sellers,
  *      floors, grid).
  *   3. THE PARTNERS TABLE FOOTS, both spans: the rows plus the no-partner remainder are the snapshot's month (or year); the order is by what was sold
@@ -307,13 +308,14 @@ public class PartnersCheck {
     }
 
     static void theCurveIsTheBand(Game city) {
-        out.println("--- 1. the curve is the band: floors and ceilings and allocations to the bit, the joins in order ---");
+        out.println("--- 1. the curve is the band: exact actual deliveries, coherent January reference levels and joins ---");
+        referenceEvents();
         WorldMarket market = city.getWorldMarket();
         PartnerTrade trade = city.partnerTradeForTest();
         assertTrue("fixture: a city of " + MONTHS + " months has a world market, solved, and a record of its trade by partner", market != null && trade != null && market.solvedYear() > 0);
         if (market == null || trade == null) return;
         Tally floors = new Tally(), ceilings = new Tally(), buyers = new Tally(), sellers = new Tally(), taking = new Tally(), joins = new Tally(), next = new Tally(),
-                net = new Tally(), world = new Tally(), grid = new Tally(), summed = new Tally(), bands = new Tally();
+                net = new Tally(), world = new Tally(), reconstruction = new Tally(), grid = new Tally(), summed = new Tally(), bands = new Tally();
         int goods = 0, tradedGoods = 0, several = 0, withGrid = 0, gridPoints = 0, noCurve = 0;
         for (Good g : Good.values()) {
             WorldMarket.Curve c = market.curve(g);
@@ -335,36 +337,54 @@ public class PartnersCheck {
                 WorldMarket.Allocation a = market.allocate(g, x, m);
                 buyers.see(Arrays.equals(c.buyersAt(x), a.exportUnitsTo()), () -> g + " buyers at " + x);
                 sellers.see(Arrays.equals(c.sellersAt(m), a.importUnitsFrom()), () -> g + " sellers at " + m);
-                // who takes at this volume
+                // Actual deliveries and the January reference plan each retain their own support and mass.
                 WorldMarket.Curve.Level level = c.levelAt(x);
                 int takes = c.buyersTaking(x);
                 if (g.exportable() && !c.sinks().isEmpty()) {
-                    boolean ok = takes == level.taking() && takes <= c.sinks().size();
-                    for (int k = 0; k < c.sinks().size() && ok; k++) {
-                        double netback = c.sinks().get(k).netback();
+                    double[] actual = c.buyersAt(x), reference = c.referenceBuyersAt(x);
+                    int actualCount = 0, referenceCount = 0;
+                    boolean actualSupport = true;
+                    boolean[] eligible = new boolean[actual.length];
+                    for (WorldMarket.Curve.Sink sink : c.sinks()) eligible[sink.buyer() - 1] = true;
+                    for (int j = 0; j < actual.length; j++) {
+                        actualSupport &= Double.isFinite(actual[j]) && actual[j] >= 0 && (actual[j] == 0 || eligible[j]);
+                        if (actual[j] > 0) actualCount++;
+                    }
+                    for (double q : reference) if (q > 0) referenceCount++;
+                    boolean ok = actualSupport && takes == actualCount && takes <= c.sinks().size() && level.taking() == referenceCount;
+                    WorldMarket.Curve.Sink setter = null;
+                    for (WorldMarket.Curve.Sink sink : c.sinks()) if (sink.buyer() == level.nation()) setter = sink;
+                    boolean available = false;
+                    for (WorldMarket.Curve.Sink sink : c.sinks()) {
+                        double netback = sink.netback(), q = reference[sink.buyer() - 1];
                         double slack = 1e-12 * Math.max(1, Math.abs(netback));
-                        // a sink taking nets at least the level; one not taking is not above it (at 0 nobody is taking and the level is the first's)
-                        ok = k < takes ? netback - level.level() >= -slack : netback <= level.level() + slack;
+                        ok &= q >= 0 && q <= sink.capUnits() && (q > 0 ? netback - level.level() >= -slack : netback <= level.level() + slack);
+                        if (q < sink.capUnits()) {
+                            available = true;
+                            double offer = netback - q / sink.slopeUnits();
+                            ok &= setter != null && offer <= level.level() + slack;
+                        }
                     }
+                    if (available && setter != null) {
+                        double q = reference[setter.buyer() - 1], offer = setter.netback() - q / setter.slopeUnits();
+                        ok &= q < setter.capUnits() && level.supplier() == setter.supplier()
+                                && Math.abs(offer - level.level()) <= 1e-12 * Math.max(1, Math.abs(offer));
+                    } else ok &= !available && level.nation() == 0 && level.supplier() == 0;
                     int tk = takes;
-                    taking.see(ok, () -> g + " at " + x + ": " + tk + " taking at level " + level.level());
+                    taking.see(ok, () -> g + " at " + x + ": " + tk + " actual buyers, reference " + level);
                     if (takes >= 2) several++;
-                    if (x > 0 && !(level.level() == Double.NEGATIVE_INFINITY)) {
-                        double sum = 0;
-                        for (double u : c.buyersAt(x)) sum += u;
-                        double total = sum;
-                        summed.see(Math.abs(total - x) <= 1e-9 * x, () -> g + " buyers add to " + total + " for " + x);
+                    if (x > 0) {
+                        double total = 0, planned = 0;
+                        for (double u : actual) total += u;
+                        for (double u : reference) planned += u;
+                        double delivered = total, target = Math.min(x, c.saleCapacityUnits()), referenceTotal = planned;
+                        summed.see(Math.abs(delivered - x) <= 1e-9 * x, () -> g + " actual buyers add to " + delivered + " for " + x);
+                        summed.see(Math.abs(referenceTotal - target) <= 1e-9 * target, () -> g + " reference buyers add to " + referenceTotal + " for " + target);
                     }
-                    // the buyer that sets the floor is a sink of the curve, the last one taking
-                    if (takes > 0) {
-                        WorldMarket.Curve.Sink last = c.sinks().get(takes - 1);
-                        taking.see(level.nation() == last.buyer() && level.supplier() == last.supplier(), () -> g + " the level's nation " + level.nation() + " against the last sink's " + last.buyer());
-                    }
-                    // the next buyers all join beyond this volume and none is taking
+                    // The next reference buyers have not joined that same plan yet.
                     List<WorldMarket.Curve.Sink> upcoming = c.nextBuyers(x, 3);
-                    boolean after = upcoming.size() == Math.min(3, c.sinks().size() - takes);
-                    double[] by = c.buyersAt(x);
-                    for (WorldMarket.Curve.Sink s : upcoming) after &= s.joinsAtUnits() >= x * (1 - 1e-9) && by[s.buyer() - 1] == 0;
+                    boolean after = upcoming.size() == Math.min(3, c.sinks().size() - referenceCount);
+                    for (WorldMarket.Curve.Sink s : upcoming) after &= s.joinsAtUnits() >= x * (1 - 1e-9) && reference[s.buyer() - 1] == 0;
                     boolean fine = after;
                     next.see(fine, () -> g + " the next buyers after " + x + ": " + upcoming);
                     // the month's line never rises with the volume (the volumes asked of are not in order: take the sale side's own, ascending)
@@ -407,7 +427,11 @@ public class PartnersCheck {
                 for (WorldMarket.Curve.Point p : points) {
                     fine &= p.share() > before && same(p.net(), c.netAt(p.units())) && same(p.world(), c.floorAt(p.units(), 0)) && Double.isFinite(p.net())
                             && Math.abs(c.shareOfWorldUse(p.units()) - p.share()) <= 1e-9 * p.share();
-                    world.see(p.world() <= Math.max(0, p.net()) * (1 + 1e-12), () -> g + " the world's line " + p.world() + " is above the month's " + p.net() + " at " + p.share());
+                    double january = c.floorAt(0, 0), adjustment = c.worldAnswerAt(p.units(), 0);
+                    double rebuilt = Math.max(0, p.net() - adjustment);
+                    double arithmetic = 8 * (Math.ulp(p.net()) + Math.ulp(adjustment) + Math.ulp(p.world()));
+                    world.see(p.world() <= january * (1 + 1e-12), () -> g + " the world's line " + p.world() + " is above January's " + january + " at " + p.share());
+                    reconstruction.see(Math.abs(p.world() - rebuilt) <= arithmetic, () -> g + " the world's line " + p.world() + " differs from reference minus signed adjustment " + rebuilt);
                     before = p.share();
                 }
                 boolean gridFine = fine;
@@ -422,15 +446,16 @@ public class PartnersCheck {
         tally("ceilingAt equals band()'s ceiling to the bit, likewise", ceilings);
         tally("buyersAt equals allocate()'s exports by nation to the bit", buyers);
         tally("sellersAt equals allocate()'s imports by nation to the bit", sellers);
-        tally("the buyers taking are the sinks above the level, each netting at least it, and the sellers likewise; the level's nation is the last one taking", taking);
+        tally("reference buyers and the next uncapped setter agree with their level; actual buyer counts and purchase levels agree", taking);
         assertTrue("...with several buyers taking at some volume, so the order is tested", several > 0);
-        tally("the buyers added up are the volume sold (past the sinks' caps they are scaled up to it)", summed);
+        tally("actual buyers sum to the sale including overflow, and the reference plan sums to its capped request", summed);
         tally("the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise", joins);
-        tally("the next buyers all join beyond the volume, none is taking, and there are as many as are left up to three", next);
+        tally("the next reference buyers join beyond the volume, none takes in that plan, and up to three remain", next);
         tally("the month's line never rises with the volume", net);
         tally("the grid is ascending shares up to the level's end, its lines the curve's own at the same volume", grid);
         assertTrue("grids were drawn: " + withGrid, withGrid > 0);
-        tally("the world's line is never above the month's (nothing below nothing)", world);
+        tally("the world's line is never above January's zero-volume price", world);
+        tally("the world's line reconstructs from the reference minus its signed adjustment within arithmetic rounding", reconstruction);
         // the curve is the market's: none before a year is solved, none for a good it does not model
         WorldMarket fresh = new WorldMarket(market.base(), city.getNations());
         boolean none = true;
@@ -444,6 +469,19 @@ public class PartnersCheck {
             noneForThem &= market.curve(g) == null;
         }
         assertTrue("...and a good the market does not model has none (" + unmodelled + " such goods)", unmodelled > 0 && noneForThem);
+    }
+
+    /** Cause reference cap boundaries: a zero-quantity next entrant is valid, and an exhausted plan has no next setter. */
+    static void referenceEvents() {
+        WorldMarket.Curve c = WorldMarket.saleCurveForCheck(new double[] { 100, 90 },
+                new double[] { Double.POSITIVE_INFINITY, 1 }, new double[] { 2, 10 }, 12);
+        WorldMarket.Curve.Level boundary = c.levelAt(2), exhausted = c.levelAt(12);
+        double[] at = c.referenceBuyersAt(2), full = c.referenceBuyersAt(12);
+        assertTrue("reference exact cap selects the unserved next entrant with its zero quantity", at[0] == 2 && at[1] == 0
+                && boundary.level() == 90 && boundary.nation() == 2 && boundary.supplier() == 2 && boundary.taking() == 1
+                && c.nextBuyers(2, 3).size() == 1 && c.nextBuyers(2, 3).get(0).buyer() == 2);
+        assertTrue("reference exhaustion keeps both capped buyers and no next setter", full[0] == 2 && full[1] == 10
+                && exhausted.nation() == 0 && exhausted.supplier() == 0 && exhausted.taking() == 2 && c.nextBuyers(12, 3).isEmpty());
     }
 
     /* ----------------------------------------------------------------- 2 */
