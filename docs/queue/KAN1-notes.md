@@ -2403,6 +2403,73 @@ native backend, fresh per-entry admission below 80%, and unequal PNG output
 only. Root's program remains `eddb90911`. This is a start, not a verdict;
 no application log or image is read while the reference runs.
 
+★ While the pristine reference runs, prepare the shared-fixture fallback
+without launching it. This avoids making a later comparison depend on
+different benchmark lifecycles. A fresh serial helper, KAN1-pair130,
+starts at 63.7642% committed in its own detached `eddb90911` worktree;
+starter exit is 0 and all starter/Git process receipts are retained under
+`target/KAN1-pair130-start`. Its scope is static preparation of two fresh
+clones: exact candidate production versus the five exact main production
+files, both using the same current full fixture and narrowly translated
+existing AnchorBench API calls. Any additional compatibility obstacle must
+be reported before an adapter is invented. No assertion, month, expected
+value, tolerance, new test mode or automatic next run is permitted. The
+original candidate run is not a measurement of a translated candidate arm.
+Root must first review the patch and complete reference closure, then
+choose any individual later run manually. This preparation grants no
+Household waiver, rendering diagnosis or runtime equivalence.
+
+Helper 130's static pair has exactly five differing production files and
+identical current model/harness bytes after the three shared translations.
+Their inverse restores the original AnchorBench exactly. No extra API
+dependency was found by static review; compilation remains unproved.
+The helper disclosed missed OS births for early Git transport children and
+missed actual exits for short console descendants. All known owned jobs
+were terminal, but those gaps cannot be reconstructed. Index SHA256:
+`30599305e198c623e05a978ef92e072b083e5a7a348ffd8f0bc81944db5c575f`.
+★ Retain that disclosure and use the bundle only as a hashed static
+proposal; it supplies no complete runtime provenance or acceptance.
+
+I reviewed the complete translation, caller diff, manifests and controller.
+The two property writes are the exact `followEnd` body. The clearance call
+translation preserves the padding mutation and assertion but drops its
+explicit delta API; it is a declared diagnostic adaptation and may fail the
+candidate's clearance-specific assertion. It cannot substitute for the
+original, untranslated acceptance check.
+
+★ Reject controller 130 as written. Its post-run all-tracked-file hash
+test would reject generated maps, and it mistakes Maven's classpath log
+for the actual dependency classpath. Helper 131 may correct only a new
+controller bundle: exact before-state, exact program/runtime-input hashes
+after, separately recorded changes restricted to the four generated map
+path groups, and `target/classpath.txt` as the actual classpath (batch-check
+lines 119–124). Unknown source, input or record changes still fail. Preserve
+130 unchanged. This corrects operational provenance, with no game check,
+assertion, fixture or tolerance change. The pristine reference continues
+untouched and no later arm has been selected.
+
+Helper 131 closed with the two controller corrections in a new bundle,
+without changing 130 or either source arm. I reviewed its four-hunk delta;
+the original Git and Java-observer functions are unchanged. Before launch
+all 5,277 tracked and 1,023 program files must match. Afterward every tracked
+mismatch is recorded, program and approved runtime-input hashes stay exact,
+and only the named generated map paths may differ. The actual dependency
+classpath is copied and hashed separately from Maven's build log.
+Controller SHA256 is `aa9cd46d6c1e511e0057cc8881a8d5ae778862e5accf8de74e453327135a3d43`;
+index SHA256 is `af657520db52f057c94c4880e5540e7f89f4adf0fcced3e7848c3c85e3375d5b`.
+These are static checks only; neither arm has run or been selected.
+
+The orchestrator announced SND1, main `907af9689`, version 0.9.317, at
+22:24: JavaFX media, Sound and window hooks. Fetch completed with exit 0.
+★ Finish the unchanged 5696 reference rather than alter its source during
+execution. Its result will describe the pre-SND1 source only. A fresh
+serial helper, KAN1-main132, will compare incoming source and give a
+keep-both merge plan, including the sound lifecycle on harness constructors.
+After qualified reference closure, merge SND1 and refresh final source,
+classpath, check, picture and timing pins. No old-model, dependency or
+native-picture equivalence is inferred from the announcement. The pending
+reference, static fallback and old static pick are not final 0.9.317 proof.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
