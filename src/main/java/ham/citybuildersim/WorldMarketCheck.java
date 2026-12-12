@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
@@ -325,6 +327,7 @@ public class WorldMarketCheck {
         theFloorUnderCeiling(sc);
         theBigCity(sc);
         theStep(sc);
+        if (sc.name.equals("fixture")) responseMemoConcurrency(sc);
         physicalReference(sc);
         theSeeds(sc);
         theSave(sc);
@@ -1414,6 +1417,81 @@ public class WorldMarketCheck {
         }
         tally("coupled response quotes and allocations are independent of cache query order", order);
         tally("published coupled response snapshots survive a later site and year", frozen);
+    }
+
+    /** A chart's actual native miss must not hold the memo lock needed by the month's cached volume. */
+    static void responseMemoConcurrency(Scope sc) {
+        WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
+        m.solveYear(2000);
+        Good g = Good.CRUDE; int gi = m.indexOf(g);
+        WorldMarket.Curve c = m.curve(g);
+        double cached = .0001 * c.worldUseUnitsMonth(), missed = 2 * cached, unrelated = 3 * cached;
+        double cachedFloor = c.floorAt(cached, 0); double[] cachedBuyers = c.buyersAt(cached);
+        CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
+        class Probe extends Thread {
+            final double volume; final boolean month;
+            final CountDownLatch done = new CountDownLatch(1);
+            double floor; double[] buyers; Throwable failure;
+            Probe(String name, double volume, boolean month) { super(name); this.volume = volume; this.month = month; }
+            @Override public void run() {
+                try { floor = month ? m.band(g, volume, 0)[0] : c.floorAt(volume, 0); buyers = c.buyersAt(volume); }
+                catch (Throwable t) { failure = t; }
+                finally { done.countDown(); }
+            }
+        }
+        Probe miss = new Probe("world-market-chart-miss", missed, false), hit = new Probe("world-market-month-hit", cached, true);
+        Probe other = new Probe("world-market-distinct-miss", unrelated, false), race = new Probe("world-market-same-miss", missed, false);
+        Probe[] probes = {miss, hit, other, race};
+        m.responseMissForCheck(gi, x -> {
+            if (Thread.currentThread() != miss) return;
+            entered.countDown();
+            try { if (!release.await(20, TimeUnit.SECONDS)) throw new AssertionError("chart miss was not released"); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new AssertionError(e); }
+        });
+        boolean gated = false, hitBefore = false, otherBefore = false, raceBefore = false, interrupted = false;
+        try {
+            miss.start(); gated = entered.await(5, TimeUnit.SECONDS);
+            if (gated) {
+                hit.start(); other.start(); race.start();
+                hitBefore = hit.done.await(5, TimeUnit.SECONDS);
+                otherBefore = other.done.await(5, TimeUnit.SECONDS);
+                raceBefore = race.done.await(5, TimeUnit.SECONDS);
+            }
+        } catch (InterruptedException e) { interrupted = true; }
+        finally {
+            release.countDown();
+            for (Probe p : probes) if (p.getState() != Thread.State.NEW) {
+                try { p.join(20_000); } catch (InterruptedException e) { interrupted = true; }
+                if (p.isAlive()) {
+                    p.interrupt();
+                    try { p.join(20_000); } catch (InterruptedException e) { interrupted = true; }
+                }
+            }
+            m.responseMissForCheck(gi, null);
+        }
+        assertTrue("an actual chart miss reaches the latch before its native forecast", gated);
+        assertTrue("the month's cached volume completes while that chart miss remains gated", hitBefore);
+        assertTrue("an unrelated volume's actual miss completes while the chart miss remains gated", otherBefore);
+        assertTrue("a competing same-volume miss completes before the first miss is released", raceBefore);
+        Tally workers = new Tally();
+        for (Probe p : probes) workers.see(p.done.getCount() == 0 && !p.isAlive() && p.failure == null,
+                () -> p.getName() + ": alive=" + p.isAlive() + ", failure=" + p.failure);
+        tally("all owned memo workers terminate without a forecast failure", workers);
+        if (workers.bad == 0) {
+            assertTrue("the cache hit retains the exact quote and physical destinations", same(cachedFloor, hit.floor) && same(cachedBuyers, hit.buyers));
+            assertTrue("racing same-volume native forecasts return identical quotes and allocations", same(miss.floor, race.floor) && same(miss.buyers, race.buyers));
+            WorldMarket reversed = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
+            assertTrue("memo comparison restores the same solved inputs", reversed.restore(2000, m.savedPrices(), m.savedScales()));
+            WorldMarket.Curve b = reversed.curve(g);
+            for (int i = probes.length - 1; i >= 0; i--) {
+                Probe p = probes[i];
+                assertTrue("memo query order preserves " + p.getName(), same(p.floor, b.floorAt(p.volume, 0)) && same(p.buyers, b.buyersAt(p.volume)));
+            }
+            for (int i = 0; i <= WorldMarket.SALE_RESPONSES_KEPT; i++) c.floorAt((WorldMarket.SALE_REACH + .001 * (i + 1)) * c.worldUseUnitsMonth(), 0);
+            assertTrue("actual response memo retains exactly its bounded capacity", m.responseCount(gi) == WorldMarket.SALE_RESPONSES_KEPT);
+            assertTrue("eviction preserves the exact native quote and physical allocation", same(cachedFloor, c.floorAt(cached, 0)) && same(cachedBuyers, c.buyersAt(cached)));
+        }
+        if (interrupted) { Thread.currentThread().interrupt(); throw new IllegalStateException("memo check interrupted"); }
     }
 
     /** Lumber at the four volumes, as the study's 4.4 table has it: the buyers, what the city nets this month, with the world's answer, re-solved, off. */

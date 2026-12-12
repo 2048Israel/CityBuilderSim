@@ -2546,6 +2546,8 @@ public final class WorldMarket {
         StaticFill sell;
         Levels buy;
         SaleKernel kernel;
+        /** The cache check pauses one actual miss before its pure forecast. */
+        volatile java.util.function.DoubleConsumer responseMissForCheck;
         private final Map<Double,SaleReply> responses=new LinkedHashMap<>(16,.75f,true) {
             @Override protected boolean removeEldestEntry(Map.Entry<Double,SaleReply> e){return size()>SALE_RESPONSES_KEPT;}
         };
@@ -2554,10 +2556,15 @@ public final class WorldMarket {
             for(int k=0;k<ns;k++)q[sBuyer[k]]=allocation[k];return q;
         }
         double[] saleTonnes(double x) { return kernel==null?referenceTonnes(x):response(x).tonnes; }
-        synchronized SaleReply response(double x) {
+        SaleReply response(double x) {
             if(kernel==null)return null;
-            SaleReply hit=responses.get(x);if(hit!=null)return hit;
-            SaleReply r=forecast(x,0);responses.put(x,r);return r;
+            synchronized(this){SaleReply hit=responses.get(x);if(hit!=null)return hit;}
+            java.util.function.DoubleConsumer gate=responseMissForCheck;if(gate!=null)gate.accept(x);
+            SaleReply r=forecast(x,0);
+            synchronized(this){
+                SaleReply hit=responses.get(x);if(hit!=null)return hit;
+                responses.put(x,r);return r;
+            }
         }
         /** Mutation factories call the same forecast core, never a public runtime option. */
         SaleReply forecast(double x,int mutation) {
@@ -2656,6 +2663,7 @@ public final class WorldMarket {
     double saleCapacityForCheck(int gi,double x){refill();Fill f=fills[gi];return f.kernel==null||f.ns==0?f.sell.capacity():f.response(x).plan.capacity();}
     double rawSaleForCheck(int gi,double x){refill();return fills[gi].saleRaw(x);}
     int responseCount(int gi){refill();return fills[gi].responseCount();}
+    void responseMissForCheck(int gi,java.util.function.DoubleConsumer gate){refill();fills[gi].responseMissForCheck=gate;}
 
     /** Who took this month's exports and who sold this month's imports, by nation (index nation - 1), in game units. */
     public record Allocation(double[] exportUnitsTo, double[] importUnitsFrom) { }
