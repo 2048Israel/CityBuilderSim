@@ -282,6 +282,10 @@ public final class SaveCompatibilityCheck {
                         && figures(loaded).equals(expected.getAsJsonObject("figures")));
                 if (format == GameVersion.SAVE_FORMAT && age.equals("young"))
                     unreadableOptionalMap(files, save, history, expected.getAsJsonObject("figures"), loaded);
+                if (format == GameVersion.SAVE_FORMAT) {
+                    if (age.equals("young")) initializedNativeRestores(files, save, history, loaded);
+                    else missingNativeHistory(files, save, history, loaded);
+                }
                 if (format == newest) {
                     for (int m = 0; m < CONTINUATION_MONTHS; m++) {
                         int before = loaded.getMonth();
@@ -291,6 +295,206 @@ public final class SaveCompatibilityCheck {
                 }
             }
         }
+    }
+
+    /** Native bytes loaded over a live city must replace its state and validate its actual catalogue. */
+    private static void initializedNativeRestores(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception {
+        Currency previous = Currency.writing();
+        try {
+            Game running = new Game(files);
+            quiet(() -> { running.loadGameSave(10); return null; });
+            BuildingManager buildings = running.getBuildingManager();
+            BuildingsTemplate saved = buildings.getStacksView().stream().filter(s -> s.getQuantity() > 0)
+                    .findFirst().orElseThrow().getBuilding();
+            BuildingsTemplate extra = buildings.getTemplates().stream()
+                    .filter(t -> t != null && t.getCategory() != BuildingType.RESIDENTIAL && buildings.getStack(t) == null)
+                    .findFirst().orElseThrow();
+            buildings.addStack(saved, 3, true);
+            buildings.addStack(saved, 2, false);
+            buildings.addStack(extra, 1, true);
+            check("direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack",
+                    buildings.getQuantity(saved.getId()) == fresh.getBuildingManager().getQuantity(saved.getId()) + 3
+                            && buildings.getStack(saved).getUnderConstruction() >= 2
+                            && Arrays.stream(fresh.getBuildingManager().stackOrder()).noneMatch(id -> id == extra.getId())
+                            && buildings.getQuantity(extra.getId()) == 1);
+            JsonObject expectedStacks = stackState(fresh);
+            for (int pass = 1; pass <= 2; pass++) {
+                quiet(() -> { running.loadGame(10); return null; });
+                check("initialized direct native load " + pass + " replaces every stack, site and housing cohort in the same manager",
+                        running.getLoadFailure() == null && running.getBuildingManager() == buildings
+                                && stackState(running).equals(expectedStacks));
+            }
+
+            quiet(() -> { running.loadGameSave(10); return null; });
+            double cash = running.getCash(), factor = 100;
+            check("unit reset fixture starts in native unit one and really reforms the city's money",
+                    running.getDenomination().getUnit() == 1 && quiet(() -> running.reformCurrencyForTest(factor))
+                            && running.getDenomination().getUnit() == factor
+                            && Math.abs(running.getCash() * factor - cash) <= Math.abs(cash) * 1e-12);
+            Game floorControl = new Game(files);
+            quiet(() -> { floorControl.loadGameSave(10); return null; });
+            double freshFloor = floorStock(floorControl);
+            check("real reform moves the capital-flow floor below the native half-floor probe",
+                    freshFloor == 0 && floorStock(running) > 0);
+            Object capital = running.getCapitalFlows(), denomination = running.getDenomination();
+            quiet(() -> { running.loadGame(10); return null; });
+            check("direct native unit-one load restores the capital-flow floor in the existing managers",
+                    running.getLoadFailure() == null && running.getCapitalFlows() == capital
+                            && running.getDenomination() == denomination && running.getDenomination().getUnit() == 1
+                            && Double.compare(floorStock(running), freshFloor) == 0);
+
+            quiet(() -> { running.loadGameSave(10); return null; });
+            refuseChangedNativeCatalogue(files, save, history, running);
+        } finally {
+            Files.write(files.saveFile(10), save);
+            Files.write(files.historyFile(10), history);
+            Currency.use(previous);
+        }
+    }
+
+    /** A floor must change a public capital-flow outcome, rather than merely a private field. */
+    private static double floorStock(Game city) {
+        CapitalFlows flows = city.getCapitalFlows();
+        flows.reset();
+        flows.setStockForTest(CapitalFlows.MIN_STOCK / 2);
+        flows.takeMonth(0, 0, 0, 0, 0, Double.MAX_VALUE, 0, false, false, city.getMonth() + 1);
+        return flows.getStock();
+    }
+
+    private static void refuseChangedNativeCatalogue(GameFiles files, byte[] save, byte[] history, Game running) throws Exception {
+        HousingInventory.Holding held = running.getBuildingManager().getHousingInventory().forSave().stream()
+                .filter(h -> h.occupied > 0 || h.owned > 0).findFirst().orElseThrow();
+        BuildingsTemplate template = running.getBuildingManager().getTemplate(held.recipe);
+        HousingRecipe recipe = template.getHousingRecipe();
+        List<HousingRecipe.Dwelling> renamed = recipe.mix().stream().map(d -> d.id().equals(held.dwelling)
+                ? new HousingRecipe.Dwelling(d.id() + "-changed", d.count(), d.capacity(), d.area(), d.bedrooms(),
+                        d.quality(), d.privateParking(), d.includedParking(), d.costWeight()) : d).toList();
+        template.setHousingRecipe(new HousingRecipe(recipe.form(), renamed, recipe.sharedParking()));
+        boolean savedClass = false;
+        for (var row : object(save).getAsJsonArray("housingInventory")) {
+            JsonObject h = row.getAsJsonObject();
+            if (h.get("recipe").getAsInt() == held.recipe && h.get("dwelling").getAsString().equals(held.dwelling)) savedClass = true;
+        }
+        check("catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity",
+                savedClass && !template.getHousingRecipe().equals(recipe)
+                        && template.getHousingRecipe().doors() == recipe.doors()
+                        && template.getHousingRecipe().capacity() == recipe.capacity());
+        JsonObject incoming = object(save);
+        incoming.addProperty("month", running.getMonth() + 7);
+        incoming.addProperty("cash", running.getCash() + 12345);
+        incoming.addProperty("currencyName", "Restore fixture dollar");
+        incoming.addProperty("currencyPlural", "Restore fixture dollars");
+        incoming.addProperty("currencyCode", "RFS");
+        incoming.addProperty("currencySymbol", "R$");
+        incoming.addProperty("currencyQualified", "RF$");
+        byte[] incomingBytes = bytes(incoming), map = Files.readAllBytes(files.mapFile(10));
+        Files.write(files.saveFile(10), incomingBytes);
+        Object[] managers = activeManagers(running);
+        JsonObject before = figures(running), stacks = stackState(running);
+        double unit = running.getDenomination().getUnit();
+        var catalogueGson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
+        var catalogueBefore = catalogueGson.toJsonTree(running.getBuildingManager().getTemplates());
+        Currency writing = Currency.writing(), money = running.getCurrency();
+        ByteArrayOutputStream log = new ByteArrayOutputStream();
+        PrintStream old = System.out;
+        try (PrintStream capture = new PrintStream(log, true, StandardCharsets.UTF_8)) {
+            System.setOut(capture);
+            running.loadGame(10);
+        } finally { System.setOut(old); }
+        check("direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency",
+                running.getLoadFailure() != null && !running.getLoadFailure().isBlank()
+                        && sameManagers(managers, activeManagers(running)) && before.equals(figures(running))
+                        && stacks.equals(stackState(running)) && running.getCurrency() == money && Currency.writing() == writing
+                        && running.getDenomination().getUnit() == unit
+                        && catalogueBefore.equals(catalogueGson.toJsonTree(running.getBuildingManager().getTemplates())));
+        check("active catalogue refusal preserves every source byte and creates neither originals nor a success log",
+                Arrays.equals(incomingBytes, Files.readAllBytes(files.saveFile(10)))
+                        && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
+                        && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0
+                        && !log.toString(StandardCharsets.UTF_8).contains("loaded successfully")
+                        && !log.toString(StandardCharsets.UTF_8).contains("Converted"));
+        check("active catalogue refusal reports one clear preparation failure",
+                log.toString(StandardCharsets.UTF_8).lines()
+                        .filter(line -> line.contains("Corrupt save in " + GameFiles.slotLabel(10))).count() == 1);
+    }
+
+    private static Object[] activeManagers(Game city) {
+        return new Object[] {city.getBuildingManager(), city.getHistorySave(), city.getWorld(), city.getWorldEconomy(),
+                city.getEconomyManager(), city.getPopulationManager(), city.getDebtManager(), city.getSectors(), city.getMarkets(),
+                city.getInfrastructureManager(), city.getLandManager(), city.getServicesManager(), city.getLabourMarket(),
+                city.getCapitalFlows(), city.getDenomination(), city.getHouseholdBalance(), city.getHouseholds(), city.getBondMarket(),
+                city.getBuildingManager().getHousingInventory(), city.getSectors().realEstate().housingMarket()};
+    }
+
+    private static boolean sameManagers(Object[] before, Object[] after) {
+        for (int k = 0; k < before.length; k++) if (before[k] != after[k]) return false;
+        return true;
+    }
+
+    private record StackRow(int id, long quantity, long construction, double progress, double materials, double contract) { }
+    private static JsonObject stackState(Game city) {
+        BuildingManager buildings = city.getBuildingManager();
+        var gson = new GsonBuilder().create();
+        JsonObject state = new JsonObject();
+        state.add("rows", gson.toJsonTree(buildings.getStacksView().stream().map(s -> new StackRow(s.getBuilding().getId(),
+                s.getQuantity(), s.getUnderConstruction(), s.getConstructionProgress(), s.getMaterialsOwed(), s.getContractValue())).toList()));
+        state.add("order", gson.toJsonTree(buildings.stackOrder()));
+        state.add("inventory", gson.toJsonTree(buildings.getHousingInventory().forSave()));
+        state.add("lots", gson.toJsonTree(buildings.getLotsById()));
+        state.add("unfitted", gson.toJsonTree(buildings.getUnfittedById()));
+        return state;
+    }
+
+    /** Old graphs and old rolling GDP must not survive a load whose optional history cannot be read. */
+    private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception {
+        Currency previous = Currency.writing();
+        double[] savedAccounts = fresh.getEconomyManager().getNationalAccountsState();
+        JsonObject withoutRolling = object(save);
+        withoutRolling.remove("gdpRolling");
+        try {
+            Game running = new Game(files);
+            for (boolean damaged : List.of(false, true)) {
+                String kind = damaged ? "damaged" : "missing";
+                Files.write(files.saveFile(10), save);
+                Files.write(files.historyFile(10), history);
+                quiet(() -> { running.loadGameSave(10); return null; });
+                check(kind + " history fixture begins with real grown graphs, partner years and rolling GDP",
+                        !running.getHistorySave().getMonth().isEmpty() && !running.getHistorySave().getGdp().isEmpty()
+                                && running.getPartnerTrade() != null && !running.getPartnerTrade().history().isEmpty()
+                                && !running.getEconomyManager().getNationalAccounts().getHistory().isEmpty());
+                Files.write(files.saveFile(10), bytes(withoutRolling));
+                if (damaged) Files.writeString(files.historyFile(10), "{damaged native history");
+                else Files.delete(files.historyFile(10));
+                Object[] managers = activeManagers(running);
+                quiet(() -> { running.loadGame(10); return null; });
+                check("direct native load with " + kind + " history clears graphs, partner years and rolling GDP while restoring saved account state",
+                        running.getLoadFailure() == null && sameManagers(managers, activeManagers(running))
+                                && emptyHistory(running) && running.getEconomyManager().getNationalAccounts().getHistory().isEmpty()
+                                && Arrays.equals(savedAccounts, running.getEconomyManager().getNationalAccountsState()));
+
+                Files.write(files.saveFile(10), save);
+                Files.write(files.historyFile(10), history);
+                quiet(() -> { running.loadGameSave(10); return null; });
+                double[] accountsBefore = running.getEconomyManager().getNationalAccountsState();
+                if (damaged) Files.writeString(files.historyFile(10), "{damaged native history");
+                else Files.delete(files.historyFile(10));
+                quiet(() -> { running.loadHistory(10); return null; });
+                check("public loadHistory with " + kind + " history clears graphs and partner years without changing account state",
+                        emptyHistory(running) && Arrays.equals(accountsBefore, running.getEconomyManager().getNationalAccountsState()));
+            }
+        } finally {
+            Files.write(files.saveFile(10), save);
+            Files.write(files.historyFile(10), history);
+            Currency.use(previous);
+        }
+    }
+
+    private static boolean emptyHistory(Game city) {
+        return city.getHistorySave().getMonth().isEmpty()
+                && city.getHistorySave().seriesByName().values().stream().allMatch(List::isEmpty)
+                && city.getHistorySave().getDebtSurveys().isEmpty()
+                && city.getHistorySave().getTradeByPartner().isEmpty()
+                && city.getPartnerTrade() != null && city.getPartnerTrade().history().isEmpty();
     }
 
     /** The native city stays loadable when only its optional sidecar has a real OS read failure. */
