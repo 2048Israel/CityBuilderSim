@@ -114,7 +114,7 @@ public final class Recipe {
     /** A template's top level as a recipe of this id, name, since and needsEquipment, flagged as the default. */
     public static Recipe topLevelOf(BuildingsTemplate t, String id, String name, String since, String needsEquipment) {
         int[] posts = new int[JobType.values().length];
-        for (JobType type : JobType.values()) posts[type.ordinal()] = t.getJobs(type);
+        for (JobType type : JobType.values()) posts[type.ordinal()] = t.undatedJobs(type);
         return new Recipe(id, name, since, needsEquipment, true, t.goodsMade(), t.goodsUsed(), posts, t.getElectricityConsumption(), t.getGen(),
                 t.getWaterConsumption(), t.getConsumables());
     }

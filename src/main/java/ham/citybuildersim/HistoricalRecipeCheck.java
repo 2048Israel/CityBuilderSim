@@ -194,6 +194,81 @@ public final class HistoricalRecipeCheck {
         g.getRecipes().restore(saved);
         silent(() -> g.getRecipes().apply(g));
         check("saved choices plus independent unfitted counts replay the same figures, without a save slot", figures(t).equals(before), "");
+        qualifications(g);
+    }
+
+    static void qualifications(Game g) throws Exception {
+        out.println("--- diploma posts follow the month on works whose equipment does not set their qualifications ---");
+        var buildings = g.getBuildingManager();
+        var rail = buildings.getTemplateByName("Rail Depot");
+        var apartments = buildings.getTemplateByName("Studio Apartments");
+        var iron = buildings.getTemplateByName("Iron Mine");
+        var trucks = buildings.getTemplateByName("Truck Depot");
+        at(g, PolicyDates.monthOf(1900, 1));
+        RecipeCheck.stand(g, rail, 1, new int[1]);
+        RecipeCheck.stand(g, apartments, 1, new int[1]);
+        RecipeCheck.stand(g, iron, 1, new int[1]);
+        var railStack = buildings.getStack(rail);
+        var ironStack = buildings.getStack(iron);
+        var railModern = rail.defaultRecipe();
+        var apartmentsModern = apartments.defaultRecipe();
+        var ironOld = iron.getRecipe("hand-loaded");
+        railStack.setUnfitted("diesel-locomotive", railStack.getQuantity());
+        ironStack.setUnfitted(iron.recipePieceId(), ironStack.getQuantity());
+        run(g);
+        check("the fixture stands a steam depot, plain apartments and a hand-loaded mine",
+                railStack.getQuantity() > 0 && rail.steamRailShare() == 1 && buildings.getStack(apartments).getQuantity() > 0
+                        && ironStack.getQuantity() > 0 && iron.runningRecipeIds()[1].equals(ironOld.getId()), "");
+        check("the catalogue's 28 equipment-qualified templates and the Truck Depot use equipment for staffing",
+                buildings.getTemplates().stream().filter(t -> !t.qualificationsByYear()).count() == 29
+                        && !trucks.qualificationsByYear()
+                        && trucks.getJobs(JobType.DIPLOMA) == trucks.defaultRecipe().getJobs(JobType.DIPLOMA), "");
+        check("whole unfitted and fitted mine recipes keep their own diplomas at the same date",
+                ironOld.getJobs(JobType.DIPLOMA) > 0 && RecipeCheck.runs(iron, ironOld), "");
+        ironStack.setUnfitted(iron.recipePieceId(), 0);
+        run(g);
+        check("fitting the shovel gives the mine its modern qualifications", RecipeCheck.runs(iron, iron.defaultRecipe()), "");
+
+        int[] years = {1900, 1910, 1940, 1950, 1960, 1970, 1980, 2019};
+        double[] attainment = {13.5, 13.5, 24.5, 34.3, 41.1, 55.2, 68.6, 90.1};
+        boolean dates = true, crews = true, proposals = true, pricing = true;
+        for (int i = 0; i < years.length; i++) {
+            at(g, PolicyDates.monthOf(years[i], 1));
+            g.getRecipes().apply(g);
+            double share = attainment[i] / attainment[attainment.length - 1];
+            dates &= Math.abs(JobQualifications.share(g.getMonth()) - share) < 1e-12;
+            NewUnit unit = NewUnit.of(g, rail);
+            int diplomas = (int) Math.round(railModern.getJobs(JobType.DIPLOMA) * share);
+            int noDiploma = railModern.getJobs(JobType.NO_DIPLOMA) + railModern.getJobs(JobType.DIPLOMA) - diplomas;
+            crews &= rail.getJobs(JobType.DIPLOMA) == diplomas && rail.getJobs(JobType.NO_DIPLOMA) == noDiploma
+                    && apartments.getJobs(JobType.DIPLOMA) == Math.round(apartmentsModern.getJobs(JobType.DIPLOMA) * share)
+                    && apartments.defaultRecipe().getJobs(JobType.DIPLOMA) == apartmentsModern.getJobs(JobType.DIPLOMA);
+            proposals &= unit.proposed() && unit.getTotalJobs() == rail.getTotalJobs();
+            double payroll = 0;
+            Recipes.Prices prices = Recipes.pricesOf(g, rail);
+            for (JobType type : JobType.values()) {
+                proposals &= unit.getJobs(type) == rail.getJobs(type);
+                if (type != JobType.DIPLOMA && type != JobType.NO_DIPLOMA) crews &= rail.getJobs(type) == railModern.getJobs(type);
+                payroll += rail.getJobs(type) * prices.wages()[type.ordinal()];
+            }
+            pricing &= Math.abs(Recipes.lessPayroll(0, railModern, prices) + payroll) < 1e-9;
+        }
+        int from = PolicyDates.monthOf(1940, 1), to = PolicyDates.monthOf(1980, 1);
+        boolean increasing = true;
+        for (int m = from + 1; m <= to; m++) increasing &= JobQualifications.share(m) > JobQualifications.share(m - 1);
+        double mid = JobQualifications.share(PolicyDates.monthOf(1945, 1));
+        check("high-school attainment is held at founding, then climbs by month to the 2019 catalogue",
+                dates && increasing && Math.abs(mid - (attainment[2] + attainment[3]) / (2 * attainment[7])) < 1e-12, "");
+        check("dated standing crews conserve the two lower bands and every higher band",
+                crews && RecipeCheck.runs(rail, railModern), "");
+        check("proposed depots and the recipe payroll used in fitting and licences have the same dated posts", proposals && pricing, "");
+        at(g, from);
+        g.getRecipes().apply(g);
+        var dated = figures(rail);
+        g.getRecipes().apply(g);
+        check("applying the same date again leaves the standing figures and recipe anchor intact",
+                figures(rail).equals(dated) && rail.defaultRecipe().getJobs(JobType.DIPLOMA) == railModern.getJobs(JobType.DIPLOMA)
+                        && rail.getJobs(JobType.DIPLOMA) < railModern.getJobs(JobType.DIPLOMA), "");
     }
 
     static void defaults(JsonObject data) throws Exception {
@@ -205,6 +280,9 @@ public final class HistoricalRecipeCheck {
         RecipeCheck.step(g, 3);
         boolean equal = true;
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) equal &= initial.get(t.getId()).equals(figures(t));
+        var rail = g.getBuildingManager().getTemplateByName("Rail Depot");
+        equal &= RecipeCheck.runs(rail, rail.defaultRecipe())
+                && NewUnit.of(g, rail).getJobs(JobType.DIPLOMA) == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
         check("three real months and an explicit driver call keep every default template byte-for-byte modern",
                 !g.foundedUnfitted() && equal && g.getRecipes().forSave().isEmpty(), "");
     }

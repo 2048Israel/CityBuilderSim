@@ -269,11 +269,12 @@ public final class RecipeChanges {
      * piece is not among `fitted` (recipeForNew()'s choice).
      */
     static NewUnit newUnit(Game game, BuildingsTemplate t, java.util.Set<String> fitted) {
-        String[] ids = newChoices(game, t, Recipes.pricesOf(game, t));
+        Recipes.Prices prices = Recipes.pricesOf(game, t);
+        String[] ids = newChoices(game, t, prices);
         if (t.getRecipeChanges().isEmpty()) {
             String selected = t.recipePieceId() == null || fitted.contains(t.recipePieceId()) ? ids[0] : ids[1];
             Recipe chosen = selected == null ? null : t.getRecipe(selected);
-            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted);
+            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, prices.diplomaShare());
         }
         Map<String, Long> counts = counts(t, fitted);
         Map<String, Double> absent = absencesAt(game, t, counts, 1, ids);
@@ -288,7 +289,7 @@ public final class RecipeChanges {
             petrol += share * c.crackerPetrol();
             dig += share * c.dig();
         }
-        return NewUnit.proposed(t, composed, fitted, production, steamRail, petrol, dig);
+        return NewUnit.proposed(t, composed, fitted, prices.diplomaShare(), production, steamRail, petrol, dig);
     }
 
     static Map<String, Long> counts(BuildingsTemplate t, java.util.Set<String> fitted) {
@@ -343,7 +344,9 @@ public final class RecipeChanges {
         double offLand = missingHorses(target, counts, quantity) * (double) target.getLandSqFt();
         double crops = quantity * recipe.makes().getOrDefault(Good.CROPS, 0.0);
         long[] posts = new long[JobType.values().length];
-        for (JobType job : JobType.values()) posts[job.ordinal()] = quantity * (long) recipe.getJobs(job);
+        int transfer = JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), prices.diplomaShare());
+        for (JobType job : JobType.values())
+            posts[job.ordinal()] = quantity * (long) JobQualifications.posts(job, recipe.getJobs(job), transfer);
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
             BuildingsTemplate other = stack.getBuilding();
             if (!other.getSector().equals(target.getSector()) || !proposed && other.getId() == target.getId()) continue;
@@ -545,7 +548,7 @@ public final class RecipeChanges {
         double value = 0;
         for (var e : r.makes().entrySet()) value += values.in(e.getKey(), e.getValue() * LicenceFees.creditedOutputRate(t, owner, e.getKey(), rate));
         for (var e : r.uses().entrySet()) value -= values.out(e.getKey(), e.getValue() * rate);
-        for (JobType type : JobType.values()) value -= r.getJobs(type) * p.wages()[type.ordinal()];
+        value = Recipes.lessPayroll(value, r, p);
         return value - Recipes.powerCost(r, p)
                 - r.getWater() * p.pricePerWaterUnit() - r.getConsumables() * p.exchange() * rate;
     }

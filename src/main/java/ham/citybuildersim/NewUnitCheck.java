@@ -29,9 +29,9 @@ import static ham.citybuildersim.HistoricalRecipeCheck.silent;
  *
  * WHY (QN1, R2e's fifth review). In a city founded the 1900 way a template's live figures are the standing fleet's mix, while
  * a building ordered now is fitted with whatever EquipmentFit.fittedForNew() keeps: a Vehicle Works fleet carrying the
- * welding robot runs 100 unskilled posts, and the plant ordered while machinery is dear opens without the robot and needs
- * 300. The investors, the Build card, the order bar, the staffing gate, the posts and draw on site, the bank's new-branch
- * fee gate and the power ahead each quoted the fleet's 100. NewUnit.of() resolves one new building's figures where they are
+ * welding robot has fewer unskilled posts than the plant ordered while machinery is dear. The investors, the Build card,
+ * the order bar, the staffing gate, the posts and draw on site, the bank's new-branch fee gate and the power ahead each
+ * quoted the standing fleet. NewUnit.of() resolves one new building's figures where they are
  * read, and the template stays what is ordered, stacked and keyed.
  *
  * No oracle here resolves a proposal. Each expected value is taken from the ACTUAL state a new building runs: the fleet's
@@ -46,10 +46,10 @@ import static ham.citybuildersim.HistoricalRecipeCheck.silent;
  *
  *   1. A city founded the default way reads every template as it stands (nothing proposed, the same posts, draw, makes and
  *      uses), and no recipeChanges "without" block in buildings.json moves land, which NewUnit does not carry.
- *   2. The rejected welding robot: the fleet keeps 100 unskilled posts, the actual new plant has 300, and the new unit, the
+ *   2. The rejected welding robot: the actual new plant needs more unskilled workers, and the new unit, the
  *      investors' estimate, the appraisal and the investors' summary all read the new plant's.
- *   3. The staffing boundary with arrivals closed: the Build card carries the 300-post unit and its running bill, the
- *      investors' own gate is STAFFING where the fleet's 100 posts would pass, and the order bar counts 600 for two.
+ *   3. The staffing boundary with arrivals closed: the Build card carries the new plant's posts and running bill, the
+ *      investors' own gate is STAFFING where the fleet's posts would pass, and the order bar counts the posts for two.
  *   4. The pulp mill's saved choice is kept, not re-chosen afresh by the moved prices (a guard).
  *   5. The bank's new-branch estimate and fee gate price the new branch's own clerks once, on the one branch that has them,
  *      and the gate's boundary is told from the removed (N + 1) x (C + extra) one.
@@ -259,7 +259,7 @@ public final class NewUnitCheck {
     /* ---------------- 2 ---------------- */
 
     static void rejectedRobot(Cars c) throws Exception {
-        section("2. the rejected robot: the fleet keeps 100 posts, the new plant has 300, and every estimate reads the new plant");
+        section("2. machinery is dear, the new plant needs more hands, and every estimate reads the new plant");
         Game g = c.game;
         BuildingsTemplate w = c.works;
         double[] wages = Recipes.pricesOf(g).wages();
@@ -273,15 +273,19 @@ public final class NewUnitCheck {
         Ran fleet = ranOf(g, w, true);
         Sector owner = g.getSectors().automotive();
         double fleetQuote = fleetQuote(g, w, owner);
-        check("fixture: the fleet is fitted at 100 unskilled posts; the actual new plant, without the robot, has 300; wages are positive",
-                fleet.jobs[NO] == 100 && c.actual.jobs[NO] == 300 && EquipmentFit.fittedForNew(g, w).size() < w.getEquipment().size()
-                        && !EquipmentFit.fittedForNew(g, w).contains(ROBOT) && wages[NO] > 0 && c.stack.getUnfitted(ROBOT) == 0,
+        Set<String> lacking = rejected(g, w);
+        int modern = w.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
+        double extraHands = w.getRecipeChanges().stream().filter(change -> change.piece() != null && lacking.contains(change.piece()))
+                .mapToDouble(change -> change.jobs().getOrDefault(JobType.NO_DIPLOMA, 0.0)).sum();
+        check("fixture: the fitted fleet has its modern crew; the actual new plant needs the extra hands for the pieces it lacks",
+                fleet.jobs[NO] == modern && c.actual.jobs[NO] == Math.round(modern + extraHands) && extraHands > 0
+                        && lacking.contains(ROBOT) && wages[NO] > 0 && c.stack.getUnfitted(ROBOT) == 0,
                 "fleet " + fleet.jobs[NO] + ", actual " + c.actual.jobs[NO] + ", wage " + wages[NO]);
         NewUnit unit = NewUnit.of(g, w);
         boolean sameJobs = true;
         for (JobType j : JobType.values()) sameJobs &= unit.getJobs(j) == c.actual.jobs[j.ordinal()];
         check("the new unit carries the actual new plant's posts and is of the catalogue template",
-                unit.proposed() && unit.template() == w && sameJobs && unit.getJobs(JobType.NO_DIPLOMA) == 300 && unit.getTotalJobs() == c.actual.total,
+                unit.proposed() && unit.template() == w && sameJobs && unit.getTotalJobs() == c.actual.total,
                 "unit " + unit.getJobs(JobType.NO_DIPLOMA) + "/" + unit.getTotalJobs() + " against " + c.actual.jobs[NO] + "/" + c.actual.total);
         check("premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails",
                 apart(fleetQuote, c.actual.estimate), "fleet quote " + fleetQuote + ", actual new " + c.actual.estimate);
@@ -300,18 +304,19 @@ public final class NewUnitCheck {
     /* ---------------- 3 ---------------- */
 
     static void staffingBoundary(Cars c) throws Exception {
-        section("3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the 300 posts");
+        section("3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the proposed posts");
         Game g = c.game;
         BuildingsTemplate w = c.works;
         Sector owner = g.getSectors().automotive();
         for (WageBand band : WageBand.values()) g.getMigration().holdArrivals(band);
         PopulationManager people = g.getPopulationManager();
         double[] existing = people.staffablePostsByBand();
-        // Skilled heads enough for the posts standing and the new plant's, over the students the labour supply leaves out.
+        // Enough skilled heads for either crew, so the unskilled posts decide the result.
         double[] needed = existing.clone();
         // ...and the posts the builders' laid-off crews keep, which the staffing test counts as spoken for.
         for (JobType job : JobType.values())
-            needed[WageBand.of(job).ordinal()] += c.actual.jobs[job.ordinal()] + g.getBuildingManager().getPostsWithheld(job);
+            needed[WageBand.of(job).ordinal()] += Math.max(c.actual.jobs[job.ordinal()], w.getJobs(job))
+                    + g.getBuildingManager().getPostsWithheld(job);
         needed[WageBand.NONE.ordinal()] = 0;
         double[] heads = needed.clone();
         people.restoreWorkforce((long) (10 * Arrays.stream(needed).sum() + 5000));
@@ -324,33 +329,33 @@ public final class NewUnitCheck {
         int skilled = (int) Math.ceil(Arrays.stream(heads).sum());
         boolean boundary = false;
         long at = 0;
-        // The search only: with the unskilled workers stepped up, the fleet's 100 posts pass and the new plant's 300 do not.
+        // Step up the unskilled workforce to the point where the fitted crew could be filled.
         for (int workers = skilled; workers <= skilled + existing[WageBand.NONE.ordinal()] + 2000 && !boundary; workers += 5) {
             people.restoreWorkforce(workers);
             at = workers;
             boundary = owner.staffing(NewUnit.standing(w), 1).passes() && !owner.staffing(NewUnit.of(g, w), 1).passes();
         }
-        check("fixture: a staffing pass for the fleet's 100 posts and a fail for the new plant's 300, arrivals closed",
-                boundary && w.getJobs(JobType.NO_DIPLOMA) == 100 && c.actual.jobs[NO] == 300, "workforce " + at);
+        check("fixture: a staffing pass for the fitted crew and a fail for the proposed crew, arrivals closed",
+                boundary && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA), "workforce " + at);
         double actualRunning = whereItRuns(g, w, () -> BuildCard.runningCost(g, NewUnit.standing(w)));
         double fleetRunning = BuildCard.runningCost(g, NewUnit.standing(w));
         BuildCard.Figures card = BuildCard.of(g, w, null);
-        check("the Build card is of the catalogue template and carries the 300-post unit",
-                card.template() == w && card.newUnit().template() == w && card.newUnit().getJobs(JobType.NO_DIPLOMA) == 300,
+        check("the Build card is of the catalogue template and carries the proposed crew",
+                card.template() == w && card.newUnit().template() == w && card.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO],
                 "posts " + card.newUnit().getJobs(JobType.NO_DIPLOMA));
         check("premise: the fleet's running bill differs from the actual new plant's", apart(fleetRunning, actualRunning),
                 "fleet " + fleetRunning + ", actual new " + actualRunning);
         check("the card's running bill is the actual new plant's, not the fleet's",
                 near(card.running(), actualRunning) && apart(card.running(), fleetRunning), card.running() + " against " + actualRunning);
         BuildCard.Investors summary = BuildCard.investors(g, w);
-        check("the investors' own gate is STAFFING (the fleet's 100 posts would pass it)",
+        check("the investors' own gate is STAFFING (the fitted crew would pass it)",
                 summary.own() != null && summary.own().kind() == BuildCard.GateKind.STAFFING && owner.staffing(NewUnit.standing(w), 1).passes(),
                 summary.own() == null ? "no gate" : String.valueOf(summary.own().kind()));
         Map<BuildingsTemplate, Long> two = Map.of(w, 2L);
         double[] bar = BuildAdvice.needs(g, two);
         double[] old = BuildAdvice.needs(two);
-        check("the order bar counts 600 unskilled posts for two; the old overload keeps the fleet's 200 and the fleet's 100 stand",
-                bar[NO] == 2 * c.actual.jobs[NO] && bar[NO] == 600 && old[NO] == 200 && w.getJobs(JobType.NO_DIPLOMA) == 100,
+        check("the order bar counts two proposed crews and the old overload counts two fitted crews",
+                bar[NO] == 2 * c.actual.jobs[NO] && old[NO] == 2 * w.defaultRecipe().getJobs(JobType.NO_DIPLOMA) && bar[NO] != old[NO],
                 "bar " + bar[NO] + ", fleet " + old[NO]);
     }
 
@@ -529,9 +534,9 @@ public final class NewUnitCheck {
         boolean flips = rejectRobot(c);
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
         BuildCard.Figures dear = BuildCard.of(g, w, null);
-        check("fixture: machinery dear now rejects the robot; a fresh card is of the same template with the actual new plant's 300 while the fleet keeps 100",
-                flips && dear.template() == w && dear.newUnit().template() == w && dear.newUnit().getJobs(JobType.NO_DIPLOMA) == 300
-                        && c.actual.jobs[NO] == 300 && w.getJobs(JobType.NO_DIPLOMA) == 100 && BuildCard.appraise(g, w).template() == w,
+        check("fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew",
+                flips && dear.template() == w && dear.newUnit().template() == w && dear.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO]
+                        && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA) && BuildCard.appraise(g, w).template() == w,
                 "posts " + dear.newUnit().getJobs(JobType.NO_DIPLOMA) + ", actual " + c.actual.jobs[NO]);
 
         // The queue: nothing else on site, so what the readers count below is the two plants.
@@ -559,8 +564,8 @@ public final class NewUnitCheck {
                 at[5] = bench.buildDialled(w.getName()) == 2;
                 return at;
             });
-            check("the kept count, typed after the month and the fitting change, reprice the order bar at the actual new plants' posts: 900 at three, 600 back at two, not the fleet's 300 and 200",
-                    bar[0] && !bar[1] && bar[2] && bar[3] && !bar[4] && bar[5] && actualPosts == 300,
+            check("the kept count reprices the order bar for three proposed crews and then two",
+                    bar[0] && !bar[1] && bar[2] && bar[3] && !bar[4] && bar[5],
                     "at three \"" + words[0] + "\" " + bar[0] + ", \"" + words[1] + "\" " + bar[1] + ", dialled 3 " + bar[2]
                             + "; at two \"" + words[2] + "\" " + bar[3] + ", \"" + words[3] + "\" " + bar[4] + ", dialled 2 " + bar[5]);
             if (held != null && held.button() != null) KeptCheck.fx(() -> { silent(() -> KeptBench.click(held.button())); return null; });
@@ -581,8 +586,8 @@ public final class NewUnitCheck {
         check("with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were",
                 before.equals(siteSnapshot(g, w)) && site.getUnderConstruction() == 2, "wait " + g.onSiteMonths(w));
         BuildCard.Figures onSite = BuildCard.of(g, w, null);
-        check("...and still read the unit at the new plant's 300 and 2 on site",
-                onSite.template() == w && onSite.newUnit().getJobs(JobType.NO_DIPLOMA) == 300 && onSite.onSite() == 2 && onSite.owned() == 1,
+        check("...and still read the new plant's crew and two units on site",
+                onSite.template() == w && onSite.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO] && onSite.onSite() == 2 && onSite.owned() == 1,
                 "owned " + onSite.owned() + ", on site " + onSite.onSite());
 
         long owned = site.getQuantity();
@@ -596,8 +601,7 @@ public final class NewUnitCheck {
         section("8. what is on site: the actual new plants' posts, and the power ahead from their completion");
         check("the posts and total jobs under construction are the actual new plants', not the fleet's",
                 bm.getJobsUnderConstruction() == 2L * c.actual.total && apart(bm.getJobsUnderConstruction(), 2.0 * w.getTotalJobs())
-                        && bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA) == 2.0 * c.actual.jobs[NO]
-                        && bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA) == 600,
+                        && bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA) == 2.0 * c.actual.jobs[NO],
                 "total " + bm.getJobsUnderConstruction() + " (actual " + 2 * c.actual.total + ", fleet " + 2 * w.getTotalJobs() + "), unskilled "
                         + bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA));
 
@@ -652,11 +656,13 @@ public final class NewUnitCheck {
         HistoricalLicenceCheck.stand(g, "Construction Depot", 4);   // builders, so that the sites have a wait
         BuildingsTemplate kiln = HistoricalLicenceCheck.stand(g, "Cement Plant", 1);
         BuildingsStacks stack = g.getBuildingManager().getStack(kiln);
-        // New depots hire up over months (a month on they are a tenth staffed, short of their upkeep): four months, hands kept.
-        for (int m = 0; m < 4; m++) silent(() -> {
-            MaterialsCheck.handWorkers(g);
-            g.simulateMonths(1);
-        });
+        silent(() -> g.simulateMonths(1));
+        // Staff half the depot posts so the model's own output leaves room after repairs for site work.
+        Sector builders = g.getSectors().construction();
+        double[] fill = new double[JobType.values().length];
+        Arrays.fill(fill, .5);
+        builders.updateJobFillRate(fill);
+        builders.updateWages(g.getEconomyManager().getWageRates(), builders.postsPerTier());
         HistoricalRecipeCheck.fitted(kiln, stack);
         priceForBothReaders(g, Good.MACHINERY, .01);
         run(g);
@@ -1015,9 +1021,10 @@ public final class NewUnitCheck {
         run(g);
         Set<String> lacking = rejected(g, coal);
         Ran actual = whereItRuns(g, coal, () -> ranOf(g, coal, false));
-        check("fixture: the fleet is fitted and generates more than a new plant, which rejects both the turbine and the pulverised coal; the posts and draw do not move",
+        check("fixture: the fleet generates more with its turbine and pulverised coal; the new crew has fewer diplomas at the same headcount and draw",
                 lacking.equals(Set.of("steam-turbine", "pulverised-coal")) && fleet.production1 > actual.production1 && actual.production1 > 0
-                        && Arrays.equals(fleet.jobs, actual.jobs) && fleet.electricity == actual.electricity && fleet.production1 == coal.getProduction1(),
+                        && fleet.total == actual.total && fleet.jobs[JobType.DIPLOMA.ordinal()] > actual.jobs[JobType.DIPLOMA.ordinal()]
+                        && fleet.jobs[NO] < actual.jobs[NO] && fleet.electricity == actual.electricity && fleet.production1 == coal.getProduction1(),
                 "fleet " + fleet.production1 + " kW, actual new " + actual.production1 + " kW, rejected " + lacking);
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         silent(() -> g.setCashForTest(Founding.WEALTHY_CASH * 100));

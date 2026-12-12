@@ -29,6 +29,7 @@ public final class NewUnit {
     private final BuildingsTemplate template;
     /** The new building's recipe; null when the unit is the template's own figures as they stand. */
     private final Recipe recipe;
+    private final int calendarDiplomaTransfer;
     /** The pieces it would be fitted with; null when the unit is the template as it stands. */
     private final Set<String> fitted;
     private final Map<Good, Double> made, used;
@@ -36,10 +37,11 @@ public final class NewUnit {
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
 
-    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, boolean extras,
+    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, double diplomaShare, boolean extras,
                     double production, double steamRail, double petrol, double dig) {
         this.template = template;
         this.recipe = recipe;
+        calendarDiplomaTransfer = recipe == null ? 0 : JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), diplomaShare);
         this.fitted = fitted == null ? null : Set.copyOf(fitted);
         if (recipe == null) {
             made = null;
@@ -60,18 +62,18 @@ public final class NewUnit {
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {
-        return t == null ? null : new NewUnit(t, null, null, false, 0, 0, 0, 0);
+        return t == null ? null : new NewUnit(t, null, null, 1, false, 0, 0, 0, 0);
     }
 
     /** A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted) {
-        return new NewUnit(t, recipe, fitted, false, 0, 0, 0, 0);
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, double diplomaShare) {
+        return new NewUnit(t, recipe, fitted, diplomaShare, false, 0, 0, 0, 0);
     }
 
     /** A proposal composed from RecipeChanges, with the extras its changes move. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted,
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, double diplomaShare,
                             double production, double steamRail, double petrol, double dig) {
-        return new NewUnit(t, recipe, fitted, true, production, steamRail, petrol, dig);
+        return new NewUnit(t, recipe, fitted, diplomaShare, true, production, steamRail, petrol, dig);
     }
 
     /** Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. */
@@ -161,7 +163,9 @@ public final class NewUnit {
     /** The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). */
     public Set<String> fitted() { return fitted; }
 
-    public int getJobs(JobType type) { return recipe == null ? template.getJobs(type) : recipe.getJobs(type); }
+    public int getJobs(JobType type) {
+        return recipe == null ? template.getJobs(type) : JobQualifications.posts(type, recipe.getJobs(type), calendarDiplomaTransfer);
+    }
 
     /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */
     public int getTotalJobs() {

@@ -47,10 +47,17 @@ public final class Recipes {
 
     /**
      * The prices a recipe is valued at, as the planners know them: a good's price a unit (the city's, SpreadPlanner.cityValue(); or a harness's own),
-     * the wage of each band by JobType ordinal, the three units' prices and the exchange factor the works' consumables are paid abroad at.
+     * the wage of each band by JobType ordinal, the three units' prices, the exchange factor the works' consumables are paid abroad at,
+     * and the template's historical share of diploma posts, where it follows the calendar.
      */
     public record Prices(ToDoubleFunction<Good> good, double[] wages, double pricePerWatt, double pricePerWaterUnit, double exchange,
-                         double worksPricePerWatt) {
+                         double worksPricePerWatt, double diplomaShare) {
+
+        /** Prices for recipes with their undated qualifications. */
+        public Prices(ToDoubleFunction<Good> good, double[] wages, double pricePerWatt, double pricePerWaterUnit, double exchange,
+                      double worksPricePerWatt) {
+            this(good, wages, pricePerWatt, pricePerWaterUnit, exchange, worksPricePerWatt, 1);
+        }
 
         /** Prices whose works' surplus is credited at the draw's own price: a harness's flat prices, as every recipe was weighed before PW1-G. */
         public Prices(ToDoubleFunction<Good> good, double[] wages, double pricePerWatt, double pricePerWaterUnit, double exchange) {
@@ -59,7 +66,7 @@ public final class Recipes {
 
         /** The same prices with another price for the goods. */
         public Prices withGoods(ToDoubleFunction<Good> other) {
-            return new Prices(other, wages, pricePerWatt, pricePerWaterUnit, exchange, worksPricePerWatt);
+            return new Prices(other, wages, pricePerWatt, pricePerWaterUnit, exchange, worksPricePerWatt, diplomaShare);
         }
     }
 
@@ -85,14 +92,21 @@ public final class Recipes {
         double v = 0;
         for (Map.Entry<Good, Double> e : r.makes().entrySet()) v += e.getValue() * p.good().applyAsDouble(e.getKey());
         for (Map.Entry<Good, Double> e : r.uses().entrySet()) v -= e.getValue() * p.good().applyAsDouble(e.getKey());
-        for (JobType type : JobType.values()) {
-            int slot = type.ordinal();
-            if (slot < p.wages().length) v -= r.getJobs(type) * p.wages()[slot];
-        }
+        v = lessPayroll(v, r, p);
         v -= powerCost(r, p);
         v -= r.getWater() * p.pricePerWaterUnit();
         v -= r.getConsumables() * p.exchange();
         return v;
+    }
+
+    /** Prices the same rounded crew as the standing template or proposed unit. */
+    static double lessPayroll(double value, Recipe r, Prices p) {
+        int transfer = JobQualifications.transferred(r.getJobs(JobType.DIPLOMA), p.diplomaShare());
+        for (JobType type : JobType.values()) {
+            int slot = type.ordinal();
+            if (slot < p.wages().length) value -= JobQualifications.posts(type, r.getJobs(type), transfer) * p.wages()[slot];
+        }
+        return value;
     }
 
     /**
@@ -184,10 +198,12 @@ public final class Recipes {
         return forTemplate(pricesOf(game), game, t);
     }
 
-    /** The same prices with the power at the template's class (pricesOf(Game, BuildingsTemplate)); the same object where the two agree. */
+    /** The price of power and the diploma share for this template. */
     static Prices forTemplate(Prices p, Game game, BuildingsTemplate t) {
         double watt = game.getEconomyManager().getPowerPriceFor(t);
-        return watt == p.pricePerWatt() ? p : new Prices(p.good(), p.wages(), watt, p.pricePerWaterUnit(), p.exchange(), p.worksPricePerWatt());
+        double share = game.foundedUnfitted() && t.qualificationsByYear() ? JobQualifications.share(game.getMonth()) : 1;
+        return watt == p.pricePerWatt() && share == p.diplomaShare() ? p
+                : new Prices(p.good(), p.wages(), watt, p.pricePerWaterUnit(), p.exchange(), p.worksPricePerWatt(), share);
     }
 
     /** The gain of the template's recipe piece at the city's prices and in the city's month (EquipmentFit.gainOf() for a piece that ends no form). */
@@ -235,18 +251,21 @@ public final class Recipes {
         if (!game.foundedUnfitted()) return;
         dateHomes(game);
         BuildingManager buildings = game.getBuildingManager();
+        double diplomaShare = JobQualifications.share(game.getMonth());
         for (BuildingsTemplate t : buildings.getTemplates()) {
-            if (!t.hasRecipeChoice()) continue;
-            BuildingsStacks stack = buildings.getStack(t);
-            long quantity = stack == null ? 0 : stack.getQuantity();
-            String piece = t.recipePieceId();
-            long unfitted = piece == null || stack == null ? 0 : Math.min(quantity, stack.getUnfitted(piece));
-            String[] picked = chosen.get(t.getId());
-            Recipe fitted = picked == null ? null : t.getRecipe(picked[0]);
-            Recipe without = picked == null ? null : t.getRecipe(picked[1]);
-            declareGoods(game, t);
-            if (!RecipeChanges.apply(game, t, stack, picked))
-                t.runRecipes(fitted, quantity - unfitted, without, unfitted);
+            if (t.hasRecipeChoice()) {
+                BuildingsStacks stack = buildings.getStack(t);
+                long quantity = stack == null ? 0 : stack.getQuantity();
+                String piece = t.recipePieceId();
+                long unfitted = piece == null || stack == null ? 0 : Math.min(quantity, stack.getUnfitted(piece));
+                String[] picked = chosen.get(t.getId());
+                Recipe fitted = picked == null ? null : t.getRecipe(picked[0]);
+                Recipe without = picked == null ? null : t.getRecipe(picked[1]);
+                declareGoods(game, t);
+                if (!RecipeChanges.apply(game, t, stack, picked))
+                    t.runRecipes(fitted, quantity - unfitted, without, unfitted);
+            }
+            t.dateJobs(t.qualificationsByYear() ? diplomaShare : 1);
         }
     }
 

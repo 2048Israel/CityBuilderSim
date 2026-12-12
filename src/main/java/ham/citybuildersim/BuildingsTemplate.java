@@ -633,8 +633,8 @@ public class BuildingsTemplate {
        it needs and what it draws, each with the year it is known from and,
        perhaps, a piece of equipment it needs. The top-level figures of the
        template are the DEFAULT recipe, the one entry of a list that states no
-       figure; a template with no list has that one recipe alone, and is never
-       touched. In a city founded the 1900 way (Game.foundedUnfitted()) Recipes
+       figure; a template with no list has that one recipe alone. In a city
+       founded the 1900 way (Game.foundedUnfitted()) Recipes
        chooses, for the part of a stack that has the recipe piece fitted and the
        part that has not, the best recipe each can run at the city's prices, and
        sets this template's LIVE figures (makes, uses, jobs, electricity, gen,
@@ -647,6 +647,7 @@ public class BuildingsTemplate {
     private java.util.List<Recipe> recipes;
     private String recipePieceId;
     private java.util.List<RecipeChange> recipeChanges = java.util.List.of();
+    private boolean equipmentSetsQualifications;
     private double recipeProduction, recipeLand;
     private Site recipeSite;
     private double steamRailShare;
@@ -659,6 +660,7 @@ public class BuildingsTemplate {
     public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes) {
         if (recipes == null) recipes = java.util.List.of(Recipe.topLevelOf(this));
         recipeChanges = changes.stream().sorted(java.util.Comparator.comparing(RecipeChange::code)).toList();
+        readEquipmentQualifications();
         recipeProduction = production1;
         recipeLand = landSqFt;
         recipeSite = site;
@@ -710,6 +712,7 @@ public class BuildingsTemplate {
         if (list == null || list.isEmpty()) {
             this.recipes = null;
             this.recipePieceId = null;
+            readEquipmentQualifications();
             return this;
         }
         java.util.Set<String> ids = new java.util.HashSet<>();
@@ -728,10 +731,31 @@ public class BuildingsTemplate {
         if (defaults != 1) throw new IllegalArgumentException("a list of recipes has " + defaults + " defaults, not one");
         this.recipes = java.util.List.copyOf(list);
         this.recipePieceId = piece;
+        readEquipmentQualifications();
         return this;
     }
 
-    /** Its recipes in the file's order; unmodifiable. A building with no list has one, its top level (id "default", since 1900, needing nothing), made from its figures as they stand now. */
+    /** Records once what ties a diploma requirement to a physical piece in this template's recipes. */
+    private void readEquipmentQualifications() {
+        equipmentSetsQualifications = recipeChanges.stream().anyMatch(c -> c.piece() != null
+                && c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) < 0);
+        if (equipmentSetsQualifications || recipePieceId == null) return;
+        Recipe modern = defaultRecipe();
+        for (Recipe old : recipes) {
+            if (old.getNeedsEquipment() == null && old.getJobs(JobType.DIPLOMA) < modern.getJobs(JobType.DIPLOMA)
+                    && old.getJobs(JobType.NO_DIPLOMA) > modern.getJobs(JobType.NO_DIPLOMA)) {
+                equipmentSetsQualifications = true;
+                return;
+            }
+        }
+    }
+
+    /** Truck Depots have their own equipment-based carter and driver posts in Haulage. */
+    boolean qualificationsByYear() {
+        return !equipmentSetsQualifications && truckRoom == 0;
+    }
+
+    /** Its recipes in the file's order; unmodifiable. A building with no list has one, its top level with undated qualifications. */
     public java.util.List<Recipe> getRecipes() {
         return recipes != null ? recipes : java.util.List.of(Recipe.topLevelOf(this));
     }
@@ -750,7 +774,7 @@ public class BuildingsTemplate {
         return Recipe.topLevelOf(this);
     }
 
-    /** Whether it has a choice of ways to run: a list with more than the default in it. A building with none is never touched by Recipes. */
+    /** Whether it has a choice of ways to run: an independent change or a list with more than the default in it. */
     public boolean hasRecipeChoice() { return !recipeChanges.isEmpty() || recipes != null && recipes.size() > 1; }
 
     /** The id of the piece of equipment its recipes need (at most one per template), or null where none does. */
@@ -769,6 +793,7 @@ public class BuildingsTemplate {
     public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings) {
         Recipe a = fitted != null ? fitted : defaultRecipe();
         Recipe b = unfitted != null ? unfitted : defaultRecipe();
+        calendarDiplomaTransfer = 0;
         runsFitted = a.getId();
         runsUnfitted = b.getId();
         long na = Math.max(0, fittedBuildings), nb = Math.max(0, unfittedBuildings);
@@ -930,6 +955,7 @@ public class BuildingsTemplate {
 
     //enums
     int[] jobsByEducation = new int[JobType.values().length];
+    private int calendarDiplomaTransfer;
     private BuildingType category;
     
     //barebones constructor
@@ -983,6 +1009,7 @@ public class BuildingsTemplate {
 
     public BuildingsTemplate setJobs(JobType type, int number) {
         jobsByEducation[type.ordinal()] = number;
+        if (type == JobType.DIPLOMA || type == JobType.NO_DIPLOMA) calendarDiplomaTransfer = 0;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         return this;
     }
@@ -1635,7 +1662,20 @@ public class BuildingsTemplate {
         return nationalized;
     }
     public int getJobs(JobType type) {
+        return JobQualifications.posts(type, undatedJobs(type), calendarDiplomaTransfer);
+    }
+
+    /** The selected recipe's jobs before the historical city's qualification adjustment. */
+    int undatedJobs(JobType type) {
         return jobsByEducation[type.ordinal()];
+    }
+
+    /** Applies the month's qualification adjustment to the standing process crew. */
+    void dateJobs(double share) {
+        int transfer = JobQualifications.transferred(undatedJobs(JobType.DIPLOMA), share);
+        if (transfer == calendarDiplomaTransfer) return;
+        calendarDiplomaTransfer = transfer;
+        BuildingManager.postsMoved();
     }
     
     public String getName() {

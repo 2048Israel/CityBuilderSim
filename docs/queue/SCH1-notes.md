@@ -23,3 +23,34 @@ Mixed Farm, Grain Farm and Livestock Farm are in Build → Farms. The category l
 ★ Preserve each process's physical work. Attribute the extra hands needed to turn metal with slow tools, load it, roll it and cast it to people trained at the machine. Reserve part of the smaller fitted crew for operating and maintaining the equipment. Each transfer is a staffing estimate. The Fabrication Shop's two tools show the arithmetic. With neither fitted, 9 posts require a diploma. High-speed tools restore 34, and carbide restores another 19, bringing the fitted shop back to its original 62. The early shop still needs 682 extra hands in total. An Oxygen Steel Shop with neither rolling nor casting machinery has 94 diploma posts against 630 after both fits.
 
 ★ At a store the scanner links sales to stock records. The fitted store's diploma posts represent inventory work. BLS lists a high school credential as typical for shipping, receiving and inventory clerks. Cashiers generally learn at work and employers can prefer a diploma. Basker's store payroll estimate remains the source for the change in crew size. [BLS occupational education assignments](https://www.bls.gov/emp/tables/education-and-training-by-occupation.htm) · [BLS, Cashiers](https://www.bls.gov/ooh/sales/cashiers.htm)
+
+## Jobs that follow the year
+
+★ The series holds at 1910's first estimate in the founding decade and interpolates between January observations. Dividing by 2019's 90.1% makes the 2019 observation reproduce each building's present crew. A Construction Depot with 15 present-day diploma posts therefore asks for 2 at founding, 4 in 1940, 7 in 1960, 11 in 1980 and all 15 in 2019. Each post released from the diploma band goes to a worker without a diploma.
+
+Across 174 building definitions, 28 tie qualifications to a physical fitting or the corresponding hand process. The Truck Depot already hires carters without a diploma through Freight's horse form and pays qualified motor drivers. Of the remaining 145 definitions, 16 have zero diploma posts and the following 129 use the year. These are jobs without a qualifying fitting in the catalogue. Some have machines for another purpose. A fuel swap changes how the works are powered. A welding robot or driverless kit removes operators. Neither sets the entry requirement for all the other hands in the building.
+
+| Catalogue group | Buildings with diploma posts that follow the year |
+| --- | --- |
+| Residential | Studio Apartments, Low-Rise Apartments, Mixed walk-up, Mixed mid-rise, Mixed tower, Large apartment block, Large high-rise, Very tall tower, Large-home luxury tower |
+| Industrial | Industrial Bakery, Bakery, Meat Works, Snack & Oils Plant, Bottling Plant |
+| Construction | Construction Materials Plant, Builders' Yard, Construction Depot |
+| Electricity | Wind Farm, Hydro Station, Substation, Oil-Fired Plant, Diesel Station, Oil-Fired Turbine, Biomass Plant, Solar Farm, Small Steam Station, Distribution Substation |
+| Healthcare | Small Childcare Centre, Childcare Centre, Large Childcare Centre, Walk-in Clinic, Community Health Centre, General Hospital, Regional Medical Centre, Home Care Service, Assisted Living Residence, Nursing Home, Long-Term Care Complex, Crematorium, Memorial Cemetery, Municipal Cemetery |
+| Education | Elementary School, Middle School, High School, Community College, University, Medical School, Law School, Business School, Institute of Technology |
+| Safety | Police Station, Police Headquarters, Jail, Penitentiary |
+| Business Services | Engineering Services Office, Business Research Lab, Law Research Lab |
+| Agriculture | Greenhouse Complex |
+| Infrastructure | Bus Network, Light Rail Line, Metro Line |
+| Rail | Rail Spur, Freight Line, Rail Terminal, Rail Depot |
+| Automotive | Assembly Plant, Commercial Vehicle Plant, Locomotive Works, Heavy Truck Plant |
+| Luxury | Boutique, Department Store |
+| Hospitality | Diner, Restaurant |
+| Water | Desalination Plant |
+| Mining | Oil Well, Offshore Platform, Platform Well, Magnetite Mine & Concentrator, Large Magnetite Complex, Surface Coal Mine, Large Surface Mine, Coal Preparation Plant, Dimension Stone Quarry, Large Copper Mine, Leach & SX-EW Plant, Logging Camp, Harvesting Operation, Tree Plantation, Gold Mine & Mill, Sulphide Leach & SX-EW Plant |
+| Heavy Industry | Oil Refinery, Crude Unit, Small Reformer, Reformer, Small Cracking Unit, Cracking Unit, Small Hydrocracker, Hydrocracker, Small Alkylation Unit, Alkylation Unit, Small Coker, Coker, Small Lube Plant, Lube Plant, Small Asphalt Unit, Asphalt Unit, Tank Farm, Scrap Yard, Pelletising Plant, Mini Blast Furnace, Blast Furnace, Large Cement Plant, Lime Kiln, Copper Smelter, Electrolytic Refinery, Scrap Copper Refinery, Rod Mill, Wire & Cable Works, Sawmill, Large Sawmill, Panel Mill, Pulp Mill, Paper Mill, Wood Pellet Mill, Hydrogen Steel Works |
+| Ports | Tanker Terminal, Container Terminal, General Cargo Terminal, Bulk Berth |
+
+HistoricalRecipeCheck completed an actual carbide-tool order, then fitted the two sets of cutting tools in turn. Each raised the diploma requirement and reduced total cutting work at the same output. Its seven-mine test still runs the old three-cutter, two-loader mix and also finds a mix on those mines where rounding twice would give the wrong crew. The reviewer kept the model's staffing estimates and asked for the second physical mix. PostwarRecipeCheck checks the small scanner crew's rounded headcount, the quoted loss on the two-store refit and the original zero-gain refusal on a fleet large enough for the final refit to leave the rounded bands alone. ModernRowsCheck also passed.
+
+The year is applied after the physical process supplies its crew. A released diploma post becomes precisely one ordinary post, including when integer rounding keeps a small building at the same count for years. Standing and proposed buildings, equipment appraisals and licence payroll all read the same requirement. The catalogue and the saved recipe choices remain the inputs when a city loads. HistoricalRecipeCheck found the 1940–1980 monthly share rising, with a standing Rail Depot and a proposed depot agreeing at each census decade. HistoricalLicenceCheck passed its 80 fee and capture checks.

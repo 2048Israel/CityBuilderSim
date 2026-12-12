@@ -138,7 +138,7 @@ public final class LicenceFees {
         double value = 0;
         for (var e : recipe.makes().entrySet()) value += values.in(e.getKey(), e.getValue() * creditedOutputRate(t, owner, e.getKey(), rate));
         for (var e : recipe.uses().entrySet()) value -= values.out(e.getKey(), e.getValue() * rate);
-        for (JobType type : JobType.values()) value -= recipe.getJobs(type) * p.wages()[type.ordinal()];
+        value = Recipes.lessPayroll(value, recipe, p);
         return value - Recipes.powerCost(recipe, p)
                 - recipe.getWater() * p.pricePerWaterUnit() - recipe.getConsumables() * p.exchange() * rate;
     }
