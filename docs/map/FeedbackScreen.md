@@ -16,7 +16,7 @@
 
 **Uses:** [Palette](Palette.md) (11), [LaunchNoteScreen](LaunchNoteScreen.md) (7), [LaunchNote](LaunchNote.md) (5), [Feedback](Feedback.md) (4), [UserInterface](UserInterface.md) (2)
 
-**Used by (4):** [InputRecorder](InputRecorder.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteScreen](LaunchNoteScreen.md), [UserInterface](UserInterface.md)
+**Used by (5):** [DemoEndScreen](DemoEndScreen.md), [InputRecorder](InputRecorder.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteScreen](LaunchNoteScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

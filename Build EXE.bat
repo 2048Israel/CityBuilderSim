@@ -19,6 +19,11 @@ rem
 rem  "Build EXE.bat nopause" is for a script: no pause, and no test launch at
 rem  the end (CR1-J: a session proving the build must not start the game on
 rem  your saves). A double-click pauses and launches as it always did.
+rem
+rem  "Build EXE.bat demo" (or "Build EXE.bat nopause demo") is the demo build
+rem  (CAP1, docs\steam\demo.md): the same game with DemoCap's marker inside
+rem  its jar, so its clock stops at January 1950. It goes to dist-demo\,
+rem  never over the paid build in dist\, and its zip is named -demo.
 rem ===========================================================================
 
 cd /d "%~dp0"
@@ -28,6 +33,20 @@ set "LAUNCH=1"
 if /i "%~1"=="nopause" (
     set "PAUSE=rem"
     set "LAUNCH="
+)
+
+rem  The edition (CAP1): the paid build unless "demo" is among the arguments.
+rem  EDITION is what DemoCap's own main must say of the jar about to be
+rem  packaged, below; DIST is where the image and its zip go.
+set "DEMO="
+for %%a in (%*) do if /i "%%~a"=="demo" set "DEMO=1"
+set "EDITION=full"
+set "DIST=dist"
+set "ZIPTAG="
+if defined DEMO (
+    set "EDITION=demo"
+    set "DIST=dist-demo"
+    set "ZIPTAG=-demo"
 )
 
 set "APPNAME=CityBuilderSim"
@@ -107,7 +126,7 @@ if not "%ERRORLEVEL%"=="0" (
     %PAUSE%
     exit /b 1
 )
-for %%t in (java jlink jpackage) do if not exist "%JDK%\bin\%%t.exe" (
+for %%t in (java jlink jpackage jar) do if not exist "%JDK%\bin\%%t.exe" (
     echo   %JDK%\bin has no %%t.exe - is it a whole JDK? No build.
     echo.
     %PAUSE%
@@ -203,13 +222,37 @@ if exist "build\jpackage-input" rmdir /s /q "build\jpackage-input"
 mkdir "build\jpackage-input"
 copy /y "%JARPATH%" "build\jpackage-input\" >nul
 
+rem ----------------------- the demo's marker, or none -----------------------
+rem  CAP1: the demo build's jar carries ham/citybuildersim/demo-build
+rem  (DemoCap.MARKER_PATH), put in the copy about to be packaged and never in
+rem  target\; the paid build's carries none. Then DemoCap's own main reads
+rem  that jar and must name the edition asked for, so a marker that did not
+rem  go in, or one that got into the paid build, stops the build here.
+if defined DEMO (
+    if exist "build\demo-switch" rmdir /s /q "build\demo-switch"
+    mkdir "build\demo-switch\ham\citybuildersim"
+    > "build\demo-switch\ham\citybuildersim\demo-build" echo Civic Ledger demo build: its clock stops at January 1950, CAP1
+    "%JDK%\bin\jar.exe" --update --file "build\jpackage-input\%JARNAME%" -C "build\demo-switch" ham/citybuildersim/demo-build
+)
+set "BUILT="
+for /f "delims=" %%e in ('""%JDK%\bin\java.exe" -cp "build\jpackage-input\%JARNAME%" ham.citybuildersim.DemoCap"') do set "BUILT=%%e"
+if not "%BUILT%"=="%EDITION%" (
+    echo.
+    echo   The jar to package says it is the "%BUILT%" build, not the %EDITION%
+    echo   build asked for - stopping rather than ship the wrong one.
+    echo.
+    %PAUSE%
+    exit /b 1
+)
+echo  The jar is the %EDITION% build.
+
 rem --------------------- clear the previous build, carefully ---------------------
 rem  Only removes a folder that is recognisably a previous output of this
 rem  script. Anything else there is left alone and the build stops instead.
-if exist "dist\%APPNAME%\%APPNAME%.exe" rmdir /s /q "dist\%APPNAME%"
+if exist "%DIST%\%APPNAME%\%APPNAME%.exe" rmdir /s /q "%DIST%\%APPNAME%"
 
-if exist "dist\%APPNAME%" (
-    echo   dist\%APPNAME% exists but does not look like a previous build.
+if exist "%DIST%\%APPNAME%" (
+    echo   %DIST%\%APPNAME% exists but does not look like a previous build.
     echo   Move or rename it, then run this again.
     echo.
     %PAUSE%
@@ -256,7 +299,7 @@ rem  name would strand each of them at the first update.
   --main-jar "%JARNAME%" ^
   --main-class ham.citybuildersim.CityBuilderSim ^
   --runtime-image "build\runtime" ^
-  --dest "dist" ^
+  --dest "%DIST%" ^
   --vendor "Jerus" ^
   --copyright "Copyright (c) 2026 Jerus" ^
   --icon "src\main\resources\icons\icon.ico" ^
@@ -276,7 +319,7 @@ rem  sitting next to the exe can be edited and the change is live on the next
 rem  launch - a balance pass without a rebuild, for you now and for modders
 rem  later. A broken edit costs the file, not the game.
 if exist "src\main\resources\buildings.json" (
-    copy /y "src\main\resources\buildings.json" "dist\%APPNAME%\" >nul
+    copy /y "src\main\resources\buildings.json" "%DIST%\%APPNAME%\" >nul
     echo  Copied buildings.json next to the exe - editable without rebuilding.
 )
 
@@ -284,22 +327,22 @@ rem --------------------------- the Earth beside the exe -----------------------
 rem  The game looks for data\earth-2.bin in the folder it runs in, which for
 rem  the exe is its own folder (the start line at the bottom says why). Its
 rem  sources' credits go with it, as their licences ask.
-mkdir "dist\%APPNAME%\data"
-copy /y "data\earth-2.bin" "dist\%APPNAME%\data\" >nul
-copy /y "tools\earth\ATTRIBUTION-2.txt" "dist\%APPNAME%\data\earth-2-ATTRIBUTION.txt" >nul
+mkdir "%DIST%\%APPNAME%\data"
+copy /y "data\earth-2.bin" "%DIST%\%APPNAME%\data\" >nul
+copy /y "tools\earth\ATTRIBUTION-2.txt" "%DIST%\%APPNAME%\data\earth-2-ATTRIBUTION.txt" >nul
 rem  The nations' world goes beside it (LC3); its credits cover the Rankings' figures (world-2025.json) and the
 rem  world fixture in the jar too (LC1).
-copy /y "data\world-1.bin" "dist\%APPNAME%\data\" >nul
-copy /y "tools\world\ATTRIBUTION.txt" "dist\%APPNAME%\data\world-ATTRIBUTION.txt" >nul
-if not exist "dist\%APPNAME%\data\earth-2.bin" (
+copy /y "data\world-1.bin" "%DIST%\%APPNAME%\data\" >nul
+copy /y "tools\world\ATTRIBUTION.txt" "%DIST%\%APPNAME%\data\world-ATTRIBUTION.txt" >nul
+if not exist "%DIST%\%APPNAME%\data\earth-2.bin" (
     echo.
-    echo   Could not copy data\earth-2.bin into dist\%APPNAME%\data - stopping
+    echo   Could not copy data\earth-2.bin into %DIST%\%APPNAME%\data - stopping
     echo   rather than leave a build without the Earth.
     goto unfit
 )
-if not exist "dist\%APPNAME%\data\world-1.bin" (
+if not exist "%DIST%\%APPNAME%\data\world-1.bin" (
     echo.
-    echo   Could not copy data\world-1.bin into dist\%APPNAME%\data - stopping
+    echo   Could not copy data\world-1.bin into %DIST%\%APPNAME%\data - stopping
     echo   rather than leave a build without the nations.
     goto unfit
 )
@@ -312,9 +355,9 @@ rem  whole image is checked before anything is zipped - Temurin's runtime and
 rem  its legal folder, every notice and terms file, every archive against its
 rem  pin - and an image that fails is removed, so nothing unfit is shipped.
 echo  Staging the source archives and the notices...
-"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging stage "%SOURCES%" "dist\%APPNAME%"
+"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging stage "%SOURCES%" "%DIST%\%APPNAME%"
 if not "%ERRORLEVEL%"=="0" goto unfit
-"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging verify "dist\%APPNAME%"
+"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging verify "%DIST%\%APPNAME%"
 if not "%ERRORLEVEL%"=="0" goto unfit
 
 rem ------------------------------- the zip -------------------------------
@@ -327,28 +370,31 @@ rem  Windows' own tar, by its full path (BX1, 2026-11-25): run from Git Bash, a
 rem  bare "tar" is Git's GNU tar, which ignores -a and writes a plain tar
 rem  under the .zip name, with exit 0. 0.9.204's went to butler so, which
 rem  refused it: "zip: not a valid zip file".
-set "ZIP=dist\%APPNAME%-%APPVER%.zip"
+set "ZIP=%DIST%\%APPNAME%-%APPVER%%ZIPTAG%.zip"
 if exist "%ZIP%" del /q "%ZIP%"
 echo  Zipping it as %ZIP% ...
-"%SystemRoot%\System32\tar.exe" -a -c -f "%ZIP%" -C dist "%APPNAME%" 2>nul
+"%SystemRoot%\System32\tar.exe" -a -c -f "%ZIP%" -C "%DIST%" "%APPNAME%" 2>nul
 if not "%ERRORLEVEL%"=="0" if exist "%ZIP%" del /q "%ZIP%"
-if not exist "%ZIP%" powershell -NoProfile -Command "Compress-Archive -Path 'dist\%APPNAME%' -DestinationPath '%ZIP%'"
+if not exist "%ZIP%" powershell -NoProfile -Command "Compress-Archive -Path '%DIST%\%APPNAME%' -DestinationPath '%ZIP%'"
 
 echo.
 echo  ===  Done  ===
 echo.
-echo  dist\%APPNAME%\%APPNAME%.exe
+echo  %DIST%\%APPNAME%\%APPNAME%.exe
 if exist "%ZIP%" (
     echo  %ZIP%   - upload this one as the release
 ) else (
-    echo  No zip: zipping failed. Zip dist\%APPNAME% by hand.
+    echo  No zip: zipping failed. Zip %DIST%\%APPNAME% by hand.
 )
 echo.
-echo  That whole dist\%APPNAME% folder is the game. It carries its own Java
+echo  That whole %DIST%\%APPNAME% folder is the game. It carries its own Java
 echo  runtime, the real Earth and the source code its licences ask for, so it
 echo  will run on a machine with no Java on it. The zip is that folder; point
 echo  Steam at the exe inside it.
 echo.
+if defined DEMO echo  THE DEMO BUILD: its clock stops at January 1950. It goes to the demo's
+if defined DEMO echo  Steam app, never the paid game's - docs\steam\demo.md.
+if defined DEMO echo.
 if not defined LAUNCH exit /b 0
 echo  Starting it now so you can see whether it works...
 echo.
@@ -357,7 +403,7 @@ rem  /D sets the working directory to the game's own folder, which is what
 rem  Windows does when the exe is double-clicked. It matters: the working
 rem  directory is where save.txt lands and where buildings.json is looked for,
 rem  so launching without it would test a setup no player will ever have.
-start "" /D "dist\%APPNAME%" "%APPNAME%.exe"
+start "" /D "%DIST%\%APPNAME%" "%APPNAME%.exe"
 
 pause
 exit /b 0
@@ -368,10 +414,10 @@ rem  removed with this version's zip, so nothing unfit is left to upload.
 :unfit
 echo.
 echo   The build stopped - the reason is above - or the image lacks what a
-echo   sold build must carry, so dist\%APPNAME% and this version's zip are
+echo   sold build must carry, so %DIST%\%APPNAME% and this version's zip are
 echo   removed: nothing is published.
 echo.
-if exist "dist\%APPNAME%" rmdir /s /q "dist\%APPNAME%"
-if exist "dist\%APPNAME%-%APPVER%.zip" del /q "dist\%APPNAME%-%APPVER%.zip"
+if exist "%DIST%\%APPNAME%" rmdir /s /q "%DIST%\%APPNAME%"
+if exist "%DIST%\%APPNAME%-%APPVER%%ZIPTAG%.zip" del /q "%DIST%\%APPNAME%-%APPVER%%ZIPTAG%.zip"
 %PAUSE%
 exit /b 1

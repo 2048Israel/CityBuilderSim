@@ -81,6 +81,7 @@ public class UserInterface extends Application {
     final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
+    final DemoEndScreen    demoEndScreen    = new DemoEndScreen(this);    // the demo's closing screen (CAP1): its clock stopped at January 1950
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -1532,7 +1533,7 @@ public class UserInterface extends Application {
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
             "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST,
-            LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN);
+            LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN, DemoEndScreen.SCREEN);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -2797,7 +2798,7 @@ public class UserInterface extends Application {
         play.setStyle("-fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 18;"
                 + " -fx-border-color: transparent; -fx-padding: 0; -fx-cursor: hand;");
         // Its tooltip through Kept, installed once and its words set at each draw (they follow the clock).
-        Kept.tip(play, clockRunning ? "Pause  (Space)" : "Run the clock  (Space)", 250);
+        Kept.tip(play, clockRunning ? "Pause  (Space)" : atTheCap() ? DemoCap.clockWords() : "Run the clock  (Space)", 250);
         Kept.give(play.onActionProperty(), e -> {
             setClockRunning(!clockRunning);
             redrawScreen.run();
@@ -2854,15 +2855,17 @@ public class UserInterface extends Application {
          * not press anything and time stopped. One line, under the date,
          * beside the button they are about to press to start it again.
          */
-        if (inCity && pausedBecause != null && !clockRunning) {
-            final String because = pausedBecause;
+        // (CAP1) The demo's cap says so first, a loaded city at the cap too, whatever else stopped it.
+        final boolean capped = atTheCap();
+        if (inCity && (pausedBecause != null || capped) && !clockRunning) {
+            final String because = capped ? DemoCap.clockWords() : pausedBecause;
             // In a scope of its own: a line that comes and goes does not shift the nodes after it.
             // Beside the month and the speed since UX2: the strip has two rows, not three.
             second.getChildren().add(Kept.scope("why", () -> {
                 Label why = Kept.label(because);
                 why.setStyle("-fx-font-size: 11px; -fx-text-fill: " + Palette.WARN + ";");
                 why.setMaxWidth(DATE_WIDTH + 40);
-                Kept.tip(why, "The clock stopped itself: " + because
+                Kept.tip(why, capped ? DemoCap.storeLine() : "The clock stopped itself: " + because
                         + "\nSettings, \"Stop for anything important\", turns this off.", 1000);
                 return why;
             }));
@@ -6668,10 +6671,17 @@ public class UserInterface extends Application {
 
                 // The frame clamp, and why it is there, are ClockPace.FRAME_CLAMP's now.
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
+                    if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
                     game.toggleNextMonth();
-                    return stopIfSomethingHappened();
+                    return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
+                // (CAP1) The month that reached the cap is drawn by the closing screen's way back, not here: the screen is up first.
+                if (capToShow) {
+                    capToShow = false;
+                    showDemoEnd();
+                    return;
+                }
                 if (!pressHeld && redrawPending && (released || pace.redrawDue())) {
                     redrawPending = false;
                     drawPaced();
@@ -7040,12 +7050,58 @@ public class UserInterface extends Application {
     /** Play, or pause. The one control the whole game now runs on. */
     private void setClockRunning(boolean run) {
         if (run && replayOn()) return;      // (TR1) a replay's clock never runs
+        if (run && atTheCap()) {            // (CAP1) the demo build's clock at its cap: the closing screen again, and no month
+            clockRunning = false;
+            showDemoEnd();
+            return;
+        }
         clockRunning = run;
         if (run) {
             pausedBecause = null;
             lastFrame = 0;          // do not bank the time spent paused
             pace.restart();         // ...nor the months it ran before (UP2)
         }
+    }
+
+    /* =====================================================================
+       THE DEMO'S END (CAP1, 2026-12-12).
+
+       Jerus, 2026-12-11: Early Access in late January 2027, "and then cap the
+       demo", at 1950. In the demo build (DemoCap.isDemoBuild(), a marker
+       only "Build EXE.bat demo" puts in the jar) the clock stops when the
+       city reaches January 1950, the closing screen comes up, and every
+       press of play there brings it back instead of a month. Game.ourMonth
+       refuses the month as well, so no other path plays past it. Every
+       screen and the history stay open; a new city plays its own fifty
+       years. The paid build never has the marker, so none of this runs.
+       ===================================================================== */
+
+    /** Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it. */
+    private boolean capToShow;
+
+    /** Whether the city on show is at the demo build's cap. */
+    private boolean atTheCap() {
+        return game != null && DemoCap.stops(game.getMonth());
+    }
+
+    /** At the cap, the clock stopped and the closing screen asked for; false, and nothing done, anywhere else. */
+    private boolean stopAtTheCap() {
+        if (!atTheCap()) return false;
+        clockRunning = false;
+        capToShow = true;
+        return true;
+    }
+
+    /** The closing screen, Continue's way back kept as Esc keeps it (showMainMenu) so "Read the city" returns to the screen it covered. */
+    void showDemoEnd() {
+        if (!currentScreen.isEmpty() && !isGameMenu(currentScreen)) resumeTo = redrawScreen;
+        demoEndScreen.show();
+    }
+
+    /** Back from the closing screen to the city, on the screen it covered: Continue's way (showMainMenu). */
+    void backToTheCity() {
+        game.resumeGame();
+        if (resumeTo != null) resumeTo.run(); else openCity();
     }
 
     /** "0.25×", "1×", "10×" - no trailing zeros on the round ones; the header's speed reads it (0.7.21: "×", the mockups', for "x"). */

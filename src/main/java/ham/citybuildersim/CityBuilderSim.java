@@ -41,6 +41,8 @@ public class CityBuilderSim {
         Feedback.playersGame();
         // ...and the one whose windows make sound (SND1): every other window is silent and needs no audio device.
         ham.citybuildersim.ui.Sound.playersGame();
+        // ...and the one that reads whether its jar is the demo build's (CAP1): its clock stops at January 1950. No harness runs this main.
+        DemoCap.playersGame();
 
         Application.launch(UserInterface.class, args);
     }

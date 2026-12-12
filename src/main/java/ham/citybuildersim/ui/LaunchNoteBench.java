@@ -81,6 +81,87 @@ public final class LaunchNoteBench {
     public static String feedbackScreen() { return FeedbackScreen.SCREEN; }
     public static List<String> gameMenus() { return UserInterface.GAME_MENUS; }
 
+    /* ----- the demo's end (CAP1, DemoCapCheck): a played city, the real clock and its play button ----- */
+
+    public static String demoEndScreen() { return DemoEndScreen.SCREEN; }
+
+    /** Every address the closing screen's store button was asked to open this run. */
+    public static List<String> storeOpened() { return List.copyOf(DemoEndScreen.opened); }
+
+    /** The game's own city opened in the window as it stands, as a load opens it (FrameBench's way in). */
+    public void openPlayed() throws Exception {
+        act(() -> {
+            PagePictures.call(ui, "anotherCity");
+            PagePictures.call(ui, "openCity");
+        });
+    }
+
+    /** The clock's speed set to its top rung, as the ladder's last click sets it. */
+    public void fastest() throws Exception { act(() -> ui.speedIndex = UserInterface.SPEEDS.length - 1); }
+
+    /** The header's play button pressed, the control a player presses (FollowBench.clockButton's way to it). */
+    public void play() throws Exception {
+        act(() -> {
+            Button play = null;
+            for (Node n : ui.header.getChildren()) {
+                if (play == null && Boolean.TRUE.equals(n.getProperties().get(FollowRules.DROP)) && n instanceof Parent p) {
+                    for (Node k : p.getChildrenUnmodifiable()) if (play == null && k instanceof Button b) play = b;
+                }
+            }
+            if (play == null) throw new IllegalStateException("no play button in the header");
+            play.fire();
+        });
+    }
+
+    /** Whether the clock runs. */
+    public boolean clockRunning() throws Exception { return read(() -> ui.clockRunning); }
+
+    /** Waits until the clock stops itself or the time is up; whether it stopped. */
+    public boolean waitClockStops(long ms) throws Exception {
+        long until = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < until) {
+            if (!clockRunning()) { settle(); return true; }
+            Thread.sleep(50);
+        }
+        return false;
+    }
+
+    /** The header's words on show, the line under the clock among them. */
+    public List<String> headerWords() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.header, n -> {
+                if (visible(n) && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /** The header's labels whose words are cut short on show (faults()' rule, for the strip). */
+    public List<String> headerCut() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.header, n -> {
+                if (!visible(n) || !(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank()) return;
+                for (Node c : l.getChildrenUnmodifiable()) {
+                    if (c instanceof javafx.scene.text.Text t && !t.getText().replace("\n", " ").equals(l.getText().replace("\n", " "))) out.add(l.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** The window made this size, and laid out. */
+    public void size(double width, double height) throws Exception {
+        act(() -> {
+            stage.setWidth(width);
+            stage.setHeight(height);
+        });
+    }
+
+    /** The History tab's screen opened, as its rail button opens it. */
+    public void history() throws Exception { act(() -> ui.historyScreen.showHistoryMenu()); }
+
     /* ----- the window's first screen, and a city ----- */
 
     /** The first screen drawn again as start() draws it, with the switch given (UserInterface.opening). */

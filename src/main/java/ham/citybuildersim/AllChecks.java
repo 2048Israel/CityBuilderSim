@@ -56,7 +56,7 @@ public class AllChecks {
         "ForeignChoiceCheck",
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
-        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "LaunchNoteCheck", "SoundCheck", "MapHooksCheck",
+        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "LaunchNoteCheck", "DemoCapCheck", "SoundCheck", "MapHooksCheck",
         "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck",
         "MoneyPagesCheck", "SankeyCheck", "PromisesFlowCheck", "SchoolAttendanceCheck", "PlantFreightCheck", "PowerFloorCheck", "PolicyPagesCheck", "ConstructionPageCheck", "DrawnEdgeCheck", "HomePowerCheck"
     };
@@ -110,7 +110,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChainPictureCheck", "AlertsCheck", "ChartFitCheck", "ConstructionPageCheck", "DrawnEdgeCheck", "FinancesPanelCheck", "FrameCheck", "FundingPageCheck", "KeptCheck", "KeptSizesCheck", "KeptTextCheck", "KeptTimingCheck", "LaunchNoteCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyPagesCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "PolicyPagesCheck", "RankingsCheck", "ReplayCheck", "SankeyCheck", "SectorPictureCheck", "SoundCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChainPictureCheck", "AlertsCheck", "ChartFitCheck", "ConstructionPageCheck", "DemoCapCheck", "DrawnEdgeCheck", "FinancesPanelCheck", "FrameCheck", "FundingPageCheck", "KeptCheck", "KeptSizesCheck", "KeptTextCheck", "KeptTimingCheck", "LaunchNoteCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyPagesCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "PolicyPagesCheck", "RankingsCheck", "ReplayCheck", "SankeyCheck", "SectorPictureCheck", "SoundCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");

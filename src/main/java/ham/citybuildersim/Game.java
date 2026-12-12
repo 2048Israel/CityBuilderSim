@@ -1173,8 +1173,12 @@ public class Game {
         ourMonth();
     }
 
-    /** A month, whatever it keeps in words written in this city's money and not in the one the window shows (Currency.using(), UX8). */
+    /**
+     * A month, whatever it keeps in words written in this city's money and not in the one the window shows (Currency.using(), UX8).
+     * None in the demo build at its cap (CAP1, DemoCap.stops): every month a city plays comes through here, so no path plays past it.
+     */
     private void ourMonth() {
+        if (DemoCap.stops(month)) return;
         Currency.using(getCurrency(), () -> {
             nextMonth();
             return null;
@@ -9729,6 +9733,7 @@ public class Game {
             // The recording waits for its writer inside a skip, and records nothing it cannot keep up with on the clock (TR1; recordForReplay()).
             skipping = true;
             for (int i = 0; i < months; i++) {
+                if (DemoCap.stops(month)) break;    // (CAP1) the demo build's skip ends at its cap, and counts no month it did not play
                 ourMonth();
                 completed++;
 

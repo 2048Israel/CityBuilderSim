@@ -340,11 +340,17 @@ public class PackagingCheck {
             check("the JDK is held to the pins and the archives fetched before jpackage", jdkCheck > 0 && fetch > jdkCheck && jpackage > fetch, null);
             check("the image is staged and checked after jpackage and before the zip", stage > jpackage && verify > stage && zip > verify, null);
             check("the zip is made by Windows' own tar, never a tar found on PATH (BX1)", zip > 0 && !bat.matches("(?ms).*^tar\\s.*"), null);
-            check("a failed stage or check goes to the removal of the image", bat.contains("Packaging stage \"%SOURCES%\" \"dist\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
-                    && bat.contains("Packaging verify \"dist\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
-                    && unfit > zip && bat.indexOf("rmdir /s /q \"dist\\%APPNAME%\"", unfit) > unfit, null);
-            check("and of this version's zip, an earlier build's left by none", bat.indexOf("del /q \"dist\\%APPNAME%-%APPVER%.zip\"", unfit) > unfit
-                    && bat.indexOf("exit /b 1", unfit) > bat.indexOf("del /q \"dist\\%APPNAME%-%APPVER%.zip\"", unfit), null);
+            // CAP1: the image's folder is %DIST%, dist\ for the paid build and dist-demo\ for the demo's alone; the laws below are the same of either.
+            check("the image goes to dist\\ unless the demo build is asked for, and to dist-demo\\ only then (CAP1)",
+                    bat.contains("set \"DIST=dist\"\n") && bat.split("set \"DIST=", -1).length == 3
+                    && bat.indexOf("    set \"DIST=dist-demo\"\n") > bat.indexOf("if defined DEMO (\n") && bat.indexOf("if defined DEMO (\n") > bat.indexOf("set \"DIST=dist\"\n")
+                    && bat.contains("--dest \"%DIST%\" ^"), null);
+            check("a failed stage or check goes to the removal of the image", bat.contains("Packaging stage \"%SOURCES%\" \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
+                    && bat.contains("Packaging verify \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
+                    && unfit > zip && bat.indexOf("rmdir /s /q \"%DIST%\\%APPNAME%\"", unfit) > unfit, null);
+            check("and of this version's zip, an earlier build's left by none", bat.indexOf("del /q \"%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"", unfit) > unfit
+                    && bat.contains("set \"ZIP=%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"")
+                    && bat.indexOf("exit /b 1", unfit) > bat.indexOf("del /q \"%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"", unfit), null);
             check("a failed fetch stops the build", bat.substring(fetch).startsWith("Packaging fetch \"%SOURCES%\"\nif not \"%ERRORLEVEL%\"==\"0\" (")
                     && bat.indexOf("exit /b 1", fetch) < jpackage, null);
             // The CR1-J review: "if errorlevel 1" passes a negative code (a crash's 0xC0000005), and a stop
