@@ -31,22 +31,27 @@ own words, and it is the requirement.
   the project as `claude/<title>.md`, in prose (what was found, what was
   decided), only for a batch that changes how the game plays or leaves calls
   for Jerus. The README's counts are not the record; the changelog is.
-- **A batch that is decided is queued the same turn** (2026-10-11), by whoever
-  takes the decision; one only in a note, a todo line or a chat is not queued.
-  A shipped batch's row is deleted in its merge; what it left undone goes under
-  Pending, and only Jerus's review moves a row out of there, save one the
-  orchestrator settles (section 6). A batch's name is never reused (childcare
-  is CC1, because C1 became the build card's).
-- **The follow-up filter** (2026-12-09: "yes filter"; "yes small into one
-  batch. see what that does"). A batch, a review, a nightly or a check queues
-  a follow-up (a ship file's `## queued` row too) only if a player would see
-  it, a check or the gate is red without it (a known-reds row names it), or
-  Jerus asked for it; anything else stays a line in its notes or ship file.
-  Small sibling rows are one combined batch, its brief `docs/queue/<ID>.md`
-  listing each member's row and brief; a follow-up that passes, in an open
-  combined row's area, joins that brief as a member (a branch may edit it),
-  never a row, and its known red names the combined id. The rows taken off:
-  `docs/queue/filtered-2026-12-09.md`.
+- **A batch Jerus decides is queued the same turn** (2026-10-11), by whoever
+  takes his decision down; one only in a note, a todo line or a chat is not
+  queued. Nothing else is queued (the rule below). A shipped batch's row is
+  deleted in its merge; only Jerus's review moves a row out of Pending, save
+  one the orchestrator settles (section 6). A batch's name is never reused
+  (childcare is CC1, because C1 became the build card's).
+- **No batch adds rows** (2026-12-11, Jerus: "if i were to let claude run for
+  2 years, in 2 years the queue would be 500, with more and more endless work
+  heading no where"; "Yes, cut it"). What a batch, a review, a nightly or a
+  check finds is mended in that batch if a player would notice it, otherwise
+  dropped: no row, no Pending, no note that asks for one. A ship file's
+  `## queued` and `## pending` stay empty. A row comes in two ways alone:
+  Jerus asks, or a player, he included, hits it. Until the late-January 2027
+  launch `QUEUE.md` holds 12 rows; a new row takes a place among them, and if
+  none is free he is asked which leaves. The rest is parked,
+  `docs/queue/parked-2026-12-11.md`; its head says how a row comes out.
+- **The suite has a budget** (2026-12-11, Jerus: "the game just getting slower
+  and the suite exploding in size"): 60 summed minutes on the box for every
+  harness together, `docs/notes/cost.tsv`'s `summed_s` at 3,600 (9,239 that
+  day; SCT1 brings it there). A new harness or a longer fixture replaces at
+  least its own seconds, checked at the gate.
 - **One in, one out** (2026-10-27: "the beaurcracy has grown way too much"; the
   rules a session read went from 309 to 724 lines in four days): a batch that
   changes the process (the scripts, the checks' machinery, the rules a session
@@ -275,8 +280,8 @@ own words, and it is the requirement.
    needs its two em-dash separators (GG1: lost bytes reached the record).
    Only the record files and ensemble names take `{next}` (GG1: labels shipped
    with it unfilled). A queued row's first cell is the new batch's own id,
-   never the word NEW, and it passes the follow-up filter (section 1); one in
-   an open combined row's area goes in that row's brief instead.
+   never the word NEW; until the launch a ship file queues none (section 1:
+   no batch adds rows).
    `sh tools/known-reds.sh ID docs/queue/ID-ship.md` checks the rows.
 3. **A red caused outside the batch** (main's latent fault, a known class)
    passes by name: a `## known-reds` row naming its queued fix (in `## queued`
