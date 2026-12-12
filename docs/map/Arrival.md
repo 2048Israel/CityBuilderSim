@@ -1,4 +1,4 @@
-# Arrival.java - 195 lines · 13 methods · 4 constants · interface
+# Arrival.java - 196 lines · 13 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/Arrival.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -34,20 +34,20 @@
 | 42 | `Arrival.LOOK_MS` | `40` | How far apart the looks are (ms): two or three of the toolkit's pulses. |
 | 45 | `Arrival.ARRIVED_LOOKS` | `2` | The looks in a row that find the page still before it has arrived. |
 | 48 | `Arrival.LIMIT_MS` | `30_000` | The longest a page's work may take to come back after a press (ms) before the bench fails: over thirty times the longest any bench's work was out on the loaded laptop (904 ms, the map's view in BorrowScreenCheck; SSP1). |
-| 157 | `Arrival.OWNERS` | `new java.util.concurrent.ConcurrentHashMap<>()` |  |
+| 158 | `Arrival.OWNERS` | `new java.util.HashMap<>()` | Each receiver class's enclosing-instance field; read on the FX thread alone, as RECEIVERS is (moving() runs inside FollowBench.fx). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 156 | `private static Field RECEIVER_LIST` |  |
-| 174 | `private static Field RECEIVERS` |  |
+| 175 | `private static Field RECEIVERS` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 159 | **type** `public final class Arrival` | A bench's wait for a page to arrive after a press: until its work is back and nothing moves on it, or, once its work is back, the bench's old fixed wait, whichever comes first; work not back by LIMIT_MS fails the benc... |
+| 37 | 160 | **type** `public final class Arrival` | A bench's wait for a page to arrive after a press: until its work is back and nothing moves on it, or, once its work is back, the bench's old fixed wait, whichever comes first; work not back by LIMIT_MS fails the benc... |
 | 39 | 1 | `private Arrival()` |  |
 | 54 | 3 | `public static long await(UserInterface ui, Stage stage, int mostMs) throws Exception` | Waits for the page on the stage to arrive (above), at most mostMs once its work is back; returns the ms it waited. |
 | 59 | 18 | `static long await(UserInterface ui, Stage stage, int mostMs, int limitMs) throws Exception` | ...with its own limit, for Arrival's check (FrameBench.workHeld()). |
@@ -58,7 +58,7 @@
 | 134 | 6 | `static boolean holding(SequentialTransition life, int marginMs)` | Whether `life` is a toast's timer (UserInterface.toastLives(): a pause, then the fade of a toast that carries it) playing in its pause with more than marginMs of it left. |
 | 142 | 4 | `private static Object owner(Object receiver) throws IllegalAccessException` | The object a pulse receiver works for (its enclosing instance), or null. |
 | 147 | 8 | `private static Field enclosing(Class<?> c)` |  |
-| 160 | 13 | `static long playing()` | The animations playing: the primary timer's pulse receivers (javafx.graphics' AbstractPrimaryTimer.receiversLength); -1 unread, so never quiet. |
-| 177 | 7 | `static long print(Stage stage)` | The window's nodes as they stand: each node, its place and size, whether it shows, and its words, folded into one number. |
-| 185 | 10 | `private static void fold(Node n, long[] h)` |  |
+| 161 | 13 | `static long playing()` | The animations playing: the primary timer's pulse receivers (javafx.graphics' AbstractPrimaryTimer.receiversLength); -1 unread, so never quiet. |
+| 178 | 7 | `static long print(Stage stage)` | The window's nodes as they stand: each node, its place and size, whether it shows, and its words, folded into one number. |
+| 186 | 10 | `private static void fold(Node n, long[] h)` |  |
 

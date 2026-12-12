@@ -5397,7 +5397,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 42 | `Arrival.LOOK_MS` | `40` | How far apart the looks are (ms): two or three of the toolkit's pulses. |
 | 45 | `Arrival.ARRIVED_LOOKS` | `2` | The looks in a row that find the page still before it has arrived. |
 | 48 | `Arrival.LIMIT_MS` | `30_000` | The longest a page's work may take to come back after a press (ms) before the bench fails: over thirty times the longest any bench's work was out on the loaded laptop (904 ms, the map's view in Bor... |
-| 157 | `Arrival.OWNERS` | `new java.util.concurrent.ConcurrentHashMap<>()` |  |
+| 158 | `Arrival.OWNERS` | `new java.util.HashMap<>()` | Each receiver class's enclosing-instance field; read on the FX thread alone, as RECEIVERS is (moving() runs inside FollowBench.fx). |
 
 ### BankScreen.java ([map](map/BankScreen.md))
 

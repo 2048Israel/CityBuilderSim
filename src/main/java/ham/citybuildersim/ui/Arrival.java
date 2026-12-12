@@ -154,7 +154,8 @@ public final class Arrival {
     }
 
     private static Field RECEIVER_LIST;
-    private static final java.util.Map<Class<?>, Field> OWNERS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Each receiver class's enclosing-instance field; read on the FX thread alone, as RECEIVERS is (moving() runs inside FollowBench.fx). */
+    private static final java.util.Map<Class<?>, Field> OWNERS = new java.util.HashMap<>();
 
     /** The animations playing: the primary timer's pulse receivers (javafx.graphics' AbstractPrimaryTimer.receiversLength); -1 unread, so never quiet. */
     static long playing() {
