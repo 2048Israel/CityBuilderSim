@@ -401,7 +401,8 @@ shortlines() { awk '{ printf "%s%s", sep, substr($0, 1, 150); sep = "; " }' "$1"
 SIM=$(sed -n 's/^scope  *simulation - \(.*\): the whole suite at the gate$/\1/p' "$T/pick.txt")
 ALLWHY=$(sed -n 's/^pick  *ALL [0-9]* harnesses - \(.*\) ([0-9]* files\{0,1\} changed since .*/\1/p' "$T/pick.txt")
 FULL=0; [ -z "$SIM" ] && [ "$PICKED" != ALL ] || FULL=1
-SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE="the whole suite - ${SIM:+the simulation: $SIM}${SIM:-ALL: $ALLWHY}; "; TAKEN=""
+if [ -n "$SIM" ]; then WHOLE="the simulation: $SIM"; else WHOLE="ALL: ${ALLWHY:-the pick}"; fi
+SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE="the whole suite - $WHOLE; "; TAKEN=""
 [ "$#" = 0 ] || { SELECTION="manual $*"; SCOPE=""; }
 if [ "$DOCSONLY" = 1 ]; then SELECTION=docs
 elif [ "$FULL" = 0 ]; then

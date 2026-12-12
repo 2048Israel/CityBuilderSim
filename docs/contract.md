@@ -368,8 +368,7 @@ own words, and it is the requirement.
   adding only dependencies or `<file>` lines picks `PackagingCheck`,
   `CreditsCheck` and the dependency's users, any other edit of either ALL; a
   changed harness picks itself, the harnesses that borrow its fixtures, and
-  `TimingCheck`. Its review line names
-  money, saves and threading in the diff.
+  `TimingCheck`. Its review line names money, saves and threading in the diff.
 - **A stranger's review** only where money, saves or threading change (the
   bank, bonds, the treasury and funds; `DataSave`, `HistorySave`, the load
   path, `SAVE_FORMAT`; threads and the UI-wide; BP1: a review costs 190k-260k
