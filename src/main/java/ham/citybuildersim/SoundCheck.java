@@ -311,8 +311,13 @@ public class SoundCheck {
         quietly(() -> n.ear.breakTrack("unplayable"));
         check("a track that fails while it plays gives way to another (" + first + ", then " + n.playing() + ")", n.playing() != null && !n.playing().equals(first)
                 && n.ear.files("track").size() == 2);
+        String second = n.playing();
+        quietly(() -> n.ear.endOf(0));
+        check("...and the failed one's end, told late, does not cut the other short (FRZ2)", second.equals(n.playing()) && n.ear.files("track").size() == 2);
+        quietly(() -> n.ear.endOf(1));
+        check("...while the other's own end moves the music on", n.ear.files("track").size() == 3);
         quietly(n::music);
-        check("the music starts once, however often it is asked", n.ear.files("track").size() == 2);
+        check("the music starts once, however often it is asked", n.ear.files("track").size() == 3);
         SoundBench none = new SoundBench();
         quietly(none::music);
         check("a build without music asks the speaker for nothing, and says nothing", none.ear.heard.isEmpty() && none.lastSaid() == null);
@@ -422,16 +427,48 @@ public class SoundCheck {
                 pressed++;
             }
             check(pressed + " presses while the speaker is busy have all returned, and it is busy still: a press never waits for it", s.ear.waiting);
+            // FRZ2: behind the full queue, the music's own tasks: its volume, its next track, the window's close.
+            GamePrefs softer = new GamePrefs();
+            softer.setSoundMusic(5);
+            int tracks = s.ear.files("track").size();
+            s.levels(softer);
+            s.ear.end();
+            s.close();
             s.ear.letGo();
             check("...and once it is free", s.drained(5_000));
             int played = s.ear.files("effect").size() - before;
             check("...the one held and the " + SoundBench.queueMost() + " the queue holds play, the other " + (pressed - SoundBench.queueMost())
                     + " are dropped: " + played + " played", played == 1 + SoundBench.queueMost());
+            List<SoundBench.Heard> last = s.ear.heard.stream().filter(h -> !h.what().equals("effect")).toList();
+            check("...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close",
+                    last.size() >= 3 && last.get(last.size() - 1).what().equals("close") && s.ear.files("track").size() == tracks + 1
+                    && last.stream().anyMatch(h -> h.what().equals("gain") && h.gain() == s.musicGain()));
         } finally {
             s.ear.letGo();
             s.close();
         }
-        check("closed, the speaker is let go on the sound thread", s.drained(5_000) && s.ear.files("close").size() == 1);
+        check("closed, the speaker is let go on the sound thread, once however often the window closes", s.drained(5_000)
+                && s.ear.files("close").size() == 1 && s.ear.heard.stream().filter(h -> h.what().equals("close")).allMatch(h -> h.thread().equals(name)));
+
+        // FRZ2: the music asked to start while the queue is full of effects.
+        SoundBench late = new SoundBench(List.of(SoundBench.track("music/a.ogg", "A")), Set.of(), 1, name + "-late");
+        try {
+            late.ear.holdNext();
+            late.play(Sound.Effect.CLICK);
+            for (int i = 0; i < 500 && !late.ear.waiting; i++) Thread.sleep(5);
+            for (int i = 0; i <= SoundBench.queueMost(); i++) {
+                late.advance(10_000);
+                late.play(Sound.Effect.CLICK);
+            }
+            late.music();
+            late.ear.letGo();
+            check("fixture: the queue was full, one press past it dropped", late.drained(5_000) && late.ear.files("effect").size() == 1 + SoundBench.queueMost());
+            check("the music asked to start while the queue is full of effects starts once the speaker is free (FRZ2)",
+                    late.ear.files("track").equals(List.of("music/a.ogg")));
+        } finally {
+            late.ear.letGo();
+            late.close();
+        }
     }
 
     /* ----- 8 ----- */

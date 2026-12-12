@@ -50,6 +50,8 @@ public final class SoundBench {
         private final Set<String> failing = ConcurrentHashMap.newKeySet();
         private volatile Runnable ended;
         private volatile Consumer<String> failed;
+        /** Every play's end, in the order the plays were asked for: one told late (FRZ2). */
+        private final List<Runnable> ends = new CopyOnWriteArrayList<>();
         private volatile CountDownLatch hold, held;
 
         /** Whether the held effect is waiting on the sound thread now. */
@@ -69,6 +71,9 @@ public final class SoundBench {
 
         /** The playing track ends, as MediaPlayer tells it. */
         public void end() { Runnable r = ended; if (r != null) r.run(); }
+
+        /** The end of the play asked for `k`th (from 0) told now, as a MediaPlayer's end already on its way when the music moved on (FRZ2). */
+        public void endOf(int k) { ends.get(k).run(); }
 
         /** The playing track fails while it plays, as MediaPlayer's onError tells it. */
         public void breakTrack(String why) { Consumer<String> f = failed; if (f != null) f.accept(why); }
@@ -104,6 +109,7 @@ public final class SoundBench {
             if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
             this.ended = ended;
             this.failed = failed;
+            ends.add(ended);
             heard.add(new Heard("track", f, gain, Thread.currentThread().getName()));
         }
 

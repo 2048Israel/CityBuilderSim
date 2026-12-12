@@ -16,11 +16,12 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
@@ -43,8 +44,10 @@ import java.util.function.Supplier;
  * the exe may pass.
  *
  * <p>NEVER ON THE SCREEN'S THREAD. A press hands its effect to this class's own daemon thread and returns:
- * the clips are made, the natives loaded and the tracks opened there. Its queue is short, and an effect
- * that finds it full is dropped: a sound late is worse than none.
+ * the clips are made, the natives loaded and the tracks opened there. Its queue is short for effects, and
+ * an effect that finds QUEUE_MOST waiting is dropped: a sound late is worse than none. The music's own
+ * tasks (its start, the next track, its volume, the close) are never dropped (FRZ2): until then a burst of
+ * clicks could drop the next track, and the music stopped for good.
  *
  * <p>A FAILURE IS SILENCE AND A LINE. A file missing from the build, or one the platform cannot play, says so
  * once in the log ("Sound: ...") and is not tried again; nothing is thrown. A track that fails is taken out
@@ -72,7 +75,7 @@ public final class Sound {
     /** A red alert stings again only after this many months without being red: one that flickers about its line is heard once. */
     static final int QUIET_MONTHS = 12;
 
-    /** How many sounds may wait for the sound thread; one more is dropped. */
+    /** How many effects may wait for the sound thread; one more is dropped. The music's own tasks are not counted, and never dropped. */
     static final int QUEUE_MOST = 16;
 
     /** Where the effects are in the jar. */
@@ -165,7 +168,7 @@ public final class Sound {
     void hello() {
         if (speaker == null) return;
         String file = Effect.CLICK.resource();
-        run(() -> {
+        effect(() -> {
             URL url = find.apply(file);
             if (url == null) {
                 fail(file, "it is not in this build");
@@ -183,13 +186,16 @@ public final class Sound {
     /** The sound thread's name. */
     static final String THREAD = "cbs-sound";
 
-    /** The sound thread: one daemon, QUEUE_MOST tasks waiting at most, one more dropped rather than waited for. */
+    /**
+     * The sound thread: one daemon, its queue unbounded so the music's own tasks always go in (FRZ2); the effects are kept to
+     * QUEUE_MOST waiting by effect(), and once it is shut down a task is dropped.
+     */
     static ThreadPoolExecutor thread(String name) {
-        return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE_MOST), r -> {
+        return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), r -> {
             Thread t = new Thread(r, name);
             t.setDaemon(true);
             return t;
-        }, new ThreadPoolExecutor.DiscardPolicy());
+        });
     }
 
     /* ----- the state ----- */
@@ -205,10 +211,15 @@ public final class Sound {
     private final long[] lastPlayed = new long[Effect.values().length];
     private final Set<String> broken = ConcurrentHashMap.newKeySet();
 
+    /** Effects handed to the sound thread and not yet begun: one past QUEUE_MOST is dropped (FRZ2). */
+    private final AtomicInteger effectsWaiting = new AtomicInteger();
+
     /** The music: the shuffled tracks still to play, the one playing, and whether it has been started; the sound thread's alone. */
     private final Deque<Credits.SoundFile> bag = new ArrayDeque<>();
     private volatile Credits.SoundFile playing;
     private Credits.SoundFile lastTrack;
+    /** How many plays the speaker has been asked for: a play's end counts only while it is the last (FRZ2); the sound thread's alone. */
+    private long plays;
     private volatile boolean musicStarted;
     private boolean musicGone;
 
@@ -271,7 +282,7 @@ public final class Sound {
             if (last != Long.MIN_VALUE && now - last < e.gapMs) return;
             lastPlayed[e.ordinal()] = now;
         }
-        run(() -> {
+        effect(() -> {
             URL url = find.apply(file);
             if (url == null) {
                 fail(file, "it is not in this build");
@@ -295,8 +306,26 @@ public final class Sound {
         System.out.println(lastSaid);
     }
 
-    /** A task on the sound thread; one it refuses (shut down, or its queue full) is dropped. */
-    private void run(Runnable task) {
+    /**
+     * An effect's task on the sound thread, dropped when QUEUE_MOST effects already wait for it: a late sound is worth nothing. The
+     * count is taken before the task goes in and given back as it begins, so a busy speaker holds QUEUE_MOST effects and no more.
+     */
+    private void effect(Runnable task) {
+        if (effectsWaiting.incrementAndGet() > QUEUE_MOST) {
+            effectsWaiting.decrementAndGet();
+            return;
+        }
+        if (!run(() -> {
+            effectsWaiting.decrementAndGet();
+            task.run();
+        })) effectsWaiting.decrementAndGet();
+    }
+
+    /**
+     * A task on the sound thread, the music's own as they are (FRZ2): never dropped while the thread runs, its queue being unbounded;
+     * refused once it is shut down. True if it went in.
+     */
+    private boolean run(Runnable task) {
         try {
             runner.execute(() -> {
                 try {
@@ -305,8 +334,10 @@ public final class Sound {
                     say("a sound failed: " + t);
                 }
             });
-        } catch (RuntimeException dropped) {
-            // Full or shut down: the sound is dropped, which is all a late sound is worth.
+            return true;
+        } catch (RuntimeException refused) {
+            // Shut down, or a bench's runner that refuses: nothing more is played.
+            return false;
         }
     }
 
@@ -332,10 +363,15 @@ public final class Sound {
             }
             playing = t;
             lastTrack = t;
+            long play = ++plays;
             try {
-                speaker.track(url, musicGain, () -> run(this::next), why -> run(() -> {
+                // A play's end or failure moves the music on only while that play is still the one playing (FRZ2): one told late,
+                // after a failure has already moved it on, would cut the next track short.
+                speaker.track(url, musicGain, () -> run(() -> {
+                    if (plays == play) next();
+                }), why -> run(() -> {
                     fail(t.resource(), why);
-                    if (playing == t) next();
+                    if (plays == play) next();
                 }));
                 return;
             } catch (Throwable e) {
