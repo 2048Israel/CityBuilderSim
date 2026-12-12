@@ -1,4 +1,4 @@
-# PriceLevelCheck.java - 1,739 lines · 65 methods · 21 constants · harnesses
+# PriceLevelCheck.java - 1,754 lines · 66 methods · 21 constants · harnesses
 
 `ham/citybuildersim/PriceLevelCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 >   5. The named literals each carry it, and the cross-file ratios between them and the funnels (the unskilled wage over a food, tuition over a
 >      wage, materials over a cash cost, the two land bases, the works' dollars over the cash a point) equal the same ratios of today's figures.
 >   6. THE TWIN, which is the finding: the default founding run for TWIN_MONTHS months in a child JVM at the factor and in one at today's prices,
->      one after the other, each printing a month-by-month digest; the parent loads no city.
+>      the two at once (SCT1; one after the other until then), each printing a month-by-month digest; the parent loads no city.
 >   7. The twin again on a built city, BUILT_MONTHS months.
 >   8. The twin once more on the PLAYED city - the one MapCheck and the playtest play: a founding on MiningCheck's world, forty houses, three
 >      stores and two farms put up, then the playtest's advisor looking every six months, ten houses retired at PLAYED_DEMOLITION and an iron mine
@@ -78,7 +78,7 @@
 | 593 | 6. THE TWIN |
 | 933 | 10. THE SCREENS' CUT-OFFS |
 | 1053 | (untitled) |
-| 1189 | THE CHILD: found the default city, run it, print what happened |
+| 1204 | THE CHILD: found the default city, run it, print what happened |
 
 ## Constants
 
@@ -123,21 +123,21 @@
 | 1074 | `final Map<String, double[]> counts` | What the screens' cut-offs did each month (EP2, the K lines: Counts); kept apart from the series so that theTwin never sees them. |
 | 1076 | `final Map<String, int[]> historyLengths` | How many entries each history list held at each month (FS2, the L lines): prefix() cuts the history as it stood at the month. |
 | 1078 | `boolean todays` | Whether the child ran at today's prices (a nudged one too): the level onset() tells same-level pairs by. |
-| 1446 | `final int months` |  |
-| 1447 | `final Map<String, Character> kinds` |  |
-| 1448 | `final Map<String, double[]> values` |  |
-| 1451 | `String prefix` | A prefix for every series name, so a second city's one month rides in the first's digest. |
-| 1558 | `final Map<String, int[]> lengths` | How many entries each history list held at each month (FS2), named as history() names them: the L lines prefix() cuts the history by. |
-| 1631 | `final int months` |  |
-| 1632 | `final Map<String, double[]> values` |  |
-| 1633 | `NationsMap map` |  |
-| 1634 | `boolean mapTried` |  |
+| 1461 | `final int months` |  |
+| 1462 | `final Map<String, Character> kinds` |  |
+| 1463 | `final Map<String, double[]> values` |  |
+| 1466 | `String prefix` | A prefix for every series name, so a second city's one month rides in the first's digest. |
+| 1573 | `final Map<String, int[]> lengths` | How many entries each history list held at each month (FS2), named as history() names them: the L lines prefix() cuts the history by. |
+| 1646 | `final int months` |  |
+| 1647 | `final Map<String, double[]> values` |  |
+| 1648 | `NationsMap map` |  |
+| 1649 | `boolean mapTried` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 85 | 1655 | **type** `public class PriceLevelCheck` | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30: "1900 price level"; docs/studies/spec-1900-start.md 2). |
+| 85 | 1670 | **type** `public class PriceLevelCheck` | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30: "1900 price level"; docs/studies/spec-1900-start.md 2). |
 | 178 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 183 | 5 | `static void relative(String label, double actual, double expected, double band)` |  |
 | 190 | 7 | `static double gap(double a, double b)` | The relative gap of two figures: \|a - b\| over the larger; 0 for two NaNs, two equal infinities or two zeros, infinite for one NaN. |
@@ -207,55 +207,57 @@
 | 947 | 90 | `static void theCutOffs(Child plain, Child today, Child builtPlain, Child builtToday, Child townPlain, Child townToday)` | What the screens do at a dollar cut-off (EP2: ui.Money.NOTHING says nothing of a figure under it, FundView.FOLD_UNDER folds a holding under it into "and N more", TradeLanes.minLane() gives a partner under it no lane) ... |
 | 1042 | 10 | `static int unequal(double[] x, double[] y, List<String> first)` | How many months two rows part (a row of a different length parts in every month it does not share), and the first few as lines. |
 
-### (untitled) (lines 1053-1188)
+### (untitled) (lines 1053-1203)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1056 | 5 | **type** `static final class Series` | One series of the digest: a month-by-month list of values and whether it is money (N) or not (R). |
 | 1059 | 1 | `Series(char kind, double[] v)` _(in PriceLevelCheck.Series)_ |  |
-| 1066 | 122 | **type** `static final class Child` | What a child printed: its factor, the constants it read, the ratios, and the series. |
+| 1066 | 137 | **type** `static final class Child` | What a child printed: its factor, the constants it read, the ratios, and the series. |
 | 1081 | 25 | `Child prefix(int months)` _(in PriceLevelCheck.Child)_ | A detached comparison prefix. |
-| 1108 | 3 | `static Child run(boolean todaysPrices, boolean built) throws Exception` _(in PriceLevelCheck.Child)_ | A child JVM started as AllChecks starts a harness, with the one door open or not; one after the other, never at once. |
-| 1113 | 3 | `static Child run(boolean todaysPrices, String flag) throws Exception` _(in PriceLevelCheck.Child)_ | ...of the scenario the flag names: --twin, --twin-built, --twin-played. |
-| 1118 | 39 | `static Child run(boolean todaysPrices, String flag, double nudge, int months) throws Exception` _(in PriceLevelCheck.Child)_ | ...with its every dollar nudged by `nudge` (1 for none, NUDGES), and run `months` months where that is not 0 (MONTHS_DOOR). |
-| 1158 | 29 | `void read(String line)` _(in PriceLevelCheck.Child)_ |  |
+| 1114 | 4 | `static Child[] pair(String flag, double nudge, int months) throws Exception` _(in PriceLevelCheck.Child)_ | The two children of a scenario, at the factor and at today's prices (each as start() starts it), started together and read in that order: {at the factor, at today's}. |
+| 1120 | 3 | `static Child[] pair(String flag) throws Exception` _(in PriceLevelCheck.Child)_ | ...with no nudge and every month (the scenario's own pair). |
+| 1125 | 24 | **type** `record Started(Process p, Path log, boolean todaysPrices, String flag, long t0)` _(in PriceLevelCheck.Child)_ | A child running: its process, its output file, what it is, and when it started. |
+| 1127 | 21 | `Child finish() throws Exception` _(in PriceLevelCheck.Child.Started)_ | Waits for the child (CHILD_MINUTES from its start), then reads its digest. |
+| 1151 | 21 | `static Started start(boolean todaysPrices, String flag, double nudge, int months) throws Exception` _(in PriceLevelCheck.Child)_ | A child JVM started as AllChecks starts a harness, with the one door open or not: its every dollar nudged by `nudge` (1 for none, NUDGES), run `months` months where that is not 0 (MONTHS_DOOR). |
+| 1173 | 29 | `void read(String line)` _(in PriceLevelCheck.Child)_ |  |
 
-### THE CHILD: found the default city, run it, print what happened (lines 1189-1739)
+### THE CHILD: found the default city, run it, print what happened (lines 1204-1754)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1194 | 249 | **type** `static final class Twin` | The city, run in a JVM of its own. |
-| 1196 | 53 | `static void run(String flag) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
-| 1251 | 13 | `static void firstQuotes(PrintStream real, Founding founding, double openingMinimum)` _(in PriceLevelCheck.Twin)_ | The actual API, at an ask derived from the minimum dial; the parent checks both children's cap premise. |
-| 1265 | 5 | `static Game historicalCity()` _(in PriceLevelCheck.Twin)_ |  |
-| 1272 | 5 | `static Game foundedCity()` _(in PriceLevelCheck.Twin)_ | The default founding, as a player starts it. |
-| 1283 | 25 | `static Game builtCity()` _(in PriceLevelCheck.Twin)_ | DenominationCheck's town (its buses variant): the Wealthy treasury and a build list that puts a bit of everything in the city, so the anchors a default founding never reaches (tuition, fees, loans, a mine's ore, a fur... |
-| 1314 | 10 | `static Game townCity(PrintStream sink, GameFiles files)` _(in PriceLevelCheck.Twin)_ | ScaleCheck's founded town (its section 1): the playtest's founding, forty houses, three stores and two farms at the start, twenty houses after three months, two stores and a depot after seven, to the month ScaleCheck ... |
-| 1326 | 8 | `static void townMonth(Game g, int m)` _(in PriceLevelCheck.Twin)_ | One month of the town, ScaleCheck's script: month m is the m-th since the founding. |
-| 1339 | 14 | `static Game playedCity(PrintStream sink)` _(in PriceLevelCheck.Twin)_ | MapCheck's played city (its playedCity()): MiningCheck's iron world, the playtest's autopilot, rollover and fund dial, forty houses, three stores and two farms. |
-| 1355 | 17 | `static void playedMonth(Game g, int m)` _(in PriceLevelCheck.Twin)_ | One month of it, as MapCheck plays it: the advisor and the schools every sixth month, a demolition at the half, an iron mine a third in. |
-| 1373 | 7 | `static double constant(String qualified) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
-| 1381 | 13 | `static void constants(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
-| 1396 | 44 | `static void ratios(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ | Ratios between files: dimensionless, so today's and the factor's are one number (study 2.7, item 4). |
-| 1441 | 1 | `static void q(PrintStream o, String name, double v)` _(in PriceLevelCheck.Twin)_ |  |
-| 1445 | 179 | **type** `static final class Digest` | The month-by-month record: a name, whether it is money, and a value for every month. |
-| 1453 | 1 | `Digest(int months)` _(in PriceLevelCheck.Digest)_ |  |
-| 1455 | 6 | `void put(String name, char kind, int m, double x)` _(in PriceLevelCheck.Digest)_ |  |
-| 1462 | 49 | `void sample(Game g, int m)` _(in PriceLevelCheck.Digest)_ |  |
-| 1518 | 24 | `void history(Game g) throws Exception` _(in PriceLevelCheck.Digest)_ | The history the game keeps, every series of it, classified by the model's own definition of money: the series HistorySave.redenominate() divides are money, but for the four rates it divides by the unit (the D$ per US$... |
-| 1545 | 11 | `static HistorySave ones(HistorySave h) throws Exception` _(in PriceLevelCheck.Digest)_ | A copy of the history with one in every entry that is a figure (a count of type int stays as it is). |
-| 1560 | 11 | `void lengths(Game g, int m) throws Exception` _(in PriceLevelCheck.Digest)_ |  |
-| 1572 | 1 | `void length(String name, int m, int n)` _(in PriceLevelCheck.Digest)_ |  |
-| 1574 | 1 | `static boolean hasNumber(List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
-| 1576 | 4 | `static boolean isListMap(Field f)` _(in PriceLevelCheck.Digest)_ |  |
-| 1582 | 10 | `static boolean halved(List<?> before, List<?> after)` _(in PriceLevelCheck.Digest)_ | Whether redenominating by one half halved the series: at least one nonzero entry, and every nonzero one halved. |
-| 1593 | 11 | `void addList(String name, char kind, List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
-| 1605 | 18 | `void print(PrintStream o)` _(in PriceLevelCheck.Digest)_ |  |
-| 1630 | 109 | **type** `static final class Counts` | What the screens' cut-offs did to the city each month (EP2): counts the model's own code gives, a row of one per month for each, printed as K lines for section 10. |
-| 1636 | 1 | `Counts(int months)` _(in PriceLevelCheck.Counts)_ |  |
-| 1638 | 1 | `void put(String name, int m, double x)` _(in PriceLevelCheck.Counts)_ |  |
-| 1641 | 14 | `NationsMap map()` _(in PriceLevelCheck.Counts)_ | The nations' map of the world file, built once the first time it is wanted (as MapView builds it); null where there is no file or it will not open. |
-| 1656 | 22 | `void sample(Game g, Digest d, int m)` _(in PriceLevelCheck.Counts)_ |  |
-| 1685 | 42 | `void lanes(Game g, int m)` _(in PriceLevelCheck.Counts)_ | The partners given a lane this month, built as ui/MapView.lanesNow() builds them: TradeLanes.of over the feed's exports and imports by nation and its minLane(), at the city's place (the Earth's key where the map draws... |
-| 1728 | 10 | `void print(PrintStream o)` _(in PriceLevelCheck.Counts)_ |  |
+| 1209 | 249 | **type** `static final class Twin` | The city, run in a JVM of its own. |
+| 1211 | 53 | `static void run(String flag) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
+| 1266 | 13 | `static void firstQuotes(PrintStream real, Founding founding, double openingMinimum)` _(in PriceLevelCheck.Twin)_ | The actual API, at an ask derived from the minimum dial; the parent checks both children's cap premise. |
+| 1280 | 5 | `static Game historicalCity()` _(in PriceLevelCheck.Twin)_ |  |
+| 1287 | 5 | `static Game foundedCity()` _(in PriceLevelCheck.Twin)_ | The default founding, as a player starts it. |
+| 1298 | 25 | `static Game builtCity()` _(in PriceLevelCheck.Twin)_ | DenominationCheck's town (its buses variant): the Wealthy treasury and a build list that puts a bit of everything in the city, so the anchors a default founding never reaches (tuition, fees, loans, a mine's ore, a fur... |
+| 1329 | 10 | `static Game townCity(PrintStream sink, GameFiles files)` _(in PriceLevelCheck.Twin)_ | ScaleCheck's founded town (its section 1): the playtest's founding, forty houses, three stores and two farms at the start, twenty houses after three months, two stores and a depot after seven, to the month ScaleCheck ... |
+| 1341 | 8 | `static void townMonth(Game g, int m)` _(in PriceLevelCheck.Twin)_ | One month of the town, ScaleCheck's script: month m is the m-th since the founding. |
+| 1354 | 14 | `static Game playedCity(PrintStream sink)` _(in PriceLevelCheck.Twin)_ | MapCheck's played city (its playedCity()): MiningCheck's iron world, the playtest's autopilot, rollover and fund dial, forty houses, three stores and two farms. |
+| 1370 | 17 | `static void playedMonth(Game g, int m)` _(in PriceLevelCheck.Twin)_ | One month of it, as MapCheck plays it: the advisor and the schools every sixth month, a demolition at the half, an iron mine a third in. |
+| 1388 | 7 | `static double constant(String qualified) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
+| 1396 | 13 | `static void constants(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
+| 1411 | 44 | `static void ratios(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ | Ratios between files: dimensionless, so today's and the factor's are one number (study 2.7, item 4). |
+| 1456 | 1 | `static void q(PrintStream o, String name, double v)` _(in PriceLevelCheck.Twin)_ |  |
+| 1460 | 179 | **type** `static final class Digest` | The month-by-month record: a name, whether it is money, and a value for every month. |
+| 1468 | 1 | `Digest(int months)` _(in PriceLevelCheck.Digest)_ |  |
+| 1470 | 6 | `void put(String name, char kind, int m, double x)` _(in PriceLevelCheck.Digest)_ |  |
+| 1477 | 49 | `void sample(Game g, int m)` _(in PriceLevelCheck.Digest)_ |  |
+| 1533 | 24 | `void history(Game g) throws Exception` _(in PriceLevelCheck.Digest)_ | The history the game keeps, every series of it, classified by the model's own definition of money: the series HistorySave.redenominate() divides are money, but for the four rates it divides by the unit (the D$ per US$... |
+| 1560 | 11 | `static HistorySave ones(HistorySave h) throws Exception` _(in PriceLevelCheck.Digest)_ | A copy of the history with one in every entry that is a figure (a count of type int stays as it is). |
+| 1575 | 11 | `void lengths(Game g, int m) throws Exception` _(in PriceLevelCheck.Digest)_ |  |
+| 1587 | 1 | `void length(String name, int m, int n)` _(in PriceLevelCheck.Digest)_ |  |
+| 1589 | 1 | `static boolean hasNumber(List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
+| 1591 | 4 | `static boolean isListMap(Field f)` _(in PriceLevelCheck.Digest)_ |  |
+| 1597 | 10 | `static boolean halved(List<?> before, List<?> after)` _(in PriceLevelCheck.Digest)_ | Whether redenominating by one half halved the series: at least one nonzero entry, and every nonzero one halved. |
+| 1608 | 11 | `void addList(String name, char kind, List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
+| 1620 | 18 | `void print(PrintStream o)` _(in PriceLevelCheck.Digest)_ |  |
+| 1645 | 109 | **type** `static final class Counts` | What the screens' cut-offs did to the city each month (EP2): counts the model's own code gives, a row of one per month for each, printed as K lines for section 10. |
+| 1651 | 1 | `Counts(int months)` _(in PriceLevelCheck.Counts)_ |  |
+| 1653 | 1 | `void put(String name, int m, double x)` _(in PriceLevelCheck.Counts)_ |  |
+| 1656 | 14 | `NationsMap map()` _(in PriceLevelCheck.Counts)_ | The nations' map of the world file, built once the first time it is wanted (as MapView builds it); null where there is no file or it will not open. |
+| 1671 | 22 | `void sample(Game g, Digest d, int m)` _(in PriceLevelCheck.Counts)_ |  |
+| 1700 | 42 | `void lanes(Game g, int m)` _(in PriceLevelCheck.Counts)_ | The partners given a lane this month, built as ui/MapView.lanesNow() builds them: TradeLanes.of over the feed's exports and imports by nation and its minLane(), at the city's place (the Earth's key where the map draws... |
+| 1743 | 10 | `void print(PrintStream o)` _(in PriceLevelCheck.Counts)_ |  |
 
