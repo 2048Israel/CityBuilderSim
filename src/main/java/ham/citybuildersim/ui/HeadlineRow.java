@@ -22,6 +22,11 @@ import javafx.scene.layout.Pane;
  * costs least first, as far as the room goes, and what is left is
  * shared. A line that does not fit is left out, its words in the
  * tooltip; the strip never runs off the window.
+ *
+ * A figure with a shorter wording (Headline.shorter, TOUR1) is measured by
+ * the shorter; its tile takes the room for its longer, with its shortest
+ * line, only where the row holds it and no other tile then has less than
+ * its longest line needs or than it had: the longer figure is spare room's.
  */
 final class HeadlineRow extends Pane {
     private double gap;
@@ -68,25 +73,28 @@ final class HeadlineRow extends Pane {
             lined[i] = t instanceof HeadlineTile ht ? Math.max(bare[i], ht.lined()) : bare[i];
             allLined += lined[i];
         }
-        double[] width = new double[n];
+        double[] width;
         if (room >= allLined) {
-            // Floors first: any tile whose lined width is more than an equal
-            // share takes it, and the others share the rest.
-            boolean[] fixed = new boolean[n];
-            boolean changed = true;
-            while (changed) {
-                changed = false;
-                double left = room;
-                int free = 0;
-                for (int i = 0; i < n; i++) { if (fixed[i]) left -= width[i]; else free++; }
-                double share = free == 0 ? 0 : left / free;
+            width = floored(room, lined);
+            // The longer figures' floors, where they cost no other tile its longest line or any of the width it had (TOUR1).
+            double[] longer = new double[n];
+            double allLonger = 0;
+            boolean any = false;
+            for (int i = 0; i < n; i++) {
+                longer[i] = tiles.get(i) instanceof HeadlineTile ht ? Math.max(lined[i], ht.linedLonger()) : lined[i];
+                any |= longer[i] > lined[i] + .5;
+                allLonger += longer[i];
+            }
+            if (any && room >= allLonger) {
+                double[] wide = floored(room, longer);
+                boolean spare = true;
                 for (int i = 0; i < n; i++) {
-                    if (fixed[i]) continue;
-                    if (lined[i] > share) { width[i] = lined[i]; fixed[i] = true; changed = true; }
-                    else width[i] = share;
+                    if (longer[i] <= lined[i] + .5 && wide[i] < Math.min(width[i], tiles.get(i).prefWidth(-1)) - .5) spare = false;
                 }
+                if (spare) width = wide;
             }
         } else {
+            width = new double[n];
             // Too narrow for every line: each tile its label and figure, the lines to the cheapest first, the rest shared.
             double spare = room;
             for (int i = 0; i < n; i++) { width[i] = bare[i]; spare -= bare[i]; }
@@ -105,5 +113,26 @@ final class HeadlineRow extends Pane {
             tiles.get(i).resizeRelocate(snapPositionX(x), y, snapSizeX(width[i]), h);
             x += width[i] + gap;
         }
+    }
+
+    /** Floors first: any tile whose floor is more than an equal share takes it, and the others share the rest. */
+    private static double[] floored(double room, double[] floor) {
+        int n = floor.length;
+        double[] width = new double[n];
+        boolean[] fixed = new boolean[n];
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            double left = room;
+            int free = 0;
+            for (int i = 0; i < n; i++) { if (fixed[i]) left -= width[i]; else free++; }
+            double share = free == 0 ? 0 : left / free;
+            for (int i = 0; i < n; i++) {
+                if (fixed[i]) continue;
+                if (floor[i] > share) { width[i] = floor[i]; fixed[i] = true; changed = true; }
+                else width[i] = share;
+            }
+        }
+        return width;
     }
 }

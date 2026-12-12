@@ -12,7 +12,7 @@
 
 **Uses:** [Palette](Palette.md) (4), [UserInterface](UserInterface.md) (2), [LaunchNote](LaunchNote.md) (2), [FeedbackScreen](FeedbackScreen.md) (2)
 
-**Used by (4):** [DemoEndScreen](DemoEndScreen.md), [FeedbackScreen](FeedbackScreen.md), [LaunchNoteBench](LaunchNoteBench.md), [UserInterface](UserInterface.md)
+**Used by (5):** [DemoEndScreen](DemoEndScreen.md), [FeedbackScreen](FeedbackScreen.md), [FirstHourBench](FirstHourBench.md), [LaunchNoteBench](LaunchNoteBench.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

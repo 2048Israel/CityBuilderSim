@@ -32,8 +32,14 @@ public final class GovernmentView {
     /** An illustrative transfer rise: the five-point step the brief gives its test player. */
     public static final double TRANSFER_RAISE_STEP = .05;
 
+    /** What the THIN band is called wherever it is shown (TOUR1: it said "thin"); the band's saved name, which keys its notice, is unchanged. */
+    public static final String THIN_WORDS = "running low";
+
+    /** What the HOARDING band is called wherever it is shown (TOUR1: it said "hoarding"); the band's saved name, which keys its notice, is unchanged. */
+    public static final String HOARDING_WORDS = "idle cash";
+
     public enum Band {
-        BROKE("broke"), THIN("thin"), SOUND("sound"), RICH("rich"), HOARDING("hoarding");
+        BROKE("broke"), THIN(THIN_WORDS), SOUND("sound"), RICH("rich"), HOARDING(HOARDING_WORDS);
         private final String label;
         Band(String label) { this.label = label; }
         public String label() { return label; }

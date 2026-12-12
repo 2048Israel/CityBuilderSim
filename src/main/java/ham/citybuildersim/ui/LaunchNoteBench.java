@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 
@@ -177,10 +178,22 @@ public final class LaunchNoteBench {
     /** The first screen drawn again as start() draws it, with the switch given (UserInterface.opening). */
     public void opening(boolean noteOn) throws Exception { act(() -> ui.opening(noteOn)); }
 
-    /** A city founded with these choices and opened as it stands, its promises skipped (OpeningBench.found's way in). */
-    public void openCity(Founding choices) throws Exception {
+    /**
+     * A city founded with these choices and opened as it stands, its promises skipped (OpeningBench.found's way in), and the tutorial's
+     * offer, which a player's window raises on the founded city (TOUR1), skipped as a player skips it, with one press of Skip. Whether the
+     * offer was up on the city, and one press of Skip put it away and left no stop up: a bench's window raises none, so false there.
+     */
+    public boolean openCity(Founding choices) throws Exception {
         act(() -> ui.foundCity(choices));
         press("Start as it stands");
+        boolean offered = read(() -> ui.tour.offering());
+        if (offered) act(() -> {
+            Button[] hit = {null};
+            walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && FirstHour.SKIP.equals(b.getText())) hit[0] = b; });
+            if (hit[0] == null) throw new IllegalStateException("no button \"" + FirstHour.SKIP + "\" on the offer");
+            hit[0].fire();
+        });
+        return offered && !read(() -> ui.tour.up());
     }
 
     /** The main menu, as Esc opens it. */
