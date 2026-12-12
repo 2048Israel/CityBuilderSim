@@ -50,8 +50,8 @@ import java.util.Set;
  *    one undo, carried by the Desalination Plant's pressure exchanger, on its electricity alone and the sourced
  *    arithmetic's kW (Stover 2010's 3.49 to 2.68 kWh a m3 over the DOE's 2.70 kWh a m3 RO step); a 1900 city's plant
  *    that finishes before June 1997 is recorded as lacking the exchanger (the stack's unfitted count) and runs
- *    Math.round(10,880 + undo) = 13,454 kW with every other figure today's, and still does in June 1997 (knowing a
- *    piece fits none, by a recipe call and by a real month); a plant that finishes after it, where the exchanger pays,
+ *    Math.round(10,880 + undo) = 13,454 kW with the month's crew qualifications and every other figure today's.
+ *    It still does in June 1997 (knowing a piece fits none, by a recipe call and by a real month); a plant that finishes after it, where the exchanger pays,
  *    comes fitted at 10,880; the sea works' draw the water's books pay is the plants' count times the template's
  *    powerBought() after a real month, more than today's while a plant lacks the exchanger; no sector fits a city
  *    work's piece, and the player's Fit (Game.fitForCity()) does, after which the plant and the draw are today's; the
@@ -610,6 +610,11 @@ public final class ModernRowsCheck {
         return figures;
     }
 
+    /** The exchanger changes power only. The historical plant's qualifications follow the month. */
+    private static Map<String, Double> plantRestAt(Map<String, Double> today, int month) {
+        return PostwarRecipeCheck.datedCrew(today, JobQualifications.share(month));
+    }
+
     /** The share of the plant's sector the grid does not draw for (ServicesManager.gridDraw()'s steam share): 0 for a plant in no sector. */
     static double steamShare(Game g, BuildingsTemplate t) {
         Sector s = g.getSectors().byKey(t.getSector());
@@ -686,6 +691,8 @@ public final class ModernRowsCheck {
         check("fixture: the plant before E22 runs Math.round(electricity + undo), 13,454 kW (the row's text), more than the anchor",
                 before == Math.round(anchor + undoKw(units)) && before == 13_454 && before > anchor, before + " vs " + anchor + " + " + undo);
         Map<String, Double> today1 = plantRest(modern);
+        Map<String, Double> beforeRest = plantRestAt(today1, w - 1);
+        Map<String, Double> entryRest = plantRestAt(today1, w);
 
         // The month before E22, in a 1900 city: the plant that finishes then is recorded as lacking the exchanger.
         Game old = HistoricalLicenceCheck.town("R6e-e22-1900", true);
@@ -697,18 +704,20 @@ public final class ModernRowsCheck {
                 unfitted(old, t) == standing(old, t), unfitted(old, t) + " of " + standing(old, t));
         check("a 1900 plant the month before E22 runs Math.round(electricity + undo) kW",
                 t.getElectricityConsumption() == before, t.getElectricityConsumption() + " vs " + before);
-        check("...with production1, water and jobs today's",
+        check("...with today's production1 and water and the month's crew qualifications",
                 t.getProduction1() == modern.getProduction1() && t.getWaterConsumption() == modern.getWaterConsumption()
-                        && java.util.Arrays.stream(JobType.values()).allMatch(j -> t.getJobs(j) == modern.getJobs(j)),
+                        && java.util.Arrays.stream(JobType.values()).allMatch(j -> t.getJobs(j) == beforeRest.get("jobs." + j.name()).intValue()),
                 t.getProduction1() + " " + t.getWaterConsumption());
-        check("...every other figure of it is the default city's", plantRest(t).equals(today1), plantRest(t) + " vs " + today1);
+        check("...every other figure of it matches the default plant with the month's qualifications",
+                plantRest(t).equals(beforeRest), plantRest(t) + " vs " + beforeRest);
 
         // From E22's month, by the recipe call: knowing the piece fits none, so the plant built before it still runs the undo.
         HistoricalRecipeCheck.at(old, w);
         HistoricalRecipeCheck.run(old);
         check("in E22's month the plant built before it still lacks the exchanger and runs the undo, knowledge alone fitting nothing",
                 unfitted(old, t) == 1 && t.getElectricityConsumption() == before, unfitted(old, t) + " " + t.getElectricityConsumption());
-        check("...every other figure still the default city's", plantRest(t).equals(today1), plantRest(t) + " vs " + today1);
+        check("...every other figure still matches the default plant with the month's qualifications",
+                plantRest(t).equals(entryRest), plantRest(t) + " vs " + entryRest);
 
         // ...and by a real month.
         Game stepped = HistoricalLicenceCheck.town("R6e-e22-month", true);
@@ -716,8 +725,8 @@ public final class ModernRowsCheck {
         check("fixture: the month before E22 the stepped city's plant lacks the exchanger and runs the undo",
                 unfitted(stepped, s) == 1 && s.getElectricityConsumption() == before, unfitted(stepped, s) + " " + s.getElectricityConsumption());
         step(stepped, "the 1900 city across E22's month");
-        check("...and the real month into E22's month fits none: the count and the undo stay, every other figure today's",
-                stepped.getMonth() == w && unfitted(stepped, s) == 1 && s.getElectricityConsumption() == before && plantRest(s).equals(today1),
+        check("...and the real month into E22's month fits none: the count and the undo stay, other figures match the default plant with the month's qualifications",
+                stepped.getMonth() == w && unfitted(stepped, s) == 1 && s.getElectricityConsumption() == before && plantRest(s).equals(entryRest),
                 stepped.getMonth() + " " + unfitted(stepped, s) + " " + s.getElectricityConsumption());
 
         // A plant that finishes after E22 comes fitted, when the exchanger pays for a new one at the city's prices.
@@ -733,7 +742,8 @@ public final class ModernRowsCheck {
         HistoricalRecipeCheck.silent(() -> fresh.fitWhatFinished(List.of(new BuildingManager.Completion(newPlant.getName(), 1))));
         HistoricalRecipeCheck.run(fresh);
         check("a plant that finishes then comes fitted: two stand, no plant lacks the exchanger, and the plants run today's electricity, the anchor",
-                standing(fresh, newPlant) == 2 && unfitted(fresh, newPlant) == 0 && newPlant.getElectricityConsumption() == anchor && plantRest(newPlant).equals(today1),
+                standing(fresh, newPlant) == 2 && unfitted(fresh, newPlant) == 0 && newPlant.getElectricityConsumption() == anchor
+                        && plantRest(newPlant).equals(plantRestAt(today1, fresh.getMonth())),
                 standing(fresh, newPlant) + " " + unfitted(fresh, newPlant) + " " + newPlant.getElectricityConsumption());
 
         // The reader: the sea works' draw the water's books pay, after a real month in a held city.
@@ -780,8 +790,8 @@ public final class ModernRowsCheck {
             months++;
         }
         RecipeCheck.step(drawn, 1);
-        check("...the builders' crews finish it (" + months + " months): no plant lacks the exchanger and it runs today's electricity, the anchor, every other figure today's",
-                unfitted(drawn, p) == 0 && p.getElectricityConsumption() == anchor && plantRest(p).equals(today1),
+        check("...the builders' crews finish it (" + months + " months): the plant runs today's electricity and other figures with the month's qualifications",
+                unfitted(drawn, p) == 0 && p.getElectricityConsumption() == anchor && plantRest(p).equals(plantRestAt(today1, drawn.getMonth())),
                 unfitted(drawn, p) + " " + p.getElectricityConsumption() + " after " + months + " months");
         near("...and the sea works' draw the water's books pay falls to the count times powerBought()", seaKw(drawn), count * p.powerBought(), 1e-9);
         check("...which is the count times buildings.json's own electricity, today's draw", seaKw(drawn) == count * base, seaKw(drawn) + " vs " + count * base);
@@ -822,7 +832,9 @@ public final class ModernRowsCheck {
         check("the loaded city's stack keeps the unfitted count, and its plant runs the undo at once, before any month",
                 unfitted(loaded, l) == 1 && l.getElectricityConsumption() == before && l.powerBought() == h.powerBought(),
                 unfitted(loaded, l) + " " + l.getElectricityConsumption() + " vs " + before);
-        check("...every other figure the default city's", plantRest(l).equals(today1), plantRest(l) + " vs " + today1);
+        Map<String, Double> heldRest = plantRest(h);
+        check("...every other figure matches the saved plant and the default plant with the saved month's qualifications",
+                plantRest(l).equals(heldRest) && heldRest.equals(plantRestAt(today1, w - 2)), plantRest(l) + " vs " + heldRest);
         step(loaded, "the loaded city");
         check("...and the next month, still before E22, keeps the count and the electricity",
                 loaded.getMonth() == w - 1 && unfitted(loaded, l) == 1 && l.getElectricityConsumption() == before,

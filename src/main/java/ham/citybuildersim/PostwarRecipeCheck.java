@@ -39,6 +39,25 @@ public final class PostwarRecipeCheck {
 
     static boolean postwar(String code) { return code.matches("E[0-9]+|B[0-9]+"); }
 
+    private static Map<String, Double> withCrew(Map<String, Double> figures, double noDiploma, double diploma) {
+        Map<String, Double> result = new HashMap<>(figures);
+        result.put("jobs.NO_DIPLOMA", noDiploma);
+        result.put("jobs.DIPLOMA", diploma);
+        return result;
+    }
+
+    /** Recipe undo figures use the crew before the calendar transfer. */
+    private static Map<String, Double> undatedCrew(BuildingsTemplate t, Map<String, Double> figures) {
+        return withCrew(figures, t.undatedJobs(JobType.NO_DIPLOMA), t.undatedJobs(JobType.DIPLOMA));
+    }
+
+    /** Calendar qualifications redistribute these two bands of the same crew. */
+    static Map<String, Double> datedCrew(Map<String, Double> figures, double share) {
+        int diplomas = figures.get("jobs.DIPLOMA").intValue();
+        int transfer = JobQualifications.transferred(diplomas, share);
+        return withCrew(figures, figures.get("jobs.NO_DIPLOMA") + transfer, diplomas - transfer);
+    }
+
     static void transitions(JsonObject data) throws Exception {
         out.println("--- 1. every postwar undo on its standing template crosses its own month ---");
         Game game = town("R2e-rows", true);
@@ -60,21 +79,28 @@ public final class PostwarRecipeCheck {
                 fitted(template, stack);
                 run(game);
                 Map<String, Double> before = figures(template);
+                Map<String, Double> earlier = undatedCrew(template, before);
+                double earlierShare = template.qualificationsByYear() ? JobQualifications.share(date - 1) : 1;
+                double laterShare = template.qualificationsByYear() ? JobQualifications.share(date) : 1;
                 at(game, date);
                 String piece = change.has("equipment") ? change.get("equipment").getAsString() : null;
                 if (piece != null) {
                     stack.setUnfitted(piece, stack.getQuantity());
                     run(game);
-                    check(label + " knowledge alone keeps the earlier equipment figures", figures(template).equals(before), "");
+                    Map<String, Double> waiting = figures(template);
+                    check(label + " knowledge alone keeps the earlier equipment figures with the month's qualifications",
+                            undatedCrew(template, waiting).equals(earlier) && waiting.equals(datedCrew(earlier, laterShare)), "");
                     stack.setUnfitted(piece, 0);
                 }
                 run(game);
                 Map<String, Double> after = figures(template);
+                Map<String, Double> fitted = undatedCrew(template, after);
                 boolean tiny = code.equals("B5") && (template.getName().equals("Convenience Store") || template.getName().equals("Filling Station"));
                 check(label + " runs its sourced earlier figures before the month and today's after fitting",
                         template.getRecipeChanges().stream().anyMatch(c -> c.code().equals(code))
-                                && matchesUndo(before, after, change.getAsJsonObject("without"))
-                                && !before.equals(after), "before=" + before + " after=" + after);
+                                && matchesUndo(earlier, fitted, change.getAsJsonObject("without"))
+                                && !earlier.equals(fitted) && !before.equals(after) && before.equals(datedCrew(earlier, earlierShare))
+                                && after.equals(datedCrew(fitted, laterShare)), "before=" + before + " after=" + after);
                 if (tiny) {
                     var jobs = change.getAsJsonObject("without").getAsJsonObject("jobs");
                     double crewDelta = jobs.get("NO_DIPLOMA").getAsDouble() + jobs.get("DIPLOMA").getAsDouble();
@@ -366,14 +392,26 @@ public final class PostwarRecipeCheck {
             fitted(works, cars);
             run(game);
             int posts = works.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
+            // Carbide tools set the Vehicle Works' qualifications. The two plants' crews follow the calendar.
+            double share = name.equals("Vehicle Works") ? 1 : JobQualifications.share(game.getMonth());
             check(name + " preserves PE13's old hand-assembly crew before all three entries",
-                    works.getJobs(JobType.NO_DIPLOMA) == Math.round(posts * 12.5 / 1.55), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * 12.5 / 1.55), share), "posts " + works.getJobs(JobType.NO_DIPLOMA));
             knownExcept(game, Set.of("E8", "B7"));
             cars.setUnfitted("welding-robot", cars.getQuantity());
             run(game);
             check(name + " after mass assembly runs the independent robot and lean undos",
-                    works.getJobs(JobType.NO_DIPLOMA) == Math.round(posts * (3 + 26.5 / 19.1 - 1)), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * (3 + 26.5 / 19.1 - 1)), share), "posts " + works.getJobs(JobType.NO_DIPLOMA));
         }
+    }
+
+    private static boolean assemblyCrew(BuildingsTemplate works, int noDiploma, double share) {
+        Recipe base = works.defaultRecipe();
+        int transfer = JobQualifications.transferred(base.getJobs(JobType.DIPLOMA), share);
+        for (JobType type : JobType.values()) {
+            int posts = type == JobType.NO_DIPLOMA ? noDiploma : base.getJobs(type);
+            if (works.getJobs(type) != JobQualifications.posts(type, posts, transfer)) return false;
+        }
+        return true;
     }
 
     static double entryGain(Game game, BuildingsTemplate template, RecipeChange entry) throws Exception {
