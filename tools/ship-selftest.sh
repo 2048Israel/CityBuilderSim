@@ -243,6 +243,7 @@ LABEL="TST: Queued row out, its follow-up row in"; ok sh -c "! grep -q '^| TST |
 LABEL="TST: baseline renamed to $V1.md, first line set, ship file gone"; ok sh -c "head -1 $TA/main/docs/ensemble/$V1.md | grep -q -F '# Ensemble baseline: $V1' && [ ! -e $TA/main/docs/ensemble/TST.md ] && [ ! -e $TA/main/docs/queue/TST-ship.md ]"
 LABEL="TST: an unrelated document keeps its literal {next}"; ok grep -q -F '{next}' "$TA/main/docs/queue/TSTX.md"
 LABEL="TST: gate.txt written, earth-2.bin not named"; ok sh -c "grep -q '^# earth-2.bin: not named' $TA/main/docs/notes/gate.txt"
+LABEL="TST: gate.txt says why the whole suite ran (PKR1)"; ok grep -q '^# selection: the whole suite - ' "$TA/main/docs/notes/gate.txt"
 LABEL="ship TS2 ($V2): generated docs in conflict, the branch's side"; STUB_TOUCHMAPS=1 run batch/TS2
 ok sh -c "[ $RC = 0 ] && grep -q -F 'generated docs in conflict' $TA/out.txt && grep -q -F \"pushed main and $V2\" $TA/out.txt"
 LABEL="TS2: both blocks, newest on top"; ok sh -c "grep -n '^### $V2 \\|^### $V1 ' $TA/main/docs/notes/changelog.md | head -2 | tr -d '\\n' | grep -q '### $V2.*### $V1'"
@@ -409,7 +410,7 @@ STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | unrelated fixture FAIL;ZzCheck
 LABEL="known-reds section files its entry and queue row"; ok sh -c "[ $RC = 0 ] && grep -q 'ZzCheck | unrelated fixture | ZFIX' $TA/main/docs/notes/known-reds.txt && grep -q '^| ZFIX ' $TA/main/QUEUE.md"
 LABEL="used approval parts are recorded completely in the merge body"; ok sh -c "git -C $TA/main log -1 --format=%B | grep -q '^Known-red: ZzCheck | unrelated fixture | ZFIX | 2026-11-12 | caused by the fixture$'"
 LABEL="a harness-only merge preserves gate.txt"; ok cmp -s "$TA/gr2-gate.before" "$TA/main/docs/notes/gate.txt"
-LABEL="a harness-only gate reports and runs its pick"; ok sh -c "grep -q 'KnownRedsCheck.*TimingCheck' $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'no game code: 2 harnesses'"
+LABEL="a harness-only gate reports and runs its pick"; ok sh -c "grep -q 'KnownRedsCheck.*TimingCheck' $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'leaves the simulation alone, its pick: 2 harnesses'"
 # Exact-record cover must disappear along with the registry exemption.
 echo 'ZzCheck | unrelated fixture FAIL' >> "$TA/main/docs/notes/gate.txt"
 S git add docs/notes/gate.txt; S git commit -q -m fixture-exact; S git push -q origin main
@@ -426,6 +427,9 @@ done
 LABEL="cost: a full gate says its cost"; ok said 'cost: on '
 LABEL="cost: a full gate without the month's figures does not publish (REV-SSP1 3)"
 STUB_NOBENCH=1 run --dry-run batch/HF; ok sh -c "[ $RC != 0 ] && grep -q -F 'cost not recorded' $TA/out.txt"
+mk batch/SC; shipf SC; jv SC ui/Kept; fin SC batch/SC; : > "$STUB_LOG"; run batch/SC
+LABEL="PKR1: a screen batch's gate runs its pick, not the whole suite, and its record says so"
+ok sh -c "[ $RC = 0 ] && ! grep -q \"args=''\" $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q '^Gate: leaves the simulation alone, its pick: '"
 mk batch/RF; shipf RF; jv RF SimulationEngine; fin RF batch/RF
 STUB_MACHINE=box CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
 LABEL="a launcher dry run seals checks and both commits"; ok sh -c "[ $LRC = 0 ] && test -f $TA/kept/checks.complete && test -s $TA/kept/branch.commit && test -s $TA/kept/main.commit"

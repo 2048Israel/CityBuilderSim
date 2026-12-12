@@ -100,5 +100,47 @@ echo '// directly changed' >> "$J/PlanetOnly.java"
 PICKED=$(sh tools/pick.sh --nightly origin/main 2>"$TA/err")
 LABEL='a runner change cannot hide a direct nightly pick'; ok test "$PICKED" = GlobeCheck
 
+# PKR1 (Jerus, 2026-12-11): the scope line; what leaves the simulation alone picks, the rest runs the whole suite.
+reset; mkdir -p "$J/ui" src/main/resources/audio
+for h in LongPlaytest PackagingCheck CreditsCheck; do printf 'class %s { }\n' "$h" > "$J/$h.java"; done
+for c in ui/Panel ui/Statement Ledger; do printf 'class %s { }\n' "${c#ui/}" > "$J/$c.java"; done
+printf 'import javafx.scene.media.AudioClip;\nclass Sound { }\n' > "$J/ui/Sound.java"
+printf 'class GamePrefs { }\n' > "$J/GamePrefs.java"; printf 'class Ledger { /* GamePrefs */ String s = "GamePrefs"; }\n' > "$J/Ledger.java"
+printf 'class GameVersion {\n    public static final String VERSION = "1.0.0";\n    static final int SAVE_FORMAT = 1;\n}\n' > "$J/GameVersion.java"
+printf 'RIFF\n' > src/main/resources/audio/click.wav; printf '{}\n' > src/main/resources/buildings.json
+printf '<project>\n  <dependencies>\n  </dependencies>\n  <files>\n    <file>a.txt</file>\n  </files>\n</project>\n' > pom.xml
+printf 'class AllChecks { String[] H = { "FooCheck", "BarCheck", "TimingCheck", "GlobeCheck", "LongPlaytest", "PackagingCheck", "CreditsCheck" };\nstatic final List<String> NIGHTLY = List.of("GlobeCheck");\n}\n' > "$J/AllChecks.java"
+awk '/^## Next/ { print "| [Panel](x) | FooCheck |\n| [Statement](x) | LongPlaytest, BarCheck |\n| [Sound](x) | BarCheck |\n| [GamePrefs](x) | BarCheck |\n| [Ledger](x) | FooCheck |\n| [GameVersion](x) | BarCheck |" } { print }' docs/harnesses.md > "$TA/index"; mv "$TA/index" docs/harnesses.md
+git add -A; git commit -qm 'scope fixture'; git update-ref refs/remotes/origin/main HEAD
+scoped() { grep -q "^scope  *$1" "$TA/err"; }
+reset; echo '// a screen' >> "$J/ui/Panel.java"; pick
+LABEL='a screen diff picks its readers and leaves the simulation alone'; ok sh -c "test '$PICKED' = FooCheck && grep -q '^scope  *leaves the simulation alone' '$TA/err'"
+reset; echo 'RIFF2' >> src/main/resources/audio/click.wav; pick
+LABEL='a sound diff leaves the simulation alone'; ok scoped 'leaves the simulation alone'
+reset; echo '// the month' >> "$J/Ledger.java"; pick
+LABEL='a model diff touches the simulation'; ok scoped 'simulation - Ledger.java'
+reset; echo '{ }' >> src/main/resources/buildings.json; pick
+LABEL='buildings.json touches the simulation'; ok scoped 'simulation - src/main/resources/buildings.json'
+reset; echo '// a figure' >> "$J/ui/Statement.java"; pick
+LABEL='in doubt it does: a ui/ class a month harness reads touches the simulation'; ok scoped 'simulation - ui/Statement.java (a month harness reads it)'
+reset; echo '// a setting' >> "$J/GamePrefs.java"; pick
+LABEL='a NOSIM class a model class names only in comments and strings leaves it alone'; ok sh -c "test '$PICKED' = BarCheck && grep -q '^scope  *leaves' '$TA/err'"
+printf 'class Ledger { GamePrefs p; }\n' > "$J/Ledger.java"; git add -A; git commit -qm 'a model reads GamePrefs'; git update-ref refs/remotes/origin/main HEAD
+reset; echo '// a setting' >> "$J/GamePrefs.java"; pick
+LABEL='a NOSIM class a model class names in code touches the simulation'; ok scoped 'simulation - GamePrefs.java (named by Ledger.java)'
+git reset -q --hard HEAD~1; git update-ref refs/remotes/origin/main HEAD
+reset; sed -i 's/1\.0\.0/1.0.1/' "$J/GameVersion.java"; pick
+LABEL="GameVersion's VERSION alone (a merge sets it) leaves it alone"; ok scoped 'leaves'
+reset; sed -i 's/SAVE_FORMAT = 1/SAVE_FORMAT = 2/' "$J/GameVersion.java"; pick
+LABEL='a save format touches the simulation'; ok scoped 'simulation - GameVersion.java'
+reset; sed -i 's/List.of("GlobeCheck")/List.of("GlobeCheck", "BarCheck")/' "$J/AllChecks.java"; pick
+LABEL='an AllChecks diff that only adds names picks the added'; ok sh -c "test '$PICKED' = BarCheck && grep -q '^scope  *leaves' '$TA/err'"
+reset; printf 'class SoundCheck { }\n' > "$J/SoundCheck.java"; sed -i 's/"CreditsCheck" }/"CreditsCheck", "SoundCheck" }/' "$J/AllChecks.java"; pick
+LABEL='registering a harness picks it, not ALL'; ok test "$PICKED" = "SoundCheck TimingCheck"
+reset; sed -i 's#  </dependencies>#    <dependency>\n      <groupId>org.openjfx</groupId>\n      <artifactId>javafx-media</artifactId>\n    </dependency>\n  </dependencies>#; s#    <file>a.txt</file>#&\n    <file>b.txt</file>#' pom.xml; pick
+LABEL='a pom.xml diff that only adds a dependency picks PackagingCheck, CreditsCheck and its users'; ok sh -c "test '$PICKED' = 'BarCheck CreditsCheck PackagingCheck' && grep -q '^scope  *leaves' '$TA/err'"
+reset; sed -i 's#<project>#<project>\n  <version>2</version>#' pom.xml; pick
+LABEL='any other pom.xml edit picks ALL'; ok test "$PICKED" = ALL
+
 echo "pick-selftest: $((N - FAILS)) of $N passed"
 exit "$FAILS"
