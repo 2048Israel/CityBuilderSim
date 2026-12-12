@@ -155,16 +155,20 @@ Brief: `docs/queue/FG1.md`. Built by Claude (Opus), headless, on 63fc0ce2f
   size, about 16 s) has the same shape but waits on the map's frame draw
   (`requestDraw`, then `hover()`), so it stays.
 - Stale: 0 firm findings (CLAUDE.md's interface count, 124 to 125).
+- **The pick again on the final code** (afa3a04fa plus the notes, laptop, the
+  box gating CAP1): 16 harnesses OK, exit 0. Then main merged (WRS1,
+  0.9.320; 44cd4d61f, only generated docs conflicted, regenerated):
+  NeedsBarCheck, FirstGoalCheck and FirstHourCheck OK on the merge.
 
 ## The pictures (for the trailer)
 
 On the laptop in `Documents\Civic Ledger\trailer-pictures\FG1\`, 78 PNGs:
-before and after on one main (63fc0ce2f, 0.9.319; the before on a spare
-worktree of it, the after on afa3a04fa), `PagePictures playtest 120 0` (the
-city at month 125, 1,972 people) with `city`, `map-panel` and `console`, at
+before and after on one main (cdad24609, 0.9.320, WRS1 merged; the before on a spare
+worktree of it, the after on 44cd4d61f, FG1 with it merged), `PagePictures playtest 120 0` (the
+city at month 125, 1,557 people) with `city`, `map-panel` and `console`, at
 1920x1080 and 1536x864, named `<before|after>-<page>-<size>.png`. After: the
 card under NEEDS reads NEXT TO PASS · Hobart · 60,001 people, a sliver of
-bar, "you 1,972", on the ground (`after-city-*`), beside a panel page
+bar, "you 1,557", on the ground (`after-city-*`), beside a panel page
 (`after-map-panel-*`) and over the console's pages (`after-console-*`).
 
 ## For the manual
