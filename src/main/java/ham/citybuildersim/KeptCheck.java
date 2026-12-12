@@ -11423,7 +11423,9 @@ public class KeptCheck {
      */
     static void sayCases() throws Exception {
         String[][] cases = {
-            {"a city founded the default way", KeptBench.researchSay(syntheticCard(false, 10, 2, 0, 10, false, 0, false, 0, Double.NaN, 0, 0)), "Every discovery is known from the start"},
+            {"an older city's later discoveries are unavailable and its grants still pay researchers",
+                    KeptBench.researchSay(syntheticCard(false, 10, 2, 0, 10, false, 0, false, 0, Double.NaN, 0, 0)),
+                    "Later discoveries are unavailable in this city. A grant still pays researchers who have nothing to work on."},
             {"no school hosting the field", KeptBench.researchSay(syntheticCard(true, 0, 2, 0, 10, true, 5, false, 0, Double.NaN, 0, 0)), "No school here hosts law research"},
             {"nothing in reach (before a lab, before the room)", KeptBench.researchSay(syntheticCard(true, 10, 0, 0, 10, true, 10, true, 50, 9, 0, 2)), "Nothing in law is in reach"},
             {"a prize that brings labs", KeptBench.researchSay(syntheticCard(true, 10, 2, 0, 10, false, 0, true, 50, 9, 0, 2)), "labs can pay their posts on the cheapest problem they can finish before the world: 2 labs of "
@@ -11600,8 +11602,8 @@ public class KeptCheck {
         KeptBench.Page research = fx(() -> defaultBench.policy("Policy, Research in a default city", "Research", "Research"));
         List<String> quiet = shownWith(defaultBench, research, null);
         int dials = fx(() -> defaultBench.policySliders().size());
-        check("the page is the one card that says there is nothing to research (" + ResearchView.knownAtFounding(g) + " known at the founding), without a field's card",
-                has(quiet, label("NOTHING TO RESEARCH")) && has(quiet, label("Every discovery is known from the start: nothing is in reach, nothing is found here."))
+        check("the page's only card says later discoveries are unavailable (" + ResearchView.knownAtFounding(g) + " known at the founding), without a field's card",
+                has(quiet, label("NOTHING TO RESEARCH")) && has(quiet, label("Later discoveries are unavailable in this city."))
                         && !has(quiet, label("WHAT COULD BE FOUND HERE")) && !has(quiet, label("WHAT THE CITY KNOWS")));
         // (UX23: a field draws its grant and its prize where a problem is in reach or a lever is set, so a default city's page has no dial and no sentence a card.)
         check("...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (" + dials + " sliders) and no tray with nothing staged",
@@ -12033,8 +12035,8 @@ public class KeptCheck {
             defaultBench.settle();
             return defaultBench.signature();
         });
-        check("the default city's page is the one card that says nothing is to be researched or found (" + ResearchView.knownAtFounding(g) + " known at the founding), with no timeline and no field's card",
-                has(quietPage, label("NOTHING TO RESEARCH")) && has(quietPage, label("Every discovery is known from the start: nothing is in reach, nothing is found here."))
+        check("the older city's only card says later discoveries are unavailable (" + ResearchView.knownAtFounding(g) + " known at the founding), with no timeline and no field's card",
+                has(quietPage, label("NOTHING TO RESEARCH")) && has(quietPage, label("Later discoveries are unavailable in this city."))
                         && !has(quietPage, label("WHAT THE CITY KNOWS")) && !has(quietPage, label("WHAT COULD BE FOUND HERE")));
         check("...and City History draws no discovery flag there", ResearchView.flagEntries(g).isEmpty());
 
