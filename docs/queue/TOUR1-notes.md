@@ -219,8 +219,13 @@ put-away line too, has its own list since), green after.
 - **3, the budget line:** in the ship file's `## cost`. LaunchNoteCheck's
   assertion of the offer was a true repeat of FirstHourCheck 4's and is
   dropped (its bench still skips the offer, as a player does).
-- **4, KeptCheck on the box** (NIGHTLY, so the gate does not run it): run
-  before ready, its verdict here.
+- **4, KeptCheck on the box** (NIGHTLY, so the gate does not run it), with
+  FirstHourCheck, on 6c9cf74c3 (main 76d7e2d72), 12-12: known red only.
+  KeptCheck in 917 s, two reds, both main's exact lines in gate.txt (KAN1's:
+  Lending in the panel and wide, the families' two books, the scroll at the
+  foot after every month, 3 of 4); every other assertion green, Build's job
+  lines under their new "jobs" scope, the console's advice link and the
+  strip's second figure among them. FirstHourCheck green in 203 s.
 - **5, the debt stop** pointed at the console's Borrow, on show only with
   the DEBT wing unfolded. ★ `FirstHour.Stop` gains a `fallback`; the debt
   stop's is the Finances rail entry, where Borrow is a page; `Tour.current()`
