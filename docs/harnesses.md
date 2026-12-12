@@ -29774,156 +29774,156 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L4153 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
 - **L4208 AND EVERYTHING THAT IS A PURCHASE.**
 - **L4592 AND THE BEST OF THEM WINS.**
-- **L7979 founding: a few months at a time, by hand**
-- **L8076 then the real rhythm**
-- **L8216 the report**
-- **L8239 ==**
-- **L8337 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L9656 what the advisor tried, and what happened**
-- **L9664 findings**
-- **L9684 HA1 money audit fixtures**
-- **L10378 1. a city that prospers**
-  - L10404 a founding city conserves money to within 0.01% of what moved
-- **L10423 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L10460 an industrial city conserves money to within 0.01% of what moved
-  - L10462 ...and it really did carry passengers, so the fare was really charged
-  - L10479 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L10488 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L10498 land bought out of the vault: nothing moves the audit cannot see**
-  - L10508 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L10512 a city that paid for land out of the vault conserves money
-  - L10514 ...and nothing moved a pool after any month's audit
-- **L10517 2. a city under stress**
-  - L10544 a stressed city conserves money to within 0.01% of what moved
-  - L10575 fixture: retail went under whole, and was restructured
-  - L10577 a restructure moves no cash the audit cannot see
-- **L10580 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L10598 a city paying over the world: the money that arrives is audited**
-  - L10619 fixture: the rate actually brought money in
-  - L10621 ...and the audit saw it cross the border
-  - L10624 a city conserves money with hot money flowing
-  - L10627 ...and nothing moved after the audit struck
-- **L10629 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L10643 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L10673 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L10676 ...and bought consumables abroad, inside their imports
-  - L10678 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L10680 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L10684 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L10696 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L10734 fixture: the yard bought old steel from the households and from a sector
-  - L10736 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L10738 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10742 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L10753 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L10755 the households' books close in every one of the yard's months (worst residual
-  - L10757 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L10760 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L10771 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L10802 fixture: the refinery bought old copper from the households and from a sector
-  - L10804 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L10806 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10816 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L10818 the households' books close in every one of the refinery's months (worst residual
-  - L10820 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L10823 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L10852 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L10878 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L10924 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L10925 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L10927 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L10929 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L10931 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L10933 ...and nothing moved a pool after any month's audit struck
-  - L10934 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L10936 ...and it is the cash coupons the budget calls its cash interest
-- **L10938 12. the services' upkeep is bought of Business Services**
-  - L10959 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L10962 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L10964 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L10975 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L10987 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L10989 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L10992 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L10995 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L11000 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L11003 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L11008 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L11021 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L11025 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L11030 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L11032 13. the households' books close**
-  - L11041 fixture: the longest city this file plays gave at least 24 months to read
-  - L11043 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L11055 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
-  - L11061 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
-  - L11064 ...and every seller took a share back in some month (
-  - L11072 fixture: the city's college took students under the tuition grant, and the grant was paid them
-  - L11074 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
-- **L11077 14. a cent that vanishes from a household is seen**
-  - L11089 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L11094 the theft took what it was meant to: the savings fell by X, to the cent
-  - L11100 the game's own strike, whose opening figure was read after the theft, closes
-  - L11101 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L11104 15. a bond's face that no cell holds is named**
-  - L11145 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L11154 fixture: the bond town has real wires for its billed and closing peaks
-  - L11172 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L11173 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L11186 the press's record date made the bond's record its cells' own:
-  - L11188 ...the face no cell held is held from abroad, as a leaver's is: stranded
-  - L11190 ...so no coupon is orphaned:
-  - L11191 ...the own line is silent
-  - L11192 ...and the households' books close with nothing named
-  - L11219 the bond matured within its term (m
-  - L11221 ...every month on the way closed its households' books
-  - L11223 ...no drift was left the press before it matured (
-  - L11225 ...so the month it matured nothing is orphaned: the line
-  - L11227 ...and the households' books close that month, the principal paid to the cells that hold it
-- **L11231 16. what comes off the payslips is in transit a press**
-  - L11251 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L11273 fixture: the treasury banked all three that press
-  - L11276 ...by the lines the pools' identity reads
-  - L11287 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L11288 the households' books close in every one of the
-  - L11289 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
-- **L11299 17. the lines no measured city exercised have a caused month (HL2)**
-  - L11390 fixture:
-  - L11391 ...and the households' books close in that month
-  - L11394 ...every one of the
-  - L11395 ...and the pools' books closed in every one of them (
-- **L11415 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
-  - L11431 the schools
-- **L11434 the research payroll: struck in the months a grant's posts are filled (HL2)**
-  - L11444 fixture: the grants bought posts in the fields (
-  - L11445 research
-- **L11448 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
-  - L11449 fixture: no grant on tuition is set, so the students borrow
-  - L11454 the student loans
-- **L11457 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
-  - L11461 the student grants
-- **L11464 the food assistance: struck in the months the treasury pays a voucher (HL2)**
-  - L11469 the food assistance
-- **L11472 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
-  - L11479 the fuel duty
-- **L11482 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
-  - L11494 fixture: the city paid cash into its fund (
-  - L11511 fixture: the fund holds shares of the market to offer the households (
-  - L11513 the fund's trades with the households
-- **L11516 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
-  - L11522 fixture: the households hold a piece of the paper the treasury sold
-  - L11539 fixture: the buyback paid the households something between the presses (
-  - L11543 the month after declares what the households were paid between the presses
-  - L11544 the city's buyback
-- **L11547 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
-  - L11553 fixture: the households hold some of the city's term paper for the central bank to buy
-  - L11558 the central bank's purchase
-- **L11577 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
-- **L11585 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
-  - L11593 fixture: the month closes and its own sum is nought (own
-  - L11595 ...and the two lines stand at
-  - L11597 the own lines are not nought that month: each line is held, so the pair is caught
-  - L11599 ...and a month with every line at nought passes
+- **L8020 founding: a few months at a time, by hand**
+- **L8117 then the real rhythm**
+- **L8257 the report**
+- **L8280 ==**
+- **L8378 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9697 what the advisor tried, and what happened**
+- **L9705 findings**
+- **L9725 HA1 money audit fixtures**
+- **L10419 1. a city that prospers**
+  - L10445 a founding city conserves money to within 0.01% of what moved
+- **L10464 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L10501 an industrial city conserves money to within 0.01% of what moved
+  - L10503 ...and it really did carry passengers, so the fare was really charged
+  - L10520 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L10529 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L10539 land bought out of the vault: nothing moves the audit cannot see**
+  - L10549 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L10553 a city that paid for land out of the vault conserves money
+  - L10555 ...and nothing moved a pool after any month's audit
+- **L10558 2. a city under stress**
+  - L10585 a stressed city conserves money to within 0.01% of what moved
+  - L10616 fixture: retail went under whole, and was restructured
+  - L10618 a restructure moves no cash the audit cannot see
+- **L10621 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L10639 a city paying over the world: the money that arrives is audited**
+  - L10660 fixture: the rate actually brought money in
+  - L10662 ...and the audit saw it cross the border
+  - L10665 a city conserves money with hot money flowing
+  - L10668 ...and nothing moved after the audit struck
+- **L10670 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L10684 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10714 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10717 ...and bought consumables abroad, inside their imports
+  - L10719 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10721 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10725 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L10737 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L10775 fixture: the yard bought old steel from the households and from a sector
+  - L10777 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L10779 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10783 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L10794 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L10796 the households' books close in every one of the yard's months (worst residual
+  - L10798 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L10801 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L10812 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L10843 fixture: the refinery bought old copper from the households and from a sector
+  - L10845 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L10847 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10857 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L10859 the households' books close in every one of the refinery's months (worst residual
+  - L10861 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L10864 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10893 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10919 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10965 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10966 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10968 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10970 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10972 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10974 ...and nothing moved a pool after any month's audit struck
+  - L10975 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10977 ...and it is the cash coupons the budget calls its cash interest
+- **L10979 12. the services' upkeep is bought of Business Services**
+  - L11000 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L11003 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L11005 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L11016 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L11028 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L11030 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L11033 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L11036 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L11041 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L11044 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L11049 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L11062 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L11066 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L11071 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L11073 13. the households' books close**
+  - L11082 fixture: the longest city this file plays gave at least 24 months to read
+  - L11084 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L11096 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
+  - L11102 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
+  - L11105 ...and every seller took a share back in some month (
+  - L11113 fixture: the city's college took students under the tuition grant, and the grant was paid them
+  - L11115 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
+- **L11118 14. a cent that vanishes from a household is seen**
+  - L11130 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L11135 the theft took what it was meant to: the savings fell by X, to the cent
+  - L11141 the game's own strike, whose opening figure was read after the theft, closes
+  - L11142 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L11145 15. a bond's face that no cell holds is named**
+  - L11186 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L11195 fixture: the bond town has real wires for its billed and closing peaks
+  - L11213 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L11214 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L11227 the press's record date made the bond's record its cells' own:
+  - L11229 ...the face no cell held is held from abroad, as a leaver's is: stranded
+  - L11231 ...so no coupon is orphaned:
+  - L11232 ...the own line is silent
+  - L11233 ...and the households' books close with nothing named
+  - L11260 the bond matured within its term (m
+  - L11262 ...every month on the way closed its households' books
+  - L11264 ...no drift was left the press before it matured (
+  - L11266 ...so the month it matured nothing is orphaned: the line
+  - L11268 ...and the households' books close that month, the principal paid to the cells that hold it
+- **L11272 16. what comes off the payslips is in transit a press**
+  - L11292 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L11314 fixture: the treasury banked all three that press
+  - L11317 ...by the lines the pools' identity reads
+  - L11328 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L11329 the households' books close in every one of the
+  - L11330 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L11340 17. the lines no measured city exercised have a caused month (HL2)**
+  - L11431 fixture:
+  - L11432 ...and the households' books close in that month
+  - L11435 ...every one of the
+  - L11436 ...and the pools' books closed in every one of them (
+- **L11456 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
+  - L11472 the schools
+- **L11475 the research payroll: struck in the months a grant's posts are filled (HL2)**
+  - L11485 fixture: the grants bought posts in the fields (
+  - L11486 research
+- **L11489 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
+  - L11490 fixture: no grant on tuition is set, so the students borrow
+  - L11495 the student loans
+- **L11498 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
+  - L11502 the student grants
+- **L11505 the food assistance: struck in the months the treasury pays a voucher (HL2)**
+  - L11510 the food assistance
+- **L11513 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
+  - L11520 the fuel duty
+- **L11523 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
+  - L11535 fixture: the city paid cash into its fund (
+  - L11552 fixture: the fund holds shares of the market to offer the households (
+  - L11554 the fund's trades with the households
+- **L11557 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
+  - L11563 fixture: the households hold a piece of the paper the treasury sold
+  - L11580 fixture: the buyback paid the households something between the presses (
+  - L11584 the month after declares what the households were paid between the presses
+  - L11585 the city's buyback
+- **L11588 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
+  - L11594 fixture: the households hold some of the city's term paper for the central bank to buy
+  - L11599 the central bank's purchase
+- **L11618 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
+- **L11626 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
+  - L11634 fixture: the month closes and its own sum is nought (own
+  - L11636 ...and the two lines stand at
+  - L11638 the own lines are not nought that month: each line is held, so the pair is caught
+  - L11640 ...and a month with every line at nought passes
 
 ## LuxuryRetailCheck.java - 14 labelled assertions
 
