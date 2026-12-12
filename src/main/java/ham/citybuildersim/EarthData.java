@@ -21,6 +21,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -262,6 +264,52 @@ public final class EarthData implements AutoCloseable {
     private volatile String fileName;
     private volatile List<Province> provinces;
     private volatile List<Place> places;
+
+    /** The map worker's immutable bytes, held independently of the LRU and valid for another reader of the same file. */
+    record PurchaseBlobs(String identity, Map<Long, byte[]> bytes) {
+        PurchaseBlobs { bytes = Map.copyOf(bytes); }
+    }
+
+    /** Retains a limited amount of the rows' existing world and field reads, without reading any extra tiles. */
+    static final class PurchaseCapture {
+        final String identity;
+        final Map<Long, byte[]> bytes = new HashMap<>();
+        private long left;
+
+        PurchaseCapture(String identity, long limit) {
+            this.identity = identity;
+            this.left = limit;
+        }
+
+        private void keep(long key, byte[] blob) {
+            if (blob.length <= left && bytes.putIfAbsent(key, blob) == null) left -= blob.length;
+        }
+    }
+
+    private record PurchaseScope(PurchaseBlobs warm, PurchaseCapture capture) { }
+    private static final ThreadLocal<PurchaseScope> PURCHASE = new ThreadLocal<>();
+
+    static int withPurchaseBlobs(PurchaseBlobs warm, IntSupplier buy) {
+        if (warm == null) return buy.getAsInt();
+        return purchaseScope(new PurchaseScope(warm, null), buy::getAsInt);
+    }
+
+    static <T> T capturePurchaseBlobs(PurchaseCapture capture, Supplier<T> read) {
+        return purchaseScope(new PurchaseScope(null, capture), read);
+    }
+
+    private static <T> T purchaseScope(PurchaseScope scope, Supplier<T> action) {
+        PurchaseScope before = PURCHASE.get();
+        PURCHASE.set(scope);
+        try {
+            return action.get();
+        } finally {
+            if (before == null) PURCHASE.remove();
+            else PURCHASE.set(before);
+        }
+    }
+
+    static long blobKey(Layer l, int i) { return ((long) l.number << 32) | i; }
 
     /** Opens an earth file (earth-2.bin, or earth-1.bin), reading tiles from the file as they are asked for. */
     public static EarthData open(Path file) throws IOException {
@@ -733,7 +781,19 @@ public final class EarthData implements AutoCloseable {
 
     /** A blob: from the LRU, from the thread that is reading it, or from the file. */
     private byte[] blob(Layer l, int i, long pos, int len, int expect) {
-        long key = ((long) l.number << 32) | i;
+        long key = blobKey(l, i);
+        PurchaseScope scope = PURCHASE.get();
+        if (scope == null) return readOrKeep(l, i, pos, len, expect, key);
+        if (scope.warm != null && scope.warm.identity.equals(identity)) {
+            byte[] held = scope.warm.bytes.get(key);
+            if (held != null) return held;
+        }
+        byte[] bytes = readOrKeep(l, i, pos, len, expect, key);
+        if (scope.capture != null && scope.capture.identity.equals(identity)) scope.capture.keep(key, bytes);
+        return bytes;
+    }
+
+    private byte[] readOrKeep(Layer l, int i, long pos, int len, int expect, long key) {
         int was = EarthMemory.ceiling();
         try {
             while (true) {

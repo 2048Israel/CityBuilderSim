@@ -1920,23 +1920,6 @@ public final class MapWaitCheck {
         out.printf("MWT2 office rows: %s click id=%d side=%d typedDeposits=%d%n", form, clicked.getId(), clicked.getSide(), complete.size());
     }
 
-    /** Whether the thread is inside the model's purchase, Game.buyLandParcels(): the ground it takes is counted by landmass and by water there, on the screen's thread where a purchase is made. */
-    static boolean buyingLand(Thread t) {
-        for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().equals("ham.citybuildersim.Game") && e.getMethodName().equals("buyLandParcels")) return true;
-        return false;
-    }
-
-    /** Whether the screen's thread is held in a read: one the purchase's model work does not make, or the redraw after it does. */
-    static boolean fxStuck(Gate gate) { return gate.stuckThreads().stream().anyMatch(t -> t.getName().equals(FX)); }
-
-    /** inputReturns() for a purchase, whose own model reads on the screen's thread go through (buyingLand()): ended with the screen's thread held in no read. */
-    static boolean purchaseReturns(Run<?> input, Gate gate) throws Exception {
-        until(() -> !input.isAlive() || fxStuck(gate));
-        boolean stuck = fxStuck(gate);
-        if (stuck) fxReads(gate);
-        return !input.isAlive() && input.threw == null && !stuck;
-    }
-
     /** The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. */
     static long fxReadsSince(Gate gate, int mark) {
         List<Gate.Read> all = gate.reads();
@@ -1969,18 +1952,14 @@ public final class MapWaitCheck {
         check("fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())) && b.buyPillCount(buying) == 1);
         Gate gate = coldInputs(fixture, b);
         held[0] = gate;
-        // The purchase itself counts the ground by landmass and by water on the screen's thread (Game.buyLandParcels() > LandManager.landChanged()), the model's
-        // own and not the office's: those reads go through, and every other read of the screen's thread - the redraw after the purchase - is held as ever.
-        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals(FX) && !buyingLand(t));
         b.coldRows();
         Run<Boolean> buy = Run.start("real Buy on a row", () -> b.pressBuy(buying));
-        boolean returned = purchaseReturns(buy, gate);
+        boolean returned = inputReturns(buy, gate);
         check("the row's real Buy returns while the office's rows are held in the worker", returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.rowsPending());
         MapWaitBench.PurchaseState now = returned ? b.purchaseState() : was;
         check("the purchase completed: the cash fell by its price and the blocks purchased rose", returned && was.cash() - now.cash() > 0
                 && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price && now.purchased() > was.purchased());
-        int own = gate.reads().size();
-        check("the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground", returned && !fxStuck(gate));
+        check("the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread", returned && fxReads(gate) == 0);
         List<LandParcel> after = sideOffers(market, side);
         List<Typed> reading = typedOf(after, null);
         List<String> unread = returned ? b.tooltips() : List.of();
@@ -1997,9 +1976,10 @@ public final class MapWaitCheck {
         check("the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
         check("the office after the purchase: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
         check("the office's answered draw after the purchase read nothing on the screen's thread either", fxReadsSince(gate, lastHeld) == 0);
-        out.printf("MWT2 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; reads of the screen's thread in the purchase's own model work: %d%n",
-                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(),
-                gate.reads().subList(0, own).stream().filter(r -> r.thread().equals(FX)).count());
+        long total = fxReads(gate);
+        check("the whole purchase input and its answered redraw read nothing on the screen's thread", total == 0);
+        out.printf("MWT3 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; screen reads: %d%n",
+                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(), total);
     }
 
     /** A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. */

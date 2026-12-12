@@ -363,11 +363,16 @@ public final class HydroSites {
      */
     private static void tilesOfCell(EarthProj proj, long cx, long cy, Set<Integer> out) {
         double x0 = cx * CELL - REACH, y0 = cy * CELL - REACH, d = CELL + 2.0 * REACH;
+        tilesOfBox(proj, x0, y0, d, d, out);
+    }
+
+    /** A projected box's degree tiles, with the same padding used for the water recount. */
+    static void tilesOfBox(EarthProj proj, double x0, double y0, double w, double h, Set<Integer> out) {
         double minLat = 90, maxLat = -90, minLon = 0, maxLon = 0, ref = Double.NaN;
         double[] ll = new double[2];
         for (int j = 0; j <= 2; j++) {
             for (int i = 0; i <= 2; i++) {
-                if (!proj.latLonOfPlot(x0 + d * i / 2.0, y0 + d * j / 2.0, ll)) return;
+                if (!proj.latLonOfPlot(x0 + w * i / 2.0, y0 + h * j / 2.0, ll)) return;
                 double lon = ll[1];
                 if (Double.isNaN(ref)) { ref = lon; minLon = lon; maxLon = lon; }
                 if (lon - ref > 180) lon -= 360;

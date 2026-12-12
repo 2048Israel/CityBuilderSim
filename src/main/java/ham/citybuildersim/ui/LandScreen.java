@@ -1596,8 +1596,7 @@ final class LandScreen {
             showLandFunding(ids);
             return;
         }
-        rememberBeforeBuying();
-        ui.game.buyLandParcels(ids);
+        buyTheLand(ids);
         showLandMenu();
     }
 
@@ -3079,7 +3078,8 @@ final class LandScreen {
     /** The buying of buyOnTheLoan(), with nothing drawn (UX16): what the purchase is measured against is remembered, the plots are bought as each button buys them, and how many were bought is returned. */
     private int buyTheLand(List<Integer> ids) {
         rememberBeforeBuying();
-        return ui.game.buyLandParcels(ids);
+        MapView view = madeMap();
+        return view == null ? ui.game.buyLandParcels(ids) : view.buyParcels(ids);
     }
 
     /** The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. */

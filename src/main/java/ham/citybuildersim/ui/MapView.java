@@ -506,6 +506,7 @@ final class MapView {
 
     private LandReads landReads;
     private World.Key readsWorld;
+    private final LandReads.Purchase purchaseReads = new LandReads.Purchase();
     private final MapRead<LandReads.Point> pointerRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
     private final MapRead<List<String>> globeRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
     private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
@@ -4407,9 +4408,22 @@ final class MapView {
                 : offerRead.get(readKey(new OfferRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
             CityLand copy = land.copy();
             List<LandParcel> parcels = List.copyOf(listed(ids));
+            List<LandReads.Purchase.Ground> ground = purchaseGround();
             LandReads reader = landReads(land);
-            return () -> reader.offers(copy, parcels);
+            return () -> reader.preparePurchase(copy, ground, purchaseReads, () -> reader.offers(copy, parcels));
         });
+    }
+
+    /** The whole shelf for Best N, and every current draft for the offer card and its funding. */
+    private List<LandReads.Purchase.Ground> purchaseGround() {
+        LandMarket market = ui.game.getLandManager().getMarket();
+        return java.util.stream.Stream.concat(market.getListing().stream(), market.getDrafts().stream())
+                .map(LandReads.Purchase.Ground::new).toList();
+    }
+
+    int buyParcels(List<Integer> ids) {
+        Game game = ui.game;
+        return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(ids));
     }
 
     /**
@@ -4425,8 +4439,9 @@ final class MapView {
         for (LandParcel p : parcels) ids.add(p.getId());
         return rowRead.get(readKey(new RowRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
             CityLand copy = land.copy();
+            List<LandReads.Purchase.Ground> ground = purchaseGround();
             LandReads reader = landReads(land);
-            return () -> reader.types(copy, parcels);
+            return () -> reader.preparePurchase(copy, ground, purchaseReads, () -> reader.types(copy, parcels));
         });
     }
 
