@@ -89,7 +89,7 @@ can do about them, and never calls a stall growth.
 
   | where | was | is |
   |---|---|---|
-  | INFLATION tile, before the first rate | rate in ~37 mo | first rate in ~37 months; in ~37 months under 1,800 px |
+  | INFLATION tile, before the first rate | rate in ~37 mo | first rate in ~37 months; in ~37 months where the tile has not the room |
   | OUT OF WORK tile, Jobs circle, People note | nobody spare / none spare | no workers free / none free |
   | OUT OF WORK tile, between the lines | healthy slack / slack | normal |
   | GDP tile, second year | growth from month 24 / m24 | growth at month 24 / m24 |
@@ -98,13 +98,55 @@ can do about them, and never calls a stall growth.
   | alert chip | trust, capital, busts, owed | bank trust, bank capital, firms bust, dollar debt |
   | government wealth bands | thin, hoarding | running low, idle cash |
 
-  ★ The wide INFLATION wording only from `FIRST_RATE_WIDE_FROM` = 1,800 px:
-  a figure is never cut, so its ten more letters came out of the other
-  tiles' lines, and at 1,536 they took POPULATION's "this month" (AlertsCheck)
-  and a second-year city's GDP line (FirstHourCheck 7). The narrow wording is
-  as wide as the old. ★ "idle cash", not "sitting on cash": the longer one
+  ★ The INFLATION figure's longer wording takes only spare room: a figure
+  is never cut, so in slice 4 its ten more letters came out of the other
+  tiles' lines (at 1,536 a second-year city's GDP line, FirstHourCheck 7; at
+  1920 a big city's POPULATION "this month", AlertsCheck), and a window
+  drawn wide and then made narrow kept it and pushed the strip past the
+  window (NeedsBarCheck's bar at 1536). A window-width rule could not hold
+  all three, so `Headline.shorter` gives a tile a shorter figure:
+  `HeadlineTile` is measured by it (least width, `lined()`) and draws the
+  longer only where it stands with the shortest line beside it, and
+  `HeadlineRow` gives the tile the longer's room only where no other tile
+  then has less than its longest line needs or than it had (a founded city
+  at 1920 shows "first rate in ~37 months"; DrawnEdgeCheck's young town,
+  red on the overflow, stands YOUR LAST's three again). The shorter,
+  "in ~37 months", is as wide as the old "rate in ~37 mo", so the strip is
+  laid out as main lays it. ★ "idle cash", not "sitting on cash": the longer one
   overflowed the strip's treasury block at 1536. Left as they were: "idle"
   (the needs bar's 12-character figure), "exp 2.0%" (AlertsCheck reads its
   words, and its long form is plain), the "BBB" chip, "· 14 mo" on the
   Building chip, "· tight" (a constant every ring shares), and the People
   page's "a healthy slack" (its sentence says what it means).
+
+## No 80 owed
+
+The model is untouched: no `Game`, sector or month code changed, and nothing
+is saved. The defaults button is "Start as it stands" by another name (the
+city as `Founding.defaults()` founds it: FirstHourCheck 2 holds it the same
+save as "Start as it stands" and the same books as the city `newGame()`
+founds with no window); the quick start only chooses the
+spot and the name the player would have chosen by hand; the advice box and
+the tour read the model and act only through doors the game already has.
+`moves_playtest=no`.
+
+## For the manual
+
+Not this batch's (the manual is published from its page, not edited here);
+what a page about the first hour would say:
+
+- When you found a city you are offered a short tutorial: Tutorial walks you
+  through where to build, automatic building and the investors, borrowing,
+  the policies, and then each entry of the rail; Skip puts it away. The clock
+  stands while it is up and comes back as it was. Tutorial in the menu opens
+  it again.
+- On a new profile the founding page opens on a random place of the real
+  Earth with its name filled in: Found the city starts at once, or pick
+  another spot.
+- On your first city the opening policies have "Use the defaults": the city
+  as founded, every promise at its default, changed later in Policy >
+  Promises.
+- The advice box always names a next step: Build's own advice first; with
+  none, play while the city has not run a month, then the page the game names
+  for the first warning on the alert row, then Build, Borrow and Policy until
+  you have seen them, then History. A click on the step takes you there.

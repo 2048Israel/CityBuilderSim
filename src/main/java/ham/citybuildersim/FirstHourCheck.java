@@ -60,7 +60,9 @@ import java.util.Set;
  *      wealth bands), and none of the old words is on show anywhere in the window; where a label cannot be caused on the
  *      bench it is held through the model or the screen's own builder, and the label says so. The strip, the console and the
  *      page still fit.
- *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every stop and section 4 one of the offer.
+ *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every stop, section 4 one of the offer, and sections 1 to 3
+ *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
+ *   the founding month and on the played city.
  *
  * WHY THIS EXISTS. A release-plan session went through Jerus's 0.9.312 screenshots of a new player's first five minutes
  * and found a name and a globe pick before Found would light, and a wall of promises before the city appeared. TOUR1
@@ -127,6 +129,7 @@ public class FirstHourCheck {
             check(at + ": the Earth's data is here, so the page stands on the real Earth", b.until(WAIT_MS, b::earthKnown) && b.onEarth());
             boolean chosen = b.until(WAIT_MS, () -> b.spotChosen() && !b.nameShown().isBlank());
             check(at + ": the page opens with a spot chosen and a name in its field, no press made", chosen, "spot " + b.spotChosen() + ", name \"" + b.nameShown() + "\"");
+            picture(b, "1-founding-quick-start", size);
             String place = b.spotPlace();
             double[] spot = b.spot();
             check(at + ": the spot is a place of the Earth's data (" + place + ") on the globe, not a click", place != null && !place.isBlank()
@@ -224,6 +227,7 @@ public class FirstHourCheck {
             quietly(() -> { b.found(f); return null; });
             check(at + ": the opening policies are up on the first city", b.screen().equals(FirstHourBench.popup()), b.screen());
             check(at + ": the button is on show: " + FirstHour.DEFAULTS, b.hasButton(FirstHour.DEFAULTS));
+            picture(b, "2-opening-defaults", size);
             check(at + ": ...it is the button Enter presses", b.isDefault(FirstHour.DEFAULTS));
             List<String> said = b.words();
             if (firstWords == null) firstWords = said;
@@ -569,6 +573,7 @@ public class FirstHourCheck {
         adviceNow(b, t, "founded");
         check(at + ": at the founding month, paused, the advice says PLAY in FirstHour.PLAY's words, as a link: " + b.adviceWords(),
                 b.expectedNext().step() == FirstHour.Step.PLAY && (FirstHour.PLAY + " ›").equals(b.adviceWords()) && b.adviceIsLink(), b.adviceWords());
+        picture(b, "3-advice-play", size);
         String style = b.adviceStyle();
         check(at + ": ...the link is the accent's, the hand under the pointer, underlined only under it", style != null && style.contains(Palette.ACCENT) && style.contains("-fx-cursor: hand")
                 && style.contains("-fx-underline: false"), style);
@@ -624,6 +629,7 @@ public class FirstHourCheck {
         check(at + ": a city played " + played.getMonth() + " months opens on its map with the console on show", b.consoleShown(), b.screen());
         Tally t = new Tally();
         adviceNow(b, t, "opened");
+        picture(b, "3-advice-played-" + played.getMonth(), size);
         for (int m = 1; m <= BENCH_MONTHS; m++) {
             quietly(() -> { b.stepMonth(); return null; });
             adviceNow(b, t, "month " + played.getMonth());
@@ -1219,8 +1225,11 @@ public class FirstHourCheck {
         b.quickOnLeft();
         List<String> words = b.windowWords(), console = b.consoleWords();
         PriceIndex px = g.getPriceIndex();
-        String figure = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), false);
-        check(at + ": a founded city's INFLATION figure is the first rate in FIRST_RATE's words: " + figure, !px.hasRate() && words.contains(figure), words.toString());
+        // The longer wording where the tile has the room for it with a line, the shorter in its place where not (HeadlineTile): the 1920 strip has the room.
+        String wide = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), false), shorter = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), true);
+        boolean roomy = size[0] >= 1920;
+        check(at + ": a founded city's INFLATION figure is the first rate in FIRST_RATE's words (" + wide + "), or FIRST_RATE_NARROW's where the tile has not the room"
+                + (roomy ? ": here FIRST_RATE's" : ""), !px.hasRate() && (words.contains(wide) || !roomy && words.contains(shorter)), words.toString());
         List<String> line = workLine(g);
         check(at + ": ...the OUT OF WORK tile's line is the wide or the narrow of CityNeeds.NO_WORKERS_FREE / NONE_FREE, or JOBLESS_NORMAL (" + line + ")",
                 line.isEmpty() || showsAny(words, line), words.toString());
@@ -1229,16 +1238,16 @@ public class FirstHourCheck {
         if (console.contains("OWED")) check(at + ": ...the OWED figure's note is OWED_NOTE", console.contains(FirstHourBench.owedNote()), console.toString());
         else out.println("   " + at + ": the console's wing does not draw OWED by default: its note is held through the console's own reading builder (a)");
         labelsFit(at, b);
-        out.printf("   %s: the strip as it was drawn: %s%n", at, words.stream().filter(w -> w.contains("rate in") || w.contains("free") || w.equals("normal")).toList());
-        // A window under FIRST_RATE_WIDE_FROM (1366, the narrowest the strip was made to fit): the figure is drawn at the next month and is the narrow wording, the strip whole.
+        out.printf("   %s: the strip as it was drawn: %s%n", at, words.stream().filter(w -> w.startsWith(FirstHourBench.firstRate()) || w.startsWith(FirstHourBench.firstRateNarrow()) || w.contains("free") || w.equals("normal")).toList());
+        // The narrowest window the strip was made to fit (1366 x 720): the figure, drawn at the next month, is the wording the tile has the room for, the strip whole.
         quietly(() -> { b.resize(1366, 720); return null; });
         quietly(() -> { b.stepMonth(); return null; });
         px = g.getPriceIndex();
-        String narrow = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), true);
+        String narrow = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), true), longer = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), false);
         List<String> small = b.windowWords();
         double[] room = b.stripRoom();
         out.printf("   1366 x 720: the strip needs %.0f of its %.0f px%n", room[0], room[1]);
-        check("1366 x 720 (under " + (int) FirstHourBench.firstRateWideFrom() + "): the INFLATION figure is the narrow wording, FIRST_RATE_NARROW's: " + narrow, !px.hasRate() && small.contains(narrow), small.toString());
+        check("1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording: " + (small.contains(longer) ? longer : narrow), !px.hasRate() && (small.contains(narrow) || small.contains(longer)), small.toString());
         check("...and the strip's tiles, their figures whole, fit the row, no word cut or over another", room[0] <= room[1] + .5 && b.headerFaults().isEmpty(), room[0] + " against " + room[1] + " " + b.headerFaults());
         b.close();
     }
@@ -1256,7 +1265,10 @@ public class FirstHourCheck {
         quietly(() -> { b.openCity(); return null; });
         b.quickOnLeft();
         List<String> words = b.windowWords(), console = b.consoleWords();
-        check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow", showsAny(words, List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow())), words.toString());
+        String gdp = b.gdpLine();
+        boolean roomy = size[0] >= 1920;
+        check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow" + (roomy ? "" : ", or no line where the row has not the room for it (HeadlineRow)") + ": \"" + gdp + "\"",
+                List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow()).contains(gdp) || !roomy && gdp.isEmpty(), words.toString());
         check(at + ": ...its console's debt link counts the paper: " + FirstHourBench.bookWords(g), !g.getDebtManager().getDebt().isEmpty() && console.contains(FirstHourBench.bookWords(g))
                 && FirstHourBench.bookWords(g).startsWith(FirstHourBench.debts()), console.toString());
         List<String> line = workLine(g);

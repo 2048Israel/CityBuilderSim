@@ -688,8 +688,22 @@ public final class FirstHourBench {
     public static String firstRate() { return UserInterface.FIRST_RATE; }
     public static String firstRateNarrow() { return UserInterface.FIRST_RATE_NARROW; }
 
-    /** The window width from which the INFLATION tile's figure is the longer wording (UserInterface.FIRST_RATE_WIDE_FROM). */
-    public static double firstRateWideFrom() { return UserInterface.FIRST_RATE_WIDE_FROM; }
+    /** The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). */
+    public String gdpLine() throws Exception { return tileLine(UserInterface.GDP); }
+
+    /** A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. */
+    String tileLine(String label) throws Exception {
+        return read(() -> {
+            String[] out = {null};
+            walk(ui.header, n -> {
+                if (out[0] != null || !(n instanceof HeadlineTile)) return;
+                List<String> shown = new ArrayList<>();
+                walk(n, k -> { if (k instanceof javafx.scene.control.Label l && k.isVisible() && l.getText() != null && !l.getText().isEmpty()) shown.add(l.getText()); });
+                if (!shown.isEmpty() && shown.get(0).equals(label)) out[0] = shown.size() > 2 ? shown.get(2) : "";
+            });
+            return out[0] == null ? "" : out[0];
+        });
+    }
 
     /** The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. */
     public static String treasuryState(Game g) { return HeadlineTile.stateOf(g.getAlerts().view(g), HeadlineTile.Tile.TREASURY); }

@@ -2201,19 +2201,26 @@ public class UserInterface extends Application {
      * @param more   the (i)'s popover, or null for a tile with none
      * @param keys   the lines City History draws when the tile is clicked
      * @param foot   the colour of the 2 px foot an open alert about the tile's figure gives it (UX23; HeadlineTile.footOf), "" for none
+     * @param shorter the figure in fewer words, drawn where the tile has not the room for `value` with its shortest line (TOUR1;
+     *                HeadlineTile): `value` itself for every tile but the INFLATION tile before its first rate
      */
     record Headline(String label, String area, String value, String valueTone,
                             String[] change, String changeTone,
-                            String tip, String more, String[] keys, String foot) {
+                            String tip, String more, String[] keys, String foot, String shorter) {
 
         Headline(String label, String area, String value, String valueTone, String[] change, String changeTone,
                  String tip, String more, String[] keys) {
-            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "");
+            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "", value);
         }
 
         /** The same tile with the foot an alert gives it. */
         Headline footed(String colour) {
-            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour);
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour, shorter);
+        }
+
+        /** The same tile with its figure's shorter wording. */
+        Headline shortened(String words) {
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, foot, words);
         }
     }
 
@@ -2241,11 +2248,8 @@ public class UserInterface extends Application {
     /** What the INFLATION tile's figure says ahead of the months before the first rate (TOUR1: it said "rate in ~37 mo"): "first rate in ~37 months". */
     static final String FIRST_RATE = "first rate in ";
 
-    /** ...and the same where the tile's width does not take the longer: "in ~37 months". */
+    /** ...and the same in fewer words, drawn where the tile has not the room for the longer beside its shortest line (Headline.shorter): "in ~37 months". */
     static final String FIRST_RATE_NARROW = "in ";
-
-    /** The window width from which the strip has the room for FIRST_RATE's longer wording: the strip needs 621 px with it and has 754 at 1536, and it gains and loses what the window does, so 1,403 is its least, and a margin of a figure or two on top (FirstHourCheck's section 7 holds the strip whole at 1,366 in the narrow form). */
-    static final double FIRST_RATE_WIDE_FROM = 1440;
 
     /** The INFLATION tile's figure before the first rate: FIRST_RATE (FIRST_RATE_NARROW where asked) and the months, with a ~ while the basket is not yet fixed (a month with no shopping does not count). */
     static String firstRateFigure(boolean based, int months, boolean narrow) {
@@ -2375,9 +2379,7 @@ public class UserInterface extends Application {
              * fixed; before that the least it can be, since a month with no
              * shopping does not count towards it.
              */
-            // The figure is never cut, so the longer wording is drawn only where the window has the room for it (a window not yet sized has none to measure: the longer).
-            boolean narrowWindow = stage != null && stage.getWidth() > 0 && stage.getWidth() < FIRST_RATE_WIDE_FROM;
-            inflValue = firstRateFigure(prices.isBased(), prices.monthsUntilRate(), narrowWindow);
+            inflValue = firstRateFigure(prices.isBased(), prices.monthsUntilRate(), false);
             inflLine = words("target " + DebtManager.targetWords(target));
             inflTone = Palette.TEXT_MUTED;
         }
@@ -2390,11 +2392,13 @@ public class UserInterface extends Application {
          * expected inflation is what the wages and every money constant move
          * on next month. "N points over the target" is in the tooltip.
          */
+        // The figure is never cut, so the first rate's longer wording is its shorter's where the tile has not the room (HeadlineTile).
         out.add(new Headline("INFLATION", Palette.MONEY, inflValue,
                 prices.hasRate() ? inflTone : Palette.TEXT_HEAD, yearly(prices.hasRate(), anchorLine(game)), anchorTone(game),
                 inflationTip(game, prices.hasRate() ? inflLine[0] : null),
                 inflationMore(game),
-                new String[] {"inflation", "priceIndex"}));
+                new String[] {"inflation", "priceIndex"})
+                .shortened(prices.hasRate() ? inflValue : firstRateFigure(prices.isBased(), prices.monthsUntilRate(), true)));
 
         /* -------------- OUT OF WORK, with a shortage read as watch -------------- */
         double jobless = pm.getUnemploymentRate();
