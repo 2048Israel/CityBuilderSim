@@ -193,7 +193,9 @@ public class FirstHourCheck {
         moved = b.until(WAIT_MS, () -> !java.util.Arrays.equals(b.spot(), second) && b.enabled("Found the city"));
         check("Random spot: once a name is typed, another spot picked leaves it alone", moved && b.nameShown().equals("Ashford"), "moved " + moved + ", name \"" + b.nameShown() + "\"");
 
-        b.press("Generated");
+        // Generated pressed while the quick start still draws (REV-TOUR1 2): what the draws bring back must not land on the generated page.
+        check("Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)",
+                b.generatedDuringQuickStart());
         check("the generated world: its chip opens the seed's page, as it did", b.words().contains("The same number makes the same coast, lakes and ore."));
         check("...and Found the city is lit at once with the typed name, no spot asked for", b.enabled("Found the city"));
         quietly(() -> { b.press("Found the city"); return null; });
@@ -481,7 +483,8 @@ public class FirstHourCheck {
         Set<Alerts.Kind> carried = EnumSet.noneOf(Alerts.Kind.class), named = EnumSet.noneOf(Alerts.Kind.class);
         Set<Alerts.Page> pages = EnumSet.noneOf(Alerts.Page.class);
         List<String> wrong = new ArrayList<>();
-        int months = 0, withWarning = 0, behindAnother = 0, dismissed = 0;
+        int months = 0, withWarning = 0, behindAnother = 0, dismissed = 0, clearedRows = 0;
+        List<String> quietWords = new ArrayList<>();
         while (months < ROW_MONTHS && (carried.size() < SEVERAL_KINDS || months < ROW_LEAST)) {
             quietly(() -> { g.simulateMonths(1); return null; });
             months++;
@@ -503,6 +506,18 @@ public class FirstHourCheck {
                 Alerts.Alert second = firstWithAPage(after);
                 if (after.row().stream().anyMatch(a -> a.kind() == first.kind())) wrong.add("m" + g.getMonth() + ": " + first.kind() + " still on the row after Dismiss");
                 checkMonth(g, after, second, wrong);
+                // The first time, the player puts the whole row away (REV-TOUR1's finding 1): the conditions still hold, so
+                // the box may say the row is empty and never that nothing is short.
+                if (clearedRows == 0) {
+                    for (Alerts.Alert a : after.row()) g.getAlerts().dismiss(g, a.kind());
+                    Alerts.View cleared = g.getAlerts().view(g);
+                    clearedRows++;
+                    FirstHour.Next n = FirstHour.next(g, cleared, true, all);
+                    quietWords.add("m" + g.getMonth() + ": row " + cleared.row().size() + ", put away and open " + cleared.dismissed().size() + ", "
+                            + n.step() + " \"" + n.words() + "\"");
+                    if (!cleared.row().isEmpty() || cleared.dismissed().isEmpty() || n.step() != FirstHour.Step.QUIET
+                            || n.words().toLowerCase(java.util.Locale.ROOT).contains("nothing is short")) wrong.add("put-away " + quietWords.get(quietWords.size() - 1));
+                }
             }
         }
         out.println("   played " + months + " months: " + withWarning + " with a warning the box names, the row carried " + carried.size() + " kinds " + carried
@@ -513,8 +528,11 @@ public class FirstHourCheck {
         check("fixture: months with a warning on the row were played (" + withWarning + " of " + months + ")", withWarning > 0);
         check("every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both: " + withWarning + " months, "
                 + named.size() + " kinds", wrong.isEmpty(), wrong.isEmpty() ? "" : wrong.size() + " wrong, first " + wrong.subList(0, Math.min(2, wrong.size())));
-        check("...and a month with none is never WARNING: the clock and the seen steps change nothing under a warning", wrong.stream().noneMatch(w -> w.contains("without a page")),
+        check("...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning", wrong.stream().noneMatch(w -> w.contains("on an empty row")),
                 wrong.toString());
+        check("with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more "
+                + "than the row shows, never that nothing is short (REV-TOUR1 1; FirstHour.QUIET \"" + FirstHour.QUIET + "\")",
+                clearedRows == 1 && wrong.stream().noneMatch(w -> w.startsWith("put-away")), clearedRows + " rows put away: " + quietWords);
         // Every page the alerts name is one the window's alert card opens (AlertsScreen.go is a switch over Alerts.Page, whole by the compiler): none is left for the box to invent.
         check("the box names only pages the Alerts model gives: " + pages.size() + " pages seen, each one an Alerts.Page the card's button opens", EnumSet.allOf(Alerts.Page.class).containsAll(pages));
     }
@@ -530,7 +548,11 @@ public class FirstHourCheck {
             FirstHour.Next n = FirstHour.next(g, row, running, seen);
             String when = "m" + g.getMonth() + " " + (running ? "running" : "paused") + " seen " + seen.size();
             if (first == null) {
-                if (n.step() == FirstHour.Step.WARNING) wrong.add(when + ": WARNING without a page on the row");
+                if (n.step() != FirstHour.Step.WARNING) continue;
+                if (row.row().isEmpty()) wrong.add(when + ": WARNING on an empty row");
+                // No alert on the row names a page (none does today): the sequence done and the clock running, the row's first at its group's page.
+                else if (!running || n.alert() != row.row().get(0)
+                        || n.page() != Alerts.groupOf(n.alert().kind()).home()) wrong.add(when + ": WARNING without a page on the row, not the row's first at its group's page");
                 continue;
             }
             Alerts.Page page = first.reading().pages().get(0);
@@ -894,6 +916,13 @@ public class FirstHourCheck {
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         FirstHourBench.Stand after = b.stand();
         check("...and Next goes on: the third stop is up, with its own control ringed and whole", b.tourIndex() == 2 && after.ring() != null && after.whole() && after.same(), "stop " + b.tourIndex());
+        // The console folded under the debt stop (REV-TOUR1 5): its Borrow is off show, so the stop points at its fallback, the Finances rail entry.
+        quietly(() -> { b.foldConsole(); return null; });
+        FirstHourBench.Stand folded = b.stand();
+        FirstHour.Stop debt = stops.get(2);
+        check("...and with the console folded under it, the debt stop's card points at its fallback " + debt.fallback() + ", ringed and whole",
+                debt.fallback() != null && debt.fallback().equals(folded.control()) && folded.ring() != null && folded.whole() && folded.same(),
+                "control " + folded.control() + ", ring " + java.util.Arrays.toString(folded.ring()) + ", whole " + folded.whole() + ", same " + folded.same());
         b.close();
     }
 
@@ -1069,9 +1098,9 @@ public class FirstHourCheck {
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
         for (int i = 0; i < 6; i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-        check("started over Policy, six stops on, Skip tour: the page that was on show is back", b.tourUp() && !b.screen().equals(screen), b.screen());
+        check("fixture: started over Policy, six stops on, the tour is up on another page (the rail stops opened theirs)", b.tourUp() && !b.screen().equals(screen), b.screen());
         quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
-        check("...and the screen on show is Policy again", !b.tourUp() && b.screen().equals(screen), b.screen());
+        check("...and Skip tour puts back the page that was on show: Policy again", !b.tourUp() && b.screen().equals(screen), b.screen());
         b.close();
     }
 

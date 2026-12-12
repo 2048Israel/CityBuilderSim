@@ -197,8 +197,11 @@ public final class FoundingScreen {
     /** The worker the card is measured on, one at a time. */
     private static final ExecutorService CARDS = MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false);
 
-    /** Which measurement is the latest: a card that comes back for an older one is dropped. */
-    private long cardAsked;
+    /**
+     * Which measurement is the latest: a card that comes back for an older one is dropped. Volatile: the quick start's
+     * draws read it on the worker and stop once it moves (REV-TOUR1, 2026-12-12); only the FX thread writes it.
+     */
+    private volatile long cardAsked;
 
     /** From the main menu: a fresh page on the defaults, whatever was typed last time. */
     void show() {
@@ -515,7 +518,8 @@ public final class FoundingScreen {
         else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
                 + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
         Button g = kindChip("Generated", !earth, false, true);
-        g.setOnAction(x -> { if (earth) { earth = false; draw(); } });
+        // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
+        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
         g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
         HBox row = new HBox(0, e, g);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -690,10 +694,14 @@ public final class FoundingScreen {
      * The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again
      * until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the worker; the last card measured
      * is the one shown, so the page does not measure it again. A player's own Random spot draws once, as it always has.
+     * The draws stop once anything else asks for a card (cardAsked moves: a spot picked, Random spot, Generated), so the
+     * player's own click is not kept waiting behind them on the one worker; and what comes back is dropped off the Earth or
+     * once the player typed or rolled a seed of their own (REV-TOUR1, 2026-12-12).
      */
     private void quickStart() {
         if (earthData == null || !earthData.here()) return;
         EarthData d = earthData.reader();
+        String seedBefore = worldSeed;
         long asked = ++cardAsked;
         card = null;
         fillCard();
@@ -702,7 +710,7 @@ public final class FoundingScreen {
             EarthData.Place chosen = null;
             EarthSite.Card chosenCard = null;
             long chosenSeed = 0;
-            for (int i = 0; i < QUICK_TRIES && !goodStart(chosenCard); i++) {
+            for (int i = 0; i < QUICK_TRIES && !goodStart(chosenCard) && asked == cardAsked; i++) {
                 long seed = Founding.rollWorldSeed();
                 EarthData.Place p = EarthSite.randomPlace(d, EarthData.EARTH_2, seed);
                 if (p == null) continue;
@@ -721,7 +729,7 @@ public final class FoundingScreen {
             EarthSite.Card c = chosenCard;
             long seed = chosenSeed;
             Platform.runLater(() -> {
-                if (asked != cardAsked) return;
+                if (asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
                 if (p == null) { randomSpot(); return; }
                 worldSeed = String.valueOf(seed);
                 spotPlace = p.name().trim();

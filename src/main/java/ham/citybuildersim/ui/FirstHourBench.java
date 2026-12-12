@@ -249,6 +249,29 @@ public final class FirstHourBench {
     }
     public static int quickTries() { return FoundingScreen.QUICK_TRIES; }
 
+    /**
+     * REV-TOUR1's race, replayed: the quick start begun and Generated pressed in one FX turn, so its draws are still on the
+     * worker; then the worker drained and its answer let land. Whether the page still stands on the generated world with the
+     * seed it had when Generated was pressed - the seed Found the city founds and the seed field shows - is the result.
+     */
+    public boolean generatedDuringQuickStart() throws Exception {
+        String[] seedAtPress = {null};
+        act(() -> {
+            java.lang.reflect.Method quick = FoundingScreen.class.getDeclaredMethod("quickStart");
+            quick.setAccessible(true);
+            quick.invoke(ui.foundingScreen);
+            Button generated = find("Generated");
+            if (generated == null) throw new IllegalStateException("no Generated chip on the founding page");
+            generated.fire();
+            seedAtPress[0] = (String) field("worldSeed");
+        });
+        Field cards = FoundingScreen.class.getDeclaredField("CARDS");
+        cards.setAccessible(true);
+        ((java.util.concurrent.ExecutorService) cards.get(null)).submit(() -> {}).get();
+        act(() -> {});
+        return read(() -> !Boolean.TRUE.equals(field("earth")) && seedAtPress[0].equals(field("worldSeed")));
+    }
+
     /** What the name field holds. */
     public String nameShown() throws Exception { return read(() -> ((TextField) field("nameField")).getText()); }
 
@@ -533,6 +556,14 @@ public final class FirstHourBench {
             List<Node> carriers = new ArrayList<>();
             if (s != null) walk(ui.windowStack.getChildren().get(0), n -> { if (s.control().equals(n.getId())) carriers.add(n); });
             Node on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
+            String id = s == null ? null : s.control();
+            // Its own control not on show, the stop points at its fallback: read that one, by its id, as the tour finds it.
+            if (on == null && s != null && s.fallback() != null) {
+                carriers.clear();
+                walk(ui.windowStack.getChildren().get(0), n -> { if (s.fallback().equals(n.getId())) carriers.add(n); });
+                on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
+                if (on != null) id = s.fallback();
+            }
             double[] box = null;
             boolean whole = false;
             if (on != null) {
@@ -555,7 +586,7 @@ public final class FirstHourBench {
             javafx.scene.layout.Pane layer = t.layer();
             boolean covers = layer != null && layer.getWidth() >= w - .5 && layer.getHeight() >= h - .5 && layer.localToScene(layer.getLayoutBounds()).getMinX() < .5
                     && layer.localToScene(layer.getLayoutBounds()).getMinY() < .5;
-            return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), s == null ? null : s.control(), carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
+            return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), id, carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
                     card, words, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
         });
     }
@@ -626,6 +657,8 @@ public final class FirstHourBench {
     }
 
     /** The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. */
+    public void foldConsole() throws Exception { act(() -> ui.frame.console.fold()); }
+
     public void dropId(String id) throws Exception {
         act(() -> walk(ui.windowStack.getChildren().get(0), n -> { if (id.equals(n.getId())) n.setId(null); }));
     }

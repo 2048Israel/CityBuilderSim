@@ -57,8 +57,12 @@ public final class FirstHour {
     public static final String POLICIES = "Policy holds every number the city sets: taxes, the wage floor, the rate and the promises. "
             + "The defaults run a city.";
 
-    /** Nothing short, no warning, the clock running: the step is the city's year, where History draws it. */
-    public static final String QUIET = "Nothing is short this month. History shows how the city's year went.";
+    /**
+     * The row empty, the clock running: the step is the city's year, where History draws it. It says only what the row
+     * shows: an alert the player put away stays open while its condition holds (Alerts' return rule), so "nothing is
+     * short" would be the invented advice this class must never give (REV-TOUR1, 2026-12-12).
+     */
+    public static final String QUIET = "No warning is up. History shows how the city's year went.";
 
     /** Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. */
     public static final boolean OFFERED = true;
@@ -103,9 +107,12 @@ public final class FirstHour {
 
     /**
      * One stop: its stable id, the id of the control it points at (UserInterface sets it on the node), the rail key of the
-     * page it opens first (null: the page stays), and its words.
+     * page it opens first (null: the page stays), its words, and the control it points at where its own is not on show
+     * (null: none, the card stands in the middle).
      */
-    public record Stop(String id, String control, String page, String words) {}
+    public record Stop(String id, String control, String page, String words, String fallback) {
+        public Stop(String id, String control, String page, String words) { this(id, control, page, words, null); }
+    }
 
     /** The control id of a rail entry's button. */
     public static String railControl(String key) { return "tour-rail-" + key; }
@@ -123,7 +130,8 @@ public final class FirstHour {
         List<Stop> out = new ArrayList<>();
         out.add(new Stop("build", BUILD_CONTROL, "build", BUILD));
         out.add(new Stop("auto", AUTO_CONTROL, "build", AUTO));
-        out.add(new Stop("debt", DEBT_CONTROL, null, DEBT));
+        // The console's Borrow is on show only with its DEBT wing, unfolded (the default): else the Finances rail entry, where Borrow is a page (REV-TOUR1).
+        out.add(new Stop("debt", DEBT_CONTROL, null, DEBT, railControl("finances")));
         out.add(new Stop("policies", railControl("policy"), "policy", POLICIES));
         for (RailLine r : RAIL) out.add(new Stop("rail-" + r.key(), railControl(r.key()), r.key(), r.words()));
         String goal = goalLine(g);
@@ -138,8 +146,8 @@ public final class FirstHour {
 
     /**
      * What the advice box names where Build has nothing to suggest. PLAY, BUILD, DEBT and POLICIES are the first hour's
-     * sequence, the tour's stops in its order; WARNING is the game's own page for an alert on the row; QUIET is nothing
-     * short with the clock running.
+     * sequence, the tour's stops in its order; WARNING is the game's own page for an alert on the row; QUIET is an empty
+     * row with the clock running.
      */
     public enum Step { PLAY, WARNING, BUILD, DEBT, POLICIES, QUIET }
 
@@ -157,7 +165,9 @@ public final class FirstHour {
      * <li>the first of BUILD, DEBT and POLICIES not yet done: BUILD done once Build was opened this session or automatic
      * building is on; DEBT once the Borrow page was opened or the city owes anything (Game.getCityDebt()); POLICIES once
      * Policy was opened or the city's log has a decision of POLICY_KINDS (a borrowing is not one);</li>
-     * <li>with all of them done, PLAY while the clock stands, QUIET while it runs.</li>
+     * <li>with all of them done, PLAY while the clock stands; while it runs, WARNING for the row's first alert at its
+     * group's page (Alerts.Group.home(), the Alerts page's own link) where no alert on the row names a page - every
+     * reading that holds names one today, so this keeps QUIET to an empty row and nothing more - and QUIET on an empty row.</li>
      * </ol>
      *
      * @param row     the alert row as the interface draws it (Alerts.view(game)): dismissed alerts are not on it
@@ -173,7 +183,13 @@ public final class FirstHour {
         if (!done(g, Step.BUILD, seen)) return new Next(Step.BUILD, null, null, BUILD);
         if (!done(g, Step.DEBT, seen)) return new Next(Step.DEBT, null, null, DEBT);
         if (!done(g, Step.POLICIES, seen)) return new Next(Step.POLICIES, null, null, POLICIES);
-        return running ? new Next(Step.QUIET, null, null, QUIET) : new Next(Step.PLAY, null, null, PLAY);
+        if (!running) return new Next(Step.PLAY, null, null, PLAY);
+        if (row != null && !row.row().isEmpty()) {
+            Alerts.Alert a = row.row().get(0);
+            Alerts.Page home = Alerts.groupOf(a.kind()).home();
+            return new Next(Step.WARNING, a, home, warningWords(a, home));
+        }
+        return new Next(Step.QUIET, null, null, QUIET);
     }
 
     /** The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). */

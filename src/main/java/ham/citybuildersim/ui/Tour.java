@@ -510,10 +510,12 @@ final class Tour {
 
     /* ----- finding the control, and bringing it into view ----- */
 
-    /** The control the stop names, where the window shows it: the one held while it is still on show, else the first on show with the id. */
+    /** The control the stop names, where the window shows it: the one held while it is still on show, else the first on show with the id, else with its fallback's. */
     private Node current() {
         if (control != null && shown(control)) return control;
-        return find(stops.get(index).control());
+        FirstHour.Stop s = stops.get(index);
+        Node own = find(s.control());
+        return own == null && s.fallback() != null ? find(s.fallback()) : own;
     }
 
     /** The first node under the window's own layers (not this one) with this id that is on show, or null. */
