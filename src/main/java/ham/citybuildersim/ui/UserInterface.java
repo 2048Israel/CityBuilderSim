@@ -2238,6 +2238,32 @@ public class UserInterface extends Application {
         return "unemployment".equals(key) ? YearBook.unemploymentTail(h, SPARK_MONTHS) : h.alignedTail(key, SPARK_MONTHS);
     }
 
+    /** What the INFLATION tile's figure says ahead of the months before the first rate (TOUR1: it said "rate in ~37 mo"): "first rate in ~37 months". */
+    static final String FIRST_RATE = "first rate in ";
+
+    /** ...and the same where the tile's width does not take the longer: "in ~37 months". */
+    static final String FIRST_RATE_NARROW = "in ";
+
+    /** The window width from which the strip has the room for FIRST_RATE's longer wording: the strip needs 621 px with it and has 754 at 1536, and it gains and loses what the window does, so 1,403 is its least, and a margin of a figure or two on top (FirstHourCheck's section 7 holds the strip whole at 1,366 in the narrow form). */
+    static final double FIRST_RATE_WIDE_FROM = 1440;
+
+    /** The INFLATION tile's figure before the first rate: FIRST_RATE (FIRST_RATE_NARROW where asked) and the months, with a ~ while the basket is not yet fixed (a month with no shopping does not count). */
+    static String firstRateFigure(boolean based, int months, boolean narrow) {
+        return (narrow ? FIRST_RATE_NARROW : FIRST_RATE) + (based ? "" : "~") + months + (months == 1 ? " month" : " months");
+    }
+
+    /** What the OUT OF WORK tile's line says where the jobs have no one left to fill them, in its narrow form (TOUR1: "none spare"); the wide form is CityNeeds.NO_WORKERS_FREE. */
+    static final String NONE_FREE = "none free";
+
+    /** What the OUT OF WORK tile's line says where the share out of work is between the two lines (TOUR1: "healthy slack" and "slack"). */
+    static final String JOBLESS_NORMAL = "normal";
+
+    /** What the GDP tile's line says in the year after the first, until two years of output give a growth to read (TOUR1: "growth from month 24"). */
+    static final String GROWTH_AT_24 = "growth at month 24";
+
+    /** ...and the same in the narrow form (TOUR1: "growth from m24"). */
+    static final String GROWTH_AT_24_NARROW = "growth at m24";
+
     /** The five, in the mockups' order: people, output, prices, work, the price of money - TREASURY is its own block since 0.7.24 (moneyBlock()). */
     private List<Headline> headlines() {
         List<Headline> out = new ArrayList<>();
@@ -2298,7 +2324,7 @@ public class UserInterface extends Application {
             gdpLine = words("annualised · first year", "first year");
         } else if (Double.isNaN(grew)) {
             // A year recorded but not two: growth needs a year to compare with.
-            gdpLine = words("growth from month 24", "growth from m24");
+            gdpLine = words(GROWTH_AT_24, GROWTH_AT_24_NARROW);
         } else if (Math.abs(grew) < .0005) {
             gdpLine = words("flat, real, 12 mo", "flat, real", "flat");
         } else {
@@ -2349,7 +2375,9 @@ public class UserInterface extends Application {
              * fixed; before that the least it can be, since a month with no
              * shopping does not count towards it.
              */
-            inflValue = (prices.isBased() ? "rate in " : "rate in ~") + prices.monthsUntilRate() + " mo";
+            // The figure is never cut, so the longer wording is drawn only where the window has the room for it (a window not yet sized has none to measure: the longer).
+            boolean narrowWindow = stage != null && stage.getWidth() > 0 && stage.getWidth() < FIRST_RATE_WIDE_FROM;
+            inflValue = firstRateFigure(prices.isBased(), prices.monthsUntilRate(), narrowWindow);
             inflLine = words("target " + DebtManager.targetWords(target));
             inflTone = Palette.TEXT_MUTED;
         }
@@ -2377,12 +2405,12 @@ public class UserInterface extends Application {
         String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words(people(pm.getUnemployed()) + " people", people(pm.getUnemployed()))
                 : jobless < PeopleScreen.OUT_OF_WORK_SHORT
                         ? (unfilled > 0 ? words("jobs going unfilled", "jobs unfilled", "unfilled")
-                                        : words("nobody spare", "none spare"))
-                : words("healthy slack", "slack");
+                                        : words(CityNeeds.NO_WORKERS_FREE, NONE_FREE))
+                : words(JOBLESS_NORMAL);
         out.add(new Headline("OUT OF WORK", Palette.PEOPLE,
                 String.format("%.1f%%", unsigned0(jobless * 100, 1)), workTone, workLine, workTone,
-                String.format("%s people out of work%s.%nGreen from %.0f%% to %.0f%%; amber under %.0f%% - nobody"
-                        + " spare, so new jobs go unfilled - and over %.0f%%; red over %.0f%%.%nPast %.0f%% out of"
+                String.format("%s people out of work%s.%nGreen from %.0f%% to %.0f%%; amber under %.0f%% - %s,"
+                        + " so new jobs go unfilled - and over %.0f%%; red over %.0f%%.%nPast %.0f%% out of"
                         + " work fewer people move here for work, past %.0f%% nobody does, and the jobless over"
                         + " %.0f%% drift away, once the city is %d years old.%nBig cities in rich countries: Tokyo 2.4%%, New York 5.0%%,"
                         + " London 5.5%%, Halifax 5.5%%, Toronto 8.0%%, Madrid 9.0%%. 20%% is a city in crisis:"
@@ -2390,7 +2418,7 @@ public class UserInterface extends Application {
                         people(pm.getUnemployed()),
                         unfilled > 0 ? ", and " + formatter.format(unfilled) + " posts going unfilled" : "",
                         PeopleScreen.OUT_OF_WORK_SHORT * 100, PeopleScreen.OUT_OF_WORK_HIGH * 100,
-                        PeopleScreen.OUT_OF_WORK_SHORT * 100, PeopleScreen.OUT_OF_WORK_HIGH * 100,
+                        PeopleScreen.OUT_OF_WORK_SHORT * 100, CityNeeds.NO_WORKERS_FREE, PeopleScreen.OUT_OF_WORK_HIGH * 100,
                         PeopleScreen.OUT_OF_WORK_FAR * 100,
                         Migration.HEALTHY_OUT_OF_WORK * 100, Migration.ARRIVALS_STOP_OUT_OF_WORK * 100,
                         Migration.HEALTHY_OUT_OF_WORK * 100, Migration.BRAKE_FROM_MONTH / 12, click),
@@ -2518,7 +2546,7 @@ public class UserInterface extends Application {
                 + (Money.nothing(income) ? Palette.TEXT_MUTED : income > 0 ? Palette.GOOD : Palette.BAD) + ";");
         month.setMinWidth(Region.USE_PREF_SIZE);
 
-        // An open alert about the treasury gives it its state word, "hoarding", in the alert's colour, and a foot of it (UX23).
+        // An open alert about the treasury gives it its state word, "idle cash", in the alert's colour, and a foot of it (UX23).
         Alerts.View alerts = game.getAlerts().view(game);
         String foot = HeadlineTile.footOf(alerts, HeadlineTile.Tile.TREASURY), state = HeadlineTile.stateOf(alerts, HeadlineTile.Tile.TREASURY);
         List<javafx.scene.Node> beside = new ArrayList<>(List.of(figure, month));

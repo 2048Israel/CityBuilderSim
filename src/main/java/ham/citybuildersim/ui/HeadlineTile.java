@@ -62,7 +62,7 @@ final class HeadlineTile extends Region {
         return foot;
     }
 
-    /** The word an open alert gives the treasury's line ("hoarding", "broke"): the first alert about it on the row (red before amber), its title's state where it has one, else the kind's own; "" for a tile that has none or no alert. */
+    /** The word an open alert gives the treasury's line ("idle cash", "broke"): the first alert about it on the row (red before amber), its title's state where it has one, else the kind's own; "" for a tile that has none or no alert. */
     static String stateOf(Alerts.View view, Tile tile) {
         if (view == null || tile != Tile.TREASURY) return "";
         for (Alerts.Alert a : view.row()) {

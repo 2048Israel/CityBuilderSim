@@ -53,6 +53,13 @@ import java.util.Set;
  *   6. Skipping or finishing leaves the city untouched and the clock as it was: the same month, money, buildings and save,
  *      the screen that was on show, the clock running at its speed or paused as it was; the menu's Tutorial opens the tour
  *      again in a city and is not there with no city open, and the menu with it fits at both sizes.
+ *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
+ *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
+ *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
+ *      second-year line, the console's debt link, rollover tail and OWED note, the alert chip's four names, the government's
+ *      wealth bands), and none of the old words is on show anywhere in the window; where a label cannot be caused on the
+ *      bench it is held through the model or the screen's own builder, and the label says so. The strip, the console and the
+ *      page still fit.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every stop and section 4 one of the offer.
  *
  * WHY THIS EXISTS. A release-plan session went through Jerus's 0.9.312 screenshots of a new player's first five minutes
@@ -95,6 +102,7 @@ public class FirstHourCheck {
             offered();
             stops();
             leavesNothing();
+            labels();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -1104,6 +1112,175 @@ public class FirstHourCheck {
                     "up " + b.tourUp() + ", " + b.screen());
             b.close();
         }
+    }
+
+    /* ----- 7 ----- */
+
+    /** The phrases TOUR1 took off the screen, found in any label on show (lower-cased). */
+    static final List<String> OLD_PHRASES = List.of("nobody spare", "none spare", "same structure", "the book:", "no city paper", "from m24", "healthy slack");
+
+    /** ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). */
+    static final List<String> OLD_WORDS = List.of("slack", "hoarding", "thin");
+
+    /** ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. */
+    static final List<String> OLD_LONE = List.of("trust", "capital", "busts", "owed");
+
+    /** The old words found in these labels on show, each as it was found: none where TOUR1 took them all off. */
+    static List<String> oldWordsIn(List<String> labels) {
+        List<String> found = new ArrayList<>();
+        for (String label : labels) {
+            String low = label.toLowerCase(java.util.Locale.ROOT);
+            for (String p : OLD_PHRASES) if (low.contains(p)) found.add("\"" + p + "\" in \"" + label + "\"");
+            // The old figure said "rate in ~37 mo"; the new says "first rate in ~37 months" and "in ~37 months".
+            if (java.util.regex.Pattern.compile("(?<!first )rate in ~?\\d+ mo\\b").matcher(low).find()) found.add("the old first rate in \"" + label + "\"");
+            for (String p : OLD_WORDS) if (java.util.regex.Pattern.compile("\\b" + p + "\\b").matcher(low).find()) found.add("\"" + p + "\" in \"" + label + "\"");
+            for (String part : label.split(", | and \\d+ more")) if (OLD_LONE.contains(part.trim())) found.add("the lone name \"" + part.trim() + "\" in \"" + label + "\"");
+        }
+        return found;
+    }
+
+    /** What the OUT OF WORK tile's line says for this city, in the wide form and the narrow: none where the line is something else (the count of people, jobs going unfilled). */
+    static List<String> workLine(Game g) {
+        double jobless = g.getPopulationManager().getUnemploymentRate();
+        long unfilled = 0;
+        for (long v : g.getPopulationManager().getJobVacancy()) unfilled += Math.max(0, v);
+        if (jobless > CityNeeds.JOBLESS_HIGH) return List.of();
+        if (jobless < CityNeeds.JOBLESS_SHORT) return unfilled > 0 ? List.of() : List.of(CityNeeds.NO_WORKERS_FREE, FirstHourBench.noneFree());
+        return List.of(FirstHourBench.joblessNormal());
+    }
+
+    /** Whether any label on show is one of these (the longest wording that fits is drawn, so any one is the label). */
+    static boolean showsAny(List<String> words, List<String> options) {
+        for (String o : options) if (words.contains(o)) return true;
+        return false;
+    }
+
+    /** The labels as the model and the screens' own builders have them: held through the constants, with no window (where the bench cannot cause the label, the window's checks below leave it to these). */
+    static void labelsByBuilders() throws Exception {
+        out.println("(a) through the model and the screens' own builders");
+        check("the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed",
+                FirstHourBench.firstRateFigure(false, 37, false).equals(FirstHourBench.firstRate() + "~37 months")
+                && FirstHourBench.firstRateFigure(true, 12, false).equals(FirstHourBench.firstRate() + "12 months")
+                && FirstHourBench.firstRateFigure(false, 1, false).equals(FirstHourBench.firstRate() + "~1 month")
+                && FirstHourBench.firstRateFigure(false, 37, true).equals(FirstHourBench.firstRateNarrow() + "~37 months"),
+                FirstHourBench.firstRateFigure(false, 37, false) + " / " + FirstHourBench.firstRateFigure(false, 37, true));
+        check("the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it",
+                FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 5).contains(CityNeeds.NO_WORKERS_FREE)
+                && FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 0).contains(CityNeeds.NO_WORKERS_FREE)
+                && !FirstHourBench.outOfWorkNote((CityNeeds.JOBLESS_SHORT + CityNeeds.JOBLESS_HIGH) / 2, 10, 0).contains(CityNeeds.NO_WORKERS_FREE),
+                FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 0));
+        Game fresh = founded("labels-builders", 0);
+        check("the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (" + FirstHourBench.bookWords(fresh) + ")",
+                fresh.getDebtManager().getDebt().isEmpty() && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
+        check("...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (" + FirstHourBench.owedNote(fresh) + ")", FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
+        check("the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail",
+                Rollover.words(Rollover.Mode.SAME_STRUCTURE).equals(Rollover.LIKE_FOR_LIKE)
+                && FirstHourBench.rolloverChips().get(Rollover.Mode.SAME_STRUCTURE.ordinal()).equalsIgnoreCase(Rollover.LIKE_FOR_LIKE)
+                && fresh.getRolloverMode() == Rollover.Mode.SAME_STRUCTURE && FirstHourBench.rollsWords(fresh).equals(Rollover.LIKE_FOR_LIKE),
+                FirstHourBench.rolloverChips() + " / " + FirstHourBench.rollsWords(fresh));
+        check("the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)",
+                FirstHourBench.shortName(Alerts.Kind.PRICES).equals(FirstHourBench.bankTrust()) && FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM).equals(FirstHourBench.bankCapital())
+                && FirstHourBench.shortName(Alerts.Kind.BUSTS).equals(FirstHourBench.firmsBust()) && FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT).equals(FirstHourBench.dollarDebt()),
+                FirstHourBench.shortName(Alerts.Kind.PRICES) + ", " + FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM) + ", " + FirstHourBench.shortName(Alerts.Kind.BUSTS) + ", " + FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT));
+        check("the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names",
+                GovernmentView.Band.THIN.label().equals(GovernmentView.THIN_WORDS) && GovernmentView.Band.HOARDING.label().equals(GovernmentView.HOARDING_WORDS)
+                && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN.name()).equals("wealth-band:THIN") && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()).equals("wealth-band:HOARDING"),
+                GovernmentView.Band.THIN.label() + ", " + GovernmentView.Band.HOARDING.label());
+    }
+
+    static void labels() throws Exception {
+        out.println("--- 7. the first hour's labels say it plainly, found by their ids ---");
+        labelsByBuilders();
+        for (double[] size : WINDOWS) {
+            String at = (int) size[0] + " x " + (int) size[1];
+            labelsFounded(at, size);
+            labelsSecondYear(at, size);
+        }
+    }
+
+    /** The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. */
+    static void labelsFit(String at, FirstHourBench b) throws Exception {
+        List<String> words = b.windowWords();
+        check(at + ": none of the old words is on show anywhere in the window", oldWordsIn(words).isEmpty(), oldWordsIn(words).toString());
+        check(at + ": ...nor \"at face\" in the console, where the OWED note is OWED_NOTE", b.consoleWords().stream().noneMatch(w -> w.contains("at face")), b.consoleWords().toString());
+        double[] room = b.stripRoom();
+        out.printf("   %s: the strip needs %.0f of its %.0f px%n", at, room[0], room[1]);
+        check(at + ": the strip's tiles, their figures whole, fit the row", room[0] <= room[1] + .5, room[0] + " against " + room[1]);
+        check(at + ": ...and no word in the strip is cut, past the window or over another", b.headerFaults().isEmpty(), b.headerFaults().toString());
+        check(at + ": ...the console is whole", b.consoleFaults().isEmpty(), b.consoleFaults().toString());
+    }
+
+    /** A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. */
+    static void labelsFounded(String at, double[] size) throws Exception {
+        Game g = game("labels-founded");
+        FirstHourBench b = bench(g, false, size);
+        quietly(() -> { b.found(Founding.defaults()); return null; });
+        quietly(() -> { b.press("Start the city"); return null; });
+        b.quickOnLeft();
+        List<String> words = b.windowWords(), console = b.consoleWords();
+        PriceIndex px = g.getPriceIndex();
+        String figure = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), false);
+        check(at + ": a founded city's INFLATION figure is the first rate in FIRST_RATE's words: " + figure, !px.hasRate() && words.contains(figure), words.toString());
+        List<String> line = workLine(g);
+        check(at + ": ...the OUT OF WORK tile's line is the wide or the narrow of CityNeeds.NO_WORKERS_FREE / NONE_FREE, or JOBLESS_NORMAL (" + line + ")",
+                line.isEmpty() || showsAny(words, line), words.toString());
+        check(at + ": ...the console's debt link is NO_DEBTS while the city owes none: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
+        check(at + ": ...and its rollover tail says Rollover.LIKE_FOR_LIKE: " + FirstHourBench.rollsWords(g), console.stream().anyMatch(w -> w.contains(FirstHourBench.rollsWords(g))), console.toString());
+        if (console.contains("OWED")) check(at + ": ...the OWED figure's note is OWED_NOTE", console.contains(FirstHourBench.owedNote()), console.toString());
+        else out.println("   " + at + ": the console's wing does not draw OWED by default: its note is held through the console's own reading builder (a)");
+        labelsFit(at, b);
+        out.printf("   %s: the strip as it was drawn: %s%n", at, words.stream().filter(w -> w.contains("rate in") || w.contains("free") || w.equals("normal")).toList());
+        // A window under FIRST_RATE_WIDE_FROM (1366, the narrowest the strip was made to fit): the figure is drawn at the next month and is the narrow wording, the strip whole.
+        quietly(() -> { b.resize(1366, 720); return null; });
+        quietly(() -> { b.stepMonth(); return null; });
+        px = g.getPriceIndex();
+        String narrow = FirstHourBench.firstRateFigure(px.isBased(), px.monthsUntilRate(), true);
+        List<String> small = b.windowWords();
+        double[] room = b.stripRoom();
+        out.printf("   1366 x 720: the strip needs %.0f of its %.0f px%n", room[0], room[1]);
+        check("1366 x 720 (under " + (int) FirstHourBench.firstRateWideFrom() + "): the INFLATION figure is the narrow wording, FIRST_RATE_NARROW's: " + narrow, !px.hasRate() && small.contains(narrow), small.toString());
+        check("...and the strip's tiles, their figures whole, fit the row, no word cut or over another", room[0] <= room[1] + .5 && b.headerFaults().isEmpty(), room[0] + " against " + room[1] + " " + b.headerFaults());
+        b.close();
+    }
+
+    /**
+     * A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the
+     * console's debt link counting the paper - and then with its wealth past five years of revenue after a month by hand: the government's band words
+     * on the alert chip, in the strip where the treasury block names them, and on the Government page's scale.
+     */
+    static void labelsSecondYear(String at, double[] size) throws Exception {
+        Game g = founded("labels-second-year", 14);
+        int recorded = g.getEconomyManager().getNationalAccounts().getMonthsRecorded();
+        check(at + ": fixture: the second-year city has a year of output recorded and not two (" + recorded + "), and borrowed", recorded >= 12 && recorded < 24 && borrowed(g));
+        FirstHourBench b = bench(g, false, size);
+        quietly(() -> { b.openCity(); return null; });
+        b.quickOnLeft();
+        List<String> words = b.windowWords(), console = b.consoleWords();
+        check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow", showsAny(words, List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow())), words.toString());
+        check(at + ": ...its console's debt link counts the paper: " + FirstHourBench.bookWords(g), !g.getDebtManager().getDebt().isEmpty() && console.contains(FirstHourBench.bookWords(g))
+                && FirstHourBench.bookWords(g).startsWith(FirstHourBench.debts()), console.toString());
+        List<String> line = workLine(g);
+        check(at + ": ...and the OUT OF WORK tile's line is its constant (" + line + ")", line.isEmpty() || showsAny(words, line), words.toString());
+        labelsFit(at, b);
+
+        // Its wealth past HOARDING_MIN (the model's own bound), a month by hand: the band's notice is raised and the alert opens.
+        quietly(() -> { InboxCheck.setWealthYears(g, GovernmentView.HOARDING_MIN + 1); return null; });
+        quietly(() -> { b.stepMonth(); return null; });
+        check(at + ": fixture: its wealth reads past HOARDING_MIN, in the HOARDING band, a notice of it live", GovernmentView.of(g).band() == GovernmentView.Band.HOARDING
+                && g.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()) != null, String.valueOf(GovernmentView.of(g).band()));
+        words = b.windowWords();
+        check(at + ": the alert chip names the band by HOARDING_WORDS", b.chipNames().contains(GovernmentView.HOARDING_WORDS) && words.stream().anyMatch(w -> w.contains(GovernmentView.HOARDING_WORDS)), b.chipNames().toString());
+        String state = FirstHourBench.treasuryState(g);
+        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), and says HOARDING_WORDS where that is the band's", state.isEmpty() || words.contains("· " + state), words.toString());
+        labelsFit(at, b);
+        quietly(() -> { b.rail("government"); return null; });
+        List<String> page = b.words();
+        boolean scale = true;
+        for (GovernmentView.Band band : GovernmentView.Band.values()) scale &= page.contains(band.label());
+        check(at + ": the Government page's band scale has every band's label whole, THIN_WORDS and HOARDING_WORDS among them", scale, page.toString());
+        check(at + ": ...the page fits, no band's label cut", b.faults().isEmpty(), b.faults().toString());
+        check(at + ": ...and none of the old words is on show on it", oldWordsIn(b.windowWords()).isEmpty(), oldWordsIn(b.windowWords()).toString());
+        b.close();
     }
 
     /** Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. */

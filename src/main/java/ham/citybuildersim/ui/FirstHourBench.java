@@ -653,6 +653,76 @@ public final class FirstHourBench {
         return out.toString().trim();
     }
 
+    /* ----- the first hour's plain labels, found by their ids (TOUR1, section 7) ----- */
+
+    /** Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. */
+    public List<String> windowWords() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.windowStack.getChildren().get(0), n -> {
+                if (!visible(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText());
+                else if (n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank() && !(t.getParent() instanceof Labeled) && !inTextBox(t)) out.add(t.getText());
+            });
+            return out;
+        });
+    }
+
+    /** What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. */
+    public List<String> headerFaults() throws Exception { return read(() -> faultsOn(ui.header)); }
+
+    /** The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. */
+    public double[] stripRoom() throws Exception {
+        return read(() -> {
+            HeadlineRow[] row = {null};
+            walk(ui.header, n -> { if (n instanceof HeadlineRow r) row[0] = r; });
+            return row[0] == null ? new double[] {Double.NaN, Double.NaN} : new double[] {row[0].minWidth(-1), row[0].getWidth()};
+        });
+    }
+
+    /** The alert chip's names as the row draws them (AlertRow.names()). */
+    public List<String> chipNames() throws Exception { return read(() -> ui.frame.alerts.names()); }
+
+    /** The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). */
+    public static String firstRateFigure(boolean based, int months, boolean narrow) { return UserInterface.firstRateFigure(based, months, narrow); }
+    public static String firstRate() { return UserInterface.FIRST_RATE; }
+    public static String firstRateNarrow() { return UserInterface.FIRST_RATE_NARROW; }
+
+    /** The window width from which the INFLATION tile's figure is the longer wording (UserInterface.FIRST_RATE_WIDE_FROM). */
+    public static double firstRateWideFrom() { return UserInterface.FIRST_RATE_WIDE_FROM; }
+
+    /** The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. */
+    public static String treasuryState(Game g) { return HeadlineTile.stateOf(g.getAlerts().view(g), HeadlineTile.Tile.TREASURY); }
+
+    /** The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). */
+    public static String noneFree() { return UserInterface.NONE_FREE; }
+    public static String joblessNormal() { return UserInterface.JOBLESS_NORMAL; }
+
+    /** The GDP tile's line in the second year, wide and narrow. */
+    public static String growthAt24() { return UserInterface.GROWTH_AT_24; }
+    public static String growthAt24Narrow() { return UserInterface.GROWTH_AT_24_NARROW; }
+
+    /** The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. */
+    public static String bookWords(Game g) { return BottomConsole.bookWords(g); }
+    public static String debts() { return BottomConsole.DEBTS; }
+    public static String noDebts() { return BottomConsole.NO_DEBTS; }
+    public static String rollsWords(Game g) { return BottomConsole.rollsWords(g); }
+    public static String owedNote() { return BottomConsole.OWED_NOTE; }
+    public static String owedNote(Game g) { return BottomConsole.reading(g, GamePrefs.ConsoleFigure.OWED, null).note(); }
+
+    /** The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). */
+    public static String outOfWorkNote(double jobless, double unemployed, long unfilled) { return PeopleScreen.outOfWorkNote(jobless, unemployed, unfilled); }
+
+    /** The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). */
+    public static List<String> rolloverChips() { return List.of(FinancesScreen.ROLLOVER_CHIPS); }
+
+    /** What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. */
+    public static String shortName(Alerts.Kind kind) { return AlertRow.shortName(kind, ""); }
+    public static String bankTrust() { return AlertRow.BANK_TRUST; }
+    public static String bankCapital() { return AlertRow.BANK_CAPITAL; }
+    public static String firmsBust() { return AlertRow.FIRMS_BUST; }
+    public static String dollarDebt() { return AlertRow.DOLLAR_DEBT_NAME; }
+
     /* ----- what is wrong with the page ----- */
 
     /**

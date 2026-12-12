@@ -440,13 +440,22 @@ final class BottomConsole {
     /** ...and its colour: the area each wing's doors lead to. */
     static String wingColour(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> Palette.BUILDING_LIGHT; case DEBT, GAUGES -> Palette.MONEY_LIGHT; case LENSES -> Palette.TEXT_LABEL; }; }
 
-    /** "the book: 2 pieces ›", from the city's own list of its paper; "no city paper ›" while it owes none. */
+    /** What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". */
+    static final String DEBTS = "debts: ";
+
+    /** ...and what it says while the city owes none (TOUR1: it said "no city paper"). */
+    static final String NO_DEBTS = "no debts";
+
+    /** What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. */
+    static final String OWED_NOTE = "to repay";
+
+    /** "debts: 2 ›", from the city's own list of its paper; "no debts ›" while it owes none. */
     static String bookWords(Game g) {
         int n = g.getDebtManager().getDebt().size();
-        return (n == 0 ? "no city paper" : "the book: " + n + (n == 1 ? " piece" : " pieces")) + " ›";
+        return (n == 0 ? NO_DEBTS : DEBTS + n) + " ›";
     }
 
-    /** How what falls due rolls now, in the rollover chips' own words: "same structure". */
+    /** How what falls due rolls now, in the rollover chips' own words: "like for like". */
     static String rollsWords(Game g) {
         return FinancesScreen.ROLLOVER_CHIPS[g.getRolloverMode().ordinal()].toLowerCase(Locale.ROOT);
     }
@@ -1019,7 +1028,7 @@ final class BottomConsole {
     static Reading reading(Game g, ConsoleFigure key, Debt due) {
         return switch (key) {
             case DEBT_TO_GDP -> new Reading("DEBT / GDP", g.getDebtToGdp(), FinancesScreen.pc1(g.getDebtToGdp()), "of annual GDP", 0, 1);
-            case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), "at face", 0, g.getCityDebt());
+            case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), OWED_NOTE, 0, g.getCityDebt());
             case RATING -> new Reading("RATED", Double.NaN, "" + g.getCreditRating(), "city credit", 0, 1);
             case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
             case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, RATE_MAX);
@@ -1184,7 +1193,7 @@ final class BottomConsole {
 
     /**
      * The console's button (UX27): BUTTON_TALL high and radius 6, its icon BUTTON_ICON and its words 11 px, with an
-     * optional quieter tail ("Rollover" + ": same structure ›"). Plain on the control ground, or MONEY filled (Borrow).
+     * optional quieter tail ("Rollover" + ": like for like ›"). Plain on the control ground, or MONEY filled (Borrow).
      */
     static HBox button(String svg, String text, String tail, Look look, String tip, Runnable run) {
         Label main = Kept.label(text);
@@ -1285,7 +1294,7 @@ final class BottomConsole {
     /** A card's close, which its tip and its accessible text say. */
     static final String CLOSE = "Close onto the map";
 
-    /** A door in words, the accent's ("the book: 1 piece ›"), underlined under the pointer. */
+    /** A door in words, the accent's ("debts: 1 ›"), underlined under the pointer. */
     static Label link(String text, String tip, Runnable run) {
         return link(text, 10.5, tip, run);
     }
