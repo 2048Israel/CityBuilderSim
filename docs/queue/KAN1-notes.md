@@ -2869,7 +2869,37 @@ main; a new ensemble is conditional on its own default trace moving beyond
 runtime, not on inheriting WRS1 or the conservative simulation classifier.
 The existing cost self-test passes with zero failed; pick self-test passes
 33/33, both native exit 0 and serially memory-admitted. The separately guarded
-ship self-test is still pending at this note step; no publisher ran for real.
+ship self-test finishes naturally with native/tool exit 0: 254/254 passed,
+with two explicit Windows skips outside that denominator (GB2 flock lock and
+GB3 flock/proc queue). Its 68 retained-handle source judges have 68 matching
+generation exits; their expected negative-fixture statuses are not script
+failures. Root independently qualifies all 70 recorded identities closed,
+with unchanged Kept bytes and no marked JVM, child or fixture guardian left.
+An announced cancellation was never executed: the controller had already
+exited when its generation was checked, before any termination command.
+No publisher, model, box or ensemble ran for real. Helper 153's 13 indexed
+files were independently rehashed, index SHA256
+`6d97d9ecab8185250e9aa6d3f3b53e13ff9732c056232dd00e3785dec301d638`.
+
+Main's subsequent records-only tip `18dc06be5` is merged before the fresh
+pick: QUEUE, SPD1, parked rows and the new SCH1 brief. The shared origin/main
+reference advanced from the fetched `cdad24609` before the merge, so root
+qualified the actual MERGE_HEAD rather than relying on the earlier name.
+Helper 155 verifies identical src and tools trees and identical pom,
+batch-check, contract and picker blobs against `4ffaf4719`. This advance
+invalidates no compiled program or model evidence. It grants no new runtime
+acceptance and starts no replacement main baseline.
+
+The two extra TOUR1 checks on the combined program finish naturally:
+FirstHourCheck has 741 OK / zero FAIL across seven sections; LaunchNoteCheck
+has 139 OK / zero FAIL across ten. Both normal all-passed footers are present.
+Root independently qualifies their controller and native generations closed,
+with unchanged Kept source, both compiled classes and actual classpath file,
+in `target/KAN1-tour154-closure.json`. Both explicitly initialize JavaFX's
+software pipeline, not D3D. These are short-check results, not native GPU
+picture acceptance; no picture capture has yet been released.
+Root rehashes all 43 files of helper 155's evidence, index SHA256
+`b26856e57359ca9735ecc5e6327629413bf69611cd7e73f1e8561e37b2e41a2f`.
 
 ## For the manual
 
