@@ -3185,6 +3185,15 @@ public final class CityRuns {
             h = World.mix(h ^ 0x49534C45L ^ count);
             for (int j = 1; j < rail.pieceHubs.size(); j++) h = World.mix(h ^ rail.pieceHubs.get(j)[0] * 0x9E3779B97F4A7C15L ^ rail.pieceHubs.get(j)[1] ^ ((long) j << 56));
             for (int m = 1; m < count; m++) if (pieces.weight(m) > 0) h = World.mix(h ^ m);
+            // Carry changes in the whole plots each island can spend. Otherwise only a freshly
+            // loaded railway sees that it can use spare track when an existing island grows.
+            if (rail.pieceHubs.size() > 1) {
+                Deal d = deal(rail, trackPlots, pieces);
+                for (int j = 0; j < d.tgt.length; j++) {
+                    h = World.mix(h ^ d.tgt[j]);
+                    h = World.mix(h ^ d.mp[j] ^ (d.owner[j] ? Long.MIN_VALUE : 0));
+                }
+            }
         }
         if (!quayEnds.isEmpty()) {
             h = World.mix(h ^ 0x51554159L ^ ((long) quayEnds.size() << 32));

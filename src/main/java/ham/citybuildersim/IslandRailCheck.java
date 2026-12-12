@@ -229,6 +229,7 @@ public class IslandRailCheck {
             section5();
             section6();
             section7();
+            section7Drift();
             section8();
             section9();
             section10();
@@ -580,6 +581,30 @@ public class IslandRailCheck {
         } catch (java.io.IOException e) {
             check("the sidecar is written and read: " + e, false);
         }
+    }
+
+    /** A later month leaves spare track and changes only the built weights of open pieces. */
+    static void section7Drift() throws java.io.IOException {
+        System.out.println("\n--- 7b. a weight change with spare track after a reload (ML1) ---");
+        CityRuns.islandRail = true;
+        Fix f = new Fix(GAP_FAR);
+        Arrays.fill(f.pieces.weights, 1);
+        f.pieces.weights[2] = 0;
+        CityRuns live = new CityRuns();
+        live.setGateway(CityRuns.NO_GATEWAY);
+        for (int month = 0; month < 2; month++) f.again(live, 0, 12, NO_YARDS, 0, NONE, NONE);
+        check("fixture: home is out of room, A has six plots and five plots remain", live.rail.piecePlots(0) == 1
+                && live.rail.piecePlots(1) == 6 && live.trackSurplus() == 5);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        live.write(new DataOutputStream(bytes), CityMap.FORMAT);
+        CityRuns loaded = CityRuns.read(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())), CityMap.FORMAT);
+        loaded.setGateway(live.gateway());
+        f.pieces.weights[1] = 2;
+        f.again(live, 0, 12, NO_YARDS, 0, NONE, NONE);
+        f.again(loaded, 0, 12, NO_YARDS, 0, NONE, NONE);
+        check("both maps lay A's extra two plots after its share grows, with three plots left", live.rail.piecePlots(1) == 8
+                && live.signature() == loaded.signature() && live.same(loaded)
+                && live.trackSurplus() == 3 && loaded.trackSurplus() == 3);
     }
 
     /* ============ the map-level fixture: a real CityMap of the two-landmass city (sections 8 and 9) ============ */
