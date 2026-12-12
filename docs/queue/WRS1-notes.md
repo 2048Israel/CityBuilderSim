@@ -287,6 +287,23 @@ passed (all checks, exit 0).
   (22 months against 19). The people, by `tools/ensemble/README.md`'s "Reading a lag": AUTO2's final
   median 0.96 of the baseline's (4.76 million against 4.95), ZERO_SLACK 0.87, SHOCK 0.84, HIGH 0.97,
   ZERO_HOT 0.99, T1 at month 771 against 757; all within 1.5x, which says nothing.
+- **The 80 again**, on main with HL2: on the box at fb9875e8c (label WRS1b) against 0.9.316, 12-11 19:34 to
+  20:03: PASS, hard 10 of 10 (M1 and F1 in every policy), 23 of 25 in all (one vacuous, one retired);
+  `docs/ensemble/WRS1.md` replaced by it. Two verdicts changed, both info:
+  - **AUTO2 A3**, PASS to FAIL: 1 [0 to 21] against 0 [0 to 8]. Seed 0 under -10% year on year for 21 months
+    from month 2,356 (lowest -16.5% at 2,365; its people 4.52 to 4.89 million through it), seed 6 for 14 from
+    2,359 (-14.1% at 2,365). Every seed of all three runs read (`target/wrs1/a3w.py`, on the box for main's)
+    dips at month 2,365, main's 0.9.316 as deep at the median (lowest year on year from 2,340 to 2,390:
+    -8.2% there, -7.9% here, -7.8% in WRS1's first 80); main's seeds that crossed -10% left it within a
+    month at 0.9.316, but main's 0.9.303 (MA3f) ran seed 8 under it for 16 months from 2,359 (-14.5% at
+    2,365). The first 80's seed 14 was 12 from 2,359. The tail is main's event: 21 is 1.3x 0.9.303's 16 and
+    1.1x the 19 of 0.9.276 and 0.9.282, whose runs are gone from the box. Within 1.5x, which says nothing.
+  - **HIGH R2**, FAIL to PASS: median 0.99 points [-0.17 to 6.66] against 0.9.316's 0.18 [-4.18 to 6.03].
+    WRS1's two 80s read -0.01 and 0.99, around main's last four (0.16, 0.20, 0.26, 0.18): noise of 16
+    seeds, unmoved in kind.
+  - A2 fails as on main (25 months against 20). The people: AUTO2's final median 0.97 of the baseline's
+    (6.42 million against 6.63), ZERO_SLACK 1.08, ZERO_HOT 0.86, SHOCK 1.07, HIGH 1.21, T1 at month 758
+    against 781; all within 1.5x.
 - **The dry run's one new red, AutoBuildCheck 3** (box, 85e390d32, `cbs-gate-WRS1-m4RL0WbR`, 12-11 16:14): "it
   builds nothing outside its remit (1 ...)" and "it buys ground only for its own held orders (1 of 32 not)".
   Traced on the laptop by the harness's own `decades()` with prints (`target/wrs1/ab/`, `auto-*.txt`), the batch
