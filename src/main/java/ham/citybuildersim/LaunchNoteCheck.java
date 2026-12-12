@@ -439,7 +439,8 @@ public class LaunchNoteCheck {
         out.println("--- 9. in a city: the main menu's Send feedback opens the box in the middle column ---");
         LaunchNoteBench b = bench("city", true, WINDOWS[0]);
         b.press("OK");
-        quietly(() -> { b.openCity(Founding.defaults()); return null; });
+        boolean offered = quietly(() -> b.openCity(Founding.defaults()));
+        check("a city founded in a player's window raises the tutorial's offer, and one press of " + FirstHour.SKIP + " puts it away, as the player skips it (TOUR1)", offered);
         check("a city is open", b.cityOpen());
         b.menu();
         check("the main menu over the city has Send feedback", b.hasButton("Send feedback"));

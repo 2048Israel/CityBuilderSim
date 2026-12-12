@@ -195,10 +195,28 @@ final class Tour {
         }
     }
 
-    /** The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the screen are its own. */
+    /**
+     * The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the
+     * screen are its own. A tour that has ended left its last stop, page and clock in the fields too; none of it is the new city's, so
+     * every field is a fresh window's (NewGameCheck 19), the layer taken down first where one is up.
+     */
     void drop() {
-        if (layer == null) return;
-        takeDown();
+        if (layer != null) takeDown();
+        mode = Mode.DOWN;
+        words = null;
+        count = null;
+        primary = null;
+        quiet = null;
+        stops = List.of();
+        index = 0;
+        opened = null;
+        control = null;
+        ringBox = null;
+        startedRunning = false;
+        seenBefore.clear();
+        again = null;
+        placedFor = null;
+        scene = null;
     }
 
     /* ----- begin, a stop, end ----- */
