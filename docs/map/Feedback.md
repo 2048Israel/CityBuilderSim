@@ -1,6 +1,6 @@
 # Feedback.java - 297 lines · 23 methods · 5 constants · model
 
-`ham/citybuildersim/Feedback.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Feedback.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Send feedback's post (LN1): what the player typed, the contact they gave if any, the game's version and
 > the Windows version, as one JSON body to LaunchNote.FEEDBACK_ADDRESS, on a thread of its own, and the

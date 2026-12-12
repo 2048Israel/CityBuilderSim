@@ -1,8 +1,8 @@
 # KAN1 picture evidence for UIW1 / SRP1
 
-KAN1's native main controls find two pre-existing kept/fresh graphics
+KAN1's native main controls record pre-existing kept/fresh graphics
 failures. These small siblings join the existing UIW1 / SRP1 combined follow-up
-with separate findings; no common low-level mechanism has been established. Both pass
+with separate findings; no common low-level mechanism has been established. Each passes
 the filter because their named checks are red without them. They are
 separate from CKP1's uncaused check premises.
 
@@ -99,3 +99,41 @@ evidence are retained locally in `target/KAN1-Sankey-ARGB-main-result`,
 `target/KAN1-main-Sankey-reconciled-result`; its missing model native-exit
 timestamp is an observer receipt gap, while the driver wait and fresh TSV
 both record the real child result as exit 1.
+
+## Household and Government on main 5696
+
+A fresh untouched `5696ffc637953b4be2dc7d4c9c59ad892e0330f6` full native
+KeptCheck reproduces the original Household picture failure at months
+5260 and 5273. Both compared images are 1456 by 3406 at 5260 and 1456 by
+3428 at 5273. The pairs differ at 377/472 pixels, with 28/46 over the
+unchanged 64-channel limit; channel maxima are 102/98/93/0 and
+118/119/110/0. Their changed shares, 0.0000760213069373 and
+0.0000945670432252, pass the unchanged 0.001 limit. Signature equality,
+deliberate spoil, next-kept repair and the 76-cell grid all pass.
+
+Main's four Household PNG operands and the corresponding candidate
+`eddb90911bd43c078bb48beb8eb03fa8e5b1a0cc` operands have identical encoded
+PNG SHA, dimensions and decoded whole RGBA bytes: zero cross differences
+for both kept and fresh at both months. Government Overview's four
+operands at 2697/2710 also match exactly; each kept/fresh pair differs at
+12 pixels in 440,878..443,880, with two over 64 and channel maxima
+82/80/76/0. Their 1/3 alike-shot labels do not change either tolerance.
+These are independent main negative witnesses for the same observed
+Household and Government failures, without assigning a private raster
+mechanism. No native WHARGB arrays were persisted; equal shots are unsaved.
+
+This reference used main's original benchmark; the candidate uses the
+complete-pulse benchmark. The source pins, printed months/cells/spoiled
+figures and exact full-image comparisons bound this finding. It predates
+SND1's later media dependency context and does not certify the final merge.
+The closed reference's 8,837 OK/five FAIL footer and native D3D pipeline were
+verified after qualified process closure. Immutable helper evidence is in
+`../cl-KAN1-verdict127/target/KAN1-main-verdict133`, index SHA256
+`c2816dffc5e7c7cf4fca919a0ddcd918d55d55769d0cab3cfbc19a09b69ced70`.
+
+The newer Chain comparison has a narrower result: both fresh operands at
+6046/6059 match exactly, but kept operands differ at 567/568 pixels. Main
+has 1/3 alike shots and candidate 2/3 under the same original law. That
+current production comparison remains unresolved; the earlier pinned
+Chain witnesses above do not establish it. Keep the exact comparison and
+prepare a matched current-fixture control rather than broaden its row.

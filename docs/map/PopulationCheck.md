@@ -1,6 +1,6 @@
 # PopulationCheck.java - 1,746 lines · 14 methods · 3 constants · harnesses
 
-`ham/citybuildersim/PopulationCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PopulationCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The demographics: do they hold together, and do they move the city the way
 > they were told to?

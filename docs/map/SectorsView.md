@@ -1,6 +1,6 @@
 # SectorsView.java - 426 lines · 25 methods · 10 constants · model
 
-`ham/citybuildersim/SectorsView.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorsView.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The Sectors list as a pure model (UX21): a row for each sector with what a
 > screen draws of it, the three orders it is sorted in, the one gate that

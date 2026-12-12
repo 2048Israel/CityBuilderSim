@@ -1,6 +1,6 @@
 # ConstructionPageCheck.java - 1,092 lines · 37 methods · 9 constants · harnesses
 
-`ham/citybuildersim/ConstructionPageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ConstructionPageCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The construction page holds in the window: the builders in four figures, the queue on a gauge with its two ticks, every site once in one
 > list with its finish on one time line, whose a site is told by who pays for it, and Pull down (ui/ConstructionScreen, ui/ConstructionBench).

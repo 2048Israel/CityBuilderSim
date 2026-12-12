@@ -1,6 +1,6 @@
 # CentralBankScreen.java - 1,311 lines · 83 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation
 > and trust - and under them the Overview (UX22, mockup 12: inflation against the target on one scale with the policy rate, which is

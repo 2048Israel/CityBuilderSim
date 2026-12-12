@@ -60,6 +60,10 @@ separate case in this area: the exact primitive remains unknown, so this
 attachment does not identify its cause with those SVG pictograms. Preserve the
 original transition counts, three-month shots, signature and wrong-figure
 controls, 64-channel limit and .001 share. The attachment's main/source pins and
-missing original950 raw arrays limit its claims. KAN1's new Household failure
-still requires its own cause and repair; this area assignment is no proof that
-that candidate regression predates KAN1.
+missing original950 raw arrays limit its claims. A later pristine main5696
+full native run reproduces Household and Government Overview with all eight
+kept/fresh PNG operands byte-identical to KAN1's eddb candidate, including
+the original 64-channel failures. This supplies an independent pre-SND1
+negative witness for Household. The newer Chain kept operands differ across
+those runs, so its current comparison still needs a matched-fixture control;
+neither this area assignment nor the earlier witnesses establish that boundary.

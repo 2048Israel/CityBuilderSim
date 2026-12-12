@@ -1,6 +1,6 @@
 # HistoryCheck.java - 1,654 lines · 41 methods · 3 constants · harnesses
 
-`ham/citybuildersim/HistoryCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistoryCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Verifies the graph history: recording, alignment, and the round trip. Not
 > part of the game.

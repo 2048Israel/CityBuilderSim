@@ -1,6 +1,6 @@
 # CityNeeds.java - 1,667 lines · 85 methods · 34 constants · model
 
-`ham/citybuildersim/CityNeeds.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CityNeeds.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > NEEDS YOU, measured: everything with a lever, each against its own line, in
 > the order a city is built - the list the left panel's Summary prints, the

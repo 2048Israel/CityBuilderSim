@@ -1,6 +1,6 @@
 # SchoolAttendance.java - 143 lines · 5 methods · 4 constants · model
 
-`ham/citybuildersim/SchoolAttendance.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SchoolAttendance.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way.
 > 

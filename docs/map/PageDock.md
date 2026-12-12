@@ -1,6 +1,6 @@
 # PageDock.java - 199 lines · 12 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/PageDock.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PageDock.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at
 > the panel's right while a page of Finances, the Bank or Trade is in the panel, as Borrow's quote is (Frame.borrowDock,

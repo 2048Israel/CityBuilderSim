@@ -1,6 +1,6 @@
 # ChainPictureCheck.java - 254 lines · 14 methods · 2 constants · harnesses
 
-`ham/citybuildersim/ChainPictureCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChainPictureCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The whole chain's picture held to the sale record and every sector's own View (UX26).
 > WHY. A plausible diagram can omit a trade, inflate a hairline or carry books' money as a sale record.

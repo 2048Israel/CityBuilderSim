@@ -1,6 +1,6 @@
 # OutsideCheck.java - 987 lines · 6 methods · 9 constants · harnesses
 
-`ham/citybuildersim/OutsideCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OutsideCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The people outside the families: the out of work, the students, the
 > unhoused and the orphans (2026-09-11).

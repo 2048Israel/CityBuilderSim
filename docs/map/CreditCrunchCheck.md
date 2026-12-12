@@ -1,6 +1,6 @@
 # CreditCrunchCheck.java - 1,264 lines · 34 methods · 20 constants · harnesses
 
-`ham/citybuildersim/CreditCrunchCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CreditCrunchCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose
 > leverage ratio binds, standing in its band between its leverage minimum and

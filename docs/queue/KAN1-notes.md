@@ -3,11 +3,11 @@
 Builder KAN1, Codex (GPT-6.1-Sol), `batch/KAN1`, starting main `98a7b0ab5` (0.9.310).
 Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-GSS1 1–3.
 
-## Current verdict: Household's strict picture law still blocks shipping
+## Current verdict: merged native picture checks remain open
 
-The full native run on merged program `eddb90911`, main `5696ffc6` (HL2/LN2), reached its normal three-failure footer. All 31 original anchor laws, the clipped-word law, Government/foot proofs and Services checks passed. Household still fails the original strict picture law and has no exemption. Government Overview and Sectors/The chain also fail; their current shot counts differ from the older precise ship fragments, so those fragments are not silently broadened. The harness's child exit 3 is its three-failure count; the parent judged a NEW red and the batch exited 4. There was no timeout, exception or toolkit skip. The cause of the current picture differences remains under investigation; no final candidate acceptance is claimed.
+SND1's combined source passes the fast check. The preceding full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to the candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. Final native checks on the SND1 merge, current picture evidence, hard box timing and the final pick remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
 
-### Earlier comparator evidence
+### Earlier comparator evidence (superseded)
 
 Both b7's eager traversal and 3f050's on-demand positive memoization fail
 Household's original strict shade law. All four saved Household PNG/ARGB
@@ -2469,6 +2469,84 @@ After qualified reference closure, merge SND1 and refresh final source,
 classpath, check, picture and timing pins. No old-model, dependency or
 native-picture equivalence is inferred from the announcement. The pending
 reference, static fallback and old static pick are not final 0.9.317 proof.
+
+Helper 132 pinned SND1 to `907af9689ab7812fbc7a8918b46e9736d030a841`,
+with no later commit. The incoming 873 paths include 14 Java files and six
+resources; Game, DataSave, HistorySave and SimulationEngine are unchanged,
+as are Kept, KeptCheck, KeptBench and FrameBench. JavaFX media and native
+notices change the dependency context. Sound's gate is the static
+`playersGame` marker, set only by CityBuilderSim.main, rather than the UI's
+`launched` flag. Fresh harness construction takes the silent branch before
+resource/executor creation; Frame still installs its guarded mouse hook
+and reaches the guarded month path. Actual class loading, native rendering,
+timing and default-trace equality remain unmeasured. Index SHA256:
+`ddc369176a06eb2f8721c4e44dd5fd77cf944f693ef6835210adaf544c884b60`.
+
+I reviewed all 13 incoming UserInterface hunks and both KAN1 insertions.
+They are disjoint: retain SND1 and place `followEnd` immediately after the
+demolition/build scroller creation. Generated maps and CLAUDE overlap and
+need combined regeneration. All helper 132 jobs closed before its report.
+The reference remains pinned and active; root has not merged, changed its
+limit, read its application output or selected another diagnostic arm.
+
+## Untouched main reproduces the Household and Government pictures
+
+Helper 133 froze the closed reference once, then read its frozen log once.
+The pristine `5696ffc6` full native run compiled in 72 seconds and took
+5,749.6 seconds in KeptCheck, reaching a normal five-failure footer with
+8,837 terminal OK assertions. It initialized D3D9Ex/D3DPipeline on Intel
+UHD, with no exception, timeout, backend skip or open final section. The
+model's observed native exit is 5, the driver 1, and retained batch/root
+tool 3. All recorded process generations and the exact Java marker were
+absent at root's qualified 23:23:18.702 observation. Actual dependency CP
+was separately frozen from `target/classpath.txt`; `checks/classpath.txt`
+is Maven's output log. Evidence index SHA256:
+`c2816dffc5e7c7cf4fca919a0ddcd918d55d55769d0cab3cfbc19a09b69ced70`.
+
+Main fails Government Overview at 1/3 alike shots, Household at 1/3, and
+Chain at 1/3, retaining their signature, spoil and repair checks. Household
+retains all five other raw assertions and its 76-cell grid. Its months
+5260/5273 have exactly the candidate's 377/472 changed pixels, 28/46 pixels
+over 64, channel maxima, dimensions and share values. Main also fails the
+older Lending pixel law at the foot: panel month 7380, 2649→2664 px; wide
+month 7390, 1852→1871 px. Their words/nodes remain 4/4 and fresh signatures
+have zero differences. These are the full five printed failed assertions.
+
+For Household 5260/5273 and Government 2697/2710, every kept and fresh
+operand has identical encoded PNG SHA, dimensions and decoded whole RGBA
+bytes across main and candidate: eight operands, zero cross differences.
+The printed sampled months, cell counts and spoiled figures also match.
+★ These independent untouched-main failures establish the pre-SND1
+Household/Government picture findings as existing main defects; join
+Household to the existing UIW1/SRP1 evidence rather than invent a new row.
+The exact unchanged 64-channel/0.001 law remains red. This establishes an
+observable negative witness, without identifying an inner raster mechanism
+or certifying the later SND1 dependency context.
+
+Chain's two fresh operands match main exactly, but the kept operands
+differ at 567/568 pixels. Main differs from fresh at 898/902 pixels, with
+53/22 over 64; candidate differs at 408/404, with 34/0 over 64. That yields
+main 1/3 alike and candidate 2/3 under the original law. All share branches
+pass 0.001. ★ Keep Chain unresolved and prepare one matched current-fixture
+main-production control on the merged source. The old precise Chain `(1)`
+fragment is not silently broadened to cover `(2)`. Different benchmarks
+and unsaved equal shots limit the untouched-main reference; no private SVG,
+cache or JIT cause is inferred.
+
+The SND1 merge's fast check then returned actual exit 0 with unchanged Kept.
+Its controller 20936, Bash 40476 and observed Maven 22412 generations were
+absent, with no marked Java, at 23:41:40.427. Archive:
+`target/KAN1-final-fast-20261211-232918-170`. This fast call does not assess
+copied older harness logs. Maps report 835 files, 895,413 lines, 41,561
+methods and 9,135 constants; the merged interface has 123 Java files.
+I restored 832 verified date-only map changes, retaining the generated
+method/count changes, and removed only the two new row-tail spaces and two
+blank EOFs identified by the diff check. Program behavior was unchanged.
+
+The cached diff against the previous branch parent reports whitespace in
+incoming generated documentation. The combined tree's diff against SND1
+passes `git diff --check`; I preserve that upstream formatting. The stopped
+first commit command made no commit or push. This changes no game check.
 
 ## For the manual
 

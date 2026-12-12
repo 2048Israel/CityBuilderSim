@@ -1,6 +1,6 @@
 # Materials.java - 107 lines · 5 methods · 1 constants · sectors
 
-`ham/citybuildersim/sectors/Materials.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Materials.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The materials plant. THE SEVENTH SECTOR (2026-09-11, Jerus's call).
 > 
