@@ -23258,7 +23258,15 @@ public class Game {
 
     // Load game
     public void loadGame(int slot) {
-        loadGameSave(slot);
+        // A cold direct load needs the physical catalogue; an initialized one
+        // restores into the managers already held by its screens and callers.
+        if (!initialized) {
+            loadGameSave(slot);
+            return;
+        }
+        awaitSaves();
+        SaveConversions.Prepared prepared = prepareLoad(slot);
+        if (prepared != null) loadGame(slot, prepared);
     }
 
     /** Both public loaders consume the same completed parse; no converter runs twice during a load. */
@@ -23294,12 +23302,12 @@ public class Game {
             if (cityMap == null) {
                 long t0 = System.nanoTime();
                 cityMap = drawMap();
-                System.out.printf("The city map's sidecar was missing or not this save's: drawn again in %.0f ms"
+                if (!validatingSave) System.out.printf("The city map's sidecar was missing or not this save's: drawn again in %.0f ms"
                         + " (the picture shifts once).%n", (System.nanoTime() - t0) / 1e6);
             }
         } catch (IOException | RuntimeException e) {
             cityMap = null;
-            System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
+            if (!validatingSave) System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
         }
     }
 
@@ -23764,7 +23772,7 @@ public class Game {
             this.recordingTimeline++;
             if (recordingId != null && !Recording.isId(recordingId)) {
                 // An id that is not the shape Recording.newId writes could name a folder outside recordings/ (TR2): no folder, no recording.
-                System.out.println("The save's recording id \"" + recordingId + "\" is not one this game writes; recording is off for this city.");
+                if (!validatingSave) System.out.println("The save's recording id \"" + recordingId + "\" is not one this game writes; recording is off for this city.");
                 this.recordingId = null;
                 this.recording = false;
             }
@@ -23846,7 +23854,7 @@ public class Game {
                     // buildings.json was edited between saving and loading.
                     // Skipping it loses those buildings, which is bad, but
                     // guessing which template was meant would be worse.
-                    System.out.println("Save contains building id " + id
+                    if (!validatingSave) System.out.println("Save contains building id " + id
                             + ", which is not in buildings.json - skipped.");
                     continue;
                 }
@@ -23986,7 +23994,7 @@ public class Game {
                 buildingManager.setConstructionProgress(progress);
                 buildingManager.setUnderConstructionArray(quantity);
             } else if (progress.length > 0) {
-                System.out.println("Save has " + progress.length
+                if (!validatingSave) System.out.println("Save has " + progress.length
                         + " construction records against " + buildingManager.getStackCount()
                         + " stacks - in-progress construction not restored."
                         + " (Save written in the old positional format.)");
@@ -24002,7 +24010,7 @@ public class Game {
              * the tools that report it; a save written since carries none.
              */
             bankedClearedAtLoad = buildingManager.clearBankedProgress();
-            if (bankedClearedAtLoad > 0) {
+            if (!validatingSave && bankedClearedAtLoad > 0) {
                 System.out.printf("Cleared %,.0f construction points parked on sites past what they owe.%n",
                         bankedClearedAtLoad);
             }
@@ -24133,7 +24141,7 @@ public class Game {
                 freshRights = Math.max(0, loaded.getFreshRights());
             } else {
                 freshRights = derivedFreshRights();
-                if (freshRights > 0) {
+                if (!validatingSave && freshRights > 0) {
                     System.out.printf("Water rights for what the city already pumps: %,.0f units a month past the"
                             + " %s of lake and river it owns.%n", freshRights, LandManager.areaWords(
                             LandManager.sqFt(landManager.getFreshKm2())));
@@ -24217,7 +24225,7 @@ public class Game {
                             break;
 
                         default:
-                            GameLog.note("Save contains an unknown debt type '"
+                            if (!validatingSave) GameLog.note("Save contains an unknown debt type '"
                                     + type + "' - it was not restored.");
                             break;
                     }

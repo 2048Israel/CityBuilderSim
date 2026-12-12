@@ -1,4 +1,4 @@
-# Game.java - 25,328 lines · 1166 methods · 38 constants · model
+# Game.java - 25,336 lines · 1166 methods · 38 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -112,7 +112,7 @@
 | 22631 | WHY LAND IS NOT IN THE RENT FLOOR |
 | 22720 | THE FOUNDING MONTH (HBS1, 2026-11-29) |
 | 23077 | · · the three the monthly path sets and this did not |
-| 25005 | THE CURRENCY REFORM |
+| 25013 | THE CURRENCY REFORM |
 
 ## Enum constants
 
@@ -489,15 +489,15 @@
 | 21911 | `private double arrearsRefusedLifetime, arrearsPaidLifetime` | Refused and paid down since founding, for the playtest's record. |
 | 21919 | `private java.util.Map<String, Double> arrearsPaidTo` | This month's arrears paid down, by the sector whose till they reached (0.7.55): what its statement's arrears line reads (SectorBooks, arrearsPaid), struck at the settle and read when the month is recorded, both inside... |
 | 22629 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
-| 24940 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
-| 25009 | `private Denomination denomination` |  |
-| 25321 | `private boolean forcedReform` |  |
+| 24948 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
+| 25017 | `private Denomination denomination` |  |
+| 25329 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 25304 | **type** `public class Game` |  |
+| 20 | 25312 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2135,7 +2135,7 @@
 |---:|---:|---|---|
 | 22699 | 20 | `public double marginalHousingCost()` | What it costs to supply one more person of dwelling capacity, today. |
 
-### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22720-25004)
+### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22720-25012)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -2144,24 +2144,24 @@
 | 23179 | 31 | `private static String refusal(int slot, DataSave loaded)` | Why a save would not load, or null when it would: the three refusals below, each logged, its file untouched. |
 | 23220 | 22 | `private SaveConversions.Prepared prepareLoad(int slot)` | Why loadGameSave() must not rebuild the world for this slot, or null when it may (FW1, 0.8.37). |
 | 23244 | 14 | `private void validatePrepared(SaveConversions.Prepared prepared) throws IOException` | Exercise every restore and derived rebuild before replacing any part of the city in play. |
-| 23260 | 3 | `public void loadGame(int slot)` | Load game |
-| 23265 | 10 | `private void loadGame(int slot, SaveConversions.Prepared prepared)` | Both public loaders consume the same completed parse; no converter runs twice during a load. |
-| 23283 | 22 | `private void readTheMap(int slot, Long stamp)` | THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the save's stamp is its stamp and it was drawn on this land in this month (CityMap.readSidecar()); a save that had a map whose sidecar is missing or stale... |
-| 23315 | 11 | `private void restoreOilPools(DataSave loaded)` | THE TWO OIL POOLS ON A LOAD (0.7.93, batch O10b; LandManager's THE TWO OIL POOLS): once the land is in place, the offshore pool's E as saved - or, on a save from before SAVE_FORMAT 35, the one pool's E charged to the ... |
-| 23327 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
-| 23364 | 1563 | `private void readTheSave(int slot, SaveConversions.Prepared prepared)` | The load itself; see loadGame(). |
-| 24934 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
-| 24944 | 15 | `private void loadHistory(int slot, SaveConversions.Prepared prepared)` | The history already parsed and converted before the world was rebuilt. |
-| 24960 | 44 | `public void loadHistory(int slot)` |  |
+| 23260 | 11 | `public void loadGame(int slot)` | Load game |
+| 23273 | 10 | `private void loadGame(int slot, SaveConversions.Prepared prepared)` | Both public loaders consume the same completed parse; no converter runs twice during a load. |
+| 23291 | 22 | `private void readTheMap(int slot, Long stamp)` | THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the save's stamp is its stamp and it was drawn on this land in this month (CityMap.readSidecar()); a save that had a map whose sidecar is missing or stale... |
+| 23323 | 11 | `private void restoreOilPools(DataSave loaded)` | THE TWO OIL POOLS ON A LOAD (0.7.93, batch O10b; LandManager's THE TWO OIL POOLS): once the land is in place, the offshore pool's E as saved - or, on a save from before SAVE_FORMAT 35, the one pool's E charged to the ... |
+| 23335 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
+| 23372 | 1563 | `private void readTheSave(int slot, SaveConversions.Prepared prepared)` | The load itself; see loadGame(). |
+| 24942 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
+| 24952 | 15 | `private void loadHistory(int slot, SaveConversions.Prepared prepared)` | The history already parsed and converted before the world was rebuilt. |
+| 24968 | 44 | `public void loadHistory(int slot)` |  |
 
-### THE CURRENCY REFORM (lines 25005-25328)
+### THE CURRENCY REFORM (lines 25013-25336)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25015 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
-| 25034 | 1 | `public Denomination getDenomination()` |  |
-| 25037 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 25046 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
-| 25079 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 25316 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 25023 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
+| 25042 | 1 | `public Denomination getDenomination()` |  |
+| 25045 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
+| 25054 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
+| 25087 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 25324 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 

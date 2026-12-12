@@ -9,6 +9,8 @@ Save loading now runs explicit format-by-format converters on the raw city and h
 
 ## known-reds
 
+KeptCheck | Services in the panel: ...each figure says the new month's worst (16 of 16 the model's words), its dot that row's verdict (16 of 16), and some figure moved over the months (0) FAIL | SCT1 | 2026-12-12 | Main's fixture also fails in SCT1's dry run: all values and dots agree with the model, but none move over the observed months; SCT1 owns preserving fixture moments while cutting the suite. Orchestrator confirmed unrelated to SAVE1.
+
 ## cost
 model: untouched
-The simulation and default playtest trace are unchanged. The native compatibility check took 24.8s before the main merge and 56.9s afterward on this laptop; reusing the same played source/twin for all native refusal artifacts saves 172.04s on the same laptop, with every existing refusal and read-path assertion retained. Full restore validation adds work only at load. See SAVE1-notes.md for the paired measurements.
+The simulation and default playtest trace are unchanged. The native compatibility check took 24.8s before the main merge, 56.9s afterward and 47.4s at the latest mend on this laptop; reusing the same played source/twin for all native refusal artifacts saves 172.04s on the same laptop, with every existing refusal and read-path assertion retained. Full restore validation adds work only at load. See SAVE1-notes.md for the paired measurements.
