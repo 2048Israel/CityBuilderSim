@@ -16,9 +16,15 @@ no?"). Builder: Claude (Opus), SND1's session.
   back by `Sound.forget()`, which `anotherCity()` calls. The three lines
   were brought across from SND1's 23ef65aad (local tag `snd1-fix`) by
   cherry-pick, the source alone; the maps were regenerated.
-- **`docs/notes/gate.txt`** loses its three `NewGameCheck | ...` lines and
-  the three `# suite red passed on Jerus's word ...` comments above them
-  (lines 7-12 on main 907af9689), which the fix makes green.
+- **`docs/notes/gate.txt` is unchanged.** Its three `NewGameCheck | ...`
+  lines, and the three `# suite red passed on Jerus's word ...` comments
+  above them (lines 7-12 on main 907af9689), stay for now.
+  - The first push removed them. Its gate stopped at once on ship.sh:177:
+    "batch/SND1-F changes docs/notes/gate.txt: only ship.sh writes the
+    gate's record".
+  - Only a full gate rewrites gate.txt (ship.sh step 10). The lines leave
+    at the next one, FRZ1's, when NewGameCheck reads green.
+  - The file is back exactly as on origin/main.
 
 No class of the game changes, so the batch is untagged.
 
