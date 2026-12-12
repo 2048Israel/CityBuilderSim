@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.MessageDigest;
+import java.security.DigestOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
@@ -59,6 +60,7 @@ public final class SaveCompatibilityCheck {
             check("every loadable format has its complete converter chain", true);
             rawChainChecks();
             nativeFixtures();
+            oldTownRegression(); // Last: genuine heap exhaustion must not hide the smaller refusal regressions.
         } catch (Exception e) {
             e.printStackTrace();
             check("compatibility checks completed", false);
@@ -282,6 +284,11 @@ public final class SaveCompatibilityCheck {
                         && figures(loaded).equals(expected.getAsJsonObject("figures")));
                 if (format == GameVersion.SAVE_FORMAT && age.equals("young"))
                     unreadableOptionalMap(files, save, history, expected.getAsJsonObject("figures"), loaded);
+                if (format == GameVersion.SAVE_FORMAT && age.equals("young")) {
+                    Currency writing = Currency.writing();
+                    try { nativeResourceRegressions(save, history); }
+                    finally { Currency.use(writing); }
+                }
                 if (format == GameVersion.SAVE_FORMAT) {
                     if (age.equals("young")) initializedNativeRestores(files, save, history, loaded);
                     else missingNativeHistory(files, save, history, loaded);
@@ -495,6 +502,228 @@ public final class SaveCompatibilityCheck {
                 && city.getHistorySave().getDebtSurveys().isEmpty()
                 && city.getHistorySave().getTradeByPartner().isEmpty()
                 && city.getPartnerTrade() != null && city.getPartnerTrade().history().isEmpty();
+    }
+
+    /** Resource refusal is tested before the large real-payload probe can exhaust the harness heap. */
+    private static void nativeResourceRegressions(byte[] save, byte[] history) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-resource-refusal");
+        Files.createDirectories(files.savesDirectory());
+        Files.write(files.saveFile(10), save);
+        Files.write(files.historyFile(10), history);
+        Game running = new Game(files);
+        quiet(() -> { running.loadGameSave(10); return null; });
+        Object[] managers = activeManagers(running);
+        JsonObject before = figures(running);
+        int from = GameVersion.SAVE_FORMAT;
+        for (boolean caused : List.of(false, true)) {
+            SaveConversions.Step exhausted = (s, h) -> {
+                s.addProperty("cash", running.getCash() + 12345);
+                OutOfMemoryError problem = new OutOfMemoryError("SAVE1 synthetic converter exhaustion");
+                if (caused) throw new com.google.gson.JsonParseException("Gson wrapped resource exhaustion", problem);
+                throw problem;
+            };
+            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, exhausted))) {
+                for (boolean direct : List.of(false, true)) {
+                    Currency writing = Currency.writing();
+                    boolean refused;
+                    try {
+                        quiet(() -> { if (direct) running.loadGame(10); else running.loadGameSave(10); return null; });
+                        refused = running.getLoadFailure() != null;
+                    } catch (OutOfMemoryError escaped) {
+                        refused = false; // A production escape is a failed assertion, not the end of this fixture.
+                    }
+                    check((caused ? "caused" : "direct") + " OOM is refused by " + (direct ? "direct" : "menu")
+                                    + " load before changing managers, money, date, currency or source files",
+                            refused && sameManagers(managers, activeManagers(running)) && before.equals(figures(running))
+                                    && Currency.writing() == writing && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                                    && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+                }
+            }
+        }
+
+        for (boolean caused : List.of(false, true)) {
+            for (boolean direct : List.of(false, true)) {
+                quiet(() -> { running.loadGameSave(10); return null; });
+                Object[] nativeManagers = activeManagers(running);
+                JsonObject nativeFigures = figures(running);
+                Currency writing = Currency.writing();
+                try (var ignored = SaveConversions.testingHistoryRead(() -> {
+                    OutOfMemoryError failure = new OutOfMemoryError("SAVE1 native history parser exhaustion");
+                    if (caused) throw new com.google.gson.JsonParseException("Gson wrapped native history exhaustion", failure);
+                    throw failure;
+                })) {
+                    boolean refused;
+                    try {
+                        quiet(() -> { if (direct) running.loadGame(10); else running.loadGameSave(10); return null; });
+                        refused = running.getLoadFailure() != null;
+                    } catch (OutOfMemoryError escaped) { refused = false; }
+                    check((caused ? "caused" : "direct") + " native history OOM refuses " + (direct ? "direct" : "menu")
+                                    + " load instead of treating history as damaged",
+                            refused && sameManagers(nativeManagers, activeManagers(running)) && nativeFigures.equals(figures(running))
+                                    && Currency.writing() == writing && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                                    && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+                }
+            }
+        }
+        quiet(() -> { running.loadGameSave(10); return null; });
+
+        // TempDirs caches its run root: changing java.io.tmpdir alone would not cause the failure.
+        Path blocker = files.getDirectory().resolve("unavailable-temp-root");
+        Files.writeString(blocker, "a file cannot contain a validation scratch directory");
+        var rootField = TempDirs.class.getDeclaredField("runRoot");
+        rootField.setAccessible(true);
+        Object previousRoot = rootField.get(null);
+        String previousProperty = System.getProperty("java.io.tmpdir");
+        List<Path> entries;
+        try (var paths = Files.walk(files.getDirectory())) { entries = paths.sorted().toList(); }
+        try {
+            rootField.set(null, blocker);
+            System.setProperty("java.io.tmpdir", blocker.toString());
+            boolean unavailable = false;
+            try { TempDirs.create("SAVE1-must-fail"); } catch (IOException expected) { unavailable = true; }
+            check("native no-temp fixture really refuses creation of a new TempDirs directory", unavailable);
+            quiet(() -> { running.loadGameSave(10); return null; });
+            List<Path> after;
+            try (var paths = Files.walk(files.getDirectory())) { after = paths.sorted().toList(); }
+            check("healthy native load needs no writable validation temp, new files or conversion originals",
+                    running.getLoadFailure() == null && before.equals(figures(running)) && entries.equals(after)
+                            && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                            && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+        } finally {
+            rootField.set(null, previousRoot);
+            if (previousProperty == null) System.clearProperty("java.io.tmpdir");
+            else System.setProperty("java.io.tmpdir", previousProperty);
+        }
+
+        GameFiles damagedFiles = GameFiles.scratch("SAVE1-retain-unreadable-history");
+        Files.createDirectories(damagedFiles.savesDirectory());
+        Files.write(damagedFiles.saveFile(10), save);
+        byte[] damaged = "{SAVE1 native history that cannot be parsed".getBytes(StandardCharsets.UTF_8);
+        Files.write(damagedFiles.historyFile(10), damaged);
+        Game recovered = new Game(damagedFiles);
+        quiet(() -> { recovered.loadGameSave(10); return null; });
+        check("damaged-history recovery opens the native city with empty graphs", recovered.getLoadFailure() == null
+                && recovered.getMonth() == before.get("month").getAsInt() && emptyHistory(recovered));
+        boolean writes = quiet(() -> recovered.prepareSaveForChecks(10, "recovered once").write().whole());
+        writes &= quiet(() -> recovered.prepareSaveForChecks(10, "recovered twice").write().whole());
+        boolean kept = false;
+        try (var paths = Files.list(damagedFiles.savesDirectory())) {
+            for (Path path : paths.filter(p -> p.getFileName().toString().endsWith(".original")).toList())
+                if (Files.isRegularFile(path) && Arrays.equals(damaged, Files.readAllBytes(path))) kept = true;
+        }
+        check("two saves after damaged-history recovery retain the exact unreadable original permanently", writes && kept);
+    }
+
+    /** Frozen native bytes replace thousands of repeated simulation months in this old-age regression. */
+    private static void oldTownRegression() throws Exception {
+        Path directory = Path.of("src/main/resources/save-regressions/68/oldtown-6025");
+        if (!Files.isDirectory(directory)) directory = Path.of("target/classes/save-regressions/68/oldtown-6025");
+        JsonObject manifest = JsonParser.parseString(Files.readString(directory.resolve("manifest.json"))).getAsJsonObject();
+        GameFiles files = GameFiles.scratch("SAVE1-oldtown-6025");
+        Files.createDirectories(files.savesDirectory());
+        JsonObject save = manifest.getAsJsonObject("save"), history = manifest.getAsJsonObject("history");
+        Path saveArchive = directory.resolve(save.get("file").getAsString());
+        Path historyArchive = directory.resolve(history.get("file").getAsString());
+        boolean archiveHashes = fixtureArchiveMatches(saveArchive, save) && fixtureArchiveMatches(historyArchive, history);
+        check("post-fold native save and history archives match their frozen provenance", archiveHashes);
+        if (!archiveHashes) return;
+        inflateFixture(saveArchive, files.saveFile(10));
+        inflateFixture(historyArchive, files.historyFile(10));
+        String originalSave = fileHash(files.saveFile(10)), originalHistory = fileHash(files.historyFile(10));
+        check("post-fold native source bytes match the uncompressed hashes and sizes",
+                originalSave.equals(save.get("rawSHA256").getAsString())
+                        && originalHistory.equals(history.get("rawSHA256").getAsString())
+                        && Files.size(files.saveFile(10)) == save.get("rawBytes").getAsLong()
+                        && Files.size(files.historyFile(10)) == history.get("rawBytes").getAsLong());
+        Game loaded = new Game(files);
+        if (!SaveConversions.canRead(68)) {
+            quiet(() -> { loaded.loadGameSave(10); return null; });
+            check("post-fold historical format outside the readable floor is refused with every source byte intact",
+                    loaded.getLoadFailure() != null && !files.slotIsLoadable(10)
+                            && originalSave.equals(fileHash(files.saveFile(10)))
+                            && originalHistory.equals(fileHash(files.historyFile(10))) && originalCount(files) == 0);
+            return;
+        }
+        largeHeaderPair(files);
+        quiet(() -> { loaded.loadGameSave(10); return null; });
+        boolean intact = loaded.getLoadFailure() == null && loaded.getMonth() == 6025
+                && loaded.getPopulationManager().getPopulation() == 363
+                && Double.compare(loaded.getCash(), 1025479660405.2803) == 0
+                && loaded.getHistorySave().months() == 6003 && loaded.getHistorySave().yearlyPoints() == 2
+                && !loaded.getHistorySave().getDebtSurveys().isEmpty();
+        check("post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years", intact);
+        check("post-fold load preserves the frozen native source bytes", originalSave.equals(fileHash(files.saveFile(10)))
+                && originalHistory.equals(fileHash(files.historyFile(10))));
+        if (!intact) return; // Do not erase the reproduction by resaving an incorrectly restored history.
+        quiet(() -> { loaded.toggleNextMonth(); return null; });
+        check("post-fold native continuation reaches month 6026 with its money audit", loaded.getMonth() == 6026 && audited(loaded));
+        JsonObject expected = figures(loaded);
+        int rows = loaded.getHistorySave().months(), years = loaded.getHistorySave().yearlyPoints();
+        int surveys = loaded.getHistorySave().getDebtSurveys().size();
+        String graphDigest = historyDigest(loaded.getHistorySave());
+        boolean writes = quiet(() -> loaded.prepareSaveForChecks(10, "OldTown retained once").write().whole());
+        writes &= quiet(() -> loaded.prepareSaveForChecks(10, "OldTown retained twice").write().whole());
+        check("post-fold continuation saves its model and history twice through the real writer", writes);
+        quiet(() -> { loaded.loadGame(10); return null; });
+        check("post-fold save and reload preserve every graph, debt survey and exact city figure",
+                loaded.getLoadFailure() == null && expected.equals(figures(loaded))
+                        && loaded.getHistorySave().months() == rows && loaded.getHistorySave().yearlyPoints() == years
+                        && loaded.getHistorySave().getDebtSurveys().size() == surveys
+                        && graphDigest.equals(historyDigest(loaded.getHistorySave())));
+        check("post-fold continuation never changes the frozen source archives",
+                fixtureArchiveMatches(saveArchive, save) && fixtureArchiveMatches(historyArchive, history));
+    }
+
+    /** Compare the real native header against the old streaming DTO path on identical warmed input. */
+    private static void largeHeaderPair(GameFiles files) throws Exception {
+        try (var reader = Files.newBufferedReader(files.saveFile(10))) {
+            new com.google.gson.Gson().fromJson(reader, SaveHeader.class);
+        }
+        files.readHeader(10);
+        long baselineStart = System.nanoTime();
+        SaveHeader baseline;
+        try (var reader = Files.newBufferedReader(files.saveFile(10))) {
+            baseline = new com.google.gson.Gson().fromJson(reader, SaveHeader.class);
+        }
+        double baselineMs = (System.nanoTime() - baselineStart) / 1e6;
+        long candidateStart = System.nanoTime();
+        SaveHeader actual = files.readHeader(10);
+        double candidateMs = (System.nanoTime() - candidateStart) / 1e6;
+        check("post-fold native header displays the exact streamed month, population, cash and source format", actual != null
+                && baseline != null && actual.getMonth() == 6025 && actual.getMonth() == baseline.getMonth()
+                && actual.getPopulation() == 363 && actual.getPopulation() == baseline.getPopulation()
+                && Double.compare(actual.getCash(), baseline.getCash()) == 0 && actual.getSaveFormat() == 68);
+        System.out.printf(java.util.Locale.ROOT, "SAVE1 post-fold header paired baseline %.1f ms, native %.1f ms, ratio %.3f%n",
+                baselineMs, candidateMs, candidateMs / baselineMs);
+        String label = "SAVE1 post-fold native header costs at most twice the paired streaming header";
+        boolean timely = Timing.within(candidateMs, 2 * baselineMs);
+        System.out.println(label + " " + Timing.verdict(timely, label));
+        if (!timely) fails++;
+    }
+
+    private static void inflateFixture(Path archive, Path target) throws IOException {
+        try (var in = new GZIPInputStream(Files.newInputStream(archive))) { Files.copy(in, target); }
+    }
+
+    private static String fileHash(Path path) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (var in = Files.newInputStream(path); var out = new DigestOutputStream(OutputStream.nullOutputStream(), digest)) {
+            in.transferTo(out);
+        }
+        return HexFormat.of().formatHex(digest.digest());
+    }
+
+    private static boolean fixtureArchiveMatches(Path path, JsonObject expected) throws Exception {
+        return Files.size(path) == expected.get("gzipBytes").getAsLong()
+                && fileHash(path).equals(expected.get("gzipSHA256").getAsString());
+    }
+
+    private static String historyDigest(HistorySave history) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (var out = new java.io.OutputStreamWriter(new DigestOutputStream(OutputStream.nullOutputStream(), digest), StandardCharsets.UTF_8)) {
+            new com.google.gson.Gson().toJson(history, out);
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     /** The native city stays loadable when only its optional sidecar has a real OS read failure. */

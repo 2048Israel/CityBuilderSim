@@ -74,7 +74,7 @@ public class AllChecks {
     static final String BOX_ENV = "CBS_GATE_ON_BOX";
 
     /** The most heap a harness JVM may take, its -Xmx (SP1): measured 2026-10-27 under a 4 GB ceiling, no harness committed more than 1.5 GB (SaveSlotCheck) or kept more than 0.6 GB after a collection (MapCheck), so 2 GB changes no harness's run and stops one taking the 8 GB a JVM was allowed. */
-    static final int HEAP_MB = 2048;
+    static final int HEAP_MB = Math.max(64, Math.min(2048, Integer.getInteger("cbs.check.heap", 2048)));
 
     /** The heap a harness JVM starts with, its -Xms (SP1): the JVM's default is a 64th of the RAM, 508 MB committed at once whether used or not (measured 2026-10-27: BooksCheck 616 MB of commit by default, 167 MB with 64). */
     static final int HEAP_START_MB = 64;

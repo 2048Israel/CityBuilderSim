@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 40,547 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 40,561 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -225,7 +225,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PanelPagesCheck, PopulationCheck, PromisesFlowCheck, SaveFileCheck, SchoolAttendanceCheck, SicknessCheck |
 | [HeavyIndustry](map/HeavyIndustry.md) | AgricultureCheck, BuildCardCheck, BuildingDataCheck, CementConcreteCheck, CopperRefiningCheck, DenominationCheck, ElectrolyserCheck, EssentialWorksCheck, FreightViewCheck, GdpCheck, HaulageCheck, HydrogenSteelCheck, IndustryViewCheck, LabourCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PriceLevelCheck, RailCheck, ReadPathCheck, SaveFileCheck, SectorFlowCheck, TradeCostCheck, VanCheck, WoodProductsCheck |
 | [HistoryGrapher](map/HistoryGrapher.md) | **none** |
-| [HistorySave](map/HistorySave.md) | AlertsCheck, BooksPanelCheck, BuybackCheck, ChartCheck, ChildcareCheck, ClockCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, FinancesPanelCheck, GovernmentPlayerCheck, GovernmentViewCheck, HeldQuotesCheck, HistoryCheck, HouseholdMemoryCheck, InboxCheck, InterestAbroadCheck, KeptCheck, LicenceFeesCheck, PartnersCheck, PowerViewCheck, PriceLevelCheck, PublicLicenceCheck, RankingsCheck, ReadPathCheck, ReplayCheck, ResearchViewCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
+| [HistorySave](map/HistorySave.md) | AlertsCheck, BooksPanelCheck, BuybackCheck, ChartCheck, ChildcareCheck, ClockCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, FinancesPanelCheck, GovernmentPlayerCheck, GovernmentViewCheck, HeldQuotesCheck, HistoryCheck, HouseholdMemoryCheck, InboxCheck, InterestAbroadCheck, KeptCheck, LicenceFeesCheck, PartnersCheck, PowerViewCheck, PriceLevelCheck, PublicLicenceCheck, RankingsCheck, ReadPathCheck, ReplayCheck, ResearchViewCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [HistoryScreen](map/HistoryScreen.md) | **none** |
 | [HoldingsRules](map/HoldingsRules.md) | AshbourneMendsCheck, CentralBankCostCheck, CentralBankPaceCheck, IssueCapCheck, MoneyPagesCheck |
 | [HoldingsRulesPane](map/HoldingsRulesPane.md) | **none** |
@@ -475,12 +475,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
 | [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, PromisesFlowCheck, ReadPathCheck, ReplayCheck, SankeyCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
-| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [TilePainter](map/TilePainter.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, TruckRouteCheck |
 | [TileRaster](map/TileRaster.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, PortCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck |
 | [TimeChart](map/TimeChart.md) | **none** |
 | [TimeSkipReport](map/TimeSkipReport.md) | AskProceedsCheck, AuctionCheck, HealthCheck, ReloadCheck, SkipReportCheck |
-| [Timing](map/Timing.md) | BridgeCheck, BridgeMapCheck, EarthCheck, EarthTerrainCheck, GlobeCheck, GridCheck, IslandLinkCheck, IslandNetCheck, KeptTimingCheck, LandNationsCheck, MapCheck, PartnerCallsCheck, PlanCheck, PortCheck, QuayCraneCheck, ReplayCheck, SaveSlotCheck, ScaleCheck, TimingCheck, WorldCheck, WorldMarketCheck |
+| [Timing](map/Timing.md) | BridgeCheck, BridgeMapCheck, EarthCheck, EarthTerrainCheck, GlobeCheck, GridCheck, IslandLinkCheck, IslandNetCheck, KeptTimingCheck, LandNationsCheck, MapCheck, PartnerCallsCheck, PlanCheck, PortCheck, QuayCraneCheck, ReplayCheck, SaveCompatibilityCheck, SaveSlotCheck, ScaleCheck, TimingCheck, WorldCheck, WorldMarketCheck |
 | [ToastRoom](map/ToastRoom.md) | ToastCheck |
 | [Tour](map/Tour.md) | **none** |
 | [TrackCurves](map/TrackCurves.md) | GatewayCheck, JunctionCheck, MapCheck, PlanCheck, RailDrawCheck |
@@ -43378,58 +43378,72 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 45 labelled assertions
+## SaveCompatibilityCheck.java - 59 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
 > --capture writes a release's unedited scratch bytes for the publisher.
 
-- **L56 SAVE1 conversion chain and native release fixtures**
-  - L59 every loadable format has its complete converter chain
-  - L64 compatibility checks completed
-  - L72 native source city writes through the real writer
-  - L98 a gap disables the menu and is found before any converter executes
-  - L100 a format bump without its converter is red
-  - L104 steps run oldest first on raw keys, including the history
-  - L111 the converted legacyCash header displays its real cash and original format
-  - L125 an object-to-number header conversion enables Load with exact figures
-  - L129 menu conversion preserves source bytes and creates no original
-  - L138 a throwing converter leaves the active managers, date, cash and history alone
-  - L146 malformed transformed history is refused before rebuilding the active city
-  - L172 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
-  - L177 an unrestorable save reports one clear failure without announcing a successful load
-  - L182 failed conversions preserve all source files and create no original
-  - L189 an original that cannot be preserved prevents the load and every overwrite
-  - L197 the menu admits a complete conversion chain
-  - L206 actual native load recovers a raw key today's DataSave would discard
-  - L208 conversion log names source, target and steps
-  - L211 initialized direct load uses the same prepared converter exactly once
-  - L223 queued converted overwrite
-  - L226 permanent save, history and map originals survive queued and direct repeated writes
-  - L231 the temporary test registry is restored
-  - L249 native released-format fixtures are present
-  - L255 fixture directory matches its native format
-  - L260 native
-  - L263 native
-  - L271 native map bytes match their manifest
-  - L275 prelaunch format below the current floor is refused intact
-  - L281 native
-  - L293 newest
-  - L315 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
-  - L323 initialized direct native load
-  - L330 unit reset fixture starts in native unit one and really reforms the city's money
-  - L337 real reform moves the capital-flow floor below the native half-floor probe
-  - L341 direct native unit-one load restores the capital-flow floor in the existing managers
-  - L378 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
-  - L404 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
-  - L410 active catalogue refusal preserves every source byte and creates neither originals nor a success log
-  - L416 active catalogue refusal reports one clear preparation failure
-  - L470 direct native load with
-  - L482 public loadHistory with
-  - L509 native optional map is still a regular file but the OS refuses its bytes
-  - L513 current native young save loads exact figures while its optional map remains unreadable
-  - L523 conversion refuses an unreadable native map original before changing the active city
-  - L531 unreadable optional map loads and refused conversion keep every native source byte and create no originals
+- **L57 SAVE1 conversion chain and native release fixtures**
+  - L60 every loadable format has its complete converter chain
+  - L66 compatibility checks completed
+  - L74 native source city writes through the real writer
+  - L100 a gap disables the menu and is found before any converter executes
+  - L102 a format bump without its converter is red
+  - L106 steps run oldest first on raw keys, including the history
+  - L113 the converted legacyCash header displays its real cash and original format
+  - L127 an object-to-number header conversion enables Load with exact figures
+  - L131 menu conversion preserves source bytes and creates no original
+  - L140 a throwing converter leaves the active managers, date, cash and history alone
+  - L148 malformed transformed history is refused before rebuilding the active city
+  - L174 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
+  - L179 an unrestorable save reports one clear failure without announcing a successful load
+  - L184 failed conversions preserve all source files and create no original
+  - L191 an original that cannot be preserved prevents the load and every overwrite
+  - L199 the menu admits a complete conversion chain
+  - L208 actual native load recovers a raw key today's DataSave would discard
+  - L210 conversion log names source, target and steps
+  - L213 initialized direct load uses the same prepared converter exactly once
+  - L225 queued converted overwrite
+  - L228 permanent save, history and map originals survive queued and direct repeated writes
+  - L233 the temporary test registry is restored
+  - L251 native released-format fixtures are present
+  - L257 fixture directory matches its native format
+  - L262 native
+  - L265 native
+  - L273 native map bytes match their manifest
+  - L277 prelaunch format below the current floor is refused intact
+  - L283 native
+  - L300 newest
+  - L322 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
+  - L330 initialized direct native load
+  - L337 unit reset fixture starts in native unit one and really reforms the city's money
+  - L344 real reform moves the capital-flow floor below the native half-floor probe
+  - L348 direct native unit-one load restores the capital-flow floor in the existing managers
+  - L385 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
+  - L411 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
+  - L417 active catalogue refusal preserves every source byte and creates neither originals nor a success log
+  - L423 active catalogue refusal reports one clear preparation failure
+  - L477 direct native load with
+  - L489 public loadHistory with
+  - L584 native no-temp fixture really refuses creation of a new TempDirs directory
+  - L588 healthy native load needs no writable validation temp, new files or conversion originals
+  - L605 damaged-history recovery opens the native city with empty graphs
+  - L614 two saves after damaged-history recovery retain the exact unreadable original permanently
+  - L628 post-fold native save and history archives match their frozen provenance
+  - L633 post-fold native source bytes match the uncompressed hashes and sizes
+  - L641 post-fold historical format outside the readable floor is refused with every source byte intact
+  - L654 post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years
+  - L655 post-fold load preserves the frozen native source bytes
+  - L659 post-fold native continuation reaches month 6026 with its money audit
+  - L666 post-fold continuation saves its model and history twice through the real writer
+  - L668 post-fold save and reload preserve every graph, debt survey and exact city figure
+  - L673 post-fold continuation never changes the frozen source archives
+  - L692 post-fold native header displays the exact streamed month, population, cash and source format
+  - L738 native optional map is still a regular file but the OS refuses its bytes
+  - L742 current native young save loads exact figures while its optional map remains unreadable
+  - L752 conversion refuses an unreadable native map original before changing the active city
+  - L760 unreadable optional map loads and refused conversion keep every native source byte and create no originals
 
 ## SaveFileCheck.java - 1076 labelled assertions
 

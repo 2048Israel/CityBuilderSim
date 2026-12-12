@@ -31,6 +31,14 @@ public final class SaveConversions {
 
     private record Registry(int floor, int current, Map<Integer, Step> steps) { }
     private static volatile Registry testing;
+    private static volatile Runnable testingHistoryRead;
+
+    /** Cause the same direct/wrapped resource failures as a history parser without exhausting the check JVM. */
+    static AutoCloseable testingHistoryRead(Runnable read) {
+        Runnable previous = testingHistoryRead;
+        testingHistoryRead = read;
+        return () -> testingHistoryRead = previous;
+    }
 
     private static Registry registry() {
         Registry override = testing;
@@ -125,6 +133,7 @@ public final class SaveConversions {
         JsonObject history = null;
         Exception historyProblem = null;
         try {
+            if (historyPresent && testingHistoryRead != null) testingHistoryRead.run();
             if (historyPresent) historySource = Files.readAllBytes(historyPath);
             if (historySource != null) history = object(historySource, "history");
         } catch (IOException | RuntimeException e) {
