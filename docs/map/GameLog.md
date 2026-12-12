@@ -1,4 +1,4 @@
-# GameLog.java - 348 lines · 20 methods · 6 constants · model
+# GameLog.java - 519 lines · 27 methods · 10 constants · model
 
 `ham/citybuildersim/GameLog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -38,6 +38,14 @@
 > - the crash handler's, or any other failure() - is still written, each one
 > once by its first lines, until FAILURE_BYTES more have gone in.
 > 
+> THE CONSOLE NEVER STOPS THE GAME (FRZ2)
+> 
+> 0.9.317 froze twice run from NetBeans, its JavaFX thread waiting in
+> println on an Output window that had stopped reading. The file is still
+> written on the caller's thread, so a crash keeps its tail; the console is
+> printed on a thread of its own (Console), which drops what it cannot hold
+> and says so, and never makes the game wait.
+> 
 > NEVER THROWS
 > 
 > If the log cannot be opened - read-only folder, disk full, no permission -
@@ -53,57 +61,77 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 62 | `GameLog.LOG_FILE` | `"log.txt"` |  |
-| 63 | `GameLog.PREVIOUS_LOG_FILE` | `"log-previous.txt"` |  |
-| 76 | `GameLog.MAX_BYTES` | `2_000_000` | The cap on ordinary output: once either stream has written more than this to the file, the file says so and from then takes failures alone, FAILURE_BYTES more of them (0.7.50; until then, nothing more). |
-| 82 | `GameLog.FAILURE_BYTES` | `200_000` | How much more the file takes past the cap, in failures alone (0.7.50): a tenth of the cap. |
-| 89 | `GameLog.FIRST_LINES` | `4` | How many of a failure's lines make it the same failure as one already written past the cap: what it says (without the time), the exception and its message, and the first two frames. |
-| 91 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
+| 73 | `GameLog.LOG_FILE` | `"log.txt"` |  |
+| 74 | `GameLog.PREVIOUS_LOG_FILE` | `"log-previous.txt"` |  |
+| 87 | `GameLog.MAX_BYTES` | `2_000_000` | The cap on ordinary output: once either stream has written more than this to the file, the file says so and from then takes failures alone, FAILURE_BYTES more of them (0.7.50; until then, nothing more). |
+| 93 | `GameLog.FAILURE_BYTES` | `200_000` | How much more the file takes past the cap, in failures alone (0.7.50): a tenth of the cap. |
+| 100 | `GameLog.FIRST_LINES` | `4` | How many of a failure's lines make it the same failure as one already written past the cap: what it says (without the time), the exception and its message, and the first two frames. |
+| 107 | `GameLog.CONSOLE_ROOM` | `MAX_BYTES / 2` | What a console half holds, in bytes, while nothing reads it (FRZ2): past this a write for the console is dropped rather than waited for, and the file, which has every line, says so once; half the log's cap. |
+| 114 | `GameLog.CONSOLE_EXIT_WAIT_MS` | `1_000` | How long the game's exit waits for each console to print what it still holds (FRZ2): a console that reads takes far less, and one that does not is given this and no more. |
+| 116 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
+| 358 | `GameLog.TeeStream.DROPPING` | `"...the console is not reading: the line above, and others from here" + " whi...` | Said once in the file, at the first line its console could not take (FRZ2), straight below that line. |
+| 424 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many writes for it were dropped here...` | Said once on the console, where its first gap is, before the count. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 94 | `private static PrintStream originalOut` |  |
-| 95 | `private static PrintStream originalErr` |  |
-| 96 | `private static Path logPath` |  |
-| 97 | `private static boolean started` |  |
-| 100 | `private static volatile Sink sink` | The file both streams write to, and what it takes past the cap; null until start(). |
-| 230 | `private OutputStream file` |  |
-| 231 | `private final long failureRoom` |  |
-| 232 | `private boolean capped` |  |
-| 233 | `private long failureBytes` |  |
-| 234 | `private final Set<String> seen` |  |
-| 316 | `private final OutputStream console` |  |
-| 317 | `private final Sink file` |  |
-| 318 | `private final long cap` |  |
-| 319 | `private long written` |  |
+| 119 | `private static PrintStream originalOut` |  |
+| 120 | `private static PrintStream originalErr` |  |
+| 121 | `private static Path logPath` |  |
+| 122 | `private static boolean started` |  |
+| 125 | `private static volatile Sink sink` | The file both streams write to, and what it takes past the cap; null until start(). |
+| 266 | `private OutputStream file` |  |
+| 267 | `private final long failureRoom` |  |
+| 268 | `private boolean capped` |  |
+| 269 | `private long failureBytes` |  |
+| 270 | `private final Set<String> seen` |  |
+| 361 | `private final Console console` |  |
+| 362 | `private final Sink file` |  |
+| 363 | `private final long cap` |  |
+| 364 | `private long written` |  |
+| 365 | `private boolean droppingSaid` |  |
+| 427 | `private final OutputStream out` |  |
+| 428 | `private final long room` |  |
+| 429 | `private final LinkedBlockingQueue<byte[]> queue` |  |
+| 430 | `private final Thread thread` |  |
+| 433 | `private long held` | Bytes queued and not yet printed; guarded by this. |
+| 435 | `private long lost` | Writes dropped in the first gap, until it is said; guarded by this. |
+| 437 | `private boolean lossSaid` | Whether the first gap has been said; guarded by this. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 289 | **type** `public final class GameLog` | Everything the game prints, written somewhere a player can find it. |
-| 102 | 1 | `private GameLog()` |  |
-| 105 | 3 | `public static Path file()` | Where the log is, or null if logging never started. |
-| 109 | 3 | `public static boolean isRunning()` |  |
-| 116 | 43 | `public static synchronized void start(GameFiles files)` | Begins logging into the save folder. |
-| 161 | 3 | `public static void note(String message)` | A line that is worth finding later, stamped with the time. |
-| 169 | 6 | `public static void failure(String context, Throwable cause)` | A failure, with its stack trace, in one place in the file - and past the cap (0.7.50), still in the file, once for its first lines. |
-| 177 | 20 | `static String entry(String time, String context, Throwable cause)` | The lines failure() writes, as one string: the same lines, in the same order, it always printed one by one. |
-| 203 | 9 | `static String firstLines(String context, Throwable cause)` | What makes two failures the same one past the cap: FIRST_LINES of it - what it says without the time, the exception and its message, and the first frames. |
-| 213 | 9 | `private static void rotate(Path current, Path previous)` |  |
-| 228 | 79 | **type** `static final class Sink` | The log file, shared by the two streams (0.7.50): everything until the cap, then failures alone - each once by its first lines, until `failureRoom` more bytes have gone in, when it says so and closes. |
-| 236 | 4 | `Sink(OutputStream file, long failureRoom)` _(in GameLog.Sink)_ |  |
-| 242 | 11 | `synchronized boolean write(byte[] b, int off, int len)` _(in GameLog.Sink)_ | Ordinary output: written until the cap, and false once nothing ordinary is. |
-| 255 | 15 | `synchronized void reachCap(long cap)` _(in GameLog.Sink)_ | The cap reached: said once in the file, which takes failures alone from here. |
-| 271 | 3 | `synchronized boolean capped()` _(in GameLog.Sink)_ |  |
-| 279 | 21 | `synchronized boolean failure(String firstLines, String entry)` _(in GameLog.Sink)_ | A failure past the cap: written whole unless one with the same first lines already was, while there is room. |
-| 301 | 5 | `synchronized void flush()` _(in GameLog.Sink)_ |  |
-| 314 | 34 | **type** `static final class TeeStream extends OutputStream` | Writes to two places at once. |
-| 321 | 5 | `TeeStream(OutputStream console, Sink file, long cap)` _(in GameLog.TeeStream)_ |  |
-| 327 | 4 | `public void write(int b) throws IOException` _(in GameLog.TeeStream)_ |  |
-| 332 | 4 | `public void write(byte[] b, int off, int len) throws IOException` _(in GameLog.TeeStream)_ |  |
-| 337 | 5 | `private void writeToFile(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ |  |
-| 343 | 4 | `public void flush() throws IOException` _(in GameLog.TeeStream)_ |  |
+| 71 | 449 | **type** `public final class GameLog` | Everything the game prints, written somewhere a player can find it. |
+| 127 | 1 | `private GameLog()` |  |
+| 130 | 3 | `public static Path file()` | Where the log is, or null if logging never started. |
+| 134 | 3 | `public static boolean isRunning()` |  |
+| 141 | 54 | `public static synchronized void start(GameFiles files)` | Begins logging into the save folder. |
+| 197 | 3 | `public static void note(String message)` | A line that is worth finding later, stamped with the time. |
+| 205 | 6 | `public static void failure(String context, Throwable cause)` | A failure, with its stack trace, in one place in the file - and past the cap (0.7.50), still in the file, once for its first lines. |
+| 213 | 20 | `static String entry(String time, String context, Throwable cause)` | The lines failure() writes, as one string: the same lines, in the same order, it always printed one by one. |
+| 239 | 9 | `static String firstLines(String context, Throwable cause)` | What makes two failures the same one past the cap: FIRST_LINES of it - what it says without the time, the exception and its message, and the first frames. |
+| 249 | 9 | `private static void rotate(Path current, Path previous)` |  |
+| 264 | 79 | **type** `static final class Sink` | The log file, shared by the two streams (0.7.50): everything until the cap, then failures alone - each once by its first lines, until `failureRoom` more bytes have gone in, when it says so and closes. |
+| 272 | 4 | `Sink(OutputStream file, long failureRoom)` _(in GameLog.Sink)_ |  |
+| 278 | 11 | `synchronized boolean write(byte[] b, int off, int len)` _(in GameLog.Sink)_ | Ordinary output: written until the cap, and false once nothing ordinary is. |
+| 291 | 15 | `synchronized void reachCap(long cap)` _(in GameLog.Sink)_ | The cap reached: said once in the file, which takes failures alone from here. |
+| 307 | 3 | `synchronized boolean capped()` _(in GameLog.Sink)_ |  |
+| 315 | 21 | `synchronized boolean failure(String firstLines, String entry)` _(in GameLog.Sink)_ | A failure past the cap: written whole unless one with the same first lines already was, while there is room. |
+| 337 | 5 | `synchronized void flush()` _(in GameLog.Sink)_ |  |
+| 352 | 45 | **type** `static final class TeeStream extends OutputStream` | Writes to two places at once: the file on the caller's thread, so a crash keeps its tail, and the console through its own thread (FRZ2). |
+| 367 | 5 | `TeeStream(Console console, Sink file, long cap)` _(in GameLog.TeeStream)_ |  |
+| 373 | 3 | `public void write(int b)` _(in GameLog.TeeStream)_ |  |
+| 377 | 8 | `public void write(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ |  |
+| 386 | 5 | `private void writeToFile(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ |  |
+| 393 | 3 | `public void flush()` _(in GameLog.TeeStream)_ | The file's half only: the console's thread flushes its own whenever it has printed all it holds. |
+| 421 | 98 | **type** `static final class Console implements Runnable` | The console half of a TeeStream (FRZ2): the lines for the console, printed on a daemon thread of their own, so a console that stops reading can never stop the game. |
+| 439 | 6 | `private Console(OutputStream out, String name, long room)` _(in GameLog.Console)_ |  |
+| 447 | 5 | `static Console start(OutputStream out, String name, long room)` _(in GameLog.Console)_ | A console half printing to `out` on a daemon thread called `name`, holding at most `room` bytes while nothing reads. |
+| 457 | 16 | `synchronized boolean offer(byte[] b, int off, int len)` _(in GameLog.Console)_ | Queues a write for the console and returns at once: false if it was dropped, the console holding its room already. |
+| 475 | 3 | `synchronized long held()` _(in GameLog.Console)_ | Bytes queued for the console and not yet printed. |
+| 480 | 3 | `Thread thread()` _(in GameLog.Console)_ | The thread printing to the console. |
+| 488 | 9 | `synchronized boolean awaitIdle(long ms) throws InterruptedException` _(in GameLog.Console)_ | Waits until the console has printed and flushed all it holds, or `ms` have passed: true if it has. |
+| 498 | 20 | `public void run()` _(in GameLog.Console)_ |  |
 

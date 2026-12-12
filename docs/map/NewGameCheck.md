@@ -1,4 +1,4 @@
-# NewGameCheck.java - 1,867 lines · 33 methods · 10 constants · harnesses
+# NewGameCheck.java - 1,868 lines · 33 methods · 10 constants · harnesses
 
 `ham/citybuildersim/NewGameCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -113,7 +113,7 @@
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
 | 1699 | `NewGameCheck.POISON` | `77` |  |
 | 1727 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
-| 1768 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
+| 1769 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ## Fields (state)
 
@@ -125,7 +125,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1792 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
+| 76 | 1793 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 | 93 | 189 | `static Map<String, Double> snapshot(Game g)` | Everything a previous city could possibly leave behind. |
@@ -195,15 +195,15 @@
 | 1663 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
 | 1702 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
 
-### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1715-1867)
+### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1715-1868)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1728 | 1 | `static void windows(String kind, String...names)` |  |
-| 1729 | 37 | `static { ... }` |  |
-| 1769 | 1 | `static void shown(String kind, String...names)` |  |
-| 1770 | 18 | `static { ... }` |  |
-| 1789 | 62 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
-| 1853 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
-| 1860 | 7 | `static void cleanUp(Path root)` |  |
+| 1729 | 38 | `static { ... }` |  |
+| 1770 | 1 | `static void shown(String kind, String...names)` |  |
+| 1771 | 18 | `static { ... }` |  |
+| 1790 | 62 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
+| 1854 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
+| 1861 | 7 | `static void cleanUp(Path root)` |  |
 

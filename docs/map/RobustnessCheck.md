@@ -1,4 +1,4 @@
-# RobustnessCheck.java - 432 lines · 5 methods · 0 constants · harnesses
+# RobustnessCheck.java - 523 lines · 6 methods · 0 constants · harnesses
 
 `ham/citybuildersim/RobustnessCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > No message, no error, no load: the exception reached the FX thread's default
 > handler and a stderr that does not exist in a packaged build.
 
-**Uses:** [Game](Game.md) (24), [GameLog](GameLog.md) (19), [GameFiles](GameFiles.md) (5), [GameVersion](GameVersion.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [TempDirs](TempDirs.md) (2), [Construction](Construction.md) (1)
+**Uses:** [GameLog](GameLog.md) (33), [Game](Game.md) (24), [GameFiles](GameFiles.md) (5), [GameVersion](GameVersion.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [TempDirs](TempDirs.md) (2), [Construction](Construction.md) (1)
 
 ## Sections
 
@@ -47,10 +47,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 26 | 407 | **type** `public class RobustnessCheck` | What the game does when something is already broken. |
+| 26 | 498 | **type** `public class RobustnessCheck` | What the game does when something is already broken. |
 | 30 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 35 | 10 | `static void assertEquals(String label, Object actual, Object expected)` |  |
 | 46 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
-| 53 | 371 | `public static void main(String[] args) throws Exception` |  |
-| 425 | 7 | `static void cleanUp(Path root)` |  |
+| 53 | 450 | `public static void main(String[] args) throws Exception` |  |
+| 505 | 10 | `static void waitFor(java.util.concurrent.CountDownLatch latch)` | Waits on the latch however often it is interrupted: a fake console's write, returning only when the check lets it (FRZ2). |
+| 516 | 7 | `static void cleanUp(Path root)` |  |
 

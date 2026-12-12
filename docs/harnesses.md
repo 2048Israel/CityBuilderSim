@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**321 harness files, 40,178 labelled assertions.** AllChecks runs 321 of them.
+**321 harness files, 40,196 labelled assertions.** AllChecks runs 321 of them.
 
 ## Which harnesses read which class
 
@@ -34175,14 +34175,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1790 19. what the window keeps of a city (NGR1)**
-  - L1816 the fixture: the window, its tabs and their parts are found (
-  - L1842 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1843 ...and every one so named is there to be
-  - L1844 nothing is dialled up, staged or read of the new city
-  - L1845 the caps are the defaults
-  - L1846 the business open is the new city's, of the same trade
-  - L1848 the clock is paused, on the city's first day
+- **L1791 19. what the window keeps of a city (NGR1)**
+  - L1817 the fixture: the window, its tabs and their parts are found (
+  - L1843 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1844 ...and every one so named is there to be
+  - L1845 nothing is dialled up, staged or read of the new city
+  - L1846 the caps are the defaults
+  - L1847 the business open is the new city's, of the same trade
+  - L1849 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
@@ -42656,7 +42656,7 @@ _(no printed sections or labelled assertions found)_
   - L1194 in the network once one stands: the street capacity is what it was, the pool is up by the highway, and the
   - L1207 the streets' ranking never names the Elevated Highway
 
-## RobustnessCheck.java - 66 labelled assertions
+## RobustnessCheck.java - 77 labelled assertions
 
 > What the game does when something is already broken.
 > 
@@ -42738,15 +42738,27 @@ _(no printed sections or labelled assertions found)_
 - **L343 6. the log**
   - L355 the log lives beside the saves
   - L358 the previous run's log has its own name
-  - L386 fixture: 150 bytes behind a 100-byte cap reach it
-  - L387 past the cap, ordinary output is not written
-  - L388 ...and the file says where it stopped, once
-  - L398 a failure thrown on each of 10,000 frames goes in once
-  - L399 ...whole, as failure() prints it
-  - L402 a different failure past the cap goes in as well
-  - L410 fixture: distinct failures fill the room:
-  - L411 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
-  - L416 ...after which the file takes nothing more
+  - L387 fixture: 150 bytes behind a 100-byte cap reach it
+  - L388 past the cap, ordinary output is not written
+  - L389 ...and the file says where it stopped, once
+  - L399 a failure thrown on each of 10,000 frames goes in once
+  - L400 ...whole, as failure() prints it
+  - L403 a different failure past the cap goes in as well
+  - L411 fixture: distinct failures fill the room:
+  - L412 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
+  - L417 ...after which the file takes nothing more
+- **L428 the console never stops the game (FRZ2)**
+  - L451 fixture: the console's write is entered and never returns
+  - L453 the game's thread prints 5,000 lines past the console's room and goes on
+  - L454 ...the stuck write is on the console's own thread, not the game's
+  - L456 ...a daemon, so it never holds the game open at its exit
+  - L457 ...and holds no more than its room meanwhile
+  - L459 the file has every line, written on the game's thread
+  - L461 ...and says once that the console lost lines
+  - L490 fixture: the console reads again and prints all it holds
+  - L491 a console that reads again is sent what it held, in order, from the first line
+  - L492 ...then, once, where the gap is, how many writes it lost there
+  - L494 ...then the lines after the gap, and nothing else
 
 ## RunWorksCheck.java - 120 labelled assertions
 
@@ -45415,7 +45427,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L984 ...and no building stands on it: buildings and the runs off the steep never exceed the flat and foothill, the works' and the runs' parts on the steep alone, ...
   - L987 ...the points billed for preparation are what the foothill prepared comes to (an instant build prepares without charge, so never more)
 
-## SoundCheck.java - 100 labelled assertions
+## SoundCheck.java - 107 labelled assertions
 
 > SND1's harness: the game's first sound - the effects tools.SoundEffects makes, the list that credits them, the volumes Settings keeps,
 > and ui.Sound, which plays them through a speaker that here only writes down what it is asked (SoundBench's ear).
@@ -45469,80 +45481,87 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L302 ...and failing while it plays, the music stops with a line:
   - L306 ...and nothing more is asked of the speaker
   - L312 a track that fails while it plays gives way to another (
-  - L315 the music starts once, however often it is asked
-  - L318 a build without music asks the speaker for nothing, and says nothing
-- **L324 5. the shuffle: every track once a round, never one twice running**
-  - L342 over
-  - L343 ...and no track ever plays twice running, a round's end to the next's start included
-  - L344 ...and the order is shuffled:
-  - L352 two tracks alternate, ten plays running
-- **L358 6. the gaps: a burst is one sound**
-  - L370 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
-  - L376 different effects at the same moment each play: a gap is its own effect's
-  - L382 muted, no effect asks the speaker for anything
-  - L387 ...nor at an effects volume of 0
-  - L391 an effect plays at the effects' gain
-- **L397 7. never on the caller's thread**
-  - L403 the sound thread has done it
-  - L405 the speaker is asked on the sound thread, not the caller's (
-  - L410 the volumes moved, the playing track's gain is set there too
-  - L417 fixture: the speaker is busy, an effect held on the sound thread
-  - L426 ...and once it is free
-  - L428 ...the one held and the
-  - L434 closed, the speaker is let go on the sound thread
-- **L440 8. the month: a red alert stings, a milestone chimes**
-  - L444 a city's first month only listens: its red and its milestone are not news
-  - L447 a red that was red last month is quiet
-  - L449 an alert new to red stings
-  - L452 a month heard is heard once, however often the window redraws in it
-  - L455 red again
-  - L458 red again after
-  - L461 a new milestone chimes, over a sting in the same month
-  - L464 ...and once: the same milestone next month is quiet
-  - L468 another city's first month only listens, whatever the last one heard
-  - L474 muted, the news is heard and nothing is played
-- **L480 9. silent by default**
-  - L481 a window made in this JVM, a harness's, is silent
-  - L483 a player's game, nothing set, may sound
-  - L484 ...nothing that is not a player's game may
-  - L487 ...a player's game on Monocle's headless glass (the gate box) is silent
-  - L490 ...and with -Dcbs.sound=off, as a smoke run may start it
-  - L493 -Dcbs.sound=
-  - L496 ...and its window plays the click unpressed and says so in the log:
-  - L501 ...or, the natives failing, says why:
-  - L509 only CityBuilderSim.main, a player's launch, marks a game as a player's
-  - L512 ...inside its main()
-- **L517 9. (at the end) no sound thread ran**
-  - L519 after every bench and window here, no thread called
-- **L550 10. the window's hooks, heard**
-  - L551 the window a harness makes has a silent Sound of its own
-  - L553 ...set at its start to the volumes kept with the game (
-  - L561 a primary press on a button (
-  - L565 a secondary press, and a press where nothing can be pressed, are quiet
-  - L581 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
-  - L590 a run of
-  - L596 short of cash, the run opens the funding page and places nothing, so nothing is heard
-  - L599 the bond pressed for the run: the click, the bond sold, then the run placed
-  - L607 five plots bought short of cash open their funding in the land office
-  - L612 the bond pressed for the plots: the click, then the bond sold
-  - L623 the month on show is heard as the frame is laid (month
-  - L628 ...and heard once: the autosave's alert turned red within the month is no news until the next
-  - L634 a month landed by the window's own clock (
-  - L636 ...handed exactly the alerts the model has red, the autosave's among them
-  - L638 ...and the autosave's alert newly red, it stings
-  - L646 an urgent letter toasted stings once
-  - L650 ...and once only: drawn again, it is not toasted again
-  - L677 Borrow pressed on Finances: the bond is sold, and heard
-- **L685 11. Settings: the mute and the volumes**
-  - L694 Settings has the sound's block: its head, its switch on
-  - L695 ...the three volumes by name
-  - L696 ...each at the kept value
-  - L697 ...and, the build having no music, the Music volume says it comes later
-  - L700 the city's folder is the fixture's scratch, never a player's (
-  - L706 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
-  - L711 the switch turned off: the mute kept on disk, the gains 0
-  - L713 ...and the page drawn again says OFF
-  - L715 turned on again, kept so
+  - L316 ...and the failed one's end, told late, does not cut the other short (FRZ2)
+  - L318 ...while the other's own end moves the music on
+  - L320 the music starts once, however often it is asked
+  - L323 a build without music asks the speaker for nothing, and says nothing
+- **L329 5. the shuffle: every track once a round, never one twice running**
+  - L347 over
+  - L348 ...and no track ever plays twice running, a round's end to the next's start included
+  - L349 ...and the order is shuffled:
+  - L357 two tracks alternate, ten plays running
+- **L363 6. the gaps: a burst is one sound**
+  - L375 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
+  - L381 different effects at the same moment each play: a gap is its own effect's
+  - L387 muted, no effect asks the speaker for anything
+  - L392 ...nor at an effects volume of 0
+  - L396 an effect plays at the effects' gain
+- **L402 7. never on the caller's thread**
+  - L408 the sound thread has done it
+  - L410 the speaker is asked on the sound thread, not the caller's (
+  - L415 the volumes moved, the playing track's gain is set there too
+  - L422 fixture: the speaker is busy, an effect held on the sound thread
+  - L438 ...and once it is free
+  - L440 ...the one held and the
+  - L443 ...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close
+  - L450 closed, the speaker is let go on the sound thread, once however often the window closes
+  - L465 fixture: the queue was full, one press past it dropped
+  - L466 the music asked to start while the queue is full of effects starts once the speaker is free (FRZ2)
+  - L479 as the window opens, every effect is loaded on the sound thread, and none is played (FRZ2)
+  - L487 ...and one that cannot be loaded is said once, and stays silent at its press:
+- **L494 8. the month: a red alert stings, a milestone chimes**
+  - L498 a city's first month only listens: its red and its milestone are not news
+  - L501 a red that was red last month is quiet
+  - L503 an alert new to red stings
+  - L506 a month heard is heard once, however often the window redraws in it
+  - L509 red again
+  - L512 red again after
+  - L515 a new milestone chimes, over a sting in the same month
+  - L518 ...and once: the same milestone next month is quiet
+  - L522 another city's first month only listens, whatever the last one heard
+  - L528 muted, the news is heard and nothing is played
+- **L534 9. silent by default**
+  - L535 a window made in this JVM, a harness's, is silent
+  - L537 a player's game, nothing set, may sound
+  - L538 ...nothing that is not a player's game may
+  - L541 ...a player's game on Monocle's headless glass (the gate box) is silent
+  - L544 ...and with -Dcbs.sound=off, as a smoke run may start it
+  - L547 -Dcbs.sound=
+  - L550 ...and its window plays the click unpressed and says so in the log:
+  - L555 ...or, the natives failing, says why:
+  - L563 only CityBuilderSim.main, a player's launch, marks a game as a player's
+  - L566 ...inside its main()
+- **L571 9. (at the end) no sound thread ran**
+  - L573 after every bench and window here, no thread called
+- **L604 10. the window's hooks, heard**
+  - L605 the window a harness makes has a silent Sound of its own
+  - L607 ...set at its start to the volumes kept with the game (
+  - L615 a primary press on a button (
+  - L619 a secondary press, and a press where nothing can be pressed, are quiet
+  - L635 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
+  - L644 a run of
+  - L650 short of cash, the run opens the funding page and places nothing, so nothing is heard
+  - L653 the bond pressed for the run: the click, the bond sold, then the run placed
+  - L661 five plots bought short of cash open their funding in the land office
+  - L666 the bond pressed for the plots: the click, then the bond sold
+  - L677 the month on show is heard as the frame is laid (month
+  - L682 ...and heard once: the autosave's alert turned red within the month is no news until the next
+  - L688 a month landed by the window's own clock (
+  - L690 ...handed exactly the alerts the model has red, the autosave's among them
+  - L692 ...and the autosave's alert newly red, it stings
+  - L700 an urgent letter toasted stings once
+  - L704 ...and once only: drawn again, it is not toasted again
+  - L731 Borrow pressed on Finances: the bond is sold, and heard
+- **L739 11. Settings: the mute and the volumes**
+  - L748 Settings has the sound's block: its head, its switch on
+  - L749 ...the three volumes by name
+  - L750 ...each at the kept value
+  - L751 ...and, the build having no music, the Music volume says it comes later
+  - L754 the city's folder is the fixture's scratch, never a player's (
+  - L760 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
+  - L765 the switch turned off: the mute kept on disk, the gains 0
+  - L767 ...and the page drawn again says OFF
+  - L769 turned on again, kept so
 
 ## StaffingDrawCheck.java - 148 labelled assertions
 
