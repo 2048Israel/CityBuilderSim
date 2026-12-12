@@ -9260,7 +9260,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getOperator().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9271,7 +9271,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getSector().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9282,7 +9282,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getOperator().equals(sector) || t.getSector().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9293,7 +9293,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.isPort() || t.berthCargo() != kind) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }

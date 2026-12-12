@@ -895,7 +895,7 @@ public class BuildingsStacks {
 
     //getters
     public long getTotalJobs(JobType type) {
-        return (long) template.getJobs(type) * quantity;
+        return template.standingJobs(type, quantity);
     }
 
     public long getQuantity() {

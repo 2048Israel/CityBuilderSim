@@ -212,7 +212,10 @@ public final class EquipmentFit {
 
     /** Gain before patent rent, also used to bill the pieces actually fitted (R2c). */
     static double grossGainOf(Game game, BuildingsTemplate t, Equipment piece) {
-        if (game.foundedUnfitted() && t.changeNeeds(piece.getId())) return RecipeChanges.gainOf(game, t, piece);
+        if (game.foundedUnfitted() && t.changeNeeds(piece.getId())) {
+            double gain = RecipeChanges.gainOf(game, t, piece);
+            return piece.getEnds() == Equipment.Form.STEAM ? gain + steamGainOf(game, t) : gain;
+        }
         if (game.foundedUnfitted() && piece.getEnds() == Equipment.Form.FARM_HORSES)
             return RecipeChanges.gainForSet(game, t, piece,
                     t.getEquipment().stream().map(Equipment::getId).collect(java.util.stream.Collectors.toSet()));
@@ -227,7 +230,7 @@ public final class EquipmentFit {
         }
         switch (piece.getEnds()) {
             case STEAM:
-                return steamGain(t, cityPrice(game, Good.THERMAL_COAL), game.getEconomyManager().getPowerPriceFor(t));
+                return steamGainOf(game, t);
             case CART_HORSES: {
                 Haulage haulage = game.getSectors().freight().haulage();
                 return cartGain(t.getTruckRoom(), haulage.horseEstimate(), haulage.truckRunningEstimate());
@@ -245,6 +248,10 @@ public final class EquipmentFit {
             default:
                 return Double.NaN;
         }
+    }
+
+    static double steamGainOf(Game game, BuildingsTemplate template) {
+        return steamGain(template, cityPrice(game, Good.THERMAL_COAL), game.getEconomyManager().getPowerPriceFor(template));
     }
 
     /**

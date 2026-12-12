@@ -99,12 +99,12 @@ public final class Recipes {
         return v;
     }
 
-    /** Prices the same rounded crew as the standing template or proposed unit. */
+    /** Prices the actual crew of a recipe, including a mixed fleet's whole posts. */
     static double lessPayroll(double value, Recipe r, Prices p) {
         int transfer = JobQualifications.transferred(r.getJobs(JobType.DIPLOMA), p.diplomaShare());
         for (JobType type : JobType.values()) {
             int slot = type.ordinal();
-            if (slot < p.wages().length) value -= JobQualifications.posts(type, r.getJobs(type), transfer) * p.wages()[slot];
+            if (slot < p.wages().length) value -= (r.averageJobs(type) + JobQualifications.posts(type, 0, transfer)) * p.wages()[slot];
         }
         return value;
     }

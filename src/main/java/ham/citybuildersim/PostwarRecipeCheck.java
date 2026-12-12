@@ -392,24 +392,21 @@ public final class PostwarRecipeCheck {
             fitted(works, cars);
             run(game);
             int posts = works.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
-            // Carbide tools set the Vehicle Works' qualifications. The two plants' crews follow the calendar.
-            double share = name.equals("Vehicle Works") ? 1 : JobQualifications.share(game.getMonth());
             check(name + " preserves PE13's old hand-assembly crew before all three entries",
-                    assemblyCrew(works, (int) Math.round(posts * 12.5 / 1.55), share), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * 12.5 / 1.55)), "posts " + works.getJobs(JobType.NO_DIPLOMA));
             knownExcept(game, Set.of("E8", "B7"));
             cars.setUnfitted("welding-robot", cars.getQuantity());
             run(game);
             check(name + " after mass assembly runs the independent robot and lean undos",
-                    assemblyCrew(works, (int) Math.round(posts * (3 + 26.5 / 19.1 - 1)), share), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * (3 + 26.5 / 19.1 - 1))), "posts " + works.getJobs(JobType.NO_DIPLOMA));
         }
     }
 
-    private static boolean assemblyCrew(BuildingsTemplate works, int noDiploma, double share) {
+    private static boolean assemblyCrew(BuildingsTemplate works, int noDiploma) {
         Recipe base = works.defaultRecipe();
-        int transfer = JobQualifications.transferred(base.getJobs(JobType.DIPLOMA), share);
         for (JobType type : JobType.values()) {
             int posts = type == JobType.NO_DIPLOMA ? noDiploma : base.getJobs(type);
-            if (works.getJobs(type) != JobQualifications.posts(type, posts, transfer)) return false;
+            if (works.getJobs(type) != posts) return false;
         }
         return true;
     }
@@ -426,8 +423,10 @@ public final class PostwarRecipeCheck {
     }
 
     static double actualValue(BuildingsTemplate template, Recipes.Prices prices) {
-        return Recipes.value(Recipe.topLevelOf(template), prices)
-                + template.crackerPetrol() * template.feedPerMonth()
+        Recipe current = Recipe.topLevelOf(template);
+        double value = Recipes.value(current, prices) - Recipes.lessPayroll(0, current, prices);
+        for (JobType type : JobType.values()) value -= template.averageJobs(type) * prices.wages()[type.ordinal()];
+        return value + template.crackerPetrol() * template.feedPerMonth()
                 * (prices.good().applyAsDouble(Good.PETROL) - prices.good().applyAsDouble(Good.FUEL_OIL));
     }
 
@@ -724,8 +723,8 @@ public final class PostwarRecipeCheck {
         run(shops);
         Recipes.Prices shopPrices = Recipes.pricesOf(shops);
         double before = actualValue(grocery, shopPrices) * storeStack.getQuantity();
-        int oldHands = grocery.getJobs(JobType.NO_DIPLOMA);
-        int oldDiploma = grocery.getJobs(JobType.DIPLOMA);
+        long oldHands = storeStack.getTotalJobs(JobType.NO_DIPLOMA);
+        long oldDiploma = storeStack.getTotalJobs(JobType.DIPLOMA);
         Equipment scanner = grocery.getEquipment("barcode-scanner");
         RecipeChange scannerChange = grocery.getRecipeChanges().stream()
                 .filter(c -> scanner.getId().equals(c.piece())).findFirst().orElseThrow();
@@ -737,36 +736,38 @@ public final class PostwarRecipeCheck {
         storeStack.setUnfitted("barcode-scanner", 0);
         run(shops);
         double actual = actualValue(grocery, shopPrices) * storeStack.getQuantity() - before;
-        int fittedHands = grocery.getJobs(JobType.NO_DIPLOMA);
-        int fittedDiploma = grocery.getJobs(JobType.DIPLOMA);
-        check("the half-fitted fleet rounds the sourced changes once, and the next fit raises diploma posts",
-                oldHands == Math.round(fittedHands + scannerChange.jobs().get(JobType.NO_DIPLOMA) / 2)
-                        && oldDiploma == Math.round(fittedDiploma + scannerChange.jobs().get(JobType.DIPLOMA) / 2)
-                        && fittedDiploma > oldDiploma
-                        && fittedHands + fittedDiploma < oldHands + oldDiploma,
+        long fittedHands = storeStack.getTotalJobs(JobType.NO_DIPLOMA);
+        long fittedDiploma = storeStack.getTotalJobs(JobType.DIPLOMA);
+        check("the half-fitted and fitted fleet both retain 25 ordinary and diploma posts per store",
+                oldHands + oldDiploma == 50 && fittedHands + fittedDiploma == 50
+                        && fittedHands == 2L * 15 && fittedDiploma == 2L * 10
+                        && fittedDiploma - oldDiploma == scannerChange.diplomaTransfer()
+                        && oldHands - fittedHands == scannerChange.diplomaTransfer(),
                 "old posts " + oldHands + "+" + oldDiploma + ", fitted posts " + fittedHands + "+" + fittedDiploma);
         check("the next scanner refit quotes the fleet's actual payroll increase and is refused",
                 actual < 0 && HistoricalLicenceCheck.near(verdict.gain(), actual) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
                 "actual " + actual + ", quoted " + verdict.gain() + ", " + verdict.kind());
 
-        double largestShift = scannerChange.jobs().values().stream().mapToDouble(Math::abs).max().orElseThrow();
-        // With one scanner missing, the larger fleet keeps even its largest per-store band shift below half a post.
-        int storeCount = (int) Math.ceil(2 * largestShift) + 1;
+        // A single missing scanner spreads the changes over a fleet large enough that the per-store display cannot show the shift.
+        int storeCount = 2 * scannerChange.diplomaTransfer() + 1;
         storeStack.addQuantity(storeCount - storeStack.getQuantity());
         fitted(grocery, storeStack);
         storeStack.setUnfitted("barcode-scanner", 1);
         run(shops);
         before = actualValue(grocery, shopPrices) * storeCount;
         verdict = EquipmentFit.verdict(shops, storeStack, scanner);
-        check("fixture: exactly one scanner is missing and even the largest band shift rounds away",
+        check("the last missing scanner changes exact fleet posts even when the per-store count rounds it away",
                 storeStack.getQuantity() == storeCount && storeStack.getUnfitted("barcode-scanner") == 1
-                        && largestShift > .5 && largestShift / storeCount < .5, "");
+                        && grocery.getJobs(JobType.NO_DIPLOMA) == 15 && grocery.getJobs(JobType.DIPLOMA) == 10
+                        && storeStack.getTotalJobs(JobType.NO_DIPLOMA) == 15L * storeCount + scannerChange.diplomaTransfer()
+                        && storeStack.getTotalJobs(JobType.DIPLOMA) == 10L * storeCount - scannerChange.diplomaTransfer(), "");
         storeStack.setUnfitted("barcode-scanner", 0);
         run(shops);
-        actual = actualValue(grocery, shopPrices) * storeCount - before;
-        check("the rounded fleet quote refuses a scanner that saves no payroll",
-                actual == 0 && verdict.gain() == 0 && verdict.kind() == EquipmentFit.Kind.NOT_YET,
-                "actual " + actual + ", quoted " + verdict.gain() + ", " + verdict.kind());
+        double lastGain = actualValue(grocery, shopPrices) * storeCount - before;
+        check("the last scanner's quote retains the same payroll loss and refuses the fit",
+                lastGain < 0 && HistoricalLicenceCheck.near(lastGain, actual)
+                        && HistoricalLicenceCheck.near(verdict.gain(), lastGain) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
+                "actual " + lastGain + ", quoted " + verdict.gain() + ", " + verdict.kind());
 
         Game fleet = HistoricalLicenceCheck.town("R2e-rounded-standing-robot", true);
         allExcept(fleet, "E8");
@@ -908,9 +909,9 @@ public final class PostwarRecipeCheck {
     /**
      * The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's
      * 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0.19) leaves the kiln 20 to 60 points a month
-     * - 842 of its 4,616 still owed after 120 months. 250 more (650 doors, about 2,500 people) is more than the 160 that make up main's people.
+     * - 842 of its 4,616 still owed after 120 months. With the changed staffing requirements, 325 more doors give the crew enough hands.
      */
-    static final int OLD_PLANT_MORE_HOUSES = 250;
+    static final int OLD_PLANT_MORE_HOUSES = 325;
 
     static void oldPlantRefits() throws Exception {
         out.println("--- 13. a Cement Plant standing before PE4 refits the long kiln on its works' order and earns PE4's royalty ---");

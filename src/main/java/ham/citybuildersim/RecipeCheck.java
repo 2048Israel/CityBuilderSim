@@ -94,7 +94,15 @@ public class RecipeCheck {
 
     static BuildingsStacks stack(Game g, String template) { return EquipmentCheck.stack(g, template); }
 
-    static BuildingsTemplate template(Game g, String name) { return g.getBuildingManager().getTemplateByName(name); }
+    static BuildingsTemplate template(Game g, String name) {
+        BuildingsTemplate t = g.getBuildingManager().getTemplateByName(name);
+        if (name.equals("Bakery") || name.equals("Industrial Bakery")) {
+            // The synthetic recipes own the drive's transition. Restore the catalogue anchor before replacing it.
+            t.runRecipes(t.defaultRecipe(), 1, null, 0);
+            t.setRecipeChanges(List.of());
+        }
+        return t;
+    }
 
     /**
      * What the city chose for one template: [the fitted part's recipe id, the unfitted part's], or null when it chose nothing for it (both parts run the
@@ -496,6 +504,8 @@ public class RecipeCheck {
         out.println("\n--- 3. the best recipe at the city's prices: the value of a month, the break-even, the tie, and the template's figures in the city ---");
         Game g = town("recipe-choice", true);
         BuildingsTemplate bakery = template(g, "Bakery");
+        // This price fixture models a bakery without a mechanical fitting path.
+        bakery.setEquipment(List.of());
         Recipe d = Recipe.topLevelOf(bakery);
         Recipes.Prices city = frozen(Recipes.pricesOf(g));
 
@@ -718,13 +728,13 @@ public class RecipeCheck {
         });
         check("in the city the unfitted part chose the better one and the fitted part the ovens, and nothing that is not known",
                 List.of("ovens", "better").equals(choiceOf(g, t)), String.valueOf(choiceOf(g, t)));
-        double diplomaShare = JobQualifications.share(g.getMonth());
+        double diplomaShare = 1;
         String unfittedDiff = differs(t, n, diplomaShare);
-        check("both buildings are without the drive, so the template runs the unfitted part's dated recipe exactly", unfittedDiff == null, unfittedDiff);
+        check("both buildings are without the drive, so the template runs the unfitted part's recipe exactly", unfittedDiff == null, unfittedDiff);
         stack.setUnfitted(DRIVE, 0);
         quietly(() -> g.getRecipes().apply(g));
         String fittedDiff = differs(t, p, diplomaShare);
-        check("with both fitted it runs the fitted part's dated recipe exactly", fittedDiff == null, fittedDiff);
+        check("with both fitted it runs the fitted part's recipe exactly", fittedDiff == null, fittedDiff);
 
         // Every recipe of a template with a choice is declared in a city founded the 1900 way, whether or not a building runs it: a declaration is
         // never undone, so declared as each first ran, a city played straight and its reloaded twin would carry different goods.
@@ -737,7 +747,7 @@ public class RecipeCheck {
             g.getRecipes().apply(g);
         });
         String ghostDiff = differs(t, d, diplomaShare);
-        check("fixture: the fitted part's recipe is the ghost, and no building is fitted to run it: the template runs the dated default",
+        check("fixture: the fitted part's recipe is the ghost, and no building is fitted to run it: the template runs the catalogue default",
                 List.of("ghost", "default").equals(choiceOf(g, t)) && ghostDiff == null, choiceOf(g, t) + " / " + ghostDiff);
         check("a recipe no building runs is declared all the same: Industry declares lubricants and LPG", industry.isMaker(Good.LUBRICANTS) && industry.isUser(Good.LPG));
         stack.setUnfitted(DRIVE, 1);
@@ -760,6 +770,11 @@ public class RecipeCheck {
         int transfer = JobQualifications.transferred(diplomas, diplomaShare);
         for (JobType type : JobType.values()) {
             int rawPosts = (int) Math.round((na * a.getJobs(type) + nb * b.getJobs(type)) / all);
+            if (type == JobType.NO_DIPLOMA) {
+                long crewA = a.getJobs(type) + a.getJobs(JobType.DIPLOMA);
+                long crewB = b.getJobs(type) + b.getJobs(JobType.DIPLOMA);
+                rawPosts = (int) Math.round((na * crewA + nb * crewB) / all) - diplomas;
+            }
             int posts = JobQualifications.posts(type, rawPosts, transfer);
             if (t.undatedJobs(type) != rawPosts) return type + " undated posts " + t.undatedJobs(type) + " vs " + rawPosts;
             if (t.getJobs(type) != posts) return type + " posts " + t.getJobs(type) + " vs " + posts;
@@ -795,7 +810,7 @@ public class RecipeCheck {
             g.getRecipes().apply(g);
         });
         check("the fitted three run the ovens and the unfitted two the default", List.of("ovens", "default").equals(choiceOf(g, t)), String.valueOf(choiceOf(g, t)));
-        double diplomaShare = JobQualifications.share(g.getMonth());
+        double diplomaShare = 1;
         String mixDiff = notMix(t, p, 3, d, 2, diplomaShare);
         check("the template's makes, uses, posts, draw and own power are (3 x the fitted's + 2 x the unfitted's) / 5, the posts and the draw to the nearest whole",
                 mixDiff == null, mixDiff);
@@ -803,9 +818,9 @@ public class RecipeCheck {
                 differs(t, p, diplomaShare) != null && differs(t, d, diplomaShare) != null && notMix(t, p, 1, d, 1, diplomaShare) != null);
         check("...the posts of NO_DIPLOMA are the rounded (3 x 20 + 2 x 28) / 5, 23.2 to 23, and the draw the rounded (3 x 30 + 2 x 24) / 5, 27.6 to 28",
                 t.undatedJobs(JobType.NO_DIPLOMA) == 23 && t.getElectricityConsumption() == 28, t.undatedJobs(JobType.NO_DIPLOMA) + " / " + t.getElectricityConsumption());
-        check("the year's diploma adjustment moves posts between the two bands and preserves the rounded physical crew",
-                t.getJobs(JobType.DIPLOMA) < t.undatedJobs(JobType.DIPLOMA) && t.getJobs(JobType.NO_DIPLOMA) > t.undatedJobs(JobType.NO_DIPLOMA)
-                        && t.getJobs(JobType.DIPLOMA) + t.getJobs(JobType.NO_DIPLOMA) == t.undatedJobs(JobType.DIPLOMA) + t.undatedJobs(JobType.NO_DIPLOMA));
+        check("the fleet retains the exact crew in both bands",
+                stack.getTotalJobs(JobType.DIPLOMA) == 3L * p.getJobs(JobType.DIPLOMA) + 2L * d.getJobs(JobType.DIPLOMA)
+                        && stack.getTotalJobs(JobType.NO_DIPLOMA) == 3L * p.getJobs(JobType.NO_DIPLOMA) + 2L * d.getJobs(JobType.NO_DIPLOMA));
         quietly(() -> g.getRecipes().apply(g));
         check("applying again changes nothing", notMix(t, p, 3, d, 2, diplomaShare) == null);
 
@@ -813,13 +828,13 @@ public class RecipeCheck {
         stack.setUnfitted(DRIVE, 0);
         quietly(() -> g.getRecipes().apply(g));
         String fittedDiff = differs(t, p, diplomaShare);
-        check("with no building unfitted the template runs the fitted part's dated recipe alone, to the bit", fittedDiff == null, fittedDiff);
+        check("with no building unfitted the template runs the fitted part's recipe alone, to the bit", fittedDiff == null, fittedDiff);
         check("...and a screen that held the makes it was given before keeps them whole: the maps are replaced, not changed under it", held.equals(heldCopy)
                 && !held.equals(t.goodsMade()));
         stack.setUnfitted(DRIVE, 5);
         quietly(() -> g.getRecipes().apply(g));
         String unfittedDiff = differs(t, d, diplomaShare);
-        check("with all five unfitted it runs the unfitted part's dated recipe alone, to the bit", unfittedDiff == null, unfittedDiff);
+        check("with all five unfitted it runs the unfitted part's recipe alone, to the bit", unfittedDiff == null, unfittedDiff);
         stack.setUnfitted(DRIVE, 2);
         quietly(() -> g.getRecipes().apply(g));
         check("with two unfitted again it is the mix again (the choice is kept; only the counts move)", notMix(t, p, 3, d, 2, diplomaShare) == null);
@@ -834,7 +849,7 @@ public class RecipeCheck {
         check("fixture: the recipe that needs the piece is not known in 1900, so both parts run the default, and nothing is chosen for the Bakery", choiceOf(g, t) == null
                 && !never.knownIn(year(g)));
         String defaultDiff = differs(t, d, diplomaShare);
-        check("two of five unfitted and both parts on the default: the template recovers the dated default to the bit (no mean of two equal figures)",
+        check("two of five unfitted and both parts on the default: the template recovers the catalogue default to the bit (no mean of two equal figures)",
                 defaultDiff == null && t.runningRecipeIds()[0].equals("default") && t.runningRecipeIds()[1].equals("default"), defaultDiff);
 
         // A template with no building at all runs what a new building fitted would.
@@ -953,7 +968,7 @@ public class RecipeCheck {
         EquipmentCheck.priceAt(a, Good.CROPS, cropsNow);
         step(a, 1);
         Map<Integer, List<String>> chosen = a.getRecipes().forSave();
-        String savedMixDiff = notMix(bakery, ovens, 1, alt, 1, JobQualifications.share(a.getMonth()));
+        String savedMixDiff = notMix(bakery, ovens, 1, alt, 1, 1);
         check("fixture: after a month at today's prices the fitted Bakery runs the ovens and the unfitted one the richer alternative, and the template is their mix",
                 List.of("ovens", "alt").equals(chosen.get(bakery.getId())) && savedMixDiff == null, chosen.get(bakery.getId()) + " / " + savedMixDiff);
         GameFiles.Result wrote = save10(a, "recipe save");
@@ -966,7 +981,7 @@ public class RecipeCheck {
         BuildingsTemplate bb = template(b, "Bakery");
         check("the loaded city is founded the 1900 way, in the same month, and holds the saved choices before any template has a recipe to run them",
                 b.getLoadFailure() == null && b.foundedUnfitted() && b.getMonth() == a.getMonth() && b.getRecipes().forSave().equals(chosen), String.valueOf(b.getLoadFailure()));
-        check("...a template that knows no such recipe runs its dated default", differs(bb, bb.defaultRecipe(), JobQualifications.share(b.getMonth())) == null
+        check("...a template that knows no such recipe runs its catalogue default", differs(bb, bb.defaultRecipe(), 1) == null
                 && !bb.hasRecipeChoice());
         Sector industryA = a.getSectors().industry(), industryB = b.getSectors().industry();
         check("the unbroken city's Industry declares the snacks and the diesel of the ovens its Bakery runs; the loaded city's, with nothing yet to run, does not",
@@ -992,7 +1007,7 @@ public class RecipeCheck {
         check("the load's apply runs the SAVED choices all the same (the alternative), the choices are untouched, and the Bakery is the unbroken city's mix",
                 c.getRecipes().forSave().equals(chosen) && differs(cc, bakery) == null, c.getRecipes().forSave() + " / " + differs(cc, bakery));
         step(c, 1);
-        String nextMixDiff = notMix(cc, ovens, 1, d, 1, JobQualifications.share(c.getMonth()));
+        String nextMixDiff = notMix(cc, ovens, 1, d, 1, 1);
         check("the next month's top strikes them afresh at those prices: the unfitted part now runs the default, the fitted the ovens",
                 List.of("ovens", "default").equals(choiceOf(c, cc)) && nextMixDiff == null, choiceOf(c, cc) + " / " + nextMixDiff);
 
@@ -1240,7 +1255,7 @@ public class RecipeCheck {
         if (back == null) return;
         String choiceFault = null, figureFault = null;
         for (BuildingsTemplate t : shipped) {
-            BuildingsTemplate bt = template(back, t.getName());
+            BuildingsTemplate bt = back.getBuildingManager().getTemplateByName(t.getName());
             if (choiceFault == null && (bt == null || !java.util.Objects.equals(choiceOf(g, t), choiceOf(back, bt))
                     || !java.util.Arrays.equals(t.runningRecipeIds(), bt.runningRecipeIds()))) {
                 choiceFault = t.getName() + ": " + choiceOf(g, t) + " vs " + (bt == null ? "no template" : choiceOf(back, bt) + " / " + String.join(",", bt.runningRecipeIds()));

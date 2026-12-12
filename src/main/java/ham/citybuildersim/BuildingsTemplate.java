@@ -647,7 +647,7 @@ public class BuildingsTemplate {
     private java.util.List<Recipe> recipes;
     private String recipePieceId;
     private java.util.List<RecipeChange> recipeChanges = java.util.List.of();
-    private boolean equipmentSetsQualifications;
+    private Recipe runningFleet;
     private double recipeProduction, recipeLand;
     private Site recipeSite;
     private double steamRailShare;
@@ -660,7 +660,6 @@ public class BuildingsTemplate {
     public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes) {
         if (recipes == null) recipes = java.util.List.of(Recipe.topLevelOf(this));
         recipeChanges = changes.stream().sorted(java.util.Comparator.comparing(RecipeChange::code)).toList();
-        readEquipmentQualifications();
         recipeProduction = production1;
         recipeLand = landSqFt;
         recipeSite = site;
@@ -712,7 +711,6 @@ public class BuildingsTemplate {
         if (list == null || list.isEmpty()) {
             this.recipes = null;
             this.recipePieceId = null;
-            readEquipmentQualifications();
             return this;
         }
         java.util.Set<String> ids = new java.util.HashSet<>();
@@ -731,28 +729,12 @@ public class BuildingsTemplate {
         if (defaults != 1) throw new IllegalArgumentException("a list of recipes has " + defaults + " defaults, not one");
         this.recipes = java.util.List.copyOf(list);
         this.recipePieceId = piece;
-        readEquipmentQualifications();
         return this;
     }
 
-    /** Records once what ties a diploma requirement to a physical piece in this template's recipes. */
-    private void readEquipmentQualifications() {
-        equipmentSetsQualifications = recipeChanges.stream().anyMatch(c -> c.piece() != null
-                && c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) < 0);
-        if (equipmentSetsQualifications || recipePieceId == null) return;
-        Recipe modern = defaultRecipe();
-        for (Recipe old : recipes) {
-            if (old.getNeedsEquipment() == null && old.getJobs(JobType.DIPLOMA) < modern.getJobs(JobType.DIPLOMA)
-                    && old.getJobs(JobType.NO_DIPLOMA) > modern.getJobs(JobType.NO_DIPLOMA)) {
-                equipmentSetsQualifications = true;
-                return;
-            }
-        }
-    }
-
-    /** Truck Depots have their own equipment-based carter and driver posts in Haulage. */
+    /** The calendar applies where there is no equipment path. Haulage counts the Truck Depot's own crews. */
     boolean qualificationsByYear() {
-        return !equipmentSetsQualifications && truckRoom == 0;
+        return equipment.isEmpty() && truckRoom == 0;
     }
 
     /** Its recipes in the file's order; unmodifiable. A building with no list has one, its top level with undated qualifications. */
@@ -786,9 +768,7 @@ public class BuildingsTemplate {
     /**
      * Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and
      * `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none at all the fitted part's recipe, what a new building
-     * fitted would run). A null recipe is the default. Makes, uses, water, gen and consumables are the weighted mean; electricity and each job's
-     * posts, which are whole numbers, the weighted mean rounded to the nearest. EXACTLY a recipe's figures when one part is empty or both run the
-     * same recipe (no arithmetic: the default's are the top level to the bit). The maps are replaced, not changed (see the fields).
+     * fitted would run). A null recipe is the default. Mixed fleets retain their whole crew as well as the per-building figures.
      */
     public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings) {
         Recipe a = fitted != null ? fitted : defaultRecipe();
@@ -806,24 +786,7 @@ public class BuildingsTemplate {
             setFigures(b);
             return;
         }
-        double all = na + nb;
-        java.util.Map<Good, Double> made = new java.util.EnumMap<>(Good.class), used = new java.util.EnumMap<>(Good.class);
-        for (Good g : Good.values()) {
-            double m = (na * a.makes().getOrDefault(g, 0.0) + nb * b.makes().getOrDefault(g, 0.0)) / all;
-            if (m > 0) made.put(g, m);
-            double u = (na * a.uses().getOrDefault(g, 0.0) + nb * b.uses().getOrDefault(g, 0.0)) / all;
-            if (u > 0) used.put(g, u);
-        }
-        this.makes = made;
-        this.uses = used;
-        for (JobType type : JobType.values()) {
-            jobsByEducation[type.ordinal()] = (int) Math.round((na * a.getJobs(type) + nb * b.getJobs(type)) / all);
-        }
-        BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
-        this.electricityConsumption = (int) Math.round((na * a.getElectricity() + nb * b.getElectricity()) / all);
-        this.gen = (na * a.getGen() + nb * b.getGen()) / all;
-        this.waterConsumption = (na * a.getWater() + nb * b.getWater()) / all;
-        this.consumables = (na * a.getConsumables() + nb * b.getConsumables()) / all;
+        setFigures(RecipeChanges.compose(this, a, na, b, nb, java.util.Map.of(), a.getId()));
     }
 
     /** Sets the live figures to one recipe's, to the bit. */
@@ -834,6 +797,7 @@ public class BuildingsTemplate {
         this.makes = made;
         this.uses = used;
         for (JobType type : JobType.values()) jobsByEducation[type.ordinal()] = r.getJobs(type);
+        runningFleet = r.hasFleetJobs() ? r : null;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         this.electricityConsumption = r.getElectricity();
         this.gen = r.getGen();
@@ -1009,6 +973,7 @@ public class BuildingsTemplate {
 
     public BuildingsTemplate setJobs(JobType type, int number) {
         jobsByEducation[type.ordinal()] = number;
+        runningFleet = null;
         if (type == JobType.DIPLOMA || type == JobType.NO_DIPLOMA) calendarDiplomaTransfer = 0;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         return this;
@@ -1663,6 +1628,18 @@ public class BuildingsTemplate {
     }
     public int getJobs(JobType type) {
         return JobQualifications.posts(type, undatedJobs(type), calendarDiplomaTransfer);
+    }
+
+    /** Standing labour demand uses the fleet's own crew, including individual reclassifications. */
+    long standingJobs(JobType type, long quantity) {
+        if (runningFleet == null) return quantity * getJobs(type);
+        return runningFleet.fleetJobs(type, quantity) + quantity * JobQualifications.posts(type, 0, calendarDiplomaTransfer);
+    }
+
+    /** One standing unit's payroll share when the fleet has an unequal crew mix. */
+    double averageJobs(JobType type) {
+        if (runningFleet == null) return getJobs(type);
+        return runningFleet.averageJobs(type) + JobQualifications.posts(type, 0, calendarDiplomaTransfer);
     }
 
     /** The selected recipe's jobs before the historical city's qualification adjustment. */

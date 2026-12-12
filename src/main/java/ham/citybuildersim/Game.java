@@ -10988,8 +10988,8 @@ public class Game {
         double wages = 0;
         double[] rates = economyManager.getWageRates();
         for (JobType job : JobType.values()) {
-            posts += (long) t.getJobs(job) * n;
-            if (job.ordinal() < rates.length) wages += t.getJobs(job) * (double) n * rates[job.ordinal()];
+            posts += t.standingJobs(job, n);
+            if (job.ordinal() < rates.length) wages += t.standingJobs(job, n) * rates[job.ordinal()];
         }
         double places = (t.getTeaches() != null && t.getTeaches() != EducationType.NONE)
                 || (t.getCare() != null && t.getCare() != CareType.NONE)

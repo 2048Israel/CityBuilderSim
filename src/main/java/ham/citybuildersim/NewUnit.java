@@ -167,6 +167,10 @@ public final class NewUnit {
         return recipe == null ? template.getJobs(type) : JobQualifications.posts(type, recipe.getJobs(type), calendarDiplomaTransfer);
     }
 
+    double averageJobs(JobType type) {
+        return recipe == null ? template.averageJobs(type) : getJobs(type);
+    }
+
     /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */
     public int getTotalJobs() {
         if (recipe == null) return template.getTotalJobs();

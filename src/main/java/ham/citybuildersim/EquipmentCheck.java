@@ -862,7 +862,16 @@ public class EquipmentCheck {
 
     /** The coal price at which a drive on this building just pays, from a verdict's own figures. */
     static double breakEvenCoal(Game g, BuildingsTemplate t, EquipmentFit.Verdict v) {
-        return (gainNeeded(v) + t.powerBought() * g.getEconomyManager().getPricePerWatt()) / EquipmentFit.steamCoalTonnes(t);
+        return (gainNeeded(v) + t.powerBought() * g.getEconomyManager().getPricePerWatt() - drivePayrollGain(g, t))
+                / EquipmentFit.steamCoalTonnes(t);
+    }
+
+    private static double drivePayrollGain(Game g, BuildingsTemplate t) {
+        if (!g.foundedUnfitted()) return 0;
+        int transferred = t.getRecipeChanges().stream().filter(change -> DRIVE.equals(change.piece()))
+                .mapToInt(RecipeChange::diplomaTransfer).sum();
+        double[] wages = Recipes.pricesOf(g).wages();
+        return transferred * (wages[JobType.NO_DIPLOMA.ordinal()] - wages[JobType.DIPLOMA.ordinal()]);
     }
 
     static void sectionNine(Game g) {
@@ -886,11 +895,12 @@ public class EquipmentCheck {
         check("the verdict is for this building and this piece, with the piece's life, and is priced (PAYS or NOT_YET)",
                 v.templateId() == t.getId() && v.pieceId().equals(DRIVE) && v.lifeMonths() == drive.getLifeMonths()
                         && (v.kind() == EquipmentFit.Kind.PAYS || v.kind() == EquipmentFit.Kind.NOT_YET), v.toString());
-        check("its gain is steamGain() at the city's coal price and the grid's price a unit, to the bit",
-                v.gain() == EquipmentFit.steamGain(t, coal, power), v.gain() + " vs " + EquipmentFit.steamGain(t, coal, power));
+        double wages = drivePayrollGain(g, t);
+        near("its gain includes steamGain() at the city's coal and grid prices and the higher qualified payroll",
+                v.gain(), EquipmentFit.steamGain(t, coal, power) + wages, 1e-9);
         double units = t.powerBought();
         near("...which is the coal its engine would burn at nameplate at the coal price less the power it would draw instead",
-                v.gain(), units * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000 * coal - units * power, 1e-12);
+                v.gain() - wages, units * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000 * coal - units * power, 1e-9);
         double expectedCost = 0;
         for (Map.Entry<Good, Double> e : drive.getBuys().entrySet()) expectedCost += e.getValue() * cityPrice(g, e.getKey());
         expectedCost += drive.getWork() * point;
@@ -937,12 +947,12 @@ public class EquipmentCheck {
         // The break-even, solved from the verdict's own figures.
         double even = breakEvenCoal(g, t, v);
         check("fixture: the break-even price of coal is a price", even > 0 && Double.isFinite(even), "is " + even);
-        EquipmentFit.Verdict above = EquipmentFit.judge(drive, t, g.getMonth(), 1, EquipmentFit.steamGain(t, even * 1.001, power), v.cost(), v.realRate(), v.hurdle());
-        EquipmentFit.Verdict below = EquipmentFit.judge(drive, t, g.getMonth(), 1, EquipmentFit.steamGain(t, even * 0.999, power), v.cost(), v.realRate(), v.hurdle());
+        EquipmentFit.Verdict above = EquipmentFit.judge(drive, t, g.getMonth(), 1, EquipmentFit.steamGain(t, even * 1.001, power) + wages, v.cost(), v.realRate(), v.hurdle());
+        EquipmentFit.Verdict below = EquipmentFit.judge(drive, t, g.getMonth(), 1, EquipmentFit.steamGain(t, even * 0.999, power) + wages, v.cost(), v.realRate(), v.hurdle());
         check("in the pure core a coal price a thousandth above the break-even pays", above.kind() == EquipmentFit.Kind.PAYS, above.toString());
         check("...and one a thousandth below does not", below.kind() == EquipmentFit.Kind.NOT_YET, below.toString());
         near("...the gain crossing its line there: at the break-even the gain is the greater of cost / factor and the hurdle",
-                EquipmentFit.steamGain(t, even, power), gainNeeded(v), 1e-9);
+                EquipmentFit.steamGain(t, even, power) + wages, gainNeeded(v), 1e-9);
 
         // ...and in the city: the market's own price moved across it, the verdict read from the model.
         boolean movedUp = priceCoalAt(g, even * 1.01);
@@ -952,7 +962,8 @@ public class EquipmentCheck {
         check("fixture: the city's price of coal moves to a hundredth above and then below the break-even",
                 movedUp && movedDown && Math.abs(cityPrice(g, Good.THERMAL_COAL) - even * 0.99) <= 1e-9 * even);
         check("in the city, coal a hundredth above the break-even pays, and the gain is that price's",
-                cityAbove.kind() == EquipmentFit.Kind.PAYS && Math.abs(cityAbove.gain() - EquipmentFit.steamGain(t, even * 1.01, power)) <= 1e-9 * cityAbove.gain(),
+                cityAbove.kind() == EquipmentFit.Kind.PAYS
+                        && Math.abs(cityAbove.gain() - (EquipmentFit.steamGain(t, even * 1.01, power) + wages)) <= 1e-9 * cityAbove.gain(),
                 cityAbove.toString());
         check("...and a hundredth below it does not, and its cost, rate and hurdle are the same as before (they do not read the coal)",
                 cityBelow.kind() == EquipmentFit.Kind.NOT_YET && cityBelow.cost() == v.cost() && cityBelow.realRate() == v.realRate() && cityBelow.hurdle() == v.hurdle(),

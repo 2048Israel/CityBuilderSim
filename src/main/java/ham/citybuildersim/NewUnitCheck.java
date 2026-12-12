@@ -277,8 +277,10 @@ public final class NewUnitCheck {
         int modern = w.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
         double extraHands = w.getRecipeChanges().stream().filter(change -> change.piece() != null && lacking.contains(change.piece()))
                 .mapToDouble(change -> change.jobs().getOrDefault(JobType.NO_DIPLOMA, 0.0)).sum();
+        int transferred = w.getRecipeChanges().stream().filter(change -> change.piece() != null && lacking.contains(change.piece()))
+                .mapToInt(RecipeChange::diplomaTransfer).sum();
         check("fixture: the fitted fleet has its modern crew; the actual new plant needs the extra hands for the pieces it lacks",
-                fleet.jobs[NO] == modern && c.actual.jobs[NO] == Math.round(modern + extraHands) && extraHands > 0
+                fleet.jobs[NO] == modern && c.actual.jobs[NO] == Math.round(modern + extraHands) + transferred && extraHands > 0
                         && lacking.contains(ROBOT) && wages[NO] > 0 && c.stack.getUnfitted(ROBOT) == 0,
                 "fleet " + fleet.jobs[NO] + ", actual " + c.actual.jobs[NO] + ", wage " + wages[NO]);
         NewUnit unit = NewUnit.of(g, w);

@@ -89,6 +89,7 @@ public final class RecipeChanges {
         double gen = same ? a.getGen() : (na * a.getGen() + nb * b.getGen()) / all;
         double water = same ? a.getWater() : (na * a.getWater() + nb * b.getWater()) / all;
         double consumables = same ? a.getConsumables() : (na * a.getConsumables() + nb * b.getConsumables()) / all;
+        double diplomaTransfer = 0;
         for (RecipeChange c : t.getRecipeChanges()) {
             double share = share(c, absent);
             if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("undo share " + share);
@@ -96,15 +97,39 @@ public final class RecipeChanges {
             for (var e : c.makes().entrySet()) made.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.uses().entrySet()) used.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.jobs().entrySet()) posts[e.getKey().ordinal()] += share * e.getValue();
+            diplomaTransfer += share * c.diplomaTransfer();
             draw += share * c.electricity();
             gen += share * c.gen();
             water += share * c.water();
             consumables += share * c.consumables();
         }
+        long quantity = na + nb;
+        long[] fleet = !same || diplomaTransfer > 0 && quantity > 1 ? new long[posts.length] : null;
         int[] jobs = new int[posts.length];
-        for (int i = 0; i < jobs.length; i++) jobs[i] = (int) Math.round(posts[i]);
+        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
+        for (JobType type : JobType.values()) {
+            int i = type.ordinal();
+            jobs[i] = (int) Math.round(posts[i]);
+            if (fleet != null) {
+                long base = same ? quantity * a.getJobs(type) : na * a.getJobs(type) + nb * b.getJobs(type);
+                // Keep the exact process crews and the original per-building rounding of physical undos.
+                fleet[i] = i == hands || i == diplomas ? base + quantity * (jobs[i] - Math.round(base / all)) : quantity * jobs[i];
+            }
+        }
+        if (fleet == null) {
+            int moved = (int) Math.round(diplomaTransfer);
+            jobs[hands] += moved;
+            jobs[diplomas] -= moved;
+        } else {
+            long moved = Math.round(diplomaTransfer * quantity);
+            if (moved > fleet[diplomas]) throw new IllegalArgumentException("diploma transfer exceeds crew on " + t.getName());
+            fleet[hands] += moved;
+            fleet[diplomas] -= moved;
+            jobs[diplomas] = (int) Math.round(fleet[diplomas] / all);
+            jobs[hands] = (int) Math.round((fleet[hands] + fleet[diplomas]) / all) - jobs[diplomas];
+        }
         return new Recipe(id, a.getName(), a.getSince(), a.getNeedsEquipment(), false,
-                made, used, jobs, (int) Math.round(draw), gen, water, consumables);
+                made, used, jobs, (int) Math.round(draw), gen, water, consumables, fleet, quantity);
     }
 
     private static boolean has(String id, String code) {
@@ -333,7 +358,13 @@ public final class RecipeChanges {
         double value = Recipes.value(recipe, prices);
         for (RecipeChange change : t.getRecipeChanges())
             value += share(change, absent) * extraValue(t, change, prices, t.feedPerMonth());
-        return value * quantity - horseCostAt(game, t, counts, quantity, recipe, prices, proposed);
+        double total = value * quantity - horseCostAt(game, t, counts, quantity, recipe, prices, proposed);
+        for (Equipment piece : t.getEquipment()) {
+            if (piece.getEnds() != Equipment.Form.STEAM || !piece.knownAt(game.getMonth(), game.getResearch())) continue;
+            long fitted = quantity - Math.min(quantity, counts.getOrDefault(piece.getId(), 0L));
+            total += fitted * EquipmentFit.steamGainOf(game, t);
+        }
+        return total;
     }
 
     /** Agriculture's actual form uses one land-weighted share on the whole sector's crops and rounded posts (R1d review). */
@@ -346,7 +377,7 @@ public final class RecipeChanges {
         long[] posts = new long[JobType.values().length];
         int transfer = JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), prices.diplomaShare());
         for (JobType job : JobType.values())
-            posts[job.ordinal()] = quantity * (long) JobQualifications.posts(job, recipe.getJobs(job), transfer);
+            posts[job.ordinal()] = recipe.fleetJobs(job, quantity) + quantity * JobQualifications.posts(job, 0, transfer);
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
             BuildingsTemplate other = stack.getBuilding();
             if (!other.getSector().equals(target.getSector()) || !proposed && other.getId() == target.getId()) continue;
@@ -354,7 +385,7 @@ public final class RecipeChanges {
             land += n * (double) other.getLandSqFt();
             offLand += missingHorses(other, stack.getUnfittedView(), n) * (double) other.getLandSqFt();
             crops += n * other.makes(Good.CROPS);
-            for (JobType job : JobType.values()) posts[job.ordinal()] += n * (long) other.getJobs(job);
+            for (JobType job : JobType.values()) posts[job.ordinal()] += stack.getTotalJobs(job);
         }
         double horses = land > 0 ? offLand / land : 0;
         double cost = horses * ham.citybuildersim.sectors.Agriculture.HORSE_FEED_SHARE * crops * prices.good().applyAsDouble(Good.CROPS);

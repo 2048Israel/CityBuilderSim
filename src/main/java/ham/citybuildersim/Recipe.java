@@ -43,6 +43,8 @@ public final class Recipe {
     private final Map<Good, Double> makes;
     private final Map<Good, Double> uses;
     private final int[] jobs;
+    private final long[] fleetJobs;
+    private final long fleetSize;
     private final int electricity;
     private final double gen;
     private final double water;
@@ -65,6 +67,11 @@ public final class Recipe {
      */
     public Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
                   int[] jobs, int electricity, double gen, double water, double consumables) {
+        this(id, name, since, needsEquipment, isDefault, makes, uses, jobs, electricity, gen, water, consumables, null, 0);
+    }
+
+    Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
+           int[] jobs, int electricity, double gen, double water, double consumables, long[] fleetJobs, long fleetSize) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("a recipe has no id");
         if (since == null || since.isBlank()) throw new IllegalArgumentException("\"" + id + "\" has no since");
         if (jobs == null || jobs.length != JobType.values().length) throw new IllegalArgumentException("\"" + id + "\" has no posts for every job type");
@@ -83,6 +90,8 @@ public final class Recipe {
         this.makes = copyOf(id, "makes", makes);
         this.uses = copyOf(id, "uses", uses);
         this.jobs = jobs.clone();
+        this.fleetJobs = fleetJobs;
+        this.fleetSize = fleetSize;
         this.electricity = electricity;
         this.gen = gen;
         this.water = water;
@@ -127,7 +136,7 @@ public final class Recipe {
     /** The same immutable figures with a human name for a composed historical way. */
     Recipe withName(String label) {
         return new Recipe(id, label, since, needsEquipment, isDefault, makes, uses, jobs,
-                electricity, gen, water, consumables);
+                electricity, gen, water, consumables, fleetJobs, fleetSize);
     }
 
     /** The recipe's permanent key on its template. */
@@ -178,6 +187,17 @@ public final class Recipe {
 
     /** Posts of a job type. */
     public int getJobs(JobType type) { return jobs[type.ordinal()]; }
+
+    /** A mixed fleet retains its whole crew alongside the rounded one-building figures. */
+    boolean hasFleetJobs() { return fleetJobs != null; }
+
+    long fleetJobs(JobType type, long quantity) {
+        return hasFleetJobs() && fleetSize == quantity ? fleetJobs[type.ordinal()] : quantity * getJobs(type);
+    }
+
+    double averageJobs(JobType type) {
+        return hasFleetJobs() ? fleetJobs[type.ordinal()] / (double) fleetSize : getJobs(type);
+    }
 
     /** kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. */
     public int getElectricity() { return electricity; }

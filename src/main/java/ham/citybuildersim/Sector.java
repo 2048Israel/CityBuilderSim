@@ -1504,9 +1504,9 @@ public abstract class Sector implements Shipper {
     /** The share of a building's posts that are filled: each tier's fill on the posts its sector offers of it, over every post it has; 1 for one with none. */
     protected double staffingOf(BuildingsTemplate t) {
         double filled = 0;
-        long posts = 0;
+        double posts = 0;
         for (JobType type : JobType.values()) {
-            int n = t.getJobs(type);
+            double n = t.averageJobs(type);
             if (n <= 0) continue;
             posts += n;
             filled += n * buildings.offeredShareOf(key, type) * fill[type.ordinal()];

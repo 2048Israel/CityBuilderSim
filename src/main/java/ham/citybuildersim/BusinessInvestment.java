@@ -1797,7 +1797,7 @@ public class BusinessInvestment {
         double payroll = 0;
         for (JobType type : JobType.values()) {
             int slot = type.ordinal();
-            if (slot < rates.length) payroll += t.getJobs(type) * rates[slot];
+            if (slot < rates.length) payroll += t.averageJobs(type) * rates[slot];
         }
         if (fee != 0) payroll += fee;
         return payroll
