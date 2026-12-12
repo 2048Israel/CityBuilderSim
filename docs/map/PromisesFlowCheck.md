@@ -1,4 +1,4 @@
-# PromisesFlowCheck.java - 501 lines · 19 methods · 12 constants · harnesses
+# PromisesFlowCheck.java - 512 lines · 19 methods · 12 constants · harnesses
 
 `ham/citybuildersim/PromisesFlowCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -33,14 +33,14 @@
 > 
 > Run beside SankeyCheck, which holds the drawer: this holds the figures it is handed.
 
-**Uses:** [PromisesFlow](PromisesFlow.md) (62), [Game](Game.md) (7), [TaxPolicy](TaxPolicy.md) (7), [Sankey](Sankey.md) (6), [PolicyPreview](PolicyPreview.md) (4), [BuildingManager](BuildingManager.md) (3), [LongPlaytest](LongPlaytest.md) (2), [GameFiles](GameFiles.md) (2), [SocialSecurity](SocialSecurity.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [PopulationManager](PopulationManager.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [PolicyPreviewCheck](PolicyPreviewCheck.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1)
+**Uses:** [PromisesFlow](PromisesFlow.md) (64), [Game](Game.md) (7), [TaxPolicy](TaxPolicy.md) (7), [Sankey](Sankey.md) (6), [PolicyPreview](PolicyPreview.md) (4), [BuildingManager](BuildingManager.md) (3), [LongPlaytest](LongPlaytest.md) (2), [GameFiles](GameFiles.md) (2), [Sectors](Sectors.md) (2), [SocialSecurity](SocialSecurity.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [PopulationManager](PopulationManager.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [PolicyPreviewCheck](PolicyPreviewCheck.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 279 | THE LAWS, on one month's flow |
-| 432 | THE SECTIONS, what the laws found on each run of months |
+| 284 | THE LAWS, on one month's flow |
+| 441 | THE SECTIONS, what the laws found on each run of months |
 
 ## Constants
 
@@ -57,7 +57,7 @@
 | 71 | `PromisesFlowCheck.LOSS` | `5` | The loss a protected sector is stated to have made in a fixture month, in thousands: the subsidy it is paid. |
 | 74 | `PromisesFlowCheck.DOORS` | `List.of(PromisesFlow.PENSIONS_DOOR, PromisesFlow.OUT_OF_WORK_DOOR, PromisesFl...` | Every door a line under the flow may open: the six Promises pages and the Finances screen. |
 | 116 | `PromisesFlowCheck.TALLIES` | `new ArrayList<>()` |  |
-| 437 | `PromisesFlowCheck.YOUNG` | `0, ON = 1, MILD = 2, MAX = 3, BIG = 4, BIG_MILD = 5` | The tallies, by the order the run makes them in. |
+| 446 | `PromisesFlowCheck.YOUNG` | `0, ON = 1, MILD = 2, MAX = 3, BIG = 4, BIG_MILD = 5` | The tallies, by the order the run makes them in. |
 
 ## Fields (state)
 
@@ -66,43 +66,44 @@
 | 45 | `static int fails` |  |
 | 46 | `static PrintStream out` |  |
 | 101 | `final String name` |  |
-| 102 | `int months, premiumsZero, premiumsLive, sectorsZero, sectorsLive, sectorsNone, sectorsIdle, pastMonths, exp...` |  |
+| 102 | `int months, premiumsZero, premiumsLive, sectorsZero, sectorsLive, sectorsNone, sectorsIdle, sectorsPlayer, ...` |  |
 | 103 | `final Map<String, Integer> active` |  |
 | 104 | `final List<String> bands` |  |
+| 119 | `static List<String> takenOff` | What unprotect() took off after the month just played: the playtest's own protection, read by the subsidies' law (WRS1). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 459 | **type** `public class PromisesFlowCheck` | The six promises' money as a flow (UX23, docs/queue/UX23.md 5, 15 and The guard): PromisesFlow's bands held to the getters the Promises pages print, on the playtest's young town month by month and on its city of milli... |
+| 43 | 470 | **type** `public class PromisesFlowCheck` | The six promises' money as a flow (UX23, docs/queue/UX23.md 5, 15 and The guard): PromisesFlow's bands held to the getters the Promises pages print, on the playtest's young town month by month and on its city of milli... |
 | 77 | 3 | `static void check(String label, boolean ok)` |  |
 | 81 | 5 | `static void check(String label, boolean ok, Object detail)` |  |
 | 87 | 11 | `public static void main(String[] args) throws Exception` |  |
 | 100 | 15 | **type** `static final class Tally` | What the laws found on one run of months, law by law. |
 | 107 | 3 | `Tally(String name)` _(in PromisesFlowCheck.Tally)_ |  |
 | 111 | 3 | `void note(List<String> list, String what)` _(in PromisesFlowCheck.Tally)_ |  |
-| 119 | 3 | `static void unprotect(Game g)` | Takes every standing subsidy off: what a player does on the Subsidies page. |
-| 123 | 9 | `static void play(Game g)` |  |
-| 133 | 70 | `static void run() throws Exception` |  |
-| 209 | 16 | `static boolean layOff(Game g)` | PolicyPreviewCheck.layOff's (FS17): retires half of the largest employer, and of the next largest after it, until the posts retired are more than twice the city's vacancies, and plays a month with probePlay (layOff's ... |
-| 231 | 17 | `static boolean promisesOn(Game g)` | The promises the playtest's town leaves off, set the way a player would: the pension at its default share of the wage, EI and the vouchers at half, a grant, three elementary schools on the map, and a layoff (layOff) s... |
-| 254 | 24 | `static void withPremiums(Game g, double rate, Tally t, int months)` | Plays months with every premium at this rate (NaN: at its maximum) and the retail sector protected and stated to have lost LOSS (Game.subsidiseForTest: the real payment, its loss stated), the treasury given the room f... |
+| 122 | 4 | `static void unprotect(Game g)` | Takes every standing subsidy off: what a player does on the Subsidies page. |
+| 127 | 10 | `static void play(Game g)` |  |
+| 138 | 70 | `static void run() throws Exception` |  |
+| 214 | 16 | `static boolean layOff(Game g)` | PolicyPreviewCheck.layOff's (FS17): retires half of the largest employer, and of the next largest after it, until the posts retired are more than twice the city's vacancies, and plays a month with probePlay (layOff's ... |
+| 236 | 17 | `static boolean promisesOn(Game g)` | The promises the playtest's town leaves off, set the way a player would: the pension at its default share of the wage, EI and the vouchers at half, a grant, three elementary schools on the map, and a layoff (layOff) s... |
+| 259 | 24 | `static void withPremiums(Game g, double rate, Tally t, int months)` | Plays months with every premium at this rate (NaN: at its maximum) and the retail sector protected and stated to have lost LOSS (Game.subsidiseForTest: the real payment, its loss stated), the treasury given the room f... |
 
-### THE LAWS, on one month's flow (lines 279-431)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 284 | 13 | `static void band(Tally t, PromisesFlow pf, String at, String from, String to, String reads, double expected)` | One band's figure against the getter it reads, and counted in the months it was above $0. |
-| 298 | 124 | `static void law(Game g, Tally t)` |  |
-| 424 | 7 | `static int zeroLaw(Tally t, String at, Sankey s, List<String> named, String key, double amount)` | A source or promise at $0 is in the zeros and has no node; one above has a node, a band, and is not in the zeros. |
-
-### THE SECTIONS, what the laws found on each run of months (lines 432-501)
+### THE LAWS, on one month's flow (lines 284-440)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 439 | 11 | `static void section1()` |  |
-| 451 | 7 | `static void section2()` |  |
-| 459 | 6 | `static void section3()` |  |
-| 466 | 19 | `static void section4()` |  |
-| 486 | 15 | `static void section5()` |  |
+| 289 | 13 | `static void band(Tally t, PromisesFlow pf, String at, String from, String to, String reads, double expected)` | One band's figure against the getter it reads, and counted in the months it was above $0. |
+| 303 | 128 | `static void law(Game g, Tally t)` |  |
+| 433 | 7 | `static int zeroLaw(Tally t, String at, Sankey s, List<String> named, String key, double amount)` | A source or promise at $0 is in the zeros and has no node; one above has a node, a band, and is not in the zeros. |
+
+### THE SECTIONS, what the laws found on each run of months (lines 441-512)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 448 | 11 | `static void section1()` |  |
+| 460 | 7 | `static void section2()` |  |
+| 468 | 6 | `static void section3()` |  |
+| 475 | 21 | `static void section4()` |  |
+| 497 | 15 | `static void section5()` |  |
 
