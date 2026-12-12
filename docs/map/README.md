@@ -4,7 +4,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 833 files, 894,596 lines, 41,517 methods, 9,137 constants. `GameVersion.VERSION` is "0.9.317", `SAVE_FORMAT` 68.
+**The tree:** 833 files, 894,599 lines, 41,517 methods, 9,137 constants. `GameVersion.VERSION` is "0.9.317", `SAVE_FORMAT` 68.
 
 ## model (335 files)
 
@@ -717,7 +717,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MortgageCheck.java](MortgageCheck.md) | 1,356 | 30 | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. | 1 |
 | [NationsCheck.java](NationsCheck.md) | 680 | 23 | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the r... | 0 |
 | [NeedsBarCheck.java](NeedsBarCheck.md) | 796 | 34 | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Bui... | 0 |
-| [NewGameCheck.java](NewGameCheck.md) | 1,864 | 33 | Does "Start New Game" actually start a new game? | 5 |
+| [NewGameCheck.java](NewGameCheck.md) | 1,867 | 33 | Does "Start New Game" actually start a new game? | 5 |
 | [NewUnitCheck.java](NewUnitCheck.md) | 1,204 | 35 | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. | 0 |
 | [ObservationCheck.java](ObservationCheck.md) | 126 | 4 | Holds the path-observation contract with a premise deliberately held off. | 0 |
 | [OilCheck.java](OilCheck.md) | 2,421 | 48 | Fuel, from the oil in the ground to the drivers' tanks (0.7.62, batch K; the project's spec-land.md 2.7 and section 3's K entry). | 3 |
