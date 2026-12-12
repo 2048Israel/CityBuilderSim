@@ -75,3 +75,50 @@ Logs: target/sct1/logs/ (not kept). Box seconds:
 | MapCheck | 102 | spread; 18 (a month redraws only what moved) 18 s |
 | LandmassCheck | 101 | 13 (Rotterdam to 1200) 32 s, 12 (24 months grown) 26 s |
 | ShortSellingCheck | 101 | 92 s: section 7's real run, 1000 months |
+| CentralBankCheck (laptop split) | 740 | section 21 is nearly all of it: the probe city and its twins about 170 s of the laptop's 2,265 s, then the 23 more STRICT_SHAPES cities, 120-270 s each on the laptop, which feed only FS10's finding (printed, "read, not asserted") and their own fixture |
+| PriceLevelCheck | 246 | 213 s at 6 s of CPU: ten child JVMs, one at a time (sections 6-9, 11: each the factor and today's prices) |
+| UiSteadyCheck | 234 | 194 s in its "Month 6" walk: SteadyBench's steps |
+| PolicyPagesCheck | 247 | eight page sections of 10-52 s, CPU near wall |
+
+### Why every bench waited to its cap (12-12 03:00-05:00)
+
+JFR on AlertsCheck: its main thread slept in `Arrival.await` 64 s of 111. A
+probe (Sct1ArrivalProbe, not kept) read every look on a played city: no work
+out, the window's print unchanged, and `playing()` at 1, the one receiver a
+`SequentialTransition`: a toast's timer (`UserInterface.toastLives()`, a pause
+of TOAST_SECONDS then its fade). A played city raises a letter's toast most
+months, so SSP1's wait almost never read quiet and ran to ARRIVE_MS as the
+fixed wait had. A tally (not kept) of AlertsCheck's waits with the first fix,
+which read the stack's toasts only: 110 quiet, about 40 still at the cap, all
+but four held by toasts already pushed off the stack, whose timers play on. So
+`Arrival.moving()` reads each pulse receiver's animation and leaves out a
+toast's timer more than mostMs from its fade, on the stack or not (fac07bc57).
+Why mostMs: a toast that far from its fade is still up, unchanged, when the old
+wait would have ended, so the page read is the page the old wait read; one
+nearer counts as before.
+
+Proof: FrameCheck 15's two new lines; mutation A (`toastsHolding` returns 0)
+reds the first only, mutation B (the margin dropped) the second only.
+AlertsCheck on the laptop: 143 s before (with the clock), 119 s with the
+stack-only fix, 94 s with fac07bc57, green. The bench harnesses (Alerts,
+BooksPanel, BorrowScreen, ConstructionPage, DrawnEdge, FinancesPanel, Frame,
+FundingPage, KeptCheck, MapHooks, MapWait, MoneyPages, NeedsBar,
+OpeningPolicies, PanelPages, PolicyPages, Rankings, Sankey, Sound, UiSteady)
+sum about 4,400 s of medians; the box's figure comes from the gate.
+
+## The plan (step 0's mail, 12-12)
+
+1. Arrival's toast fix (done, fac07bc57): every bench harness, no assertion moved.
+2. CentralBankCheck: the 23 finding cities played only when the finding is asked
+   for; the probe city, every assertion on it and the line's fixtures stay. The
+   cities' own fixture (each at its branch, on the rule, at Standard) runs with
+   them; a fault in `shapedCity` reds the probe city's same fixture. About 570 s.
+3. ChainPictureCheck into SectorPictureCheck: one JVM, the 1900 city founded and
+   played to 2400 once (each plays its own today). About 150 s.
+4. PriceLevelCheck: each pair of children at once. About 100 s.
+5. Within-harness sharing (a city or page built once where sections rebuild it):
+   measured per harness before any change.
+6. KeptCheck: nothing while KAN1 is open; it loses no assertion.
+Kept as they are: SlopeCheck, ShortSellingCheck, OrderSearchCheck and
+LandmassCheck's real runs; MonetaryCheck's 16 seeds; BorrowScreenCheck's real
+clock; LongPlaytest.
