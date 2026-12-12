@@ -136,3 +136,75 @@ Condition (2), the orchestrator's: `shapedCity`'s `setAutopilot(true)` made
 `false` on purpose, the 23 cities off: "fixture: the city is at its branch, on
 the rule, at Standard and the default target" FAIL, and section 21's
 ruled-dial line with it (2 FAILED); restored, green.
+
+### 3. ChainPictureCheck into SectorPictureCheck (3c7d05b9e)
+
+ChainPictureCheck founded the 1900 city and played it to month 2406 in a JVM of
+its own; SectorPictureCheck plays the same founding to BIG_MONTHS and one more.
+Its sections are SectorPictureCheck's section 9 now, on that big city, the young
+town and the steel town its own as they were (`SectorPictureCheck.ChainPicture`;
+`ui.ChainPaneCheck` reports through its `check()`). Box: 234 s against 219 + 199
+for the two (after-measure, 12-12 06:13).
+
+Assertions: section 9 counts 247 against ChainPictureCheck's 243. Every old
+label is there but one: its section 5's "the played m2406 city's retired
+Automotive has no works, stock or trade edges", a premise of the m2406 path
+(known-reds 79, CKP2 parked: the long fixture's works came back). It is the
+law now, on every city: each sector with nothing (no works standing or building,
+capacity, stock, trade or named money, `SectorFlow`'s rows) draws no edge,
+`idleSectorsDrawNothing()`, one line on each of the three cities and the young
+town's fixture (it has such sectors): 243 - 1 + 4. The 247th is the big city's
+own path: its Building work returns work, so "through Building work, returned
+work lights exactly its edges" is one more per-sector line. First red of the
+law, on the laptop: Business Services sells named services with no works, so the
+named money joined "nothing"; then green on the laptop and the box.
+
+The orchestrator's condition (3): the known-reds row does not follow into
+SectorPictureCheck, since the line it names is gone and the law that replaced it
+is green; the ship file retires row 79 (a row naming SCT1). gate.txt's lines
+57-59 name ChainPictureCheck, no longer in `AllChecks`: they match nothing.
+pick.sh keeps no list: `docs/harnesses.md` (regenerated with the batch) maps
+ChainView's and ChainPane's readers to SectorPictureCheck.
+
+### 4. PriceLevelCheck's children in pairs (9a399d1c4)
+
+`Child.pair` starts both children of a pair (the factor city and today's prices,
+or a twin and its nudge), then finishes them in order; each child's log, flag and
+reading are as before. Assertions: 85,962 before and after (laptop). Laptop
+(child-mem.ps1, every 0.5 s): one child at most 793 MB working set, a pair at
+most 1,482 MB together.
+
+### Known reds on the 28 (Jerus's point 4: one nobody will mend before launch is deleted or asserts what is true)
+
+Red on the box today with a parked fix: MonetaryCheck 77 (CKT1) and 69 (RTS1),
+CopperRefiningCheck 39 (FS8), ChainPictureCheck 79 (CKP2, above). The 28's other
+rows: green on the box (MonetaryCheck 45, 55, 68, 76; PriceLevelCheck 75, 99;
+MapCheck 73, 74; ReloadCheck 29, 30; MoneyPagesCheck 51; CopperRefiningCheck 7)
+or the laptop's guard (CopperRefiningCheck 40, 78): left as they are. KeptCheck's
+CKP1 and UIW1 rows: KAN1 is open on KeptCheck, which loses no assertion. MPL1's
+(MapCheck 52, LongPlaytest 64, 98) and UIW1's are mended before launch (MVF1 and
+SCW1 are among the 12).
+
+- MonetaryCheck 77, restated (b0da9c372): the 1.602 points against the 0.75
+  bound are real grocery shortages at the window's last month (the 20% rate's
+  third window +4.149 observed, -1.048 with only verified premia out). A real
+  CPI prices a real shortage; LQ2 restated the annual twin the same way. The
+  window keeps one basket (heldRun's fixture), so its two ends' verified premia
+  come out exactly; every other price and every unsupported premium stays in.
+  Laptop: 0.106 points, green. Mutation A (the late arm never gets the hand,
+  line 1682 `HELD_FROM + 1` to `MEASURED_MONTHS + 1`): 3.012, red.
+- MonetaryCheck 69, its fixture (b0da9c372): the line read C01 by name; since
+  HF1 the town's starts fall in Houses (H120: 27 accepted doors at 3% against 6
+  at 10%), and C01's supply is the same at both rates, so its rent was lower,
+  rightly. It reads the class whose starts fell most now; label unchanged.
+  Laptop: 0.07714 at 3%, 0.08031 at 10%, green. Mutation B (rents deaf to
+  scarcity, HousingMarket 1152 `Math.pow(pressure,0)`): 0.03917 against
+  0.03899, red, with the paid-rent twin (45).
+- CopperRefiningCheck 39, restated (c64fcddf4): the cap of one Rod Mill was
+  CU2's premise of a seed 1 with no refinery; seed 1 has 23 Electrolytic and 4
+  scrap refineries now and stands 9 mills, shed and built with the cycle, as a
+  refiner's own rod mills are. The fault the line was written for, mills on
+  imported cathode exporting rod (main's 363 beside two refineries), is the law
+  now: the mills roll at most ROD_FEED_SHARE (1.0) of the cathode the city's own
+  refineries make and its Wire & Cable Works take as rod (today 0.29 of it;
+  main's 363, 16 times).
