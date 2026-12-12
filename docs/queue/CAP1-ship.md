@@ -9,8 +9,11 @@ stops), and a closing screen gives the city's fifty years, says the save carries
 over to the full game and opens its store page (app 5571850); every screen stays
 open, play brings the screen back, a new city gets its own fifty years. The paid
 build has no marker: its month is unchanged, no 80, no saved field. DemoCapCheck
-(new, ~100 s on the laptop) proves both builds and a capped save playing on in
-the paid one; it replaced no other harness's seconds (SCT1 owns the cut).
+(new, ~90 s on the laptop) proves both builds and a capped save playing on in
+the paid one. It replaced no harness's seconds: none on main asserted the cap,
+and 85 s of its own are one fixture every window section shares, a city the paid
+build plays 587 months to January 1949; a month counter jumped on a young city
+would cost less and prove no fifty-year save.
 ## pending
 ## queued
 ## known-reds

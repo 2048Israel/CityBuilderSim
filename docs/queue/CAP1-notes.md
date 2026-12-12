@@ -113,12 +113,41 @@ and its QUEUE row (Jerus, 2026-12-11).
 - Red on main by construction: main has no DemoCap, DemoEndScreen or
   LaunchNoteBench's CAP1 methods, so DemoCapCheck does not compile there.
 
+## REV-CAP1 (a stranger, read-only, b1da4a4bd): SHIP once 1 mended; all five mended at 26109fcfa
+
+1. P1: the check's two marker folders came from `Files.createTempDirectory`,
+   which nothing deletes (contract 1, TD1): `TempDirs.create` now.
+2. "so no browser opened" asserted only `!isPlayersGame`. The store now goes
+   through one door, `DemoEndScreen.browser` (HostServices.showDocument);
+   the check swaps in a list (`LaunchNoteBench.countBrowser()`) before the
+   window opens, and asserts: nothing reaches it outside a player's game;
+   with the player's-game flag set (`DemoCap.asPlayersGame`, package-private,
+   the source scan holds it to DemoCapCheck as it does `demoBuild`) the same
+   press hands it the store's address once; over the whole run nothing else
+   reached it.
+3. Section 8's last line read the switch the check had set: it now reads the
+   new city's header, no cap's line under its clock.
+4. PackagingCheck's CAP1 line now also holds `ZIPTAG` (empty for the paid
+   build, `-demo` inside the demo's block alone) and the `DEMO` reset before
+   the argument loop, so the paid zip's name is pinned as before.
+5. The budget: below.
+
+Mutations (`--here`, 26109fcfa): `DemoEndScreen.open`'s player's-game guard
+removed turns DemoCapCheck 3 red (5's two lines and the whole run's); the
+paid build's `set "ZIPTAG="` set to `-x` turns PackagingCheck's CAP1 line
+red. Reverted, recompiled clean, `--fast` 0 changed. The green run:
+DemoCapCheck all ok (86 s on the laptop), PackagingCheck all ok.
+
 ## The suite's budget
 
-DemoCapCheck is new, about 100 s on the laptop (the box runs it in about
+DemoCapCheck is new, about 90 s on the laptop (the box runs it in about
 half). It replaced no other harness's seconds: nothing on main asserted the
-cap, and the slow harnesses are SCT1's to cut (in flight, its files). Its
-own cost was halved by the fixture's single skip.
+cap. 85 s of it are one fixture, which sections 2 to 8 share: LongPlaytest's
+founding and first builds, then one skip by which the paid build plays 587
+months to January 1949. No harness keeps a played city to borrow (none
+caches a save across runs), and a cheaper road, a month counter jumped on a
+young city, would prove no fifty-year save loading at the cap and playing on.
+The fixture's single skip already halved its cost (145 s with probePlay).
 
 ## No 80
 
