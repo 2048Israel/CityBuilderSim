@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — FG1, a first goal — 2026-12-12, ready, see docs/queue/FG1-notes.md
 A card under Needs names the city's first goal: the next real city region up
