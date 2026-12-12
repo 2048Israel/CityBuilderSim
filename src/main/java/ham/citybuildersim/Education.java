@@ -295,13 +295,10 @@ public class Education {
     /* ===================================================================
        THE FOUNDING SCHOOLS (EDU2; FoundingSchools, the endowment)
 
-       The places a city has before it builds a school, sized as the founding
-       doctor is: what a town of Healthcare.FOUNDING_CITY people uses, so they
-       stay right if the age bands or the endowment ever move. One dial a
-       level for a town of today's and one for a town of 1900's, each a share
-       read off the year's own figures (docs/queue/EDU2-notes.md has the
-       sources). Jerus's "say 50 seats at each step" is about what today's
-       come to: 43 on the mean.
+       The places a city has before it builds a school. SCH1 gives all three
+       basic stages of the 1900 founding the same number of seats. The fitted
+       founding and the upper schools use the EDU2 shares of a town of
+       Healthcare.FOUNDING_CITY people (docs/queue/EDU2-notes.md has the sources).
 
        A STUDENT HERE STUDIES FULL TIME (getStudying(): out of the labour
        force), so the college's and the university's dials count the students
@@ -313,10 +310,9 @@ public class Education {
        basic stage's seats with whoever was the age (cover()), so a handful of
        seats taught every teen of a village of two hundred, and 1900's town had
        none. A basic stage now teaches the share of its age the year sends
-       (SchoolAttendance, read through attendance()), so the seats for 1900's
-       10.2% teach a tenth of the teens and the rest learn their trade at work
-       or not at all, which is what ArrivalMix.tradeShareAt()'s apprentices are
-       (PopulationManager.apprentice() counts those the school taught first).
+       (SchoolAttendance, read through attendance()), so only about a tenth
+       of the teens take a seat in 1900. PopulationManager.apprentice() takes
+       graduates out of the year's trade share.
 
        NO PROFESSIONAL SCHOOL: a town of twelve hundred has none in either
        year; a doctor there arrived with the licence (worldLicenceShare()).
@@ -337,20 +333,8 @@ public class Education {
     /** Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, 2,909,295 study part time and 3,211,431 are postgraduates). */
     public static final double FOUNDING_UNIVERSITY = .0237;
 
-    /**
-     * Of 1900's elementary children, the share at school, seated as today's town seats all of them (FOUNDING_ELEMENTARY): 71.9% of those
-     * aged 5-17 were enrolled in the public schools in 1899-1900 (NCES Digest 2007, table 32, and 2022's 201.10), at 248,279 common schools
-     * (table 83), over 2019-20's 94.9% (SchoolAttendance.COMMON_TODAY): .758. The series counts the public schools alone, so its ratio to
-     * today's is the share at school, as SchoolAttendance reads it (EDU3, REV-EDU3: EDU2's 71.9% itself opened the common school at
-     * .949 of those who would go, under the summary's .95, where today's opens at one).
-     */
-    public static final double FOUNDING_ELEMENTARY_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_ELEMENTARY;
-
-    /** Of 1900's children of the middle grades, the share at school: the same, the common school's upper grades teaching them (a junior high of its own came in 1909). */
-    public static final double FOUNDING_MIDDLE_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_MIDDLE;
-
-    /** Of 1900's teens, the share at high school: 10.2%, 630 thousand of the 6,152 thousand aged 14-17 in 1899-1900 (NCES Digest 2022, table 201.20), taught since a stage teaches the year's share of its age (EDU3, SchoolAttendance). */
-    public static final double FOUNDING_HIGH_1900 = .102;
+    /** Jerus: "Why so few fuking high school seats shouldnt they be equal?" (2026-12-12) sets equal founding seats for elementary, middle and high school in 1900. */
+    public static final int FOUNDING_BASIC_SEATS_1900 = 200;
 
     /** Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). */
     public static final double FOUNDING_COLLEGE_1900 = 0;
@@ -374,13 +358,14 @@ public class Education {
     static double foundingPlaces(FoundingSchools schools, EducationType type) {
         if (schools == null || type == null || schools == FoundingSchools.NONE) return 0;
         boolean now = schools == FoundingSchools.TODAY;
+        if (!now && type.isBasic()) return FOUNDING_BASIC_SEATS_1900;
         double town = Healthcare.FOUNDING_CITY;
         switch (type) {
             case ELEMENTARY: return town * PopulationCohorts.equilibriumShare(AgeBand.CHILD) * ELEMENTARY_SHARE
-                                  * (now ? FOUNDING_ELEMENTARY : FOUNDING_ELEMENTARY_1900);
+                                  * FOUNDING_ELEMENTARY;
             case MIDDLE:     return town * PopulationCohorts.equilibriumShare(AgeBand.CHILD) * (1 - ELEMENTARY_SHARE)
-                                  * (now ? FOUNDING_MIDDLE : FOUNDING_MIDDLE_1900);
-            case HIGH:       return town * PopulationCohorts.equilibriumShare(AgeBand.TEEN) * (now ? FOUNDING_HIGH : FOUNDING_HIGH_1900);
+                                  * FOUNDING_MIDDLE;
+            case HIGH:       return town * PopulationCohorts.equilibriumShare(AgeBand.TEEN) * FOUNDING_HIGH;
             case COLLEGE:    return town * (now ? FOUNDING_COLLEGE : FOUNDING_COLLEGE_1900);
             case UNIVERSITY: return town * (now ? FOUNDING_UNIVERSITY : FOUNDING_UNIVERSITY_1900);
             default:         return 0;   // no town of this size has a professional school
