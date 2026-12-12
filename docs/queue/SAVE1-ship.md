@@ -11,4 +11,4 @@ Save loading now runs explicit format-by-format converters on the raw city and h
 
 ## cost
 model: untouched
-The simulation and default playtest trace are unchanged. The native compatibility check takes 22.5s on this laptop; reusing the same played source/twin for all native refusal artifacts saves 172.04s on the same laptop, with every existing refusal and read-path assertion retained. Full restore validation adds work only at load. See SAVE1-notes.md for the paired measurements.
+The simulation and default playtest trace are unchanged. The native compatibility check takes 24.8s on this laptop; reusing the same played source/twin for all native refusal artifacts saves 172.04s on the same laptop, with every existing refusal and read-path assertion retained. Full restore validation adds work only at load. See SAVE1-notes.md for the paired measurements.

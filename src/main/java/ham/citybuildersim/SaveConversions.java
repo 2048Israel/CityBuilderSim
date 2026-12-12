@@ -145,7 +145,13 @@ public final class SaveConversions {
     /** The whole parse is finished before Game replaces any managers. Source bytes never change here. */
     static Prepared prepare(GameFiles files, int slot) throws IOException {
         Converted converted = convert(files, slot);
-        byte[] map = Files.isRegularFile(files.mapFile(slot)) ? Files.readAllBytes(files.mapFile(slot)) : null;
+        byte[] map = null;
+        try {
+            if (Files.isRegularFile(files.mapFile(slot))) map = Files.readAllBytes(files.mapFile(slot));
+        } catch (IOException e) {
+            // Current-format maps can be redrawn; conversion must first preserve every existing original.
+            if (converted.from() != converted.to()) throw e;
+        }
         return prepared(converted, map);
     }
 

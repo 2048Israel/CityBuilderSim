@@ -7,16 +7,19 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -277,6 +280,8 @@ public final class SaveCompatibilityCheck {
                 quiet(() -> { loaded.loadGameSave(10); return null; });
                 check("native " + format + " " + age + " loads population, cash, debts, date and history exactly", loaded.getLoadFailure() == null
                         && figures(loaded).equals(expected.getAsJsonObject("figures")));
+                if (format == GameVersion.SAVE_FORMAT && age.equals("young"))
+                    unreadableOptionalMap(files, save, history, expected.getAsJsonObject("figures"), loaded);
                 if (format == newest) {
                     for (int m = 0; m < CONTINUATION_MONTHS; m++) {
                         int before = loaded.getMonth();
@@ -286,6 +291,71 @@ public final class SaveCompatibilityCheck {
                 }
             }
         }
+    }
+
+    /** The native city stays loadable when only its optional sidecar has a real OS read failure. */
+    private static void unreadableOptionalMap(GameFiles files, byte[] save, byte[] history, JsonObject expected,
+                                             Game running) throws Exception {
+        Path path = files.mapFile(10);
+        byte[] map = Files.readAllBytes(path);
+        Object buildings = running.getBuildingManager(), historyObject = running.getHistorySave();
+        Object world = running.getWorld(), economy = running.getEconomyManager();
+        Object people = running.getPopulationManager(), debt = running.getDebtManager();
+        withUnreadableMap(path, () -> {
+            check("native optional map is still a regular file but the OS refuses its bytes",
+                    Files.isRegularFile(path) && mapReadFails(path));
+            Game loaded = new Game(files);
+            quiet(() -> { loaded.loadGameSave(10); return null; });
+            check("current native young save loads exact figures while its optional map remains unreadable",
+                    loaded.getLoadFailure() == null && figures(loaded).equals(expected)
+                            && !loaded.hasCityMap() && mapReadFails(path));
+            int from = GameVersion.SAVE_FORMAT;
+            Currency previous = Currency.writing();
+            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> {
+                s.addProperty("month", expected.get("month").getAsInt() + 7);
+                s.addProperty("cash", expected.get("cash").getAsDouble() + 12345);
+            }))) {
+                quiet(() -> { running.loadGameSave(10); return null; });
+                check("conversion refuses an unreadable native map original before changing the active city",
+                        running.getLoadFailure() != null && running.getBuildingManager() == buildings
+                                && running.getHistorySave() == historyObject && running.getWorld() == world
+                                && running.getEconomyManager() == economy && running.getPopulationManager() == people
+                                && running.getDebtManager() == debt && figures(running).equals(expected)
+                                && Currency.writing() == previous && mapReadFails(path));
+            }
+        });
+        check("unreadable optional map loads and refused conversion keep every native source byte and create no originals",
+                Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                        && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
+                        && Arrays.equals(map, Files.readAllBytes(path)) && originalCount(files) == 0);
+    }
+
+    /** Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. */
+    private static void withUnreadableMap(Path path, Run action) throws Exception {
+        if (Files.getFileStore(path).supportsFileAttributeView("posix")) {
+            Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(path);
+            try {
+                Files.setPosixFilePermissions(path, Set.of());
+                requireMapReadFailure(path);
+                action.run();
+            } finally { Files.setPosixFilePermissions(path, permissions); }
+        } else {
+            try (var channel = FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                 var ignored = channel.lock()) {
+                requireMapReadFailure(path);
+                action.run();
+            }
+        }
+    }
+
+    private static void requireMapReadFailure(Path path) throws IOException {
+        if (!mapReadFails(path))
+            throw new IOException("The native optional-map fixture could not deny OS reads; run without a permission bypass.");
+    }
+
+    private static boolean mapReadFails(Path path) {
+        try { Files.readAllBytes(path); return false; }
+        catch (IOException expected) { return true; }
     }
 
     private static boolean audited(Game city) {

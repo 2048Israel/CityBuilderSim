@@ -1,4 +1,4 @@
-# SaveConversions.java - 216 lines · 22 methods · 1 constants · model
+# SaveConversions.java - 222 lines · 22 methods · 1 constants · model
 
 `ham/citybuildersim/SaveConversions.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -22,20 +22,20 @@
 |---:|---|---|
 | 33 | `private static volatile Registry testing` |  |
 | 71 | `final int format` |  |
-| 175 | `private final DataSave data` |  |
-| 176 | `private final HistorySave history` |  |
-| 177 | `private final boolean historyPresent` |  |
-| 178 | `private final Exception historyProblem` |  |
-| 179 | `private final int from, to` |  |
-| 180 | `private final List<String> steps` |  |
-| 181 | `private final byte[] source, historySource, map` |  |
-| 182 | `private final Converted converted` |  |
+| 181 | `private final DataSave data` |  |
+| 182 | `private final HistorySave history` |  |
+| 183 | `private final boolean historyPresent` |  |
+| 184 | `private final Exception historyProblem` |  |
+| 185 | `private final int from, to` |  |
+| 186 | `private final List<String> steps` |  |
+| 187 | `private final byte[] source, historySource, map` |  |
+| 188 | `private final Converted converted` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19 | 198 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
+| 19 | 204 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
 | 20 | 1 | `private SaveConversions()` |  |
 | 24 | 3 | **type** `interface Step` | One explicit n to n+1 step; a missing history is null, and must stay optional. |
 | 25 | 1 | `void convert(JsonObject save, JsonObject history)` _(in SaveConversions.Step)_ |  |
@@ -51,16 +51,16 @@
 | 75 | 3 | **type** `private record Converted(JsonObject save, JsonObject history, boolean historyPresent, Exception historyProb...` |  |
 | 80 | 21 | `static SaveHeader readHeader(GameFiles files, int slot) throws IOException` | Header figures are migrated before today's header schema sees yesterday's fields. |
 | 103 | 41 | `private static Converted convert(GameFiles files, int slot) throws IOException` | Both the menu and load path start from raw format metadata, then run the same complete route. |
-| 146 | 5 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | The whole parse is finished before Game replaces any managers. |
-| 152 | 14 | `private static Prepared prepared(Converted converted, byte[] map)` |  |
-| 167 | 5 | `private static JsonObject object(byte[] bytes, String kind)` |  |
-| 174 | 42 | **type** `static final class Prepared` | Immutable ownership of the prepared objects and the original bytes for this one load. |
-| 184 | 7 | `private Prepared(DataSave data, HistorySave history, boolean historyPresent, Exception historyProblem, int from, int to, List<S...` _(in SaveConversions.Prepared)_ |  |
-| 191 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
-| 192 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
-| 193 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
-| 194 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
-| 197 | 1 | `Prepared freshCopy()` _(in SaveConversions.Prepared)_ | Each restore owns its mutable typed data and history; no converter is rerun. |
-| 200 | 5 | `void copyMapTo(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Validation reads the captured sidecar in scratch, so initialization can never migrate a real slot. |
-| 207 | 8 | `void preserveOriginals(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Eager originals make later direct and queued writes equally safe, including history-first writes. |
+| 146 | 11 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | The whole parse is finished before Game replaces any managers. |
+| 158 | 14 | `private static Prepared prepared(Converted converted, byte[] map)` |  |
+| 173 | 5 | `private static JsonObject object(byte[] bytes, String kind)` |  |
+| 180 | 42 | **type** `static final class Prepared` | Immutable ownership of the prepared objects and the original bytes for this one load. |
+| 190 | 7 | `private Prepared(DataSave data, HistorySave history, boolean historyPresent, Exception historyProblem, int from, int to, List<S...` _(in SaveConversions.Prepared)_ |  |
+| 197 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
+| 198 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
+| 199 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
+| 200 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
+| 203 | 1 | `Prepared freshCopy()` _(in SaveConversions.Prepared)_ | Each restore owns its mutable typed data and history; no converter is rerun. |
+| 206 | 5 | `void copyMapTo(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Validation reads the captured sidecar in scratch, so initialization can never migrate a real slot. |
+| 213 | 8 | `void preserveOriginals(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Eager originals make later direct and queued writes equally safe, including history-first writes. |
 
