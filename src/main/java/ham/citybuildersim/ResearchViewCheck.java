@@ -253,8 +253,9 @@ public class ResearchViewCheck {
         check("...and it knew every discovery but the near future's at its founding (R6b's call 1): knownAtFounding() is the entries dated before NEAR_FUTURE, " + beforeNear + " of the catalogue's " + CAT.entries().size(),
                 ResearchView.knownAtFounding(d) == beforeNear && beforeNear > 0 && beforeNear < CAT.entries().size() && ResearchView.nearFutureCount() == CAT.entries().size() - beforeNear);
         String founded = ResearchView.foundedKnowingWords(d);
-        check("...and the words both Research screens give it name that count, the date and the near future's: " + founded, founded.contains("all " + beforeNear + " of the catalogue")
-                && founded.contains(CityCalendar.format(ResearchCatalog.NEAR_FUTURE)) && founded.contains("the near future's " + (CAT.entries().size() - beforeNear) + " come only to a city founded the 1900 way"));
+        check("...and the Research screen gives that count, its cutoff date and the unavailable discoveries: " + founded,
+                founded.contains("all " + beforeNear + " discoveries dated before " + CityCalendar.format(ResearchCatalog.NEAR_FUTURE))
+                        && founded.contains((CAT.entries().size() - beforeNear) + " later discoveries are unavailable in this city"));
 
         // The guard is what makes it so: the same research read as a 1900 city's would have a discovery, an origin and a NEW template.
         BuildingsTemplate furnace = template(d, "Electric Arc Furnace");

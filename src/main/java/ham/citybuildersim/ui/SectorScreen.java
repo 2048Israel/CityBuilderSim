@@ -4817,7 +4817,7 @@ final class SectorScreen {
         if (share != null) page.getChildren().add(share);
 
         /* ------------------------- its equipment (R5) ------------------------- */
-        // Only where the model has a piece to show (a city founded the 1900 way, with a stack that has one known): a played city's page is as it was.
+        // The section appears when the model has a known piece to show for a stack.
         List<ResearchView.PieceRow> equipment = ResearchView.equipment(ui.game, key);
         if (!equipment.isEmpty()) {
             page.getChildren().add(Kept.scope("equipment head", () -> sectionHead("ITS EQUIPMENT", EQUIPMENT_INFO, null)));
@@ -5116,8 +5116,8 @@ final class SectorScreen {
 
     /**
      * The player's Fit (R1b): one small pill on a building's row, "Fit <piece> - <cost>" at the verdict's cost, for the first piece known to the city
-     * (at its month, finds included: R5) with a building of the stack left to fit (unfitted, less the fittings on site); null when there is none, which is every row of a city
-     * founded the default way. The city pays whatever the verdict says (Game.fitForCity()); the page is drawn again after the click, with a refusal
+     * (at its month, finds included: R5) with a building of the stack left to fit (unfitted, less the fittings on site). When none is left, this returns null.
+     * The city pays whatever the verdict says (Game.fitForCity()); the page is drawn again after the click, with a refusal
      * written under the pill for the rest of that month.
      *
      * Kept (KP4): a scope keyed by the piece, its words this draw's, its click set at every draw on this draw's template (doorPill() sets, never adds),
@@ -5164,8 +5164,7 @@ final class SectorScreen {
        verdict weighs the piece's life, not the building's remaining one - so it is left out,
        as the mockup's ranks and "it would pay at wages 30% higher" are.
 
-       A city founded the default way has no row (ResearchView.equipment() is empty there),
-       so the section is not drawn and a played city's page is as it was.
+       Older cities founded with equipment already fitted have no rows in ResearchView.equipment().
        ===================================================================== */
 
     /** ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. */

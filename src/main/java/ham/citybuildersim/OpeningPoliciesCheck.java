@@ -133,8 +133,12 @@ public final class OpeningPoliciesCheck {
         OpeningBench b = bench(g, 1920, 1080);
         quietly(() -> { b.openFoundingScreen("Ashford"); return null; });
         check("the founding screen is up", b.screen().equals(OpeningBench.foundingScreen()));
+        List<String> foundingWords = b.words();
+        check("the founding screen offers no equipment selector", foundingWords.contains("Found the city")
+                && !foundingWords.contains("YOUR CITY'S EQUIPMENT") && !foundingWords.contains("All fitted"));
         quietly(() -> { b.press("Found the city"); return null; });
         check("Found's button founds the city and the popup is up", b.screen().equals(OpeningBench.popup()) && g.getMonth() == Game.FOUNDING_MONTH);
+        check("the player's Found button founds a 1900 city", g.foundedUnfitted());
         check("...over the window, a game menu: no rail, no clock", b.onMenu());
         b.key(KeyCode.P);
         check("P opens no menu over it", b.screen().equals(OpeningBench.popup()));
@@ -148,6 +152,7 @@ public final class OpeningPoliciesCheck {
         quietly(() -> { b.openFoundingScreen("Ashford"); return null; });
         quietly(() -> { b.keyDown(KeyCode.ENTER); return null; });
         check("Enter founds the city and the popup is up", b.screen().equals(OpeningBench.popup()));
+        check("the player's Enter key founds a 1900 city", g.foundedUnfitted());
         b.keyDown(KeyCode.ENTER);
         b.keyDown(KeyCode.ENTER);
         check("...and held, its repeats start nothing", b.screen().equals(OpeningBench.popup()));

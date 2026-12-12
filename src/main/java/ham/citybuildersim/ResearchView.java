@@ -133,13 +133,10 @@ public final class ResearchView {
         return n;
     }
 
-    /**
-     * What the Research screens say of a city founded the default way, for each to finish: "founded knowing all 91 of the catalogue's discoveries dated
-     * before January 2025; the near future's 3 come only to a city founded the 1900 way".
-     */
+    /** What the Research screen says of an older city founded with its discoveries already known. */
     public static String foundedKnowingWords(Game game) {
-        return "founded knowing all " + knownAtFounding(game) + " of the catalogue's discoveries dated before " + CityCalendar.format(ResearchCatalog.NEAR_FUTURE)
-                + "; the near future's " + nearFutureCount() + " come only to a city founded the 1900 way";
+        return "This city started with all " + knownAtFounding(game) + " discoveries dated before " + CityCalendar.format(ResearchCatalog.NEAR_FUTURE)
+                + " already known. The catalogue's " + nearFutureCount() + " later discoveries are unavailable in this city.";
     }
 
     /**
