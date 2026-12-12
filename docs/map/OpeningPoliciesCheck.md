@@ -1,4 +1,4 @@
-# OpeningPoliciesCheck.java - 706 lines · 42 methods · 5 constants · harnesses
+# OpeningPoliciesCheck.java - 711 lines · 42 methods · 5 constants · harnesses
 
 `ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -58,15 +58,15 @@
 | line | section |
 |---:|---|
 | 128 | · 1 |
-| 161 | · 2 |
-| 199 | · 3 |
-| 277 | · 4 |
-| 315 | · 5 |
-| 343 | · 8 |
-| 449 | · 6 |
-| 471 | · 7 |
-| 515 | · 9 |
-| 633 | · the fixtures |
+| 166 | · 2 |
+| 204 | · 3 |
+| 282 | · 4 |
+| 320 | · 5 |
+| 348 | · 8 |
+| 454 | · 6 |
+| 476 | · 7 |
+| 520 | · 9 |
+| 638 | · the fixtures |
 
 ## Constants
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 640 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month on one page by whom, every figure on it the one preview of everything staged, a promise set there is the policy screen's and stands from... |
+| 67 | 645 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month on one page by whom, every figure on it the one preview of everything staged, a promise set there is the policy screen's and stands from... |
 | 73 | 5 | **type** `record Dial(String key, String card, String page, double step, int presses, String set, java.util.function....` | The five dials: their card, their PROMISES page, their step, how many times this presses +, how the card's own button starts. |
 | 74 | 1 | `double want()` _(in OpeningPoliciesCheck.Dial)_ |  |
 | 76 | 1 | `String reads(double v)` _(in OpeningPoliciesCheck.Dial)_ | A value as this dial's card reads it: to two places for the two rates a quarter point and a twentieth move, to none for the rest. |
@@ -96,90 +96,90 @@
 | 97 | 18 | `public static void main(String[] args) throws Exception` |  |
 | 116 | 11 | `static void run() throws Exception` |  |
 
-### 1 (lines 128-160)
+### 1 (lines 128-165)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 130 | 30 | `static void comesUp() throws Exception` |  |
+| 130 | 35 | `static void comesUp() throws Exception` |  |
 
-### 2 (lines 161-198)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 163 | 35 | `static void controls() throws Exception` |  |
-
-### 3 (lines 199-276)
+### 2 (lines 166-203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 201 | 65 | `static void setAndStart() throws Exception` |  |
-| 268 | 3 | `static String reads(Dial d)` | A dial's value as its card reads it. |
-| 272 | 4 | `static void setOnThePopup(OpeningBench b, Game g) throws Exception` |  |
+| 168 | 35 | `static void controls() throws Exception` |  |
 
-### 4 (lines 277-314)
+### 3 (lines 204-281)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 279 | 35 | `static void skip() throws Exception` |  |
+| 206 | 65 | `static void setAndStart() throws Exception` |  |
+| 273 | 3 | `static String reads(Dial d)` | A dial's value as its card reads it. |
+| 277 | 4 | `static void setOnThePopup(OpeningBench b, Game g) throws Exception` |  |
 
-### 5 (lines 315-342)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 317 | 25 | `static void lastCity() throws Exception` |  |
-
-### 8 (lines 343-448)
+### 4 (lines 282-319)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 346 | 1 | `static boolean says(List<String> card, String starts)` | Whether a card's words hold one that starts with this. |
-| 349 | 28 | `static void standsOn(String where, OpeningBench b, Game g, String card) throws Exception` | The words of a founded city's card that stand on a figure no month may have struck, on the popup or on the Policy tab. |
-| 379 | 1 | `static boolean mentions(List<String> row, String text)` | Whether a row's words hold one that has this in it. |
-| 382 | 19 | `static void standsOnPage(String where, OpeningBench b, Game g) throws Exception` | The words of a founded city's opening page that stand on a figure no month may have struck: what each row stands against, and the insured maximum, as the Policy tab's cards say them. |
-| 402 | 46 | `static void beforeTheFirstMonth() throws Exception` |  |
+| 284 | 35 | `static void skip() throws Exception` |  |
 
-### 6 (lines 449-470)
+### 5 (lines 320-347)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 451 | 19 | `static void saved() throws Exception` |  |
+| 322 | 25 | `static void lastCity() throws Exception` |  |
 
-### 7 (lines 471-514)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 473 | 41 | `static void stillAndFits() throws Exception` |  |
-
-### 9 (lines 515-632)
+### 8 (lines 348-453)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 518 | 5 | `static String said(List<String> words, String label)` | What a page's figure says, by its label: "$176" when it stands, "$0 \u2192 $104" once it has moved. |
-| 525 | 1 | `static String shows(String now, String staged)` | What a figure is to say: the one figure, or as it stands and then as staged. |
-| 528 | 12 | `static OpeningBench withBothPensionDialsStaged(Game g) throws Exception` | A city with a payroll and seniors, the popup opened over it, the pension at its top and the contribution at two fifths of what that costs. |
-| 542 | 6 | `static void stageBoth(OpeningBench b, Game g) throws Exception` | The pension at its top and the contribution at the step nearest two fifths of what that pension costs, staged. |
-| 550 | 5 | `static double pensionAtTop(Game g)` | What the pension would cost at its top replacement. |
-| 556 | 3 | `static double[] dialsOf(TaxPolicy p)` |  |
-| 560 | 72 | `static void onePreview() throws Exception` |  |
+| 351 | 1 | `static boolean says(List<String> card, String starts)` | Whether a card's words hold one that starts with this. |
+| 354 | 28 | `static void standsOn(String where, OpeningBench b, Game g, String card) throws Exception` | The words of a founded city's card that stand on a figure no month may have struck, on the popup or on the Policy tab. |
+| 384 | 1 | `static boolean mentions(List<String> row, String text)` | Whether a row's words hold one that has this in it. |
+| 387 | 19 | `static void standsOnPage(String where, OpeningBench b, Game g) throws Exception` | The words of a founded city's opening page that stand on a figure no month may have struck: what each row stands against, and the insured maximum, as the Policy tab's cards say them. |
+| 407 | 46 | `static void beforeTheFirstMonth() throws Exception` |  |
 
-### the fixtures (lines 633-706)
+### 6 (lines 454-475)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 635 | 1 | `static Game game(String label)` |  |
-| 637 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
-| 644 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
-| 648 | 1 | `static TaxPolicy policy(Game g)` |  |
-| 650 | 1 | `static Sector sector(Game g, String key)` |  |
-| 652 | 4 | `static boolean nothingPromised(Game g)` |  |
-| 657 | 3 | `static boolean onlyProtected(Game g)` |  |
-| 661 | 3 | `static boolean inside(double[] box, int[] size)` |  |
-| 665 | 3 | `static boolean in(double[] box, double[] of)` |  |
-| 669 | 4 | `static boolean same(double[] a, double[] b)` |  |
-| 674 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-| 680 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
-| 686 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
-| 696 | 3 | `static void close(String label, double actual, double expected)` |  |
-| 700 | 1 | `static void check(String label, boolean ok)` |  |
-| 702 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 456 | 19 | `static void saved() throws Exception` |  |
+
+### 7 (lines 476-519)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 478 | 41 | `static void stillAndFits() throws Exception` |  |
+
+### 9 (lines 520-637)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 523 | 5 | `static String said(List<String> words, String label)` | What a page's figure says, by its label: "$176" when it stands, "$0 \u2192 $104" once it has moved. |
+| 530 | 1 | `static String shows(String now, String staged)` | What a figure is to say: the one figure, or as it stands and then as staged. |
+| 533 | 12 | `static OpeningBench withBothPensionDialsStaged(Game g) throws Exception` | A city with a payroll and seniors, the popup opened over it, the pension at its top and the contribution at two fifths of what that costs. |
+| 547 | 6 | `static void stageBoth(OpeningBench b, Game g) throws Exception` | The pension at its top and the contribution at the step nearest two fifths of what that pension costs, staged. |
+| 555 | 5 | `static double pensionAtTop(Game g)` | What the pension would cost at its top replacement. |
+| 561 | 3 | `static double[] dialsOf(TaxPolicy p)` |  |
+| 565 | 72 | `static void onePreview() throws Exception` |  |
+
+### the fixtures (lines 638-711)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 640 | 1 | `static Game game(String label)` |  |
+| 642 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
+| 649 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
+| 653 | 1 | `static TaxPolicy policy(Game g)` |  |
+| 655 | 1 | `static Sector sector(Game g, String key)` |  |
+| 657 | 4 | `static boolean nothingPromised(Game g)` |  |
+| 662 | 3 | `static boolean onlyProtected(Game g)` |  |
+| 666 | 3 | `static boolean inside(double[] box, int[] size)` |  |
+| 670 | 3 | `static boolean in(double[] box, double[] of)` |  |
+| 674 | 4 | `static boolean same(double[] a, double[] b)` |  |
+| 679 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 685 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
+| 691 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
+| 701 | 3 | `static void close(String label, double actual, double expected)` |  |
+| 705 | 1 | `static void check(String label, boolean ok)` |  |
+| 707 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 
