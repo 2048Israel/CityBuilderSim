@@ -198,7 +198,10 @@ own words, and it is the requirement.
   foreground subagent (`slice` or `Explore`, one at a time, below), or a
   sub-session through MemWatch, `cbs-bus start <ID>-<what> --as <ID> --cwd
   <its own worktree> --file <brief>`, started by the batch and reporting to it
-  by bus (DX-RES3 for RES3, 2026-11-23); a Codex builder uses the sub-session.
+  by bus (DX-RES3 for RES3, 2026-11-23); a Codex builder uses its own native
+  subagents, a separate session only for work with its own branch (desk chat,
+  2026-12-11, MemWatch SPEC 21: Codex turns compact at 200,000 tokens and take
+  mail by their own hooks).
   Before starting one, read MemWatch's committed %; nesting stops three
   levels below a session. The builder keeps the decisions, the diff review,
   the records and the commit, and reads the helper's report, not what the
@@ -288,11 +291,12 @@ own words, and it is the requirement.
 4. **Mends.** When the code is final and `--fast` and the harnesses the pick
    names are green (exit 0, or 3: only main's known reds), push the ship file
    with its marker and mail the orchestrator "ID mends at <commit>" with the
-   review line and the picked harnesses of `sh tools/pick.sh origin/main HEAD`;
+   review line, the scope line and the picked harnesses of `sh tools/pick.sh origin/main HEAD`;
    then end the turn. A stranger's review may run first; its findings and the
    go come by mail, which resumes the builder.
 5. **A dry run only when the pick is ALL, or when the branch edits the
-   publisher** (`ship.sh`, `tools/gate*.sh`), which adds `--branch-gate` to run
+   publisher** (`ship.sh`, `tools/gate*.sh`); it checks what the gate will
+   (section 6), and a publisher edit adds `--branch-gate` to run
    the branch's own `ship.sh` (GF1, LM1: the gate runs main's, so a publisher
    edit otherwise first runs for real at the next batch's gate). Ask "ID dry
    run?" and wait for the go (the orchestrator keeps one heavy slot). Merge
@@ -302,7 +306,8 @@ own words, and it is the requirement.
    timeout 7200000, never `nohup ... &` (SR1c: the gate cancels itself when the
    shell that started it returns), then repeat
    `sh tools/wait.sh --line target/ID-dry.txt 'gate +exit [0-9]|^exit [0-9]' --for 9`
-   in the foreground (timeout 600000) until it ends, pushing nothing meanwhile.
+   in the foreground (timeout 600000; a Codex builder `--for 29`, and mail sent
+   mid-wait is heard when it ends) until it ends, pushing nothing meanwhile.
    Exit 0 is green; otherwise read its `ship.log` and `unnamed.txt`. Put
    `<!-- gate-run: RUN_DIRECTORY -->` on the ship file's **first line** (lower,
    it falls inside `## known-reds` and the gate stops on a malformed row;
@@ -334,17 +339,26 @@ own words, and it is the requirement.
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
   stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
-  make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; no
-  game code (scripts, docs, tools, harness-only repairs), the compile, the
-  picked harnesses, the maps, Stale and the changed scripts' self-tests; game
-  classes, resources, `pom.xml` or `batch-check.sh`, the whole suite. A kept
+  make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; a
+  diff that leaves the simulation alone (screens, sound, text, scripts, tools,
+  packaging), the compile, the picked harnesses, the maps, Stale and the
+  changed scripts' self-tests; one that touches it (the month, money, saves,
+  sectors, `buildings.json`, anything that moves the playtest) or picks ALL,
+  the whole suite (PKR1, 2026-12-11: "Yes, send it"). What touches it is
+  written once, in `tools/pick.sh`, whose `scope` line says which and why;
+  when in doubt, it does. The record says which ran and why (the merge's
+  `Gate:` line; a full gate's `# selection:` in `gate.txt`). Before an upload
+  to Steam or itch the whole suite has passed on that build (Jerus, 12-11
+  23:37; `gate.txt`'s first line names the merge that last ran it). A kept
   launcher run of the same commits is reused, not rerun ("Yes, reuse it"); only
   a run the launcher made in a fresh clone counts. Main's known reds are
   `docs/notes/known-reds.txt` and `docs/notes/gate.txt`, one judge for
   `AllChecks`, `batch-check.sh` and the gate (2026-11-11: "A file in the repo").
 - **The pick** (`sh tools/pick.sh`) is ALL for a class with more than
-  `CBS_PICK_FANOUT` (50) readers and for `pom.xml`, `AllChecks`, `Timing`,
-  `KnownReds` or `batch-check.sh`; a changed harness picks itself, the
+  `CBS_PICK_FANOUT` (50) readers and for `Timing`, `KnownReds` or
+  `batch-check.sh`; `AllChecks` adding only names picks the added, `pom.xml`
+  adding only dependencies or `<file>` lines picks `PackagingCheck`,
+  `CreditsCheck` and the dependency's users, any other edit of either ALL; a changed harness picks itself, the
   harnesses that borrow its fixtures, and `TimingCheck`. Its review line names
   money, saves and threading in the diff.
 - **A stranger's review** only where money, saves or threading change (the

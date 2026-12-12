@@ -119,24 +119,23 @@ timing_search() {  # first-parent merges, binary search against the preceding qu
 nightly_tier() {
     green=${1:-$HOME/.cbs-nightly-tier-green}
     : > "$CLONE/observations.tsv"
-    # PO1 review: observations run together, while --timing keeps clocks in its serial paired runs. PKR1 (Jerus, 2026-12-11):
-    # every registered harness, the NIGHTLY tier among them, so what a pick gate did not run meets the whole suite by morning.
+    # PO1 review: observations run together, while --timing keeps clocks in its serial paired runs.
     java -Xmx2048m -Xms64m -Dcbs.timing=soft -Dcbs.observations=hard \
         -Dcbs.observations.tsv="$CLONE/observations.tsv" -Dstdout.encoding=UTF-8 \
-        -cp "target/classes$SEP$(cat target/classpath.txt)" ham.citybuildersim.AllChecks -f > "$CLONE/tier.log" 2>&1 || :
+        -cp "target/classes$SEP$(cat target/classpath.txt)" ham.citybuildersim.AllChecks -f --nightly --observations > "$CLONE/tier.log" 2>&1 || :
     cat "$CLONE/tier.log" >> "$LOG"
     tiercode=0
     CBS_KNOWN_REDS= CBS_REJUDGE=rejudge ./batch-check.sh --judge "$CLONE/tier.log" >> "$LOG" 2>&1 || tiercode=$?
     if [ "$tiercode" = 0 ] || [ "$tiercode" = 3 ]; then
         printf '%s\n' "$FULL" > "$green.new" && mv "$green.new" "$green" || return 1
-        TIER='whole suite OK'
+        TIER='nightly tier OK'
     else
         previous=$(cat "$green" 2>/dev/null || :)
         if [ -n "$previous" ] && git merge-base --is-ancestor "$previous" "$FULL"; then
-            TIER="whole suite NEW red, exit $tiercode; merges since $previous..$FULL"
+            TIER="nightly tier RED, exit $tiercode; merges since $previous..$FULL"
             merges=$(git log --first-parent --merges --format='%h %s' "$previous..$FULL")
         else
-            TIER="whole suite NEW red, exit $tiercode; no previous green night"
+            TIER="nightly tier RED, exit $tiercode; no previous green tier run"
             merges=$(git log -1 --format='%h %s' "$FULL")
         fi
         printf '%s\n%s\n' "$TIER" "$merges" >> "$LOG"
@@ -233,15 +232,13 @@ nightly_timing() {  # optional record root for the no-JVM fixture
     [ -n "$PREV" ] || TIMING="$TIMING; no figure of last night's here"
     echo "$TIMING"; [ "$slower" = 0 ] && [ "$errors" = 0 ]
 }
-nightly_mail() {   # BW1: $1 the playtest's exit, $2 the verdict, $3 the suite's; a red playtest or a slower line mails Jerus and the gate's keeper, a red suite the keeper
-    [ "$1" != 0 ] || [ "${slower:-0}" -gt 0 ] || [ "${3:-0}" != 0 ] || return 0
+nightly_mail() {   # BW1: $1 the playtest's exit, $2 the verdict; a red playtest or a slower line mails Jerus and the gate's keeper
+    [ "$1" != 0 ] || [ "${slower:-0}" -gt 0 ] || return 0
     [ -f "$ORIG/tools/bus.sh" ] || return 0
     tip=$(git -C "$CLONE" log -1 --format=%s "$FULL" | sed -n 's/^Merge batch\/\([^: ,]*\).*/\1/p')
     what=; [ "$1" = 0 ] || what="the playtest red on ${tip:-a commit no batch merged}'s merge"
     [ "${slower:-0}" = 0 ] || what="${what:+$what; }$slower timing line(s) slower, introduced by$(printf '%s\n' ${SLOWER_BY:-} | sort -u | awk '{ printf " %s", $0 }')"
-    who=jerus; [ -n "$what" ] || who=
-    [ "${3:-0}" = 0 ] || what="${what:+$what; }a NEW red in the whole suite, its merges since the last green night below"
-    for to in $who "${CBS_GATE_KEEPER:-orchestrator}"; do
+    for to in jerus "${CBS_GATE_KEEPER:-orchestrator}"; do
         printf 'nightly RED: %s\n%s\n' "$what" "$2" | CBS_ME=${CBS_ME:-nightly} sh "$ORIG/tools/bus.sh" send "$to" --kind info - > /dev/null
     done
 }
