@@ -797,8 +797,8 @@ public class GatewayCheck {
     /** The founding site of section 24's fixtures: a highway crossing, so the highways' hub lies on it. */
     static final long KEPT_SITE = 128L * CityRuns.CELL + CityRuns.HIGHWAY_AT;
 
-    /** How far round the hub a stuck link's ground reaches, in plots: inside CityRuns.APART, so no candidate line (a district out from the hub) lies within it. */
-    static final long KEPT_REACH = 100;
+    /** How far round the hub a one-piece stuck link's ground reaches, in plots: inside CityRuns.APART, so no candidate line lies within it. */
+    static final long KEPT_REACH = CityRuns.CELL;
 
     /**
      * A ground owned in rectangles bought one after another (as the city's LandGrid has its fills), -1 outside them. `stamp` stands for what
@@ -869,7 +869,7 @@ public class GatewayCheck {
 
     /**
      * One fixture of section 24: highways laid from the founding site on a big ground (as spineCase lays them), and a small ground of its own,
-     * the square KEPT_REACH round the site, that the link of `piece` is searched on: no line is within it, so the search finds no way.
+     * a square round the site, that the link of `piece` is searched on: no line is within it, so the search finds no way.
      */
     static final class Stuck {
         final CityRuns runs = new CityRuns();
@@ -885,7 +885,9 @@ public class GatewayCheck {
                     new long[] { KEPT_SITE + 2L * CityRuns.CELL, KEPT_SITE + CityRuns.CELL }) : CityRuns.ONE_PIECE;
             runs.setGateway(CityRuns.NO_GATEWAY);
             lay(two ? 2 : 1, 0);
-            g.fill(KEPT_SITE - KEPT_REACH, KEPT_SITE - KEPT_REACH, KEPT_SITE + KEPT_REACH, KEPT_SITE + KEPT_REACH);
+            // The two-piece cases also need to fit the second hub after moving it one cell east.
+            long reach = two ? 3L * CityRuns.CELL : KEPT_REACH;
+            g.fill(KEPT_SITE - reach, KEPT_SITE - reach, KEPT_SITE + reach, KEPT_SITE + reach);
         }
 
         /** The runs laid to `highway` and `track` plots on the big ground. */
@@ -1074,6 +1076,16 @@ public class GatewayCheck {
         Stuck f = stuckFixture("f: the sources", false, 0);
         long[][] fFrom = CityRuns.plotsOf(f.hw(), 0);
         CityRuns.KeptSearch fKept = f.kept();
+        long[] fHub = f.hub();
+        long[][] movedX = { { fFrom[0][0] + 1 }, fFrom[1] };
+        long[][] movedY = { fFrom[0], { fFrom[1][0] + 1 } };
+        check("(f) fixture: one source on dry ground, with the original inputs held",
+                fFrom[0].length == 1 && fKept.holds(f.hw(), f.rail(), f.g, 0, fFrom, fHub, fKept.most)
+                        && CityRuns.dry(f.g.at(movedX[0][0], movedX[1][0], -1)) && CityRuns.dry(f.g.at(movedY[0][0], movedY[1][0], -1)));
+        check("(f) changing just the source's x while the covers stay the same invalidates the kept search",
+                !fKept.holds(f.hw(), f.rail(), f.g, 0, movedX, fHub, fKept.most));
+        check("(f) changing just the source's y while the covers stay the same invalidates the kept search",
+                !fKept.holds(f.hw(), f.rail(), f.g, 0, movedY, fHub, fKept.most));
         f.lay(4, 0);
         report("(f) fixture: the piece's plots grew, and the ground and the other net did not move",
                 CityRuns.plotsOf(f.hw(), 0)[0].length > fFrom[0].length && !Arrays.equals(CityRuns.plotsOf(f.hw(), 0)[0], fKept.xs) && f.g.version() == 1
@@ -1136,6 +1148,49 @@ public class GatewayCheck {
         check("a mark of another city's ground (another land grid) is not one of this: unchanged is false, though no purchase touched the box",
                 !ground.unchangedWithin(elsewhere.mark(), west[0], west[1], west[2], west[3]) && elsewhere.unchangedWithin(elsewhere.mark(), west[0], west[1], west[2], west[3]));
         check("...and neither is no mark, nor a thing that is not a mark", !ground.unchangedWithin(null, west[0], west[1], west[2], west[3]) && !ground.unchangedWithin("a mark", west[0], west[1], west[2], west[3]));
+
+        long wx = west[0] + 4, wy = west[1] + 4;
+        int beforeWork = ground.at(wx, wy, -1);
+        long beforeShore = ground.version();
+        map.shore().add(new CityShore.Work(wx, wy, 1, 1, 0, 0, 0));
+        check("fixture: a shore work blocks its plot and moves the ground's version",
+                beforeWork >= 0 && ground.at(wx, wy, -1) == -1 && ground.version() != beforeShore);
+        check("a shore work invalidates a mark even where no land was filled",
+                !ground.unchangedWithin(after, west[0], west[1], west[2], west[3]));
+
+        int home = world.landmassAt(place[0], place[1]);
+        map.landmassPicture(new Landmasses.Picture(home, new int[0], new long[0], 1));
+        Object beforeLink = ground.mark();
+        long beforeLinks = ground.version();
+        map.landmassPicture(new Landmasses.Picture(home, new int[] { home + 1 }, new long[0], 2));
+        check("fixture: the new linked set moves the ground's version on the unmeasured map",
+                !map.measured() && ground.version() != beforeLinks);
+        check("a changed linked set invalidates a mark even where no land was filled",
+                !ground.unchangedWithin(beforeLink, west[0], west[1], west[2], west[3]));
+
+        CityMap other = made[1];
+        CityLand land = other.land();
+        Object beforeRedraw = elsewhere.mark();
+        long beforeCentre = land.centreStamp(), beforeVersion = elsewhere.version();
+        double area = (double) CityRuns.CELL * CityRuns.CELL * World.KM2_PER_PLOT;
+        land.redraw(LandDrawing.draw(world, land.siteX(), land.siteY(), area, 0, 0, 0, false));
+        check("fixture: restating the centre moves its stamp and the ground's version",
+                land.centreStamp() != beforeCentre && elsewhere.version() != beforeVersion);
+        check("restating the centre invalidates the mark taken before it",
+                !elsewhere.unchangedWithin(beforeRedraw, west[0], west[1], west[2], west[3]));
+
+        // Redrawing also replaces the grid. Carry only the old centre stamp into a mark of the new grid.
+        try {
+            Object current = elsewhere.mark();
+            var constructor = current.getClass().getDeclaredConstructor(LandGrid.class, int.class, long.class, long.class, long.class);
+            constructor.setAccessible(true);
+            Object staleCentre = constructor.newInstance(land.grid(), land.grid().fills(), beforeCentre, other.shore().version(), 0L);
+            check("the old centre stamp alone invalidates a mark of the current grid",
+                    elsewhere.unchangedWithin(current, west[0], west[1], west[2], west[3])
+                            && !elsewhere.unchangedWithin(staleCentre, west[0], west[1], west[2], west[3]));
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError("could not make the ground mark with the old centre stamp", ex);
+        }
     }
 
     /* ============ FX2: the line to the world on land, the label in view, the undrawn highway ============ */
