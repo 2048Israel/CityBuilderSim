@@ -137,6 +137,17 @@ import java.util.TreeSet;
  *      the keep goes back to its usual size and the ground still reads the
  *      same; linkWay() opens and closes the search itself and finds the way a
  *      ground that keeps no more finds.
+ *  24. A LINK'S SEARCH THAT FOUND NO WAY IS NOT RUN AGAIN UNTIL SOMETHING IT
+ *      READ MOVES (SPD1-L, AP3): on a ground bought in rectangles, a purchase
+ *      far from the box the search read leaves openLink() false with no search
+ *      run, though the ground's version and `most` moved; a purchase that
+ *      touches the box and opens a way, the other net covering a plot of the
+ *      box, the highways' own cover there, the hub, a line, the ground's stamp
+ *      with no fill and the sources each make it search again and answer as
+ *      the bare search does; `most` holds the answer only while it does not
+ *      pass the line the search reached. On the city's own ground a purchase
+ *      leaves a box it did not fill unchanged and changes one it did, and a
+ *      mark of another city's ground is no mark of it.
  *
  * WHY THIS EXISTS: batch FR0 finds the land's mirror of SeaRoutes' offing,
  * so the highway and railway know which way the world is. A fixture CAUSES
@@ -604,6 +615,7 @@ public class GatewayCheck {
         coastAcrossASave();
         trainsWithoutALine();
         theLinksTiles();
+        keptLinkSearch();
 
         System.out.println();
         System.out.println(fails == 0 ? "The gateways are found." : fails + " FAILED");
@@ -778,6 +790,352 @@ public class GatewayCheck {
     static boolean allOwned(int[] v) {
         for (int x : v) if (x < 0) return false;
         return true;
+    }
+
+    /* ============ SPD1-L (AP3): a link's search that found no way is kept with what it read ============ */
+
+    /** The founding site of section 24's fixtures: a highway crossing, so the highways' hub lies on it. */
+    static final long KEPT_SITE = 128L * CityRuns.CELL + CityRuns.HIGHWAY_AT;
+
+    /** How far round the hub a stuck link's ground reaches, in plots: inside CityRuns.APART, so no candidate line (a district out from the hub) lies within it. */
+    static final long KEPT_REACH = 100;
+
+    /**
+     * A ground owned in rectangles bought one after another (as the city's LandGrid has its fills), -1 outside them. `stamp` stands for what
+     * moves the real ground with no fill: a shore, a landmass, the centre. `boxOverride` makes box() lag behind what is owned, as a case needs.
+     */
+    static final class FillGround implements CityRuns.Ground {
+        record Mark(FillGround of, int fills, long stamp) { }
+
+        final List<long[]> rects = new ArrayList<>();
+        long stamp;
+        long[] boxOverride;
+
+        FillGround fill(long x0, long y0, long x1, long y1) {
+            rects.add(new long[] { x0, y0, x1, y1 });
+            return this;
+        }
+
+        @Override public int at(long x, long y, int dir) {
+            for (long[] r : rects) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return World.GRASS;
+            return -1;
+        }
+
+        @Override public long version() {
+            return rects.size() + stamp;
+        }
+
+        @Override public long[] box() {
+            if (boxOverride != null) return boxOverride.clone();
+            long[] b = { Long.MAX_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, Long.MIN_VALUE };
+            for (long[] r : rects) {
+                b[0] = Math.min(b[0], r[0]);
+                b[1] = Math.min(b[1], r[1]);
+                b[2] = Math.max(b[2], r[2]);
+                b[3] = Math.max(b[3], r[3]);
+            }
+            return b;
+        }
+
+        @Override public Object mark() {
+            return new Mark(this, rects.size(), stamp);
+        }
+
+        @Override public boolean unchangedWithin(Object mark, long x0, long y0, long x1, long y1) {
+            if (!(mark instanceof Mark m) || m.of() != this || m.stamp() != stamp) return false;
+            for (int i = m.fills(); i < rects.size(); i++) {
+                long[] r = rects.get(i);
+                if (r[0] <= x1 && r[2] >= x0 && r[1] <= y1 && r[3] >= y0) return false;
+            }
+            return true;
+        }
+    }
+
+    /** The highways' two pieces: x below `splitX` is piece 0, the rest piece 1, whose weight (1000 against 1) draws almost every plot dealt. */
+    static final class TwoPieces implements CityRuns.Pieces {
+        final long splitX;
+        final long[][] hubs;
+
+        TwoPieces(long splitX, long[] hub0, long[] hub1) {
+            this.splitX = splitX;
+            this.hubs = new long[][] { hub0, hub1 };
+        }
+
+        @Override public int count() { return 2; }
+        @Override public int pieceOf(long x, long y) { return x < splitX ? 0 : 1; }
+        @Override public long weight(int p) { return p == 0 ? 1 : 1000; }
+        @Override public long[] hub(int p) { return hubs[p]; }
+    }
+
+    /**
+     * One fixture of section 24: highways laid from the founding site on a big ground (as spineCase lays them), and a small ground of its own,
+     * the square KEPT_REACH round the site, that the link of `piece` is searched on: no line is within it, so the search finds no way.
+     */
+    static final class Stuck {
+        final CityRuns runs = new CityRuns();
+        final BoxGround big = new BoxGround(KEPT_SITE - 20L * CityRuns.CELL, KEPT_SITE - 20L * CityRuns.CELL,
+                KEPT_SITE + 20L * CityRuns.CELL, KEPT_SITE + 20L * CityRuns.CELL);
+        final CityRuns.Pieces pieces;
+        final FillGround g = new FillGround();
+        final int piece;
+
+        Stuck(boolean two, int piece) {
+            this.piece = piece;
+            pieces = two ? new TwoPieces(KEPT_SITE + CityRuns.CELL, new long[] { KEPT_SITE, KEPT_SITE },
+                    new long[] { KEPT_SITE + 2L * CityRuns.CELL, KEPT_SITE + CityRuns.CELL }) : CityRuns.ONE_PIECE;
+            runs.setGateway(CityRuns.NO_GATEWAY);
+            lay(two ? 2 : 1, 0);
+            g.fill(KEPT_SITE - KEPT_REACH, KEPT_SITE - KEPT_REACH, KEPT_SITE + KEPT_REACH, KEPT_SITE + KEPT_REACH);
+        }
+
+        /** The runs laid to `highway` and `track` plots on the big ground. */
+        void lay(long highway, long track) {
+            runs.layTo(highway, track, new ArrayList<>(), 0, big, KEPT_SITE, KEPT_SITE, KEPT_SITE, KEPT_SITE, new ArrayList<>(), new ArrayList<>(), pieces);
+        }
+
+        CityRuns.Net hw() { return runs.highways; }
+        CityRuns.Net rail() { return runs.rail; }
+        long[] hub() { return CityRuns.hubOf(runs.highways, piece); }
+
+        /** The piece's kept search, or null. */
+        CityRuns.KeptSearch kept() {
+            CityRuns.KeptSearch[] all = runs.highways.keptSearch;
+            return piece < all.length ? all[piece] : null;
+        }
+    }
+
+    /** What one openLink() did: whether it opened a way, how many searches it ran, how many it held, and whether its answer is the bare search's (null for no way; else the way it laid). */
+    record Opened(boolean opened, long searched, long held, boolean agrees) { }
+
+    /** linkWay()'s `most` as openLink() works it out: the districts from the hub to the farthest edge of the ground's box, and one more. */
+    static long mostOf(CityRuns.Ground g, long[] hub) {
+        long[] b = g.box();
+        long reach = Math.max(Math.max(Math.abs(b[0] - hub[0]), Math.abs(b[2] - hub[0])), Math.max(Math.abs(b[1] - hub[1]), Math.abs(b[3] - hub[1])));
+        return reach / CityRuns.APART + 1;
+    }
+
+    /** Whether the last corridor, interchange and arm of the net are the way w laid by openLink(). */
+    static boolean laidWay(CityRuns.Net hw, CityRuns.LinkWay w) {
+        if (w == null || hw.corridors.isEmpty() || hw.interchanges.isEmpty() || hw.arms.isEmpty()) return false;
+        long[] c = hw.corridors.get(hw.corridors.size() - 1);
+        CityRuns.Interchange at = hw.interchanges.get(hw.interchanges.size() - 1);
+        CityRuns.Arm link = hw.arms.get(hw.arms.size() - 1);
+        return CityRuns.corridorRole(c) == CityRuns.LINK && c[0] == w.kind() && c[1] == w.v() && at.x() == w.sx() && at.y() == w.sy()
+                && Arrays.deepEquals(link.plan, w.legs());
+    }
+
+    /** openLink() for the fixture's piece, with the bare search (linkWay(), the same `most`) run first for what it should answer. */
+    static Opened open(Stuck k) {
+        CityRuns.Net hw = k.hw();
+        long[] hub = k.hub();
+        CityRuns.LinkWay bare = CityRuns.linkWay(hw, k.rail(), k.g, k.piece, CityRuns.plotsOf(hw, k.piece), -1, 0, hub, mostOf(k.g, hub));
+        long s0 = CityRuns.LINK_SEARCHES.get(), h0 = CityRuns.KEPT_HELD.get();
+        boolean opened = CityRuns.openLink(hw, k.rail(), k.g, k.piece);
+        return new Opened(opened, CityRuns.LINK_SEARCHES.get() - s0, CityRuns.KEPT_HELD.get() - h0, opened ? laidWay(hw, bare) : bare == null);
+    }
+
+    /** A fresh fixture, labelled `what`: its first search finds no way and is kept, and a second with nothing moved is held. */
+    static Stuck stuckFixture(String what, boolean two, int piece) {
+        Stuck k = new Stuck(two, piece);
+        Opened first = open(k);
+        Opened again = open(k);
+        report("(" + what + ") fixture: the piece's first search finds no way, runs once and is kept",
+                !first.opened() && first.searched() == 1 && k.kept() != null && CityRuns.plotsOf(k.hw(), piece)[0].length >= 1,
+                CityRuns.plotsOf(k.hw(), piece)[0].length + " plots of piece " + piece + ", " + (two ? "two pieces" : "one piece"));
+        check("(" + what + ") fixture: ...and a second with nothing moved is held and runs no search", !again.opened() && again.searched() == 0 && again.held() == 1);
+        return k;
+    }
+
+    /** Whether net n's own state in the kept box differs from what the kept search read: its cover there. */
+    static boolean coverMoved(CityRuns.Net n, CityRuns.KeptSearch ks, boolean own) {
+        long[] now = CityRuns.coverWithin(n, ks.x0, ks.y0, ks.x1, ks.y1);
+        return !Arrays.equals(now, own ? ks.own : ks.near);
+    }
+
+    static void keptLinkSearch() {
+        System.out.println("--- a link's search that found no way is not run again until something it read moves (SPD1-L, AP3) ---");
+        boolean verify = CityRuns.verifyKept;
+        CityRuns.verifyKept = false;
+        try {
+            keptLogic();
+            keptRealGround();
+        } finally {
+            CityRuns.verifyKept = verify;
+        }
+    }
+
+    /** Part A: the logic, on a ground that is rectangles bought one after another. */
+    static void keptLogic() {
+        long apart = CityRuns.APART;
+        /* 1. the stuck link */
+        Stuck k = new Stuck(false, 0);
+        long[] hub = k.hub();
+        report("fixture: the highways hold their hub plot alone, on the founding site's crossing, and the ground reaches less than a district from it",
+                k.hw().plots == 1 && hub[0] == KEPT_SITE && hub[1] == KEPT_SITE && KEPT_REACH < apart,
+                k.hw().plots + " plot, hub (" + hub[0] + ", " + hub[1] + "), the ground " + KEPT_REACH + " plots round it, a district " + apart);
+        long searches0 = CityRuns.LINK_SEARCHES.get();
+        Opened first = open(k);
+        CityRuns.KeptSearch ks = k.kept();
+        check("a piece whose ground holds no line within reach: openLink() opens no link", !first.opened());
+        report("...and runs its search once", first.searched() == 1 && CityRuns.LINK_SEARCHES.get() - searches0 == 2,
+                first.searched() + " by openLink(), " + (CityRuns.LINK_SEARCHES.get() - searches0) + " counting the bare one beside it");
+        check("...and keeps it with the box it popped grown by one plot",
+                ks != null && ks.x0 == hub[0] - KEPT_REACH - 1 && ks.x1 == hub[0] + KEPT_REACH + 1 && ks.y0 == hub[1] - KEPT_REACH - 1 && ks.y1 == hub[1] + KEPT_REACH + 1);
+
+        /* 2. a purchase far from the box: its answer held, though the version and `most` moved */
+        long version0 = k.g.version(), most0 = ks.most;
+        k.g.fill(hub[0] + 2 * apart - 5, hub[1] - 5, hub[0] + 2 * apart + 5, hub[1] + 5);
+        long mostNow = mostOf(k.g, hub);
+        report("fixture: a purchase two districts out, nowhere near the search's box, moves the ground's version and grows `most`",
+                k.g.version() != version0 && mostNow > most0 && k.g.rects.get(1)[0] > ks.x1 + 1,
+                "version " + version0 + " to " + k.g.version() + ", most " + most0 + " to " + mostNow);
+        Opened far = open(k);
+        check("a purchase far from the box: openLink() still finds no way", !far.opened());
+        report("...and runs no search: the kept failure holds", far.searched() == 0 && far.held() == 1, far.searched() + " run, " + far.held() + " held");
+        check("...and the bare search, with the grown `most`, finds no way either: the held answer is right", far.agrees());
+
+        /* 3. a purchase that touches the box and opens a way to a line */
+        k.g.fill(hub[0] + KEPT_REACH + 1, hub[1] + 4, hub[0] + apart + 3, hub[1] + 6);
+        check("fixture: a strip bought from the box's edge to past the column one district east meets the kept box", k.g.rects.get(2)[0] <= ks.x1 && k.g.rects.get(2)[2] > ks.x1);
+        int corridors = k.hw().corridors.size();
+        Opened touched = open(k);
+        report("a purchase that touches the box and opens a way to a line: openLink() searches again", touched.searched() == 1 && touched.held() == 0,
+                touched.searched() + " run, " + touched.held() + " held");
+        check("...and returns true, a link opened to the column one district east of the hub",
+                touched.opened() && k.hw().corridors.size() == corridors + 1 && k.hw().corridors.get(corridors)[0] == 1 && k.hw().corridors.get(corridors)[1] == hub[0] + apart);
+        check("...and the way it laid is the way the bare search finds", touched.agrees());
+
+        /* 4. each other input, on a fresh stuck fixture */
+        // (a) the other net covers a plot inside the box
+        Stuck a = stuckFixture("a: the railway", false, 0);
+        long[][] aFrom = CityRuns.plotsOf(a.hw(), 0);
+        CityRuns.KeptSearch aKept = a.kept();
+        a.lay(1, 3);
+        int railIn = 0;
+        for (long y = aKept.y0; y <= aKept.y1; y++) for (long x = aKept.x0; x <= aKept.x1; x++) if (CityRuns.covered(a.rail(), x, y)) railIn++;
+        report("(a) fixture: the railway now covers plots inside the kept box, and the highways' plots did not move",
+                railIn > 0 && Arrays.deepEquals(aFrom, CityRuns.plotsOf(a.hw(), 0)) && a.g.version() == 1 && coverMoved(a.rail(), aKept, false),
+                railIn + " railway plots in the box");
+        Opened ao = open(a);
+        check("(a) the other net covering a plot inside the box: openLink() searches again", ao.searched() == 1 && ao.held() == 0);
+        check("(a) ...and its answer is the bare search's", ao.agrees());
+
+        // (b) the highways' own cover changes in the box, with no plot of this piece's moved: another piece's arms grow
+        Stuck b = stuckFixture("b: the highways' own cover", true, 0);
+        long[][] bFrom = CityRuns.plotsOf(b.hw(), 0);
+        CityRuns.KeptSearch bKept = b.kept();
+        long otherBefore = CityRuns.plotsOf(b.hw(), 1)[0].length;
+        b.lay(12, 0);
+        report("(b) fixture: piece 1's arms grew inside the kept box, and piece 0's plots, the ground and the other net did not move",
+                CityRuns.plotsOf(b.hw(), 1)[0].length > otherBefore && Arrays.deepEquals(bFrom, CityRuns.plotsOf(b.hw(), 0)) && coverMoved(b.hw(), bKept, true)
+                        && !coverMoved(b.rail(), bKept, false) && b.g.version() == 1,
+                "piece 1 holds " + CityRuns.plotsOf(b.hw(), 1)[0].length + " plots, " + otherBefore + " before");
+        Opened bo = open(b);
+        check("(b) the highways' own cover changing in the box: openLink() searches again", bo.searched() == 1 && bo.held() == 0);
+        check("(b) ...and its answer is the bare search's", bo.agrees());
+
+        // (c) the hub moves: the model moves a hub only by reset(), which empties the kept search with it, so the piece's hub field is set
+        Stuck c = stuckFixture("c: the hub", true, 1);
+        CityRuns.KeptSearch cKept = c.kept();
+        long[][] cFrom = CityRuns.plotsOf(c.hw(), 1);
+        long[] cLines = CityRuns.linesOf(c.hw(), 1);
+        c.hw().pieceHubs.get(1)[0] += CityRuns.CELL;
+        report("(c) fixture: piece 1's hub moved one cell east; its plots, lines, cover, `most` and the ground did not",
+                Arrays.deepEquals(cFrom, CityRuns.plotsOf(c.hw(), 1)) && Arrays.equals(cLines, CityRuns.linesOf(c.hw(), 1)) && !coverMoved(c.hw(), cKept, true)
+                        && !coverMoved(c.rail(), cKept, false) && mostOf(c.g, c.hub()) == cKept.most && c.hub()[0] != cKept.hubX,
+                "hub x " + cKept.hubX + " to " + c.hub()[0]);
+        Opened co = open(c);
+        check("(c) the hub moving: openLink() searches again", co.searched() == 1 && co.held() == 0);
+        check("(c) ...and its answer is the bare search's", co.agrees());
+
+        // (d) a corridor is added to the piece (a line it has: a harness's entry of two numbers is piece 0's, a crossing)
+        Stuck d = stuckFixture("d: a line", false, 0);
+        CityRuns.KeptSearch dKept = d.kept();
+        long[][] dFrom = CityRuns.plotsOf(d.hw(), 0);
+        d.hw().corridors.add(new long[] { 0, KEPT_SITE + 2 * apart });
+        report("(d) fixture: the piece has one more line, and its plots, cover, hub and ground did not move",
+                !Arrays.equals(CityRuns.linesOf(d.hw(), 0), dKept.lines) && Arrays.deepEquals(dFrom, CityRuns.plotsOf(d.hw(), 0)) && !coverMoved(d.hw(), dKept, true)
+                        && d.g.version() == 1, CityRuns.linesOf(d.hw(), 0).length / 2 + " lines, " + dKept.lines.length / 2 + " before");
+        Opened dOpen = open(d);
+        check("(d) a corridor added to the piece: openLink() searches again", dOpen.searched() == 1 && dOpen.held() == 0);
+        check("(d) ...and its answer is the bare search's", dOpen.agrees());
+
+        // (e) the ground's stamp moves with no fill: a shore, a landmass or the centre changing
+        Stuck e = stuckFixture("e: the stamp", false, 0);
+        int fillsBefore = e.g.rects.size();
+        e.g.stamp++;
+        report("(e) fixture: the ground's stamp moved and no rectangle was added", e.g.rects.size() == fillsBefore && e.g.version() == fillsBefore + 1,
+                "version " + e.g.version());
+        Opened eo = open(e);
+        check("(e) the ground's stamp moving with no fill: openLink() searches again", eo.searched() == 1 && eo.held() == 0);
+        check("(e) ...and its answer is the bare search's", eo.agrees());
+
+        // (f) the sources change: the highways grow
+        Stuck f = stuckFixture("f: the sources", false, 0);
+        long[][] fFrom = CityRuns.plotsOf(f.hw(), 0);
+        CityRuns.KeptSearch fKept = f.kept();
+        f.lay(4, 0);
+        report("(f) fixture: the piece's plots grew, and the ground and the other net did not move",
+                CityRuns.plotsOf(f.hw(), 0)[0].length > fFrom[0].length && !Arrays.equals(CityRuns.plotsOf(f.hw(), 0)[0], fKept.xs) && f.g.version() == 1
+                        && !coverMoved(f.rail(), fKept, false),
+                CityRuns.plotsOf(f.hw(), 0)[0].length + " plots, " + fFrom[0].length + " before");
+        Opened fo = open(f);
+        check("(f) the sources changing: openLink() searches again", fo.searched() == 1 && fo.held() == 0);
+        check("(f) ...and its answer is the bare search's", fo.agrees());
+
+        /* 5. `most`: a search that reached a line past it holds only while `most` does not pass that line */
+        Stuck m = new Stuck(false, 0);
+        long[] mh = m.hub();
+        m.hw().corridors.add(new long[] { 1, mh[0] + apart });
+        m.g.fill(mh[0] + KEPT_REACH + 1, mh[1] + 4, mh[0] + 2 * apart + 3, mh[1] + 6);
+        m.g.boxOverride = new long[] { mh[0] - KEPT_REACH, mh[1] - KEPT_REACH, mh[0] + KEPT_REACH, mh[1] + KEPT_REACH };
+        Opened m1 = open(m);
+        CityRuns.KeptSearch mKept = m.kept();
+        report("(most) fixture: the column one district east is a line already, the box lags behind the strip bought out to the column two districts east, so the search reaches that column and may not use it",
+                !m1.opened() && mKept != null && mKept.most == 1 && mKept.reach == 2, mKept == null ? "nothing kept" : "most " + mKept.most + ", reach " + mKept.reach);
+        Opened m2 = open(m);
+        check("(most) with `most` as it was, the failure is held and no search runs", !m2.opened() && m2.searched() == 0 && m2.held() == 1);
+        m.g.boxOverride = new long[] { mh[0] - KEPT_REACH, mh[1] - KEPT_REACH, mh[0] + 2 * apart + 3, mh[1] + KEPT_REACH };
+        report("(most) fixture: the box grows to the strip's end, and `most` now passes the line two districts out", mostOf(m.g, mh) >= mKept.reach, "most " + mKept.most + " to " + mostOf(m.g, mh));
+        corridors = m.hw().corridors.size();
+        Opened m3 = open(m);
+        check("(most) `most` passing the line the search reached: openLink() searches again", m3.searched() == 1 && m3.held() == 0);
+        check("(most) ...and opens the link to the column two districts east, the way the bare search finds",
+                m3.opened() && m3.agrees() && m.hw().corridors.size() == corridors + 1 && m.hw().corridors.get(corridors)[1] == mh[0] + 2 * apart);
+    }
+
+    /** Part B: the city's own ground (CityMap.RunGround): its mark is the land grid's fills, the centre, the shore and the linked landmasses. */
+    static void keptRealGround() {
+        World world = World.of(Founding.DEFAULT_WORLD_SEED);
+        long[] place = MapCheck.dryPlace(world);
+        BuildingVisual.Type[] types = gatewayTypes();
+        long[] counts = new long[types.length];
+        CityMap[] made = new CityMap[2];
+        quietly(() -> {
+            made[0] = CityMap.square(Founding.DEFAULT_WORLD_SEED, place[0], place[1], types, 1, CityMap.DISTRICT * CityMap.DISTRICT, counts);
+            made[1] = CityMap.square(Founding.DEFAULT_WORLD_SEED, place[0], place[1], types, 1, CityMap.DISTRICT * CityMap.DISTRICT, counts);
+        });
+        CityMap map = made[0];
+        CityRuns.Ground ground = map.runGround();
+        long[] box = ground.box();
+        long[] west = { box[0], box[1], box[0] + 8, box[1] + 8 };
+        long px = box[2] + 1, py = box[1];
+        long[] east = { px + 4, py + 4, px + 12, py + 12 };
+        Object mark = ground.mark();
+        long version0 = ground.version();
+        check("on the city's own ground a mark of it is one: nothing has moved, so any box is unchanged",
+                mark != null && ground.unchangedWithin(mark, west[0], west[1], west[2], west[3]) && ground.unchangedWithin(mark, east[0], east[1], east[2], east[3]));
+        quietly(() -> map.land().extend(new LandParcel(-5, 1, 0, map.land().level(), px, py, px + CityMap.DISTRICT, py + CityMap.DISTRICT, null, null, null, 0, 0), 1, 0));
+        report("a land purchase moves the ground's version", ground.version() != version0, "version " + version0 + " to " + ground.version());
+        check("...and leaves a box it did not fill unchanged, the city's own north-west corner", ground.unchangedWithin(mark, west[0], west[1], west[2], west[3]));
+        check("...and changes a box inside what it filled", !ground.unchangedWithin(mark, east[0], east[1], east[2], east[3]));
+        Object after = ground.mark();
+        check("a mark taken after the purchase finds both boxes unchanged", ground.unchangedWithin(after, west[0], west[1], west[2], west[3])
+                && ground.unchangedWithin(after, east[0], east[1], east[2], east[3]));
+        CityRuns.Ground elsewhere = made[1].runGround();
+        check("a mark of another city's ground (another land grid) is not one of this: unchanged is false, though no purchase touched the box",
+                !ground.unchangedWithin(elsewhere.mark(), west[0], west[1], west[2], west[3]) && elsewhere.unchangedWithin(elsewhere.mark(), west[0], west[1], west[2], west[3]));
+        check("...and neither is no mark, nor a thing that is not a mark", !ground.unchangedWithin(null, west[0], west[1], west[2], west[3]) && !ground.unchangedWithin("a mark", west[0], west[1], west[2], west[3]));
     }
 
     /* ============ FX2: the line to the world on land, the label in view, the undrawn highway ============ */
