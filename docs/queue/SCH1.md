@@ -40,6 +40,6 @@ shrink, so it is not that fix and is not to be sold as one.
 ## Order
 
 It moves the city, so it is a simulation batch: the whole suite, its 80, and
-one round of fixtures. It waits for Jerus's answer on ERA1 (works asking for
-the era's schooling). If he says yes, SCH1 and ERA1 are one batch, with one 80
-and one round of fixtures. If he says no, SCH1 goes alone.
+one round of fixtures. Jerus, 2026-12-12, desk chat, asked "both together, or
+just the seats?": "Just seats". SCH1 goes alone, at its place in the queue.
+ERA1 (works asking for the era's schooling) stays parked and is not folded in.
