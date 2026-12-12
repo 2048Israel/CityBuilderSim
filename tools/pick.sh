@@ -144,20 +144,16 @@ if grep -q -x -F "$(printf 'M\tpom.xml')" "$CH"; then
     done < "$TMP/artifacts" | sort -u >> "$TMP/derived"
 fi
 
-# rule 4: AllChecks.java only adds harness names to its lists; the added names are picked
+# rule 4: the old AllChecks.java is the new with some quoted harness names deleted (a move, a removal: ALL); the added are picked
 ACOK=0; : > "$TMP/acadded"
 if grep -q -x -F "$(printf 'M\t%s/AllChecks.java' "$SRC")" "$CH"; then
-    NAMES='"[A-Za-z0-9_]*(Check|LongPlaytest)"'
-    git show "$MB:$SRC/AllChecks.java" > "$TMP/ac.old" 2>/dev/null; show "$SRC/AllChecks.java" > "$TMP/ac.new" 2>/dev/null
-    for v in old new; do
-        sed -E "s/$NAMES[[:space:]]*,?//g" "$TMP/ac.$v" | tr -d ' \t\r\n' > "$TMP/ac.$v.rest"
-        grep -o -E "$NAMES" "$TMP/ac.$v" | tr -d '"' | sort | uniq -c | awk '{ print $2, $1 }' > "$TMP/ac.$v.names"
-    done
-    if cmp -s "$TMP/ac.old.rest" "$TMP/ac.new.rest" && awk 'NR == FNR { o[$1] = $2; next } { n[$1] = $2 }
-            END { for (k in o) if (n[k] + 0 < o[k]) exit 1 }' "$TMP/ac.old.names" "$TMP/ac.new.names"; then
-        ACOK=1
-        awk 'NR == FNR { o[$1] = $2; next } $2 > o[$1] + 0 { print $1 }' "$TMP/ac.old.names" "$TMP/ac.new.names" > "$TMP/acadded"
-    fi
+    TOK='function chars(x, i) { gsub(/[ \t\r]/, "", x); for (i = 1; i <= length(x); i++) print "c" substr(x, i, 1) }
+        { s = $0; while (match(s, /"[A-Za-z0-9_]*(Check|LongPlaytest)"[ \t]*,?/)) {   # a token a line: a name, or a character
+            chars(substr(s, 1, RSTART - 1)); t = substr(s, RSTART + 1); sub(/".*/, "", t); print "n" t; s = substr(s, RSTART + RLENGTH) }
+          chars(s) }'
+    git show "$MB:$SRC/AllChecks.java" 2>/dev/null | awk "$TOK" > "$TMP/ac.old"; show "$SRC/AllChecks.java" 2>/dev/null | awk "$TOK" > "$TMP/ac.new"
+    awk 'NR == FNR { o[++n] = $0; next } i < n && $0 == o[i + 1] { i++; next } /^n/ { print substr($0, 2); next } { bad = 1; exit }
+        END { exit (bad || i < n) }' "$TMP/ac.old" "$TMP/ac.new" > "$TMP/acadded" && ACOK=1 || : > "$TMP/acadded"
 fi
 
 # --- a resource is read by name: the classes whose text holds it join the changes -----

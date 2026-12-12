@@ -137,6 +137,8 @@ reset; sed -i 's/List.of("GlobeCheck")/List.of("GlobeCheck", "BarCheck")/' "$J/A
 LABEL='an AllChecks diff that only adds names picks the added'; ok sh -c "test '$PICKED' = BarCheck && grep -q '^scope  *leaves' '$TA/err'"
 reset; printf 'class SoundCheck { }\n' > "$J/SoundCheck.java"; sed -i 's/"CreditsCheck" }/"CreditsCheck", "SoundCheck" }/' "$J/AllChecks.java"; pick
 LABEL='registering a harness picks it, not ALL'; ok test "$PICKED" = "SoundCheck TimingCheck"
+reset; sed -i 's/"BarCheck", //; s/List.of("GlobeCheck")/List.of("GlobeCheck", "BarCheck")/' "$J/AllChecks.java"; pick
+LABEL='a harness name moved between the lists picks ALL'; ok test "$PICKED" = ALL
 reset; sed -i 's#  </dependencies>#    <dependency>\n      <groupId>org.openjfx</groupId>\n      <artifactId>javafx-media</artifactId>\n    </dependency>\n  </dependencies>#; s#    <file>a.txt</file>#&\n    <file>b.txt</file>#' pom.xml; pick
 LABEL='a pom.xml diff that only adds a dependency picks PackagingCheck, CreditsCheck and its users'; ok sh -c "test '$PICKED' = 'BarCheck CreditsCheck PackagingCheck' && grep -q '^scope  *leaves' '$TA/err'"
 reset; sed -i 's#<project>#<project>\n  <version>2</version>#' pom.xml; pick
