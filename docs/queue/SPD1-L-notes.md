@@ -49,61 +49,71 @@ is the map measuring its districts.
 - The sources test in `KeptSearch.holds` is redundant: the slice's extra mutation, which removed it, stayed green. A piece's
   sources are covered by its own net, so the own-cover test already catches a change to them. I kept it as a cheap safeguard.
 
-## Hand-over to Codex (12-12)
+## What the search keeps
 
-Jerus, 11:17: Claude is over budget and the batch moves to Codex. The handover is at the commit that carries this note.
+Codex took over at e306747da on 12-12. The three commits below were already in place.
 
-**Done, committed:**
-- **fc3c7cf35:**
-  - LandGrid's fill log: `fills()`, `fillRect()`, `filledWithin(since, x0, y0, x1, y1)`.
-  - Landmasses keeps each tile's share: `keptShares`, `keptFlags`, `keptShore`. `keepFor` drops the tiles each fill's rect
-    meets, grown by one plot.
-  - Landmasses keeps each offer's split: `Split`/`SplitKey`, invalidated by `filledWithin` on the offer's rect or by a change
-    of the linked set.
-- **292d9b1de, AP3:**
-  - `CityRuns.KeptSearch`: `openLink` keeps a search that found no way. `holds()` compares the hub, the most/reach guard, the
-    sources, the lines, the ground's `unchangedWithin` over the popped box grown by one plot, and both nets' `coverWithin`.
-  - `Ground.mark()` and `unchangedWithin()` are new defaults. `CityMap.RunGround`'s `Mark` holds the grid's identity, its fill
-    count, centreStamp, the shore's version and linksStamp.
-  - The `-Dcbs.verifyKept` switch is in Landmasses (each recount redone bare, each split recomputed, differences counted in
-    `KEPT_ASTRAY`) and in CityRuns (a held failure searched anyway).
-- **87c462b80:** GatewayCheck section 24, `keptLinkSearch()`. It has 54 assertions, all green. Mutations M1-M5 were each shown
-  red and then removed: `unchangedWithin` ignoring fills (in the fake ground and in RunGround), no `coverWithin`, no hub, no
-  `linesOf`, and the `most` guard set to true. The section runs in about 6 s alone. The 102 s to 226 s in times.tsv was a loaded
-  laptop, with a 431 s compile.
+- fc3c7cf35. LandGrid.fill logs the clipped half-open rectangle of each fill that claimed ground. Replay rebuilds the log.
+  Landmasses keeps each owned tile's flags, counts by landmass and shore. A new grid invalidates the contributions.
+  On the same grid each logged rectangle invalidates the tiles it touches plus a one-plot margin, because owned salt across
+  a tile edge makes a dry plot shore. Splits of offers on the same world, land, grid, home and linked set last until a
+  fill meets the rectangle. A draft worker has separate books and no kept split.
+- 292d9b1de. CityRuns.openLink remembers only a failed search. Its ground is the bounding box of the plots popped plus
+  one plot for neighbours, including a diagonal's side plot. CityMap.RunGround marks the grid, fill count, centre, shore
+  and linked landmasses. The search also checks its sources, hub, reach, corridor lines and both nets' stretches in
+  the districts it read. This is transient map state. The save format, money, order of the month and link rules stay put.
+  With -Dcbs.verifyKept=true the model also computes bare answers and counts differences.
+- 87c462b80. GatewayCheck 24 puts a purchase outside that box, then one just inside that opens a way. It changes the rail,
+  the highways, hub, lines, stamp, sources and reach separately and compares with linkWay, including the legs it laid.
+  All 54 assertions passed. Mutants ignoring fills in the fixture and in RunGround, dropping cover, hub or lines,
+  or ignoring reach each failed and were removed.
 
-**The next three steps:**
-1. **A LandmassCheck section.** The kept recount and the kept splits equal the bare ones (`forgetKept`) after these purchases:
-   one next to kept tiles, one across a tile edge with salt or shore, and one far away. Also a draft that overlaps a purchase, a
-   change of the linked set, and the basics of LandGrid's fill log. Mutations to show red:
-   - `keepFor` without the grow by one plot;
-   - `keepFor` without dropping the tiles;
-   - a split ignoring the fills;
-   - a split ignoring the linked set.
-2. **MWT3.** MapWaitCheck section 11 holds the purchase's own reads too: drop `buyingLand()`, and show it red by mutation with
-   the cold read put back. Measure whether a purchase still reads the Earth on the FX thread, and warm or move that read if it
-   does. Never split a purchase across threads.
-3. **Checks and ship.**
-   - Run `./batch-check.sh --fast` and the named harnesses: GatewayCheck, LandmassCheck, LandCheck, IslandLinkCheck,
-     LandNationsCheck, MapWaitCheck, and the pick.
-   - Regenerate the maps; check Stale.
-   - Write this note's "For the manual".
-   - Write the ship file docs/queue/SPD1-L-ship.md: the changelog block with `{next}`, the edit to SPD1's QUEUE.md row (the
-     land part shipped, the rest stays), and `## cost`.
-   - Then the brief's end order: provisional, "mends at", the review, the ensemble, "dry run?", ready.
+### AP2's former slot 9
 
-**Optional:** make `ownedTiles` in `Landmasses.readOwned` incremental, for about 100 ms more a plot on slot 6.
+The current slot 9 is below the save floor. For AP3 specifically, the archived month 1130 copy in AP2-evidence is
+format 61. We used the old reader on scratch as AP3 directs, tag 0.9.189 with AP2 in both runs, with the AP3 changes
+overlaid in the second run. No old save was converted. The SHA-256 sums of the three scratch save files stayed put.
+All 14 populations (1131 through 1144) and 909 normalized log lines matched. Both logs' normalized md5 is
+69465ea02828111b7d06dab883c8cd96. In the scratch folder below, ap3/months.tsv has every month.
 
-**Scratch on the laptop:** C:/Users/Jerus/AppData/Local/Temp/spd1l-scratchpad.
-- `slot6/saves`: the copy of slot 6.
-- `classes-main`: main's classes. `classes-l3`: the branch's at 292d9b1de.
-- `drv/src`: the drivers SpdProbe, SpdExact, SpdBreak and SpdVerify.
-- `runb.sh` and `runv.sh`: the run scripts. They unset JDK_JAVA_OPTIONS and pass the world's paths.
-- The logs: ab-main.log, ab-l2.log, exact-l1.log and v-*.log.
+Both runs searched 15 times, with **zero holds** on that sequence. Three pieces had no answer yet. Six checks first
+failed on the linked stamp (1135, 1139 and 1143), five on the shore stamp (1136 and 1140), one on the sources (1143).
+After two warm months the means were 29,850 and 20,570 ms with very different laptop loads. We claim no AP3 saving
+from those times. The saving measured above on the large played city is the recount. The harness isolates the case
+that benefits from AP3, a distant purchase with the other inputs still.
 
-There is no kept dry-run log yet.
+## The recount check
+
+f17201bf3 adds a section to LandmassCheck using its Rotterdam fixture. I reviewed its inputs and equality against
+a new Landmasses and an uncached offer reader. The section holds the books, names, linked and unlinked rows and sums,
+all four split fields and the fill log's edges. An unchanged recount read zero plots. Buying salt across a tile edge
+added one shore plot, reading 2,048 plots against 6,144 bare. A distant buy kept the split. Two overlapping buys changed
+it, then linking the island changed it with no purchase. LandmassCheck passed. In scratch, omitting the one-plot margin,
+skipping tile invalidation, ignoring fills for splits and ignoring the linked set each failed its intended assertion.
+No mutant went into source. The review kept this slice as written.
+
+## The cold Buy
+
+A real EarthData.Tap saw 18,059 file reads during load of the slot 6 copy. After one warm month to 2495, before warming
+the rows for a purchase, three single buys took 462, 490 and 593 ms with 0, 8 and 0 reads. The eight were six for the
+water sites and two for fields on unlinked land. A ten-plot buy took 5,364 ms with 14 reads, including six in the
+replacement offer's workers. The month alone therefore does not warm everything.
+
+★ Keep the purchase together on the screen's thread. The map's worker already has a private world and a copy of the
+land for the office rows and the picked card. It takes the listing and drafts as immutable rectangles, including the
+rest of the shelf for Best N. It prepares immutable bytes, which can outlast eviction from the Earth's LRU. A purchase
+reads them only during buyLandParcels, keyed by the file's SHA identity and the exact layer and index. A finally block
+restores the previous scope. A different file, a missing byte array or an unwarmed purchase uses the normal reader.
+No offer, price or receipt is computed on a different thread.
+
+MapWaitCheck 11 now holds every read by the screen thread, including the real Buy button's own model work. In the cold
+fixture, the purchase charged 39.11, took the block count from one to two and made zero screen reads through both
+redraws. Bypassing the warm scope in scratch gave 51 reads and turned the check red. The first two full runs on the
+loaded laptop also had reds in other sections, including the priority, globe and geology waits.
+
+Scratch evidence is under C:/Users/Jerus/AppData/Local/Temp/spd1l-scratchpad and target/spd in this worktree.
+The original drivers were SpdProbe, SpdBreak, SpdExact and SpdVerify. The file tap is in SpdReads.
 
 ## For the manual
 
-Buying land on a big city no longer stalls the game: a purchase recounts only what it can have changed. Nothing on the page
-changes.
+Buying land in a large city can take much less time. Buy still takes the plots in order at the prices it shows.
