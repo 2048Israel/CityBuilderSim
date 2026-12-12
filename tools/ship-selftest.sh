@@ -106,6 +106,11 @@ cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
 for helper in known-reds batch-id cost save-fixtures; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
 # SAVE1: exercise the real publisher helper with a native-capture stand-in, never a game.
 grep -q 'public static final int LAUNCH_SAVE_FORMAT =' "$TA/main/$GVF" || sed -i '/public static final int SAVE_FORMAT =/a\    public static final int LAUNCH_SAVE_FORMAT = 0;' "$TA/main/$GVF"
+SF=src/main/resources/save-fixtures
+FORMAT=$(sed -n 's/^ *public static final int SAVE_FORMAT = \([0-9]*\);.*/\1/p' "$TA/main/$GVF")
+while [ -d "$TA/main/$SF/$FORMAT" ]; do FORMAT=$((FORMAT + 1)); done
+sed -i "s/\(^ *public static final int \(SAVE_FORMAT\|OLDEST_LOADABLE_FORMAT\) = \)[0-9]*;/\1$FORMAT;/; s/\(^ *public static final int LAUNCH_SAVE_FORMAT = \)[0-9]*;/\10;/" "$TA/main/$GVF"
+rm -f "$TA/main/$SF/demo-format"
 JAVA_REAL=$(command -v java); export JAVA_REAL STUB_SAVE_LOG="$TA/save-captures"
 mkdir -p "$TA/bin"; cat > "$TA/bin/java" <<'EOF'
 #!/bin/sh

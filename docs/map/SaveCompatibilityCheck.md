@@ -4,11 +4,9 @@
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
-> SaveFileCheck calls checks(); --capture writes a release's unedited scratch bytes for the publisher.
+> --capture writes a release's unedited scratch bytes for the publisher.
 
 **Uses:** [SaveConversions](SaveConversions.md) (16), [GameFiles](GameFiles.md) (14), [Game](Game.md) (11), [GameVersion](GameVersion.md) (7), [SaveWriter](SaveWriter.md) (3), [LongPlaytest](LongPlaytest.md) (2), [MoneyAudit](MoneyAudit.md) (2), [Debt](Debt.md) (2), [BusinessDebt](BusinessDebt.md) (1), [Auction](Auction.md) (1)
-
-**Used by (1):** [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
