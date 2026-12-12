@@ -1,6 +1,6 @@
 # PowerDraw.java - 147 lines · 4 methods · 19 constants · model
 
-`ham/citybuildersim/PowerDraw.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerDraw.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The power a building draws when it runs short of full (PL1, 2026-11-30): a
 > standing share of its draw that is there whatever it makes, and the rest in

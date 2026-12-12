@@ -1,6 +1,6 @@
 # EarthData.java - 1,375 lines · 121 methods · 37 constants · model
 
-`ham/citybuildersim/EarthData.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EarthData.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The reader of earth-2.bin (and of earth-1.bin, whose layers it holds), the
 > real Earth's ground as data: its layers' 1-degree tiles inflated into an

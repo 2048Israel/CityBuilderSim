@@ -1,6 +1,6 @@
 # HousingMarketCheck.java - 2,193 lines · 72 methods · 3 constants · harnesses
 
-`ham/citybuildersim/HousingMarketCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingMarketCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Integrated quotes, funded sites, rental receipts, budgets and reload evidence.
 > WHY (RES3): a synthetic catalogue quote does not prove an actual funded project

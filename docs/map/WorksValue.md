@@ -1,6 +1,6 @@
 # WorksValue.java - 912 lines · 67 methods · 6 constants · model
 
-`ham/citybuildersim/WorksValue.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WorksValue.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A work's discounted cost and the output its service prevents losing (HW1).
 > WHY. A plant's cheap used kW hid its land and a shortage's lost work. These

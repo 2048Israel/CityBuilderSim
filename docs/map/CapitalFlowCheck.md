@@ -1,6 +1,6 @@
 # CapitalFlowCheck.java - 967 lines · 11 methods · 2 constants · harnesses
 
-`ham/citybuildersim/CapitalFlowCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CapitalFlowCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Hot money: does it come for the right reason, and does it leave for one?
 > 

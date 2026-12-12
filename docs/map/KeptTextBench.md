@@ -1,6 +1,6 @@
 # KeptTextBench.java - 362 lines · 27 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/KeptTextBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/KeptTextBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > KLB1's pages: a kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new
 > is (KeptTextCheck). Each page is drawn kept over its last draw's nodes and beside the same page built new, laid out alike on a scene of

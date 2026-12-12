@@ -1,6 +1,6 @@
 # PromisesFlow.java - 339 lines · 18 methods · 5 constants · model
 
-`ham/citybuildersim/PromisesFlow.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PromisesFlow.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The six promises' last month as a flow (UX23, docs/queue/UX23.md 5 and 15; study UX19 mockup 19): where the money for each came
 > from (the treasury, care's fees, tuition, the premiums) and whom it reached (seniors, the out of work, the hungry, the sick,

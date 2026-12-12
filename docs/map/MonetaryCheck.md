@@ -1,6 +1,6 @@
 # MonetaryCheck.java - 1,951 lines · 50 methods · 15 constants · harnesses
 
-`ham/citybuildersim/MonetaryCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MonetaryCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Money: what a basket costs, what the world charges, and what the rate does.
 > 

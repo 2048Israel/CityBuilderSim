@@ -1,6 +1,6 @@
 # CentralBankCheck.java - 3,024 lines · 56 methods · 18 constants · harnesses
 
-`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Proves the central bank's books: that money is made and destroyed on them
 > and nowhere else, every price 0.7.0 hangs off the policy rate, and its two

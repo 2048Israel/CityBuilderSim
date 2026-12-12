@@ -1,6 +1,6 @@
 # FinancesBench.java - 1,331 lines · 132 methods · 18 constants · interface
 
-`ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page
 > of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nodes, the figures its

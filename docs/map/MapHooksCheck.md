@@ -1,6 +1,6 @@
 # MapHooksCheck.java - 2,412 lines · 60 methods · 24 constants · harnesses
 
-`ham/citybuildersim/MapHooksCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MapHooksCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,

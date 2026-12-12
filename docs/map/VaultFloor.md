@@ -1,6 +1,6 @@
 # VaultFloor.java - 110 lines · 13 methods · 3 constants · model
 
-`ham/citybuildersim/VaultFloor.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/VaultFloor.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A floor under the vault (UX22, docs/queue/UX22.md, "Two model changes"; mockup 15): a standing order for the
 > treasury to keep N months of imports in reserves, off, 3 or 6, spending at most a share of its cash a month.

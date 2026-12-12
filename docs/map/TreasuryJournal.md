@@ -1,6 +1,6 @@
 # TreasuryJournal.java - 303 lines · 18 methods · 2 constants · model
 
-`ham/citybuildersim/TreasuryJournal.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TreasuryJournal.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The treasury's journal: every movement of the city's cash that is neither a
 > budget line nor paper raised or repaid, recorded by name as it happens, so

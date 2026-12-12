@@ -1,6 +1,6 @@
 # MapWaitCheck.java - 2,048 lines · 79 methods · 3 constants · harnesses
 
-`ham/citybuildersim/MapWaitCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MapWaitCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing

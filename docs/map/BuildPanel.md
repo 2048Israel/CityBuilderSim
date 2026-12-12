@@ -1,6 +1,6 @@
 # BuildPanel.java - 817 lines · 44 methods · 16 constants · interface
 
-`ham/citybuildersim/ui/BuildPanel.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildPanel.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its
 > tiles, a building each, under their groups and families, and the box of the one card at its foot (UX7; UX1's P4 A, mockup 9).

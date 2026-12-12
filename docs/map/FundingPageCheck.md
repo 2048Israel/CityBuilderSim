@@ -1,6 +1,6 @@
 # FundingPageCheck.java - 749 lines · 70 methods · 7 constants · harnesses
 
-`ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window
 > (ui/BuildScreen, ui/LandScreen; ui/FundingBench).
@@ -33,6 +33,8 @@
 >   7. The months after each press close in the money audit, to its tolerance.
 
 **Uses:** [GapFunding](GapFunding.md) (50), [FundingBench](FundingBench.md) (41), [GapFundingCheck](GapFundingCheck.md) (24), [Borrowing](Borrowing.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (9), [DebtQuote](DebtQuote.md) (7), [BorrowCheck](BorrowCheck.md) (6), [Auction](Auction.md) (6), [CentralBank](CentralBank.md) (5), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1)
+
+**Used by (1):** [SoundCheck](SoundCheck.md)
 
 ## Sections
 

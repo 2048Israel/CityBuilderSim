@@ -1,6 +1,6 @@
 # InboxCheck.java - 747 lines · 14 methods · 2 constants · harnesses
 
-`ham/citybuildersim/InboxCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InboxCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Verifies the inbox: raising, refreshing, resolving, culling and the round
 > trip. Not part of the game.

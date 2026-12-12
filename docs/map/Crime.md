@@ -1,6 +1,6 @@
 # Crime.java - 542 lines · 62 methods · 18 constants · model
 
-`ham/citybuildersim/Crime.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Crime.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Crime, the police who deter and catch it, and the prisons that hold who
 > they catch.

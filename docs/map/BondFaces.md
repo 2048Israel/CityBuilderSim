@@ -1,6 +1,6 @@
 # BondFaces.java - 200 lines · 25 methods · 0 constants · model
 
-`ham/citybuildersim/BondFaces.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondFaces.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > One household cell's bonds: the face per household it holds of each, by
 > the bond's id (CorporateBond.id()), as two arrays kept in id order, the

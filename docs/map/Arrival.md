@@ -1,6 +1,6 @@
 # Arrival.java - 127 lines · 8 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/Arrival.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Arrival.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A bench's wait for a page to arrive after a press: until its work is back and nothing moves on it, or, once its work is back, the
 > bench's old fixed wait, whichever comes first; work not back by LIMIT_MS fails the bench, saying what is still out.

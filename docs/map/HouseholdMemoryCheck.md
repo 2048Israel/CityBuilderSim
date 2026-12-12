@@ -1,6 +1,6 @@
 # HouseholdMemoryCheck.java - 518 lines · 13 methods · 1 constants · harnesses
 
-`ham/citybuildersim/HouseholdMemoryCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdMemoryCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The households remember: the builder keeps what still fits.
 > 

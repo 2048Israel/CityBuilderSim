@@ -1,6 +1,6 @@
 # FeedbackScreen.java - 198 lines · 14 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/FeedbackScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FeedbackScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Send feedback's box (LN1): what the player writes, a contact if they want a reply, and Send, which posts
 > it through Feedback.sendLater and says what came of it. A game menu like Settings: over the backdrop

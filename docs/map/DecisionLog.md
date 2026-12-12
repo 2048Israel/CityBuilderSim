@@ -1,6 +1,6 @@
 # DecisionLog.java - 248 lines · 31 methods · 10 constants · model
 
-`ham/citybuildersim/DecisionLog.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DecisionLog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What the player decided, and when: every change of a policy and every
 > spend at scale, one short line each, at the month it was made (0.7.23).

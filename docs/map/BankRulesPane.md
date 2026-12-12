@@ -1,6 +1,6 @@
 # BankRulesPane.java - 21 lines · 1 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/BankRulesPane.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BankRulesPane.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A saved banking rule's knob: one Ladder, set at once, its ends, step and reading the dial's.
 > WHY (CBK3): two screens must set one rule, with Kept retaining the nodes

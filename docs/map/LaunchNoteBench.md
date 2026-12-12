@@ -1,6 +1,6 @@
 # LaunchNoteBench.java - 382 lines · 47 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/LaunchNoteBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LaunchNoteBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The real window at its first screen, for LaunchNoteCheck (LN1): made as a player's launch makes it, or as
 > every other bench makes it, on a scratch city; the launch note, the main menu and Send feedback's box

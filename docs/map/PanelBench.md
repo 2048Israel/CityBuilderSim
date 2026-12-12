@@ -1,6 +1,6 @@
 # PanelBench.java - 1,742 lines · 212 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/PanelBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PanelBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every
 > page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off its nodes -

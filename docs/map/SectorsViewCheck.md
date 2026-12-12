@@ -1,6 +1,6 @@
 # SectorsViewCheck.java - 620 lines · 20 methods · 6 constants · harnesses
 
-`ham/citybuildersim/SectorsViewCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorsViewCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The Sectors list's model, checked (UX21): SectorsView's rows are the getters' figures, its three orders are permutations
 > in their orders, the gate it says once is the one the most standing rows name, the cause it says once the word kind the

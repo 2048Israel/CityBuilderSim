@@ -1,6 +1,6 @@
 # EconomyManager.java - 3,081 lines · 310 methods · 10 constants · model
 
-`ham/citybuildersim/EconomyManager.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EconomyManager.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The private economy: every sector, every market, the credit desk, the
 > tax policy and the national accounts, and the month they run in.

@@ -1,6 +1,6 @@
 # Bank.java - 7,762 lines · 570 methods · 84 constants · model
 
-`ham/citybuildersim/Bank.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Bank.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's commercial bank: every loan in it, and every default.
 > 

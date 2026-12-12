@@ -1,6 +1,6 @@
 # AlertsScreen.java - 1,039 lines · 70 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/AlertsScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/AlertsScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The alerts' page (UX3): one alert in the panel - what is happening, its figures, its last two years against the steps
 > it worsens by, what to do about it, and putting it away - and the lists of the open ones, the dismissed and the settled.

@@ -1,6 +1,6 @@
 # LargeExposures.java - 395 lines · 28 methods · 9 constants · model
 
-`ham/citybuildersim/LargeExposures.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LargeExposures.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The commercial bank's borrowers and connected groups, and the large-exposure
 > limit held against them (LE1): who in an industry owes the bank what, and

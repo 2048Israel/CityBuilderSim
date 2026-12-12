@@ -1,6 +1,6 @@
 # BuildingLook.java - 309 lines · 22 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/BuildingLook.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildingLook.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What a building looks like wherever it is named: its icon and its colour, asked in one place.
 > 

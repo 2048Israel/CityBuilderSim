@@ -1,6 +1,6 @@
 # AgricultureCheck.java - 463 lines · 7 methods · 3 constants · harnesses
 
-`ham/citybuildersim/AgricultureCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AgricultureCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The ground under the loaf.
 > 

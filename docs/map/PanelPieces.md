@@ -1,6 +1,6 @@
 # PanelPieces.java - 640 lines · 37 methods · 17 constants · interface
 
-`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its
 > cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide.

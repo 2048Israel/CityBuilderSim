@@ -1,6 +1,6 @@
 # EarthMemory.java - 95 lines · 8 methods · 0 constants · model
 
-`ham/citybuildersim/EarthMemory.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EarthMemory.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past
 > them - and the ceiling that each of the Earth's locks is held at.

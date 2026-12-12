@@ -1,6 +1,6 @@
 # FoundingSchools.java - 64 lines · 4 methods · 1 constants · model
 
-`ham/citybuildersim/FoundingSchools.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FoundingSchools.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The schools and the faculty a city is founded with (EDU2): which set of them, by the way it was founded.
 > 

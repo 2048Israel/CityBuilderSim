@@ -1,6 +1,6 @@
 # GovernmentPlayer.java - 121 lines · 4 methods · 9 constants · model
 
-`ham/citybuildersim/GovernmentPlayer.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GovernmentPlayer.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The test player's annual response to the government's wealth, shared by the playtest and its measuring drivers.
 > 

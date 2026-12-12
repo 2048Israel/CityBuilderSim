@@ -1,6 +1,6 @@
 # GapFundingCheck.java - 432 lines · 20 methods · 2 constants · harnesses
 
-`ham/citybuildersim/GapFundingCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GapFundingCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The model behind the page a short order opens (GapFunding): how the gap past the cash is paid, and for how long.
 > 
@@ -30,7 +30,7 @@
 
 **Uses:** [GapFunding](GapFunding.md) (64), [Game](Game.md) (34), [BuildingsTemplate](BuildingsTemplate.md) (22), [Borrowing](Borrowing.md) (10), [CentralBank](CentralBank.md) (10), [Auction](Auction.md) (7), [BorrowCheck](BorrowCheck.md) (6), [DebtQuote](DebtQuote.md) (5), [TreasuryCheck](TreasuryCheck.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (1), [TreasuryLine](TreasuryLine.md) (1), [PriceLevel](PriceLevel.md) (1)
 
-**Used by (1):** [FundingPageCheck](FundingPageCheck.md)
+**Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
 ## Sections
 

@@ -1,6 +1,6 @@
 # AllChecks.java - 653 lines · 32 methods · 32 constants · harnesses
 
-`ham/citybuildersim/AllChecks.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AllChecks.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Runs every harness, one JVM each, and says which failed.
 > 

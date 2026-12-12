@@ -1,6 +1,6 @@
 # KidneyPool.java - 453 lines · 29 methods · 21 constants · model
 
-`ham/citybuildersim/KidneyPool.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KidneyPool.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The people living with kidney failure, band by band: who enters it each
 > month, whom dialysis serves, and who dies of it unserved (MED5,

@@ -1,6 +1,6 @@
 # WaterFirstCheck.java - 1,139 lines · 44 methods · 8 constants · harnesses
 
-`ham/citybuildersim/WaterFirstCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WaterFirstCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The water works first while water is short (SW2, 2026-11-30): the rule
 > that serves the city's own water works, as far as they would cover what is

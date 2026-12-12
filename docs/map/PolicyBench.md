@@ -1,6 +1,6 @@
 # PolicyBench.java - 860 lines · 78 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/PolicyBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PolicyBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a
 > player's hand presses it, what the hub says of the city (its needs and its tiles) as the screen's pure methods give it, and what

@@ -1,6 +1,6 @@
 # KeptSizesBench.java - 309 lines · 18 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/KeptSizesBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/KeptSizesBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > KMW1's pages: a node's sizes are its draw's, kept or not (KeptSizesCheck). Each page is drawn kept over its last draw's nodes and beside
 > the same page built new, laid out alike on a scene of its own, and the two are compared by KeptBench's signature.

@@ -29,6 +29,7 @@ adds its line here, not in `CLAUDE.md`.
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
         LaunchNoteCheck.java       the launch note and Send feedback (LN1): the note at a player's launch only, its five points by their words, fits at 1536 x 864 and 1920 x 1080; the box's limits, and its post to a faked loopback site: stored, refused, not live, a redirect, the dial's timeout and cut, the four fields, never on the screen's thread; no post off this machine outside a player's game; no key of the box in a recorded city's input log
+        SoundCheck.java            the game's sound (SND1), with ui/SoundBench.java (ui/Sound.java with a recording speaker, swapped into the real window): every effect in the build, short, quiet and tools.SoundEffects' own byte for byte; every audio file listed with its licence and credited; the volumes kept on scratch and their gain; a missing or unplayable file silent with one line; the shuffle; the gaps; never on the caller's thread; the month's sting and chime; silent in every harness; the window's hooks and Settings' rows
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -1111,6 +1112,10 @@ adds its line here, not in `CLAUDE.md`.
                                    FeedbackScreen.java (LN1, 2026-12-10: the launch note a player's window
                                    opens on, and Send feedback's box) with LaunchNoteBench.java (the window
                                    made as a player's launch or a bench's makes it, for LaunchNoteCheck),
+                                   and Sound.java (SND1, 2026-12-11: the one class that plays anything - the
+                                   effects as AudioClips, the music as MediaPlayers on shuffle from
+                                   audio/credits.tsv, on a daemon thread of its own, silent unless
+                                   CityBuilderSim.main marked a player's game) with SoundBench.java,
                                    and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
@@ -1333,7 +1338,7 @@ adds its line here, not in `CLAUDE.md`.
                                    -Dplaytest.budget=N prints the treasury's month line by line; since
                                    0.8.14 (batch CL3) its layout watch: how many boxes the map moved
                                    between month pairs, and where industry and the homes stand
-        tools/                     the index generators, the two look-up tools, Stale (the prose check), Names (a branch's names checked, RV1), ManualToMarkdown (the manual into docs/), Packaging (CR1-J: Build EXE.bat's JDK check, the source archives fetched, staged and the image verified), LandTable (world/land-2024.json from tools/world/land.tsv, WN5) and IslandRailRenders (RI1-C: IslandRailCheck's linked island and its railway drawn, docs/queue/RI1/); nothing in the game uses them
+        tools/                     the index generators, the two look-up tools, Stale (the prose check), Names (a branch's names checked, RV1), ManualToMarkdown (the manual into docs/), Packaging (CR1-J: Build EXE.bat's JDK check, the source archives fetched, staged and the image verified), LandTable (world/land-2024.json from tools/world/land.tsv, WN5) and IslandRailRenders (RI1-C: IslandRailCheck's linked island and its railway drawn, docs/queue/RI1/), SoundEffects (SND1: the game's sound effects made in code, written to src/main/resources/audio/effects); nothing in the game uses them
     src/main/resources/buildings.json    the balance file (ids permanent); consumption.json the basket;
                                          research.json the research catalogue (R2; codes permanent);
                                          fonts/ the eight IBM Plex files and their licence, OFL.txt (0.7.21);

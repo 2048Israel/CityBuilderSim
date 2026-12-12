@@ -1,6 +1,6 @@
 # BuildCatalogue.java - 279 lines · 12 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/BuildCatalogue.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildCatalogue.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What Wide opens on a Build category: every kind at once in a table, by family and group, in the same columns, and sorted by any of them
 > (UX7; UX1's mockup 10).

@@ -1,6 +1,6 @@
 # RES5Check.java - 1,653 lines · 63 methods · 6 constants · harnesses
 
-`ham/citybuildersim/RES5Check.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RES5Check.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing,
 > and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.

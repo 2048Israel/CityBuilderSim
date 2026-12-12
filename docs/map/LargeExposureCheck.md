@@ -1,6 +1,6 @@
 # LargeExposureCheck.java - 751 lines · 25 methods · 26 constants · harnesses
 
-`ham/citybuildersim/LargeExposureCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LargeExposureCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door.
 > WHY: the bank's books name an industry, not a firm, and twice an industry read as one borrower broke the

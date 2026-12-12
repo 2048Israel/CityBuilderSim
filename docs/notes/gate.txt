@@ -1,9 +1,15 @@
-# gate of Merge batch/HL2: the households' own faults mended (after HL1, which named them as nine lines): a household whose savings cover its debt repays it and is not bankrupt (★2, recommended: nine in ten discharged households could repay in the premerge study); an unfunded bill is not a sale (★1, recommended: it comes off the sellers' sales); income, rent, fees and shopping split over the cells that settle; one figure for the public payrolls; the audit's window opened before the restrike; a bond's record follows its cells; a caused month for every line no city exercised; then the own lines asserted at nought and LongPlaytest's bounds on them deleted. The ensemble, 0.9.316
-# date: 2026-12-11
+# gate of Merge batch/SND1: the game's first sound (Jerus, 2026-12-11, from the desk chat: "i just realized the game has no sounds"; "yes queue it, shouldnt be big right? just a single quick batch?"): javafx-media carried by the exe, one ui/ sound class (effects synthesized to WAV; 3-5 calm music tracks on shuffle), volumes and mute in settings, credits and a licence list, silent in harnesses; any download asks him first by phone; before the late-January launch, may run beside TOUR1, 0.9.317
+# date: 2026-12-12
 # earth-2.bin: named
 # nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
-# suite: 315 harnesses run in 2516s: 299 passed, 16 failed
-# cost: on box: month 18.91 yardsticks (main 27.92, -32.3%), 134.5 ms (main 162.1, -17.0%), at 3315885 people, 25 sectors, 473 home-market rows; 305 harnesses, 32.0 s a harness (main 31.0, +3.2%), 9770 s summed, 2516 s wall
+# suite: 308 harnesses run in 2359s: 292 passed, 16 failed
+# cost: on box: month 18.75 yardsticks (main 18.91, -0.8%), 129.9 ms (main 134.5, -3.4%), at 3315885 people, 25 sectors, 473 home-market rows; 306 harnesses, 30.2 s a harness (main 32.0, -5.7%), 9239 s summed, 2359 s wall
+# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | exit 1
+# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
+# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | 1 FAILED
+NewGameCheck | exit 1
+NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
+NewGameCheck | 1 FAILED
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -48,9 +54,6 @@ CausesOfDeathCheck | 6 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  9 Rod Mills, 5.4 minutes
-CopperRefiningCheck | 1 FAILED
 ChainPictureCheck | exit 1
 ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
 ChainPictureCheck | ChainPictureCheck: 1 FAILED
@@ -60,3 +63,6 @@ Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 56 month(s) FAIL
 GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  9 Rod Mills, 5.4 minutes
+CopperRefiningCheck | 1 FAILED

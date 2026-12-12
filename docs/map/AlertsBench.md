@@ -1,6 +1,6 @@
 # AlertsBench.java - 379 lines · 52 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/AlertsBench.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/AlertsBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The Alerts page in the game's own window, for AlertsCheck's drawn sections: a tab opened by the screen's own door, a row, a tile, a chip,
 > a cross or a bar pressed as a player's hand presses it, the page's words in the order they are drawn, and what does not fit in the width it

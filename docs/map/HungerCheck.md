@@ -1,6 +1,6 @@
 # HungerCheck.java - 759 lines · 34 methods · 17 constants · harnesses
 
-`ham/citybuildersim/HungerCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HungerCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A town with no shop goes hungry, the screens say so, and the price index does not wait for the shop (HG1).
 > 

@@ -67,10 +67,29 @@ public final class Credits {
     /** OpenJFX's GPL v2 licence including the Classpath Exception, copied from its upstream release. */
     public static final String OPENJFX = "/credits/openjfx/LICENSE";
 
-    /** OpenJFX's licence and notices, including the third-party code in the bundled graphics module. */
+    /** OpenJFX's licence and notices, including the third-party code in the bundled graphics module and, since SND1, in its media module: DirectShow's samples, GLib, GStreamer and libffi. */
     public static final List<String> OPENJFX_FILES = List.of(OPENJFX,
             "/credits/openjfx/ADDITIONAL_LICENSE_INFO", "/credits/openjfx/ASSEMBLY_EXCEPTION",
-            "/credits/openjfx/jpeg_fx.md", "/credits/openjfx/mesa3d.md");
+            "/credits/openjfx/jpeg_fx.md", "/credits/openjfx/mesa3d.md",
+            "/credits/openjfx/directshow.md", "/credits/openjfx/glib.md", "/credits/openjfx/gstreamer.md", "/credits/openjfx/libffi.md");
+
+    /**
+     * The list of every sound the game carries (SND1), one row a file: its path under /audio/, whether it is an effect or music, its
+     * title, its author, its licence and where it is from. The Credits page's "The sounds" is drawn from it, ui.Sound finds its music
+     * in it, and SoundCheck holds every file under /audio/ to a row of it. A tab between columns; a line starting # is a comment.
+     */
+    public static final String SOUNDS = "/audio/credits.tsv";
+
+    /** The line above the sounds' credits. */
+    public static final String SOUNDS_LEAD = "The game's sounds. The effects are its own, made in code; each piece of music is its composer's, "
+            + "used under the licence named with it.";
+
+    /** One row of the sounds' list: the file under /audio/, music or an effect, and the credit it carries. */
+    public record SoundFile(String file, boolean music, String title, String author, String licence, String source) {
+        /** Its path in the jar. */
+        public String resource() { return "/audio/" + file; }
+    }
+
 
     /** The notice that names Microsoft's runtime files the game carries and the terms they come under (CR1-J). */
     public static final String MICROSOFT = "/credits/microsoft/NOTICE.txt";
@@ -147,11 +166,14 @@ public final class Credits {
         out.add(new Section("The nations", NATIONS, "data/world-ATTRIBUTION.txt", null, reader.apply(NATIONS)));
         out.add(new Section("The fonts", FONTS, null, FONT_NOTICE, reader.apply(FONTS)));
         out.add(new Section("The icons", LUCIDE, LEGAL_FOLDER + "/lucide/LICENSE", LUCIDE_NOTICE, reader.apply(LUCIDE)));
+        String sounds = reader.apply(SOUNDS);
+        out.add(new Section("The sounds", SOUNDS, null, SOUNDS_LEAD, sounds == null ? null : soundsText(sounds(sounds))));
         out.add(new Section("Gson", GSON, null,
                 "Gson, used under the Apache License, Version 2.0, which follows in full.", reader.apply(GSON)));
         out.add(new Section("OpenJFX", OPENJFX, null,
                 "OpenJFX, used under the GNU General Public License, version 2, with the Classpath Exception. "
-                + "Its licence and notices follow in full. This software is based in part on the work of the Independent JPEG Group.",
+                + "Its licence and notices follow in full. Its media module plays the game's sounds through GStreamer and GLib, used under the GNU Lesser General Public License."
+                + " Their notices follow in full with the rest. This software is based in part on the work of the Independent JPEG Group.",
                 readAll(reader, OPENJFX_FILES)));
         List<String> problems = new ArrayList<>();
         List<LegalFile> legal = runtimeLegal(runtime, problems);
@@ -164,6 +186,37 @@ public final class Credits {
                 "Where the complete source code of OpenJFX and of the Java runtime is, with the scripts that built them.",
                 pins == null ? null : sourceReadme(properties(pins))));
         return out;
+    }
+
+    /** The sounds' list as the jar carries it, or empty when this build has none. */
+    public static List<SoundFile> sounds() {
+        String text = readResource(SOUNDS);
+        return text == null ? List.of() : sounds(text);
+    }
+
+    /** The rows of a sounds' list: six columns, tab-separated; blank lines and lines starting # skipped, a short row refused. */
+    static List<SoundFile> sounds(String text) {
+        List<SoundFile> out = new ArrayList<>();
+        for (String line : text.split("\r?\n")) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] c = line.split("\t", -1);
+            if (c.length != 6) throw new IllegalArgumentException(SOUNDS + ": a row needs six columns: " + line);
+            out.add(new SoundFile(c[0].trim(), "music".equals(c[1].trim()), c[2].trim(), c[3].trim(), c[4].trim(), c[5].trim()));
+        }
+        return List.copyOf(out);
+    }
+
+    /** The sounds' section: one paragraph for the effects, one for each piece of music, its credit line, licence and source. */
+    static String soundsText(List<SoundFile> rows) {
+        List<String> paragraphs = new ArrayList<>();
+        List<String> effects = new ArrayList<>();
+        String effectsBy = null;
+        for (SoundFile r : rows) if (!r.music()) { effects.add(r.title()); effectsBy = r.author() + ", " + r.licence(); }
+        if (!effects.isEmpty()) paragraphs.add("The sound effects (" + String.join(", ", effects) + ") are " + effectsBy + ".");
+        for (SoundFile r : rows) {
+            if (r.music()) paragraphs.add("‘" + r.title() + "’ by " + r.author() + ", released under " + r.licence() + ". " + r.source());
+        }
+        return String.join("\n\n", paragraphs);
     }
 
     /** All the named files in order, with their names; missing if any one is absent, rather than showing a partial licence. */

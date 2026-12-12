@@ -1,6 +1,6 @@
 # BuildCard.java - 2,234 lines · 127 methods · 17 constants · model
 
-`ham/citybuildersim/BuildCard.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildCard.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > One build card's figures, for every one of the buildings in buildings.json
 > (0.7.25; 143 of them since FR3, the Bulk Berth): what

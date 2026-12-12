@@ -1,6 +1,6 @@
 # Settings.java - 161 lines · 7 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/Settings.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Settings.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A setting drawn as a setting (batch UX11): a choice of a few as rows with a ring, the one chosen filled, and what
 > each does under its name; and a short choice as one switch of joined cells.

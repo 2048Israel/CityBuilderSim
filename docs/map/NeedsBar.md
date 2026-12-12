@@ -1,6 +1,6 @@
 # NeedsBar.java - 307 lines · 14 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/NeedsBar.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/NeedsBar.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The needs sidebar (UX4, 2026-11-30): the city's eleven needs as small circles and words at the window's right edge,
 > {@link #WIDTH} px wide over the map - People, Services and the ground, each need a ring that is how far it is met, its

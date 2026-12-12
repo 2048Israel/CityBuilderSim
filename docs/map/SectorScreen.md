@@ -1,6 +1,6 @@
 # SectorScreen.java - 9,058 lines · 421 methods · 106 constants · interface
 
-`ham/citybuildersim/ui/SectorScreen.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SectorScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The sector economy: every business in the city as a card, and each one's
 > five pages - what goes in and what comes out, the income statement with

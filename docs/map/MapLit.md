@@ -1,6 +1,6 @@
 # MapLit.java - 433 lines · 33 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/MapLit.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapLit.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The buildings lit on the map (UX5): a set a page asked for, outlined over the map's own picture - the city's in Building
 > pink, the market's in Business violet - and the one building whose card is open, in white.

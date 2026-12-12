@@ -1,6 +1,6 @@
 # MapLenses.java - 490 lines · 38 methods · 10 constants · interface
 
-`ham/citybuildersim/ui/MapLenses.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapLenses.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What the plain ground draws over the city for a lens or a page, besides the buildings a page lights (UXM1): the traffic
 > lens - every street tinted in the colour of the streets' one flow, and its key - and The chain's call-outs at the town's

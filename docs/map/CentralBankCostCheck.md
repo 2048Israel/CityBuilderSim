@@ -1,6 +1,6 @@
 # CentralBankCostCheck.java - 727 lines · 31 methods · 6 constants · harnesses
 
-`ham/citybuildersim/CentralBankCostCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankCostCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The central bank's paper at amortised cost (CBAC1): what it pays over face for the city's paper is its cost, carried and amortised
 > into its profit by the interest method over the paper's life, and not a loss the month it buys; a discount the same, accreted.

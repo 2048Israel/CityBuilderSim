@@ -1,6 +1,6 @@
 # HousingPicture.java - 577 lines · 44 methods · 15 constants · model
 
-`ham/citybuildersim/HousingPicture.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingPicture.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's homes laid out as a picture, to scale (REU1): a row for each residential form standing or on site, its building's
 > pictogram and its name, and one bar of its homes to the city's one scale, split by who holds them and whether anyone lives

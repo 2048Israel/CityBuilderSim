@@ -316,6 +316,7 @@ final class BorrowScreen {
             refuse(b.words() == null ? "Nothing issued." : b.words().trim());
             return;
         }
+        ui.sound.play(Sound.Effect.BOND);     // (SND1) paper sold on the Borrow page
         String moved = b.stale() ? movedWords(at.quote(), b.quote()) : null;
         fin.borrowAsk = 0;
         picked = null;

@@ -1,6 +1,6 @@
 # KeptSizesCheck.java - 122 lines · 7 methods · 1 constants · harnesses
 
-`ham/citybuildersim/KeptSizesCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptSizesCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or
 > high, comes out of the draw as a node built new would, and what the code sets again, what the node was born with and what a listener

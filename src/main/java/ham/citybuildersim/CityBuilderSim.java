@@ -39,6 +39,8 @@ public class CityBuilderSim {
 
         // A player's game, the one JVM whose Send feedback may leave the machine: no harness, bench or probe runs this main (LN1).
         Feedback.playersGame();
+        // ...and the one whose windows make sound (SND1): every other window is silent and needs no audio device.
+        ham.citybuildersim.ui.Sound.playersGame();
 
         Application.launch(UserInterface.class, args);
     }

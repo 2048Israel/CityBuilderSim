@@ -1,6 +1,6 @@
 # BankStanceCheck.java - 575 lines · 25 methods · 0 constants · harnesses
 
-`ham/citybuildersim/BankStanceCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankStanceCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The bank's stance holds across its minimum: a capital plan begins at the first close under it and ends after a year of closes in a row at or over it (BKH1).
 > 

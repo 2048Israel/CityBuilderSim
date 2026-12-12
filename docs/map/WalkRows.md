@@ -1,6 +1,6 @@
 # WalkRows.java - 127 lines · 6 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/WalkRows.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/WalkRows.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before
 > it and reaching where it is after, its figure - on one scale down the page, the totals from the zero line.

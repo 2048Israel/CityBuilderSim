@@ -1,6 +1,6 @@
 # Icons.java - 1,300 lines · 11 methods · 229 constants · interface
 
-`ham/citybuildersim/ui/Icons.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Icons.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one
 > per category, the few the frame draws (the money block, the "Needs you"

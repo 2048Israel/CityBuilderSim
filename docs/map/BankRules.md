@@ -1,6 +1,6 @@
 # BankRules.java - 77 lines · 10 methods · 4 constants · model
 
-`ham/citybuildersim/BankRules.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankRules.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's saved banking rules, shared by lenders and both policy pages.
 > WHY (CBK3): the bank's prudential constants were invisible to the player;

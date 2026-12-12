@@ -1,6 +1,6 @@
 # FinancesPanel.java - 118 lines · 6 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/FinancesPanel.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FinancesPanel.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in
 > one column, a card's width. The pages are {@link FinancesScreen}'s own, which lay themselves in one column here and
