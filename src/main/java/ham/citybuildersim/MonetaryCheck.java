@@ -64,14 +64,20 @@ public class MonetaryCheck {
     static final long[] POLICY_SEEDS = java.util.stream.LongStream.range(16, 32).toArray();
     private static long policySeed = Founding.defaults().getPathSeed();
     private record HousingStart(int month, long doors, HousingInventory.Key key) { }
-    private record PaidSupply(double rentPerDoor, int stockMonths, int tradeMonths) { }
+    /**
+     * One class over the window's first year: its mean posted rent over the months it was on the market, its mean paid rent per door
+     * over the months it traded, and the months it was on the market, had homes standing and traded (of the 12 sampled).
+     */
+    private record PaidSupply(double postedRent, double rentPerDoor, int marketMonths, int stockMonths, int tradeMonths) { }
     /** Harness-only observation at acceptance; no model flow or saved order state is reconstructed. */
     private static final class HousingTown extends Game {
+        /** One class's running sums over the window's first year, kept for every class: the started class is known only after both rates run (SCT1). */
+        private static final class ClassYear {
+            double asks, paid;
+            int marketMonths, stockMonths, tradeMonths;
+        }
         private final java.util.List<HousingStart> starts = new java.util.ArrayList<>();
-        private final java.util.Map<HousingInventory.Key, Double> laterAsks = new java.util.HashMap<>();
-        private int laterSamples;
-        private double laterPaidRent;
-        private int laterStockMonths, laterTradeMonths;
+        private final java.util.Map<HousingInventory.Key, ClassYear> later = new java.util.HashMap<>();
         HousingTown(GameFiles files, Founding founding) { super(files, founding); }
         @Override public boolean buildFor(Investor payer, BuildingsTemplate template, long quantity) {
             boolean accepted = super.buildFor(payer, template, quantity);
@@ -94,31 +100,25 @@ public class MonetaryCheck {
         void observeSupply() {
             int opens = MEASURED_MONTHS - windowMonths();
             if (getMonth() < opens || getMonth() >= opens + 12) return;
-            var form = HousingForms.ALL.stream().filter(f -> f.code().equals("C01")).findFirst().orElseThrow();
-            var dwelling = form.recipe().mix().getFirst();
-            var key = new HousingInventory.Key(form.id(), dwelling.id());
-            var market = getSectors().realEstate().housingMarket();
-            for (var c : market.classes()) laterAsks.merge(new HousingInventory.Key(c.recipe, c.dwelling), c.ask, Double::sum);
-            double homes = getBuildingManager().getHousingInventory().stock().stream()
-                    .filter(s -> s.key().equals(key)).mapToDouble(HousingInventory.Stock::homes).sum();
-            if (homes > 0) laterStockMonths++;
-            var traded = market.classes().stream()
-                    .filter(c -> c.recipe == key.recipe() && key.dwelling().equals(c.dwelling)).findFirst().orElse(null);
-            if (traded != null && traded.tradeQuantity > 0) {
-                laterPaidRent += traded.tradeValue / traded.tradeQuantity;
-                laterTradeMonths++;
+            var standing = new java.util.HashMap<HousingInventory.Key, Double>();
+            for (var s : getBuildingManager().getHousingInventory().stock()) standing.merge(s.key(), s.homes(), Double::sum);
+            standing.forEach((k, homes) -> { if (homes > 0) later.computeIfAbsent(k, x -> new ClassYear()).stockMonths++; });
+            for (var c : getSectors().realEstate().housingMarket().classes()) {
+                ClassYear y = later.computeIfAbsent(new HousingInventory.Key(c.recipe, c.dwelling), x -> new ClassYear());
+                y.asks += c.ask;
+                y.marketMonths++;
+                if (c.tradeQuantity > 0) {
+                    y.paid += c.tradeValue / c.tradeQuantity;
+                    y.tradeMonths++;
+                }
             }
-            laterSamples++;
         }
-        /** Each class's mean posted rent over the window's first year, 0 in a month it is not on the market, as HousingMarket.price() reads it. */
-        java.util.Map<HousingInventory.Key, Double> laterRents() {
-            var means = new java.util.HashMap<HousingInventory.Key, Double>();
-            laterAsks.forEach((k, sum) -> means.put(k, sum / laterSamples));
-            return means;
-        }
-        PaidSupply paidSupply() {
-            return new PaidSupply(laterTradeMonths > 0 ? laterPaidRent / laterTradeMonths : Double.NaN,
-                    laterStockMonths, laterTradeMonths);
+        /** ...every class's year as read: the posted-rent line, its paid twin and their fixtures pick the class the starts fell in from these (SCT1). */
+        java.util.Map<HousingInventory.Key, PaidSupply> laterSupply() {
+            var byClass = new java.util.HashMap<HousingInventory.Key, PaidSupply>();
+            later.forEach((k, y) -> byClass.put(k, new PaidSupply(y.marketMonths > 0 ? y.asks / y.marketMonths : Double.NaN,
+                    y.tradeMonths > 0 ? y.paid / y.tradeMonths : Double.NaN, y.marketMonths, y.stockMonths, y.tradeMonths)));
+            return byClass;
         }
     }
     /** The last sale's retained native readings, observed after each completed month, without re-running its demand curve. */
@@ -1556,16 +1556,20 @@ public class MonetaryCheck {
         out.printf("   original supply channel, 3/10 percent: accepted homes m%d-%d %d/%d; later rent in the class the starts fell in %.10g/%.10g%n",
                 HELD_FROM, MEASURED_MONTHS - windowMonths() - 1, original.starts()[0], original.starts()[1], original.rents()[0], original.rents()[1]);
         assertTrue("a higher rate causes fewer funded homes to start before the window", original.starts()[1] < original.starts()[0]);
-        assertTrue("that higher-rate supply shortage raises the same class's rents later", original.rents()[1] > original.rents()[0]);
+        // Both rent lines read the class the starts fell in (SCT1, REV-SCT1): it stood on the market, with homes standing and trades,
+        // in every sampled month at both rates, so neither mean takes in a month the class was absent.
         var lowSupply = original.supply()[0];
         var highSupply = original.supply()[1];
-        out.printf("   later C01 actual paid per door/month %.10g/%.10g; physical months %d/%d, traded months %d/%d of 12%n",
-                lowSupply.rentPerDoor(), highSupply.rentPerDoor(), lowSupply.stockMonths(), highSupply.stockMonths(),
-                lowSupply.tradeMonths(), highSupply.tradeMonths());
-        assertTrue("declared C01 physical homes are positive in every measured month at both 3 and 10 percent",
+        out.printf("   later actual paid per door/month in the class the starts fell in %.10g/%.10g; market months %d/%d, physical months %d/%d, traded months %d/%d of 12%n",
+                lowSupply.rentPerDoor(), highSupply.rentPerDoor(), lowSupply.marketMonths(), highSupply.marketMonths(),
+                lowSupply.stockMonths(), highSupply.stockMonths(), lowSupply.tradeMonths(), highSupply.tradeMonths());
+        assertTrue("the class the starts fell in is on the market in every measured month at both 3 and 10 percent",
+                lowSupply.marketMonths() == 12 && highSupply.marketMonths() == 12);
+        assertTrue("physical homes of the class the starts fell in are positive in every measured month at both 3 and 10 percent",
                 lowSupply.stockMonths() == 12 && highSupply.stockMonths() == 12);
-        assertTrue("declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent",
+        assertTrue("actual trade quantity of the class the starts fell in is positive in every measured month at both 3 and 10 percent",
                 lowSupply.tradeMonths() == 12 && highSupply.tradeMonths() == 12);
+        assertTrue("that higher-rate supply shortage raises the same class's rents later", original.rents()[1] > original.rents()[0]);
         assertTrue("that higher-rate supply shortage raises the same class's actual paid rent per door later",
                 highSupply.rentPerDoor() > lowSupply.rentPerDoor());
     }
@@ -1579,7 +1583,7 @@ public class MonetaryCheck {
         long[] starts = new long[n];
         double[] rents = new double[n];
         java.util.List<java.util.Map<HousingInventory.Key, Long>> startsByClass = new java.util.ArrayList<>();
-        java.util.List<java.util.Map<HousingInventory.Key, Double>> rentsByClass = new java.util.ArrayList<>();
+        java.util.List<java.util.Map<HousingInventory.Key, PaidSupply>> supplyByClass = new java.util.ArrayList<>();
         PaidSupply[] supply = new PaidSupply[n];
         PriceWindow[] prices = new PriceWindow[n];
         boolean dialsHeld = true;
@@ -1598,8 +1602,7 @@ public class MonetaryCheck {
             Game g = held[0];
             starts[r] = ((HousingTown) g).earlyStarts();
             startsByClass.add(((HousingTown) g).earlyStartsByClass());
-            rentsByClass.add(((HousingTown) g).laterRents());
-            supply[r] = ((HousingTown) g).paidSupply();
+            supplyByClass.add(((HousingTown) g).laterSupply());
             dialsHeld &= Math.abs(g.getDebtManager().getPolicyRate() - HELD_RATES[r]) < 1e-12;
             if (r == 0) {
                 out.printf("   the founding at month %d: %,.0f people, index %.4f (basket %s), policy %.2f%%%n",
@@ -1620,12 +1623,16 @@ public class MonetaryCheck {
                     bank.depositRate() * 100, g.realDepositRate() * 100,
                     g.getHouseholdBalance().getSpendFactor());
         }
-        // RTS1's line reads the class the rate's starts fell in (SCT1): the one whose accepted doors m25-48 fell most from the lowest rate to the next.
-        // Through HF1 the original town built C01 and the line read C01 by name; since HF1 it builds Houses, and C01's supply is the same at both rates.
+        // RTS1's lines read the class the rate's starts fell in (SCT1): the one whose accepted doors m25-48 fell most from the lowest rate to the next.
+        // Through HF1 the original town built C01 and the lines read C01 by name; since HF1 it builds Houses, and C01's supply is the same at both rates.
+        // Every class's year was kept during each run (HousingTown.laterSupply()), so the class is picked here, after both rates ran.
         HousingInventory.Key started = startsByClass.get(0).keySet().stream()
                 .max(java.util.Comparator.comparingLong(k -> startsByClass.get(0).get(k) - startsByClass.get(1).getOrDefault(k, 0L)))
                 .orElse(null);
-        for (int r = 0; r < n; r++) rents[r] = started == null ? Double.NaN : rentsByClass.get(r).getOrDefault(started, 0.0);
+        for (int r = 0; r < n; r++) {
+            supply[r] = supplyByClass.get(r).getOrDefault(started, new PaidSupply(Double.NaN, Double.NaN, 0, 0, 0));
+            rents[r] = supply[r].postedRent();
+        }
         out.printf("   the class the starts fell in, m%d-%d: %s, %d accepted doors at %.0f%% against %d at %.0f%%; its later posted rent %.10g / %.10g%n",
                 HELD_FROM, MEASURED_MONTHS - windowMonths() - 1, started, startsByClass.get(0).getOrDefault(started, 0L), HELD_RATES[0] * 100,
                 startsByClass.get(1).getOrDefault(started, 0L), HELD_RATES[1] * 100, rents[0], rents[1]);
