@@ -1,4 +1,4 @@
-# NeedsBarCheck.java - 796 lines · 34 methods · 3 constants · harnesses
+# NeedsBarCheck.java - 800 lines · 34 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 >      the month applies it, on every ring; the dead nobody dealt with read nothing; a cemetery that fills with the dead
 >      waiting is one need on the sidebar, the tile, the page it opens and Services' card, the advice's order as it was.
 
-**Uses:** [CityNeeds](CityNeeds.md) (286), [CareType](CareType.md) (51), [BuildAdvice](BuildAdvice.md) (41), [NeedsBench](NeedsBench.md) (40), [EducationType](EducationType.md) (23), [FrameBench](FrameBench.md) (12), [FollowBench](FollowBench.md) (9), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (291), [CareType](CareType.md) (51), [BuildAdvice](BuildAdvice.md) (41), [NeedsBench](NeedsBench.md) (40), [EducationType](EducationType.md) (23), [FrameBench](FrameBench.md) (12), [FollowBench](FollowBench.md) (9), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 ## Sections
 
@@ -58,11 +58,11 @@
 | 344 | · 3. one need speaks for a circle |
 | 363 | · the window |
 | 423 | · 4. the town's eleven |
-| 479 | · 5. the bar |
-| 565 | · 6. the pages |
-| 607 | · 7. one reading |
-| 674 | · 9. who the city does not reach |
-| 761 | · 8. still |
+| 483 | · 5. the bar |
+| 569 | · 6. the pages |
+| 611 | · 7. one reading |
+| 678 | · 9. who the city does not reach |
+| 765 | · 8. still |
 
 ## Constants
 
@@ -83,7 +83,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 739 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
+| 58 | 743 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
 | 63 | 1 | `static void check(String label, boolean ok)` |  |
 | 65 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 79 | 16 | `public static void main(String[] args) throws Exception` |  |
@@ -140,43 +140,43 @@
 | 390 | 3 | `static boolean clear(double[] a, double[] b)` |  |
 | 394 | 28 | `static void theWindow() throws Exception` |  |
 
-### 4. the town's eleven (lines 423-478)
+### 4. the town's eleven (lines 423-482)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 426 | 47 | `static void theTown(Game g, FrameBench f) throws Exception` | Runs on the FX thread, where the window's own draws of this city run. |
-| 474 | 4 | `static boolean sameRow(CityNeeds.Need a, CityNeeds.Need b)` |  |
+| 426 | 51 | `static void theTown(Game g, FrameBench f) throws Exception` | Runs on the FX thread, where the window's own draws of this city run. |
+| 478 | 4 | `static boolean sameRow(CityNeeds.Need a, CityNeeds.Need b)` |  |
 
-### 5. the bar (lines 479-564)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 481 | 83 | `static void theBar(FrameBench f, NeedsBench b) throws Exception` |  |
-
-### 6. the pages (lines 565-606)
+### 5. the bar (lines 483-568)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 567 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 485 | 83 | `static void theBar(FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 7. one reading (lines 607-673)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 609 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-
-### 9. who the city does not reach (lines 674-760)
+### 6. the pages (lines 569-610)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 676 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-| 757 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+| 571 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 8. still (lines 761-796)
+### 7. one reading (lines 611-677)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 763 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
-| 781 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
-| 791 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
+| 613 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+
+### 9. who the city does not reach (lines 678-764)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 680 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 761 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+
+### 8. still (lines 765-800)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 767 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
+| 785 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
+| 795 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
 

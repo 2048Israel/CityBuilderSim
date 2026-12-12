@@ -193,8 +193,9 @@ gives back what Windows holds.
 
 Each ready branch, one at a time:
 
-1. Read the diff's stat, the notes and the review line of
-   `sh tools/pick.sh origin/main origin/batch/ID`; check the batch did what its
+1. Read the diff's stat, the notes and the review and scope lines of
+   `sh tools/pick.sh origin/main origin/batch/ID` (the scope says whether the
+   gate runs the whole suite or the pick, PKR1); check the batch did what its
    brief asked, the playtest's trace and, when it moved, the ensemble against
    the last baseline. A process batch's notes give its line count.
 2. A stranger's review where the contract asks one, by a fresh reviewer; its
@@ -213,6 +214,10 @@ Each ready branch, one at a time:
    own `--branch-gate --dry-run` (the contract, 5.5). The gate runs a changed
    script's self-test, but not beside the whole suite: there, run it by hand
    (GF1, TM3: a merge rewrites scripts while their shell reads them).
+6. Before an upload to Steam or itch the whole suite has passed on that build
+   (PKR1, Jerus 12-11 23:37): `gate.txt`'s first line names the last merge
+   that ran it; if a pick merge followed, `./batch-check.sh` on the build's
+   commit first.
 
 ## The screen-check session
 

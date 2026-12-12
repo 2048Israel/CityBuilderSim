@@ -254,7 +254,7 @@ public class NeedsBarCheck {
             healthy |= m.enough();
         }
         check("JOBS: its ring, colour and word agree from nobody to four in ten out of work", bad == null, bad == null ? "" : bad);
-        check("...JOBS: nobody spare is tight and whole, high is short and amber, far too many red, between them met", shortEnd && high && far && healthy);
+        check("...JOBS: " + CityNeeds.NO_WORKERS_FREE + " is tight and whole, high is short and amber, far too many red, between them met", shortEnd && high && far && healthy);
         CityNeeds.Need gap = row(CityNeeds.Kind.TREASURY, CityNeeds.Go.FINANCES, CareType.NONE, EducationType.NONE, 1, 2, 3, true, 0, 0);
         check("a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level",
                 gap.met() == null && gap.verdictLevel() == gap.level());
@@ -451,6 +451,10 @@ public class NeedsBarCheck {
             CityNeeds.Need listed = null;
             for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.HOMES) listed = n;
             check("the homes' row on its own is NEEDS YOU's", sameRow(listed, CityNeeds.homes(g, CityNeeds.PLAIN)));
+            // TOUR1: the Jobs reading's plain words, found through their id and not their letters.
+            CityNeeds.Need work = CityNeeds.jobs(g);
+            check("the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there",
+                    work.reading().contains(CityNeeds.NO_WORKERS_FREE) == (g.getPopulationManager().getUnemploymentRate() < CityNeeds.JOBLESS_SHORT), work.reading());
 
             // The ground: caused short (none free), tight or short of its line (some), and met.
             LandManager land = g.getLandManager();
