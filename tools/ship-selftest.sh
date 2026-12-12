@@ -2,12 +2,16 @@
 # Throwaway origin and stub suite; the production red judge uses Java. Run after changes to ship.sh or tools/gate.sh.
 # Optional checkout argument. CBS_SHIPTEST_DIR names the area, CBS_SHIPTEST_KEEP=1 keeps it,
 # CBS_SHIPTEST_SH chooses the shell. Exit status counts failed cases.
-# WHY (BP1, GF1): publication defects must be reproduced without publishing the repository.
+# WHY (BP1, GF1): publication defects must be reproduced without publishing the repository. (YS1, 2026-12-11) On the box a red
+# run's clones filled its /tmp, a 15 GB RAM disk with a quota, and every case after failed: never a tmpfs, and a gate's red run on
+# the box keeps out.txt and its fail-N.txt in the run's directory and removes the area.
 
+KEEP_IN=${CBS_GATE_ON_BOX:+${CBS_GATE_RUN:-}}
 unset CBS_SHIP_COPY CBS_SHIP_HOME CBS_SHIP_OWNER CBS_GATE_RUN CBS_GATE_SCRIPT CBS_GATE_DIRECTORY CBS_GATE_NUMBER CBS_KNOWN_REDS CBS_REJUDGE BUS_EXIT CBS_GATE_ON_BOX CBS_GATE_RELAY CBS_BOX_SERVE ENS_PART ENS_YIELD
 SRC=$(cd "${1:-.}" && pwd) || exit 2
 [ -f "$SRC/ship.sh" ] || { echo "selftest: no ship.sh in $SRC"; exit 2; }
-TA=${CBS_SHIPTEST_DIR:-$(mktemp -d "${TEMP:-/tmp}/cbs-ship-selftest-XXXXXXXX")}
+AREA=${TEMP:-/tmp}; [ "$(stat -f -c %T "$AREA" 2>/dev/null)" != tmpfs ] || { AREA=$HOME/cbs/scratch; mkdir -p "$AREA"; }
+TA=${CBS_SHIPTEST_DIR:-$(mktemp -d "$AREA/cbs-ship-selftest-XXXXXXXX")}
 mkdir -p "$(dirname "$TA")" && TA=$(cd "$(dirname "$TA")" && pwd)/$(basename "$TA")
 if [ -e "$TA" ] && [ ! -d "$TA/origin.git" ] && [ -n "$(ls -A "$TA" 2>/dev/null)" ]; then
     echo "selftest: $TA exists and is not a selftest area: name another with CBS_SHIPTEST_DIR"; exit 2
@@ -782,6 +786,10 @@ if command -v flock > /dev/null && [ -d /proc/self ]; then   # the box's queue: 
 else echo "SKIP  GB3 the gate box's queue: no flock or /proc on this machine"; fi
 kill "$FIXTURE_GUARD" 2>/dev/null || :; wait "$FIXTURE_GUARD" 2>/dev/null || :
 echo "selftest: $((N - FAILS)) of $N passed"
-if [ "$FAILS" != 0 ] || [ "${CBS_SHIPTEST_KEEP:-0}" = 1 ]; then echo "selftest area: $TA"
-else cd /; rm -rf "$TA"; fi
+if [ "${CBS_SHIPTEST_KEEP:-0}" = 1 ] || { [ "$FAILS" != 0 ] && [ -z "$KEEP_IN" ]; }; then echo "selftest area: $TA"
+else
+    [ "$FAILS" = 0 ] || { mkdir -p "$KEEP_IN/ship-selftest" && cp "$TA"/out.txt "$TA"/fail-*.txt "$KEEP_IN/ship-selftest/" 2>/dev/null
+        echo "selftest outputs: $KEEP_IN/ship-selftest"; }
+    cd /; rm -rf "$TA"
+fi
 exit "$FAILS"
