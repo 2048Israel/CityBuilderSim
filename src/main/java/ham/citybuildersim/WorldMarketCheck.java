@@ -326,6 +326,7 @@ public class WorldMarketCheck {
         theCalibration(sc);
         theFloorUnderCeiling(sc);
         theBigCity(sc);
+        if (sc.name.equals("full")) { ordinaryExceptionEvidence(sc); cappedBuyerAndReference(sc); }
         theStep(sc);
         if (sc.name.equals("fixture")) responseMemoConcurrency(sc);
         physicalReference(sc);
@@ -1039,11 +1040,12 @@ public class WorldMarketCheck {
             double actualMove=actual==null?0:(f0-Math.max(0,actual.realised()))/actual.price();
             boolean normal=moveSmall<SMALL_MOVE;
             double error=actual==null?Double.NaN:Math.abs(fs-Math.max(0,actual.realised()))/actual.price();
-            boolean named=actual!=null&&actualMove>SMALL_MOVE;
+            WorldMarket.SaleEvidence evidence=actual==null?null:m.saleEvidence(gi,xs);
+            boolean named=ordinaryException(sc,g,evidence,actualMove);
             boolean accepted=named?error<=SMALL_MOVE:normal;
             if(named) {
                 namedCount++;
-                WorldMarket.SaleEvidence evidence=m.saleEvidence(gi,xs);int next=evidence.next();
+                int next=evidence.next();
                 out.printf(Locale.ROOT,"named full 2025 PIG_IRON ordinary exception: actual move %.12f%%, forecast error %.12f%%, zero %.17g, native %.17g, gross %.17g, next %s q %.17g / tight D %.17g%n",
                         100*actualMove,100*error,f0,actual.realised(),actual.price(),m.iso3(next+1),evidence.tonnes()[next],evidence.demand()[next]);
             } else if(normal)normalCount++;
@@ -1063,6 +1065,102 @@ public class WorldMarketCheck {
     }
 
     static String pct(double share) { return String.format(Locale.ROOT, "%.2f%%", 100 * share); }
+
+    /** One policy for both the ordinary-city assertion and its forecast mutation. */
+    static boolean ordinaryException(Scope sc,Good g,WorldMarket.SaleEvidence evidence,double actualMove) {
+        if(!sc.name.equals("full")||g!=Good.PIG_IRON||evidence==null||!(actualMove>SMALL_MOVE))return false;
+        double total=WorldMarket.StaticFill.sum(evidence.tonnes());
+        for(int j:evidence.traded().users)if(sc.data.nation(j+1).iso3().equals("CAN"))
+            return evidence.tonnes()[j]>.5*total&&evidence.tonnes()[j]/evidence.demand()[j]>SMALL_MOVE;
+        return false;
+    }
+
+    static WorldMarket.SaleEvidence withDeliveries(WorldMarket.SaleEvidence e,double[] q) {
+        return new WorldMarket.SaleEvidence(e.traded(),e.growth(),e.supplyGrowth(),e.lambda(),q,e.phat(),e.maker(),
+                e.januaryMaker(),e.numericalZero(),e.buyer(),e.supplier(),e.demand(),e.next(),e.residual(),e.tail());
+    }
+
+    /** Real Canadian concentration and local exposure must license the named exception. */
+    static void ordinaryExceptionEvidence(Scope sc) {
+        WorldMarket m=sc.market(Nations.Path.HISTORICAL,Nations.DEFAULT_SEED);m.solveYear(WorldMarket.REFERENCE_YEAR);
+        int gi=m.indexOf(Good.PIG_IRON),can=sc.base.referenceHost()-1;
+        double x=ORDINARY_SHARE*m.worldUse(gi),zero=m.model(gi,0,0)[0];
+        WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);WorldMarket.Resolved r=m.resolve(gi,x);
+        double actualMove=(zero-Math.max(0,r.realised()))/r.price();
+        double total=WorldMarket.StaticFill.sum(e.tonnes()),canShare=e.tonnes()[can]/total,local=e.tonnes()[can]/e.demand()[can];
+        out.printf(Locale.ROOT,"ordinary evidence CAN %.17g / total %.17g (%.12f%%), local %.17g (%.12f%%), native move %.12f%%%n",
+                e.tonnes()[can],total,100*canShare,e.demand()[can],100*local,100*actualMove);
+        assertTrue("named ordinary evidence is actual majority Canadian sales with >1% local exposure",
+                m.iso3(can+1).equals("CAN")&&canShare>.5&&local>SMALL_MOVE);
+        // Isolate evidence eligibility, without requiring any native or forecast miss to persist.
+        double qualifyingMove=Math.nextUp(SMALL_MOVE);
+        assertTrue("actual concentrated, locally large Canadian evidence permits the named policy",
+                ordinaryException(sc,Good.PIG_IRON,e,qualifyingMove));
+        double[] spread=e.tonnes().clone();int other=can==0?1:0;spread[other]=2*total;
+        assertTrue("same invoked ordinary policy rejects removed Canadian concentration",
+                !ordinaryException(sc,Good.PIG_IRON,withDeliveries(e,spread),qualifyingMove));
+        double[] small=e.tonnes().clone();Arrays.fill(small,0);small[can]=.5*SMALL_MOVE*e.demand()[can];
+        assertTrue("same invoked ordinary policy rejects a locally small Canadian sale",
+                !ordinaryException(sc,Good.PIG_IRON,withDeliveries(e,small),qualifyingMove));
+        assertTrue("native movement remains required for the named exception",!ordinaryException(sc,Good.PIG_IRON,e,SMALL_MOVE));
+    }
+
+    /** Independent all-maker quotes from the native reference state, retaining January anchoring. */
+    static double[] referenceQuotes(Scope sc,WorldMarket m,Good g,WorldMarket.SaleEvidence e,double[] phat) {
+        WorldMarket.Traded t=e.traded();WorldMarket.Legs legs=m.legsForCheck();double phi=sc.base.phi(g);
+        double[] quotes=new double[t.n];Arrays.fill(quotes,Double.POSITIVE_INFINITY);
+        for(int j:t.users)for(int i:t.makers) {
+            double maker=Math.max(0,e.januaryMaker()[i]+(t.v[i]*phat[i]-e.numericalZero()[i]));
+            quotes[j]=Math.min(quotes[j],maker+phi*legs.fp()[i*t.n+j]);
+        }
+        return quotes;
+    }
+
+    /** Actual production cap-bound buyer, plus an independently reconstructed delivered-average oracle. */
+    static void cappedBuyerAndReference(Scope sc) {
+        WorldMarket m=sc.market(Nations.Path.RANDOM,BASE_SEED);
+        for(int year=Nations.FIRST_YEAR;year<=2013;year++)m.solveYear(year);
+        Good g=Good.THERMAL_COAL;int gi=m.indexOf(g),can=sc.base.referenceHost()-1;
+        WorldMarket.Legs legs=m.legsForCheck();double phi=sc.base.phi(g);
+        assertTrue("cap fixture is Random 11 Halifax without a berth",m.iso3(can+1).equals("CAN")&&!legs.berth());
+        for(double share:new double[]{.001,.01}) {
+            double x=share*m.worldUse(gi);WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);WorldMarket.Traded t=e.traded();
+            double best=Double.NEGATIVE_INFINITY,any=Double.NEGATIVE_INFINITY;int buyer=-1,top=-1;
+            for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
+                int j=sink.buyer()-1;double net=e.buyer()[j]-phi*legs.fc()[j];
+                if(net>any){any=net;top=j;}
+                double cap=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j];
+                if(e.tonnes()[j]*t.unitsPerTonne/12<cap*t.unitsPerTonne/12&&net>best){best=net;buyer=j;}
+            }
+            double cap=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[can];
+            out.printf(Locale.ROOT,"cap %.4gQ CAN q %.17g available %.17g D %.17g top %s %.17g feasible %s %.17g actual %s model %.17g%n",
+                    share,e.tonnes()[can],cap,e.demand()[can],m.iso3(top+1),any,m.iso3(buyer+1),best,m.iso3(e.next()+1),m.model(gi,x,0)[0]);
+            assertTrue("actual thermal request exactly caps Canada and has a lower finite feasible buyer @"+share,
+                    same(e.tonnes()[can],cap)&&top==can&&buyer>=0&&buyer!=can&&Double.isFinite(best)&&best<any);
+            assertTrue("production NEXT and monthly floor exclude the actually capped best bidder @"+share,
+                    e.next()==buyer&&near(m.model(gi,x,0)[0],Math.max(0,best),ARITHMETIC));
+            for(double q:new double[]{Math.nextDown(cap),cap,Math.nextUp(cap)})
+                assertTrue("actual NEXT eligibility uses the exact public monthly comparison @"+share+" / "+q,
+                        WorldMarket.hasRoom(q,cap,t.unitsPerTonne)==(q*t.unitsPerTonne/12<cap*t.unitsPerTonne/12));
+            WorldMarket.Resolved r=m.resolve(gi,x);double[] quotes=referenceQuotes(sc,m,g,e,r.phat());
+            double[] demand=receivedTonnes(sc.data,t,r.phat(),e.growth());double marginal=Double.NEGATIVE_INFINITY;int next=-1;
+            for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
+                int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*demand[j],net=quotes[j]-phi*legs.fc()[j];
+                if(e.tonnes()[j]*t.unitsPerTonne/12<available*t.unitsPerTonne/12&&net>marginal){marginal=net;next=j;}
+            }
+            assertTrue("independent reference exposes its eligible marginal separately @"+share,
+                    r.nextBuyer()==next&&near(r.marginal(),marginal,ARITHMETIC));
+            double num=0,den=0,gross=0;int destinations=0;
+            for(int j:t.users)if(e.tonnes()[j]>0){num+=e.tonnes()[j]*(quotes[j]-phi*legs.fc()[j]);
+                gross+=e.tonnes()[j]*m.saleEvidence(gi,0).buyer()[j];den+=e.tonnes()[j];destinations++;}
+            double expected=num/den,expectedGross=gross/den;
+            out.printf(Locale.ROOT,"oracle %.4gQ destinations %d average %.17g realised %.17g January gross %.17g reported %.17g step %.17g error %.12f%%%n",
+                    share,destinations,expected,r.realised(),expectedGross,r.price(),r.step(),100*Math.abs(r.step()-Math.max(0,expected))/expectedGross);
+            assertTrue("native oracle fixture delivers to multiple destinations @"+share,destinations>1);
+            assertTrue("Resolved.realised retains independently weighted delivered netback @"+share,near(r.realised(),expected,ARITHMETIC));
+            assertTrue("original January delivered gross-price denominator is retained @"+share,near(r.price(),expectedGross,ARITHMETIC));
+        }
+    }
 
     record CarveTerms(double[] a, double[] phi, double[] h, double[] before, double[] removed, double[] received) { }
 
@@ -1334,10 +1432,14 @@ public class WorldMarketCheck {
                     int j=sink.buyer()-1;double cheapest=Double.POSITIVE_INFINITY;
                     for(int i:e.traded().makers)cheapest=Math.min(cheapest,e.maker()[i]+sc.base.phi(g)*legs.fp()[i*e.traded().n+j]);
                     double net=cheapest-sc.base.phi(g)*legs.fc()[j];
-                    if(e.tonnes()[j]*e.traded().unitsPerTonne/12<e.demand()[j]*e.traded().unitsPerTonne/12&&net>best){best=net;buyer=j;}
+                    double available=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j];
+                    if(e.tonnes()[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12&&net>best){best=net;buyer=j;}
                 }
                 double expected=best;int actualBuyer=e.next(),expectedBuyer=buyer;
-                next.see(actualBuyer>=0&&Math.abs(m.model(gi,x,0)[0]-Math.max(0,best))<=ARITHMETIC*Math.max(1,Math.abs(best))&&e.tonnes()[actualBuyer]<e.demand()[actualBuyer],()->g+"@"+share+": NEXT "+actualBuyer+" vs "+expectedBuyer+" / "+expected);
+                next.see(actualBuyer==expectedBuyer&&actualBuyer>=0&&Math.abs(m.model(gi,x,0)[0]-Math.max(0,best))<=ARITHMETIC*Math.max(1,Math.abs(best))
+                        &&e.tonnes()[actualBuyer]*e.traded().unitsPerTonne/12<(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[actualBuyer]*e.traded().unitsPerTonne/12,
+                        ()->g+"@"+share+": NEXT "+actualBuyer+" vs "+expectedBuyer+" / "+expected+"; model "+m.model(gi,x,0)[0]
+                                +"; actual q "+e.tonnes()[actualBuyer]+" / available "+((1-WorldMarket.RESOLVE_FLOOR)*e.demand()[actualBuyer]));
                 WorldMarket.Resolved fresh=m.resolve(gi,x);
                 reference.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh original-January native mismatch");
                 if(share==.001) {
@@ -1347,7 +1449,7 @@ public class WorldMarketCheck {
                 if(share==.0001) {
                     double mutated=m.forecastForCheck(gi,3).applyAsDouble(x),base=m.model(gi,0,0)[0];
                     double move=(base-mutated)/fresh.price(),actualMove=(base-Math.max(0,fresh.realised()))/fresh.price();
-                    boolean accepted=sc.name.equals("full")&&g==Good.PIG_IRON&&actualMove>SMALL_MOVE
+                    boolean accepted=ordinaryException(sc,g,e,actualMove)
                             ?Math.abs(mutated-Math.max(0,fresh.realised()))/fresh.price()<=SMALL_MOVE:move<SMALL_MOVE;
                     if(!accepted)scaled++;
                 }
