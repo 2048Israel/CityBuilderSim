@@ -1,10 +1,10 @@
 # The dials
 
-Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,122 constants in 830 files.**
+**9,151 constants in 834 files.**
 
-## model (3596 constants)
+## model (3601 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -377,13 +377,13 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 80 | `BuildingManager.MATERIALS_WORLD_PRICE` | `Good.MATERIALS.worldImportPrice()` | What a unit of construction material costs, in the city's money. |
-| 5528 | `BuildingManager.CREW_SCALE_EXPONENT` | `0.70` | The power of a building's construction points its crew grows by: 1 - Bromilow's B. |
-| 6551 | `BuildingManager.DEATH_CARE_FIRST` | `"Death care first while the dead wait"` | The page's words for the rule, which Plan.line() opens with: what it does and when. |
-| 6736 | `BuildingManager.WATER_FIRST` | `"Water works first while water is short"` | The page's words for the rule, which Plan.line() gives its sentence under. |
-| 6959 | `BuildingManager.BUILDERS_FIRST` | `"The builders' own depots first"` | The page's words for the rule, which Plan.line() opens with when a depot is on site. |
-| 8782 | `BuildingManager.POSTS_EDITS` | `new java.util.concurrent.atomic.AtomicLong()` | Raised after every change to the stacks' posts or the list of stacks, in any city (AP5): transient, never saved. |
-| 9091 | `BuildingManager.BASE_MATERIALS` | `36` | The public works yard: it produces this many units of materials a month on its own. |
-| 10464 | `BuildingManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 5525 | `BuildingManager.CREW_SCALE_EXPONENT` | `0.70` | The power of a building's construction points its crew grows by: 1 - Bromilow's B. |
+| 6548 | `BuildingManager.DEATH_CARE_FIRST` | `"Death care first while the dead wait"` | The page's words for the rule, which Plan.line() opens with: what it does and when. |
+| 6733 | `BuildingManager.WATER_FIRST` | `"Water works first while water is short"` | The page's words for the rule, which Plan.line() gives its sentence under. |
+| 6956 | `BuildingManager.BUILDERS_FIRST` | `"The builders' own depots first"` | The page's words for the rule, which Plan.line() opens with when a depot is on site. |
+| 8779 | `BuildingManager.POSTS_EDITS` | `new java.util.concurrent.atomic.AtomicLong()` | Raised after every change to the stacks' posts or the list of stacks, in any city (AP5): transient, never saved. |
+| 9088 | `BuildingManager.BASE_MATERIALS` | `36` | The public works yard: it produces this many units of materials a month on its own. |
+| 10461 | `BuildingManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### BuildingVisual.java ([map](map/BuildingVisual.md))
 
@@ -1110,20 +1110,22 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 62 | `Credits.LUCIDE` | `"/credits/lucide/LICENSE"` | Lucide's licence in full, as its repository states it: the ISC License, then the MIT License of the outlines it has from Feather. |
 | 65 | `Credits.GSON` | `"/credits/gson/LICENSE"` | Gson's Apache 2.0 licence, copied from its upstream release because its jar omits it. |
 | 68 | `Credits.OPENJFX` | `"/credits/openjfx/LICENSE"` | OpenJFX's GPL v2 licence including the Classpath Exception, copied from its upstream release. |
-| 71 | `Credits.OPENJFX_FILES` | `List.of(OPENJFX, "/credits/openjfx/ADDITIONAL_LICENSE_INFO", "/credits/openjfx/ASSEMBLY...` | OpenJFX's licence and notices, including the third-party code in the bundled graphics module. |
-| 76 | `Credits.MICROSOFT` | `"/credits/microsoft/NOTICE.txt"` | The notice that names Microsoft's runtime files the game carries and the terms they come under (CR1-J). |
-| 79 | `Credits.MICROSOFT_FILES` | `List.of(MICROSOFT, "/credits/microsoft/LICENSE-vc-runtime-2015-2022.txt", "/credits/mic...` | The notice and Microsoft's licence terms in full: the Visual C++ 2015-2022 runtime's, and the Windows SDK's, whose Distributable Code the Universal C Runtime is. |
-| 83 | `Credits.SOURCE_PINS` | `"/credits/source-archives.properties"` | The source archives' pins: each archive's file, version, origin and SHA-256 (CR1-J); tools.Packaging stages them. |
-| 86 | `Credits.SOURCE_FOLDER` | `"source"` | The folder beside the exe that holds the complete corresponding source archives and their README. |
-| 89 | `Credits.LEGAL_FOLDER` | `"legal"` | The folder beside the exe that holds a copy of tools/credits, the icons', the libraries' and Microsoft's texts. |
-| 92 | `Credits.RUNTIME_LEGAL` | `"runtime/legal"` | The runtime's legal folder as the exe ships it, beside the exe; the page reads it from java.home. |
-| 95 | `Credits.FONT_NOTICE` | `"The type is IBM Plex Sans and IBM Plex Mono, Copyright © 2017 IBM Corp., " + "with Res...` | The line above the fonts' licence: what the type is, whose, and the licence it is used under. |
-| 99 | `Credits.LUCIDE_NOTICE` | `"Many of the game's icons are outlines from Lucide(lucide.dev), Copyright(c) 2026 Lucid...` | The line above Lucide's licence: which icons are Lucide's, whose they are, and the licences they are used under. |
-| 104 | `Credits.MICROSOFT_LEAD` | `"Microsoft's C and C++ runtime libraries, which the Java runtime and OpenJFX's " + "gra...` | The line above Microsoft's notice and terms. |
-| 114 | `Credits.COPYRIGHT` | `"Copyright(c) 2026 Jerus"` | The game's own copyright notice. |
-| 117 | `Credits.GAME_NOTICE` | `GameVersion.NAME + " is " + COPYRIGHT + ".The game's own code, rules, " + "tables, art ...` | The page's first section: whose the game is, and that the works below are their authors'. |
-| 129 | `Credits.Loaded.SECTIONS` | `List.copyOf(sections(Credits : : readResource, javaHome()))` | The shared snapshot of the page's sections and complete legal texts. |
-| 211 | `Credits.REFERENCE` | `Pattern.compile("\\A\\s*Please see(\\S+)\\s*\\z")` | jlink's note in place of a file another module already ships: on Windows, where it makes no links, "Please see ..\java.base\LICENSE"; the path is relative to the module's folder. |
+| 71 | `Credits.OPENJFX_FILES` | `List.of(OPENJFX, "/credits/openjfx/ADDITIONAL_LICENSE_INFO", "/credits/openjfx/ASSEMBLY...` | OpenJFX's licence and notices, including the third-party code in the bundled graphics module and, since SND1, in its media module: DirectShow's samples, GLib, GStreamer and libffi. |
+| 81 | `Credits.SOUNDS` | `"/audio/credits.tsv"` | The list of every sound the game carries (SND1), one row a file: its path under /audio/, whether it is an effect or music, its title, its author, its licence and where it is from. |
+| 84 | `Credits.SOUNDS_LEAD` | `"The game's sounds.The effects are its own, made in code; each piece of music is its co...` | The line above the sounds' credits. |
+| 95 | `Credits.MICROSOFT` | `"/credits/microsoft/NOTICE.txt"` | The notice that names Microsoft's runtime files the game carries and the terms they come under (CR1-J). |
+| 98 | `Credits.MICROSOFT_FILES` | `List.of(MICROSOFT, "/credits/microsoft/LICENSE-vc-runtime-2015-2022.txt", "/credits/mic...` | The notice and Microsoft's licence terms in full: the Visual C++ 2015-2022 runtime's, and the Windows SDK's, whose Distributable Code the Universal C Runtime is. |
+| 102 | `Credits.SOURCE_PINS` | `"/credits/source-archives.properties"` | The source archives' pins: each archive's file, version, origin and SHA-256 (CR1-J); tools.Packaging stages them. |
+| 105 | `Credits.SOURCE_FOLDER` | `"source"` | The folder beside the exe that holds the complete corresponding source archives and their README. |
+| 108 | `Credits.LEGAL_FOLDER` | `"legal"` | The folder beside the exe that holds a copy of tools/credits, the icons', the libraries' and Microsoft's texts. |
+| 111 | `Credits.RUNTIME_LEGAL` | `"runtime/legal"` | The runtime's legal folder as the exe ships it, beside the exe; the page reads it from java.home. |
+| 114 | `Credits.FONT_NOTICE` | `"The type is IBM Plex Sans and IBM Plex Mono, Copyright © 2017 IBM Corp., " + "with Res...` | The line above the fonts' licence: what the type is, whose, and the licence it is used under. |
+| 118 | `Credits.LUCIDE_NOTICE` | `"Many of the game's icons are outlines from Lucide(lucide.dev), Copyright(c) 2026 Lucid...` | The line above Lucide's licence: which icons are Lucide's, whose they are, and the licences they are used under. |
+| 123 | `Credits.MICROSOFT_LEAD` | `"Microsoft's C and C++ runtime libraries, which the Java runtime and OpenJFX's " + "gra...` | The line above Microsoft's notice and terms. |
+| 133 | `Credits.COPYRIGHT` | `"Copyright(c) 2026 Jerus"` | The game's own copyright notice. |
+| 136 | `Credits.GAME_NOTICE` | `GameVersion.NAME + " is " + COPYRIGHT + ".The game's own code, rules, " + "tables, art ...` | The page's first section: whose the game is, and that the works below are their authors'. |
+| 148 | `Credits.Loaded.SECTIONS` | `List.copyOf(sections(Credits : : readResource, javaHome()))` | The shared snapshot of the page's sections and complete legal texts. |
+| 264 | `Credits.REFERENCE` | `Pattern.compile("\\A\\s*Please see(\\S+)\\s*\\z")` | jlink's note in place of a file another module already ships: on Windows, where it makes no links, "Please see ..\java.base\LICENSE"; the path is relative to the module's folder. |
 
 ### Crime.java ([map](map/Crime.md))
 
@@ -1974,18 +1976,18 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 14175 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
 | 14219 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
 | 14379 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 16424 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
-| 16436 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
-| 16439 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 16467 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
-| 16478 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
-| 16518 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 18552 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
-| 18972 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 19682 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
-| 19685 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 19688 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 20821 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
+| 16426 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
+| 16438 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
+| 16441 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 16469 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
+| 16480 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
+| 16520 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
+| 18554 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
+| 18974 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 19684 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
+| 19687 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 19690 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 20823 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -2021,12 +2023,15 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 34 | `GamePrefs.FILE` | `"settings.json"` |  |
 | 120 | `GamePrefs.DEFAULT_PINNED_LEFT` | `"realGdp"` | The two small charts pinned at the top of the Reports page, by series name - the name HistorySave and the page's own list know a line by. |
 | 123 | `GamePrefs.DEFAULT_PINNED_RIGHT` | `"population"` | ...and the right-hand one, the population. |
+| 210 | `GamePrefs.DEFAULT_SOUND_MASTER` | `80` | The master volume a first launch plays at, 0 to 100: the music and the effects are each a share of it. |
+| 213 | `GamePrefs.DEFAULT_SOUND_MUSIC` | `40` | The music's volume a first launch plays at, 0 to 100: low, under the game, as the brief asks. |
+| 216 | `GamePrefs.DEFAULT_SOUND_EFFECTS` | `70` | The effects' volume a first launch plays at, 0 to 100. |
 
 ### GameVersion.java ([map](map/GameVersion.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.316"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.318"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -5319,7 +5324,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2055 constants)
+## interface (2069 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5453,10 +5458,10 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 60 | `BorrowScreen.BAR` | `34, BAR_LEAST = 6` | How tall a term's bar is drawn at the most and at the least. |
 | 63 | `BorrowScreen.MARGIN_SCALE` | `0.0025` | A floater's margins are drawn against no less than this (25 basis points), so a margin near nothing stays a low bar. |
 | 91 | `BorrowScreen.IDLE_MS` | `800` | How long the button is off after a press that booked nothing (ms): the second press of a hand already on its way books no quote unread. |
-| 332 | `BorrowScreen.TYPED` | `"What you typed is asked for now, and this is its quote: press again to borrow it."` | What a press says that took an amount typed and not yet set. |
-| 383 | `BorrowScreen.ROOM` | `new Insets(4, 18, UserInterface.PAGE_FOOT, 18)` | The room round the page: every wide page's (Pieces.widePage()), and a little over its first title. |
-| 438 | `BorrowScreen.OWED` | `"all that is owed"` | Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. |
-| 1307 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, today's is, a...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
+| 333 | `BorrowScreen.TYPED` | `"What you typed is asked for now, and this is its quote: press again to borrow it."` | What a press says that took an amount typed and not yet set. |
+| 384 | `BorrowScreen.ROOM` | `new Insets(4, 18, UserInterface.PAGE_FOOT, 18)` | The room round the page: every wide page's (Pieces.widePage()), and a little over its first title. |
+| 439 | `BorrowScreen.OWED` | `"all that is owed"` | Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. |
+| 1308 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, today's is, a...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
 
 ### BorrowTicket.java ([map](map/BorrowTicket.md))
 
@@ -5575,8 +5580,8 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 4591 | `BuildScreen.COUNT_MOST` | `1_000_000_000L` | The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. |
 | 5402 | `BuildScreen.RECEIPTS` | `5` | How many purchases the receipt keeps. |
 | 5714 | `BuildScreen.PAYBACK_LINE` | `2 * NEED_CARD` | The pay-back line's width on the no-deposit page (0.7.101): two of Build's need cards, about as wide as the WHY section's hand-wrapped lines above it. |
-| 6489 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasury's overdr...` | The overdraft card's (i) on the funding page (UX16). |
-| 6493 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the " + "high...` | The cap block's (i) on the funding page (CD2, D30). |
+| 6491 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasury's overdr...` | The overdraft card's (i) on the funding page (UX16). |
+| 6495 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the " + "high...` | The cap block's (i) on the funding page (CD2, D30). |
 
 ### BuildTiles.java ([map](map/BuildTiles.md))
 
@@ -6560,8 +6565,8 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2321 | `LandScreen.HERO_GAP` | `16` | The gap between the map and the page. |
 | 2471 | `LandScreen.WORTH_CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + " -fx-backg...` | A worth card's style, its edge's colour last. |
 | 2716 | `LandScreen.ABROAD_INFO` | `"Issued abroad; the dollars are in reserve, and the " + "vault pays for the land.On the...` | The dollar offers' (i), the 0.7.13 note word for word. |
-| 3190 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
-| 3193 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
+| 3191 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
+| 3194 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
 
 ### LaunchNoteBench.java ([map](map/LaunchNoteBench.md))
 
@@ -7594,6 +7599,28 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 34 | `SignFont.CANDIDATES` | `List.of("$", "€", "£", "¥", "₹", "₩", "₽", "₺", "₪", "ƒ", "kr", "zł", "Kč", "Fr", "R$")` | The signs the founding row offers before the font is asked, in the order they are offered: the world's common ones, then the Nordic, Polish, Czech and Swiss, then Brazil's. |
 | 38 | `SignFont.FILES` | `{ "IBMPlexSans-Regular.ttf", "IBMPlexMono-Regular.ttf" }` | The two regular faces' files, in the folder Palette.Fonts loads them from: the words' and the figures'. |
 
+### Sound.java ([map](map/Sound.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 58 | `Sound.CLICK_GAP_MS` | `60` | The least time between two clicks (ms): a press that bounces is one click. |
+| 61 | `Sound.PLACED_GAP_MS` | `300` | The least time between two "placed" sounds (ms): a run of orders placed in one press is one sound. |
+| 64 | `Sound.BOND_GAP_MS` | `600` | The least time between two "bond issued" sounds (ms). |
+| 67 | `Sound.WARNING_GAP_MS` | `8_000` | The least time between two warnings (ms): at 50x a month passes in a tenth of a second, and the sting must not chatter. |
+| 70 | `Sound.MILESTONE_GAP_MS` | `3_000` | The least time between two milestone chimes (ms). |
+| 73 | `Sound.QUIET_MONTHS` | `12` | A red alert stings again only after this many months without being red: one that flickers about its line is heard once. |
+| 76 | `Sound.QUEUE_MOST` | `16` | How many sounds may wait for the sound thread; one more is dropped. |
+| 79 | `Sound.EFFECTS` | `"/audio/effects/"` | Where the effects are in the jar. |
+| 162 | `Sound.CHECK` | `"check"` | -Dcbs.sound=check: the window, once made, plays the click and says in the log whether it did. |
+| 184 | `Sound.THREAD` | `"cbs-sound"` | The sound thread's name. |
+
+### SoundBench.java ([map](map/SoundBench.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 222 | `SoundBench.CLOCK_SPEED` | `5` | The clock's speed a month is landed at: a month a second, so the clock is stopped inside the next. |
+| 359 | `SoundBench.VOLUMES` | `List.of("Volume", "Music", "Effects")` | The volumes' names in Settings, as their rows say them. |
+
 ### Statement.java ([map](map/Statement.md))
 
 | line | constant | value | says |
@@ -7792,51 +7819,53 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 505 | `UserInterface.COUNT_UP_TOP` | `10` | The fastest speed a figure still counts up at when a month lands (Jerus, 2026-10-23, the study's UP4 star 4: "Count up at 1x-10x only"); above it the figure is set at once. |
 | 561 | `UserInterface.PRESS_HELD` | `"UserInterface.pressHeld"` | The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). |
 | 568 | `UserInterface.HOLDS_CLOCK` | `"UserInterface.holdsClock"` | The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none does under a confirmation (0.7.22). |
-| 1490 | `UserInterface.WHEEL_STEP` | `48` | The least the first wheel event of a gesture may move the page, in pixels (since 2026-09-18 the first only; see scrollPageBy). |
-| 1526 | `UserInterface.GAME_MENUS` | `List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm", "showLoadMenu", "loadS...` | The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). |
-| 1922 | `UserInterface.WHEEL_GESTURE_GAP_NANOS` | `150_000_000L` | A wheel event this long after the last one starts a new gesture; a burst is closer than this. |
-| 1997 | `UserInterface.STRIP_INFLATION_QUIET` | `.03` | Inflation within this many points of the player's target (DebtManager.getInflationTarget()), either side, reads as on target. |
-| 2000 | `UserInterface.STRIP_INFLATION_OVER_TARGET` | `.05` | Inflation more than this many points over the player's target reads red: prices running away from what the player asked for. |
-| 2003 | `UserInterface.STRIP_DEFLATION_ALARM` | `Alerts.DEFLATION` | Deflation past this reads red, whatever the target: prices collapsing. |
-| 2015 | `UserInterface.DATE_WIDTH` | `164` | How wide the clock's date is held, so the tiles do not move as the day's name changes width: "28 September 2151" at the date's size, and a little over (0.7.24: at 17 px, so the money block and five... |
-| 2018 | `UserInterface.DATE_SIZE` | `17` | The date's size in the clock (0.7.24; it was 19). |
-| 2021 | `UserInterface.SPARK_MONTHS` | `120` | How many months a tile's sparkline draws: ten years, or everything recorded if less. |
-| 2024 | `UserInterface.SPARK_WIDTH` | `72` | A tile's sparkline at full size: on the label's row since 0.7.24, as the mockups draw it (it was 84 by 30, beside the words). |
-| 2026 | `UserInterface.SPARK_HEIGHT` | `16` | ...and its height, the label's row (0.7.24; it was 30). |
-| 2029 | `UserInterface.TILE_FIGURE` | `15` | The size of a tile's figure (0.7.24: 15, so the money block and five tiles fit a 1,280 window whole; it was 17). |
-| 2031 | `UserInterface.TILE_LABEL` | `10.5` | The size of a tile's label, and of the money block's. |
-| 2033 | `UserInterface.TILE_CHANGE` | `10.5` | The size of a tile's change line (0.7.24; it was 11). |
-| 2035 | `UserInterface.TILE_GAP` | `6` | The gap between a figure and its change line beside it, in the strip (UX2). |
-| 2536 | `UserInterface.MONEY_FIGURE` | `17` | The cash in the money block: 17 px in the 52 px strip (UX2; the mockups' 28 px in the 84 px header until then), a size over the tiles' figures. |
-| 2624 | `UserInterface.GDP` | `"GDP"` | The tile of the city's output. |
-| 3131 | `UserInterface.BACKDROP_BLOCK` | `"#121c28"` | The building blocks' fill and edge, and an unlit window, on the backdrop: the skyline's own darks, under the panels' ground. |
-| 3132 | `UserInterface.BACKDROP_EDGE` | `"#1d2b3c"` |  |
-| 3133 | `UserInterface.BACKDROP_WINDOW` | `"#22344a"` |  |
-| 3136 | `UserInterface.FOUNDING_DIM` | `.72` | How dark the founding screen dims the backdrop under its panel: the mockups' 0.72. |
-| 3139 | `UserInterface.MENU_CITIES` | `3` | Up to this many of the cities saved last, as cards at the menu's bottom right. |
-| 3499 | `UserInterface.MENU_LEFT` | `96` | How far in from the window's left the menu's column and version sit. |
-| 3502 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
-| 3593 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
-| 3642 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
-| 4273 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
-| 4520 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
-| 4522 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
-| 4592 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 5155 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
-| 5436 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 5595 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 5598 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 5599 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 5602 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 6071 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
-| 6430 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 6433 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 6436 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 6439 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
-| 6442 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
-| 6445 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
-| 6477 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
-| 6708 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 1497 | `UserInterface.WHEEL_STEP` | `48` | The least the first wheel event of a gesture may move the page, in pixels (since 2026-09-18 the first only; see scrollPageBy). |
+| 1533 | `UserInterface.GAME_MENUS` | `List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm", "showLoadMenu", "loadS...` | The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). |
+| 1929 | `UserInterface.WHEEL_GESTURE_GAP_NANOS` | `150_000_000L` | A wheel event this long after the last one starts a new gesture; a burst is closer than this. |
+| 2004 | `UserInterface.STRIP_INFLATION_QUIET` | `.03` | Inflation within this many points of the player's target (DebtManager.getInflationTarget()), either side, reads as on target. |
+| 2007 | `UserInterface.STRIP_INFLATION_OVER_TARGET` | `.05` | Inflation more than this many points over the player's target reads red: prices running away from what the player asked for. |
+| 2010 | `UserInterface.STRIP_DEFLATION_ALARM` | `Alerts.DEFLATION` | Deflation past this reads red, whatever the target: prices collapsing. |
+| 2022 | `UserInterface.DATE_WIDTH` | `164` | How wide the clock's date is held, so the tiles do not move as the day's name changes width: "28 September 2151" at the date's size, and a little over (0.7.24: at 17 px, so the money block and five... |
+| 2025 | `UserInterface.DATE_SIZE` | `17` | The date's size in the clock (0.7.24; it was 19). |
+| 2028 | `UserInterface.SPARK_MONTHS` | `120` | How many months a tile's sparkline draws: ten years, or everything recorded if less. |
+| 2031 | `UserInterface.SPARK_WIDTH` | `72` | A tile's sparkline at full size: on the label's row since 0.7.24, as the mockups draw it (it was 84 by 30, beside the words). |
+| 2033 | `UserInterface.SPARK_HEIGHT` | `16` | ...and its height, the label's row (0.7.24; it was 30). |
+| 2036 | `UserInterface.TILE_FIGURE` | `15` | The size of a tile's figure (0.7.24: 15, so the money block and five tiles fit a 1,280 window whole; it was 17). |
+| 2038 | `UserInterface.TILE_LABEL` | `10.5` | The size of a tile's label, and of the money block's. |
+| 2040 | `UserInterface.TILE_CHANGE` | `10.5` | The size of a tile's change line (0.7.24; it was 11). |
+| 2042 | `UserInterface.TILE_GAP` | `6` | The gap between a figure and its change line beside it, in the strip (UX2). |
+| 2543 | `UserInterface.MONEY_FIGURE` | `17` | The cash in the money block: 17 px in the 52 px strip (UX2; the mockups' 28 px in the 84 px header until then), a size over the tiles' figures. |
+| 2631 | `UserInterface.GDP` | `"GDP"` | The tile of the city's output. |
+| 3138 | `UserInterface.BACKDROP_BLOCK` | `"#121c28"` | The building blocks' fill and edge, and an unlit window, on the backdrop: the skyline's own darks, under the panels' ground. |
+| 3139 | `UserInterface.BACKDROP_EDGE` | `"#1d2b3c"` |  |
+| 3140 | `UserInterface.BACKDROP_WINDOW` | `"#22344a"` |  |
+| 3143 | `UserInterface.FOUNDING_DIM` | `.72` | How dark the founding screen dims the backdrop under its panel: the mockups' 0.72. |
+| 3146 | `UserInterface.MENU_CITIES` | `3` | Up to this many of the cities saved last, as cards at the menu's bottom right. |
+| 3506 | `UserInterface.MENU_LEFT` | `96` | How far in from the window's left the menu's column and version sit. |
+| 3509 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
+| 3600 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
+| 3649 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
+| 4284 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
+| 4464 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
+| 4467 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
+| 4599 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
+| 4601 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
+| 4671 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
+| 5235 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
+| 5516 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 5675 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 5678 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 5679 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 5682 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 6151 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
+| 6510 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 6513 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 6516 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 6519 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
+| 6522 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
+| 6525 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
+| 6560 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
+| 6808 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ### VaultTable.java ([map](map/VaultTable.md))
 
@@ -7886,7 +7915,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3170 constants)
+## harnesses (3174 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -10880,7 +10909,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
 | 1699 | `NewGameCheck.POISON` | `77` |  |
 | 1727 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
-| 1765 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
+| 1768 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ### NewUnitCheck.java ([map](map/NewUnitCheck.md))
 
@@ -11965,6 +11994,15 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 867 | `SlopeCheck.STEEP_SQUARE` | `32` | The side of the square of steep ground section 9's city is given at its founding, in plots: 32 (FS7). |
 | 870 | `SlopeCheck.STEEP_RINGS` | `40` | Squares searched out each way from the founding site for it: 40. |
 
+### SoundCheck.java ([map](map/SoundCheck.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 70 | `SoundCheck.out` | `System.out` |  |
+| 73 | `SoundCheck.LONGEST_EFFECT_S` | `2.0` | The longest an effect may be (s): a sound longer than this is music, not an answer to a press. |
+| 76 | `SoundCheck.EDGE_MOST` | `0.002` | The most the first and last samples may be, as a share of full scale: a fade, not a step the speaker ticks on. |
+| 525 | `SoundCheck.LEFT_MASTER` | `50, LEFT_MUSIC = 20, LEFT_EFFECTS = 60` | The volumes the window's player left before it opens (section 10): none of them a default. |
+
 ### StaffingDrawCheck.java ([map](map/StaffingDrawCheck.md))
 
 | line | constant | value | says |
@@ -12503,7 +12541,7 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 102 | `ZoningViewCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Construction ...` | ZoningCheck's orders: a small city with homes, shops, diners and works. |
 | 108 | `ZoningViewCheck.CITY_KM2` | `80` | The ground the city is drawn to round the default world's founding site: ZoningCheck's land office's 80 km², forest and bare ground both. |
 
-## tools (76 constants)
+## tools (82 constants)
 
 ### ChipRender.java ([map](map/ChipRender.md))
 
@@ -12630,6 +12668,17 @@ Generated 2026-12-11 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 68 | `SlopeRenders.SPOTS` | `{ { 6.25, - 75.57 }, { 6.12, - 75.57 }, { - 13.2, - 72.5 }, { 27.60, 86.70 }, { 27.9881...` | Where the founding cards are measured: Medellin's spot (SlopeCheck's), a spot in the hills south of it that the snap moves 1.4 km, a spot in the Andes slice C probed, Everest's slopes (SlopeCheck's... |
 | 69 | `SlopeRenders.SPOT_NAMES` | `{ "Medellin", "the hills south of Medellin, a spot the snap moves", "the Andes at -13.2...` |  |
 | 198 | `SlopeRenders.CEILING` | `2_500` | The buildings after which a window is not the better for more. |
+
+### SoundEffects.java ([map](map/SoundEffects.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 28 | `SoundEffects.RATE` | `44_100` | The samples a second: CD's rate, which every sound card plays without converting. |
+| 31 | `SoundEffects.NAMES` | `List.of("click", "placed", "bond", "warning", "milestone")` | The effects' names, each written as NAME.wav. |
+| 34 | `SoundEffects.PEAK_MOST` | `0.5` | The loudest any effect is made, as a share of full scale: the volumes in Settings scale it down from there, never up. |
+| 37 | `SoundEffects.FADE_IN` | `0.002` | How long the start rises from silence (s): no step at the first sample, which a speaker plays as a tick. |
+| 40 | `SoundEffects.FADE_OUT` | `0.012` | How long the end falls to silence (s), for the same reason. |
+| 43 | `SoundEffects.FOLDER` | `Path.of("src", "main", "resources", "audio", "effects")` | Where main() writes the files when it is given no folder. |
 
 ### SourceTree.java ([map](map/SourceTree.md))
 

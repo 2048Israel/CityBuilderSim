@@ -1,6 +1,6 @@
 # ExtractionSector.java - 720 lines · 48 methods · 0 constants · sectors
 
-`ham/citybuildersim/sectors/ExtractionSector.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/ExtractionSector.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A sector that digs or cuts one resource out of the ground the city owns:
 > the template every extraction industry of the materials chains extends

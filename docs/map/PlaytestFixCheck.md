@@ -1,6 +1,6 @@
-# PlaytestFixCheck.java - 224 lines · 9 methods · 2 constants · harnesses
+# PlaytestFixCheck.java - 233 lines · 9 methods · 2 constants · harnesses
 
-`ham/citybuildersim/PlaytestFixCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PlaytestFixCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Verifies the small fixes of a played city (PT1): words and the log, nothing
 > the month does. Not part of the game.
@@ -65,7 +65,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 177 | **type** `public class PlaytestFixCheck` | Verifies the small fixes of a played city (PT1): words and the log, nothing the month does. |
+| 48 | 186 | **type** `public class PlaytestFixCheck` | Verifies the small fixes of a played city (PT1): words and the log, nothing the month does. |
 | 57 | 4 | `static void quietly(Runnable work)` |  |
 | 63 | 6 | `static String printed(Runnable work)` | What the work printed, as text. |
 | 71 | 3 | `static String plain(String text)` | A figure for a label: the multiple sign and the dash as plain characters, so a console that is not UTF-8 reads it. |
@@ -73,6 +73,6 @@
 | 80 | 6 | `static BuildingsTemplate template(Game g, String name)` |  |
 | 87 | 4 | `static CityNeeds.Need bankRow(Game g)` |  |
 | 92 | 4 | `static boolean bankIsListed(Game g)` |  |
-| 97 | 121 | `public static void main(String[] args) throws Exception` |  |
-| 220 | 4 | `static String lineStarting(String log, String prefix)` | The first line of `log` that starts with `prefix`, trimmed, or null. |
+| 97 | 130 | `public static void main(String[] args) throws Exception` |  |
+| 229 | 4 | `static String lineStarting(String log, String prefix)` | The first line of `log` that starts with `prefix`, trimmed, or null. |
 

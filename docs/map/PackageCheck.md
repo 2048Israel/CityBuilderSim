@@ -1,6 +1,6 @@
 # PackageCheck.java - 2,350 lines · 89 methods · 14 constants · harnesses
 
-`ham/citybuildersim/PackageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PackageCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1).
 > WHY: until LP1 a loan stayed on the bank's book from its advance to its last payment; a package sells a month's

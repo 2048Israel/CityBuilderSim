@@ -1,6 +1,6 @@
 # HousingMarket.java - 1,276 lines · 95 methods · 1 constants · model
 
-`ham/citybuildersim/HousingMarket.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingMarket.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > One monthly residential quote and clearing, with saved class prices and actual leases.
 > WHY (RES3): pooled rents attributed a cheap flat's demand to a vacant premium

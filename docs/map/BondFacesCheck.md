@@ -1,6 +1,6 @@
 # BondFacesCheck.java - 271 lines · 10 methods · 0 constants · harnesses
 
-`ham/citybuildersim/BondFacesCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondFacesCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A household cell's bonds in two arrays (BondFaces, OBK1) against the
 > TreeMap they were in before: every operation a caller makes, and every

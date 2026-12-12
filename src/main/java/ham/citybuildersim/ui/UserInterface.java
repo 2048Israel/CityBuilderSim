@@ -919,6 +919,7 @@ public class UserInterface extends Application {
            single launch.
            ================================================================= */
         prefs = GamePrefs.load(game.getGameFiles());
+        sound.levels(prefs);    // (SND1) the volumes and the mute the player left
         stage.setFullScreenExitKeyCombination(
                 javafx.scene.input.KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("");
@@ -1163,6 +1164,11 @@ public class UserInterface extends Application {
         // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
         // moves the page - some pages' chips put theirs at the top before the page changes (FinancesScreen.toTop()).
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> { if (frame != null) frame.file(); });
+        // THE CLICK (SND1): a primary press on anything pressable - a button, or what the game marks with the hand - clicks.
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
+            if (sound.audible() && e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getTarget() instanceof javafx.scene.Node n && Sound.pressable(n))
+                sound.play(Sound.Effect.CLICK);
+        });
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
             if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
@@ -1171,6 +1177,7 @@ public class UserInterface extends Application {
         // button actions
         opening(LaunchNote.SHOWN);
         startReplayAndRecording();      // (TR1) the replay's mode and the input recorder, on this scene
+        sound.music();                  // (SND1) the music, on shuffle, in a player's window; none in a silent one
 
 
     }
@@ -3886,6 +3893,7 @@ public class UserInterface extends Application {
     private void anotherCity() {
         cityOpen = true;
         pace.restart();     // the speed's window is the old city's (UP2)
+        sound.forget();     // (SND1) the last city's alerts and milestones are not this one's news
         toasted.clear();
         stopToastLives();
         if (toastStack != null) toastStack.getChildren().clear();
@@ -4105,6 +4113,9 @@ public class UserInterface extends Application {
     /** How the player likes the window. Loaded once in start(). */
     GamePrefs prefs = new GamePrefs();
 
+    /** The game's sound (SND1): JavaFX's in a player's game, silent in every harness, bench and probe; SoundBench swaps in a recording one. */
+    Sound sound = Sound.forWindow();
+
     /**
      * In and out of full screen, and remembered.
      *
@@ -4301,7 +4312,7 @@ public class UserInterface extends Application {
        was buried behind a menu and matters now, because the menu at the foot
        of the rail is a click from here, from anywhere.
        ===================================================================== */
-    private void showSettingsMenu() {
+    void showSettingsMenu() {
         clearMenu("showSettingsMenu", () -> showSettingsMenu());
         VBox page = menuPage();
 
@@ -4315,6 +4326,22 @@ public class UserInterface extends Application {
         column.getChildren().add(toggleRow("Full screen", stage.isFullScreen(),
                 "No title bar and no taskbar — F11 from anywhere, at any time.",
                 this::toggleFullScreen));
+
+        // The sound (SND1): a mute over everything and three volumes, kept with the game, each heard as it moves.
+        column.getChildren().add(statementHead("Sound"));
+        column.getChildren().add(toggleRow("Sound", !prefs.isSoundMuted(),
+                "Off: the game is silent. On: the music and the effects play at the volumes below.",
+                () -> {
+                    prefs.setSoundMuted(!prefs.isSoundMuted());
+                    prefs.save(game.getGameFiles());
+                    sound.levels(prefs);
+                    showSettingsMenu();
+                }));
+        column.getChildren().add(volumeRow("Volume", prefs.getSoundMaster(), "Everything the game plays.", prefs::setSoundMaster));
+        column.getChildren().add(volumeRow("Music", prefs.getSoundMusic(), Sound.musicListed() ? "The music, a share of the volume above."
+                : "The music, a share of the volume above. This version has none yet: it comes in a later one.", prefs::setSoundMusic));
+        column.getChildren().add(volumeRow("Effects", prefs.getSoundEffects(),
+                "A press, a building placed, a bond sold, a warning and a milestone, a share of the volume above.", prefs::setSoundEffects));
 
         column.getChildren().add(statementHead("The clock"));
         column.getChildren().add(toggleRow("Stop for anything important",
@@ -4352,7 +4379,7 @@ public class UserInterface extends Application {
                 () -> { game.toggleReports(); showSettingsMenu(); }));
         column.getChildren().add(statementNote(
                 "These two are kept with the city and travel in its save file. "
-                + "Full screen and the map's trucks are kept with the game and are "
+                + "Full screen, the sound and the map's trucks are kept with the game and are "
                 + "the same for every city on this machine."));
 
         /*
@@ -4432,6 +4459,58 @@ public class UserInterface extends Application {
      * a model figure and was WorldEconomy.settledLevelAt() until WN4, the second
      * the founding screen's (FoundingScreen.dollarChip() from WN1): WN4 took both with the dollar's chips.
      */
+
+    /** How wide a volume's slider is on Settings (SND1). */
+    static final double VOLUME_WIDTH = 220;
+
+    /** A volume's step on its slider, in points of 0 to 100. */
+    static final int VOLUME_STEP = 5;
+
+    /**
+     * A volume (SND1): its name, a slider from 0 to 100 in VOLUME_STEPs and the figure, what it is under them. A move is heard at once;
+     * the prefs are written when the slider is let go (or moved by a key or a click on its track), and a click says the new level.
+     */
+    private VBox volumeRow(String label, int value, String what, java.util.function.IntConsumer set) {
+        Label name = new Label(label);
+        name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        javafx.scene.control.Slider bar = new javafx.scene.control.Slider(0, 100, value);
+        bar.setBlockIncrement(VOLUME_STEP);
+        bar.setMajorTickUnit(VOLUME_STEP);
+        bar.setMinorTickCount(0);
+        bar.setSnapToTicks(true);
+        bar.setPrefWidth(VOLUME_WIDTH);
+        bar.setMaxWidth(VOLUME_WIDTH);
+        Label figure = new Label(value + "%");
+        figure.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        figure.setMinWidth(44);
+        figure.setAlignment(Pos.CENTER_RIGHT);
+        bar.valueProperty().addListener((o, was, now) -> {
+            int v = (int) Math.round(now.doubleValue() / VOLUME_STEP) * VOLUME_STEP;
+            figure.setText(v + "%");
+            set.accept(v);
+            sound.levels(prefs);
+            if (!bar.isValueChanging()) keepVolume();
+        });
+        bar.valueChangingProperty().addListener((o, was, now) -> { if (!now) keepVolume(); });
+
+        HBox row = new HBox(Palette.GAP_LOOSE, name, gap, bar, figure);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMaxWidth(STATEMENT);
+        row.setPrefWidth(STATEMENT);
+        row.setStyle("-fx-padding: 4 0 2 0;");
+
+        VBox box = new VBox(0, row, statementNote(what));
+        box.setMaxWidth(STATEMENT);
+        return box;
+    }
+
+    /** A volume let go: kept on disk, and a click at the new level. */
+    private void keepVolume() {
+        prefs.save(game.getGameFiles());
+        sound.play(Sound.Effect.CLICK);
+    }
 
     /**
      * A setting: what it is, what it does, and a switch that says which way
@@ -5113,6 +5192,7 @@ public class UserInterface extends Application {
         refreshConstructionTab(inCity, open);
         // ...and the frame for the screen on show (UX2): the sheet as the panel, wide, or away, the map under it, the alert row over it.
         frame.place();
+        hearTheMonth();     // (SND1) the month's news from the alert row just laid: once a month, nothing read in a silent window
     }
 
     /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
@@ -6468,7 +6548,10 @@ public class UserInterface extends Application {
         toastStack.getChildren().removeIf(n ->
                 n.getUserData() instanceof Notice was && !was.isUrgent());
         for (Notice notice : game.getInbox().toToast(toasted)) {   // oldest first: the newest lands lowest, in the corner
-            if (Alerts.isLetter(notice)) toastStack.getChildren().add(toast(notice));
+            if (Alerts.isLetter(notice)) {
+                toastStack.getChildren().add(toast(notice));
+                sound.play(Sound.Effect.WARNING);   // (SND1) a letter the clock stops for: one sting for a stack, its gap keeps it one
+            }
         }
         while (toastStack.getChildren().size() > TOAST_MAX) toastStack.getChildren().remove(0);
     }
@@ -6600,6 +6683,23 @@ public class UserInterface extends Application {
             }
         };
         clock.start();
+    }
+
+    /**
+     * The month on show, told to the sound (SND1) as the frame lays it (placeFrame()): an alert red that was not, or a milestone, the
+     * People page's own (PeopleScreen.milestone()). The reds are the alert row's, from the view it was just laid with, never measured
+     * again; with no row on show (a menu) the month waits until there is one. Sound.month() takes a month once, so the redraws after
+     * the first in a month cost a comparison. The readings are taken only in a player's window; a silent one reads nothing.
+     */
+    void hearTheMonth() {
+        if (!sound.audible() || game == null || !cityOpen || replayOn() || frame == null) return;
+        Alerts.View shown = alertRow().view();
+        if (shown == null) return;
+        sound.month(game.getMonth(), () -> {
+            List<Alerts.Kind> reds = new ArrayList<>();
+            for (Alerts.Alert a : shown.row()) if (a.isBad()) reds.add(a.kind());
+            return reds;
+        }, peopleScreen::milestone);
     }
 
     /** The clock's redraw of the open screen: begun for the pace, which takes its cost when the layout pass after it is done. */
@@ -7035,6 +7135,8 @@ public class UserInterface extends Application {
     @Override
     public void stop() {
         stopRecorder();
+        sound.close();      // (SND1) the music and the clips let go
+
         // The window's close autosaves like Quit (UP6; Jerus, 2026-10-23, on UP1's star 1: "Yes, autosave on close"): the real
         // city, never a replay's throwaway copy (Quit leaves the replay first, ReplayMode). Game uses the skip's completion
         // flag for both exits, preserving its return point after a broken month. Nothing is written before a city is in play.

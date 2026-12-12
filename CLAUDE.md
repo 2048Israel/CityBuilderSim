@@ -52,7 +52,7 @@ every call after it.
 ## Open these before reading source
 
 The tree is over 500,000 lines (about 315,000 of code); `Game.java` alone is over 20,000, and the
-interface is 120 files, the largest about 8,500.
+interface is 122 files, the largest about 8,500.
 
 | document | what it answers |
 |---|---|
