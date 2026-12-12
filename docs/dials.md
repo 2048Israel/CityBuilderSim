@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,234 constants in 841 files.**
+**9,239 constants in 841 files.**
 
-## model (3626 constants)
+## model (3631 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -2041,12 +2041,17 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 62 | `GameLog.LOG_FILE` | `"log.txt"` |  |
-| 63 | `GameLog.PREVIOUS_LOG_FILE` | `"log-previous.txt"` |  |
-| 76 | `GameLog.MAX_BYTES` | `2_000_000` | The cap on ordinary output: once either stream has written more than this to the file, the file says so and from then takes failures alone, FAILURE_BYTES more of them (0.7.50; until then, nothing m... |
-| 82 | `GameLog.FAILURE_BYTES` | `200_000` | How much more the file takes past the cap, in failures alone (0.7.50): a tenth of the cap. |
-| 89 | `GameLog.FIRST_LINES` | `4` | How many of a failure's lines make it the same failure as one already written past the cap: what it says (without the time), the exception and its message, and the first two frames. |
-| 91 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
+| 73 | `GameLog.LOG_FILE` | `"log.txt"` |  |
+| 74 | `GameLog.PREVIOUS_LOG_FILE` | `"log-previous.txt"` |  |
+| 87 | `GameLog.MAX_BYTES` | `2_000_000` | The cap on ordinary output: once either stream has written more than this to the file, the file says so and from then takes failures alone, FAILURE_BYTES more of them (0.7.50; until then, nothing m... |
+| 93 | `GameLog.FAILURE_BYTES` | `200_000` | How much more the file takes past the cap, in failures alone (0.7.50): a tenth of the cap. |
+| 100 | `GameLog.FIRST_LINES` | `4` | How many of a failure's lines make it the same failure as one already written past the cap: what it says (without the time), the exception and its message, and the first two frames. |
+| 107 | `GameLog.CONSOLE_ROOM` | `MAX_BYTES / 2` | What a console half holds, in bytes, while nothing reads it (FRZ2): past this a line for the console is dropped rather than waited for, and the file, which has every line, says so once; half the lo... |
+| 114 | `GameLog.CONSOLE_LINE_COST` | `64` | What each line a console half holds costs its room besides its bytes, the queue's node and the array's header (REV-FRZ2): so a console stuck behind empty lines holds no more memory than its room says. |
+| 121 | `GameLog.CONSOLE_EXIT_WAIT_MS` | `1_000` | How long the game's exit waits for each console to print what it still holds (FRZ2): a console that reads takes far less, and one that does not is given this and no more. |
+| 123 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
+| 369 | `GameLog.TeeStream.DROPPING` | `"...the console stopped reading near here, so lines from about here on," + " while it d...` | Said once in the file, on a line of its own at this stream's first line end after the write in which its console first lost a line (FRZ2): the file takes each write before the console is offered it... |
+| 483 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many lines for it were dropped here" + "(the l...` | Said once on the console, on a line of its own where its first gap is, before the count. |
 
 ### GamePrefs.java ([map](map/GamePrefs.md))
 
@@ -2063,7 +2068,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.321"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.322"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -7665,23 +7670,23 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 58 | `Sound.CLICK_GAP_MS` | `60` | The least time between two clicks (ms): a press that bounces is one click. |
-| 61 | `Sound.PLACED_GAP_MS` | `300` | The least time between two "placed" sounds (ms): a run of orders placed in one press is one sound. |
-| 64 | `Sound.BOND_GAP_MS` | `600` | The least time between two "bond issued" sounds (ms). |
-| 67 | `Sound.WARNING_GAP_MS` | `8_000` | The least time between two warnings (ms): at 50x a month passes in a tenth of a second, and the sting must not chatter. |
-| 70 | `Sound.MILESTONE_GAP_MS` | `3_000` | The least time between two milestone chimes (ms). |
-| 73 | `Sound.QUIET_MONTHS` | `12` | A red alert stings again only after this many months without being red: one that flickers about its line is heard once. |
-| 76 | `Sound.QUEUE_MOST` | `16` | How many sounds may wait for the sound thread; one more is dropped. |
-| 79 | `Sound.EFFECTS` | `"/audio/effects/"` | Where the effects are in the jar. |
-| 162 | `Sound.CHECK` | `"check"` | -Dcbs.sound=check: the window, once made, plays the click and says in the log whether it did. |
-| 184 | `Sound.THREAD` | `"cbs-sound"` | The sound thread's name. |
+| 62 | `Sound.CLICK_GAP_MS` | `60` | The least time between two clicks (ms): a press that bounces is one click. |
+| 65 | `Sound.PLACED_GAP_MS` | `300` | The least time between two "placed" sounds (ms): a run of orders placed in one press is one sound. |
+| 68 | `Sound.BOND_GAP_MS` | `600` | The least time between two "bond issued" sounds (ms). |
+| 71 | `Sound.WARNING_GAP_MS` | `8_000` | The least time between two warnings (ms): at 50x a month passes in a tenth of a second, and the sting must not chatter. |
+| 74 | `Sound.MILESTONE_GAP_MS` | `3_000` | The least time between two milestone chimes (ms). |
+| 77 | `Sound.QUIET_MONTHS` | `12` | A red alert stings again only after this many months without being red: one that flickers about its line is heard once. |
+| 80 | `Sound.QUEUE_MOST` | `16` | How many effects may wait for the sound thread; one more is dropped. |
+| 83 | `Sound.EFFECTS` | `"/audio/effects/"` | Where the effects are in the jar. |
+| 194 | `Sound.CHECK` | `"check"` | -Dcbs.sound=check: the window, once made, plays the click and says in the log whether it did. |
+| 216 | `Sound.THREAD` | `"cbs-sound"` | The sound thread's name. |
 
 ### SoundBench.java ([map](map/SoundBench.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 222 | `SoundBench.CLOCK_SPEED` | `5` | The clock's speed a month is landed at: a month a second, so the clock is stopped inside the next. |
-| 359 | `SoundBench.VOLUMES` | `List.of("Volume", "Music", "Effects")` | The volumes' names in Settings, as their rows say them. |
+| 246 | `SoundBench.CLOCK_SPEED` | `5` | The clock's speed a month is landed at: a month a second, so the clock is stopped inside the next. |
+| 383 | `SoundBench.VOLUMES` | `List.of("Volume", "Music", "Effects")` | The volumes' names in Settings, as their rows say them. |
 
 ### Statement.java ([map](map/Statement.md))
 
@@ -11026,7 +11031,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
 | 1699 | `NewGameCheck.POISON` | `77` |  |
 | 1727 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
-| 1768 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
+| 1769 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ### NewUnitCheck.java ([map](map/NewUnitCheck.md))
 
@@ -12116,10 +12121,10 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 70 | `SoundCheck.out` | `System.out` |  |
-| 73 | `SoundCheck.LONGEST_EFFECT_S` | `2.0` | The longest an effect may be (s): a sound longer than this is music, not an answer to a press. |
-| 76 | `SoundCheck.EDGE_MOST` | `0.002` | The most the first and last samples may be, as a share of full scale: a fade, not a step the speaker ticks on. |
-| 525 | `SoundCheck.LEFT_MASTER` | `50, LEFT_MUSIC = 20, LEFT_EFFECTS = 60` | The volumes the window's player left before it opens (section 10): none of them a default. |
+| 71 | `SoundCheck.out` | `System.out` |  |
+| 74 | `SoundCheck.LONGEST_EFFECT_S` | `2.0` | The longest an effect may be (s): a sound longer than this is music, not an answer to a press. |
+| 77 | `SoundCheck.EDGE_MOST` | `0.002` | The most the first and last samples may be, as a share of full scale: a fade, not a step the speaker ticks on. |
+| 596 | `SoundCheck.LEFT_MASTER` | `50, LEFT_MUSIC = 20, LEFT_EFFECTS = 60` | The volumes the window's player left before it opens (section 10): none of them a default. |
 
 ### StaffingDrawCheck.java ([map](map/StaffingDrawCheck.md))
 
