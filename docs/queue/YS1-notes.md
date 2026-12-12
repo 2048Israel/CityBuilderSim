@@ -154,9 +154,21 @@ ms, 16.91 yardsticks, yardstick 2).
   files kept, keeps it red elsewhere or with `CBS_SHIPTEST_KEEP=1`. The
   clones were not made to share objects (optional; `gate.sh` clones
   `--no-hardlinks`): not this batch's.
+- **The second dry run** (`cbs-gate-YS1-KjYtsWIq`) ran its pick green; the
+  area's mend held (the red run's `out.txt` and three `fail-N.txt` kept in the
+  run's `ship-selftest/`, the area gone). It stopped at 259 of 262: three
+  cases of a kept run on "box" (130, 131, 133) were judged against main's live
+  ledger, where HL2's row (18.91, the first yardstick) had come with the
+  merge, and the stub's 20.00 read +5.8%. The laptop's 252 of 252 ran before
+  that merge, when main's box rows were above 20.00. Mended: the self-test
+  writes its own ledger (a box row and a bench row at 20.00, yardstick 2, the
+  stub's line naming it), the over-margin reading is 22.00 (+10%, off the
+  margin's edge), and `CBS_COST_MARGIN` is unset with the gate's other
+  variables. On the laptop the three cases and YS1's three pass on the mended
+  tree (the run's first 150 cases, none red).
 - **One in, one out:** `git diff --numstat origin/main` over `ship.sh`,
-  `tools/` and `docs/contract.md`: +106 -44. The scripts and the rule
-  +42 -28; the self-tests +64 -16, the cases the brief orders, the
+  `tools/` and `docs/contract.md`: +109 -45. The scripts and the rule
+  +42 -28; the self-tests +67 -17, the cases the brief orders, the
   editions' two and the area's mend, new cases with no older ones they
   replace.
 
