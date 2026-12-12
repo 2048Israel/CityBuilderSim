@@ -1,8 +1,9 @@
 #!/bin/sh
 # tools/cost.sh against fixture logs: a month within the margin, over it, over it explained with figures and without, over it on an
 # untouched model and on one only said to be, the ms up on a loaded box alone, each figure missing, a machine and an edition of the
-# yardstick judged only against their own rows, the machine the run's measured-on.txt names whoever publishes it (both ways), no
-# ledger. Run from the repository's root (cost.sh reads AllChecks' nightly list there). Exit 0 when every case holds.
+# yardstick judged only against their own rows, main's figure matched to the run's load (the load alone, a real rise at the same, a
+# heavier and a lighter load, CAP1's reading, a row with no ms), the machine the run's measured-on.txt names whoever publishes it
+# (both ways), no ledger. Run from the repository's root (cost.sh reads AllChecks' nightly list there). Exit 0 when every case holds.
 T=$(mktemp -d) || exit 1
 trap 'rm -rf "$T"' EXIT
 unset CBS_COST_MACHINE CBS_GATE_ON_BOX CBS_COST_MARGIN
@@ -24,7 +25,7 @@ run() { OUT=$(sh tools/cost.sh "$T/c" 0.9.2 BB1 "$T/l.tsv" "$@"); RC=$?; }
 
 log 104.0 20.80; ledger; run "$T/ship.md"
 check "within the margin: exit 0" "$RC" 0
-check "...the line against the box's last row" "$OUT" "on box: month 20.80 yardsticks (main 20.00, +4.0%), 104.0 ms (main 100.0, +4.0%), at 9000 people, 46 sectors, 900 home-market rows; 2 harnesses, 75.0 s a harness (main 75.0, +0.0%), 150 s summed, 60 s wall"
+check "...the line against the box's last row" "$OUT" "on box: month 20.80 yardsticks (main 20.00, +4.0%), +4.0% at matched load (main scaled to 20.00, the yardstick 5.00 ms against 5.00), 104.0 ms (main 100.0, +4.0%), at 9000 people, 46 sectors, 900 home-market rows; 2 harnesses, 75.0 s a harness (main 75.0, +0.0%), 150 s summed, 60 s wall"
 check "...its row added, the machine named, the nightly set left out" "$(tail -1 "$T/l.tsv" | cut -f2-)" "$(printf '0.9.2\tBB1\tbox\t104.0\t20.80\t9000\t46\t900\t2\t150\t60\t1')"
 
 log 106.0 21.20; ledger; run "$T/ship.md"
@@ -76,6 +77,21 @@ YARD=; log 100.0 20.10; run "$T/ship.md"; YARD='yardstick 2:'; log 106.0 53.00; 
 check "...and the next judged against it, past a later row of the first edition" "$RC|${OUT%%)*}" "5|on box: month 53.00 yardsticks (main 50.00, +6.0%"
 YARD=
 
+# SCT1-C: main's yardsticks matched to the run's load, by (this yardstick's ms / main's) ^ LOAD_EXPONENT; main's here 20.00 at 5.00 ms.
+check "the cases below are cast for a LOAD_EXPONENT of 0.32 (another re-casts them)" "$(sed -n 's/^LOAD_EXPONENT=//p' tools/cost.sh)" 0.32
+log 141.7 21.80; ledger; run "$T/ship.md"
+check "the load alone up 30% (a yardstick of 6.50 ms), the raw +9.0%: judged at matched load, exit 0" "$RC|${OUT%%, 141.7 ms*}" "0|on box: month 21.80 yardsticks (main 20.00, +9.0%), +0.2% at matched load (main scaled to 21.75, the yardstick 6.50 ms against 5.00)"
+log 106.0 21.20; ledger; run "$T/ship.md"
+check "a real rise of 6% at the same load: exit 5" "$RC|${OUT%%, 106.0 ms*}" "5|on box: month 21.20 yardsticks (main 20.00, +6.0%), +6.0% at matched load (main scaled to 20.00, the yardstick 5.00 ms against 5.00)"
+log 149.9 23.06; ledger; run "$T/ship.md"
+check "...under the heavier load: exit 5" "$RC|${OUT%%, 149.9 ms*}" "5|on box: month 23.06 yardsticks (main 20.00, +15.3%), +6.0% at matched load (main scaled to 21.75, the yardstick 6.50 ms against 5.00)"
+log 92.24 20.50; ledger; run "$T/ship.md"
+check "...hidden under a lighter load (4.50 ms), the raw +2.5%: judged more strictly, exit 5" "$RC|${OUT%%, 92.2 ms*}|${OUT##*; }" "5|on box: month 20.50 yardsticks (main 20.00, +2.5%), +6.0% at matched load (main scaled to 19.34, the yardstick 4.50 ms against 5.00)|OVER THE MARGIN (5%), $NOLIST"
+printf "$H"'2026-12-12\t0.9.320\tWRS1\tbox\t96.5\t14.95\t3221519\t25\t888\t308\t9412\t2078\t2\n' > "$T/l.tsv"; YARD='yardstick 2:'; log 116.4 15.85; run "$T/ship.md"
+check "CAP1's reading stopped twice (+6.0% raw, 7.34 ms against WRS1's 6.45): exit 0" "$RC|${OUT%%, 116.4 ms*}" "0|on box: month 15.85 yardsticks (main 14.95, +6.0%), +1.7% at matched load (main scaled to 15.58, the yardstick 7.34 ms against 6.45)"
+YARD=; printf "$H"'2026-12-10\t0.9.1\tAA1\tbox\t-\t20.00\t9000\t46\t900\t2\t150\t60\n' > "$T/l.tsv"; log 104.0 20.80; run "$T/ship.md"
+check "a row of main with no ms: judged raw, said" "$RC|${OUT%%, 104.0 ms*}" "0|on box: month 20.80 yardsticks (main 20.00, +4.0%), not matched to the load (no ms in the row of main)"
+
 for gone in 'MONTH COST:LongPlaytest.log'"'"'s MONTH COST line' 'MONTH IN YARDSTICKS:LongPlaytest.log'"'"'s MONTH IN YARDSTICKS line'; do
     log 104.0 20.80; ledger; grep -v "${gone%%:*}" "$T/c/LongPlaytest.log" > "$T/c/x"; mv "$T/c/x" "$T/c/LongPlaytest.log"; run "$T/ship.md"
     check "no ${gone%%:*} line: exit 4, said, no row" "$RC|$OUT|$(wc -l < "$T/l.tsv" | tr -d ' ')" "4|cost not recorded: no ${gone#*:} in $T/c|3"
@@ -97,7 +113,7 @@ printf "$H"'2026-12-10\t0.9.1\tAA1\tbox\t100.0\t20.00\t9000\t46\t900\t2\t150\t60
 check "a machine with no row: recorded, not judged, said" "$RC|${OUT##*; }|$(tail -1 "$T/l.tsv" | cut -f4,6)" "0|the first row of laptop: recorded, not judged|$(printf 'laptop\t60.00')"
 MACH=cloud; log 300.0 60.00; run "$T/ship.md"
 check "...the machine the run's measured-on.txt names (CBS_COST_MACHINE where it ran)" "${OUT%%:*}" "on cloud"
-MACH=laptop; log 61.0 60.10; run "$T/ship.md"
+MACH=laptop; log 300.6 60.10; run "$T/ship.md"   # SCT1-C: the yardstick's ms as its first row's, 5.00
 check "...and the machine's next gate is judged against its first" "$RC|${OUT%%)*}" "0|on laptop: month 60.10 yardsticks (main 60.00, +0.2%"
 
 MACH=box; log 104.0 20.80; ledger; OUT=$(CBS_COST_MACHINE=laptop sh tools/cost.sh "$T/c" 0.9.2 BB1 "$T/l.tsv" "$T/ship.md"); RC=$?
