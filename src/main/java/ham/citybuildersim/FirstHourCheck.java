@@ -484,7 +484,7 @@ public class FirstHourCheck {
         Set<Alerts.Page> pages = EnumSet.noneOf(Alerts.Page.class);
         List<String> wrong = new ArrayList<>();
         int months = 0, withWarning = 0, behindAnother = 0, dismissed = 0, clearedRows = 0;
-        List<String> quietWords = new ArrayList<>();
+        List<String> quietWords = new ArrayList<>(), putAway = new ArrayList<>();
         while (months < ROW_MONTHS && (carried.size() < SEVERAL_KINDS || months < ROW_LEAST)) {
             quietly(() -> { g.simulateMonths(1); return null; });
             months++;
@@ -516,7 +516,7 @@ public class FirstHourCheck {
                     quietWords.add("m" + g.getMonth() + ": row " + cleared.row().size() + ", put away and open " + cleared.dismissed().size() + ", "
                             + n.step() + " \"" + n.words() + "\"");
                     if (!cleared.row().isEmpty() || cleared.dismissed().isEmpty() || n.step() != FirstHour.Step.QUIET
-                            || n.words().toLowerCase(java.util.Locale.ROOT).contains("nothing is short")) wrong.add("put-away " + quietWords.get(quietWords.size() - 1));
+                            || n.words().toLowerCase(java.util.Locale.ROOT).contains("nothing is short")) putAway.add(quietWords.get(quietWords.size() - 1));
                 }
             }
         }
@@ -532,7 +532,7 @@ public class FirstHourCheck {
                 wrong.toString());
         check("with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more "
                 + "than the row shows, never that nothing is short (REV-TOUR1 1; FirstHour.QUIET \"" + FirstHour.QUIET + "\")",
-                clearedRows == 1 && wrong.stream().noneMatch(w -> w.startsWith("put-away")), clearedRows + " rows put away: " + quietWords);
+                clearedRows == 1 && putAway.isEmpty(), clearedRows + " rows put away: " + quietWords);
         // Every page the alerts name is one the window's alert card opens (AlertsScreen.go is a switch over Alerts.Page, whole by the compiler): none is left for the box to invent.
         check("the box names only pages the Alerts model gives: " + pages.size() + " pages seen, each one an Alerts.Page the card's button opens", EnumSet.allOf(Alerts.Page.class).containsAll(pages));
     }

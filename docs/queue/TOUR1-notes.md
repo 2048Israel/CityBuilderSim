@@ -175,8 +175,8 @@ what a page about the first hour would say:
   strip at 1366).
 - **Restated, each to what the batch now does:** LaunchNoteCheck's point 5
   (the tutorial line, on LN2's dates after the merge) and its switch-off
-  check; LaunchNoteBench skips the offer as a player does (a new assertion
-  says one press of Skip puts it away); NewGameCheck 19 found `Tour.drop()`
+  check; LaunchNoteBench skips the offer as a player does (its assertion of
+  the offer dropped at the review: FirstHourCheck 4 holds it); NewGameCheck 19 found `Tour.drop()`
   leaving fields over from the last city (mended, not restated);
   NeedsBarCheck, AlertsCheck and FinancesPanelCheck read the relabelled
   strings through their constants. No harness's premise moved.
@@ -190,6 +190,46 @@ what a page about the first hour would say:
   pressable; the tour's buttons are pressed through it once and the tour
   plays no sound of its own and fires no synthetic press, so a tour press
   clicks once.
+
+## The review (REV-TOUR1 on db261fd60, 12-12: SHIP once 1 is mended)
+
+The orchestrator's calls: 1, 2, 5 and 6 mended, 3 and 4 done here (no batch
+adds rows). Each mend red before by mutation (the three undone in the tree,
+FirstHourCheck run on the laptop: red on the Generated replay, the put-away
+words and the folded console; 3(b)'s month check, which then carried the
+put-away line too, has its own list since), green after.
+
+- **1 (P1), QUIET said "Nothing is short this month."** while an alert the
+  player put away still held (Alerts' return rule keeps it open up to a
+  year): invented advice. ★ QUIET now says only what the row shows, "No
+  warning is up. History shows how the city's year went.", and is named
+  only on an empty row; an alert on the row with no page of its own (none
+  today) is named at its group's page (`Alerts.Group.home()`, the Alerts
+  page's own link) rather than passed over. FirstHourCheck 3(b) puts the
+  whole row away the first time it dismisses, the conditions still open,
+  and holds the box's words: QUIET, never "nothing is short".
+- **2, Generated during the quick start's draws** let their spot and seed
+  land on the generated page: Found would found a seed the field did not
+  show. ★ Generated moves `cardAsked`; the late answer is dropped off the
+  Earth or once the player typed or rolled a seed of their own; the draws
+  stop when `cardAsked` moves (volatile now, the FX thread its one writer),
+  so a player's own click does not wait behind them. FirstHourCheck 1 holds
+  it by a bench replay that cannot miss: the quick start begun and Generated
+  pressed in one FX turn, the worker drained, the seed unchanged.
+- **3, the budget line:** in the ship file's `## cost`. LaunchNoteCheck's
+  assertion of the offer was a true repeat of FirstHourCheck 4's and is
+  dropped (its bench still skips the offer, as a player does).
+- **4, KeptCheck on the box** (NIGHTLY, so the gate does not run it): run
+  before ready, its verdict here.
+- **5, the debt stop** pointed at the console's Borrow, on show only with
+  the DEBT wing unfolded. ★ `FirstHour.Stop` gains a `fallback`; the debt
+  stop's is the Finances rail entry, where Borrow is a page; `Tour.current()`
+  takes it where the stop's own control is off show. FirstHourCheck 5 folds
+  the console under the debt stop and finds the card ringed on the rail
+  entry, whole.
+- **6:** the fixture line is labelled as one ("fixture: ... the tour is up
+  on another page"), and the claim moved to the check that holds it ("Skip
+  tour puts back the page that was on show: Policy again").
 
 ## The pictures (for the trailer)
 

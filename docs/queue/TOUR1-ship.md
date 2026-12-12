@@ -16,3 +16,4 @@ free", "like for like", "idle cash", "bank trust"). Nothing saved changes.
 ## cost
 rise: 0 yardsticks - how: the month is untouched. The diff's model-side classes are FirstHour (words and a reader of the city), the display words of GovernmentView, CityNeeds and Rollover made constants and relabelled, and LaunchNote's one line; no month code, no sector, no saved field.
 content: 0 yardsticks - how: no new simulation.
+suite: FirstHourCheck is new, 320 s on the laptop run alone (the box's figure is measured with KeptCheck's run, before ready); it replaces none of its own seconds: the first hour had no harness to fold into it. Its one overlap, LaunchNoteCheck's assertion of the tutorial's offer, was a true repeat of FirstHourCheck 4 and is dropped (TOUR1-notes.md, the review, 3).
