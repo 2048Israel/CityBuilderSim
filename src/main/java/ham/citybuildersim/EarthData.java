@@ -274,11 +274,17 @@ public final class EarthData implements AutoCloseable {
     static final class PurchaseCapture {
         final String identity;
         final Map<Long, byte[]> bytes = new HashMap<>();
+        private final boolean seaOnly;
         private long left;
 
         PurchaseCapture(String identity, long limit) {
+            this(identity, limit, false);
+        }
+
+        PurchaseCapture(String identity, long limit, boolean seaOnly) {
             this.identity = identity;
             this.left = limit;
+            this.seaOnly = seaOnly;
         }
 
         private void keep(long key, byte[] blob) {
@@ -295,7 +301,11 @@ public final class EarthData implements AutoCloseable {
     }
 
     static <T> T capturePurchaseBlobs(PurchaseCapture capture, Supplier<T> read) {
-        return purchaseScope(new PurchaseScope(null, capture), read);
+        return capturePurchaseBlobs(null, capture, read);
+    }
+
+    static <T> T capturePurchaseBlobs(PurchaseBlobs warm, PurchaseCapture capture, Supplier<T> read) {
+        return purchaseScope(new PurchaseScope(warm, capture), read);
     }
 
     private static <T> T purchaseScope(PurchaseScope scope, Supplier<T> action) {
@@ -655,10 +665,19 @@ public final class EarthData implements AutoCloseable {
     /** A tile's (or band's) bytes inflated, null where it has no blob. Kept in the LRU and shared: do not write into them. */
     public byte[] raw(String layer, int i) {
         Layer l = layer(layer);
-        if (l.kind == KIND_WHOLE) return raw(layer);
+        return raw(l, i, true);
+    }
+
+    /** The office pins these bytes itself; a miss need not displace any of the ordinary reader's tiles. */
+    byte[] rawForPurchase(Layer l, int i) {
+        return raw(l, i, false);
+    }
+
+    private byte[] raw(Layer l, int i, boolean store) {
+        if (l.kind == KIND_WHOLE) return blob(l, 0, l.dataOffset, (int) l.dataLength, 0, store);
         int e = l.entries[i];
         if (e <= 0) return null;
-        return blob(l, i, l.offsets[i], e, l.gridBytes());
+        return blob(l, i, l.offsets[i], e, l.gridBytes(), store);
     }
 
     /** A share layer's tile or band, every cell, a uniform one filled with its value: rows from the north, a byte a cell. Shared when it came from the LRU: do not write into it. */
@@ -781,19 +800,30 @@ public final class EarthData implements AutoCloseable {
 
     /** A blob: from the LRU, from the thread that is reading it, or from the file. */
     private byte[] blob(Layer l, int i, long pos, int len, int expect) {
+        return blob(l, i, pos, len, expect, true);
+    }
+
+    private byte[] blob(Layer l, int i, long pos, int len, int expect, boolean store) {
         long key = blobKey(l, i);
         PurchaseScope scope = PURCHASE.get();
-        if (scope == null) return readOrKeep(l, i, pos, len, expect, key);
+        if (scope == null) return readOrKeep(l, i, pos, len, expect, key, store);
+        PurchaseCapture capture = scope.capture;
+        boolean seaFootprint = capture != null && capture.seaOnly && l.name.equals("sea");
+        boolean collect = capture != null && capture.identity.equals(identity) && (!capture.seaOnly || seaFootprint);
+        byte[] bytes = collect && seaFootprint ? capture.bytes.get(key) : null;
+        if (bytes != null) return bytes;
         if (scope.warm != null && scope.warm.identity.equals(identity)) {
-            byte[] held = scope.warm.bytes.get(key);
-            if (held != null) return held;
+            bytes = scope.warm.bytes.get(key);
         }
-        byte[] bytes = readOrKeep(l, i, pos, len, expect, key);
-        if (scope.capture != null && scope.capture.identity.equals(identity)) scope.capture.keep(key, bytes);
+        if (bytes == null) {
+            boolean keptByPurchase = collect && seaFootprint && expect > 0 && expect <= capture.left;
+            bytes = readOrKeep(l, i, pos, len, expect, key, store && !keptByPurchase);
+        }
+        if (collect) capture.keep(key, bytes);
         return bytes;
     }
 
-    private byte[] readOrKeep(Layer l, int i, long pos, int len, int expect, long key) {
+    private byte[] readOrKeep(Layer l, int i, long pos, int len, int expect, long key, boolean store) {
         int was = EarthMemory.ceiling();
         try {
             while (true) {
@@ -808,7 +838,7 @@ public final class EarthData implements AutoCloseable {
                         reading.put(key, r = new Reading());
                     }
                 }
-                byte[] got = mine ? readBlob(l, i, pos, len, expect, key, r, was) : r.await(was);
+                byte[] got = mine ? readBlob(l, i, pos, len, expect, key, r, was, store) : r.await(was);
                 if (got != null) return got;
             }
         } finally {
@@ -827,7 +857,7 @@ public final class EarthData implements AutoCloseable {
     }
 
     /** A blob read and inflated on this thread with no lock held, at its own priority until one waits (Reading), kept, and handed to the threads that waited; its mark is given up whatever happens. */
-    private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r, int own) {
+    private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r, int own, boolean store) {
         byte[] out = null;
         try {
             r.begin(own);
@@ -838,7 +868,7 @@ public final class EarthData implements AutoCloseable {
             try {
                 synchronized (cache) {
                     reading.remove(key);
-                    if (out != null) keep(key, out);
+                    if (out != null && store) keep(key, out);
                 }
             } finally {
                 r.end(out);
