@@ -160,8 +160,13 @@ public final class NeedsBench {
     /** The room the card's words have: the bar's width less the card's padding either side. */
     public static double goalRoom() { return NeedsBar.WIDTH - GoalCard.SIDE_LEFT - GoalCard.SIDE_RIGHT; }
 
-    /** The bottom console's box in the scene, or null while it is not shown. */
-    public double[] console() throws Exception { return f.read(() -> FrameBench.box(f.ui.frame.console.box)); }
+    /** The bottom console's shell in the scene (the card itself, not the overlay it stands in), or null while it is not shown. */
+    public double[] console() throws Exception {
+        return f.read(() -> f.ui.frame.console.box.isVisible() ? FrameBench.box(f.ui.frame.console.shell) : null);
+    }
+
+    /** Whether the goal card stands aside for the map's key now. */
+    public boolean goalAside() throws Exception { return f.read(() -> f.ui.frame.goal.covered()); }
 
     /**
      * The goal card as drawn: its box in the scene (null while not shown), its words (head, name, figure, the city's own),

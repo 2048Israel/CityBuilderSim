@@ -56,7 +56,8 @@ import java.util.Set;
  *      waiting is one need on the sidebar, the tile, the page it opens and Services' card, the advice's order as it was.
  *
  *  10. THE FIRST GOAL UNDER THE BAR (FG1, ui.GoalCard; FirstGoalCheck holds the goal itself): a card of the bar's width
- *      GoalCard.GAP under its foot, clear of the zoom, the map's key and the console, at 1920x1080 and 1536x864, naming
+ *      GoalCard.GAP under its foot, clear of the zoom and the console, never under the map's key (aside while the key covers
+ *      its place, back when it folds), at 1920x1080 and 1536x864, naming
  *      FirstGoal's goal on the header's people in FirstGoal's words; every city region's words, and past the top, whole in
  *      it; a click opens the Rankings on people with the region open; away under the wide sheet, on the menu and in
  *      cinematic mode, beside the construction panel with the bar; a redraw keeps its node; the tour's last stop says the
@@ -580,6 +581,7 @@ public class NeedsBarCheck {
     static void theGoal(Game g, FrameBench f, NeedsBench b) throws Exception {
         out.println("--- 10. the first goal under the bar (FG1) ---");
         WorldMeasures wm = WorldMeasures.load();
+        int asides = 0;
         for (double[] size : new double[][] {{1920, 1080}, {LAPTOP_W, LAPTOP_H}}) {
             f.size(size[0], size[1]);
             double[] win = f.window(), bar = b.bar(), zoom = f.zoomBox(), console = b.console();
@@ -600,9 +602,17 @@ public class NeedsBarCheck {
             check("...none of its words cut" + at, !card.cut(), card.words().toString());
             f.zoomButton(2);
             double[] key = b.over(0);
-            check("...the map's key, out, is clear of it" + at, key != null && clear(key, b.goal().box()), box(key) + " card " + box(b.goal().box()));
+            double[] keyed = b.goal().box();
+            boolean aside = b.goalAside();
+            if (aside) asides++;
+            check("...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place" + at,
+                    key != null && c != null && (aside ? keyed == null && !clear(key, c) : keyed != null && clear(key, keyed)),
+                    box(key) + " card " + box(keyed) + (aside ? " (aside)" : ""));
             f.zoomButton(2);
+            double[] back = b.goal().box();
+            check("...and with the key folded it is back where it stood" + at, !b.goalAside() && within(back, c, PX), box(back) + " was " + box(c));
         }
+        check("fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused", asides > 0, String.valueOf(asides));
         // At the laptop's size, where the room under it is least: every region's words in it, then past the top.
         List<FirstGoal.Rung> ladder = FirstGoal.ladder(wm);
         boolean whole = true, clearOf = true, drawn = true;

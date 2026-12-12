@@ -14,7 +14,7 @@
 
 **Uses:** [CityNeeds](CityNeeds.md) (26), [BuildAdvice](BuildAdvice.md) (20), [Kept](Kept.md) (17), [Icons](Icons.md) (11), [Palette](Palette.md) (9), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [SummaryScreen](SummaryScreen.md) (2), [Frame](Frame.md) (2), [MapView](MapView.md) (1), [BuildScreen](BuildScreen.md) (1)
 
-**Used by (4):** [AlertRow](AlertRow.md), [BorrowTicket](BorrowTicket.md), [Frame](Frame.md), [NeedsBench](NeedsBench.md)
+**Used by (5):** [AlertRow](AlertRow.md), [BorrowTicket](BorrowTicket.md), [Frame](Frame.md), [GoalCard](GoalCard.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 

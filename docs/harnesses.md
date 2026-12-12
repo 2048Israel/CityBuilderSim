@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**322 harness files, 40,264 labelled assertions.** AllChecks runs 322 of them.
+**323 harness files, 40,304 labelled assertions.** AllChecks runs 323 of them.
 
 ## Which harnesses read which class
 
@@ -162,7 +162,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancesPanel](map/FinancesPanel.md) | **none** |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
-| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck |
+| [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, NeedsBarCheck |
+| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
 | [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
@@ -201,6 +202,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GhostLayer](map/GhostLayer.md) | **none** |
 | [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapHooksCheck, MapWaitCheck |
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, FrameCheck, GlobeCheck, MapCheck, MapWaitCheck |
+| [GoalCard](map/GoalCard.md) | **none** |
 | [GoldMining](map/GoldMining.md) | BuildingDataCheck, GoldMiningCheck, GroundInputCheck |
 | [GoldPrice](map/GoldPrice.md) | GoldMiningCheck, GoldPriceCheck, GoldStandardCheck, PegAnchorCheck, TradeCostCheck, VaultMoneysCheck |
 | [Good](map/Good.md) | AgricultureCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CardCheck, CementConcreteCheck, ChainPictureCheck, ChainViewCheck, CoalMiningCheck, ConstructionControlCheck, ConsumptionCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DenominationCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomePowerCheck, HomeRailCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, PanelPagesCheck, PartnerCallsCheck, PartnersCheck, PlantFreightCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, RestaurantsCheck, RoadCheck, SankeyCheck, SaveFileCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WellCheck, WoodProductsCheck, WorldMarketCheck, WorldMoneysCheck, ZoningCheck |
@@ -517,7 +519,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
-| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
+| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
@@ -14438,6 +14440,52 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1727 ...it says the fund's free cash is
   - L1730 a month played takes every order from the fund, of any kind and of each
   - L1731 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
+
+## FirstGoalCheck.java - 24 labelled assertions
+
+> The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people",
+> one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. Pure - no window,
+> no city: the card that draws it and the tour's last stop are NeedsBarCheck's section 10, in the real window.
+> 
+> WHAT THIS HAS TO PROVE:
+> 
+>   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
+>      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
+>      a copy - and the regions the file counts.
+> 
+>   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
+>      name and figure: "Next to pass: <region> at <people> people.", the regions passed counted, the people to go one
+> ...
+
+- **L72 1. the ladder is the file's**
+  - L76 every city region with a people figure is on it, and nothing else (
+  - L78 ...the regions the file counts: every one of its
+  - L93 ...each rung's figure the file's own object through Place.figure(\"
+  - L94 ...smallest first, a tie by name
+- **L101 2. a city between two regions names the next**
+  - L106 fixture:
+  - L109 the goal is
+  - L112 ...in a line: \"
+  - L113 ...the card's words: its name and \"
+  - L117 ...the regions passed counted:
+  - L118 ...to go: one past its figure, less the city's
+  - L119 ...the bar between empty and full, the city's people over the region's
+  - L123 ...the hover names the region, its nation, the figure's year, the city's people and what is left
+  - L127 a founded city of no one names the smallest region,
+  - L130 ...and the tour's line says it
+- **L138 3. it moves on when the city passes it**
+  - L142 at
+  - L144 ...one person past it, the next one up,
+  - L162 walked up the whole ladder, each region is named until the city passes it, never one already passed
+  - L163 ...and the count passed only rises, to
+- **L169 4. past the top nothing is wrong**
+  - L174 past
+  - L177 ...the words name the largest region and say none is left, with no null or NaN in them
+  - L181 ...and the tour's last stop takes no goal line
+  - L185 a file with no region's people: an empty ladder, no goal and no top, words that say so
+- **L193 5. it reads the file it is given**
+  - L201 a copy with
+  - L207 a copy with
 
 ## FirstHourCheck.java - 85 labelled assertions
 
@@ -33979,7 +34027,7 @@ _(no printed sections or labelled assertions found)_
 - **L664 what Random counts across all the nations (full)**
   - L678 some nation-years fell more than 5% and not all of them: the share is between 1% and 20%
 
-## NeedsBarCheck.java - 64 labelled assertions
+## NeedsBarCheck.java - 80 labelled assertions
 
 > The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
 > is met, and the sidebar, Build's rings and the Services rings say the same (UX4).
@@ -33995,80 +34043,97 @@ _(no printed sections or labelled assertions found)_
 >      ring whole exactly when the need is met and a gap in it that shows when it is short; red only short; "served"
 > ...
 
-- **L197 1. every kind's verdict, from nothing met to three times over**
-  - L209 ...
-  - L223 ...
-  - L242 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
-  - L256 JOBS: its ring, colour and word agree from nobody to four in ten out of work
-  - L257 ...JOBS:
-  - L259 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
-- **L282 2. a circle says its state**
-  - L309 the jobs' circle says the share idle, red and open at a half (\"
-  - L312 every circle was read by a fixture
-  - L314 a circle with nothing asked of it is met, with a dash and no per cent
-  - L317 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
-  - L320 a circle's ring at 99.6% is open, reads 99% and short
-- **L328 2b. amber before the list names it**
-  - L332 crime at
-- **L347 3. one need speaks for a circle**
-  - L350 fixture: one enough, two amber and one red
-  - L352 the worst verdict speaks, wherever it stands
-  - L354 ...of equals, the least met
-  - L357 ...of those, the first in order
-  - L358 ...and of all enough, the least of them
-  - L360 with none of its rows there is none
-- **L427 4. the town's eleven circles**
-  - L446 eleven circles in their order, the people's, the services' and the ground's together
-  - L447 each the least met of its own rows, with that row's verdict
-  - L450 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
-  - L453 the homes' row on its own is NEEDS YOU's
-  - L456 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
-  - L472 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
-- **L486 5. the bar at the window's right edge**
-  - L492 over the map:
-  - L514 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
-  - L515 ...inside the bar, one under the other
-  - L517 ...no word or figure cut, and room for a figure of
-  - L522 ...the map's key, out, is clear of it
-  - L535 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
-  - L549 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
-  - L556 with the construction panel out the bar stands beside it
-  - L560 cinematic mode takes it away
-  - L562 ...and gives it back
-  - L564 the game menu has none of it
-  - L566 ...and the map has it again
-- **L572 6. a click opens the need's page**
-  - L573 on the map no circle is lit
-  - L586 ...closed onto the map, where none is
-  - L590 Services ›
-  - L593 Government lights none
-  - L597 over the land office's map it stands under the head, on the pane
-  - L602 ...the buying card is clear of it
-  - L606 from the land office's map a circle opens its page, and the map's head goes
-- **L614 7. one reading: the sidebar, Build's rings and Services'**
-  - L642 month
-  - L646 Services'
-  - L648 Services' death care
-  - L653 Services'
-  - L662 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L674 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L681 9. who the city does not reach**
-  - L704 care half its people cannot pay for is served as the month applies it
-  - L707 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
-  - L708 
-  - L712 ...and the sidebar's Health is no better
-  - L713 ...while the list is read on the places, as it was: the fee is the lever
-  - L716 fixture: a kind of care had places to spare past those who could pay
-  - L727 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
-  - L728 
-  - L744 fixture: the cemetery is full and the dead wait, both red
-  - L748 ...Build's ring and Services' card are the plots', as the one that speaks for them
-  - L749 
-  - L750 ...the advice's order is the dead's first, as it was
-  - L756 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
-- **L768 8. a redraw and a month move no circle**
-  - L777 an unchanged redraw on
-  - L779 a month on
+- **L205 1. every kind's verdict, from nothing met to three times over**
+  - L217 ...
+  - L231 ...
+  - L250 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
+  - L264 JOBS: its ring, colour and word agree from nobody to four in ten out of work
+  - L265 ...JOBS:
+  - L267 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
+- **L290 2. a circle says its state**
+  - L317 the jobs' circle says the share idle, red and open at a half (\"
+  - L320 every circle was read by a fixture
+  - L322 a circle with nothing asked of it is met, with a dash and no per cent
+  - L325 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
+  - L328 a circle's ring at 99.6% is open, reads 99% and short
+- **L336 2b. amber before the list names it**
+  - L340 crime at
+- **L355 3. one need speaks for a circle**
+  - L358 fixture: one enough, two amber and one red
+  - L360 the worst verdict speaks, wherever it stands
+  - L362 ...of equals, the least met
+  - L365 ...of those, the first in order
+  - L366 ...and of all enough, the least of them
+  - L368 with none of its rows there is none
+- **L436 4. the town's eleven circles**
+  - L455 eleven circles in their order, the people's, the services' and the ground's together
+  - L456 each the least met of its own rows, with that row's verdict
+  - L459 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
+  - L462 the homes' row on its own is NEEDS YOU's
+  - L465 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
+  - L481 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
+- **L495 5. the bar at the window's right edge**
+  - L501 over the map:
+  - L523 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
+  - L524 ...inside the bar, one under the other
+  - L526 ...no word or figure cut, and room for a figure of
+  - L531 ...the map's key, out, is clear of it
+  - L544 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
+  - L558 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
+  - L565 with the construction panel out the bar stands beside it
+  - L569 cinematic mode takes it away
+  - L571 ...and gives it back
+  - L573 the game menu has none of it
+  - L575 ...and the map has it again
+- **L582 10. the first goal under the bar (FG1)**
+  - L591 a card of the bar's width,
+  - L598 ...it names FirstGoal's goal on the header's
+  - L602 ...none of its words cut
+  - L608 ...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place
+  - L613 ...and with the key folded it is back where it stood
+  - L615 fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused
+  - L632 every city region's name and people, and past the top, drawn whole in it at 1536x864 (
+  - L633 ...and clear of the zoom, whatever its lines
+  - L639 a redraw keeps the card's node
+  - L644 a click opens the Rankings on people, Real world 2025, with
+  - L651 under the wide sheet it is away
+  - L656 with the construction panel out it stands under the bar, beside the panel
+  - L660 cinematic mode takes it away
+  - L663 the game menu has none of it
+  - L665 ...and the map has it again
+  - L668 the tour's last stop ends with the same goal: \"
+- **L695 6. a click opens the need's page**
+  - L696 on the map no circle is lit
+  - L709 ...closed onto the map, where none is
+  - L713 Services ›
+  - L716 Government lights none
+  - L720 over the land office's map it stands under the head, on the pane
+  - L725 ...the buying card is clear of it
+  - L729 from the land office's map a circle opens its page, and the map's head goes
+- **L737 7. one reading: the sidebar, Build's rings and Services'**
+  - L765 month
+  - L769 Services'
+  - L771 Services' death care
+  - L776 Services'
+  - L785 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L797 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L804 9. who the city does not reach**
+  - L827 care half its people cannot pay for is served as the month applies it
+  - L830 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
+  - L831 
+  - L835 ...and the sidebar's Health is no better
+  - L836 ...while the list is read on the places, as it was: the fee is the lever
+  - L839 fixture: a kind of care had places to spare past those who could pay
+  - L850 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
+  - L851 
+  - L867 fixture: the cemetery is full and the dead wait, both red
+  - L871 ...Build's ring and Services' card are the plots', as the one that speaks for them
+  - L872 
+  - L873 ...the advice's order is the dead's first, as it was
+  - L879 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
+- **L891 8. a redraw and a month move no circle**
+  - L900 an unchanged redraw on
+  - L902 a month on
 
 ## NewGameCheck.java - 184 labelled assertions
 

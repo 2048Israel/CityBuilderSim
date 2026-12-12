@@ -62,23 +62,71 @@ final class GoalCard {
         // It stands under the bar whatever the bar's height: a bar that grows a row moves the card with it.
         box.translateYProperty().bind(needs.box.heightProperty().add(GAP));
         box.setVisible(false);
+        box.boundsInParentProperty().addListener(keyMoved);
     }
+
+    /**
+     * The map's key, watched (MapView.legendNode()): it stands at the ground's foot left of the zoom, and at 1536x864 its top
+     * reaches up into the card's place. While it is out over that place the card stands aside - managed still, so it is laid
+     * where it would be - and it is back once the key folds or no longer reaches it.
+     */
+    private javafx.scene.Node key;
+
+    /** Whether the frame wants the card (place()'s `shown`), and whether the key now covers its place. */
+    private boolean wanted, covered;
+
+    private final javafx.beans.InvalidationListener keyMoved = o -> cover();
 
     /**
      * The card for the frame as it is laid now, with every redraw, straight after the needs sidebar's place(): shown where
      * the bar is shown with its words, read and drawn then, at the bar's own margin.
      *
+     * @param map   the map the frame laid, or null: its key is watched
      * @param needs the needs sidebar, placed this redraw
      * @param shown whether the bar stands whole: a city in sight, not the menu, not cinematic, not under the wide sheet
      */
-    void place(NeedsBar needs, boolean shown) {
-        Pieces.showIf(box, shown);
-        if (!shown) return;
-        Insets margin = StackPane.getMargin(needs.box);
-        if (margin != null && !margin.equals(StackPane.getMargin(box))) StackPane.setMargin(box, margin);
-        goal = goalAs != null ? goalAs : FirstGoal.of(ui.game);
-        Kept.draw(pool, this::draw);
+    void place(MapView map, NeedsBar needs, boolean shown) {
+        watch(map == null ? null : map.legendNode());
+        wanted = shown;
+        Kept.give(box.managedProperty(), shown);
+        if (shown) {
+            Insets margin = StackPane.getMargin(needs.box);
+            if (margin != null && !margin.equals(StackPane.getMargin(box))) StackPane.setMargin(box, margin);
+            goal = goalAs != null ? goalAs : FirstGoal.of(ui.game);
+            Kept.draw(pool, this::draw);
+        }
+        cover();
     }
+
+    private void watch(javafx.scene.Node k) {
+        if (k == key) return;
+        if (key != null) {
+            key.visibleProperty().removeListener(keyMoved);
+            key.boundsInParentProperty().removeListener(keyMoved);
+        }
+        key = k;
+        if (key != null) {
+            key.visibleProperty().addListener(keyMoved);
+            key.boundsInParentProperty().addListener(keyMoved);
+        }
+    }
+
+    /**
+     * The card shown where the frame wants it and the key does not cover its place. Both places are read through
+     * boundsInParent, which makes the properties valid again: an invalidation listener hears only a valid property go
+     * stale, so a reading that bypassed them (localToScene of the layout bounds) heard the first move and no other.
+     */
+    private void cover() {
+        javafx.geometry.Bounds keyAt = key == null ? null : key.getBoundsInParent(), at = box.getBoundsInParent();
+        covered = key != null && key.isVisible() && key.getParent() != null && box.getParent() != null
+                && key.getScene() != null && key.getScene() == box.getScene()
+                && key.getParent().localToScene(keyAt).intersects(box.getParent().localToScene(at));
+        boolean show = wanted && !covered;
+        if (box.isVisible() != show) box.setVisible(show);
+    }
+
+    /** Whether the map's key covers the card's place now, so it stands aside (for the checks). */
+    boolean covered() { return covered; }
 
     private void draw() {
         double room = NeedsBar.WIDTH - SIDE_LEFT - SIDE_RIGHT;

@@ -18,7 +18,7 @@
 > a number nobody published. What the file must keep to is WorldMeasuresCheck's,
 > not this reader's; the format is tools/world/FORMAT-2025.txt.
 
-**Used by (10):** [DrawnEdgeCheck](DrawnEdgeCheck.md), [FloorView](FloorView.md), [KeptBench](KeptBench.md), [LabourCheck](LabourCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [Rankings](Rankings.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [WorldMeasuresCheck](WorldMeasuresCheck.md)
+**Used by (14):** [DrawnEdgeCheck](DrawnEdgeCheck.md), [FirstGoal](FirstGoal.md), [FirstGoalCheck](FirstGoalCheck.md), [FloorView](FloorView.md), [GoalCard](GoalCard.md), [KeptBench](KeptBench.md), [LabourCheck](LabourCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [Rankings](Rankings.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [WorldMeasuresCheck](WorldMeasuresCheck.md)
 
 ## Sections
 

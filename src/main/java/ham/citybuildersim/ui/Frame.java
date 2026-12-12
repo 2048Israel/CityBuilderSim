@@ -310,7 +310,7 @@ final class Frame {
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrowPage() ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
-        goal.place(needs, !menu && map != null && !cinematic && now != WIDE);
+        goal.place(map, needs, !menu && map != null && !cinematic && now != WIDE);
         Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
         dock.place();
         ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic, now == PANEL || now == WIDE);
