@@ -2901,6 +2901,47 @@ picture acceptance; no picture capture has yet been released.
 Root rehashes all 43 files of helper 155's evidence, index SHA256
 `b26856e57359ca9735ecc5e6327629413bf69611cd7e73f1e8561e37b2e41a2f`.
 
+## The recovered combined-source cohort, 12 December
+
+The run on `67f63995f` / main `18dc06be5` closes after a network interruption:
+49 harnesses ran, 46 passed and three failed. AllChecks' retained native exit
+3 counts failed harnesses. The orphan wrapper's raw Windows status is 768;
+the attach-only observer exits 0. The original Bash/tool exit is unknown,
+and its downstream Maps/Stale/tree completion is unproven. None is called a
+green batch result. Root independently qualifies 23 recorded identities and
+the whole owned tree closed, with unchanged Kept source. Later native PID
+captures have a gap; a missing historical model exit is not reconstructed.
+The frozen results are `target/KAN1-final-pick-20261212-095103-936/checks-recovery158`.
+
+CentralBankCheck finishes normally with exit 0, sections 1-22 and no FAIL.
+BankCheck also finishes normally: 655 OK, including reload, allowance, target,
+income, statement, next-month and conservation coverage. FrameCheck passes
+199 assertions, including section 13's 52 foot/top/reorder checks and section
+16's five controls. LongPlaytest completes 2,405 months, 153 assertions,
+matching audits/reloads and no findings. Its changed population and home-row
+figures have this WRS1 model's provenance; no equality with a new-main trace
+is claimed. KeptTiming remains explicitly skipped under soft timing.
+
+KeptCheck is incomplete at its unchanged 7,200-second watchdog. Before it
+ends in section 100, two assertions fail: Household's strict pictures at
+months 5260 and 5273, and Rankings' saved-city worker after 602 seconds. The
+direct header read subsequently finds the saved city in 39.9 seconds; its
+worker is recorded RUNNABLE in Gson/readHeader at priority 1. This does not
+yet establish the delay's cause. The base/GSS1/MA2 controls, gutter checks,
+54 signatures and 50 spoiled-figure/repair checks pass before the timeout;
+later sections and the normal Kept footer remain unproved.
+
+SankeyCheck fails its strict transition-pixel assertion. DrawnEdgeCheck has
+four failures at 1920-wide map/panel layouts, where the chooser and More
+cross the console wing's edge; the packing cause is not yet established.
+These new results are not replaced by the older three-picture-only verdict.
+No threshold, fixture, assertion or watchdog is relaxed. Root rehashes all
+105 files of helper 159, index SHA256
+`fddaf2726278599ef3afa15acb8ea32d6379cc44baef3acc3a612e192c2d47e1`.
+The next step is the required main merge and a traced disposition of these
+failures, followed by complete affected coverage, native pictures and hard
+box timing. No capture or timing bundle is released by this record.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
