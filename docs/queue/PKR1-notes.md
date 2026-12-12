@@ -144,6 +144,12 @@ reads, contract and orchestrator, +25, -14; `pick.sh` +96, -9, the code rules 4 
 guards need; `ship.sh` +9, -6; the self-tests +52, -4. Not one in, one out: the nightly's changes left with rule
 3, and nothing else in the process is made redundant by this batch. The orchestrator's call.
 
+## The go
+
+The orchestrator, 02:21: SHIP without a stranger's review (it read the scope block as conservative, as "when in
+doubt, it does" asks); the +182, -33 accepted, the rule being Jerus's. The `--branch-gate --no-tag` dry run
+is the orchestrator's to run on the box after WRS1's gate, then the gate; the branch stays still meanwhile.
+
 ## For the manual
 
 Nothing: no player sees a change.
