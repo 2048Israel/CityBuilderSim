@@ -63,6 +63,9 @@ import java.util.Set;
  *     its schedule; an estate's and a default's rows under water alike are cut to the market; and each of the first two, sold whole at its ask after
  *     the month's accrual, is not sold short: nothing from its owners' savings, nothing owed still. This FAILS without HomeMarket.owesPoint().
  *
+ * 11. two of one seller's asks survive a rising market, then meet within a discount band after a quote cycle; the price, age, homes and claims
+ *     of the meeting hold through a save and the next sale, while another cell, insurance or an owner's debt keeps its own row.
+ *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
  * a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. Nothing is set but that quote and, in

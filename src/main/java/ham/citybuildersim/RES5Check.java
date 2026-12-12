@@ -46,7 +46,8 @@ import java.util.Map;
  *     stays under its own schedule by less than JOIN_STEPS + 1 markdowns (1 - .99^3 = 2.9701% at 1%) and never rises; at a steady quote a seller adds a row at most
  *     every JOIN_STEPS + 1 months, and never more rows than the grid's points. WRS1: a leaver's (a seller who must) is cut to the market where the
  *     market fell under it, so each leaver's intake is at min(its point a month before - 1, the market's point), its schedule repriced
- *     (own = min(own x (1 - MARKDOWN), the quote)), and the falling year cuts some and keeps the leaver's rows few; an exit's are not cut;
+ *     (own = min(own x (1 - MARKDOWN), the quote)), and the falling year cuts some and keeps the leaver's rows few. WRS2 also reprices
+ *     a seasoned leaver's schedule by the points it gives up in a meeting within its discount band. Exits keep their own schedules;
  * 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
  *     scaled once, no markdown, and what the rows ask foots before and after.
  * The ALL dry run on d801fa34f (PriceLevelCheck's twins parted: the tick was today's cent in a city founded at 1900's prices):
@@ -122,7 +123,7 @@ public class RES5Check {
         subTick();
         section("18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick");
         ownSchedule();
-        section(String.format("19. each home's ask against its own schedule, or the market's point when the market fell under a leaver's, for years of homes put up"
+        section(String.format("19. each home's ask against its schedule after the market cuts and meetings of leavers' rows, for years of homes put up"
                 + " beside a seller's rows: never over it, nor JOIN_STEPS + 1 markdowns under (1 - %.2f^%d = %.4f%%)", 1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1,
                 100 * (1 - Math.pow(1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1))));
         eachHome();
@@ -1306,9 +1307,9 @@ public class RES5Check {
      * WRS1: the quote it sets is held through the month (holdQuotes), as its premise says, since a row of the sellers who must is cut to the
      * market at the markdown. In the falling phase the market truly falls under the leaver's rows, so the leaver's law is restated: each
      * intake's point after each month's markdown is min(its point a month before - 1, the market's point that month), never under the tick,
-     * its own schedule is the repriced one, own = min(own before x (1 - MARKDOWN), the quote that month) (a cut listing's new price, cut
-     * again while unsold), the bounds are against that, and the falling year has cut leaver's rows and kept them few. An exit is not cut:
-     * its expectations are what they were.
+     * its own schedule is the repriced one, own = min(own before x (1 - MARKDOWN), the quote that month), and the falling year has cut
+     * leavers' rows and kept them few. WRS2: reprice its schedule by the points it gives up in a seasoned meeting. Read intake from its flow
+     * because older points can meet in the same month. Exits retain the one-point markdown and their original tests.
      */
     static void eachHome() {
         double cut = 1 - HomeMarket.MARKDOWN;
