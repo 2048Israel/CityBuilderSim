@@ -372,19 +372,47 @@ public final class HistoricalRecipeCheck {
                 opened == 1 && g.getMonth() < date && stack.getQuantity() == 1, "opened " + opened + ", month " + g.getMonth());
         check("the completed works left carbide tools off and runs its 1900 cutting figures",
                 stack.getUnfitted("carbide-tools") == 1
-                        && t.getJobs(JobType.DIPLOMA) > t.defaultRecipe().getJobs(JobType.DIPLOMA),
+                        && t.getJobs(JobType.DIPLOMA) < t.defaultRecipe().getJobs(JobType.DIPLOMA),
                 "unfitted " + stack.getUnfitted("carbide-tools") + ", posts " + t.getJobs(JobType.DIPLOMA));
         at(g, date);
         run(g);
         int oldPosts = t.getJobs(JobType.DIPLOMA);
+        int oldHands = t.getJobs(JobType.NO_DIPLOMA);
         check("knowledge alone did not fit the completed works", stack.getUnfitted("carbide-tools") == 1, "");
         String[] refusal = new String[1];
         silent(() -> refusal[0] = g.fitForCity(t, "carbide-tools"));
         check("fixture: the known carbide-tools refit was ordered and paid for", refusal[0] == null, String.valueOf(refusal[0]));
         for (int i = 0; i < 90 && stack.getUnfitted("carbide-tools") > 0; i++) RecipeCheck.step(g, 1);
-        check("the actual refit completed, and only then removed the carbide undo",
-                stack.getUnfitted("carbide-tools") == 0 && t.getJobs(JobType.DIPLOMA) < oldPosts,
+        check("the actual carbide refit raises diploma posts and shrinks the total cutting crew",
+                stack.getUnfitted("carbide-tools") == 0 && t.getJobs(JobType.DIPLOMA) > oldPosts
+                        && t.getJobs(JobType.NO_DIPLOMA) + t.getJobs(JobType.DIPLOMA) < oldHands + oldPosts,
                 "unfitted " + stack.getUnfitted("carbide-tools") + ", posts " + oldPosts + " -> " + t.getJobs(JobType.DIPLOMA));
+
+        // Run the known pieces individually on this same standing works.
+        fitted(t, stack);
+        run(g);
+        Map<String, Double> modern = figures(t);
+        check("both tools fitted run the exact modern recipe", RecipeCheck.runs(t, t.defaultRecipe()), "");
+        stack.setUnfitted("high-speed-tools", 1);
+        stack.setUnfitted("carbide-tools", 1);
+        run(g);
+        oldPosts = t.getJobs(JobType.DIPLOMA);
+        check("the works with neither tool requires fewer diploma posts than either fitted state",
+                oldPosts >= 0 && oldPosts < t.defaultRecipe().getJobs(JobType.DIPLOMA), "posts " + oldPosts);
+        for (String piece : List.of("high-speed-tools", "carbide-tools")) {
+            int diploma = t.getJobs(JobType.DIPLOMA);
+            int hands = t.getJobs(JobType.NO_DIPLOMA);
+            stack.setUnfitted(piece, 0);
+            run(g);
+            Map<String, Double> after = figures(t);
+            check(piece + " independently raises diploma posts and reduces total posts for the same output",
+                    t.getJobs(JobType.DIPLOMA) > diploma
+                            && t.getJobs(JobType.NO_DIPLOMA) + t.getJobs(JobType.DIPLOMA) < hands + diploma
+                            && modern.entrySet().stream().allMatch(e -> e.getKey().equals("jobs.NO_DIPLOMA")
+                                    || e.getKey().equals("jobs.DIPLOMA") || e.getValue().equals(after.get(e.getKey()))),
+                    "diploma posts " + diploma + " -> " + t.getJobs(JobType.DIPLOMA));
+        }
+        check("the two fits return the works to the modern numbers", figures(t).equals(modern), "");
     }
 
 
@@ -466,15 +494,32 @@ public final class HistoricalRecipeCheck {
                     if (c.getAsJsonObject().get("entry").getAsString().equals("PE15"))
                         loader = c.getAsJsonObject().getAsJsonObject("without").getAsJsonObject("jobs").get("NO_DIPLOMA").getAsDouble();
         run(g);
-        double process = (4.0 * t.getRecipe("machine-cut").getJobs(JobType.NO_DIPLOMA)
-                + 3.0 * t.getRecipe("hand-cut").getJobs(JobType.NO_DIPLOMA)) / 7;
+        int machinePosts = t.getRecipe("machine-cut").getJobs(JobType.NO_DIPLOMA);
+        int handPosts = t.getRecipe("hand-cut").getJobs(JobType.NO_DIPLOMA);
+        double process = (4.0 * machinePosts + 3.0 * handPosts) / 7;
         double loading = 2 * loader / 7;
         long expected = Math.round(process + loading);
         check("fixture: seven mines, three missing cutters and two missing loaders cause a nonintegral process mix",
                 stack.getQuantity() == 7 && stack.getUnfitted("coal-cutter") == 3 && stack.getUnfitted("coal-loader") == 2
-                        && Math.round(Math.round(process) + loading) != expected && loader > 0, "");
+                        && process != Math.round(process) && loader > 0, "");
         check("unskilled posts round once after adding the loader contribution",
                 t.getJobs(JobType.NO_DIPLOMA) == expected, t.getJobs(JobType.NO_DIPLOMA) + " vs " + expected);
+        for (int missingCutters = 1; missingCutters < stack.getQuantity(); missingCutters++) {
+            double cutterMix = machinePosts + (handPosts - machinePosts) * (double) missingCutters / stack.getQuantity();
+            for (int missingLoaders = 1; missingLoaders < stack.getQuantity(); missingLoaders++) {
+                double loaderMix = loader * missingLoaders / stack.getQuantity();
+                long once = Math.round(cutterMix + loaderMix);
+                if (once == Math.round(Math.round(cutterMix) + loaderMix)) continue;
+                stack.setUnfitted("coal-cutter", missingCutters);
+                stack.setUnfitted("coal-loader", missingLoaders);
+                run(g);
+                check("the seven mines also make rounding each process separately give the wrong headcount",
+                        t.getJobs(JobType.NO_DIPLOMA) == once, t.getJobs(JobType.NO_DIPLOMA) + " vs " + once);
+                return;
+            }
+        }
+        check("the seven mines also make rounding each process separately give the wrong headcount", false,
+                "no distinct single-rounding case");
     }
 
     static void recoveryDepletion() throws Exception {

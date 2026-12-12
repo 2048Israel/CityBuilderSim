@@ -74,11 +74,15 @@ public final class PostwarRecipeCheck {
                 check(label + " runs its sourced earlier figures before the month and today's after fitting",
                         template.getRecipeChanges().stream().anyMatch(c -> c.code().equals(code))
                                 && matchesUndo(before, after, change.getAsJsonObject("without"))
-                                && (tiny ? before.equals(after) : !before.equals(after)), "before=" + before + " after=" + after);
-                if (tiny) check(label + " the exact small crew delta rounds once to the same whole posts",
-                        change.getAsJsonObject("without").getAsJsonObject("jobs").entrySet().stream()
-                                .allMatch(e -> e.getValue().getAsDouble() > 0 && e.getValue().getAsDouble() < .5)
-                                && template.getEquipment(piece) != null && before.equals(after), "");
+                                && !before.equals(after), "before=" + before + " after=" + after);
+                if (tiny) {
+                    var jobs = change.getAsJsonObject("without").getAsJsonObject("jobs");
+                    double crewDelta = jobs.get("NO_DIPLOMA").getAsDouble() + jobs.get("DIPLOMA").getAsDouble();
+                    double diplomaGain = after.get("jobs.DIPLOMA") - before.get("jobs.DIPLOMA");
+                    check(label + " the small crew delta rounds to the same headcount with more diploma posts",
+                            crewDelta > 0 && crewDelta < .5 && template.getEquipment(piece) != null && diplomaGain > 0
+                                    && before.get("jobs.NO_DIPLOMA") - after.get("jobs.NO_DIPLOMA") == diplomaGain, "");
+                }
                 count++;
             }
         }
@@ -682,7 +686,11 @@ public final class PostwarRecipeCheck {
         run(shops);
         Recipes.Prices shopPrices = Recipes.pricesOf(shops);
         double before = actualValue(grocery, shopPrices) * storeStack.getQuantity();
+        int oldHands = grocery.getJobs(JobType.NO_DIPLOMA);
+        int oldDiploma = grocery.getJobs(JobType.DIPLOMA);
         Equipment scanner = grocery.getEquipment("barcode-scanner");
+        RecipeChange scannerChange = grocery.getRecipeChanges().stream()
+                .filter(c -> scanner.getId().equals(c.piece())).findFirst().orElseThrow();
         EquipmentFit.Verdict verdict = EquipmentFit.verdict(shops, storeStack, scanner);
         check("fixture: two stores stand with PB2 known, one scanner fitted and positive crew wages",
                 storeStack.getQuantity() == 2 && storeStack.getUnfitted("barcode-scanner") == 1
@@ -691,7 +699,34 @@ public final class PostwarRecipeCheck {
         storeStack.setUnfitted("barcode-scanner", 0);
         run(shops);
         double actual = actualValue(grocery, shopPrices) * storeStack.getQuantity() - before;
-        check("the next one-store scanner refit credits the fleet's real zero rounded-payroll change and is refused",
+        int fittedHands = grocery.getJobs(JobType.NO_DIPLOMA);
+        int fittedDiploma = grocery.getJobs(JobType.DIPLOMA);
+        check("the half-fitted fleet rounds the sourced changes once, and the next fit raises diploma posts",
+                oldHands == Math.round(fittedHands + scannerChange.jobs().get(JobType.NO_DIPLOMA) / 2)
+                        && oldDiploma == Math.round(fittedDiploma + scannerChange.jobs().get(JobType.DIPLOMA) / 2)
+                        && fittedDiploma > oldDiploma
+                        && fittedHands + fittedDiploma < oldHands + oldDiploma,
+                "old posts " + oldHands + "+" + oldDiploma + ", fitted posts " + fittedHands + "+" + fittedDiploma);
+        check("the next scanner refit quotes the fleet's actual payroll increase and is refused",
+                actual < 0 && HistoricalLicenceCheck.near(verdict.gain(), actual) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
+                "actual " + actual + ", quoted " + verdict.gain() + ", " + verdict.kind());
+
+        double largestShift = scannerChange.jobs().values().stream().mapToDouble(Math::abs).max().orElseThrow();
+        // With one scanner missing, the larger fleet keeps even its largest per-store band shift below half a post.
+        int storeCount = (int) Math.ceil(2 * largestShift) + 1;
+        storeStack.addQuantity(storeCount - storeStack.getQuantity());
+        fitted(grocery, storeStack);
+        storeStack.setUnfitted("barcode-scanner", 1);
+        run(shops);
+        before = actualValue(grocery, shopPrices) * storeCount;
+        verdict = EquipmentFit.verdict(shops, storeStack, scanner);
+        check("fixture: exactly one scanner is missing and even the largest band shift rounds away",
+                storeStack.getQuantity() == storeCount && storeStack.getUnfitted("barcode-scanner") == 1
+                        && largestShift > .5 && largestShift / storeCount < .5, "");
+        storeStack.setUnfitted("barcode-scanner", 0);
+        run(shops);
+        actual = actualValue(grocery, shopPrices) * storeCount - before;
+        check("the rounded fleet quote refuses a scanner that saves no payroll",
                 actual == 0 && verdict.gain() == 0 && verdict.kind() == EquipmentFit.Kind.NOT_YET,
                 "actual " + actual + ", quoted " + verdict.gain() + ", " + verdict.kind());
 
