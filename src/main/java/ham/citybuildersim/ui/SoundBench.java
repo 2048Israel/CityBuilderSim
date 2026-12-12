@@ -47,9 +47,13 @@ public final class SoundBench {
     public static final class Ear implements Sound.Speaker {
 
         public final List<Heard> heard = new CopyOnWriteArrayList<>();
+        /** Every ask it threw at, as heard: a file tried again shows twice (REV-FRZ2). */
+        public final List<Heard> refused = new CopyOnWriteArrayList<>();
         private final Set<String> failing = ConcurrentHashMap.newKeySet();
         private volatile Runnable ended;
         private volatile Consumer<String> failed;
+        /** Every play's end, in the order the plays were asked for: one told late (FRZ2). */
+        private final List<Runnable> ends = new CopyOnWriteArrayList<>();
         private volatile CountDownLatch hold, held;
 
         /** Whether the held effect is waiting on the sound thread now. */
@@ -69,6 +73,9 @@ public final class SoundBench {
 
         /** The playing track ends, as MediaPlayer tells it. */
         public void end() { Runnable r = ended; if (r != null) r.run(); }
+
+        /** The end of the play asked for `k`th (from 0) told now, as a MediaPlayer's end already on its way when the music moved on (FRZ2). */
+        public void endOf(int k) { ends.get(k).run(); }
 
         /** The playing track fails while it plays, as MediaPlayer's onError tells it. */
         public void breakTrack(String why) { Consumer<String> f = failed; if (f != null) f.accept(why); }
@@ -94,16 +101,24 @@ public final class SoundBench {
                 }
             }
             String f = name(file);
-            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot play " + f);
+            refuse("effect", f, gain, "play");
             heard.add(new Heard("effect", f, gain, Thread.currentThread().getName()));
+        }
+
+        @Override
+        public void prepare(URL file) throws Exception {
+            String f = name(file);
+            refuse("prepare", f, 0, "open");
+            heard.add(new Heard("prepare", f, 0, Thread.currentThread().getName()));
         }
 
         @Override
         public void track(URL file, double gain, Runnable ended, Consumer<String> failed) throws Exception {
             String f = name(file);
-            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
+            refuse("track", f, gain, "open");
             this.ended = ended;
             this.failed = failed;
+            ends.add(ended);
             heard.add(new Heard("track", f, gain, Thread.currentThread().getName()));
         }
 
@@ -112,6 +127,13 @@ public final class SoundBench {
 
         @Override
         public void close() { heard.add(new Heard("close", "", 0, Thread.currentThread().getName())); }
+
+        /** A failing file's ask, remembered and thrown at, as the platform does when it cannot use a file. */
+        private void refuse(String what, String f, double gain, String verb) {
+            if (!failing.contains(f)) return;
+            refused.add(new Heard(what, f, gain, Thread.currentThread().getName()));
+            throw new IllegalStateException("the bench's speaker cannot " + verb + " " + f);
+        }
 
         private static String name(URL u) {
             String s = u.toExternalForm();
@@ -175,6 +197,8 @@ public final class SoundBench {
     public void close() { sound.close(); }
     /** What -Dcbs.sound=check does as the window opens: the click, and a line. */
     public void hello() { sound.hello(); }
+    /** What every audible window does as it opens (FRZ2): each effect loaded, none played. */
+    public void prepare() { sound.prepare(); }
 
     /** Whether the bench's own thread has done all it was given, within `ms`. */
     public boolean drained(long ms) throws InterruptedException {

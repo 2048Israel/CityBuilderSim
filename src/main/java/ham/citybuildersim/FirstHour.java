@@ -123,7 +123,7 @@ public final class FirstHour {
 
     /**
      * The tour, in Jerus's order: where to build; automatic building and the investors; issuing debt; policies, briefly;
-     * the rail, one entry at a time; and play. A city's goal line (FG1, not built yet) joins the last stop's words where
+     * the rail, one entry at a time; and play. A city's goal line (FG1: FirstGoal) joins the last stop's words where
      * goalLine() has one.
      */
     public static List<Stop> stops(Game g) {
@@ -139,8 +139,8 @@ public final class FirstHour {
         return out;
     }
 
-    /** FG1's seam: the city's next goal in a line, for the tour's last stop. None yet: FG1 builds it. */
-    static String goalLine(Game g) { return null; }
+    /** FG1's seam: the city's next goal in a line, for the tour's last stop (FirstGoal.tourLine()); null past the top. */
+    static String goalLine(Game g) { return FirstGoal.tourLine(FirstGoal.of(g)); }
 
     /* ===== THE ADVICE BOX'S NEXT STEP ===== */
 

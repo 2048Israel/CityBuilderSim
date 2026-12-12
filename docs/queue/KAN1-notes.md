@@ -2942,6 +2942,41 @@ The next step is the required main merge and a traced disposition of these
 failures, followed by complete affected coverage, native pictures and hard
 box timing. No capture or timing bundle is released by this record.
 
+## Main 0.9.323 integration, 12 December
+
+The recovered CentralBank run finished normally with all 22 sections passing.
+Its driver subsequently completed 49 harnesses: 46 passed and three failed.
+The preceding section records the incomplete Kept run and the independent
+Sankey and DrawnEdge failures; none is covered by calling the whole run green.
+
+★ Main dceca0dc56d163e26e79b50fa919d53d77a2e827 brings CAP1, FRZ2 and FG1.
+CAP1's switch defaults to the paid build; FRZ2 changes logging and sound
+threading; FG1 adds a visible goal card and tour. Comparison160 found no new
+numeric simulation or save-format change. Thirteen of KAN1's fourteen Java
+files are untouched by incoming main. UserInterface's two log followEnd
+calls merge separately from the incoming clock, menu and goal-card changes.
+The completed Bank and Long controls remain evidence for the paid model;
+they do not establish the new goal card's visual result or resolve the reds.
+
+The five merge conflicts were generated indexes, regenerated on the merged
+source. The actual ui directory now has 127 files; the map's interface shelf
+has 128 because it also counts the launcher. An initial fast check caught
+this distinction in CLAUDE.md; the text now gives both counts. Its unchanged
+Stale check passes. The subsequent --here --fast exits 0: compile, maps and
+zero firm Stale findings, archive target/KAN1-final-fast-20261212-174621-688.
+Root's independent five-identity, child and exact-marker closure is
+ target/KAN1-main323-fast2-closure.json; no next JVM preceded this closure.
+Map output's trailing spaces and two empty final lines were removed without
+changing generated content. Main comparison160 and count trace161 retain
+indexed evidence under target/KAN1-main160 and target/KAN1-fast161.
+
+The narrow integration supplement includes the newly added DemoCap and
+FirstGoal checks, packaging/new-game/clock/frame, logging/sound/needs/tour
+controls, and the changed cost script's self-test. Current DrawnEdge and
+Rankings failures require their own mechanism traces. The native final eight
+photographs and a fresh authorized box timing run remain outstanding; no
+laptop soft timing or earlier-source photograph supplies either verdict.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
