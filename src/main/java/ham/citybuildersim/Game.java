@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -1019,14 +1020,14 @@ public class Game {
 
         // A save that will be refused is refused here, before the rebuild, so
         // the city in play is left exactly as it was (FW1; prepareLoad()).
-        SaveConversions.Prepared prepared = prepareLoad(slot);
+        SaveConversions.Prepared prepared = prepareLoad(slot, false);
         if (prepared == null) return;
 
-        restorePrepared(slot, prepared);
+        restorePrepared(slot, prepared, null);
     }
 
     /** The complete restore, shared with the isolated validation before the active city is changed. */
-    private void restorePrepared(int slot, SaveConversions.Prepared prepared) {
+    private void restorePrepared(int slot, SaveConversions.Prepared prepared, BuildingsTemplate[] validationCatalogue) {
         /*
          * REBUILD THE WORLD FIRST, exactly as newGame() does.
          *
@@ -1068,6 +1069,13 @@ public class Game {
             initialize();
         } finally {
             loadingSave = false;
+        }
+
+        // A direct load retains its active catalogue. Its isolated validation uses
+        // independent copies in the staged managers, after their callbacks are wired.
+        if (validationCatalogue != null) {
+            buildingManager.getTemplates().clear();
+            java.util.Collections.addAll(buildingManager.getTemplates(), validationCatalogue);
         }
 
         /*
@@ -23217,12 +23225,12 @@ public class Game {
      * file once before the rebuild and asks the same questions loadGame()
      * does, so a refusal leaves the city exactly as it was.
      */
-    private SaveConversions.Prepared prepareLoad(int slot) {
+    private SaveConversions.Prepared prepareLoad(int slot, boolean reuseManagers) {
         try {
             SaveConversions.Prepared prepared = SaveConversions.prepare(gameFiles, slot);
             loadFailure = refusal(slot, prepared.data());
             if (loadFailure != null) return null;
-            validatePrepared(prepared);
+            validatePrepared(prepared, reuseManagers);
             prepared.preserveOriginals(gameFiles, slot);
             return prepared;
         } catch (SaveConversions.Refused e) {
@@ -23241,14 +23249,19 @@ public class Game {
     }
 
     /** Exercise every restore and derived rebuild before replacing any part of the city in play. */
-    private void validatePrepared(SaveConversions.Prepared prepared) throws IOException {
+    private void validatePrepared(SaveConversions.Prepared prepared, boolean reuseManagers) throws IOException {
         Currency previous = Currency.writing();
         try {
+            BuildingsTemplate[] catalogue = null;
+            if (reuseManagers) {
+                Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
+                catalogue = gson.fromJson(gson.toJson(buildingManager.getTemplates()), BuildingsTemplate[].class);
+            }
             GameFiles stagedFiles = GameFiles.scratch("save-restore-validation");
             prepared.copyMapTo(stagedFiles, 10);
             Game staged = new Game(stagedFiles);
             staged.validatingSave = true;
-            staged.restorePrepared(10, prepared.freshCopy());
+            staged.restorePrepared(10, prepared.freshCopy(), catalogue);
             if (staged.getLoadFailure() != null)
                 throw new IllegalArgumentException(staged.getLoadFailure());
         } finally {
@@ -23265,7 +23278,7 @@ public class Game {
             return;
         }
         awaitSaves();
-        SaveConversions.Prepared prepared = prepareLoad(slot);
+        SaveConversions.Prepared prepared = prepareLoad(slot, true);
         if (prepared != null) loadGame(slot, prepared);
     }
 
@@ -23397,13 +23410,8 @@ public class Game {
              */
             FuelSplit.convert(loaded);
 
-            /*
-             * The reset that used to be commented out here is gone for good.
-             * loadGameSave() now calls buildWorld() before reaching this, so
-             * there is nothing left to clear - the managers are new objects.
-             * Clearing two of them by hand was the wrong shape anyway: it is a
-             * list, and a list falls behind.
-             */
+            // Menu loads rebuild the managers; initialized direct loads retain
+            // them. Restored collections below replace their previous contents.
             // Load simple fields
             this.cash = loaded.getCash();
             this.month = loaded.getMonth();
@@ -23716,16 +23724,16 @@ public class Game {
              *
              * Every money constant in this codebase - the price of a House, a
              * shop's opening price, what a bank branch gathers, what a burial
-             * costs - is seeded from a compile-time figure in FOUNDING dollars
-             * at construction, and this game object was constructed a moment
-             * ago. The saved BALANCES are already in the reformed unit; the
-             * constants are not. Re-seeding them here, once, at the restored
-             * unit is what closes that gap - and it is idempotent, so a save
-             * loaded twice lands in the same place.
+             * costs - starts in FOUNDING dollars at construction. Menu loads
+             * rebuilt those managers; direct loads retain their previous unit.
+             * The saved BALANCES already use the saved unit. Re-seeding the
+             * constants here at that unit closes both gaps, and is idempotent,
+             * so a save loaded twice lands in the same place.
              */
             denomination.restore(loaded.getDenomination());
             double unit = denomination.getUnit();
-            if (unit != 1) seedMoneyConstants(unit);
+            // Unit one also resets constants retained from a reformed active city.
+            seedMoneyConstants(unit);
             // ...and the ones that price something, at the level the saved
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.
@@ -23839,6 +23847,9 @@ public class Game {
             // ...and the founding schools (EDU2), always set: an older save has none, whatever the world it loads into was founded with.
             buildingManager.setFoundingSchools(loaded.getFoundingSchools());
 
+            // addStack adds to an existing stack. Replace the old stacks and their
+            // housing cohorts first, retaining the yard already restored above.
+            buildingManager.clearStacks();
             for (int id = 0; id < highestId; id++) {
 
                 long quantity = (id < loaded.getBuildingsLength())
@@ -24951,10 +24962,12 @@ public class Game {
     /** The history already parsed and converted before the world was rebuilt. */
     private void loadHistory(int slot, SaveConversions.Prepared prepared) {
         if (!prepared.historyPresent()) {
+            clearLoadedHistory();
             if (!validatingSave) System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
             return;
         }
         if (prepared.historyProblem() != null) {
+            clearLoadedHistory();
             if (!validatingSave) GameLog.failure("Could not read the history for " + GameFiles.slotLabel(slot)
                     + " - graphs will start empty", prepared.historyProblem());
             return;
@@ -24965,12 +24978,20 @@ public class Game {
         if (!validatingSave) System.out.println("History loaded successfully.");
     }
 
+    /** An optional history that cannot be read starts empty, including the partner years already in memory. */
+    private void clearLoadedHistory() {
+        historySave.restoreFrom(new HistorySave());
+        PartnerTrade backTo = partnerTrade;
+        if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
+    }
+
     public void loadHistory(int slot) {
 
         try {
             Path path = gameFiles.historyFile(slot);
 
             if (!Files.exists(path)) {
+                clearLoadedHistory();
                 System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
                 return;
             }
@@ -25000,6 +25021,7 @@ public class Game {
             // Survivable on its own: the city loads and the graphs start empty.
             // loadHistory() runs INSIDE loadGame(), so throwing here would take
             // a whole city down over a graph.
+            clearLoadedHistory();
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
         }

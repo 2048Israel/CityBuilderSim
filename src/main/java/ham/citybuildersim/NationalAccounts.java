@@ -1541,8 +1541,8 @@ public class NationalAccounts {
      * series, is ten dollars a month off at most.
      */
     public void seedHistory(List<Double> monthly) {
-        if (monthly == null || monthly.isEmpty()) return;
         history.clear();
+        if (monthly == null || monthly.isEmpty()) return;
         int from = Math.max(0, monthly.size() - HISTORY_MONTHS);
         for (int i = from; i < monthly.size(); i++) {
             Double v = monthly.get(i);
