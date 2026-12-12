@@ -4,9 +4,9 @@
 
 > The combined picture on the real drawer, kept and built new at the same camera (UX26).
 
-**Uses:** [ChainPane](ChainPane.md) (21), [ChainView](ChainView.md) (20), [ChainPictureCheck](ChainPictureCheck.md) (12), [Kept](Kept.md) (8), [Sankey](Sankey.md) (4), [FollowBench](FollowBench.md) (3), [SectorView](SectorView.md) (3), [Game](Game.md) (2), [SankeyPane](SankeyPane.md) (2)
+**Uses:** [ChainPane](ChainPane.md) (21), [ChainView](ChainView.md) (20), [Kept](Kept.md) (8), [Sankey](Sankey.md) (4), [FollowBench](FollowBench.md) (3), [SectorView](SectorView.md) (3), [Game](Game.md) (2), [SankeyPane](SankeyPane.md) (2)
 
-**Used by (1):** [ChainPictureCheck](ChainPictureCheck.md)
+**Used by (1):** [SectorPictureCheck](SectorPictureCheck.md)
 
 ## Methods, in file order
 

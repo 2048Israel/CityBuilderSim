@@ -50,7 +50,7 @@
 
 **Uses:** [Good](Good.md) (14), [Ports](Ports.md) (11), [Freight](Freight.md) (11), [Haulage](Haulage.md) (11), [Game](Game.md) (8), [Shipper](Shipper.md) (7), [PortDivision](PortDivision.md) (7), [BuildingManager](BuildingManager.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [GoodsMarket](GoodsMarket.md) (3), [Sector](Sector.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [Traffic](Traffic.md) (2), [BoatSchedule](BoatSchedule.md) (1), [ServicesManager](ServicesManager.md) (1), [Recipe](Recipe.md) (1)
 
-**Used by (14):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainPictureCheck](ChainPictureCheck.md), [ChainView](ChainView.md), [FreightViewCheck](FreightViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (13):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainView](ChainView.md), [FreightViewCheck](FreightViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

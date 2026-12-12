@@ -15,7 +15,7 @@
 
 **Uses:** [Sankey](Sankey.md) (32), [Good](Good.md) (18), [Sector](Sector.md) (15), [SectorFlow](SectorFlow.md) (14), [SectorView](SectorView.md) (14), [Formats](Formats.md) (10), [Trade](Trade.md) (9), [Game](Game.md) (8), [BuildAdvice](BuildAdvice.md) (7), [BuildCard](BuildCard.md) (6), [Recipe](Recipe.md) (6), [SectorsView](SectorsView.md) (6), [Sectors](Sectors.md) (6), [Haulage](Haulage.md) (3), [FreightView](FreightView.md) (3), [PortDivision](PortDivision.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [IndustryView](IndustryView.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Oil](Oil.md) (1), [ProcessingSector](ProcessingSector.md) (1), [Refining](Refining.md) (1), [GoodsMarket](GoodsMarket.md) (1)
 
-**Used by (10):** [BooksPanelCheck](BooksPanelCheck.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainPictureCheck](ChainPictureCheck.md), [ChainViewCheck](ChainViewCheck.md), [KeptBench](KeptBench.md), [MapBench](MapBench.md), [MapLenses](MapLenses.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md)
+**Used by (10):** [BooksPanelCheck](BooksPanelCheck.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainViewCheck](ChainViewCheck.md), [KeptBench](KeptBench.md), [MapBench](MapBench.md), [MapLenses](MapLenses.md), [SectorPanel](SectorPanel.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 
