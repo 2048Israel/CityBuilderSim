@@ -1,4 +1,4 @@
-# GameLog.java - 583 lines · 30 methods · 11 constants · model
+# GameLog.java - 640 lines · 32 methods · 11 constants · model
 
 `ham/citybuildersim/GameLog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -70,8 +70,8 @@
 | 114 | `GameLog.CONSOLE_LINE_COST` | `64` | What each line a console half holds costs its room besides its bytes, the queue's node and the array's header (REV-FRZ2): so a console stuck behind empty lines holds no more memory than its room says. |
 | 121 | `GameLog.CONSOLE_EXIT_WAIT_MS` | `1_000` | How long the game's exit waits for each console to print what it still holds (FRZ2): a console that reads takes far less, and one that does not is given this and no more. |
 | 123 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
-| 367 | `GameLog.TeeStream.DROPPING` | `"...the console is not reading: the line above, and others from here" + " whi...` | Said once in the file, on a line of its own straight below the first line its console could not take (FRZ2). |
-| 443 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many lines for it were dropped here"...` | Said once on the console, on a line of its own where its first gap is, before the count. |
+| 369 | `GameLog.TeeStream.DROPPING` | `"...the console stopped reading near here, so lines from about here on," + " ...` | Said once in the file, on a line of its own at this stream's first line end after the write in which its console first lost a line (FRZ2): the file takes each write before the console is offered it (REV-FRZ2-r2), so t... |
+| 483 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many lines for it were dropped here"...` | Said once on the console, on a line of its own where its first gap is, before the count. |
 
 ## Fields (state)
 
@@ -87,26 +87,28 @@
 | 277 | `private boolean capped` |  |
 | 278 | `private long failureBytes` |  |
 | 279 | `private final Set<String> seen` |  |
-| 370 | `private final Console console` |  |
-| 371 | `private final Sink file` |  |
-| 372 | `private final long cap` |  |
-| 373 | `private long written` |  |
-| 374 | `private boolean droppingSaid` |  |
-| 446 | `private final OutputStream out` |  |
-| 447 | `private final long room` |  |
-| 448 | `private final LinkedBlockingQueue<byte[]> queue` |  |
-| 449 | `private final Thread thread` |  |
-| 452 | `private long held` | The room taken by lines queued and not yet printed, each its bytes and CONSOLE_LINE_COST; guarded by this. |
-| 454 | `private final ByteArrayOutputStream line` | The line being written, until its end; guarded by this. |
-| 456 | `private boolean tooLong` | Whether the line being written outgrew the room, so it is dropped whole at its end; guarded by this. |
-| 458 | `private long lost` | Lines dropped in the first gap, until it is said; guarded by this. |
-| 460 | `private boolean lossSaid` | Whether the first gap has been said; guarded by this. |
+| 372 | `private final Console console` |  |
+| 373 | `private final Sink file` |  |
+| 374 | `private final long cap` |  |
+| 375 | `private long written` |  |
+| 377 | `private boolean droppingSeen` | Whether the console has lost a line yet; guarded by the file's Sink. |
+| 379 | `private boolean droppingDue` | Whether the notice waits for this stream's next line end; guarded by the file's Sink. |
+| 381 | `Runnable beforeDropping` | RobustnessCheck's (REV-FRZ2-r2): run just before the notice goes in, inside the Sink's lock; null in the game. |
+| 486 | `private final OutputStream out` |  |
+| 487 | `private final long room` |  |
+| 488 | `private final LinkedBlockingQueue<byte[]> queue` |  |
+| 489 | `private final Thread thread` |  |
+| 492 | `private long held` | The room taken by lines queued and not yet printed, each its bytes and CONSOLE_LINE_COST; guarded by this. |
+| 494 | `private ByteArrayOutputStream line` | The line being written, until its end, never more than what is left of the room; a fresh one each line; guarded by this. |
+| 496 | `private boolean tooLong` | Whether the line being written outgrew the room, so it is dropped whole at its end; guarded by this. |
+| 498 | `private long lost` | Lines dropped in the first gap, until it is said; guarded by this. |
+| 500 | `private boolean lossSaid` | Whether the first gap has been said; guarded by this. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 513 | **type** `public final class GameLog` | Everything the game prints, written somewhere a player can find it. |
+| 71 | 570 | **type** `public final class GameLog` | Everything the game prints, written somewhere a player can find it. |
 | 134 | 1 | `private GameLog()` |  |
 | 137 | 3 | `public static Path file()` | Where the log is, or null if logging never started. |
 | 141 | 3 | `public static boolean isRunning()` |  |
@@ -123,21 +125,23 @@
 | 316 | 3 | `synchronized boolean capped()` _(in GameLog.Sink)_ |  |
 | 324 | 21 | `synchronized boolean failure(String firstLines, String entry)` _(in GameLog.Sink)_ | A failure past the cap: written whole unless one with the same first lines already was, while there is room. |
 | 346 | 5 | `synchronized void flush()` _(in GameLog.Sink)_ |  |
-| 361 | 50 | **type** `static final class TeeStream extends OutputStream` | Writes to two places at once: the file on the caller's thread, so a crash keeps its tail, and the console through its own thread (FRZ2). |
-| 376 | 5 | `TeeStream(Console console, Sink file, long cap)` _(in GameLog.TeeStream)_ |  |
-| 382 | 3 | `public void write(int b)` _(in GameLog.TeeStream)_ |  |
-| 387 | 12 | `public void write(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ | The write to both: the file has it whole, cut only to say below the first line the console lost that it lost it. |
-| 400 | 5 | `private void writeToFile(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ |  |
-| 407 | 3 | `public void flush()` _(in GameLog.TeeStream)_ | The file's half only: the console's thread flushes its own whenever it has printed all it holds. |
-| 440 | 143 | **type** `static final class Console implements Runnable` | The console half of a TeeStream (FRZ2): the lines for the console, printed on a daemon thread of their own, so a console that stops reading can never stop the game. |
-| 462 | 6 | `private Console(OutputStream out, String name, long room)` _(in GameLog.Console)_ |  |
-| 470 | 5 | `static Console start(OutputStream out, String name, long room)` _(in GameLog.Console)_ | A console half printing to `out` on a daemon thread called `name`, holding at most `room` bytes while nothing reads. |
-| 482 | 20 | `synchronized int offer(byte[] b, int off, int len)` _(in GameLog.Console)_ | Takes a write for the console and returns at once, never waiting: each line it ends is queued whole if it fits what is left of the room, else dropped whole, and a part of a line waits for the rest. |
-| 504 | 20 | `private boolean endLine()` _(in GameLog.Console)_ | The line just ended, queued whole if it fits, behind the first gap's notice if that is still to say: false if dropped. |
-| 526 | 6 | `synchronized void finish()` _(in GameLog.Console)_ | The line still being written, queued as it is for the game's exit, which ends no line for it. |
-| 534 | 3 | `synchronized long held()` _(in GameLog.Console)_ | The room taken by lines queued for the console and not yet printed. |
-| 539 | 3 | `int queued()` _(in GameLog.Console)_ | Lines queued for the console and not yet taken by its thread: never more than its room over CONSOLE_LINE_COST. |
-| 544 | 3 | `Thread thread()` _(in GameLog.Console)_ | The thread printing to the console. |
-| 552 | 9 | `synchronized boolean awaitIdle(long ms) throws InterruptedException` _(in GameLog.Console)_ | Waits until the console has printed and flushed all it holds, or `ms` have passed: true if it has. |
-| 562 | 20 | `public void run()` _(in GameLog.Console)_ |  |
+| 361 | 89 | **type** `static final class TeeStream extends OutputStream` | Writes to two places at once: the file on the caller's thread, so a crash keeps its tail, and the console through its own thread (FRZ2). |
+| 383 | 5 | `TeeStream(Console console, Sink file, long cap)` _(in GameLog.TeeStream)_ |  |
+| 389 | 3 | `public void write(int b)` _(in GameLog.TeeStream)_ |  |
+| 397 | 33 | `public void write(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ | The write to both: the file first and whole (cut only at a line end to say there, once, that the console lost lines), then the console. |
+| 432 | 6 | `private void sayDropping()` _(in GameLog.TeeStream)_ | The notice, at a line end this stream just wrote, inside the Sink's lock, so it starts and ends a line in the file. |
+| 439 | 5 | `private void writeToFile(byte[] b, int off, int len)` _(in GameLog.TeeStream)_ |  |
+| 446 | 3 | `public void flush()` _(in GameLog.TeeStream)_ | The file's half only: the console's thread flushes its own whenever it has printed all it holds. |
+| 480 | 160 | **type** `static final class Console implements Runnable` | The console half of a TeeStream (FRZ2): the lines for the console, printed on a daemon thread of their own, so a console that stops reading can never stop the game. |
+| 502 | 6 | `private Console(OutputStream out, String name, long room)` _(in GameLog.Console)_ |  |
+| 510 | 5 | `static Console start(OutputStream out, String name, long room)` _(in GameLog.Console)_ | A console half printing to `out` on a daemon thread called `name`, holding at most `room` bytes while nothing reads. |
+| 523 | 20 | `synchronized int offer(byte[] b, int off, int len)` _(in GameLog.Console)_ | Takes a write for the console and returns at once, never waiting: each line it ends is queued whole if it fits what is left of the room, else dropped whole, and a part of a line waits for the rest while it fits too. |
+| 545 | 9 | `private boolean endLine()` _(in GameLog.Console)_ | The line just ended, queued whole if it fits: false if dropped. |
+| 560 | 17 | `private boolean admit(byte[] whole)` _(in GameLog.Console)_ | A line queued whole if it fits what is left of the room, behind the first gap's notice if that is still to say (null: the notice alone, if there is one): false if it does not fit, and is dropped. |
+| 583 | 6 | `synchronized void finish()` _(in GameLog.Console)_ | The game's exit, which ends no line: the first gap said if it is still to say, then the line still being written (REV-FRZ2-r2: the gap before the tail, as everywhere else). |
+| 591 | 3 | `synchronized long held()` _(in GameLog.Console)_ | The room taken by lines queued for the console and not yet printed, and by the line being written (REV-FRZ2-r2). |
+| 596 | 3 | `int queued()` _(in GameLog.Console)_ | Lines queued for the console and not yet taken by its thread: never more than its room over CONSOLE_LINE_COST. |
+| 601 | 3 | `Thread thread()` _(in GameLog.Console)_ | The thread printing to the console. |
+| 609 | 9 | `synchronized boolean awaitIdle(long ms) throws InterruptedException` _(in GameLog.Console)_ | Waits until the console has printed and flushed all it holds, or `ms` have passed: true if it has. |
+| 619 | 20 | `public void run()` _(in GameLog.Console)_ |  |
 

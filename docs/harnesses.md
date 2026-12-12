@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**321 harness files, 40,207 labelled assertions.** AllChecks runs 321 of them.
+**321 harness files, 40,213 labelled assertions.** AllChecks runs 321 of them.
 
 ## Which harnesses read which class
 
@@ -42656,7 +42656,7 @@ _(no printed sections or labelled assertions found)_
   - L1194 in the network once one stands: the street capacity is what it was, the pool is up by the highway, and the
   - L1207 the streets' ranking never names the Elevated Highway
 
-## RobustnessCheck.java - 87 labelled assertions
+## RobustnessCheck.java - 93 labelled assertions
 
 > What the game does when something is already broken.
 > 
@@ -42769,6 +42769,12 @@ _(no printed sections or labelled assertions found)_
   - L581 ...then, once, on a line of its own, how many lines it lost, and the line after the gap
   - L585 the file has every line, each whole, and nothing else but its notice
   - L588 ...which is a line of its own, said once
+  - L599 one write of 10,000,000 bytes and no line end, to a console with room for 1,000, takes no memory past its room (REV-FRZ2-r2):
+  - L604 ...and the next line's first 900 bytes, waiting for its end, count in what it holds:
+  - L627 fixture: the other stream writes a part of a line while the notice is going in
+  - L628 the notice is a line of its own though the other stream wrote meanwhile: its part waited for the notice (REV-FRZ2-r2)
+  - L657 fixture: the console lost lines and prints all it holds
+  - L658 at the exit the console is told of its gap, then sent the last part of a line, which no line end queued (REV-FRZ2-r2)
 
 ## RunWorksCheck.java - 120 labelled assertions
 

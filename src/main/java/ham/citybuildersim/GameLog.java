@@ -361,17 +361,24 @@ public final class GameLog {
     static final class TeeStream extends OutputStream {
 
         /**
-         * Said once in the file, on a line of its own straight below the
-         * first line its console could not take (FRZ2).
+         * Said once in the file, on a line of its own at this stream's first
+         * line end after the write in which its console first lost a line
+         * (FRZ2): the file takes each write before the console is offered it
+         * (REV-FRZ2-r2), so the notice follows that write rather than cut it.
          */
-        static final String DROPPING = "... the console is not reading: the line above, and others from here"
+        static final String DROPPING = "... the console stopped reading near here, so lines from about here on,"
                 + " while it does not, were not sent to it. This file has every line.";
 
         private final Console console;
         private final Sink file;
         private final long cap;
         private long written;
-        private boolean droppingSaid;
+        /** Whether the console has lost a line yet; guarded by the file's Sink. */
+        private boolean droppingSeen;
+        /** Whether the notice waits for this stream's next line end; guarded by the file's Sink. */
+        private boolean droppingDue;
+        /** RobustnessCheck's (REV-FRZ2-r2): run just before the notice goes in, inside the Sink's lock; null in the game. */
+        Runnable beforeDropping;
 
         TeeStream(Console console, Sink file, long cap) {
             this.console = console;
@@ -383,18 +390,50 @@ public final class GameLog {
             write(new byte[] { (byte) b }, 0, 1);
         }
 
-        /** The write to both: the file has it whole, cut only to say below the first line the console lost that it lost it. */
+        /**
+         * The write to both: the file first and whole (cut only at a line end
+         * to say there, once, that the console lost lines), then the console.
+         */
         @Override public void write(byte[] b, int off, int len) {
-            int lost = console.offer(b, off, len);
-            if (lost < 0 || droppingSaid) {
-                writeToFile(b, off, len);
-                return;
+            // The Sink's lock across the whole write (REV-FRZ2-r2): the other
+            // stream's TeeStream shares the file, and a part of a line of its
+            // own between this one's line end and the notice would share the
+            // notice's line.
+            synchronized (file) {
+                int end = off + len;
+                int from = off;
+                if (droppingDue) {
+                    int cut = from;
+                    while (cut < end && b[cut] != '\n') cut++;
+                    if (cut < end) {
+                        cut++;
+                        writeToFile(b, from, cut - from);
+                        sayDropping();
+                        from = cut;
+                    }
+                }
+                // The file before the console (REV-FRZ2-r2): a crash keeps
+                // this write's tail, and a console that fails cannot lose it.
+                writeToFile(b, from, end - from);
+                int lost;
+                try {
+                    lost = console.offer(b, off, len);
+                } catch (RuntimeException e) {
+                    lost = -1;    // the console loses this write; the file has it
+                }
+                if (lost < 0 || droppingSeen) return;
+                droppingSeen = true;
+                droppingDue = true;
+                if (b[end - 1] == '\n') sayDropping();
             }
-            droppingSaid = true;
-            writeToFile(b, off, lost - off);
+        }
+
+        /** The notice, at a line end this stream just wrote, inside the Sink's lock, so it starts and ends a line in the file. */
+        private void sayDropping() {
+            droppingDue = false;
+            if (beforeDropping != null) beforeDropping.run();
             byte[] said = (DROPPING + System.lineSeparator()).getBytes(StandardCharsets.UTF_8);
             writeToFile(said, 0, said.length);
-            writeToFile(b, lost, off + len - lost);
         }
 
         private void writeToFile(byte[] b, int off, int len) {
@@ -429,8 +468,9 @@ public final class GameLog {
      * A line goes in whole or not at all (REV-FRZ2: a println longer than
      * the encoder's buffer arrives in several writes, and a byte chunk
      * dropped from its middle left a cut line): a part waits here for the
-     * rest. The queue holds `room` at most, each line costing its bytes and
-     * CONSOLE_LINE_COST: past that a line is dropped rather than waited for,
+     * rest, and counts against the room before it is copied (REV-FRZ2-r2).
+     * The queue and the part hold `room` at most, each line costing its bytes
+     * and CONSOLE_LINE_COST: past that a line is dropped rather than waited for,
      * its TeeStream says so once in the file (which has every line), and
      * when room comes back the console is told once, on a line of its own
      * where the gap is, how many lines it lost there. Later gaps go unsaid:
@@ -450,8 +490,8 @@ public final class GameLog {
 
         /** The room taken by lines queued and not yet printed, each its bytes and CONSOLE_LINE_COST; guarded by this. */
         private long held;
-        /** The line being written, until its end; guarded by this. */
-        private final ByteArrayOutputStream line = new ByteArrayOutputStream();
+        /** The line being written, until its end, never more than what is left of the room; a fresh one each line; guarded by this. */
+        private ByteArrayOutputStream line = new ByteArrayOutputStream();
         /** Whether the line being written outgrew the room, so it is dropped whole at its end; guarded by this. */
         private boolean tooLong;
         /** Lines dropped in the first gap, until it is said; guarded by this. */
@@ -476,8 +516,9 @@ public final class GameLog {
         /**
          * Takes a write for the console and returns at once, never waiting:
          * each line it ends is queued whole if it fits what is left of the
-         * room, else dropped whole, and a part of a line waits for the rest.
-         * The index just past the end of the first line it dropped, or -1.
+         * room, else dropped whole, and a part of a line waits for the rest
+         * while it fits too. The index just past the end of the first line it
+         * dropped, or -1.
          */
         synchronized int offer(byte[] b, int off, int len) {
             int firstLost = -1;
@@ -487,52 +528,68 @@ public final class GameLog {
                 while (to < end && b[to] != '\n') to++;
                 boolean ends = to < end;
                 if (ends) to++;
-                if (!tooLong) {
-                    line.write(b, from, to - from);
-                    if (line.size() > room) {
-                        line.reset();
-                        tooLong = true;
-                    }
+                // Measured before it is copied (REV-FRZ2-r2): one long write
+                // with no line end copies nothing past the room.
+                if (!tooLong && held + line.size() + (to - from) + CONSOLE_LINE_COST > room) {
+                    line = new ByteArrayOutputStream();
+                    tooLong = true;
                 }
+                if (!tooLong) line.write(b, from, to - from);
                 if (ends && !endLine() && firstLost < 0) firstLost = to;
                 from = to;
             }
             return firstLost;
         }
 
-        /** The line just ended, queued whole if it fits, behind the first gap's notice if that is still to say: false if dropped. */
+        /** The line just ended, queued whole if it fits: false if dropped. */
         private boolean endLine() {
             byte[] whole = line.toByteArray();
-            line.reset();
             boolean fits = !tooLong;
+            line = new ByteArrayOutputStream();    // a long line's buffer is not kept
             tooLong = false;
+            if (fits) return admit(whole);
+            if (!lossSaid) lost++;
+            return false;
+        }
+
+        /**
+         * A line queued whole if it fits what is left of the room, behind the
+         * first gap's notice if that is still to say (null: the notice alone,
+         * if there is one): false if it does not fit, and is dropped.
+         */
+        private boolean admit(byte[] whole) {
             byte[] said = lost > 0 && !lossSaid
                     ? (DROPPED + lost + System.lineSeparator()).getBytes(StandardCharsets.UTF_8) : null;
-            long need = whole.length + CONSOLE_LINE_COST + (said == null ? 0 : said.length + CONSOLE_LINE_COST);
-            if (!fits || held + need > room) {
-                if (!lossSaid) lost++;
+            long need = (whole == null ? 0 : whole.length + CONSOLE_LINE_COST)
+                    + (said == null ? 0 : said.length + CONSOLE_LINE_COST);
+            if (held + need > room) {
+                if (!lossSaid && whole != null) lost++;
                 return false;
             }
             if (said != null) {
                 lossSaid = true;
                 queue.add(said);
             }
-            queue.add(whole);
+            if (whole != null) queue.add(whole);
             held += need;
             return true;
         }
 
-        /** The line still being written, queued as it is for the game's exit, which ends no line for it. */
+        /**
+         * The game's exit, which ends no line: the first gap said if it is
+         * still to say, then the line still being written (REV-FRZ2-r2: the
+         * gap before the tail, as everywhere else).
+         */
         synchronized void finish() {
-            if (line.size() == 0 || tooLong || held + line.size() + CONSOLE_LINE_COST > room) return;
-            queue.add(line.toByteArray());
-            held += line.size() + CONSOLE_LINE_COST;
-            line.reset();
+            byte[] tail = line.size() > 0 && !tooLong ? line.toByteArray() : null;
+            line = new ByteArrayOutputStream();
+            tooLong = false;
+            admit(tail);
         }
 
-        /** The room taken by lines queued for the console and not yet printed. */
+        /** The room taken by lines queued for the console and not yet printed, and by the line being written (REV-FRZ2-r2). */
         synchronized long held() {
-            return held;
+            return held + line.size();
         }
 
         /** Lines queued for the console and not yet taken by its thread: never more than its room over CONSOLE_LINE_COST. */

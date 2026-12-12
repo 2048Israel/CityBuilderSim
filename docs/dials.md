@@ -2018,8 +2018,8 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 114 | `GameLog.CONSOLE_LINE_COST` | `64` | What each line a console half holds costs its room besides its bytes, the queue's node and the array's header (REV-FRZ2): so a console stuck behind empty lines holds no more memory than its room says. |
 | 121 | `GameLog.CONSOLE_EXIT_WAIT_MS` | `1_000` | How long the game's exit waits for each console to print what it still holds (FRZ2): a console that reads takes far less, and one that does not is given this and no more. |
 | 123 | `GameLog.STAMP` | `DateTimeFormatter.ofPattern("HH:mm:ss")` |  |
-| 367 | `GameLog.TeeStream.DROPPING` | `"...the console is not reading: the line above, and others from here" + " while it does...` | Said once in the file, on a line of its own straight below the first line its console could not take (FRZ2). |
-| 443 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many lines for it were dropped here" + "(the l...` | Said once on the console, on a line of its own where its first gap is, before the count. |
+| 369 | `GameLog.TeeStream.DROPPING` | `"...the console stopped reading near here, so lines from about here on," + " while it d...` | Said once in the file, on a line of its own at this stream's first line end after the write in which its console first lost a line (FRZ2): the file takes each write before the console is offered it... |
+| 483 | `GameLog.Console.DROPPED` | `"...the console was not reading, so this many lines for it were dropped here" + "(the l...` | Said once on the console, on a line of its own where its first gap is, before the count. |
 
 ### GamePrefs.java ([map](map/GamePrefs.md))
 

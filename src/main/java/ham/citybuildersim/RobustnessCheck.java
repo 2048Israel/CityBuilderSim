@@ -587,6 +587,78 @@ public class RobustnessCheck {
                 && fileLines.stream().allMatch(l -> whole.contains(l) || l.equals(GameLog.TeeStream.DROPPING)));
         assertEquals("...which is a line of its own, said once", fileLines.stream().filter(l -> l.equals(GameLog.TeeStream.DROPPING)).count(), 1L);
 
+        // REV-FRZ2-r2 1: a write far past the room with no line end is measured before it is copied, and a part waiting counts.
+        GameLog.Console bigConsole = GameLog.Console.start(java.io.OutputStream.nullOutputStream(), "robustness-console-big", 1_000);
+        byte[] big = new byte[10_000_000];
+        java.util.Arrays.fill(big, (byte) 'b');
+        com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long me = Thread.currentThread().threadId();
+        long takenBefore = threads.getThreadAllocatedBytes(me);
+        bigConsole.offer(big, 0, big.length);
+        long taken = threads.getThreadAllocatedBytes(me) - takenBefore;
+        assertTrue("one write of 10,000,000 bytes and no line end, to a console with room for 1,000, takes no memory past its room (REV-FRZ2-r2): "
+                + taken + " bytes", taken >= 0 && taken < 100_000);
+        bigConsole.offer(new byte[] { '\n' }, 0, 1);
+        byte[] part = "p".repeat(900).getBytes(utf8);
+        bigConsole.offer(part, 0, part.length);
+        assertTrue("...and the next line's first 900 bytes, waiting for its end, count in what it holds: " + bigConsole.held(),
+                bigConsole.held() >= 900 && bigConsole.held() <= 1_000);
+
+        // REV-FRZ2-r2 2: the other stream's write waits while the notice goes in, so no part of a line of its own shares the notice's line.
+        java.io.ByteArrayOutputStream bothFile = new java.io.ByteArrayOutputStream();
+        GameLog.Sink both = new GameLog.Sink(bothFile, GameLog.FAILURE_BYTES);
+        GameLog.TeeStream outHalf = new GameLog.TeeStream(
+                GameLog.Console.start(java.io.OutputStream.nullOutputStream(), "robustness-console-both-out", 100), both, 1_000_000);
+        GameLog.TeeStream errHalf = new GameLog.TeeStream(
+                GameLog.Console.start(java.io.OutputStream.nullOutputStream(), "robustness-console-both-err", 1_000), both, 1_000_000);
+        byte[] fragment = "a part of a line".getBytes(utf8);
+        Thread[] otherStream = new Thread[1];
+        outHalf.beforeDropping = () -> {
+            otherStream[0] = new Thread(() -> errHalf.write(fragment, 0, fragment.length), "robustness-other-stream");
+            otherStream[0].start();
+            long until = System.nanoTime() + 30_000_000_000L;    // a guard against a hang: it either waits on the lock or has written
+            while (otherStream[0].getState() != Thread.State.BLOCKED && otherStream[0].getState() != Thread.State.TERMINATED
+                    && System.nanoTime() < until) java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);
+        };
+        String wide = "t".repeat(200);
+        byte[] wideLine = (wide + "\n").getBytes(utf8);
+        outHalf.write(wideLine, 0, wideLine.length);
+        if (otherStream[0] != null) otherStream[0].join(30_000);
+        assertTrue("fixture: the other stream writes a part of a line while the notice is going in", otherStream[0] != null && !otherStream[0].isAlive());
+        assertEquals("the notice is a line of its own though the other stream wrote meanwhile: its part waited for the notice (REV-FRZ2-r2)",
+                java.util.Arrays.asList(bothFile.toString(utf8).split("\\R", -1)),
+                java.util.List.of(wide, GameLog.TeeStream.DROPPING, "a part of a line"));
+
+        // REV-FRZ2-r2 4: at the exit, a gap still unsaid is said before the last part of a line.
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.io.ByteArrayOutputStream tailHeard = new java.io.ByteArrayOutputStream();
+        java.io.OutputStream holding = new java.io.OutputStream() {
+            @Override public void write(int b) { write(new byte[] { (byte) b }, 0, 1); }
+            @Override public void write(byte[] b, int off, int len) {
+                waitFor(release);
+                tailHeard.write(b, off, len);
+            }
+        };
+        GameLog.Console tailConsole = GameLog.Console.start(holding, "robustness-console-tail", 1_000);
+        int rows = 30;
+        for (int k = 0; k < rows; k++) {
+            byte[] row = ("tail row " + k + "\n").getBytes(utf8);
+            tailConsole.offer(row, 0, row.length);
+        }
+        release.countDown();
+        boolean tailIdle = tailConsole.awaitIdle(30_000);
+        byte[] lastWords = "the last words".getBytes(utf8);
+        tailConsole.offer(lastWords, 0, lastWords.length);
+        tailConsole.finish();
+        tailIdle &= tailConsole.awaitIdle(30_000);
+        String[] tailGot = tailHeard.toString(utf8).split("\\R");
+        int tailKept = 0;
+        while (tailKept < tailGot.length && tailGot[tailKept].equals("tail row " + tailKept)) tailKept++;
+        assertTrue("fixture: the console lost lines and prints all it holds", tailIdle && tailKept > 0 && tailKept < rows);
+        assertEquals("at the exit the console is told of its gap, then sent the last part of a line, which no line end queued (REV-FRZ2-r2)",
+                java.util.Arrays.asList(tailGot).subList(Math.min(tailKept, tailGot.length), tailGot.length),
+                java.util.List.of(GameLog.Console.DROPPED + (rows - tailKept), "the last words"));
+
         cleanUp(root);
         cleanUp(logRoot);
 
