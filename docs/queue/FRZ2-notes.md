@@ -16,10 +16,13 @@ after FRZ1 shipped (0.9.318).
    - It takes whole lines only. A part of a line waits for the rest,
      however the PrintStream cuts its writes (REV-FRZ2).
    - It holds at most `CONSOLE_ROOM` (1,000,000, half the log's cap) while
-     nothing reads. Each line costs its bytes plus `CONSOLE_LINE_COST`.
-     Past that a line is dropped whole, not waited for.
-   - The file says so once, on a line of its own under the first line the
-     console lost (`TeeStream.DROPPING`). When room comes back, the console
+     nothing reads, the part being written included. Each line costs its
+     bytes plus `CONSOLE_LINE_COST`. Past that a line is dropped whole, not
+     waited for.
+   - The file says so once, on a line of its own at that stream's first
+     line end after the write that lost it (`TeeStream.DROPPING`, "near
+     here"). The file takes each write first, whole, inside the Sink's
+     lock, and only then is the console offered it (REV-FRZ2-r2). When room comes back, the console
      is told once, on a line of its own where the gap is, how many lines
      it lost (`Console.DROPPED`). Later gaps are not said, or a slow reader
      would be sent a notice between every few lines.
@@ -196,7 +199,8 @@ mend, by mutation, in one run, with every red under its own label.
      room. The exit's hook queues any part still unended (`finish`).
    - `offer` returns where the first line it dropped ends. TeeStream
      still writes the file whole and cuts it there once, so its notice
-     (`DROPPING`) is a line of its own, straight below the line lost. The
+     (`DROPPING`) is a line of its own, straight below the line lost
+     (until REV-FRZ2-r2's item 3, below). The
      console's notice is a line of its own, and counts lines, not writes.
    - The new fixture's console reads only after the room has run out. It
      is sent 10 rows, a 600-line println (which the PrintStream hands on
@@ -222,13 +226,58 @@ mend, by mutation, in one run, with every red under its own label.
      at two presses, with no second try.
    - With `prepare` made to do nothing, the one try was the press's.
 
+## The second stranger (REV-FRZ2-r2, Codex, on 90f0e0a9d..2a537db6c)
+
+Two P1s and two P2s, all four mended in 650c6d500. Each new assertion was
+red under one mutation run of the four, and green after.
+
+1. **P1, one long write with no line end was copied whole.** `offer`
+   copied a segment before it looked at the room, and `reset()` kept the
+   buffer. It now measures first: a part that would take `held`, the part
+   so far and itself past the room is not copied, and its line is dropped
+   whole at its end. Each line starts a fresh buffer, so no long line's
+   buffer is kept. `held()` counts the part being written.
+   - The fixture offers one 10,000,000-byte write with no line end to a
+     console with room for 1,000. The thread's allocation for it, by
+     `ThreadMXBean`: 72 bytes. Under the reviewed `offer`: 10,000,016.
+   - Then 900 bytes of the next line: `held()` says 900. It said 0.
+2. **P1, the notice in three writes, each taking the lock.** The whole of
+   `TeeStream.write` now runs inside the Sink's lock, the one the other
+   stream's TeeStream shares. The notice goes in at a line end this
+   stream has just written, in the same hold, so it starts and ends a
+   line in the file whatever the other stream does.
+   - The fixture's out stream loses a line. Just before its notice goes
+     in (`beforeDropping`, a hook null in the game), the err stream writes
+     part of a line on another thread. That thread waits on the lock, and
+     the file reads: the lost line, the notice, the part. With the lock
+     taken off, the part sat in front of the notice on one line.
+3. **P2, the file after the console.** The file now takes each write
+   first and whole, and a `RuntimeException` from the console is caught,
+   so it cannot cost the log its bytes. The notice can no longer go
+   straight below the line lost, which the file has by then. It goes in
+   at the stream's first line end after that write: after the write when
+   it ends a line, else inside the next write, at its first line end.
+   `DROPPING` now says "near here". The REV-FRZ2 cut fixture covers the
+   second path: the 600-line println's lost line is in a write that ends
+   inside a line.
+4. **P2, the exit's tail before the unsaid gap.** `endLine` and `finish`
+   now share one admission (`admit`), which puts the gap's notice first
+   when it is still unsaid. At the exit with no tail, the gap is said
+   alone if it fits.
+   - The fixture: a console fills its room with 30 rows while it is held,
+     reads again, then gets a part with no line end and `finish`. It
+     prints the rows it kept, the notice with the 17 it lost, then the
+     part. Under the reviewed `finish`, the part came with no notice.
+
 ## The suite's budget
 
 No new harness, and nothing replaced.
-- RobustnessCheck gains one section on fakes: four consoles, daemon
+- RobustnessCheck gains one section on fakes: eight consoles, daemon
   threads and no window.
   - 5,500 lines, then REV-FRZ2's 300,000 tiny writes, then its 803-line
     overflow.
+  - Then REV-FRZ2-r2's three: one 10 MB write, two streams on one file,
+    and 30 rows and a tail. They cost milliseconds.
 - SoundCheck gains nine lines on bare benches, each a Sound with a fake
   speaker and no window. Their waits end when the sound thread drains,
   so they cost milliseconds.
@@ -268,6 +317,15 @@ box's load, not the new lines.
 - The mutations for the four review items ran through
   `batch-check.sh --here RobustnessCheck SoundCheck`. Eleven labels went
   red (8 in RobustnessCheck, 3 in SoundCheck), each under its item. The files were put back from the commit.
+- REV-FRZ2-r2's mends (650c6d500): `batch-check.sh RobustnessCheck` on
+  the box, green. Then one mutation of GameLog with the four items
+  reverted: four labels red (10,000,016 bytes taken; `held()` 0; the
+  part in front of the notice; the tail with no gap). GameLog was put
+  back from the commit.
+- Then `./batch-check.sh --pick`: exit 0. The box was dry-running TOUR1,
+  so the 14 harnesses ran on the laptop, one at a time: the same 13
+  green, KeptTimingCheck skipped as soft timing. RobustnessCheck took
+  13.3 s, SoundCheck 21.1 s. Stale had 0 firm findings.
 
 ## For the manual
 
