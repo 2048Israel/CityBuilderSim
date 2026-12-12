@@ -2977,6 +2977,78 @@ Rankings failures require their own mechanism traces. The native final eight
 photographs and a fresh authorized box timing run remain outstanding; no
 laptop soft timing or earlier-source photograph supplies either verdict.
 
+## Dedicated traces of the recovered failures
+
+Trace162 isolates DrawnEdge's four failures to the same quick-build packing
+case: empty advice, nine requested YOUR LAST kinds, four shown, quick build
+on the left at 1920-wide map and panel views. More and its chooser cross the
+same wing edge. The current-main packing path is unchanged: KAN1's only
+BottomConsole change marks the card's scroll as followEnd. Static evidence
+points to a missing snapped-width/minimum-width allowance, but does not
+establish runtime equality with main. A production sizing mend must preserve
+the existing case, whole words and boundary tolerance.
+
+Trace163 finds Rankings' worker in Gson, reading a plain 17.5 MB scratch
+save before history parsing or the finally-posted callback. The direct read
+finds the city, so neither a corrupt fixture nor callback deadlock is shown.
+Its MIN_PRIORITY and the loaded machine suggest starvation; one rounded CPU
+sample cannot prove it. The 7200-second watchdog is external, without a
+final stack or section timings. KAN1's full-subtree word traversal is a
+possible cost contributor, not a measured cause. Neither the 600-second
+Rankings guard nor the 7200-second harness guard is changed. A complete
+unchanged Kept run and a hard box timing verdict remain necessary.
+
+Both evidence indexes were independently checked by root. Trace163's final
+hash caveat confuses two files: ui/Kept.java remains b189f1d2, while
+KeptCheck.java is a186fa14; these are not two versions of the same file.
+Full hashes and the correction are in target/KAN1-rankings163-root-review.json.
+The changed SCT1-C cost-selftest also exits 0, zero failed, in
+ target/KAN1-cost164-20261212-175930-897. It does not judge Kept's hard budget.
+
+## Snapped console packing and a sound-check completion fence
+
+★ The four recovered DrawnEdge failures are mended in production packing.
+Quick build now budgets the actual snapped wing allocation and each child's
+snapped preferred minimum, including the heading, body inset, divider and
+More. The fixed two-pixel reserve is removed. No boundary tolerance, fixture
+or assertion changes. The unchanged full DrawnEdge check passes 576 assertions
+in 452.7 seconds; all four formerly failing cases still show four tiles from
+nine supplied. Its right-wing, card, chart, toast and flag controls pass too.
+Archive: target/KAN1-final-named-DrawnEdgeCheck-20261212-182016-523.
+Trace165 prepared the sizing patch; root reviewed its exact diff, and
+trace167 checked the complete result. Neither signature nor pixel law was
+restated to excuse this visible packing error.
+
+The postmerge supplement found a separate SoundCheck gain assertion failure.
+SoundBench observed active-worker count and queue emptiness separately; a
+worker can dequeue between those observations, before recording completion.
+Java's [ThreadPoolExecutor contract](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html#getActiveCount())
+describes the count as approximate. Root replaced the polling in this bench
+with a FIFO completion marker and a [CountDownLatch](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html).
+After shutdown it waits for actual termination. An absolute monotonic deadline
+includes marker submission time, preserving the existing 5,000 ms budget.
+Production Sound, fixture, gain assertion and timeout are unchanged. The
+rerun exits 0 in target/KAN1-final-named-SoundCheck-20261212-191346-631;
+root independently closed all eight recorded generations. Trace168 records
+the possible race, rather than claiming the failing log proves its exact
+interleaving. No new harness or fixture months were added.
+
+The latest explicit --fast also exits 0, archive
+ target/KAN1-final-fast--20261212-191747-061, with independent whole closure.
+The integration supplement's other native batch exits are 0; FirstGoal's
+very short child escaped the observer, so its wrapper reports incomplete
+PID capture despite batch 0. Its driver/footer need separate qualification;
+no child PID or retained native exit is invented.
+
+Trace166 compared current Household operands rather than reusing the older
+witness result. Current strict witnesses are 51/58 pixels at months5260/5273,
+versus old main's 28/46. The current page is shorter, and the two old exact
+witness sets do not establish inheritance or regression on this city.
+Current Sankey raw operands were not retained; its fixed fixture and drawing
+source match the old main-proven class, without current raster equality.
+Both limits remain explicit. Kept's incomplete full run still needs completion
+and the required hard timing on the box. None of these records is mends-ready.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

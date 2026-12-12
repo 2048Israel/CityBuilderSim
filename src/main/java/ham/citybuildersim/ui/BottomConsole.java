@@ -529,9 +529,9 @@ final class BottomConsole {
         Game g = ui.game;
         HBox row = Kept.row(0);
         row.setAlignment(Pos.TOP_LEFT);
-        double room = inWing ? available : Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2));
+        double room = inWing ? wingWidth(left) : Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2));
         // A first count by the tiles alone (the row fits its words to its room below).
-        int limit = Math.max(1, (int) ((room - TILE_WIDTH - (1 + 2 * DIVIDER_SIDE)) / TILE_WIDTH));
+        int limit = Math.max(1, (int) ((room - shell.snapSizeX(MORE_WIDTH)) / shell.snapSizeX(TILE_WIDTH)));
         LinkedHashMap<String, Pick> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(),
                 new Pick(s.template(), s.count(), "The advice: " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " all in", null));
@@ -599,8 +599,8 @@ final class BottomConsole {
             if (quickWidth(leads, from, said, a, null, 0) > room) said = null;
             while (l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) > room && quickWidth(leads, from, said, a, null, l) > room) l--;
         } else {
-            double floor = nextFloor(said), lead = from + (leads ? CHOOSER + 4 + 4 : 0) + NEXT_SLACK;
-            while (l > 0 && room - lastWidth(null, l) - lead < floor) l--;
+            double floor = nextFloor(said), lead = shell.snapSpaceX(from + (leads ? CHOOSER + 4 + 4 : 0));
+            while (l > 0 && quickWidth(leads, from, said, a, null, l, floor) > room) l--;
             under = Math.max(floor, Math.min(NEXT_WIDTH, room - lastWidth(null, l) - lead));
         }
         String lastSaid = l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l, under) <= room ? lastWords(last, l) : null;
@@ -650,9 +650,6 @@ final class BottomConsole {
     /** The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). */
     static final double NEXT_WIDTH = 3 * TILE_WIDTH;
 
-    /** The next step's words leave this much of the row's room unused, for the layout snaps each piece up to a whole pixel and a row filled to its last pixel put More past the wing's end. */
-    static final double NEXT_SLACK = 2;
-
     /** The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. */
     static final int NEXT_LINES = 4;
 
@@ -690,19 +687,20 @@ final class BottomConsole {
     }
 
     /** The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. */
-    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
+    private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
         return quickWidth(leads, from, adviceSub, advised, lastSub, last, captionWidth(ADVICE_HEAD));
     }
 
     /** ...with the advice's words, where it has no tiles, in lines no wider than `under` (the caption's, or the next step's). */
-    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under) {
+    private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under) {
         return groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised, under) + lastWidth(lastSub, last);
     }
 
     /** What the row takes past the advice's group: the divider and YOUR LAST's group where it has tiles, and More. */
-    private static double lastWidth(String lastSub, int last) {
-        double w = last > 0 ? 1 + 2 * DIVIDER_SIDE + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
-        return w + MORE_WIDTH;
+    private double lastWidth(String lastSub, int last) {
+        double w = last > 0 ? shell.snapSizeX(1) + 2 * shell.snapSpaceX(DIVIDER_SIDE)
+                + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
+        return w + shell.snapSizeX(MORE_WIDTH);
     }
 
     /**
@@ -726,16 +724,19 @@ final class BottomConsole {
      * and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) and its words (9.5 px), and,
      * with no tiles, its words' lines under the caption (underCaption()).
      */
-    static double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
+    double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
         return groupWidth(leads, from, name, sub, tiles, captionWidth(name));
     }
 
     /** ...with the words of a group that has no tiles broken at `under` (the caption's width, or the advice's next step's). */
-    static double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under) {
-        double lead = from + (leads ? CHOOSER + 4 + 4 : 0);
-        double head = lead + captionWidth(name) + (sub == null || tiles == 0 ? 0 : 4 + wordsWidth(sub));
-        double lines = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, under));
-        return Math.max(Math.max(head, lines), tiles * TILE_WIDTH);
+    double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under) {
+        // Region snaps each child's preferred width and each margin/spacing separately, before the group's USE_PREF_SIZE minimum.
+        double lead = shell.snapSpaceX(from) + (leads ? shell.snapSizeX(CHOOSER) + 2 * shell.snapSpaceX(4) : 0);
+        double head = lead + shell.snapSizeX(TimeChart.textWidth(name, Palette.Fonts.sansStrongFont(9)))
+                + (sub == null || tiles == 0 ? 0 : shell.snapSpaceX(4) + shell.snapSizeX(TimeChart.textWidth(sub, Palette.Fonts.sansFont(9.5))));
+        double lines = sub == null || tiles > 0 ? 0 : shell.snapSpaceX(from + (leads ? CHOOSER + 4 + 4 : 0))
+                + shell.snapSizeX(linesWidth(underCaption(sub, under)));
+        return shell.snapSizeX(Math.max(Math.max(head, lines), tiles * shell.snapSizeX(TILE_WIDTH)));
     }
 
     /** A caption's width as caption() draws it (9 px semibold). */
@@ -747,7 +748,7 @@ final class BottomConsole {
     /** The widest of these lines (9.5 px). */
     static double linesWidth(String lines) {
         double w = 0;
-        for (String line : lines.split("\n")) w = Math.max(w, wordsWidth(line));
+        for (String line : lines.split("\n")) w = Math.max(w, TimeChart.textWidth(line, Palette.Fonts.sansFont(9.5)));
         return w;
     }
 
