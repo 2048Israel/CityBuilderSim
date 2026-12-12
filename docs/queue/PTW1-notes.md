@@ -43,7 +43,44 @@ The selector reads the city's known port templates in catalogue order. It first 
 | Sea share of boundary tonnes over the run | 96.99% | 94.58% |
 | Population at month 2,405 | 6,289,853 | 3,805,288 |
 
-The first direct order came in month 1,094 on both paths. The clean post-fix report counts units by template over the whole run. The standing totals include the city's other builder as well. The 39.5% difference in the final population is one city's result. The moved trace calls for the 80-run ensemble on the box after review.
+The first direct order came in month 1,094 on both paths. The clean post-fix report counts units by template over the whole run. The standing totals include the city's other builder as well. The 39.5% difference in the final population is one city's result.
+
+## Why the LongPlaytest city got smaller
+
+Dry-bulk capacity fell 2.55%, from 1,177.5 to 1,147.5 million tonnes a year. The catalogue construction points in those standing dry-bulk works fell 50.1%, from 48.63M to 24.27M. Twenty smaller berths carry as much as a Bulk Terminal and take 600,000 base construction points between them. The full terminal takes 2.1M. Changing which size gets built changes the work ordered and the materials it uses. The smaller berths actually carry more operating posts for the same capacity. The figures for the finished stock describe the construction mix and do not measure a month's construction spending.
+
+Both cities carried dry bulk by sea in 1,358 billed months and general cargo in 1,621. Neither carried liquid or container cargo by sea. Peak uncovered dry bulk after on-site works rose from 7.54M to 8.76M tonnes, and the combined sea share fell 2.41 percentage points. Overflow can use rail or road at a higher cost. These readings allow a shortage at particular times. They show no newly unserved cargo kind, and the standing dry-bulk capacity difference was small relative to the population gap.
+
+At month 1,516 the revised city still led in people (616,991 versus 601,206) and jobs (307,340 versus 290,294). At 1,757 it had 503,565 jobs against 642,041. It finished with 1.50M jobs against 2.52M. The model uses jobs and housing to set migration's population target (`Migration.monthlyNet`). A changed construction programme and the later citywide jobs gap are a plausible route to the smaller population. The paths had already diverged before either repeat in the pre-fix order trace. The annual capacity and cumulative sea totals do not establish that a particular order or port shortage caused the final difference.
+
+## The 80 on the gate box
+
+The box played commit `a12e02f09` on main `dceca0dc5`. All 80 cities finished. The reference is the WRS1 ensemble for 0.9.320 (`fb9875e8c`). All ten money-audit and findings criteria passed, with zero failed audit months and zero cities with findings across the five policies. The score stayed at 23/25 and no verdict changed. REV-PTW1 returned SHIP with no P1.
+
+| Policy | Final population median, 0.9.320 | Final population median, PTW1 |
+| --- | ---: | ---: |
+| AUTO2 | 6,420,677 | 6,397,245 |
+| ZERO_SLACK | 3,764,492 | 3,554,898 |
+| ZERO_HOT | 4,784 | 4,784 |
+| SHOCK | 59,608 | 59,608 |
+| HIGH | 27,553 | 27,553 |
+
+AUTO2's population median moved by −0.36%. At month 1,200 it was 284.2k → 284.1k. At month 1,800 it was 2.30M → 2.45M and at month 2,040 it was 3.54M → 3.41M. By month 2,400 the 16-city range was 4.88M–10.28M before and 4.63M–10.14M after. All 16 seeds reached 40,000 people, with a median of month 758 on each tree. ZERO_SLACK's median fell 5.57%. The three shorter policy runs kept their previous medians.
+
+| AUTO2 median at month 2,400 | 0.9.320 | PTW1 |
+| --- | ---: | ---: |
+| Treasury debt, nominal local dollars | $145.13B | $128.84B |
+| Debt as share of trailing annual GDP | 15.07% | 15.03% |
+| Trailing annual GDP, nominal local dollars | $1.007T | $717.92B |
+| Trailing annual GDP at founding prices | $7.781B | $7.251B |
+| Annual GDP at founding prices per resident | $1,097 | $1,122 |
+| Unemployment | 12.23% | 12.10% |
+
+These are medians of each seed's measurement. GDP covers the last twelve months, with each month's real GDP calculated at its own CPI. The CSVs hold money in thousands of local dollars. The comparison above converts them to dollars. The previous run's raw AUTO2 CSVs came from the gate box's WRS1b snapshot.
+
+The 39.5% population shortfall in the one LongPlaytest city did not recur across the default-policy cities. The change buys a similar amount of dry-bulk capacity with much less construction in that city's eventual port mix. The jobs and migration response can amplify a change of that size along one city's path. The 80 do not record tonnes or berth occupancy by cargo kind, so they establish the spread of population outcomes, while the earlier order trace identifies how the build decisions changed.
+
+The scored run is in `target/ensemble/PTW1/`. The checked-in baseline is `docs/ensemble/PTW1.md` on the batch branch. The checkpoint calculations and their seed inputs are in `target/ptw1/ensemble-auto2-checkpoints.tsv` and `ensemble-auto2-checkpoint-seeds.tsv` there.
 
 ## For the manual
 
