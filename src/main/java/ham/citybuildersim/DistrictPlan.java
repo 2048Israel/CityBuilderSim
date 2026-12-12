@@ -7580,8 +7580,16 @@ public final class DistrictPlan {
             probingWall = true;
             try {
                 join();
-                if (release) for (int p = 0; p < AREA; p++) {
-                    if (keepClear[p] && !str[p] && !under[p]) wallRecord(p, false, month);
+                if (release) {
+                    // The ground change can cure ways from an earlier month. Ways kept
+                    // by this same change already record the result of that decision.
+                    java.util.BitSet keptNow = new java.util.BitSet();
+                    for (int k = wNext - 1; k >= 0 && wMonth[k] == month; k--) {
+                        if ((wRec[k] & 1) != 0) keptNow.set(wRec[k] >>> 1);
+                    }
+                    for (int p = 0; p < AREA; p++) {
+                        if (keepClear[p] && !str[p] && !under[p] && !keptNow.get(p)) wallRecord(p, false, month);
+                    }
                 }
                 if (keep) for (int k = 0; k < nWallPend; k++) {
                     int p = wallPend[k];

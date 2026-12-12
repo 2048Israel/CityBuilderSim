@@ -5153,6 +5153,25 @@ public class PlanCheck {
         boolean used = MapCheck.boxesOf(arrived).stream().anyMatch(b -> MapCheck.anyPlot(b, 0, q -> q == plot));
         check("a later arrival can use the released plot without moving another box", used && arrived.buildings == released.buildings + 1
                 && MapCheck.movedOf(MapCheck.boxesOf(released), MapCheck.boxesOf(arrived)) == 0);
+
+        DistrictPlan.Input bought = new Log().add(1, house, 50).into(flat(types));
+        bought.month = 2;
+        bought.boughtAt = new int[DistrictPlan.AREA];
+        int corner = (DistrictPlan.FRAME - 2) * DistrictPlan.FRAME + DistrictPlan.FRAME - 2;
+        bought.boughtAt[corner] = 2;
+        bought.wallMonth = new int[] { 2 };
+        bought.wallChange = new int[] { plot << 1 | 1 };
+        DistrictPlan first = DistrictPlan.make(bought);
+        check("reading a retained wall at the purchase that first kept it leaves the journal and its displacement intact",
+                Arrays.equals(first.wallMonth, bought.wallMonth) && Arrays.equals(first.wallChange, bought.wallChange)
+                        && MapCheck.movedOf(MapCheck.boxesOf(kept), MapCheck.boxesOf(first)) == 0);
+        bought.wallMonth = first.wallMonth;
+        bought.wallChange = first.wallChange;
+        bought.month = 3;
+        DistrictPlan again = DistrictPlan.make(bought);
+        check("the next plan replays the same wall and keeps every standing box",
+                Arrays.equals(first.wallChange, again.wallChange)
+                        && MapCheck.movedOf(MapCheck.boxesOf(first), MapCheck.boxesOf(again)) == 0);
     }
 
     /** A first site or shore adjustment changes today's units without reordering or netting the district's earlier raw history. */
