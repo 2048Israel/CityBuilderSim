@@ -3,7 +3,6 @@
 # Optional checkout argument. CBS_SHIPTEST_DIR names the area, CBS_SHIPTEST_KEEP=1 keeps it,
 # CBS_SHIPTEST_SH chooses the shell. Exit status counts failed cases.
 # WHY (BP1, GF1): publication defects must be reproduced without publishing the repository.
-
 unset CBS_SHIP_COPY CBS_SHIP_HOME CBS_SHIP_OWNER CBS_GATE_RUN CBS_GATE_SCRIPT CBS_GATE_DIRECTORY CBS_GATE_NUMBER CBS_KNOWN_REDS CBS_REJUDGE BUS_EXIT CBS_GATE_ON_BOX CBS_GATE_RELAY CBS_BOX_SERVE ENS_PART ENS_YIELD
 SRC=$(cd "${1:-.}" && pwd) || exit 2
 [ -f "$SRC/ship.sh" ] || { echo "selftest: no ship.sh in $SRC"; exit 2; }
@@ -22,7 +21,6 @@ rc_is() { [ "$RC" = "$1" ]; }
 said() { grep -q -F -- "$1" "$TA/out.txt"; }   # the output holds this text
 stopped() { [ "$RC" = 1 ] && said STOPPED && said "$1"; }   # a stop, with this text in its line
 GVF=src/main/java/ham/citybuildersim/GameVersion.java
-
 rm -rf "$TA"; mkdir -p "$TA"; cd "$TA" || exit 1
 # HA1: an unpicked nightly harness keeps its record; a run green harness clears it.
 printf '2.0\tMapCheck\t0\n1.0\tGlobeCheck\t0\n' > record-times.txt
@@ -35,8 +33,9 @@ LABEL='unseen full-file Earth/Globe lines remain covered'; ok grep -q '^GlobeChe
 : > record-times.txt
 awk -v earth=named -f "$SRC/tools/gate-record.awk" record-times.txt record-input.txt > record-kept.txt
 LABEL='an empty run list never loses standing reds'; ok cmp -s record-kept.txt record-input.txt
+# SAVE1: transport copies isolate the fixture from live multi-pack-index maintenance.
 COMMON=$(cd "$SRC" && cd "$(git rev-parse --git-common-dir)" && pwd); BASE=$(git -C "$SRC" rev-parse HEAD)
-git clone --bare -q "$COMMON" origin.git && git -C origin.git remote remove origin
+git clone --no-local --bare -q "$COMMON" origin.git && git -C origin.git remote remove origin
 git -C origin.git update-ref refs/heads/main "$BASE"
 for r in $(git -C origin.git for-each-ref refs/heads --format='%(refname)' | grep -v '^refs/heads/main$'); do git -C origin.git update-ref -d "$r"; done
 git -C origin.git symbolic-ref HEAD refs/heads/main
@@ -44,12 +43,11 @@ V0=$(git -C origin.git show "main:$GVF" | sed -n 's/^ *public static final Strin
 for t in $(git -C origin.git tag -l | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$'); do   # no version tag above main's
     [ "$(printf '%s\n%s\n' "$V0" "$t" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" = "$t" ] && [ "$t" != "$V0" ] && git -C origin.git tag -d "$t" >/dev/null
 done
-git clone -q origin.git main && git clone -q origin.git work
+git clone --no-local -q origin.git main && git clone --no-local -q origin.git work
 for d in main work; do git -C $d config user.name selftest; git -C $d config user.email selftest@example.invalid; git -C $d config core.longpaths true; done
 P=${V0%.*}; Q=${V0##*.}
 V1=$P.$((Q + 1)); V2=$P.$((Q + 2)); V3=$P.$((Q + 3)); V4=$P.$((Q + 4)); V5=$P.$((Q + 5))
 VOLD=$P.$((Q + 50))   # a version nobody has tagged, above the last tag: a branch that moves VERSION
-
 # The stub drives suite outcomes and interruptions without a JVM (GF1, GR1).
 cat > "$TA/main/batch-check.sh" <<'EOF'
 #!/bin/sh
@@ -57,7 +55,7 @@ cd "$(dirname "$0")" || exit 1
 if [ "$1" = --judge ]; then
     exec java src/main/java/ham/citybuildersim/KnownReds.java "$2" "$CBS_KNOWN_REDS" target/checks rejudge
 fi
-OUT=target/checks; mkdir -p "$OUT"; MODE=suite; NAMED=""
+OUT=target/checks; mkdir -p "$OUT"; : > target/classpath.txt; MODE=suite; NAMED=""
 for a in "$@"; do case "$a" in --fast) MODE=fast ;; --timing) MODE=timing ;; -*) ;; *) NAMED="$NAMED $a" ;; esac; done
 [ -z "$STUB_LOG" ] || echo "run: mode=$MODE args='$*' cwd=$(basename "$(pwd)") JDK='$JDK_JAVA_OPTIONS' shipcopy='$CBS_SHIP_COPY'" >> "$STUB_LOG"
 [ -z "$STUB_REWRITE_SHIP" ] || { awk 'NR == 3 { print "echo \"ZZ-the-branchs-ship.sh-ran\"" } { print }' ship.sh > "$OUT/ship.new" && cat "$OUT/ship.new" > ship.sh; }   # ship.sh rewritten in place under the shell reading it
@@ -105,7 +103,23 @@ EOF
 cp "$SRC/ship.sh" "$TA/main/ship.sh"; chmod +x "$TA/main/ship.sh" "$TA/main/batch-check.sh"
 mkdir -p "$TA/main/tools"; cp "$SRC/tools/gate-report.sh" "$SRC/tools/pick.sh" "$SRC/tools/gate-reuse.sh" "$SRC/tools/gate.sh" "$SRC/tools/gate-id.sh" "$SRC/tools/gate-process.ps1" "$SRC/tools/bus.sh" "$TA/main/tools/"   # the gate's arithmetic (TM3): files under test
 cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
-for helper in known-reds batch-id cost; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
+for helper in known-reds batch-id cost save-fixtures; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
+# SAVE1: exercise the real publisher helper with a native-capture stand-in, never a game.
+grep -q 'public static final int LAUNCH_SAVE_FORMAT =' "$TA/main/$GVF" || sed -i '/public static final int SAVE_FORMAT =/a\    public static final int LAUNCH_SAVE_FORMAT = 0;' "$TA/main/$GVF"
+JAVA_REAL=$(command -v java); export JAVA_REAL STUB_SAVE_LOG="$TA/save-captures"
+mkdir -p "$TA/bin"; cat > "$TA/bin/java" <<'EOF'
+#!/bin/sh
+case " $* " in *' ham.citybuildersim.SaveCompatibilityCheck --capture '*)
+    for root do :; done
+    if [ "${STUB_SAVE_FAIL:-0}" != 0 ]; then mkdir -p "$root"; echo partial > "$root/manifest.json"; exit 1; fi
+    format=$(sed -n 's/^ *public static final int SAVE_FORMAT = \([0-9]*\);.*/\1/p' src/main/java/ham/citybuildersim/GameVersion.java)
+    mkdir -p "$root"
+    for file in manifest.json young-save.json.gz young-history.json.gz grown-save.json.gz grown-history.json.gz; do printf 'native fixture\n' > "$root/$file"; done
+    echo "$format" >> "$STUB_SAVE_LOG"; exit 0 ;;
+esac
+exec "$JAVA_REAL" "$@"
+EOF
+chmod +x "$TA/bin/java"; export PATH="$TA/bin:$PATH"
 cp "$SRC/src/main/java/ham/citybuildersim/KnownReds.java" "$TA/main/src/main/java/ham/citybuildersim/"
 printf '\nMapCheck | stub known | FIX | 2026-11-12 | fixture\n' >> "$TA/main/docs/notes/known-reds.txt"
 IDS="TST TS2 NS GV GG GN GX GH GQ GC GE GB DOC TM ER NC NC2 OS SH"; FAKE=""
@@ -114,7 +128,6 @@ for i in $IDS; do FAKE="$FAKE| $i | A fake queued batch $i | [x](y) |
 printf '%s' "$FAKE" > "$TA/fake-rows.txt"
 ( cd "$TA/main" && awk -v f="$TA/fake-rows.txt" '{ print } /^\|---\|---\|---\|$/ && !d { while ((getline l < f) > 0) print l; d = 1 }' QUEUE.md > "$TA/q.new" && cat "$TA/q.new" > QUEUE.md \
     && git add -A && git commit -q -m "selftest: ship.sh, stub, fake rows" && git push -q origin main )
-
 # Direct publisher cases use a live fixture guardian. Launcher cases exercise the real guardian.
 mkdir -p "$TA/direct"; touch "$TA/direct/guardian.ready"
 ( while :; do sleep 1; done ) &
@@ -129,8 +142,6 @@ STUB
 chmod +x "$TA/bus-stub"
 last_gate() { grep "^gate $1 " "$BUS_LOG" | tail -1 | grep -q -- "$2"; }   # the batch's last gate call holds this
 one_send() { [ "$(grep -c '^send ' "$BUS_LOG")" = 1 ] && grep -q -x -F -- "$1" "$BUS_LOG"; }   # one message, and it was sent so
-
-# the branches, written in work
 W() { git -C "$TA/work" "$@"; }
 mk() { W fetch -q origin; W checkout -q -B "$1" origin/main; }
 fin() { W add -A && W commit -q -m "$1" && W push -q -f origin "$2"; }
@@ -197,8 +208,6 @@ mk docs/pass-ok; printf '## changelog\n### docs pass — a pass — 2026-11-13\n
 mk chatgpt/vt; jv CGV Land; setv "$VOLD"; fin CGV chatgpt/vt           # a branch that moves VERSION
 mk chatgpt/ok; jv CGO Land; fin CGO chatgpt/ok                         # one that leaves it
 W checkout -q -B scratch origin/main
-
-# --- the cases ---------------------------------------------------------------------------------------------------
 export STUB_LOG="$TA/stub.log"; : > "$STUB_LOG"
 LABEL="usage: no branch exits 2";               run;                              ok rc_is 2
 LABEL="usage: unknown option exits 2";          run --bogus batch/TST;            ok rc_is 2
@@ -211,8 +220,6 @@ LABEL="guard: {next} with --no-tag";            run --dry-run --no-tag batch/GN;
 LABEL="guard: -- names without --dry-run";      run batch/TST -- StaleCheck;      ok sh -c "[ $RC = 1 ] && grep -q -F 'partial suite never ships' $TA/out.txt"
 for v in 0.0.1 $V0 notaversion; do LABEL="guard: --version $v"; run --dry-run --version $v batch/TST; ok rc_is 1; done
 LABEL="guard: main's VERSION not the last tag"; S git tag 9.9.9; run --dry-run batch/TST; ok sh -c "[ $RC = 1 ] && grep -q -F 'last version tag 9.9.9' $TA/out.txt"; S git tag -d 9.9.9 >/dev/null
-
-# the ship file's rows, its changelog block, another id's file
 LABEL="ship file: a pending row with no first cell stops";                  run --dry-run batch/ER;  ok stopped "row with no first cell"
 LABEL="ship file: {next} and no ## changelog block (heading mistyped) stops"; run --dry-run batch/NC;  ok stopped "has no '## changelog' block headed '### {next} ...'"
 LABEL="ship file: {next} and a changelog block with no {next} heading stops"; run --dry-run batch/NC2; ok stopped "has no '## changelog' block headed '### {next} ...'"
@@ -220,23 +227,27 @@ LABEL="ship file: ...and the tree is clean";                                ok c
 LABEL="another id's ship file on a batch stops";                            run --dry-run batch/OS;  ok stopped "adds a ship file for another id: docs/queue/ZZ-ship.md; this branch's is docs/queue/OS-ship.md"
 LABEL="a docs pass's misnamed ship file stops";                             run --dry-run --no-tag docs/pass-t;  ok stopped "adds a ship file for another id: docs/queue/docs-pass-ship.md; this branch's is docs/queue/docs-pass-t-ship.md"
 LABEL="a docs pass's ship file named by its branch records, no tag";        run --dry-run --no-tag docs/pass-ok; ok sh -c "[ $RC = 0 ] && grep -q -F \"docs-pass-ok's block on top\" $TA/out.txt"
-
-# no ship file: --no-tag, or a stop
 LABEL="a batch with no ship file stops, said";                              run --dry-run batch/NS;  ok stopped "batch/NS has no docs/queue/NS-ship.md"
 LABEL="...an assistant's branch too, unless --no-tag";                      run --dry-run chatgpt/ok;  ok stopped "chatgpt/ok has no docs/queue/chatgpt-ok-ship.md"
 LABEL="a batch with no ship file ships --no-tag";                           run --dry-run --no-tag batch/NS; ok sh -c "[ $RC = 0 ] && grep -q -F 'not tag it' $TA/out.txt"
 LABEL="--no-tag with a branch that changes VERSION stops (chatgpt/)";       run --dry-run --no-tag chatgpt/vt; ok stopped "changes GameVersion's VERSION line and --no-tag was given"
 LABEL="--no-tag with a branch that leaves VERSION ships (chatgpt/)";        run --dry-run --no-tag chatgpt/ok; ok sh -c "[ $RC = 0 ] && grep -q -F 'not tag it' $TA/out.txt"
 LABEL="...and the tree is clean";                                           ok clean
-
 HEAD0=$(git -C "$TA/main" rev-parse HEAD)
+LABEL='native capture failure prevents publication'; STUB_SAVE_FAIL=1 run batch/TST
+ok stopped 'native save fixtures failed'; ok clean
+ok sh -c "[ \"\$(git -C $TA/main rev-parse HEAD)\" = $HEAD0 ] && ! git -C $TA/origin.git rev-parse -q --verify refs/tags/$V1"
 LABEL="dry run TST: would commit $V1, tag $V1, records"; STUB_TOUCHMAPS=1 run --dry-run batch/TST
 ok sh -c "[ $RC = 0 ] && grep -q -F 'would commit \"Merge batch/TST: a fake queued batch TST, $V1\", tag $V1' $TA/out.txt && grep -q -F '1 Pending row(s)' $TA/out.txt && grep -q -F 'its Queued row out' $TA/out.txt"
 LABEL="dry run leaves the tree and HEAD as they were"; ok sh -c "[ \"\$(git -C $TA/main rev-parse HEAD)\" = $HEAD0 ]"; ok clean
+LABEL='dry run made a native capture and rolled it back'; ok sh -c "[ -s $STUB_SAVE_LOG ] && [ ! -e $TA/main/src/main/resources/save-fixtures/demo-format ]"
 LABEL="ship TST ($V1) and the generated docs it regenerates"; STUB_TOUCHMAPS=1 STUB_NOEARTH=1 run batch/TST
 ok sh -c "[ $RC = 0 ] && grep -q -F \"pushed main and $V1\" $TA/out.txt"
 LABEL="TST: VERSION set to $V1"; ok sh -c "grep -q 'VERSION = \"$V1\"' $TA/main/$GVF"
 LABEL="TST: tag $V1 on origin"; ok sh -c "git -C $TA/origin.git rev-parse -q --verify refs/tags/$V1"
+SF=src/main/resources/save-fixtures; FORMAT=$(cat "$TA/main/$SF/demo-format")
+LABEL='release committed native cities'; ok sh -c "git -C $TA/origin.git cat-file -e main:$SF/$FORMAT/young-save.json.gz && git -C $TA/origin.git cat-file -e main:$SF/$FORMAT/grown-save.json.gz"
+CAPTURES=$(wc -l < "$STUB_SAVE_LOG"); YOUNG=$(git -C "$TA/main" hash-object "$SF/$FORMAT/young-save.json.gz")
 LABEL="TST: block on top of the changelog, one blank line each side"; ok sh -c "awk '/^---\$/ { d=1; next } d && NF { print; exit }' $TA/main/docs/notes/changelog.md | grep -q -F '### $V1 — TST'"
 LABEL="TST: Pending row at the top of the table"; ok sh -c "awk '/^## Pending/ {p=1} p && /^\\|---/ { getline; print; exit }' $TA/main/QUEUE.md | grep -q -F '| TST-C |'"
 LABEL="TST: Queued row out, its follow-up row in"; ok sh -c "! grep -q '^| TST |' $TA/main/QUEUE.md && grep -q '^| TST-N |' $TA/main/QUEUE.md"
@@ -245,6 +256,37 @@ LABEL="TST: an unrelated document keeps its literal {next}"; ok grep -q -F '{nex
 LABEL="TST: gate.txt written, earth-2.bin not named"; ok sh -c "grep -q '^# earth-2.bin: not named' $TA/main/docs/notes/gate.txt"
 LABEL="ship TS2 ($V2): generated docs in conflict, the branch's side"; STUB_TOUCHMAPS=1 run batch/TS2
 ok sh -c "[ $RC = 0 ] && grep -q -F 'generated docs in conflict' $TA/out.txt && grep -q -F \"pushed main and $V2\" $TA/out.txt"
+LABEL='same-format release retains the historical pair'; ok sh -c "[ \$(wc -l < $STUB_SAVE_LOG) = $CAPTURES ] && [ \$(git -C $TA/main hash-object $SF/$FORMAT/young-save.json.gz) = $YOUNG ]"
+# SAVE1: policy checks share tiny native fixtures; no extra publisher or JVM runs.
+mkdir -p "$TA/policy/$(dirname "$GVF")" "$TA/policy/$SF"
+sed -n '/^ *public static final int \(SAVE_FORMAT\|OLDEST_LOADABLE_FORMAT\|LAUNCH_SAVE_FORMAT\) =/p' "$TA/main/$GVF" > "$TA/policy/$GVF"
+cp -R "$TA/main/$SF/." "$TA/policy/$SF/"
+git -C "$TA/policy" init -q; git -C "$TA/policy" config user.name selftest; git -C "$TA/policy" config user.email selftest@example.invalid
+policy_commit() { git -C "$TA/policy" add -A && git -C "$TA/policy" commit -q -m policy; }
+policy_set() { sed -i "s/\(^ *public static final int $1 = \)[0-9]*;/\1$2;/" "$TA/policy/$GVF"; }
+policy_run() { ( cd "$TA/policy" && sh "$TA/main/tools/save-fixtures.sh" "$@" HEAD ) > "$TA/policy.out" 2>&1; PRC=$?; }
+policy_stop() { [ "$PRC" = 1 ] && grep -q -F "$1" "$TA/policy.out"; }
+policy_commit
+policy_set SAVE_FORMAT "$((FORMAT + 1))"; policy_run --policy
+LABEL='untagged policy check does not capture a new format'; ok sh -c "[ $PRC = 0 ] && [ ! -e '$TA/policy/$SF/$((FORMAT + 1))' ]"
+git -C "$TA/policy" reset -q --hard HEAD
+policy_set LAUNCH_SAVE_FORMAT "$((FORMAT + 1))"; policy_run
+LABEL='launch floor must carry the last free demo format'; ok policy_stop 'launch must carry the last free demo format'
+policy_set LAUNCH_SAVE_FORMAT "$FORMAT"; policy_run
+LABEL='launch accepts the last free demo format'; ok test "$PRC" = 0
+policy_commit
+policy_set LAUNCH_SAVE_FORMAT "$((FORMAT + 1))"; policy_run --policy
+LABEL='a pinned launch floor never moves'; ok policy_stop 'the launch floor cannot change'
+git -C "$TA/policy" reset -q --hard HEAD
+policy_set OLDEST_LOADABLE_FORMAT "$((FORMAT + 1))"; policy_run
+LABEL='oldest loadable stays at the pinned launch floor'; ok policy_stop 'oldest loadable must equal the pinned launch floor'
+git -C "$TA/policy" reset -q --hard HEAD
+for change in modify delete rename; do
+    file="$TA/policy/$SF/$FORMAT/young-save.json.gz"
+    case "$change" in modify) echo changed >> "$file" ;; delete) rm "$file" ;; rename) mv "$file" "$file.moved" ;; esac
+    policy_run; LABEL="historical fixtures reject $change"; ok policy_stop 'historical fixtures cannot change'
+    git -C "$TA/policy" reset -q --hard HEAD; rm -f "$file.moved"
+done
 LABEL="TS2: both blocks, newest on top"; ok sh -c "grep -n '^### $V2 \\|^### $V1 ' $TA/main/docs/notes/changelog.md | head -2 | tr -d '\\n' | grep -q '### $V2.*### $V1'"
 LABEL="TS2: Pending rows newest first"; ok sh -c "grep -n '^| TS2-C \\|^| TST-C ' $TA/main/QUEUE.md | head -2 | tr -d '\\n' | grep -q 'TS2-C.*TST-C'"
 LABEL="a real (non-generated) conflict stops and names the file"; run --dry-run batch/CQ; ok sh -c "[ $RC = 1 ] && grep -q -F \"conflicts with main in: src/main/java/ham/citybuildersim/SimulationEngine.java\" $TA/out.txt"; LABEL="...and the tree is clean"; ok clean
@@ -268,7 +310,6 @@ STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | a new thing     FAIL;YyCheck |
 ok sh -c "[ $RC = 0 ] && grep -q -F 'gate: NEW red on Jerus' $TA/out.txt"
 LABEL="red: exit 3 passes";                     STUB_EXIT=3 STUB_REDS='MapCheck | exit 1;MapCheck | stub known FAIL' run --dry-run batch/RED;  ok sh -c "[ $RC = 0 ] && grep -q -F 'gate: known red only' $TA/out.txt"
 LABEL="red: exit 1 stops";                      STUB_EXIT=1 run --dry-run batch/RED; ok rc_is 1
-
 LABEL="gate: a passing suite runs once, timing soft"; : > "$STUB_LOG"
 run --dry-run batch/RED
 ok sh -c "[ $RC = 0 ] && [ \$(wc -l < $STUB_LOG) = 1 ] && grep -q 'mode=suite' $STUB_LOG"
@@ -280,8 +321,6 @@ LABEL="docs only: the stub saw --fast only";    ok sh -c "[ \$(wc -l < $STUB_LOG
 LABEL="push race: the merge and the tag taken back"; STUB_RACE="$TA/work" run batch/RC
 ok sh -c "[ $RC = 1 ] && grep -q -F 'main moved on origin' $TA/out.txt && [ -z \"\$(git -C $TA/main tag -l $V4)\" ]"
 LABEL="push race: the rerun ships";             run batch/RC; ok sh -c "[ $RC = 0 ] && git -C $TA/origin.git rev-parse -q --verify refs/tags/$V4"
-
-# A suite-only gate still records, tags and publishes in the throwaway origin.
 LABEL="ship TM ($V5): suite passes and tags without a timing step"; : > "$STUB_LOG"
 STUB_EXIT=3 STUB_REDS='MapCheck | exit 1;MapCheck | stub known FAIL' run batch/TM
 ok sh -c "[ $RC = 0 ] && grep -q -F \"pushed main and $V5\" $TA/out.txt && [ \$(wc -l < $STUB_LOG) = 1 ]"
@@ -336,7 +375,6 @@ run batch/RED
 ok sh -c "[ $RC = 1 ] && grep -q 'publication cancelled' $TA/out.txt"
 LABEL="...main, tags and the tree stayed put"; ok unmoved
 rm -f "$TA/main/.git/hooks/post-commit"
-# Intercept a failed push attempt, then cancel during retry's sleep.
 mkdir -p "$TA/bin"; REAL_GIT=$(command -v git); export REAL_GIT
 cat > "$TA/bin/git" <<'GIT'
 #!/bin/sh
@@ -442,7 +480,6 @@ LABEL="...its cost the laptop's, where they ran"; ok said 'cost: on laptop:'
 W fetch -q origin; W checkout -q -B batch/RF origin/batch/RF; printf 'another file\n' > "$TA/work/docs/queue/RF-other.md"; W add docs/queue/RF-other.md; W commit -q -m moved; W push -q origin batch/RF
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="another branch file changed after the run refuses reuse"; ok sh -c "[ $RC = 0 ] && test -s $STUB_LOG && grep -q 'kept run refused' $TA/out.txt"
-# A new launch captures the moved branch, then a Java main change invalidates it.
 CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept2" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept2.out" 2>&1
 printf '\n// main advanced\n' >> "$TA/main/src/main/java/ham/citybuildersim/Timing.java"; S git add -A; S git commit -q -m fixture-java; S git push -q origin main
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept2" batch/RF
@@ -454,7 +491,6 @@ LABEL="a completed run with still-unnamed reds cannot ship"; ok stopped 'NEW red
 printf '\nZzCheck | late unnamed | FIX | 2026-11-12 | fixture\n' >> "$TA/main/docs/notes/known-reds.txt"; S git add docs/notes/known-reds.txt; S git commit -q -m fixture-name; S git push -q origin main
 : > "$STUB_LOG"; run --reuse "$TA/red-kept" batch/RF
 LABEL="naming a stopped run's red permits reuse and publication"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG && git -C $TA/origin.git log -1 --format=%B main | grep -q 'reused $TA/red-kept'"
-
 LABEL="reuse restores the generated indexes produced by the kept checks"; ok test "$(grep -c '^// regenerated' "$TA/main/docs/dials.md")" = "$((GEN_BEFORE + 1))"
 for b in FDOC FSC; do
     mk batch/$b
@@ -465,7 +501,6 @@ for b in FDOC FSC; do
     : > "$STUB_LOG"; run --no-tag --reuse "$TA/kept-$b" batch/$b
     LABEL="$b zero-harness gate reuses its completed fast run"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'reused $TA/kept-$b'"
 done
-
 # GG1.1: the provisional versioned ship is available to a dry run, but is not ready.
 mk batch/RQ; jv RQ SimulationEngine; shipf RQ
 printf '\n<!-- readiness: provisional -->\n' >> "$TA/work/docs/queue/RQ-ship.md"; fin RQ-source batch/RQ
@@ -481,12 +516,10 @@ sed -i '/^<!-- readiness: provisional -->$/d' "$TA/work/docs/queue/RQ-ship.md"
 printf '\n<!-- gate-run: %s -->\n' "$TA/ready-kept" >> "$TA/work/docs/queue/RQ-ship.md"; fin RQ-ready batch/RQ
 : > "$STUB_LOG"; run batch/RQ
 LABEL="Ready flow reuses the dry run after notes and ship commits are pushed"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'reused $TA/ready-kept'"
-
 # GG1.2: actual builder entry point, exact cover and ship-file transfer share the gate verdict.
 mk batch/MOVE; shipf MOVE; jv MOVE KnownRedsCheck
 printf '\nZzCheck | transfer fixture | MOVE | 2026-11-13 | old cause\n' >> "$TA/work/docs/notes/known-reds.txt"
 printf '\nZzCheck | transfer fixture FAIL\n' >> "$TA/work/docs/notes/gate.txt"
-# This exact record is main evidence, not a batch edit.
 cp "$TA/work/docs/notes/gate.txt" "$TA/main/docs/notes/gate.txt"; S git add docs/notes/gate.txt; S git commit -q -m transfer-exact; S git push -q origin main
 W checkout -- docs/notes/gate.txt
 W fetch -q origin; W merge -q --no-edit origin/main
@@ -501,12 +534,10 @@ LABEL="GG1.2 builder accepts its explicit cause-bearing transfer"; ok test "$BRC
 rm "$TA/work/builder-check.sh"; fin MOVE batch/MOVE
 STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | transfer fixture FAIL;ZzCheck | 1 FAILED' run --dry-run batch/MOVE
 LABEL="GG1.2 gate accepts the same transfer"; ok rc_is 0
-# Without the ship row, retirement still vetoes another broad part.
 W checkout -q batch/MOVE; sed -i '/^ZzCheck | transfer fixture | NEXTFIX/d' "$TA/work/docs/queue/MOVE-ship.md"
 printf '\nZzCheck | transfer | OTHER | 2026-11-13 | broad cover\n' >> "$TA/work/docs/notes/known-reds.txt"; fin MOVE-veto batch/MOVE
 STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | transfer fixture FAIL;ZzCheck | 1 FAILED' run --dry-run batch/MOVE
 LABEL="GG1.2 an untransferred retirement still vetoes broader cover"; ok stopped 'NEW red'
-
 # GG1.3: branch registry-only advancement rejudges, including rejecting a revoked approval.
 mk batch/REG; shipf REG; jv REG KnownRedsCheck; fin REG batch/REG
 STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | registry fixture FAIL;ZzCheck | 1 FAILED' CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/registry-kept" sh "$SRC/tools/gate.sh" REG --dry-run > "$TA/registry-kept.out" 2>&1
@@ -516,7 +547,6 @@ LABEL="GG1.3 branch registry advancement reuses and rejudges a stopped run"; ok 
 sed -i '/^ZzCheck | registry fixture | REGFIX/d' "$TA/work/docs/notes/known-reds.txt"; fin REG-revoked batch/REG
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/registry-kept" batch/REG
 LABEL="GG1.3 revoking the new cover stops without rerunning"; ok sh -c "[ $RC = 1 ] && test ! -s $STUB_LOG && grep -q 'NEW red' $TA/out.txt"
-
 mk batch/TITLE; shipf TITLE; fin 'docs: readiness bookkeeping' batch/TITLE
 run --dry-run batch/TITLE
 LABEL="GG1.4 absent queue row uses the changelog title"; ok sh -c "[ $RC = 0 ] && grep -q 'Merge batch/TITLE: the throwaway TITLE,' $TA/out.txt"
@@ -526,7 +556,6 @@ LABEL="GG1.5 source tokens stop the gate"; ok stopped '{next} remains in added s
 mk batch/BYTES; shipf BYTES; sed -i 's/ — / ? /g' "$TA/work/docs/queue/BYTES-ship.md"; fin BYTES batch/BYTES
 run --dry-run batch/BYTES
 LABEL="GG1.6 lost record encoding stops the gate"; ok stopped 'UTF-8 em-dash'
-
 # GG1.7: independent changelog and merged-branch evidence, with exact ID boundaries.
 mk batch/USED; shipf USED; fin USED batch/USED
 printf '\n### USED — fixture — 2026-11-13, no tag (process)\n' >> "$TA/main/docs/notes/changelog.md"
@@ -540,8 +569,6 @@ run --dry-run batch/MERGED
 LABEL="GG1.7 merged history refuses an advanced reused branch"; ok stopped 'already used'
 ( cd "$TA/main" && sh tools/batch-id.sh USED2 main ) > "$TA/id.out" 2>&1; IRC=$?
 LABEL="GG1.7 a longer unused ID remains available"; ok test "$IRC" = 0
-
-
 # BW1: the gate says where it is through tools/bus.sh, and nothing depends on the bus.
 launch() { rm -f "$BUS_LOG"; mk "batch/$1"; shipf "$1"; jv "$1" KnownRedsCheck; fin "$1" "batch/$1"; RUNDIR=$TA/bus-$1
     TIP=$(git -C "$TA/origin.git" rev-parse "batch/$1"); BASE0=$(git -C "$TA/origin.git" rev-parse main)
@@ -574,7 +601,7 @@ LABEL="BW1 a cbs-bus that exits 2 changes nothing: the gate ships"; ok shipped B
 LABEL="...each call still made, its failure in the log"
 ok sh -c "grep -q '^gate BT4 done ' '$BUS_LOG' && grep -q 'cbs-bus gate failed (exit 2)' '$RUNDIR/ship.log'"
 # BW2: main moved by another's push while a run checks; the run publishes nothing, so nothing says it shipped.
-git clone -q -b main "$TA/origin.git" "$TA/stranger" && git -C "$TA/stranger" config user.name stranger && git -C "$TA/stranger" config user.email stranger@example.invalid
+git clone --no-local -q -b main "$TA/origin.git" "$TA/stranger" && git -C "$TA/stranger" config user.name stranger && git -C "$TA/stranger" config user.email stranger@example.invalid
 STUB_RACE="$TA/stranger" CBS_BUS="$TA/bus-stub" launch BV1 --dry-run
 LABEL="BW2 a dry run while another's commit lands on main ends done, passed and published=no"
 ok sh -c "test $RC = 0 && git -C '$TA/origin.git' log -1 --format=%s main | grep -q -x 'shipped meanwhile' && grep '^gate BV1 done ' '$BUS_LOG' | tail -1 | grep -q 'outcome=passed published=no'"
@@ -733,7 +760,7 @@ git rev-parse --short HEAD > "$O/here.txt"
 STUB
 printf '#!/bin/sh\necho "$PWD $*" >> "%s/mvn.log"\n' "$TA" > "$TA/ebin/mvn"; chmod +x "$TA/ebin/mvn"
 git -C "$EC" add -A && git -C "$EC" $GIT_ID commit -qm fixture && git -C "$EC" remote add origin "$EO" && git -C "$EC" push -q origin HEAD:refs/heads/batch/EN &&
-    git -C "$EC" fetch -q origin && git -c core.autocrlf=false clone -q -b batch/EN "$EO" "$TA/ens-box"
+    git -C "$EC" fetch -q origin && git -c core.autocrlf=false clone --no-local -q -b batch/EN "$EO" "$TA/ens-box"
 BJ=$(sed -n 's/^BOX_JOBS=//p' "$SRC/tools/gate-box.sh")
 ensrun() { EN=$1; H=$2; shift 2; ( cd "$EC" && env -u JDK_JAVA_OPTIONS -u JAVA_OPTS -u SEEDS -u POLICIES -u RESUME -u JOBS "$@" \
     PATH="$TA/ebin:$PATH" HOME="$TA/ehome" CBS_ME=builder GBOX_SERVE="$TA/ens-box/tools/gate-box.sh" CBS_GATE_SSH="$TA/fake-ssh" \

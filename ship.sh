@@ -6,7 +6,6 @@
 # WHY (GF1, LM1): a stopped timing check reused the suite's status and published.
 # Every check has fresh output and a completion entry, checked before records and commit.
 # tools/ship-selftest.sh exercises this against a throwaway origin with a stub suite.
-
 # TM3: run from a copy of this script, made before anything is merged. A shell reads its script as it goes, at the
 # offsets of the file it opened, and a batch that changes ship.sh rewrites that file in the merge. CBS_SHIP_SHELL is the
 # shell that runs the copy (the self-test runs it under dash); CBS_SHIP_COPY, once set, says this is the copy.
@@ -24,7 +23,6 @@ if [ -z "$CBS_SHIP_COPY" ]; then
     exit "$(cat "$CBS_SHIP_COPY.status")"
 fi
 cd "${CBS_SHIP_HOME:-$(dirname "$0")}" || exit 1
-
 USAGE='usage: ship.sh [--dry-run] [--reuse RUN_DIRECTORY] [--no-tag] [--version X.Y.Z] [--red-ok "his words" --red-line "<part of a red line>" ...] <branch> [-m title] [-F body] [-- harness names]'
 DRY=0; NOTAG=0; BRANCH=""; TITLE=""; BODY=""; OVERRIDE=""; REDOK=""; REDLINES=""; REUSE=""
 NL='
@@ -49,13 +47,12 @@ done
 # TM3 review: his words pass only the lines they name (the lines are known before his word: he is asked after a stop, with that stop's lines in hand)
 [ -z "$REDOK" ] || [ -n "$REDLINES" ] || { echo "ship      --red-ok needs at least one --red-line \"<part of a red line>\": his words pass only the lines named"; echo "$USAGE"; exit 2; }
 [ -z "$REDLINES" ] || [ -n "$REDOK" ] || { echo "ship      --red-line is for --red-ok: his words, then the lines they pass"; echo "$USAGE"; exit 2; }
-
 GV=src/main/java/ham/citybuildersim/GameVersion.java
 GENERATED="docs/map docs/dials.md docs/month-order.md docs/harnesses.md"
+SAVE_FIXTURES=src/main/resources/save-fixtures
 GENRE='^docs/(map/|dials\.md$|month-order\.md$|harnesses\.md$)'
 T=target/ship-tmp          # this script's scratch folder, gone when it ends
 MERGING=0; COMMITTED=0
-
 say() { echo "ship      $*"; }
 step() {   # BW1: a step begins, to MemWatch's state\gate.txt under tools/gate.sh (tools/bus.sh: nothing depends on it)
     [ -n "$CBS_GATE_RUN" ] && [ -f "$CBS_GATE_RUN/launcher" ] && [ -f tools/bus.sh ] || return 0
@@ -94,7 +91,7 @@ undo() {   # the merge taken back: the maps the checks rewrote first, or the abo
     MERGING=0
     git checkout -q -- $GENERATED 2>/dev/null
     git merge --abort 2>/dev/null || git reset -q --hard HEAD
-    git clean -fq -- $GENERATED
+    git clean -fq -- $GENERATED "$SAVE_FIXTURES"
     LEFT=$(git status --porcelain | head -5 | tr '\n' ' ')
     [ -z "$LEFT" ] || say "left in the tree after the abort (not tracked by the merge): $LEFT"
 }
@@ -106,7 +103,6 @@ cleanup() {   # on every way out: an unfinished merge taken back, the scratch fo
 }
 trap cleanup EXIT
 trap 'rollback; exit 130' INT TERM HUP
-
 alive
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "main is not checked out here"
 [ -z "$(git status --porcelain)" ] || die "the tree has uncommitted changes"
@@ -116,13 +112,9 @@ T=$(cd "$T" && pwd)
 mkdir -p "${CBS_GATE_RUN:-target/checks}" || die "cannot create the gate output directory"
 : > "${CBS_GATE_RUN:-target/checks}/unnamed.txt" || die "cannot clear the previous unnamed reds"
 printf '%s\n' "$REDLINES" | grep . > "$T/redlines" || : > "$T/redlines"   # the parts of red lines his words pass, one a line
-
-# 1. main up to date, the tags fetched
 retry git fetch -q origin main || die "cannot fetch origin main"
 retry git fetch -q --tags origin || die "cannot fetch origin's tags (a local tag that differs from origin's? see git fetch --tags origin)"
 git merge --ff-only -q origin/main 2>/dev/null || die "main has commits origin/main does not: push or reset them first"
-
-# 2. the branch: local, or origin's
 if git rev-parse -q --verify "refs/heads/$BRANCH" >/dev/null; then
     REF="$BRANCH"
 else
@@ -133,12 +125,9 @@ GATED=$(git rev-parse "$REF^{commit}")
 AHEAD=$(git rev-list --count "main..$REF")
 [ "$AHEAD" -gt 0 ] || die "$BRANCH has nothing main does not"
 CHANGED=$(git diff --name-only --no-renames "main...$REF")   # what the branch itself changes
-
 ID="${BRANCH#batch/}"; ISBATCH=0
 if [ "$ID" != "$BRANCH" ]; then ISBATCH=1; else ID=$(printf '%s' "$BRANCH" | tr '/' '-'); fi   # another branch's "/" only for its ship file's name
 SHIPF="docs/queue/$ID-ship.md"
-
-# 3. the last version tag is main's version
 LAST=$(git tag -l | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
 [ -n "$LAST" ] || die "no x.y.z tag here (git fetch --tags origin)"
 MAINV=$(vof main)
@@ -147,8 +136,6 @@ LASTPLUS=${LAST%.*}.$(( ${LAST##*.} + 1 ))
 above_last() {   # $1 sorts above the last version tag
     [ "$1" != "$LAST" ] && [ "$(printf '%s\n%s\n' "$LAST" "$1" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" = "$1" ]
 }
-
-# 4. the way: a ship file on the branch is the new way
 queued() {   # the "what" of the row for $ID under Queued in QUEUE.md as $1 has it
     git show "$1:QUEUE.md" 2>/dev/null | sed '/^## Pending/,$d' \
         | awk -F'|' -v id="$ID" '{ gsub(/^ +| +$/, "", $2) } $2 == id { gsub(/^ +| +$/, "", $3); print $3; exit }'
@@ -171,8 +158,6 @@ elif [ "$NOTAG" = 1 ]; then
 else
     die "$BRANCH has no $SHIPF: its records go there (docs/contract.md), or ship it --no-tag (a branch with no version of its own)"
 fi
-
-# 5. stops, before any merge
 [ "$#" -eq 0 ] || [ "$DRY" = 1 ] || die "an explicitly filtered partial suite never ships: '-- harness names' only with --dry-run"
 printf '%s\n' "$CHANGED" | grep -q -x 'docs/notes/gate.txt' && die "$BRANCH changes docs/notes/gate.txt: only ship.sh writes the gate's record"
 OTHERSHIP=$(git diff --name-only --diff-filter=A --no-renames "main...$REF" | grep -E '^docs/queue/.+-ship\.md$' | grep -v -x -F "$SHIPF" | head -3 | tr '\n' ' ')
@@ -213,19 +198,13 @@ if [ -n "$OVERRIDE" ]; then
     above_last "$OVERRIDE" || die "--version $OVERRIDE does not sort above the last version tag $LAST"
     ! tagged "$OVERRIDE" || die "--version $OVERRIDE is tagged already, here or on origin"
 fi
-
-# 6. the version this ship sets
 if [ "$WANT" = 1 ]; then
     NEXT=${OVERRIDE:-$LASTPLUS}
     ! tagged "$NEXT" || die "$NEXT is tagged already, here or on origin (the tags above $LAST?): fetch the tags and run again"
 fi
-
-# the merge's title: QUEUE.md's row on main (before the records take it out), or -m
 [ -n "$TITLE" ] || TITLE=$(queued main | awk '{ print tolower(substr($0, 1, 1)) substr($0, 2) }')
 [ -n "$TITLE" ] || [ "$NEW" = 0 ] || TITLE=$(printf '%s\n' "$HEADING" | awk -F ' — ' -v id="$ID" '{ t = $2; sub("^" id ", *", "", t); print t }')
 [ -n "$TITLE" ] || TITLE=$(git log -1 --format=%s "$REF")
-
-# 7. the merge, not yet committed
 if printf '%s
 ' "$CHANGED" | grep -q -x 'ship.sh'; then
     say "$BRANCH changes ship.sh: this run goes on from its copy ($0), so the merge cannot rewrite it under the shell"
@@ -258,13 +237,10 @@ say "merged $AHEAD commit(s) of $BRANCH, uncommitted"
 # WHY (GG1, BS1): record substitution never reaches source assertion labels.
 git diff -U0 "$HEAD0" -- src | grep '^+' | grep -v '^+++' | grep -q -F '{next}' &&
     die "{next} remains in added source; use the batch ID in source labels"
-
 # Select the actual merge before publisher-generated VERSION and records can widen it.
 PICKED=$(sh tools/pick.sh "$HEAD0" 2> "$T/pick.txt") || die "the pick failed: $(cat "$T/pick.txt")"
 PICKED_NIGHTLY=$(sh tools/pick.sh --nightly "$HEAD0") || die "the nightly pick failed"
 cat "$T/pick.txt"
-
-# 8. the records (new way): staged, so one abort undoes them
 NFILL=0; NPEND=0; NQUEUED=0; GONE=0; BLOCK=0
 fill() {   # {next} -> NEXT in the file $1, when it is in the tree and has one
     [ -f "$1" ] && grep -q -F '{next}' "$1" || return 0
@@ -327,7 +303,6 @@ if [ "$NEW" = 1 ]; then
     [ "$GONE" = 0 ] || RECS="$RECS, its Queued row out"
     say "records: $RECS"
 fi
-
 # GR2: file new unrelated reds, then remove this batch's own exemptions before judgment.
 REDPARTS=docs/notes/known-reds.txt
 if [ "$NEW" = 1 ]; then
@@ -337,15 +312,11 @@ sh tools/known-reds.sh "$ID" "$T/ship-on-branch" > "$T/parts" || die "$SHIPF has
 sed -n '/^! /p' "$T/parts" > "$T/removed"
 sed '/^! /d' "$T/parts" > "$REDPARTS"
 git add -- "$REDPARTS"
-
-# the version this merge carries: NEXT, or what the tree reads
 if [ "$WANT" = 1 ]; then V=$NEXT; else V=$(sed -n 's/^ *public static final String VERSION = "\([^"]*\)";.*/\1/p' "$GV" | head -1); fi
 [ "$NOTAG" = 0 ] || [ "$V" = "$LAST" ] \
     || die "--no-tag, and the merge reads VERSION ${V:-unreadable}, not the last version tag $LAST: a --no-tag merge carries main's version, or main's VERSION is left untagged"
 TAG=""; [ "$NOTAG" = 1 ] || [ "$WANT" = 0 ] || TAG=$NEXT
 MSG="Merge $BRANCH: $TITLE, $V"
-
-# 9. the checks on the merged tree
 DOCSONLY=0
 if ! printf '%s\n' "$CHANGED" | grep -v -E '\.md$' | grep -q . && ! printf '%s\n' "$CHANGED" | grep -q '^docs/ensemble/'; then DOCSONLY=1; fi
 recorded() {   # main's recorded reds: the non-# lines of origin/main's docs/notes/gate.txt, else main's, else the tree's
@@ -431,7 +402,6 @@ if [ -n "$REUSE" ]; then
     else say "kept run refused: $REUSE; running checks"; fi
 fi
 GATE=""; SUMMARY=""; EARTH="named"; COST=""
-
 if [ "$DOCSONLY" = 1 ]; then
     say "docs only (every path the branch changed is a .md outside docs/ensemble/): batch-check.sh --fast alone, no suite, gate.txt untouched"
     echo fast > "$T/needed"
@@ -506,7 +476,6 @@ else
             esac
             [ ! -f docs/notes/cost.tsv ] || git add -- docs/notes/cost.tsv
         fi
-
     fi
     # 10. Only a full gate replaces main's whole-suite record.
     complete
@@ -532,7 +501,6 @@ else
             && cat "$T/cl" > docs/notes/changelog.md && git add -- docs/notes/changelog.md || die "cannot add the cost to the changelog"
     fi
 fi
-
 # GF1, LM1: publish only the tip checked, while its readiness marker still exists.
 complete
 REMOTE=$(git ls-remote --exit-code origin "refs/heads/$BRANCH") || die "cannot read origin's $BRANCH before commit"
@@ -547,8 +515,13 @@ fi
 if [ "$NEW" = 1 ]; then
     git cat-file -e "$REMOTE:$SHIPF" 2>/dev/null || die "$BRANCH withdrew $SHIPF during the gate"
 fi
-
-# 11. a dry run: what would be done, then the merge taken back
+# SAVE1: every release guards history; default releases also capture native cities.
+if [ -f tools/save-fixtures.sh ]; then
+    FIXTURE_MODE=; [ -n "$TAG" ] || FIXTURE_MODE=--policy
+    sh tools/save-fixtures.sh $FIXTURE_MODE "$HEAD0" > "$T/save-fixtures.txt" 2>&1 || {
+        cat "$T/save-fixtures.txt"; die "native save fixtures failed";
+    }
+fi
 if [ "$DRY" = 1 ]; then
     WOULD="would commit \"$MSG\"${TAG:+, tag $TAG} and push"
     [ -n "$TAG" ] || WOULD="would commit \"$MSG\", not tag it and push"
@@ -559,8 +532,6 @@ if [ "$DRY" = 1 ]; then
         || say "dry run: the tree is NOT as it was (above)"
     exit 0
 fi
-
-# 12. commit, with the maps the checks regenerated on the merge
 complete
 git add $GENERATED
 {
@@ -577,8 +548,6 @@ git add $GENERATED
 git commit -q -F "$T/msg" || die "the commit failed"
 COMMITTED=1; MERGING=0
 say "committed $(git rev-parse --short HEAD) \"$MSG\""
-
-# 13. tag
 alive
 if [ -n "$TAG" ]; then
     step tag; git tag "$TAG" || die "cannot tag $TAG"
@@ -588,8 +557,6 @@ elif [ "$NOTAG" = 1 ]; then
 else
     say "not tagged: the ship file has no {next}"
 fi
-
-# 14. push, main and the tag together
 step push
 if ! retry git push --atomic origin main ${TAG:+"refs/tags/$TAG"}; then
     # the usual cause: somebody shipped while the checks ran, and the push is not a fast-forward

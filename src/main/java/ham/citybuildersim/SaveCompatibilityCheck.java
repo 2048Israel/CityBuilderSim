@@ -23,7 +23,7 @@ import java.util.zip.GZIPOutputStream;
 /**
  * Native cities carried across save formats, and failures that must leave a running city alone.
  * WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
- * SaveFileCheck calls checks(); --capture writes a release's unedited scratch bytes for the publisher.
+ * --capture writes a release's unedited scratch bytes for the publisher.
  */
 public final class SaveCompatibilityCheck {
     private static int fails;

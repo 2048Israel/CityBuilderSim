@@ -178,7 +178,6 @@ public class SaveFileCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        assertTrue("SAVE1 converter chain, permanent originals and native release fixtures", SaveCompatibilityCheck.checks());
         outgoingsChecks();
         rentWeightsCrossASave();
         hungerMeasuredChecks();
