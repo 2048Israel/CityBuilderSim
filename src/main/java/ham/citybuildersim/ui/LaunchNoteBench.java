@@ -88,6 +88,16 @@ public final class LaunchNoteBench {
     /** Every address the closing screen's store button was asked to open this run. */
     public static List<String> storeOpened() { return List.copyOf(DemoEndScreen.opened); }
 
+    /**
+     * The closing screen's browser swapped for a list, for the rest of this JVM: what the list holds is
+     * every address that reached the browser's door. No real browser opens after this call.
+     */
+    public static List<String> countBrowser() {
+        List<String> handed = new java.util.concurrent.CopyOnWriteArrayList<>();
+        DemoEndScreen.browser = (ui, address) -> handed.add(address);
+        return handed;
+    }
+
     /** The game's own city opened in the window as it stands, as a load opens it (FrameBench's way in). */
     public void openPlayed() throws Exception {
         act(() -> {

@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 /**
  * The demo's closing screen (CAP1): what the demo build shows when its clock reaches January 1950, and
@@ -35,6 +36,13 @@ final class DemoEndScreen {
 
     /** Every address the store button was asked to open this run, the player's or not: DemoCapCheck reads it. */
     static final List<String> opened = new CopyOnWriteArrayList<>();
+
+    /**
+     * The one door to the player's browser, HostServices.showDocument: open() goes through it and nothing
+     * else does. DemoCapCheck swaps in its own and counts what reaches it (REV-CAP1), so a check proves
+     * no address gets this far outside a player's game, and no check reaches a real browser.
+     */
+    static volatile BiConsumer<UserInterface, String> browser = (ui, address) -> ui.getHostServices().showDocument(address);
 
     private final UserInterface ui;
 
@@ -122,14 +130,14 @@ final class DemoEndScreen {
     }
 
     /**
-     * The store page asked for: noted, and opened in the player's browser only in a player's game
+     * The store page asked for: noted, and handed to the browser only in a player's game
      * (DemoCap.isPlayersGame, CityBuilderSim.main's alone), so no harness or bench opens a browser.
      */
     static void open(UserInterface ui, String address) {
         opened.add(address);
         if (!DemoCap.isPlayersGame()) return;
         try {
-            ui.getHostServices().showDocument(address);
+            browser.accept(ui, address);
         } catch (RuntimeException e) {
             ham.citybuildersim.GameLog.failure("Could not open the store page " + address, e);
         }

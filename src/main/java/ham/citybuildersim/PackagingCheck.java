@@ -340,10 +340,17 @@ public class PackagingCheck {
             check("the JDK is held to the pins and the archives fetched before jpackage", jdkCheck > 0 && fetch > jdkCheck && jpackage > fetch, null);
             check("the image is staged and checked after jpackage and before the zip", stage > jpackage && verify > stage && zip > verify, null);
             check("the zip is made by Windows' own tar, never a tar found on PATH (BX1)", zip > 0 && !bat.matches("(?ms).*^tar\\s.*"), null);
-            // CAP1: the image's folder is %DIST%, dist\ for the paid build and dist-demo\ for the demo's alone; the laws below are the same of either.
-            check("the image goes to dist\\ unless the demo build is asked for, and to dist-demo\\ only then (CAP1)",
-                    bat.contains("set \"DIST=dist\"\n") && bat.split("set \"DIST=", -1).length == 3
-                    && bat.indexOf("    set \"DIST=dist-demo\"\n") > bat.indexOf("if defined DEMO (\n") && bat.indexOf("if defined DEMO (\n") > bat.indexOf("set \"DIST=dist\"\n")
+            // CAP1: the image's folder is %DIST% and the zip's tag %ZIPTAG%: dist\ and none for the paid build, dist-demo\ and -demo
+            // for the demo's alone, so the paid zip is dist\%APPNAME%-%APPVER%.zip as before (REV-CAP1). The laws below are the same of either.
+            int demoReset = bat.indexOf("set \"DEMO=\"\n"), demoAsked = bat.indexOf("for %%a in (%*) do if /i \"%%~a\"==\"demo\" set \"DEMO=1\"\n"),
+                    paidDist = bat.indexOf("set \"DIST=dist\"\n"), paidTag = bat.indexOf("set \"ZIPTAG=\"\n"),
+                    demoIf = bat.indexOf("if defined DEMO (\n"), demoEnd = demoIf < 0 ? -1 : bat.indexOf("\n)\n", demoIf),
+                    demoDist = bat.indexOf("    set \"DIST=dist-demo\"\n"), demoTag = bat.indexOf("    set \"ZIPTAG=-demo\"\n");
+            check("the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)",
+                    demoReset >= 0 && demoAsked > demoReset && bat.split("set \"DEMO=", -1).length == 3
+                    && paidDist > demoAsked && paidTag > demoAsked && demoIf > paidDist && demoIf > paidTag
+                    && bat.split("set \"DIST=", -1).length == 3 && bat.split("set \"ZIPTAG=", -1).length == 3
+                    && demoDist > demoIf && demoDist < demoEnd && demoTag > demoIf && demoTag < demoEnd
                     && bat.contains("--dest \"%DIST%\" ^"), null);
             check("a failed stage or check goes to the removal of the image", bat.contains("Packaging stage \"%SOURCES%\" \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
                     && bat.contains("Packaging verify \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")

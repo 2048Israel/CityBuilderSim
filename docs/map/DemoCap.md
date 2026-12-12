@@ -1,4 +1,4 @@
-# DemoCap.java - 147 lines · 15 methods · 5 constants · model
+# DemoCap.java - 152 lines · 16 methods · 5 constants · model
 
 `ham/citybuildersim/DemoCap.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -29,8 +29,8 @@
 
 | line | section |
 |---:|---|
-| 81 | · the words, the closing screen's and the clock's |
-| 114 | · the city's fifty years, the closing screen's table |
+| 86 | · the words, the closing screen's and the clock's |
+| 119 | · the city's fifty years, the closing screen's table |
 
 ## Constants
 
@@ -53,31 +53,32 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 123 | **type** `public final class DemoCap` | The demo's cap: in the demo build the clock stops at January 1950, fifty years after every city's founding, and the closing screen says so; the paid build has no cap. |
+| 25 | 128 | **type** `public final class DemoCap` | The demo's cap: in the demo build the clock stops at January 1950, fifty years after every city's founding, and the closing screen says so; the paid build has no cap. |
 | 27 | 1 | `private DemoCap()` |  |
 | 51 | 4 | `static void playersGame()` | A player's game: marked so, and the demo build if its jar carries the marker. |
-| 57 | 3 | `public static boolean isPlayersGame()` | Whether this JVM is a player's game. |
-| 62 | 3 | `static boolean marked(ClassLoader loader)` | Whether the jar (or folder) this loader reads carries the demo's marker. |
-| 67 | 3 | `static void demoBuild(boolean on)` | The switch set by a harness; package-private, DemoCapCheck's alone. |
-| 72 | 3 | `public static boolean isDemoBuild()` | Whether this JVM runs as the demo build. |
-| 77 | 3 | `public static boolean stops(int month)` | Whether the clock stops at this month: the demo build, and the month at the cap or past it (a city an older demo played on). |
+| 57 | 3 | `static void asPlayersGame(boolean on)` | The player's-game flag alone, set and cleared by a harness; package-private, DemoCapCheck's alone (its browser counted, never a real one). |
+| 62 | 3 | `public static boolean isPlayersGame()` | Whether this JVM is a player's game. |
+| 67 | 3 | `static boolean marked(ClassLoader loader)` | Whether the jar (or folder) this loader reads carries the demo's marker. |
+| 72 | 3 | `static void demoBuild(boolean on)` | The switch set by a harness; package-private, DemoCapCheck's alone. |
+| 77 | 3 | `public static boolean isDemoBuild()` | Whether this JVM runs as the demo build. |
+| 82 | 3 | `public static boolean stops(int month)` | Whether the clock stops at this month: the demo build, and the month at the cap or past it (a city an older demo played on). |
 
-### the words, the closing screen's and the clock's (lines 81-113)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 84 | 3 | `public static String clockWords()` | The line under the clock while it is held at the cap, and the play button's tip there. |
-| 89 | 3 | `public static String title()` | The closing screen's heading. |
-| 98 | 10 | `public static List<String> paragraphs(String city, int month)` | The closing screen's paragraphs, in order: the city's fifty years and the demo stopping, the save carrying over to the full game (LaunchNote's words), and what stays open. |
-| 110 | 3 | `public static String storeLine()` | The store's line under the paragraphs: where the button goes, in words. |
-
-### the city's fifty years, the closing screen's table (lines 114-147)
+### the words, the closing screen's and the clock's (lines 86-118)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 117 | 1 | **type** `public record Row(String what, double then, double now, boolean money)` | One row of the table: what it is, at the founding and now, and whether it is money (thousands, the model's unit) or people. |
-| 120 | 9 | `public static List<Row> fiftyYears(HistorySave h)` | The table's rows, from the city's history: its first entry and its last. |
-| 131 | 3 | `public static List<String> columns(int month)` | The table's columns' heads: the founding's date and the city's own (the cap's, unless an older demo played past it). |
-| 135 | 7 | `private static void add(List<Row> out, HistorySave h, String series, String what, boolean money)` |  |
-| 144 | 3 | `public static void main(String[] args)` | For "Build EXE.bat": prints "demo" when the jar it runs from carries the marker, else "full". |
+| 89 | 3 | `public static String clockWords()` | The line under the clock while it is held at the cap, and the play button's tip there. |
+| 94 | 3 | `public static String title()` | The closing screen's heading. |
+| 103 | 10 | `public static List<String> paragraphs(String city, int month)` | The closing screen's paragraphs, in order: the city's fifty years and the demo stopping, the save carrying over to the full game (LaunchNote's words), and what stays open. |
+| 115 | 3 | `public static String storeLine()` | The store's line under the paragraphs: where the button goes, in words. |
+
+### the city's fifty years, the closing screen's table (lines 119-152)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 122 | 1 | **type** `public record Row(String what, double then, double now, boolean money)` | One row of the table: what it is, at the founding and now, and whether it is money (thousands, the model's unit) or people. |
+| 125 | 9 | `public static List<Row> fiftyYears(HistorySave h)` | The table's rows, from the city's history: its first entry and its last. |
+| 136 | 3 | `public static List<String> columns(int month)` | The table's columns' heads: the founding's date and the city's own (the cap's, unless an older demo played past it). |
+| 140 | 7 | `private static void add(List<Row> out, HistorySave h, String series, String what, boolean money)` |  |
+| 149 | 3 | `public static void main(String[] args)` | For "Build EXE.bat": prints "demo" when the jar it runs from carries the marker, else "full". |
 

@@ -30,12 +30,14 @@ import java.util.stream.Stream;
  *   3. The closing screen fits at 1536 x 864 and 1920 x 1080.
  *   4. No month past the cap: play there brings the closing screen back and no month; Game's own month
  *      and a skip are refused too.
- *   5. The store button notes the store's address and opens no browser outside a player's game.
+ *   5. The store button notes the store's address; outside a player's game nothing reaches the browser's
+ *      door, in a player's game the press hands it the store's address once (the door counted, never a
+ *      real browser), and in the whole run nothing else reached it.
  *   6. Every screen stays open to read: back to the city, the History tab, still January 1950; Save this
  *      city opens the save menu and writes nothing.
  *   7. A save made at the cap: in the demo build it loads at the cap and stays there; in the paid build it
  *      loads and plays on past 1950, into 1951.
- *   8. A new city in the demo build is founded and its clock runs, under the same cap.
+ *   8. A new city in the demo build is founded and its clock runs, with no cap's line under it.
  *
  * Saves on scratch only (GameFiles.scratch, slot 10): never slots 1-9, never a player's saves. No
  * browser is opened and nothing posts anywhere.
@@ -72,6 +74,7 @@ public class DemoCapCheck {
             inTheWindow();
         } finally {
             DemoCap.demoBuild(false);
+            DemoCap.asPlayersGame(false);
         }
         out.printf("(DemoCapCheck ran %.0f s)%n", (System.nanoTime() - began) / 1e9);
         out.println(fails == 0 ? "DemoCapCheck: all ok" : "DemoCapCheck: " + fails + " FAILED");
@@ -89,12 +92,12 @@ public class DemoCapCheck {
                 !Files.exists(Path.of("src/main/resources").resolve(DemoCap.MARKER_PATH)));
         check("DemoCap's own main, which Build EXE.bat runs on the jar, says full here", mainSays().equals("full"), mainSays());
 
-        Path folder = Files.createTempDirectory("cap1-marker");
+        Path folder = TempDirs.create("cap1-marker");
         Path marker = folder.resolve(DemoCap.MARKER_PATH);
         Files.createDirectories(marker.getParent());
         Files.writeString(marker, "demo");
         try (URLClassLoader withIt = new URLClassLoader(new URL[] {folder.toUri().toURL()}, null);
-             URLClassLoader without = new URLClassLoader(new URL[] {Files.createTempDirectory("cap1-none").toUri().toURL()}, null)) {
+             URLClassLoader without = new URLClassLoader(new URL[] {TempDirs.create("cap1-none").toUri().toURL()}, null)) {
             check("a jar or folder with the marker reads as the demo build", DemoCap.marked(withIt));
             check("one without it as the paid build", !DemoCap.marked(without));
         }
@@ -123,11 +126,11 @@ public class DemoCapCheck {
                 String text = Files.readString(p);
                 String name = p.getFileName().toString();
                 if (text.contains("DemoCap.playersGame()") && !name.equals("DemoCapCheck.java")) readers.add(name);
-                if (text.contains("DemoCap.demoBuild(") && !name.equals("DemoCapCheck.java")) setters.add(name);
+                if ((text.contains("DemoCap.demoBuild(") || text.contains("DemoCap.asPlayersGame(")) && !name.equals("DemoCapCheck.java")) setters.add(name);
             }
         }
         check("only CityBuilderSim.main reads the build's switch", readers.equals(List.of("CityBuilderSim.java")), readers.toString());
-        check("and nothing but this harness sets it: no harness, bench, LongPlaytest or the 80 runs as the demo", setters.isEmpty(), setters.toString());
+        check("and nothing but this harness sets it or the player's-game flag: no harness, bench, LongPlaytest or the 80 runs as the demo", setters.isEmpty(), setters.toString());
 
         Path batFile = Path.of("Build EXE.bat");
         if (Files.exists(batFile)) {
@@ -176,6 +179,7 @@ public class DemoCapCheck {
         out.printf("  (the played city reached %s in %.0f s)%n", CityCalendar.format(g.getMonth()), (System.nanoTime() - t0) / 1e9);
         check("the played city stands before the cap, the paid build having played it there", g.getMonth() < DemoCap.CAP_MONTH, CityCalendar.format(g.getMonth()));
 
+        List<String> handed = LaunchNoteBench.countBrowser();      // every address that reaches the browser's door from here on; no real browser opens
         LaunchNoteBench b = quietly(() -> new LaunchNoteBench(g, false, WINDOWS[0][0], WINDOWS[0][1]));
         quietly(() -> { b.openPlayed(); return null; });
         check("its city is open in the window", b.cityOpen());
@@ -228,12 +232,19 @@ public class DemoCapCheck {
         int skipped = quietly(() -> g.simulateMonths(12));
         check("and a skip plays none of its months, and counts none", skipped == 0 && g.getMonth() == DemoCap.CAP_MONTH, skipped + " counted");
 
-        out.println("--- 5. the store button opens no browser here ---");
+        out.println("--- 5. the store button: the browser in a player's game alone ---");
         int before = LaunchNoteBench.storeOpened().size();
         b.press("Open the store page");
         List<String> opened = LaunchNoteBench.storeOpened();
         check("it asks for the store's address, once", opened.size() == before + 1 && opened.get(opened.size() - 1).equals(DemoCap.STORE_ADDRESS), opened.toString());
-        check("and this is no player's game, so no browser opened", !DemoCap.isPlayersGame());
+        check("and, this being no player's game, nothing reaches the browser's door", !DemoCap.isPlayersGame() && handed.isEmpty(), handed.toString());
+        DemoCap.asPlayersGame(true);
+        try {
+            b.press("Open the store page");
+        } finally {
+            DemoCap.asPlayersGame(false);
+        }
+        check("in a player's game the same press hands the browser the store's address, once", handed.equals(List.of(DemoCap.STORE_ADDRESS)), handed.toString());
 
         out.println("--- 6. every screen stays open to read ---");
         b.press("Read the city");
@@ -288,8 +299,10 @@ public class DemoCapCheck {
         if (b.clockRunning()) b.play();
         System.setOut(out);
         check("its clock runs", g.getMonth() >= Game.FOUNDING_MONTH + 2, CityCalendar.format(g.getMonth()));
-        check("under the same cap, January 1950", DemoCap.isDemoBuild() && DemoCap.stops(DemoCap.CAP_MONTH) && !DemoCap.stops(g.getMonth()));
+        check("and no cap's line under its clock: the old city's cap did not come with it", b.cityOpen() && !b.clockRunning()
+                && !b.headerWords().contains(DemoCap.clockWords()), b.headerWords().toString());
         b.close();
+        check("in the whole run nothing reached the browser's door but the player's-game press", handed.size() == 1, handed.toString());
     }
 
     /* ----- the machinery ----- */

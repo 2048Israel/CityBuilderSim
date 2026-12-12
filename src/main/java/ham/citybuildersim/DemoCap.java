@@ -53,6 +53,11 @@ public final class DemoCap {
         demoBuild = marked(DemoCap.class.getClassLoader());
     }
 
+    /** The player's-game flag alone, set and cleared by a harness; package-private, DemoCapCheck's alone (its browser counted, never a real one). */
+    static void asPlayersGame(boolean on) {
+        playersGame = on;
+    }
+
     /** Whether this JVM is a player's game. */
     public static boolean isPlayersGame() {
         return playersGame;

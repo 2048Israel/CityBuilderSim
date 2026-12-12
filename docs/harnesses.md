@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**322 harness files, 40,233 labelled assertions.** AllChecks runs 322 of them.
+**322 harness files, 40,235 labelled assertions.** AllChecks runs 322 of them.
 
 ## Which harnesses read which class
 
@@ -470,7 +470,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
 | [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, PromisesFlowCheck, ReadPathCheck, ReplayCheck, SankeyCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
-| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [TilePainter](map/TilePainter.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, TruckRouteCheck |
 | [TileRaster](map/TileRaster.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, PortCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck |
 | [TimeChart](map/TimeChart.md) | **none** |
@@ -10779,7 +10779,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L109 tier groups plus the explicitly untiered residents foot to the city
   - L112 aggregate disposable income keeps a negative cell's actual contribution
 
-## DemoCapCheck.java - 54 labelled assertions
+## DemoCapCheck.java - 56 labelled assertions
 
 > CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city
 > on scratch, and the paid build plays on, a save made at the cap included.
@@ -10795,68 +10795,70 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      January 1950 with the closing screen up: the city's fifty years, the save carrying over, the
 > ...
 
-- **L84 1. the switch is the build's, and the cap is January 1950**
-  - L85 no JVM is the demo build unless it sets the switch: this one is not
-  - L86 ...and is no player's game
-  - L87 this classpath carries no demo marker
-  - L88 the paid build's resources carry none: src/main/resources has no file at the marker's path
-  - L90 DemoCap's own main, which Build EXE.bat runs on the jar, says full here
-  - L98 a jar or folder with the marker reads as the demo build
-  - L99 one without it as the paid build
-  - L102 the cap is January 1950
-  - L104 fifty years after every city's founding, January 1900
-  - L108 the paid build stops at no month
-  - L114 the demo build plays every month before the cap
-  - L115 and none at the cap or past it (a city an older demo played on)
-  - L117 the store is the full game's Steam app, 5571850, over https
-  - L129 only CityBuilderSim.main reads the build's switch
-  - L130 and nothing but this harness sets it: no harness, bench, LongPlaytest or the 80 runs as the demo
-  - L147 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
-  - L149 the demo branch is the argument demo's alone, and the paid build is the default
-  - L152 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
-  - L159 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
-- **L166 2. the demo build's clock stops at January 1950, the closing screen up**
-  - L177 the played city stands before the cap, the paid build having played it there
-  - L181 its city is open in the window
-  - L195 the window's own clock, its play button pressed at the top speed, stops by itself
-  - L196 at January 1950, the cap, and not a month past it
-  - L197 with the closing screen up
-  - L200 it says the demo ends at January 1950
-  - L201 it gives the city's fifty years, January 1900 to January 1950
-  - L202 it says to continue this city in the full game: the save carries over
-  - L203 it says every screen and the history stay open, and only the months have stopped
-  - L204 its table heads the founding's date and the cap's
-  - L207 and has a row each for the people, the jobs, the output and the treasury, from the city's history
-  - L208 it names the store
-  - L209 Read the city is the button Enter presses; Save this city and Open the store page beside it
-- **L212 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
-- **L222 4. no month past the cap**
-  - L224 play at the cap runs no month and leaves the clock stopped
-  - L225 it brings the closing screen back
-  - L227 Game's own month is refused at the cap
-  - L229 and a skip plays none of its months, and counts none
-- **L231 5. the store button opens no browser here**
-  - L235 it asks for the store's address, once
-  - L236 and this is no player's game, so no browser opened
-- **L238 6. every screen stays open to read**
-  - L240 Read the city goes back to the city, off the game's menus
-  - L241 where the line under the clock says the demo stops at January 1950
-  - L242 and is not cut short
-  - L244 the History tab opens and has words on show
-  - L245 and the city is still at January 1950
-  - L248 Save this city opens the save menu
-  - L251 and writes nothing: no slot 1-9 in the scratch folder
-- **L254 7. a save made at the cap: the demo holds it there, the paid build plays on**
-  - L257 the city at the cap saves to the scratch slot
-  - L260 in the demo build it loads, at January 1950
-  - L262 and stays there
-  - L267 in the paid build it loads, the same city at January 1950
-  - L271 and plays on: February, then March 1950
-  - L274 and into 1951, its people still there
-- **L277 8. a new city in the demo build plays its own fifty years**
-  - L280 a new city is founded in the demo build, at January 1900
-  - L290 its clock runs
-  - L291 under the same cap, January 1950
+- **L87 1. the switch is the build's, and the cap is January 1950**
+  - L88 no JVM is the demo build unless it sets the switch: this one is not
+  - L89 ...and is no player's game
+  - L90 this classpath carries no demo marker
+  - L91 the paid build's resources carry none: src/main/resources has no file at the marker's path
+  - L93 DemoCap's own main, which Build EXE.bat runs on the jar, says full here
+  - L101 a jar or folder with the marker reads as the demo build
+  - L102 one without it as the paid build
+  - L105 the cap is January 1950
+  - L107 fifty years after every city's founding, January 1900
+  - L111 the paid build stops at no month
+  - L117 the demo build plays every month before the cap
+  - L118 and none at the cap or past it (a city an older demo played on)
+  - L120 the store is the full game's Steam app, 5571850, over https
+  - L132 only CityBuilderSim.main reads the build's switch
+  - L133 and nothing but this harness sets it or the player's-game flag: no harness, bench, LongPlaytest or the 80 runs as the demo
+  - L150 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
+  - L152 the demo branch is the argument demo's alone, and the paid build is the default
+  - L155 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
+  - L162 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
+- **L169 2. the demo build's clock stops at January 1950, the closing screen up**
+  - L180 the played city stands before the cap, the paid build having played it there
+  - L185 its city is open in the window
+  - L199 the window's own clock, its play button pressed at the top speed, stops by itself
+  - L200 at January 1950, the cap, and not a month past it
+  - L201 with the closing screen up
+  - L204 it says the demo ends at January 1950
+  - L205 it gives the city's fifty years, January 1900 to January 1950
+  - L206 it says to continue this city in the full game: the save carries over
+  - L207 it says every screen and the history stay open, and only the months have stopped
+  - L208 its table heads the founding's date and the cap's
+  - L211 and has a row each for the people, the jobs, the output and the treasury, from the city's history
+  - L212 it names the store
+  - L213 Read the city is the button Enter presses; Save this city and Open the store page beside it
+- **L216 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
+- **L226 4. no month past the cap**
+  - L228 play at the cap runs no month and leaves the clock stopped
+  - L229 it brings the closing screen back
+  - L231 Game's own month is refused at the cap
+  - L233 and a skip plays none of its months, and counts none
+- **L235 5. the store button: the browser in a player's game alone**
+  - L239 it asks for the store's address, once
+  - L240 and, this being no player's game, nothing reaches the browser's door
+  - L247 in a player's game the same press hands the browser the store's address, once
+- **L249 6. every screen stays open to read**
+  - L251 Read the city goes back to the city, off the game's menus
+  - L252 where the line under the clock says the demo stops at January 1950
+  - L253 and is not cut short
+  - L255 the History tab opens and has words on show
+  - L256 and the city is still at January 1950
+  - L259 Save this city opens the save menu
+  - L262 and writes nothing: no slot 1-9 in the scratch folder
+- **L265 7. a save made at the cap: the demo holds it there, the paid build plays on**
+  - L268 the city at the cap saves to the scratch slot
+  - L271 in the demo build it loads, at January 1950
+  - L273 and stays there
+  - L278 in the paid build it loads, the same city at January 1950
+  - L282 and plays on: February, then March 1950
+  - L285 and into 1951, its people still there
+- **L288 8. a new city in the demo build plays its own fifty years**
+  - L291 a new city is founded in the demo build, at January 1900
+  - L301 its clock runs
+  - L302 and no cap's line under its clock: the old city's cap did not come with it
+  - L305 in the whole run nothing reached the browser's door but the player's-game press
 
 ## DenominationCheck.java - 122 labelled assertions
 
@@ -35763,17 +35765,17 @@ _(no printed sections or labelled assertions found)_
   - L340 the JDK is held to the pins and the archives fetched before jpackage
   - L341 the image is staged and checked after jpackage and before the zip
   - L342 the zip is made by Windows' own tar, never a tar found on PATH (BX1)
-  - L344 the image goes to dist\\ unless the demo build is asked for, and to dist-demo\\ only then (CAP1)
-  - L348 a failed stage or check goes to the removal of the image
-  - L351 and of this version's zip, an earlier build's left by none
-  - L354 a failed fetch stops the build
-  - L358 no exit code is read with \"if errorlevel\", which a negative code passes
-  - L360 from the runtime step on, every stop goes through :unfit
-  - L362 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
-  - L363 the exe carries the game's copyright, Credits.COPYRIGHT
-  - L368 its jlink line is the pins' runtime.jlink, which the README gives
-  - L369 nopause neither pauses nor starts the game
-  - L371 every other pause is %PAUSE%
+  - L349 the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)
+  - L355 a failed stage or check goes to the removal of the image
+  - L358 and of this version's zip, an earlier build's left by none
+  - L361 a failed fetch stops the build
+  - L365 no exit code is read with \"if errorlevel\", which a negative code passes
+  - L367 from the runtime step on, every stop goes through :unfit
+  - L369 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
+  - L370 the exe carries the game's copyright, Credits.COPYRIGHT
+  - L375 its jlink line is the pins' runtime.jlink, which the README gives
+  - L376 nopause neither pauses nor starts the game
+  - L378 every other pause is %PAUSE%
 
 ## PanelPagesCheck.java - 398 labelled assertions
 

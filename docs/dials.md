@@ -5699,9 +5699,9 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 31 | `DemoEndScreen.SCREEN` | `"showDemoEnd"` | This screen's name for clearMenu(), isGameMenu() and coldMenu(). |
-| 34 | `DemoEndScreen.WORDS` | `LaunchNoteScreen.WORDS` | How wide the words run, LaunchNoteScreen's measure: a line in one look at 1536 wide and at 1920. |
-| 37 | `DemoEndScreen.opened` | `new CopyOnWriteArrayList<>()` | Every address the store button was asked to open this run, the player's or not: DemoCapCheck reads it. |
+| 32 | `DemoEndScreen.SCREEN` | `"showDemoEnd"` | This screen's name for clearMenu(), isGameMenu() and coldMenu(). |
+| 35 | `DemoEndScreen.WORDS` | `LaunchNoteScreen.WORDS` | How wide the words run, LaunchNoteScreen's measure: a line in one look at 1536 wide and at 1920. |
+| 38 | `DemoEndScreen.opened` | `new CopyOnWriteArrayList<>()` | Every address the store button was asked to open this run, the player's or not: DemoCapCheck reads it. |
 
 ### EconomyPage.java ([map](map/EconomyPage.md))
 
@@ -8818,11 +8818,11 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 47 | `DemoCapCheck.out` | `System.out` |  |
-| 50 | `DemoCapCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the closing screen must fit (LaunchNoteCheck's). |
-| 53 | `DemoCapCheck.LEAD` | `12` | How many months before the cap the played city is handed to the window's clock. |
-| 56 | `DemoCapCheck.SLOT` | `10` | The scratch slot the cap's save goes to: the harnesses' slot, never one of 1-9. |
-| 59 | `DemoCapCheck.CLOCK_MS` | `180_000` | How long the window's clock may take to reach the cap from the played city (ms): twelve months at the top rung. |
+| 49 | `DemoCapCheck.out` | `System.out` |  |
+| 52 | `DemoCapCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the closing screen must fit (LaunchNoteCheck's). |
+| 55 | `DemoCapCheck.LEAD` | `12` | How many months before the cap the played city is handed to the window's clock. |
+| 58 | `DemoCapCheck.SLOT` | `10` | The scratch slot the cap's save goes to: the harnesses' slot, never one of 1-9. |
+| 61 | `DemoCapCheck.CLOCK_MS` | `180_000` | How long the window's clock may take to reach the cap from the played city (ms): twelve months at the top rung. |
 
 ### DenominationCheck.java ([map](map/DenominationCheck.md))
 
