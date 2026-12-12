@@ -1,6 +1,6 @@
-# BuildingsStacks.java - 1,024 lines · 92 methods · 0 constants · model
+# BuildingsStacks.java - 996 lines · 92 methods · 0 constants · model
 
-`ham/citybuildersim/BuildingsStacks.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingsStacks.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > One building type in the city: how many stand, how many are on site, and
 > the progress, material and contract its sites carry.
@@ -55,7 +55,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 1016 | **type** `public class BuildingsStacks` | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. |
+| 9 | 988 | **type** `public class BuildingsStacks` | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. |
 | 84 | 22 | **type** `public static final class Contract` | WHO PAID FOR THE CONTRACT, AND FOR THE MATERIAL IN IT (0.7.19). |
 | 94 | 1 | `Contract(String payer, boolean creditable)` _(in BuildingsStacks.Contract)_ |  |
 | 95 | 5 | `Contract(String payer, double recovered)` _(in BuildingsStacks.Contract)_ |  |
@@ -126,29 +126,29 @@
 | 704 | 4 | `void bindHousing(java.util.function.LongPredicate guard, java.util.function.Consumer<BuildingsStacks> changed)` | Inventory hooks protect conveyed titles; stacks remain physical authority. |
 | 709 | 8 | `public void addQuantity(long n)` |  |
 | 718 | 3 | `public void advanceConstruction(double constructionOutput)` |  |
-| 732 | 149 | `public void advanceConstruction(double homeOutput, double abroadOutput, double abroadOwed, double abroadMaterials)` | The month's work on a site with part of it handed to the foreign crews (FC2b): {@code homeOutput} is what the city's crews' rule gives it, {@code abroadOutput} what the foreign crews build on it, {@code abroadOwed} th... |
-| 891 | 3 | `public long getLastFinished()` | How many finished in the most recent advanceConstruction() call. |
-| 896 | 3 | `public double getLastApplied()` | Points the most recent advanceConstruction() call put into buildings. |
-| 901 | 3 | `public double getLastAbroadApplied()` | ...of which the foreign crews' part on a site handed them (FC2b), per the last advanceConstruction() call. |
-| 906 | 3 | `public double getLastAbroadMaterials()` | The units the abroad part drew (FC2b), per the last advanceConstruction() call: part of getMaterialsDue(). |
-| 916 | 7 | `public double clearBankedProgress()` | Drops progress past what the stack owes - all of it with nothing on site - and returns how many points that was. |
-| 925 | 3 | `public long getTotalJobs(JobType type)` | getters |
-| 929 | 3 | `public long getQuantity()` |  |
-| 934 | 9 | `public void removeQuantity(long amount)` | Scraps finished buildings. |
-| 944 | 3 | `public long getUnderConstruction()` |  |
-| 948 | 3 | `public String getName()` |  |
-| 952 | 3 | `public double getConstructionProgress()` |  |
-| 956 | 6 | `public void increaseQuantity(long amount)` |  |
-| 963 | 3 | `public BuildingsTemplate getBuilding()` |  |
-| 967 | 6 | `public boolean getIfUnderConstruction()` |  |
-| 975 | 3 | `public double getMaterialsOwed()` | Units the sites still have to draw. |
-| 980 | 3 | `public double getMaterialsDue()` | Units this month's work drew on, per the last advanceConstruction() call. |
-| 985 | 3 | `public double getContractValue()` | The builders' contract still on site. |
-| 990 | 3 | `public double getRevenueDue()` | What this month's work earned of it, per the last advanceConstruction() call. |
-| 994 | 3 | `public void setContractValue(double amount)` |  |
-| 999 | 5 | `public void redenominate(double scale)` | A reform: the contract is money. |
-| 1006 | 3 | `public void setConstructionProgress(double progress)` | setters |
-| 1010 | 4 | `public void setUnderConstruction(long quantity)` |  |
-| 1015 | 3 | `public void setMaterialsOwed(double units)` |  |
-| 1020 | 3 | `public void deliverMaterials(double units)` | Material that reached the sites without a purchase - the city's yard, on the order day. |
+| 732 | 121 | `public void advanceConstruction(double homeOutput, double abroadOutput, double abroadOwed, double abroadMaterials)` | The month's work on a site with part of it handed to the foreign crews (FC2b): {@code homeOutput} is what the city's crews' rule gives it, {@code abroadOutput} what the foreign crews build on it, {@code abroadOwed} th... |
+| 863 | 3 | `public long getLastFinished()` | How many finished in the most recent advanceConstruction() call. |
+| 868 | 3 | `public double getLastApplied()` | Points the most recent advanceConstruction() call put into buildings. |
+| 873 | 3 | `public double getLastAbroadApplied()` | ...of which the foreign crews' part on a site handed them (FC2b), per the last advanceConstruction() call. |
+| 878 | 3 | `public double getLastAbroadMaterials()` | The units the abroad part drew (FC2b), per the last advanceConstruction() call: part of getMaterialsDue(). |
+| 888 | 7 | `public double clearBankedProgress()` | Drops progress past what the stack owes - all of it with nothing on site - and returns how many points that was. |
+| 897 | 3 | `public long getTotalJobs(JobType type)` | getters |
+| 901 | 3 | `public long getQuantity()` |  |
+| 906 | 9 | `public void removeQuantity(long amount)` | Scraps finished buildings. |
+| 916 | 3 | `public long getUnderConstruction()` |  |
+| 920 | 3 | `public String getName()` |  |
+| 924 | 3 | `public double getConstructionProgress()` |  |
+| 928 | 6 | `public void increaseQuantity(long amount)` |  |
+| 935 | 3 | `public BuildingsTemplate getBuilding()` |  |
+| 939 | 6 | `public boolean getIfUnderConstruction()` |  |
+| 947 | 3 | `public double getMaterialsOwed()` | Units the sites still have to draw. |
+| 952 | 3 | `public double getMaterialsDue()` | Units this month's work drew on, per the last advanceConstruction() call. |
+| 957 | 3 | `public double getContractValue()` | The builders' contract still on site. |
+| 962 | 3 | `public double getRevenueDue()` | What this month's work earned of it, per the last advanceConstruction() call. |
+| 966 | 3 | `public void setContractValue(double amount)` |  |
+| 971 | 5 | `public void redenominate(double scale)` | A reform: the contract is money. |
+| 978 | 3 | `public void setConstructionProgress(double progress)` | setters |
+| 982 | 4 | `public void setUnderConstruction(long quantity)` |  |
+| 987 | 3 | `public void setMaterialsOwed(double units)` |  |
+| 992 | 3 | `public void deliverMaterials(double units)` | Material that reached the sites without a purchase - the city's yard, on the order day. |
 
