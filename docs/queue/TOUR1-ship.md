@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — TOUR1, the first hour — 2026-12-11, ready, see docs/queue/TOUR1-notes.md
 A city founded now offers a short tutorial, Tutorial or Skip, and Tutorial in
