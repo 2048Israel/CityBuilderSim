@@ -27,9 +27,9 @@
 > Pure: no JavaFX, so the harness holds it without the toolkit. Nothing here is saved: which steps the player has seen
 > is the window's, for the session.
 
-**Uses:** [Alerts](Alerts.md) (10), [Game](Game.md) (6), [DecisionLog](DecisionLog.md) (2), [GameVersion](GameVersion.md) (1)
+**Uses:** [Alerts](Alerts.md) (10), [Game](Game.md) (6), [FirstGoal](FirstGoal.md) (2), [DecisionLog](DecisionLog.md) (2), [GameVersion](GameVersion.md) (1)
 
-**Used by (10):** [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
+**Used by (11):** [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -95,7 +95,7 @@
 | 114 | 1 | `public Stop(String id, String control, String page, String words)` _(in FirstHour.Stop)_ |  |
 | 118 | 1 | `public static String railControl(String key)` | The control id of a rail entry's button. |
 | 129 | 12 | `public static List<Stop> stops(Game g)` | The tour, in Jerus's order: where to build; automatic building and the investors; issuing debt; policies, briefly; the rail, one entry at a time; and play. |
-| 143 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the tour's last stop. |
+| 143 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the tour's last stop (FirstGoal.tourLine()); null past the top. |
 
 ### THE ADVICE BOX'S NEXT STEP (lines 145-209)
 
