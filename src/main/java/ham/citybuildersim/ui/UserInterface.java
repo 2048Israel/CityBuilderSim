@@ -4042,6 +4042,7 @@ public class UserInterface extends Application {
         seenSteps.clear();
         clockRunning = false;
         pausedBecause = null;
+        capToShow = false;      // (CAP1) a closing screen owed to the last city is not shown over this one
         pausedOnKey = "";
         clockAt = -1;
         pace.stopped();
@@ -7158,7 +7159,7 @@ public class UserInterface extends Application {
        years. The paid build never has the marker, so none of this runs.
        ===================================================================== */
 
-    /** Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it. */
+    /** Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it; leaveTheLastCity drops it (NGR1). */
     private boolean capToShow;
 
     /** Whether the city on show is at the demo build's cap. */

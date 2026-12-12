@@ -138,6 +138,23 @@ paid build's `set "ZIPTAG="` set to `-x` turns PackagingCheck's CAP1 line
 red. Reverted, recompiled clean, `--fast` 0 changed. The green run:
 DemoCapCheck all ok (86 s on the laptop), PackagingCheck all ok.
 
+## Main merged (TOUR1, 0.9.319) and the first dry run
+
+- Merge ae3d21f9a: both sides kept in `UserInterface` (TOUR1's `tour`
+  beside `demoEndScreen`), `AllChecks` (FirstHourCheck and DemoCapCheck in
+  HARNESSES and DISPLAY) and CLAUDE.md (125 interface files, counted); maps
+  regenerated. The tour pauses and resumes the clock (Tour 226-304); a resume
+  at the cap meets `setClockRunning`'s gate. The pick was ALL, which is the
+  dry run, so before it only the overlap ran, on the box: DemoCapCheck,
+  FirstHourCheck, LaunchNoteCheck, ReplayCheck, PackagingCheck, all ok.
+- The dry run (cbs-gate-CAP1-6K3omfua, whole suite 2166 s) stopped on one
+  NEW red, CAP1's own: NewGameCheck 19 (NGR1) found `UserInterface.capToShow`
+  still set after another city opened. True: a closing screen owed to the
+  last city must not go up over a new one. `leaveTheLastCity` now drops it
+  beside `pausedBecause`; NewGameCheck all passed, DemoCapCheck all ok. The
+  overlap had missed it: NewGameCheck reads every field of the window, and
+  pick.sh's ALL left it to the dry run.
+
 ## The suite's budget
 
 DemoCapCheck is new, about 90 s on the laptop (the box runs it in about
