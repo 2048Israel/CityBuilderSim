@@ -91,8 +91,8 @@ own words, and it is the requirement.
   Jerus, 2026-12-11: "at luanch saves must no longer break"). Until then a
   change that would read a save wrongly bumps `SAVE_FORMAT` and raises
   `GameVersion.OLDEST_LOADABLE_FORMAT` with it. At launch pin
-  `GameVersion.LAUNCH_SAVE_FORMAT` to the last free demo's format, not the
-  launch build's; that floor never rises. Every later public format, including
+  `GameVersion.LAUNCH_SAVE_FORMAT` to the last distributed free demo's recorded
+  format (`docs/steam/distributed-demo.md`); that floor never rises. Every later public format, including
   opt-in beta formats, ships its tested n-to-n+1 converter with the bump.
   Conversion runs oldest first, logs the steps, and keeps the original save,
   history and map before any overwrite. Each default release keeps native

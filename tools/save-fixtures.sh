@@ -8,14 +8,21 @@ field() { sed -n "s/^ *public static final int $1 = \([0-9]*\);.*/\1/p" "$GV"; }
 FORMAT=$(field SAVE_FORMAT); FLOOR=$(field OLDEST_LOADABLE_FORMAT); LAUNCH=$(field LAUNCH_SAVE_FORMAT)
 ROOT=src/main/resources/save-fixtures
 OLD=${1:-HEAD}; OLD_LAUNCH=$(git show "$OLD:$GV" | sed -n 's/^ *public static final int LAUNCH_SAVE_FORMAT = \([0-9]*\);.*/\1/p')
-CHANGED=$(git diff --no-renames --name-only --diff-filter=MDT "$OLD" -- "$ROOT" | sed "\|^$ROOT/demo-format$|d")
+CHANGED=$(git diff --no-renames --name-only --diff-filter=MDT "$OLD" -- "$ROOT" src/main/resources/save-regressions)
 [ -z "$CHANGED" ] || { echo "save fixtures: historical fixtures cannot change: $CHANGED"; exit 1; }
 [ -n "$FORMAT" ] && [ -n "$FLOOR" ] && [ -n "$LAUNCH" ] || { echo 'save fixtures: missing format policy'; exit 1; }
 if [ "${OLD_LAUNCH:-0}" != 0 ]; then
     [ "$LAUNCH" = "$OLD_LAUNCH" ] || { echo 'save fixtures: the launch floor cannot change'; exit 1; }
 elif [ "$LAUNCH" != 0 ]; then
-    DEMO=$(git show "$OLD:$ROOT/demo-format" 2>/dev/null || :)
-    [ "$LAUNCH" = "$DEMO" ] || { echo 'save fixtures: launch must carry the last free demo format'; exit 1; }
+    RECORD=docs/steam/distributed-demo.tsv
+    entry() { awk -F '\t' -v key="$1" '$1 == key { if (found++) exit 1; value=$2 } END { if (found != 1) exit 1; print value }' "$RECORD" 2>/dev/null || :; }
+    DEMO=$(entry format); BUILD=$(entry build); ARTIFACT=$(entry artifact-sha256)
+    PRODUCED=$(git show "$BUILD:$GV" 2>/dev/null | sed -n 's/^ *public static final int SAVE_FORMAT = \([0-9]*\);.*/\1/p')
+    if ! printf '%s\n' "$DEMO" | grep -Eq '^[1-9][0-9]*$' || ! printf '%s\n' "$BUILD" | grep -Eq '^[0-9a-f]{40}$' \
+        || ! printf '%s\n' "$ARTIFACT" | grep -Eq '^[0-9a-fA-F]{64}$' || [ "$PRODUCED" != "$DEMO" ]; then
+        echo "save fixtures: distributed demo record missing or inconsistent: $RECORD (format, producing build, artifact-sha256)"; exit 1
+    fi
+    [ "$LAUNCH" = "$DEMO" ] || { echo 'save fixtures: launch must carry the distributed free demo format'; exit 1; }
 fi
 [ "$LAUNCH" = 0 ] || [ "$FLOOR" = "$LAUNCH" ] || { echo 'save fixtures: oldest loadable must equal the pinned launch floor'; exit 1; }
 [ "$CAPTURE" = 1 ] || exit 0
@@ -38,6 +45,5 @@ fi
 for FILE in manifest.json young-save.json.gz young-history.json.gz grown-save.json.gz grown-history.json.gz; do
     [ -s "$ROOT/$FORMAT/$FILE" ] || { echo "save fixtures: incomplete native pair ($FILE)"; exit 1; }
 done
-if [ "$LAUNCH" = 0 ]; then printf '%s\n' "$FORMAT" > "$ROOT/demo-format"; fi
 git add -- "$ROOT"
 echo "save fixtures: native format $FORMAT retained"

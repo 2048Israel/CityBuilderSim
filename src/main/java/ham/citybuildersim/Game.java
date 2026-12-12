@@ -788,7 +788,7 @@ public class Game {
         // place guaranteed to run first: both resumeGame() and loadGameSave()
         // call initialize(), and it is guarded so it only ever runs once.
         // Copies, never moves - the old folder is left where it is.
-        for (String file : gameFiles.migrateLegacy()) {
+        if (!validatingSave) for (String file : gameFiles.migrateLegacy()) {
             System.out.println("Brought " + file
                     + " over from the old save folder into " + gameFiles.getDirectory());
         }
@@ -23238,17 +23238,25 @@ public class Game {
             System.out.println(GameFiles.slotLabel(slot) + " not loaded (save format " + e.format
                     + "; this build reads formats " + GameVersion.OLDEST_LOADABLE_FORMAT + " to "
                     + GameVersion.SAVE_FORMAT + "), its file left as it was. " + loadFailure);
-        } catch (IOException e) {
-            GameLog.failure("Could not read " + GameFiles.slotLabel(slot), e);
-            loadFailure = "The save file could not be read: " + e.getMessage();
-        } catch (RuntimeException e) {
-            GameLog.failure("Corrupt save in " + GameFiles.slotLabel(slot), e);
-            loadFailure = "This save file is damaged and could not be read.";
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            if (SaveConversions.resourceFailure(e) != null) {
+                loadFailure = "There is not enough memory to open this city. The city in play and the save files were left as they were.";
+                GameLog.failure("Not enough memory to read " + GameFiles.slotLabel(slot), e);
+            } else if (e instanceof IOException) {
+                GameLog.failure("Could not read " + GameFiles.slotLabel(slot), e);
+                loadFailure = "The save file could not be read: " + e.getMessage();
+            } else {
+                GameLog.failure("Corrupt save in " + GameFiles.slotLabel(slot), e);
+                loadFailure = "This save file is damaged and could not be read.";
+            }
         }
         return null;
     }
 
-    /** Exercise every restore and derived rebuild before replacing any part of the city in play. */
+    /**
+     * Exercise every restore and derived rebuild before changing the city in play.
+     * The later active restore still allocates manager state; this preflight is not an allocation-free commit.
+     */
     private void validatePrepared(SaveConversions.Prepared prepared, boolean reuseManagers) throws IOException {
         Currency previous = Currency.writing();
         try {
@@ -23257,11 +23265,9 @@ public class Game {
                 Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
                 catalogue = gson.fromJson(gson.toJson(buildingManager.getTemplates()), BuildingsTemplate[].class);
             }
-            GameFiles stagedFiles = GameFiles.scratch("save-restore-validation");
-            prepared.copyMapTo(stagedFiles, 10);
-            Game staged = new Game(stagedFiles);
+            Game staged = new Game(gameFiles);
             staged.validatingSave = true;
-            staged.restorePrepared(10, prepared.freshCopy(), catalogue);
+            staged.restorePrepared(10, prepared.validationCopy(), catalogue);
             if (staged.getLoadFailure() != null)
                 throw new IllegalArgumentException(staged.getLoadFailure());
         } finally {
@@ -23302,6 +23308,8 @@ public class Game {
      * a save with no stamp had no map, and the city waits to be asked for one.
      */
     private void readTheMap(int slot, Long stamp) {
+        // The native map is optional and does not validate model restoration. Staging performs no map I/O or redraw.
+        if (validatingSave) return;
         cityMap = null;
         mapGeneration++;
         mapAtSeaStale = true;
@@ -24986,21 +24994,22 @@ public class Game {
     }
 
     public void loadHistory(int slot) {
-
+        Path path = gameFiles.historyFile(slot);
+        String sourceHash = null;
         try {
-            Path path = gameFiles.historyFile(slot);
-
             if (!Files.exists(path)) {
                 clearLoadedHistory();
                 System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
                 return;
             }
 
-            String json = Files.readString(path);
+            sourceHash = GameFiles.fileHash(path);
             Gson gson = new Gson();
 
             // Deserialize normally
-            HistorySave loaded = gson.fromJson(json, HistorySave.class);
+            HistorySave loaded;
+            try (var reader = Files.newBufferedReader(path)) { loaded = gson.fromJson(reader, HistorySave.class); }
+            if (loaded == null) throw new IllegalArgumentException("This history file is empty or damaged.");
 
             // ONE CALL, not eight assignments. Copying the lists out here meant
             // every series added had to be remembered in two files, and one
@@ -25017,11 +25026,17 @@ public class Game {
 
             System.out.println("History loaded successfully.");
 
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            if (SaveConversions.resourceFailure(e) != null) {
+                loadFailure = "There is not enough memory to read this history.";
+                GameLog.failure("Not enough memory to read the history for " + GameFiles.slotLabel(slot), e);
+                return;
+            }
             // Survivable on its own: the city loads and the graphs start empty.
             // loadHistory() runs INSIDE loadGame(), so throwing here would take
             // a whole city down over a graph.
             clearLoadedHistory();
+            gameFiles.protectUnreadableHistory(slot, sourceHash);
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
         }

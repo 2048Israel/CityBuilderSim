@@ -4,9 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -80,150 +82,210 @@ public final class SaveConversions {
         Refused(int format, String message) { super(message); this.format = format; }
     }
 
-    private record Converted(JsonObject save, JsonObject history, boolean historyPresent,
-                             Exception historyProblem, int from, int to, List<String> steps,
-                             byte[] source, byte[] historySource) { }
+    private record Converted(JsonObject save, JsonObject history, int from, int to, List<String> steps,
+                             Source source, Source historySource) { }
 
-    /** Header figures are migrated before today's header schema sees yesterday's fields. No originals or log are written. */
+    /** Native and unsupported headers skip the city and never read its history. Only actual migrations need trees. */
     static SaveHeader readHeader(GameFiles files, int slot) throws IOException {
+        Path path = files.saveFile(slot);
+        if (!Files.isRegularFile(path)) return null;
+        JsonObject metadata;
+        try (var reader = Files.newBufferedReader(path)) { metadata = SaveHeader.metadata(reader); }
+        if (metadata == null) return null;
+        int from = format(metadata);
+        Registry r = registry();
         try {
-            Converted converted = convert(files, slot);
-            return SaveHeader.converted(converted.save(), converted.from());
+            route(metadata, r);
         } catch (Refused refused) {
-            if (refused.format < 0) return null;
-            // Unsupported formats still need their source stamp and safe labels for the refusal in the menu.
-            JsonObject raw = object(Files.readAllBytes(files.saveFile(slot)), "save");
-            JsonObject metadata = new JsonObject();
-            metadata.addProperty("saveFormat", refused.format);
-            for (String key : List.of("gameVersion", "slotName", "cityName")) {
-                var value = raw.get(key);
-                if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) metadata.add(key, value);
-            }
-            for (String key : List.of("month", "population", "cash", "savedAt")) {
-                var value = raw.get(key);
-                if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) metadata.add(key, value);
-            }
-            return SaveHeader.converted(metadata, refused.format);
+            return SaveHeader.converted(safeMetadata(metadata, from), from);
         }
+        if (from == r.current()) return SaveHeader.converted(metadata, from);
+        Source source = Source.capture(path);
+        Converted converted = convert(files, slot, source, r);
+        return SaveHeader.converted(converted.save(), converted.from());
     }
 
-    /** Both the menu and load path start from raw format metadata, then run the same complete route. */
-    private static Converted convert(GameFiles files, int slot) throws IOException {
-        Path path = files.saveFile(slot);
-        if (!Files.isRegularFile(path)) throw new Refused(-1, "This save slot is empty.");
-        byte[] source = Files.readAllBytes(path);
-        String sourceText = new String(source, StandardCharsets.UTF_8);
-        if (sourceText.isBlank() || sourceText.strip().equals("null"))
-            throw new Refused(-1, "This save file is empty.");
-        JsonObject save = object(source, "save");
-        int from = save.has("saveFormat") ? save.get("saveFormat").getAsBigDecimal().intValueExact() : 0;
+    private static JsonObject safeMetadata(JsonObject raw, int from) {
+        JsonObject metadata = new JsonObject();
+        metadata.addProperty("saveFormat", from);
+        for (String key : List.of("gameVersion", "slotName", "cityName")) {
+            var value = raw.get(key);
+            if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) metadata.add(key, value);
+        }
+        for (String key : List.of("month", "population", "cash", "savedAt")) {
+            var value = raw.get(key);
+            if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) metadata.add(key, value);
+        }
+        return metadata;
+    }
+
+    private static int format(JsonObject save) {
+        return save.has("saveFormat") ? save.get("saveFormat").getAsBigDecimal().intValueExact() : 0;
+    }
+
+    /** Establish every step before running any conversion code. */
+    private static int route(JsonObject save, Registry r) {
+        if (save == null) throw new Refused(-1, "This save file is empty.");
+        int from = format(save);
         String by = save.has("gameVersion") && save.get("gameVersion").isJsonPrimitive()
                 ? save.get("gameVersion").getAsString() : null;
-        Registry r = registry();
         if (from < r.floor()) throw new Refused(from, GameVersion.noLongerReadable(by));
         if (from > r.current()) throw new Refused(from, GameVersion.fromNewerBuild(by));
-        List<String> ran = new ArrayList<>();
-        // Establish the complete route before executing any user-written conversion code.
         for (int n = from; n < r.current(); n++) if (!r.steps().containsKey(n))
             throw new Refused(from, "This build has no save converter from format " + n + " to " + (n + 1) + ".");
+        return from;
+    }
 
-        Path historyPath = files.historyFile(slot);
-        boolean historyPresent = Files.exists(historyPath);
-        byte[] historySource = null;
+    private static Converted convert(GameFiles files, int slot, Source source, Registry r) throws IOException {
+        JsonObject save = source.read(reader -> object(reader, "save"));
+        int from = route(save, r);
+        Source historySource = null;
         JsonObject history = null;
-        Exception historyProblem = null;
-        try {
-            if (historyPresent && testingHistoryRead != null) testingHistoryRead.run();
-            if (historyPresent) historySource = Files.readAllBytes(historyPath);
-            if (historySource != null) history = object(historySource, "history");
-        } catch (IOException | RuntimeException e) {
-            if (from != r.current()) throw e;
-            // Current saves have always survived damaged graphs. Conversion must instead
-            // validate both transformed records before the city in play is touched.
-            historyProblem = e;
+        if (Files.exists(files.historyFile(slot))) {
+            historyReadSeam();
+            historySource = Source.capture(files.historyFile(slot));
+            history = historySource.read(reader -> object(reader, "history"));
         }
+        List<String> ran = new ArrayList<>();
         for (int n = from; n < r.current(); n++) {
             r.steps().get(n).convert(save, history);
             save.addProperty("saveFormat", n + 1);
             ran.add(n + "->" + (n + 1));
         }
-        return new Converted(save, history, historyPresent, historyProblem, from, r.current(),
-                List.copyOf(ran), source, historySource);
+        return new Converted(save, history, from, r.current(), List.copyOf(ran), source, historySource);
     }
 
-    /** The whole parse is finished before Game replaces any managers. Source bytes never change here. */
+    private static void historyReadSeam() {
+        Runnable seam = testingHistoryRead;
+        if (seam != null) seam.run();
+    }
+
+    /** Parse both saved DTOs and one shared history before validation or any change to the active city. */
     static Prepared prepare(GameFiles files, int slot) throws IOException {
-        Converted converted = convert(files, slot);
-        byte[] map = null;
-        try {
-            if (Files.isRegularFile(files.mapFile(slot))) map = Files.readAllBytes(files.mapFile(slot));
-        } catch (IOException e) {
-            // Current-format maps can be redrawn; conversion must first preserve every existing original.
-            if (converted.from() != converted.to()) throw e;
-        }
-        return prepared(converted, map);
-    }
-
-    private static Prepared prepared(Converted converted, byte[] map) {
+        Path path = files.saveFile(slot);
+        if (!Files.isRegularFile(path)) throw new Refused(-1, "This save slot is empty.");
+        Source source = Source.capture(path);
+        JsonObject metadata = source.read(SaveHeader::metadata);
+        Registry r = registry();
+        int from = route(metadata, r);
         Gson gson = new Gson();
-        DataSave data = gson.fromJson(converted.save().deepCopy(), DataSave.class);
-        HistorySave typedHistory = null;
-        Exception historyProblem = converted.historyProblem();
+        if (from != r.current()) {
+            Converted converted = convert(files, slot, source, r);
+            DataSave data = gson.fromJson(converted.save(), DataSave.class);
+            DataSave validation = gson.fromJson(converted.save(), DataSave.class);
+            HistorySave history = converted.history() == null ? null : gson.fromJson(converted.history(), HistorySave.class);
+            // The trees die with this call; Prepared retains neither trees nor raw bytes.
+            Source map = Files.exists(files.mapFile(slot)) ? Source.capture(files.mapFile(slot)) : null;
+            return new Prepared(data, validation, history, converted.historySource() != null, null,
+                    from, r.current(), converted.steps(), source, converted.historySource(), map);
+        }
+        DataSave data = source.read(reader -> gson.fromJson(reader, DataSave.class));
+        DataSave validation = source.read(reader -> gson.fromJson(reader, DataSave.class));
+        boolean historyPresent = Files.exists(files.historyFile(slot));
+        HistorySave history = null;
+        Source historySource = null;
+        Exception historyProblem = null;
         try {
-            if (converted.history() != null) typedHistory = gson.fromJson(converted.history().deepCopy(), HistorySave.class);
-        } catch (RuntimeException e) {
-            if (converted.from() != converted.to()) throw e;
+            if (historyPresent) {
+                historyReadSeam();
+                historySource = Source.capture(files.historyFile(slot));
+                history = historySource.read(reader -> gson.fromJson(reader, HistorySave.class));
+                if (history == null) throw new IllegalArgumentException("This history file is empty or damaged.");
+            }
+        } catch (IOException | RuntimeException e) {
+            rethrowResourceFailure(e);
             historyProblem = e;
         }
-        return new Prepared(data, typedHistory, converted.historyPresent(), historyProblem,
-                converted.from(), converted.to(), converted.steps(), converted.source(), converted.historySource(), map, converted);
+        return new Prepared(data, validation, history, historyPresent, historyProblem,
+                from, r.current(), List.of(), source, historySource, null);
     }
 
-    private static JsonObject object(byte[] bytes, String kind) {
-        var parsed = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8));
+    /** Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. */
+    static OutOfMemoryError resourceFailure(Throwable failure) {
+        for (int depth = 0; failure != null && depth < 64; depth++, failure = failure.getCause())
+            if (failure instanceof OutOfMemoryError memory) return memory;
+        return null;
+    }
+
+    static void rethrowResourceFailure(Throwable failure) {
+        OutOfMemoryError memory = resourceFailure(failure);
+        if (memory != null) throw memory;
+    }
+
+    private static JsonObject object(java.io.Reader reader, String kind) {
+        var parsed = JsonParser.parseReader(reader);
         if (!parsed.isJsonObject()) throw new IllegalArgumentException("This " + kind + " file is empty or damaged.");
         return parsed.getAsJsonObject();
     }
 
-    /** Immutable ownership of the prepared objects and the original bytes for this one load. */
+    @FunctionalInterface private interface Read<T> { T read(java.io.Reader reader) throws IOException; }
+
+    /** Hashes bind each read and each enduring original to the same input without retaining its bytes. */
+    private record Source(Path path, String hash) {
+        static Source capture(Path path) throws IOException { return new Source(path, GameFiles.fileHash(path)); }
+
+        <T> T read(Read<T> action) throws IOException {
+            MessageDigest digest;
+            try { digest = MessageDigest.getInstance("SHA-256"); }
+            catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+            T result;
+            try (var in = new DigestInputStream(Files.newInputStream(path), digest);
+                 var reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+                result = action.read(reader);
+                char[] tail = new char[8192];
+                while (reader.read(tail) != -1) { }
+            }
+            if (!hash.equals(HexFormat.of().formatHex(digest.digest())))
+                throw new IOException("The save input changed while reading " + path);
+            return result;
+        }
+
+        void verify() throws IOException {
+            if (!hash.equals(GameFiles.fileHash(path))) throw new IOException("The save input changed while reading " + path);
+        }
+    }
+
+    /** Prepared typed records own the active and validation DTOs; the source history is read only. */
     static final class Prepared {
         private final DataSave data;
+        private DataSave validation;
         private final HistorySave history;
         private final boolean historyPresent;
         private final Exception historyProblem;
         private final int from, to;
         private final List<String> steps;
-        private final byte[] source, historySource, map;
-        private final Converted converted;
+        private final Source source, historySource, map;
 
-        private Prepared(DataSave data, HistorySave history, boolean historyPresent, Exception historyProblem,
-                         int from, int to, List<String> steps, byte[] source, byte[] historySource, byte[] map, Converted converted) {
-            this.data = data; this.history = history; this.historyPresent = historyPresent;
+        private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem,
+                         int from, int to, List<String> steps, Source source, Source historySource, Source map) {
+            this.data = data; this.validation = validation; this.history = history; this.historyPresent = historyPresent;
             this.historyProblem = historyProblem; this.from = from; this.to = to; this.steps = steps;
             this.source = source; this.historySource = historySource; this.map = map;
-            this.converted = converted;
         }
         DataSave data() { return data; }
         HistorySave history() { return history; }
         boolean historyPresent() { return historyPresent; }
         Exception historyProblem() { return historyProblem; }
 
-        /** Each restore owns its mutable typed data and history; no converter is rerun. */
-        Prepared freshCopy() { return prepared(converted, map); }
-
-        /** Validation reads the captured sidecar in scratch, so initialization can never migrate a real slot. */
-        void copyMapTo(GameFiles files, int slot) throws IOException {
-            if (map == null) return;
-            Files.createDirectories(files.savesDirectory());
-            Files.write(files.mapFile(slot), map);
+        /** Consume the independent DTO once; both restores copy the same immutable source history. */
+        Prepared validationCopy() {
+            if (validation == null) throw new IllegalStateException("The prepared validation data was already consumed.");
+            Prepared copy = new Prepared(validation, null, history, historyPresent, historyProblem,
+                    from, to, steps, source, historySource, map);
+            validation = null;
+            return copy;
         }
 
         /** Eager originals make later direct and queued writes equally safe, including history-first writes. */
         void preserveOriginals(GameFiles files, int slot) throws IOException {
+            source.verify();
+            if (historySource != null) historySource.verify();
+            if (historyProblem != null) files.protectUnreadableHistory(slot,
+                    historySource == null ? null : historySource.hash());
             if (from == to) return;
-            files.preserveConversionOriginal(files.saveFile(slot), from, source);
-            if (historySource != null) files.preserveConversionOriginal(files.historyFile(slot), from, historySource);
-            if (map != null) files.preserveConversionOriginal(files.mapFile(slot), from, map);
+            files.preserveConversionOriginal(source.path(), from, source.hash());
+            if (historySource != null) files.preserveConversionOriginal(historySource.path(), from, historySource.hash());
+            if (map != null) files.preserveConversionOriginal(map.path(), from, map.hash());
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from
                     + " to " + to + "; steps: " + String.join(", ", steps) + ". Originals kept.");
         }

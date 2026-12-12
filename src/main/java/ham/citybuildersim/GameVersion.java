@@ -3,41 +3,20 @@ package ham.citybuildersim;
 /**
  * What build this is, and what shape its saves are.
  *
- * TWO NUMBERS, ON PURPOSE
+ * VERSION names the producing build in the window and every save; bump it on release.
  *
- * VERSION is for people: it goes in the window title and in every save, so a
- * bug report or a broken save says which build produced it. Bump it whenever
- * something ships.
+ * SAVE_FORMAT identifies the persisted schema. Newer saves and those below
+ * OLDEST_LOADABLE_FORMAT are refused intact. Before launch a breaking change
+ * raises both numbers; a defaulted addition needs neither. From launch the
+ * floor is the actually distributed final demo, and every later breaking
+ * format carries its SaveConversions step. WHY (SAVE1): a default release
+ * does not prove demo distribution; docs/steam/distributed-demo.md records it.
  *
- * SAVE_FORMAT is for the loader, and it changes far more rarely - only when the
- * save's SHAPE changes in a way an older build could not read correctly. It
- * exists to catch one specific accident: opening a save from a newer build in
- * an older one. Without it the older build reads the fields it recognises,
- * silently ignores the rest, and hands back a city missing whatever the newer
- * build added - which looks like a working load right up until something is
- * quietly gone.
- *
- * Older saves are read down to OLDEST_LOADABLE_FORMAT, and refused below it
- * the same way (0.7.108). Until the game is published a change that would
- * make an older save load wrongly bumps SAVE_FORMAT and raises that floor to
- * it, rather than writing a conversion; a field added with a sensible default
- * needs neither, since an older save reads it absent.
- *
- * KEEPING IT IN SYNC
- *
- * THIS IS THE ONLY PLACE IT IS WRITTEN (2026-09-14). "Build EXE.bat" reads the
- * line below with findstr and sets APPVER from it, so jpackage stamps the exe
- * with whatever is here and cannot disagree.
- *
- * It used to be typed in both, with a note here asking whoever changed one to
- * remember the other. That is a hope rather than a mechanism, and it went out
- * of step the first time it mattered - 0.5.1 in the source, 0.5.0 on the exe.
- * What the parse depends on: one line declaring the field, with a quoted
- * literal ending in a semicolon. findstr matches on the declaration keywords
- * through the equals sign rather than on the field name alone, which is why
- * prose here can mention VERSION without being taken for the declaration - an
- * earlier wording of this very comment was a second match, and survived only
- * because it happened to carry no equals sign.
+ * "Build EXE.bat" derives APPVER/jpackage from the VERSION declaration: keep one
+ * quoted literal on that line, ending in a semicolon. Its findstr matches the
+ * declaration keywords through the equals sign, so prose is not another match.
+ * WHY (2026-09-14): duplicated versions drifted to source 0.5.1 versus exe 0.5.0;
+ * matching the name alone also mistook this comment for a declaration.
  */
 public final class GameVersion {
 
@@ -8402,7 +8381,7 @@ public final class GameVersion {
      */
     public static final int SAVE_FORMAT = 68;
 
-    /** The final free-demo format, pinned at launch and never raised afterward; zero keeps prelaunch floor bumps in force. */
+    /** The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. */
     public static final int LAUNCH_SAVE_FORMAT = 0;
 
     /**

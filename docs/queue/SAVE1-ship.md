@@ -1,7 +1,7 @@
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — SAVE1, cities carry forward from launch — 2026-12-12, ready, see docs/queue/SAVE1-notes.md
-Save loading now runs explicit format-by-format converters on the raw city and history, validates the complete restore before changing the active city, logs every step, and keeps permanent originals of the save, history and map. The menu uses converted header figures. The launch floor is pinned to the final free demo's format and cannot rise afterward, including through beta changes. Default releases retain immutable native young and grown cities; the compatibility check verifies population, cash, debts, date and history and continues the newest cities under the money audit. Prelaunch floor bumps remain allowed. The simulation is unchanged.
+Save loading runs explicit format-by-format converters, validates the restore against the actual catalogue before applying it, logs each step and keeps permanent originals. Repeated loads replace stacks, history and currency constants with the saved state. Native saves stream with less memory, resource failures refuse preparation, damaged history is preserved before writing, and validation needs no writable temp storage. The Load list reads one fast native or converted header per slot. The launch floor uses the recorded, actually distributed final free demo and never rises afterward. Default releases retain immutable native young and grown cities; their exact figures and audited continuations are checked. The default monthly simulation sequence and formulas are unchanged.
 
 ## pending
 
@@ -13,4 +13,4 @@ KeptCheck | Services in the panel: ...each figure says the new month's worst (16
 
 ## cost
 model: untouched
-The simulation and default playtest trace are unchanged. The native compatibility check took 24.8s before the main merge, 56.9s afterward and 47.4s at the latest mend on this laptop; reusing the same played source/twin for all native refusal artifacts saves 172.04s on the same laptop, with every existing refusal and read-path assertion retained. Full restore validation adds work only at load. See SAVE1-notes.md for the paired measurements.
+The default monthly simulation sequence and formulas are unchanged. Corrected initialized-load figures are stated in the notes. The expanded native compatibility check, including the real month-6025 city, two writes and reload, passed in 121.5s at 1500 MB; shared played-source setup saves 172.04s on the same laptop with every previous refusal/read-path assertion retained. Hard native-header timing was 0.656 times its paired streaming baseline. The gate must measure box seconds; no full gate has yet passed this mend.

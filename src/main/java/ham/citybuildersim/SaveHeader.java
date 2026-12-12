@@ -10,14 +10,38 @@ package ham.citybuildersim;
  * agree, and the day they stop agreeing the menu lies about what is in a slot -
  * which is the one thing a save menu must never do.
  *
- * The raw save and history go through the same converter chain as a load before
- * Gson reads these fields, which match DataSave. The original format still
- * determines eligibility; migrated fields supply the city's displayed figures.
+ * A native save streams only these fields, which match DataSave; its history
+ * is never needed for a label. An older supported format goes through the
+ * loader's converter chain before its header fields are interpreted. The
+ * original format determines eligibility; migrated fields supply its figures.
  *
  * The menu reads the file itself rather than trusting separate metadata that
  * could outlive a failed save.
  */
 public class SaveHeader {
+
+    /** Keep only this small schema while skipping the city's large arrays and objects in the reader. */
+    static com.google.gson.JsonObject metadata(java.io.Reader input) throws java.io.IOException {
+        var reader = new com.google.gson.stream.JsonReader(input);
+        if (reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT) return null;
+        if (reader.peek() == com.google.gson.stream.JsonToken.NULL) { reader.nextNull(); return null; }
+        if (reader.peek() != com.google.gson.stream.JsonToken.BEGIN_OBJECT)
+            throw new IllegalArgumentException("This save file is empty or damaged.");
+        var names = new java.util.HashSet<String>();
+        for (var field : SaveHeader.class.getDeclaredFields())
+            if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) names.add(field.getName());
+        var metadata = new com.google.gson.JsonObject();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String name = reader.nextName();
+            if (names.contains(name)) metadata.add(name, com.google.gson.JsonParser.parseReader(reader));
+            else reader.skipValue();
+        }
+        reader.endObject();
+        if (reader.peek() != com.google.gson.stream.JsonToken.END_DOCUMENT)
+            throw new IllegalArgumentException("This save file has trailing data.");
+        return metadata;
+    }
 
     /** Called only after raw conversion (or with safe unsupported-format metadata); eligibility keeps the original format. */
     static SaveHeader converted(com.google.gson.JsonObject json, int sourceFormat) {

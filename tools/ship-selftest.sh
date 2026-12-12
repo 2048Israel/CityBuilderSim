@@ -108,7 +108,7 @@ EOF
 cp "$SRC/ship.sh" "$TA/main/ship.sh"; chmod +x "$TA/main/ship.sh" "$TA/main/batch-check.sh"
 mkdir -p "$TA/main/tools"; cp "$SRC/tools/gate-report.sh" "$SRC/tools/pick.sh" "$SRC/tools/gate-reuse.sh" "$SRC/tools/gate.sh" "$SRC/tools/gate-id.sh" "$SRC/tools/gate-process.ps1" "$SRC/tools/bus.sh" "$TA/main/tools/"   # the gate's arithmetic (TM3): files under test
 cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
-for helper in known-reds batch-id cost save-fixtures; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
+for helper in known-reds batch-id cost save-fixtures save-fixtures-selftest; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
 # SAVE1: exercise the real publisher helper with a native-capture stand-in, never a game.
 grep -q 'public static final int LAUNCH_SAVE_FORMAT =' "$TA/main/$GVF" || sed -i '/public static final int SAVE_FORMAT =/a\    public static final int LAUNCH_SAVE_FORMAT = 0;' "$TA/main/$GVF"
 SF=src/main/resources/save-fixtures
@@ -253,12 +253,12 @@ ok sh -c "[ \"\$(git -C $TA/main rev-parse HEAD)\" = $HEAD0 ] && ! git -C $TA/or
 LABEL="dry run TST: would commit $V1, tag $V1, records"; STUB_TOUCHMAPS=1 run --dry-run batch/TST
 ok sh -c "[ $RC = 0 ] && grep -q -F 'would commit \"Merge batch/TST: a fake queued batch TST, $V1\", tag $V1' $TA/out.txt && grep -q -F '1 Pending row(s)' $TA/out.txt && grep -q -F 'its Queued row out' $TA/out.txt"
 LABEL="dry run leaves the tree and HEAD as they were"; ok sh -c "[ \"\$(git -C $TA/main rev-parse HEAD)\" = $HEAD0 ]"; ok clean
-LABEL='dry run made a native capture and rolled it back'; ok sh -c "[ -s $STUB_SAVE_LOG ] && [ ! -e $TA/main/src/main/resources/save-fixtures/demo-format ]"
+LABEL='dry run made a native capture and rolled it back'; ok sh -c "[ -s $STUB_SAVE_LOG ] && [ ! -d $TA/main/$SF/$FORMAT ]"
 LABEL="ship TST ($V1) and the generated docs it regenerates"; STUB_TOUCHMAPS=1 STUB_NOEARTH=1 run batch/TST
 ok sh -c "[ $RC = 0 ] && grep -q -F \"pushed main and $V1\" $TA/out.txt"
 LABEL="TST: VERSION set to $V1"; ok sh -c "grep -q 'VERSION = \"$V1\"' $TA/main/$GVF"
 LABEL="TST: tag $V1 on origin"; ok sh -c "git -C $TA/origin.git rev-parse -q --verify refs/tags/$V1"
-SF=src/main/resources/save-fixtures; FORMAT=$(cat "$TA/main/$SF/demo-format")
+SF=src/main/resources/save-fixtures; FORMAT=$(sed -n 's/^ *public static final int SAVE_FORMAT = \([0-9]*\);.*/\1/p' "$TA/main/$GVF")
 LABEL='release committed native cities'; ok sh -c "git -C $TA/origin.git cat-file -e main:$SF/$FORMAT/young-save.json.gz && git -C $TA/origin.git cat-file -e main:$SF/$FORMAT/grown-save.json.gz"
 CAPTURES=$(wc -l < "$STUB_SAVE_LOG"); YOUNG=$(git -C "$TA/main" hash-object "$SF/$FORMAT/young-save.json.gz")
 LABEL="TST: block on top of the changelog, one blank line each side"; ok sh -c "awk '/^---\$/ { d=1; next } d && NF { print; exit }' $TA/main/docs/notes/changelog.md | grep -q -F '### $V1 — TST'"
@@ -271,36 +271,7 @@ LABEL="TST: gate.txt says why the whole suite ran (PKR1)"; ok grep -q '^# select
 LABEL="ship TS2 ($V2): generated docs in conflict, the branch's side"; STUB_TOUCHMAPS=1 run batch/TS2
 ok sh -c "[ $RC = 0 ] && grep -q -F 'generated docs in conflict' $TA/out.txt && grep -q -F \"pushed main and $V2\" $TA/out.txt"
 LABEL='same-format release retains the historical pair'; ok sh -c "[ \$(wc -l < $STUB_SAVE_LOG) = $CAPTURES ] && [ \$(git -C $TA/main hash-object $SF/$FORMAT/young-save.json.gz) = $YOUNG ]"
-# SAVE1: policy checks share tiny native fixtures; no extra publisher or JVM runs.
-mkdir -p "$TA/policy/$(dirname "$GVF")" "$TA/policy/$SF"
-sed -n '/^ *public static final int \(SAVE_FORMAT\|OLDEST_LOADABLE_FORMAT\|LAUNCH_SAVE_FORMAT\) =/p' "$TA/main/$GVF" > "$TA/policy/$GVF"
-cp -R "$TA/main/$SF/." "$TA/policy/$SF/"
-git -C "$TA/policy" init -q; git -C "$TA/policy" config user.name selftest; git -C "$TA/policy" config user.email selftest@example.invalid
-policy_commit() { git -C "$TA/policy" add -A && git -C "$TA/policy" commit -q -m policy; }
-policy_set() { sed -i "s/\(^ *public static final int $1 = \)[0-9]*;/\1$2;/" "$TA/policy/$GVF"; }
-policy_run() { ( cd "$TA/policy" && sh "$TA/main/tools/save-fixtures.sh" "$@" HEAD ) > "$TA/policy.out" 2>&1; PRC=$?; }
-policy_stop() { [ "$PRC" = 1 ] && grep -q -F "$1" "$TA/policy.out"; }
-policy_commit
-policy_set SAVE_FORMAT "$((FORMAT + 1))"; policy_run --policy
-LABEL='untagged policy check does not capture a new format'; ok sh -c "[ $PRC = 0 ] && [ ! -e '$TA/policy/$SF/$((FORMAT + 1))' ]"
-git -C "$TA/policy" reset -q --hard HEAD
-policy_set LAUNCH_SAVE_FORMAT "$((FORMAT + 1))"; policy_run
-LABEL='launch floor must carry the last free demo format'; ok policy_stop 'launch must carry the last free demo format'
-policy_set LAUNCH_SAVE_FORMAT "$FORMAT"; policy_run
-LABEL='launch accepts the last free demo format'; ok test "$PRC" = 0
-policy_commit
-policy_set LAUNCH_SAVE_FORMAT "$((FORMAT + 1))"; policy_run --policy
-LABEL='a pinned launch floor never moves'; ok policy_stop 'the launch floor cannot change'
-git -C "$TA/policy" reset -q --hard HEAD
-policy_set OLDEST_LOADABLE_FORMAT "$((FORMAT + 1))"; policy_run
-LABEL='oldest loadable stays at the pinned launch floor'; ok policy_stop 'oldest loadable must equal the pinned launch floor'
-git -C "$TA/policy" reset -q --hard HEAD
-for change in modify delete rename; do
-    file="$TA/policy/$SF/$FORMAT/young-save.json.gz"
-    case "$change" in modify) echo changed >> "$file" ;; delete) rm "$file" ;; rename) mv "$file" "$file.moved" ;; esac
-    policy_run; LABEL="historical fixtures reject $change"; ok policy_stop 'historical fixtures cannot change'
-    git -C "$TA/policy" reset -q --hard HEAD; rm -f "$file.moved"
-done
+LABEL='native fixture and actual demo distribution policy'; ok sh "$TA/main/tools/save-fixtures-selftest.sh"
 LABEL="TS2: both blocks, newest on top"; ok sh -c "grep -n '^### $V2 \\|^### $V1 ' $TA/main/docs/notes/changelog.md | head -2 | tr -d '\\n' | grep -q '### $V2.*### $V1'"
 LABEL="TS2: Pending rows newest first"; ok sh -c "grep -n '^| TS2-C \\|^| TST-C ' $TA/main/QUEUE.md | head -2 | tr -d '\\n' | grep -q 'TS2-C.*TST-C'"
 LABEL="a real (non-generated) conflict stops and names the file"; run --dry-run batch/CQ; ok sh -c "[ $RC = 1 ] && grep -q -F \"conflicts with main in: src/main/java/ham/citybuildersim/SimulationEngine.java\" $TA/out.txt"; LABEL="...and the tree is clean"; ok clean

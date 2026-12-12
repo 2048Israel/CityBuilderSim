@@ -286,7 +286,10 @@ public final class SaveCompatibilityCheck {
                     unreadableOptionalMap(files, save, history, expected.getAsJsonObject("figures"), loaded);
                 if (format == GameVersion.SAVE_FORMAT && age.equals("young")) {
                     Currency writing = Currency.writing();
-                    try { nativeResourceRegressions(save, history); }
+                    try {
+                        unreadableNativeHistory(files, save, history, expected.getAsJsonObject("figures"));
+                        nativeResourceRegressions(save, history);
+                    }
                     finally { Currency.use(writing); }
                 }
                 if (format == GameVersion.SAVE_FORMAT) {
@@ -734,14 +737,14 @@ public final class SaveCompatibilityCheck {
         Object buildings = running.getBuildingManager(), historyObject = running.getHistorySave();
         Object world = running.getWorld(), economy = running.getEconomyManager();
         Object people = running.getPopulationManager(), debt = running.getDebtManager();
-        withUnreadableMap(path, () -> {
+        withUnreadableFile(path, () -> {
             check("native optional map is still a regular file but the OS refuses its bytes",
-                    Files.isRegularFile(path) && mapReadFails(path));
+                    Files.isRegularFile(path) && fileReadFails(path));
             Game loaded = new Game(files);
             quiet(() -> { loaded.loadGameSave(10); return null; });
             check("current native young save loads exact figures while its optional map remains unreadable",
                     loaded.getLoadFailure() == null && figures(loaded).equals(expected)
-                            && !loaded.hasCityMap() && mapReadFails(path));
+                            && !loaded.hasCityMap() && fileReadFails(path));
             int from = GameVersion.SAVE_FORMAT;
             Currency previous = Currency.writing();
             try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> {
@@ -754,7 +757,7 @@ public final class SaveCompatibilityCheck {
                                 && running.getHistorySave() == historyObject && running.getWorld() == world
                                 && running.getEconomyManager() == economy && running.getPopulationManager() == people
                                 && running.getDebtManager() == debt && figures(running).equals(expected)
-                                && Currency.writing() == previous && mapReadFails(path));
+                                && Currency.writing() == previous && fileReadFails(path));
             }
         });
         check("unreadable optional map loads and refused conversion keep every native source byte and create no originals",
@@ -763,30 +766,77 @@ public final class SaveCompatibilityCheck {
                         && Arrays.equals(map, Files.readAllBytes(path)) && originalCount(files) == 0);
     }
 
+    /** An unreadable optional history may recover graphs, but no writer may destroy its unpreserved source. */
+    private static void unreadableNativeHistory(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-locked-native-history");
+        Files.createDirectories(files.savesDirectory());
+        Files.write(files.saveFile(10), save);
+        Files.write(files.historyFile(10), history);
+        byte[] map = Files.isRegularFile(source.mapFile(10)) ? Files.readAllBytes(source.mapFile(10)) : null;
+        if (map != null) Files.write(files.mapFile(10), map);
+        List<Path> entries;
+        try (var paths = Files.list(files.savesDirectory())) { entries = paths.sorted().toList(); }
+        Path locked = files.historyFile(10);
+        withUnreadableFile(locked, () -> {
+            check("native young history is still a regular file but the OS refuses its bytes",
+                    Files.isRegularFile(locked) && fileReadFails(locked));
+            Game loaded = new Game(files);
+            quiet(() -> { loaded.loadGameSave(10); return null; });
+            JsonObject recovered = expected.deepCopy();
+            recovered.addProperty("historyRows", 0);
+            check("OS-unreadable native history recovers the exact city with empty graphs and its source intact",
+                    loaded.getLoadFailure() == null && figures(loaded).equals(recovered) && emptyHistory(loaded)
+                            && Arrays.equals(save, Files.readAllBytes(files.saveFile(10))) && fileReadFails(locked));
+            byte[] replacement = "{SAVE1 must never overwrite an unpreserved history source".getBytes(StandardCharsets.UTF_8);
+            for (Path target : List.of(files.saveFile(10), locked)) {
+                String kind = target.equals(locked) ? "history" : "city";
+                GameFiles.Result bytes = quiet(() -> files.write(target, replacement));
+                check("byte writer refuses " + kind + " overwrite while the exact native history cannot be preserved",
+                        !bytes.whole() && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                                && fileReadFails(locked) && originalCount(files) == 0);
+                boolean[] bodyCalled = {false};
+                GameFiles.Result streamed = quiet(() -> files.write(target, out -> {
+                    bodyCalled[0] = true;
+                    out.write("{SAVE1 streamed overwrite must never begin");
+                }));
+                check("streamed writer refuses " + kind + " overwrite before invoking its body when native history cannot be preserved",
+                        !streamed.whole() && !bodyCalled[0] && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                                && fileReadFails(locked) && originalCount(files) == 0);
+            }
+        });
+        List<Path> after;
+        try (var paths = Files.list(files.savesDirectory())) { after = paths.sorted().toList(); }
+        check("unlocking native history proves all four refused writes left every source byte and directory entry unchanged",
+                Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                        && Arrays.equals(history, Files.readAllBytes(locked))
+                        && (map == null || Arrays.equals(map, Files.readAllBytes(files.mapFile(10))))
+                        && entries.equals(after) && originalCount(files) == 0);
+    }
+
     /** Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. */
-    private static void withUnreadableMap(Path path, Run action) throws Exception {
+    private static void withUnreadableFile(Path path, Run action) throws Exception {
         if (Files.getFileStore(path).supportsFileAttributeView("posix")) {
             Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(path);
             try {
                 Files.setPosixFilePermissions(path, Set.of());
-                requireMapReadFailure(path);
+                requireReadFailure(path);
                 action.run();
             } finally { Files.setPosixFilePermissions(path, permissions); }
         } else {
             try (var channel = FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE);
                  var ignored = channel.lock()) {
-                requireMapReadFailure(path);
+                requireReadFailure(path);
                 action.run();
             }
         }
     }
 
-    private static void requireMapReadFailure(Path path) throws IOException {
-        if (!mapReadFails(path))
-            throw new IOException("The native optional-map fixture could not deny OS reads; run without a permission bypass.");
+    private static void requireReadFailure(Path path) throws IOException {
+        if (!fileReadFails(path))
+            throw new IOException("The native optional-file fixture could not deny OS reads; run without a permission bypass: " + path);
     }
 
-    private static boolean mapReadFails(Path path) {
+    private static boolean fileReadFails(Path path) {
         try { Files.readAllBytes(path); return false; }
         catch (IOException expected) { return true; }
     }
