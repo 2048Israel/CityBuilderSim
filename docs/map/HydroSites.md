@@ -1,4 +1,4 @@
-# HydroSites.java - 440 lines · 31 methods · 13 constants · model
+# HydroSites.java - 445 lines · 32 methods · 13 constants · model
 
 `ham/citybuildersim/HydroSites.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -29,9 +29,9 @@
 > THE CORE, scan(), takes a relief and the river's segments and nothing of the Earth, so HydroCheck can lay a valley on
 > synthetic ground and prove each rule; the Earth and the city are only where the segments and the wanted cells come from.
 
-**Uses:** [World](World.md) (8), [EarthData](EarthData.md) (4), [EarthProj](EarthProj.md) (3), [EarthTerrain](EarthTerrain.md) (2), [CityLand](CityLand.md) (1), [LandGrid](LandGrid.md) (1), [Landmasses](Landmasses.md) (1)
+**Uses:** [World](World.md) (8), [EarthProj](EarthProj.md) (4), [EarthData](EarthData.md) (4), [EarthTerrain](EarthTerrain.md) (2), [CityLand](CityLand.md) (1), [LandGrid](LandGrid.md) (1), [Landmasses](Landmasses.md) (1)
 
-**Used by (11):** [BuildCard](BuildCard.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [Forms1900Check](Forms1900Check.md), [HeavyIndustry](HeavyIndustry.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [ModernRowsCheck](ModernRowsCheck.md), [Sector](Sector.md)
+**Used by (12):** [BuildCard](BuildCard.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [Forms1900Check](Forms1900Check.md), [HeavyIndustry](HeavyIndustry.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [LandReads](LandReads.md), [ModernRowsCheck](ModernRowsCheck.md), [Sector](Sector.md)
 
 ## Sections
 
@@ -40,7 +40,7 @@
 | 80 | THE PHYSICS - the flow, the power and a bank's rise |
 | 136 | THE CORE - a river's segments and a relief, one site a cell |
 | 208 | THE CITY'S SITES - recount() and refresh() |
-| 414 | READS - plain getters; none fills anything |
+| 419 | READS - plain getters; none fills anything |
 
 ## Constants
 
@@ -74,7 +74,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 399 | **type** `public final class HydroSites` | The city's hydro sites: where a river and a drop lie on the ground it owns - the places a Hydro Station can be ordered (HY1, 2026-10-26; docs/queue/HY1-notes.md 1.1). |
+| 42 | 404 | **type** `public final class HydroSites` | The city's hydro sites: where a river and a drop lie on the ground it owns - the places a Hydro Station can be ordered (HY1, 2026-10-26; docs/queue/HY1-notes.md 1.1). |
 
 ### THE PHYSICS - the flow, the power and a bank's rise (lines 80-135)
 
@@ -102,7 +102,7 @@
 | 165 | 3 | `private static long key(long cx, long cy)` |  |
 | 176 | 31 | `public static List<Site> scan(Relief relief, List<Segment> segments, Cells wanted)` | Each wanted cell's site, by the cells' rows and then columns: its best sample over every river segment given. |
 
-### THE CITY'S SITES - recount() and refresh() (lines 208-413)
+### THE CITY'S SITES - recount() and refresh() (lines 208-418)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -117,18 +117,19 @@
 | 310 | 22 | `private List<Segment> rivers(World world, EarthTerrain earth, Set<Long> cells)` | The rivers near these cells as segments in plots with their true widths: the 1-degree tiles that cover each cell (widened by REACH and TILE_PAD_DEG), read with EarthData.riversIn() (each segment once), each vertex thr... |
 | 334 | 15 | `private static List<Segment> project(EarthProj proj, List<EarthData.Run> runs)` | The river runs' consecutive vertices as segments in plots, widths in metres as stored; a segment with an end that does not project is left out. |
 | 351 | 7 | `private static boolean touches(Segment s, Set<Long> cells)` | Whether a segment's box (a plot widened) meets a wanted cell: asked a cell at a time for a short one, assumed for a long one. |
-| 364 | 23 | `private static void tilesOfCell(EarthProj proj, long cx, long cy, Set<Integer> out)` | Adds the 1-degree tiles that cover a cell widened by REACH plots to `out`: its corners and edge midpoints through the projection, the longitudes unwrapped about the first (as EarthTerrain.districtWater() finds its til... |
-| 389 | 9 | `void refresh(Landmasses lms)` | Works the linked sites out again: the owned ones whose landmass is linked (Landmasses.linked(): home, 0 and what a port or a join reaches). |
-| 400 | 7 | `void reset()` | Forgets everything, the rivers kept too (LandManager's reset: a new city, a load): no sites until recount(). |
-| 409 | 4 | `void setForTest(List<Site> sites)` | Harnesses only: puts these sites in as the city's, owned and linked by fiat (as CityLand.setCentreRelief sets a fixture's hills). |
+| 364 | 4 | `private static void tilesOfCell(EarthProj proj, long cx, long cy, Set<Integer> out)` | Adds the 1-degree tiles that cover a cell widened by REACH plots to `out`: its corners and edge midpoints through the projection, the longitudes unwrapped about the first (as EarthTerrain.districtWater() finds its til... |
+| 370 | 22 | `static void tilesOfBox(EarthProj proj, double x0, double y0, double w, double h, Set<Integer> out)` | A projected box's degree tiles, with the same padding used for the water recount. |
+| 394 | 9 | `void refresh(Landmasses lms)` | Works the linked sites out again: the owned ones whose landmass is linked (Landmasses.linked(): home, 0 and what a port or a join reaches). |
+| 405 | 7 | `void reset()` | Forgets everything, the rivers kept too (LandManager's reset: a new city, a load): no sites until recount(). |
+| 414 | 4 | `void setForTest(List<Site> sites)` | Harnesses only: puts these sites in as the city's, owned and linked by fiat (as CityLand.setCentreRelief sets a fixture's hills). |
 
-### READS - plain getters; none fills anything (lines 414-440)
+### READS - plain getters; none fills anything (lines 419-445)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 419 | 1 | `public List<Site> sites()` | The sites the city owns the dams of, on every landmass, by their cells' rows and columns. |
-| 422 | 1 | `public List<Site> linked()` | The sites on a linked landmass: where a station can be ordered. |
-| 425 | 5 | `public int slots(double stationUnits)` | How many stations of this many units each the linked sites hold in all: each site's floor(units / stationUnits), summed. |
-| 432 | 5 | `public Site best()` | The linked site with the most mean power, or null for none: what the card names. |
-| 439 | 1 | `public int segmentsRead()` | How many river segments the last read looked at (0 where nothing was read). |
+| 424 | 1 | `public List<Site> sites()` | The sites the city owns the dams of, on every landmass, by their cells' rows and columns. |
+| 427 | 1 | `public List<Site> linked()` | The sites on a linked landmass: where a station can be ordered. |
+| 430 | 5 | `public int slots(double stationUnits)` | How many stations of this many units each the linked sites hold in all: each site's floor(units / stationUnits), summed. |
+| 437 | 5 | `public Site best()` | The linked site with the most mean power, or null for none: what the card names. |
+| 444 | 1 | `public int segmentsRead()` | How many river segments the last read looked at (0 where nothing was read). |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,564 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,565 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -31934,7 +31934,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2400 ...each gesture's view comes in its turn
   - L2402 ...and the sitting ends in the view its last gesture left
 
-## MapWaitCheck.java - 276 labelled assertions
+## MapWaitCheck.java - 277 labelled assertions
 
 > Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
@@ -32218,25 +32218,26 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1917 the
   - L1918 the
   - L1919 the
-  - L1955 fixture: the office is drawn in the panel again for the purchase
-  - L1963 fixture: an affordable offer beside a typed deposit's offer is on the office's side
-  - L1969 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
-  - L1978 the row's real Buy returns while the office's rows are held in the worker
-  - L1980 the purchase completed: the cash fell by its price and the blocks purchased rose
-  - L1983 the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground
-  - L1987 fixture: the purchase's own office still has typed deposits on its side (
-  - L1988 the office after the purchase: each typed deposit of the side's rows says
-  - L1989 the office after the purchase: no row keeps a complete count from before it
-  - L1992 the purchase's input finishes after the read is let go
-  - L1996 the office after the purchase draws itself again with the worker's complete answer and no further event
-  - L1997 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
-  - L1998 the office after the purchase: no row says
-  - L1999 the office's answered draw after the purchase read nothing on the screen's thread either
-  - L2011 fixture: the generated world's city is no Earth's, and lists offers
-  - L2014 fixture: the generated world's window settles, its office drawn in the panel
-  - L2018 fixture: a listed offer is on the generated world's map
-  - L2024 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
-  - L2026 a generated world's real click draws every row of the clicked side, each tooltip with its listing
+  - L1938 fixture: the office is drawn in the panel again for the purchase
+  - L1946 fixture: an affordable offer beside a typed deposit's offer is on the office's side
+  - L1952 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
+  - L1958 the row's real Buy returns while the office's rows are held in the worker
+  - L1960 the purchase completed: the cash fell by its price and the blocks purchased rose
+  - L1962 the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread
+  - L1966 fixture: the purchase's own office still has typed deposits on its side (
+  - L1967 the office after the purchase: each typed deposit of the side's rows says
+  - L1968 the office after the purchase: no row keeps a complete count from before it
+  - L1971 the purchase's input finishes after the read is let go
+  - L1975 the office after the purchase draws itself again with the worker's complete answer and no further event
+  - L1976 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
+  - L1977 the office after the purchase: no row says
+  - L1978 the office's answered draw after the purchase read nothing on the screen's thread either
+  - L1980 the whole purchase input and its answered redraw read nothing on the screen's thread
+  - L1991 fixture: the generated world's city is no Earth's, and lists offers
+  - L1994 fixture: the generated world's window settles, its office drawn in the panel
+  - L1998 fixture: a listed offer is on the generated world's map
+  - L2004 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
+  - L2006 a generated world's real click draws every row of the clicked side, each tooltip with its listing
 
 ## MarketCheck.java - 117 labelled assertions
 
