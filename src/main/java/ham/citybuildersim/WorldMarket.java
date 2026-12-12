@@ -2003,7 +2003,8 @@ public final class WorldMarket {
         SaleKernel(Traded t,double phi,double lambda,double[] growth,double[] supplyGrowth,double[] start,double[] pJan,Legs legs) {
             this.t=t;this.phi=phi;this.lambda=lambda;this.growth=growth.clone();
             this.supplyGrowth=supplyGrowth==null?null:supplyGrowth.clone();this.start=start.clone();this.pJan=pJan.clone();
-            fc=legs.fc().clone();fp=legs.fp().clone(); zero=start.clone(); Work w=new Work(t.n);
+            // Legs publishes this immutable pair table once; every good shares the same snapshot.
+            fc=legs.fc().clone();fp=legs.fp(); zero=start.clone(); Work w=new Work(t.n);
             int passes=solve(t,this.growth,this.supplyGrowth,null,false,1,SALE_ZERO_TOL,zero,new double[]{lambda},0,w);
             if(passes>=SOLVE_MAX_PASSES||!(w.worst<=SALE_ZERO_TOL*1.0001))throw new IllegalStateException("sale numerical zero failed: "+t.good);
             p0=new double[t.n];power=new double[t.n];demand=new double[t.n];
