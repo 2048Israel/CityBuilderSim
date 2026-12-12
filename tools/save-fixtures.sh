@@ -17,9 +17,10 @@ elif [ "$LAUNCH" != 0 ]; then
     RECORD=docs/steam/distributed-demo.tsv
     entry() { awk -F '\t' -v key="$1" '$1 == key { if (found++) exit 1; value=$2 } END { if (found != 1) exit 1; print value }' "$RECORD" 2>/dev/null || :; }
     DEMO=$(entry format); BUILD=$(entry build); ARTIFACT=$(entry artifact-sha256)
+    BUILD_TYPE=$(git cat-file -t "$BUILD" 2>/dev/null || :)
     PRODUCED=$(git show "$BUILD:$GV" 2>/dev/null | sed -n 's/^ *public static final int SAVE_FORMAT = \([0-9]*\);.*/\1/p')
     if ! printf '%s\n' "$DEMO" | grep -Eq '^[1-9][0-9]*$' || ! printf '%s\n' "$BUILD" | grep -Eq '^[0-9a-f]{40}$' \
-        || ! printf '%s\n' "$ARTIFACT" | grep -Eq '^[0-9a-fA-F]{64}$' || [ "$PRODUCED" != "$DEMO" ]; then
+        || [ "$BUILD_TYPE" != commit ] || ! printf '%s\n' "$ARTIFACT" | grep -Eq '^[0-9a-fA-F]{64}$' || [ "$PRODUCED" != "$DEMO" ]; then
         echo "save fixtures: distributed demo record missing or inconsistent: $RECORD (format, producing build, artifact-sha256)"; exit 1
     fi
     [ "$LAUNCH" = "$DEMO" ] || { echo 'save fixtures: launch must carry the distributed free demo format'; exit 1; }
