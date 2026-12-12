@@ -1,4 +1,4 @@
-# ResearchCheck.java - 1,116 lines · 26 methods · 15 constants · harnesses
+# ResearchCheck.java - 1,117 lines · 26 methods · 15 constants · harnesses
 
 `ham/citybuildersim/ResearchCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 >  13. ITS BUILDINGS. A city founded the default way never knows a near-future building (a candidate nor an order) and knows the oxide leach plant; one
 >      founded the 1900 way knows the Sulphide Leach & SX-EW Plant from FE2's month and the Hydrogen Steel Works from FE4's, and not the month before.
 
-**Uses:** [ResearchCatalog](ResearchCatalog.md) (84), [BuildingsTemplate](BuildingsTemplate.md) (29), [PolicyDates](PolicyDates.md) (19), [Game](Game.md) (17), [CityCalendar](CityCalendar.md) (13), [EquipmentFit](EquipmentFit.md) (12), [Recipes](Recipes.md) (11), [BuildAdvice](BuildAdvice.md) (8), [Refining](Refining.md) (7), [Equipment](Equipment.md) (5), [Sectors](Sectors.md) (5), [ResearchView](ResearchView.md) (5), [BuildingManager](BuildingManager.md) (4), [SpreadPlanner](SpreadPlanner.md) (4), [Ports](Ports.md) (4), [BuildingCatalog](BuildingCatalog.md) (3), [HousingForms](HousingForms.md) (3), [Founding](Founding.md) (3), [Good](Good.md) (3), [Recipe](Recipe.md) (2), [BuildingType](BuildingType.md) (2), [LongPlaytest](LongPlaytest.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [GameFiles](GameFiles.md) (1), [RefineryFlow](RefineryFlow.md) (1), [Investor](Investor.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
+**Uses:** [ResearchCatalog](ResearchCatalog.md) (84), [BuildingsTemplate](BuildingsTemplate.md) (29), [PolicyDates](PolicyDates.md) (19), [Game](Game.md) (17), [CityCalendar](CityCalendar.md) (13), [EquipmentFit](EquipmentFit.md) (12), [Recipes](Recipes.md) (11), [BuildAdvice](BuildAdvice.md) (8), [Refining](Refining.md) (7), [Ports](Ports.md) (6), [Equipment](Equipment.md) (5), [Sectors](Sectors.md) (5), [ResearchView](ResearchView.md) (5), [BuildingManager](BuildingManager.md) (4), [SpreadPlanner](SpreadPlanner.md) (4), [BuildingCatalog](BuildingCatalog.md) (3), [HousingForms](HousingForms.md) (3), [Founding](Founding.md) (3), [Good](Good.md) (3), [Recipe](Recipe.md) (2), [BuildingType](BuildingType.md) (2), [LongPlaytest](LongPlaytest.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [GameFiles](GameFiles.md) (1), [RefineryFlow](RefineryFlow.md) (1), [Investor](Investor.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
 
 **Used by (10):** [DriverlessTruckCheck](DriverlessTruckCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [FB13Check](FB13Check.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
@@ -70,10 +70,10 @@
 | 591 | 7. buildings.json's codes (R2, slice B) |
 | 722 | 8. known from history's month, 9. the verdict and the choice on it (R2, slice B) |
 | 810 | 10. the building candidates and orders (R2b) |
-| 966 | 11. the mark against HISTORY_ENDS (R6b) |
-| 1008 | 12. the near future (R6b, call 1) |
-| 1036 | 13. a near-future building, by the way the city was founded (R6b, call 1) |
-| 1076 | · helpers |
+| 967 | 11. the mark against HISTORY_ENDS (R6b) |
+| 1009 | 12. the near future (R6b, call 1) |
+| 1037 | 13. a near-future building, by the way the city was founded (R6b, call 1) |
+| 1077 | · helpers |
 
 ## Constants
 
@@ -106,7 +106,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1041 | **type** `public class ResearchCheck` | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what is not a discovery (R2, slice A: ResearchCatalog and research.json; d... |
+| 76 | 1042 | **type** `public class ResearchCheck` | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what is not a discovery (R2, slice A: ResearchCatalog and research.json; d... |
 | 81 | 4 | `static void check(String label, boolean ok)` |  |
 | 87 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 
@@ -146,38 +146,38 @@
 |---:|---:|---|---|
 | 724 | 85 | `static void sectionEightAndNine()` |  |
 
-### 10. the building candidates and orders (R2b) (lines 810-965)
+### 10. the building candidates and orders (R2b) (lines 810-966)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 813 | 11 | `static Game datedCity(String label, boolean historical)` | A scratch city with ample land and cash; the date alone must refuse its orders. |
 | 826 | 5 | `static void atMonth(Game g, int month) throws Exception` | Set the clock at an exact boundary without playing decades of unrelated economics. |
-| 832 | 133 | `static void buildingsOnDates() throws Exception` |  |
+| 832 | 134 | `static void buildingsOnDates() throws Exception` |  |
 
-### 11. the mark against HISTORY_ENDS (R6b) (lines 966-1007)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 968 | 39 | `static void theMark()` |  |
-
-### 12. the near future (R6b, call 1) (lines 1008-1035)
+### 11. the mark against HISTORY_ENDS (R6b) (lines 967-1008)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1010 | 25 | `static void theNearFuture()` |  |
+| 969 | 39 | `static void theMark()` |  |
 
-### 13. a near-future building, by the way the city was founded (R6b, call 1) (lines 1036-1075)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1038 | 37 | `static void nearFutureBuildings() throws Exception` |  |
-
-### helpers (lines 1076-1116)
+### 12. the near future (R6b, call 1) (lines 1009-1036)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1078 | 5 | `static List<String> codes(ResearchCatalog c)` |  |
-| 1085 | 12 | `static List<String> orderOf()` | The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M11-M18, M21, M22, B10, L6, L8, L9, E25 (STUDY_TAIL), then the near future's rows. |
-| 1099 | 9 | `static boolean allLaw(ResearchCatalog c, String prefix, String note)` | Whether every entry whose code starts with a prefix and a digit is a recipe with that kind note. |
-| 1109 | 7 | `static boolean drugs(ResearchCatalog c)` |  |
+| 1011 | 25 | `static void theNearFuture()` |  |
+
+### 13. a near-future building, by the way the city was founded (R6b, call 1) (lines 1037-1076)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1039 | 37 | `static void nearFutureBuildings() throws Exception` |  |
+
+### helpers (lines 1077-1117)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1079 | 5 | `static List<String> codes(ResearchCatalog c)` |  |
+| 1086 | 12 | `static List<String> orderOf()` | The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M11-M18, M21, M22, B10, L6, L8, L9, E25 (STUDY_TAIL), then the near future's rows. |
+| 1100 | 9 | `static boolean allLaw(ResearchCatalog c, String prefix, String note)` | Whether every entry whose code starts with a prefix and a digit is a recipe with that kind note. |
+| 1110 | 7 | `static boolean drugs(ResearchCatalog c)` |  |
 
