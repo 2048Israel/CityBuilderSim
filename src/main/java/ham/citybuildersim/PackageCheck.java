@@ -139,6 +139,9 @@ public final class PackageCheck {
     /** Held a good deal under the audit's cent: a cent of this village's thousands (MoneyAudit.CENT) is more than one of its packages' whole payment, and these sums are exact to rounding. */
     static final double TIGHT = 1e-9;
 
+    /** The months section 8's market stands unsold before the fire, each HomeMarket.accrue()'s month of its rows' interest and charges (WRS1: the rows a lot's sale leaves are its newest). */
+    static final int UNSOLD = 6;
+
     /** How far two sums of money of about these sizes may miss: TIGHT, or a part in a trillion of their size, where that is more; always inside the audit's cent. */
     static double tol(double... sizes) {
         double s = 0;
@@ -1415,7 +1418,9 @@ public final class PackageCheck {
      * 8. P1-3, what a home destroyed settles is the pool's intake (LP1): a home is destroyed between months (REV-HO1 8: Game.homesDestroyed), and its owners pay what they
      * owe from the lot and their savings, the contracts' loans going back to the bank; the pool's own rows of the template are settled by the lot, which pays their interest
      * and does not reach all they owe. The village's pool of uninsured loans holds only the dust of its trades (rows of the template among them), and the owners of the
-     * template carry the oldest sold uninsured contract and have saved what they owe. Half its structures burn. What waits for the pool is the owners' contract loans and
+     * template carry the oldest sold uninsured contract and have saved what they owe. The market's rows have stood UNSOLD months on the market, owing their charges and
+     * interest (WRS1: a lot's sale takes whole rows oldest first, so the rows it leaves are its newest and owe next to none; the rows that had stood months unsold were
+     * main's path, and once HL2 took the owners' arrears to dust nothing else paid interest). Half its structures burn. What waits for the pool is the owners' contract loans and
      * the interest and the losses of the pool's rows, as the sales' own flows booked them; a save and a load keep it, and a reform divides it. The month after, each
      * holder is paid its share of the pool with the month's own: the contract dollars that left the city's positions as principal (its claim back to where it was, within
      * the month's own loans in the pool), and the interest and losses of the rows destroyed; what waited is cleared, and the audit closes.
@@ -1460,6 +1465,7 @@ public final class PackageCheck {
             }
             if (owes > 0) c.savings = Math.max(c.savings, 2 * Math.max(owes, dearest));
         }
+        for (int m = 0; m < UNSOLD; m++) hm.accrue();                               // the market's rows stand UNSOLD months, owing each month's interest and charges (WRS1)
         double owedInterest = 0;                                                    // the interest the households owed on the homes lost: their arrears' own, which is the bank's before it is the packages'
         for (Household c : hb.cells())
             for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet()) if (h.getKey().recipe() == recipe && !h.getKey().lost() && h.getValue().homes > 0) owedInterest += c.households() * x * h.getValue().owedLoan;
@@ -1472,8 +1478,8 @@ public final class PackageCheck {
         double[][] pending = book.forSave().pending;
         System.out.printf("   what waits for the pool: uninsured %s, insured %s; the lot paid %.9f of interest and did not reach %.9f of the pool's rows' loans%n", java.util.Arrays.toString(pending[0]),
                 java.util.Arrays.toString(pending[1]), interestPaid, lostLoans);
-        check("fixture: the owners paid all they owed (nothing is owed still on the homes lost), and the rows paid interest and lost loans", hm.flow(HomeMarket.OWED_ON_LOST) - owedStill <= TIGHT
-                && interestPaid > 100 * TIGHT && lostLoans > 10 * TIGHT);
+        check("fixture: the owners paid all they owed (nothing is owed still on the homes lost), and the rows paid interest of their own (" + (interestPaid - owedInterest)
+                + " past the owners' arrears) and lost loans", hm.flow(HomeMarket.OWED_ON_LOST) - owedStill <= TIGHT && interestPaid - owedInterest > 100 * TIGHT && lostLoans > 10 * TIGHT);
         close("the contracts' loans the owners paid off wait for the pool's next step (uninsured)", pending[0][0], expect, tol(expect));
         close("...and the insured's", pending[1][0], expectInsured, tol(expectInsured));
         close("(ii) the interest the lot paid on the pool's rows waits for it too (both kinds: of the " + interestPaid + " paid in all, " + owedInterest + " was the households' arrears' own, the bank's first)", pending[0][1] + pending[1][1], interestPaid - owedInterest, tol(interestPaid));

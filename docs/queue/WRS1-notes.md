@@ -304,6 +304,31 @@ passed (all checks, exit 0).
   - A2 fails as on main (25 months against 20). The people: AUTO2's final median 0.97 of the baseline's
     (6.42 million against 6.63), ZERO_SLACK 1.08, ZERO_HOT 0.86, SHOCK 1.07, HIGH 1.21, T1 at month 758
     against 781; all within 1.5x.
+- **The second ALL dry run's two new reds** (box, bb0c8ef2c on main d88d62449, `cbs-gate-WRS1-kOSXw2Ef`, 12-12
+  02:28 to 03:03, suite 2,122 s; the first whole suite on FRZ1's code): PackageCheck 8, "the owners paid all
+  they owed ..., and the rows paid interest and lost loans", and PromisesFlowCheck 4, "the subsidies paid
+  nothing and were named ... with none protected 6 of 6 and 2 of 3". Neither is main's: on the laptop
+  d88d62449 runs both green, and this tree reproduces both reds to the box's digit (`target/wrs1/two-*.txt`).
+  Both were green in the first dry run, before HL2.
+  - **PackageCheck 8** ("a home destroyed"): the fixture asks the lot to pay over 100 x TIGHT of interest. On
+    main the template's seller rows include four that have stood months unsold, owing 1.5e-7 to 6.3e-7 of
+    interest each (`HomeMarket.accrue()`, a month's `rateWeight / 12`); here a lot's sale takes whole rows oldest
+    first, so the rows left are its newest and owe about 1e-11 each (probe `target/wrs1/pk-*`). Before HL2 the
+    owners' own arrears on the lost homes (1.3e-6) carried it; since HL2's merge they are 9.17e-9 on both trees,
+    nearly all of the 9.2e-9 the lot paid here. Law (ii), the rows' interest waiting for the pool, read 2.9e-11 against its
+    tolerance of 1e-9 here since the cut: nothing. Real behaviour (the oldest listings sell first, and their
+    claims with them), so the fixture now causes its premise: the market stands `UNSOLD` = 6 months before the
+    fire (`accrue()` six times, which moves no money), and the fixture asks the rows' interest of their own
+    (paid less the owners' arrears) past 100 x TIGHT. Law (ii) then reads 7.85e-6 here, 9.33e-6 on main,
+    each to 6e-21 of expected; a pool that got none of it would miss by 7.8e-6 against 1e-9.
+  - **PromisesFlowCheck 4**: the playtest protects Construction afresh each pass (`LongPlaytest`'s player), and
+    the harness takes it off after the month. The city of millions' first month, the town's stacks ten times
+    over at once, Construction lost $46,215 and was paid it (probe `target/wrs1/pf/`: month 187, the two after
+    it nothing); main's city made no loss there. A month the player's own protection paid is a protected month,
+    drawn, so the law counts it apart (`sectorsPlayer`: none protected after the month, Construction alone taken
+    off, its subsidy the whole of the promise to the cent, drawn and not named), and asks every month to be
+    one or the other with at least one none-protected month in each fixture. Here 2 of 3 and 1; main 3 of 3.
+  - Both mended harnesses green on both trees on the laptop (`target/wrs1/fix-*.txt`).
 - **The dry run's one new red, AutoBuildCheck 3** (box, 85e390d32, `cbs-gate-WRS1-m4RL0WbR`, 12-11 16:14): "it
   builds nothing outside its remit (1 ...)" and "it buys ground only for its own held orders (1 of 32 not)".
   Traced on the laptop by the harness's own `decades()` with prints (`target/wrs1/ab/`, `auto-*.txt`), the batch

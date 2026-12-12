@@ -9,7 +9,9 @@ than what their homes owe, so no cut sells them short. Real Estate's tenanted ex
 cut is down only, booked as markdown. KeptCheck's city on the laptop at month 1,229: 1,526 rows against main's
 50,750 (604 of them traders', over the market, walking down from their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
 the sale, the prices, the money, the saves, the cut and the floor; RES5Check 19's leaver restated to the
-market; PackageCheck 8's fire comes before its three months of buying; AutoBuildCheck 3 takes a sea terminal
+market; PackageCheck 8's fire comes before its three months of buying, and its burned lot's market stands six months
+unsold first (the rows a sale leaves are its newest); PromisesFlowCheck 4 counts the playtest's own Construction
+subsidy as a protected month; AutoBuildCheck 3 takes a sea terminal
 its own port measure ordered, where its cargo pays it back (FR3's rule). Past 1,229 KeptCheck's city swings
 between about 30,000 and 146,000 rows here to 7,382, mostly under the market (WRS2 queued), and past 300,000 on main;
 LongPlaytest's holds two a seller. The 80-city ensemble passes every hard criterion against 0.9.316
