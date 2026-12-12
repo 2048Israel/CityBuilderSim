@@ -106,7 +106,9 @@ ms, 16.91 yardsticks, yardstick 2).
   move 19% with the load).
 - ★ **main's row in the new edition is measured here and put right under the
   ledger's header**, not at its end, where a gate's own row would conflict
-  with it. Without it the first full gate after YS1 would go unjudged.
+  with it. Without it the first full gate after YS1 would go unjudged. SND1
+  (0.9.317) shipped after it in the first yardstick at 18.75 against HL2's
+  18.91 (-0.8%): the row of 0.9.316 is still a fair baseline.
 - A view class in the root (`HousingView`) counts as the model's: the rule
   errs to red, where `## cost` or a fresh reading answers.
 
@@ -165,7 +167,9 @@ ms, 16.91 yardsticks, yardstick 2).
   stub's line naming it), the over-margin reading is 22.00 (+10%, off the
   margin's edge), and `CBS_COST_MARGIN` is unset with the gate's other
   variables. On the laptop the three cases and YS1's three pass on the mended
-  tree (the run's first 150 cases, none red).
+  tree (175 cases passed, none red, when the branch was marked ready; the
+  run goes on). Main (SND1, SND1-F) merged after it, the maps regenerated,
+  `--fast` green.
 - **One in, one out:** `git diff --numstat origin/main` over `ship.sh`,
   `tools/` and `docs/contract.md`: +109 -45. The scripts and the rule
   +42 -28; the self-tests +67 -17, the cases the brief orders, the
