@@ -47,7 +47,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (1), [GameVersion](GameVersion.md) (1)
 
-**Used by (13):** [AutoBuilder](AutoBuilder.md), [CentralDials](CentralDials.md), [CityBuilderSim](CityBuilderSim.md), [DebtManager](DebtManager.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GameFiles](GameFiles.md), [GamePrefs](GamePrefs.md), [RankingsScreen](RankingsScreen.md), [RobustnessCheck](RobustnessCheck.md), [SavedCities](SavedCities.md), [TimeChart](TimeChart.md), [UserInterface](UserInterface.md)
+**Used by (14):** [AutoBuilder](AutoBuilder.md), [CentralDials](CentralDials.md), [CityBuilderSim](CityBuilderSim.md), [DebtManager](DebtManager.md), [DemoEndScreen](DemoEndScreen.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GameFiles](GameFiles.md), [GamePrefs](GamePrefs.md), [RankingsScreen](RankingsScreen.md), [RobustnessCheck](RobustnessCheck.md), [SavedCities](SavedCities.md), [TimeChart](TimeChart.md), [UserInterface](UserInterface.md)
 
 ## Constants
 
