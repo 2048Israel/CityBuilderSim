@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**322 harness files, 40,369 labelled assertions.** AllChecks runs 322 of them.
+**322 harness files, 40,370 labelled assertions.** AllChecks runs 322 of them.
 
 ## Which harnesses read which class
 
@@ -236,7 +236,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HouseholdFlow](map/HouseholdFlow.md) | HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
-| [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, HousingViewCheck, MonetaryCheck, ParkingCheck, RES5Check, ResearchCheck |
+| [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, HousingViewCheck, ParkingCheck, RES5Check, ResearchCheck |
 | [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, PackageCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
 | [HousingMarket](map/HousingMarket.md) | BuildCardCheck, CreditCrunchCheck, HomeMarketCheck, HousingCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
 | [HousingPicture](map/HousingPicture.md) | HousingViewCheck |
@@ -32873,7 +32873,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L848 the loaded legacy plant runs the undo before E22, with no count
   - L854 from E22's month the legacy plant, with no record of the exchanger lacking, runs today's electricity with no fitting ordered
 
-## MonetaryCheck.java - 147 labelled assertions
+## MonetaryCheck.java - 148 labelled assertions
 
 > Money: what a basket costs, what the world charges, and what the rate does.
 > 
@@ -33021,31 +33021,32 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1524 the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor
   - L1553 a month's delay leaves the multi-town inflation estimate, its endpoints' verified grocery premia removed, inside the timing bound
   - L1558 a higher rate causes fewer funded homes to start before the window
-  - L1559 that higher-rate supply shortage raises the same class's rents later
-  - L1565 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
-  - L1567 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
-  - L1569 that higher-rate supply shortage raises the same class's actual paid rent per door later
-  - L1656 the higher real saving return reaches this town's live spending plan
-  - L1699 the runs differ by the dial and by nothing else
-  - L1704 fixture: the builders kept every crew on through every run's window
-  - L1705 fixture: the window is
-  - L1707 fixture: the basket was based before every run's window opened
-  - L1708 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
-- **L1831 annual timing: the original eleven-interval windows, measured grocery scarcity retained**
-  - L1897 fixture: every original rate/year/seed/hold has its January and December endpoints and complete retained sales from month 25
-  - L1898 fixture: each annual native quantity basket reconstructs its original CPI and years[] rate within 1e-12
-  - L1899 fixture: each annual arm keeps its native link, quantities and fee quantities fixed
-  - L1900 fixture: annual grocery CPI prices and closing reprice floors are the retained endpoint readings
-  - L1901 fixture: every retained monthly posted grocery price becomes the next consecutive sale's charged price
-  - L1904 fixture: positive paid grocery premia with actual handover shortages and complete paid chains are present
-  - L1905 each original Jan-Dec annualized pooled estimate at all observed grocery floors stays inside the unchanged timing bound
-  - L1906 each original Jan-Dec annualized pooled estimate removing only verified positive grocery premia stays inside the unchanged timing bound
-  - L1907 every observed annual excess has a verified physical-premium contribution in its direction that carries the excess
-  - L1942 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
-  - L1944 the original common headline basket at observed grocery floors retains at least the effect bound
-  - L1945 the original highest rate also lowers the expected inflation used to strike floors and fees
-  - L1954 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
-  - L1960 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
+  - L1566 the class the starts fell in is on the market in every measured month at both 3 and 10 percent
+  - L1568 physical homes of the class the starts fell in are positive in every measured month at both 3 and 10 percent
+  - L1570 actual trade quantity of the class the starts fell in is positive in every measured month at both 3 and 10 percent
+  - L1572 that higher-rate supply shortage raises the same class's rents later
+  - L1573 that higher-rate supply shortage raises the same class's actual paid rent per door later
+  - L1663 the higher real saving return reaches this town's live spending plan
+  - L1706 the runs differ by the dial and by nothing else
+  - L1711 fixture: the builders kept every crew on through every run's window
+  - L1712 fixture: the window is
+  - L1714 fixture: the basket was based before every run's window opened
+  - L1715 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
+- **L1838 annual timing: the original eleven-interval windows, measured grocery scarcity retained**
+  - L1904 fixture: every original rate/year/seed/hold has its January and December endpoints and complete retained sales from month 25
+  - L1905 fixture: each annual native quantity basket reconstructs its original CPI and years[] rate within 1e-12
+  - L1906 fixture: each annual arm keeps its native link, quantities and fee quantities fixed
+  - L1907 fixture: annual grocery CPI prices and closing reprice floors are the retained endpoint readings
+  - L1908 fixture: every retained monthly posted grocery price becomes the next consecutive sale's charged price
+  - L1911 fixture: positive paid grocery premia with actual handover shortages and complete paid chains are present
+  - L1912 each original Jan-Dec annualized pooled estimate at all observed grocery floors stays inside the unchanged timing bound
+  - L1913 each original Jan-Dec annualized pooled estimate removing only verified positive grocery premia stays inside the unchanged timing bound
+  - L1914 every observed annual excess has a verified physical-premium contribution in its direction that carries the excess
+  - L1949 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
+  - L1951 the original common headline basket at observed grocery floors retains at least the effect bound
+  - L1952 the original highest rate also lowers the expected inflation used to strike floors and fees
+  - L1961 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
+  - L1967 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
 
 ## MoneyDatesCheck.java - 29 labelled assertions
 
