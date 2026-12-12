@@ -261,6 +261,36 @@ public final class Landmasses {
         homeBooks.forest = Math.max(0, plots(land.totalKm2(CityLand.FOREST)) - otherForest);
         homeBooks.firstHolding = 0;
         nameThem(world);
+        if (verifyKept && keepsSplits) {
+            // ...a harness's: the same count by a bare one, which keeps nothing yet, and every figure compared.
+            Landmasses bare = new Landmasses();
+            bare.keepsSplits = false;
+            bare.recount(world, land);
+            RECOUNTS_VERIFIED.incrementAndGet();
+            if (!booksPrint().equals(bare.booksPrint())) KEPT_ASTRAY.incrementAndGet();
+        }
+    }
+
+    /** (SPD1-L) A harness's switch, -Dcbs.verifyKept: each recount() is done again by a bare Landmasses, and each offer split kept is worked out again, and every difference counted (KEPT_ASTRAY); false in play. */
+    static volatile boolean verifyKept = Boolean.getBoolean("cbs.verifyKept");
+    /** (SPD1-L) With verifyKept: the recounts done again... */
+    static final java.util.concurrent.atomic.AtomicLong RECOUNTS_VERIFIED = new java.util.concurrent.atomic.AtomicLong();
+    /** ...the offer splits kept that held... */
+    static final java.util.concurrent.atomic.AtomicLong SPLITS_HELD = new java.util.concurrent.atomic.AtomicLong();
+    /** ...and the recounts and splits whose kept answer differed from the bare one: none. */
+    static final java.util.concurrent.atomic.AtomicLong KEPT_ASTRAY = new java.util.concurrent.atomic.AtomicLong();
+
+    /** (SPD1-L) Every figure recount() sets, home's and each landmass's, in their raw bits: what verifyKept compares. */
+    String booksPrint() {
+        StringBuilder b = new StringBuilder().append(active).append(' ').append(home).append('\n');
+        List<Books> all = new ArrayList<>();
+        all.add(homeBooks);
+        all.addAll(books.values());
+        for (Books k : all) {
+            b.append(k.id).append(' ').append(java.util.Arrays.toString(k.relief)).append(' ').append(k.forest).append(' ').append(k.shore)
+                    .append(' ').append(k.firstHolding).append(' ').append(k.dataName).append('\n');
+        }
+        return b.append(names).toString();
     }
 
     /** A land area in square kilometres as a whole number of plots. */
@@ -682,10 +712,14 @@ public final class Landmasses {
         // (SPD1-L) The split worked out before for the same rectangle, where nothing it read has moved since.
         SplitKey key = new SplitKey(x0, y0, x1, y1, flat);
         Split kept = keepsSplits ? splits.get(key) : null;
-        if (kept != null && kept.land() == land && kept.grid() == grid && kept.home() == home && kept.key().equals(world.key())
-                && kept.linked().equals(linkedSet) && !grid.filledWithin(kept.fills(), x0, y0, x1 - 1, y1 - 1)) {
-            p.setUnlinked(kept.dry() * World.KM2_PER_PLOT, kept.buildable() * World.KM2_PER_PLOT, kept.forest() * World.KM2_PER_PLOT, kept.largest());
-            return;
+        boolean holds = kept != null && kept.land() == land && kept.grid() == grid && kept.home() == home && kept.key().equals(world.key())
+                && kept.linked().equals(linkedSet) && !grid.filledWithin(kept.fills(), x0, y0, x1 - 1, y1 - 1);
+        if (holds) {
+            SPLITS_HELD.incrementAndGet();
+            if (!verifyKept) {
+                p.setUnlinked(kept.dry() * World.KM2_PER_PLOT, kept.buildable() * World.KM2_PER_PLOT, kept.forest() * World.KM2_PER_PLOT, kept.largest());
+                return;
+            }
         }
         int t = World.TILE, n = t * t;
         byte[] cover = new byte[n], rel = new byte[n];
@@ -729,6 +763,7 @@ public final class Landmasses {
                 largest = e.getKey();
             }
         }
+        if (holds && (kept.dry() != dry || kept.buildable() != buildable || kept.forest() != forest || kept.largest() != largest)) KEPT_ASTRAY.incrementAndGet();
         if (keepsSplits) {
             if (splits.size() >= SPLITS_KEPT) splits.clear();
             splits.put(key, new Split(land, grid, grid.fills(), world.key(), home, new TreeSet<>(linkedSet), dry, buildable, forest, largest));
