@@ -50,7 +50,7 @@ import java.util.concurrent.TimeUnit;
  *   5. The named literals each carry it, and the cross-file ratios between them and the funnels (the unskilled wage over a food, tuition over a
  *      wage, materials over a cash cost, the two land bases, the works' dollars over the cash a point) equal the same ratios of today's figures.
  *   6. THE TWIN, which is the finding: the default founding run for TWIN_MONTHS months in a child JVM at the factor and in one at today's prices,
- *      one after the other, each printing a month-by-month digest; the parent loads no city.
+ *      the two at once (SCT1; one after the other until then), each printing a month-by-month digest; the parent loads no city.
  *   7. The twin again on a built city, BUILT_MONTHS months.
  *   8. The twin once more on the PLAYED city - the one MapCheck and the playtest play: a founding on MiningCheck's world, forty houses, three
  *      stores and two farms put up, then the playtest's advisor looking every six months, ten houses retired at PLAYED_DEMOLITION and an iron mine
@@ -240,32 +240,32 @@ public class PriceLevelCheck {
         if (why != null) {
             assertTrue("the twin runs: " + why, false);
         } else {
-            Child plain = Child.run(false, false);
-            Child today = Child.run(true, false);
+            Child[] founding = Child.pair("--twin");
+            Child plain = founding[0], today = founding[1];
             out.println("\n--- 5. the named literals and the cross-file ratios, against today's figures ---");
             theLiterals(plain, today);
             theRatios(plain, today);
             dayZeroQuotes(plain, today);
             out.println("\n--- 6. the twin: the default founding at the factor and at today's prices, " + TWIN_MONTHS + " months, month by month ---");
             Child[] founded = observedTwin(plain, today, TWIN_MONTHS, "--twin");
-            Child builtPlain = Child.run(false, true);
-            Child builtToday = Child.run(true, true);
+            Child[] builtPair = Child.pair("--twin-built");
+            Child builtPlain = builtPair[0], builtToday = builtPair[1];
             out.println("\n--- 7. the twin again, on a built city (400 houses, schools, clinics, a bank, mines, furnaces, roads and a bus network), " + BUILT_MONTHS + " months ---");
             Child[] built = observedTwin(builtPlain, builtToday, BUILT_MONTHS, "--twin-built");
-            Child playedPlain = Child.run(false, "--twin-played");
-            Child playedToday = Child.run(true, "--twin-played");
+            Child[] playedPair = Child.pair("--twin-played");
+            Child playedPlain = playedPair[0], playedToday = playedPair[1];
             out.println("\n--- 8. the twin on the played city (MapCheck's: houses, stores and farms, the advisor every six months, a demolition, an iron mine), " + PLAYED_MONTHS + " months ---");
             observedTwin(playedPlain, playedToday, PLAYED_MONTHS, "--twin-played");
-            Child townPlain = Child.run(false, "--twin-town");
-            Child townToday = Child.run(true, "--twin-town");
+            Child[] townPair = Child.pair("--twin-town");
+            Child townPlain = townPair[0], townToday = townPair[1];
             out.println("\n--- 9. the twin on ScaleCheck's town (the playtest's founding, forty houses, stores and farms, twenty houses more, a depot; saved and loaded as ScaleCheck loads it), " + TOWN_MONTHS + " months ---");
             Child[] town = observedTwin(townPlain, townToday, TOWN_MONTHS, "--twin-town");
             out.println("\n--- 10. the screens' cut-offs, at the factor and at today's prices: the lanes drawn, the holdings folded, the lines shown ---");
             // FS2: each city's counts over the months its twins are compared (observedTwin's), not past them.
             theCutOffs(founded[0], founded[1], built[0], built[1], town[0], town[1]);
             out.println("\n--- 11. the 1900 founding: the same real city at both price levels ---");
-            Child historicalPlain = Child.run(false, "--twin-1900");
-            Child historicalToday = Child.run(true, "--twin-1900");
+            Child[] historicalPair = Child.pair("--twin-1900");
+            Child historicalPlain = historicalPair[0], historicalToday = historicalPair[1];
             Child[] historical = observedTwin(historicalPlain, historicalToday, TWIN_MONTHS, "--twin-1900");
             if (historical[0].ok && historical[1].ok) {
                 double[] lanes = historical[0].counts.get("lanes");
@@ -687,8 +687,7 @@ public class PriceLevelCheck {
                 today.series.get("pop") != null && today.series.get("pop").v[today.series.get("pop").v.length - 1] > today.series.get("pop").v[0]);
         List<Child> cities = new ArrayList<>(List.of(plain, today));
         for (double nudge : NUDGES) {
-            cities.add(Child.run(false, flag, nudge, 0));
-            cities.add(Child.run(true, flag, nudge, 0));
+            cities.addAll(List.of(Child.pair(flag, nudge, 0)));
         }
         boolean ran = true;
         for (Child c : cities) ran &= c.ok;
@@ -709,7 +708,8 @@ public class PriceLevelCheck {
         Child a = plain.prefix(compared), b = today.prefix(compared);
         if (flag.equals("--twin-town") && compared < months && compared >= 1) {
             // the reload at the month compared: the town run again to it, at each level, and saved and loaded there
-            Child shortPlain = Child.run(false, flag, 1, compared), shortToday = Child.run(true, flag, 1, compared);
+            Child[] shortPair = Child.pair(flag, 1, compared);
+            Child shortPlain = shortPair[0], shortToday = shortPair[1];
             assertTrue(flag + ": the town run again to month " + compared + " is the town of the full run there, to the bit, at both levels",
                     shortPlain.ok && shortToday.ok && sameLive(shortPlain, plain, compared) && sameLive(shortToday, today, compared));
             for (Child[] pair : new Child[][] { { a, shortPlain }, { b, shortToday } })
@@ -1104,18 +1104,51 @@ public class PriceLevelCheck {
             return copy;
         }
 
-        /** A child JVM started as AllChecks starts a harness, with the one door open or not; one after the other, never at once. */
-        static Child run(boolean todaysPrices, boolean built) throws Exception {
-            return run(todaysPrices, built ? "--twin-built" : "--twin");
+        /**
+         * The two children of a scenario, at the factor and at today's prices (each as start() starts it), started together and read
+         * in that order: {at the factor, at today's}.
+         * WHY (SCT1, 2026-12-12): the children ran one after the other, and the harness's 213 s on the gate box were 6 s of its own
+         * CPU and the rest waiting on 42 children, most of each a JVM starting and reading the world. The pair shares nothing - each
+         * its own JVM, its own output file, its own scratch folders - and the parent reads each the same way when both are done.
+         */
+        static Child[] pair(String flag, double nudge, int months) throws Exception {
+            Started plain = start(false, flag, nudge, months), today = start(true, flag, nudge, months);
+            return new Child[] { plain.finish(), today.finish() };
         }
 
-        /** ...of the scenario the flag names: --twin, --twin-built, --twin-played. */
-        static Child run(boolean todaysPrices, String flag) throws Exception {
-            return run(todaysPrices, flag, 1, 0);
+        /** ...with no nudge and every month (the scenario's own pair). */
+        static Child[] pair(String flag) throws Exception {
+            return pair(flag, 1, 0);
         }
 
-        /** ...with its every dollar nudged by `nudge` (1 for none, NUDGES), and run `months` months where that is not 0 (MONTHS_DOOR). */
-        static Child run(boolean todaysPrices, String flag, double nudge, int months) throws Exception {
+        /** A child running: its process, its output file, what it is, and when it started. */
+        record Started(Process p, Path log, boolean todaysPrices, String flag, long t0) {
+            /** Waits for the child (CHILD_MINUTES from its start), then reads its digest. */
+            Child finish() throws Exception {
+                long left = TimeUnit.MINUTES.toNanos(CHILD_MINUTES) - (System.nanoTime() - t0);
+                boolean done = p.waitFor(Math.max(0, left), TimeUnit.NANOSECONDS);
+                Child c = new Child();
+                if (!done) {
+                    p.destroyForcibly();
+                    p.waitFor(1, TimeUnit.MINUTES);
+                    out.println("   FAIL the child (" + flag + ", " + (todaysPrices ? "at today's prices" : "at the factor") + ") did not finish in " + CHILD_MINUTES
+                            + " minutes and was killed (its output so far: " + log + ")");
+                    fails++;
+                    return c;
+                }
+                int exit = p.exitValue();
+                for (String line : new String(Files.readAllBytes(log), StandardCharsets.UTF_8).split("\\R")) c.read(line);
+                out.printf("   child %s: exit %d, %d constants, %d ratios, %d series, %.0f s (its output: %s)%n", todaysPrices ? "at today's prices" : "at the factor",
+                        exit, c.consts.size(), c.ratios.size(), c.series.size(), (System.nanoTime() - t0) / 1e9, log);
+                if (exit != 0) { out.println("   FAIL the child exited " + exit); fails++; }
+                c.ok = exit == 0 && !Double.isNaN(c.factor) && !c.series.isEmpty();
+                c.todays = todaysPrices;
+                return c;
+            }
+        }
+
+        /** A child JVM started as AllChecks starts a harness, with the one door open or not: its every dollar nudged by `nudge` (1 for none, NUDGES), run `months` months where that is not 0 (MONTHS_DOOR). */
+        static Started start(boolean todaysPrices, String flag, double nudge, int months) throws Exception {
             String javaExe = System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";
             List<String> cmd = new ArrayList<>(AllChecks.command(javaExe, System.getProperty("java.class.path"), "PriceLevelCheck", true));
             int at = cmd.indexOf("-cp");
@@ -1134,25 +1167,7 @@ public class PriceLevelCheck {
             // exits, so the wait below could never time out on a child that hangs (EP1, the ship gate's review).
             Path log = TempDirs.create("pricelevel-child").resolve((todaysPrices ? "today-" : "factor-") + flag.substring(2) + ".txt");
             pb.redirectOutput(log.toFile());
-            Process p = pb.start();
-            Child c = new Child();
-            boolean done = p.waitFor(CHILD_MINUTES, TimeUnit.MINUTES);
-            if (!done) {
-                p.destroyForcibly();
-                p.waitFor(1, TimeUnit.MINUTES);
-                out.println("   FAIL the child (" + flag + ", " + (todaysPrices ? "at today's prices" : "at the factor") + ") did not finish in " + CHILD_MINUTES
-                        + " minutes and was killed (its output so far: " + log + ")");
-                fails++;
-                return c;
-            }
-            int exit = p.exitValue();
-            for (String line : new String(Files.readAllBytes(log), StandardCharsets.UTF_8).split("\\R")) c.read(line);
-            out.printf("   child %s: exit %d, %d constants, %d ratios, %d series, %.0f s (its output: %s)%n", todaysPrices ? "at today's prices" : "at the factor",
-                    exit, c.consts.size(), c.ratios.size(), c.series.size(), (System.nanoTime() - t0) / 1e9, log);
-            if (exit != 0) { out.println("   FAIL the child exited " + exit); fails++; }
-            c.ok = exit == 0 && !Double.isNaN(c.factor) && !c.series.isEmpty();
-            c.todays = todaysPrices;
-            return c;
+            return new Started(pb.start(), log, todaysPrices, flag, t0);
         }
 
         void read(String line) {
