@@ -267,6 +267,7 @@ LABEL="TST: Queued row out, its follow-up row in"; ok sh -c "! grep -q '^| TST |
 LABEL="TST: baseline renamed to $V1.md, first line set, ship file gone"; ok sh -c "head -1 $TA/main/docs/ensemble/$V1.md | grep -q -F '# Ensemble baseline: $V1' && [ ! -e $TA/main/docs/ensemble/TST.md ] && [ ! -e $TA/main/docs/queue/TST-ship.md ]"
 LABEL="TST: an unrelated document keeps its literal {next}"; ok grep -q -F '{next}' "$TA/main/docs/queue/TSTX.md"
 LABEL="TST: gate.txt written, earth-2.bin not named"; ok sh -c "grep -q '^# earth-2.bin: not named' $TA/main/docs/notes/gate.txt"
+LABEL="TST: gate.txt says why the whole suite ran (PKR1)"; ok grep -q '^# selection: the whole suite - ' "$TA/main/docs/notes/gate.txt"
 LABEL="ship TS2 ($V2): generated docs in conflict, the branch's side"; STUB_TOUCHMAPS=1 run batch/TS2
 ok sh -c "[ $RC = 0 ] && grep -q -F 'generated docs in conflict' $TA/out.txt && grep -q -F \"pushed main and $V2\" $TA/out.txt"
 LABEL='same-format release retains the historical pair'; ok sh -c "[ \$(wc -l < $STUB_SAVE_LOG) = $CAPTURES ] && [ \$(git -C $TA/main hash-object $SF/$FORMAT/young-save.json.gz) = $YOUNG ]"
@@ -310,7 +311,7 @@ ok sh -c "[ $RC = 2 ] && grep -q -F -- '--red-ok needs at least one --red-line' 
 LABEL="red: --red-line without --red-ok is refused (exit 2)"; run --dry-run --red-line "a new thing" batch/RED;  ok sh -c "[ $RC = 2 ] && grep -q -F -- '--red-line is for --red-ok' $TA/out.txt"
 LABEL="red: an empty --red-line is refused (exit 2)"; run --dry-run --red-ok "his words" --red-line "" batch/RED;  ok rc_is 2
 LABEL="red: exit 4 passes with --red-ok naming the line, the harness's own count with it, the line in the gate"; STUB_EXIT=4 STUB_REDS="$NR" run --dry-run --red-ok "his words" --red-line "a new thing" batch/RED
-ok sh -c "[ $RC = 0 ] && grep -q -F \"gate: NEW red on Jerus's word: his words (lines: ZzCheck | exit 1; ZzCheck | a new thing     FAIL; ZzCheck | 1 FAILED)\" $TA/out.txt"
+ok sh -c "[ $RC = 0 ] && grep -q -F \"gate: the whole suite - the simulation: Zoning.java; NEW red on Jerus's word: his words (lines: ZzCheck | exit 1; ZzCheck | a new thing     FAIL; ZzCheck | 1 FAILED)\" $TA/out.txt"
 LABEL="red: ...a second red line he did not name still stops, and is named"
 STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | a new thing     FAIL;ZzCheck | another flaky one     FAIL;ZzCheck | 2 FAILED' run --dry-run --red-ok "his words" --red-line "a new thing" batch/RED
 ok sh -c "[ $RC = 1 ] && grep -q -F 'NOT NAMED: ZzCheck | another flaky one' $TA/out.txt && grep -q -F 'no --red-line names' $TA/out.txt"
@@ -320,12 +321,20 @@ STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | a new thing     FAIL;YyCheck |
 ok sh -c "[ $RC = 1 ] && grep -q -F 'NOT NAMED: YyCheck | exit -1073741819' $TA/out.txt"
 LABEL="red: ...unless a --red-line names it (repeatable, whole or in part)"
 STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | a new thing     FAIL;YyCheck | exit -1073741819' run --dry-run --red-ok "his words" --red-line "a new thing" --red-line "YyCheck | exit -10" batch/RED
-ok sh -c "[ $RC = 0 ] && grep -q -F 'gate: NEW red on Jerus' $TA/out.txt"
-LABEL="red: exit 3 passes";                     STUB_EXIT=3 STUB_REDS='MapCheck | exit 1;MapCheck | stub known FAIL' run --dry-run batch/RED;  ok sh -c "[ $RC = 0 ] && grep -q -F 'gate: known red only' $TA/out.txt"
+ok sh -c "[ $RC = 0 ] && grep -q -F '; NEW red on Jerus' $TA/out.txt"
+LABEL="red: exit 3 passes";                     STUB_EXIT=3 STUB_REDS='MapCheck | exit 1;MapCheck | stub known FAIL' run --dry-run batch/RED;  ok sh -c "[ $RC = 0 ] && grep -q -F 'gate: the whole suite - the simulation: Zoning.java; known red only' $TA/out.txt"
 LABEL="red: exit 1 stops";                      STUB_EXIT=1 run --dry-run batch/RED; ok rc_is 1
 LABEL="gate: a passing suite runs once, timing soft"; : > "$STUB_LOG"
 run --dry-run batch/RED
 ok sh -c "[ $RC = 0 ] && [ \$(wc -l < $STUB_LOG) = 1 ] && grep -q 'mode=suite' $STUB_LOG"
+mk batch/SFT; shipf SFT; jv SFT Zoning
+printf '#!/bin/sh\ntrue\n' > "$TA/work/tools/dispatch.sh"
+printf '#!/bin/sh\necho ran >> "%s/companion.log"\nexit "${STUB_SCRIPT_EXIT:-0}"\n' "$TA" > "$TA/work/tools/dispatch-selftest.sh"
+fin SFT batch/SFT
+LABEL='a full gate also runs changed scripts companion selftests'; CBS_SELFTEST=0 run --dry-run batch/SFT
+ok sh -c "[ $RC = 0 ] && [ \$(wc -l < $TA/companion.log) = 1 ] && grep -q 'mode=suite' $STUB_LOG"
+LABEL='a companion selftest failure stops a full gate'; CBS_SELFTEST=0 STUB_SCRIPT_EXIT=1 run --dry-run batch/SFT
+ok stopped 'tools/dispatch-selftest.sh failed'; ok clean
 LABEL="docs only: --fast alone, gate.txt untouched"; cp "$TA/main/docs/notes/gate.txt" "$TA/gate.before"; : > "$STUB_LOG"; run batch/DOC
 ok sh -c "[ $RC = 0 ] && git -C $TA/main log -1 --format=%B | grep -q -F 'Gate: docs only, --fast'"
 LABEL="docs only: tagged $V3"; ok git -C "$TA/origin.git" rev-parse -q --verify "refs/tags/$V3"
@@ -460,7 +469,7 @@ STUB_EXIT=4 STUB_REDS='ZzCheck | exit 1;ZzCheck | unrelated fixture FAIL;ZzCheck
 LABEL="known-reds section files its entry and queue row"; ok sh -c "[ $RC = 0 ] && grep -q 'ZzCheck | unrelated fixture | ZFIX' $TA/main/docs/notes/known-reds.txt && grep -q '^| ZFIX ' $TA/main/QUEUE.md"
 LABEL="used approval parts are recorded completely in the merge body"; ok sh -c "git -C $TA/main log -1 --format=%B | grep -q '^Known-red: ZzCheck | unrelated fixture | ZFIX | 2026-11-12 | caused by the fixture$'"
 LABEL="a harness-only merge preserves gate.txt"; ok cmp -s "$TA/gr2-gate.before" "$TA/main/docs/notes/gate.txt"
-LABEL="a harness-only gate reports and runs its pick"; ok sh -c "grep -q 'KnownRedsCheck.*TimingCheck' $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'no game code: 2 harnesses'"
+LABEL="a harness-only gate reports and runs its pick"; ok sh -c "grep -q 'KnownRedsCheck.*TimingCheck' $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q 'leaves the simulation alone, its pick: 2 harnesses'"
 # Exact-record cover must disappear along with the registry exemption.
 echo 'ZzCheck | unrelated fixture FAIL' >> "$TA/main/docs/notes/gate.txt"
 S git add docs/notes/gate.txt; S git commit -q -m fixture-exact; S git push -q origin main
@@ -484,6 +493,9 @@ STUB_MACHINE=bench STUB_STICKS=22.00 run --dry-run batch/AR; ok sh -c "[ $RC = 0
 mk batch/HC; shipf HC; printf '## cost\n\nmodel: untouched\n' >> "$TA/work/docs/queue/HC-ship.md"; jv HC SimulationEngine; fin HC batch/HC
 LABEL="...and ## cost's word that the model is untouched does not pass a changed one (YS1)"
 STUB_MACHINE=bench STUB_STICKS=22.00 run --dry-run batch/HC; ok sh -c "[ $RC != 0 ] && grep -q -F 'SimulationEngine.java), as ## cost says it is' $TA/out.txt"
+mk batch/SC; shipf SC; jv SC ui/Kept; fin SC batch/SC; : > "$STUB_LOG"; run batch/SC
+LABEL="PKR1: a screen batch's gate runs its pick, not the whole suite, and its record says so"
+ok sh -c "[ $RC = 0 ] && ! grep -q \"args=''\" $STUB_LOG && git -C $TA/main log -1 --format=%B | grep -q '^Gate: leaves the simulation alone, its pick: '"
 mk batch/RF; shipf RF; jv RF SimulationEngine; fin RF batch/RF
 STUB_MACHINE=box CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
 LABEL="a launcher dry run seals checks and both commits"; ok sh -c "[ $LRC = 0 ] && test -f $TA/kept/checks.complete && test -s $TA/kept/branch.commit && test -s $TA/kept/main.commit"

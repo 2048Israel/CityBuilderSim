@@ -368,15 +368,17 @@ show_unnamed() {   # WG2: keep every line even when the screen shows twelve
 }
 heads() { sed 's/ |.*//' "$1" | sort -u | tr '\n' ' ' | sed 's/ *$//'; }   # the harness of each red line of a file
 shortlines() { awk '{ printf "%s%s", sep, substr($0, 1, 150); sep = "; " }' "$1"; }   # the lines of a file in one, each cut at 150
-GAME=$(printf '%s\n' "$CHANGED" | grep '^src/main/java/.*\.java$' | grep -v -E '/tools/|/(LongPlaytest|[^/]*Check)\.java$' | grep .)
-FULL=0; [ -z "$GAME" ] && ! printf '%s\n' "$CHANGED" | grep -q -E '^pom\.xml$|^src/main/resources/|^batch-check\.sh$' || FULL=1
-[ "$PICKED" != ALL ] || FULL=1
-SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE=""; TAKEN=""
-[ "$#" = 0 ] || SELECTION="manual $*"
+# PKR1 (Jerus, 2026-12-11): the whole suite only for a merge that touches the simulation, as tools/pick.sh's scope line says, or picks ALL.
+SIM=$(sed -n 's/^scope  *simulation - \(.*\): the whole suite at the gate$/\1/p' "$T/pick.txt")
+ALLWHY=$(sed -n 's/^pick  *ALL [0-9]* harnesses - \(.*\) ([0-9]* files\{0,1\} changed since .*/\1/p' "$T/pick.txt")
+FULL=0; [ -z "$SIM" ] && [ "$PICKED" != ALL ] || FULL=1
+if [ -n "$SIM" ]; then WHOLE="the simulation: $SIM"; else WHOLE="ALL: ${ALLWHY:-the pick}"; fi
+SELECTION="full${PICKED_NIGHTLY:+ nightly $PICKED_NIGHTLY}"; SCOPE="the whole suite - $WHOLE; "; TAKEN=""
+[ "$#" = 0 ] || { SELECTION="manual $*"; SCOPE=""; }
 if [ "$DOCSONLY" = 1 ]; then SELECTION=docs
 elif [ "$FULL" = 0 ]; then
     SELECTION="pick $PICKED"
-    SCOPE="no game code: $(printf '%s\n' "$PICKED" | awk '$0 != "NONE" {print NF} $0 == "NONE" {print 0}') harnesses; "
+    SCOPE="leaves the simulation alone, its pick: $(printf '%s\n' "$PICKED" | awk '$0 != "NONE" {print NF} $0 == "NONE" {print 0}') harnesses; "
 fi
 SELECTION="$SELECTION version=$V"
 # Changed scripts with a companion self-test run once, as part of the retained evidence.
@@ -418,7 +420,7 @@ else
         if [ "$FULL" = 1 ]; then CBS_GATE_NIGHTLY="$PICKED_NIGHTLY" CBS_KNOWN_REDS="$T/known" run_check suite . ./batch-check.sh "$@"
         elif [ "$PICKED" = NONE ]; then run_check fast . ./batch-check.sh --fast
         else CBS_KNOWN_REDS="$T/known" run_check suite . ./batch-check.sh $PICKED; fi
-        [ "$FULL" = 1 ] || selftests
+        selftests
     fi
     [ -z "$CBS_GATE_RUN" ] || sh tools/gate-reuse.sh save "$CBS_GATE_RUN" "$SELECTION" || die "cannot seal kept checks"
     if [ "$PICKED" = NONE ] && [ "$FULL" = 0 ]; then
@@ -485,6 +487,7 @@ else
             echo "# gate of $MSG"
             echo "# date: $(date +%Y-%m-%d)"
             echo "# earth-2.bin: $EARTH"
+            echo "# selection: ${SCOPE%; }"
             NIGHTLY=$HOME/.cbs-nightly.txt   # tools/nightly.sh's last verdict (GT1)
             [ ! -f "$NIGHTLY" ] || echo "# nightly: $(head -n 1 "$NIGHTLY" | tr -d '\r')"
             echo "# suite: ${SUMMARY:-none}"
