@@ -1,6 +1,6 @@
 # BondPremiumCheck.java - 1,382 lines · 53 methods · 16 constants · harnesses
 
-`ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and
 > amortised over the paper's life by the interest method, and not a loss to its equity the month it buys.

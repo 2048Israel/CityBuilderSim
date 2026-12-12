@@ -1,6 +1,6 @@
 # Unemployment.java - 631 lines · 42 methods · 9 constants · model
 
-`ham/citybuildersim/Unemployment.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Unemployment.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The people out of work: how many, who they were, what Employment Insurance
 > pays them, and who has lost their home.

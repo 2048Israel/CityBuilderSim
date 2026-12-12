@@ -1,6 +1,6 @@
 # PlantFreightCheck.java - 608 lines · 24 methods · 6 constants · harnesses
 
-`ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn
 > from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, carried or counted in the fleet's need for them, and the

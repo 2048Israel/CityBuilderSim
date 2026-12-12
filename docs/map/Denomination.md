@@ -1,6 +1,6 @@
 # Denomination.java - 194 lines · 11 methods · 3 constants · model
 
-`ham/citybuildersim/Denomination.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Denomination.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The currency's unit, and the power to lop zeros off it.
 > 

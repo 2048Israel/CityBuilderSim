@@ -1,6 +1,6 @@
 # LaunchNote.java - 77 lines · 6 methods · 5 constants · model
 
-`ham/citybuildersim/LaunchNote.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LaunchNote.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The launch note: what a player is told each time the game starts, while it is a free demo (LN1), and
 > where Send feedback posts what they write. No JavaFX; ui.LaunchNoteScreen draws the note and

@@ -1,6 +1,6 @@
 # HealthCheck.java - 2,048 lines · 11 methods · 7 constants · harnesses
 
-`ham/citybuildersim/HealthCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HealthCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 

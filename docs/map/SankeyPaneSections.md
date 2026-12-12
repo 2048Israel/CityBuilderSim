@@ -1,6 +1,6 @@
 # SankeyPaneSections.java - 337 lines · 15 methods · 3 constants · model
 
-`ham/citybuildersim/SankeyPaneSections.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SankeyPaneSections.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera.
 > 

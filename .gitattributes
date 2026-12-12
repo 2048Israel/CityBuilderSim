@@ -22,3 +22,8 @@
 *.ico           binary
 *.jar           binary
 *.ttf           binary
+
+# The sounds: binary, never a text diff (SND1).
+*.wav           binary
+*.mp3           binary
+*.ogg           binary

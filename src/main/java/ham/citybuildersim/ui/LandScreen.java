@@ -3072,6 +3072,7 @@ final class LandScreen {
      * which should not happen - one red card says so, in the office's frame.
      */
     private void buyOnTheLoan(List<Integer> ids, String paper) {
+        if (paper != null) ui.sound.play(Sound.Effect.BOND);     // (SND1) the paper was issued for the plots, just before this
         drawAfterBuying(ids, paper, buyTheLand(ids));
     }
 

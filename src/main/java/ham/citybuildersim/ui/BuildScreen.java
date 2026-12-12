@@ -6232,6 +6232,7 @@ public final class BuildScreen {
      * @param paper the loan just issued for the run, in words ("20-year bond"), or null for none
      */
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper) {
+        ui.sound.play(Sound.Effect.BOND);     // (SND1) the bond or bill was issued for the run, just before this
         return goAhead(run, from, paper, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
@@ -6247,6 +6248,7 @@ public final class BuildScreen {
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then,
                             java.util.function.Supplier<Placed> placing) {
         Placed p = placing.get();
+        if (!p.built().isEmpty()) ui.sound.play(Sound.Effect.PLACED);    // (SND1) an order placed, or a run's first ones before a refusal
         if (p.stop() == Game.BuildResult.SUCCESS) {
             then.run();
             return true;

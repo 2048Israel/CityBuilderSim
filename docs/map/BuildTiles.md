@@ -1,6 +1,6 @@
 # BuildTiles.java - 306 lines · 35 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/BuildTiles.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildTiles.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > What a Build page lays out, worked out without drawing it: the category's families, their groups and a tile a building, each tile
 > with the city's count told from the market's, its marks, and which filter it passes; and the filters and the sorts (UX7).
