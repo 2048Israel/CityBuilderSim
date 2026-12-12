@@ -1849,10 +1849,13 @@ public class MapCheck {
                 ways[0] + ways[1] + ways[2] + ways[3] == pk[0] - pk[2] && ways[3] == 0);
         check("...the streets laid are none longer than LAID_MOST (" + CityMap.LAID_MOST + ") plots", ways[6] <= CityMap.LAID_MOST && ways[4] * CityMap.LAID_MOST >= ways[5] && (ways[4] == 0) == (ways[5] == 0));
         check("the hover says what they are, a building packed at the city's edge: no longer \"without a street\"", !LandMap.PACKED_WORDS.contains("without a street") && LandMap.PACKED_WORDS.contains("packed at the city's edge"));
-        // From month to month: the buildings are packed largest first (BuildingVisual.rankedTypes()), so one added displaces only those ranked after it.
+        // Appending arrivals on the same ground keeps the boxes that already stand there.
         java.util.Set<String> before = packedBoxes(m);
         r.runFlats();
+        CityMap.District edge = m.districts().iterator().next();
+        check("the packing tally flags an out-of-date band before adopting its new plan", m.packedDrawnInBand(edge) < 0);
         java.util.Set<String> after = packedBoxes(m);
+        check("the refreshed band's packing tally counts the boxes the raster draws", m.packedDrawnInBand(edge) == after.size());
         int moved = 0;
         for (String b : before) if (!after.contains(b)) moved++;
         out.printf("      ...a month of flats more, %,d packed (%,d before): %,d of the %,d boxes that stood moved%n", after.size(), before.size(), moved, before.size());
@@ -1861,20 +1864,34 @@ public class MapCheck {
         java.util.Set<String> then = packedBoxes(m);
         for (int k = 0; k < 3; k++) r.run();
         java.util.Set<String> later = packedBoxes(m);
-        int[] rank = new int[r.types.length];
-        int[] ranked = BuildingVisual.rankedTypes(r.types);
-        for (int i = 0; i < ranked.length; i++) rank[ranked[i]] = i;
-        int shifted = 0, dearer = 0;
-        for (String b : then) {
-            if (later.contains(b)) continue;
-            shifted++;
-            if (rank[Integer.parseInt(b.substring(b.lastIndexOf(':') + 1))] <= rank[r.works]) dearer++;
-        }
-        out.printf("      ...three months of works and flats more, %,d packed (%,d before): %,d of the boxes that stood moved, %d of them not flats%n", later.size(), then.size(), shifted, dearer);
-        check("...works and flats added together displace only the flats, which come after the works in the order they are packed in: none of the works moved (" + shifted + " boxes, " + dearer + " of works)",
-                then.size() > 0 && dearer == 0 && later.size() > then.size());
+        long shifted = then.stream().filter(b -> !later.contains(b)).count();
+        out.printf("      ...three months of works and flats more, %,d packed (%,d before): %,d of the boxes that stood moved%n", later.size(), then.size(), shifted);
+        check("...adding both works and flats keeps every box that stood and adds new boxes", then.size() > 0 && shifted == 0 && later.size() > then.size());
+        rimArrivalOrder(r.types, r.works);
         laidByHand(r.types);
         pastByHand(r.types);
+    }
+
+    /** One vacant tile where the first house and a later, larger works compete for the first plot. */
+    static void rimArrivalOrder(BuildingVisual.Type[] types, int works) {
+        int house = idNamed("House");
+        long[] free = new long[CityMap.DISTRICT * (CityMap.DISTRICT / 64)];
+        long[] streets = free.clone();
+        CityMap.District edge = new CityMap.District(0, 0, types.length, 0);
+        for (int y = 1; y < TilePainter.TILE - 1; y++) {
+            for (int x = 1; x < TilePainter.TILE - 1; x++) plotOn(free, x, y);
+        }
+        var edges = new CityMap.District[] { edge };
+        CityMap.Pack before = CityMap.packAtEdge(new int[] { house }, types, edges,
+                new long[][] { free.clone() }, new long[][] { streets.clone() }, new long[] { 0 });
+        // A duplicate departure of the first works must not remove either of the live arrivals.
+        int[] log = { 1, works, 2, house, 3, ~0, 4, works, 5, ~0 };
+        int[] arrivals = CityMap.arrivalsOf(log, types.length);
+        CityMap.Pack after = CityMap.packAtEdge(arrivals, types, edges,
+                new long[][] { free }, new long[][] { streets }, new long[] { 0 });
+        check("the first house keeps its exact box when the larger works arrives in the same tile",
+                before.none == 0 && after.none == 0 && after.packed == 2
+                        && Arrays.stream(after.boxes.get(edge)[0]).anyMatch(b -> b == before.boxes.get(edge)[0][0]));
     }
 
     /** A plot of a district's mask (a bit a plot, DISTRICT / 64 words a row). */
@@ -1890,9 +1907,7 @@ public class MapCheck {
     static CityMap.Pack handPack(BuildingVisual.Type[] types, int t, long[] free, long[] street, CityMap.District e) {
         long[] order = new long[CityMap.TILES];
         for (int k = 0; k < CityMap.TILES; k++) order[k] = k;
-        int[] carry = new int[types.length];
-        carry[t] = 1;
-        return CityMap.packAtEdge(carry, types, new CityMap.District[] { e }, new long[][] { free }, new long[][] { street }, order);
+        return CityMap.packAtEdge(new int[] { t }, types, new CityMap.District[] { e }, new long[][] { free }, new long[][] { street }, order);
     }
 
     /** The one box a hand-made packing put on tile 25 of the district, or none. */
@@ -1963,8 +1978,8 @@ public class MapCheck {
     static CityMap.Pack handPack(BuildingVisual.Type[] types, int t, int n, long[] owned, long[] past, long[] street, CityMap.District e) {
         long[] order = new long[CityMap.TILES];
         for (int k = 0; k < CityMap.TILES; k++) order[k] = k;
-        int[] carry = new int[types.length];
-        carry[t] = n;
+        int[] carry = new int[n];
+        Arrays.fill(carry, t);
         long[] free = owned.clone();
         if (past != null) {
             free = Arrays.copyOf(owned, 2 * owned.length);

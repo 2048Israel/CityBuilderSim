@@ -3106,6 +3106,22 @@ public final class CityMap {
         return out;
     }
 
+    /** The carry's buildings still standing, in arrival order. A departure names its original entry. */
+    static int[] arrivalsOf(int[] pairs, int types) {
+        if (pairs == null) return null;
+        int[] arrivals = new int[pairs.length / 2];
+        Arrays.fill(arrivals, -1);
+        for (int k = 0; k < arrivals.length; k++) {
+            int code = pairs[2 * k + 1];
+            if (code >= 0) {
+                if (code < types) arrivals[k] = code;
+            } else if (~code < k) arrivals[~code] = -1;
+        }
+        int n = 0;
+        for (int t : arrivals) if (t >= 0) arrivals[n++] = t;
+        return n == 0 ? null : Arrays.copyOf(arrivals, n);
+    }
+
 
     /** A plan frame's edges' street codes (Link.margins): its west column (x 0) and north row (y 0), its east column (x 256, the next district's first) and south row (y 256), each 257 long; and M_PARTED, a byte along them with bit M_WEST to M_SOUTH set where that edge's street is parted from the network (DistrictPlan.parted). */
     static final int M_WEST = 0, M_NORTH = 1, M_EAST = 2, M_SOUTH = 3, M_PARTED = 4;
@@ -3609,6 +3625,16 @@ public final class CityMap {
         return p != null && p.stamp == bandPackWanted[b] ? p.boxes.get(d) : null;
     }
 
+    /** Boxes drawn by this district's band, or -1 when its packing is out of date. */
+    int packedDrawnInBand(District d) {
+        int b = band(d.chainIndex);
+        checkBand(b);
+        Pack p = packs.get(b);
+        if (bandValidTo[b] != Math.min(districts.size(), (b + 1) * chainBand)
+                || p == null || p.stamp != bandPackWanted[b]) return -1;
+        return p.packed - p.none;
+    }
+
     /** Whether the edges of the plans a link read its neighbours' from are those standing: each such district's link bears the margins it read (they are before it in the map's order, walked first). Margins, not the plan: a plan made again whose carry out and margins did not move leaves this true for every reader of it (batch UP5). */
     private boolean readHolds(Link l) {
         if (l.earlier == null) return true;
@@ -3844,7 +3870,7 @@ public final class CityMap {
                 p = j.carryOut;
             }
             else p = last == null ? null : ((Link) last).out;
-            int[] carry = countsOf(p, types.length);
+            int[] carry = arrivalsOf(p, types.length);
             // ...the plots copied only when there is something to pack (MF1: a second mask, the streets, a clone more a district).
             long[][] free = new long[edges.length][], streets = new long[edges.length][];
             long[] stamps = new long[edges.length];
@@ -4519,16 +4545,16 @@ public final class CityMap {
         Fails[] fails = new Fails[WAYS], pastFails = new Fails[WAYS];
         for (int w = 0; w < WAYS; w++) { fails[w] = new Fails(nt); pastFails[w] = new Fails(nt); }
         List<Integer>[][] boxes = new List[edges.length][TILES];
-        int[] ranked = BuildingVisual.rankedTypes(types);
-        for (int t : ranked) {
-            if (t >= carry.length || carry[t] <= 0) continue;
+        // Keep the space earlier arrivals found. Share the searches within each uninterrupted run of a type.
+        for (int next = 0; next < carry.length;) {
+            int t = carry[next];
             int[] fp = BuildingVisual.footprint(types[t]);
             // Where this type's next building is looked for, by the size it is drawn at (the whole, then each smaller square): from the tile the last stood on.
             int[][] cursor = new int[INTERIOR_MOST + 1][];
             int top = Math.min(INTERIOR_MOST, Math.max(fp[0], fp[1]) - 1);
             int[] sqFrom = { top, top };
             int[] pastCursor = new int[WAYS];
-            for (int j = 0; j < carry[t]; j++) {
+            for (; next < carry.length && carry[next] == t; next++) {
                 out.packed++;
                 Spot s = null;
                 boolean small = false;

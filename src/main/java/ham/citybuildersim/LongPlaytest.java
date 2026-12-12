@@ -5990,6 +5990,8 @@ public class LongPlaytest {
     static final class RingKm {
         final double[][] km = { new double[1024], new double[1024], new double[1024] };
         final int[] n = new int[3];
+        final Map<Integer, Integer> packedByBand = new java.util.TreeMap<>();
+        int packedDrawn;
 
         void add(int band, double v) {
             if (n[band] == km[band].length) km[band] = java.util.Arrays.copyOf(km[band], km[band].length * 2);
@@ -6011,6 +6013,9 @@ public class LongPlaytest {
         long[] n = new long[6];
         for (CityMap.District d : m.districts()) {
             CityMap.Drawn dr = m.drawnOf(d);
+            if (spread != null && m.isEdge(d)) {
+                spread.packedByBand.merge(CityMap.bandOf(d), m.packedDrawnInBand(d), Math::min);
+            }
             if (dr == null) continue;
             DistrictPlan.Input in = m.planInputHere(d);
             int[][] packed = m.packedIn(d);
@@ -6029,7 +6034,10 @@ public class LongPlaytest {
                     dist[band] += km;
                     n[band]++;
                     if (spread != null) spread.add(band, km);
-                    if (q >= CityMap.TILES) continue;
+                    if (q >= CityMap.TILES) {
+                        if (spread != null) spread.packedDrawn++;
+                        continue;
+                    }
                     dist[3 + band] += km;
                     n[3 + band]++;
                 }
@@ -6176,8 +6184,16 @@ public class LongPlaytest {
         RingKm spread = new RingKm();
         layoutRing = layoutRingOf(m, layoutRingPlans, spread);
         layoutSpread = new double[][] { spread.sorted(0), spread.sorted(1) };
-        int[] pk = m.packedCounts();
-        layoutPackedDrawn = pk[0] - pk[2];
+        layoutPackedDrawn = 0;
+        for (var band : spread.packedByBand.entrySet()) {
+            if (band.getValue() < 0) {
+                flag(month, "the map's ring missed a band's current packing", "band " + band.getKey(), 1);
+            } else layoutPackedDrawn += band.getValue();
+        }
+        if (layoutPackedDrawn != spread.packedDrawn) {
+            flag(month, "the map's ring and packing counted different numbers of boxes",
+                    spread.packedDrawn + " read, " + layoutPackedDrawn + " packed", Math.abs(layoutPackedDrawn - spread.packedDrawn));
+        }
         double[] homes = layoutSpread[0], industry = layoutSpread[1];
         if (homes.length > 0 && industry.length > 0) {
             double edge = layoutRingEdge(homes), beyond = layoutRingBeyond(homes, industry);
