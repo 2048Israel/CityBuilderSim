@@ -2209,8 +2209,10 @@ public final class WorldMarket {
                 double[][] money=new double[n][nk],physical=new double[n][nk],dh=new double[n][nk];
                 double[] H=new double[n],R=new double[n],B=new double[n],dp=new double[n];boolean[] floor=new boolean[n];
                 for(int k=0;k<buyers.length;k++)if(e.h>=gap[k])dp[buyers[k]]=mu[k];
+                // Each maker has the same price at every buyer in this evaluation.
+                double[] makerPower=new double[nk];for(int a=0;a<nk;a++)makerPower[a]=StrictMath.pow(e.state.ph()[t.makers[a]],-eps);
                 for(int j:t.users){
-                    double ces=0;for(int a=0;a<nk;a++){int i=t.makers[a];double p=StrictMath.pow(e.state.ph()[i],-eps);money[j][a]=pair[j][a]/t.use[j]*p;physical[j][a]=pair[j][a]*p*1000/(t.v[i]*e.state.ph()[i]);ces+=money[j][a];R[j]+=physical[j][a];}
+                    double ces=0;for(int a=0;a<nk;a++){int i=t.makers[a];double p=makerPower[a];money[j][a]=pair[j][a]/t.use[j]*p;physical[j][a]=pair[j][a]*p*1000/(t.v[i]*e.state.ph()[i]);ces+=money[j][a];R[j]+=physical[j][a];}
                     B[j]=growth[j]*StrictMath.pow(ces,-K/eps);double removed=e.orders[j]/R[j];
                     floor[j]=e.orders[j]>=(1-RESOLVE_FLOOR)*e.state.actual()[j];
                     H[j]=floor[j]?RESOLVE_FLOOR*B[j]:B[j]-removed;
@@ -2219,7 +2221,13 @@ public final class WorldMarket {
                 double[][] A=new double[nk][nk+1];
                 for(int r=0;r<nk;r++){
                     double total=0,gq=0;for(int j:t.users){total+=pair[j][r]*H[j];if(!floor[j])gq-=pair[j][r]*dp[j]/R[j];}
-                    for(int a=0;a<nk;a++){double v=0;for(int j:t.users)v+=pair[j][r]*dh[j][a];A[r][a]=v/total-(r==a?E+SUPPLY_ELASTICITY:0);}
+                    // Keep each cell's original user-order sum while traversing contiguous rows.
+                    double[] row=A[r];
+                    for(int j:t.users){
+                        double weight=pair[j][r];double[] dj=dh[j];
+                        for(int a=0;a<nk;a++)row[a]+=weight*dj[a];
+                    }
+                    for(int a=0;a<nk;a++)row[a]=row[a]/total-(r==a?E+SUPPLY_ELASTICITY:0);
                     A[r][nk]=-gq/total;
                 }
                 double minPivot=Double.POSITIVE_INFINITY;
