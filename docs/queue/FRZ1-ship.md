@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — FRZ1, the old monthly report leaves the console — 2026-12-11, ready, see docs/queue/FRZ1-notes.md
 Jerus froze 0.9.317 twice from NetBeans on a console nobody read, and asked
