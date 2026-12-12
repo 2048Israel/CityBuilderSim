@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**321 harness files, 40,177 labelled assertions.** AllChecks runs 321 of them.
+**321 harness files, 40,178 labelled assertions.** AllChecks runs 321 of them.
 
 ## Which harnesses read which class
 
@@ -37329,7 +37329,7 @@ _(no printed sections or labelled assertions found)_
   - L596 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
   - L604 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
 
-## PlaytestFixCheck.java - 27 labelled assertions
+## PlaytestFixCheck.java - 28 labelled assertions
 
 > Verifies the small fixes of a played city (PT1): words and the log, nothing
 > the month does. Not part of the game.
@@ -37374,8 +37374,9 @@ _(no printed sections or labelled assertions found)_
   - L198 with debt and no GDP it has a dash and no Infinity:
   - L200 with a GDP it prints the per cent:
   - L205 premise: a founded city has no GDP before its first month
-  - L210 month 1's log prints a debt-to-GDP line, and it is not NaN:
-  - L212 month 1's log prints the interest rate with its sign after the figure:
+  - L212 with Monthly reports on, month 1's log prints a debt-to-GDP line, and it is not NaN:
+  - L214 with Monthly reports on, month 1's log prints the interest rate with its sign after the figure:
+  - L221 with Monthly reports off (FRZ1), month 2 prints none of the old report's lines:
 
 ## PolicyCheck.java - 81 labelled assertions
 

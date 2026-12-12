@@ -5259,10 +5259,7 @@ public class BuildingManager {
     }
 
     public void finalUpdateBuildings() {
-        System.out.println("Construction Materials Produced:            " + getConstructionMaterialsProduction());
         constructionMaterials += getConstructionMaterialsProduction();
-        System.out.println("Total Available:                            " + constructionMaterials);
-
     }
 
     //getters

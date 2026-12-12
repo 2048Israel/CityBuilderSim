@@ -848,35 +848,7 @@ public class BuildingsStacks {
         }
         lastHomeEarned = Math.max(0, revenueDue - abroadEarned);
         lastHomeAllowance = Math.min(lastHomeEarned, homeAllowance);
-
-        // Print how many finished
-        System.out.print(finished + "/" + startedConstruction + " " + template.name + "(s) finished construction.");
-
-        // If there are still buildings under construction, calculate months to finish
-        if (underConstruction > 0) {
-
-            /*
-             * constructionOutput can genuinely be zero, and dividing by it used
-             * to print "2147483647 month(s)" - (int) of positive infinity.
-             *
-             * It got easier to reach with every pass. The site's share is the
-             * city's construction capacity scaled by the sector's labour fill
-             * rate and now by road throughput as well, and either of those can
-             * round the whole thing to nothing: a city whose builders have no
-             * staff, or one so congested that nothing reaches the site, really
-             * is making no progress. "Stalled" is the honest word for that, and
-             * it tells the player something a nonsense number does not.
-             */
-            if (applied <= 0) {
-                System.out.println(" Stalled - no construction capacity.");
-                return;
-            }
-
-            double monthsLeft = Math.ceil(
-                    (pointsOnSite() - remainingOutput)
-                            / applied);
-            System.out.println(" " + (int) monthsLeft + " month(s).");
-        }
+        // FRZ1: the "N/M finished construction ... month(s)" console line is gone (the old text report, every month a site was open).
     }
 
     /**
