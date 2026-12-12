@@ -1,4 +1,4 @@
-# LandmassCheck.java - 3,659 lines · 108 methods · 17 constants · harnesses
+# LandmassCheck.java - 3,698 lines · 109 methods · 17 constants · harnesses
 
 `ham/citybuildersim/LandmassCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      of ground no port links, no piece of ground holding one, the districts' free plots the linked ground's to the plot (a loop over
 > ... (39 more lines in the source)
 
-**Uses:** [World](World.md) (209), [Landmasses](Landmasses.md) (202), [LandmassView](LandmassView.md) (149), [Game](Game.md) (110), [CityMap](CityMap.md) (53), [BuildingsTemplate](BuildingsTemplate.md) (50), [LandParcel](LandParcel.md) (46), [LandManager](LandManager.md) (43), [Resource](Resource.md) (42), [LongPlaytest](LongPlaytest.md) (42), [LandMap](LandMap.md) (30), [CityLand](CityLand.md) (27), [EarthData](EarthData.md) (18), [Founding](Founding.md) (17), [LandMarket](LandMarket.md) (16), [AutoBuilder](AutoBuilder.md) (14), [Ports](Ports.md) (13), [EarthTerrain](EarthTerrain.md) (12), [GridOffers](GridOffers.md) (11), [TilePainter](TilePainter.md) (11), [CityShore](CityShore.md) (11), [Deposit](Deposit.md) (10), [BuildCard](BuildCard.md) (10), [GameFiles](GameFiles.md) (8), [ConstructionControl](ConstructionControl.md) (8), [ZoningView](ZoningView.md) (8), [EarthSite](EarthSite.md) (6), [LandGrid](LandGrid.md) (6), [EarthCheck](EarthCheck.md) (5), [Notice](Notice.md) (5)... and 15 more
+**Uses:** [World](World.md) (209), [Landmasses](Landmasses.md) (202), [LandmassView](LandmassView.md) (149), [Game](Game.md) (110), [CityMap](CityMap.md) (53), [BuildingsTemplate](BuildingsTemplate.md) (50), [LandParcel](LandParcel.md) (48), [Resource](Resource.md) (44), [LandManager](LandManager.md) (43), [LongPlaytest](LongPlaytest.md) (42), [LandMap](LandMap.md) (30), [CityLand](CityLand.md) (27), [EarthData](EarthData.md) (18), [Founding](Founding.md) (17), [LandMarket](LandMarket.md) (17), [AutoBuilder](AutoBuilder.md) (14), [GridOffers](GridOffers.md) (13), [Ports](Ports.md) (13), [EarthTerrain](EarthTerrain.md) (12), [Deposit](Deposit.md) (12), [TilePainter](TilePainter.md) (11), [CityShore](CityShore.md) (11), [BuildCard](BuildCard.md) (10), [GameFiles](GameFiles.md) (8), [ConstructionControl](ConstructionControl.md) (8), [ZoningView](ZoningView.md) (8), [EarthSite](EarthSite.md) (6), [LandGrid](LandGrid.md) (6), [EarthCheck](EarthCheck.md) (5), [Notice](Notice.md) (5)... and 17 more
 
 **Used by (9):** [BridgeCheck](BridgeCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [FB13Check](FB13Check.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptCheck](KeptCheck.md), [MapWaitCheck](MapWaitCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -84,19 +84,19 @@
 | 1085 | 3. FREE GROUND IS LINKED ONLY |
 | 1157 | 3 (continued). THE RELIEF AND THE FOREST LAW ON LINKED GROUND |
 | 1245 | 4. ONLY A PORT ON UNLINKED GROUND |
-| 1357 | 8. THE PICKERS |
-| 1467 | 8 (continued). A SHELF WITH NO ROOM ON IT |
-| 1544 | 4 (continued). A FIELD CENTRED ON A LAKE PLOT OF AN ISLAND |
-| 1647 | 5. TWO PORTS LINK |
-| 1945 | 6. DEMOLITION |
-| 2056 | 6 (continued). SAVED BETWEEN A DEMOLITION AND THE MONTH'S SETTLE |
-| 2102 | 7. THE CHOICE |
-| 2206 | 9. THE SAVE |
-| 2311 | 10. THE MAP |
-| 2821 | 11. THE WORDS |
-| 3152 | 12. GROWN ACROSS LANDMASSES |
-| 3488 | 13. THE FULL FILE |
-| 3613 | 14. A TILE'S LANDMASS IDS (AP2) |
+| 1396 | 8. THE PICKERS |
+| 1506 | 8 (continued). A SHELF WITH NO ROOM ON IT |
+| 1583 | 4 (continued). A FIELD CENTRED ON A LAKE PLOT OF AN ISLAND |
+| 1686 | 5. TWO PORTS LINK |
+| 1984 | 6. DEMOLITION |
+| 2095 | 6 (continued). SAVED BETWEEN A DEMOLITION AND THE MONTH'S SETTLE |
+| 2141 | 7. THE CHOICE |
+| 2245 | 9. THE SAVE |
+| 2350 | 10. THE MAP |
+| 2860 | 11. THE WORDS |
+| 3191 | 12. GROWN ACROSS LANDMASSES |
+| 3527 | 13. THE FULL FILE |
+| 3652 | 14. A TILE'S LANDMASS IDS (AP2) |
 
 ## Constants
 
@@ -111,14 +111,14 @@
 | 138 | `LandmassCheck.RLAT` | `51.90625, RLON = 4.48125` | Rotterdam, the fixture's window: where the city is founded. |
 | 141 | `LandmassCheck.ON_THE_ISLAND` | `{ { 51.77, 4.15 }, { 51.75, 4.20 }, { 51.80, 4.10 } }` | Where a city on Goeree-Overflakkee is founded (the mainland is then across the water): candidate spots, the first that serves. |
 | 1162 | `LandmassCheck.FOOTHILL_X` | `376_640, FOOTHILL_Y = 375_616` | A square of home's ground in the Ardennes' foothills, 38 tiles south-west of Rotterdam (found by a scan of the fixture; its foothill count is a premise below). |
-| 1675 | `LandmassCheck.STAND_WORK` | `2` | The builders' work a wait on site is given, as many times the points owed on the city's sites when it began (FS7): 2. |
-| 1678 | `LandmassCheck.STALL_MONTHS` | `24` | Months running in which the builders put nothing on site that end a wait as a fixture failure: 24. |
-| 1726 | `LandmassCheck.HOME_COAST_SHORE` | `90` | Shore plots the square of home's open coast must hold in section 10: 90. |
-| 1729 | `LandmassCheck.GROWN_MONTHS` | `480` | Months section 12 runs after its two terminals are ordered, for its audit's breadth: 480 (it was 96, for terminals of 35,000 points; the link itself waits on the builders, Wait). |
-| 1760 | `LandmassCheck.GSON` | `new com.google.gson.Gson()` |  |
-| 3437 | `LandmassCheck.SHORT_MONTHS` | `24` | Months section 12's short-ground twin is given to meet an order short of ground and order the island's link: 24, as the section's first stretch. |
-| 3508 | `LandmassCheck.RUN_MONTHS` | `1200` | The months the Rotterdam run plays. |
-| 3616 | `LandmassCheck.WINDOW` | `48` | Tiles either side of the founding tile of the window section 14 reads: a window of (2 * 48 + 1) tiles a side. |
+| 1714 | `LandmassCheck.STAND_WORK` | `2` | The builders' work a wait on site is given, as many times the points owed on the city's sites when it began (FS7): 2. |
+| 1717 | `LandmassCheck.STALL_MONTHS` | `24` | Months running in which the builders put nothing on site that end a wait as a fixture failure: 24. |
+| 1765 | `LandmassCheck.HOME_COAST_SHORE` | `90` | Shore plots the square of home's open coast must hold in section 10: 90. |
+| 1768 | `LandmassCheck.GROWN_MONTHS` | `480` | Months section 12 runs after its two terminals are ordered, for its audit's breadth: 480 (it was 96, for terminals of 35,000 points; the link itself waits on the builders, Wait). |
+| 1799 | `LandmassCheck.GSON` | `new com.google.gson.Gson()` |  |
+| 3476 | `LandmassCheck.SHORT_MONTHS` | `24` | Months section 12's short-ground twin is given to meet an order short of ground and order the island's link: 24, as the section's first stretch. |
+| 3547 | `LandmassCheck.RUN_MONTHS` | `1200` | The months the Rotterdam run plays. |
+| 3655 | `LandmassCheck.WINDOW` | `48` | Tiles either side of the founding tile of the window section 14 reads: a window of (2 * 48 + 1) tiles a side. |
 
 ## Fields (state)
 
@@ -142,17 +142,17 @@
 | 1272 | `City city` |  |
 | 1273 | `FieldAt away, home` |  |
 | 1274 | `double[] spot` |  |
-| 1687 | `final Game g` |  |
-| 1688 | `final double owed` |  |
-| 1689 | `double work, next` |  |
-| 1690 | `int months, idle` |  |
-| 2108 | `long standing, onSite, shell` |  |
+| 1726 | `final Game g` |  |
+| 1727 | `final double owed` |  |
+| 1728 | `double work, next` |  |
+| 1729 | `int months, idle` |  |
+| 2147 | `long standing, onSite, shell` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 119 | 3541 | **type** `public class LandmassCheck` | The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the Earth's data at every plot, the city's books are kept by landmass, ground on a landmass the city h... |
+| 119 | 3580 | **type** `public class LandmassCheck` | The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the Earth's data at every plot, the city's books are kept by landmass, ground on a landmass the city h... |
 | 143 | 4 | `static void check(String label, boolean ok)` |  |
 | 148 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 153 | 5 | `static void quietly(Runnable r)` |  |
@@ -255,7 +255,7 @@
 | 1165 | 5 | `static long foothillIn(World w, long x0, long y0)` | The foothill dry plots of a square. |
 | 1178 | 66 | `static void reliefAndForestLaw(Fixtures f)` | The half of the linked view section 3 does not reach (the review of ET5): a city that owns home's foothill and an island with forest but no foothill, against its twin without the island, with the forest law set. |
 
-### 4. ONLY A PORT ON UNLINKED GROUND (lines 1245-1356)
+### 4. ONLY A PORT ON UNLINKED GROUND (lines 1245-1395)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -265,135 +265,136 @@
 | 1277 | 17 | `static IslandCity onTheIsland(String id)` |  |
 | 1296 | 5 | `static LandParcel buyAround(City c, long x, long y)` | Buys a square round a plot (as an offer would be) on a city; the parcel. |
 | 1302 | 54 | `static void onlyAPort(Fixtures f, String dataId)` |  |
+| 1358 | 37 | `private static LandParcel buyFieldBeforeMissingOffer(City batch, Deposit field)` | The field purchase already used by section 4, through a batch that stops early and through a single Buy. |
 
-### 8. THE PICKERS (lines 1357-1466)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1361 | 105 | `static void thePickers(Fixtures f, String dataId)` |  |
-
-### 8 (continued). A SHELF WITH NO ROOM ON IT (lines 1467-1543)
+### 8. THE PICKERS (lines 1396-1505)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1477 | 42 | `static void noRoomOnTheShelf(Fixtures f)` | The pickers answer an offer when every offer on the shelf is wholly across the water (bestValue() is null only with nothing listed, so a city on a spit still has a best), and the test player bought it as room, again a... |
-| 1526 | 17 | `static void theWaterRule(Fixtures f)` | The test player's water rule orders a desalination plant while the city owns sea, and the model now wants shore on a linked landmass once the city owns ground off home: a plant ordered against the sea of an island no ... |
+| 1400 | 105 | `static void thePickers(Fixtures f, String dataId)` |  |
 
-### 4 (continued). A FIELD CENTRED ON A LAKE PLOT OF AN ISLAND (lines 1544-1646)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1549 | 19 | `static FieldAt lakeCentred(World w, int home, long[] near)` | A field of a sited resource centred on a water plot that is not the sea's (a lake, a river), whose 15" cell the layer puts on a landmass but home's: the nearest to a plot, found by search over the cells round it. |
-| 1573 | 67 | `static void lakeCentredField(Fixtures f)` | The review of slice A, (b): the works gate reads a field's landmass from its centre plot's 15" cell resolved by the D2 rule, not from the plot, so a field centred on a lake plot of an island (landmassAt() gives a wate... |
-| 1642 | 4 | `static CityLand.Piece pieceAt(Resource r, long x, long y, int sites)` | A piece of the ground holding a made-up field of `sites` sites centred on plot (x, y): what the works gate is asked of. |
-
-### 5. TWO PORTS LINK (lines 1647-1944)
+### 8 (continued). A SHELF WITH NO ROOM ON IT (lines 1506-1582)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1651 | 5 | `static BuildingsTemplate tpl(City c, String name)` |  |
-| 1658 | 1 | `static BuildingsTemplate own(City c, BuildingsTemplate t)` | A template as this city has it (a city's templates are its own; another city's object is never handed to its buildings). |
-| 1660 | 1 | `static long standing(City c, BuildingsTemplate t)` |  |
-| 1662 | 4 | `static long onSite(City c, BuildingsTemplate t)` |  |
-| 1686 | 25 | **type** `static final class Wait` | A wait on the builders (FS7): the points owed on site when it began, and their work since - each month's output after the repairs (Game.getBuildingOutput()), read before the month: the sites' advance is the month's fi... |
-| 1692 | 1 | `Wait(Game g)` _(in LandmassCheck.Wait)_ |  |
-| 1695 | 1 | `boolean open()` _(in LandmassCheck.Wait)_ | Whether the wait may go on: the work since it began is short of STAND_WORK times what was owed, and the builders have not stood idle STALL_MONTHS running. |
-| 1698 | 7 | `void month()` _(in LandmassCheck.Wait)_ | A month played: its work counted, the output read before it; and the next month's read. |
-| 1707 | 3 | `String says(boolean done)` _(in LandmassCheck.Wait)_ | The wait as a line's detail says it. |
-| 1713 | 8 | `static Wait untilStood(City c, java.util.function.BooleanSupplier done)` | Months played quietly until `done` holds while the wait is open (FS7); the wait, whose open() says the ceiling passed first, which fails the reading as a fixture. |
-| 1732 | 4 | `static boolean until(City c, java.util.function.BooleanSupplier done, int most)` | Months played quietly until `done` holds, at most `most`; whether it does. |
-| 1738 | 5 | `static Game.BuildResult order(City c, BuildingsTemplate t, int n, boolean instant, int asked)` | An order, quietly: `asked` is Landmasses.CHOSEN, RULE or a landmass's id. |
-| 1745 | 4 | `static Game.BuildResult orderOn(City c, BuildingsTemplate t, int n, boolean instant, int landmass)` | An order of a terminal for a landmass by the card's path: the pick, then the order. |
-| 1751 | 8 | `static City portCity(Fixtures f, String label, boolean homeShore)` | A city of forty houses that owns the island square (shore on it) and, when asked, a stretch of home's coast. |
-| 1763 | 1 | `static String stateOf(City c)` | The saved placements as JSON: what the save writes under "landmasses" (null for none). |
-| 1766 | 15 | `static Square thirdLandmass(World w, EarthData d)` | The third landmass for the closure's third leg: the first cell of a landmass in the tile west of Goeree, and a square about it with dry ground and shore. |
-| 1782 | 162 | `static void twoPortsLink(Fixtures f, EarthData data)` |  |
+| 1516 | 42 | `static void noRoomOnTheShelf(Fixtures f)` | The pickers answer an offer when every offer on the shelf is wholly across the water (bestValue() is null only with nothing listed, so a city on a spit still has a best), and the test player bought it as room, again a... |
+| 1565 | 17 | `static void theWaterRule(Fixtures f)` | The test player's water rule orders a desalination plant while the city owns sea, and the model now wants shore on a linked landmass once the city owns ground off home: a plant ordered against the sea of an island no ... |
 
-### 6. DEMOLITION (lines 1945-2055)
+### 4 (continued). A FIELD CENTRED ON A LAKE PLOT OF AN ISLAND (lines 1583-1685)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1950 | 27 | `static City demolitionCity(Fixtures f, String label, boolean homeShore)` | A demolition's fixed queue: later private orders cannot consume the work its deadline counts. |
-| 1978 | 77 | `static void demolition(Fixtures f)` |  |
+| 1588 | 19 | `static FieldAt lakeCentred(World w, int home, long[] near)` | A field of a sited resource centred on a water plot that is not the sea's (a lake, a river), whose 15" cell the layer puts on a landmass but home's: the nearest to a plot, found by search over the cells round it. |
+| 1612 | 67 | `static void lakeCentredField(Fixtures f)` | The review of slice A, (b): the works gate reads a field's landmass from its centre plot's 15" cell resolved by the D2 rule, not from the plot, so a field centred on a lake plot of an island (landmassAt() gives a wate... |
+| 1681 | 4 | `static CityLand.Piece pieceAt(Resource r, long x, long y, int sites)` | A piece of the ground holding a made-up field of `sites` sites centred on plot (x, y): what the works gate is asked of. |
 
-### 6 (continued). SAVED BETWEEN A DEMOLITION AND THE MONTH'S SETTLE (lines 2056-2101)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2064 | 23 | `static void savedWhileDemolishing(Fixtures f) throws Exception` | A hand demolition of the last unit off home, or of an island's shell, leaves its row all home until the month's settle drops it; the save written in that window must not carry the row (a load drops it, so a resave los... |
-| 2089 | 12 | `static void resaved(City c, String what) throws Exception` | A city saved, read back and saved again: the two saves are the same but for the time and the name. |
-
-### 7. THE CHOICE (lines 2102-2205)
+### 5. TWO PORTS LINK (lines 1686-1983)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2107 | 11 | **type** `static final class StubStock implements Landmasses.Stock` | What Landmasses reads of the buildings, for a unit test of the rule: one terminal template and fixed counts. |
-| 2109 | 1 | `public int[] portTemplates()` _(in LandmassCheck.StubStock)_ |  |
-| 2110 | 1 | `public boolean known(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2111 | 1 | `public long standing(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2112 | 1 | `public long onSite(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2113 | 1 | `public long shell(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2114 | 1 | `public List<long[]> demolitions(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2115 | 1 | `public double landSqFt(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2116 | 1 | `public int cargo(int template)` _(in LandmassCheck.StubStock)_ |  |
-| 2119 | 86 | `static void theChoice(Fixtures f)` |  |
+| 1690 | 5 | `static BuildingsTemplate tpl(City c, String name)` |  |
+| 1697 | 1 | `static BuildingsTemplate own(City c, BuildingsTemplate t)` | A template as this city has it (a city's templates are its own; another city's object is never handed to its buildings). |
+| 1699 | 1 | `static long standing(City c, BuildingsTemplate t)` |  |
+| 1701 | 4 | `static long onSite(City c, BuildingsTemplate t)` |  |
+| 1725 | 25 | **type** `static final class Wait` | A wait on the builders (FS7): the points owed on site when it began, and their work since - each month's output after the repairs (Game.getBuildingOutput()), read before the month: the sites' advance is the month's fi... |
+| 1731 | 1 | `Wait(Game g)` _(in LandmassCheck.Wait)_ |  |
+| 1734 | 1 | `boolean open()` _(in LandmassCheck.Wait)_ | Whether the wait may go on: the work since it began is short of STAND_WORK times what was owed, and the builders have not stood idle STALL_MONTHS running. |
+| 1737 | 7 | `void month()` _(in LandmassCheck.Wait)_ | A month played: its work counted, the output read before it; and the next month's read. |
+| 1746 | 3 | `String says(boolean done)` _(in LandmassCheck.Wait)_ | The wait as a line's detail says it. |
+| 1752 | 8 | `static Wait untilStood(City c, java.util.function.BooleanSupplier done)` | Months played quietly until `done` holds while the wait is open (FS7); the wait, whose open() says the ceiling passed first, which fails the reading as a fixture. |
+| 1771 | 4 | `static boolean until(City c, java.util.function.BooleanSupplier done, int most)` | Months played quietly until `done` holds, at most `most`; whether it does. |
+| 1777 | 5 | `static Game.BuildResult order(City c, BuildingsTemplate t, int n, boolean instant, int asked)` | An order, quietly: `asked` is Landmasses.CHOSEN, RULE or a landmass's id. |
+| 1784 | 4 | `static Game.BuildResult orderOn(City c, BuildingsTemplate t, int n, boolean instant, int landmass)` | An order of a terminal for a landmass by the card's path: the pick, then the order. |
+| 1790 | 8 | `static City portCity(Fixtures f, String label, boolean homeShore)` | A city of forty houses that owns the island square (shore on it) and, when asked, a stretch of home's coast. |
+| 1802 | 1 | `static String stateOf(City c)` | The saved placements as JSON: what the save writes under "landmasses" (null for none). |
+| 1805 | 15 | `static Square thirdLandmass(World w, EarthData d)` | The third landmass for the closure's third leg: the first cell of a landmass in the tile west of Goeree, and a square about it with dry ground and shore. |
+| 1821 | 162 | `static void twoPortsLink(Fixtures f, EarthData data)` |  |
 
-### 9. THE SAVE (lines 2206-2310)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2210 | 75 | `static void theSave(Fixtures f) throws Exception` |  |
-| 2287 | 12 | `static void diffPaths(String path, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> out, in...` | The paths at which two saves' JSON differ, down to the leaf (at most `most`): what jsonDiff() names only by its top key. |
-| 2300 | 4 | `static void assertSaved(City c, int slot)` |  |
-| 2305 | 5 | `static GameFiles.Result quietlyResult(java.util.function.Supplier<GameFiles.Result> s)` |  |
-
-### 10. THE MAP (lines 2311-2820)
+### 6. DEMOLITION (lines 1984-2094)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2316 | 3 | `static boolean unlinkedPlot(World w, CityLand land, Landmasses lms, long x, long y)` | Whether plot (x, y) is owned dry ground on a landmass the model has not linked: ground the map must draw nothing on. |
-| 2325 | 28 | `static int[] drawnOnUnlinked(CityMap map, World w, CityLand land, Landmasses lms, long tx0, long ty0, int n)` | What the map draws on unlinked ground, counted by brute force over the n x n tiles from (tx0, ty0) with the painter's own inputs (CityMap.tileInput()): {plots under building boxes, street plots, plots of the runs, sid... |
-| 2355 | 16 | `static int boxesOnLandmass(CityMap map, World w, int id, long tx0, long ty0, int n)` | How many buildings the map draws with their first plot on landmass `id` over the n x n tiles from (tx0, ty0): every box but a terminal's work and a part of a building counted on another tile. |
-| 2373 | 18 | `static long freePlots(CityMap map, World w, Landmasses lms, boolean linkedOnly)` | The plots the map's districts could build on by brute force over the tiles of the owned box: owned, buildable, and - when `linkedOnly` - on a landmass the model links. |
-| 2393 | 5 | `static long districtsFree(CityMap map)` | The free plots the map's districts hold, summed. |
-| 2400 | 3 | `static boolean ownedDryOn(World w, CityLand land, int id, long x, long y)` | Whether plot (x, y) is owned dry ground of landmass `id`, by the model's own readers. |
-| 2411 | 18 | `static int[] givenToPlansAndRuns(CityMap map, World w, CityLand land, int id, Square sq)` | What the district plans and the runs are given of landmass `id`'s owned dry ground, a plot at a time over the square: {plots looked at, those in a district the map holds, those the plan's input (CityMap.planInputHere(... |
-| 2431 | 12 | `static long landStampOfSidecar(byte[] deflated) throws java.io.IOException` | The land stamp a sidecar's header carries (after the magic, the format, the world, the month, its own stamp and the site). |
-| 2445 | 16 | `static int[] worksOnField(CityMap m, Deposit field, Resource r)` | The sites of a field as the map lists them (CityMap.siteList()), and how many carry a works: {sites listed, sites with a works}. |
-| 2463 | 6 | `static Landmasses.Picture linkedWith(Landmasses.Picture p, int id)` | The picture with a landmass added to its linked set and its stamp moved: what a link makes of it, handed to a map by hand. |
-| 2470 | 350 | `static void theMap(Fixtures f) throws Exception` |  |
+| 1989 | 27 | `static City demolitionCity(Fixtures f, String label, boolean homeShore)` | A demolition's fixed queue: later private orders cannot consume the work its deadline counts. |
+| 2017 | 77 | `static void demolition(Fixtures f)` |  |
 
-### 11. THE WORDS (lines 2821-3151)
+### 6 (continued). SAVED BETWEEN A DEMOLITION AND THE MONTH'S SETTLE (lines 2095-2140)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2826 | 1 | `static String km2Words(double sqFt)` | A km2 figure as the report line writes it. |
-| 2829 | 3 | `static boolean islandPort(City c, BuildingsTemplate gc)` | The landmass kinds of terminal ordered by the card's path: the general cargo terminal, on the island. |
-| 2833 | 318 | `static void theWords(Fixtures f)` |  |
+| 2103 | 23 | `static void savedWhileDemolishing(Fixtures f) throws Exception` | A hand demolition of the last unit off home, or of an island's shell, leaves its row all home until the month's settle drops it; the save written in that window must not carry the row (a load drops it, so a resave los... |
+| 2128 | 12 | `static void resaved(City c, String what) throws Exception` | A city saved, read back and saved again: the two saves are the same but for the time and the name. |
 
-### 12. GROWN ACROSS LANDMASSES (lines 3152-3487)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3162 | 63 | `static String audit(Game g)` | The model's books of the terminals and the ground, audited at one look: the linked free ground fits the linked owned ground less the linked built ground; the ground the unlinked landmasses' terminals hold is what the ... |
-| 3227 | 12 | `static String booksDiffer(List<Landmasses.Row> books, List<Landmasses.Row> recount)` | What differs between the books' rows and a recount's, ignoring the name and whether the landmass is linked; null when they are the same books. |
-| 3241 | 16 | `static void theAudit(Fixtures f)` | The audit, tried on books gone stale: land bought and the books never told. |
-| 3259 | 5 | `static long buildingsOf(Game g)` | The buildings standing, every template's. |
-| 3265 | 170 | `static void grown(Fixtures f)` |  |
-| 3447 | 40 | `static void grownShort(Fixtures f)` | 12 (AL1, 2026-11-09). |
-
-### 13. THE FULL FILE (lines 3488-3612)
+### 7. THE CHOICE (lines 2141-2244)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3493 | 13 | `static EarthData theEarth()` | The Earth's data where it is named or lies at its place, or null - and the one line saying so. |
-| 3510 | 76 | `static void fullFile(EarthData file)` |  |
-| 3587 | 17 | `private static void look(Game g, int[] looks, String[] first)` |  |
-| 3606 | 6 | `static double[] dryArea(double km2)` | The five areas of an offer of this many square kilometres of dry ground. |
+| 2146 | 11 | **type** `static final class StubStock implements Landmasses.Stock` | What Landmasses reads of the buildings, for a unit test of the rule: one terminal template and fixed counts. |
+| 2148 | 1 | `public int[] portTemplates()` _(in LandmassCheck.StubStock)_ |  |
+| 2149 | 1 | `public boolean known(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2150 | 1 | `public long standing(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2151 | 1 | `public long onSite(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2152 | 1 | `public long shell(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2153 | 1 | `public List<long[]> demolitions(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2154 | 1 | `public double landSqFt(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2155 | 1 | `public int cargo(int template)` _(in LandmassCheck.StubStock)_ |  |
+| 2158 | 86 | `static void theChoice(Fixtures f)` |  |
 
-### 14. A TILE'S LANDMASS IDS (AP2) (lines 3613-3659)
+### 9. THE SAVE (lines 2245-2349)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3618 | 41 | `static void theLandmassIds(EarthData data, World.Key rotterdam)` |  |
+| 2249 | 75 | `static void theSave(Fixtures f) throws Exception` |  |
+| 2326 | 12 | `static void diffPaths(String path, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> out, in...` | The paths at which two saves' JSON differ, down to the leaf (at most `most`): what jsonDiff() names only by its top key. |
+| 2339 | 4 | `static void assertSaved(City c, int slot)` |  |
+| 2344 | 5 | `static GameFiles.Result quietlyResult(java.util.function.Supplier<GameFiles.Result> s)` |  |
+
+### 10. THE MAP (lines 2350-2859)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2355 | 3 | `static boolean unlinkedPlot(World w, CityLand land, Landmasses lms, long x, long y)` | Whether plot (x, y) is owned dry ground on a landmass the model has not linked: ground the map must draw nothing on. |
+| 2364 | 28 | `static int[] drawnOnUnlinked(CityMap map, World w, CityLand land, Landmasses lms, long tx0, long ty0, int n)` | What the map draws on unlinked ground, counted by brute force over the n x n tiles from (tx0, ty0) with the painter's own inputs (CityMap.tileInput()): {plots under building boxes, street plots, plots of the runs, sid... |
+| 2394 | 16 | `static int boxesOnLandmass(CityMap map, World w, int id, long tx0, long ty0, int n)` | How many buildings the map draws with their first plot on landmass `id` over the n x n tiles from (tx0, ty0): every box but a terminal's work and a part of a building counted on another tile. |
+| 2412 | 18 | `static long freePlots(CityMap map, World w, Landmasses lms, boolean linkedOnly)` | The plots the map's districts could build on by brute force over the tiles of the owned box: owned, buildable, and - when `linkedOnly` - on a landmass the model links. |
+| 2432 | 5 | `static long districtsFree(CityMap map)` | The free plots the map's districts hold, summed. |
+| 2439 | 3 | `static boolean ownedDryOn(World w, CityLand land, int id, long x, long y)` | Whether plot (x, y) is owned dry ground of landmass `id`, by the model's own readers. |
+| 2450 | 18 | `static int[] givenToPlansAndRuns(CityMap map, World w, CityLand land, int id, Square sq)` | What the district plans and the runs are given of landmass `id`'s owned dry ground, a plot at a time over the square: {plots looked at, those in a district the map holds, those the plan's input (CityMap.planInputHere(... |
+| 2470 | 12 | `static long landStampOfSidecar(byte[] deflated) throws java.io.IOException` | The land stamp a sidecar's header carries (after the magic, the format, the world, the month, its own stamp and the site). |
+| 2484 | 16 | `static int[] worksOnField(CityMap m, Deposit field, Resource r)` | The sites of a field as the map lists them (CityMap.siteList()), and how many carry a works: {sites listed, sites with a works}. |
+| 2502 | 6 | `static Landmasses.Picture linkedWith(Landmasses.Picture p, int id)` | The picture with a landmass added to its linked set and its stamp moved: what a link makes of it, handed to a map by hand. |
+| 2509 | 350 | `static void theMap(Fixtures f) throws Exception` |  |
+
+### 11. THE WORDS (lines 2860-3190)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2865 | 1 | `static String km2Words(double sqFt)` | A km2 figure as the report line writes it. |
+| 2868 | 3 | `static boolean islandPort(City c, BuildingsTemplate gc)` | The landmass kinds of terminal ordered by the card's path: the general cargo terminal, on the island. |
+| 2872 | 318 | `static void theWords(Fixtures f)` |  |
+
+### 12. GROWN ACROSS LANDMASSES (lines 3191-3526)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3201 | 63 | `static String audit(Game g)` | The model's books of the terminals and the ground, audited at one look: the linked free ground fits the linked owned ground less the linked built ground; the ground the unlinked landmasses' terminals hold is what the ... |
+| 3266 | 12 | `static String booksDiffer(List<Landmasses.Row> books, List<Landmasses.Row> recount)` | What differs between the books' rows and a recount's, ignoring the name and whether the landmass is linked; null when they are the same books. |
+| 3280 | 16 | `static void theAudit(Fixtures f)` | The audit, tried on books gone stale: land bought and the books never told. |
+| 3298 | 5 | `static long buildingsOf(Game g)` | The buildings standing, every template's. |
+| 3304 | 170 | `static void grown(Fixtures f)` |  |
+| 3486 | 40 | `static void grownShort(Fixtures f)` | 12 (AL1, 2026-11-09). |
+
+### 13. THE FULL FILE (lines 3527-3651)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3532 | 13 | `static EarthData theEarth()` | The Earth's data where it is named or lies at its place, or null - and the one line saying so. |
+| 3549 | 76 | `static void fullFile(EarthData file)` |  |
+| 3626 | 17 | `private static void look(Game g, int[] looks, String[] first)` |  |
+| 3645 | 6 | `static double[] dryArea(double km2)` | The five areas of an offer of this many square kilometres of dry ground. |
+
+### 14. A TILE'S LANDMASS IDS (AP2) (lines 3652-3698)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3657 | 41 | `static void theLandmassIds(EarthData data, World.Key rotterdam)` |  |
 
