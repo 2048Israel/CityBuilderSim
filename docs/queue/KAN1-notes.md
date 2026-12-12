@@ -5,7 +5,7 @@ Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-G
 
 ## Current verdict: merged native picture checks remain open
 
-SND1's combined source passes the fast check. The preceding full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to the candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. Final native checks on the SND1 merge, current picture evidence, hard box timing and the final pick remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
+SND1's combined source passes the fast check and native FrameCheck. The preceding full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to the candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. The merged source's 45-harness pick is running; current picture evidence and hard box timing remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
 
 ### Earlier comparator evidence (superseded)
 
@@ -2547,6 +2547,70 @@ The cached diff against the previous branch parent reports whitespace in
 incoming generated documentation. The combined tree's diff against SND1
 passes `git diff --check`; I preserve that upstream formatting. The stopped
 first commit command made no commit or push. This changes no game check.
+
+## Merged native Frame and current controls, December 12
+
+Merge `02b2e71793ff306b17d92c4c7cdf6f6e4407fd4c` is pushed, with SND1
+`907af9689ab7812fbc7a8918b46e9736d030a841` as its main parent. Static pick
+is **45 of 321**, for 36 changed files. Its required review names
+`CompletableFuture` and `Platform.runLater` in FrameBench, synchronization in
+KeptAnchorBench and KeptBench, and the UI-wide UserInterface changes. The
+pick is not ALL. Receipt: `target/KAN1-static-pick-02b`.
+
+Native `FrameCheck` completed normally: **ALL OK**, sections 1–16, suite
+1 passed/0 failed in 658 seconds. D3D9Ex/D3DPipeline initialized; there were
+no failure, exception or timeout lines. The intentionally never-returning
+job's 5,000 ms limit test passed. Compile took 28 seconds; maps regenerated,
+Stale had 0 firm/259 soft findings, and the batch exited 0. The unchanged
+Kept hash is `b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`.
+
+Section 13 causes 240 px below the anchor in both immediate and late
+layouts. Above it, the change is −68 px and +68 px respectively. Immediate
+scroll/run changes 379.2/379.2 → 311.2/551.2; late changes
+311.2/311.2 → 379.2/619.2. Both meet
+`clamp(oldScroll + above, 0, newRun)` within the unchanged 0.5 px. The
+conditional “nothing grew” labels select their nonzero-above branch here;
+these two examples do not themselves observe zero-above growth. Top stays
+0 px. Native reordered words remain at 369.2 px while content position
+changes 384 → 480 and scroll changes 14.8 → 110.8, within 0.5 px.
+
+Archive: `target/KAN1-final-frame-20261212-000945-883`. Root confirmed the
+controller 29248 and Bash 35372 generations absent, with no exact marked
+Java, at 00:27:08.269; their root tool and batch exited 0. Internal Java
+native exit receipts are not claimed. Helper 135 froze the current log once
+and reported its assertions, rather than inferring them from exit 0.
+Frame log SHA256 `63627d40de5c7c40814d45431f76362f1b5436266ab12d7a24e1aea11a77bff8`;
+its index is `136fbd4c184752f9281f57717808b364ec2c19cf2e7cd4cd393f192c4ca6103a`
+in `../cl-KAN1-pair130/target/KAN1-control134/addendum135`.
+
+The sequential native pick started at 00:31:32.383, 61.738219% committed,
+using the original 7,200-second harness limit, absolute admission guards,
+Oracle 21.0.4 and the C:/ data paths. Archive:
+`target/KAN1-final-pick-20261212-003129-381`. Its first preflight stopped
+before a JVM because the outer admission receipt directory was unset. I
+supplied the existing static-pick receipt directory to the outer shell;
+the unchanged runner then set the actual run directory itself. No source
+or check changed. Its verdict remains pending.
+
+★ Select one diagnostic current-fixture main-production control after the
+pick closes. Helper 134's scratch has exactly five production files from
+907 and otherwise the merged 02b source, with only the same three declared
+AnchorBench API translations as 130/131. Full KeptCheck, complete-pulse
+KeptBench and AllChecks are exact 02b. There are 5,298 tracked files,
+1,037 program files, no classes and no untracked source. The clearance
+translation drops that explicit API and can fail its assertion; this is
+diagnostic source, never the original acceptance fixture.
+
+Root verified all 35 files of index
+`efa287d9e8836c42cc4799c6278047a6a09f029347d1cfb7b608a88636873eb0`
+and reviewed its controller delta and six-file boundary. Missing generated
+files now deny execution. The 25-input cached dependency list omits SND1's
+JavaFX media entries; ★ leave 134 unrun and have the serial helper prepare
+a minimal 134r manifest/guard correction. The original bundle remains
+immutable. Its early prep native receipt gaps are recorded, not repaired
+retrospectively. No compile, JVM or controller ran there. Helper 136 is also
+refreshing the old photo and box proposals to 02b/907; these remain static,
+denied proposals. No box go, reservation or run has been taken.
 
 ## For the manual
 
