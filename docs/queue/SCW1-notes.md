@@ -45,11 +45,11 @@ none had been mended by a later batch.
   Policy writes them (`PolicyScreen.times`, or "none"), capital gains tax as
   its inclusion ("50% incl."), and dividend tax as `DIVIDEND_RATE_WORDS`,
   "per holder".
-- **NZF1** (`Game.payDividends`): a payment no larger than the share's
-  no-value floor times the shares (`Equity.noValue()`, the floor
-  `dividendPerShareAnnual` has used since 0.7.17) is no dividend: nothing is
-  paid and the till keeps its residue. No money is lost:
-  `OutwardInvestment.recall` credits the sector's cash itself.
+- **NZF1** (`Game.payDividends`): a partial payment at or below the share
+  floor times the share count counts as roundoff only within eight
+  floating-point steps of zero at the scale of the month's premises spending.
+  The residue stays in the till. Real small dividends still pay out and
+  the Investors page reads the actual payment.
 - **BSK1** (`PolicyScreen.basketShare`): "got every basket" at .995 and over,
   "got no basket" for nothing, "got almost no basket" for a share under
   .005, otherwise "got 0.58 of a basket", zero kept.
@@ -62,10 +62,10 @@ none had been mended by a later batch.
 - **MFT1** (`UserInterface`'s main menu, `place` and `tightenMenu`): the
   column is fitted between a top of at least `MENU_TOP_LEAST` and the
   version line, in three stages, each only when the last was not enough.
-  The gaps close (12 to 4 between buttons, 30 to 8 under the line), then the
-  buttons give up their 56 px faces to their text's height, then the
-  version line comes down from 36 to 8 px off the foot. Nine dials, each
-  with its sentence. At 1920 x 1080 nothing moves.
+  The gaps close (12 to 4 between buttons, 30 to 8 under the strapline),
+  then the buttons give up spare height and some vertical padding, then
+  the version line can come down from 36 to 8 px off the foot. At 1920 x
+  1080 the menu's before and after PNGs have the same SHA-256.
 
 ## Calls taken
 
@@ -85,11 +85,12 @@ none had been mended by a later batch.
 - ★ **MFT1 fits in stages, gaps first.** The mockups' spacing is kept
   wherever it fits, so the 1920 x 1080 menu is unchanged; the faces shrink
   only after the gaps are closed, and the version line moves only when the
-  faces alone are not enough (1366 x 690).
+  faces alone leave too little room.
 - ★ **NZF1 mended at its source.** The brief's "never round away a real
   value" ruled out a format fix; the payment was the fault. The floor is
-  the one the dividend's per-share figure already used, so the books and
-  the per-share figure now agree on what is a dividend.
+  the one the year's dividend per share already used. The partial-payment
+  and eight-step spending bounds distinguish the rounding residue from a
+  genuine small payment below the floor.
 - **FC2-N's rate is the till's.** Under a ban no slice borrows, so the rate
   a refusal can honestly name is the one it would pay with no new debt.
   The wording change in `consider()` (no "borrows" under a ban) is not
@@ -105,10 +106,12 @@ Each new assertion was red on main and green here; no harness added.
 - `BooksPanelCheck` 3 (revenue rows): each of the four levies says its dial
   in its rate cell as Policy states it, read through the page's own
   `rateOf` (the stocked town draws only the rows a month collected).
-- `BooksPanelCheck` 5 (Investors): every dividend the month paid is a real
-  one, and no figure on an Investors page is printed in full past a
-  millionth; its fixture holds a company whose till held a residue when its
-  dividend fell due.
+- `BooksPanelCheck` 5 (Investors): two decimal receipts that cover a bill
+  leave a rounding residue when the bill is subtracted. At the payout the
+  residue stays in Real Estate's till and the dividend per share says $0.
+  A genuine small payment below the share floor pays out in full and is
+  visible on the same page. The earlier decimal-pattern check also caught
+  valid small exchange quotes and was dropped.
 - `PanelPagesCheck` 11: the orphans' row says what they got as the model
   has it, and four literals (0, .58, .003, 1).
 - `SectorPictureCheck` 9 (new section): Freight's buildings retired, ore
@@ -118,11 +121,37 @@ Each new assertion was red on main and green here; no harness added.
   1366 x 690 (gaps closed below the mockups' at the last two), the mockups'
   gap back at 1920 x 1080, and nothing over Quit on return to 1536 x 864.
 
-Seconds added: not yet measured (hand-over, step 1).
+The seven named harnesses passed on the merged FG1 base (`target/scw1-final-named.txt`).
+They were LaunchNoteCheck, PanelPagesCheck, BooksPanelCheck, CreditCheck,
+SupplierCreditCheck, OrderSearchCheck and SectorPictureCheck. The gate box
+yielded its run to the SCT1 dry run, and the checks passed on the laptop.
+After the menu's padding was kept through CSS and hover (`b307c1ec9`),
+`--fast` and LaunchNoteCheck passed again (`target/scw1-menu-fast.txt`,
+`target/scw1-menu-check.txt`). The map generation and Stale passed with
+zero firm findings.
+
+Measured additions on the laptop were 1.36 s for four menu resizes and
+overlap reads, 0.41 s for the two dividend cases, and 0.16 s for retiring
+Freight's buildings and playing the next month. About 1.9 s total, with no
+new harness and no existing fixture removed.
 
 ## Pictures
 
-Not yet taken (hand-over, step 2).
+The 20 window PNGs are under `Documents/Civic Ledger/trailer-pictures/SCW1`,
+before and after at both 1536 x 864 and 1920 x 1080. Both sides use FG1 main
+`dceca0dc5` and scratch cities. The after code is `b307c1ec9`.
+
+- Main menu over a city. The version line clears Quit at 1536 x 864. The
+  full-HD pair is byte-identical.
+- Revenue, with receipts staged in the four levy rows on both sides.
+- Household money, with the orphans' basket row brought into view.
+- Real Estate Investors, scrolled to the dividend per share. The same
+  staged rounding residue paid `1.42109e-14` thousands on main and zero
+  on SCW1.
+- Freight's month without its own buildings, with 145 workers and $1.16M
+  in takings on both sides. The Industry card now names them.
+
+FC2-N is proved by the credit and order-search fixtures.
 
 ## For the manual
 
