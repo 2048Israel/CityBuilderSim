@@ -100,7 +100,7 @@ public class SaveHeader {
 
     /** True when this file was written by a build that knows more than this one. */
     public boolean isFromNewerBuild() {
-        return GameVersion.isFromNewerBuild(saveFormat);
+        return SaveConversions.isFromNewerBuild(saveFormat);
     }
 
     /**
@@ -109,11 +109,11 @@ public class SaveHeader {
      * sector template only) - refused as a newer build's file is.
      */
     public boolean isNoLongerReadable() {
-        return GameVersion.isNoLongerReadable(saveFormat);
+        return SaveConversions.isNoLongerReadable(saveFormat);
     }
 
     /** Loadable by this build: neither from a newer one nor older than it reads. */
     public boolean isReadableHere() {
-        return !isFromNewerBuild() && !isNoLongerReadable();
+        return SaveConversions.canRead(saveFormat);
     }
 }

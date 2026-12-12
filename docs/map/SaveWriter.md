@@ -29,7 +29,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (14), [HistorySave](HistorySave.md) (7), [DataSave](DataSave.md) (5)
 
-**Used by (10):** [Game](Game.md), [KeptPaperFixture](KeptPaperFixture.md), [LicenceFeesCheck](LicenceFeesCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Recording](Recording.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UiProbe](UiProbe.md)
+**Used by (11):** [Game](Game.md), [KeptPaperFixture](KeptPaperFixture.md), [LicenceFeesCheck](LicenceFeesCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Recording](Recording.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UiProbe](UiProbe.md)
 
 ## Constants
 

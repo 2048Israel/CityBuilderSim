@@ -342,6 +342,37 @@ public final class GameFiles {
         return header != null && header.isReadableHere();
     }
 
+    /** An immutable original, identified by its source format and bytes, survives every later rolling .bak. */
+    static Path conversionOriginal(Path file, int format, byte[] bytes) {
+        try {
+            String hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+            return file.resolveSibling(file.getFileName() + ".format-" + format + "." + hash + ".original");
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    /** Complete a permanent backup before a converted city can reach any of the writer entry points. */
+    void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException {
+        Path original = conversionOriginal(file, format, bytes);
+        if (Files.exists(original)) {
+            if (!java.util.Arrays.equals(bytes, Files.readAllBytes(original)))
+                throw new IOException("The conversion original is damaged: " + original);
+            return;
+        }
+        Path tmp = original.resolveSibling(original.getFileName() + ".tmp");
+        try {
+            Files.write(tmp, bytes);
+            try {
+                Files.move(tmp, original);
+            } catch (java.nio.file.FileAlreadyExistsException raced) {
+                if (!java.util.Arrays.equals(bytes, Files.readAllBytes(original))) throw raced;
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
     /* ------------------------------- writing ------------------------------- */
 
     /**

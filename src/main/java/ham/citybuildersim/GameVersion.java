@@ -8402,74 +8402,14 @@ public final class GameVersion {
      */
     public static final int SAVE_FORMAT = 68;
 
+    /** The final free-demo format, pinned at launch and never raised afterward; zero keeps prelaunch floor bumps in force. */
+    public static final int LAUNCH_SAVE_FORMAT = 0;
+
     /**
-     * The oldest save format this build loads: a batch that bumps SAVE_FORMAT
-     * because an older save would load wrongly raises this to the new format
-     * in the same batch, so that save is refused cleanly (isNoLongerReadable())
-     * and no conversion is written - the rule until the game is published
-     * (Jerus, 2026-10-10: "old saves do not matter, only once we publish to
-     * old saves matter"), when old saves must load again.
-     *
-     * 67 since batch RES3 (RES3 above SAVE_FORMAT: an older city holds no
-     * typed leases, class rents or CPI observations, nor its held tariff,
-     * payroll, labour anchors and bank books, and its next month reads them).
-     * 66 from batch R6e-rest (THE DESALINATION PLANT BEFORE THE PRESSURE
-     * EXCHANGER above: an older city's Desalination Plant holds no
-     * unfitted exchanger and loads as fitted, at today's draw).
-     * 65 from batch FC2b (A CONTRACT'S POINTS above: an older save's
-     * contracts hold no points and a shared site's shares read wrongly).
-     * 64 from batch R6f (THE CONTACT CENTRE BEFORE THE AI ASSISTANT above:
-     * an older 1900 city's Contact Centre holds no missing-B10 flag and loads
-     * its agents at today's count).
-     * 60 from batch R6e (PRE-GM CROP RECIPES above: an older native choice
-     * has no missing-E21 flag and loads its crop coefficient as modern).
-     * 58 since batch HS2 (TWO ADULT STAGES above: a save's households hold
-     * no adult stage, and its working cells' money would load all into the
-     * established). 57 from batch HS1 (MONEY FOLLOWS PEOPLE above: a save's retired cells
-     * are keyed by shape alone and would load into no cell). 56 from batch R6d (THE SPECULATIVE ROWS above: a save holds no count
-     * of the farms' kit or the works' electrolyser unfitted, which reads as
-     * fitted). 55 from batch R6b (THE DRIVERLESS TRUCK above: a save holds no count
-     * of the depots' kit unfitted, which reads as fitted). 54 from batch CU2
-     * (WORLD PRICES CHAINED above: a save's world prices
-     * and scales are the unchained solve's). 51 from batch BK2 (EACH HOLDER'S
-     * OWN DISCOUNT above: a save's pieces carry one pool of discount, and
-     * every holder would read none of it).
-     * 50 from batch EP1 (THE GAME STARTS IN 1900 above: a save's calendar
-     * years would read a century ahead and its dollars 38 times its world's).
-     * 49 from batch WN4 (THE WORLD'S MONEYS above: a save's dollar walked
-     * and its D$ felt no world, and loaded on the US's path both would jump in
-     * its first month). 48 from batch WN3 (THE WORLD MARKET above: a save's
-     * band was the literals and it has no solved world and no trade by
-     * partner). 45 from
-     * batch PT1-M4 (THE WORKS DEPARTMENT RETIRED above: a save
-     * without a depot would load into a city that can never build). 44 from
-     * batch CD3 (THE CITY'S PAPER ON AMORTISED COST above: a save's
-     * pieces carry no carrying value and would book their interest wrongly).
-     * 43 from batch XR1 (THE FLOAT above: a save's currency would load
-     * wrongly). 42 from batch CD2 (THE LINEUP AND THE AUCTION above: a save's term
-     * loan would load wrongly), and 40 before it, from 0.8.5 (batch FR2,
-     * THE FREIGHT SECTOR above: a format-39
-     * save's railway is keyed "Rail" and would load into nobody), and still
-     * at format 41 (0.8.12, DEPOSITS WHERE THE GEOLOGY SAYS: a generated city
-     * loads rightly, and an Earth city before 41 is refused on its own,
-     * EarthSite.DEPOSITS_FORMAT). 37 from
-     * 0.7.120 (batch I3, built as 0.7.116: SCRAP SPLIT FROM ORE
-     * above), and still at format 38 (0.7.121, A CITY ON THE REAL EARTH: a
-     * format-37 save is a generated city and loads rightly) and at format 39
-     * (0.7.127, ICE AND DESERT ON THE REAL EARTH: a generated city loads
-     * rightly, and an Earth city before 39 is refused on its own,
-     * EarthSite.ICE_FORMAT): a save of
-     * format 36 or older holds the mills' scrap and the mines' ore as one
-     * IRON and would load wrongly, so it is refused - the first time the
-     * floor was raised by the rule. 21 until then, the sector template's
-     * clean break (format 21 above): nothing older carries a sector to read.
-     * Until 0.7.108 that was the one older format refused, under a constant of
-     * its own (FIRST_SECTOR_FORMAT); one floor holds both now, so a bump that
-     * raises it refuses an older save the way a newer build's is refused,
-     * where a bump alone refused nothing. Every conversion an older format
-     * was read through on load (FuelSplit, the two oil pools, the grid's
-     * land, the old world's ground, the derived paid-in) is past the floor
-     * now, and stays for the day old saves must load again.
+     * The oldest save format this build loads. Before launch a breaking change
+     * raises this with SAVE_FORMAT. At launch pin LAUNCH_SAVE_FORMAT to the last
+     * free-demo format and keep this floor there forever; every later format
+     * ships its n-to-n+1 converter in SaveConversions (SAVE1).
      */
     public static final int OLDEST_LOADABLE_FORMAT = 68;
 

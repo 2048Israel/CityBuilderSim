@@ -178,6 +178,7 @@ public class SaveFileCheck {
     }
 
     public static void main(String[] args) throws Exception {
+        assertTrue("SAVE1 converter chain, permanent originals and native release fixtures", SaveCompatibilityCheck.checks());
         outgoingsChecks();
         rentWeightsCrossASave();
         hungerMeasuredChecks();
@@ -3887,15 +3888,29 @@ public class SaveFileCheck {
         } catch (Exception ex) { ex.printStackTrace(); return false; }
     }
 
+    private record NativeRefusalCity(GameFiles files, Game running) { }
+    private static NativeRefusalCity nativeRefusalCity;
+
+    /** Every refusal must leave the same played city intact; founding its identical nineteen months per old format proved nothing extra. */
+    private static NativeRefusalCity nativeRefusalCity() throws Exception {
+        if (nativeRefusalCity != null) return nativeRefusalCity;
+        Game source = quietlyGet(() -> LongPlaytest.probeCity(GameFiles.scratch("refuse-native"), null));
+        GameFiles files = source.getGameFiles();
+        if (!source.prepareSaveForChecks(10, "current before native refusals").write().whole())
+            throw new IOException("The native refusal city's current save did not land.");
+        Game running = new Game(files);
+        quietly(() -> running.loadGameSave(10));
+        if (running.getLoadFailure() != null || running.getMonth() != source.getMonth())
+            throw new IOException("The native refusal city's loaded twin did not load.");
+        return nativeRefusalCity = new NativeRefusalCity(files, running);
+    }
+
     /** The same byte, manager, city and history guards for each native previous-layout artifact. */
     private static boolean nativePairRefusal(int format, String version, byte[] save, byte[] history, boolean readPaths) {
         try {
-            Game source = quietlyGet(() -> LongPlaytest.probeCity(GameFiles.scratch("refuse-native" + format), null));
-            GameFiles files = source.getGameFiles();
-            if (!source.prepareSaveForChecks(10, "HC1 current before refusal").write().whole()) return false;
-            Game running = new Game(files);
-            quietly(() -> running.loadGameSave(10));
-            if (running.getLoadFailure() != null || running.getMonth() != source.getMonth()) return false;
+            NativeRefusalCity context = nativeRefusalCity();
+            GameFiles files = context.files();
+            Game running = context.running();
             if (readPaths) for (int i = 0; i < 3; i++) ReadPathCheck.readEverything(running);
             Files.createDirectories(files.saveFile(10).getParent());
             Files.write(files.saveFile(10), save); Files.write(files.historyFile(10), history);
