@@ -47,7 +47,8 @@ import javafx.scene.layout.HBox;
  *   5. The shuffle: every track once before any plays again, never the same twice running; a track that ends is followed by the next.
  *   6. The gaps: an effect again inside its gap is one sound, past it two; muted, nothing is asked of the speaker.
  *   7. Never on the caller's thread: the speaker is asked on the sound thread, and a press while it is busy returns at once, a full queue
- *      dropping what does not fit.
+ *      dropping effects that do not fit, never the music's own tasks, and a slider's moves meanwhile one volume task (FRZ2). Every
+ *      effect loaded as the window opens; one that cannot load is tried once and said once.
  *   8. The month: a city's first month only listens; an alert new to red stings once, again only after QUIET_MONTHS months quiet; a new
  *      milestone chimes, over a sting; once a month; another city forgets the last one's news.
  *   9. Silent by default: a window made in a harness is silent, as is a player's game on Monocle or with -Dcbs.sound=off; no sound thread
@@ -428,10 +429,13 @@ public class SoundCheck {
             }
             check(pressed + " presses while the speaker is busy have all returned, and it is busy still: a press never waits for it", s.ear.waiting);
             // FRZ2: behind the full queue, the music's own tasks: its volume, its next track, the window's close.
-            GamePrefs softer = new GamePrefs();
-            softer.setSoundMusic(5);
-            int tracks = s.ear.files("track").size();
-            s.levels(softer);
+            int tracks = s.ear.files("track").size(), gains = s.ear.files("gain").size(), dragged = 0;
+            for (int v = 60; v >= 5; v--) {    // REV-FRZ2: the Music slider dragged down meanwhile, a move for each step
+                GamePrefs at = new GamePrefs();
+                at.setSoundMusic(v);
+                s.levels(at);
+                dragged++;
+            }
             s.ear.end();
             s.close();
             s.ear.letGo();
@@ -443,6 +447,9 @@ public class SoundCheck {
             check("...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close",
                     last.size() >= 3 && last.get(last.size() - 1).what().equals("close") && s.ear.files("track").size() == tracks + 1
                     && last.stream().anyMatch(h -> h.what().equals("gain") && h.gain() == s.musicGain()));
+            List<SoundBench.Heard> moved = s.ear.heard.stream().filter(h -> h.what().equals("gain")).skip(gains).toList();
+            check("...and the slider's " + dragged + " moves meanwhile are one volume task, set where it stopped (REV-FRZ2): " + moved.size(),
+                    moved.size() == 1 && moved.get(0).gain() == s.musicGain());
         } finally {
             s.ear.letGo();
             s.close();
@@ -481,11 +488,21 @@ public class SoundCheck {
         } finally {
             ready.close();
         }
-        SoundBench unready = new SoundBench(List.of(), Set.of(SoundBench.file(Sound.Effect.BOND)), 1, null);
-        quietly(unready::prepare);
-        quietly(() -> unready.play(Sound.Effect.BOND));
-        check("...and one that cannot be loaded is said once, and stays silent at its press: " + unready.lastSaid(), unready.ear.files("effect").isEmpty()
-                && unready.lastSaid() != null && unready.lastSaid().contains(SoundBench.file(Sound.Effect.BOND)));
+        // REV-FRZ2: a file in the build that the speaker cannot load, its tries and its notices counted.
+        String bond = SoundBench.file(Sound.Effect.BOND);
+        SoundBench unready = new SoundBench(List.of(), Set.of(), 1, null);
+        unready.ear.failOn(bond);
+        String said = printed(() -> {
+            unready.prepare();
+            unready.play(Sound.Effect.BOND);
+            unready.advance(10_000);
+            unready.play(Sound.Effect.BOND);
+        });
+        long notices = said.lines().filter(l -> l.contains(bond)).count();
+        List<String> tried = unready.ear.refused.stream().map(h -> h.what() + " " + h.file()).toList();
+        check("...and one in the build the speaker cannot load is tried once, as the window opens, said once, and stays silent at its presses"
+                + " with no second try: " + tried + ", " + notices + " notice(s)", tried.equals(List.of("prepare " + bond)) && notices == 1
+                && unready.ear.files("effect").isEmpty() && unready.ear.files("prepare").size() == Sound.Effect.values().length - 1);
     }
 
     /* ----- 8 ----- */
@@ -778,6 +795,15 @@ public class SoundCheck {
         PrintStream was = System.out;
         System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try { work.run(); } finally { System.setOut(was); }
+    }
+
+    /** What the work prints, kept rather than shown: a notice counted (REV-FRZ2). */
+    static String printed(Work work) throws Exception {
+        PrintStream was = System.out;
+        java.io.ByteArrayOutputStream said = new java.io.ByteArrayOutputStream();
+        System.setOut(new PrintStream(said, true, java.nio.charset.StandardCharsets.UTF_8));
+        try { work.run(); } finally { System.setOut(was); }
+        return said.toString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     static <T> T quietlyGet(Get<T> work) throws Exception {

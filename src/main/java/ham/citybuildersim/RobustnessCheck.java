@@ -471,7 +471,7 @@ public class RobustnessCheck {
                 heard.write(b, off, len);
             }
         };
-        GameLog.Console slowConsole = GameLog.Console.start(slow, "robustness-console-slow", 1_000);
+        GameLog.Console slowConsole = GameLog.Console.start(slow, "robustness-console-slow", 4_000);
         java.io.PrintStream back = new java.io.PrintStream(new GameLog.TeeStream(slowConsole,
                 new GameLog.Sink(new java.io.ByteArrayOutputStream(), GameLog.FAILURE_BYTES), 1_000_000), true, utf8);
         int sent = 500;
@@ -486,13 +486,106 @@ public class RobustnessCheck {
         String[] got = heard.toString(utf8).split("\\R");
         int held = 0;
         while (held < got.length && got[held].equals("line " + held)) held++;
-        int saidAt = held < got.length && got[held].isEmpty() ? held + 1 : held;
         assertTrue("fixture: the console reads again and prints all it holds", idle && held > 10 && held < sent);
         assertTrue("a console that reads again is sent what it held, in order, from the first line", held > 10);
-        assertEquals("...then, once, where the gap is, how many writes it lost there",
-                saidAt < got.length ? got[saidAt] : "(nothing)", GameLog.Console.DROPPED + (sent - held));
+        assertEquals("...then, once, on a line of its own where the gap is, how many lines it lost there",
+                held < got.length ? got[held] : "(nothing)", GameLog.Console.DROPPED + (sent - held));
         assertEquals("...then the lines after the gap, and nothing else",
-                java.util.Arrays.asList(got).subList(Math.min(saidAt + 1, got.length), got.length), java.util.List.of("after the gap"));
+                java.util.Arrays.asList(got).subList(Math.min(held + 1, got.length), got.length), java.util.List.of("after the gap"));
+
+        // REV-FRZ2 1: empty and tiny writes to a console that never reads hold no more than its room, in lines as in bytes.
+        java.util.concurrent.CountDownLatch shut = new java.util.concurrent.CountDownLatch(1);
+        java.io.OutputStream deaf = new java.io.OutputStream() {
+            @Override public void write(int b) { waitFor(shut); }
+            @Override public void write(byte[] b, int off, int len) { waitFor(shut); }
+        };
+        long tinyRoom = 1_000;
+        GameLog.Console tinyConsole = GameLog.Console.start(deaf, "robustness-console-tiny", tinyRoom);
+        GameLog.TeeStream tiny = new GameLog.TeeStream(tinyConsole,
+                new GameLog.Sink(new java.io.ByteArrayOutputStream(), GameLog.FAILURE_BYTES), 1_000_000);
+        int writes = 100_000;
+        Thread tinyGame = new Thread(() -> {
+            byte[] none = new byte[0], x = { 'x' }, end = { '\n' };
+            for (int k = 0; k < writes; k++) tiny.write(none, 0, 0);
+            for (int k = 0; k < writes; k++) tiny.write(x, 0, 1);
+            for (int k = 0; k < writes; k++) tiny.write(end, 0, 1);
+        }, "robustness-game-tiny");
+        tinyGame.start();
+        tinyGame.join(60_000);    // a guard against a hang, not a measure
+        assertTrue("fixture: 100,000 empty writes, 100,000 of one byte and no line's end, then 100,000 line ends, to a console that never reads",
+                !tinyGame.isAlive());
+        assertTrue("...it holds no more lines than its room has for (REV-FRZ2): " + tinyConsole.queued() + " queued, at most "
+                + tinyRoom / GameLog.CONSOLE_LINE_COST, tinyConsole.queued() <= tinyRoom / GameLog.CONSOLE_LINE_COST);
+        assertTrue("...and no more than its room in all", tinyConsole.held() <= tinyRoom);
+        shut.countDown();
+
+        // REV-FRZ2 2: a line reaches the console whole or not at all, however the writes cut it and wherever the room runs out.
+        java.util.concurrent.CountDownLatch let = new java.util.concurrent.CountDownLatch(1);
+        java.io.ByteArrayOutputStream printed = new java.io.ByteArrayOutputStream();
+        java.io.OutputStream behind = new java.io.OutputStream() {
+            @Override public void write(int b) { write(new byte[] { (byte) b }, 0, 1); }
+            @Override public void write(byte[] b, int off, int len) {
+                waitFor(let);
+                printed.write(b, off, len);
+            }
+        };
+        java.io.ByteArrayOutputStream cutFile = new java.io.ByteArrayOutputStream();
+        GameLog.Console cutConsole = GameLog.Console.start(behind, "robustness-console-cut", 30_000);
+        GameLog.TeeStream cutTee = new GameLog.TeeStream(cutConsole, new GameLog.Sink(cutFile, GameLog.FAILURE_BYTES), 1_000_000);
+        java.util.List<Long> writeEnds = new java.util.ArrayList<>();
+        long[] at = { 0 };
+        java.io.OutputStream counted = new java.io.OutputStream() {    // the writes as the PrintStream cuts them, passed on as they come
+            @Override public void write(int b) { write(new byte[] { (byte) b }, 0, 1); }
+            @Override public void write(byte[] b, int off, int len) {
+                cutTee.write(b, off, len);
+                at[0] += len;
+                writeEnds.add(at[0]);
+            }
+        };
+        java.io.PrintStream cut = new java.io.PrintStream(counted, true, utf8);
+        String xs = "x".repeat(50), ys = "y".repeat(20_000), zs = "z".repeat(2_500);
+        int manyLines = 600, manyWidth = 30;    // "many 000: " and 19 w's, and the line's end
+        String[] manyAt = new String[manyLines];
+        for (int j = 0; j < manyLines; j++) manyAt[j] = String.format("many %03d: %s", j, "w".repeat(19));
+        long manyFrom = -1, firstCut = -1;
+        boolean cutIdle = false;
+        if (ranOn) {
+            for (int k = 0; k < 10; k++) cut.println("row " + k + ": " + xs);
+            manyFrom = at[0];
+            cut.println(String.join("\n", manyAt));
+            for (long e : writeEnds) if (e > manyFrom) { firstCut = e - manyFrom; break; }
+            cut.println(ys);
+            cut.println(zs);
+            for (int k = 10; k < 200; k++) cut.println("row " + k + ": " + xs);
+            let.countDown();
+            cutIdle = cutConsole.awaitIdle(30_000);
+            cut.println("after the gap");
+            cutIdle &= cutConsole.awaitIdle(30_000);
+        }
+        java.util.Set<String> whole = new java.util.HashSet<>(java.util.Arrays.asList(manyAt));
+        for (int k = 0; k < 200; k++) whole.add("row " + k + ": " + xs);
+        whole.addAll(java.util.List.of(ys, zs, "after the gap"));
+        int sentBefore = 200 + manyLines + 2;
+        java.util.List<String> cutLines = java.util.Arrays.asList(printed.toString(utf8).split("\\R"));
+        java.util.List<String> cutShort = cutLines.stream().filter(l -> !whole.contains(l) && !l.startsWith(GameLog.Console.DROPPED)).toList();
+        java.util.List<String> manyGot = cutLines.stream().filter(l -> l.startsWith("many ")).toList();
+        long wholeBefore = cutLines.stream().filter(l -> whole.contains(l) && !l.equals("after the gap")).count();
+        assertTrue("fixture: the console reads again and prints all it holds", cutIdle);
+        assertTrue("fixture: the 600-line println reached the console in more than one write, the first ending inside a line, at byte " + firstCut,
+                firstCut > 0 && firstCut < (long) manyLines * manyWidth && firstCut % manyWidth != 0);
+        assertTrue("every line the console printed is whole: none cut where a write ended or the room ran out (REV-FRZ2): "
+                + cutShort.size() + " cut" + (cutShort.isEmpty() ? "" : ", the first " + cutShort.get(0).length() + " characters long"), cutShort.isEmpty());
+        assertTrue("...the 600 lines arrive in order, each whole, past the write's cut, until the room ran out: " + manyGot.size(),
+                manyGot.equals(java.util.Arrays.asList(manyAt).subList(0, manyGot.size()))
+                && (long) manyGot.size() * manyWidth > firstCut && manyGot.size() < manyLines);
+        assertEquals("...then, once, on a line of its own, how many lines it lost, and the line after the gap",
+                cutLines.size() >= 2 ? cutLines.subList(cutLines.size() - 2, cutLines.size()) : cutLines,
+                java.util.List.of(GameLog.Console.DROPPED + (sentBefore - wholeBefore), "after the gap"));
+        java.util.List<String> fileLines = java.util.Arrays.asList(cutFile.toString(utf8).split("\\R"));
+        assertTrue("the file has every line, each whole, and nothing else but its notice",
+                fileLines.stream().filter(whole::contains).count() == sentBefore + 1
+                && fileLines.stream().allMatch(l -> whole.contains(l) || l.equals(GameLog.TeeStream.DROPPING)));
+        assertEquals("...which is a line of its own, said once", fileLines.stream().filter(l -> l.equals(GameLog.TeeStream.DROPPING)).count(), 1L);
 
         cleanUp(root);
         cleanUp(logRoot);

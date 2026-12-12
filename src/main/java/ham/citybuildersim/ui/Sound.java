@@ -21,6 +21,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -215,8 +216,9 @@ public final class Sound {
     static final String THREAD = "cbs-sound";
 
     /**
-     * The sound thread: one daemon, its queue unbounded so the music's own tasks always go in (FRZ2); the effects are kept to
-     * QUEUE_MOST waiting by effect(), and once it is shut down a task is dropped.
+     * The sound thread: one daemon, its queue unbounded so the music's own tasks always go in (FRZ2), each bounded by what asks:
+     * the start once, a next track per play's end, one gain waiting (REV-FRZ2), the close once. The effects are kept to QUEUE_MOST
+     * waiting by effect(), and once it is shut down a task is dropped.
      */
     static ThreadPoolExecutor thread(String name) {
         return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), r -> {
@@ -241,6 +243,9 @@ public final class Sound {
 
     /** Effects handed to the sound thread and not yet begun: one past QUEUE_MOST is dropped (FRZ2). */
     private final AtomicInteger effectsWaiting = new AtomicInteger();
+
+    /** Whether the playing track's gain waits on the sound thread already: one waits at most, and sets the latest (REV-FRZ2). */
+    private final AtomicBoolean gainWaiting = new AtomicBoolean();
 
     /** The music: the shuffled tracks still to play, the one playing, and whether it has been started; the sound thread's alone. */
     private final Deque<Credits.SoundFile> bag = new ArrayDeque<>();
@@ -285,11 +290,18 @@ public final class Sound {
         return g * g;
     }
 
-    /** The volumes Settings keeps, taken at once: the playing track's too. */
+    /**
+     * The volumes Settings keeps, taken at once: the playing track's too, by one task on the sound thread however often a slider
+     * moves while the speaker is busy (REV-FRZ2: each move queued its own), which sets the gain as it is when the task begins.
+     */
     void levels(GamePrefs p) {
         effectGain = gain(p.isSoundMuted(), p.getSoundMaster(), p.getSoundEffects());
         musicGain = gain(p.isSoundMuted(), p.getSoundMaster(), p.getSoundMusic());
-        if (speaker != null && musicStarted) run(() -> speaker.trackGain(musicGain));
+        if (speaker == null || !musicStarted || !gainWaiting.compareAndSet(false, true)) return;
+        if (!run(() -> {
+            gainWaiting.set(false);
+            speaker.trackGain(musicGain);
+        })) gainWaiting.set(false);
     }
 
     double effectGain() { return effectGain; }

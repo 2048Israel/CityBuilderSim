@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -10,7 +11,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -58,8 +58,8 @@ import java.util.concurrent.TimeUnit;
  * 0.9.317 froze twice run from NetBeans, its JavaFX thread waiting in
  * println on an Output window that had stopped reading. The file is still
  * written on the caller's thread, so a crash keeps its tail; the console is
- * printed on a thread of its own (Console), which drops what it cannot hold
- * and says so, and never makes the game wait.
+ * printed on a thread of its own (Console), which drops the lines it cannot
+ * hold, each whole, and says so, and never makes the game wait.
  *
  * NEVER THROWS
  *
@@ -101,10 +101,17 @@ public final class GameLog {
 
     /**
      * What a console half holds, in bytes, while nothing reads it (FRZ2):
-     * past this a write for the console is dropped rather than waited for,
+     * past this a line for the console is dropped rather than waited for,
      * and the file, which has every line, says so once; half the log's cap.
      */
     static final long CONSOLE_ROOM = MAX_BYTES / 2;
+
+    /**
+     * What each line a console half holds costs its room besides its bytes,
+     * the queue's node and the array's header (REV-FRZ2): so a console stuck
+     * behind empty lines holds no more memory than its room says.
+     */
+    static final long CONSOLE_LINE_COST = 64;
 
     /**
      * How long the game's exit waits for each console to print what it
@@ -167,6 +174,8 @@ public final class GameLog {
                     new TeeStream(err, shared, MAX_BYTES), true, StandardCharsets.UTF_8));
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 try {
+                    out.finish();
+                    err.finish();
                     if (out.awaitIdle(CONSOLE_EXIT_WAIT_MS)) err.awaitIdle(CONSOLE_EXIT_WAIT_MS);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -352,8 +361,8 @@ public final class GameLog {
     static final class TeeStream extends OutputStream {
 
         /**
-         * Said once in the file, at the first line its console could not
-         * take (FRZ2), straight below that line.
+         * Said once in the file, on a line of its own straight below the
+         * first line its console could not take (FRZ2).
          */
         static final String DROPPING = "... the console is not reading: the line above, and others from here"
                 + " while it does not, were not sent to it. This file has every line.";
@@ -374,13 +383,18 @@ public final class GameLog {
             write(new byte[] { (byte) b }, 0, 1);
         }
 
+        /** The write to both: the file has it whole, cut only to say below the first line the console lost that it lost it. */
         @Override public void write(byte[] b, int off, int len) {
-            writeToFile(b, off, len);
-            if (!console.offer(b, off, len) && !droppingSaid) {
-                droppingSaid = true;
-                byte[] said = (System.lineSeparator() + DROPPING + System.lineSeparator()).getBytes(StandardCharsets.UTF_8);
-                writeToFile(said, 0, said.length);
+            int lost = console.offer(b, off, len);
+            if (lost < 0 || droppingSaid) {
+                writeToFile(b, off, len);
+                return;
             }
+            droppingSaid = true;
+            writeToFile(b, off, lost - off);
+            byte[] said = (DROPPING + System.lineSeparator()).getBytes(StandardCharsets.UTF_8);
+            writeToFile(said, 0, said.length);
+            writeToFile(b, lost, off + len - lost);
         }
 
         private void writeToFile(byte[] b, int off, int len) {
@@ -410,18 +424,23 @@ public final class GameLog {
      *
      * HOW
      *
-     * A write copies its bytes into a queue and returns; this thread prints
-     * them in order and flushes whenever the queue is empty. The queue holds
-     * `room` bytes at most: past that a write is dropped rather than waited
-     * for, its TeeStream says so once in the file (which has every line),
-     * and when room comes back the console is told once, where the gap is,
-     * how many writes it lost there. Later gaps go unsaid: a console that
-     * reads slowly would otherwise be sent a notice between every few lines.
+     * A write's whole lines are copied into a queue, and it returns; this
+     * thread prints them in order and flushes whenever the queue is empty.
+     * A line goes in whole or not at all (REV-FRZ2: a println longer than
+     * the encoder's buffer arrives in several writes, and a byte chunk
+     * dropped from its middle left a cut line): a part waits here for the
+     * rest. The queue holds `room` at most, each line costing its bytes and
+     * CONSOLE_LINE_COST: past that a line is dropped rather than waited for,
+     * its TeeStream says so once in the file (which has every line), and
+     * when room comes back the console is told once, on a line of its own
+     * where the gap is, how many lines it lost there. Later gaps go unsaid:
+     * a console that reads slowly would otherwise be sent a notice between
+     * every few lines.
      */
     static final class Console implements Runnable {
 
-        /** Said once on the console, where its first gap is, before the count. */
-        static final String DROPPED = "... the console was not reading, so this many writes for it were dropped here"
+        /** Said once on the console, on a line of its own where its first gap is, before the count. */
+        static final String DROPPED = "... the console was not reading, so this many lines for it were dropped here"
                 + " (the log file has them, and later drops are not said): ";
 
         private final OutputStream out;
@@ -429,9 +448,13 @@ public final class GameLog {
         private final LinkedBlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
         private final Thread thread;
 
-        /** Bytes queued and not yet printed; guarded by this. */
+        /** The room taken by lines queued and not yet printed, each its bytes and CONSOLE_LINE_COST; guarded by this. */
         private long held;
-        /** Writes dropped in the first gap, until it is said; guarded by this. */
+        /** The line being written, until its end; guarded by this. */
+        private final ByteArrayOutputStream line = new ByteArrayOutputStream();
+        /** Whether the line being written outgrew the room, so it is dropped whole at its end; guarded by this. */
+        private boolean tooLong;
+        /** Lines dropped in the first gap, until it is said; guarded by this. */
         private long lost;
         /** Whether the first gap has been said; guarded by this. */
         private boolean lossSaid;
@@ -451,29 +474,70 @@ public final class GameLog {
         }
 
         /**
-         * Queues a write for the console and returns at once: false if it was
-         * dropped, the console holding its room already. Never waits.
+         * Takes a write for the console and returns at once, never waiting:
+         * each line it ends is queued whole if it fits what is left of the
+         * room, else dropped whole, and a part of a line waits for the rest.
+         * The index just past the end of the first line it dropped, or -1.
          */
-        synchronized boolean offer(byte[] b, int off, int len) {
-            if (held + len > room) {
+        synchronized int offer(byte[] b, int off, int len) {
+            int firstLost = -1;
+            int end = off + len;
+            for (int from = off; from < end; ) {
+                int to = from;
+                while (to < end && b[to] != '\n') to++;
+                boolean ends = to < end;
+                if (ends) to++;
+                if (!tooLong) {
+                    line.write(b, from, to - from);
+                    if (line.size() > room) {
+                        line.reset();
+                        tooLong = true;
+                    }
+                }
+                if (ends && !endLine() && firstLost < 0) firstLost = to;
+                from = to;
+            }
+            return firstLost;
+        }
+
+        /** The line just ended, queued whole if it fits, behind the first gap's notice if that is still to say: false if dropped. */
+        private boolean endLine() {
+            byte[] whole = line.toByteArray();
+            line.reset();
+            boolean fits = !tooLong;
+            tooLong = false;
+            byte[] said = lost > 0 && !lossSaid
+                    ? (DROPPED + lost + System.lineSeparator()).getBytes(StandardCharsets.UTF_8) : null;
+            long need = whole.length + CONSOLE_LINE_COST + (said == null ? 0 : said.length + CONSOLE_LINE_COST);
+            if (!fits || held + need > room) {
                 if (!lossSaid) lost++;
                 return false;
             }
-            if (lost > 0 && !lossSaid) {
+            if (said != null) {
                 lossSaid = true;
-                byte[] said = (System.lineSeparator() + DROPPED + lost + System.lineSeparator())
-                        .getBytes(StandardCharsets.UTF_8);
-                held += said.length;
                 queue.add(said);
             }
-            held += len;
-            queue.add(Arrays.copyOfRange(b, off, off + len));
+            queue.add(whole);
+            held += need;
             return true;
         }
 
-        /** Bytes queued for the console and not yet printed. */
+        /** The line still being written, queued as it is for the game's exit, which ends no line for it. */
+        synchronized void finish() {
+            if (line.size() == 0 || tooLong || held + line.size() + CONSOLE_LINE_COST > room) return;
+            queue.add(line.toByteArray());
+            held += line.size() + CONSOLE_LINE_COST;
+            line.reset();
+        }
+
+        /** The room taken by lines queued for the console and not yet printed. */
         synchronized long held() {
             return held;
+        }
+
+        /** Lines queued for the console and not yet taken by its thread: never more than its room over CONSOLE_LINE_COST. */
+        int queued() {
+            return queue.size();
         }
 
         /** The thread printing to the console. */
@@ -510,7 +574,7 @@ public final class GameLog {
                     // A console that throws loses that write; the file has it, and the thread carries on.
                 }
                 synchronized (this) {
-                    held -= next.length;
+                    held -= next.length + CONSOLE_LINE_COST;
                     if (held == 0) notifyAll();
                 }
             }

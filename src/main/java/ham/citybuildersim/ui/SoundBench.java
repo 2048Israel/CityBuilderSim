@@ -47,6 +47,8 @@ public final class SoundBench {
     public static final class Ear implements Sound.Speaker {
 
         public final List<Heard> heard = new CopyOnWriteArrayList<>();
+        /** Every ask it threw at, as heard: a file tried again shows twice (REV-FRZ2). */
+        public final List<Heard> refused = new CopyOnWriteArrayList<>();
         private final Set<String> failing = ConcurrentHashMap.newKeySet();
         private volatile Runnable ended;
         private volatile Consumer<String> failed;
@@ -99,21 +101,21 @@ public final class SoundBench {
                 }
             }
             String f = name(file);
-            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot play " + f);
+            refuse("effect", f, gain, "play");
             heard.add(new Heard("effect", f, gain, Thread.currentThread().getName()));
         }
 
         @Override
         public void prepare(URL file) throws Exception {
             String f = name(file);
-            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
+            refuse("prepare", f, 0, "open");
             heard.add(new Heard("prepare", f, 0, Thread.currentThread().getName()));
         }
 
         @Override
         public void track(URL file, double gain, Runnable ended, Consumer<String> failed) throws Exception {
             String f = name(file);
-            if (failing.contains(f)) throw new IllegalStateException("the bench's speaker cannot open " + f);
+            refuse("track", f, gain, "open");
             this.ended = ended;
             this.failed = failed;
             ends.add(ended);
@@ -125,6 +127,13 @@ public final class SoundBench {
 
         @Override
         public void close() { heard.add(new Heard("close", "", 0, Thread.currentThread().getName())); }
+
+        /** A failing file's ask, remembered and thrown at, as the platform does when it cannot use a file. */
+        private void refuse(String what, String f, double gain, String verb) {
+            if (!failing.contains(f)) return;
+            refused.add(new Heard(what, f, gain, Thread.currentThread().getName()));
+            throw new IllegalStateException("the bench's speaker cannot " + verb + " " + f);
+        }
 
         private static String name(URL u) {
             String s = u.toExternalForm();
