@@ -39,10 +39,11 @@ package ham.citybuildersim;
  * Neustaedter Hafen, Bremen, ~1.4 Mt on 2.1 km). Every cost line moved by the
  * same ratio, so the price and the port dues a tonne are as they were and
  * only the step grows; the Bulk Berth (2.5 Mt) stays dry bulk's small
- * terminal for the young city: the terminal ordered is the largest the kind's
- * whole sea trade pays back (payingTerminal()), once the uncovered tonnes pay
- * back some terminal at all. And a fast-growing city is ordered the COUNT its
- * uncovered tonnes pay back, not one at a time (payingCount(), orderCount()).
+ * terminal for the young city. Once the uncovered tonnes pay back some
+ * terminal, payingTerminal() picks the largest that pays back. A template's
+ * first terminal may use the kind's whole sea trade. Repeat terminals must
+ * pay back on uncovered tonnes. A fast-growing city orders the count those
+ * tonnes pay back (payingCount(), orderCount()).
  *
  * SEA BEFORE RAIL, OR AFTER. A kind whose sea freight (SEA_FREIGHT_SHARE, of
  * a lorry's) is under the railway's quote takes its share first and the
@@ -307,41 +308,36 @@ public final class Ports {
     }
 
     /**
-     * The terminal of a kind to order (FR3, docs/queue/FR3.md 5.4; SL1,
-     * 2026-10-28, the size by the kind's whole trade): null with no NEED - no
-     * terminal of the kind but those in `skip` that berthPaysBack() on the
-     * `uncovered` tonnes (what no berth takes yet) - and otherwise the LARGEST
-     * terminal of the kind but those in `skip` (by tonnes a year) whose own
-     * break-even the kind's `carriable` tonnes (carriable(): the whole trade
-     * that could go by sea, berths or none) reach, berthPaysBack(carriable,
-     * ...). So a few Bulk Berths' month uncovered in a trade past the Bulk
-     * Terminal's break-even is ONE Bulk Terminal, and the same uncovered in a
-     * trade under it is Bulk Berths. Of two as large the first in the
-     * catalogue's order. The tonnes uncovered are never more than the trade, so
-     * the terminal that has the need always reaches its own break-even and the
-     * answer is never null once there is one. The count to order of it is
-     * orderCount(). The test player (LongPlaytest.terminalFor()) and the advice
-     * (BuildAdvice.portTerminal()) both choose by this.
+     * The largest known terminal of the cargo kind outside {@code skip} that
+     * pays back. Annual tonnes set the size, with ties in catalogue order. If none pays
+     * back on uncovered tonnes, there is no need and the result is null. Once
+     * there is a need, a terminal with zero finished units of its own template
+     * may qualify on the kind's whole sea trade ({@code carriable}, SL1).
+     * A repeat must meet its own break-even on uncovered tonnes (PTW1).
+     * The test player (LongPlaytest.terminalFor()) and the advice
+     * (BuildAdvice.portTerminal()) both choose by this and size the order
+     * with orderCount().
      *
      * WHY (SL1): chosen on the uncovered tonnes alone, a young city's Bulk
      * Berths kept the uncovered dry bulk under the 50 Mt Bulk Terminal's
      * break-even for ever, and the playtest stood 33 berths and no terminal.
      */
-    public static BuildingsTemplate payingTerminal(Cargo k, Iterable<BuildingsTemplate> catalogue, double uncovered, double carriable,
+    public static BuildingsTemplate payingTerminal(Cargo k, BuildingManager buildings, double uncovered, double carriable,
                                                    double dial, java.util.Set<BuildingsTemplate> skip) {
-        boolean need = false;
-        for (BuildingsTemplate t : catalogue) {
-            if (!isPort(t) || t.berthCargo() != k || (skip != null && skip.contains(t))) continue;
-            need |= berthPaysBack(uncovered, berthMonth(t), dial);
-        }
-        if (!need) return null;
-        // The trade is never less than what is left uncovered of it (a caller that says otherwise is held to that).
-        double trade = carriable >= uncovered ? carriable : uncovered;
+        var catalogue = buildings.getTemplatesByCategory(java.util.EnumSet.of(BuildingType.PORTS));
         BuildingsTemplate best = null;
         for (BuildingsTemplate t : catalogue) {
             if (!isPort(t) || t.berthCargo() != k || (skip != null && skip.contains(t))) continue;
-            if (!berthPaysBack(trade, berthMonth(t), dial)) continue;
-            if (best == null || t.berthTonnesAYear() > best.berthTonnesAYear()) best = t;
+            if ((best == null || t.berthTonnesAYear() > best.berthTonnesAYear())
+                    && berthPaysBack(uncovered, berthMonth(t), dial)) best = t;
+        }
+        if (best == null || !(carriable > uncovered)) return best;
+
+        // A larger terminal can qualify on whole trade while none of its own template stands.
+        for (BuildingsTemplate t : catalogue) {
+            if (!isPort(t) || t.berthCargo() != k || (skip != null && skip.contains(t))) continue;
+            if (t.berthTonnesAYear() > best.berthTonnesAYear() && berthPaysBack(carriable, berthMonth(t), dial)
+                    && buildings.getQuantity(t.getId()) == 0) best = t;
         }
         return best;
     }
@@ -349,8 +345,7 @@ public final class Ports {
     /**
      * How many of the terminal payingTerminal() chose to order (SL1): the
      * count the uncovered tonnes pay back (payingCount()), and at least one -
-     * the one big terminal chosen on the kind's whole trade where its own
-     * break-even is not reached on the uncovered tonnes alone.
+     * the first terminal of its template may have qualified on whole trade.
      */
     public static int orderCount(BuildingsTemplate terminal, double uncovered, double dial) {
         return Math.max(1, payingCount(uncovered, berthMonth(terminal), dial));

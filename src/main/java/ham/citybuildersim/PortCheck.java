@@ -110,6 +110,10 @@ import java.util.List;
  *      tonnes over the berths'; and a large box's picture is painted within
  *      HarbourYard.PICTURE_MS.
  *
+ *   12. REPEAT BULK TERMINALS (PTW1): the first large terminal can follow
+ *      smaller berths on the whole trade. Once it stands, the next has to
+ *      pay back on the tonnes the completed stacks leave uncovered.
+ *
  * Timing harness (Timing.HARNESSES, since HB1): 10b judges a frame's boats drawn() and 11 a picture's painting through Timing, so the lines are soft under
  * -Dcbs.timing=soft and hard at the gate.
  *
@@ -264,6 +268,7 @@ public class PortCheck {
         acrossASave(port);
         theHarbourQuay();
         theYardsPicture();
+        repeatBulkTerminals(port);
 
         for (GameFiles f : FILES.values()) LongPlaytest.cleanUp(f.getDirectory().getParent());
         out.println();
@@ -602,11 +607,11 @@ public class PortCheck {
         assertTrue("THE SAME TRADE TAKES 8 GENERAL CARGO TERMINALS, not main's 35: under a quarter of them, enough to carry it, and not one more than the tonnes pay for",
                 count == 8 && count * 4 < MAIN_GENERAL_BERTHS_AT_M3996 && count * terminalMonth >= trade && (count - 1) * terminalMonth < trade);
         assertTrue("...payingTerminal() picks the General Cargo Terminal for it, the kind's only terminal, and orderCount() orders those 8",
-                Ports.payingTerminal(Ports.Cargo.GENERAL, bm.getTemplates(), trade, trade, TaxPolicy.DEFAULT_PORT_DUES, null) == general
+                Ports.payingTerminal(Ports.Cargo.GENERAL, bm, trade, trade, TaxPolicy.DEFAULT_PORT_DUES, null) == general
                         && Ports.orderCount(general, trade, TaxPolicy.DEFAULT_PORT_DUES) == count);
         assertTrue("...and the first waits for .60 of its month, 100,000 t a month: two of main's berths' worth (75,000) is none yet",
                 Ports.payingCount(w * terminalMonth, terminalMonth, 1) == 1 && Ports.payingCount(trade / 35 * 2, terminalMonth, 1) == 0
-                        && Ports.payingTerminal(Ports.Cargo.GENERAL, bm.getTemplates(), trade / 35 * 2, trade / 35 * 2, 1, null) == null);
+                        && Ports.payingTerminal(Ports.Cargo.GENERAL, bm, trade / 35 * 2, trade / 35 * 2, 1, null) == null);
 
         /* --- the size by the kind's whole trade (SL1): the Bulk Terminal for a trade past its break-even, Bulk Berths under it --- */
         BuildingsTemplate bulkBerth = bm.getTemplateByName("Bulk Berth"), bulkTerminal = bm.getTemplateByName("Bulk Terminal");
@@ -615,42 +620,41 @@ public class PortCheck {
         double fewBerths = 3.5 * berthMonth;                  // a few Bulk Berths' month uncovered
         double pastIt = bigLine + berthMonth;                 // a trade past the Bulk Terminal's break-even
         Ports.Cargo dry = Ports.Cargo.DRY_BULK;
-        java.util.List<BuildingsTemplate> catalogue = bm.getTemplates();
         assertTrue("fixture: 3.5 Bulk Berths' month uncovered pays a Bulk Berth back (three, each after the ones before it) and not a Bulk Terminal;"
                         + " a trade of the Bulk Terminal's break-even and a Bulk Berth's month is past the Terminal's break-even and more than the uncovered",
                 Ports.berthPaysBack(fewBerths, berthMonth, 1) && Ports.payingCount(fewBerths, berthMonth, 1) == 3
                         && !Ports.berthPaysBack(fewBerths, bigMonth, 1) && Ports.berthPaysBack(pastIt, bigMonth, 1) && pastIt > fewBerths
                         && bulkBerth.berthCargo() == dry && bulkTerminal.berthCargo() == dry && bigMonth > berthMonth);
-        BuildingsTemplate pick = Ports.payingTerminal(dry, catalogue, fewBerths, pastIt, 1, null);
+        BuildingsTemplate pick = Ports.payingTerminal(dry, bm, fewBerths, pastIt, 1, null);
         assertTrue("A TRADE PAST THE BULK TERMINAL'S BREAK-EVEN WITH A FEW BULK BERTHS' MONTH UNCOVERED: the Bulk Terminal, and ONE of it - the uncovered"
                         + " tonnes do not reach its own break-even, but the whole trade does",
                 pick == bulkTerminal && Ports.orderCount(pick, fewBerths, 1) == 1 && Ports.payingCount(fewBerths, bigMonth, 1) == 0);
-        pick = Ports.payingTerminal(dry, catalogue, fewBerths, fewBerths, 1, null);
+        pick = Ports.payingTerminal(dry, bm, fewBerths, fewBerths, 1, null);
         assertTrue("THE SAME UNCOVERED WITH THE TRADE UNDER IT (all of the trade uncovered): the Bulk Berth, and as many of it as Ports.payingCount()"
                         + " says, three",
                 pick == bulkBerth && Ports.orderCount(pick, fewBerths, 1) == Ports.payingCount(fewBerths, berthMonth, 1) && Ports.orderCount(pick, fewBerths, 1) == 3);
         assertTrue("...the trade a hair under the Bulk Terminal's break-even is Bulk Berths still, at it the Bulk Terminal",
-                Ports.payingTerminal(dry, catalogue, fewBerths, Math.nextDown(bigLine), 1, null) == bulkBerth
-                        && Ports.payingTerminal(dry, catalogue, fewBerths, bigLine, 1, null) == bulkTerminal);
+                Ports.payingTerminal(dry, bm, fewBerths, Math.nextDown(bigLine), 1, null) == bulkBerth
+                        && Ports.payingTerminal(dry, bm, fewBerths, bigLine, 1, null) == bulkTerminal);
         assertTrue("NO NEED, NOTHING: the uncovered a hair under a Bulk Berth's break-even is none, however large the trade (its berths stand), and no tonnes or no dues the same",
-                Ports.payingTerminal(dry, catalogue, Math.nextDown(w * berthMonth), 100 * bigMonth, 1, null) == null
-                        && Ports.payingTerminal(dry, catalogue, 0, 100 * bigMonth, 1, null) == null
-                        && Ports.payingTerminal(dry, catalogue, fewBerths, pastIt, 0, null) == null
-                        && Ports.payingTerminal(dry, catalogue, Double.NaN, pastIt, 1, null) == null);
+                Ports.payingTerminal(dry, bm, Math.nextDown(w * berthMonth), 100 * bigMonth, 1, null) == null
+                        && Ports.payingTerminal(dry, bm, 0, 100 * bigMonth, 1, null) == null
+                        && Ports.payingTerminal(dry, bm, fewBerths, pastIt, 0, null) == null
+                        && Ports.payingTerminal(dry, bm, Double.NaN, pastIt, 1, null) == null);
         assertTrue("...at a Bulk Berth's break-even exactly there is a need, and a trade past the Terminal's has it a Bulk Terminal",
-                Ports.payingTerminal(dry, catalogue, w * berthMonth, pastIt, 1, null) == bulkTerminal
-                        && Ports.payingTerminal(dry, catalogue, w * berthMonth, w * berthMonth, 1, null) == bulkBerth);
+                Ports.payingTerminal(dry, bm, w * berthMonth, pastIt, 1, null) == bulkTerminal
+                        && Ports.payingTerminal(dry, bm, w * berthMonth, w * berthMonth, 1, null) == bulkBerth);
         assertTrue("A TERMINAL PASSED OVER (skip) LEAVES THE OTHER: the Bulk Terminal skipped is the Bulk Berth, both skipped none, and a Bulk Berth skipped has the need"
                         + " met by the Bulk Terminal alone only where the trade reaches it",
-                Ports.payingTerminal(dry, catalogue, fewBerths, pastIt, 1, java.util.Set.of(bulkTerminal)) == bulkBerth
-                        && Ports.payingTerminal(dry, catalogue, fewBerths, pastIt, 1, java.util.Set.of(bulkTerminal, bulkBerth)) == null
-                        && Ports.payingTerminal(dry, catalogue, bigLine, pastIt, 1, java.util.Set.of(bulkBerth)) == bulkTerminal
-                        && Ports.payingTerminal(dry, catalogue, fewBerths, fewBerths, 1, java.util.Set.of(bulkBerth)) == null);
+                Ports.payingTerminal(dry, bm, fewBerths, pastIt, 1, java.util.Set.of(bulkTerminal)) == bulkBerth
+                        && Ports.payingTerminal(dry, bm, fewBerths, pastIt, 1, java.util.Set.of(bulkTerminal, bulkBerth)) == null
+                        && Ports.payingTerminal(dry, bm, bigLine, pastIt, 1, java.util.Set.of(bulkBerth)) == bulkTerminal
+                        && Ports.payingTerminal(dry, bm, fewBerths, fewBerths, 1, java.util.Set.of(bulkBerth)) == null);
         assertTrue("THE DIAL AT 2 HALVES BOTH LINES: the trade at half the Bulk Terminal's break-even is Bulk Berths at the default dial, the Bulk Terminal at 2",
-                Ports.payingTerminal(dry, catalogue, fewBerths, bigLine / 2, 1, null) == bulkBerth
-                        && Ports.payingTerminal(dry, catalogue, fewBerths, bigLine / 2, 2, null) == bulkTerminal);
+                Ports.payingTerminal(dry, bm, fewBerths, bigLine / 2, 1, null) == bulkBerth
+                        && Ports.payingTerminal(dry, bm, fewBerths, bigLine / 2, 2, null) == bulkTerminal);
         assertTrue("...a trade is never taken for less than what is left uncovered of it (a caller's lower figure is held to it), and the order is one at least",
-                Ports.payingTerminal(dry, catalogue, pastIt, 0, 1, null) == bulkTerminal && Ports.orderCount(bulkTerminal, 0, 1) == 1
+                Ports.payingTerminal(dry, bm, pastIt, 0, 1, null) == bulkTerminal && Ports.orderCount(bulkTerminal, 0, 1) == 1
                         && Ports.orderCount(bulkTerminal, 2.7 * bigMonth, 1) == 3);
     }
 
@@ -2412,5 +2416,57 @@ public class PortCheck {
         }
         timed("painting the large box's picture (a full container yard, RAIL | OPEN_LOW | TRAIN) takes no more than HarbourYard.PICTURE_MS (0.5 ms)",
                 Timing.within(best, HarbourYard.PICTURE_MS) && sink != 0, String.format("%.3f ms a picture", best));
+    }
+
+    /* ============================ 12. REPEAT BULK TERMINALS ============================ */
+
+    static void repeatBulkTerminals(Game g) {
+        out.println("\n--- 12. PTW1: first and repeat Bulk Terminal orders on the coast ---");
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate berth = template(g, "Bulk Berth"), terminal = template(g, "Bulk Terminal");
+        int dryBulk = Ports.Cargo.DRY_BULK.ordinal();
+        double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
+        double berthMonth = Ports.berthMonth(berth), terminalMonth = Ports.berthMonth(terminal);
+        double share = Ports.WORTH_A_BERTH / dial;
+        double berthLine = share * berthMonth, terminalLine = share * terminalMonth;
+        int smallStanding = (int) Math.ceil(terminalLine / berthMonth);
+        quietly(() -> buildings.addStack(berth, smallStanding, true));
+        double standing = Ports.berths(buildings)[dryBulk];
+        assertTrue("PTW1 fixture: only Bulk Berths stand; the first upgrade relies on the whole trade",
+                standing == smallStanding * berthMonth && berthMonth >= berthLine && berthMonth < terminalLine
+                        && standing + berthMonth > terminalLine);
+        checkBulkOrder(g, "SL1 first upsizing orders one Bulk Terminal", standing + berthMonth, terminal, 1);
+
+        quietly(() -> buildings.addStack(terminal, 1, true));
+        standing = Ports.berths(buildings)[dryBulk];
+        double tradeAtLine = standing + terminalLine;
+        double tradeBelow = Math.nextDown(tradeAtLine);
+        int smallOrders = Ports.payingCount(tradeBelow - standing, berthMonth, dial);
+        assertTrue("PTW1 fixture: a completed Bulk Terminal stands; just below its line the smaller berth pays",
+                buildings.getQuantity(terminal.getId()) == 1 && tradeAtLine - standing == terminalLine
+                        && tradeBelow > terminalLine && tradeBelow - standing < terminalLine && smallOrders > 0);
+        checkBulkOrder(g, "PTW1 below the Bulk Berth's break-even orders nothing",
+                Math.nextDown(standing + berthLine), null, 0);
+        checkBulkOrder(g, "PTW1 just below break-even orders " + smallOrders + " x Bulk Berth", tradeBelow, berth, smallOrders);
+        checkBulkOrder(g, "PTW1 exactly at break-even orders one Bulk Terminal", tradeAtLine, terminal, 1);
+        checkBulkOrder(g, "PTW1 enough for two repeats orders two Bulk Terminals", standing + 2 * terminalMonth, terminal, 2);
+    }
+
+    static void checkBulkOrder(Game g, String label, double trade, BuildingsTemplate expected, int count) {
+        Ports.Cargo kind = Ports.Cargo.DRY_BULK;
+        BuildingManager buildings = g.getBuildingManager();
+        Ports ports = g.getPorts();
+        ports.beginMonth();
+        ports.tally(Good.IRON, trade, 0, 0);
+        double uncovered = ports.uncovered(kind, Ports.berths(buildings), Ports.berthsOnSite(buildings));
+        double dial = g.getEconomyManager().getTaxPolicy().getPortDues();
+        BuildAdvice.Suggestion card = BuildAdvice.suggestFor(g, null, BuildAdvice.Measure.port(kind),
+                g.getCash(), g.getLandManager().getAvailableSqFt());
+        report(label + " on the advice card", card == null ? expected == null : card.template() == expected && card.count() == count,
+                card == null ? "no order" : card.count() + " x " + card.template().getName());
+        BuildingsTemplate picked = LongPlaytest.terminalFor(g, kind, uncovered, ports.carriable(kind), dial);
+        int pickedCount = picked == null ? 0 : Ports.orderCount(picked, uncovered, dial);
+        report(label + " for the test player", picked == expected && pickedCount == count,
+                picked == null ? "no order" : pickedCount + " x " + picked.getName());
     }
 }

@@ -3257,15 +3257,14 @@ public final class BuildAdvice {
        WHAT THE MEASURE IS. One Kind.PORT measure a kind of cargo
        (portMeasures()): it serves the PORTS terminals of its kind, its
        figure is the kind's uncovered tonnes a month, and its advice is the
-       LARGEST terminal of the kind whose break-even the kind's whole sea
-       trade reaches, once the uncovered tonnes pay back some terminal of it
-       at all (Ports.payingTerminal(), the test player's own choice; SL1,
-       2026-10-28, the size by the whole trade - chosen on the uncovered
-       tonnes alone, Bulk Berths kept the dry bulk under the Bulk Terminal's
-       break-even for ever): the Bulk Terminal when the dry bulk trade is
-       past its break-even, else the Bulk Berth, and of it as many as the
-       uncovered tonnes pay back, each counted after the ones before it, and
-       one at least (Ports.orderCount(), payingCount(); it was one at a time,
+       largest terminal that pays back once the uncovered tonnes pay back
+       some terminal at all (Ports.payingTerminal(), also used by the test
+       player). SL1 lets the first Bulk Terminal qualify on whole trade even
+       while Bulk Berths cover most of it. PTW1 requires uncovered tonnes to
+       pay for each repeat of a template with finished units standing.
+       The order includes as many of the chosen terminal as uncovered tonnes
+       pay back, each counted after the ones before it, and one at least
+       (Ports.orderCount(), payingCount(); it was one at a time,
        and a fast-growing city lagged by the months it took) - the
        berths on site counted against the next card. It has no
        NEEDS YOU row and no category ring: a berth is judged on the tonnes
@@ -3295,18 +3294,20 @@ public final class BuildAdvice {
     }
 
     /**
-     * The terminal to order for a port measure, or null (FR3): with the kind's
-     * uncovered tonnes (`added` standing too) paying back some terminal of it
-     * but those in `skip` at the port dues dial, the largest of them whose
-     * break-even the kind's whole sea trade reaches (Ports.payingTerminal(),
-     * SL1), and only where the city owns coast for it
+     * The largest paying terminal for the port measure outside `skip`, or null
+     * (Ports.payingTerminal()). The dues dial sets break-even, and `added`
+     * counts as capacity when computing uncovered tonnes.
+     * Uncovered tonnes must pay for a repeat of a standing template (PTW1).
+     * The first of a template may qualify on whole sea trade (SL1) once
+     * uncovered tonnes pay for some eligible terminal. The city must own
+     * coast for the choice
      * (Game.hasCoastFor(), since ET5 by the rule alone - Landmasses.RULE: home's shore, else a linked landmass, never an island no port links;
      * linking an island is the player's choice on the card).
      */
     public static BuildingsTemplate portTerminal(Game game, Measure m, Map<BuildingsTemplate, Long> added,
                                                  java.util.Set<BuildingsTemplate> skip) {
         double dial = game.getEconomyManager().getTaxPolicy().getPortDues();
-        BuildingsTemplate t = Ports.payingTerminal(m.cargo(), game.getBuildingManager().getKnownTemplates(),
+        BuildingsTemplate t = Ports.payingTerminal(m.cargo(), game.getBuildingManager(),
                 portUncovered(game, m, added), game.getPorts().carriable(m.cargo()), dial, skip);
         return t != null && game.hasCoastFor(t, 1, Landmasses.RULE) ? t : null;
     }
@@ -3375,9 +3376,9 @@ public final class BuildAdvice {
 
     /**
      * A sea terminal's payback, as its card says it (FR4; null for any other
-     * building). The verdict is the advice's own: the kind's uncovered tonnes
-     * with the berths standing and on site counted (portUncovered()) against
-     * Ports.berthPaysBack() at the dial in force, which portTerminal() asks.
+     * building). With other terminals skipped, the advice and the card both
+     * require the terminal to pay back on uncovered tonnes at the current
+     * dial. portUncovered() counts the berths standing and on site.
      * The money is the port dues' own arithmetic for a berth that does not
      * stand yet: the dues rate that recovers its book value (cash and
      * materials) over PortDivision.PORT_LIFE_MONTHS at the city's rate, over
