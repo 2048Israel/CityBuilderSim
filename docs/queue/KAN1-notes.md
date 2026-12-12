@@ -2355,6 +2355,54 @@ The other failures are Government Overview, 1/3 alike (months 2697/2710 each 12 
 
 Box preparation remains unrun. Helper 125 proposed a 45-minute quiet reservation with five minutes retained for closure/copy/release; nothing was reserved. Root reviewed helper 126's operational launcher and required the literal `KAN1 box?` request, foreground timeouts within owned cleanup, denial of an upstream program advance, and separate retention of candidate batch exit 0/3. The corrected 126r bundle preserves the earlier bundles and passes syntax checks only; index `111596f7be4c155f6c26d1b24188b31ed6b2ee5936a4a1eb18d33b82a9ddbeef`. I reviewed its delta. No runtime containment, group closure, timing, SSH or box result is claimed. A queued closeout mail briefly restarted the completed box helper during the first verdict review; it only acknowledged closure, with no runtime work. That duplicate turn has ended; further diagnosis is serial. Final native acceptance, reviewed source pins and a fresh orchestrator box go remain prerequisites.
 
+## Household operands and the current-main reference
+
+Helper 128 froze the four closed-run Household PNG operands, preserving
+127's text evidence. At month 5260 both images are 1456 by 3406: 377 pixels
+differ, share 0.0000760213069373, and 28 exceed the original 64-channel
+limit (maximum RGBA differences 102/98/93/0). At 5273 both are 1456 by
+3428: 472 pixels differ, share 0.0000945670432252, and 46 exceed 64
+(maximum 118/119/110/0). Thus the 0.001 share test passes and the original
+channel test fails. Decoded PNG counts match the harness text; this run
+did not persist native WHARGB arrays. The affected visual regions include
+Rent, Basket, Fuel fees and Left over. Their location and static SVG call
+path do not establish a raster mechanism. Index:
+`../cl-KAN1-verdict127/target/KAN1-HH128/INDEX.sha256`, SHA256
+`76bc3faee3cc231e67dfdcfc6564e83e88a930e545d06107fa0c9b12fa33befb`.
+
+The bounded published evidence supplies no compatible current-main
+Household operands. Main already supports unequal PNG output through
+`keptcheck.out`; equal shots are not saved. A shared-fixture production
+counterfactual would need declared API translations because main lacks
+`followEnd` and `Places.clearance`. Replacing its benchmark as well would
+change the pulse lifecycle, so it cannot be called the same-fixture arm.
+
+★ Run the pristine current-main reference first, with its own unchanged
+full harness and existing PNG output. Helper 129 is preparing only a fresh
+detached `5696ffc637953b4be2dc7d4c9c59ad892e0330f6` workspace and a manually
+released native controller; it has no launch authority. This can show
+whether unchanged current main produces the same failing operands. Its
+different oracle and benchmark mean that a main pass, or different months,
+figures or geometry, would not establish a production regression. Compare
+both kept and fresh operands where comparable; mismatched inputs remain
+unresolved. No adapter, source repair, tolerance change or Household waiver
+is authorized by this preparation. Helper 128 closed all jobs before 129.
+
+Reference 129 started at 21:42:56 local, admission 52.3299% committed,
+in the clean detached main clone `../cl-KAN1-mainA129`, initially without
+classes. Root reviewed controller SHA256
+`2fe8db574b9cd98ac8f22164dd735e53bbcd5267142cadd3ea4d40dc15dd2d16`
+and prep index `d920bee05040767c24e2c5070d0e72ab62c9d06084cf6b7a463f29e5c3f060d6`.
+Controller PID 22328/native birth 134415133709828307 and retained Bash
+36800/birth 134415133763467149 are recorded; root tool session is 50401.
+Archive destination is
+`../cl-KAN1-verdict127/target/KAN1-mainA129/run-mainA129-20261211-214251-975`.
+The fixed original main command is `./batch-check.sh --here KeptCheck`,
+Oracle 21.0.4, explicit C:/ datasets, parallel 1, unchanged 7200-second cap,
+native backend, fresh per-entry admission below 80%, and unequal PNG output
+only. Root's program remains `eddb90911`. This is a start, not a verdict;
+no application log or image is read while the reference runs.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
