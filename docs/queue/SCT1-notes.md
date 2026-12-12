@@ -172,15 +172,24 @@ ChainView's and ChainPane's readers to SectorPictureCheck.
 or a twin and its nudge), then finishes them in order; each child's log, flag and
 reading are as before. Assertions: 85,962 before and after (laptop). Laptop
 (child-mem.ps1, every 0.5 s): one child at most 793 MB working set, a pair at
-most 1,482 MB together.
+most 1,482 MB together. Box (12-12, ps every second over every
+PriceLevelCheck child on the box): the batch's pairs, 12:55:52-12:58:18 UTC in
+the KeptCheck and PriceLevelCheck run, at most 1,630 MB together, the larger
+child 837 MB; main's single children in the gates' runs that morning at most
+883 MB. The pairs' children ran 2.4 minutes; the single runs before them
+4.3-4.5 minutes each (other load on the box, so a sign, not a measure).
 
 ### Known reds on the 28 (Jerus's point 4: one nobody will mend before launch is deleted or asserts what is true)
 
 Red on the box today with a parked fix: MonetaryCheck 77 (CKT1) and 69 (RTS1),
 CopperRefiningCheck 39 (FS8), ChainPictureCheck 79 (CKP2, above). The 28's other
 rows: green on the box (MonetaryCheck 45, 55, 68, 76; PriceLevelCheck 75, 99;
-MapCheck 73, 74; ReloadCheck 29, 30; MoneyPagesCheck 51; CopperRefiningCheck 7)
-or the laptop's guard (CopperRefiningCheck 40, 78): left as they are. KeptCheck's
+MapCheck 73, 74; ReloadCheck 29, 30; MoneyPagesCheck 51) or the laptop's guard
+(CopperRefiningCheck 40, 78): left as they are. CopperRefiningCheck 7 (FS8: the
+Rotterdam run's rule cut an order in at least one month) stood in that list as
+green on the box; it is red there (12-12, the restated run from cl-SCT1-b, "0
+months; []"), word for word as main's since 11-19, found after the review and
+left as it is. KeptCheck's
 CKP1 and UIW1 rows: KAN1 is open on KeptCheck, which loses no assertion. MPL1's
 (MapCheck 52, LongPlaytest 64, 98) and UIW1's are mended before launch (MVF1 and
 SCW1 are among the 12).
@@ -200,6 +209,16 @@ SCW1 are among the 12).
   Laptop: 0.07714 at 3%, 0.08031 at 10%, green. Mutation B (rents deaf to
   scarcity, HousingMarket 1152 `Math.pow(pressure,0)`): 0.03917 against
   0.03899, red, with the paid-rent twin (45).
+  The paid twin and its fixtures onto the same class (REV-SCT1, P2): the
+  twin's paid rent per door, its physical-homes and trade fixtures read
+  `started` now, not C01 by name, and a new fixture asserts the class on the
+  market in all 12 measured months at both rates, since an absent month read 0.
+  Laptop: paid 0.07675 at 3%, 0.08031 posted / 0.07965 paid at 10%, market,
+  physical and traded months 12 of 12, all green. Mutation B: both rent lines
+  red (paid 0.03911 against 0.03895), the three fixtures green. The law is
+  asserted on path 48213 alone, as before; the 16 paths print their own class
+  unasserted, and two of them (16, 30: D90, 0 and 4 doors at 10%) post a lower
+  rent at 10%.
 - CopperRefiningCheck 39, restated (c64fcddf4): the cap of one Rod Mill was
   CU2's premise of a seed 1 with no refinery; seed 1 has 23 Electrolytic and 4
   scrap refineries now and stands 9 mills, shed and built with the cycle, as a
@@ -214,6 +233,9 @@ SCW1 are among the 12).
   from its cathode) gave no verdict behind CAP1's gate (three tries); the
   probe CuProbe (not kept) read the line's figures from the real templates:
   0.290 on today's works line, 16.012 on main's.
+  Box (12-12, cl-SCT1-b, back in 400 s, known reds only): today's seed 1 ends
+  on no copper works and 5 Wire & Cable Works ("Copper Smelter 0, Electrolytic
+  Refinery 0, Scrap Copper Refinery 0, Rod Mill 0"): 0.00 of the bound, green.
 
 ### 1. Arrival's toast timers, on the box and the laptop
 
@@ -232,6 +254,8 @@ five lines on the laptop, word for word: main's on the laptop, not this batch's.
 `OWNERS`, the receivers' field cache, is a plain map (9f471156e): `moving()`
 runs inside `FollowBench.fx`, on the FX thread, as `playing()` always did, so
 the diff holds no threading and pick.sh's review line reads "not needed".
+KeptCheck on the box (12-12, 9f471156e, with PriceLevelCheck, back in 981 s):
+known reds only, the two KAN1 rows of the families' books' scroll.
 
 ### 5. Within-harness sharing: measured, nothing to take
 
