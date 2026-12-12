@@ -207,7 +207,8 @@ at 1536x864 and 1920x1080:
   `opening-the-page` (the defaults button after).
 - **After only**, from FirstHourCheck with `-Dcbs.tour.pictures` (a player's
   launch; nothing before has them): `after-1-founding-quick-start-*` (the
-  founding page as it opens, a real place and its name filled in, Found
+  founding page as it opens, a real place and its name filled in (Buzmeyin,
+  retaken after the good-first-spot draw: fresh water 3.1 km away), Found
   lit), `after-2-opening-defaults-*`, `after-offer-*` (Tutorial or Skip),
   `after-stop-01-build-*` to `after-stop-18-play-*` (one per stop, at both
   sizes), `after-3-advice-play-*` and `after-3-advice-played-*` (the

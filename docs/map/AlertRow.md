@@ -1,4 +1,4 @@
-# AlertRow.java - 714 lines · 42 methods · 12 constants · interface
+# AlertRow.java - 730 lines · 43 methods · 16 constants · interface
 
 `ham/citybuildersim/ui/AlertRow.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -22,9 +22,9 @@
 > <p>The card is the click's: a press on a mark opens it under the mark, a second press, Esc or a press anywhere else puts it away. A
 > plain tooltip with the alert's title stands where the hover card did.
 
-**Uses:** [Kept](Kept.md) (58), [Palette](Palette.md) (36), [Icons](Icons.md) (36), [Alerts](Alerts.md) (33), [Pieces](Pieces.md) (4), [NeedsBar](NeedsBar.md) (4), [Names](Names.md) (4), [UserInterface](UserInterface.md) (2), [Frame](Frame.md) (2), [CityCalendar](CityCalendar.md) (2), [AlertsScreen](AlertsScreen.md) (1)
+**Uses:** [Kept](Kept.md) (58), [Palette](Palette.md) (36), [Icons](Icons.md) (36), [Alerts](Alerts.md) (34), [Pieces](Pieces.md) (4), [NeedsBar](NeedsBar.md) (4), [Names](Names.md) (4), [UserInterface](UserInterface.md) (2), [Frame](Frame.md) (2), [CityCalendar](CityCalendar.md) (2), [AlertsScreen](AlertsScreen.md) (1)
 
-**Used by (8):** [AlertsBench](AlertsBench.md), [AlertsScreen](AlertsScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [PageDock](PageDock.md), [UserInterface](UserInterface.md)
+**Used by (9):** [AlertsBench](AlertsBench.md), [AlertsScreen](AlertsScreen.md), [FirstHourBench](FirstHourBench.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [PageDock](PageDock.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -32,8 +32,8 @@
 |---:|---|
 | 135 | · laid, and drawn |
 | 477 | · the ambers' short names |
-| 531 | · the card a mark opens |
-| 672 | · each kind's icon |
+| 547 | · the card a mark opens |
+| 688 | · each kind's icon |
 
 ## Constants
 
@@ -51,6 +51,10 @@
 | 75 | `AlertRow.WARN_GROUND` | `"#2c2614", WARN_EDGE = "#8a6d1f"` | A warning's ground, edge and icon; a bad one's are the alert grounds and BAD_SOFT (Palette). |
 | 104 | `AlertRow.FULL_PADDING` | `5, FULL_ICON = 19, FULL_FIGURE = 11` |  |
 | 105 | `AlertRow.WATCH_COUNT` | `16, WATCH_WORDS = 13, WATCH_GAP = 8, WATCH_HEAD_GAP = 5` |  |
+| 480 | `AlertRow.BANK_TRUST` | `"bank trust"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
+| 483 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
+| 486 | `AlertRow.FIRMS_BUST` | `"firms bust"` | ...the firms that went bust (TOUR1: "busts"). |
+| 489 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
 
 ## Fields (state)
 
@@ -80,7 +84,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 670 | **type** `final class AlertRow` | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}... |
+| 45 | 686 | **type** `final class AlertRow` | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}... |
 | 107 | 1 | **type** `private record MarkWidth(String figure, int count, double inside)` | Only the latest reading per kind is measured; an unchanged redraw measures no new text nodes. |
 | 118 | 16 | `AlertRow(UserInterface ui)` |  |
 
@@ -118,31 +122,32 @@
 | 465 | 3 | `protected double computePrefWidth(double height)` _(in AlertRow.Names)_ |  |
 | 470 | 5 | `protected void layoutChildren()` _(in AlertRow.Names)_ |  |
 
-### the ambers' short names (lines 477-530)
+### the ambers' short names (lines 477-546)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 484 | 46 | `static String shortName(Alerts.Alert a)` | What the chip calls an amber: the mockup's short words ("the highway", "hoarding", "idle", "owed"), which the model has no field for ({@link Alerts.Kind#label()} is a list's name, "Government wealth", "Out of work", "... |
+| 496 | 3 | `static String shortName(Alerts.Alert a)` | What the chip calls an amber: the mockup's short words ("the highway", "idle cash", "idle", "dollar debt"), which the model has no field for ({@link Alerts.Kind#label()} is a list's name, "Government wealth", "Out of ... |
+| 501 | 45 | `static String shortName(Alerts.Kind kind, String title)` | What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. |
 
-### the card a mark opens (lines 531-671)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 534 | 10 | `private void toggle(Alerts.Kind kind, Node mark)` | A press on a mark: its card opens, or, where it is the one open, goes. |
-| 546 | 3 | `void unpoint()` | The card put away: a second press, Esc, a press elsewhere, the page it opened, the alert put away or gone. |
-| 550 | 7 | `private void close(boolean redraw)` |  |
-| 559 | 5 | `private void pressed(MouseEvent e)` | A press anywhere in the window but on the row and its card: the map's, a page's. |
-| 565 | 16 | `private void showCard()` |  |
-| 583 | 47 | `private List<Node> card(Alerts.Alert a)` | The card: the figure in the alert's colour and its title (which opens the alert's own view), its line, since when, the page that answers it and Dismiss. |
-| 632 | 12 | `private static Label button(String words, Runnable go)` | A button of the card: a chip that does its one thing. |
-| 645 | 8 | `private static Label line(String text, String style)` |  |
-| 655 | 3 | `private String sinceWords(Alerts.Alert a)` | "Open since Mar 1907 · 117 years": since when, and how long it has run (the Alerts page's own words for both). |
-| 660 | 4 | `static String figureWords(Alerts.Reading r)` | "72%, past 75%; worse at 50%": the figure, the step it crossed and the next. |
-| 666 | 5 | `static String since(Alerts.Alert a)` | "Open since Mar 1907", and "back since" where it came back later than it opened. |
-
-### each kind's icon (lines 672-714)
+### the card a mark opens (lines 547-687)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 675 | 39 | `static String icon(Alerts.Kind kind)` | The outline a kind is drawn by: its page's, where it has one. |
+| 550 | 10 | `private void toggle(Alerts.Kind kind, Node mark)` | A press on a mark: its card opens, or, where it is the one open, goes. |
+| 562 | 3 | `void unpoint()` | The card put away: a second press, Esc, a press elsewhere, the page it opened, the alert put away or gone. |
+| 566 | 7 | `private void close(boolean redraw)` |  |
+| 575 | 5 | `private void pressed(MouseEvent e)` | A press anywhere in the window but on the row and its card: the map's, a page's. |
+| 581 | 16 | `private void showCard()` |  |
+| 599 | 47 | `private List<Node> card(Alerts.Alert a)` | The card: the figure in the alert's colour and its title (which opens the alert's own view), its line, since when, the page that answers it and Dismiss. |
+| 648 | 12 | `private static Label button(String words, Runnable go)` | A button of the card: a chip that does its one thing. |
+| 661 | 8 | `private static Label line(String text, String style)` |  |
+| 671 | 3 | `private String sinceWords(Alerts.Alert a)` | "Open since Mar 1907 · 117 years": since when, and how long it has run (the Alerts page's own words for both). |
+| 676 | 4 | `static String figureWords(Alerts.Reading r)` | "72%, past 75%; worse at 50%": the figure, the step it crossed and the next. |
+| 682 | 5 | `static String since(Alerts.Alert a)` | "Open since Mar 1907", and "back since" where it came back later than it opened. |
+
+### each kind's icon (lines 688-730)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 691 | 39 | `static String icon(Alerts.Kind kind)` | The outline a kind is drawn by: its page's, where it has one. |
 
