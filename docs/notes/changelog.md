@@ -18,6 +18,25 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.320 — WRS1, a lot's sale takes whole rows, oldest first; a seller who must cuts to the market, an owner no lower than its debts — 2026-12-11, ready, see docs/queue/WRS1-notes.md
+The home market's rows no longer grow with a city's age. A lot's sale takes its rows whole, oldest first (rows
+listed as long share pro rata), each paid at its own ask; every price kept, except that a seller who must sell
+cuts an ask stranded over the market down to the class's market point. The estates, the leavers and the bank's
+foreclosures are cut to the market whatever is owed; the spare and traded homes, whose owners live on, no lower
+than what their homes owe, so no cut sells them short. Real Estate's tenanted exits keep their 1% a month. The
+cut is down only, booked as markdown. KeptCheck's city on the laptop at month 1,229: 1,526 rows against main's
+50,750 (604 of them traders', over the market, walking down from their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
+the sale, the prices, the money, the saves, the cut and the floor; RES5Check 19's leaver restated to the
+market; PackageCheck 8's fire comes before its three months of buying, and its burned lot's market stands six months
+unsold first (the rows a sale leaves are its newest); PromisesFlowCheck 4 counts the playtest's own Construction
+subsidy as a protected month; AutoBuildCheck 3 takes a sea terminal
+its own port measure ordered, where its cargo pays it back (FR3's rule). Past 1,229 KeptCheck's city swings
+between about 30,000 and 146,000 rows here to 7,382, mostly under the market (WRS2 queued), and past 300,000 on main;
+LongPlaytest's holds two a seller. The 80-city ensemble passes every hard criterion against 0.9.316
+(23 of 25 in all, R2 unmoved; two seeds' deflation spells of 21 and 14 months in the dip every seed has at
+month 2,365, which main's 0.9.303 ran 16 months).
+Cost at the gate: on box: month 14.95 yardsticks (main 18.27, -18.2%), 96.5 ms (main 128.5, -24.9%), at 3221519 people, 25 sectors, 888 home-market rows; 308 harnesses, 30.6 s a harness (main 30.8, -0.7%), 9412 s summed, 2078 s wall.
+
 ### 0.9.319 — TOUR1, the first hour — 2026-12-11, ready, see docs/queue/TOUR1-notes.md
 A city founded now offers a short tutorial, Tutorial or Skip, and Tutorial in
 the menu opens it again: where to build, automatic building and the investors,
