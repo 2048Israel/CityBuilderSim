@@ -1,4 +1,4 @@
-# DemoCapCheck.java - 306 lines · 7 methods · 5 constants · harnesses
+# DemoCapCheck.java - 318 lines · 7 methods · 5 constants · harnesses
 
 `ham/citybuildersim/DemoCapCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -28,15 +28,15 @@
 > Saves on scratch only (GameFiles.scratch, slot 10): never slots 1-9, never a player's saves. No
 > browser is opened and nothing posts anywhere.
 
-**Uses:** [DemoCap](DemoCap.md) (54), [CityCalendar](CityCalendar.md) (14), [Game](Game.md) (10), [LaunchNoteBench](LaunchNoteBench.md) (9), [GameFiles](GameFiles.md) (3), [GamePrefs](GamePrefs.md) (2), [LongPlaytest](LongPlaytest.md) (2), [Founding](Founding.md) (1)
+**Uses:** [DemoCap](DemoCap.md) (53), [CityCalendar](CityCalendar.md) (14), [Game](Game.md) (10), [LaunchNoteBench](LaunchNoteBench.md) (9), [GameFiles](GameFiles.md) (3), [GamePrefs](GamePrefs.md) (2), [LongPlaytest](LongPlaytest.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 81 | · 1 |
-| 157 | · 2 to 8 |
-| 283 | · the machinery |
+| 163 | · 2 to 8 |
+| 295 | · the machinery |
 
 ## Constants
 
@@ -58,27 +58,27 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 264 | **type** `public class DemoCapCheck` | CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city on scratch, and the paid build plays on, a save made at the cap included. |
+| 43 | 276 | **type** `public class DemoCapCheck` | CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city on scratch, and the paid build plays on, a save made at the cap included. |
 | 61 | 19 | `public static void main(String[] args) throws Exception` |  |
 
-### 1 (lines 81-156)
+### 1 (lines 81-162)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 83 | 73 | `static void theSwitch() throws Exception` |  |
+| 83 | 79 | `static void theSwitch() throws Exception` |  |
 
-### 2 to 8 (lines 157-282)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 159 | 123 | `static void inTheWindow() throws Exception` |  |
-
-### the machinery (lines 283-306)
+### 2 to 8 (lines 163-294)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 286 | 7 | `static String mainSays()` | What DemoCap's main prints, as Build EXE.bat reads it. |
-| 294 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
-| 300 | 1 | `static void check(String label, boolean ok)` |  |
-| 302 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 165 | 129 | `static void inTheWindow() throws Exception` |  |
+
+### the machinery (lines 295-318)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 298 | 7 | `static String mainSays()` | What DemoCap's main prints, as Build EXE.bat reads it. |
+| 306 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
+| 312 | 1 | `static void check(String label, boolean ok)` |  |
+| 314 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

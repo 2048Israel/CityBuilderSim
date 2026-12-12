@@ -29,6 +29,7 @@ adds its line here, not in `CLAUDE.md`.
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
         LaunchNoteCheck.java       the launch note and Send feedback (LN1): the note at a player's launch only, its five points by their words, fits at 1536 x 864 and 1920 x 1080; the box's limits, and its post to a faked loopback site: stored, refused, not live, a redirect, the dial's timeout and cut, the four fields, never on the screen's thread; no post off this machine outside a player's game; no key of the box in a recorded city's input log
+        DemoCapCheck.java          the demo's cap (CAP1): the switch the build's (a jar's marker, Build EXE.bat demo's alone, read by CityBuilderSim.main alone), January 1950; in the real window on a played city the clock stops at the cap with the closing screen, which fits at 1536 x 864 and 1920 x 1080; no month past it, the store noted and never opened; a save at the cap held there in the demo and played on into 1951 in the paid build; a new city founded and run
         SoundCheck.java            the game's sound (SND1), with ui/SoundBench.java (ui/Sound.java with a recording speaker, swapped into the real window): every effect in the build, short, quiet and tools.SoundEffects' own byte for byte; every audio file listed with its licence and credited; the volumes kept on scratch and their gain; a missing or unplayable file silent with one line; the shuffle; the gaps; never on the caller's thread; the month's sting and chime; silent in every harness; the window's hooks and Settings' rows
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
@@ -1111,7 +1112,9 @@ adds its line here, not in `CLAUDE.md`.
                                    main menu for OpeningPoliciesCheck), and LaunchNoteScreen.java and
                                    FeedbackScreen.java (LN1, 2026-12-10: the launch note a player's window
                                    opens on, and Send feedback's box) with LaunchNoteBench.java (the window
-                                   made as a player's launch or a bench's makes it, for LaunchNoteCheck),
+                                   made as a player's launch or a bench's makes it, for LaunchNoteCheck,
+                                   and DemoCapCheck's played city and clock), DemoEndScreen.java (CAP1,
+                                   2026-12-12: the demo's closing screen at January 1950, DemoCap's words),
                                    and Sound.java (SND1, 2026-12-11: the one class that plays anything - the
                                    effects as AudioClips, the music as MediaPlayers on shuffle from
                                    audio/credits.tsv, on a daemon thread of its own, silent unless
@@ -1236,6 +1239,9 @@ adds its line here, not in `CLAUDE.md`.
         LaunchNote.java            the launch note (LN1, 2026-12-10): its switch, its words, and Send feedback's address, timeout and limits;
                                    Feedback.java the post itself, on a thread of its own (HttpURLConnection: the exe's runtime has no java.net.http),
                                    cut at the dial, its own ending told; off this machine only in a player's game (CityBuilderSim.main marks it)
+        DemoCap.java               the demo's cap (CAP1, 2026-12-12): January 1950, the demo build's switch read from a marker in its jar
+                                   (Build EXE.bat demo puts it there, docs/steam/demo.md), stops(month) for Game.ourMonth and the clock,
+                                   the closing screen's words and its fifty years' table, the full game's store address; nothing saved
         Credits.java               the Credits page's sections (CR1, 2026-11-09): the Earth and nations attribution files and the
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX

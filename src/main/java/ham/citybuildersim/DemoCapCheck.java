@@ -122,7 +122,7 @@ public class DemoCapCheck {
             for (Path p : s.filter(f -> f.toString().endsWith(".java")).toList()) {
                 String text = Files.readString(p);
                 String name = p.getFileName().toString();
-                if (text.contains("DemoCap.playersGame()")) readers.add(name);
+                if (text.contains("DemoCap.playersGame()") && !name.equals("DemoCapCheck.java")) readers.add(name);
                 if (text.contains("DemoCap.demoBuild(") && !name.equals("DemoCapCheck.java")) setters.add(name);
             }
         }
@@ -137,9 +137,15 @@ public class DemoCapCheck {
             int asks = bat.indexOf("ham.citybuildersim.DemoCap\"') do set \"BUILT=%%e\"");
             int stops = bat.indexOf("if not \"%BUILT%\"==\"%EDITION%\" (");
             int jpackage = bat.indexOf("\"%JDK%\\bin\\jpackage.exe\"");
+            int blockEnd = bat.indexOf("\n)\n", demoBlock);
+            boolean inside = demoBlock > 0 && update > demoBlock && blockEnd > update && blockEnd < asks;
+            int at = 0;
+            for (String line : bat.split("\n", -1)) {
+                if (!line.startsWith("rem") && line.contains("demo-build") && (at < demoBlock || at > blockEnd)) inside = false;
+                at += line.length() + 1;
+            }
             check("Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch",
-                    demoBlock > 0 && update > demoBlock && bat.indexOf(")\n", update) < asks
-                    && bat.contains(DemoCap.MARKER_PATH) && bat.indexOf(DemoCap.MARKER_PATH) > demoBlock);
+                    inside && bat.contains(DemoCap.MARKER_PATH + "\n"));
             check("the demo branch is the argument demo's alone, and the paid build is the default",
                     bat.contains("for %%a in (%*) do if /i \"%%~a\"==\"demo\" set \"DEMO=1\"") && bat.contains("set \"EDITION=full\"\n")
                     && bat.indexOf("    set \"EDITION=demo\"\n") > bat.indexOf("if defined DEMO (\n"));
@@ -163,8 +169,10 @@ public class DemoCapCheck {
         prefs.setFullScreen(false);
         prefs.save(files);
         long t0 = System.nanoTime();
+        // The playtest's founding and first builds, then one skip to a year short of the cap: the cap's subject is the month, not the advisor's city.
         Game g = LongPlaytest.probeCity(files, null);
-        LongPlaytest.probePlay(g, DemoCap.CAP_MONTH - LEAD);
+        int skip = DemoCap.CAP_MONTH - LEAD - g.getMonth();
+        quietly(() -> g.simulateMonths(skip));
         out.printf("  (the played city reached %s in %.0f s)%n", CityCalendar.format(g.getMonth()), (System.nanoTime() - t0) / 1e9);
         check("the played city stands before the cap, the paid build having played it there", g.getMonth() < DemoCap.CAP_MONTH, CityCalendar.format(g.getMonth()));
 
@@ -176,12 +184,14 @@ public class DemoCapCheck {
         b.fastest();
         int presses = 0;
         boolean stopped = true;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));     // the city's narration as the window's clock runs it
         // Play pressed again whenever an urgent notice stops the clock first (Settings' "Stop for anything important").
         while (g.getMonth() < DemoCap.CAP_MONTH && presses < 40 && stopped) {
             b.play();
             presses++;
             stopped = b.waitClockStops(CLOCK_MS);
         }
+        System.setOut(out);
         check("the window's own clock, its play button pressed at the top speed, stops by itself", stopped && !b.clockRunning(), presses + " presses");
         check("at January 1950, the cap, and not a month past it", g.getMonth() == DemoCap.CAP_MONTH, CityCalendar.format(g.getMonth()));
         check("with the closing screen up", b.screen().equals(LaunchNoteBench.demoEndScreen()), b.screen());
@@ -198,8 +208,6 @@ public class DemoCapCheck {
         check("it names the store", said.contains(DemoCap.storeLine()) && DemoCap.storeLine().contains("store.steampowered.com/app/5571850"));
         check("Read the city is the button Enter presses; Save this city and Open the store page beside it",
                 b.isDefault("Read the city") && b.hasButton("Save this city") && b.hasButton("Open the store page"));
-        check("the line under the clock says the demo stops at January 1950", b.headerWords().contains(DemoCap.clockWords()), b.headerWords().toString());
-        check("and is not cut short", b.headerCut().isEmpty(), b.headerCut().toString());
 
         out.println("--- 3. the closing screen fits at 1536 x 864 and 1920 x 1080 ---");
         for (double[] w : WINDOWS) {
@@ -230,6 +238,8 @@ public class DemoCapCheck {
         out.println("--- 6. every screen stays open to read ---");
         b.press("Read the city");
         check("Read the city goes back to the city, off the game's menus", b.cityOpen() && !LaunchNoteBench.gameMenus().contains(b.screen()), b.screen());
+        check("where the line under the clock says the demo stops at January 1950", b.headerWords().contains(DemoCap.clockWords()), b.headerWords().toString());
+        check("and is not cut short", b.headerCut().isEmpty(), b.headerCut().toString());
         b.history();
         check("the History tab opens and has words on show", !LaunchNoteBench.gameMenus().contains(b.screen()) && !b.words().isEmpty(), b.screen());
         check("and the city is still at January 1950", g.getMonth() == DemoCap.CAP_MONTH);
@@ -268,6 +278,7 @@ public class DemoCapCheck {
         DemoCap.demoBuild(true);
         quietly(() -> { b.openCity(Founding.defaults()); return null; });
         check("a new city is founded in the demo build, at January 1900", b.cityOpen() && g.getMonth() == Game.FOUNDING_MONTH, CityCalendar.format(g.getMonth()));
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         b.play();
         long until = System.currentTimeMillis() + 60_000;
         while (g.getMonth() < Game.FOUNDING_MONTH + 2 && System.currentTimeMillis() < until) {
@@ -275,6 +286,7 @@ public class DemoCapCheck {
             Thread.sleep(100);
         }
         if (b.clockRunning()) b.play();
+        System.setOut(out);
         check("its clock runs", g.getMonth() >= Game.FOUNDING_MONTH + 2, CityCalendar.format(g.getMonth()));
         check("under the same cap, January 1950", DemoCap.isDemoBuild() && DemoCap.stops(DemoCap.CAP_MONTH) && !DemoCap.stops(g.getMonth()));
         b.close();

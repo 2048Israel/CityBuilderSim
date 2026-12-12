@@ -10811,52 +10811,52 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L117 the store is the full game's Steam app, 5571850, over https
   - L129 only CityBuilderSim.main reads the build's switch
   - L130 and nothing but this harness sets it: no harness, bench, LongPlaytest or the 80 runs as the demo
-  - L140 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
-  - L143 the demo branch is the argument demo's alone, and the paid build is the default
-  - L146 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
-  - L153 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
-- **L160 2. the demo build's clock stops at January 1950, the closing screen up**
-  - L169 the played city stands before the cap, the paid build having played it there
-  - L173 its city is open in the window
-  - L185 the window's own clock, its play button pressed at the top speed, stops by itself
-  - L186 at January 1950, the cap, and not a month past it
-  - L187 with the closing screen up
-  - L190 it says the demo ends at January 1950
-  - L191 it gives the city's fifty years, January 1900 to January 1950
-  - L192 it says to continue this city in the full game: the save carries over
-  - L193 it says every screen and the history stay open, and only the months have stopped
-  - L194 its table heads the founding's date and the cap's
-  - L197 and has a row each for the people, the jobs, the output and the treasury, from the city's history
-  - L198 it names the store
-  - L199 Read the city is the button Enter presses; Save this city and Open the store page beside it
-  - L201 the line under the clock says the demo stops at January 1950
-  - L202 and is not cut short
-- **L204 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
-- **L214 4. no month past the cap**
-  - L216 play at the cap runs no month and leaves the clock stopped
-  - L217 it brings the closing screen back
-  - L219 Game's own month is refused at the cap
-  - L221 and a skip plays none of its months, and counts none
-- **L223 5. the store button opens no browser here**
-  - L227 it asks for the store's address, once
-  - L228 and this is no player's game, so no browser opened
-- **L230 6. every screen stays open to read**
-  - L232 Read the city goes back to the city, off the game's menus
-  - L234 the History tab opens and has words on show
-  - L235 and the city is still at January 1950
-  - L238 Save this city opens the save menu
-  - L241 and writes nothing: no slot 1-9 in the scratch folder
-- **L244 7. a save made at the cap: the demo holds it there, the paid build plays on**
-  - L247 the city at the cap saves to the scratch slot
-  - L250 in the demo build it loads, at January 1950
-  - L252 and stays there
-  - L257 in the paid build it loads, the same city at January 1950
-  - L261 and plays on: February, then March 1950
-  - L264 and into 1951, its people still there
-- **L267 8. a new city in the demo build plays its own fifty years**
-  - L270 a new city is founded in the demo build, at January 1900
-  - L278 its clock runs
-  - L279 under the same cap, January 1950
+  - L147 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
+  - L149 the demo branch is the argument demo's alone, and the paid build is the default
+  - L152 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
+  - L159 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
+- **L166 2. the demo build's clock stops at January 1950, the closing screen up**
+  - L177 the played city stands before the cap, the paid build having played it there
+  - L181 its city is open in the window
+  - L195 the window's own clock, its play button pressed at the top speed, stops by itself
+  - L196 at January 1950, the cap, and not a month past it
+  - L197 with the closing screen up
+  - L200 it says the demo ends at January 1950
+  - L201 it gives the city's fifty years, January 1900 to January 1950
+  - L202 it says to continue this city in the full game: the save carries over
+  - L203 it says every screen and the history stay open, and only the months have stopped
+  - L204 its table heads the founding's date and the cap's
+  - L207 and has a row each for the people, the jobs, the output and the treasury, from the city's history
+  - L208 it names the store
+  - L209 Read the city is the button Enter presses; Save this city and Open the store page beside it
+- **L212 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
+- **L222 4. no month past the cap**
+  - L224 play at the cap runs no month and leaves the clock stopped
+  - L225 it brings the closing screen back
+  - L227 Game's own month is refused at the cap
+  - L229 and a skip plays none of its months, and counts none
+- **L231 5. the store button opens no browser here**
+  - L235 it asks for the store's address, once
+  - L236 and this is no player's game, so no browser opened
+- **L238 6. every screen stays open to read**
+  - L240 Read the city goes back to the city, off the game's menus
+  - L241 where the line under the clock says the demo stops at January 1950
+  - L242 and is not cut short
+  - L244 the History tab opens and has words on show
+  - L245 and the city is still at January 1950
+  - L248 Save this city opens the save menu
+  - L251 and writes nothing: no slot 1-9 in the scratch folder
+- **L254 7. a save made at the cap: the demo holds it there, the paid build plays on**
+  - L257 the city at the cap saves to the scratch slot
+  - L260 in the demo build it loads, at January 1950
+  - L262 and stays there
+  - L267 in the paid build it loads, the same city at January 1950
+  - L271 and plays on: February, then March 1950
+  - L274 and into 1951, its people still there
+- **L277 8. a new city in the demo build plays its own fifty years**
+  - L280 a new city is founded in the demo build, at January 1900
+  - L290 its clock runs
+  - L291 under the same cap, January 1950
 
 ## DenominationCheck.java - 122 labelled assertions
 
