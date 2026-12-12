@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### SCT1 — the suite cut to its budget — 2026-12-12, ready, see docs/queue/SCT1-notes.md
 The suite's time taken from how its checks run, no check lost (Jerus's point 4
