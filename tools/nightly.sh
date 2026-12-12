@@ -1,6 +1,6 @@
 #!/bin/sh
 # ---------------------------------------------------------------------------
-#  Nightly on origin/main's tip: 4,000 months, the nightly tier, hard timing; on the gate box when one is named
+#  Nightly on origin/main's tip: 4,000 months, the whole suite (PKR1), hard timing; on the gate box when one is named
 #  (CBS_GATE_HOST, else ~/.cbs-gate-box; tools/gate-box.sh), here when none answers. One verdict in
 #  $HOME/.cbs-nightly.txt (mailed when red or slower, BW1), detail in .cbs-nightly.log; figures per machine/night
 #  in $HOME/.cbs-timing (GR1); no commits or saves. Exit: 0 OK, 1 RED, 2 not a checkout or an option, 3 a step before the run failed.
@@ -66,5 +66,5 @@ TIER="$TIER; $OBSERVATIONS"
 nightly_timing >> "$LOG" 2>&1; TRC=$?
 [ -z "$NIGHT" ] || cp "$LOG" "$NIGHT/nightly.log"
 verdict "$PLAY"
-nightly_mail "$RC" "$(cat "$TXT")"
+nightly_mail "$RC" "$(cat "$TXT")" "$NRC"
 [ "$RC" = 0 ] && [ "$NRC" = 0 ] && [ "$ORC" = 0 ] && [ "$TRC" = 0 ]

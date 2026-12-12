@@ -198,8 +198,8 @@ EOF
 chmod +x batch-check.sh
 TIER_JUDGE_LOG=$TEST/tier-judge-command; export TIER_JUDGE_LOG TIER_JUDGE_EXIT
 CBS_KNOWN_REDS=wrong-caller-record; CBS_REJUDGE=; export CBS_KNOWN_REDS CBS_REJUDGE
-CASE='the nightly runs its tier on the fetched main tip'; nightly_tier "$TEST/tier-green"
-ok grep -q 'AllChecks -f --nightly' "$TEST/tier-command"
+CASE='the nightly runs every registered harness on the fetched main tip (PKR1)'; nightly_tier "$TEST/tier-green"
+ok grep -q 'AllChecks -f$' "$TEST/tier-command"; ok sh -c "! grep -q -E -- '--(nightly|observations|gate|timing)' '$TEST/tier-command'"
 CASE='observation tier leaves clocks to the serial timing run'
 ok grep -q -- '-Dcbs.timing=soft -Dcbs.observations=hard' "$TEST/tier-command"
 ok grep -q -- '--judge' "$TIER_JUDGE_LOG"
@@ -210,7 +210,7 @@ ok test "$(cat "$TEST/tier-green")" = "$FULL"
 TIER_BASE=$(git rev-list --max-parents=0 "$FULL")
 printf '%s\n' "$TIER_BASE" > "$TEST/tier-green"
 TIER_EXIT=1; TIER_JUDGE_EXIT=4
-CASE='a red tier reports all merges since its last green'
+CASE='a NEW red in the whole suite reports all merges since its last green night'
 if nightly_tier "$TEST/tier-green"; then exit 1; else ok test "$?" = 4; fi
 ok grep -q "merges since $TIER_BASE..$FULL" "$LOG"
 for n in 1 2 3 4 5; do ok grep -q "Merge batch/ST$n:" "$LOG"; done
@@ -259,4 +259,9 @@ ok test "$(grep -c '^send ' "$BUSLOG")" = 2; ok grep -q '^send jerus --kind info
 ok grep -q "playtest red on ST5's merge" "$BUSLOG"; ok grep -q '^red verdict$' "$BUSLOG"
 : > "$BUSLOG"; slower=1; SLOWER_BY=' ST3'
 CASE='a slower line names the batch that introduced it'; nightly_mail 0 'slow verdict'; ok grep -q 'slower, introduced by ST3$' "$BUSLOG"
+: > "$BUSLOG"; slower=0; SLOWER_BY=
+CASE='PKR1: a NEW red in the whole suite mails the keeper alone, with the merges since the last green night'
+nightly_mail 0 "suite verdict; merges since $TIER_BASE..$FULL" 4
+ok test "$(grep -c '^send ' "$BUSLOG")" = 1; ok grep -q '^send orchestrator ' "$BUSLOG"
+ok grep -q 'NEW red in the whole suite' "$BUSLOG"; ok grep -q "merges since $TIER_BASE..$FULL" "$BUSLOG"
 echo 'nightly selftest OK'
