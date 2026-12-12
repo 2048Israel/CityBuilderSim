@@ -476,15 +476,31 @@ final class AlertRow {
 
     /* ----- the ambers' short names ----- */
 
+    /** What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). */
+    static final String BANK_TRUST = "bank trust";
+
+    /** ...the bank's minimum capital (TOUR1: "capital"). */
+    static final String BANK_CAPITAL = "bank capital";
+
+    /** ...the firms that went bust (TOUR1: "busts"). */
+    static final String FIRMS_BUST = "firms bust";
+
+    /** ...the city's debt in US dollars (TOUR1: "owed"). */
+    static final String DOLLAR_DEBT_NAME = "dollar debt";
+
     /**
-     * What the chip calls an amber: the mockup's short words ("the highway", "hoarding", "idle", "owed"), which the model has no field
+     * What the chip calls an amber: the mockup's short words ("the highway", "idle cash", "idle", "dollar debt"), which the model has no field
      * for ({@link Alerts.Kind#label()} is a list's name, "Government wealth", "Out of work", "Dollar debt"). The state a kind is in names
-     * itself where its title has one after a colon ("Government wealth: hoarding" or ": broke").
+     * itself where its title has one after a colon ("Government wealth: idle cash" or ": broke").
      */
     static String shortName(Alerts.Alert a) {
-        String title = a.title();
+        return shortName(a.kind(), a.title());
+    }
+
+    /** What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. */
+    static String shortName(Alerts.Kind kind, String title) {
         int colon = title.indexOf(": ");
-        return switch (a.kind()) {
+        return switch (kind) {
             case POWER -> "power";
             case WATER -> "water";
             case STREETS -> "streets";
@@ -508,22 +524,22 @@ final class AlertRow {
             case AUTO_BUILD -> "auto-build";
             case TREASURY -> "cash";
             case BANK -> "the bank";
-            case BANK_MINIMUM -> "capital";
+            case BANK_MINIMUM -> BANK_CAPITAL;
             case BORROWING -> "borrowing";
             case FALLS_DUE -> "falls due";
             case PENSIONS -> "pensions";
             case WAGES -> "wages";
             case BUDGET -> "budget";
-            case PRICES -> "trust";
+            case PRICES -> BANK_TRUST;
             case DEFLATION -> "deflation";
-            case BUSTS -> "busts";
+            case BUSTS -> FIRMS_BUST;
             case WEALTH -> colon > 0 ? title.substring(colon + 2).toLowerCase() : "wealth";
             case OUT_OF_WORK -> "idle";
             case POPULATION -> "people";
             case OUTPUT -> "output";
             case IMPORT_COVER -> "imports";
             case MONEY_LEAVING -> "money leaving";
-            case DOLLAR_DEBT -> "owed";
+            case DOLLAR_DEBT -> DOLLAR_DEBT_NAME;
             case AUTOSAVE -> "autosave";
         };
     }

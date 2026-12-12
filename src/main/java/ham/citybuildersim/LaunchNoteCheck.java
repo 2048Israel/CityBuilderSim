@@ -161,7 +161,7 @@ public class LaunchNoteCheck {
             check(at + ": 4, until then a new version may not load old saves, and bugs may show",
                     said.contains("Until then, a new version may not load your old saves, and you may run into bugs."));
             check(at + ": no word of the note says March", !said.contains("March"));
-            check(at + ": 5, there is no tutorial yet", said.contains("There is no tutorial yet"));
+            check(at + ": 5, a short tutorial is offered when a city is founded, and the menu opens it again (TOUR1)", said.contains("A short tutorial is offered when you found a city") && said.contains(FirstHour.MENU + " in the menu"));
             check(at + ": 6, feedback is greatly appreciated, and Send feedback is where it goes",
                     said.contains("feedback is greatly appreciated") && said.contains("Send feedback in the menu"));
             check(at + ": it is drawn over the title's backdrop", b.overBackdrop());
@@ -176,7 +176,7 @@ public class LaunchNoteCheck {
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
             check(at + ": with the switch off, the same launch opens on the main menu", b.screen().equals("showMainMenu")
-                    && String.join(" ", b.words()).indexOf("no tutorial") < 0, b.screen());
+                    && String.join(" ", b.words()).indexOf("A short tutorial is offered") < 0, b.screen());
             b.opening(true);
             check(at + ": ...and with it on, on the note again", b.screen().equals(LaunchNoteBench.noteScreen()), b.screen());
             b.close();
@@ -447,7 +447,8 @@ public class LaunchNoteCheck {
         out.println("--- 9. in a city: the main menu's Send feedback opens the box in the middle column ---");
         LaunchNoteBench b = bench("city", true, WINDOWS[0]);
         b.press("OK");
-        quietly(() -> { b.openCity(Founding.defaults()); return null; });
+        // A player's window raises the tutorial's offer at the founding; openCity skips it as a player would. FirstHourCheck 4 holds the offer itself.
+        quietly(() -> b.openCity(Founding.defaults()));
         check("a city is open", b.cityOpen());
         b.menu();
         check("the main menu over the city has Send feedback", b.hasButton("Send feedback"));

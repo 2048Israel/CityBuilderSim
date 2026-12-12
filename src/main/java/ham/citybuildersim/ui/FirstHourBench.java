@@ -1,0 +1,948 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Alerts;
+import ham.citybuildersim.FirstHour;
+import ham.citybuildersim.Founding;
+import ham.citybuildersim.Game;
+import ham.citybuildersim.GamePrefs;
+import ham.citybuildersim.TaxPolicy;
+
+import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a
+ * scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policies' buttons
+ * read, pressed and pictured; what is on show checked against the window. Section 3's readings of the advice box
+ * (the console's quick-build wing) are here too: the next step's words and whether they are a link, the clock, the
+ * seen steps, a click on the words, and what is wrong with the console.
+ *
+ * WHY. The first hour's pages are a player's first minutes, so they are held in the window a player has: the founding
+ * page opened as New city opens it, and the popup as founding a city opens it. LaunchNoteBench's ways (a window at a
+ * size, launched or as a bench; words, presses, faults, what a button stands over) are borrowed here with the founding
+ * page's own state read through its fields, as OpeningBench reads it; later slices of the batch add the tour's and
+ * the advice box's readings to this class. A text in a scroller is measured as far as the scroller shows it: a page
+ * that scrolls by design (the founding page in a short window) is not faulted for the part it scrolls away.
+ */
+public final class FirstHourBench {
+
+    /** How long a press is left before the window is read (ms). */
+    static final int ARRIVE_MS = 150;
+
+    /** How long the screen's thread is polled between readings of a wait (ms). */
+    static final int POLL_MS = 50;
+
+    private UserInterface ui;
+    private Stage stage;
+
+    /** The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. */
+    public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception {
+        FollowBench.fx(() -> {
+            ui = new UserInterface(g, launched);
+            stage = new Stage();
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setOpacity(0);
+            ui.start(stage);
+            stage.setFullScreen(false);
+            stage.setMaximized(false);
+            stage.setX(-5000);
+            stage.setY(0);
+            stage.setWidth(width);
+            stage.setHeight(height);
+            return null;
+        });
+        settle();
+    }
+
+    /** Why JavaFX cannot start here, or null when it is up. */
+    public static String startJavaFx() {
+        return FollowBench.startJavaFx();
+    }
+
+    /** The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). */
+    public void close() throws Exception {
+        FollowBench.fx(() -> {
+            stage.close();
+            Field recorder = UserInterface.class.getDeclaredField("inputRecorder");
+            recorder.setAccessible(true);
+            for (Object on : new Object[] {ui, recorder.get(ui), ui.landScreen.mapView()}) for (Field f : on == null ? new Field[0] : on.getClass().getDeclaredFields()) {
+                if (f.getType() != javafx.animation.AnimationTimer.class) continue;
+                f.setAccessible(true);
+                if (f.get(on) instanceof javafx.animation.AnimationTimer t) t.stop();
+            }
+            stage.getScene().setRoot(new javafx.scene.Group());
+            return null;
+        });
+    }
+
+    /* ----- the names the harness asserts against ----- */
+
+    public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
+    public static String foundingScreen() { return FoundingScreen.SCREEN; }
+    public static String popup() { return OpeningPolicies.SCREEN; }
+    public static String mapScreen() { return Frame.GROUND; }
+
+    /** The screens the advice's steps open, by the names clearMenu() is given: Build's, Policy's, the Finances tab's (whose Borrow area is financeArea()) and City History's. */
+    public static String buildScreen() { return BuildScreen.SCREEN; }
+    public static String policyScreen() { return "showPolicyMenu"; }
+    public static String financesScreen() { return "showFinanceMenu"; }
+    public static String historyScreen() { return "showHistoryMenu"; }
+
+    /** The width the advice's next step is broken at where the row has the room (BottomConsole.NEXT_WIDTH). */
+    public static double nextWidth() { return BottomConsole.NEXT_WIDTH; }
+
+    /** The height a wing stands in the console (BottomConsole.WING_TALL): the caption's line and the words under it are all of it. */
+    public static double wingTall() { return BottomConsole.WING_TALL; }
+
+    /** The five dials the opening policies read, by their keys (OpeningPolicies.DIALS). */
+    public static List<String> dialKeys() { return OpeningPolicies.DIALS.stream().map(OpeningPolicies.Dial::key).toList(); }
+
+    /** A dial's value in a policy, as the popup reads it (OpeningPolicies.Dial.now). */
+    public static double dialNow(String key, TaxPolicy policy) { return OpeningPolicies.dial(key).now().applyAsDouble(policy); }
+
+    /* ----- the window's moves ----- */
+
+    /** The launch note's OK pressed if the note is up, so the window stands on the main menu. */
+    public void toMenu() throws Exception {
+        if (screen().equals(noteScreen())) press("OK");
+    }
+
+    /** A city founded with these choices (the founding screen's Found, and Enter on it, end here): the opening policies come up. */
+    public void found(Founding choices) throws Exception { act(() -> ui.foundCity(choices)); }
+
+    /** A key pressed on the window through the scene's filters, and let go. */
+    public void key(KeyCode code) throws Exception {
+        act(() -> keyEvent(KeyEvent.KEY_PRESSED, code));
+        act(() -> keyEvent(KeyEvent.KEY_RELEASED, code));
+    }
+
+    private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code) {
+        Scene sc = stage.getScene();
+        Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
+        Event.fireEvent(target, new KeyEvent(type, "", "", code, false, false, false, false));
+    }
+
+    /** The button with these words pressed. */
+    public void press(String words) throws Exception {
+        act(() -> {
+            Button b = find(words);
+            if (b == null) throw new IllegalStateException("no button \"" + words + "\" on show");
+            b.fire();
+        });
+    }
+
+    /** The city's name typed into the founding page's field, as a player types it. */
+    public void typeName(String words) throws Exception {
+        act(() -> ((TextField) field("nameField")).setText(words));
+    }
+
+    /** A value staged on the popup, as a dial moved leaves it, and the popup drawn again. */
+    public void stage(String key, double value) throws Exception {
+        act(() -> {
+            ui.policyScreen.stage(key, value);
+            ui.redraw();
+        });
+    }
+
+    /* ----- readings: the window ----- */
+
+    private <T> T read(Callable<T> c) throws Exception { return FollowBench.fx(c); }
+
+    /** The screen on show (UserInterface.currentScreen). */
+    public String screen() throws Exception { return read(() -> ui.currentScreen); }
+
+    /** Every word on show, in the order drawn: the title layer's while it is up, else the middle column's. */
+    public List<String> words() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(page(), n -> {
+                if (!visible(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /** Whether a button with these words is on show. */
+    public boolean hasButton(String words) throws Exception { return read(() -> find(words) != null); }
+
+    /** Whether the button with these words is the one Enter presses. */
+    public boolean isDefault(String words) throws Exception { return read(() -> find(words) != null && find(words).isDefaultButton()); }
+
+    /** Whether the button with these words can be pressed. */
+    public boolean enabled(String words) throws Exception { return read(() -> find(words) != null && !find(words).isDisabled()); }
+
+    /** The top of a button or a line of words on show, in the scene's pixels; NaN where there is none. */
+    public double top(String words) throws Exception {
+        return read(() -> {
+            double[] at = {Double.NaN};
+            walk(page(), n -> {
+                if (!Double.isNaN(at[0]) || !visible(n)) return;
+                boolean is = n instanceof Button b ? words.equals(buttonWords(b)) : n instanceof Labeled l && words.equals(l.getText());
+                if (is) at[0] = n.localToScene(n.getLayoutBounds()).getMinY();
+            });
+            return at[0];
+        });
+    }
+
+    /** How far the page on show can scroll, in pixels of its content (0 where it stands whole). */
+    public double scrollRoom() throws Exception {
+        return read(() -> {
+            double[] room = {0};
+            walk(page(), n -> {
+                if (n instanceof ScrollPane sp && visible(sp) && sp.getContent() != null) {
+                    room[0] = Math.max(room[0], sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight());
+                }
+            });
+            return room[0];
+        });
+    }
+
+    /* ----- readings: the founding page ----- */
+
+    /** Whether the founding page has heard back about the Earth's data (it is looked for off the screen's thread). */
+    public boolean earthKnown() throws Exception { return read(() -> field("earthData") != null); }
+
+    /** Whether the founding page is on the real Earth (the chip), and not on a generated world. */
+    public boolean onEarth() throws Exception { return read(() -> Boolean.TRUE.equals(field("earth"))); }
+
+    /** Whether a spot is chosen on the globe. */
+    public boolean spotChosen() throws Exception { return read(() -> !Double.isNaN((Double) field("spotLat"))); }
+
+    /** The spot's latitude and longitude, degrees (NaN until one is chosen). */
+    public double[] spot() throws Exception { return read(() -> new double[] {(Double) field("spotLat"), (Double) field("spotLon")}); }
+
+    /** The place the spot was picked by (Random spot's or the search's), or null for a click or no spot. */
+    public String spotPlace() throws Exception { return read(() -> (String) field("spotPlace")); }
+
+    /** Whether the spot's card has been measured. */
+    public boolean cardMeasured() throws Exception { return read(() -> field("card") != null); }
+
+    /** Whether the spot's card makes a good first city, as the quick start asks (FoundingScreen.goodStart), and its warnings. */
+    public boolean goodStart() throws Exception { return read(() -> FoundingScreen.goodStart((ham.citybuildersim.EarthSite.Card) field("card"))); }
+    public List<String> cardWarnings() throws Exception {
+        return read(() -> field("card") instanceof ham.citybuildersim.EarthSite.Card c ? c.warnings() : List.<String>of());
+    }
+    public static int quickTries() { return FoundingScreen.QUICK_TRIES; }
+
+    /**
+     * REV-TOUR1's race, replayed: the quick start begun and Generated pressed in one FX turn, so its draws are still on the
+     * worker; then the worker drained and its answer let land. Whether the page still stands on the generated world with the
+     * seed it had when Generated was pressed - the seed Found the city founds and the seed field shows - is the result.
+     */
+    public boolean generatedDuringQuickStart() throws Exception {
+        String[] seedAtPress = {null};
+        act(() -> {
+            java.lang.reflect.Method quick = FoundingScreen.class.getDeclaredMethod("quickStart");
+            quick.setAccessible(true);
+            quick.invoke(ui.foundingScreen);
+            Button generated = find("Generated");
+            if (generated == null) throw new IllegalStateException("no Generated chip on the founding page");
+            generated.fire();
+            seedAtPress[0] = (String) field("worldSeed");
+        });
+        Field cards = FoundingScreen.class.getDeclaredField("CARDS");
+        cards.setAccessible(true);
+        ((java.util.concurrent.ExecutorService) cards.get(null)).submit(() -> {}).get();
+        act(() -> {});
+        return read(() -> !Boolean.TRUE.equals(field("earth")) && seedAtPress[0].equals(field("worldSeed")));
+    }
+
+    /** What the name field holds. */
+    public String nameShown() throws Exception { return read(() -> ((TextField) field("nameField")).getText()); }
+
+    /** Whether the name field can be typed in. */
+    public boolean nameEditable() throws Exception {
+        return read(() -> field("nameField") instanceof TextField t && visible(t) && t.isEditable() && !t.isDisabled());
+    }
+
+    /** Whether the search field is on show and can be typed in. */
+    public boolean searchOnShow() throws Exception {
+        return read(() -> field("searchField") instanceof TextField t && t.getScene() != null && visible(t) && t.isEditable() && !t.isDisabled()
+                && t.getPromptText() != null && t.getPromptText().startsWith("Search a place"));
+    }
+
+    /** The condition (read through this bench, on the caller's thread) waited for, up to so many milliseconds: whether it came true. */
+    public boolean until(long ms, Callable<Boolean> condition) throws Exception {
+        long until = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < until) {
+            if (condition.call()) { settle(); return true; }
+            Thread.sleep(POLL_MS);
+        }
+        return false;
+    }
+
+    private Object field(String name) throws ReflectiveOperationException {
+        Field f = FoundingScreen.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(ui.foundingScreen);
+    }
+
+    /* ----- readings: the popup ----- */
+
+    /** Every change staged on the popup, in its words. */
+    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes().stream().map(OpeningPolicies.Change::words).toList()); }
+
+    /* ----- the advice box: the console's quick-build wing (TOUR1) ----- */
+
+    /** A city played before the window opened, put in it as a load puts one (FrameBench's way): its map, its rail, its console. */
+    public void openCity() throws Exception {
+        act(() -> {
+            PagePictures.call(ui, "anotherCity");
+            PagePictures.call(ui, "openCity");
+        });
+    }
+
+    /** The console's quick-build wing on the left, the other wing the money's, the console unfolded and drawn: where the advice stands. */
+    public void quickOnLeft() throws Exception {
+        act(() -> {
+            ui.prefs.setConsoleWing(true, GamePrefs.ConsoleWing.QUICK_BUILD);
+            ui.prefs.setConsoleWing(false, GamePrefs.ConsoleWing.DEBT);
+            if (ui.frame.console.folded) ui.frame.console.fold();
+            ui.frame.console.draw();
+        });
+    }
+
+    /** Whether the console is on show. */
+    public boolean consoleShown() throws Exception { return read(() -> PagePictures.shown(ui.frame.console.wings)); }
+
+    /** One month by hand, as the clock lands it (Game.toggleNextMonth()), and the window drawn again. */
+    public void stepMonth() throws Exception {
+        act(() -> {
+            ui.game.toggleNextMonth();
+            ui.redraw();
+        });
+    }
+
+    /** The window's screen put back on the map, where the console is: Frame.showGround(). */
+    public void toGround() throws Exception { act(() -> ui.frame.showGround()); }
+
+    /** Every alert on the row put away, one at a time, as the Dismiss button does (UserInterface.dismissAlert()). */
+    public void dismissAll() throws Exception {
+        act(() -> {
+            for (Alerts.Alert a : ui.game.getAlerts().view(ui.game).row()) ui.dismissAlert(a.kind());
+            ui.redraw();
+        });
+    }
+
+    /** The alert's page opened as the alert card's own button opens it (AlertsScreen.go()). */
+    public void openAlertPage(Alerts.Page page, Alerts.Kind kind) throws Exception { act(() -> ui.alertsScreen.go(page, kind)); }
+
+    /** The Finances tab's area on show or last shown (null: its hub). */
+    public String financeArea() throws Exception { return read(() -> ui.financesScreen.financeArea); }
+
+    /** Whether the clock runs. */
+    public boolean running() throws Exception { return read(() -> ui.clockRunning); }
+
+    /** The first hour's steps whose page the player opened in this window (UserInterface.seenSteps), a copy. */
+    public java.util.Set<FirstHour.Step> seen() throws Exception {
+        return read(() -> {
+            java.util.EnumSet<FirstHour.Step> copy = java.util.EnumSet.noneOf(FirstHour.Step.class);
+            copy.addAll(ui.seenSteps);
+            return copy;
+        });
+    }
+
+    /** The next step as the model gives it for what the window stands on: the city's own fresh row, the clock, the seen steps. */
+    public FirstHour.Next expectedNext() throws Exception {
+        return read(() -> FirstHour.next(ui.game, ui.game.getAlerts().view(ui.game), ui.clockRunning, ui.seenSteps));
+    }
+
+    /** How many tiles the advice shows in the quick-build wing at its last draw (BottomConsole.quickShown()). */
+    public int adviceTiles() throws Exception { return read(() -> ui.frame.console.quickShown()[0]); }
+
+    /** How many tiles YOUR LAST shows in the quick-build wing at its last draw (BottomConsole.quickShown()). */
+    public int lastTiles() throws Exception { return read(() -> ui.frame.console.quickShown()[1]); }
+
+    /** The advice group's words under its caption, as drawn, one line to a "\n": null where the advice has tiles in their place. */
+    public String adviceLines() throws Exception {
+        return read(() -> {
+            Labeled body = adviceBody();
+            return body == null ? null : body.getText();
+        });
+    }
+
+    /** The advice's words in one line: the lines joined, the arrow's no-break space as the space it looks. */
+    public String adviceWords() throws Exception {
+        String lines = adviceLines();
+        return lines == null ? null : lines.replace('\u00A0', ' ').replace('\n', ' ');
+    }
+
+    /** Whether the advice's words are a door: a click does something, and the hand shows under the pointer. */
+    public boolean adviceIsLink() throws Exception {
+        return read(() -> adviceBody() != null && adviceBody().getOnMouseClicked() != null && adviceBody().getStyle().contains("-fx-cursor: hand"));
+    }
+
+    /** The advice's words' style as it stands at rest (the link's own: the accent, the hand, no underline until the pointer is over it); null where the advice has tiles. */
+    public String adviceStyle() throws Exception {
+        return read(() -> adviceBody() == null ? null : adviceBody().getStyle());
+    }
+
+    /** The advice's words in the scene: {x, y, width, height}; null where the advice has tiles. */
+    public double[] adviceBox() throws Exception {
+        return read(() -> {
+            Labeled body = adviceBody();
+            if (body == null) return null;
+            Bounds b = body.localToScene(body.getLayoutBounds());
+            return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()};
+        });
+    }
+
+    /** The quick-build wing's own box in the scene: {x, y, width, height}. */
+    public double[] quickWingBox() throws Exception {
+        return read(() -> {
+            Node wing = ui.frame.console.wings.getChildren().get(0);
+            Bounds b = wing.localToScene(wing.getLayoutBounds());
+            return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()};
+        });
+    }
+
+    /** A click on the advice's words, as the pointer makes one. */
+    public void clickAdvice() throws Exception {
+        act(() -> {
+            Labeled body = adviceBody();
+            if (body == null) throw new IllegalStateException("the advice has no words to click: it shows tiles");
+            Event.fireEvent(body, FrameBench.mouse(body, MouseEvent.MOUSE_CLICKED, false));
+        });
+    }
+
+    /** The words the console shows, every label on show in its wings, one to a label, in the order drawn. */
+    public List<String> consoleWords() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.console.wings, n -> {
+                if (visible(n) && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /**
+     * What is wrong with the console: words past the window, cut short or over other words (faults()' rules, on the quick-build wing,
+     * the left one quickOnLeft() makes), and every word and door of the console nearer than its own padding to its outline or foot
+     * (BottomConsole.pastInset()). The money wing's stacked figures are not read by the overlap rule: their boxes meet by design.
+     */
+    public List<String> consoleFaults() throws Exception {
+        return read(() -> {
+            List<String> out = faultsOn(ui.frame.console.wings.getChildren().get(0));
+            out.addAll(ui.frame.console.pastInset());
+            return out;
+        });
+    }
+
+    /** The advice group's body, a label, or null where the advice shows tiles (or no console is drawn). */
+    private Labeled adviceBody() {
+        Labeled[] hit = {null};
+        walk(ui.frame.console.wings, n -> {
+            if (hit[0] != null || !visible(n) || !(n instanceof VBox group) || group.getChildren().size() != 2) return;
+            if (!(group.getChildren().get(0) instanceof HBox head)) return;
+            boolean advice = head.getChildren().stream().anyMatch(k -> k instanceof Labeled l && BottomConsole.ADVICE_HEAD.equalsIgnoreCase(l.getText()));
+            if (advice && group.getChildren().get(1) instanceof Labeled body) hit[0] = body;
+        });
+        return hit[0];
+    }
+
+    /* ----- the tutorial: the offer, the stops and the menu's button (TOUR1) ----- */
+
+    /** The tour's own dials, for the harness to assert against: the ring's padding, the card's margin from the window and its gap from the ring, and its width. */
+    public static double ringPad() { return Tour.RING_PAD; }
+    public static double cardMargin() { return Tour.MARGIN; }
+    public static double cardGap() { return Tour.GAP; }
+    public static double cardWidth() { return Tour.CARD_WIDTH; }
+
+    /** The ids of the tour's own layer, card and ring. */
+    public static String layerId() { return Tour.LAYER_ID; }
+
+    /** The speed step the clock starts a city at (1x): a clock run at the slowest step, 0, lands no month while a check is made. */
+    public static int normalSpeed() { return UserInterface.NORMAL_SPEED; }
+
+    /** The offer or a stop is up. */
+    public boolean tourUp() throws Exception { return read(() -> ui.tour.up()); }
+
+    /** The offer is what is up. */
+    public boolean offerUp() throws Exception { return read(() -> ui.tour.offering()); }
+
+    /** The stop on show (0 for the first) and how many stops there are. */
+    public int tourIndex() throws Exception { return read(() -> ui.tour.index()); }
+    public int tourCount() throws Exception { return read(() -> ui.tour.count()); }
+
+    /** The window's size, as the scene has it. */
+    public double[] windowSize() throws Exception { return read(() -> new double[] {ui.windowStack.getWidth(), ui.windowStack.getHeight()}); }
+
+    /** The rail page the screen on show belongs to ("" for none): what a stop's page is held against. */
+    public String railPage() throws Exception { return read(() -> ui.tabFor(ui.currentScreen)); }
+
+    /** The rail's own keys, top to foot (UserInterface.railKeys(), from the tabs the rail is drawn from). */
+    public List<String> railKeys() throws Exception { return read(() -> ui.railKeys()); }
+
+    /** The ids on the rail's buttons as the window drew them, top to foot (null for a button with none). */
+    public List<String> railIds() throws Exception {
+        return read(() -> {
+            List<String> ids = new ArrayList<>();
+            for (Node n : ui.tabRail.getChildren()) ids.add(n.getId());
+            return ids;
+        });
+    }
+
+    /** Every node of the window (under its own layers, not the tour's) that carries this id, shown or not. */
+    public int carriers(String id) throws Exception {
+        return read(() -> {
+            int[] n = {0};
+            walk(ui.windowStack.getChildren().get(0), k -> { if (id.equals(k.getId())) n[0]++; });
+            return n[0];
+        });
+    }
+
+    /** The clock set as a player leaves it: running or paused, at this step of the speed ladder. */
+    public void clock(boolean running, int speed) throws Exception {
+        act(() -> {
+            ui.speedIndex = speed;
+            ui.setClockRunning(running);
+        });
+    }
+
+    /** The clock's step on the speed ladder. */
+    public int speed() throws Exception { return read(() -> ui.speedIndex); }
+
+    /** The main menu opened as Esc opens it, over the city. */
+    public void menu() throws Exception { act(() -> ui.showMainMenu()); }
+
+    /** A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). */
+    public void loadSlot(int slot) throws Exception {
+        act(() -> {
+            java.lang.reflect.Method m = UserInterface.class.getDeclaredMethod("loadSlot", int.class);
+            m.setAccessible(true);
+            m.invoke(ui, slot);
+        });
+    }
+
+    /** What a stop stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none). */
+    public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, boolean whole, double[] controlBox, double[] ring,
+                        double[] card, String words, String counter, List<String> buttons, boolean topmost, boolean covers, List<String> faults) {}
+
+    /**
+     * The stop on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
+     * own layers, whether it is on show and whole, the ring, the card, the card's words, its counter and buttons, and what is wrong with the card.
+     */
+    public Stand stand() throws Exception {
+        return read(() -> {
+            Tour t = ui.tour;
+            FirstHour.Stop s = t.stop();
+            double w = ui.windowStack.getWidth(), h = ui.windowStack.getHeight();
+            List<Node> carriers = new ArrayList<>();
+            if (s != null) walk(ui.windowStack.getChildren().get(0), n -> { if (s.control().equals(n.getId())) carriers.add(n); });
+            Node on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
+            String id = s == null ? null : s.control();
+            // Its own control not on show, the stop points at its fallback: read that one, by its id, as the tour finds it.
+            if (on == null && s != null && s.fallback() != null) {
+                carriers.clear();
+                walk(ui.windowStack.getChildren().get(0), n -> { if (s.fallback().equals(n.getId())) carriers.add(n); });
+                on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
+                if (on != null) id = s.fallback();
+            }
+            double[] box = null;
+            boolean whole = false;
+            if (on != null) {
+                Bounds full = on.localToScene(on.getLayoutBounds()), seen = Tour.visibleBounds(on);
+                box = box(full);
+                whole = seen != null && Math.abs(seen.getWidth() - full.getWidth()) < 1 && Math.abs(seen.getHeight() - full.getHeight()) < 1
+                        && full.getMinX() >= -1 && full.getMinY() >= -1 && full.getMaxX() <= w + 1 && full.getMaxY() <= h + 1;
+            }
+            javafx.scene.shape.Rectangle r = t.ring();
+            double[] ring = r != null && r.isVisible() ? new double[] {r.getX(), r.getY(), r.getWidth(), r.getHeight()} : null;
+            VBox c = t.card();
+            double[] card = c == null ? null : box(c.localToScene(c.getLayoutBounds()));
+            String words = null, counter = null;
+            List<String> buttons = new ArrayList<>();
+            if (c != null) {
+                if (c.lookup("#" + Tour.WORDS_ID) instanceof Labeled l) words = l.getText();
+                if (c.lookup("#" + Tour.COUNT_ID) instanceof Labeled l) counter = l.getText();
+                walk(c, n -> { if (n instanceof Button b) buttons.add(b.getText()); });
+            }
+            javafx.scene.layout.Pane layer = t.layer();
+            boolean covers = layer != null && layer.getWidth() >= w - .5 && layer.getHeight() >= h - .5 && layer.localToScene(layer.getLayoutBounds()).getMinX() < .5
+                    && layer.localToScene(layer.getLayoutBounds()).getMinY() < .5;
+            return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), id, carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
+                    card, words, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
+        });
+    }
+
+    private static double[] box(Bounds b) { return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()}; }
+
+    /** The tour card's button with these words pressed (Next, Skip tour, Done, Tutorial, Skip). */
+    public void tourPress(String words) throws Exception {
+        act(() -> {
+            Button[] hit = {null};
+            walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(b.getText())) hit[0] = b; });
+            if (hit[0] == null) throw new IllegalStateException("no tour button \"" + words + "\"");
+            hit[0].fire();
+        });
+    }
+
+    /** The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. */
+    public String pickedAt(double x, double y) throws Exception { return read(() -> { Node n = topAt(x, y); return n == null ? null : n.getId() != null ? n.getId() : n.getClass().getSimpleName(); }); }
+
+    private Node topAt(double x, double y) {
+        List<Node> layers = ui.windowStack.getChildren();
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            Node n = layers.get(i);
+            if (n.isVisible() && !n.isMouseTransparent() && n.contains(n.parentToLocal(x, y))) return n;
+        }
+        return null;
+    }
+
+    /** A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. */
+    public void pressAt(double x, double y) throws Exception {
+        act(() -> {
+            Node target = topAt(x, y);
+            if (target == null) return;
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false,
+                        type == MouseEvent.MOUSE_PRESSED, false, false, true, false, true, null));
+            }
+        });
+    }
+
+    /** A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. */
+    public void scrollAt(double x, double y) throws Exception {
+        act(() -> {
+            Node target = topAt(x, y);
+            if (target == null) return;
+            Event.fireEvent(target, new javafx.scene.input.ScrollEvent(javafx.scene.input.ScrollEvent.SCROLL, x, y, x, y, false, false, false, false, true, false,
+                    0, -120, 0, -120, javafx.scene.input.ScrollEvent.HorizontalTextScrollUnits.NONE, 0, javafx.scene.input.ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+        });
+    }
+
+    /** The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. */
+    public double pageScroll() throws Exception {
+        return read(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            return sp == null ? -1 : sp.getVvalue();
+        });
+    }
+
+    /** The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. */
+    public double[] centreOf(String id) throws Exception {
+        return read(() -> {
+            Node[] hit = {null};
+            walk(ui.windowStack.getChildren().get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && Tour.shown(n)) hit[0] = n; });
+            if (hit[0] == null) return null;
+            Bounds b = hit[0].localToScene(hit[0].getLayoutBounds());
+            return new double[] {b.getCenterX(), b.getCenterY()};
+        });
+    }
+
+    /** The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. */
+    public void foldConsole() throws Exception { act(() -> ui.frame.console.fold()); }
+
+    public void dropId(String id) throws Exception {
+        act(() -> walk(ui.windowStack.getChildren().get(0), n -> { if (id.equals(n.getId())) n.setId(null); }));
+    }
+
+    /** How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). */
+    public int layerCount() throws Exception { return read(() -> ui.windowStack.getChildren().size()); }
+
+    /** A rail page opened as its button opens it. */
+    public void rail(String key) throws Exception { act(() -> ui.openRail(key)); }
+
+    /** The window made another size, and drawn at it. */
+    public void resize(double width, double height) throws Exception {
+        act(() -> {
+            stage.setWidth(width);
+            stage.setHeight(height);
+        });
+    }
+
+    /** The window as it stands, as a PNG named for the stop, into this folder (the notes' pictures). */
+    public void tourPicture(File folder, String name) throws Exception {
+        folder.mkdirs();
+        picture(new File(folder, name + ".png"));
+    }
+
+    /** A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. */
+    public static String buildings(Game g) {
+        StringBuilder out = new StringBuilder();
+        for (var t : g.getBuildingManager().getTemplates()) {
+            long n = g.getBuildingManager().countByName(t.getName());
+            if (n > 0) out.append(t.getName()).append('=').append(n).append(' ');
+        }
+        return out.toString().trim();
+    }
+
+    /* ----- the first hour's plain labels, found by their ids (TOUR1, section 7) ----- */
+
+    /** Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. */
+    public List<String> windowWords() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.windowStack.getChildren().get(0), n -> {
+                if (!visible(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText());
+                else if (n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank() && !(t.getParent() instanceof Labeled) && !inTextBox(t)) out.add(t.getText());
+            });
+            return out;
+        });
+    }
+
+    /** What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. */
+    public List<String> headerFaults() throws Exception { return read(() -> faultsOn(ui.header)); }
+
+    /** The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. */
+    public double[] stripRoom() throws Exception {
+        return read(() -> {
+            HeadlineRow[] row = {null};
+            walk(ui.header, n -> { if (n instanceof HeadlineRow r) row[0] = r; });
+            return row[0] == null ? new double[] {Double.NaN, Double.NaN} : new double[] {row[0].minWidth(-1), row[0].getWidth()};
+        });
+    }
+
+    /** The alert chip's names as the row draws them (AlertRow.names()). */
+    public List<String> chipNames() throws Exception { return read(() -> ui.frame.alerts.names()); }
+
+    /** The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). */
+    public static String firstRateFigure(boolean based, int months, boolean narrow) { return UserInterface.firstRateFigure(based, months, narrow); }
+    public static String firstRate() { return UserInterface.FIRST_RATE; }
+    public static String firstRateNarrow() { return UserInterface.FIRST_RATE_NARROW; }
+
+    /** The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). */
+    public String gdpLine() throws Exception { return tileLine(UserInterface.GDP); }
+
+    /** A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. */
+    String tileLine(String label) throws Exception {
+        return read(() -> {
+            String[] out = {null};
+            walk(ui.header, n -> {
+                if (out[0] != null || !(n instanceof HeadlineTile)) return;
+                List<String> shown = new ArrayList<>();
+                walk(n, k -> { if (k instanceof javafx.scene.control.Label l && k.isVisible() && l.getText() != null && !l.getText().isEmpty()) shown.add(l.getText()); });
+                if (!shown.isEmpty() && shown.get(0).equals(label)) out[0] = shown.size() > 2 ? shown.get(2) : "";
+            });
+            return out[0] == null ? "" : out[0];
+        });
+    }
+
+    /** The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. */
+    public static String treasuryState(Game g) { return HeadlineTile.stateOf(g.getAlerts().view(g), HeadlineTile.Tile.TREASURY); }
+
+    /** The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). */
+    public static String noneFree() { return UserInterface.NONE_FREE; }
+    public static String joblessNormal() { return UserInterface.JOBLESS_NORMAL; }
+
+    /** The GDP tile's line in the second year, wide and narrow. */
+    public static String growthAt24() { return UserInterface.GROWTH_AT_24; }
+    public static String growthAt24Narrow() { return UserInterface.GROWTH_AT_24_NARROW; }
+
+    /** The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. */
+    public static String bookWords(Game g) { return BottomConsole.bookWords(g); }
+    public static String debts() { return BottomConsole.DEBTS; }
+    public static String noDebts() { return BottomConsole.NO_DEBTS; }
+    public static String rollsWords(Game g) { return BottomConsole.rollsWords(g); }
+    public static String owedNote() { return BottomConsole.OWED_NOTE; }
+    public static String owedNote(Game g) { return BottomConsole.reading(g, GamePrefs.ConsoleFigure.OWED, null).note(); }
+
+    /** The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). */
+    public static String outOfWorkNote(double jobless, double unemployed, long unfilled) { return PeopleScreen.outOfWorkNote(jobless, unemployed, unfilled); }
+
+    /** The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). */
+    public static List<String> rolloverChips() { return List.of(FinancesScreen.ROLLOVER_CHIPS); }
+
+    /** What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. */
+    public static String shortName(Alerts.Kind kind) { return AlertRow.shortName(kind, ""); }
+    public static String bankTrust() { return AlertRow.BANK_TRUST; }
+    public static String bankCapital() { return AlertRow.BANK_CAPITAL; }
+    public static String firmsBust() { return AlertRow.FIRMS_BUST; }
+    public static String dollarDebt() { return AlertRow.DOLLAR_DEBT_NAME; }
+
+    /* ----- what is wrong with the page ----- */
+
+    /**
+     * What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words
+     * over words (OpeningBench.faults' rules for the whole page on show). A text in a scroller counts as far as the
+     * scroller shows it.
+     */
+    public List<String> faults() throws Exception {
+        return read(() -> faultsOn(page()));
+    }
+
+    /** faults()' rules for whatever is under this node, on the screen's thread. */
+    private List<String> faultsOn(Node root) {
+        List<String> out = new ArrayList<>();
+        Scene sc = stage.getScene();
+        List<javafx.scene.text.Text> texts = new ArrayList<>();
+        List<Bounds> shown = new ArrayList<>();
+        walk(root, n -> {
+            if (!visible(n)) return;
+            if (n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank() && !inTextBox(t)) {
+                Bounds b = shown(t);
+                if (b == null) return;
+                texts.add(t);
+                shown.add(b);
+                if (b.getMaxX() > sc.getWidth() + 1 || b.getMinX() < -1 || b.getMaxY() > sc.getHeight() + 1 || b.getMinY() < -1) {
+                    out.add("past the window: \"" + t.getText() + "\"");
+                }
+            }
+            if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) {
+                for (Node c : l.getChildrenUnmodifiable()) {
+                    if (c instanceof javafx.scene.text.Text t && !t.getText().replace("\n", " ").equals(l.getText().replace("\n", " "))) {
+                        out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+                    }
+                }
+            }
+        });
+        for (int i = 0; i < texts.size(); i++) {
+            for (int j = i + 1; j < texts.size(); j++) {
+                if (texts.get(i).getParent() instanceof javafx.scene.text.TextFlow && texts.get(i).getParent() == texts.get(j).getParent()) continue;
+                Bounds a = shown.get(i), b = shown.get(j);
+                double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (w > 2 && h > 4) out.add("over each other: \"" + texts.get(i).getText() + "\" and \"" + texts.get(j).getText() + "\"");
+            }
+        }
+        return out;
+    }
+
+    /**
+     * What the button with these words stands over: every other button whose face it overlaps, and every word outside it
+     * that it covers, and whether it is inside the window. The overlap rule in faults() reads words only, and a button's
+     * face is no word.
+     */
+    public List<String> over(String words) throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            Button me = find(words);
+            if (me == null) return List.of("no button \"" + words + "\"");
+            Bounds a = me.localToScene(me.getLayoutBounds());
+            Scene sc = stage.getScene();
+            if (a.getMinX() < 0 || a.getMinY() < 0 || a.getMaxX() > sc.getWidth() || a.getMaxY() > sc.getHeight()) out.add("past the window");
+            walk(page(), n -> {
+                if (!visible(n) || n == me || isIn(n, me) || isIn(me, n)) return;
+                boolean button = n instanceof Button, word = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank() && !inTextBox(n);
+                if (!button && !word) return;
+                Bounds b = shown(n);
+                if (b == null) return;
+                double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (w > 0 && h > 0) out.add(button ? "over the button \"" + buttonWords((Button) n) + "\"" : "over \"" + ((javafx.scene.text.Text) n).getText() + "\"");
+            });
+            return out;
+        });
+    }
+
+    /** The window as it stands, as a PNG (the notes' pictures). */
+    public void picture(File file) throws Exception {
+        javafx.scene.image.WritableImage img = read(() -> stage.getScene().snapshot(null));
+        PagePictures.png(img, file);
+    }
+
+    /** Whether the screen's thread is free: a task put on it now runs within so many milliseconds. */
+    public boolean fxFree(long ms) throws Exception {
+        CountDownLatch ran = new CountDownLatch(1);
+        Platform.runLater(ran::countDown);
+        return ran.await(ms, TimeUnit.MILLISECONDS);
+    }
+
+    /* ----- the machinery ----- */
+
+    /** The page on show: the title layer's content while it is over the window, else the middle column. */
+    private Node page() {
+        return ui.titleContent() != null && ui.titleContent().getScene() != null ? ui.titleContent() : ui.rootMenu;
+    }
+
+    private Button find(String words) {
+        Button[] hit = new Button[1];
+        walk(page(), n -> {
+            if (hit[0] == null && visible(n) && n instanceof Button b && words.equals(buttonWords(b))) hit[0] = b;
+        });
+        return hit[0];
+    }
+
+    /** A button's words: its own, or the first label of its graphic (the main menu's buttons). */
+    private static String buttonWords(Button b) {
+        if (b.getText() != null && !b.getText().isEmpty()) return b.getText();
+        List<String> in = new ArrayList<>();
+        if (b.getGraphic() != null) walk(b.getGraphic(), n -> { if (n instanceof Labeled l && l.getText() != null) in.add(l.getText()); });
+        return in.isEmpty() ? null : in.get(0);
+    }
+
+    /** A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. */
+    private static Bounds shown(Node n) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        double minX = b.getMinX(), minY = b.getMinY(), maxX = b.getMaxX(), maxY = b.getMaxY();
+        for (Node p = n.getParent(); p != null; p = p.getParent()) {
+            if (!(p instanceof ScrollPane sp)) continue;
+            Bounds v = sp.localToScene(sp.getLayoutBounds());
+            minX = Math.max(minX, v.getMinX());
+            minY = Math.max(minY, v.getMinY());
+            maxX = Math.min(maxX, v.getMaxX());
+            maxY = Math.min(maxY, v.getMaxY());
+        }
+        return maxX <= minX || maxY <= minY ? null : new javafx.geometry.BoundingBox(minX, minY, maxX - minX, maxY - minY);
+    }
+
+    private static boolean isIn(Node n, Node in) {
+        for (Node p = n.getParent(); p != null; p = p.getParent()) if (p == in) return true;
+        return false;
+    }
+
+    private static boolean visible(Node n) {
+        for (Node p = n; p != null; p = p.getParent()) if (!p.isVisible()) return false;
+        return true;
+    }
+
+    private static boolean inTextBox(Node n) {
+        for (Node p = n; p != null; p = p.getParent()) if (p instanceof TextInputControl) return true;
+        return false;
+    }
+
+    private interface Act { void run() throws Exception; }
+
+    private void act(Act a) throws Exception {
+        FollowBench.fx(() -> { a.run(); return null; });
+        Thread.sleep(ARRIVE_MS);
+        settle();
+    }
+
+    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+        each.accept(n);
+        if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
+    }
+
+    /** Pulses and their layout, as the other benches settle. */
+    private void settle() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(40);
+            FollowBench.fx(() -> {
+                Scene sc = stage.getScene();
+                if (sc != null) {
+                    sc.getRoot().applyCss();
+                    sc.getRoot().layout();
+                }
+                return null;
+            });
+        }
+    }
+}

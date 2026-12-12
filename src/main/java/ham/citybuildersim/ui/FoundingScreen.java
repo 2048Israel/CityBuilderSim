@@ -125,6 +125,13 @@ import static ham.citybuildersim.ui.Pieces.*;
  * where there is no world file). The row made the page about 80 pixels taller:
  * a generated world's no longer fit a 768-pixel window whole and scrolled
  * there; without the chips it is that much shorter again.
+ *
+ * AND THE QUICK START (TOUR1, 2026-12-11; Jerus: "Yes, send it"). A new player's first minutes were a name and a globe
+ * pick before Found would light. On the real Earth, in a player's launch (UserInterface.launched()), the page now opens
+ * with Random spot already pressed: a spot chosen and the city named for its place (FoundingName's rule, so a name the
+ * player typed first stays), and Found lights once the spot's card is measured. Every choice stays - the search, the
+ * globe, Random spot (which names the city as a search's pick does), the name field, the presets. A generated world,
+ * and the window of a bench, open as they did: no spot, no name.
  */
 public final class FoundingScreen {
 
@@ -190,8 +197,11 @@ public final class FoundingScreen {
     /** The worker the card is measured on, one at a time. */
     private static final ExecutorService CARDS = MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false);
 
-    /** Which measurement is the latest: a card that comes back for an older one is dropped. */
-    private long cardAsked;
+    /**
+     * Which measurement is the latest: a card that comes back for an older one is dropped. Volatile: the quick start's
+     * draws read it on the worker and stop once it moves (REV-TOUR1, 2026-12-12); only the FX thread writes it.
+     */
+    private volatile long cardAsked;
 
     /** From the main menu: a fresh page on the defaults, whatever was typed last time. */
     void show() {
@@ -227,7 +237,10 @@ public final class FoundingScreen {
             Platform.runLater(() -> {
                 earthData = d;
                 earth = d.here();
-                if (SCREEN.equals(ui.currentScreen)) draw();
+                if (!SCREEN.equals(ui.currentScreen)) return;
+                draw();
+                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random spot already pressed, on a good first spot.
+                if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
             });
         });
         draw();
@@ -505,7 +518,8 @@ public final class FoundingScreen {
         else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
                 + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
         Button g = kindChip("Generated", !earth, false, true);
-        g.setOnAction(x -> { if (earth) { earth = false; draw(); } });
+        // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
+        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
         g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
         HBox row = new HBox(0, e, g);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -628,17 +642,21 @@ public final class FoundingScreen {
     /** A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. */
     private void pickPlace(EarthData.Place p) {
         spotPlace = p.name().trim();
-        if (name.placePicked(spotPlace)) {
-            cityName = name.text();
-            if (nameField != null) nameField.setText(cityName);
-            refresh();
-        }
+        namedFor(spotPlace);
         searchText = "";
         if (searchField != null) searchField.setText("");
         pick(p.lat(), p.lon(), true);
     }
 
-    /** Random spot: a new seed, and the place it picks. */
+    /** The city named for a place picked (FN1; TOUR1's Random spot too): the field shows the place's name unless the player has named the city themselves. */
+    private void namedFor(String place) {
+        if (!name.placePicked(place)) return;
+        cityName = name.text();
+        if (nameField != null) nameField.setText(cityName);
+        refresh();
+    }
+
+    /** Random spot: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). */
     private void randomSpot() {
         if (earthData == null || !earthData.here()) return;
         long seed = Founding.rollWorldSeed();
@@ -654,7 +672,76 @@ public final class FoundingScreen {
                 if (asked != cardAsked) return;
                 if (p == null) return;
                 spotPlace = p.name().trim();
+                namedFor(spotPlace);
                 pick(p.lat(), p.lon(), true);
+            });
+        });
+    }
+
+    /** How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. */
+    static final int QUICK_TRIES = 8;
+
+    /**
+     * Whether a spot's card makes a good first city: a city may be founded there, not on ice or in a desert, with a river or lake
+     * within the card's reach for its first water plant (EarthSite.NO_FRESH_WORDS, NO_WATER_WORDS: Random spot can land where the
+     * city has nowhere near to draw its water from).
+     */
+    static boolean goodStart(EarthSite.Card c) {
+        return c != null && c.hasSite() && c.refusal() == null && !c.ice() && !c.desert() && !Double.isNaN(c.freshKm());
+    }
+
+    /**
+     * The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again
+     * until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the worker; the last card measured
+     * is the one shown, so the page does not measure it again. A player's own Random spot draws once, as it always has.
+     * The draws stop once anything else asks for a card (cardAsked moves: a spot picked, Random spot, Generated), so the
+     * player's own click is not kept waiting behind them on the one worker; and what comes back is dropped off the Earth or
+     * once the player typed or rolled a seed of their own (REV-TOUR1, 2026-12-12).
+     */
+    private void quickStart() {
+        if (earthData == null || !earthData.here()) return;
+        EarthData d = earthData.reader();
+        String seedBefore = worldSeed;
+        long asked = ++cardAsked;
+        card = null;
+        fillCard();
+        refresh();
+        CARDS.submit(() -> {
+            EarthData.Place chosen = null;
+            EarthSite.Card chosenCard = null;
+            long chosenSeed = 0;
+            for (int i = 0; i < QUICK_TRIES && !goodStart(chosenCard) && asked == cardAsked; i++) {
+                long seed = Founding.rollWorldSeed();
+                EarthData.Place p = EarthSite.randomPlace(d, EarthData.EARTH_2, seed);
+                if (p == null) continue;
+                EarthSite.Card c;
+                try {
+                    c = EarthSite.measure(World.Key.earth(seed, p.lat(), EarthProj.normaliseLon(p.lon()), EarthData.EARTH_2));
+                } catch (RuntimeException e) {
+                    c = null;
+                }
+                if (c == null || !c.hasSite() || c.refusal() != null) continue;
+                chosen = p;
+                chosenCard = c;
+                chosenSeed = seed;
+            }
+            EarthData.Place p = chosen;
+            EarthSite.Card c = chosenCard;
+            long seed = chosenSeed;
+            Platform.runLater(() -> {
+                if (asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
+                if (p == null) { randomSpot(); return; }
+                worldSeed = String.valueOf(seed);
+                spotPlace = p.name().trim();
+                namedFor(spotPlace);
+                spotLat = p.lat();
+                spotLon = EarthProj.normaliseLon(p.lon());
+                cardKey = c.key();
+                card = c;
+                globe.centre(spotLat, spotLon, true);
+                fillCard();
+                refresh();
+                globe.repaint();
             });
         });
     }

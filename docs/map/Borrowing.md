@@ -22,7 +22,7 @@
 
 **Uses:** [Game](Game.md) (17), [DebtQuote](DebtQuote.md) (14), [Auction](Auction.md) (10), [DebtManager](DebtManager.md) (4), [LongTermBond](LongTermBond.md) (2), [Debt](Debt.md) (2), [CallTree](CallTree.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [ShortTermTBill](ShortTermTBill.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [Currency](Currency.md) (1), [BondMarket](BondMarket.md) (1), [WorldMoneys](WorldMoneys.md) (1)
 
-**Used by (16):** [BorrowBench](BorrowBench.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BorrowTicket](BorrowTicket.md), [ConsoleBench](ConsoleBench.md), [FinancesScreen](FinancesScreen.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFunding](GapFunding.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
+**Used by (17):** [BorrowBench](BorrowBench.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BorrowTicket](BorrowTicket.md), [ConsoleBench](ConsoleBench.md), [FinancesScreen](FinancesScreen.md), [FirstHourCheck](FirstHourCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFunding](GapFunding.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
