@@ -1436,10 +1436,12 @@ public class WorldMarketCheck {
                     if(e.tonnes()[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12&&net>best){best=net;buyer=j;}
                 }
                 double expected=best;int actualBuyer=e.next(),expectedBuyer=buyer;
-                next.see(actualBuyer==expectedBuyer&&actualBuyer>=0&&Math.abs(m.model(gi,x,0)[0]-Math.max(0,best))<=ARITHMETIC*Math.max(1,Math.abs(best))
+                double chosen=actualBuyer<0?Double.NaN:e.buyer()[actualBuyer]-sc.base.phi(g)*legs.fc()[actualBuyer];
+                next.see(actualBuyer>=0&&Math.abs(chosen-best)<=ARITHMETIC*Math.max(1,Math.abs(best))
+                        &&Math.abs(m.model(gi,x,0)[0]-Math.max(0,best))<=ARITHMETIC*Math.max(1,Math.abs(best))
                         &&e.tonnes()[actualBuyer]*e.traded().unitsPerTonne/12<(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[actualBuyer]*e.traded().unitsPerTonne/12,
                         ()->g+"@"+share+": NEXT "+actualBuyer+" vs "+expectedBuyer+" / "+expected+"; model "+m.model(gi,x,0)[0]
-                                +"; actual q "+e.tonnes()[actualBuyer]+" / available "+((1-WorldMarket.RESOLVE_FLOOR)*e.demand()[actualBuyer]));
+                                +"; actual bid "+chosen);
                 WorldMarket.Resolved fresh=m.resolve(gi,x);
                 reference.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh original-January native mismatch");
                 if(share==.001) {
