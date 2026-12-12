@@ -137,3 +137,33 @@ has 1/3 alike shots and candidate 2/3 under the same original law. That
 current production comparison remains unresolved; the earlier pinned
 Chain witnesses above do not establish it. Keep the exact comparison and
 prepare a matched current-fixture control rather than broaden its row.
+
+## Native 56ae recheck: the current strict witnesses predate the batch
+
+The full native KeptCheck on `56ae62aa15db0927b3dbfe140698309f06876717`
+(FRZ1 main `76d7e2d7`) closes normally with three picture assertions red,
+each one alike shot out of three. Its 26 complete saved PNGs form thirteen
+unequal pairs; every changed share passes .001, and six pairs exceed 64.
+The original log was frozen and read once after model 44244's actual exit 3.
+
+| Page and months | Comparison with independent pristine main129 | Existing channel violations |
+|---|---|---|
+| Government Overview, 2697/2710 | All four complete PNG and whole-RGBA operands exact | Two pixels per month, unchanged |
+| Household money, 5260/5273 | Both fresh operands exact; kept images differ at 96 nonviolating pixels each | Exact 28/46 pixel sets and 80/125 channel-coordinate sets; both operands' RGBA exact at every witness |
+| Sectors' Chain, 6046/6059 | All four complete PNG and whole-RGBA operands exact | Exact 53/22 violating pixels |
+
+Household's 96 cross-run kept differences lie at 1125,451..1136,462, with
+maximum RGBA difference 22/20/21/0 and zero overlap with either violation set.
+Its old/current total changed pixels are 377/379 and 472/474; both satisfy
+the existing share law. This does not claim complete identity for those two
+kept operands. It establishes that the current failures have the same
+violating witnesses on independently run main, without changing either law.
+
+The old main source is `5696ffc6`, before SND1/FRZ1; this is not a new
+matched-fixture main run or a claim about original950's absent raw arrays.
+The private raster mechanism remains unknown. The prepared second control
+was left unrun after this comparison resolved the observed boundary.
+Evidence: `target/KAN1-verdict144`, 49-file index SHA256
+`2245e5c02881db858de9bf162f198d64c6fc2595c27c8cff753ee7bac5b760e5`;
+`household-over64-witnesses.json` retains every strict Household witness.
+The whole picked run and final timing/picture acceptance remain open.

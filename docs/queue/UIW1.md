@@ -67,3 +67,13 @@ the original 64-channel failures. This supplies an independent pre-SND1
 negative witness for Household. The newer Chain kept operands differ across
 those runs, so its current comparison still needs a matched-fixture control;
 neither this area assignment nor the earlier witnesses establish that boundary.
+
+The subsequent full native `56ae62aa` recheck resolves that observed boundary:
+all eight current Government/Chain operands match the independent pristine
+main129 images completely. Household's fresh operands and every strict
+violating pixel/channel, including both RGBA operands, match; its 96 other
+kept-image differences per month are disjoint from all violations. The
+current failures therefore have independent pre-batch witnesses under the
+unchanged laws. This does not establish the private raster mechanism or
+complete identity for those two Household kept images. The attachment records
+the source limits and evidence; no additional main control was run.

@@ -5,7 +5,7 @@ Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-G
 
 ## Current verdict: merged native picture checks remain open
 
-The FRZ1 merge passes the fast check. The preceding SND1 merge passed native FrameCheck; its 45-harness pick was cancelled when main advanced in program code. The earlier full native candidate run on `eddb90911` passed all original 31 anchor laws, the clipped-word law, Government/foot proofs and Services checks, with three strict picture failures. A fresh untouched-main `5696ffc6` run reproduces Household and Government Overview with all eight corresponding PNG operands byte-identical to that candidate. Those two pre-SND1 failures already exist on main. Chain's fresh operands match but its kept operands differ, leaving that comparison unresolved. Current native checks, picture evidence and hard box timing remain owed. No tolerance or assertion has changed, and no final acceptance is claimed.
+The FRZ1 merge passes the fast check. Its full native KeptCheck now closes normally with the anchor, clipped-word, GSS1, foot, signature and spoiled-figure controls passing. The three strict picture failures have independent pristine-main witnesses: Government and Chain match complete saved operands; Household matches every violating pixel and channel exactly. The whole picked run remains active, and its earlier BankCheck stopped on a missing scratch save, which still needs a short rerun. Main's YS1/PKR1 merges, final native pictures and hard box timing remain owed. No tolerance has changed and no final acceptance is claimed.
 
 ### Earlier comparator evidence (superseded)
 
@@ -2681,6 +2681,82 @@ helper independently verified and corrected it to the actual unchanged
 `c27e886d9dd1d3c61078ec22fcad43475d2fb901d73bbfbb0b3e99fb281fbcb6`.
 No application source, observer algorithm, image getter or check changes.
 The proposal is unrun and awaits review.
+
+## FRZ1 native pick: recovered observer and the closed Kept result
+
+Source `56ae62aa15db0927b3dbfe140698309f06876717`, main
+`76d7e2d727da1585a5c9d74d3b7e76881992ff7f`; the original native run
+began at 01:38 on December 12. The 45 explicit names select 48 harnesses:
+AllChecks uses substring matching, so BankCheck also selects CentralBankCheck
+and YoungBankCheck, and MapCheck selects BridgeMapCheck. It is not ALL.
+The whole run is still active at this record; none of its partial results
+is a whole-run or exclusive-laptop release.
+
+The first private observer failed because its filtered CIM pipeline could
+return one scalar before `+=` appended children. Root attached to the same
+batch, starting no batch or JVM, with the whole pipeline inside `@(...)`.
+The original error and the earlier/subsecond capture gaps remain recorded.
+No application, fixture, pulse, month or assertion changed. Recovery receipts
+are in `target/KAN1-final-pick-20261212-013824-816`; whole terminal and
+independent root process closure remain required.
+
+During preparation C: became full twice. Automatic approval review rejected
+a helper's combined scratch-cleanup/mail command before launch, saying only
+`rejected: blocked by policy`. The helper subsequently retired only its
+verified new scratch, then restored it compressed and rehashed its contents.
+Root did no cleanup or compression. Later free space recovered beyond 50 GB;
+its larger recovery cause is unestablished. The closed BankCheck log has a
+missing scratch `slot-04.json`, after a save whose Result was discarded;
+the underlying write failure is unresolved. No labelled assertion failed
+before it stopped. This is incomplete coverage, not a conservation pass or
+a new known-red exemption. A short exact BankCheck rerun is owed after the
+whole run closes; its native command avoids substring-selecting the two
+other bank harnesses. Closed evidence: `target/KAN1-Bank141`.
+
+KeptCheck itself closed at 05:20, native model 44244, actual exit 3, normal
+three-failure footer and renderer shutdown. Helper 144 froze its log once:
+1,379,410 bytes, SHA256
+`a421f593109c52fcd30801e4f279d38da4e675e9c28db55f43fa41fc3adb2cd6`.
+The derived assertion count is 8,891 OK, excluding 270 KCP1 audit `OK:`
+diagnostics; it is not a numeric footer. The three failed assertions are
+Government Overview, Household money and Sectors' Chain picture, each with
+one alike shot out of three. All six failures exceed the original 64-channel
+bound; all thirteen saved unequal pairs pass the unchanged .001 share bound.
+No timeout, missing-file, OOM, toolkit skip or thrown failure appears in this
+closed class; the intentional abort/ownership controls pass.
+
+The independent old pristine-main `5696ffc6` witness now resolves Chain too.
+All eight Government/Chain operands match dimensions, complete encoded PNG
+and whole RGBA exactly. Household's two fresh operands also match completely.
+Each kept Household image differs at 96 other pixels, by at most 22/20/21/0;
+these do not overlap any channel-limit violation. At months 5260/5273 the
+28/46 violating-pixel sets and 80/125 violating-channel sets match exactly,
+including both operands' RGBA at every witness. No claim of twelve complete
+operand identities, original950 raw arrays or a private raster mechanism.
+See [the picture evidence](KAN1-picture-evidence.md). These are old-source
+negative witnesses for the current failures, not a newly run matched-fixture
+main arm. SCW1's existing UIW1/SRP1 part owns this failure class.
+
+★ The complete operands and exact violating witnesses are sufficient evidence
+that these three current failures predate this batch. The prepared second
+main-production control stays unrun; no assertion or tolerance is relaxed.
+The concrete anchor proofs pass: the clipped ghost moves 30 px while the
+visible word stays at 155; GSS1's above-window row moves 315 to 366, its
+9 px head keeps 366, regrowth keeps 10, and Lending's 9 px head keeps 1624.
+Services' retained-part and deliberate wrong-figure controls pass. The log
+does not supply an explicit "64 laws" tally, so none is inferred here.
+Root verified all 49 evidence files in `target/KAN1-verdict144`, index SHA256
+`2245e5c02881db858de9bf162f198d64c6fc2595c27c8cff753ee7bac5b760e5`.
+
+Main advanced with YS1's LongPlaytest yardstick and PKR1's gate classifier,
+without changing these UI fixtures or the five production UI control blobs.
+Merge and appropriate checks remain after the original run closes. PKR1
+conservatively classifies the new flat-package KeptScrollReading test oracle
+as simulation scope, so the eventual gate is full; that alone does not make
+the pick ALL or require a dry run. ★ Keep the oracle unchanged and report
+the actual scope, rather than rename it to steer the gate. The merged
+cost, pick and ship script self-tests are also owed. No box go, timing run,
+photo recapture or publication has taken place at this step.
 
 ## For the manual
 
