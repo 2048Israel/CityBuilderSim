@@ -2758,6 +2758,33 @@ the actual scope, rather than rename it to steer the gate. The merged
 cost, pick and ship script self-tests are also owed. No box go, timing run,
 photo recapture or publication has taken place at this step.
 
+## TOUR1 comparison while the original pick finishes
+
+The read-only comparison of main `ec77a54ad` to `63fc0ce2f` finds 82 paths:
+25 Java, 51 generated and six others. Resources, pom, scripts, batch-check
+and contract are unchanged. The three authored overlaps with KAN1 are
+AlertsCheck, BottomConsole and UserInterface; their source hunks are disjoint.
+CLAUDE's interface count needs 125 after merging, with the shared generated
+indexes regenerated. Evidence and exact blobs are in `target/KAN1-tour145`.
+
+KeptCheck's chrome and build-page cases enter TOUR1's changed production code;
+FrameCheck reaches its changed window, rail, menu and console. The Spending
+and Lending picture route uses the unchanged stageless KeptBench path; the
+new Tour constructor stores its UI and does not start the player-only offer.
+
+★ After the original whole pick closes, merge main and check the combined
+source with fast, KeptCheck and FrameCheck, plus FirstHourCheck and
+LaunchNoteCheck for the tutorial and quick-start paths they do not cover.
+Recompute the actual pick and review line. The original run keeps its
+`56ae62aa` / `76d7e2d7` provenance. This comparison is no combined-source
+runtime acceptance and starts no replacement main baseline. The incomplete
+BankCheck reload still needs its exact short rerun; no exemption is invented.
+
+The saved native picture and box timing bundles remain unrun and pinned to
+their older inputs. Their guards and source inventories must be refreshed in
+new copies after merging. Root must qualify whole-run closure before any new
+JVM. No box permission, reservation or runtime result is implied here.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
