@@ -4513,7 +4513,7 @@ public final class CityMap {
      * PACKED AT THE CITY'S EDGE (R7; spec 2.6: "a city with no room anywhere
      * packs them at its edge, without a street, and the map's legend says how
      * many"; since MF1 beside a street, above). What the last district
-     * carried on, largest first (the plans' own order), each into the edge districts'
+     * carried on, in arrival order, each into the edge districts'
      * free ground - on a tile's interior, off its arterial lines, so it stands
      * on one tile and blocks no street the cells may yet lay - against a street
      * first, then within REACH of one, then with a street laid to it, in the
