@@ -298,15 +298,15 @@ own words, and it is the requirement.
 4. **Mends.** When the code is final and `--fast` and the harnesses the pick
    names are green (exit 0, or 3: only main's known reds), push the ship file
    with its marker and mail the orchestrator "ID mends at <commit>" with the
-   review line and the picked harnesses of `sh tools/pick.sh origin/main HEAD`;
+   review line, the scope line and the picked harnesses of `sh tools/pick.sh origin/main HEAD`;
    then end the turn. A stranger's review may run first; its findings and the
    go come by mail, which resumes the builder.
 5. **A dry run only when the pick is ALL, or when the branch edits the
    publisher** (`ship.sh`, `tools/gate*.sh`), which adds `--branch-gate` to run
    the branch's own `ship.sh` (GF1, LM1: the gate runs main's, so a publisher
    edit otherwise first runs for real at the next batch's gate). Ask "ID dry
-   run?" and wait for the go (the orchestrator keeps one heavy slot). Merge
-   origin/main first if it moved. Start
+   run?" and wait for the go (the orchestrator keeps one heavy slot). It runs
+   what the gate will (section 6). Merge origin/main first if it moved. Start
    `sh tools/gate.sh ID --dry-run > target/ID-dry.txt 2>&1`
    (`--no-tag` too for an untagged batch) as a background Bash call with
    timeout 7200000, never `nohup ... &` (SR1c: the gate cancels itself when the
@@ -345,20 +345,26 @@ own words, and it is the requirement.
   --dry-run`, 5.5), the data files named, the run's logs kept in its run
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
-  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
-  make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; no
-  game code (scripts, docs, tools, harness-only repairs), the compile, the
-  picked harnesses, the maps, Stale and the changed scripts' self-tests; game
-  classes, resources, `pom.xml` or `batch-check.sh`, the whole suite. A kept
+  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11; PKR1,
+  2026-12-11): only `.md` outside `docs/ensemble/`, `--fast` alone; a diff
+  that leaves the simulation alone (screens, sound, text, scripts,
+  packaging), the pick, the maps, Stale and the changed scripts' self-tests;
+  one that touches it (the month, money, saves, sectors, `buildings.json`) or
+  picks ALL, the whole suite. `tools/pick.sh` alone says which, on its
+  `scope` line; in doubt, it does. The merge's `Gate:` line says what ran and
+  why. Before an upload to Steam or itch the whole suite has passed on that
+  build (`gate.txt`'s first line names the merge that last ran it). A kept
   launcher run of the same commits is reused, not rerun ("Yes, reuse it"); only
   a run the launcher made in a fresh clone counts. Main's known reds are
   `docs/notes/known-reds.txt` and `docs/notes/gate.txt`, one judge for
   `AllChecks`, `batch-check.sh` and the gate (2026-11-11: "A file in the repo").
 - **The pick** (`sh tools/pick.sh`) is ALL for a class with more than
-  `CBS_PICK_FANOUT` (50) readers and for `pom.xml`, `AllChecks`, `Timing`,
-  `KnownReds` or `batch-check.sh`; a changed harness picks itself, the
-  harnesses that borrow its fixtures, and `TimingCheck`. Its review line names
-  money, saves and threading in the diff.
+  `CBS_PICK_FANOUT` (50) readers and for `Timing`, `KnownReds` or
+  `batch-check.sh`; `AllChecks` adding only names picks the added, `pom.xml`
+  adding only dependencies or `<file>` lines picks `PackagingCheck`,
+  `CreditsCheck` and the dependency's users, any other edit of either ALL; a
+  changed harness picks itself, the harnesses that borrow its fixtures, and
+  `TimingCheck`. Its review line names money, saves and threading in the diff.
 - **A stranger's review** only where money, saves or threading change (the
   bank, bonds, the treasury and funds; `DataSave`, `HistorySave`, the load
   path, `SAVE_FORMAT`; threads and the UI-wide; BP1: a review costs 190k-260k
