@@ -1,10 +1,10 @@
-# gate of Merge batch/CAP1: the demo stops at January 1950 (Jerus, 2026-12-11, from the desk chat: "late january and then cap the demo", 1950 his suggestion): the clock stops at the cap, a closing screen with the city's 50 years and the store link, screens and history still open, new cities allowed; a build switch only the demo build sets; a cap save loads and continues in the paid build; must ship before the late-January launch, 0.9.321
+# gate of Merge batch/FG1: a first goal (Jerus, 2026-12-11, from the desk chat: "Yes, send it"): "next to pass: <real city region> at N people", one step up the Rankings at a time (2025 figures, WorldMeasures, 62 city regions), shown where a new player sees it; not the founded spot's real growth (no history held); after TOUR1, 0.9.323
 # date: 2026-12-12
 # earth-2.bin: named
-# selection: the whole suite - the simulation: DemoCap.java, Game.java
+# selection: the whole suite - the simulation: FirstGoal.java, FirstHour.java
 # nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
-# suite: 309 harnesses run in 2127s: 295 passed, 14 failed
-# cost: on box: month 16.22 yardsticks (main 14.95, +8.5%), +3.3% at matched load (main scaled to 15.70, the yardstick 7.52 ms against 6.45), 122.0 ms (main 96.5, +26.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.2 s a harness (main 30.6, -1.0%), 9345 s summed, 2127 s wall
+# suite: 310 harnesses run in 2075s: 296 passed, 14 failed
+# cost: on box: month 15.00 yardsticks (main 15.07, -0.5%), -2.0% at matched load (main scaled to 15.30, the yardstick 6.42 ms against 6.12), 96.3 ms (main 92.2, +4.4%), at 3221519 people, 25 sectors, 888 home-market rows; 310 harnesses, 30.9 s a harness (main 30.7, +0.5%), 9577 s summed, 2075 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
