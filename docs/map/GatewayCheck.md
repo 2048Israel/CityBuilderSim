@@ -1,4 +1,4 @@
-# GatewayCheck.java - 1,856 lines · 74 methods · 18 constants · harnesses
+# GatewayCheck.java - 1,911 lines · 74 methods · 18 constants · harnesses
 
 `ham/citybuildersim/GatewayCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      map's, not the same list.
 > ... (86 more lines in the source)
 
-**Uses:** [CityRuns](CityRuns.md) (184), [CityMap](CityMap.md) (119), [World](World.md) (58), [Gateways](Gateways.md) (52), [MapCheck](MapCheck.md) (43), [LandMap](LandMap.md) (37), [BuildingVisual](BuildingVisual.md) (28), [Founding](Founding.md) (20), [EarthData](EarthData.md) (12), [TrainSchedule](TrainSchedule.md) (11), [BuildingCatalog](BuildingCatalog.md) (3), [Ports](Ports.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Pieces](Pieces.md) (2), [TrackCurves](TrackCurves.md) (2), [EarthTerrainCheck](EarthTerrainCheck.md) (2), [EarthTerrain](EarthTerrain.md) (2), [Mining](Mining.md) (2), [SeaRoutes](SeaRoutes.md) (1), [LandParcel](LandParcel.md) (1)
+**Uses:** [CityRuns](CityRuns.md) (190), [CityMap](CityMap.md) (120), [World](World.md) (59), [Gateways](Gateways.md) (52), [MapCheck](MapCheck.md) (43), [LandMap](LandMap.md) (37), [BuildingVisual](BuildingVisual.md) (28), [Founding](Founding.md) (20), [EarthData](EarthData.md) (12), [TrainSchedule](TrainSchedule.md) (11), [BuildingCatalog](BuildingCatalog.md) (3), [Ports](Ports.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Pieces](Pieces.md) (2), [Landmasses](Landmasses.md) (2), [TrackCurves](TrackCurves.md) (2), [EarthTerrainCheck](EarthTerrainCheck.md) (2), [EarthTerrain](EarthTerrain.md) (2), [Mining](Mining.md) (2), [SeaRoutes](SeaRoutes.md) (1), [LandParcel](LandParcel.md) (1), [CityShore](CityShore.md) (1), [CityLand](CityLand.md) (1), [LandDrawing](LandDrawing.md) (1), [LandGrid](LandGrid.md) (1)
 
 **Used by (5):** [BridgeMapCheck](BridgeMapCheck.md), [IslandNetCheck](IslandNetCheck.md), [MainLineCheck](MainLineCheck.md), [MapCheck](MapCheck.md), [TruckRouteCheck](TruckRouteCheck.md)
 
@@ -89,11 +89,11 @@
 | 591 | · 15. the cache |
 | 625 | AP2: a link's search keeps every tile it reads |
 | 795 | SPD1-L (AP3): a link's search that found no way is kept with what it read |
-| 1141 | FX2: the line to the world on land, the label in view, the undrawn highway |
-| 1429 | · the label (section 18) |
-| 1491 | · two lines leaving together (section 20) |
-| 1565 | · the highway that reaches no street (section 19) |
-| 1707 | · the trains where the line to the world is hard to find (section 22, TN1) |
+| 1196 | FX2: the line to the world on land, the label in view, the undrawn highway |
+| 1484 | · the label (section 18) |
+| 1546 | · two lines leaving together (section 20) |
+| 1620 | · the highway that reaches no street (section 19) |
+| 1762 | · the trains where the line to the world is hard to find (section 22, TN1) |
 
 ## Constants
 
@@ -111,12 +111,12 @@
 | 244 | `GatewayCheck.GROUND_BEFORE_SL1` | `{ 430_556, 2_368_060, 2_152_782, 107_639 }` | The four sea terminals' ground in square feet, ids 94-97, as it was before SL1 (2026-10-28, main at 0.8.66): a Tanker Terminal, a Bulk Terminal, a Container Terminal and a General Cargo Terminal. |
 | 782 | `GatewayCheck.LINK_DISTRICTS` | `1` | How many districts out from the hub section 23's link looks for a line (linkWay()'s `most`): one, the nearest ring of candidates. |
 | 798 | `GatewayCheck.KEPT_SITE` | `128L * CityRuns.CELL + CityRuns.HIGHWAY_AT` | The founding site of section 24's fixtures: a highway crossing, so the highways' hub lies on it. |
-| 801 | `GatewayCheck.KEPT_REACH` | `100` | How far round the hub a stuck link's ground reaches, in plots: inside CityRuns.APART, so no candidate line (a district out from the hub) lies within it. |
-| 1432 | `GatewayCheck.VIEW_W` | `1000, VIEW_H = 600, LABEL_W = 110, LABEL_H = 13` | The view and the label it is tried with: 1,000 x 600 pixels, a label 110 wide and 13 high above its baseline. |
-| 1494 | `GatewayCheck.LABEL_BOTH_W` | `LABEL_W * LandMap.WORLD_BOTH_WORDS.length() /(double) LandMap.WORLD_WORDS.len...` | The shared label's width in the harness: WORLD_BOTH_WORDS in the font that makes WORLD_WORDS LABEL_W wide (monospaced: by the characters). |
-| 1710 | `GatewayCheck.HAUGESUND_LAT` | `59.4119, HAUGESUND_LON = 5.2775` | Section 22's Earth place: Haugesund, as the Earth's data names it, laid HAUGESUND_SIDE districts a side - its railway's arm runs south to the city's edge, and the land beyond is water within TrainSchedule.WORLD_PLOTS ... |
-| 1711 | `GatewayCheck.HAUGESUND_SIDE` | `4` |  |
-| 1714 | `GatewayCheck.TN1_DRY_IN` | `360_000, TN1_GENERAL_OUT = 120_000` | Tonnes a month for section 22's schedule, by Ports.Cargo: dry bulk landed and general cargo shipped, about Jerus's city's at month 1,204. |
+| 801 | `GatewayCheck.KEPT_REACH` | `CityRuns.CELL` | How far round the hub a one-piece stuck link's ground reaches, in plots: inside CityRuns.APART, so no candidate line lies within it. |
+| 1487 | `GatewayCheck.VIEW_W` | `1000, VIEW_H = 600, LABEL_W = 110, LABEL_H = 13` | The view and the label it is tried with: 1,000 x 600 pixels, a label 110 wide and 13 high above its baseline. |
+| 1549 | `GatewayCheck.LABEL_BOTH_W` | `LABEL_W * LandMap.WORLD_BOTH_WORDS.length() /(double) LandMap.WORLD_WORDS.len...` | The shared label's width in the harness: WORLD_BOTH_WORDS in the font that makes WORLD_WORDS LABEL_W wide (monospaced: by the characters). |
+| 1765 | `GatewayCheck.HAUGESUND_LAT` | `59.4119, HAUGESUND_LON = 5.2775` | Section 22's Earth place: Haugesund, as the Earth's data names it, laid HAUGESUND_SIDE districts a side - its railway's arm runs south to the city's edge, and the land beyond is water within TrainSchedule.WORLD_PLOTS ... |
+| 1766 | `GatewayCheck.HAUGESUND_SIDE` | `4` |  |
+| 1769 | `GatewayCheck.TN1_DRY_IN` | `360_000, TN1_GENERAL_OUT = 120_000` | Tonnes a month for section 22's schedule, by Ports.Cargo: dry bulk landed and general cargo shipped, about Jerus's city's at month 1,204. |
 
 ## Fields (state)
 
@@ -134,15 +134,15 @@
 | 878 | `final CityRuns.Pieces pieces` |  |
 | 879 | `final FillGround g` |  |
 | 880 | `final int piece` |  |
-| 1569 | `final long x0, y0` |  |
-| 1570 | `final int w, h` |  |
-| 1571 | `final byte[] fixed, marks` |  |
+| 1624 | `final long x0, y0` |  |
+| 1625 | `final int w, h` |  |
+| 1626 | `final byte[] fixed, marks` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 162 | 1695 | **type** `public class GatewayCheck` | A city's gateway is the way the world is. |
+| 162 | 1750 | **type** `public class GatewayCheck` | A city's gateway is the way the world is. |
 | 193 | 4 | `static void check(String label, boolean ok)` |  |
 | 198 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 203 | 5 | `static void quietly(Runnable r)` |  |
@@ -171,7 +171,7 @@
 | 785 | 4 | `static boolean sameWay(CityRuns.LinkWay a, CityRuns.LinkWay b)` | Two planned ways are one way: the same start, line and legs (null, no way, is one only with null). |
 | 790 | 4 | `static boolean allOwned(int[] v)` |  |
 
-### SPD1-L (AP3): a link's search that found no way is kept with what it read (lines 795-1140)
+### SPD1-L (AP3): a link's search that found no way is kept with what it read (lines 795-1195)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -189,74 +189,74 @@
 | 865 | 1 | `public int pieceOf(long x, long y)` _(in GatewayCheck.TwoPieces)_ |  |
 | 866 | 1 | `public long weight(int p)` _(in GatewayCheck.TwoPieces)_ |  |
 | 867 | 1 | `public long[] hub(int p)` _(in GatewayCheck.TwoPieces)_ |  |
-| 874 | 32 | **type** `static final class Stuck` | One fixture of section 24: highways laid from the founding site on a big ground (as spineCase lays them), and a small ground of its own, the square KEPT_REACH round the site, that the link of `piece` is searched on: n... |
-| 882 | 8 | `Stuck(boolean two, int piece)` _(in GatewayCheck.Stuck)_ |  |
-| 892 | 3 | `void lay(long highway, long track)` _(in GatewayCheck.Stuck)_ | The runs laid to `highway` and `track` plots on the big ground. |
-| 896 | 1 | `CityRuns.Net hw()` _(in GatewayCheck.Stuck)_ |  |
-| 897 | 1 | `CityRuns.Net rail()` _(in GatewayCheck.Stuck)_ |  |
-| 898 | 1 | `long[] hub()` _(in GatewayCheck.Stuck)_ |  |
-| 901 | 4 | `CityRuns.KeptSearch kept()` _(in GatewayCheck.Stuck)_ | The piece's kept search, or null. |
-| 908 | 1 | **type** `record Opened(boolean opened, long searched, long held, boolean agrees)` | What one openLink() did: whether it opened a way, how many searches it ran, how many it held, and whether its answer is the bare search's (null for no way; else the way it laid). |
-| 911 | 5 | `static long mostOf(CityRuns.Ground g, long[] hub)` | linkWay()'s `most` as openLink() works it out: the districts from the hub to the farthest edge of the ground's box, and one more. |
-| 918 | 8 | `static boolean laidWay(CityRuns.Net hw, CityRuns.LinkWay w)` | Whether the last corridor, interchange and arm of the net are the way w laid by openLink(). |
-| 928 | 8 | `static Opened open(Stuck k)` | openLink() for the fixture's piece, with the bare search (linkWay(), the same `most`) run first for what it should answer. |
-| 938 | 10 | `static Stuck stuckFixture(String what, boolean two, int piece)` | A fresh fixture, labelled `what`: its first search finds no way and is kept, and a second with nothing moved is held. |
-| 950 | 4 | `static boolean coverMoved(CityRuns.Net n, CityRuns.KeptSearch ks, boolean own)` | Whether net n's own state in the kept box differs from what the kept search read: its cover there. |
-| 955 | 11 | `static void keptLinkSearch()` |  |
-| 968 | 138 | `static void keptLogic()` | Part A: the logic, on a ground that is rectangles bought one after another. |
-| 1108 | 32 | `static void keptRealGround()` | Part B: the city's own ground (CityMap.RunGround): its mark is the land grid's fills, the centre, the shore and the linked landmasses. |
+| 874 | 34 | **type** `static final class Stuck` | One fixture of section 24: highways laid from the founding site on a big ground (as spineCase lays them), and a small ground of its own, a square round the site, that the link of `piece` is searched on: no line is wit... |
+| 882 | 10 | `Stuck(boolean two, int piece)` _(in GatewayCheck.Stuck)_ |  |
+| 894 | 3 | `void lay(long highway, long track)` _(in GatewayCheck.Stuck)_ | The runs laid to `highway` and `track` plots on the big ground. |
+| 898 | 1 | `CityRuns.Net hw()` _(in GatewayCheck.Stuck)_ |  |
+| 899 | 1 | `CityRuns.Net rail()` _(in GatewayCheck.Stuck)_ |  |
+| 900 | 1 | `long[] hub()` _(in GatewayCheck.Stuck)_ |  |
+| 903 | 4 | `CityRuns.KeptSearch kept()` _(in GatewayCheck.Stuck)_ | The piece's kept search, or null. |
+| 910 | 1 | **type** `record Opened(boolean opened, long searched, long held, boolean agrees)` | What one openLink() did: whether it opened a way, how many searches it ran, how many it held, and whether its answer is the bare search's (null for no way; else the way it laid). |
+| 913 | 5 | `static long mostOf(CityRuns.Ground g, long[] hub)` | linkWay()'s `most` as openLink() works it out: the districts from the hub to the farthest edge of the ground's box, and one more. |
+| 920 | 8 | `static boolean laidWay(CityRuns.Net hw, CityRuns.LinkWay w)` | Whether the last corridor, interchange and arm of the net are the way w laid by openLink(). |
+| 930 | 8 | `static Opened open(Stuck k)` | openLink() for the fixture's piece, with the bare search (linkWay(), the same `most`) run first for what it should answer. |
+| 940 | 10 | `static Stuck stuckFixture(String what, boolean two, int piece)` | A fresh fixture, labelled `what`: its first search finds no way and is kept, and a second with nothing moved is held. |
+| 952 | 4 | `static boolean coverMoved(CityRuns.Net n, CityRuns.KeptSearch ks, boolean own)` | Whether net n's own state in the kept box differs from what the kept search read: its cover there. |
+| 957 | 11 | `static void keptLinkSearch()` |  |
+| 970 | 148 | `static void keptLogic()` | Part A: the logic, on a ground that is rectangles bought one after another. |
+| 1120 | 75 | `static void keptRealGround()` | Part B: the city's own ground (CityMap.RunGround): its mark is the land grid's fills, the centre, the shore and the linked landmasses. |
 
-### FX2: the line to the world on land, the label in view, the undrawn highway (lines 1141-1428)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1144 | 5 | `static String armText(CityRuns.Net n, int a)` | An arm as one line of text: its index, heading in degrees and end, or "none". |
-| 1155 | 12 | `static int[] fr0Walk(CityMap m, CityRuns.Net n, int a)` | FR0's walk, written out: from net n's arm a's end (the hub while the arm has no steps) along its heading, up to CityMap.DISTRICT plots, to the first plot the city does not own. |
-| 1169 | 10 | `static double nearestOnRoute(TrainSchedule.Route r, double x, double y)` | The least distance in plots from (x, y) to the route's polyline (FX5: a rounded route passes by its turns' points). |
-| 1181 | 16 | `static int offTrack(World w, CityRuns runs, TrainSchedule.Route r, int[] samples)` | How many of a route's points, read every WORLD_STEP along each leg, lie on neither dry ground nor a plot the railway carries (track, track over a highway, a yard); the points read are in samples[0]. |
-| 1205 | 91 | `static void worldLinesOnLand(String what, CityMap m)` | The checks every FX2 fixture runs: each of the map's world lines starts on a dry plot the city does not own, at the end of an arm's track within WORLD_GAP plots of it over the city's own dry ground, and runs out over ... |
-| 1298 | 9 | `static long[] coastCounts(BuildingVisual.Type[] types)` | The coast fixture's counts: the shore's town with every track type's count times COAST_TRACK_TIMES and YARDS_ADDED more of each Rail Terminal. |
-| 1309 | 39 | `static void coastSection()` | Section 16: the default world's founding site one district north, three districts a side, drawn canonically on its coast. |
-| 1356 | 26 | `static void coastMonths()` | Section 16's coast over its months (FX2's "over a real run's months": the played city of MapCheck 1 lays no highway and no track in its 120): the same city from nothing, its counts rising evenly to coastCounts() over ... |
-| 1384 | 44 | `static void halifaxSection()` | Section 17: a square city at Jerus's founding site on the Earth, when earth-2.bin is named. |
-
-### the label (section 18) (lines 1429-1490)
+### FX2: the line to the world on land, the label in view, the undrawn highway (lines 1196-1483)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1435 | 4 | `static boolean inView(double x, double y, double w, double h)` | Whether a label whose baseline starts at (x, y) lies inside a w x h view by LandMap.WORLD_LABEL_PAD on every side - the harness's own reading of the rule. |
-| 1441 | 5 | `static double offPart(double x, double y, double x0, double y0, double x1, double y1)` | How far (x, y) lies from the segment (x0, y0) to (x1, y1), in pixels. |
-| 1448 | 15 | `static void labelLeaving(String what, double x0, double y0, double x1, double y1)` | One line leaving the view: FR0's spot clips, and worldLabelAt() puts the label whole inside the view, its baseline's left end on the part, at the first place along it, from FR0's spot back, that fits. |
-| 1465 | 25 | `static void labelSection()` | Section 18: LandMap.worldLabelAt() on pure fixtures. |
+| 1199 | 5 | `static String armText(CityRuns.Net n, int a)` | An arm as one line of text: its index, heading in degrees and end, or "none". |
+| 1210 | 12 | `static int[] fr0Walk(CityMap m, CityRuns.Net n, int a)` | FR0's walk, written out: from net n's arm a's end (the hub while the arm has no steps) along its heading, up to CityMap.DISTRICT plots, to the first plot the city does not own. |
+| 1224 | 10 | `static double nearestOnRoute(TrainSchedule.Route r, double x, double y)` | The least distance in plots from (x, y) to the route's polyline (FX5: a rounded route passes by its turns' points). |
+| 1236 | 16 | `static int offTrack(World w, CityRuns runs, TrainSchedule.Route r, int[] samples)` | How many of a route's points, read every WORLD_STEP along each leg, lie on neither dry ground nor a plot the railway carries (track, track over a highway, a yard); the points read are in samples[0]. |
+| 1260 | 91 | `static void worldLinesOnLand(String what, CityMap m)` | The checks every FX2 fixture runs: each of the map's world lines starts on a dry plot the city does not own, at the end of an arm's track within WORLD_GAP plots of it over the city's own dry ground, and runs out over ... |
+| 1353 | 9 | `static long[] coastCounts(BuildingVisual.Type[] types)` | The coast fixture's counts: the shore's town with every track type's count times COAST_TRACK_TIMES and YARDS_ADDED more of each Rail Terminal. |
+| 1364 | 39 | `static void coastSection()` | Section 16: the default world's founding site one district north, three districts a side, drawn canonically on its coast. |
+| 1411 | 26 | `static void coastMonths()` | Section 16's coast over its months (FX2's "over a real run's months": the played city of MapCheck 1 lays no highway and no track in its 120): the same city from nothing, its counts rising evenly to coastCounts() over ... |
+| 1439 | 44 | `static void halifaxSection()` | Section 17: a square city at Jerus's founding site on the Earth, when earth-2.bin is named. |
 
-### two lines leaving together (section 20) (lines 1491-1564)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1497 | 4 | `static boolean clearOf(double[] a, double wa, double[] b, double wb, double gap)` | Whether two label boxes (baselines' left ends a and b, widths wa and wb, LABEL_H high above their baselines) are clear of each other by `gap` pixels, across or down - the harness's own reading of the rule. |
-| 1503 | 61 | `static void togetherSection()` | Section 20: two world lines leaving together. |
-
-### the highway that reaches no street (section 19) (lines 1565-1706)
+### the label (section 18) (lines 1484-1545)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1568 | 66 | **type** `static final class BoxFill` | A whole-box fill of a map's runs: the plots from (x0, y0), w x h, their codes and marks. |
-| 1573 | 10 | `BoxFill(CityMap m)` _(in GatewayCheck.BoxFill)_ |  |
-| 1585 | 3 | `boolean hw(int g)` _(in GatewayCheck.BoxFill)_ | Whether plot index g carries a highway (a railway over one included). |
-| 1590 | 5 | `long drawn()` _(in GatewayCheck.BoxFill)_ | Highway plots drawn. |
-| 1597 | 7 | `boolean rampOnCellLine(int g)` _(in GatewayCheck.BoxFill)_ | Whether plot g shows a ramp on a cell line: M_RAMP, and its coordinate along the highway (x on a row, y on a column) a multiple of CityRuns.CELL. |
-| 1606 | 27 | `long[] pieces()` _(in GatewayCheck.BoxFill)_ | {pieces of highway (8 neighbours), highway plots in a piece with no ramp on a cell line}. |
-| 1636 | 3 | `static long modelHighwayPlots(CityMap m)` | The highway plots the model has (its Elevated Highways' plots), as MapCheck counts them. |
-| 1641 | 4 | `static boolean hasHighwayLine(CityMap m)` | Whether a map has a world line for the highways. |
-| 1647 | 13 | `static void drawnWhole(String what, CityMap m)` | A reaching city's highways as the map draws them: every plot in a piece with a ramp on a cell line, and the drawn plots and the undrawn ones the model's. |
-| 1662 | 27 | `static void undrawnSection()` | Section 19: gatewayCity() with highways and no track. |
-| 1691 | 5 | `static CityMap readBack(CityMap m, byte[] sidecar, int month)` | A map read back from a sidecar, on the live map's ground, as section 12 reads one. |
-| 1698 | 8 | `static boolean sameStops(CityRuns a, CityRuns b)` | Whether every arm of both nets in two runs was last stopped by the same thing (CityRuns.Arm.stoppedBy). |
+| 1490 | 4 | `static boolean inView(double x, double y, double w, double h)` | Whether a label whose baseline starts at (x, y) lies inside a w x h view by LandMap.WORLD_LABEL_PAD on every side - the harness's own reading of the rule. |
+| 1496 | 5 | `static double offPart(double x, double y, double x0, double y0, double x1, double y1)` | How far (x, y) lies from the segment (x0, y0) to (x1, y1), in pixels. |
+| 1503 | 15 | `static void labelLeaving(String what, double x0, double y0, double x1, double y1)` | One line leaving the view: FR0's spot clips, and worldLabelAt() puts the label whole inside the view, its baseline's left end on the part, at the first place along it, from FR0's spot back, that fits. |
+| 1520 | 25 | `static void labelSection()` | Section 18: LandMap.worldLabelAt() on pure fixtures. |
 
-### the trains where the line to the world is hard to find (section 22, TN1) (lines 1707-1856)
+### two lines leaving together (section 20) (lines 1546-1619)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1724 | 73 | `static void trainsWithoutALine()` | Section 22 (TN1, 2026-11-21; Jerus: "trains no longer show up, they used too... |
-| 1804 | 52 | `static void coastAcrossASave()` | Section 21 (CC1-M): section 16's coast city built month by month to COAST_SAVED_AT, its sidecar written and read back, and the live map and the one read back reconciled together on to MapCheck.MONTHS and COAST_HELD mo... |
+| 1552 | 4 | `static boolean clearOf(double[] a, double wa, double[] b, double wb, double gap)` | Whether two label boxes (baselines' left ends a and b, widths wa and wb, LABEL_H high above their baselines) are clear of each other by `gap` pixels, across or down - the harness's own reading of the rule. |
+| 1558 | 61 | `static void togetherSection()` | Section 20: two world lines leaving together. |
+
+### the highway that reaches no street (section 19) (lines 1620-1761)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1623 | 66 | **type** `static final class BoxFill` | A whole-box fill of a map's runs: the plots from (x0, y0), w x h, their codes and marks. |
+| 1628 | 10 | `BoxFill(CityMap m)` _(in GatewayCheck.BoxFill)_ |  |
+| 1640 | 3 | `boolean hw(int g)` _(in GatewayCheck.BoxFill)_ | Whether plot index g carries a highway (a railway over one included). |
+| 1645 | 5 | `long drawn()` _(in GatewayCheck.BoxFill)_ | Highway plots drawn. |
+| 1652 | 7 | `boolean rampOnCellLine(int g)` _(in GatewayCheck.BoxFill)_ | Whether plot g shows a ramp on a cell line: M_RAMP, and its coordinate along the highway (x on a row, y on a column) a multiple of CityRuns.CELL. |
+| 1661 | 27 | `long[] pieces()` _(in GatewayCheck.BoxFill)_ | {pieces of highway (8 neighbours), highway plots in a piece with no ramp on a cell line}. |
+| 1691 | 3 | `static long modelHighwayPlots(CityMap m)` | The highway plots the model has (its Elevated Highways' plots), as MapCheck counts them. |
+| 1696 | 4 | `static boolean hasHighwayLine(CityMap m)` | Whether a map has a world line for the highways. |
+| 1702 | 13 | `static void drawnWhole(String what, CityMap m)` | A reaching city's highways as the map draws them: every plot in a piece with a ramp on a cell line, and the drawn plots and the undrawn ones the model's. |
+| 1717 | 27 | `static void undrawnSection()` | Section 19: gatewayCity() with highways and no track. |
+| 1746 | 5 | `static CityMap readBack(CityMap m, byte[] sidecar, int month)` | A map read back from a sidecar, on the live map's ground, as section 12 reads one. |
+| 1753 | 8 | `static boolean sameStops(CityRuns a, CityRuns b)` | Whether every arm of both nets in two runs was last stopped by the same thing (CityRuns.Arm.stoppedBy). |
+
+### the trains where the line to the world is hard to find (section 22, TN1) (lines 1762-1911)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1779 | 73 | `static void trainsWithoutALine()` | Section 22 (TN1, 2026-11-21; Jerus: "trains no longer show up, they used too... |
+| 1859 | 52 | `static void coastAcrossASave()` | Section 21 (CC1-M): section 16's coast city built month by month to COAST_SAVED_AT, its sidecar written and read back, and the live map and the one read back reconciled together on to MapCheck.MONTHS and COAST_HELD mo... |
 

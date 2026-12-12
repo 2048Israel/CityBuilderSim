@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,576 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,586 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -95,12 +95,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
 | [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
-| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
+| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
 | [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, FinancesPanelCheck, FirstHourCheck, FoundingSchoolsCheck, HouseholdFlowCheck, HungerCheck, LandCheck, LongPlaytest, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, StepsCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
 | [CityRuns](map/CityRuns.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, MainLineCheck, MapCheck, PlanCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
-| [CityShore](map/CityShore.md) | IslandRailCheck, LandmassCheck, MapCheck, MapHooksCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
+| [CityShore](map/CityShore.md) | GatewayCheck, IslandRailCheck, LandmassCheck, MapCheck, MapHooksCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck, NewGameCheck |
 | [CoalMining](map/CoalMining.md) | BuildCardCheck, BuildingDataCheck, CoalMiningCheck, GroundInputCheck, IndustryViewCheck, LandCheck, PowerDrawCheck |
 | [CodeMap](map/CodeMap.md) | **none** |
@@ -276,9 +276,9 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Ladder](map/Ladder.md) | BankCheck, FinancesPanelCheck, ForeignDebtCheck, MoneyPagesCheck, MortgageCheck |
 | [LandClassRenders](map/LandClassRenders.md) | **none** |
 | [LandClassView](map/LandClassView.md) | LandClassCheck |
-| [LandDrawing](map/LandDrawing.md) | EarthTerrainCheck, LandCheck, MiningCheck, OilCheck, SaveFileCheck, ScaleCheck |
+| [LandDrawing](map/LandDrawing.md) | EarthTerrainCheck, GatewayCheck, LandCheck, MiningCheck, OilCheck, SaveFileCheck, ScaleCheck |
 | [LandFactors](map/LandFactors.md) | FarmlandReserveCheck, LandNationsCheck, PartnersCheck |
-| [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
+| [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GatewayCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
 | [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SectorsViewCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, FundingPageCheck, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, PanelPagesCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
 | [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
@@ -289,7 +289,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandSellersView](map/LandSellersView.md) | LandNationsCheck |
 | [LandTable](map/LandTable.md) | LandNationsCheck |
 | [LandmassView](map/LandmassView.md) | AlertsCheck, FB13Check, KeptCheck, LandmassCheck, LongPlaytest, ReadPathCheck |
-| [Landmasses](map/Landmasses.md) | BridgeCheck, BuildAdviceCheck, BuildingStackCheck, CapitalFlowCheck, FB13Check, FittingCheck, FloatLinkCheck, ForeignCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandNationsCheck, LandmassCheck, LongPlaytest, NewGameCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SaveSlotCheck |
+| [Landmasses](map/Landmasses.md) | BridgeCheck, BuildAdviceCheck, BuildingStackCheck, CapitalFlowCheck, FB13Check, FittingCheck, FloatLinkCheck, ForeignCheck, GatewayCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandNationsCheck, LandmassCheck, LongPlaytest, NewGameCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SaveSlotCheck |
 | [LargeExposures](map/LargeExposures.md) | LargeExposureCheck |
 | [LaunchNote](map/LaunchNote.md) | LaunchNoteCheck |
 | [LaunchNoteBench](map/LaunchNoteBench.md) | DemoCapCheck, LaunchNoteCheck |
@@ -17972,7 +17972,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L403 the sixth is FILLED with five before it, the seventh is not
   - L411 its plan orders the six, where one a month ordered one
 
-## GatewayCheck.java - 208 labelled assertions
+## GatewayCheck.java - 218 labelled assertions
 
 > A city's gateway is the way the world is.
 > FS6 gives the coast its full counts before saving and checks the final coast
@@ -18076,151 +18076,161 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L772 linkWay() opens a search on its ground and closes it, once each
   - L774 ...and the ground keeps its usual size after it
   - L776 ...and the way it finds is the way found on a ground that keeps no more (searching() not passed on)
-  - L942 (
-  - L945 (
-- **L956 a link's search that found no way is not run again until something it read moves (SPD1-L, AP3)**
-  - L973 fixture: the highways hold their hub plot alone, on the founding site's crossing, and the ground reaches less than a district from it
-  - L979 a piece whose ground holds no line within reach: openLink() opens no link
-  - L980 ...and runs its search once
-  - L982 ...and keeps it with the box it popped grown by one plot
-  - L989 fixture: a purchase two districts out, nowhere near the search's box, moves the ground's version and grows `most`
-  - L993 a purchase far from the box: openLink() still finds no way
-  - L994 ...and runs no search: the kept failure holds
-  - L995 ...and the bare search, with the grown `most`, finds no way either: the held answer is right
-  - L999 fixture: a strip bought from the box's edge to past the column one district east meets the kept box
-  - L1002 a purchase that touches the box and opens a way to a line: openLink() searches again
-  - L1004 ...and returns true, a link opened to the column one district east of the hub
-  - L1006 ...and the way it laid is the way the bare search finds
-  - L1016 (a) fixture: the railway now covers plots inside the kept box, and the highways' plots did not move
-  - L1020 (a) the other net covering a plot inside the box: openLink() searches again
-  - L1021 (a) ...and its answer is the bare search's
-  - L1029 (b) fixture: piece 1's arms grew inside the kept box, and piece 0's plots, the ground and the other net did not move
-  - L1034 (b) the highways' own cover changing in the box: openLink() searches again
-  - L1035 (b) ...and its answer is the bare search's
-  - L1043 (c) fixture: piece 1's hub moved one cell east; its plots, lines, cover, `most` and the ground did not
-  - L1048 (c) the hub moving: openLink() searches again
-  - L1049 (c) ...and its answer is the bare search's
-  - L1056 (d) fixture: the piece has one more line, and its plots, cover, hub and ground did not move
-  - L1060 (d) a corridor added to the piece: openLink() searches again
-  - L1061 (d) ...and its answer is the bare search's
-  - L1067 (e) fixture: the ground's stamp moved and no rectangle was added
-  - L1070 (e) the ground's stamp moving with no fill: openLink() searches again
-  - L1071 (e) ...and its answer is the bare search's
-  - L1078 (f) fixture: the piece's plots grew, and the ground and the other net did not move
-  - L1083 (f) the sources changing: openLink() searches again
-  - L1084 (f) ...and its answer is the bare search's
-  - L1094 (most) fixture: the column one district east is a line already, the box lags behind the strip bought out to the column two districts east, so the search reac...
-  - L1097 (most) with `most` as it was, the failure is held and no search runs
-  - L1099 (most) fixture: the box grows to the strip's end, and `most` now passes the line two districts out
-  - L1102 (most) `most` passing the line the search reached: openLink() searches again
-  - L1103 (most) ...and opens the link to the column two districts east, the way the bare search finds
-  - L1126 on the city's own ground a mark of it is one: nothing has moved, so any box is unchanged
-  - L1129 a land purchase moves the ground's version
-  - L1130 ...and leaves a box it did not fill unchanged, the city's own north-west corner
-  - L1131 ...and changes a box inside what it filled
-  - L1133 a mark taken after the purchase finds both boxes unchanged
-  - L1136 a mark of another city's ground (another land grid) is not one of this: unchanged is false, though no purchase touched the box
-  - L1138 ...and neither is no mark, nor a thing that is not a mark
-  - L1260 ...and on dry ground
-  - L1261 ...at the end of a laid arm's track
-  - L1262 ...within WORLD_GAP plots of it along its heading
-  - L1263 ...every plot between the arm's end and the point owned and dry
-  - L1264 ...its reach from TrainSchedule.WORLD_PLOTS to CityMap.WORLD_REACH
-  - L1265 ...every point along its way, every WORLD_STEP, on dry ground
-  - L1266 ...and it runs as far as the land does: the next point is not dry, or the reach is the most
-  - L1291 ...every route's first point is WORLD_PLOTS out along the line's way
-  - L1292 ...it passes the line's point, within the curve's radius (FX5: its turns are rounded)
-  - L1293 ...and the main arm's end plot's middle, within the radius: the train meets the line where the track ends
-  - L1294 ...no point of any leg on water off the track
-- **L1310 the line to the world leaves on land, on a generated coast**
-  - L1317 fixture: the coast city has a gateway and a railway whose gate arm is laid
-  - L1323 fixture: the railway's gate arm waits at the sea, FR0's walk crossing the city's own water
-  - L1325 the coast
-  - L1339 the coast's world line stands on a work of the shore (the plot the walk calls the city's edge is one a work blocks), and the same coast with no works has none
-  - L1341 ...the coast laid by the harbour rule has works and no line (none stands on an arm's walk, so none is made the city's edge), as the coast with no works
-  - L1345 the coast: the railway has a line, so the checks above are not vacuous
-  - L1346 ...and its main arm is not the gate arm
-- **L1357 the coast's months: the line on land as the city grows**
-  - L1379 the coast's months: some months have a world line and trains' routes, so the run exercised the rule
-  - L1380 ...and no month has a line's point or a train position on water off the track
-- **L1385 Halifax on the Earth, when earth-2.bin is named**
-  - L1389 the file -D
-  - L1412 fixture: Halifax has a gateway and a railway whose gate arm is laid
-  - L1418 fixture (ET6): Halifax's railway gate arm no longer waits at the harbour - it bridges the shallow water to the city's edge, so FR0's walk crosses none of the...
-  - L1420 Halifax
-  - L1423 Halifax: the railway has a line, so the checks above are not vacuous
-  - L1425 the Earth's file opens:
-  - L1453 ...the label is placed
-  - L1456 ...its box lies inside the view by WORLD_LABEL_PAD on every side
-  - L1457 ...its baseline's left end on the line's part
-  - L1460 ...at the first place from FR0's spot that fits: a pixel nearer the far end does not
-- **L1466 the label stays in view**
-  - L1467 a line leaving the right edge
-  - L1468 a line leaving the top edge
-  - L1469 a line leaving the bottom edge
-  - L1470 a line leaving the top right corner
-  - L1473 a line ending well inside the view keeps FR0's spot, WORLD_LABEL_BACK from its far end
-  - L1482 a part of
-  - L1484 ...the label still lies inside the view
-  - L1486 a part of no length has no label
-  - L1487 a view smaller than the label and its pads has none either
-- **L1504 two lines leaving together get labels apart, or one**
-  - L1509 fixture: two parts three pixels apart on one bearing are both placed by worldLabelAt() alone
-  - L1510 ...and, drawn so (as MapView did), their boxes overlap: the words print over each other
-  - L1516 fixture: two parts of 100 px, three apart, fit no label anywhere on them, and worldLabelAt() puts both on one spot
-  - L1521 worldLabels() gives each of two parts leaving together a label
-  - L1525 ...the first keeps worldLabelAt()'s place to the pixel
-  - L1526 ...the boxes are clear of each other by WORLD_LABEL_PAD
-  - L1527 ...each lies inside the view by WORLD_LABEL_PAD, on its own part
-  - L1529 ...and each names its own line: neither is shared
-  - L1533 ...the five-argument form reads the shared words' width off the characters and places the same
-  - L1538 two parts with no clear place anywhere have one label between them: the first names both, the second has none
-  - L1544 ...and, the shared words being wider, it lies whole inside the view
-  - L1552 lines on opposite sides of the view keep worldLabelAt()'s places to the pixel
-  - L1555 ...and neither is shared
-  - L1560 a part of no length has no label, nor has a line with no part
-  - L1561 ...and the line after them keeps worldLabelAt()'s place
-  - L1562 a call with no parts returns no labels
-  - L1655 ...the highways are drawn: there is a piece
-  - L1656 ...every highway plot drawn lies in a piece holding a ramp on a cell line
-  - L1657 ...the drawn plots and highwayUndrawn() are the model's highway plots
-  - L1658 ...none is undrawn but what the runs could not lay
-- **L1663 a highway that reaches no street is not drawn**
-  - L1667 fixture: with one Elevated Highway the runs laid it
-  - L1668 ...it reaches no arterial's ramp: highwaysReach() is false
-  - L1670 ...a fill over the city's whole box holds no highway plot
-  - L1671 ...highwayUndrawn() is the model's highway plots
-  - L1672 ...highwayShort() stays what the runs could not lay: none here
-  - L1673 ...fixture: the city has a gateway, so the line's absence is the rule's
-  - L1674 ...and the world lines hold no highway line
-  - L1679 some count of at most
-  - L1683 ...one fewer does not (
-  - L1684 ...and has no highway plot in a whole-box fill
-  - L1685 at
-  - L1687 at 100 Elevated Highways and 10 Freight Lines
-- **L1725 the trains run where the railway's line to the world is hard to find (TN1)**
-  - L1734 fixture: the coast with no works (section 16's) has a gateway, yards and no railway line to the world
-  - L1741 the portal is the main arm's end, where the main line stops
-  - L1742 the trains have routes though the railway has no line to the world (red before TN1: none without the line)
-  - L1750 ...every one starts at the portal, in the middle of its plot
-  - L1751 ...and fades in over PORTAL_FADE (
-  - L1752 ...and they reach the railway's yards:
-  - L1754 ...over the railway's ground: every quarter plot of every route dry or the railway's (MapCheck.worldWaysOk())
-  - L1761 the month's schedule runs trains on them,
-  - L1789 Haugesund: the railway has a line to the world (red before TN1: water within WORLD_PLOTS toward the gateway and straight on, so none)
-  - L1790 ...leaving on its arm's heading turned a corner, at most RAIL_CORNER 45-degree steps (neither the bearing nor the heading)
-  - L1792 Haugesund
-  - L1794 the Earth's file opens:
-- **L1805 the coast across a save: the map after a load is the map before it**
-  - L1822 fixture: at the month saved the railway's gate arm waits at the sea
-  - L1823 ...and the main line runs on past it: an arm after the gate arm in the spine's order is laid
-  - L1828 the sidecar written then reads back
-  - L1829 ...a FORMAT 12 sidecar is refused: its stops and required dated history are absent
-  - L1831 ...the map read back is the live map: same()
-  - L1832 ...every arm of both nets holds what last stopped it, as the live arm does
-  - L1833 ...written again at once, it is the same file as the live map's, byte for byte
-  - L1853 every month after the load is compared:
-  - L1854 ...and in none the map read back, or the sidecar it writes, differs from the live map's
+  - L944 (
+  - L947 (
+- **L958 a link's search that found no way is not run again until something it read moves (SPD1-L, AP3)**
+  - L975 fixture: the highways hold their hub plot alone, on the founding site's crossing, and the ground reaches less than a district from it
+  - L981 a piece whose ground holds no line within reach: openLink() opens no link
+  - L982 ...and runs its search once
+  - L984 ...and keeps it with the box it popped grown by one plot
+  - L991 fixture: a purchase two districts out, nowhere near the search's box, moves the ground's version and grows `most`
+  - L995 a purchase far from the box: openLink() still finds no way
+  - L996 ...and runs no search: the kept failure holds
+  - L997 ...and the bare search, with the grown `most`, finds no way either: the held answer is right
+  - L1001 fixture: a strip bought from the box's edge to past the column one district east meets the kept box
+  - L1004 a purchase that touches the box and opens a way to a line: openLink() searches again
+  - L1006 ...and returns true, a link opened to the column one district east of the hub
+  - L1008 ...and the way it laid is the way the bare search finds
+  - L1018 (a) fixture: the railway now covers plots inside the kept box, and the highways' plots did not move
+  - L1022 (a) the other net covering a plot inside the box: openLink() searches again
+  - L1023 (a) ...and its answer is the bare search's
+  - L1031 (b) fixture: piece 1's arms grew inside the kept box, and piece 0's plots, the ground and the other net did not move
+  - L1036 (b) the highways' own cover changing in the box: openLink() searches again
+  - L1037 (b) ...and its answer is the bare search's
+  - L1045 (c) fixture: piece 1's hub moved one cell east; its plots, lines, cover, `most` and the ground did not
+  - L1050 (c) the hub moving: openLink() searches again
+  - L1051 (c) ...and its answer is the bare search's
+  - L1058 (d) fixture: the piece has one more line, and its plots, cover, hub and ground did not move
+  - L1062 (d) a corridor added to the piece: openLink() searches again
+  - L1063 (d) ...and its answer is the bare search's
+  - L1069 (e) fixture: the ground's stamp moved and no rectangle was added
+  - L1072 (e) the ground's stamp moving with no fill: openLink() searches again
+  - L1073 (e) ...and its answer is the bare search's
+  - L1082 (f) fixture: one source on dry ground, with the original inputs held
+  - L1085 (f) changing just the source's x while the covers stay the same invalidates the kept search
+  - L1087 (f) changing just the source's y while the covers stay the same invalidates the kept search
+  - L1090 (f) fixture: the piece's plots grew, and the ground and the other net did not move
+  - L1095 (f) the sources changing: openLink() searches again
+  - L1096 (f) ...and its answer is the bare search's
+  - L1106 (most) fixture: the column one district east is a line already, the box lags behind the strip bought out to the column two districts east, so the search reac...
+  - L1109 (most) with `most` as it was, the failure is held and no search runs
+  - L1111 (most) fixture: the box grows to the strip's end, and `most` now passes the line two districts out
+  - L1114 (most) `most` passing the line the search reached: openLink() searches again
+  - L1115 (most) ...and opens the link to the column two districts east, the way the bare search finds
+  - L1138 on the city's own ground a mark of it is one: nothing has moved, so any box is unchanged
+  - L1141 a land purchase moves the ground's version
+  - L1142 ...and leaves a box it did not fill unchanged, the city's own north-west corner
+  - L1143 ...and changes a box inside what it filled
+  - L1145 a mark taken after the purchase finds both boxes unchanged
+  - L1148 a mark of another city's ground (another land grid) is not one of this: unchanged is false, though no purchase touched the box
+  - L1150 ...and neither is no mark, nor a thing that is not a mark
+  - L1156 fixture: a shore work blocks its plot and moves the ground's version
+  - L1158 a shore work invalidates a mark even where no land was filled
+  - L1166 fixture: the new linked set moves the ground's version on the unmeasured map
+  - L1168 a changed linked set invalidates a mark even where no land was filled
+  - L1177 fixture: restating the centre moves its stamp and the ground's version
+  - L1179 restating the centre invalidates the mark taken before it
+  - L1188 the old centre stamp alone invalidates a mark of the current grid
+  - L1315 ...and on dry ground
+  - L1316 ...at the end of a laid arm's track
+  - L1317 ...within WORLD_GAP plots of it along its heading
+  - L1318 ...every plot between the arm's end and the point owned and dry
+  - L1319 ...its reach from TrainSchedule.WORLD_PLOTS to CityMap.WORLD_REACH
+  - L1320 ...every point along its way, every WORLD_STEP, on dry ground
+  - L1321 ...and it runs as far as the land does: the next point is not dry, or the reach is the most
+  - L1346 ...every route's first point is WORLD_PLOTS out along the line's way
+  - L1347 ...it passes the line's point, within the curve's radius (FX5: its turns are rounded)
+  - L1348 ...and the main arm's end plot's middle, within the radius: the train meets the line where the track ends
+  - L1349 ...no point of any leg on water off the track
+- **L1365 the line to the world leaves on land, on a generated coast**
+  - L1372 fixture: the coast city has a gateway and a railway whose gate arm is laid
+  - L1378 fixture: the railway's gate arm waits at the sea, FR0's walk crossing the city's own water
+  - L1380 the coast
+  - L1394 the coast's world line stands on a work of the shore (the plot the walk calls the city's edge is one a work blocks), and the same coast with no works has none
+  - L1396 ...the coast laid by the harbour rule has works and no line (none stands on an arm's walk, so none is made the city's edge), as the coast with no works
+  - L1400 the coast: the railway has a line, so the checks above are not vacuous
+  - L1401 ...and its main arm is not the gate arm
+- **L1412 the coast's months: the line on land as the city grows**
+  - L1434 the coast's months: some months have a world line and trains' routes, so the run exercised the rule
+  - L1435 ...and no month has a line's point or a train position on water off the track
+- **L1440 Halifax on the Earth, when earth-2.bin is named**
+  - L1444 the file -D
+  - L1467 fixture: Halifax has a gateway and a railway whose gate arm is laid
+  - L1473 fixture (ET6): Halifax's railway gate arm no longer waits at the harbour - it bridges the shallow water to the city's edge, so FR0's walk crosses none of the...
+  - L1475 Halifax
+  - L1478 Halifax: the railway has a line, so the checks above are not vacuous
+  - L1480 the Earth's file opens:
+  - L1508 ...the label is placed
+  - L1511 ...its box lies inside the view by WORLD_LABEL_PAD on every side
+  - L1512 ...its baseline's left end on the line's part
+  - L1515 ...at the first place from FR0's spot that fits: a pixel nearer the far end does not
+- **L1521 the label stays in view**
+  - L1522 a line leaving the right edge
+  - L1523 a line leaving the top edge
+  - L1524 a line leaving the bottom edge
+  - L1525 a line leaving the top right corner
+  - L1528 a line ending well inside the view keeps FR0's spot, WORLD_LABEL_BACK from its far end
+  - L1537 a part of
+  - L1539 ...the label still lies inside the view
+  - L1541 a part of no length has no label
+  - L1542 a view smaller than the label and its pads has none either
+- **L1559 two lines leaving together get labels apart, or one**
+  - L1564 fixture: two parts three pixels apart on one bearing are both placed by worldLabelAt() alone
+  - L1565 ...and, drawn so (as MapView did), their boxes overlap: the words print over each other
+  - L1571 fixture: two parts of 100 px, three apart, fit no label anywhere on them, and worldLabelAt() puts both on one spot
+  - L1576 worldLabels() gives each of two parts leaving together a label
+  - L1580 ...the first keeps worldLabelAt()'s place to the pixel
+  - L1581 ...the boxes are clear of each other by WORLD_LABEL_PAD
+  - L1582 ...each lies inside the view by WORLD_LABEL_PAD, on its own part
+  - L1584 ...and each names its own line: neither is shared
+  - L1588 ...the five-argument form reads the shared words' width off the characters and places the same
+  - L1593 two parts with no clear place anywhere have one label between them: the first names both, the second has none
+  - L1599 ...and, the shared words being wider, it lies whole inside the view
+  - L1607 lines on opposite sides of the view keep worldLabelAt()'s places to the pixel
+  - L1610 ...and neither is shared
+  - L1615 a part of no length has no label, nor has a line with no part
+  - L1616 ...and the line after them keeps worldLabelAt()'s place
+  - L1617 a call with no parts returns no labels
+  - L1710 ...the highways are drawn: there is a piece
+  - L1711 ...every highway plot drawn lies in a piece holding a ramp on a cell line
+  - L1712 ...the drawn plots and highwayUndrawn() are the model's highway plots
+  - L1713 ...none is undrawn but what the runs could not lay
+- **L1718 a highway that reaches no street is not drawn**
+  - L1722 fixture: with one Elevated Highway the runs laid it
+  - L1723 ...it reaches no arterial's ramp: highwaysReach() is false
+  - L1725 ...a fill over the city's whole box holds no highway plot
+  - L1726 ...highwayUndrawn() is the model's highway plots
+  - L1727 ...highwayShort() stays what the runs could not lay: none here
+  - L1728 ...fixture: the city has a gateway, so the line's absence is the rule's
+  - L1729 ...and the world lines hold no highway line
+  - L1734 some count of at most
+  - L1738 ...one fewer does not (
+  - L1739 ...and has no highway plot in a whole-box fill
+  - L1740 at
+  - L1742 at 100 Elevated Highways and 10 Freight Lines
+- **L1780 the trains run where the railway's line to the world is hard to find (TN1)**
+  - L1789 fixture: the coast with no works (section 16's) has a gateway, yards and no railway line to the world
+  - L1796 the portal is the main arm's end, where the main line stops
+  - L1797 the trains have routes though the railway has no line to the world (red before TN1: none without the line)
+  - L1805 ...every one starts at the portal, in the middle of its plot
+  - L1806 ...and fades in over PORTAL_FADE (
+  - L1807 ...and they reach the railway's yards:
+  - L1809 ...over the railway's ground: every quarter plot of every route dry or the railway's (MapCheck.worldWaysOk())
+  - L1816 the month's schedule runs trains on them,
+  - L1844 Haugesund: the railway has a line to the world (red before TN1: water within WORLD_PLOTS toward the gateway and straight on, so none)
+  - L1845 ...leaving on its arm's heading turned a corner, at most RAIL_CORNER 45-degree steps (neither the bearing nor the heading)
+  - L1847 Haugesund
+  - L1849 the Earth's file opens:
+- **L1860 the coast across a save: the map after a load is the map before it**
+  - L1877 fixture: at the month saved the railway's gate arm waits at the sea
+  - L1878 ...and the main line runs on past it: an arm after the gate arm in the spine's order is laid
+  - L1883 the sidecar written then reads back
+  - L1884 ...a FORMAT 12 sidecar is refused: its stops and required dated history are absent
+  - L1886 ...the map read back is the live map: same()
+  - L1887 ...every arm of both nets holds what last stopped it, as the live arm does
+  - L1888 ...written again at once, it is the same file as the live map's, byte for byte
+  - L1908 every month after the load is compared:
+  - L1909 ...and in none the map read back, or the sidecar it writes, differs from the live map's
 
 ## GdpCheck.java - 163 labelled assertions
 
