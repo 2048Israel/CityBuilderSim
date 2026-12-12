@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — YS1, the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
 The gate's check that the game grows no slower stopped two batches of text at random: its yardstick, the
