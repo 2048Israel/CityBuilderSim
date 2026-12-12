@@ -140,10 +140,25 @@ ms, 16.91 yardsticks, yardstick 2).
 - YS1's own gate is not a full one (124 harnesses, not ALL), so `cost.sh`
   does not run at it; the first full gate after it is judged against main's
   row in yardstick 2.
+- **The first dry run** (`cbs-gate-YS1-8eAsZBy1`, `--branch-gate`) stopped in
+  `ship-selftest.sh` on the box, 206 of 262: its area sat in the box's `/tmp`,
+  a 15 GB RAM disk with a quota, and its clones reached 12 GB there, so every
+  case after about the 120th failed on "Disk quota exceeded". Mended at the
+  orchestrator's word: the area never goes on a tmpfs (there it goes under
+  `~/cbs/scratch`, 674 GB free), and a gate's red run on the box keeps
+  `out.txt` and its `fail-N.txt` in the run's directory and removes the area.
+  Proved by the area's lines and the selftest's end cut out and run on
+  fixtures: on the box, TEMP unset and TEMP=/dev/shm both give
+  `/home/jerus/cbs/scratch`, TEMP=/home/jerus stays; on the laptop TEMP stays;
+  the end removes the area green, removes it red in a box gate with the two
+  files kept, keeps it red elsewhere or with `CBS_SHIPTEST_KEEP=1`. The
+  clones were not made to share objects (optional; `gate.sh` clones
+  `--no-hardlinks`): not this batch's.
 - **One in, one out:** `git diff --numstat origin/main` over `ship.sh`,
-  `tools/` and `docs/contract.md`: +94 -40. The scripts and the rule
-  +42 -28; the self-tests +52 -12, the cases the brief orders and the
-  editions' two, new cases with no older ones they replace.
+  `tools/` and `docs/contract.md`: +106 -44. The scripts and the rule
+  +42 -28; the self-tests +64 -16, the cases the brief orders, the
+  editions' two and the area's mend, new cases with no older ones they
+  replace.
 
 ## For the manual
 
