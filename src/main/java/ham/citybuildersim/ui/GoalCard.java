@@ -183,6 +183,15 @@ final class GoalCard {
     /** The goal as it was last drawn, for the checks. */
     FirstGoal.Goal goal() { return goal; }
 
-    /** A fixture's goal in place of the city's from the next draw on (NeedsBench.goalAs()), null for the city's own again. */
-    void goalAs(FirstGoal.Goal g) { goalAs = g; }
+    /**
+     * A fixture's goal in place of the city's (NeedsBench.goalAs()), drawn in the card at once where it stands, the rest of
+     * the window untouched (NeedsBarCheck 10 walks all 63 goals); null for the city's own again from the next place().
+     */
+    void goalAs(FirstGoal.Goal g) {
+        goalAs = g;
+        if (g != null && wanted) {
+            goal = g;
+            Kept.draw(pool, this::draw);
+        }
+    }
 }

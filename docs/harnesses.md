@@ -34092,48 +34092,48 @@ _(no printed sections or labelled assertions found)_
   - L608 ...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place
   - L613 ...and with the key folded it is back where it stood
   - L615 fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused
-  - L632 every city region's name and people, and past the top, drawn whole in it at 1536x864 (
-  - L633 ...and clear of the zoom, whatever its lines
-  - L639 a redraw keeps the card's node
-  - L644 a click opens the Rankings on people, Real world 2025, with
-  - L651 under the wide sheet it is away
-  - L656 with the construction panel out it stands under the bar, beside the panel
-  - L660 cinematic mode takes it away
-  - L663 the game menu has none of it
-  - L665 ...and the map has it again
-  - L668 the tour's last stop ends with the same goal: \"
-- **L695 6. a click opens the need's page**
-  - L696 on the map no circle is lit
-  - L709 ...closed onto the map, where none is
-  - L713 Services ›
-  - L716 Government lights none
-  - L720 over the land office's map it stands under the head, on the pane
-  - L725 ...the buying card is clear of it
-  - L729 from the land office's map a circle opens its page, and the map's head goes
-- **L737 7. one reading: the sidebar, Build's rings and Services'**
-  - L765 month
-  - L769 Services'
-  - L771 Services' death care
-  - L776 Services'
-  - L785 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L797 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L804 9. who the city does not reach**
-  - L827 care half its people cannot pay for is served as the month applies it
-  - L830 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
-  - L831 
-  - L835 ...and the sidebar's Health is no better
-  - L836 ...while the list is read on the places, as it was: the fee is the lever
-  - L839 fixture: a kind of care had places to spare past those who could pay
-  - L850 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
-  - L851 
-  - L867 fixture: the cemetery is full and the dead wait, both red
-  - L871 ...Build's ring and Services' card are the plots', as the one that speaks for them
-  - L872 
-  - L873 ...the advice's order is the dead's first, as it was
-  - L879 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
-- **L891 8. a redraw and a month move no circle**
-  - L900 an unchanged redraw on
-  - L902 a month on
+  - L633 every city region's name and people, and past the top, drawn whole in it at 1536x864 (
+  - L634 ...and clear of the zoom, whatever its lines
+  - L640 a redraw keeps the card's node
+  - L645 a click opens the Rankings on people, Real world 2025, with
+  - L652 under the wide sheet it is away
+  - L657 with the construction panel out it stands under the bar, beside the panel
+  - L661 cinematic mode takes it away
+  - L664 the game menu has none of it
+  - L666 ...and the map has it again
+  - L669 the tour's last stop ends with the same goal: \"
+- **L696 6. a click opens the need's page**
+  - L697 on the map no circle is lit
+  - L710 ...closed onto the map, where none is
+  - L714 Services ›
+  - L717 Government lights none
+  - L721 over the land office's map it stands under the head, on the pane
+  - L726 ...the buying card is clear of it
+  - L730 from the land office's map a circle opens its page, and the map's head goes
+- **L738 7. one reading: the sidebar, Build's rings and Services'**
+  - L766 month
+  - L770 Services'
+  - L772 Services' death care
+  - L777 Services'
+  - L786 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L798 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L805 9. who the city does not reach**
+  - L828 care half its people cannot pay for is served as the month applies it
+  - L831 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
+  - L832 
+  - L836 ...and the sidebar's Health is no better
+  - L837 ...while the list is read on the places, as it was: the fee is the lever
+  - L840 fixture: a kind of care had places to spare past those who could pay
+  - L851 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
+  - L852 
+  - L868 fixture: the cemetery is full and the dead wait, both red
+  - L872 ...Build's ring and Services' card are the plots', as the one that speaks for them
+  - L873 
+  - L874 ...the advice's order is the dead's first, as it was
+  - L880 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
+- **L892 8. a redraw and a month move no circle**
+  - L901 an unchanged redraw on
+  - L903 a month on
 
 ## NewGameCheck.java - 184 labelled assertions
 

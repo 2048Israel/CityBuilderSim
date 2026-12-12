@@ -1,4 +1,4 @@
-# GoalCard.java - 188 lines · 9 methods · 3 constants · interface
+# GoalCard.java - 197 lines · 9 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/GoalCard.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -13,7 +13,7 @@
 > the panel. Under the wide sheet, on the menu and in cinematic mode it is away, as the bar's words are. Nothing is worked
 > out here: the goal, its words and its hover are FirstGoal's.
 
-**Uses:** [Kept](Kept.md) (16), [FirstGoal](FirstGoal.md) (14), [Palette](Palette.md) (8), [NeedsBar](NeedsBar.md) (7), [UserInterface](UserInterface.md) (2), [MapView](MapView.md) (1), [WorldMeasures](WorldMeasures.md) (1)
+**Uses:** [Kept](Kept.md) (17), [FirstGoal](FirstGoal.md) (14), [Palette](Palette.md) (8), [NeedsBar](NeedsBar.md) (7), [UserInterface](UserInterface.md) (2), [MapView](MapView.md) (1), [WorldMeasures](WorldMeasures.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [NeedsBench](NeedsBench.md)
 
@@ -44,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 26 | 163 | **type** `final class GoalCard` | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar... |
+| 26 | 172 | **type** `final class GoalCard` | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar... |
 | 56 | 11 | `GoalCard(UserInterface ui, NeedsBar needs)` |  |
 | 88 | 12 | `void place(MapView map, NeedsBar needs, boolean shown)` | The card for the frame as it is laid now, with every redraw, straight after the needs sidebar's place(): shown where the bar is shown with its words, read and drawn then, at the bar's own margin. |
 | 101 | 12 | `private void watch(javafx.scene.Node k)` |  |
@@ -53,5 +53,5 @@
 | 131 | 44 | `private void draw()` |  |
 | 177 | 5 | `void open()` | The click: the Rankings on people, with the region to pass open (past the top, the largest). |
 | 184 | 1 | `FirstGoal.Goal goal()` | The goal as it was last drawn, for the checks. |
-| 187 | 1 | `void goalAs(FirstGoal.Goal g)` | A fixture's goal in place of the city's from the next draw on (NeedsBench.goalAs()), null for the city's own again. |
+| 190 | 7 | `void goalAs(FirstGoal.Goal g)` | A fixture's goal in place of the city's (NeedsBench.goalAs()), drawn in the card at once where it stands, the rest of the window untouched (NeedsBarCheck 10 walks all 63 goals); null for the city's own again from the ... |
 

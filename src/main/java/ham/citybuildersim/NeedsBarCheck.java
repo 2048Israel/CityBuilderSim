@@ -618,11 +618,12 @@ public class NeedsBarCheck {
         boolean whole = true, clearOf = true, drawn = true;
         String bad = "";
         double[] zoom = f.zoomBox();
-        for (int i = 0; i <= ladder.size(); i++) {
-            long people = i == 0 ? 0 : (long) Math.floor(ladder.get(i - 1).people()) + 1;
-            FirstGoal.Goal goal = FirstGoal.of(wm, people);
-            b.goalAs(goal);
-            NeedsBench.Goal card = b.goal();
+        List<FirstGoal.Goal> goals = new java.util.ArrayList<>();
+        for (int i = 0; i <= ladder.size(); i++) goals.add(FirstGoal.of(wm, i == 0 ? 0 : (long) Math.floor(ladder.get(i - 1).people()) + 1));
+        List<NeedsBench.Goal> cards = b.goalsAs(goals);
+        for (int i = 0; i < goals.size(); i++) {
+            FirstGoal.Goal goal = goals.get(i);
+            NeedsBench.Goal card = cards.get(i);
             boolean ok = card.box() != null && card.goal() == goal && FirstGoal.name(goal).equals(card.words().get(1));
             drawn &= ok;
             whole &= ok && !card.cut();

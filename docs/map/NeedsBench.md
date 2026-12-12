@@ -1,4 +1,4 @@
-# NeedsBench.java - 263 lines · 35 methods · 0 constants · interface
+# NeedsBench.java - 284 lines · 37 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/NeedsBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -7,7 +7,7 @@
 > 
 > <p>WHY. NeedsBar, BuildScreen and ServicesScreen are the interface's own; the harness is the model's package.
 
-**Uses:** [CityNeeds](CityNeeds.md) (16), [FrameBench](FrameBench.md) (13), [NeedsBar](NeedsBar.md) (6), [BuildAdvice](BuildAdvice.md) (6), [GoalCard](GoalCard.md) (4), [ServicesScreen](ServicesScreen.md) (4), [BuildScreen](BuildScreen.md) (3), [Palette](Palette.md) (2), [Kept](Kept.md) (2), [FirstGoal](FirstGoal.md) (2), [CareType](CareType.md) (2), [MapView](MapView.md) (1), [Frame](Frame.md) (1), [SummaryScreen](SummaryScreen.md) (1), [EducationType](EducationType.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (16), [FrameBench](FrameBench.md) (13), [NeedsBar](NeedsBar.md) (6), [BuildAdvice](BuildAdvice.md) (6), [GoalCard](GoalCard.md) (4), [FirstGoal](FirstGoal.md) (4), [ServicesScreen](ServicesScreen.md) (4), [BuildScreen](BuildScreen.md) (3), [Palette](Palette.md) (2), [Kept](Kept.md) (2), [CareType](CareType.md) (2), [MapView](MapView.md) (1), [Frame](Frame.md) (1), [SummaryScreen](SummaryScreen.md) (1), [EducationType](EducationType.md) (1)
 
 **Used by (1):** [NeedsBarCheck](NeedsBarCheck.md)
 
@@ -17,7 +17,7 @@
 |---:|---|
 | 35 | · the bar |
 | 155 | · the first goal under the bar (FG1, GoalCard) |
-| 216 | · the same needs on the other screens |
+| 237 | · the same needs on the other screens |
 
 ## Fields (state)
 
@@ -29,7 +29,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 242 | **type** `public final class NeedsBench` | The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the sidebar's rows as they are drawn, and the other screens' rings of the same needs. |
+| 22 | 263 | **type** `public final class NeedsBench` | The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the sidebar's rows as they are drawn, and the other screens' rings of the same needs. |
 | 26 | 1 | `public NeedsBench(FrameBench window)` |  |
 | 28 | 1 | `public static double barWidth()` |  |
 | 29 | 1 | `public static double off()` |  |
@@ -57,7 +57,7 @@
 | 138 | 7 | `public String page() throws Exception` | The page on show, as a door's name: its path's crumbs, a ring of Build's and a screen's own first page left out. |
 | 147 | 7 | `public BuildAdvice.Measure measure() throws Exception` | The ring the Build category last opened is on, or null for one with no rings. |
 
-### the first goal under the bar (FG1, GoalCard) (lines 155-215)
+### the first goal under the bar (FG1, GoalCard) (lines 155-236)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -66,21 +66,23 @@
 | 164 | 3 | `public double[] console() throws Exception` | The bottom console's shell in the scene (the card itself, not the overlay it stands in), or null while it is not shown. |
 | 169 | 1 | `public boolean goalAside() throws Exception` | Whether the goal card stands aside for the map's key now. |
 | 175 | 1 | **type** `public record Goal(double[] box, int node, List<String> words, boolean cut, String tip, double filled, Firs...` | The goal card as drawn: its box in the scene (null while not shown), its words (head, name, figure, the city's own), whether any of them is cut or stands past the card, its hover, the bar's fill over its room, and the... |
-| 177 | 21 | `public Goal goal() throws Exception` |  |
-| 200 | 6 | `public void goalAs(FirstGoal.Goal g) throws Exception` | A fixture's goal drawn in the card in place of the city's, and the window redrawn; null puts the city's back. |
-| 208 | 1 | `public void goalClick() throws Exception` | The card clicked as the mouse does. |
-| 211 | 4 | `public String[] rankings() throws Exception` | Where the Rankings stand: {the screen on show, the measure, the place whose drawer is open, the board}. |
+| 177 | 1 | `public Goal goal() throws Exception` |  |
+| 180 | 19 | `private Goal goalNow()` | The goal card as drawn now, read on the FX thread. |
+| 205 | 13 | `public List<Goal> goalsAs(List<FirstGoal.Goal> goals) throws Exception` | Each fixture goal drawn in the card in turn and read as drawn, in one visit to the FX thread: the card drawn, the scene's CSS and layout run as a pulse runs them, then read (NeedsBarCheck 10's walk of all 63 goals; a ... |
+| 220 | 7 | `public void goalAs(FirstGoal.Goal g) throws Exception` | A fixture's goal drawn in the card alone in place of the city's; null puts the city's back with a whole redraw. |
+| 229 | 1 | `public void goalClick() throws Exception` | The card clicked as the mouse does. |
+| 232 | 4 | `public String[] rankings() throws Exception` | Where the Rankings stand: {the screen on show, the measure, the place whose drawer is open, the board}. |
 
-### the same needs on the other screens (lines 216-263)
+### the same needs on the other screens (lines 237-284)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 219 | 1 | **type** `public record Seen(String figure, double arc, String colour, String words)` | A ring of another screen: its figure, how much of it is drawn, its colour and the words under it. |
-| 221 | 1 | `private List<CityNeeds.Need> all()` |  |
-| 224 | 6 | `public Seen build(BuildAdvice.Measure m) throws Exception` | Build's ring of a measure. |
-| 232 | 1 | `public CityNeeds.Need tile(String category) throws Exception` | The need a Build category's tile shows, or null while it shows its tick. |
-| 235 | 7 | `public Seen care(CareType care) throws Exception` | Services' ring of a care; of NONE, death care's. |
-| 244 | 6 | `public Seen school(EducationType t) throws Exception` | Services' ring of a school. |
-| 252 | 8 | `public Seen utility(String key) throws Exception` | Services' figure of a utility, "power" or "water" (a bar, with no ring of its own: its arc is NaN). |
-| 262 | 1 | `public CityNeeds.Need system(String area) throws Exception` | The need a Services system's dot shows. |
+| 240 | 1 | **type** `public record Seen(String figure, double arc, String colour, String words)` | A ring of another screen: its figure, how much of it is drawn, its colour and the words under it. |
+| 242 | 1 | `private List<CityNeeds.Need> all()` |  |
+| 245 | 6 | `public Seen build(BuildAdvice.Measure m) throws Exception` | Build's ring of a measure. |
+| 253 | 1 | `public CityNeeds.Need tile(String category) throws Exception` | The need a Build category's tile shows, or null while it shows its tick. |
+| 256 | 7 | `public Seen care(CareType care) throws Exception` | Services' ring of a care; of NONE, death care's. |
+| 265 | 6 | `public Seen school(EducationType t) throws Exception` | Services' ring of a school. |
+| 273 | 8 | `public Seen utility(String key) throws Exception` | Services' figure of a utility, "power" or "water" (a bar, with no ring of its own: its arc is NaN). |
+| 283 | 1 | `public CityNeeds.Need system(String area) throws Exception` | The need a Services system's dot shows. |
 

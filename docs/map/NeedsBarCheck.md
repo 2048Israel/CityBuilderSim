@@ -1,4 +1,4 @@
-# NeedsBarCheck.java - 923 lines · 37 methods · 3 constants · harnesses
+# NeedsBarCheck.java - 924 lines · 37 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 >      cinematic mode, beside the construction panel with the bar; a redraw keeps its node; the tour's last stop says the
 >      same goal.
 
-**Uses:** [CityNeeds](CityNeeds.md) (291), [CareType](CareType.md) (51), [NeedsBench](NeedsBench.md) (48), [BuildAdvice](BuildAdvice.md) (41), [EducationType](EducationType.md) (23), [FirstGoal](FirstGoal.md) (23), [FrameBench](FrameBench.md) (13), [FollowBench](FollowBench.md) (11), [Game](Game.md) (8), [FirstHour](FirstHour.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [WorldMeasures](WorldMeasures.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (291), [CareType](CareType.md) (51), [NeedsBench](NeedsBench.md) (49), [BuildAdvice](BuildAdvice.md) (41), [FirstGoal](FirstGoal.md) (24), [EducationType](EducationType.md) (23), [FrameBench](FrameBench.md) (13), [FollowBench](FollowBench.md) (11), [Game](Game.md) (8), [FirstHour](FirstHour.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [WorldMeasures](WorldMeasures.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 ## Sections
 
@@ -68,10 +68,10 @@
 | 432 | · 4. the town's eleven |
 | 492 | · 5. the bar |
 | 578 | · 10. the first goal |
-| 692 | · 6. the pages |
-| 734 | · 7. one reading |
-| 801 | · 9. who the city does not reach |
-| 888 | · 8. still |
+| 693 | · 6. the pages |
+| 735 | · 7. one reading |
+| 802 | · 9. who the city does not reach |
+| 889 | · 8. still |
 
 ## Constants
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 858 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
+| 66 | 859 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
 | 71 | 1 | `static void check(String label, boolean ok)` |  |
 | 73 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 87 | 16 | `public static void main(String[] args) throws Exception` |  |
@@ -162,39 +162,39 @@
 |---:|---:|---|---|
 | 494 | 83 | `static void theBar(FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 10. the first goal (lines 578-691)
+### 10. the first goal (lines 578-692)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 581 | 91 | `static void theGoal(Game g, FrameBench f, NeedsBench b) throws Exception` | Runs after theBar(): the window at 1920x1080 on the ground. |
-| 674 | 17 | **type** `static final class OnFx` | The city's figures the section reads, on the FX thread where the window's draws read them. |
-| 675 | 5 | `static long people(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
-| 681 | 9 | `static String lastStop(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
+| 581 | 92 | `static void theGoal(Game g, FrameBench f, NeedsBench b) throws Exception` | Runs after theBar(): the window at 1920x1080 on the ground. |
+| 675 | 17 | **type** `static final class OnFx` | The city's figures the section reads, on the FX thread where the window's draws read them. |
+| 676 | 5 | `static long people(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
+| 682 | 9 | `static String lastStop(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
 
-### 6. the pages (lines 692-733)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 694 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-
-### 7. one reading (lines 734-800)
+### 6. the pages (lines 693-734)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 736 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 695 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 9. who the city does not reach (lines 801-887)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 803 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-| 884 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
-
-### 8. still (lines 888-923)
+### 7. one reading (lines 735-801)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 890 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
-| 908 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
-| 918 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
+| 737 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+
+### 9. who the city does not reach (lines 802-888)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 804 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 885 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+
+### 8. still (lines 889-924)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 891 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
+| 909 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
+| 919 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
 
