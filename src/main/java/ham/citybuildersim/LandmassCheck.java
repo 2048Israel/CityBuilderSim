@@ -276,6 +276,7 @@ public class LandmassCheck {
         Fixtures f = fixtures(rotterdam);
         theGate(f, data, id);
         theBooks(f);
+        keptOverPurchases(f);
         freeGroundIsLinked(f);
         reliefAndForestLaw(f);
         onlyAPort(f, id);
@@ -842,6 +843,148 @@ public class LandmassCheck {
                     && r.shorePlots() == b.shore && (r.home() || r.firstHolding() == b.firstHolding);
         }
         return equal;
+    }
+
+    /* ============================ KEPT RECOUNTS AND OFFER SPLITS (SPD1-L) ============================ */
+
+    static void keptOverPurchases(Fixtures f) {
+        out.println("\n--- kept recounts and offer splits over purchases ---");
+        fillLogBoundaries();
+        if (!f.ok) { check("kept recount fixtures were found", false); return; }
+
+        City c = new City("landmass-kept", f.key, 0);
+        c.buy(f.withShore);
+        CityLand land = c.lm.getCityLand();
+        Landmasses kept = new Landmasses();
+        Landmasses.Joins joins = Landmasses.Joins.NONE;
+        recountKept("the first island purchase", c, kept, joins);
+        int home = kept.home(), island = f.withShore.id();
+        long before = kept.plotsRead();
+        recountKept("no new purchase", c, kept, joins);
+        check("an unchanged recount reuses every tile it read", before == kept.plotsRead() && before > 0);
+
+        Square square = f.withoutShore;
+        LandParcel draft = c.lm.getMarket().measure(new GridOffers.Rect(0, 0, land.level(),
+                square.x0(), square.y0(), square.x0() + SQUARE, square.y0() + SQUARE));
+        SplitFigures first = splitKept(kept, c, draft);
+        check("the draft has dry ground on the unlinked island", first.dry() == square.onId() * World.KM2_PER_PLOT && first.largest() == island
+                && first.equals(splitKept(kept.forOffers(), c, draft)));
+
+        long[] coast = plotOf(c.w, 51.906, 4.2667);
+        EdgePair edge = edgePair(c.w, home, coast[0], coast[1], 40, 1, 0);
+        boolean newCoast = edge != null && !land.ownsPlot(edge.ax(), edge.ay()) && !land.ownsPlot(edge.bx(), edge.by());
+        check("the home coast fixture has an unowned dry plot and unowned salt across its tile edge", newCoast);
+        if (!newCoast) return;
+
+        buyKeptPlot(c, edge.ax(), edge.ay());
+        long saved = recountKept("a purchase far from the island tiles", c, kept, joins);
+        check("a distant purchase keeps some previously counted tiles", saved >= World.TILE * World.TILE);
+        long hits = Landmasses.SPLITS_HELD.get();
+        SplitFigures distant = splitKept(kept, c, draft);
+        check("the distant purchase keeps the draft's split", Landmasses.SPLITS_HELD.get() == hits + 1 && distant.equals(first)
+                && distant.equals(splitKept(kept.forOffers(), c, draft)));
+
+        long shore = kept.shorePlots(home);
+        buyKeptPlot(c, edge.bx(), edge.by());
+        recountKept("salt bought across a kept tile's edge", c, kept, joins);
+        check("the salt purchase adds exactly one shore plot across the tile edge", kept.shorePlots(home) == shore + 1);
+
+        long[] dry = adjacentDry(c.w, square);
+        check("the overlapping draft has two adjoining dry plots in one tile", dry != null);
+        if (dry == null) return;
+        buyKeptPlot(c, dry[0], dry[1]);
+        recountKept("the first purchase inside the draft", c, kept, joins);
+        hits = Landmasses.SPLITS_HELD.get();
+        SplitFigures overlap = splitKept(kept, c, draft);
+        check("an overlapping purchase replaces the draft's split", Landmasses.SPLITS_HELD.get() == hits
+                && overlap.dry() == (square.onId() - 1) * World.KM2_PER_PLOT && overlap.equals(splitKept(kept.forOffers(), c, draft)));
+
+        long islandDry = kept.dryPlots(island);
+        buyKeptPlot(c, dry[0] + 1, dry[1]);
+        recountKept("dry ground bought next to ground in a kept tile", c, kept, joins);
+        check("the purchase in a kept tile adds one dry plot to the island's books", kept.dryPlots(island) == islandDry + 1);
+        SplitFigures unlinked = splitKept(kept, c, draft);
+        check("the second overlapping purchase removes another dry plot from the draft's split", unlinked.dry() == (square.onId() - 2) * World.KM2_PER_PLOT
+                && unlinked.equals(splitKept(kept.forOffers(), c, draft)));
+
+        int mark = land.grid().fills(), version = kept.version();
+        joins = id -> id == home ? new int[] { island } : new int[0];
+        kept.setJoins(joins);
+        recountKept("the island joins the linked set", c, kept, joins);
+        hits = Landmasses.SPLITS_HELD.get();
+        SplitFigures linked = splitKept(kept, c, draft);
+        check("linking the island replaces the draft's split without a purchase", land.grid().fills() == mark && kept.version() == version + 1
+                && Landmasses.SPLITS_HELD.get() == hits && linked.equals(new SplitFigures(0, 0, 0, 0))
+                && linked.equals(splitKept(kept.forOffers(), c, draft)));
+
+        kept.forgetKept();
+        check("forgetting the kept recount makes the next count read every tile the bare one reads",
+                recountKept("forgetting the kept recount", c, kept, joins) == 0);
+    }
+
+    /** Compare every recount and refresh result and return how many plots the kept recount saved. */
+    private static long recountKept(String after, City c, Landmasses kept, Landmasses.Joins joins) {
+        CityLand land = c.lm.getCityLand();
+        long read = kept.plotsRead();
+        kept.recount(c.w, land);
+        kept.refresh();
+        read = kept.plotsRead() - read;
+        Landmasses bare = new Landmasses();
+        bare.setJoins(joins);
+        bare.recount(c.w, land);
+        bare.refresh();
+        boolean relief = true;
+        for (int r = 0; r < World.RELIEFS; r++) relief &= kept.unlinkedReliefSqFt(r) == bare.unlinkedReliefSqFt(r);
+        report("kept and bare recounts agree after " + after, kept.booksPrint().equals(bare.booksPrint()) && kept.rows().equals(bare.rows())
+                && Arrays.equals(kept.linkedIds(), bare.linkedIds()) && kept.unlinkedIds().equals(bare.unlinkedIds()) && relief
+                && kept.unlinkedDrySqFt() == bare.unlinkedDrySqFt() && kept.unlinkedForestSqFt() == bare.unlinkedForestSqFt()
+                && kept.unlinkedPortsSqFt() == bare.unlinkedPortsSqFt() && kept.unlinkedFreeSqFt() == bare.unlinkedFreeSqFt(),
+                read + " kept and " + bare.plotsRead() + " bare plots read");
+        return bare.plotsRead() - read;
+    }
+
+    private record SplitFigures(double dry, double buildable, double forest, int largest) { }
+
+    private static SplitFigures splitKept(Landmasses books, City c, LandParcel draft) {
+        books.offerSplit(c.w, c.lm.getCityLand(), draft);
+        return new SplitFigures(draft.getUnlinkedDryKm2(), draft.getUnlinkedBuildableKm2(), draft.getUnlinkedForestKm2(), draft.getUnlinkedLargest());
+    }
+
+    private static void buyKeptPlot(City c, long x, long y) {
+        quietly(() -> c.lm.buyRectForTest(x, y, x + 1, y + 1, c.g.getMonth()));
+    }
+
+    /** The first dry pair side by side in a single tile of the draft. */
+    private static long[] adjacentDry(World world, Square square) {
+        for (long y = square.y0(); y < square.y0() + SQUARE; y++) {
+            for (long x = square.x0(); x + 1 < square.x0() + SQUARE; x++) {
+                if ((x + 1) % World.TILE != 0 && World.dry(world.terrainAt(x, y)) && World.dry(world.terrainAt(x + 1, y))) return new long[] { x, y };
+            }
+        }
+        return null;
+    }
+
+    private static void fillLogBoundaries() {
+        LandGrid grid = new LandGrid();
+        long p = World.TILE;
+        int mark = grid.fills();
+        long claimed = grid.fill(p, p, p + 2, p + 2, 0);
+        int filled = grid.fills();
+        long[] rect = grid.fillRect(mark);
+        rect[0]--;
+        check("a successful fill appends one half-open rectangle whose copy cannot change the log", claimed == 4 && filled == mark + 1
+                && Arrays.equals(grid.fillRect(mark), new long[] { p, p, p + 2, p + 2 }));
+        check("fill queries include the last owned plot and exclude plots just outside every edge",
+                grid.filledWithin(mark, p - 1, p - 1, p, p) && grid.filledWithin(mark, p + 1, p + 1, p + 1, p + 1)
+                && !grid.filledWithin(mark, p - 1, p, p - 1, p + 1) && !grid.filledWithin(mark, p + 2, p, p + 2, p + 1)
+                && !grid.filledWithin(mark, p, p - 1, p + 1, p - 1) && !grid.filledWithin(mark, p, p + 2, p + 1, p + 2));
+        check("repeated and empty fills leave the mark unchanged and invalid marks require a reread",
+                grid.fill(p, p, p + 2, p + 2, 1) == 0 && grid.fill(p, p, p, p + 1, 1) == 0 && grid.fills() == filled
+                && !grid.filledWithin(filled, p, p, p + 1, p + 1)
+                && grid.filledWithin(-1, p, p, p + 1, p + 1) && grid.filledWithin(filled + 1, p, p, p + 1, p + 1));
+        check("a later fill is found from the old mark, while the old fill is skipped from the new mark",
+                grid.fill(p + 2, p, p + 3, p + 1, 1) == 1 && grid.fills() == filled + 1
+                && grid.filledWithin(filled, p + 2, p, p + 2, p) && !grid.filledWithin(filled, p, p, p + 1, p + 1));
     }
 
     /**
