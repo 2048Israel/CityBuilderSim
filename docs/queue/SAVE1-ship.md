@@ -9,7 +9,6 @@ Save loading runs explicit format-by-format converters, validates the restore ag
 
 ## known-reds
 
-KeptCheck | Services in the panel: ...each figure says the new month's worst (16 of 16 the model's words), its dot that row's verdict (16 of 16), and some figure moved over the months (0) FAIL | SCT1 | 2026-12-12 | Main's fixture also fails in SCT1's dry run: all values and dots agree with the model, but none move over the observed months; SCT1 owns preserving fixture moments while cutting the suite. Orchestrator confirmed unrelated to SAVE1.
 
 ## cost
 model: untouched

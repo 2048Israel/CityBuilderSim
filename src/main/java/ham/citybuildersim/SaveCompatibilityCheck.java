@@ -31,6 +31,7 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class SaveCompatibilityCheck {
     private static int fails;
+    private static boolean oldHeadersAvoidFullConversion;
     /** Only the newest readable pair runs months; older pairs keep a constant-cost load check. */
     private static final int CONTINUATION_MONTHS = 3;
     /** A grown native fixture has ten years of real monthly history, without a long-playtest-sized payload. */
@@ -114,6 +115,8 @@ public final class SaveCompatibilityCheck {
                     && Double.compare(header.getCash(), cash) == 0 && header.getMonth() == month
                     && header.getSaveFormat() == from && files.slotIsLoadable(10));
         }
+        oldHeadersAvoidFullConversion = convertedHeaderChecks(files, restore, from, month, cash,
+                nativeCity.getPopulationManager().getPopulation());
         JsonObject oldHeaderType = object(nativeSave);
         JsonObject amount = new JsonObject();
         amount.addProperty("amount", cash);
@@ -184,16 +187,7 @@ public final class SaveCompatibilityCheck {
         check("failed conversions preserve all source files and create no original", Arrays.equals(legacySave, Files.readAllBytes(files.saveFile(10)))
                 && Arrays.equals(legacyHistory, Files.readAllBytes(files.historyFile(10)))
                 && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0);
-        Path blockedOriginal = GameFiles.conversionOriginal(files.saveFile(10), from, legacySave);
-        Files.createDirectory(blockedOriginal);
-        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
-            quiet(() -> { running.loadGameSave(10); return null; });
-            check("an original that cannot be preserved prevents the load and every overwrite", running.getLoadFailure() != null
-                    && running.getBuildingManager() == managers && running.getHistorySave() == historyObject
-                    && running.getMonth() == month && Double.compare(running.getCash(), cash) == 0
-                    && Arrays.equals(legacySave, Files.readAllBytes(files.saveFile(10)))
-                    && Arrays.equals(legacyHistory, Files.readAllBytes(files.historyFile(10))));
-        } finally { Files.delete(blockedOriginal); }
+        conversionOverwriteChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
         order.clear();
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
             check("the menu admits a complete conversion chain", files.slotIsLoadable(10));
@@ -212,6 +206,8 @@ public final class SaveCompatibilityCheck {
             quiet(() -> { running.loadGame(10); return null; });
             check("initialized direct load uses the same prepared converter exactly once", running.getLoadFailure() == null
                     && Double.compare(running.getCash(), cash) == 0 && order.equals(List.of(from, from)));
+            check("successful conversion loads leave all three source files untouched without creating originals",
+                    sameSourceBytes(files, legacySave, legacyHistory, map) && originalCount(files) == 0);
             Path saveOriginal = GameFiles.conversionOriginal(files.saveFile(10), from, legacySave);
             Path historyOriginal = GameFiles.conversionOriginal(files.historyFile(10), from, legacyHistory);
             Path mapOriginal = GameFiles.conversionOriginal(files.mapFile(10), from, map);
@@ -232,6 +228,180 @@ public final class SaveCompatibilityCheck {
         }
         check("the temporary test registry is restored", SaveConversions.canRead(GameVersion.SAVE_FORMAT)
                 && SaveConversions.isFromNewerBuild(GameVersion.SAVE_FORMAT + 1));
+    }
+
+    /** Menu projection must neither run a full converter nor open optional history. */
+    private static boolean convertedHeaderChecks(GameFiles files, SaveConversions.Step restore, int from,
+            int month, double cash, long population) throws Exception {
+        int[] fullConversions = { 0 }, historyReads = { 0 };
+        SaveConversions.Step full = (s, h) -> { fullConversions[0]++; restore.convert(s, h); };
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, full))) {
+            SaveHeader readable = quiet(() -> files.readHeader(10));
+            boolean metadataOnly = projectedHeader(readable, from, month, cash, population) && fullConversions[0] == 0;
+            check("a supported old menu header projects legacy cash without running the full city converter", metadataOnly);
+            try (var unreadable = SaveConversions.testingHistoryRead(() -> {
+                historyReads[0]++;
+                throw new IllegalStateException("SAVE1 optional history must not be opened by the menu");
+            })) {
+                SaveHeader header = quiet(() -> files.readHeader(10));
+                boolean independent = projectedHeader(header, from, month, cash, population)
+                        && historyReads[0] == 0 && fullConversions[0] == 0;
+                check("a supported old menu header keeps exact figures when optional history reading would throw", independent);
+                return metadataOnly && independent;
+            }
+        }
+    }
+
+    private static boolean projectedHeader(SaveHeader header, int from, int month, double cash, long population) {
+        return header != null && header.getSaveFormat() == from && header.getMonth() == month
+                && header.getPopulation() == population && Double.compare(header.getCash(), cash) == 0;
+    }
+
+    /** A conversion becomes a write obligation only when one of its three source files is first overwritten. */
+    private static void conversionOverwriteChecks(byte[] save, byte[] history, byte[] map,
+            SaveConversions.Step restore, int from, Game expected) throws Exception {
+        GameFiles readOnly = conversionSource("SAVE1-read-only-conversion", save, history, map);
+        List<Path> before;
+        try (var paths = Files.list(readOnly.savesDirectory())) { before = paths.sorted().toList(); }
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            withReadOnlySource(readOnly, () -> {
+                Game loaded = new Game(readOnly);
+                quiet(() -> { loaded.loadGameSave(10); return null; });
+                boolean exact = loaded.getLoadFailure() == null && figures(expected).equals(figures(loaded))
+                        && stackState(expected).equals(stackState(loaded))
+                        && historyDigest(expected.getHistorySave()).equals(historyDigest(loaded.getHistorySave()));
+                check("a readable converted city in an OS read-only source directory loads its exact city and history", exact);
+                boolean savedElsewhere = false;
+                if (exact) {
+                    GameFiles destination = GameFiles.scratch("SAVE1-converted-save-as");
+                    SaveWriter.Job snapshot = loaded.prepareSaveForChecks(10, "converted Save As");
+                    snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
+                    savedElsewhere = quiet(() -> new SaveWriter.Job(destination, 0, snapshot.data(), snapshot.history(), snapshot.map()).write().whole());
+                    Game copied = new Game(destination);
+                    quiet(() -> { copied.loadGameSave(0); return null; });
+                    savedElsewhere &= copied.getLoadFailure() == null && figures(expected).equals(figures(copied))
+                            && historyDigest(expected.getHistorySave()).equals(historyDigest(copied.getHistorySave()));
+                }
+                check("the read-only converted city can Save As into another scratch directory and reload exactly", savedElsewhere);
+                List<Path> after;
+                try (var paths = Files.list(readOnly.savesDirectory())) { after = paths.sorted().toList(); }
+                check("conversion load and Save As perform no source writes or original creation",
+                        before.equals(after) && sameSourceBytes(readOnly, save, history, map) && originalCount(readOnly) == 0);
+            });
+        }
+
+        for (boolean blocked : List.of(true, false)) {
+            for (boolean body : List.of(false, true)) {
+                for (int kind = 0; kind < 3; kind++) {
+                    String label = (body ? "Body " : "byte ") + List.of("city", "history", "map").get(kind) + " first overwrite";
+                    GameFiles files = conversionSource("SAVE1-" + (blocked ? "blocked-" : "preserved-") + kind + "-" + body, save, history, map);
+                    Path blocker = GameFiles.conversionOriginal(files.saveFile(10), from, save);
+                    if (blocked) Files.createDirectory(blocker);
+                    try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+                        Game loaded = new Game(files);
+                        quiet(() -> { loaded.loadGameSave(10); return null; });
+                        check(label + " can load before originals are writable", loaded.getLoadFailure() == null
+                                && figures(expected).equals(figures(loaded)) && sameSourceBytes(files, save, history, map));
+                        Path target = List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)).get(kind);
+                        boolean[] entered = { false }, safeAtBody = { false };
+                        GameFiles.Result result = body ? quiet(() -> files.write(target, out -> {
+                            entered[0] = true;
+                            safeAtBody[0] = conversionOriginalsMatch(files, from, save, history, map)
+                                    && sameSourceBytes(files, save, history, map);
+                            out.write("SAVE1 replacement");
+                        })) : quiet(() -> files.write(target, "SAVE1 replacement".getBytes(StandardCharsets.UTF_8)));
+                        if (blocked) {
+                            check(label + " refuses before its Body, target, temporary or backup can change", !result.ok && !entered[0]
+                                    && sameSourceBytes(files, save, history, map)
+                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".tmp"))
+                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".bak")));
+                        } else {
+                            check(label + " preserves all three exact originals before writing", result.ok
+                                    && conversionOriginalsMatch(files, from, save, history, map)
+                                    && (!body || entered[0] && safeAtBody[0]));
+                        }
+                    } finally { if (blocked) Files.delete(blocker); }
+                }
+            }
+        }
+    }
+
+    private static GameFiles conversionSource(String label, byte[] save, byte[] history, byte[] map) throws IOException {
+        GameFiles files = GameFiles.scratch(label);
+        Files.createDirectories(files.savesDirectory());
+        Files.write(files.saveFile(10), save);
+        Files.write(files.historyFile(10), history);
+        Files.write(files.mapFile(10), map);
+        return files;
+    }
+
+    private static boolean sameSourceBytes(GameFiles files, byte[] save, byte[] history, byte[] map) throws IOException {
+        return Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
+                && Arrays.equals(map, Files.readAllBytes(files.mapFile(10)));
+    }
+
+    private static boolean conversionOriginalsMatch(GameFiles files, int from, byte[] save, byte[] history, byte[] map) throws IOException {
+        List<Path> sources = List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10));
+        List<byte[]> bytes = List.of(save, history, map);
+        for (int i = 0; i < sources.size(); i++) {
+            Path original = GameFiles.conversionOriginal(sources.get(i), from, bytes.get(i));
+            if (!Files.isRegularFile(original) || !Arrays.equals(bytes.get(i), Files.readAllBytes(original))) return false;
+        }
+        return true;
+    }
+
+    /** Deny actual OS writes only inside this fixture's scratch source, and restore every permission in finally. */
+    private static void withReadOnlySource(GameFiles files, Run action) throws Exception {
+        List<Path> paths = List.of(files.savesDirectory(), files.saveFile(10), files.historyFile(10), files.mapFile(10));
+        Path probe = files.savesDirectory().resolve("SAVE1-create-must-fail");
+        List<Set<PosixFilePermission>> modes = new ArrayList<>();
+        List<List<java.nio.file.attribute.AclEntry>> acls = new ArrayList<>();
+        boolean posix = Files.getFileStore(files.savesDirectory()).supportsFileAttributeView("posix");
+        try {
+            for (Path path : paths) {
+                if (posix) {
+                    modes.add(Files.getPosixFilePermissions(path));
+                    Files.setPosixFilePermissions(path, Files.isDirectory(path)
+                            ? java.nio.file.attribute.PosixFilePermissions.fromString("r-xr-xr-x")
+                            : java.nio.file.attribute.PosixFilePermissions.fromString("r--r--r--"));
+                } else {
+                    var view = Files.getFileAttributeView(path, java.nio.file.attribute.AclFileAttributeView.class);
+                    if (view == null) throw new IOException("SAVE1 read-only fixture needs POSIX permissions or Windows ACLs");
+                    List<java.nio.file.attribute.AclEntry> previous = view.getAcl();
+                    acls.add(previous);
+                    var deny = java.nio.file.attribute.AclEntry.newBuilder()
+                            .setType(java.nio.file.attribute.AclEntryType.DENY).setPrincipal(view.getOwner())
+                            .setPermissions(java.nio.file.attribute.AclEntryPermission.WRITE_DATA,
+                                    java.nio.file.attribute.AclEntryPermission.APPEND_DATA,
+                                    java.nio.file.attribute.AclEntryPermission.WRITE_NAMED_ATTRS,
+                                    java.nio.file.attribute.AclEntryPermission.WRITE_ATTRIBUTES,
+                                    java.nio.file.attribute.AclEntryPermission.DELETE,
+                                    java.nio.file.attribute.AclEntryPermission.DELETE_CHILD).build();
+                    List<java.nio.file.attribute.AclEntry> denied = new ArrayList<>(previous);
+                    denied.add(0, deny);
+                    view.setAcl(denied);
+                }
+            }
+            boolean createDenied = false;
+            try { Files.write(probe, new byte[] { 0 }, StandardOpenOption.CREATE_NEW); }
+            catch (IOException expected) { createDenied = true; }
+            if (!createDenied) throw new IOException("SAVE1 read-only source still permits file creation");
+            for (Path path : paths.subList(1, paths.size())) {
+                boolean writeDenied = false;
+                try { Files.write(path, new byte[] { 0 }, StandardOpenOption.WRITE, StandardOpenOption.APPEND); }
+                catch (IOException expected) { writeDenied = true; }
+                if (!writeDenied) throw new IOException("SAVE1 read-only source still permits file writes: " + path);
+            }
+            action.run();
+        } finally {
+            int changed = posix ? modes.size() : acls.size();
+            for (int i = changed - 1; i >= 0; i--) {
+                if (posix) Files.setPosixFilePermissions(paths.get(i), modes.get(i));
+                else Files.getFileAttributeView(paths.get(i), java.nio.file.attribute.AclFileAttributeView.class).setAcl(acls.get(i));
+            }
+            Files.deleteIfExists(probe);
+        }
     }
 
     private static long originalCount(GameFiles files) throws IOException {
@@ -288,6 +458,8 @@ public final class SaveCompatibilityCheck {
                     Currency writing = Currency.writing();
                     try {
                         unreadableNativeHistory(files, save, history, expected.getAsJsonObject("figures"));
+                        repairedNativeHistory(save, history, expected.getAsJsonObject("figures"));
+                        optionalMapWork(files, save, history, expected.getAsJsonObject("figures"));
                         nativeResourceRegressions(save, history);
                     }
                     finally { Currency.use(writing); }
@@ -702,6 +874,44 @@ public final class SaveCompatibilityCheck {
         boolean timely = Timing.within(candidateMs, 2 * baselineMs);
         System.out.println(label + " " + Timing.verdict(timely, label));
         if (!timely) fails++;
+        // The young native probe identifies the unsafe full-tree implementation without risking
+        // a 125 MB city plus 66 MB history tree in the harness heap just to report the same red.
+        check("post-fold supported old header has a metadata-only route before reading the large native payload",
+                oldHeadersAvoidFullConversion);
+        if (!oldHeadersAvoidFullConversion) return;
+        java.lang.management.ThreadMXBean platform = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(platform instanceof com.sun.management.ThreadMXBean allocations)
+                || !allocations.isThreadAllocatedMemorySupported()) {
+            check("post-fold header pair has an exact current-thread allocation counter", false);
+            return;
+        }
+        boolean wasEnabled = allocations.isThreadAllocatedMemoryEnabled();
+        allocations.setThreadAllocatedMemoryEnabled(true);
+        try {
+            long thread = Thread.currentThread().threadId();
+            long start = allocations.getThreadAllocatedBytes(thread);
+            SaveHeader nativeHeader = files.readHeader(10);
+            long nativeBytes = allocations.getThreadAllocatedBytes(thread) - start;
+            int from = baseline.getSaveFormat();
+            int[] fullConversions = { 0 }, historyReads = { 0 };
+            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> fullConversions[0]++));
+                 var history = SaveConversions.testingHistoryRead(() -> {
+                     historyReads[0]++;
+                     throw new IllegalStateException("SAVE1 large menu header must not read optional history");
+                 })) {
+                files.readHeader(10); // Warm the supported-old route separately from the native route.
+                start = allocations.getThreadAllocatedBytes(thread);
+                SaveHeader old = files.readHeader(10);
+                long oldBytes = allocations.getThreadAllocatedBytes(thread) - start;
+                check("post-fold supported old header projects exact native figures without its full converter or history",
+                        nativeHeader != null && projectedHeader(old, from, nativeHeader.getMonth(), nativeHeader.getCash(),
+                                nativeHeader.getPopulation()) && fullConversions[0] == 0 && historyReads[0] == 0);
+                check("post-fold supported old header allocation stays within twice native streaming plus 64 KiB",
+                        oldBytes <= 2 * nativeBytes + 64 * 1024);
+                System.out.printf(java.util.Locale.ROOT, "SAVE1 post-fold header allocated native %d, supported-old %d bytes%n",
+                        nativeBytes, oldBytes);
+            }
+        } finally { allocations.setThreadAllocatedMemoryEnabled(wasEnabled); }
     }
 
     private static void inflateFixture(Path archive, Path target) throws IOException {
@@ -811,6 +1021,145 @@ public final class SaveCompatibilityCheck {
                         && Arrays.equals(history, Files.readAllBytes(locked))
                         && (map == null || Arrays.equals(map, Files.readAllBytes(files.mapFile(10))))
                         && entries.equals(after) && originalCount(files) == 0);
+    }
+
+    /** A backup repaired before the first write must supersede the damaged history's old protection digest. */
+    private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception {
+        byte[] damaged = "{SAVE1 malformed history before restoring its healthy backup".getBytes(StandardCharsets.UTF_8);
+        String expectedHistory = historyDigest(new com.google.gson.Gson().fromJson(
+                new String(history, StandardCharsets.UTF_8), HistorySave.class));
+        for (String route : List.of("menu", "direct", "history")) {
+            GameFiles files = GameFiles.scratch("SAVE1-repaired-history-" + route);
+            Files.createDirectories(files.savesDirectory());
+            Files.write(files.saveFile(10), save);
+            Files.write(files.historyFile(10), damaged);
+            Path backup = files.getDirectory().resolve("healthy-history.backup");
+            Files.write(backup, history);
+            Game running = new Game(files);
+            quiet(() -> { running.loadGameSave(10); return null; });
+            check(route + " repair starts with malformed native history recovered before any writer runs",
+                    running.getLoadFailure() == null && emptyHistory(running)
+                            && Arrays.equals(damaged, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+            Files.copy(backup, files.historyFile(10), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            quiet(() -> {
+                if (route.equals("menu")) running.loadGameSave(10);
+                else if (route.equals("direct")) running.loadGame(10);
+                else running.loadHistory(10);
+                return null;
+            });
+            check(route + " reload restores the exact healthy backup's city and every history series before a write",
+                    running.getLoadFailure() == null && figures(running).equals(expected)
+                            && historyDigest(running.getHistorySave()).equals(expectedHistory)
+                            && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))));
+            for (boolean streamed : List.of(false, true)) {
+                for (boolean historyTarget : List.of(false, true)) {
+                    // A distinct, valid JSON byte sequence proves the writer actually replaced its target.
+                    Files.write(files.saveFile(10), save);
+                    Files.write(files.historyFile(10), history);
+                    Path target = historyTarget ? files.historyFile(10) : files.saveFile(10);
+                    byte[] nativeBytes = historyTarget ? history : save;
+                    byte[] replacement = Arrays.copyOf(nativeBytes, nativeBytes.length + 1);
+                    replacement[replacement.length - 1] = '\n';
+                    boolean[] bodyCalled = {false};
+                    GameFiles.Result result = quiet(() -> streamed ? files.write(target, out -> {
+                        bodyCalled[0] = true;
+                        out.write(new String(replacement, StandardCharsets.UTF_8));
+                    }) : files.write(target, replacement));
+                    check(route + " repaired history permits " + (streamed ? "streamed" : "byte") + " "
+                                    + (historyTarget ? "history" : "city") + " writes with their exact replacement bytes",
+                            result.whole() && (!streamed || bodyCalled[0])
+                                    && Arrays.equals(replacement, Files.readAllBytes(target))
+                                    && Arrays.equals(historyTarget ? save : history,
+                                            Files.readAllBytes(historyTarget ? files.saveFile(10) : files.historyFile(10))));
+                }
+            }
+        }
+    }
+
+    /** An optional compressed map must not allocate its expanded tail while a city is being restored. */
+    private static void optionalMapWork(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-deferred-native-map");
+        Files.createDirectories(files.savesDirectory());
+        Files.write(files.saveFile(10), save);
+        Files.write(files.historyFile(10), history);
+        byte[] nativeMap = Files.readAllBytes(source.mapFile(10));
+        // RECORD_PLOTS supplies a modest, model-derived fixture size, not a limit on legitimate map histories.
+        int rawBytes = CityMap.RECORD_PLOTS;
+        byte[] tiny = compressedMapExpansion(2 * Integer.BYTES);
+        byte[] expanded = compressedMapExpansion(rawBytes);
+        try (var in = new java.io.DataInputStream(new java.util.zip.InflaterInputStream(
+                new java.io.ByteArrayInputStream(expanded)))) {
+            check("optional-map fixture really compresses a bounded large tail behind an unsupported native map header",
+                    in.readInt() == CityMap.MAGIC && in.readInt() == CityMap.OLDEST_READ - 1
+                            && expanded.length < rawBytes && rawBytes > nativeMap.length);
+        }
+        java.lang.management.ThreadMXBean platform = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(platform instanceof com.sun.management.ThreadMXBean allocations)
+                || !allocations.isThreadAllocatedMemorySupported()) {
+            check("native-map resource fixture has an exact current-thread allocation counter", false);
+            return;
+        }
+        boolean wasEnabled = allocations.isThreadAllocatedMemoryEnabled();
+        allocations.setThreadAllocatedMemoryEnabled(true);
+        try {
+            Game running = new Game(files);
+            long thread = Thread.currentThread().threadId();
+            for (boolean direct : List.of(false, true)) {
+                Files.write(files.mapFile(10), tiny);
+                quiet(() -> { if (direct) running.loadGame(10); else running.loadGameSave(10); return null; });
+                long before = allocations.getThreadAllocatedBytes(thread);
+                quiet(() -> { if (direct) running.loadGame(10); else running.loadGameSave(10); return null; });
+                long control = allocations.getThreadAllocatedBytes(thread) - before;
+                Files.write(files.mapFile(10), expanded);
+                before = allocations.getThreadAllocatedBytes(thread);
+                quiet(() -> { if (direct) running.loadGame(10); else running.loadGameSave(10); return null; });
+                long extra = allocations.getThreadAllocatedBytes(thread) - before - control;
+                check((direct ? "direct" : "menu") + " native load defers the oversized optional map and restores exact city figures",
+                        running.getLoadFailure() == null && figures(running).equals(expected) && !running.hasCityMap()
+                                && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                                && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
+                                && Arrays.equals(expanded, Files.readAllBytes(files.mapFile(10))));
+                // Inflating the tail alone requires at least rawBytes; half that leaves substantial warm-load noise room.
+                check((direct ? "direct" : "menu") + " native load does not allocate the optional map's expanded payload (extra " + extra + ")",
+                        extra < rawBytes / 2);
+            }
+        } finally {
+            allocations.setThreadAllocatedMemoryEnabled(wasEnabled);
+        }
+
+        Files.write(files.mapFile(10), nativeMap);
+        Game healthy = new Game(files);
+        quiet(() -> { healthy.loadGameSave(10); return null; });
+        long stamp = CityMap.stampIn(nativeMap);
+        check("healthy native map remains deferred until requested without losing the saved city's figures",
+                healthy.getLoadFailure() == null && !healthy.hasCityMap() && figures(healthy).equals(expected));
+        SaveWriter.Job pending = quiet(() -> healthy.prepareSaveForChecks(0, "saved before requesting native map"));
+        boolean wrote = quiet(() -> pending.write().whole());
+        check("saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it",
+                wrote && !healthy.hasCityMap() && Long.valueOf(stamp).equals(pending.data().getMapStamp())
+                        && Files.isRegularFile(files.mapFile(0)) && Arrays.equals(nativeMap, Files.readAllBytes(files.mapFile(0))));
+        Game reopened = new Game(files);
+        quiet(() -> { reopened.loadGameSave(0); return null; });
+        boolean deferred = !reopened.hasCityMap();
+        byte[] requested = quiet(() -> reopened.getCityMap().writeSidecar(reopened.getMonth()));
+        check("first map request after saving and reopening a deferred native map restores the exact native sidecar",
+                reopened.getLoadFailure() == null && deferred && figures(reopened).equals(expected)
+                        && Arrays.equals(nativeMap, requested));
+    }
+
+    private static byte[] compressedMapExpansion(int rawBytes) throws IOException {
+        ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+        try (var out = new java.io.DataOutputStream(new java.util.zip.DeflaterOutputStream(compressed))) {
+            out.writeInt(CityMap.MAGIC);
+            out.writeInt(CityMap.OLDEST_READ - 1);
+            byte[] zeros = new byte[CityMap.DISTRICT];
+            for (int remaining = rawBytes - 2 * Integer.BYTES; remaining > 0;) {
+                int count = Math.min(remaining, zeros.length);
+                out.write(zeros, 0, count);
+                remaining -= count;
+            }
+        }
+        return compressed.toByteArray();
     }
 
     /** Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. */
