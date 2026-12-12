@@ -61,6 +61,11 @@ sed -i 's/^format.*/format\t69/' "$TEST/$RECORD"; commit
 setfield LAUNCH_SAVE_FORMAT 69; run --policy
 check 'distribution format agrees with its exact producing build' stop 'distributed demo record'
 git -C "$TEST" reset -q --hard "$DEFAULT"
+TREE=$(git -C "$TEST" rev-parse "$DEMO_BUILD^{tree}")
+sed -i "s/^build.*/build\t$TREE/" "$TEST/$RECORD"; commit
+setfield LAUNCH_SAVE_FORMAT 68; setfield OLDEST_LOADABLE_FORMAT 68; run --policy
+check 'the producing build is a commit rather than a resolvable tree' stop 'distributed demo record'
+git -C "$TEST" reset -q --hard "$DEFAULT"
 for change in modify delete rename; do
     file="$TEST/$ROOT/68/young-save.json.gz"
     case "$change" in modify) echo changed >> "$file" ;; delete) rm "$file" ;; rename) mv "$file" "$file.moved" ;; esac
