@@ -51,7 +51,10 @@ own words, and it is the requirement.
   and the suite exploding in size"): 60 summed minutes on the box for every
   harness together, `docs/notes/cost.tsv`'s `summed_s` at 3,600 (9,239 that
   day; SCT1 brings it there). A new harness or a longer fixture replaces at
-  least its own seconds, checked at the gate.
+  least its own seconds; the builder says in the ship file what it replaced,
+  and no batch is sent back for it (Jerus, 23:31, on hard limits at the gate:
+  "that would cause build times to go through the roof"). No harness moves to
+  the nightly to meet it (23:37: "basically, every night red always").
 - **One in, one out** (2026-10-27: "the beaurcracy has grown way too much"; the
   rules a session read went from 309 to 724 lines in four days): a batch that
   changes the process (the scripts, the checks' machinery, the rules a session
