@@ -13,13 +13,16 @@ after FRZ1 shipped (0.9.318).
      and returns.
    - The Console prints on a daemon thread of its own (`cbs-console-out`,
      `cbs-console-err`). It flushes whenever it has printed all it holds.
-   - It holds at most `CONSOLE_ROOM` bytes (1,000,000, half the log's cap)
-     while nothing reads. Past that a write is dropped, not waited for.
-   - The file says so once, under the first line the console lost
-     (`TeeStream.DROPPING`). When room comes back, the console is told
-     once, where the gap is, how many writes it lost (`Console.DROPPED`).
-     Later gaps are not said, or a slow reader would be sent a notice
-     between every few lines.
+   - It takes whole lines only. A part of a line waits for the rest,
+     however the PrintStream cuts its writes (REV-FRZ2).
+   - It holds at most `CONSOLE_ROOM` (1,000,000, half the log's cap) while
+     nothing reads. Each line costs its bytes plus `CONSOLE_LINE_COST`.
+     Past that a line is dropped whole, not waited for.
+   - The file says so once, on a line of its own under the first line the
+     console lost (`TeeStream.DROPPING`). When room comes back, the console
+     is told once, on a line of its own where the gap is, how many lines
+     it lost (`Console.DROPPED`). Later gaps are not said, or a slow reader
+     would be sent a notice between every few lines.
    - At exit a shutdown hook waits up to `CONSOLE_EXIT_WAIT_MS` (1 s) for
      each console to print what it holds. A stuck console is waited for
      that long and no more.
@@ -173,14 +176,62 @@ scratch scripts, not in the tree.
 - The mutations went through `batch-check.sh --here`; each file was put
   back from git and recompiled.
 
+## The stranger's review (REV-FRZ2, Codex, on 90f0e0a9d)
+
+Two P1s and two P2s, all four mended in one pass. Each was red before its
+mend, by mutation, in one run, with every red under its own label.
+
+1. **P1, empty writes grew the console's queue.** A zero-length write
+   queued an entry and added nothing to `held`. Now the console takes
+   whole lines only, so an empty write queues nothing. Each line costs
+   its bytes plus `CONSOLE_LINE_COST` (64, the queue's node and the
+   array's header), so the room bounds memory, not just bytes.
+   - The new fixture sends a console that never reads 100,000 empty
+     writes, 100,000 one-byte writes with no line's end, then 100,000
+     line ends. It ends with 12 lines queued, of at most 15.
+   - Under the reviewed `offer`, 100,999 were queued.
+2. **P1, byte chunks rather than lines.** A line now goes to the console
+   whole or not at all, and a part waits for the rest.
+   - A line longer than the room is dropped whole as it outgrows the
+     room. The exit's hook queues any part still unended (`finish`).
+   - `offer` returns where the first line it dropped ends. TeeStream
+     still writes the file whole and cuts it there once, so its notice
+     (`DROPPING`) is a line of its own, straight below the line lost. The
+     console's notice is a line of its own, and counts lines, not writes.
+   - The new fixture's console reads only after the room has run out. It
+     is sent 10 rows, a 600-line println (which the PrintStream hands on
+     in writes of 8,192 bytes, the first ending inside a line), a
+     20,000-byte line, a 2,500-byte line and 190 more rows. The console
+     printed 306 of the 600 lines, in order and whole, past that cut.
+     Nothing else came through in part, and the notice's count was
+     exact. The file has every line whole, plus its notice, once.
+   - Under the reviewed `offer`, an 8,192-character fragment reached the
+     console, and the file's notice split a line.
+3. **P2, a slider's moves queued a gain task each.** `levels()` now leaves
+   at most one gain task waiting (`gainWaiting`), and it sets the gain as
+   it is when it begins. Start, next track and close still go through
+   `run()`, as before.
+   - SoundCheck 7 drags the Music slider 56 steps while the speaker is
+     busy: one gain task, set where it stopped. Without the mend there
+     were 56.
+4. **P2, the failed-load fixture did not fail a load.** The bond's file is
+   now in the build, but the bench's speaker throws for it in `prepare`.
+   `SoundBench.Ear.refused` records every ask it threw at, and the
+   check's output is kept and counted (`printed`).
+   - The file is tried once, by `prepare`, and said once. It stays silent
+     at two presses, with no second try.
+   - With `prepare` made to do nothing, the one try was the press's.
+
 ## The suite's budget
 
 No new harness, and nothing replaced.
-- RobustnessCheck gains one section on fakes: 5,500 lines printed to a
-  file and two daemon threads.
-- SoundCheck gains six lines on three bare benches, each a Sound with a
-  fake speaker and no window. Their waits end when the sound thread
-  drains, so they cost milliseconds.
+- RobustnessCheck gains one section on fakes: four consoles, daemon
+  threads and no window.
+  - 5,500 lines, then REV-FRZ2's 300,000 tiny writes, then its 803-line
+    overflow.
+- SoundCheck gains nine lines on bare benches, each a Sound with a fake
+  speaker and no window. Their waits end when the sound thread drains,
+  so they cost milliseconds.
 
 The box timed them:
 
@@ -206,6 +257,17 @@ box's load, not the new lines.
   - Skipped: KeptTimingCheck, as soft timing (it runs with `--timing`).
 - The pick asks for a stranger's review for the threading (GameLog's
   thread and locks, Sound's executor and counter).
+- After REV-FRZ2's mends, `./batch-check.sh --pick` again: exit 0.
+  - The box was busy with the nightly, so the 14 harnesses ran on the
+    laptop, one at a time: the same 13 green, with KeptTimingCheck
+    skipped as soft timing.
+  - RobustnessCheck took 14.2 s and SoundCheck 22.0 s. That is 2.4 and
+    2.6 times their box times, and the pick's other harnesses ran 2.5 to
+    3 times theirs.
+  - Stale had 0 firm findings.
+- The mutations for the four review items ran through
+  `batch-check.sh --here RobustnessCheck SoundCheck`. Eleven labels went
+  red (8 in RobustnessCheck, 3 in SoundCheck), each under its item. The files were put back from the commit.
 
 ## For the manual
 
