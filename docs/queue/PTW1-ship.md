@@ -1,5 +1,4 @@
-<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PTW1-oojwVYt7 -->
-<!-- readiness: provisional -->
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PTW1-uTUvxohE -->
 <!-- Suite budget: PortCheck reuses its post-save coastal town. The five stock-and-cargo cases add zero simulated months and no new harness. The initial six-case fixture took 0.324 s on the laptop. Port selection now checks research availability only for port templates. -->
 ## changelog
 ### {next} — PTW1, a terminal ordered on what no berth takes — 2026-12-12, ready, see docs/queue/PTW1-notes.md
