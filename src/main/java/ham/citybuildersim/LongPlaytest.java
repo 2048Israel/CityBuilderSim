@@ -4844,9 +4844,8 @@ public class LongPlaytest {
        so "worth a berth" is the dues' own break-even, Ports.berthPaysBack()
        - the same WORTH_A_BERTH of a berth's month at the default dial, the
        threshold over the dial otherwise - and of a kind's terminals the
-       LARGEST that pays back is the one ordered (the Bulk Terminal, else the
-       Bulk Berth; since SL1 the largest the kind's whole trade pays back, see
-       below). The advice and the auto-builder choose by the same rule
+       largest that pays back is the one ordered (the Bulk Terminal, else the
+       Bulk Berth). The advice and the auto-builder choose by the same rule
        (BuildAdvice, Kind.PORT).
 
        SL1 (2026-10-28): a terminal is a large modern real terminal now (the
@@ -4854,11 +4853,11 @@ public class LongPlaytest {
        terminal the count Ports.orderCount() gives is ordered - the
        Ports.payingCount() the uncovered tonnes pay back, each counted after
        the ones before it, so a city that has outgrown its berths by several
-       is not held to one a look; and one at least. The terminal is chosen on
-       the kind's whole trade, not the uncovered tonnes (Ports.payingTerminal():
-       the largest whose break-even the carriable tonnes reach, once there is
-       a need), or a young city's Bulk Berths kept the uncovered dry bulk
-       under the Bulk Terminal's break-even for ever (33 Berths, no Terminal).
+       can order several at once, with one at least. Once there is a need,
+       the first of a template may qualify on whole trade (Ports.payingTerminal()).
+       This lets a young city's Bulk Berths give way to a Bulk Terminal.
+       PTW1 requires uncovered tonnes to pay back any repeat of a template
+       with finished units standing.
        ===================================================================== */
 
     /** Terminals the test player ordered, by name; the looks that found a berth's worth with no coast; the first terminal's month. */
@@ -4904,20 +4903,14 @@ public class LongPlaytest {
     }
 
     /**
-     * The catalogue's terminal to order for a kind of cargo, or null (FR3,
-     * docs/queue/FR3.md 5.1; SL1, the size by the kind's whole trade): null
-     * with no need - no terminal of the kind that pays back
-     * (Ports.berthPaysBack()) at `uncovered` tonnes a month and the port dues
-     * dial - and otherwise the LARGEST of the kind's terminals whose own
-     * break-even the kind's `carriable` tonnes, its whole sea trade, reach
-     * (Ports.payingTerminal()): the Bulk Terminal where the dry bulk trade is
-     * past its break-even, else the Bulk Berth. It returned the first
-     * template of the kind, the only terminal each kind had until the Bulk
-     * Berth; for the tanker, container and general kinds (one each) at the
-     * default dial it orders what it ordered, the same .60 of the berth's month.
+     * The largest known terminal that pays back at the port dues dial
+     * (Ports.payingTerminal()). At least one must pay back on uncovered
+     * tonnes. A template's first terminal may then qualify on whole trade
+     * (SL1). A repeat of a standing template must pay back on uncovered
+     * tonnes (PTW1).
      */
     static BuildingsTemplate terminalFor(Game g, Ports.Cargo k, double uncovered, double carriable, double dial) {
-        return Ports.payingTerminal(k, g.getBuildingManager().getKnownTemplates(), uncovered, carriable, dial, null);
+        return Ports.payingTerminal(k, g.getBuildingManager(), uncovered, carriable, dial, null);
     }
 
     /** The month's boats and sea tonnes, counted (the calls without their quays: the map places them, since 0.7.97 on its sea routes). */
