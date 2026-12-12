@@ -229,6 +229,9 @@ public final class HomeMarket {
     /** A row's identity: its seller, class, insurance and ask, so two rows meet only when they ask the same (rekey()). */
     private record CohortKey(Kind kind, String cell, int recipe, String dwelling, boolean insured, double ask) { }
 
+    /** WRS2: a seller's seasoned asks in one discount band, with the same class and insurance. */
+    private record DiscountBand(Kind kind, String cell, Key key, boolean insured, int band) { }
+
     /**
      * RES5: Real Estate's homes of a class it has decided to sell (an exit: its spare-capacity or distress rule), by intent and ask:
      * how many of its titles, what each asks and its months listed. Only titles: the homes stand, keep their tenants and their bills are
@@ -1302,14 +1305,17 @@ public final class HomeMarket {
         add(EXIT_HOMES_SOLD, sold); add(EXIT_VALUE_SOLD, gross); add(EXIT_MONTHS_SOLD, sold * e.age);
     }
 
+    /** A quote cycle gives fresh asks time to sell and limits how far one meeting can cut a seasoned ask. */
+    static final int DISCOUNT_BAND_STEPS = (int) QUOTE_LAG;
+
     /**
      * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
      * (an ask at it stays there: the home is held, never given away), and what that took off the asks is the month's markdown flow, kept
      * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again.
      * WRS1: a row of the sellers who must never asks over the market: when the class's quote has fallen under its ask, the row is cut to the
      * quote's point of the grid, where the seller's fresh homes enter (struck()) and so its row there, booked as markdown with the step.
-     * Down only: a rising quote lifts no ask, and an ask under the market keeps its own schedule; Real Estate's exits keep theirs. A row's
-     * ask moves nowhere else: inflation and other sellers' homes neither lift it nor cut it. WHY (WRS1, KeptCheck's city on the laptop): in
+     * A rising quote lifts no ask. WRS2 lets seasoned asks under the market meet within a band after that step; Real Estate's exits
+     * keep their own schedule. Other sellers' homes never affect a row's ask. WHY (WRS1, KeptCheck's city on the laptop): in
      * a falling market each row stayed on its own schedule over the market, unsold, while each month's fresh homes entered under it as a
      * row of their own: main held 50,750 rows at month 1,229 at a median 2.0 times the quote, a twin 143,837 at month 1,129 at 11.8
      * times, months and years listed, and the month cost what the city's age had piled up, not its size. A seller who must sell does not
@@ -1321,6 +1327,8 @@ public final class HomeMarket {
      */
     void markAsksDown() {
         double cut = 1 - markdown;
+        Map<DiscountBand, Cohort> cheapest = new HashMap<>();
+        List<Cohort> seasoned = new ArrayList<>();
         for (Cohort c : cohorts.values()) {
             if (c.offered && c.homes > 0) {
                 c.age++;                                                     // a month listed, as an exit's
@@ -1330,10 +1338,15 @@ public final class HomeMarket {
                     double market = struck(c.key());
                     if (market > 0 && c.ask > market) c.ask = Math.min(c.ask, Math.max(market, owesPoint(c)));     // WRS1: ...never over the market's point, an owner's never under its debts' (P1)
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
+                    if (c.age >= QUOTE_LAG && c.ask > tick && c.ask < market && c.ask >= owesPoint(c)) {
+                        cheapest.merge(discountBand(c), c, (a, b) -> a.ask <= b.ask ? a : b);
+                        seasoned.add(c);
+                    }
                 }
             }
             c.offered = false;
         }
+        meetDiscounted(seasoned, cheapest);
         for (Exit e : exits.values()) {
             if (e.offered && e.homes > 0) {
                 e.age++;
@@ -1347,6 +1360,25 @@ public final class HomeMarket {
         }
         exits.values().removeIf(e -> !(e.homes > DUST));
         rekey();
+    }
+
+    private DiscountBand discountBand(Cohort c) {
+        return new DiscountBand(c.kind, c.cell, c.key(), c.insured, stepOf(c.ask) / DISCOUNT_BAND_STEPS);
+    }
+
+    /**
+     * WRS2: after the month's sales and ordinary markdown, offers unsold for a quote cycle can meet at the lowest ask of their
+     * own band. Their prices only fall, and at most one band's width at a meeting. The tick, fresh listings, and owners who owe
+     * more than the proposed ask keep their own schedules. Equal asks then meet by the usual rekey, carrying all their claims.
+     */
+    private void meetDiscounted(List<Cohort> seasoned, Map<DiscountBand, Cohort> cheapest) {
+        for (Cohort c : seasoned) {
+            double target = cheapest.get(discountBand(c)).ask;
+            if (c.ask > target && target >= owesPoint(c)) {
+                add(MARKDOWN_COHORTS, c.homes * (c.ask - target));
+                c.ask = target;
+            }
+        }
     }
 
     /**

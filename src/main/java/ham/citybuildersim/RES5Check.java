@@ -1255,11 +1255,29 @@ public class RES5Check {
         return out;
     }
 
-    /** WRS1: what a leaver's homes put up so far ask by the model, each intake at the point its month's markdown left it (index 4: its point a month before less one, or the market's point under it), the homes at each. */
+    /** What a leaver's homes put up so far ask, summed at the point the month's markdown and any meeting left each intake. */
     static Map<Integer, Double> modelCut(List<double[]> leavers) {
         Map<Integer, Double> out = new java.util.TreeMap<>();
         for (double[] in : leavers) out.merge((int) in[4], in[3], Double::sum);
         return out;
+    }
+
+    /** For a book with no sales, the exact discounted points that meet after the one-point markdown. */
+    static Map<Integer, Integer> outboundMeetings(HomeMarket hm, Key key, int fresh, double each, int market) {
+        var seasoned = new java.util.TreeSet<Integer>();
+        for (HomeMarket.Cohort row : hm.cohorts()) {
+            if (row.kind != HomeMarket.Kind.OUTBOUND || !row.key().equals(key) || row.insured) continue;
+            int step = hm.stepOf(row.ask), down = step - 1;
+            int age = step == fresh ? HomeMarket.monthsOf(row.homes, row.age, each, 0) : row.age;
+            if (age + 1 >= HomeMarket.QUOTE_LAG && down > 0 && down < market) seasoned.add(down);
+        }
+        Map<Integer, Integer> joined = new java.util.TreeMap<>();
+        for (int step : seasoned) {
+            int band = HomeMarket.DISCOUNT_BAND_STEPS;
+            int lower = seasoned.ceiling(step / band * band);
+            if (lower < step) joined.put(step, lower);
+        }
+        return joined;
     }
 
     /** The one point at which `after` holds `homes` more than `before`, the rest the same; -1 if not so. */
@@ -1311,6 +1329,7 @@ public class RES5Check {
         boolean found = true, onlyThese = true, within = true, never = true, nobody = true;
         double worst = 1, best = 0;
         int mostL = 0, mostE = 0, steadyL = 0, steadyE = 0, exitMonths = 0, cutMonths = 0, cutFalling = 0, fallStartL = -1, fallEndL = -1;
+        int meetingMonths = 0;
         Map<Integer, Double> lastL = new java.util.TreeMap<>(), lastE = new java.util.TreeMap<>();
         for (int month = 1; month <= months; month++) {
             if (month > steady && month <= steady + 12) q *= 1.05;
@@ -1328,26 +1347,36 @@ public class RES5Check {
                 exits.add(new double[] {month, q, at, put});
                 exitMonths++;
             }
+            int marketAt = hm.stepOf(hm.gridFloor(q));
+            int freshAt = marketAt;
+            for (int step = marketAt; step >= Math.max(0, marketAt - join); step--) {
+                if (lastL.containsKey(step)) { freshAt = step; break; }
+            }
+            Map<Integer, Integer> meetings = outboundMeetings(hm, key, freshAt, each, marketAt);
             hm.month(g);
             nobody &= !(hm.flow(HomeMarket.EXIT_HOMES_SOLD) > 0) && !(soldHomes(hm) > 0);
+            found &= Math.abs(hm.flow(HomeMarket.COHORT_HOMES_IN) - each) <= 1e-9
+                    && Math.abs(hm.flow(HomeMarket.COHORT_VALUE_IN) - each * hm.askAt(freshAt)) <= 1e-9;
+            leavers.add(new double[] {month, q, freshAt, each, freshAt, q});
             // WRS1: the leaver's older intakes, repriced by the month's markdown: a point down, or the market's point if that is under it
             // (the market's point: the class's quote after the month read down to the grid), and the schedule repriced the same, own = min(own x cut, quote)
             double quoteNow = hm.quote(key);
-            int marketAt = hm.stepOf(hm.gridFloor(quoteNow));
             boolean cutNow = false;
             for (double[] in : leavers) {
                 int down = Math.max(0, (int) in[4] - 1);
                 if (down > marketAt) { in[4] = Math.max(0, marketAt); cutNow = true; } else in[4] = down;
                 in[5] = Math.min(in[5] * cut, quoteNow);
+                Integer joined = meetings.get((int) in[4]);
+                if (joined != null) {
+                    in[5] *= Math.pow(cut, in[4] - joined);
+                    in[4] = joined;
+                }
             }
+            if (!meetings.isEmpty()) meetingMonths++;
             if (cutNow) { cutMonths++; if (month > steady + 12 && month <= steady + 24) cutFalling++; }
             Map<Integer, Double> pl = points(hm, key, true), pe = points(hm, key, false);
-            int at = pl == null ? -1 : added(modelCut(leavers), pl, each);
-            found &= at >= 0;
-            leavers.add(new double[] {month, q, at + 1, each, at, q * cut});
             onlyThese &= pl != null && pe != null && close(modelCut(leavers), pl) && close(model(exits, month), pe);
             // no row's ask rose: every point the seller holds a month on is at most its dearest a month before, less a point
-            int freshAt = hm.stepOf(hm.gridFloor(q));
             never &= noRise(lastL, pl, freshAt) && noRise(lastE, pe, freshAt);
             if (pl != null) lastL = pl;
             if (pe != null) lastE = pe;
@@ -1372,9 +1401,9 @@ public class RES5Check {
                 months, exitMonths, steady, worst, best, Math.pow(cut, join + 1), mostL, mostE, steadyL, steadyE, steady, dearest);
         check("fixture: nobody bought, and the exit put homes up " + exitMonths + " months", nobody && exitMonths >= steady);
         check("each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own", found);
-        check("...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, or the market's point"
-                + " when the market fell under it (a leaver's; an exit's is not cut), and no other", onlyThese);
-        check(String.format("...no ask ever over its own schedule, or the market's point when the market fell under it (a leaver's is the repriced one, cut again while unsold),"
+        check("...every month each exit's intake keeps its own schedule and each leaver's follows its schedule, the market cut and the seasoned meetings", onlyThese);
+        check("fixture: seasoned leavers met within their discount band in " + meetingMonths + " months", meetingMonths > 0);
+        check(String.format("...no ask ever over its own schedule (a leaver's is repriced at a market cut or meeting),"
                 + " nor JOIN_STEPS + 1 markdowns under it, a cut of %.4f%% (%d months, every intake every month)",
                 100 * (1 - Math.pow(cut, join + 1)), months), within);
         check("...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask", never);

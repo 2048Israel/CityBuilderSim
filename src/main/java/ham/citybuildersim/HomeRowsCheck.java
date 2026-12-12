@@ -123,6 +123,8 @@ public class HomeRowsCheck {
         downOnly();
         section("10. a seller who lives on: a spare home's or a trader's row under its loan is never cut below what it owes, and its sale is never short");
         livesOn();
+        section("11. seasoned rows of one seller under the market meet, with their money, floor and saved book intact");
+        seasonedRows();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -933,5 +935,65 @@ public class HomeRowsCheck {
             close("...the owners kept what the sale paid over what was owed", net, s.value() - due, 1e-9);
             check("...and the households' savings did not fall", HomeMarketCheck.citySavings(b.g) >= savings0);
         }
+    }
+
+    /** A rising quote strands two asks past the intake band, then both sell-side rows finish one quote cycle unsold. */
+    static void seasonedRows() {
+        Book b = book("wrs2-seasoned", false, 2);
+        if (b == null) return;
+        HomeMarket hm = b.hm;
+        int cycle = (int) HomeMarket.QUOTE_LAG;
+        int band = b.n0 / cycle * cycle;
+        double oldAsk = hm.askAt(band + 1), newAsk = hm.askAt(band + cycle - 2);
+        double firstQuote = hm.askAt(band + cycle + 2), secondQuote = hm.askAt(band + 2 * cycle - 2);
+        double highQuote = hm.askAt(band + 3 * cycle);
+        Row older = Row.owing(Kind.ESTATE, 0, 0, .75, false, 1);
+        Row newer = Row.owing(Kind.ESTATE, 1, 0, .25, false, 2);
+        Row insured = Row.owing(Kind.ESTATE, 1, 0, .25, true, 2);
+        Row neighbour = Row.owing(Kind.ESTATE, 1, 1, .25, false, 2);
+        Row oldTrade = Row.plain(Kind.TRADE, 0, 0, .75);
+        Row wetTrade = wet(Kind.TRADE, 0, false, .82);
+        quote(b, firstQuote);
+        for (Row r : List.of(older, oldTrade)) takeIn(b, r, firstQuote);
+        hm.month(b.g);
+        quote(b, secondQuote);
+        for (Row r : List.of(newer, insured, neighbour, wetTrade)) takeIn(b, r, secondQuote);
+        quote(b, highQuote);
+        for (int month = 1; month < cycle; month++) hm.month(b.g);
+
+        List<Cohort> before = hm.cohorts();
+        check("fixture: six rows on their own price schedules, the newer asks outside the intake band", before.size() == 6
+                && hm.stepOf(newAsk) - hm.stepOf(oldAsk) > HomeMarket.JOIN_STEPS
+                && before.stream().allMatch(c -> c.ask < hm.gridFloor(highQuote)));
+        if (before.size() != 6) return;
+        EconomyManager em = b.g.getEconomyManager();
+        String re = b.g.getSectors().realEstate().key();
+        double cash = em.getSectorCash(re), savings = HomeMarketCheck.citySavings(b.g);
+        double mortgages = b.g.getBank().getHomeMortgageBook(), asked = hm.cohortValue();
+        hm.month(b.g);
+        List<Cohort> after = hm.cohorts();
+        Cohort joined = at(b, after, older);
+        check("one uninsured estate row for the seller, with all its homes at the older ask to the bit", after.size() == 5
+                && joined != null && bits(joined.homes, older.homes() + newer.homes()) && bits(joined.ask, oldAsk)
+                && joined.age == HomeMarket.monthsOf(older.homes(), cycle + 1, newer.homes(), cycle));
+        check("the other cell and insurance keep their own prices to the bit", bits(at(b, after, insured).ask, newAsk)
+                && bits(at(b, after, neighbour).ask, newAsk));
+        List<Cohort> trades = after.stream().filter(c -> c.kind == Kind.TRADE).toList();
+        check("the trader's two asks are exact when a meeting would cut the newer row under its debts", trades.size() == 2
+                && trades.stream().anyMatch(c -> bits(c.ask, oldAsk))
+                && trades.stream().anyMatch(c -> bits(c.ask, newAsk) && hm.owesPoint(c) > oldAsk && hm.owesPoint(c) <= newAsk));
+        close("the fall in asked value is booked as markdown", hm.flow(HomeMarket.MARKDOWN_COHORTS), asked - hm.cohortValue(), 1e-9);
+        close("all homes survive the markdown", total(after), total(before), TOL);
+        check("the meeting paid nothing and left cash, savings and mortgages alone", hm.flow(HomeMarket.BOUGHT_HOMES) == 0
+                && bits(cash, em.getSectorCash(re)) && bits(savings, HomeMarketCheck.citySavings(b.g))
+                && bits(mortgages, b.g.getBank().getHomeMortgageBook()));
+        Game back = HomeMarketCheck.reloaded(b.g, "wrs2 seasoned rows");
+        Book loaded = new Book(back, b.key);
+        check("a saved book has the same rows, asks and all claims after loading", HomeMarketCheck.identical(hm.snapshot(), loaded.hm.snapshot()));
+        Sale sale = sell(loaded, Kind.ESTATE, older.homes() + newer.homes(), null);
+        if (sale == null) return;
+        check("the reloaded lot closes its full quantity at the kept ask to the bit",
+                bits(sale.closed().homes(), older.homes() + newer.homes()) && bits(sale.closed().value(), oldAsk));
+        close("the buyer's payment is exactly the sellers' claims and net to rounding", sale.reFall(), sale.booked(), 1e-9);
     }
 }
