@@ -289,3 +289,59 @@ loaded city, not a played one) and so wants its own proof.
 wrapper and the restated law); the machinery is Arrival +70 -2 and FrameBench
 +20 (FrameCheck 15's fixture), the rest the restated laws and PriceLevelCheck's
 pairs. No rule a session reads changed.
+
+## Services panel handoff (SCT1x, 12-12)
+
+Merged main at `dceca0dc5` in `49e6c291b` and regenerated the maps.
+`batch-check.sh --here --fast` passed with zero firm Stale findings. The
+pick is ALL because AllChecks removes a harness. Its scope leaves the
+simulation alone and its review line is "not needed" for money, saves and
+threading.
+
+The new red is the four-month movement premise in `KeptCheck.ux20Tabs`.
+At m7162 the panel started with Health "1% · short", Education "0% · short",
+Utilities "power 11% · short" and Safety "11 unheld". The rounded words
+stayed the same at m7163–7166. All 16 figures and dots matched the model and
+the kept page matched a fresh page all four times. Wide recorded one move.
+The tab loop advances and draws synchronously in `KeptBench`. Its path
+does not use the bench arrival wait.
+
+- SCT1 box dry run `cbs-gate-SCT1-nUsPzAOG`, main `dceca0dc5` plus
+  `f4eee55e0`: `checks/KeptCheck.log` records zero panel moves and
+  `unnamed.txt` records the stop. The laptop copy is under
+  `C:/Users/Jerus/AppData/Local/Temp/`.
+- SAVE1 box dry run `cbs-gate-SAVE1-bzfgg4wN`, the same main plus
+  `e7b573a7e`: `clone/target/checks/KeptCheck.log` independently records
+  the same four starting figures, 16 of 16 matches, zero panel moves and
+  one Wide move. Both box runs start the common city at m605 with 9,266
+  people and visit the same logged month anchors.
+- Pre-WRS1 TOUR1 box run `cbs-gate-TOUR1-BuaVxwB4` (main `ec77a54ad`,
+  branch `4ebe06b89`): `checks/KeptCheck.log` records 8,689 people at
+  m605 and five panel moves. Its panel starts with "5.9k bodies", "1% ·
+  short", "power 12% · short" and "13 unheld".
+- The laptop comparison brackets WRS1 at `63fc0ce2f` and `4ffaf4719`.
+  In the detached control worktree, a scratch entry point ran
+  `KeptCheck.playedCity` unchanged under `batch-check.sh --here KeptCheck`.
+  It found 8,689 and 9,266 people respectively at m605. WRS1's controlled
+  housing probe already found divergence in kept housing rows by m229
+  and population by m429 (`WRS1-notes.md`, sections 5–6). Its whole-row
+  sales and markdowns change which homes sell and who buys them. The
+  later merges are outside this bracket.
+- The full clean-main laptop run at `dceca0dc5` matched 9,266 at m605 and
+  Industry's Operations at m1445. It reached Retail around m6110 before
+  the 7,200 s harness limit and did not reach Services. It also reported
+  a saved-cities board failure on Windows. The exact late assertion
+  comparison is from the two box runs. Laptop logs are under
+  `cl-SCT1x-control/target/SCT1x-main-KeptCheck.log` and
+  `cl-SCT1x-control/target/SCT1x-founding-*.log`.
+
+The failed box run recorded 9,714.4 summed harness seconds in
+`checks/times.tsv`, over 313 entries. Main's FG1 record is 9,577 seconds.
+The ship file's earlier estimate awaits a completed dry run.
+
+The orchestrator reserved the call on the Services fixture. The harness
+and the provisional ship file are as reviewed.
+
+## For the manual
+
+Internal suite maintenance.
