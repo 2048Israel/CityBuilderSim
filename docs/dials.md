@@ -7957,29 +7957,29 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3641 | `UserInterface.MENU_BUTTON_PAD` | `12` | The vertical padding on a menu button where the window has room. |
 | 3644 | `UserInterface.MENU_BUTTON_PAD_LEAST` | `7` | The least vertical padding on the button when the column needs to shrink (SCW1, MFT1). |
 | 3663 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
-| 3754 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
-| 3803 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
-| 4441 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
-| 4621 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
-| 4624 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
-| 4756 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
-| 4758 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
-| 4828 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 5392 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
-| 5673 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 5832 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 5835 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 5836 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 5839 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 6310 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
-| 6669 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 6672 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 6675 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 6678 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
-| 6681 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
-| 6684 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
-| 6719 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
-| 6974 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 3775 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
+| 3824 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
+| 4462 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
+| 4642 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
+| 4645 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
+| 4777 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
+| 4779 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
+| 4849 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
+| 5413 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
+| 5694 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 5853 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 5856 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 5857 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 5860 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 6331 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
+| 6690 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 6693 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 6696 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 6699 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
+| 6702 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
+| 6705 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
+| 6740 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
+| 6995 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ### VaultTable.java ([map](map/VaultTable.md))
 

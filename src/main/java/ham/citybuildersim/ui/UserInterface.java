@@ -3652,9 +3652,9 @@ public class UserInterface extends Application {
         VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT - (MENU_HEAD_FOOT - MENU_HEAD_FOOT_LEAST) * gaps, 0));
         double padding = MENU_BUTTON_PAD - (MENU_BUTTON_PAD - MENU_BUTTON_PAD_LEAST) * faces;
         for (javafx.scene.Node n : column.getChildren()) {
-            if (n instanceof Button b) {
+            if (n instanceof MenuButton b) {
                 b.setMinHeight(MENU_FACE * (1 - faces));
-                b.setPadding(new javafx.geometry.Insets(padding, 20, padding, 20));
+                b.setVerticalPadding(padding);
             }
         }
     }
@@ -3675,20 +3675,41 @@ public class UserInterface extends Application {
             Kept.give(sub.opacityProperty(), primary ? .8 : 1);
             face.getChildren().add(sub);
         }
-        Button button = new Button();
+        Button button = new MenuButton(primary);
         button.setGraphic(face);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
         button.setMinHeight(MENU_FACE);
-        String ground = primary ? Palette.MONEY : Palette.RAISED;
-        String lit = primary ? Palette.ACCENT_LIGHT : Palette.PINNED;
-        String rest = "-fx-background-radius: 10; -fx-border-radius: 10;"
-                + " -fx-cursor: hand; -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";";
-        button.setStyle(rest + " -fx-background-color: " + ground + ";");
-        Kept.give(button.onMouseEnteredProperty(), e -> button.setStyle(rest + " -fx-background-color: " + lit + ";"));
-        Kept.give(button.onMouseExitedProperty(), e -> button.setStyle(rest + " -fx-background-color: " + ground + ";"));
         return button;
+    }
+
+    /** The menu's face keeps its fitted padding when the pointer changes its colour. */
+    private static final class MenuButton extends Button {
+        private final boolean primary;
+        private double padding = MENU_BUTTON_PAD;
+
+        MenuButton(boolean primary) {
+            this.primary = primary;
+            paint();
+            hoverProperty().addListener((o, was, now) -> paint());
+        }
+
+        void setVerticalPadding(double value) {
+            if (padding == value) return;
+            padding = value;
+            paint();
+            applyCss();
+        }
+
+        private void paint() {
+            String background = isHover() ? (primary ? Palette.ACCENT_LIGHT : Palette.PINNED)
+                    : (primary ? Palette.MONEY : Palette.RAISED);
+            setStyle("-fx-padding: " + padding + "px 20px " + padding + "px 20px;"
+                    + " -fx-background-radius: 10; -fx-border-radius: 10; -fx-cursor: hand;"
+                    + " -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";"
+                    + " -fx-background-color: " + background + ";");
+        }
     }
 
     /**
