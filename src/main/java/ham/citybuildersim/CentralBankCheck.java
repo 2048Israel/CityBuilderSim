@@ -155,7 +155,9 @@ import java.util.List;
  *      in the probe city six times (the list above), and one city reversed
  *      by hand leaves the line green while the share holds - and since FS10
  *      that sign over twenty years, the D$'s answer to the dearer money, is a
- *      finding printed (with the D$ held it is 11 of 24), the line asserted
+ *      finding printed (with the D$ held it is 11 of 24; since SCT1 its
+ *      other twenty-three cities are played only with -Dcbs.strictCities=true,
+ *      the suite reading the probe city's gap at every shape), the line asserted
  *      being the rule's half on a bare rule: very strict's money dearer than
  *      Standard's over the reading where the two cross, cheaper under it, the
  *      same on it; the very loose
@@ -2296,6 +2298,9 @@ public class CentralBankCheck {
      */
     static final double STRICT_SHARE = .75;
 
+    /** The property that plays STRICT_SHAPES' other cities for FS10's finding (SCT1: off in the suite, where they read the probe city's gap). */
+    static final String STRICT_CITIES = "cbs.strictCities";
+
     /**
      * A fall in the world's price level by `fall` (a fraction of it), at once: the level and the newest of the
      * thirteen months it keeps (WorldEconomy.toSaveArray(), the level first, the ring oldest first, then the mean,
@@ -2546,6 +2551,10 @@ public class CentralBankCheck {
         // One city carried this claim, and that city was re-picked six times as batches moved its path (probeCity()): the
         // claim is the policy's, not the city's, so it is read over STRICT_SHAPES - the probe city's own twins for its
         // shape, the other twenty-three founded, played to the branch and twinned the same way - at the median and in a share.
+        // SCT1 (2026-12-12): the twenty-three other cities feed only the finding and their own fixture (about 570 s of the gate box's
+        // 740 for this harness), so they are played when the finding is asked for (STRICT_CITIES); otherwise every shape reads the probe
+        // city's own gap, the finding says it was not read, and the line's fixtures below run on the same twenty-four as before.
+        boolean everyCity = Boolean.getBoolean(STRICT_CITIES);
         GameFiles cityFiles = GameFiles.scratch("howstrict-cities");
         int shapes = STRICT_SHAPES.length;
         double[] gaps = new double[shapes];
@@ -2555,9 +2564,15 @@ public class CentralBankCheck {
             int houses = STRICT_SHAPES[c][0], months = STRICT_SHAPES[c][1], laterHouses = STRICT_SHAPES[c][2];
             CityGap one;
             int atMonth;
-            if (houses == PROBE_HOUSES && months == PROBE_MONTHS && laterHouses == 20) {
+            boolean probeShape = houses == PROBE_HOUSES && months == PROBE_MONTHS && laterHouses == 20;
+            if (probeShape || !everyCity) {
                 one = new CityGap(houses, months, laterHouses, probePeople, inflation[0], inflation[1]);
                 atMonth = city.getMonth();
+                if (!probeShape) {
+                    gaps[c] = one.gap();
+                    if (gaps[c] < 0) held++;
+                    continue;
+                }
             } else {
                 Game shaped = shapedCity(cityFiles, houses, months, false, laterHouses);
                 eachAtBranch &= shaped.getMonth() == STRICT_BRANCH && shaped.getDebtManager().isAutopilot()
@@ -2573,12 +2588,14 @@ public class CentralBankCheck {
                     one.houses(), one.months(), one.laterHouses(), one.people(), atMonth, one.strict() * 100, one.standard() * 100, one.gap() * 100);
         }
         LongPlaytest.cleanUp(cityFiles.getDirectory().getParent());
-        assertTrue("fixture: each city of the set is at its branch, on the rule, at Standard and the default target", eachAtBranch);
+        if (everyCity) assertTrue("fixture: each city of the set is at its branch, on the rule, at Standard and the default target", eachAtBranch);
+        else out.printf("   the other %d cities not played (the finding below is the probe city's at every shape): -D%s=true plays them%n", shapes - 1, STRICT_CITIES);
         // FS10 (CB2's median and share): whether very strict's dearer money held a city's prices lower over twenty years is the D$'s
         // answer to it, a path's - with the D$ held at the branch's rate the 24 twins' sign was 11 of 24, the median over zero (the pin takes the
         // rate's channel away) - so the 24 gaps are a finding, and the rule's half of the claim is asserted on a bare rule.
-        out.printf("   finding (read, not asserted): very strict held prices lower than Standard over the horizon in %d of %d cities, the median %+.3f points a year"
+        if (everyCity) out.printf("   finding (read, not asserted): very strict held prices lower than Standard over the horizon in %d of %d cities, the median %+.3f points a year"
                 + " (STRICT_SHARE wants %d)%n", held, shapes, median(gaps) * 100, strictNeed(shapes));
+        else out.printf("   finding not read (-D%s=true reads it): the probe city's very strict ran %+.3f points a year from Standard%n", STRICT_CITIES, gaps[0] * 100);
         strictRuleHalf();
         assertTrue("STRICT_SHARE is over a half, so a set that holds the share holds the median too", STRICT_SHARE > .5);
         // The line itself, from both sides: the measured gaps each made very strict's cheaper, then reversed by hand one at a
