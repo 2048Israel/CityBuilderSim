@@ -54,7 +54,8 @@ That writes two jars into `target\`:
 
 `Play CityBuilderSim.bat` launches the shaded one. It calls `java` directly
 rather than relying on a `.jar` file association, and it deliberately leaves a
-console window open — the game prints its month-by-month reports there, and if
+console window open — the game prints its log there (the old month-by-month
+report only with Settings' "Monthly reports" on, since FRZ1), and if
 it fails to start the reason is in that window instead of vanishing with it.
 
 **The real Earth** (0.7.121) is one file, `data\earth-1.bin`, about 53 MB, which

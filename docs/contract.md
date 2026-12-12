@@ -67,9 +67,9 @@ own words, and it is the requirement.
   suite's seconds a harness, the orchestrator's weekly trend; a gate without
   them does not publish. A month over main's on the same machine by more than
   5% stops the gate unless the ship file's `## cost` measures it new simulation
-  in proportion (`rise: N yardsticks`, `content: N yardsticks`, how each was
-  measured). WHY (SSP1): the home market's rows grew with a city's age, the
-  month fourfold.
+  in proportion (`rise: N yardsticks`, `content: N yardsticks`, and how) or the
+  batch's diff holds nothing a month runs (`model: untouched` may say so; the
+  diff proves it). WHY (SSP1): the month grew fourfold with a city's age.
 - **A harness is the finding** (`README.md`, *The checks*): a fixture must
   cause the condition; assert against the model's own constants; count how
   often a mechanic fires in a real run; never move a harness's premise to let a

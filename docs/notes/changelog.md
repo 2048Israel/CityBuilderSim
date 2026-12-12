@@ -18,6 +18,29 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### YS1 — the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
+The gate's check that the game grows no slower stopped two batches of text at random: its yardstick, the
+fixed piece of work the month is measured in, spread 14% over five readings of one unchanged model. Its
+second edition, a third each of memory read at random, powers and logarithms, and calls to objects, timed
+before every month of the window, spread 3.1% over eleven runs on the box under four loads where the month
+in milliseconds moved 17.5%; the margin stays 5%. A batch whose diff changes nothing a month runs now
+passes a reading over the margin, its row marked as noise and never a baseline, and its ship file may say
+"model: untouched", which the diff must bear out. A real rise on a changed model still stops. The ledger
+judges each edition of the yardstick against its own rows, main's measured in the second at 0.9.316 (16.91
+yardsticks a month). Nothing a player sees changes.
+
+### 0.9.318 — FRZ1, the old monthly report leaves the console — 2026-12-11, ready, see docs/queue/FRZ1-notes.md
+Jerus froze 0.9.317 twice from NetBeans on a console nobody read, and asked
+of the monthly CITY FINANCIAL REPORT "why is that even therer?". The old text
+report from before JavaFX now prints only with Settings' "Monthly reports" on
+(off by default; it printed every month regardless): Game.printStartOfMonth
+and printEndOfTurn return unless it is, and the materials and
+finished-construction lines (BuildingManager, BuildingsStacks) are gone. No
+model figure changes, no saved field. PlaytestFixCheck reads the report with
+the switch on and proves a month prints none of it with it off. Narrowed and
+shipped on Jerus's word (12-11 23:01) without the whole suite; the console
+half of the log on its own thread and the menu click moved to FRZ2.
+
 ### SND1-F — NewGameCheck names ui/Sound's window-kept fields — 2026-12-11, ready, see docs/queue/SND1-F-notes.md
 NewGameCheck names ui/Sound's window-kept fields (SND1's one red, passed on Jerus's word in 0.9.317). The check is green again. Its three lines in docs/notes/gate.txt stay until the next full gate, FRZ1's, rewrites that record with NewGameCheck green; only ship.sh writes the gate's record.
 
