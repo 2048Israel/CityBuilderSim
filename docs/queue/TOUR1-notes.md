@@ -82,14 +82,29 @@ can do about them, and never calls a stall growth.
   buttons "Next" and "Skip tour", the menu's "Tutorial"; the launch note's
   line says "A short tutorial is offered when you found a city, and Tutorial
   in the menu opens it again."
-- ★ **The relabels** (from a survey of the chrome a new player meets first;
-  each old string's readers moved to ids): the inflation tile's "rate in ~37
-  mo"; the out-of-work tile's and the needs bar's "nobody spare" / "none
-  spare" / "healthy slack" / "slack"; the rollover's "same structure" (the
-  console's tail, the Finances chips and hub, `Rollover`'s words, one wording);
-  the console's "the book: N pieces" and "at face"; the GDP tile's "growth
-  from m24"; the alert chip's "trust", "capital", "busts", "owed"; the
-  government wealth bands' "thin" and "hoarding". Left as they were: "idle"
+- ★ **The relabels** (slice 4, from a survey of the chrome a new player
+  meets first; each old string's readers moved to its constant, and
+  FirstHourCheck 7 holds the old words off the window at 1536x864 and
+  1920x1080):
+
+  | where | was | is |
+  |---|---|---|
+  | INFLATION tile, before the first rate | rate in ~37 mo | first rate in ~37 months; in ~37 months under 1,800 px |
+  | OUT OF WORK tile, Jobs circle, People note | nobody spare / none spare | no workers free / none free |
+  | OUT OF WORK tile, between the lines | healthy slack / slack | normal |
+  | GDP tile, second year | growth from month 24 / m24 | growth at month 24 / m24 |
+  | rollover (console tail, Finances chip and hub, `Rollover`) | same structure | like for like |
+  | the console's debt link and OWED | the book: N pieces, at face | debts: N, no debts, to repay |
+  | alert chip | trust, capital, busts, owed | bank trust, bank capital, firms bust, dollar debt |
+  | government wealth bands | thin, hoarding | running low, idle cash |
+
+  ★ The wide INFLATION wording only from `FIRST_RATE_WIDE_FROM` = 1,800 px:
+  a figure is never cut, so its ten more letters came out of the other
+  tiles' lines, and at 1,536 they took POPULATION's "this month" (AlertsCheck)
+  and a second-year city's GDP line (FirstHourCheck 7). The narrow wording is
+  as wide as the old. ★ "idle cash", not "sitting on cash": the longer one
+  overflowed the strip's treasury block at 1536. Left as they were: "idle"
   (the needs bar's 12-character figure), "exp 2.0%" (AlertsCheck reads its
   words, and its long form is plain), the "BBB" chip, "· 14 mo" on the
-  Building chip and "· tight" (a constant every ring shares).
+  Building chip, "· tight" (a constant every ring shares), and the People
+  page's "a healthy slack" (its sentence says what it means).
