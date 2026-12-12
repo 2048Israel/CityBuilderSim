@@ -2764,8 +2764,8 @@ The read-only comparison of main `ec77a54ad` to `63fc0ce2f` finds 82 paths:
 25 Java, 51 generated and six others. Resources, pom, scripts, batch-check
 and contract are unchanged. The three authored overlaps with KAN1 are
 AlertsCheck, BottomConsole and UserInterface; their source hunks are disjoint.
-CLAUDE's interface count needs 125 after merging, with the shared generated
-indexes regenerated. Evidence and exact blobs are in `target/KAN1-tour145`.
+CLAUDE's interface count and the shared generated indexes need regeneration
+after merging. Evidence and exact blobs are in `target/KAN1-tour145`.
 
 KeptCheck's chrome and build-page cases enter TOUR1's changed production code;
 FrameCheck reaches its changed window, rail, menu and console. The Spending
@@ -2832,6 +2832,44 @@ restored; unused old prism/dump options are omitted. No save or fixture changes.
 The regenerated indexes differed only by two trailing spaces and blank EOF
 lines; root reviewed and restored that formatting noise before merging.
 No box go, reservation, hard timing or new picture capture has occurred.
+
+## Main 0.9.320 merged; checks on the combined model
+
+Main advanced again to `4ffaf4719`, WRS1. It changes actual HomeMarket sales
+and markdown behavior, so the unchanged Kept fixture can display different
+household, bank and treasury figures. Its eight Java changes overlap none of
+KAN1's 14 Java paths; the extra shared files are generated indexes. The merge
+also includes TOUR1, YS1 and PKR1. Root reviewed the automatic authored merges
+in AlertsCheck, BottomConsole and UserInterface; KAN1's hunks remain intact.
+The six generated conflicts were resolved for regeneration, not accepted as
+one side's final index.
+
+The merged fast check exits 0, with qualified whole closure in
+`target/KAN1-merged-fast148-closure.json`: compile 89 seconds, regenerated
+Maps, Stale zero firm / 261 soft. It indexes 840 source files and writes 841
+map files including README. The interface category has 126 entries: 125 in
+`ui` plus the launcher. This corrects the earlier estimate of 125; the flat
+KeptScrollReading oracle is classified as model, not the extra interface entry.
+No model suite or hard timing ran in fast. Its carried old suite logs are not
+new results. Root verified helper 149's 24 evidence files, TSV index SHA256
+`48fd54e2c08ca6639b765135acf04b789ed2b0328ee03f82f1b6bdeb06f18630`.
+
+★ Run a fresh final pick on the combined source, not just the old 48 plus
+selected UI reruns: WRS1 changes their model. HomeRowsCheck now mentions
+KeptCheck and joins the borrow scan; recompute the actual names after the
+merge commit. FirstHourCheck and LaunchNoteCheck additionally cover TOUR1's
+player-only offer/quick-start paths. Preserve all word-position and money
+assertions. WRS1's recorded Lending pixel-scroll reds cannot waive a restated
+word-position law. Old pristine-main operands retain their old model/source
+provenance; no complete-image equality is claimed for this new model.
+
+Inherit main's 0.9.320/WRS1b ensemble baseline and its stated snapshot,
+`fb9875e8c`. KAN1 still changes no month/model behavior relative to merged
+main; a new ensemble is conditional on its own default trace moving beyond
+runtime, not on inheriting WRS1 or the conservative simulation classifier.
+The existing cost self-test passes with zero failed; pick self-test passes
+33/33, both native exit 0 and serially memory-admitted. The separately guarded
+ship self-test is still pending at this note step; no publisher ran for real.
 
 ## For the manual
 

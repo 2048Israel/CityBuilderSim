@@ -42,6 +42,8 @@
 
 **Uses:** [Notice](Notice.md) (49), [GovernmentView](GovernmentView.md) (38), [Inbox](Inbox.md) (34), [Game](Game.md) (24), [GameFiles](GameFiles.md) (5), [TempDirs](TempDirs.md) (1), [Alerts](Alerts.md) (1), [Sector](Sector.md) (1), [HistorySave](HistorySave.md) (1)
 
+**Used by (1):** [FirstHourCheck](FirstHourCheck.md)
+
 ## Sections
 
 | line | section |

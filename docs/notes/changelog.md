@@ -18,6 +18,62 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.320 — WRS1, a lot's sale takes whole rows, oldest first; a seller who must cuts to the market, an owner no lower than its debts — 2026-12-11, ready, see docs/queue/WRS1-notes.md
+The home market's rows no longer grow with a city's age. A lot's sale takes its rows whole, oldest first (rows
+listed as long share pro rata), each paid at its own ask; every price kept, except that a seller who must sell
+cuts an ask stranded over the market down to the class's market point. The estates, the leavers and the bank's
+foreclosures are cut to the market whatever is owed; the spare and traded homes, whose owners live on, no lower
+than what their homes owe, so no cut sells them short. Real Estate's tenanted exits keep their 1% a month. The
+cut is down only, booked as markdown. KeptCheck's city on the laptop at month 1,229: 1,526 rows against main's
+50,750 (604 of them traders', over the market, walking down from their debts), the month 215 ms CPU against 256. HomeRowsCheck (new) proves
+the sale, the prices, the money, the saves, the cut and the floor; RES5Check 19's leaver restated to the
+market; PackageCheck 8's fire comes before its three months of buying, and its burned lot's market stands six months
+unsold first (the rows a sale leaves are its newest); PromisesFlowCheck 4 counts the playtest's own Construction
+subsidy as a protected month; AutoBuildCheck 3 takes a sea terminal
+its own port measure ordered, where its cargo pays it back (FR3's rule). Past 1,229 KeptCheck's city swings
+between about 30,000 and 146,000 rows here to 7,382, mostly under the market (WRS2 queued), and past 300,000 on main;
+LongPlaytest's holds two a seller. The 80-city ensemble passes every hard criterion against 0.9.316
+(23 of 25 in all, R2 unmoved; two seeds' deflation spells of 21 and 14 months in the dip every seed has at
+month 2,365, which main's 0.9.303 ran 16 months).
+Cost at the gate: on box: month 14.95 yardsticks (main 18.27, -18.2%), 96.5 ms (main 128.5, -24.9%), at 3221519 people, 25 sectors, 888 home-market rows; 308 harnesses, 30.6 s a harness (main 30.8, -0.7%), 9412 s summed, 2078 s wall.
+
+### 0.9.319 — TOUR1, the first hour — 2026-12-11, ready, see docs/queue/TOUR1-notes.md
+A city founded now offers a short tutorial, Tutorial or Skip, and Tutorial in
+the menu opens it again: where to build, automatic building and the investors,
+borrowing, the policies, then the rail one entry at a time, the clock paused
+while it is up and put back after. On a new profile the founding page opens on
+a random place of the real Earth with fresh water in reach and its name filled
+in, and a first city's opening policies have "Use the defaults (change later
+in Policy > Promises)".
+The advice box never says "nothing to suggest": with no build advised it names
+the next step in the tutorial's words (play, Build, Borrow, Policy, History),
+and under a warning the page the game names for it. Plainer labels on the
+strip, the console and the alert chip ("first rate in ~37 months", "no workers
+free", "like for like", "idle cash", "bank trust"). Nothing saved changes.
+Cost at the gate: on box: month 18.27 yardsticks (main 17.78, +2.8%), 128.5 ms (main 123.1, +4.4%), at 3315885 people, 25 sectors, 473 home-market rows; 307 harnesses, 30.8 s a harness (main 30.2, +2.0%), 9452 s summed, 2432 s wall. rise: 0 yardsticks - how: the month is untouched. The diff's model-side classes are FirstHour (words and a reader of the city), the display words of GovernmentView, CityNeeds and Rollover made constants and relabelled, and LaunchNote's one line; no month code, no sector, no saved field. content: 0 yardsticks - how: no new simulation. suite: FirstHourCheck is new, 203 s on the box (12-12, beside KeptCheck; 320 s on the laptop run alone); it replaces none of its own seconds: the first hour had no harness to fold into it. Its one overlap, LaunchNoteCheck's assertion of the tutorial's offer, was a true repeat of FirstHourCheck 4 and is dropped (TOUR1-notes.md, the review, 3).
+
+### PKR1 — a batch that leaves the simulation alone runs its pick, not the whole suite — 2026-12-12, ready, see docs/queue/PKR1-notes.md
+A batch that leaves the simulation alone (screens, sound, text, scripts, packaging) now runs its picked harnesses, the maps, Stale
+and the changed scripts' self-tests at its dry run and its gate, where any game class, resource or pom.xml line ran the whole suite
+(Jerus, 12-11 22:10: "Yes, send it"). One that touches it (the month, money, saves, sectors, buildings.json, a ui/ class the long
+playtest reads) keeps the whole suite, and in doubt it does. tools/pick.sh says which on a new "scope" line, the one place the rule
+is written; the merge's Gate: line and a full gate's gate.txt say what ran and why. Registering a harness in AllChecks picks the
+added harness, not ALL, and a pom.xml diff that only adds a dependency or <file> lines picks PackagingCheck, CreditsCheck and the
+dependency's users. Step 0: the 6 NEW reds in such batches since 11-20 were all held by their pick; SND1 would have run 32
+harnesses, NewGameCheck among them. The nightly is unchanged (rule 3 dropped on his word, 23:37); before an upload to Steam or
+itch the whole suite has passed on that build. Untagged; a self-test case for every rule.
+
+### YS1 — the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
+The gate's check that the game grows no slower stopped two batches of text at random: its yardstick, the
+fixed piece of work the month is measured in, spread 14% over five readings of one unchanged model. Its
+second edition, a third each of memory read at random, powers and logarithms, and calls to objects, timed
+before every month of the window, spread 3.1% over eleven runs on the box under four loads where the month
+in milliseconds moved 17.5%; the margin stays 5%. A batch whose diff changes nothing a month runs now
+passes a reading over the margin, its row marked as noise and never a baseline, and its ship file may say
+"model: untouched", which the diff must bear out. A real rise on a changed model still stops. The ledger
+judges each edition of the yardstick against its own rows, main's measured in the second at 0.9.316 (16.91
+yardsticks a month). Nothing a player sees changes.
+
 ### 0.9.318 — FRZ1, the old monthly report leaves the console — 2026-12-11, ready, see docs/queue/FRZ1-notes.md
 Jerus froze 0.9.317 twice from NetBeans on a console nobody read, and asked
 of the monthly CITY FINANCIAL REPORT "why is that even therer?". The old text

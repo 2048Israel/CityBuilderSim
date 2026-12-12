@@ -1,8 +1,11 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.EconomyManager;
+import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.GameFiles;
 import ham.citybuildersim.PolicyPreview;
+import ham.citybuildersim.SaveHeader;
 import ham.citybuildersim.Sector;
 import ham.citybuildersim.TaxPolicy;
 import ham.citybuildersim.Unemployment;
@@ -52,6 +55,12 @@ import static ham.citybuildersim.ui.Pieces.*;
  * A GAME MENU, NOT A DIALOG (UserInterface.GAME_MENUS). It is drawn over the founding screen's dimmed backdrop and
  * redrawn as any screen is, so a dial's redraw is ui.redraw(); the clock stands still on it, the rail and the keys are
  * away, and a replay's Follow drops what was clicked on it, as it does what was clicked on the founding screen.
+ *
+ * THE DEFAULTS BUTTON (TOUR1, 2026-12-11; Jerus: "Yes, send it"). A first city meets this page as a wall of rows before its
+ * first month. So on a first city - the window's save folder holds no saved city, in any slot or the autosave, as the main menu's
+ * YOUR CITIES and Continue read it - one button stands at the top of the panel, on the title's row and above the rows,
+ * FirstHour.DEFAULTS, and it is the button Enter presses while nothing is staged. It is "Start as it stands" by another name: nothing staged, no dial moved, no subsidy, no decision
+ * logged. Nothing is hidden - the rows, the dials and both buttons below stay - and a later city's page is as it was.
  *
  * DRAWN KEPT (Kept), from a pool of its own: a dial moved sets its figures on the nodes on show.
  */
@@ -103,6 +112,9 @@ final class OpeningPolicies {
     /** Whether the sectors past the first few are shown. */
     private boolean moreOpen;
 
+    /** Whether this city is the player's first (TOUR1), asked as the popup comes up: the defaults button is on a first city's page only. */
+    private boolean firstCity;
+
     /** Whether the Enter that founded the city is still held: its repeats start nothing. */
     private boolean enterHeld;
 
@@ -111,15 +123,29 @@ final class OpeningPolicies {
     /** Up, on the city just founded: nothing staged - nothing of the last city's among it. */
     void show() {
         leaveCity();
+        firstCity = noSavedCity();
         ui.policyScreen.dropProposal();
         pool.forget();
         draw();
     }
 
-    /** Nothing of the last city's popup: its sectors folded, and no Enter held (NGR1; UserInterface.leaveTheLastCity()). */
+    /** Whether the window's save folder holds no saved city: none readable here in slots 1 to 10, none in the autosave - what YOUR CITIES and Continue read (UserInterface.headerOf()). */
+    private boolean noSavedCity() {
+        for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++) {
+            SaveHeader header = ui.headerOf(slot);
+            if (header != null && header.isReadableHere()) return false;
+        }
+        return true;
+    }
+
+    /** Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). */
+    private boolean enterIsDefaults() { return firstCity && changes().isEmpty(); }
+
+    /** Nothing of the last city's popup: its sectors folded, no Enter held, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). */
     void leaveCity() {
         moreOpen = false;
         enterHeld = false;
+        firstCity = false;
     }
 
     /** Whether the popup is what the window shows. */
@@ -139,11 +165,15 @@ final class OpeningPolicies {
         leave();
     }
 
+    /** "Use the defaults" (a first city's, TOUR1): what the form's defaults are - nothing staged, the city as founded, so exactly "Start as it stands". */
+    void useDefaults() { startAsItStands(); }
+
     private void leave() {
         // A tooltip still up would hang over the map.
         UserInterface.hideTooltips();
         ui.openCity();
         pool.forget();
+        ui.offerTour();     // (TOUR1) the city is open: a player's window offers the tutorial, once for this founding
     }
 
     /* ----- the keys ----- */
@@ -160,7 +190,7 @@ final class OpeningPolicies {
     boolean key(KeyCode code) {
         if (!isUp()) return false;
         switch (code) {
-            case ENTER -> { if (!enterHeld) start(); }
+            case ENTER -> { if (!enterHeld) { if (enterIsDefaults()) useDefaults(); else start(); } }
             case ESCAPE -> startAsItStands();
             case P -> { }
             default -> { return false; }
@@ -229,8 +259,7 @@ final class OpeningPolicies {
 
     /** The panel in the middle of the window, over the founding screen's dimmed backdrop. */
     private void panel() {
-        Label title = Kept.label("Opening policies");
-        title.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: " + Palette.TEXT_HEAD + ";");
+        Node top = firstCity ? Kept.scope("top", this::titleWithDefaults) : title();
         Label lead = PolicyScreen.words("The promises the city starts with, by whom they are for. Change any before the first month, or start as it"
                 + " stands: every one stays on Policy › Promises, to set or take back whenever you want.", Palette.SIZE_BODY, Palette.TEXT_LABEL);
         lead.setMaxWidth(PANEL - 2 * PANEL_PAD);
@@ -241,7 +270,7 @@ final class OpeningPolicies {
         Node staged = Kept.scope("staged", this::staged);
         Node bar = Kept.scope("bar", this::bar);
 
-        VBox panel = Kept.column(10, title, lead, head, body, staged, bar);
+        VBox panel = Kept.column(10, top, lead, head, body, staged, bar);
         panel.setPrefWidth(PANEL);
         panel.setMinWidth(PANEL);
         panel.setMaxWidth(PANEL);
@@ -252,6 +281,38 @@ final class OpeningPolicies {
         StackPane page = Kept.stack(panel);
         page.setStyle("-fx-padding: 16;");
         Kept.set(ui.titleContent().getChildren(), List.of(page));
+    }
+
+    private Label title() {
+        Label title = Kept.label("Opening policies");
+        title.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: " + Palette.TEXT_HEAD + ";");
+        return title;
+    }
+
+    /**
+     * A first city's title row (TOUR1): the title, and at its right FirstHour.DEFAULTS, the one click past the form and the button Enter presses
+     * while nothing is staged. On the title's row, not a row of its own: at 1536 x 864 the four rows stand whole with nothing to scroll, and a row
+     * more would take that from them.
+     */
+    private Node titleWithDefaults() {
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(10, title(), gap, Kept.scope("defaults", this::defaults));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The defaults button: FirstHour.DEFAULTS, pressed it is "Start as it stands". */
+    private Button defaults() {
+        Button defaults = Kept.of(Button.class, Button::new);
+        defaults.setText(FirstHour.DEFAULTS);
+        defaults.setFocusTraversable(false);
+        defaults.setDefaultButton(changes().isEmpty());
+        defaults.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: " + Palette.ON_FILL + ";"
+                + " -fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 8;"
+                + " -fx-border-color: transparent; -fx-padding: 12 26 12 26; -fx-cursor: hand;");
+        Kept.give(defaults.onActionProperty(), e -> useDefaults());
+        return defaults;
     }
 
     /* ----- what the city starts paying ----- */

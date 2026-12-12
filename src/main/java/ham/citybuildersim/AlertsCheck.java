@@ -1195,7 +1195,7 @@ public class AlertsCheck {
                     BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
                     AlertsCheck.<Set<String>>get(credit, "restructuredThisMonth").add(credit.sectors()[0]);
                 }
-                case WEALTH -> inbox.all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, "Government wealth: hoarding", List.of("It hoards."), month));
+                case WEALTH -> inbox.all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, "Government wealth: " + GovernmentView.Band.HOARDING.label(), List.of("It hoards."), month));
                 case OUT_OF_WORK -> set(g.getPopulationManager(), "workforce", 100_000L);
                 case POPULATION -> year(g, "population", 10_000L, 9_000L);
                 case OUTPUT -> year(g, "gdp", 10_000.0, 9_000.0);
@@ -1881,7 +1881,7 @@ public class AlertsCheck {
         report("the strip has its six figures in order", figs.size() == 6 && feet.size() == 6 && head.get(0).equals("TREASURY") && head.get(1).equals("POPULATION")
                 && head.get(2).equals("GDP") && head.get(3).equals("INFLATION") && head.get(4).equals("OUT OF WORK") && head.get(5).startsWith("POLICY RATE"), head.toString());
         String treasury = figs.get(0)[0], population = figs.get(1)[0], gdp = figs.get(2)[0], inflation = figs.get(3)[0], work = figs.get(4)[0], rate = figs.get(5)[0];
-        // The first alert about the treasury on the row, red before amber, names its state: a wealth band's by its title ("hoarding"), the cash's "low", the budget's "in deficit".
+        // The first alert about the treasury on the row, red before amber, names its state: a wealth band's by its title ("idle cash"), the cash's "low", the budget's "in deficit".
         String state = "";
         for (Alerts.Alert x : view.row()) {
             if (!"TREASURY".equals(TILE_OF.get(x.kind()))) continue;

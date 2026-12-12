@@ -22,7 +22,7 @@
 > with its own city (new UserInterface(game)), and the note never shows there, so none of them waits
 > on it; it is not a modal either, only the first screen, so nothing waits on it at all.
 
-**Uses:** [GameVersion](GameVersion.md) (1)
+**Uses:** [GameVersion](GameVersion.md) (1), [FirstHour](FirstHour.md) (1)
 
 **Used by (5):** [Feedback](Feedback.md), [FeedbackScreen](FeedbackScreen.md), [LaunchNoteCheck](LaunchNoteCheck.md), [LaunchNoteScreen](LaunchNoteScreen.md), [UserInterface](UserInterface.md)
 
