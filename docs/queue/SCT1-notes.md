@@ -208,3 +208,54 @@ SCW1 are among the 12).
   now: the mills roll at most ROD_FEED_SHARE (1.0) of the cathode the city's own
   refineries make and its Wire & Cable Works take as rod (today 0.29 of it;
   main's 363, 16 times).
+
+### 1. Arrival's toast timers, on the box and the laptop
+
+Box (the after-measure, sets of three or four, 12-12 05:24-06:20, against the
+14 suites' medians; every harness green): AlertsCheck 109 to 69 s, MoneyPagesCheck
+371 to 329, FundingPageCheck 39 to 32, PanelPagesCheck 363 to 346, FrameCheck 110
+to 109. The sets after were displaced by four dry runs and a gate; the dry run's
+seconds stand for the rest. Laptop (12-12 08:00-08:30, 9f471156e): DrawnEdge,
+MapHooks, NeedsBar, MapWait, Sound, Sankey, BooksPanel, PolicyPages, Rankings,
+UiSteady, FinancesPanel, BorrowScreen, OpeningPolicies, ConstructionPage,
+FirstHour (TOUR1's bench), NewGame, Toast, Plan and PowerPlan: all green but
+SankeyCheck's "kept and fresh pixels are identical after each transition" and
+DrawnEdgeCheck's four "a city of millions ... the advice empty" lines (the left
+wing's "Choose this wing" icon 2 px above it); main (4ffaf4719) fails the same
+five lines on the laptop, word for word: main's on the laptop, not this batch's.
+`OWNERS`, the receivers' field cache, is a plain map (9f471156e): `moving()`
+runs inside `FollowBench.fx`, on the FX thread, as `playing()` always did, so
+the diff holds no threading and pick.sh's review line reads "not needed".
+
+### 5. Within-harness sharing: measured, nothing to take
+
+Step 0's clock found each page harness founding one or two cities and spending
+the rest drawing its pages, CPU near wall (ConstructionPageCheck 87 s of 109,
+PolicyPagesCheck's eight sections, FinancesPanelCheck's seventeen): no city or
+page built twice in one harness that a share would save without dropping a
+drawn case. The waits that were not needed were the toasts' (item 1).
+
+### Where the 60 minutes stand
+
+Summed on the box: 9,452 s at TOUR1's gate (cost.tsv); the dry run's figure is
+the after (the ship file). Taken: CentralBankCheck about 680 s, ChainPictureCheck
+into SectorPictureCheck about 180, the benches' toast waits about 110 in the sets
+measured, PriceLevelCheck's pairs (the dry run). Not reached without losing a
+check. The rest: KeptCheck 1,326 s (KAN1 open on it; it loses no assertion); the
+page harnesses' drawing, about 2,500 s in ten harnesses; the real runs kept as
+they are (SlopeCheck, ShortSellingCheck, OrderSearchCheck, LandmassCheck,
+LongPlaytest, MonetaryCheck's 16 seeds, BorrowScreenCheck's clock), about 1,300
+s; and 205 harnesses under 20 s, 1,594 s together, most of it each JVM's start
+and the world's load. The next lever, not this batch's: a played city shared
+across harnesses (the 1900 city to month 2400 or so is founded and played in
+SectorPictureCheck, ReloadCheck to 1202, and by probeCity in some thirty
+harnesses), a save keyed by the tree, which changes what a harness reads (a
+loaded city, not a played one) and so wants its own proof.
+
+### One in, one out
+
+`git diff --numstat origin/main` over the code (src/, docs/tree.md): +578,
+-344. ChainPictureCheck's 254 lines went into SectorPictureCheck (+292 with its
+wrapper and the restated law); the machinery is Arrival +70 -2 and FrameBench
++20 (FrameCheck 15's fixture), the rest the restated laws and PriceLevelCheck's
+pairs. No rule a session reads changed.
