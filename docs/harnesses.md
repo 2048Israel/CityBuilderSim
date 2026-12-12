@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,528 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,533 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -263,7 +263,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [IslandChip](map/IslandChip.md) | **none** |
 | [IslandRailRenders](map/IslandRailRenders.md) | **none** |
 | [JavaScan](map/JavaScan.md) | **none** |
-| [JobQualifications](map/JobQualifications.md) | HistoricalRecipeCheck, ModernRowsCheck, PostwarRecipeCheck, RecipeCheck |
+| [JobQualifications](map/JobQualifications.md) | HistoricalRecipeCheck, PostwarRecipeCheck, RecipeCheck |
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
@@ -388,10 +388,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [RateCase](map/RateCase.md) | HomeMarketCheck, HomePowerCheck, SaveFileCheck |
 | [RealDollar](map/RealDollar.md) | PriceLevelCheck, RankingsCheck, RealDollarCheck |
 | [RealEstate](map/RealEstate.md) | DiscoveryCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, MortgageCheck, NewGameCheck, ParkingCheck, PopulationCheck, RES5Check, ReadPathCheck, ReloadCheck, RoadCheck, StaffingDrawCheck, Village1900Check, WageLadderCheck |
-| [Recipe](map/Recipe.md) | BuildingDataCheck, DiscoveryCheck, LabourCheck, LicenceFeesCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, WaterPowerCheck |
-| [RecipeChange](map/RecipeChange.md) | ManufacturingCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
-| [RecipeChanges](map/RecipeChanges.md) | FittingCheck, HistoricalLicenceCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
-| [Recipes](map/Recipes.md) | DiscoveryCheck, FieldOperatorsCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, Village1900Check, WaterPowerCheck |
+| [Recipe](map/Recipe.md) | BuildingDataCheck, DiscoveryCheck, HistoricalRecipeCheck, LabourCheck, LicenceFeesCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, WaterPowerCheck |
+| [RecipeChange](map/RecipeChange.md) | BuildingDataCheck, EquipmentCheck, HistoricalRecipeCheck, ManufacturingCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
+| [RecipeChanges](map/RecipeChanges.md) | BuildingDataCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
+| [Recipes](map/Recipes.md) | DiscoveryCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, Village1900Check, WaterPowerCheck |
 | [Recording](map/Recording.md) | MapHooksCheck, MapWaitCheck, ReplayCheck, SaveFileCheck |
 | [Reenactor](map/Reenactor.md) | **none** |
 | [RefineryFlow](map/RefineryFlow.md) | BuildCardCheck, BuildingDataCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, OilCheck, OilViewCheck, PostwarRecipeCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck |
@@ -4639,7 +4639,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L702 the money audit's worst month is within 0.01% of what moved
   - L703 ...and nothing moved a pool after it
 
-## BuildingDataCheck.java - 74 labelled assertions
+## BuildingDataCheck.java - 76 labelled assertions
 
 > The migration's safety net: buildings.json must produce exactly the templates
 > the hardcoded definitions did.
@@ -4654,117 +4654,120 @@ _(this harness does not label its checks through a helper - it prints its findin
 > the file is a building a screen draws, so its icon and its colour are read
 > here, beside its numbers.
 
-- **L65 what the code says**
-- **L70 what the file says**
-- **L74 source**
-  - L75 buildings.json loaded at all
-- **L82 coverage**
-  - L83 same number of buildings (
-  - L85 PW5 appends Substation, a city utility carrying the study's peak MW, without generation
-  - L92 ASH1 appends the Distribution Substation, a few MW of wires at the Substation's price, land, roads and crew per MW (1924 Portland and Midwest stations: no ec...
-  - L101 PW9 appends the period's 850 kW Small Steam Station, coal-fired from 1900 with a 15-month lead
-- **L108 every field of every building**
-- **L283 care types line up with the category**
-- **L290 care types**
-  - L301 healthcare declares a care type, nothing else does
-  - L315 education declares what it teaches, nothing else does
-  - L332 safety declares police or prison, nothing else does
-  - L334 two police buildings and two prisons
-- **L336 the sea is drawn by water works, and one of them (0.7.59)**
-- **L343 water sources**
-  - L354 only a water works draws the sea
-  - L355 one water plant on fresh water and one on the sea (
-  - L360 id 73 is the Desalination Plant
-- **L363 fuel (0.7.62, batch K; spec-land 2.7)**
-- **L376 fuel**
-  - L382 id 74 is the Oil Well: MINING, the Oil sector's, 415 t of crude a month and nothing else
-  - L386 id 75 is the Oil Refinery: HEAVY_INDUSTRY, Refining's, a crude unit taking 8,300 t of crude and making
-  - L394 ...holding more than the months of its run a maker keeps (STOCK_MONTHS) in its tanks
-- **L397 the refinery's units (0.7.80, batch O4; spec-oil 2.3)**
-- **L406 the refinery's units**
-  - L409 id 76 is the Crude Unit: HEAVY_INDUSTRY, Refining's, a crude unit of 50 Oil Refineries' crude, road load and tanks
-  - L442 ids 77 to 90 are the conversion units, a small and a large of each kind in RefineryFlow.Kind's order:
-  - L444 ...each pair named for its kind, the small taking less feed for less money and more money a litre
-- **L446 the phase-1 buyers and the forecourt (0.7.83, batch O6)**
-- **L457 the phase-1 buyers and the forecourt**
-  - L474 lubricants on every car, van, truck, machinery and fabrication plant at the spec's rate a unit made, and on
-  - L478 id 91 is the Filling Station: COMMERCIAL, Retail's, 350,000 L a month at the pump, buying and making
-  - L484 ...US$0.5M all in at founding prices (cash and 18 a unit of material), three posts, an acre's 4,000 m2
-  - L489 ...the only building with a pump
-  - L493 the three roads each have their own repairs a year - the Gravel Road 3%, the Paved Road 2%, the Elevated
-- **L498 the oil storage (0.7.85, batch O8; spec-oil 2.8)**
-- **L504 the oil storage**
-  - L510 id 92 is the Tank Farm, the refiners': 500,000 m3 of tanks, refining nothing, buying nothing
-  - L515 ...D$190M of capital (US$60 a barrel of room, star), material a sixtieth of it and points a half; ten
-  - L522 id 93 is the Strategic Reserve, the city's: the farm's tanks, ground and price, and no posts (star O8-2)
-- **L531 the ports (0.7.86, batch O9; spec-oil 2.9)**
-- **L536 the ports**
-  - L549 ids 94-97 are the Tanker, Bulk, Container and General Cargo Terminals: the city's, PORTS, a berth each of its
-  - L551 ...and the only buildings with a berth, bar FR3's Bulk Berth (id 142, a fifth)
-- **L553 the oil at sea (0.7.91, batch O10; spec-oil 2.7, 2.11)**
-- **L562 the oil at sea**
-  - L579 ids 98-100 are the oil at sea, the Oil sector's MINING, on no dry ground and with no power or water;
-  - L581 id 98 is the Offshore Platform: a jacket of 12 slots, D$18M, 12 posts 6/4/2, lifting nothing itself
-  - L587 id 99 is the Platform Well: D$14M, 415 t of crude a month, one diploma's post, on oil, and no land well
-  - L592 id 100 is the Crude Pipeline, a kilometre: D$4.5M at sea and D$3M on land, no posts, on no site
-  - L595 ...and the only buildings at sea
-- **L597 the site each stands on (0.7.110, batch I1)**
-- **L627 the site each building stands on (0.7.110; iron's by type and size, 0.7.124; coal's, 0.7.126; stone's, 0.7.131; copper's, 0.7.133)**
-  - L673 every building's site is the one the good rule gave it (Game.siteOf(), to 0.7.109) - but the Dimension Stone
-  - L676 ...eighteen stand on sites, including GD4 gold - iron's four mines, the Oil Well, the Offshore Platform, the Platform Well, coal's three
-  - L680 ...oil's on ANY, one site and a tonne of field a unit, but the jacket, which takes none
-  - L686 ...iron's on a type, its sites and its dig (0.7.124): the Iron Mine one hematite site and the open pit twenty, ore as
-  - L692 ...coal's on a type, its sites and its dig (0.7.126): the surface mines one and four thermal sites at 1/.95 t of
-  - L699 ...stone's, its sites and its dig (0.7.131): the Quarry one site and the Large Quarry three, on ANY, a tonne a tonne;
-  - L714 ...copper's, its sites and its dig (0.7.133): the Copper Mine & Mill one sulphide site and the Large Copper Mine
-- **L718 a works' own power and its consumables (0.7.112, batch I2)**
-- **L732 a works' own power and its consumables (0.7.112; the iron rows' consumables, 0.7.120; the gen, 0.7.123)**
-  - L744 four works make power, the study's 1.6: the Coke Ovens 8,000 kW, the Blast Furnace 60,000, the Oxygen Steel Shop
-  - L748 ...so the ovens sell the grid 5,800 kW and the furnace 8,600, buying none, and the shop buys 26,600 and sells none
-  - L753 ...and the pulp mill draws nothing from the grid - its boiler meets its own draw - and sells it all 13,500 kW (0.7.140)
-  - L755 ...and every other building buys its whole draw and sells the grid none, to the bit
-  - L771 fifty-two buy consumables, MA3's eight works (49-51, 65-68 and 140: their industry's other purchases) among them, and GD4 gold and R6b's Sulphide Leach & SX-...
-- **L779 the old steel a yard takes, and the year each row first existed (0.7.123, batch I4)**
-- **L791 the old steel a yard takes, and the year each new row first existed (0.7.123)**
-  - L801 one building takes the city's old steel, the Scrap Yard: 10,500 t a month into 10,000 t of scrap (the study's 2.4):
-  - L805 ...and one its old copper (0.7.133), the Scrap Copper Refinery: 4,400 t a month at nameplate, its whole feed - its
-  - L879 RES3's fourteen forms and the seven rows of batch I4 are dated, research-design.md's years - the Pelletising Plant 1955 (E4, Silver Bay), the
-- **L904 the raw coal a preparation plant washes (0.7.126, batch I6)**
-- **L911 the raw coal a preparation plant washes (0.7.126)**
-  - L915 one building washes raw coal, the Coal Preparation Plant: 500,000 t a month (the study's 3.3), buying and making no
-- **L921 and every profession has exactly one school**
-  - L938 every gated profession has exactly one school
-- **L940 every list of recipes is one the model can run (R1c)**
-- **L946 recipes**
-  - L971 every list of recipes (
-- **L974 ids are unique, which the saves depend on**
-  - L985 every id is unique
-- **L987 the manager actually uses the file**
-  - L991 initializeTemplates() produced the same count
-  - L993 lookup by id still works
-  - L996 lookup by name still works
-- **L999 what each looks like**
-- **L1011 every sector its own icon (UX21)**
-  - L1029 none of the
-  - L1030 no two sectors wear one path
-- **L1059 the icon and the colour**
-  - L1072 every building in the file has an icon and a colour
-  - L1084 no two kinds of a group share both
-  - L1103 the table's
-  - L1113 no two kinds of the table wear one icon, whatever their groups
-  - L1120 Industry's
-  - L1128 ...and every other building is the city's or the market's, by who builds its category
-  - L1144 a building the table has no line for gets its group's base glyph and its family's colour
-  - L1148 every group has a base glyph (a school's is its category's)
-  - L1167 every path (
-  - L1168 ...and lies on the 24 by 24 grid with its stroke, filling half of it or more
-  - L1182 every outline made smaller and moved (Icons.placed) is the same outline, smaller and moved
-  - L1205 any two kinds of a group differ at 20 px by
-  - L1236 every colour is legible on the panel and on a raised block (
-  - L1237 ...none is near a verdict's
-  - L1238 ...each family's steps lighten one by one
-  - L1239 ...and the families' own colours tell apart
-  - L1242 every building's colour is one of its family's steps
+- **L124 physical crews across the recipe catalogue**
+  - L130 recipe template
+  - L161 every recipe template has frozen physical crew expectations
+- **L168 what the code says**
+- **L173 what the file says**
+- **L177 source**
+  - L178 buildings.json loaded at all
+- **L186 coverage**
+  - L187 same number of buildings (
+  - L189 PW5 appends Substation, a city utility carrying the study's peak MW, without generation
+  - L196 ASH1 appends the Distribution Substation, a few MW of wires at the Substation's price, land, roads and crew per MW (1924 Portland and Midwest stations: no ec...
+  - L205 PW9 appends the period's 850 kW Small Steam Station, coal-fired from 1900 with a 15-month lead
+- **L212 every field of every building**
+- **L387 care types line up with the category**
+- **L394 care types**
+  - L405 healthcare declares a care type, nothing else does
+  - L419 education declares what it teaches, nothing else does
+  - L436 safety declares police or prison, nothing else does
+  - L438 two police buildings and two prisons
+- **L440 the sea is drawn by water works, and one of them (0.7.59)**
+- **L447 water sources**
+  - L458 only a water works draws the sea
+  - L459 one water plant on fresh water and one on the sea (
+  - L464 id 73 is the Desalination Plant
+- **L467 fuel (0.7.62, batch K; spec-land 2.7)**
+- **L480 fuel**
+  - L486 id 74 is the Oil Well: MINING, the Oil sector's, 415 t of crude a month and nothing else
+  - L490 id 75 is the Oil Refinery: HEAVY_INDUSTRY, Refining's, a crude unit taking 8,300 t of crude and making
+  - L498 ...holding more than the months of its run a maker keeps (STOCK_MONTHS) in its tanks
+- **L501 the refinery's units (0.7.80, batch O4; spec-oil 2.3)**
+- **L510 the refinery's units**
+  - L513 id 76 is the Crude Unit: HEAVY_INDUSTRY, Refining's, a crude unit of 50 Oil Refineries' crude, road load and tanks
+  - L546 ids 77 to 90 are the conversion units, a small and a large of each kind in RefineryFlow.Kind's order:
+  - L548 ...each pair named for its kind, the small taking less feed for less money and more money a litre
+- **L550 the phase-1 buyers and the forecourt (0.7.83, batch O6)**
+- **L561 the phase-1 buyers and the forecourt**
+  - L578 lubricants on every car, van, truck, machinery and fabrication plant at the spec's rate a unit made, and on
+  - L582 id 91 is the Filling Station: COMMERCIAL, Retail's, 350,000 L a month at the pump, buying and making
+  - L588 ...US$0.5M all in at founding prices (cash and 18 a unit of material), three posts, an acre's 4,000 m2
+  - L593 ...the only building with a pump
+  - L597 the three roads each have their own repairs a year - the Gravel Road 3%, the Paved Road 2%, the Elevated
+- **L602 the oil storage (0.7.85, batch O8; spec-oil 2.8)**
+- **L608 the oil storage**
+  - L614 id 92 is the Tank Farm, the refiners': 500,000 m3 of tanks, refining nothing, buying nothing
+  - L619 ...D$190M of capital (US$60 a barrel of room, star), material a sixtieth of it and points a half; ten
+  - L626 id 93 is the Strategic Reserve, the city's: the farm's tanks, ground and price, and no posts (star O8-2)
+- **L635 the ports (0.7.86, batch O9; spec-oil 2.9)**
+- **L640 the ports**
+  - L653 ids 94-97 are the Tanker, Bulk, Container and General Cargo Terminals: the city's, PORTS, a berth each of its
+  - L655 ...and the only buildings with a berth, bar FR3's Bulk Berth (id 142, a fifth)
+- **L657 the oil at sea (0.7.91, batch O10; spec-oil 2.7, 2.11)**
+- **L666 the oil at sea**
+  - L683 ids 98-100 are the oil at sea, the Oil sector's MINING, on no dry ground and with no power or water;
+  - L685 id 98 is the Offshore Platform: a jacket of 12 slots, D$18M, 12 posts 6/4/2, lifting nothing itself
+  - L691 id 99 is the Platform Well: D$14M, 415 t of crude a month, one diploma's post, on oil, and no land well
+  - L696 id 100 is the Crude Pipeline, a kilometre: D$4.5M at sea and D$3M on land, no posts, on no site
+  - L699 ...and the only buildings at sea
+- **L701 the site each stands on (0.7.110, batch I1)**
+- **L731 the site each building stands on (0.7.110; iron's by type and size, 0.7.124; coal's, 0.7.126; stone's, 0.7.131; copper's, 0.7.133)**
+  - L777 every building's site is the one the good rule gave it (Game.siteOf(), to 0.7.109) - but the Dimension Stone
+  - L780 ...eighteen stand on sites, including GD4 gold - iron's four mines, the Oil Well, the Offshore Platform, the Platform Well, coal's three
+  - L784 ...oil's on ANY, one site and a tonne of field a unit, but the jacket, which takes none
+  - L790 ...iron's on a type, its sites and its dig (0.7.124): the Iron Mine one hematite site and the open pit twenty, ore as
+  - L796 ...coal's on a type, its sites and its dig (0.7.126): the surface mines one and four thermal sites at 1/.95 t of
+  - L803 ...stone's, its sites and its dig (0.7.131): the Quarry one site and the Large Quarry three, on ANY, a tonne a tonne;
+  - L818 ...copper's, its sites and its dig (0.7.133): the Copper Mine & Mill one sulphide site and the Large Copper Mine
+- **L822 a works' own power and its consumables (0.7.112, batch I2)**
+- **L836 a works' own power and its consumables (0.7.112; the iron rows' consumables, 0.7.120; the gen, 0.7.123)**
+  - L848 four works make power, the study's 1.6: the Coke Ovens 8,000 kW, the Blast Furnace 60,000, the Oxygen Steel Shop
+  - L852 ...so the ovens sell the grid 5,800 kW and the furnace 8,600, buying none, and the shop buys 26,600 and sells none
+  - L857 ...and the pulp mill draws nothing from the grid - its boiler meets its own draw - and sells it all 13,500 kW (0.7.140)
+  - L859 ...and every other building buys its whole draw and sells the grid none, to the bit
+  - L875 fifty-two buy consumables, MA3's eight works (49-51, 65-68 and 140: their industry's other purchases) among them, and GD4 gold and R6b's Sulphide Leach & SX-...
+- **L883 the old steel a yard takes, and the year each row first existed (0.7.123, batch I4)**
+- **L895 the old steel a yard takes, and the year each new row first existed (0.7.123)**
+  - L905 one building takes the city's old steel, the Scrap Yard: 10,500 t a month into 10,000 t of scrap (the study's 2.4):
+  - L909 ...and one its old copper (0.7.133), the Scrap Copper Refinery: 4,400 t a month at nameplate, its whole feed - its
+  - L983 RES3's fourteen forms and the seven rows of batch I4 are dated, research-design.md's years - the Pelletising Plant 1955 (E4, Silver Bay), the
+- **L1008 the raw coal a preparation plant washes (0.7.126, batch I6)**
+- **L1015 the raw coal a preparation plant washes (0.7.126)**
+  - L1019 one building washes raw coal, the Coal Preparation Plant: 500,000 t a month (the study's 3.3), buying and making no
+- **L1025 and every profession has exactly one school**
+  - L1042 every gated profession has exactly one school
+- **L1044 every list of recipes is one the model can run (R1c)**
+- **L1050 recipes**
+  - L1075 every list of recipes (
+- **L1078 ids are unique, which the saves depend on**
+  - L1089 every id is unique
+- **L1091 the manager actually uses the file**
+  - L1095 initializeTemplates() produced the same count
+  - L1097 lookup by id still works
+  - L1100 lookup by name still works
+- **L1103 what each looks like**
+- **L1115 every sector its own icon (UX21)**
+  - L1133 none of the
+  - L1134 no two sectors wear one path
+- **L1163 the icon and the colour**
+  - L1176 every building in the file has an icon and a colour
+  - L1188 no two kinds of a group share both
+  - L1207 the table's
+  - L1217 no two kinds of the table wear one icon, whatever their groups
+  - L1224 Industry's
+  - L1232 ...and every other building is the city's or the market's, by who builds its category
+  - L1248 a building the table has no line for gets its group's base glyph and its family's colour
+  - L1252 every group has a base glyph (a school's is its category's)
+  - L1271 every path (
+  - L1272 ...and lies on the 24 by 24 grid with its stroke, filling half of it or more
+  - L1286 every outline made smaller and moved (Icons.placed) is the same outline, smaller and moved
+  - L1309 any two kinds of a group differ at 20 px by
+  - L1340 every colour is legible on the panel and on a raised block (
+  - L1341 ...none is near a verdict's
+  - L1342 ...each family's steps lighten one by one
+  - L1343 ...and the families' own colours tell apart
+  - L1346 every building's colour is one of its family's steps
 
 ## BuildingStackCheck.java - 133 labelled assertions
 
@@ -12966,66 +12969,66 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L825 ...an unbilled building burns no steam coal and draws no billed power: it adds nothing at any price
   - L830 the carts' gain is the room's tonnes a month at the teams' price a tonne less the trucks' running price
   - L832 ...less than nothing where the trucks cost more to run than the teams
-- **L872 9. the steam verdict at the city's prices: the gain, the cost, the rate and the hurdle from the model's getters, and the coal price that ...**
-  - L880 fixture: a Bakery is unfitted, dispatch and settlement are played, and it is 1900
-  - L884 fixture: the prices are real (coal, power, machinery and a building point all more than nothing)
-  - L886 the verdict is for this building and this piece, with the piece's life, and is priced (PAYS or NOT_YET)
-  - L889 its gain is steamGain() at the city's coal price and the grid's price a unit, to the bit
-  - L892 ...which is the coal its engine would burn at nameplate at the coal price less the power it would draw instead
-  - L900 its cost is step 2's: the goods it buys at the city's prices plus its work at the builders' price a point, grossed up at the builders' sales tax, to the bit
-  - L902 ...and the same written out here
-  - L903 fixture: the fitting buys machinery and has work, so both halves of the cost are in it
-  - L910 fixture: the gate tests the whole cost, whatever the sector holds
-  - L911 the rate is the real rate of what a loan of the whole cost is written at for the sector, to the bit
-  - L913 the factor is the annuity of the life at that rate
-  - L914 the hurdle is the investment's on the whole cost at that loan rate, and PROFIT_OVER_INTEREST times a month's interest at the real rate
-  - L917 ...and the same hurdle SpreadPlanner strikes for an order of that cost by that sector
-  - L920 the kind follows the four steps from those figures (pays: g x factor >= C and g >= the hurdle)
-  - L922 ...and judge() on them says the same verdict
-  - L934 steamCoalTonnes() added over Industry's stacks is the coal Industry's own steam form buys at a share of 1
-  - L935 fixture: that share was put back, and the form buys some coal
-  - L939 fixture: the break-even price of coal is a price
-  - L942 in the pure core a coal price a thousandth above the break-even pays
-  - L943 ...and one a thousandth below does not
-  - L944 ...the gain crossing its line there: at the break-even the gain is the greater of cost / factor and the hurdle
-  - L952 fixture: the city's price of coal moves to a hundredth above and then below the break-even
-  - L954 in the city, coal a hundredth above the break-even pays, and the gain is that price's
-  - L957 ...and a hundredth below it does not, and its cost, rate and hurdle are the same as before (they do not read the coal)
-- **L979 10. the truck's, the tractor's and the rank: the carts' gain from the teams less the trucks, NOT_KNOWN for a tractor, FITTED for none unf...**
-  - L986 fixture: two depots stand, one lacks its trucks, a month is played
-  - L988 the depot's verdict is priced (PAYS or NOT_YET) with finite figures
-  - L996 a tonne's city leg by team costs the feed of the team's horses and its carter over the tonnes a team carries
-  - L997 ...by truck, to run: the diesel a tonne and a driver's month over the tonnes a truck carries
-  - L1002 ...and with the horse form off, Haulage's whole estimate() is that plus the trucks' wear and return on their price over the tonnes a truck carries
-  - L1006 fixture: the teams cost more a tonne than the trucks to run, so the gain is above nothing
-  - L1008 the depot's gain is the truck room's tonnes a month at the teams' price less the trucks', to the bit
-  - L1010 ...which is the room x the tonnes a truck carries x (teams - trucks) written out
-  - L1012 the motor truck buys the depot's truck room in TRUCKS and has no work
-  - L1015 the depot's cost is its trucks at the city's price of TRUCKS grossed up at the builders' sales tax (OP1), to the bit, and nothing for work
-  - L1017 its life is the truck's and its rate is struck for Freight on the whole cost
-  - L1021 ...and the kind follows the four steps
-  - L1027 an unfitted Grain Farm's tractor is NOT_KNOWN in 1900: it is not known before PE14's June 1917, and nothing is priced
-  - L1031 a stack with none unfitted is FITTED, for a tractor and for a drive
-  - L1045 fixture: two drives are unfitted in Industry, and the two stacks need different coal prices to pay
-  - L1051 fixture: the city's price of coal moves
-  - L1052 coal under both break-evens: both drives are NOT_YET and the rank is empty
-  - L1056 coal between them: only the drive that pays is ranked, the other (NOT_YET) is left out
-  - L1062 coal over both: both are ranked, the same pieces as the verdicts that pay
-  - L1063 ...best earnings on cost first, as sorted here from the verdicts alone
-  - L1065 ...each entry is a PAYS verdict whose gain x factor covers its cost and whose gain clears its hurdle
-  - L1067 a sector with nothing unfitted ranks none, and so does one whose only unfitted piece is NOT_KNOWN (Agriculture's tractor)
-  - L1071 the depot's truck is ranked when it pays and not when it does not, alone in the cart town's Freight
-  - L1073 ...and nothing else in the cart town is ranked
-  - L1075 with the depots' count at 0 the piece is FITTED and Freight ranks none
-  - L1089 the ranking is best earnings on cost first, equal earnings by template id and then piece id, whatever order they come in (all 120 orders)
-  - L1092 ...and an unbounded earning (a free piece) is first
-- **L1170 11. the verdict changes nothing: twin cities with the same counts, one asked everything every month for six months, are equal to the bit**
-  - L1177 fixture: the twins start equal, with the same counts and nothing asked
-  - L1187 six months, asked every verdict and every rank before and after each: the treasury, every sector's books and rates, the shares and the counts are equal
-  - L1189 ...and the forms were set from the counts the whole time (the question did not stop the month): Industry's steam share is up in both after the first
-  - L1196 fixture: the cart twins start equal with a depot unfitted
-  - L1198 ...and six months of the same, on the depot's truck: equal to the bit, the trucks, the quote and the carts' share included
-  - L1199 ...with the carts' horse share up in both
+- **L881 9. the steam verdict at the city's prices: the gain, the cost, the rate and the hurdle from the model's getters, and the coal price that ...**
+  - L889 fixture: a Bakery is unfitted, dispatch and settlement are played, and it is 1900
+  - L893 fixture: the prices are real (coal, power, machinery and a building point all more than nothing)
+  - L895 the verdict is for this building and this piece, with the piece's life, and is priced (PAYS or NOT_YET)
+  - L899 its gain includes steamGain() at the city's coal and grid prices and the higher qualified payroll
+  - L902 ...which is the coal its engine would burn at nameplate at the coal price less the power it would draw instead
+  - L910 its cost is step 2's: the goods it buys at the city's prices plus its work at the builders' price a point, grossed up at the builders' sales tax, to the bit
+  - L912 ...and the same written out here
+  - L913 fixture: the fitting buys machinery and has work, so both halves of the cost are in it
+  - L920 fixture: the gate tests the whole cost, whatever the sector holds
+  - L921 the rate is the real rate of what a loan of the whole cost is written at for the sector, to the bit
+  - L923 the factor is the annuity of the life at that rate
+  - L924 the hurdle is the investment's on the whole cost at that loan rate, and PROFIT_OVER_INTEREST times a month's interest at the real rate
+  - L927 ...and the same hurdle SpreadPlanner strikes for an order of that cost by that sector
+  - L930 the kind follows the four steps from those figures (pays: g x factor >= C and g >= the hurdle)
+  - L932 ...and judge() on them says the same verdict
+  - L944 steamCoalTonnes() added over Industry's stacks is the coal Industry's own steam form buys at a share of 1
+  - L945 fixture: that share was put back, and the form buys some coal
+  - L949 fixture: the break-even price of coal is a price
+  - L952 in the pure core a coal price a thousandth above the break-even pays
+  - L953 ...and one a thousandth below does not
+  - L954 ...the gain crossing its line there: at the break-even the gain is the greater of cost / factor and the hurdle
+  - L962 fixture: the city's price of coal moves to a hundredth above and then below the break-even
+  - L964 in the city, coal a hundredth above the break-even pays, and the gain is that price's
+  - L968 ...and a hundredth below it does not, and its cost, rate and hurdle are the same as before (they do not read the coal)
+- **L990 10. the truck's, the tractor's and the rank: the carts' gain from the teams less the trucks, NOT_KNOWN for a tractor, FITTED for none unf...**
+  - L997 fixture: two depots stand, one lacks its trucks, a month is played
+  - L999 the depot's verdict is priced (PAYS or NOT_YET) with finite figures
+  - L1007 a tonne's city leg by team costs the feed of the team's horses and its carter over the tonnes a team carries
+  - L1008 ...by truck, to run: the diesel a tonne and a driver's month over the tonnes a truck carries
+  - L1013 ...and with the horse form off, Haulage's whole estimate() is that plus the trucks' wear and return on their price over the tonnes a truck carries
+  - L1017 fixture: the teams cost more a tonne than the trucks to run, so the gain is above nothing
+  - L1019 the depot's gain is the truck room's tonnes a month at the teams' price less the trucks', to the bit
+  - L1021 ...which is the room x the tonnes a truck carries x (teams - trucks) written out
+  - L1023 the motor truck buys the depot's truck room in TRUCKS and has no work
+  - L1026 the depot's cost is its trucks at the city's price of TRUCKS grossed up at the builders' sales tax (OP1), to the bit, and nothing for work
+  - L1028 its life is the truck's and its rate is struck for Freight on the whole cost
+  - L1032 ...and the kind follows the four steps
+  - L1038 an unfitted Grain Farm's tractor is NOT_KNOWN in 1900: it is not known before PE14's June 1917, and nothing is priced
+  - L1042 a stack with none unfitted is FITTED, for a tractor and for a drive
+  - L1056 fixture: two drives are unfitted in Industry, and the two stacks need different coal prices to pay
+  - L1062 fixture: the city's price of coal moves
+  - L1063 coal under both break-evens: both drives are NOT_YET and the rank is empty
+  - L1067 coal between them: only the drive that pays is ranked, the other (NOT_YET) is left out
+  - L1073 coal over both: both are ranked, the same pieces as the verdicts that pay
+  - L1074 ...best earnings on cost first, as sorted here from the verdicts alone
+  - L1076 ...each entry is a PAYS verdict whose gain x factor covers its cost and whose gain clears its hurdle
+  - L1078 a sector with nothing unfitted ranks none, and so does one whose only unfitted piece is NOT_KNOWN (Agriculture's tractor)
+  - L1082 the depot's truck is ranked when it pays and not when it does not, alone in the cart town's Freight
+  - L1084 ...and nothing else in the cart town is ranked
+  - L1086 with the depots' count at 0 the piece is FITTED and Freight ranks none
+  - L1100 the ranking is best earnings on cost first, equal earnings by template id and then piece id, whatever order they come in (all 120 orders)
+  - L1103 ...and an unbounded earning (a free piece) is first
+- **L1181 11. the verdict changes nothing: twin cities with the same counts, one asked everything every month for six months, are equal to the bit**
+  - L1188 fixture: the twins start equal, with the same counts and nothing asked
+  - L1198 six months, asked every verdict and every rank before and after each: the treasury, every sector's books and rates, the shares and the counts are equal
+  - L1200 ...and the forms were set from the counts the whole time (the question did not stop the month): Industry's steam share is up in both after the first
+  - L1207 fixture: the cart twins start equal with a depot unfitted
+  - L1209 ...and six months of the same, on the depot's truck: equal to the bit, the trucks, the quote and the carts' share included
+  - L1210 ...with the carts' horse share up in both
 
 ## EquityCheck.java - 90 labelled assertions
 
@@ -20051,7 +20054,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L484 the partial line's saved bill divides its fitted capacity share across the whole stack
   - L496 the actual rail pending bill and standing memo survive the normal sector and DataSave JSON fields
 
-## HistoricalRecipeCheck.java - 67 labelled assertions
+## HistoricalRecipeCheck.java - 70 labelled assertions
 
 > Each sourced 1900 undo runs before its entry, knowledge alone does not fit
 > equipment, independent pieces compose, and the default city stays modern.
@@ -20060,91 +20063,94 @@ _(this harness does not label its checks through a helper - it prints its findin
 > known and pieces fitted, and crosses this entry's actual month. This harness
 > also compiles against pre-R2d code, so its before failures are model failures.
 
-- **L111 1. each row crosses its own date, on the affected template**
-  - L150 the fixture actually exercised every shipped pre-1951 independent undo
-- **L154 2. binder beside tractor, in both fitting orders and at partial counts**
-  - L162 fixture: exactly four farms stand, so two missing pieces are half
-  - L172 fixture: both old ways run before either fit, order
-  - L179 first fit changes only its own contribution, order
-  - L186 both orders reach the identical modern figures
-  - L189 half the farm stacks without binders add half the sourced 4.5 crews, rounded once
-  - L196 saved choices plus independent unfitted counts replay the same figures, without a save slot
-- **L201 diploma posts follow the month on works whose equipment does not set their qualifications**
-  - L219 the fixture stands a steam depot, plain apartments and a hand-loaded mine
-  - L222 the catalogue's 28 equipment-qualified templates and the Truck Depot use equipment for staffing
-  - L226 whole unfitted and fitted mine recipes keep their own diplomas at the same date
-  - L230 fitting the shovel gives the mine its modern qualifications
-  - L260 high-school attainment is held at founding, then climbs by month to the 2019 catalogue
-  - L262 dated standing crews conserve the two lower bands and every higher band
-  - L264 proposed depots and the recipe payroll used in fitting and licences have the same dated posts
-  - L269 applying the same date again leaves the standing figures and recipe anchor intact
-- **L275 3. default founding keeps modern figures and no saved recipe choice**
-  - L286 three real months and an explicit driver call keep every default template byte-for-byte modern
-- **L291 4. the real month calls the change at its boundary**
-  - L303 the standing camp ran the half-yield axe recipe before the month and the chainsaw recipe on the clock
-- **L310 5. the actual railway invoice changes coal to diesel**
-  - L332 fixture: actual boundary tonnes were offered and hauled, diesel
-  - L334 actual rail fuel is
-- **L341 17. the depot's rail capacity also runs steam before PE21**
-  - L361 fixture: a real depot-only railway invoices positive boundary tonnes
-  - L363 before PE21 the depot's own capacity runs steam and its real invoice draws coal only
-  - L375 after PE21 and fitting, the same depot restores modern diesel fuel
-- **L380 6. actual refinery flow changes thermal to catalytic cracking**
-  - L398 fixture: both real process flows actually crack the same positive gas-oil feed
-  - L402 the chosen process changes the actual flow by 0.31 L petrol per litre, with the same fuel-oil balance
-- **L408 7. the later oxygen converter supersedes an old open-hearth piece**
-  - L420 fixture: at the actual ranking prices oxygen conversion earns more than either old process
-  - L426 the modern oxygen recipe is available with and without the old furnace once every entry is known
-  - L429 where prices favour oxygen conversion, all known and fitted means exactly today's seven figures
-- **L435 8. an actual Machine Works completion before PE22 and a later refit**
-  - L443 fixture: a real Machine Works order went onto a construction site
-  - L449 fixture: that works really completed before carbide tools were known
-  - L451 the completed works left carbide tools off and runs its 1900 cutting figures
-  - L459 knowledge alone did not fit the completed works
-  - L462 fixture: the known carbide-tools refit was ordered and paid for
-  - L464 the actual carbide refit raises diploma posts and shrinks the total cutting crew
-  - L473 both tools fitted run the exact modern recipe
-  - L478 the works with neither tool requires fewer diploma posts than either fitted state
-  - L493 the two fits return the works to the modern numbers
-- **L498 9. a saved independent price choice survives JSON and changed prices**
-  - L512 fixture: thermal cracking is chosen at dear fuel-oil prices, and its independent id survives the real save JSON
-  - L520 applying restored choices does not choose again at the changed prices
-  - L523 the next choice at those prices runs catalytic cracking at exactly main's modern yield
-- **L529 10. utility fitting gains use the price of the output's own unit**
-  - L536 fixture: water and power both have positive, distinct unit prices
-- **L558 11. process and equipment contributions round together once**
-  - L580 fixture: seven mines, three missing cutters and two missing loaders cause a nonintegral process mix
-  - L583 unskilled posts round once after adding the loader contribution
-  - L594 the seven mines also make rounding each process separately give the wrong headcount
-  - L599 the seven mines also make rounding each process separately give the wrong headcount
-- **L604 12. gravity recovery changes output, with the same actual ore depletion**
-  - L617 fixture: a standing sulphide mill has ample actual copper-in-ground for both extractions
-  - L626 the gravity recipe really recovers three quarters of modern concentrate from the field
-  - L628 its lower recovery still takes the same ore feed from the actual field
-  - L635 flotation restores exactly modern output and dig, while depleting that same ore feed
-- **L641 13. mixed sizes on the modern process keep an exact bounded yield**
-  - L659 fixture: one small and five large cracking units all run the modern recipe
-  - L663 their feed-weighted modern yield is exactly 0.55 and the actual flow solver accepts it
-- **L668 14. thermal-cracker export discounts use its actual petrol yield**
-  - L705 fixture: positive thermal feed and an export discount leave a profitable candidate
-  - L707 its appraisal discounts 0.24 L petrol per litre, preserving that profitable order
-- **L740 15. a thermal cracker's card, margins and ribbons read the solved process**
-  - L754 fixture: before PE24 a real standing unit's solved thermal process has positive feed
-  - L761 the build card lists the actual thermal products
-  - L766 the build card values exactly those thermal products
-  - L773 both view models use the solved thermal yields for their city-valued margins
-  - L778 the oil table's yield words show thermal petrol 24, rather than the modern 55
-  - L784 the actual petrol ribbon is 0.24 times the feed that really ran
-  - L786 all fuel-oil ribbons foot to the actual solved fuel oil, including the unconverted petrol
-  - L792 fixture: these prices idle the thermal process while the modern definition has a positive spread
-  - L798 both city-margin readers retain the actual negative thermal margin
-  - L801 the oil planner's spare-feed read preserves gas oil left by that idle thermal unit
-- **L809 16. the research model reads saved composite choices and independent known pieces**
-  - L816 fixture: standing horse farms have a saved independent pre-hybrid choice
-  - L821 the research recipe row resolves the saved choice, its figures and all running farms
-  - L825 the composed way has the discovery's human name
-  - L831 the composite row still counts only the unfitted part after one tractor is fitted
-  - L834 the known 1900 binder is shown beside the unknown tractor and combine, which remain hidden
+- **L113 1. each row crosses its own date, on the affected template**
+  - L152 the fixture actually exercised every shipped pre-1951 independent undo
+- **L156 2. binder beside tractor, in both fitting orders and at partial counts**
+  - L164 fixture: exactly four farms stand, so two missing pieces are half
+  - L174 fixture: both old ways run before either fit, order
+  - L181 first fit changes only its own contribution, order
+  - L188 both orders reach the identical modern figures
+  - L191 half the farm stacks without binders add half the sourced 4.5 crews, rounded once
+  - L198 saved choices plus independent unfitted counts replay the same figures, without a save slot
+- **L203 diploma posts follow the month on works whose equipment does not set their qualifications**
+  - L222 the fixture stands a steam depot, plain apartments and a hand-loaded mine
+  - L225 the 52 templates with equipment keep their process qualifications
+  - L229 whole unfitted and fitted mine recipes keep their own diplomas at the same date
+  - L233 fitting the shovel gives the mine its modern qualifications
+  - L263 high-school attainment is held at founding, then climbs by month to the 2019 catalogue
+  - L265 dated standing crews conserve the two lower bands and every higher band
+  - L267 proposed apartments and the recipe payroll used in fitting and licences have the same dated posts
+  - L272 applying the same date again leaves the standing figures and recipe anchor intact
+  - L305 a mixed locomotive fleet has 445/115 posts and the next refit includes steam and payroll
+  - L312 steam locomotive works stand and quote 265/15 posts
+  - L320 the steam Bakery keeps its 52 production posts and requires four diplomas standing or proposed
+- **L332 3. default founding keeps modern figures and no saved recipe choice**
+  - L343 three real months and an explicit driver call keep every default template byte-for-byte modern
+- **L348 4. the real month calls the change at its boundary**
+  - L360 the standing camp ran the half-yield axe recipe before the month and the chainsaw recipe on the clock
+- **L367 5. the actual railway invoice changes coal to diesel**
+  - L389 fixture: actual boundary tonnes were offered and hauled, diesel
+  - L391 actual rail fuel is
+- **L398 17. the depot's rail capacity also runs steam before PE21**
+  - L418 fixture: a real depot-only railway invoices positive boundary tonnes
+  - L420 before PE21 the depot's own capacity runs steam and its real invoice draws coal only
+  - L432 after PE21 and fitting, the same depot restores modern diesel fuel
+- **L437 6. actual refinery flow changes thermal to catalytic cracking**
+  - L455 fixture: both real process flows actually crack the same positive gas-oil feed
+  - L459 the chosen process changes the actual flow by 0.31 L petrol per litre, with the same fuel-oil balance
+- **L465 7. the later oxygen converter supersedes an old open-hearth piece**
+  - L477 fixture: at the actual ranking prices oxygen conversion earns more than either old process
+  - L483 the modern oxygen recipe is available with and without the old furnace once every entry is known
+  - L486 where prices favour oxygen conversion, all known and fitted means exactly today's seven figures
+- **L492 8. an actual Machine Works completion before PE22 and a later refit**
+  - L500 fixture: a real Machine Works order went onto a construction site
+  - L506 fixture: that works really completed before carbide tools were known
+  - L508 the completed works left carbide tools off and runs its 1900 cutting figures
+  - L516 knowledge alone did not fit the completed works
+  - L519 fixture: the known carbide-tools refit was ordered and paid for
+  - L521 the actual carbide refit raises diploma posts and shrinks the total cutting crew
+  - L530 both tools fitted run the exact modern recipe
+  - L535 the works with neither tool requires fewer diploma posts than either fitted state
+  - L550 the two fits return the works to the modern numbers
+- **L555 9. a saved independent price choice survives JSON and changed prices**
+  - L569 fixture: thermal cracking is chosen at dear fuel-oil prices, and its independent id survives the real save JSON
+  - L577 applying restored choices does not choose again at the changed prices
+  - L580 the next choice at those prices runs catalytic cracking at exactly main's modern yield
+- **L586 10. utility fitting gains use the price of the output's own unit**
+  - L593 fixture: water and power both have positive, distinct unit prices
+- **L615 11. process and equipment contributions round together once**
+  - L633 fixture: seven mines, three missing cutters and two missing loaders cause a nonintegral process mix
+  - L638 the loader's physical work is rounded once and the fleet transfers every reclassified post
+  - L651 the seven mines also make rounding each process separately give the wrong headcount
+  - L657 the seven mines also make rounding each process separately give the wrong headcount
+- **L662 12. gravity recovery changes output, with the same actual ore depletion**
+  - L675 fixture: a standing sulphide mill has ample actual copper-in-ground for both extractions
+  - L684 the gravity recipe really recovers three quarters of modern concentrate from the field
+  - L686 its lower recovery still takes the same ore feed from the actual field
+  - L693 flotation restores exactly modern output and dig, while depleting that same ore feed
+- **L699 13. mixed sizes on the modern process keep an exact bounded yield**
+  - L717 fixture: one small and five large cracking units all run the modern recipe
+  - L721 their feed-weighted modern yield is exactly 0.55 and the actual flow solver accepts it
+- **L726 14. thermal-cracker export discounts use its actual petrol yield**
+  - L763 fixture: positive thermal feed and an export discount leave a profitable candidate
+  - L765 its appraisal discounts 0.24 L petrol per litre, preserving that profitable order
+- **L798 15. a thermal cracker's card, margins and ribbons read the solved process**
+  - L812 fixture: before PE24 a real standing unit's solved thermal process has positive feed
+  - L819 the build card lists the actual thermal products
+  - L824 the build card values exactly those thermal products
+  - L831 both view models use the solved thermal yields for their city-valued margins
+  - L836 the oil table's yield words show thermal petrol 24, rather than the modern 55
+  - L842 the actual petrol ribbon is 0.24 times the feed that really ran
+  - L844 all fuel-oil ribbons foot to the actual solved fuel oil, including the unconverted petrol
+  - L850 fixture: these prices idle the thermal process while the modern definition has a positive spread
+  - L856 both city-margin readers retain the actual negative thermal margin
+  - L859 the oil planner's spare-feed read preserves gas oil left by that idle thermal unit
+- **L867 16. the research model reads saved composite choices and independent known pieces**
+  - L874 fixture: standing horse farms have a saved independent pre-hybrid choice
+  - L879 the research recipe row resolves the saved choice, its figures and all running farms
+  - L883 the composed way has the discovery's human name
+  - L889 the composite row still counts only the unfitted part after one tractor is fitted
+  - L892 the known 1900 binder is shown beside the unknown tractor and combine, which remain hidden
 
 ## HistoryCheck.java - 155 labelled assertions
 
@@ -27514,294 +27520,294 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L11277 fixture: a zone stands, for the ground's rows (
 - **L11291 80: the tooltips are kept (Government, Trade, Policy)**
   - L11343 the
-  - L11440 the sentence for
-  - L11528 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
-  - L11543 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
-  - L11544 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
-  - L11546 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
-  - L11550 the early page on the kept page equals a page built new
-  - L11554 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
-- **L11587 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
-  - L11593 the Research area's first page is its one page, where a door to the area lands (
-  - L11598 ...and a door to the area (Policy's open(area, null)) lands on it:
-  - L11603 the page is the one card that says there is nothing to research (
-  - L11607 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
-  - L11621 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
-  - L11625 fixture: ...and the posts the grant bought (
-  - L11626 the page, with a grant set, says what its posts are doing:
-  - L11629 ...and keeps the grant where it can be taken back: the field's card and its grant line
-  - L11631 ...the played city's researchers are the founding faculty (
-  - L11650 ...and with no researcher (a city founded without the founding faculty,
-  - L11673 a grant staged on Engineering in a default city shows the tray with its chip (
-  - L11675 ...the posts it buys, as the model counts them (
-  - L11678 ...and its prize line says there is nothing to find
-  - L11688 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
-  - L11692 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
-  - L11698 the hub has a Research card: its title, the researchers at work (
-- **L11706 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
-  - L11715 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
-  - L11720 IN REACH is the problems open (
-  - L11722 AT WORK ON THEM is the people at work on a problem (
-  - L11725 FOUND HERE is the finds (
-  - L11740 the hub's Research card: its title,
-  - L11745 ...a door: a press on the card opens the Research area on its one page (
-- **L11752 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
-  - L11773 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
-  - L11791 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
-  - L11799 medicine's prize in force (
-  - L11807 fixture: engineering has a threshold for a lab (
-  - L11834 a grant staged three posts up on engineering: the tray with its chip (\"
-  - L11837 ...THE BUDGET is the balance with the posts' bill (
-  - L11840 ...the budget moves (
-  - L11842 ...the page equal to a page built new
-  - L11848 a grant past the room buys the room and no more (
-  - L11857 a prize under what a lab needs: the model reads it moved, the dial stands at it (
-  - L11885 Apply all through the tray's own path sets the engineering grant (
-  - L11889 ...each change logged as the promises are (
-  - L11920 an Engineering Research Lab standing (
-  - L11923 ...and AT WORK ON THEM counts the field's and the lab's (
-- **L11929 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
-  - L11947 fixture: the research bill is above nothing and is in the accounts' total expenses (
-  - L11951 the Spending list has a Research line (
-  - L11955 ...the page names it with the accounts' figure (
-  - L11962 ...Policy lands that door on its one Research page (
-  - L11964 the prizes paid to the labs are in the Subsidies line, as the books strike them (
-  - L11970 the Research line opened shows who is paid: the posts' pay (
-  - L11978 the city's own payroll is the care, the schools and the research posts (
-  - L11982 Government's AGAINST THE ECONOMY names the research staff with the payroll (
-  - L11989 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
-  - L11993 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
-- **L12024 95: in a city founded the default way the page is one quiet card**
-  - L12027 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
-  - L12036 the default city's page is the one card that says nothing is to be researched or found (
-  - L12039 ...and City History draws no discovery flag there
-- **L12056 95: what the page shows, from the model's own reads**
-  - L12071 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
-  - L12073 FOUND HERE counts them:
-  - L12084 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
-  - L12100 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
-  - L12103 the timeline is one pane, a row a field that has a find (
-  - L12114 laid out, there is a dot for each of the
-  - L12115 ...and no two dots stand on each other
-- **L12125 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
-  - L12128 the slot is the dot's width and its gap (
-  - L12131 two dots a pixel apart stack: the second stands one above the first
-  - L12133 two dots far apart share the floor
-  - L12136 exactly the slot apart they do not stack, one pixel less they do
-  - L12139 a bunch of three climbs, and a dot with room again goes back to the floor
-  - L12142 dots of one month stack one on another, no level past the count
-  - L12144 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
-  - L12147 and the same row at the same width stacks the same way twice
-  - L12159 the year ticks are Januaries inside the axis, at least
-  - L12161 a narrower plot has fewer ticks, a wider one more
-  - L12164 a flag's head counts its decisions and its discoveries apart, singular and plural right
-  - L12175 a discovery's flag has the research violet (
-  - L12183 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
-  - L12185 ...and only those in the window: 6 to 7 holds a discovery and no decision
-  - L12187 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
-  - L12194 the flags City History is handed carry each of the town's
-- **L12207 88: the clock never rebuilds a rail screen**
-  - L12214 a page drawn the old way twice under one name moves the in-place count by one (it moved
-  - L12215 ...and the next real screen shown, an arrival, does not move it (it moved
-  - L12276 the clock's redraw of
-  - L12277 ...and left its page's top nodes the same nodes (
-  - L12278 ...and the screen on show is still
-  - L12279 ...and the redraw ran over the screen's own nodes (
-- **L12298 Household money (KP7)**
-  - L12315 the grid has cells to open, family cells and rows below the rule (
-  - L12334 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
-  - L12352 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
-- **L12362 The Rankings tab (KP7)**
-  - L12413 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
-  - L12435 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
-- **L12524 89: the hover is kept (Household money, the Rankings tab)**
-  - L12545 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
-  - L12546 the Rankings tab: a table row was found on the page of this city, to put the pointer on
-- **L12551 89: the tooltips are kept (Household money, the Rankings tab)**
-  - L12577 fixture:
-  - L12587 the pages of
-- **L12621 91: a slider greyed while held lets go**
-  - L12668 a slider
-  - L12671 a slider
-  - L12672 ...released elsewhere while greyed it lets go (held
-  - L12673 ...ungreyed, a draw with another value staged puts the thumb on it (
-  - L12675 ...and the page is equal to a page built new
-  - L12677 ...the staged value dropped, the thumb is back at the city's (
-  - L12711 ...a draw with nothing changed sets no door card's style (
-  - L12713 ...and the counter hears a style set by hand (
-  - L12744 a second kept draw of
-- **L12823 92: a redraw with nothing new sets nothing**
-  - L12847 a style set to what it is moves no listener, and set to another and back moves it twice (
-  - L12855 a berth kind that goes to none is drawn as a row built new with none, bounds and all
-  - L12860 the city has a plain business and a materials industry with works to draw (
-  - L12876 the first note on
-  - L12922 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
-  - L12929 the fund lists a security (the fixture's premise for a security's page:
-  - L12935 the city trades with a nation (the fixture's premise for a nation's page:
-  - L12943 the window abroad is shut (the fixture's premise):
-  - L12959 the grid has a cell to open (the fixture's premise for Household money's open cells:
-- **L13032 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
-  - L13041 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
-  - L13049 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
-  - L13063 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
-- **L13140 The construction tab and the speed's reading (UP7)**
-  - L13146 the city has stacks enough to put three on site (
-  - L13156 the first draw made the tab's nodes (
-  - L13204 after the first, each of
-  - L13206 ...and the nodes are the same objects in the same box (
-  - L13207 the tab's count is the number of sites the city has, in every state (
-  - L13208 the kept tab's signature equals the new one's in every state (
-  - L13210 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
-  - L13230 the tab's count made wrong by hand (\"
-  - L13231 ...and its picture
-  - L13232 ...and the next kept draw sets it right again
-  - L13257 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
-  - L13258 ...and a draw after the count of sites moved does set the tab's count (
-  - L13281 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
-  - L13283 ...and drawn with the panel open it has that look with the pointer away
-  - L13300 the tab's tooltip is the same object across draws
-  - L13301 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
-  - L13304 ...and the delay is the tab's own 300 ms (
-  - L13324 the tab has its click handler after a kept draw, after one built new and after the kept draw again
-  - L13327 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
-- **L13363 98: the speed's reading is the speed reached, alone and in amber, in one width**
-  - L13395 the reading's one width is the widest text it can show, and never under 34 (
-  - L13431 at pace, at every rung, the reading is the rung's words in the header's colour (
-  - L13433 ...laid out at the one width (
-  - L13434 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
-  - L13436 ...and no reading's words are clipped (
-  - L13467 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
-  - L13469 ...in amber (WARN) and nothing else changed in its style (
-  - L13470 ...at the one width (
-  - L13471 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
-  - L13481 with the clock stopped the reading is the rung in the header's colour, though the pace was short
-  - L13508 the kept header's signature equals a header built new, at pace and short, at every rung (
-  - L13530 a second header draw at pace writes nothing on the reading (
-  - L13531 paintSpeed() with the reading unchanged writes nothing, at pace and short (
-  - L13533 a flip from pace to short sets the words once and the style once (
-  - L13534 ...and back sets them once each (
-  - L13535 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
-- **L13559 103: the geometry and retention repairs of FB2, each caused on its own**
-  - L13563 fixture:
-  - L13588 fixture: one holder's face moves its bar by
-  - L13590 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
-  - L13592 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
-  - L13602 fixture: the header tile shows its longest wording at some widths and hides it at others (
-  - L13613 the header tile told the same words at each width equals a tile built new at that width (
-  - L13623 fixture: the bar's dial tick is named in some states and not in others (
-  - L13634 the bar whose dial tick comes and goes equals a bar built new in each state (
-  - L13646 fixture: Partners' chart is drawn at the one size in every telling (
-  - L13647 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
-  - L13652 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
-  - L13663 Search's rows whose price, move and held words come and go equal rows built new in each state (
-  - L13669 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
-  - L13671 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
-  - L13673 ...and the lines away made none either (
-  - L13678 fixture: more one-off lines are parked than a scope can hold (
-  - L13679 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
-  - L13689 the page of lines that come and go equals a page built new in each state (
-  - L13703 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
-  - L13708 a held fixture UI releases its completed bench
-  - L13713 nothing in the rail retains a dropped fixture UI
-  - L13718 the cache release refuses the FX thread
-  - L13722 fixture: the real ScrollPane skin caches its viewport
-  - L13732 the real viewport owns a bitmap, and invalidate releases that bitmap
-  - L13736 fixture: invalidating the real viewport returned an image to the idle pool
-  - L13737 idle effect images release without changing the locked-image count
-  - L13742 the retained node graph has reconstructible bitmaps, and invalidation clears them
-  - L13743 a renderer-cache purge preserves the kept page's signature and every node identity
-  - L13745 bitmap invalidation changes no retained node's cached flag or hint
-  - L13747 a renderer-cache purge preserves the exact Canvas render targets
-  - L13748 a renderer-cache purge changes no Policy draw counter
-  - L13749 the kept page's exact picture survives bitmap invalidation
-  - L13750 the real viewport and its Canvas picture survive invalidation
-  - L13753 the viewport fixture really changes its picture
-  - L13755 the viewport's original state redraws the exact original pixels
-  - L13757 normal rendering recreates the viewport bitmap, which releases again
-  - L13759 the final heap sample starts with reconstructible bitmap and idle caches empty
-- **L13768 107: Build's pages wide, and every filter, sort and fold (UX7)**
-  - L13778 a city category, wide, has tiles to order from (
-- **L13815 102: unchanged state stays put, a press survives greying, retired pages are released**
-  - L13826 restored comparisons keep no saved page, boxes or pools (
-  - L13828 an unchanged greyed button and grid change no property or constraint identity
-  - L13829 the draw that omits optional state and constraints resets all of them
-  - L13830 the following draw resets nothing again
-  - L13831 a kept vitals cell from another maker receives the last cell's look on every draw
-  - L13833 the Rankings page starts with its four row handlers and hand cursor
-  - L13834 ...two kept redraws preserve all four handlers and the same row picture's hand
-  - L13835 History starts with its action button's hand cursor
-  - L13836 ...two kept redraws preserve that same action button's hand
-  - L13838 the strip starts with no sparkline in its figures (UX2)
-  - L13839 ...and two kept redraws make none
-  - L13840 Pieces.sparkline starts mouse-transparent when pooled directly
-  - L13841 ...two kept redraws preserve that same directly pooled sparkline's transparency
-  - L13843 an unchanged icon and HBox margin request no layout (
-  - L13844 the sweep counts an equal raw Region.setPrefSize (
-  - L13845 the sweep counts an equal raw HBox.setMargin (
-  - L13880 a real policy thumb holds through a greyed draw during its drag
-  - L13881 ...and through un-greying and a further draw in the same drag
-  - L13882 ...release commits the held value and ends the hold
-  - L13883 ...dropping the staged choice follows the city again
-  - L13889 fixture: soft-only renderer images have zero GC retention age
-  - L13898 the repaint counter does not keep a retired picture alive
-  - L13899 a no-stage chrome scene releases the fresh header after restore
-  - L13909 fixture: the canvases the kept screens hold are found and their render targets read (
-  - L13911 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
-- **L13921 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
-  - L14096 Household money
-  - L14099 Household money
-  - L14100 Household money
+  - L11442 the sentence for
+  - L11530 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
+  - L11545 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
+  - L11546 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
+  - L11548 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
+  - L11552 the early page on the kept page equals a page built new
+  - L11556 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
+- **L11589 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
+  - L11595 the Research area's first page is its one page, where a door to the area lands (
+  - L11600 ...and a door to the area (Policy's open(area, null)) lands on it:
+  - L11605 the page's only card says later discoveries are unavailable (
+  - L11609 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
+  - L11623 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
+  - L11627 fixture: ...and the posts the grant bought (
+  - L11628 the page, with a grant set, says what its posts are doing:
+  - L11631 ...and keeps the grant where it can be taken back: the field's card and its grant line
+  - L11633 ...the played city's researchers are the founding faculty (
+  - L11652 ...and with no researcher (a city founded without the founding faculty,
+  - L11675 a grant staged on Engineering in a default city shows the tray with its chip (
+  - L11677 ...the posts it buys, as the model counts them (
+  - L11680 ...and its prize line says there is nothing to find
+  - L11690 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
+  - L11694 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
+  - L11700 the hub has a Research card: its title, the researchers at work (
+- **L11708 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
+  - L11717 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
+  - L11722 IN REACH is the problems open (
+  - L11724 AT WORK ON THEM is the people at work on a problem (
+  - L11727 FOUND HERE is the finds (
+  - L11742 the hub's Research card: its title,
+  - L11747 ...a door: a press on the card opens the Research area on its one page (
+- **L11754 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
+  - L11775 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
+  - L11793 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
+  - L11801 medicine's prize in force (
+  - L11809 fixture: engineering has a threshold for a lab (
+  - L11836 a grant staged three posts up on engineering: the tray with its chip (\"
+  - L11839 ...THE BUDGET is the balance with the posts' bill (
+  - L11842 ...the budget moves (
+  - L11844 ...the page equal to a page built new
+  - L11850 a grant past the room buys the room and no more (
+  - L11859 a prize under what a lab needs: the model reads it moved, the dial stands at it (
+  - L11887 Apply all through the tray's own path sets the engineering grant (
+  - L11891 ...each change logged as the promises are (
+  - L11922 an Engineering Research Lab standing (
+  - L11925 ...and AT WORK ON THEM counts the field's and the lab's (
+- **L11931 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
+  - L11949 fixture: the research bill is above nothing and is in the accounts' total expenses (
+  - L11953 the Spending list has a Research line (
+  - L11957 ...the page names it with the accounts' figure (
+  - L11964 ...Policy lands that door on its one Research page (
+  - L11966 the prizes paid to the labs are in the Subsidies line, as the books strike them (
+  - L11972 the Research line opened shows who is paid: the posts' pay (
+  - L11980 the city's own payroll is the care, the schools and the research posts (
+  - L11984 Government's AGAINST THE ECONOMY names the research staff with the payroll (
+  - L11991 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
+  - L11995 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
+- **L12026 95: in a city founded the default way the page is one quiet card**
+  - L12029 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
+  - L12038 the older city's only card says later discoveries are unavailable (
+  - L12041 ...and City History draws no discovery flag there
+- **L12058 95: what the page shows, from the model's own reads**
+  - L12073 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
+  - L12075 FOUND HERE counts them:
+  - L12086 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
+  - L12102 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
+  - L12105 the timeline is one pane, a row a field that has a find (
+  - L12116 laid out, there is a dot for each of the
+  - L12117 ...and no two dots stand on each other
+- **L12127 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
+  - L12130 the slot is the dot's width and its gap (
+  - L12133 two dots a pixel apart stack: the second stands one above the first
+  - L12135 two dots far apart share the floor
+  - L12138 exactly the slot apart they do not stack, one pixel less they do
+  - L12141 a bunch of three climbs, and a dot with room again goes back to the floor
+  - L12144 dots of one month stack one on another, no level past the count
+  - L12146 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
+  - L12149 and the same row at the same width stacks the same way twice
+  - L12161 the year ticks are Januaries inside the axis, at least
+  - L12163 a narrower plot has fewer ticks, a wider one more
+  - L12166 a flag's head counts its decisions and its discoveries apart, singular and plural right
+  - L12177 a discovery's flag has the research violet (
+  - L12185 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
+  - L12187 ...and only those in the window: 6 to 7 holds a discovery and no decision
+  - L12189 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
+  - L12196 the flags City History is handed carry each of the town's
+- **L12209 88: the clock never rebuilds a rail screen**
+  - L12216 a page drawn the old way twice under one name moves the in-place count by one (it moved
+  - L12217 ...and the next real screen shown, an arrival, does not move it (it moved
+  - L12278 the clock's redraw of
+  - L12279 ...and left its page's top nodes the same nodes (
+  - L12280 ...and the screen on show is still
+  - L12281 ...and the redraw ran over the screen's own nodes (
+- **L12300 Household money (KP7)**
+  - L12317 the grid has cells to open, family cells and rows below the rule (
+  - L12336 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
+  - L12354 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
+- **L12364 The Rankings tab (KP7)**
+  - L12415 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
+  - L12437 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
+- **L12526 89: the hover is kept (Household money, the Rankings tab)**
+  - L12547 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
+  - L12548 the Rankings tab: a table row was found on the page of this city, to put the pointer on
+- **L12553 89: the tooltips are kept (Household money, the Rankings tab)**
+  - L12579 fixture:
+  - L12589 the pages of
+- **L12623 91: a slider greyed while held lets go**
+  - L12670 a slider
+  - L12673 a slider
+  - L12674 ...released elsewhere while greyed it lets go (held
+  - L12675 ...ungreyed, a draw with another value staged puts the thumb on it (
+  - L12677 ...and the page is equal to a page built new
+  - L12679 ...the staged value dropped, the thumb is back at the city's (
+  - L12713 ...a draw with nothing changed sets no door card's style (
+  - L12715 ...and the counter hears a style set by hand (
+  - L12746 a second kept draw of
+- **L12825 92: a redraw with nothing new sets nothing**
+  - L12849 a style set to what it is moves no listener, and set to another and back moves it twice (
+  - L12857 a berth kind that goes to none is drawn as a row built new with none, bounds and all
+  - L12862 the city has a plain business and a materials industry with works to draw (
+  - L12878 the first note on
+  - L12924 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
+  - L12931 the fund lists a security (the fixture's premise for a security's page:
+  - L12937 the city trades with a nation (the fixture's premise for a nation's page:
+  - L12945 the window abroad is shut (the fixture's premise):
+  - L12961 the grid has a cell to open (the fixture's premise for Household money's open cells:
+- **L13034 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
+  - L13043 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
+  - L13051 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
+  - L13065 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
+- **L13142 The construction tab and the speed's reading (UP7)**
+  - L13148 the city has stacks enough to put three on site (
+  - L13158 the first draw made the tab's nodes (
+  - L13206 after the first, each of
+  - L13208 ...and the nodes are the same objects in the same box (
+  - L13209 the tab's count is the number of sites the city has, in every state (
+  - L13210 the kept tab's signature equals the new one's in every state (
+  - L13212 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
+  - L13232 the tab's count made wrong by hand (\"
+  - L13233 ...and its picture
+  - L13234 ...and the next kept draw sets it right again
+  - L13259 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
+  - L13260 ...and a draw after the count of sites moved does set the tab's count (
+  - L13283 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
+  - L13285 ...and drawn with the panel open it has that look with the pointer away
+  - L13302 the tab's tooltip is the same object across draws
+  - L13303 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
+  - L13306 ...and the delay is the tab's own 300 ms (
+  - L13326 the tab has its click handler after a kept draw, after one built new and after the kept draw again
+  - L13329 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
+- **L13365 98: the speed's reading is the speed reached, alone and in amber, in one width**
+  - L13397 the reading's one width is the widest text it can show, and never under 34 (
+  - L13433 at pace, at every rung, the reading is the rung's words in the header's colour (
+  - L13435 ...laid out at the one width (
+  - L13436 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
+  - L13438 ...and no reading's words are clipped (
+  - L13469 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
+  - L13471 ...in amber (WARN) and nothing else changed in its style (
+  - L13472 ...at the one width (
+  - L13473 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
+  - L13483 with the clock stopped the reading is the rung in the header's colour, though the pace was short
+  - L13510 the kept header's signature equals a header built new, at pace and short, at every rung (
+  - L13532 a second header draw at pace writes nothing on the reading (
+  - L13533 paintSpeed() with the reading unchanged writes nothing, at pace and short (
+  - L13535 a flip from pace to short sets the words once and the style once (
+  - L13536 ...and back sets them once each (
+  - L13537 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
+- **L13561 103: the geometry and retention repairs of FB2, each caused on its own**
+  - L13565 fixture:
+  - L13590 fixture: one holder's face moves its bar by
+  - L13592 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
+  - L13594 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
+  - L13604 fixture: the header tile shows its longest wording at some widths and hides it at others (
+  - L13615 the header tile told the same words at each width equals a tile built new at that width (
+  - L13625 fixture: the bar's dial tick is named in some states and not in others (
+  - L13636 the bar whose dial tick comes and goes equals a bar built new in each state (
+  - L13648 fixture: Partners' chart is drawn at the one size in every telling (
+  - L13649 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
+  - L13654 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
+  - L13665 Search's rows whose price, move and held words come and go equal rows built new in each state (
+  - L13671 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
+  - L13673 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
+  - L13675 ...and the lines away made none either (
+  - L13680 fixture: more one-off lines are parked than a scope can hold (
+  - L13681 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
+  - L13691 the page of lines that come and go equals a page built new in each state (
+  - L13705 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
+  - L13710 a held fixture UI releases its completed bench
+  - L13715 nothing in the rail retains a dropped fixture UI
+  - L13720 the cache release refuses the FX thread
+  - L13724 fixture: the real ScrollPane skin caches its viewport
+  - L13734 the real viewport owns a bitmap, and invalidate releases that bitmap
+  - L13738 fixture: invalidating the real viewport returned an image to the idle pool
+  - L13739 idle effect images release without changing the locked-image count
+  - L13744 the retained node graph has reconstructible bitmaps, and invalidation clears them
+  - L13745 a renderer-cache purge preserves the kept page's signature and every node identity
+  - L13747 bitmap invalidation changes no retained node's cached flag or hint
+  - L13749 a renderer-cache purge preserves the exact Canvas render targets
+  - L13750 a renderer-cache purge changes no Policy draw counter
+  - L13751 the kept page's exact picture survives bitmap invalidation
+  - L13752 the real viewport and its Canvas picture survive invalidation
+  - L13755 the viewport fixture really changes its picture
+  - L13757 the viewport's original state redraws the exact original pixels
+  - L13759 normal rendering recreates the viewport bitmap, which releases again
+  - L13761 the final heap sample starts with reconstructible bitmap and idle caches empty
+- **L13770 107: Build's pages wide, and every filter, sort and fold (UX7)**
+  - L13780 a city category, wide, has tiles to order from (
+- **L13817 102: unchanged state stays put, a press survives greying, retired pages are released**
+  - L13828 restored comparisons keep no saved page, boxes or pools (
+  - L13830 an unchanged greyed button and grid change no property or constraint identity
+  - L13831 the draw that omits optional state and constraints resets all of them
+  - L13832 the following draw resets nothing again
+  - L13833 a kept vitals cell from another maker receives the last cell's look on every draw
+  - L13835 the Rankings page starts with its four row handlers and hand cursor
+  - L13836 ...two kept redraws preserve all four handlers and the same row picture's hand
+  - L13837 History starts with its action button's hand cursor
+  - L13838 ...two kept redraws preserve that same action button's hand
+  - L13840 the strip starts with no sparkline in its figures (UX2)
+  - L13841 ...and two kept redraws make none
+  - L13842 Pieces.sparkline starts mouse-transparent when pooled directly
+  - L13843 ...two kept redraws preserve that same directly pooled sparkline's transparency
+  - L13845 an unchanged icon and HBox margin request no layout (
+  - L13846 the sweep counts an equal raw Region.setPrefSize (
+  - L13847 the sweep counts an equal raw HBox.setMargin (
+  - L13882 a real policy thumb holds through a greyed draw during its drag
+  - L13883 ...and through un-greying and a further draw in the same drag
+  - L13884 ...release commits the held value and ends the hold
+  - L13885 ...dropping the staged choice follows the city again
+  - L13891 fixture: soft-only renderer images have zero GC retention age
+  - L13900 the repaint counter does not keep a retired picture alive
+  - L13901 a no-stage chrome scene releases the fresh header after restore
+  - L13911 fixture: the canvases the kept screens hold are found and their render targets read (
+  - L13913 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
+- **L13923 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
+  - L14098 Household money
+  - L14101 Household money
   - L14102 Household money
-  - L14124 Lending
-  - L14134 Lending
-- **L14149 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
-  - L14155 fixture: the city has owners who owe on their homes
-  - L14156 fixture: ...and a mortgage book and a card book at the bank
-- **L14212 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
-  - L14227 Who pays
-  - L14230 Promises >
-  - L14248 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
-  - L14256 Pull down's picker
-  - L14257 ...and the find box is the same box with what was typed in it (
-  - L14261 Pull down's staging card (
-  - L14262 ...and the staging card's pick stands through the month
-  - L14282 ...a month played keeps every node of the dock as the one it had (
-  - L14286 ...and the dock's scroll is at its pixel (
-  - L14291 ...and it is still docked under its key
-- **L14296 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
-  - L14322 fixture: Sectors has three tabs, the list three orders and the chain a view (
-  - L14392 ITS SHARE is on
-- **L14446 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
-  - L14448 fixture: the city has a plain business with a plant standing (
-  - L14516 ...it is the same node at each of
-  - L14517 ...its Sankey is the month's, nodes and links, at each of them (
-  - L14518 fixture: the money's Sankey moved in the months watched (
-  - L14519 ...and the pane was painted again at each month it moved (
-  - L14567 fixture: the unfolded cash flows have lines of their own to read (
-  - L14568 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
-  - L14569 ...each line's figure is the month's, as the statement prints it (
-  - L14570 ...and each month's page equals a page built new (
-  - L14597 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
-  - L14607 fixture: the old names are three doors (
-  - L14641 the door \"
-  - L14646 the door \"
-  - L14649 fixture: the page is longer than its window (
-  - L14652 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
-  - L14698 fixture: Infrastructure has four modes and no Books (
-  - L14731 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
-  - L14756 fixture: zones stand, so the ground's page has zones to list (
-- **L14793 1 and 2: the kept page, month after month, against a page built new**
-  - L14818 an unchanged People draw creates no node
-  - L14853 each month's redraw keeps the page it drew (the same top node,
-  - L14855 each month hands back nine in ten of the nodes it draws again, or more (
-  - L14866 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
-  - L14869 the kept page's signature equals the new page's at every month (
-- **L14871 3: and its pixels**
-  - L14873 the kept page and the new page are the same picture at
-  - L14893 one figure made wrong on the kept page (\"
-  - L14895 ...and its picture
-  - L14896 ...and the next kept draw sets it right again
-- **L14898 4: what reshapes the page**
+  - L14104 Household money
+  - L14126 Lending
+  - L14136 Lending
+- **L14151 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
+  - L14157 fixture: the city has owners who owe on their homes
+  - L14158 fixture: ...and a mortgage book and a card book at the bank
+- **L14214 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
+  - L14229 Who pays
+  - L14232 Promises >
+  - L14250 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
+  - L14258 Pull down's picker
+  - L14259 ...and the find box is the same box with what was typed in it (
+  - L14263 Pull down's staging card (
+  - L14264 ...and the staging card's pick stands through the month
+  - L14284 ...a month played keeps every node of the dock as the one it had (
+  - L14288 ...and the dock's scroll is at its pixel (
+  - L14293 ...and it is still docked under its key
+- **L14298 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
+  - L14324 fixture: Sectors has three tabs, the list three orders and the chain a view (
+  - L14394 ITS SHARE is on
+- **L14448 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
+  - L14450 fixture: the city has a plain business with a plant standing (
+  - L14518 ...it is the same node at each of
+  - L14519 ...its Sankey is the month's, nodes and links, at each of them (
+  - L14520 fixture: the money's Sankey moved in the months watched (
+  - L14521 ...and the pane was painted again at each month it moved (
+  - L14569 fixture: the unfolded cash flows have lines of their own to read (
+  - L14570 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
+  - L14571 ...each line's figure is the month's, as the statement prints it (
+  - L14572 ...and each month's page equals a page built new (
+  - L14599 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
+  - L14609 fixture: the old names are three doors (
+  - L14643 the door \"
+  - L14648 the door \"
+  - L14651 fixture: the page is longer than its window (
+  - L14654 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
+  - L14700 fixture: Infrastructure has four modes and no Books (
+  - L14733 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
+  - L14758 fixture: zones stand, so the ground's page has zones to list (
+- **L14795 1 and 2: the kept page, month after month, against a page built new**
+  - L14820 an unchanged People draw creates no node
+  - L14855 each month's redraw keeps the page it drew (the same top node,
+  - L14857 each month hands back nine in ten of the nodes it draws again, or more (
+  - L14868 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
+  - L14871 the kept page's signature equals the new page's at every month (
+- **L14873 3: and its pixels**
+  - L14875 the kept page and the new page are the same picture at
+  - L14895 one figure made wrong on the kept page (\"
+  - L14897 ...and its picture
+  - L14898 ...and the next kept draw sets it right again
+- **L14900 4: what reshapes the page**
 
 ## KeptSizesCheck.java - 14 labelled assertions
 
@@ -32997,64 +33003,64 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L553 the loaded bank's conservationBufferRequired() is the live city's
   - L555 ...and its bufferFloor() is the live city's
   - L556 ...and its capitalTarget() is the live city's
-- **L637 4. E22: the Desalination Plant draws more power until the pressure exchanger is known**
-  - L639 E22 is known from June 1997 (PolicyDates.monthOf(1997, 6))
-  - L641 the catalogue's E22 is dated June 1997, the month a placeholder (monthKnown false)
-  - L643 ...equipment of engineering, needing E6, with a fee, and its work the rule's for equipment in 1997, rounded
-  - L652 buildings.json's Desalination Plant (id 73) carries an E22 change
-  - L657 buildings.json's E22 undo changes the plant's electricity and nothing else
-  - L658 ...and is the RO step's PELTON_KWH/PX_KWH rise over the plant's m3 a month, in kW (RO_STEP_KWH, LITRES_A_WATER_UNIT, 720 kWh a kW-month)
-  - L662 ...carried by the plant's own piece: the plant lists a pressure exchanger since E22 and the change names it
-  - L672 exactly one template carries a recipe change coded E22, and it is the Desalination Plant (id 73)
-  - L674 ...its change is the pressure exchanger's, follows no other, and its only non-zero field is electricity
-  - L679 ...and its electricity is the sourced arithmetic's
-  - L681 the piece is the plant's only one, known from E22, bought in Machinery alone and worked for
-  - L687 a default city's plant stands, and its electricity is buildings.json's own at the month before E22
-  - L689 ...with no plant lacking the exchanger
-  - L691 fixture: the plant before E22 runs Math.round(electricity + undo), 13,454 kW (the row's text), more than the anchor
-  - L699 fixture: a city founded the 1900 way
-  - L701 fixture: one Desalination Plant stands in it, every discovery but E22 known
-  - L703 a plant that finishes before E22 is recorded as lacking the exchanger: the stack's unfitted count is its quantity
-  - L705 a 1900 plant the month before E22 runs Math.round(electricity + undo) kW
-  - L707 ...with today's production1 and water and the month's crew qualifications
-  - L711 ...every other figure of it matches the default plant with the month's qualifications
-  - L717 in E22's month the plant built before it still lacks the exchanger and runs the undo, knowledge alone fitting nothing
-  - L719 ...every other figure still matches the default plant with the month's qualifications
-  - L725 fixture: the month before E22 the stepped city's plant lacks the exchanger and runs the undo
-  - L728 ...and the real month into E22's month fits none: the count and the undo stay, other figures match the default plant with the month's qualifications
-  - L739 fixture: two months after E22 with a plant standing, at the power price the played months struck, the exchanger PAYS on a new plant
-  - L744 a plant that finishes then comes fitted: two stand, no plant lacks the exchanger, and the plants run today's electricity, the anchor
-  - L752 fixture: the held city's plant lacks the exchanger and runs the undo
-  - L755 fixture: the plant stands, the month is still before E22's, and the water's books have made an update
-  - L758 fixture: the plant's sector holds no steam share, so the grid's draw is the template's powerBought() whole
-  - L759 the sea works' draw the water's books pay is the plants' count times the template's powerBought()
-  - L760 ...and is more than the same count times today's electricity, buildings.json's own
-  - L762 ...and in E22's month, the plant still lacking the exchanger, the draw is still the count times powerBought()
-  - L763 ...which is the undo's, more than the count times buildings.json's own electricity
-  - L770 fixture: the builders have output to work a fitting with
-  - L774 fixture: in E22's month the plant lacks the exchanger, and its gain pays for the fitting (the verdict is PAYS, the gain a month earning back more than the cost)
-  - L786 the player's Fit orders the exchanger on the plant: fitForCity() accepts, and a fitting stands on site
-  - L793 ...the builders' crews finish it (
-  - L796 ...and the sea works' draw the water's books pay falls to the count times powerBought()
-  - L797 ...which is the count times buildings.json's own electricity, today's draw
-  - L802 fixture: E22 is abroad inside its term (June 1997 to June 2017) and the plant is fitted with it
-  - L807 fixture: the plant's own row, E6, is no longer abroad under patent, so the stack's bill is E22's alone; and the works' power has a price
-  - L809 the imported exchanger's public gain is the power it saves, the plants' undone draw at the commerce price
-  - L812 ...and the plant's licence bill is SHARE of that gain while the patent runs
-  - L818 a default city's plant keeps the anchor and lacks no exchanger through E22's month
-  - L821 ...and its sea works' draw is the count times the anchor, before and after
-  - L826 fixture: the held city's plant lacks the exchanger and runs the undo
-  - L828 the held city's save writes wholly
-  - L830 the held city loads
-  - L832 the loaded city's stack keeps the unfitted count, and its plant runs the undo at once, before any month
-  - L836 ...every other figure matches the saved plant and the default plant with the saved month's qualifications
-  - L839 ...and the next month, still before E22, keeps the count and the electricity
-  - L842 ...and the sea works' draw it pays is the count times powerBought()
-  - L844 ...and E22's month fits none: the count and the undo stay, the draw is still the undo's
-  - L854 fixture: a held city's plant with no record of the exchanger lacking (what a save from before the piece holds), before E22
-  - L857 the legacy city's save writes wholly
-  - L860 the loaded legacy plant runs the undo before E22, with no count
-  - L866 from E22's month the legacy plant, with no record of the exchanger lacking, runs today's electricity with no fitting ordered
+- **L632 4. E22: the Desalination Plant draws more power until the pressure exchanger is known**
+  - L634 E22 is known from June 1997 (PolicyDates.monthOf(1997, 6))
+  - L636 the catalogue's E22 is dated June 1997, the month a placeholder (monthKnown false)
+  - L638 ...equipment of engineering, needing E6, with a fee, and its work the rule's for equipment in 1997, rounded
+  - L647 buildings.json's Desalination Plant (id 73) carries an E22 change
+  - L652 buildings.json's E22 undo changes the plant's electricity and nothing else
+  - L653 ...and is the RO step's PELTON_KWH/PX_KWH rise over the plant's m3 a month, in kW (RO_STEP_KWH, LITRES_A_WATER_UNIT, 720 kWh a kW-month)
+  - L657 ...carried by the plant's own piece: the plant lists a pressure exchanger since E22 and the change names it
+  - L667 exactly one template carries a recipe change coded E22, and it is the Desalination Plant (id 73)
+  - L669 ...its change is the pressure exchanger's, follows no other, and its only non-zero field is electricity
+  - L674 ...and its electricity is the sourced arithmetic's
+  - L676 the piece is the plant's only one, known from E22, bought in Machinery alone and worked for
+  - L682 a default city's plant stands, and its electricity is buildings.json's own at the month before E22
+  - L684 ...with no plant lacking the exchanger
+  - L686 fixture: the plant before E22 runs Math.round(electricity + undo), 13,454 kW (the row's text), more than the anchor
+  - L692 fixture: a city founded the 1900 way
+  - L694 fixture: one Desalination Plant stands in it, every discovery but E22 known
+  - L696 a plant that finishes before E22 is recorded as lacking the exchanger: the stack's unfitted count is its quantity
+  - L698 a 1900 plant the month before E22 runs Math.round(electricity + undo) kW
+  - L700 ...with today's production1 and water and the catalogue's crew
+  - L704 ...every other figure of it matches the default plant with the catalogue's crew
+  - L710 in E22's month the plant built before it still lacks the exchanger and runs the undo, knowledge alone fitting nothing
+  - L712 ...every other figure still matches the default plant with the catalogue's crew
+  - L718 fixture: the month before E22 the stepped city's plant lacks the exchanger and runs the undo
+  - L721 ...and the real month into E22's month fits none: the count and the undo stay, other figures match the default plant with the catalogue's crew
+  - L732 fixture: two months after E22 with a plant standing, at the power price the played months struck, the exchanger PAYS on a new plant
+  - L737 a plant that finishes then comes fitted: two stand, no plant lacks the exchanger, and the plants run today's electricity, the anchor
+  - L745 fixture: the held city's plant lacks the exchanger and runs the undo
+  - L748 fixture: the plant stands, the month is still before E22's, and the water's books have made an update
+  - L751 fixture: the plant's sector holds no steam share, so the grid's draw is the template's powerBought() whole
+  - L752 the sea works' draw the water's books pay is the plants' count times the template's powerBought()
+  - L753 ...and is more than the same count times today's electricity, buildings.json's own
+  - L755 ...and in E22's month, the plant still lacking the exchanger, the draw is still the count times powerBought()
+  - L756 ...which is the undo's, more than the count times buildings.json's own electricity
+  - L763 fixture: the builders have output to work a fitting with
+  - L767 fixture: in E22's month the plant lacks the exchanger, and its gain pays for the fitting (the verdict is PAYS, the gain a month earning back more than the cost)
+  - L779 the player's Fit orders the exchanger on the plant: fitForCity() accepts, and a fitting stands on site
+  - L786 ...the builders' crews finish it (
+  - L789 ...and the sea works' draw the water's books pay falls to the count times powerBought()
+  - L790 ...which is the count times buildings.json's own electricity, today's draw
+  - L795 fixture: E22 is abroad inside its term (June 1997 to June 2017) and the plant is fitted with it
+  - L800 fixture: the plant's own row, E6, is no longer abroad under patent, so the stack's bill is E22's alone; and the works' power has a price
+  - L802 the imported exchanger's public gain is the power it saves, the plants' undone draw at the commerce price
+  - L805 ...and the plant's licence bill is SHARE of that gain while the patent runs
+  - L811 a default city's plant keeps the anchor and lacks no exchanger through E22's month
+  - L814 ...and its sea works' draw is the count times the anchor, before and after
+  - L819 fixture: the held city's plant lacks the exchanger and runs the undo
+  - L821 the held city's save writes wholly
+  - L823 the held city loads
+  - L825 the loaded city's stack keeps the unfitted count, and its plant runs the undo at once, before any month
+  - L829 ...every other figure matches the saved plant and the default plant with the catalogue's crew
+  - L832 ...and the next month, still before E22, keeps the count and the electricity
+  - L835 ...and the sea works' draw it pays is the count times powerBought()
+  - L837 ...and E22's month fits none: the count and the undo stay, the draw is still the undo's
+  - L847 fixture: a held city's plant with no record of the exchanger lacking (what a save from before the piece holds), before E22
+  - L850 the legacy city's save writes wholly
+  - L853 the loaded legacy plant runs the undo before E22, with no count
+  - L859 from E22's month the legacy plant, with no record of the exchanger lacking, runs today's electricity with no fitting ordered
 
 ## MonetaryCheck.java - 147 labelled assertions
 
@@ -34604,94 +34610,94 @@ _(no printed sections or labelled assertions found)_
   - L254 data guard: no recipeChanges 'without' block in buildings.json moves land (NewUnit keeps the template's)
   - L262 2. machinery is dear, the new plant needs more hands, and every estimate reads the new plant
   - L270 fixture: stepping machinery from a cent flips the verdict on the robot, kept at a cent and rejected above
-  - L280 fixture: the fitted fleet has its modern crew; the actual new plant needs the extra hands for the pieces it lacks
-  - L287 the new unit carries the actual new plant's posts and is of the catalogue template
-  - L290 premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails
-  - L293 the investors' estimate is the actual new plant's
-  - L297 the appraisal's and the investors' summary's estimates are the actual new plant's
-  - L300 none of them quotes the fleet's
-  - L307 3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the proposed posts
-  - L338 fixture: a staffing pass for the fitted crew and a fail for the proposed crew, arrivals closed
-  - L343 the Build card is of the catalogue template and carries the proposed crew
-  - L346 premise: the fleet's running bill differs from the actual new plant's
-  - L348 the card's running bill is the actual new plant's, not the fleet's
-  - L351 the investors' own gate is STAFFING (the fitted crew would pass it)
-  - L357 the order bar counts two proposed crews and the old overload counts two fitted crews
-  - L365 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
-  - L378 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
-  - L382 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
-  - L391 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
-  - L407 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
-  - L413 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
-  - L430 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
-  - L432 just above, the gate lets the branch open; just below, it does not
-  - L434 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
-  - L441 6. with the robot accepted again, the new unit's figures are the template's
-  - L447 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
-  - L450 its figures equal the template's and its template is the same object
-  - L454 the card and the investors' estimate then agree with the fleet's own figures
-  - L480 7. identities: through a month, a changed fitting input and an order on site
-  - L490 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
-  - L508 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
-  - L518 a month on, a fresh card is of the same template with the current unit
-  - L528 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
-  - L537 fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew
-  - L544 fixture: nothing else on site and nothing pending
-  - L567 the kept count reprices the order bar for three proposed crews and then two
-  - L586 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
-  - L589 ...and still read the new plant's crew and two units on site
-  - L596 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
-  - L601 8. what is on site: the actual new plants' posts, and the power ahead from their completion
-  - L602 the posts and total jobs under construction are the actual new plants', not the fleet's
-  - L613 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
-  - L615 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
-  - L652 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
-  - L674 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
-  - L681 fixture: nothing on site and nothing pending
-  - L692 fixture: two queued on the plant's own stack, the first finishing before the last
-  - L697 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
-  - L699 ...and not the fleet's draw
-  - L737 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
-  - L746 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
-  - L763 inside a scope the power ahead at each of
-  - L765 one schedule is built for the scope's
-  - L771 premise: outside a scope each reading builds its own schedule
-  - L784 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
-  - L798 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
-  - L813 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
-  - L831 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
-  - L848 premise: a third plant ordered moves the power ahead
-  - L850 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
-  - L864 premise: the city's site is rushed, and the rush moves the power ahead
-  - L866 a rush inside a scope: the readings after it are the bare ones to the bit
-  - L883 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
-  - L886 a priority inside a scope: the readings after it are the bare ones to the bit
-  - L901 premise: the kilns' work half done moves the power ahead
-  - L903 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
-  - L916 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
-  - L926 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
-  - L945 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
-  - L948 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
-  - L955 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
-  - L972 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
-  - L982 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
-  - L988 fixture: two queued on the centre's own stack
-  - L991 the colleges' places grow by the queued centres' own college posts, not the fleet's
-  - L995 the landlords' head shortage counts the queued centres' own posts, not the fleet's
-  - L1009 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
-  - L1024 fixture: the fleet generates more with its turbine and pulverised coal; the new crew has fewer diplomas at the same headcount and draw
-  - L1034 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
-  - L1062 fixture: the utilities have posts and a fill, and a base to supply from
-  - L1064 premise: the fleet's generation would read a different figure than the actual new plant's
-  - L1066 the power measure reads the actual new plant's generation (and its draw)
-  - L1073 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
-  - L1091 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
-  - L1097 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
-  - L1108 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
-  - L1135 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
-  - L1147 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
-  - L1160 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
-  - L1177 the camp's card says it makes the actual new camp's cut a month, not the fleet's
+  - L282 fixture: the fitted fleet has its modern crew; the actual new plant needs the extra hands for the pieces it lacks
+  - L289 the new unit carries the actual new plant's posts and is of the catalogue template
+  - L292 premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails
+  - L295 the investors' estimate is the actual new plant's
+  - L299 the appraisal's and the investors' summary's estimates are the actual new plant's
+  - L302 none of them quotes the fleet's
+  - L309 3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the proposed posts
+  - L340 fixture: a staffing pass for the fitted crew and a fail for the proposed crew, arrivals closed
+  - L345 the Build card is of the catalogue template and carries the proposed crew
+  - L348 premise: the fleet's running bill differs from the actual new plant's
+  - L350 the card's running bill is the actual new plant's, not the fleet's
+  - L353 the investors' own gate is STAFFING (the fitted crew would pass it)
+  - L359 the order bar counts two proposed crews and the old overload counts two fitted crews
+  - L367 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
+  - L380 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
+  - L384 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
+  - L393 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
+  - L409 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
+  - L415 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
+  - L432 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
+  - L434 just above, the gate lets the branch open; just below, it does not
+  - L436 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
+  - L443 6. with the robot accepted again, the new unit's figures are the template's
+  - L449 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
+  - L452 its figures equal the template's and its template is the same object
+  - L456 the card and the investors' estimate then agree with the fleet's own figures
+  - L482 7. identities: through a month, a changed fitting input and an order on site
+  - L492 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
+  - L510 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
+  - L520 a month on, a fresh card is of the same template with the current unit
+  - L530 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
+  - L539 fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew
+  - L546 fixture: nothing else on site and nothing pending
+  - L569 the kept count reprices the order bar for three proposed crews and then two
+  - L588 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
+  - L591 ...and still read the new plant's crew and two units on site
+  - L598 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
+  - L603 8. what is on site: the actual new plants' posts, and the power ahead from their completion
+  - L604 the posts and total jobs under construction are the actual new plants', not the fleet's
+  - L615 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
+  - L617 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
+  - L654 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
+  - L676 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
+  - L683 fixture: nothing on site and nothing pending
+  - L694 fixture: two queued on the plant's own stack, the first finishing before the last
+  - L699 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
+  - L701 ...and not the fleet's draw
+  - L739 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
+  - L748 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
+  - L765 inside a scope the power ahead at each of
+  - L767 one schedule is built for the scope's
+  - L773 premise: outside a scope each reading builds its own schedule
+  - L786 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
+  - L800 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
+  - L815 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
+  - L833 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
+  - L850 premise: a third plant ordered moves the power ahead
+  - L852 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
+  - L866 premise: the city's site is rushed, and the rush moves the power ahead
+  - L868 a rush inside a scope: the readings after it are the bare ones to the bit
+  - L885 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
+  - L888 a priority inside a scope: the readings after it are the bare ones to the bit
+  - L903 premise: the kilns' work half done moves the power ahead
+  - L905 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
+  - L918 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
+  - L928 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
+  - L947 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
+  - L950 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
+  - L957 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
+  - L974 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
+  - L984 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
+  - L990 fixture: two queued on the centre's own stack
+  - L993 the colleges' places grow by the queued centres' own college posts, not the fleet's
+  - L997 the landlords' head shortage counts the queued centres' own posts, not the fleet's
+  - L1011 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
+  - L1026 fixture: the fleet generates more with its turbine and pulverised coal; the new crew has fewer diplomas at the same headcount and draw
+  - L1036 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
+  - L1064 fixture: the utilities have posts and a fill, and a base to supply from
+  - L1066 premise: the fleet's generation would read a different figure than the actual new plant's
+  - L1068 the power measure reads the actual new plant's generation (and its draw)
+  - L1075 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
+  - L1093 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
+  - L1099 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
+  - L1110 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
+  - L1137 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
+  - L1149 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
+  - L1162 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
+  - L1179 the camp's card says it makes the actual new camp's cut a month, not the fleet's
 
 ## ObservationCheck.java - 5 labelled assertions
 
@@ -38729,58 +38735,58 @@ _(no printed sections or labelled assertions found)_
   - L377 fixture: the new plant's own long kiln pays at the positive coal price
   - L379 the absent old fleet does not suppress a new plant's paying prerequisite and preheater
   - L384 a half-fitted long-kiln fleet gives the preheater only its available prerequisite share
-- **L435 8. every scoped pair prices its actual transition in both learning orders**
-  - L487 all ten scoped template pairs ran in both learning orders
-- **L491 9. lime uses its own sourced figures and the rotary-first cement long kiln saves and earns its royalty**
-  - L505 E2's cement-only source adds no lime preheater or lime recipe change
-  - L507 Lime Kiln PE4 credits exactly its real positive transition, 5400 to3600 coal tonnes
-  - L525 fixture: the rotary-first calibration falls from the study's 30% to the exact 7106.06 wet form (R2e-PE4)
-  - L528 PE4's fitting gain is that real positive difference, including the activated E2 undo
-  - L539 with the long kiln's cost nearly nothing, the rotary-first refit and the new plant's long kiln both pay on that gain
-  - L543 ...and the new plant's appraisal carries PE4's royalty on it, a share of that real gain at the works' rate
-  - L552 positive real cement production in PE4's patent period pays the fitted long kiln's royalty, E2 unknown and lime's kiln unfitted
-- **L558 10. an actually completed new plant in the rotary-first window fits the saving long kiln**
-  - L574 fixture: a real new Cement Plant was ordered onto a site in the partial calibration window
-  - L578 the completed plant takes the paying rotary kiln and the paying long kiln, and leaves unknown E2 off
-  - L582 that new plant runs the exact 7106.06 wet form, below the study's 30% it would burn without the long kiln (R2e-PE4)
-- **L606 11. new-plant selection, patent appraisal and the next actual refit share their physical sets**
-  - L633 fixture: full PE4 passes but rejected E2 leaves a real marginal gain below the same life/money gates
-  - L638 the set selector re-evaluates PE4 after E2 goes and leaves both out
-  - L641 the rejected new-plant set accrues no equipment patent appraisal
-  - L644 a later read at changed inputs chooses the paying set afresh, without carrying a plan
-  - L672 fixture: real PE13 is known with B7, the robot is known and rejected, and the no-robot gain saves506 paid posts
-  - L679 real PE13's new-building royalty follows its catalogue's unpatented flag
-  - L709 synthetic patented PE13-shaped control has an active fee code and a rejected known dependent
-  - L712 synthetic patented recipe pays on the chosen no-robot set's real gain
-  - L733 fixture: two stores stand with PB2 known, one scanner fitted and positive crew wages
-  - L742 the half-fitted fleet rounds the sourced changes once, and the next fit raises diploma posts
-  - L748 the next scanner refit quotes the fleet's actual payroll increase and is refused
-  - L761 fixture: exactly one scanner is missing and even the largest band shift rounds away
-  - L767 the rounded fleet quote refuses a scanner that saves no payroll
-  - L787 fixture: one robot among three vehicles plants saves201 rounded posts in an active imported patent
-  - L791 the installed robot's royalty uses the actual rounded fleet saving
-- **L796 12. every fee, the saved production process and a new plant's own recipe**
-  - L820 fixture: a local long kiln activates positive imported preheater rent on the same saved rotary process
-  - L824 both the refit and the proposed long kiln lose the dependent preheater's extra royalty
-  - L850 fixture: the month's saved open hearth crosses to fresh oxygen prices before completion, with positive wages
-  - L855 new equipment prices the saved process the production apply will run
-  - L862 the completion boundary fits against that saved process and production retains the same choice
-  - L887 fixture: the Large Cement Plant and its kiln share imported PE4, with local E2 fitted and positive real production
-  - L893 the shared PE4 code loses one entry fee in both fitting increments
-  - L903 the positive real bill charges the shared PE4 code once
-- **L916 13. a Cement Plant standing before PE4 refits the long kiln on its works' order and earns PE4's royalty**
-  - L928 fixture: the village's more Houses stand, so the crews that fit the kiln have people
-  - L939 fixture: the month before PE4 the plant runs its rotary kiln at the study's 30%, the long kiln not yet known
-  - L946 in PE4's month the plant's long kiln is a paying refit on a positive coal saving
-  - L951 the works' month, with a plan that builds nothing, is to fit the long kiln to its Cement Plant
-  - L956 ...the order is taken, and one long kiln is on site for the plant
-  - L961 the crews fit it, and the plant falls from the 30% to the exact 7106.06 wet form
-  - L967 its positive production in PE4's patent pays a royalty, E2 still unknown
-  - L981 ...the plant's bill is PE4's share of the long kiln's real coal saving at the works' rate
-- **L998 2. two entries compose in either fitting or discovery order**
-  - L999 Vehicle Works
-  - L1000 Steel Mini-Mill
-  - L1001 Commercial Bank
+- **L434 8. every scoped pair prices its actual transition in both learning orders**
+  - L486 all ten scoped template pairs ran in both learning orders
+- **L490 9. lime uses its own sourced figures and the rotary-first cement long kiln saves and earns its royalty**
+  - L504 E2's cement-only source adds no lime preheater or lime recipe change
+  - L506 Lime Kiln PE4 credits exactly its real positive transition, 5400 to3600 coal tonnes
+  - L524 fixture: the rotary-first calibration falls from the study's 30% to the exact 7106.06 wet form (R2e-PE4)
+  - L527 PE4's fitting gain is that real positive difference, including the activated E2 undo
+  - L538 with the long kiln's cost nearly nothing, the rotary-first refit and the new plant's long kiln both pay on that gain
+  - L542 ...and the new plant's appraisal carries PE4's royalty on it, a share of that real gain at the works' rate
+  - L551 positive real cement production in PE4's patent period pays the fitted long kiln's royalty, E2 unknown and lime's kiln unfitted
+- **L557 10. an actually completed new plant in the rotary-first window fits the saving long kiln**
+  - L573 fixture: a real new Cement Plant was ordered onto a site in the partial calibration window
+  - L577 the completed plant takes the paying rotary kiln and the paying long kiln, and leaves unknown E2 off
+  - L581 that new plant runs the exact 7106.06 wet form, below the study's 30% it would burn without the long kiln (R2e-PE4)
+- **L605 11. new-plant selection, patent appraisal and the next actual refit share their physical sets**
+  - L632 fixture: full PE4 passes but rejected E2 leaves a real marginal gain below the same life/money gates
+  - L637 the set selector re-evaluates PE4 after E2 goes and leaves both out
+  - L640 the rejected new-plant set accrues no equipment patent appraisal
+  - L643 a later read at changed inputs chooses the paying set afresh, without carrying a plan
+  - L671 fixture: real PE13 is known with B7, the robot is known and rejected, and the no-robot gain saves506 paid posts
+  - L678 real PE13's new-building royalty follows its catalogue's unpatented flag
+  - L708 synthetic patented PE13-shaped control has an active fee code and a rejected known dependent
+  - L711 synthetic patented recipe pays on the chosen no-robot set's real gain
+  - L732 fixture: two stores stand with PB2 known, one scanner fitted and positive crew wages
+  - L741 the half-fitted and fitted fleet both retain 25 ordinary and diploma posts per store
+  - L747 the next scanner refit quotes the fleet's actual payroll increase and is refused
+  - L759 the last missing scanner changes exact fleet posts even when the per-store count rounds it away
+  - L767 the last scanner's quote retains the same payroll loss and refuses the fit
+  - L788 fixture: one robot among three vehicles plants saves201 rounded posts in an active imported patent
+  - L792 the installed robot's royalty uses the actual rounded fleet saving
+- **L797 12. every fee, the saved production process and a new plant's own recipe**
+  - L821 fixture: a local long kiln activates positive imported preheater rent on the same saved rotary process
+  - L825 both the refit and the proposed long kiln lose the dependent preheater's extra royalty
+  - L851 fixture: the month's saved open hearth crosses to fresh oxygen prices before completion, with positive wages
+  - L856 new equipment prices the saved process the production apply will run
+  - L863 the completion boundary fits against that saved process and production retains the same choice
+  - L888 fixture: the Large Cement Plant and its kiln share imported PE4, with local E2 fitted and positive real production
+  - L894 the shared PE4 code loses one entry fee in both fitting increments
+  - L904 the positive real bill charges the shared PE4 code once
+- **L917 13. a Cement Plant standing before PE4 refits the long kiln on its works' order and earns PE4's royalty**
+  - L929 fixture: the village's more Houses stand, so the crews that fit the kiln have people
+  - L940 fixture: the month before PE4 the plant runs its rotary kiln at the study's 30%, the long kiln not yet known
+  - L947 in PE4's month the plant's long kiln is a paying refit on a positive coal saving
+  - L952 the works' month, with a plan that builds nothing, is to fit the long kiln to its Cement Plant
+  - L957 ...the order is taken, and one long kiln is on site for the plant
+  - L962 the crews fit it, and the plant falls from the 30% to the exact 7106.06 wet form
+  - L968 its positive production in PE4's patent pays a royalty, E2 still unknown
+  - L982 ...the plant's bill is PE4's share of the long kiln's real coal saving at the works' rate
+- **L999 2. two entries compose in either fitting or discovery order**
+  - L1000 Vehicle Works
+  - L1001 Steel Mini-Mill
+  - L1002 Commercial Bank
 
 ## PowerDispatchCheck.java - 69 labelled assertions
 
@@ -41567,175 +41573,175 @@ _(no printed sections or labelled assertions found)_
 >   2. A CITY FOUNDED THE DEFAULT WAY CHOOSES NOTHING: after months pressed, and with the driver asked outright, every template's figures are its
 > ...
 
-- **L352 1. the catalog reads recipes: unstated figures are the top level, one default, bad entries reported**
-  - L356 a file with recipes on one building and none on the other is read, and nothing is reported
-  - L360 the recipes are the file's three, in its order, and the template has a choice
-  - L363 the entry that states no figure is the default, and no other is; defaultRecipe() is it
-  - L365 ...its figures are the template's top level, to the bit, its since 1900 when it states none, and it needs nothing
-  - L367 a recipe's name is what the file says, and its id where it says none
-  - L368 a figure a recipe does not state is the top level's: the kilned recipe's makes, draw, own power and water
-  - L371 ...and what it states is what it states: 40 crops (the top level's 50), 8 posts of NO_DIPLOMA and none of DIPLOMA (jobs stated whole)
-  - L373 \"uses\": {} states uses nothing (the top level uses crops), and a stated 0 is 0 (the draw), not the top level's
-  - L376 ...and what it does not state is inherited: the posts and the own power
-  - L377 consumables are priced at the founding's level as the top level's are: the default's are the template's, the stated 200 is 200 times the factor
-  - L379 ...and the inherited ones are the top level's (100 times the factor)
-  - L380 ...the top level's own 100 times the factor
-  - L381 a year as a JSON number is read as text and known from its January; a catalogue code is a code, known from its entry's month (E1's, November 1952: not by tha...
-  - L386 a piece that ends no form is read, and kept because a recipe needs it: it is the template's recipe piece
-  - L389 getRecipe() answers by id and null for an id it has not
-  - L391 a building with no list has one recipe: its top level, id default, since 1900, needing nothing, with no recipe piece
-  - L395 ...whose figures are its top level, to the bit (consumables too: the factor is in them once)
-  - L400 a file of bad recipes still reads all five buildings
-  - L403 the first has eleven entries and two good ones: the default and the one that needs the kiln are kept, in the file's order
-  - L406 ...and the first \"base\" kept, not the second of its id
-  - L408 ...the second of one id reported
-  - L409 ...the one with no id, and the one that is no object
-  - L410 ...the one with no since
-  - L411 ...an unknown good in makes and one in uses, each by its good
-  - L412 ...an unknown job type
-  - L413 ...a piece the building does not carry
-  - L414 ...a negative figure
-  - L415 a piece that ends no form and that no recipe needs is reported and dropped, the piece a recipe needs and the one that ends a form kept
-  - L420 two entries that state no figure are two defaults: reported, and the list dropped (the one implicit default is left)
-  - L423 a list in which every entry states a figure has no default: reported, and the list dropped
-  - L426 recipes that need two pieces of equipment are reported and the list dropped: the piece that ends no form goes with it, the drive stays
-  - L430 a piece that ends a form may be the one a recipe needs, even for the default: it is the recipe piece, and its form stays
-  - L437 setRecipes() refuses a list with no default, two defaults, a repeated id and a piece the building does not carry
-- **L455 2. a city founded the default way chooses nothing: every template runs its top level, nothing is chosen, nothing is saved**
-  - L465 fixture: the city is founded the default way, and its Bakery knows a recipe that earns more at the city's prices
-  - L468 fixture: that recipe makes snacks and uses diesel, which Industry declares neither of
-  - L470 six months pressed: the Bakery runs its top level, to the bit
-  - L475 ...and so does every template: its figures are its default recipe's
-  - L476 nothing was chosen, and the Bakery's parts both ran the default
-  - L482 asked outright to choose and apply, the driver still chooses nothing and sets nothing
-  - L483 no sector declares a good of a recipe it never ran: Industry still declares neither snacks nor diesel, and every sector's declared goods are as they were
-  - L487 the save has no recipe key
-  - L489 ...and loads, with no choice and every template on its top level
-- **L496 3. the best recipe at the city's prices: the value of a month, the break-even, the tie, and the template's figures in the city**
-  - L507 the value of a month is what it makes less what it uses, less BusinessInvestment's running cost (posts, draw, water), plus the power it makes at the tariff, ...
-  - L518 ...the exchange factor it uses is the one every processing and extraction sector pays its consumables at
-  - L519 ...and the wages, the power and the water are the economy's
-  - L528 fixture: the break-even price of crops, solved from the model's own value() at two prices, is the three times the harness sized it for
-  - L529 fixture: the richer recipe earns more below it and less above it
-  - L534 in the pure core a crops price a tenth below the break-even chooses the richer recipe for either part, and one a tenth above chooses the default
-  - L544 a tie keeps the default, though a recipe of the same value comes first in the file
-  - L547 ...and a tie between two that earn more keeps the one earlier in the file
-  - L551 fixture: the city is founded the 1900 way, in 1900, with the Bakery's two buildings and no recipe piece
-  - L555 fixture: the city's price of crops moved to a tenth below the break-even
-  - L561 below it both parts choose the richer recipe and run its exact figures with the year's diploma requirements
-  - L569 a tenth above it both parts return to the default's figures with the year's diploma requirements and keep no choice
-  - L577 fixture: the crops price moved to half the break-even, where the richer recipe is the best
-  - L579 a press of the month at those prices chooses it and leaves the Bakery running it (the top of the month chooses, and the sites' end applies)
-  - L587 fixture: a recipe that makes snacks and uses diesel, which Industry declares neither of, earns more than the default at the city's prices
-  - L589 giving the template the recipe declares nothing: Industry still declares neither
-  - L595 where the Bakery first runs it, Industry declares the snacks it makes and the diesel it uses, and the Bakery runs the dated recipe
-  - L599 a month with them declared runs, the Bakery still on the recipe
-  - L607 ...and the declaration is not undone when the Bakery runs the default again, the only recipe known (as R0c's CROPS is not)
-  - L626 fixture: the busier Bakery crew's 1900 qualifications cost less than its undated qualifications
-  - L640 the busier recipe's gain uses the dated incremental wage bill
-  - L641 at this bread price both parts choose the busier recipe, with its extra physical posts and the year's qualifications
-  - L649 bread below the dated payroll break-even brings back the default recipe and crew
-- **L656 4. known and runnable: a future year or a code not in the catalogue is never chosen, the recipe piece splits the two parts, a part with n...**
-  - L669 fixture: the template's recipe piece is its electric drive, which also ends the steam form; 1900, two buildings, both without the drive
-  - L672 fixture: the recipe that needs nothing earns more at the city's prices than the one that needs the piece, and each future or coded one earns more still
-  - L675 a recipe is known from its January: the 1903 one in 1903 and not in 1902; a code that is in no catalogue in no year, 1800 to 2200
-  - L679 ...and a code that is in the catalogue is known from its entry's month (R2): E1's recipe from November 1952 and not the month before, not by that January but...
-  - L681 the unfitted part runs the best that needs nothing and is known (the better one), and never the faster ones that are not
-  - L683 the fitted part runs the best that needs the piece and is known, though one that needs nothing earns more (the fitted part never runs one that needs nothing)
-  - L685 in January 1903 the future one is known and the fitted part runs it (it was the month that kept it out); 1950's does the same for the unfitted part
-  - L687 a code that is in no catalogue is chosen in no month: in 2200 the unfitted part still runs the 1950 one, though the coded one earns more
-  - L705 400 random price sets: the unfitted part never runs a recipe that needs the piece, the fitted part never one that needs nothing
-  - L706 ...a recipe whose code is in no catalogue is chosen at none, nor a recipe of a later year than 1900
-  - L710 the fitted part with no recipe it can run (the one that needs the piece is not yet known) runs the default, which needs nothing
-  - L719 in the city the unfitted part chose the better one and the fitted part the ovens, and nothing that is not known
-  - L723 both buildings are without the drive, so the template runs the unfitted part's dated recipe exactly
-  - L727 with both fitted it runs the fitted part's dated recipe exactly
-  - L740 fixture: the fitted part's recipe is the ghost, and no building is fitted to run it: the template runs the dated default
-  - L742 a recipe no building runs is declared all the same: Industry declares lubricants and LPG
-  - L745 with one building fitted to run it, Industry still declares both
-- **L775 5. the mix: the figures weighted by the buildings of each part, exact when one part is empty or both run the default**
-  - L788 fixture: five Bakeries stand, two of them without the drive; the posts and the draw differ so that the rounding shows
-  - L791 fixture: the default's water is a figure whose weighted mean with itself is not itself to the bit
-  - L797 the fitted three run the ovens and the unfitted two the default
-  - L800 the template's makes, uses, posts, draw and own power are (3 x the fitted's + 2 x the unfitted's) / 5, the posts and the draw to the nearest whole
-  - L802 ...and the mix is not either recipe's alone, nor an unweighted mean (the figures are the weighted ones)
-  - L804 ...the posts of NO_DIPLOMA are the rounded (3 x 20 + 2 x 28) / 5, 23.2 to 23, and the draw the rounded (3 x 30 + 2 x 24) / 5, 27.6 to 28
-  - L806 the year's diploma adjustment moves posts between the two bands and preserves the rounded physical crew
-  - L810 applying again changes nothing
-  - L816 with no building unfitted the template runs the fitted part's dated recipe alone, to the bit
-  - L817 ...and a screen that held the makes it was given before keeps them whole: the maps are replaced, not changed under it
-  - L822 with all five unfitted it runs the unfitted part's dated recipe alone, to the bit
-  - L825 with two unfitted again it is the mix again (the choice is kept; only the counts move)
-  - L834 fixture: the recipe that needs the piece is not known in 1900, so both parts run the default, and nothing is chosen for the Bakery
-  - L837 two of five unfitted and both parts on the default: the template recovers the dated default to the bit (no mean of two equal figures)
-  - L845 fixture: the Fabrication Works has a recipe piece and no stack in the town
-  - L850 a template with no building runs the fitted process plus the undos of discoveries not yet known
-- **L858 6. the fit's gain for a recipe piece: the best fitted recipe less the best unfitted, the verdict across the break-even**
-  - L869 fixture: the Bakery's two pieces end no form and are unfitted on both its buildings
-  - L877 fixture: the kiln is priced (NOT_YET or PAYS), with a cost, a factor and a hurdle, and what its gain must reach is a number
-  - L882 fixture: the recipe piece is the kiln, the fitted part runs the kilned recipe and the unfitted part the default
-  - L886 the verdict's gain is the value of the best recipe a fitted building could run less the best an unfitted one could, at the city's prices, by the model's own ...
-  - L888 ...which is the Recipes.gainOf() of the city
-  - L889 ...and half what it needs to pay, as the fixture sized it
-  - L890 ...and at that gain the kiln does not pay
-  - L894 fixture: the break-even price of bread, solved from the model's own recipeGain() at two prices, is above today's
-  - L899 fixture: the city's price of bread moved a hundredth above and then below the break-even
-  - L900 in the city bread a hundredth above the break-even makes the kiln PAY, and a hundredth below it does not
-  - L902 ...the cost, the rate and the hurdle are the same at both (they do not read the bread), the gain is not
-  - L904 ...a new building's verdict is the same figure at the price below (NOT_YET)
-  - L907 ...and above the break-even a new building's verdict is PAYS
-  - L909 a piece that ends no form and that no recipe needs adds nothing: its gain is 0, and it does not pay
-  - L919 fixture: the drive on the Industrial Bakery ends the steam form and is its recipe piece, the recipe it enables worth much more
-  - L921 a piece that ends a form keeps its form's gain: the drive's verdict is the steam coal saved at the city's price of coal, not the recipe's
-  - L923 ...which differs from the recipe's gain
-- **L929 7. save and load: the choices are written only off the default, come back on a load that ends on them, and the twin runs as the unbroken ...**
-  - L947 with crops dear the default is the best for both parts: nothing is chosen for the Bakery, and the save has no choice for it
-  - L957 fixture: after a month at today's prices the fitted Bakery runs the ovens and the unfitted one the richer alternative, and the template is their mix
-  - L961 the city saved, with the Bakery's choices in the file under the template's id
-  - L967 the loaded city is founded the 1900 way, in the same month, and holds the saved choices before any template has a recipe to run them
-  - L969 ...a template that knows no such recipe runs its dated default
-  - L972 the unbroken city's Industry declares the snacks and the diesel of the ovens its Bakery runs; the loaded city's, with nothing yet to run, does not
-  - L976 given the recipes, the loaded Bakery runs the saved choices and its figures are the unbroken city's, to the bit
-  - L978 ...and the load's apply declares again from the choices it restored: the loaded Industry now declares the snacks and the diesel
-  - L987 fixture: in the loaded city the break-even price of crops between the alternative and the default is above today's
-  - L989 fixture: crops moved to twice it, where a choice struck afresh would be the default for the unfitted part
-  - L992 the load's apply runs the SAVED choices all the same (the alternative), the choices are untouched, and the Bakery is the unbroken city's mix
-  - L996 the next month's top strikes them afresh at those prices: the unfitted part now runs the default, the fitted the ovens
-  - L1002 an unbroken city and its reloaded twin, one press later, hold the same choices and the same figures to the bit
-  - L1007 ...and two presses beyond
-- **L1013 8. a Game that played a 1900 town, then founded the default way: no choice kept, no template off its top level**
-  - L1021 fixture: the 1900 town chose the ovens for its fitted Bakery and runs a mix, off its top level
-  - L1025 a new game founded the default way on the same object: not founded the 1900 way, and no choice kept
-  - L1031 ...and every template runs its top level (the city's templates are its own: the last city's are gone)
-  - L1038 given a recipe that earns more and three months pressed, the new city's Bakery still runs its top level and nothing is chosen
-- **L1078 9. the shipped rows: every template of buildings.json with recipes runs the best each part can, the farms' fuel, the pieces priced, a rel...**
-  - L1104 fixture: the templates with a choice are the buildings the file gives process or independent recipes, and the ones with a process recipe piece those whose re...
-  - L1106 fixture: the town is founded the 1900 way, in 1900, and the default town is not
-  - L1118 fixture: at least two of every template with a recipe piece stand in the 1900 town (
-  - L1136 fixture: each farm's top level (the tractor's recipe) buys diesel and petrol and its horses' recipe buys neither, and with every farm unfitted the 1900 town'...
-  - L1138 in the town founded the 1900 way, with every farm unfitted, the farms' input need at capacity of diesel and of petrol is 0 (the horses' recipe buys none)
-  - L1140 ...and the sector declares both as its inputs, though no farm buys them there
-  - L1141 in the default town the farms' input need at capacity of diesel is each farm's fuel times the farms standing, every template running its top level
-  - L1143 ...and of petrol
-  - L1144 ...which is more than nothing, and the default town chose nothing
-  - L1171 every template with a recipe piece: its unfitted part runs a recipe that needs nothing and is known in the city's year
-  - L1172 ...and its fitted part one that needs the piece, known in the year, or the default where it can run none (the farms' tractor recipe is PE14's, June 1917)
-  - L1173 ...each the best its part can run at the city's prices, by the model's own Recipes.value(): no recipe it can run is worth more
-  - L1174 ...the city keeps those two process choices with their independent recipe undos
-  - L1175 ...and with one building of two or more unfitted the template's figures are the weighted process mix with independent equipment undos
-  - L1179 the Oxygen Steel Shop: its unfitted part runs the Bessemer converter (the basic-oxygen converter, its default, is E1's code, November 1952, and not yet known...
-  - L1188 a farm with its tractor fitted buys the tractor's fuel and one without it none: the farms' need of diesel is the fitted farms' times the tractor recipe's
-  - L1198 the Pulp Mill is the one shipped alternative-process template with no recipe piece, and in 1900 it cannot run kraft (its year is later) but can run sulphite ...
-  - L1203 ...and runs whichever of those is worth more at the city's prices, for both parts, its dated figures to the bit
-  - L1225 each recipe piece that ends no form (
-  - L1227 ...and a new building's verdict for it is priced the same way
-  - L1230 the farms' tractor is their recipe piece and ends FARM_HORSES, and its verdict is NOT_KNOWN (it is not known before 1917, PE14's June): the fitted farm part ...
-  - L1239 the 1900 town saved, and loads
-  - L1250 a reload of the 1900 town ends on the same choices for every shipped template, and the same running recipes
-  - L1251 ...and on the same template figures, to the bit: makes, uses, posts, draw, own power, water and consumables
-  - L1268 fixture: pressed to the December before kraft's year, the mill cannot run kraft and runs the better of the other two, its figures that recipe's
-  - L1280 from January of kraft's year kraft is among what the mill can run
-  - L1281 ...and it runs the one worth most of the three at the city's prices, by value(), kept as the city's choice (none when that is the default, kraft), its figure...
+- **L360 1. the catalog reads recipes: unstated figures are the top level, one default, bad entries reported**
+  - L364 a file with recipes on one building and none on the other is read, and nothing is reported
+  - L368 the recipes are the file's three, in its order, and the template has a choice
+  - L371 the entry that states no figure is the default, and no other is; defaultRecipe() is it
+  - L373 ...its figures are the template's top level, to the bit, its since 1900 when it states none, and it needs nothing
+  - L375 a recipe's name is what the file says, and its id where it says none
+  - L376 a figure a recipe does not state is the top level's: the kilned recipe's makes, draw, own power and water
+  - L379 ...and what it states is what it states: 40 crops (the top level's 50), 8 posts of NO_DIPLOMA and none of DIPLOMA (jobs stated whole)
+  - L381 \"uses\": {} states uses nothing (the top level uses crops), and a stated 0 is 0 (the draw), not the top level's
+  - L384 ...and what it does not state is inherited: the posts and the own power
+  - L385 consumables are priced at the founding's level as the top level's are: the default's are the template's, the stated 200 is 200 times the factor
+  - L387 ...and the inherited ones are the top level's (100 times the factor)
+  - L388 ...the top level's own 100 times the factor
+  - L389 a year as a JSON number is read as text and known from its January; a catalogue code is a code, known from its entry's month (E1's, November 1952: not by tha...
+  - L394 a piece that ends no form is read, and kept because a recipe needs it: it is the template's recipe piece
+  - L397 getRecipe() answers by id and null for an id it has not
+  - L399 a building with no list has one recipe: its top level, id default, since 1900, needing nothing, with no recipe piece
+  - L403 ...whose figures are its top level, to the bit (consumables too: the factor is in them once)
+  - L408 a file of bad recipes still reads all five buildings
+  - L411 the first has eleven entries and two good ones: the default and the one that needs the kiln are kept, in the file's order
+  - L414 ...and the first \"base\" kept, not the second of its id
+  - L416 ...the second of one id reported
+  - L417 ...the one with no id, and the one that is no object
+  - L418 ...the one with no since
+  - L419 ...an unknown good in makes and one in uses, each by its good
+  - L420 ...an unknown job type
+  - L421 ...a piece the building does not carry
+  - L422 ...a negative figure
+  - L423 a piece that ends no form and that no recipe needs is reported and dropped, the piece a recipe needs and the one that ends a form kept
+  - L428 two entries that state no figure are two defaults: reported, and the list dropped (the one implicit default is left)
+  - L431 a list in which every entry states a figure has no default: reported, and the list dropped
+  - L434 recipes that need two pieces of equipment are reported and the list dropped: the piece that ends no form goes with it, the drive stays
+  - L438 a piece that ends a form may be the one a recipe needs, even for the default: it is the recipe piece, and its form stays
+  - L445 setRecipes() refuses a list with no default, two defaults, a repeated id and a piece the building does not carry
+- **L463 2. a city founded the default way chooses nothing: every template runs its top level, nothing is chosen, nothing is saved**
+  - L473 fixture: the city is founded the default way, and its Bakery knows a recipe that earns more at the city's prices
+  - L476 fixture: that recipe makes snacks and uses diesel, which Industry declares neither of
+  - L478 six months pressed: the Bakery runs its top level, to the bit
+  - L483 ...and so does every template: its figures are its default recipe's
+  - L484 nothing was chosen, and the Bakery's parts both ran the default
+  - L490 asked outright to choose and apply, the driver still chooses nothing and sets nothing
+  - L491 no sector declares a good of a recipe it never ran: Industry still declares neither snacks nor diesel, and every sector's declared goods are as they were
+  - L495 the save has no recipe key
+  - L497 ...and loads, with no choice and every template on its top level
+- **L504 3. the best recipe at the city's prices: the value of a month, the break-even, the tie, and the template's figures in the city**
+  - L517 the value of a month is what it makes less what it uses, less BusinessInvestment's running cost (posts, draw, water), plus the power it makes at the tariff, ...
+  - L528 ...the exchange factor it uses is the one every processing and extraction sector pays its consumables at
+  - L529 ...and the wages, the power and the water are the economy's
+  - L538 fixture: the break-even price of crops, solved from the model's own value() at two prices, is the three times the harness sized it for
+  - L539 fixture: the richer recipe earns more below it and less above it
+  - L544 in the pure core a crops price a tenth below the break-even chooses the richer recipe for either part, and one a tenth above chooses the default
+  - L554 a tie keeps the default, though a recipe of the same value comes first in the file
+  - L557 ...and a tie between two that earn more keeps the one earlier in the file
+  - L561 fixture: the city is founded the 1900 way, in 1900, with the Bakery's two buildings and no recipe piece
+  - L565 fixture: the city's price of crops moved to a tenth below the break-even
+  - L571 below it both parts choose the richer recipe and run its exact figures with the year's diploma requirements
+  - L579 a tenth above it both parts return to the default's figures with the year's diploma requirements and keep no choice
+  - L587 fixture: the crops price moved to half the break-even, where the richer recipe is the best
+  - L589 a press of the month at those prices chooses it and leaves the Bakery running it (the top of the month chooses, and the sites' end applies)
+  - L597 fixture: a recipe that makes snacks and uses diesel, which Industry declares neither of, earns more than the default at the city's prices
+  - L599 giving the template the recipe declares nothing: Industry still declares neither
+  - L605 where the Bakery first runs it, Industry declares the snacks it makes and the diesel it uses, and the Bakery runs the dated recipe
+  - L609 a month with them declared runs, the Bakery still on the recipe
+  - L617 ...and the declaration is not undone when the Bakery runs the default again, the only recipe known (as R0c's CROPS is not)
+  - L636 fixture: the busier Bakery crew's 1900 qualifications cost less than its undated qualifications
+  - L650 the busier recipe's gain uses the dated incremental wage bill
+  - L651 at this bread price both parts choose the busier recipe, with its extra physical posts and the year's qualifications
+  - L659 bread below the dated payroll break-even brings back the default recipe and crew
+- **L666 4. known and runnable: a future year or a code not in the catalogue is never chosen, the recipe piece splits the two parts, a part with n...**
+  - L679 fixture: the template's recipe piece is its electric drive, which also ends the steam form; 1900, two buildings, both without the drive
+  - L682 fixture: the recipe that needs nothing earns more at the city's prices than the one that needs the piece, and each future or coded one earns more still
+  - L685 a recipe is known from its January: the 1903 one in 1903 and not in 1902; a code that is in no catalogue in no year, 1800 to 2200
+  - L689 ...and a code that is in the catalogue is known from its entry's month (R2): E1's recipe from November 1952 and not the month before, not by that January but...
+  - L691 the unfitted part runs the best that needs nothing and is known (the better one), and never the faster ones that are not
+  - L693 the fitted part runs the best that needs the piece and is known, though one that needs nothing earns more (the fitted part never runs one that needs nothing)
+  - L695 in January 1903 the future one is known and the fitted part runs it (it was the month that kept it out); 1950's does the same for the unfitted part
+  - L697 a code that is in no catalogue is chosen in no month: in 2200 the unfitted part still runs the 1950 one, though the coded one earns more
+  - L715 400 random price sets: the unfitted part never runs a recipe that needs the piece, the fitted part never one that needs nothing
+  - L716 ...a recipe whose code is in no catalogue is chosen at none, nor a recipe of a later year than 1900
+  - L720 the fitted part with no recipe it can run (the one that needs the piece is not yet known) runs the default, which needs nothing
+  - L729 in the city the unfitted part chose the better one and the fitted part the ovens, and nothing that is not known
+  - L733 both buildings are without the drive, so the template runs the unfitted part's recipe exactly
+  - L737 with both fitted it runs the fitted part's recipe exactly
+  - L750 fixture: the fitted part's recipe is the ghost, and no building is fitted to run it: the template runs the catalogue default
+  - L752 a recipe no building runs is declared all the same: Industry declares lubricants and LPG
+  - L755 with one building fitted to run it, Industry still declares both
+- **L790 5. the mix: the figures weighted by the buildings of each part, exact when one part is empty or both run the default**
+  - L803 fixture: five Bakeries stand, two of them without the drive; the posts and the draw differ so that the rounding shows
+  - L806 fixture: the default's water is a figure whose weighted mean with itself is not itself to the bit
+  - L812 the fitted three run the ovens and the unfitted two the default
+  - L815 the template's makes, uses, posts, draw and own power are (3 x the fitted's + 2 x the unfitted's) / 5, the posts and the draw to the nearest whole
+  - L817 ...and the mix is not either recipe's alone, nor an unweighted mean (the figures are the weighted ones)
+  - L819 ...the posts of NO_DIPLOMA are the rounded (3 x 20 + 2 x 28) / 5, 23.2 to 23, and the draw the rounded (3 x 30 + 2 x 24) / 5, 27.6 to 28
+  - L821 the fleet retains the exact crew in both bands
+  - L825 applying again changes nothing
+  - L831 with no building unfitted the template runs the fitted part's recipe alone, to the bit
+  - L832 ...and a screen that held the makes it was given before keeps them whole: the maps are replaced, not changed under it
+  - L837 with all five unfitted it runs the unfitted part's recipe alone, to the bit
+  - L840 with two unfitted again it is the mix again (the choice is kept; only the counts move)
+  - L849 fixture: the recipe that needs the piece is not known in 1900, so both parts run the default, and nothing is chosen for the Bakery
+  - L852 two of five unfitted and both parts on the default: the template recovers the catalogue default to the bit (no mean of two equal figures)
+  - L860 fixture: the Fabrication Works has a recipe piece and no stack in the town
+  - L865 a template with no building runs the fitted process plus the undos of discoveries not yet known
+- **L873 6. the fit's gain for a recipe piece: the best fitted recipe less the best unfitted, the verdict across the break-even**
+  - L884 fixture: the Bakery's two pieces end no form and are unfitted on both its buildings
+  - L892 fixture: the kiln is priced (NOT_YET or PAYS), with a cost, a factor and a hurdle, and what its gain must reach is a number
+  - L897 fixture: the recipe piece is the kiln, the fitted part runs the kilned recipe and the unfitted part the default
+  - L901 the verdict's gain is the value of the best recipe a fitted building could run less the best an unfitted one could, at the city's prices, by the model's own ...
+  - L903 ...which is the Recipes.gainOf() of the city
+  - L904 ...and half what it needs to pay, as the fixture sized it
+  - L905 ...and at that gain the kiln does not pay
+  - L909 fixture: the break-even price of bread, solved from the model's own recipeGain() at two prices, is above today's
+  - L914 fixture: the city's price of bread moved a hundredth above and then below the break-even
+  - L915 in the city bread a hundredth above the break-even makes the kiln PAY, and a hundredth below it does not
+  - L917 ...the cost, the rate and the hurdle are the same at both (they do not read the bread), the gain is not
+  - L919 ...a new building's verdict is the same figure at the price below (NOT_YET)
+  - L922 ...and above the break-even a new building's verdict is PAYS
+  - L924 a piece that ends no form and that no recipe needs adds nothing: its gain is 0, and it does not pay
+  - L934 fixture: the drive on the Industrial Bakery ends the steam form and is its recipe piece, the recipe it enables worth much more
+  - L936 a piece that ends a form keeps its form's gain: the drive's verdict is the steam coal saved at the city's price of coal, not the recipe's
+  - L938 ...which differs from the recipe's gain
+- **L944 7. save and load: the choices are written only off the default, come back on a load that ends on them, and the twin runs as the unbroken ...**
+  - L962 with crops dear the default is the best for both parts: nothing is chosen for the Bakery, and the save has no choice for it
+  - L972 fixture: after a month at today's prices the fitted Bakery runs the ovens and the unfitted one the richer alternative, and the template is their mix
+  - L976 the city saved, with the Bakery's choices in the file under the template's id
+  - L982 the loaded city is founded the 1900 way, in the same month, and holds the saved choices before any template has a recipe to run them
+  - L984 ...a template that knows no such recipe runs its catalogue default
+  - L987 the unbroken city's Industry declares the snacks and the diesel of the ovens its Bakery runs; the loaded city's, with nothing yet to run, does not
+  - L991 given the recipes, the loaded Bakery runs the saved choices and its figures are the unbroken city's, to the bit
+  - L993 ...and the load's apply declares again from the choices it restored: the loaded Industry now declares the snacks and the diesel
+  - L1002 fixture: in the loaded city the break-even price of crops between the alternative and the default is above today's
+  - L1004 fixture: crops moved to twice it, where a choice struck afresh would be the default for the unfitted part
+  - L1007 the load's apply runs the SAVED choices all the same (the alternative), the choices are untouched, and the Bakery is the unbroken city's mix
+  - L1011 the next month's top strikes them afresh at those prices: the unfitted part now runs the default, the fitted the ovens
+  - L1017 an unbroken city and its reloaded twin, one press later, hold the same choices and the same figures to the bit
+  - L1022 ...and two presses beyond
+- **L1028 8. a Game that played a 1900 town, then founded the default way: no choice kept, no template off its top level**
+  - L1036 fixture: the 1900 town chose the ovens for its fitted Bakery and runs a mix, off its top level
+  - L1040 a new game founded the default way on the same object: not founded the 1900 way, and no choice kept
+  - L1046 ...and every template runs its top level (the city's templates are its own: the last city's are gone)
+  - L1053 given a recipe that earns more and three months pressed, the new city's Bakery still runs its top level and nothing is chosen
+- **L1093 9. the shipped rows: every template of buildings.json with recipes runs the best each part can, the farms' fuel, the pieces priced, a rel...**
+  - L1119 fixture: the templates with a choice are the buildings the file gives process or independent recipes, and the ones with a process recipe piece those whose re...
+  - L1121 fixture: the town is founded the 1900 way, in 1900, and the default town is not
+  - L1133 fixture: at least two of every template with a recipe piece stand in the 1900 town (
+  - L1151 fixture: each farm's top level (the tractor's recipe) buys diesel and petrol and its horses' recipe buys neither, and with every farm unfitted the 1900 town'...
+  - L1153 in the town founded the 1900 way, with every farm unfitted, the farms' input need at capacity of diesel and of petrol is 0 (the horses' recipe buys none)
+  - L1155 ...and the sector declares both as its inputs, though no farm buys them there
+  - L1156 in the default town the farms' input need at capacity of diesel is each farm's fuel times the farms standing, every template running its top level
+  - L1158 ...and of petrol
+  - L1159 ...which is more than nothing, and the default town chose nothing
+  - L1186 every template with a recipe piece: its unfitted part runs a recipe that needs nothing and is known in the city's year
+  - L1187 ...and its fitted part one that needs the piece, known in the year, or the default where it can run none (the farms' tractor recipe is PE14's, June 1917)
+  - L1188 ...each the best its part can run at the city's prices, by the model's own Recipes.value(): no recipe it can run is worth more
+  - L1189 ...the city keeps those two process choices with their independent recipe undos
+  - L1190 ...and with one building of two or more unfitted the template's figures are the weighted process mix with independent equipment undos
+  - L1194 the Oxygen Steel Shop: its unfitted part runs the Bessemer converter (the basic-oxygen converter, its default, is E1's code, November 1952, and not yet known...
+  - L1203 a farm with its tractor fitted buys the tractor's fuel and one without it none: the farms' need of diesel is the fitted farms' times the tractor recipe's
+  - L1213 the Pulp Mill is the one shipped alternative-process template with no recipe piece, and in 1900 it cannot run kraft (its year is later) but can run sulphite ...
+  - L1218 ...and runs whichever of those is worth more at the city's prices, for both parts, its dated figures to the bit
+  - L1240 each recipe piece that ends no form (
+  - L1242 ...and a new building's verdict for it is priced the same way
+  - L1245 the farms' tractor is their recipe piece and ends FARM_HORSES, and its verdict is NOT_KNOWN (it is not known before 1917, PE14's June): the fitted farm part ...
+  - L1254 the 1900 town saved, and loads
+  - L1265 a reload of the 1900 town ends on the same choices for every shipped template, and the same running recipes
+  - L1266 ...and on the same template figures, to the bit: makes, uses, posts, draw, own power, water and consumables
+  - L1283 fixture: pressed to the December before kraft's year, the mill cannot run kraft and runs the better of the other two, its figures that recipe's
+  - L1295 from January of kraft's year kraft is among what the mill can run
+  - L1296 ...and it runs the one worth most of the three at the city's prices, by value(), kept as the city's choice (none when that is the default, kraft), its figure...
 
 ## RefineryCheck.java - 108 labelled assertions
 

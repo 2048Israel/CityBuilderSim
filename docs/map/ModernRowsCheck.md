@@ -1,4 +1,4 @@
-# ModernRowsCheck.java - 880 lines · 25 methods · 9 constants · harnesses
+# ModernRowsCheck.java - 873 lines · 24 methods · 9 constants · harnesses
 
 `ham/citybuildersim/ModernRowsCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -38,7 +38,7 @@
 >    one undo, carried by the Desalination Plant's pressure exchanger, on its electricity alone and the sourced
 >    arithmetic's kW (Stover 2010's 3.49 to 2.68 kWh a m3 over the DOE's 2.70 kWh a m3 RO step); a 1900 city's plant
 >    that finishes before June 1997 is recorded as lacking the exchanger (the stack's unfitted count) and runs
->    Math.round(10,880 + undo) = 13,454 kW with the month's crew qualifications and every other figure today's.
+>    Math.round(10,880 + undo) = 13,454 kW with the catalogue's crew and every other figure today's.
 >    It still does in June 1997 (knowing a piece fits none, by a recipe call and by a real month); a plant that finishes after it, where the exchanger pays,
 >    comes fitted at 10,880; the sea works' draw the water's books pay is the plants' count times the template's
 >    powerBought() after a real month, more than today's while a plant lacks the exchanger; no sector fits a city
@@ -52,7 +52,7 @@
 > checks' on GameFiles.scratch, and every save and load is slot 10 of the fixture's own scratch folder.
 > The clock is set by HistoricalRecipeCheck.at(), which the month hears only on the next step.
 
-**Uses:** [Bank](Bank.md) (40), [Game](Game.md) (39), [Sickness](Sickness.md) (39), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (39), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (30), [RecipeCheck](RecipeCheck.md) (28), [BuildingsTemplate](BuildingsTemplate.md) (26), [ResearchCatalog](ResearchCatalog.md) (23), [JobType](JobType.md) (21), [GameFiles](GameFiles.md) (9), [Research](Research.md) (8), [LicenceFees](LicenceFees.md) (7), [EquipmentFit](EquipmentFit.md) (6), [Forms1900Check](Forms1900Check.md) (5), [MedicalRows](MedicalRows.md) (5), [EquipmentCheck](EquipmentCheck.md) (4), [FittingCheck](FittingCheck.md) (4), [PolicyDates](PolicyDates.md) (4), [Good](Good.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [DiscoveryCheck](DiscoveryCheck.md) (2), [CareType](CareType.md) (2), [BuildingManager](BuildingManager.md) (2), [RecipeChange](RecipeChange.md) (2), [BankCheck](BankCheck.md) (1), [HydroSites](HydroSites.md) (1), [PostwarRecipeCheck](PostwarRecipeCheck.md) (1), [JobQualifications](JobQualifications.md) (1), [Sector](Sector.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)... and 1 more
+**Uses:** [Bank](Bank.md) (40), [Game](Game.md) (39), [Sickness](Sickness.md) (39), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (39), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (30), [RecipeCheck](RecipeCheck.md) (28), [BuildingsTemplate](BuildingsTemplate.md) (26), [ResearchCatalog](ResearchCatalog.md) (23), [JobType](JobType.md) (21), [GameFiles](GameFiles.md) (9), [Research](Research.md) (8), [LicenceFees](LicenceFees.md) (7), [EquipmentFit](EquipmentFit.md) (6), [Forms1900Check](Forms1900Check.md) (5), [MedicalRows](MedicalRows.md) (5), [EquipmentCheck](EquipmentCheck.md) (4), [FittingCheck](FittingCheck.md) (4), [PolicyDates](PolicyDates.md) (4), [Good](Good.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [DiscoveryCheck](DiscoveryCheck.md) (2), [CareType](CareType.md) (2), [BuildingManager](BuildingManager.md) (2), [RecipeChange](RecipeChange.md) (2), [BankCheck](BankCheck.md) (1), [HydroSites](HydroSites.md) (1), [Sector](Sector.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Equipment](Equipment.md) (1)
 
 ## Sections
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 814 | **type** `public final class ModernRowsCheck` | R6f's three research rows and R6e-rest's one, each undone in a city founded the 1900 way until it is known: robot-assisted surgery's share of general care's stays (M12), the Contact Centre's agents' 14% (B10), Basel I... |
+| 67 | 807 | **type** `public final class ModernRowsCheck` | R6f's three research rows and R6e-rest's one, each undone in a city founded the 1900 way until it is known: robot-assisted surgery's share of general care's stays (M12), the Contact Centre's agents' 14% (B10), Basel I... |
 | 76 | 1 | `private ModernRowsCheck()` |  |
 | 78 | 5 | `static void check(String label, boolean ok, Object detail)` |  |
 | 84 | 4 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -118,7 +118,7 @@
 |---:|---:|---|---|
 | 412 | 146 | `static void basel3() throws Exception` |  |
 
-### 4. E22 (lines 559-880)
+### 4. E22 (lines 559-873)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -127,10 +127,9 @@
 | 587 | 4 | `static long unfitted(Game g, BuildingsTemplate t)` | How many of the stack's plants lack the pressure exchanger (BuildingsStacks.getUnfitted()). |
 | 597 | 8 | `static BuildingsTemplate plantAt(Game g, int month, boolean heldBack) throws Exception` | A Desalination Plant that finishes in the city at the month: placed as the fixtures place a village (fitted), then the model's own finish rule said over it (Game.fitWhatFinished(): a piece not known, or not paying, at... |
 | 607 | 5 | `static Map<String, Double> plantRest(BuildingsTemplate t)` | Every figure of the plant but its electricity, the one the exchanger changes. |
-| 614 | 3 | `private static Map<String, Double> plantRestAt(Map<String, Double> today, int month)` | The exchanger changes power only. |
-| 619 | 4 | `static double steamShare(Game g, BuildingsTemplate t)` | The share of the plant's sector the grid does not draw for (ServicesManager.gridDraw()'s steam share): 0 for a plant in no sector. |
-| 625 | 4 | `static double seaKw(Game g)` | The sea works' draw the water's books pay at the last update (UtilitiesHandler.getLatestWaterDraw()), NaN before any update. |
-| 631 | 4 | `static double standing(Game g, BuildingsTemplate t)` | How many plants of this template stand in the city. |
-| 636 | 234 | `static void exchanger() throws Exception` |  |
-| 871 | 9 | `public static void main(String[] args) throws Exception` |  |
+| 614 | 4 | `static double steamShare(Game g, BuildingsTemplate t)` | The share of the plant's sector the grid does not draw for (ServicesManager.gridDraw()'s steam share): 0 for a plant in no sector. |
+| 620 | 4 | `static double seaKw(Game g)` | The sea works' draw the water's books pay at the last update (UtilitiesHandler.getLatestWaterDraw()), NaN before any update. |
+| 626 | 4 | `static double standing(Game g, BuildingsTemplate t)` | How many plants of this template stand in the city. |
+| 631 | 232 | `static void exchanger() throws Exception` |  |
+| 864 | 9 | `public static void main(String[] args) throws Exception` |  |
 
