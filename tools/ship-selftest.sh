@@ -117,7 +117,7 @@ while [ -d "$TA/main/$SF/$FORMAT" ]; do FORMAT=$((FORMAT + 1)); done
 sed -i "s/\(^ *public static final int \(SAVE_FORMAT\|OLDEST_LOADABLE_FORMAT\) = \)[0-9]*;/\1$FORMAT;/; s/\(^ *public static final int LAUNCH_SAVE_FORMAT = \)[0-9]*;/\10;/" "$TA/main/$GVF"
 rm -f "$TA/main/$SF/demo-format"
 JAVA_REAL=$(command -v java); export JAVA_REAL STUB_SAVE_LOG="$TA/save-captures"
-mkdir -p "$TA/bin"; cat > "$TA/bin/java" <<'EOF'
+mkdir -p "$TA/java-bin"; cat > "$TA/java-bin/java" <<'EOF'
 #!/bin/sh
 case " $* " in *' ham.citybuildersim.SaveCompatibilityCheck --capture '*)
     for root do :; done
@@ -129,7 +129,7 @@ case " $* " in *' ham.citybuildersim.SaveCompatibilityCheck --capture '*)
 esac
 exec "$JAVA_REAL" "$@"
 EOF
-chmod +x "$TA/bin/java"; export PATH="$TA/bin:$PATH"
+chmod +x "$TA/java-bin/java"; export PATH="$TA/java-bin:$PATH"
 cp "$SRC/src/main/java/ham/citybuildersim/KnownReds.java" "$TA/main/src/main/java/ham/citybuildersim/"
 printf '\nMapCheck | stub known | FIX | 2026-11-12 | fixture\n' >> "$TA/main/docs/notes/known-reds.txt"
 # YS1: the ledger a gate here is judged against, never main's live one (HL2's real box row stopped the cases on "box" at a dry run).
@@ -335,6 +335,7 @@ LABEL='a full gate also runs changed scripts companion selftests'; CBS_SELFTEST=
 ok sh -c "[ $RC = 0 ] && [ \$(wc -l < $TA/companion.log) = 1 ] && grep -q 'mode=suite' $STUB_LOG"
 LABEL='a companion selftest failure stops a full gate'; CBS_SELFTEST=0 STUB_SCRIPT_EXIT=1 run --dry-run batch/SFT
 ok stopped 'tools/dispatch-selftest.sh failed'; ok clean
+W checkout -q -B scratch origin/main
 LABEL="docs only: --fast alone, gate.txt untouched"; cp "$TA/main/docs/notes/gate.txt" "$TA/gate.before"; : > "$STUB_LOG"; run batch/DOC
 ok sh -c "[ $RC = 0 ] && git -C $TA/main log -1 --format=%B | grep -q -F 'Gate: docs only, --fast'"
 LABEL="docs only: tagged $V3"; ok git -C "$TA/origin.git" rev-parse -q --verify "refs/tags/$V3"
