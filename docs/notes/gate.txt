@@ -4,12 +4,6 @@
 # nightly: 2026-12-11 03:11 0.9.312 3003617b8 4,000 months: OK in 682 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-11-3003617b8-mGKOOgIG
 # suite: 308 harnesses run in 2359s: 292 passed, 16 failed
 # cost: on box: month 18.75 yardsticks (main 18.91, -0.8%), 129.9 ms (main 134.5, -3.4%), at 3315885 people, 25 sectors, 473 home-market rows; 306 harnesses, 30.2 s a harness (main 32.0, -5.7%), 9239 s summed, 2359 s wall
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | exit 1
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
-# suite red passed on Jerus's word (well onetime exception to just ship it now no? (Jerus 22:16; 22:10: this once just ship snd1 it already passed its own no?)): NewGameCheck | 1 FAILED
-NewGameCheck | exit 1
-NewGameCheck | every figure, flag and word of the last city's is put back, or is named as the window's FAIL
-NewGameCheck | 1 FAILED
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **321 harness files, 40,177 labelled assertions.** AllChecks runs 321 of them.
 
@@ -34175,14 +34175,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1787 19. what the window keeps of a city (NGR1)**
-  - L1813 the fixture: the window, its tabs and their parts are found (
-  - L1839 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1840 ...and every one so named is there to be
-  - L1841 nothing is dialled up, staged or read of the new city
-  - L1842 the caps are the defaults
-  - L1843 the business open is the new city's, of the same trade
-  - L1845 the clock is paused, on the city's first day
+- **L1790 19. what the window keeps of a city (NGR1)**
+  - L1816 the fixture: the window, its tabs and their parts are found (
+  - L1842 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1843 ...and every one so named is there to be
+  - L1844 nothing is dialled up, staged or read of the new city
+  - L1845 the caps are the defaults
+  - L1846 the business open is the new city's, of the same trade
+  - L1848 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
