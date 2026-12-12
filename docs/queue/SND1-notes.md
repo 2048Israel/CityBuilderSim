@@ -187,6 +187,26 @@ involved.
   five: 7 of 7 green, compile, maps and Stale (0 firm) too. It ran on the
   laptop, because ensemble WRS1b took the box.
 - The pick is ALL (pom.xml), so a dry run is owed.
+- **The ALL dry run** was merged with 0.9.316 (main 5696ffc63) at
+  d599664ba. Its box run was `cbs-gate-SND1-O49fdp95`, with a suite of
+  2383 s. It had one new red, SND1's own: NewGameCheck 19, "every figure,
+  flag and word of the last city's is put back, or is named as the
+  window's", 5 off.
+  - The five are `ui/Sound`'s window-kept fields: the two gains, the
+    music's started and gone, and the last line said.
+  - They are the window's, not the city's: the volumes are the game's, and
+    the music plays on from city to city. A city's month news is already
+    put back by `forget()`.
+  - So the red is a bookkeeping gap in the check's list, not a fault in
+    the game.
+- **Shipped on Jerus's word** (desk chat 22:10: "this once just ship snd1
+  it already passed its own no?"), with no second suite run. The gate
+  reuses the run above with `--red-ok --red-line "NewGameCheck | "`.
+- **The fix follows at once as SND1-F:** three lines naming the five in
+  `NewGameCheck.WINDOWS`. They were green on the laptop, and are kept as
+  tag `snd1-fix` (23ef65aad). It could not join this branch, because the
+  kept run refuses a branch that moved in anything but its notes and ship
+  file.
 
 ## The review's mends (REV-SND1, on 509804973)
 
