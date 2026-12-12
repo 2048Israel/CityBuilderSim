@@ -1,6 +1,6 @@
 # LoanPackage.java - 886 lines · 67 methods · 23 constants · model
 
-`ham/citybuildersim/LoanPackage.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LoanPackage.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the
 > bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is

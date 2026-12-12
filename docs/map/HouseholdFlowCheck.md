@@ -1,6 +1,6 @@
-# HouseholdFlowCheck.java - 934 lines · 25 methods · 5 constants · harnesses
+# HouseholdFlowCheck.java - 939 lines · 25 methods · 5 constants · harnesses
 
-`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Money follows people: the households' balance carries each month's own flows
 > - the retiring, the ageing on, the dead and the leavers - with the stocks
@@ -78,9 +78,9 @@
 | 474 | · 4. an estate reaches the tier's working households |
 | 534 | · 5. a leaver takes the average out |
 | 583 | · 6. every stock is conserved |
-| 635 | · 7. the orphans weigh by their people |
-| 685 | · 8. counted in a real run |
-| 746 | · 9. what a household remembers goes with it (PH1) |
+| 636 | · 7. the orphans weigh by their people |
+| 690 | · 8. counted in a real run |
+| 751 | · 9. what a household remembers goes with it (PH1) |
 
 ## Constants
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 856 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
+| 79 | 861 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
 | 88 | 5 | `static void check(String label, double got, double want)` |  |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 5 | `static void quietly(Runnable r)` |  |
@@ -134,5 +134,5 @@
 | 262 | 6 | `private HouseholdBalance.Census census()` _(in HouseholdFlowCheck.Town)_ |  |
 | 271 | 6 | `static Household ate(Household c, double shortBy, double shortAtFull)` | A cell whose last sale left `shortBy` of its baskets unbought, and `shortAtFull` of them with the shelves full. |
 | 282 | 3 | `static boolean isZero(double x)` | True for a figure that is nought to the tolerance. |
-| 286 | 648 | `public static void main(String[] args) throws Exception` |  |
+| 286 | 653 | `public static void main(String[] args) throws Exception` |  |
 

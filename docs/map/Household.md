@@ -1,6 +1,6 @@
-# Household.java - 2,034 lines · 174 methods · 13 constants · model
+# Household.java - 2,062 lines · 175 methods · 13 constants · model
 
-`ham/citybuildersim/Household.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Household.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Every household of one shape at one pay tier, as one ledger.
 > 
@@ -185,7 +185,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1976 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
+| 59 | 2004 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
 
 ### THE LOAN'S RATE (2026-09-21) (lines 110-146)
 
@@ -374,7 +374,7 @@
 | 1345 | 1 | `public double totalWant()` |  |
 | 1351 | 1 | `public double netWorth()` | Net worth of one of these households: what it has less what it owes. |
 
-### the month (lines 1353-2034)
+### the month (lines 1353-2062)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -397,9 +397,10 @@
 | 1880 | 1 | `protected double studentInterestDue()` | The month's interest on the student loan at the city's rate, per household. |
 | 1887 | 1 | `public double studentInterestAt(double annualRate)` | What a month's interest on the loan would be at an annual rate - the same figure studentInterestDue() charges, for a screen previewing a rate the city has not set. |
 | 1890 | 6 | `public double creditRoom(double disposablePer)` | What the bank will still lend one of these: the ceiling less what is owed, or nothing. |
-| 1904 | 23 | `double chargeOff()` | A share of late balances charges off after allowing for monthly cures. |
-| 1929 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
-| 1944 | 15 | `void clearAll()` | The cell is empty: no position either. |
-| 1961 | 66 | `void redenominate(double scale)` | Everything in money, in the new unit. |
-| 2029 | 5 | `public String toString()` |  |
+| 1904 | 35 | `double chargeOff()` | A share of late balances charges off after allowing for monthly cures. |
+| 1947 | 8 | `void keepOwed(double cardInterest, double instalment)` | What this cell could not fund of its card's interest and its student instalment stays owed, per household (HL2, REV-HL2 r2): a lender does not forgive a missed payment. |
+| 1957 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
+| 1972 | 15 | `void clearAll()` | The cell is empty: no position either. |
+| 1989 | 66 | `void redenominate(double scale)` | Everything in money, in the new unit. |
+| 2057 | 5 | `public String toString()` |  |
 

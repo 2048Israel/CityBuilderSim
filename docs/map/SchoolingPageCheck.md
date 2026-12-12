@@ -1,6 +1,6 @@
 # SchoolingPageCheck.java - 68 lines · 1 methods · 0 constants · harnesses
 
-`ham/citybuildersim/SchoolingPageCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SchoolingPageCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Compares After school's actual qualification steps (Services > Education, UX20; they were Policy > Wages' bars) with the pure model (WG3/WS2).
 > WHY. Course costs may invert a ladder; a screen must preserve the figures,

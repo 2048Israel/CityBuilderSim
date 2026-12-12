@@ -1,6 +1,6 @@
 # FinanceFigures.java - 255 lines · 24 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/FinanceFigures.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FinanceFigures.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The figures at the head of each of Finances' pages (batch UX11): four or five a page, each a getter of the model's,
 > worked out without drawing them, so the panel's row and the wide sheet's strip are one list and a check can ask that

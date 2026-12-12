@@ -1,6 +1,6 @@
 # HouseholdAccounts.java - 1,657 lines · 129 methods · 13 constants · model
 
-`ham/citybuildersim/HouseholdAccounts.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdAccounts.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's residents, treated as one household.
 > 
@@ -50,7 +50,7 @@
 
 **Uses:** [Household](Household.md) (22), [PayTier](PayTier.md) (21), [FamilyModel](FamilyModel.md) (11), [FamilyStructure](FamilyStructure.md) (10), [Statement](Statement.md) (7), [AgeBand](AgeBand.md) (2), [SocialSecurity](SocialSecurity.md) (1), [AdultStage](AdultStage.md) (1)
 
-**Used by (34):** [BankCheck](BankCheck.md), [EducationCheck](EducationCheck.md), [FloorView](FloorView.md), [Forms1900Check](Forms1900Check.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HealthCheck](HealthCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [HousingCheck](HousingCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [OilCheck](OilCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [Recipes](Recipes.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShadowBasket](ShadowBasket.md)
+**Used by (35):** [BankCheck](BankCheck.md), [EducationCheck](EducationCheck.md), [FloorView](FloorView.md), [Forms1900Check](Forms1900Check.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HealthCheck](HealthCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [HousingCheck](HousingCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [Recipes](Recipes.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShadowBasket](ShadowBasket.md)
 
 ## Sections
 
@@ -203,7 +203,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 314 | 9 | `public void setAccountFees(double[] byRow)` | What each row's households pay the bank in account fees this month. |
-| 325 | 1 | `public double getAccountFees()` | What the people paid the bank in account fees this month. |
+| 325 | 1 | `public double getAccountFees()` | What the people were charged in account fees this month; what no savings paid of it the bank takes back (HouseholdBalance.Unpaid.ACCOUNT_FEE, HL2). |
 | 326 | 1 | `public double getRowAccountFees(int row)` |  |
 | 344 | 4 | `public void update(double wages, double wageTax, double rent, double shopping, long population, long workforce, long jobsFilled)` | Feed it the month. |
 | 349 | 6 | `public void update(double wages, double wageTax, double rent, double shopping, double contributions, double pensions, long popu...` |  |

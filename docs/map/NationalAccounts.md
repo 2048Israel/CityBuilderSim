@@ -1,6 +1,6 @@
-# NationalAccounts.java - 1,720 lines · 149 methods · 6 constants · model
+# NationalAccounts.java - 1,739 lines · 151 methods · 6 constants · model
 
-`ham/citybuildersim/NationalAccounts.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NationalAccounts.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's GDP, measured properly, plus the government's own books.
 > 
@@ -78,13 +78,13 @@
 | 568 | · AND THE BOUTIQUE'S STOCKROOM IS THE FOURTH TERM (2026-09-17) |
 | 602 | · A YARD SOLD BACK FULL IS WRITTEN OFF, NOT UNPRODUCED (0.7.133, |
 | 627 | · EVERY TERM ADDS ITS WRITE-OFF BACK (0.7.136, batch FX1) |
-| 1061 | · THE CITY'S PAPER ON AMORTISED COST (CD3, spec-city-debt.md section 5) |
-| 1099 | · THE INFLATION UPLIFT ON LINKED BONDS (CD5, spec-city-debt.md 5.3-5.4) |
-| 1144 | · THE EXCHANGE ON FOREIGN DEBT (CD7) |
-| 1262 | THE MONTH THE GOVERNMENT ACTUALLY HAD |
-| 1408 | · GDP |
-| 1467 | · growth |
-| 1538 | · government |
+| 1073 | · THE CITY'S PAPER ON AMORTISED COST (CD3, spec-city-debt.md section 5) |
+| 1111 | · THE INFLATION UPLIFT ON LINKED BONDS (CD5, spec-city-debt.md 5.3-5.4) |
+| 1156 | · THE EXCHANGE ON FOREIGN DEBT (CD7) |
+| 1274 | THE MONTH THE GOVERNMENT ACTUALLY HAD |
+| 1423 | · GDP |
+| 1482 | · growth |
+| 1553 | · government |
 
 ## Constants
 
@@ -95,7 +95,7 @@
 | 269 | `NationalAccounts.HELD_BEFORE_FUEL` | `3` | ...and how many of them a save from 0.7.58 to 0.7.61 carries: the three before FUEL, which such a city held none of. |
 | 272 | `NationalAccounts.HELD_WITH_FUEL` | `4` | ...and how many a save from 0.7.62 to 0.7.75 carries: the three and FUEL, which FuelSplit makes PETROL and DIESEL. |
 | 275 | `NationalAccounts.NOT_HELD` | `Good.CARS` | ...and the one good a sector holds that no term measures, and why: see EVERY OTHER GOOD A SECTOR HOLDS. |
-| 1290 | `NationalAccounts.GOVERNMENT_SLOTS_WITH_GRANTS` | `20` | The slots a block carries once EI and the grants are on it (2026-09-11): the grant bill is saved[19]. |
+| 1302 | `NationalAccounts.GOVERNMENT_SLOTS_WITH_GRANTS` | `20` | The slots a block carries once EI and the grants are on it (2026-09-11): the grant bill is saved[19]. |
 
 ## Fields (state)
 
@@ -150,29 +150,30 @@
 | 909 | `private double centralBankRemittance, centralBankInterest` | THE CENTRAL BANK'S TWO LINES (0.7.0): its profit remitted to the treasury, in; the interest the treasury paid it on its advances, out. |
 | 930 | `private double mortgagePremiums, mortgageClaims` | THE CITY'S MORTGAGE INSURANCE (0.7.11): the premiums the landlords paid on the mortgages written this month, in; what the insurance paid the bank on insured mortgages the month's defaults wrote down, out. |
 | 944 | `private double homePropertyTax, homeClosingTax, homePremiums, homeClaims` | WHAT THE OWNERS OF HOMES PAY THE TREASURY, AND WHAT IT PAYS FOR THEM (HO1): the property tax (their bills and a forced sale's), the closing tax, the premiums on the loans the city insures, and what its insurance paid ... |
-| 976 | `private double fundTransfer` | THE TRANSFER FROM THE CITY'S FUND (0.7.14): the withdrawal dial's share of the fund's value (0.7.48; by default a twelfth of TreasuryFund.TRANSFER_RATE, Norway's fiscal rule), paid from its cash and over the default f... |
-| 989 | `private double foodAssistance` | FOOD ASSISTANCE (0.7.43): the vouchers the treasury paid toward the households' groceries, a transfer like EI - a spending line, with its own setter for the fund transfer's reason: Game moves the cash where it is paid... |
-| 1032 | `private double cityRepairs, arrearsPaid, reserveCrudeBought, reserveCrudeSold` | EVERY MONTHLY TREASURY FLOW INSIDE THE BUDGET'S TOTALS (0.7.102, Jerus's A15: "rec plus maintenance ... |
-| 1054 | `private double publicIpCharges` | The licence the city's own patented works paid abroad at the month's strike (R2c-P; Game.settlePublicLicences()) - a spending line, saved on the government block's end. |
-| 1085 | `private double interestNotCash, retiredGain` |  |
-| 1127 | `private double inflationUplift, upliftPaid` |  |
-| 1168 | `private double debtExchangeGain` |  |
-| 1186 | `private double fuelDuty` | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7): a duty a litre on the drivers' petrol at the pump (TaxPolicy, THE FUEL DUTY), a revenue line of its own - in the cash through the tax take, as the fares are, and set besi... |
-| 1201 | `private double portDues` | THE PORT DUES (FR3, docs/queue/FR3.md; D9): what Freight's Ports division paid the city on the tonnes across its berths, a revenue line of its own - in the cash through the tax take, as the fuel duty is, from the divi... |
-| 1219 | `private double safetySpending` | The police and the prisons: payroll and upkeep. |
-| 1224 | `private double researchSpending` | The research grants' posts and laboratories (R3): the pay of the posts and the labs' other costs. |
-| 1240 | `private double transitFares, transitSpending` | Fares in, the buses' and trams' wage bill out. |
-| 1251 | `private double healthFees` | Patient and funeral fees in, the health service's bill out. |
-| 1252 | `private double healthSpending` |  |
-| 1255 | `private double educationFees` | Tuition in, and what the schools cost. |
-| 1256 | `private double educationSpending` |  |
-| 1259 | `private double subsidies` | What the city paid to hold a loss-making sector at break-even. |
+| 968 | `private double feesUnpaid` | WHAT THE CITY WROTE OFF OF ITS OWN CHARGES (HL2, REV-HL2): the healthcare fees, the tuition, the fares and the fuel duty in a petrol bill that the city booked when it charged them and that no household could pay (Game... |
+| 988 | `private double fundTransfer` | THE TRANSFER FROM THE CITY'S FUND (0.7.14): the withdrawal dial's share of the fund's value (0.7.48; by default a twelfth of TreasuryFund.TRANSFER_RATE, Norway's fiscal rule), paid from its cash and over the default f... |
+| 1001 | `private double foodAssistance` | FOOD ASSISTANCE (0.7.43): the vouchers the treasury paid toward the households' groceries, a transfer like EI - a spending line, with its own setter for the fund transfer's reason: Game moves the cash where it is paid... |
+| 1044 | `private double cityRepairs, arrearsPaid, reserveCrudeBought, reserveCrudeSold` | EVERY MONTHLY TREASURY FLOW INSIDE THE BUDGET'S TOTALS (0.7.102, Jerus's A15: "rec plus maintenance ... |
+| 1066 | `private double publicIpCharges` | The licence the city's own patented works paid abroad at the month's strike (R2c-P; Game.settlePublicLicences()) - a spending line, saved on the government block's end. |
+| 1097 | `private double interestNotCash, retiredGain` |  |
+| 1139 | `private double inflationUplift, upliftPaid` |  |
+| 1180 | `private double debtExchangeGain` |  |
+| 1198 | `private double fuelDuty` | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7): a duty a litre on the drivers' petrol at the pump (TaxPolicy, THE FUEL DUTY), a revenue line of its own - in the cash through the tax take, as the fares are, and set besi... |
+| 1213 | `private double portDues` | THE PORT DUES (FR3, docs/queue/FR3.md; D9): what Freight's Ports division paid the city on the tonnes across its berths, a revenue line of its own - in the cash through the tax take, as the fuel duty is, from the divi... |
+| 1231 | `private double safetySpending` | The police and the prisons: payroll and upkeep. |
+| 1236 | `private double researchSpending` | The research grants' posts and laboratories (R3): the pay of the posts and the labs' other costs. |
+| 1252 | `private double transitFares, transitSpending` | Fares in, the buses' and trams' wage bill out. |
+| 1263 | `private double healthFees` | Patient and funeral fees in, the health service's bill out. |
+| 1264 | `private double healthSpending` |  |
+| 1267 | `private double educationFees` | Tuition in, and what the schools cost. |
+| 1268 | `private double educationSpending` |  |
+| 1271 | `private double subsidies` | What the city paid to hold a loss-making sector at break-even. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 1641 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
+| 80 | 1660 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
 
 ### GDP components (lines 85-125)
 
@@ -193,7 +194,7 @@
 | 152 | 1 | `public double getCapitalGainsTax()` |  |
 | 153 | 1 | `public double getDividendTax()` |  |
 
-### EVERY OTHER GOOD A SECTOR HOLDS IS THE FIFTH TERM (0.7.58, batch J1c) (lines 177-1060)
+### EVERY OTHER GOOD A SECTOR HOLDS IS THE FIFTH TERM (0.7.58, batch J1c) (lines 177-1072)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -239,134 +240,136 @@
 | 956 | 1 | `public double getHomeClosingTax()` | The closing tax the buyers of homes paid this month: part of the property tax's line. |
 | 958 | 1 | `public double getHomePremiums()` | The premiums the buyers of homes paid the city's insurance this month: part of the premiums' line. |
 | 960 | 1 | `public double getHomeClaims()` | What the city's insurance paid the bank this month on the owners' loans: part of the claims' line. |
-| 963 | 1 | `public double getMortgagePremiums()` | The premiums the landlords and the buyers of homes paid the city's insurance this month - a revenue line. |
-| 978 | 1 | `public void setFundTransfer(double transfer)` |  |
-| 981 | 1 | `public double getFundTransfer()` | What the city's fund paid the budget this month - a revenue line. |
-| 991 | 1 | `public void setFoodAssistance(double paid)` |  |
-| 994 | 1 | `public double getFoodAssistance()` | What the treasury paid toward the households' groceries this month - a spending line. |
-| 1035 | 1 | `public void setCityRepairs(double paid)` | The month's repairs to the city's own buildings, as paid - a spending line (0.7.102). |
-| 1037 | 1 | `public void setArrearsPaid(double paid)` | What the treasury paid down of what it owed the businesses this month - a spending line (0.7.102). |
-| 1039 | 4 | `public void setReserveCrude(double bought, double sold)` | The strategic reserve's crude bought and sold at the month's strike - a spending line and a revenue line (0.7.102). |
-| 1045 | 1 | `public double getCityRepairs()` | What the treasury paid this month to keep the city's own buildings up - a spending line since 0.7.102. |
-| 1047 | 1 | `public double getArrearsPaid()` | What the treasury paid down this month of what it owed the businesses - a spending line since 0.7.102. |
-| 1049 | 1 | `public double getReserveCrudeBought()` | The crude the treasury paid for at the month's strike, for the strategic reserve - a spending line since 0.7.102. |
-| 1051 | 1 | `public double getReserveCrudeSold()` | ...and what the reserve's crude sold for - a revenue line since 0.7.102. |
-| 1057 | 1 | `public void setPublicIpCharges(double charges)` | Sets the month's public works' licence (R2c-P), a spending line; a figure below 0 is 0. |
-| 1059 | 1 | `public double getPublicIpCharges()` | The licence the city's own patented works paid abroad this month - a spending line (R2c-P). |
+| 970 | 1 | `public void setFeesUnpaid(double amount)` |  |
+| 972 | 1 | `public double getFeesUnpaid()` | The city's own charges no household could pay this month: a spending line, "Fees nobody paid" (BudgetLines). |
+| 975 | 1 | `public double getMortgagePremiums()` | The premiums the landlords and the buyers of homes paid the city's insurance this month - a revenue line. |
+| 990 | 1 | `public void setFundTransfer(double transfer)` |  |
+| 993 | 1 | `public double getFundTransfer()` | What the city's fund paid the budget this month - a revenue line. |
+| 1003 | 1 | `public void setFoodAssistance(double paid)` |  |
+| 1006 | 1 | `public double getFoodAssistance()` | What the treasury paid toward the households' groceries this month - a spending line. |
+| 1047 | 1 | `public void setCityRepairs(double paid)` | The month's repairs to the city's own buildings, as paid - a spending line (0.7.102). |
+| 1049 | 1 | `public void setArrearsPaid(double paid)` | What the treasury paid down of what it owed the businesses this month - a spending line (0.7.102). |
+| 1051 | 4 | `public void setReserveCrude(double bought, double sold)` | The strategic reserve's crude bought and sold at the month's strike - a spending line and a revenue line (0.7.102). |
+| 1057 | 1 | `public double getCityRepairs()` | What the treasury paid this month to keep the city's own buildings up - a spending line since 0.7.102. |
+| 1059 | 1 | `public double getArrearsPaid()` | What the treasury paid down this month of what it owed the businesses - a spending line since 0.7.102. |
+| 1061 | 1 | `public double getReserveCrudeBought()` | The crude the treasury paid for at the month's strike, for the strategic reserve - a spending line since 0.7.102. |
+| 1063 | 1 | `public double getReserveCrudeSold()` | ...and what the reserve's crude sold for - a revenue line since 0.7.102. |
+| 1069 | 1 | `public void setPublicIpCharges(double charges)` | Sets the month's public works' licence (R2c-P), a spending line; a figure below 0 is 0. |
+| 1071 | 1 | `public double getPublicIpCharges()` | The licence the city's own patented works paid abroad this month - a spending line (R2c-P). |
 
-### THE CITY'S PAPER ON AMORTISED COST (CD3, spec-city-debt.md section 5) (lines 1061-1098)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1088 | 4 | `public void setDebtBooks(double interestNotCash, double retiredGain)` | The month's amortisation and the gain on paper retired in its window, as the strike hands them over. |
-| 1094 | 1 | `public double getInterestNotCash()` | The discount the month amortised on the city's paper: the non-cash part of its interest (below nothing for a premium). |
-| 1097 | 1 | `public double getRetiredGain()` | The gain (below nothing, a loss) on the paper the city retired in the window: the carrying value less the price. |
-
-### THE INFLATION UPLIFT ON LINKED BONDS (CD5, spec-city-debt.md 5.3-5.4) (lines 1099-1143)
+### THE CITY'S PAPER ON AMORTISED COST (CD3, spec-city-debt.md section 5) (lines 1073-1110)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1130 | 4 | `public void setInflationUplift(double inflationUplift, double upliftPaid)` | The month's indexation booked and the uplift paid in cash, as the strike hands them over. |
-| 1136 | 1 | `public double getInflationUplift()` | The month's inflation uplift on the linked bonds, booked: an expense of the budget, not cash; below nothing in a deflation month. |
-| 1139 | 1 | `public double getUpliftPaidInCash()` | The uplift the month paid in cash: a linker's last month, the indexed principal over its face. |
-| 1142 | 1 | `public double getUpliftNotCash()` | The part of the uplift that is not cash: what was booked less what was paid. |
+| 1100 | 4 | `public void setDebtBooks(double interestNotCash, double retiredGain)` | The month's amortisation and the gain on paper retired in its window, as the strike hands them over. |
+| 1106 | 1 | `public double getInterestNotCash()` | The discount the month amortised on the city's paper: the non-cash part of its interest (below nothing for a premium). |
+| 1109 | 1 | `public double getRetiredGain()` | The gain (below nothing, a loss) on the paper the city retired in the window: the carrying value less the price. |
 
-### THE EXCHANGE ON FOREIGN DEBT (CD7) (lines 1144-1261)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1171 | 3 | `public void setDebtExchangeGain(double gain)` | The month's exchange gain (a loss below nothing) on the city's foreign-currency debt, as the reprice hands it over. |
-| 1176 | 1 | `public double getDebtExchangeGain()` | The exchange gain (below nothing, a loss) on the city's foreign-currency debt this month: in the result, not in the totals, not cash. |
-| 1188 | 1 | `public void setFuelDuty(double duty)` |  |
-| 1191 | 1 | `public double getFuelDuty()` | The fuel duty the drivers paid on their petrol this month - a revenue line (0.7.103). |
-| 1203 | 1 | `public void setPortDues(double dues)` |  |
-| 1206 | 1 | `public double getPortDues()` | The port dues Freight paid on its berths' tonnes this month - a revenue line (FR3). |
-| 1208 | 1 | `public double getMortgageClaims()` | What the city's insurance paid the bank this month on insured mortgages written down - a spending line. |
-| 1210 | 1 | `public double getEiPremiums()` |  |
-| 1212 | 1 | `public double getHealthPremiums()` | What the health premium raised this month - a government revenue line, against the health service's cost. |
-| 1214 | 1 | `public double getStudentLoanInterest()` | What the graduates paid in interest on their student loans this month - a government revenue line; the principal is not one. |
-| 1215 | 1 | `public double getEiBenefits()` |  |
-| 1216 | 1 | `public double getStudentGrants()` |  |
-| 1220 | 1 | `public void setSafetySpending(double spending)` |  |
-| 1221 | 1 | `public double getSafetySpending()` |  |
-| 1225 | 1 | `public void setResearchSpending(double spending)` |  |
-| 1226 | 1 | `public double getResearchSpending()` |  |
-| 1242 | 4 | `public void setTransitLines(double spending, double fares)` |  |
-| 1247 | 1 | `public double getTransitSpending()` |  |
-| 1248 | 1 | `public double getTransitFares()` |  |
-| 1260 | 1 | `public double getSubsidies()` |  |
-
-### THE MONTH THE GOVERNMENT ACTUALLY HAD (lines 1262-1407)
+### THE INFLATION UPLIFT ON LINKED BONDS (CD5, spec-city-debt.md 5.3-5.4) (lines 1111-1155)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1292 | 55 | `double[] governmentToSave()` |  |
-| 1348 | 52 | `void restoreGovernment(double[] saved)` |  |
-| 1401 | 1 | `public double getContributions()` |  |
-| 1402 | 1 | `public double getPensions()` |  |
-| 1403 | 1 | `public double getHealthFees()` |  |
-| 1404 | 1 | `public double getHealthSpending()` |  |
-| 1405 | 1 | `public double getEducationFees()` |  |
-| 1406 | 1 | `public double getEducationSpending()` |  |
+| 1142 | 4 | `public void setInflationUplift(double inflationUplift, double upliftPaid)` | The month's indexation booked and the uplift paid in cash, as the strike hands them over. |
+| 1148 | 1 | `public double getInflationUplift()` | The month's inflation uplift on the linked bonds, booked: an expense of the budget, not cash; below nothing in a deflation month. |
+| 1151 | 1 | `public double getUpliftPaidInCash()` | The uplift the month paid in cash: a linker's last month, the indexed principal over its face. |
+| 1154 | 1 | `public double getUpliftNotCash()` | The part of the uplift that is not cash: what was booked less what was paid. |
 
-### GDP (lines 1408-1466)
+### THE EXCHANGE ON FOREIGN DEBT (CD7) (lines 1156-1273)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1410 | 1 | `public double getConsumption()` |  |
-| 1411 | 1 | `public double getInvestment()` |  |
-| 1412 | 3 | `public double getNetExports()` |  |
-| 1416 | 1 | `public double getConsumptionGoods()` |  |
-| 1417 | 1 | `public double getConsumptionHousing()` |  |
-| 1419 | 1 | `public double getConsumptionPower()` | The households' homes' power, the third part of C (PW8). |
-| 1421 | 1 | `private void setHomesPower(double billed)` | The homes' power in C: nothing that is not a number or below nothing (PW8). |
-| 1422 | 1 | `public double getInvestmentConstruction()` |  |
-| 1423 | 1 | `public double getInvestmentInventories()` |  |
-| 1424 | 1 | `public double getInvestmentValuables()` |  |
-| 1427 | 1 | `void restoreValuables(double value)` | The saved month's valuables acquisition, alongside its other restored GDP components. |
-| 1429 | 1 | `void restoreHomesPower(double value)` | A save's homes' power in C (PW8); a file without it reads nothing. |
-| 1430 | 1 | `public double getGovernment()` |  |
-| 1431 | 1 | `public double getImportsFood()` |  |
-| 1432 | 1 | `public double getImportsMaterials()` |  |
-| 1433 | 1 | `public double getImportsRawMaterial()` |  |
-| 1434 | 1 | `public double getExports()` |  |
-| 1435 | 3 | `public double getTotalImports()` |  |
-| 1439 | 1 | `public double getGdp()` |  |
-| 1442 | 8 | `public double getAnnualGdp()` | The last twelve months, or as many as there are - not gdp * 12. |
-| 1456 | 6 | `public double getAnnualisedGdp()` | A year of output as every screen reads it (UX15; ui/Pieces.annualGdp() until then, which now hands this on): the last twelve months', a shorter history scaled up to a year, 0 with none recorded - the GDP the strip sho... |
-| 1463 | 3 | `public double getGdpPerCapita(long population)` |  |
+| 1183 | 3 | `public void setDebtExchangeGain(double gain)` | The month's exchange gain (a loss below nothing) on the city's foreign-currency debt, as the reprice hands it over. |
+| 1188 | 1 | `public double getDebtExchangeGain()` | The exchange gain (below nothing, a loss) on the city's foreign-currency debt this month: in the result, not in the totals, not cash. |
+| 1200 | 1 | `public void setFuelDuty(double duty)` |  |
+| 1203 | 1 | `public double getFuelDuty()` | The fuel duty the drivers paid on their petrol this month - a revenue line (0.7.103). |
+| 1215 | 1 | `public void setPortDues(double dues)` |  |
+| 1218 | 1 | `public double getPortDues()` | The port dues Freight paid on its berths' tonnes this month - a revenue line (FR3). |
+| 1220 | 1 | `public double getMortgageClaims()` | What the city's insurance paid the bank this month on insured mortgages written down - a spending line. |
+| 1222 | 1 | `public double getEiPremiums()` |  |
+| 1224 | 1 | `public double getHealthPremiums()` | What the health premium raised this month - a government revenue line, against the health service's cost. |
+| 1226 | 1 | `public double getStudentLoanInterest()` | What the graduates paid in interest on their student loans this month - a government revenue line; the principal is not one. |
+| 1227 | 1 | `public double getEiBenefits()` |  |
+| 1228 | 1 | `public double getStudentGrants()` |  |
+| 1232 | 1 | `public void setSafetySpending(double spending)` |  |
+| 1233 | 1 | `public double getSafetySpending()` |  |
+| 1237 | 1 | `public void setResearchSpending(double spending)` |  |
+| 1238 | 1 | `public double getResearchSpending()` |  |
+| 1254 | 4 | `public void setTransitLines(double spending, double fares)` |  |
+| 1259 | 1 | `public double getTransitSpending()` |  |
+| 1260 | 1 | `public double getTransitFares()` |  |
+| 1272 | 1 | `public double getSubsidies()` |  |
 
-### growth (lines 1467-1537)
+### THE MONTH THE GOVERNMENT ACTUALLY HAD (lines 1274-1422)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1475 | 9 | `public double getMonthlyGrowthAnnualised()` | Month on month, as an annual rate. |
-| 1486 | 8 | `public double getYearOnYearGrowth()` | This month against the same month a year ago. |
-| 1496 | 5 | `public double getTrendGdp()` | Average monthly GDP over the last twelve, to smooth a lumpy month. |
-| 1502 | 1 | `public int getMonthsRecorded()` |  |
-| 1504 | 1 | `public List<Double> getHistory()` |  |
-| 1528 | 9 | `public void seedHistory(List<Double> monthly)` | The rolling history put back after a load (0.7.31, the Government spec's B1): the last HISTORY_MONTHS of the graph history's GDP series (HistorySave.getGdp(), a month's GDP kept every month and saved), in place of the... |
+| 1304 | 57 | `double[] governmentToSave()` |  |
+| 1362 | 53 | `void restoreGovernment(double[] saved)` |  |
+| 1416 | 1 | `public double getContributions()` |  |
+| 1417 | 1 | `public double getPensions()` |  |
+| 1418 | 1 | `public double getHealthFees()` |  |
+| 1419 | 1 | `public double getHealthSpending()` |  |
+| 1420 | 1 | `public double getEducationFees()` |  |
+| 1421 | 1 | `public double getEducationSpending()` |  |
 
-### government (lines 1538-1720)
+### GDP (lines 1423-1481)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1540 | 1 | `public double getTaxBusiness()` |  |
-| 1541 | 1 | `public double getTaxIndustrial()` |  |
-| 1542 | 1 | `public double getTaxSales()` |  |
-| 1543 | 1 | `public double getTaxWage()` |  |
-| 1544 | 1 | `public double getUtilityIncome()` |  |
-| 1545 | 1 | `public double getLandSales()` |  |
-| 1547 | 1 | `public double getPropertyTax()` | The landlords' and the owners' property tax, and the buyers' closing tax (HO1). |
-| 1549 | 24 | `public double getTotalRevenue()` |  |
-| 1580 | 1 | `public double getInterestExpense()` | The budget's "Interest on the city's paper" (CD3): the effective interest - the cash coupons the month paid (interestExpense) and the discount it amortised (interestNotCash) together. |
-| 1583 | 1 | `public double getInterestPaidInCash()` | The cash part of it: the coupons the month paid, every holder's, the dollar paper's at the month's rate. |
-| 1584 | 1 | `public double getCapitalSpending()` |  |
-| 1585 | 1 | `public double getLandPurchases()` |  |
-| 1587 | 22 | `public double getTotalExpenses()` |  |
-| 1619 | 4 | `public double getBalance()` | Surplus or deficit - the month's result. |
-| 1625 | 4 | `public double getRevenueToGdp()` | Revenue as a share of output. |
-| 1631 | 4 | `public double debtToRecordedYear(double debt)` | A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. |
-| 1636 | 16 | `public void reset()` |  |
-| 1673 | 46 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
+| 1425 | 1 | `public double getConsumption()` |  |
+| 1426 | 1 | `public double getInvestment()` |  |
+| 1427 | 3 | `public double getNetExports()` |  |
+| 1431 | 1 | `public double getConsumptionGoods()` |  |
+| 1432 | 1 | `public double getConsumptionHousing()` |  |
+| 1434 | 1 | `public double getConsumptionPower()` | The households' homes' power, the third part of C (PW8). |
+| 1436 | 1 | `private void setHomesPower(double billed)` | The homes' power in C: nothing that is not a number or below nothing (PW8). |
+| 1437 | 1 | `public double getInvestmentConstruction()` |  |
+| 1438 | 1 | `public double getInvestmentInventories()` |  |
+| 1439 | 1 | `public double getInvestmentValuables()` |  |
+| 1442 | 1 | `void restoreValuables(double value)` | The saved month's valuables acquisition, alongside its other restored GDP components. |
+| 1444 | 1 | `void restoreHomesPower(double value)` | A save's homes' power in C (PW8); a file without it reads nothing. |
+| 1445 | 1 | `public double getGovernment()` |  |
+| 1446 | 1 | `public double getImportsFood()` |  |
+| 1447 | 1 | `public double getImportsMaterials()` |  |
+| 1448 | 1 | `public double getImportsRawMaterial()` |  |
+| 1449 | 1 | `public double getExports()` |  |
+| 1450 | 3 | `public double getTotalImports()` |  |
+| 1454 | 1 | `public double getGdp()` |  |
+| 1457 | 8 | `public double getAnnualGdp()` | The last twelve months, or as many as there are - not gdp * 12. |
+| 1471 | 6 | `public double getAnnualisedGdp()` | A year of output as every screen reads it (UX15; ui/Pieces.annualGdp() until then, which now hands this on): the last twelve months', a shorter history scaled up to a year, 0 with none recorded - the GDP the strip sho... |
+| 1478 | 3 | `public double getGdpPerCapita(long population)` |  |
+
+### growth (lines 1482-1552)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1490 | 9 | `public double getMonthlyGrowthAnnualised()` | Month on month, as an annual rate. |
+| 1501 | 8 | `public double getYearOnYearGrowth()` | This month against the same month a year ago. |
+| 1511 | 5 | `public double getTrendGdp()` | Average monthly GDP over the last twelve, to smooth a lumpy month. |
+| 1517 | 1 | `public int getMonthsRecorded()` |  |
+| 1519 | 1 | `public List<Double> getHistory()` |  |
+| 1543 | 9 | `public void seedHistory(List<Double> monthly)` | The rolling history put back after a load (0.7.31, the Government spec's B1): the last HISTORY_MONTHS of the graph history's GDP series (HistorySave.getGdp(), a month's GDP kept every month and saved), in place of the... |
+
+### government (lines 1553-1739)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1555 | 1 | `public double getTaxBusiness()` |  |
+| 1556 | 1 | `public double getTaxIndustrial()` |  |
+| 1557 | 1 | `public double getTaxSales()` |  |
+| 1558 | 1 | `public double getTaxWage()` |  |
+| 1559 | 1 | `public double getUtilityIncome()` |  |
+| 1560 | 1 | `public double getLandSales()` |  |
+| 1562 | 1 | `public double getPropertyTax()` | The landlords' and the owners' property tax, and the buyers' closing tax (HO1). |
+| 1564 | 24 | `public double getTotalRevenue()` |  |
+| 1595 | 1 | `public double getInterestExpense()` | The budget's "Interest on the city's paper" (CD3): the effective interest - the cash coupons the month paid (interestExpense) and the discount it amortised (interestNotCash) together. |
+| 1598 | 1 | `public double getInterestPaidInCash()` | The cash part of it: the coupons the month paid, every holder's, the dollar paper's at the month's rate. |
+| 1599 | 1 | `public double getCapitalSpending()` |  |
+| 1600 | 1 | `public double getLandPurchases()` |  |
+| 1602 | 24 | `public double getTotalExpenses()` |  |
+| 1636 | 4 | `public double getBalance()` | Surplus or deficit - the month's result. |
+| 1642 | 4 | `public double getRevenueToGdp()` | Revenue as a share of output. |
+| 1648 | 4 | `public double debtToRecordedYear(double debt)` | A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. |
+| 1653 | 17 | `public void reset()` |  |
+| 1691 | 47 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
 

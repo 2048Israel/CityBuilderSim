@@ -1,6 +1,6 @@
 # HousingCheck.java - 1,353 lines · 16 methods · 2 constants · harnesses
 
-`ham/citybuildersim/HousingCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > Audits the three subsystems that describe the same housing, every month, and
 > makes them agree. Not part of the game.

@@ -198,6 +198,41 @@ public final class GamePrefs {
     public void setTradeRoutesOnMap(boolean value) { this.tradeRoutesOnMap = value; }
 
     /* ===================================================================
+       THE SOUND (SND1)
+
+       Jerus, 2026-12-11: "i just realized the game has no sounds". A master volume, the music's and the effects', each 0 to 100, and a
+       mute over all three; ui.Sound plays at them. How the player likes to hear the game, not something true about a city, so kept here
+       with full screen and never in a save; an older settings.json has none of the keys and reads the defaults, sound on. A figure
+       outside 0 to 100 in a hand-edited file is read as the nearest end.
+       =================================================================== */
+
+    /** The master volume a first launch plays at, 0 to 100: the music and the effects are each a share of it. */
+    public static final int DEFAULT_SOUND_MASTER = 80;
+
+    /** The music's volume a first launch plays at, 0 to 100: low, under the game, as the brief asks. */
+    public static final int DEFAULT_SOUND_MUSIC = 40;
+
+    /** The effects' volume a first launch plays at, 0 to 100. */
+    public static final int DEFAULT_SOUND_EFFECTS = 70;
+
+    private boolean soundMuted = false;
+    private int soundMaster = DEFAULT_SOUND_MASTER;
+    private int soundMusic = DEFAULT_SOUND_MUSIC;
+    private int soundEffects = DEFAULT_SOUND_EFFECTS;
+
+    public boolean isSoundMuted()            { return soundMuted; }
+    public void setSoundMuted(boolean value) { this.soundMuted = value; }
+    public int getSoundMaster()              { return volume(soundMaster); }
+    public void setSoundMaster(int value)    { this.soundMaster = volume(value); }
+    public int getSoundMusic()               { return volume(soundMusic); }
+    public void setSoundMusic(int value)     { this.soundMusic = volume(value); }
+    public int getSoundEffects()             { return volume(soundEffects); }
+    public void setSoundEffects(int value)   { this.soundEffects = volume(value); }
+
+    /** A volume held to 0 to 100. */
+    static int volume(int v) { return Math.max(0, Math.min(100, v)); }
+
+    /* ===================================================================
        THE BOTTOM CONSOLE (UX14)
        =================================================================== */
 

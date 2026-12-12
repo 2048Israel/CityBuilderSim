@@ -14,6 +14,9 @@ import java.util.List;
  * there is no demo"; then "Aorry no tutorial and that saves will transfer you f they buy the game
  * later"; then, of feedback, "comments inside get sent to me directly" and "Build it". Players had
  * the game on itch.io and the Steam demo with nothing saying either, and no way to reach him from it.
+ * LN2, Jerus, 2026-12-11: the paid release (Early Access) is late January 2027, "and then cap the
+ * demo" at 1950 (CAP1 caps it); "LN1 still hasnt been uploaded to steam so we can still switch that",
+ * so no build carries March.
  *
  * WHO SEES IT. Only the window JavaFX itself makes when a player starts the game
  * (CityBuilderSim.main's Application.launch). Every harness, bench and PagePictures makes its window
@@ -45,15 +48,15 @@ public final class LaunchNote {
     }
 
     /**
-     * The note's paragraphs, in order: the whole game free until March 2027 and the saves carrying over;
-     * the tutorial offered at a founding (TOUR1; it said "no tutorial yet" until then); old saves that may not load and bugs between December and March; feedback, and
-     * where it goes.
+     * The note's paragraphs, in order: the whole game free until the paid release in late January 2027,
+     * after it the free demo stopping at 1950, and the saves carrying over; until then, old saves that may
+     * not load and bugs; the tutorial offered at a founding (TOUR1; it said "no tutorial yet" until then); feedback, and where it goes.
      */
     public static List<String> paragraphs() {
         return List.of(
-                "This demo is the whole game, free until March 2027, and your saves carry over to the full game if you buy it later.",
+                "This demo is the whole game, free until the paid release in late January 2027. After that, the free demo stops at 1950, and your saves carry over to the full game if you buy it.",
+                "Until then, a new version may not load your old saves, and you may run into bugs.",
                 "A short tutorial is offered when you found a city, and " + FirstHour.MENU + " in the menu opens it again.",
-                "Between December and March, a new version may not load your old saves, and you may run into bugs.",
                 "Your feedback is greatly appreciated. Use Send feedback in the menu: it comes straight to me.");
     }
 

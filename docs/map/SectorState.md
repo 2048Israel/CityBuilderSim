@@ -1,6 +1,6 @@
-# SectorState.java - 325 lines · 6 methods · 0 constants · model
+# SectorState.java - 337 lines · 6 methods · 0 constants · model
 
-`ham/citybuildersim/SectorState.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorState.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > One sector, as a save carries it.
 > 
@@ -58,37 +58,40 @@
 | 180 | `public double upkeepAsAgent` | ...and the part of it paid on as an agent (HO1; Sector.Ledger.upkeepAsAgent). |
 | 182 | `public double householdServices` | The pending household-service receipt, named and struck next month (HC1). |
 | 184 | `public double parkingLet` | Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. |
-| 186 | `public double paidToCity` | Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. |
-| 188 | `public Map<String, Double> servicesSold` | Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. |
-| 249 | `public double revenue, inputs, payroll, electricity, water, maintenance` |  |
-| 250 | `public double operatingIncome, interest, propertyTax, salesTax, preTaxIncome, profitTax, netIncome` |  |
-| 251 | `public double localSales, exports, otherRevenue, salesToHouseholds, localPurchases, imports` |  |
-| 252 | `public Map<String, Double> purchasesBySupplier` |  |
-| 253 | `public Map<String, SplitState> sold` |  |
-| 254 | `public Map<String, SplitState> bought` |  |
-| 255 | `public Map<String, Double> otherParts` |  |
-| 257 | `public double upkeepAsAgent` | Sector.Statement.upkeepAsAgent (HO1); a save without it reads none. |
-| 259 | `public Map<String, Double> otherInputs` | The named non-goods part of the input line. |
-| 261 | `public double paidEarlier` | Sector.Statement.paidEarlier (0.7.8); an older save reads none. |
-| 263 | `public Map<String, Double> capitalBySupplier` | Sector.Statement.capitalBySupplier and capitalTaxCredit (0.7.19); an older save reads none. |
-| 264 | `public double capitalTaxCredit` |  |
-| 266 | `public double borrowingCosts` | Sector.Statement.borrowingCosts (0.7.102, A16); an older save reads none, which is what it expensed. |
-| 268 | `public double powerSold` | Sector.Statement.powerSold (0.7.112, batch I2); an older save reads none, which is what it sold. |
-| 270 | `public double foreignIncome` | Sector.Statement.foreignIncome (HD1, 2026-10-29): the coupon on its dollars abroad, paid home and inside the profit; an older save reads none, which is what it earned. |
-| 272 | `public Map<String, Double> servicesSold` | Sector.Statement.servicesSold (FC2): the struck month's exports with no good behind them, by name, inside its exports and revenue. |
+| 186 | `public double unpaidSales` | Sector.Ledger.unpaidSales (HL2): the sales the households' settlement found nobody paid for, given back at the next strike. |
+| 188 | `public double unpaidExempt` | Sector.Ledger.unpaidExempt (HL2, REV-HL2): the part of those exempt from the sales tax, the rent. |
+| 190 | `public double paidToCity` | Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. |
+| 192 | `public Map<String, Double> servicesSold` | Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. |
+| 257 | `public double revenue, inputs, payroll, electricity, water, maintenance` |  |
+| 258 | `public double operatingIncome, interest, propertyTax, salesTax, preTaxIncome, profitTax, netIncome` |  |
+| 259 | `public double localSales, exports, otherRevenue, salesToHouseholds, localPurchases, imports` |  |
+| 260 | `public Map<String, Double> purchasesBySupplier` |  |
+| 261 | `public Map<String, SplitState> sold` |  |
+| 262 | `public Map<String, SplitState> bought` |  |
+| 263 | `public Map<String, Double> otherParts` |  |
+| 265 | `public double upkeepAsAgent` | Sector.Statement.upkeepAsAgent (HO1); a save without it reads none. |
+| 267 | `public double unpaidExempt` | Sector.Statement.unpaidExempt (HL2, REV-HL2); a save without it reads none. |
+| 269 | `public Map<String, Double> otherInputs` | The named non-goods part of the input line. |
+| 271 | `public double paidEarlier` | Sector.Statement.paidEarlier (0.7.8); an older save reads none. |
+| 273 | `public Map<String, Double> capitalBySupplier` | Sector.Statement.capitalBySupplier and capitalTaxCredit (0.7.19); an older save reads none. |
+| 274 | `public double capitalTaxCredit` |  |
+| 276 | `public double borrowingCosts` | Sector.Statement.borrowingCosts (0.7.102, A16); an older save reads none, which is what it expensed. |
+| 278 | `public double powerSold` | Sector.Statement.powerSold (0.7.112, batch I2); an older save reads none, which is what it sold. |
+| 280 | `public double foreignIncome` | Sector.Statement.foreignIncome (HD1, 2026-10-29): the coupon on its dollars abroad, paid home and inside the profit; an older save reads none, which is what it earned. |
+| 282 | `public Map<String, Double> servicesSold` | Sector.Statement.servicesSold (FC2): the struck month's exports with no good behind them, by name, inside its exports and revenue. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 304 | **type** `public final class SectorState` | One sector, as a save carries it. |
+| 22 | 316 | **type** `public final class SectorState` | One sector, as a save carries it. |
 | 130 | 3 | **type** `public static final class SplitState` | A good's money in a save: what it sold or bought at home and abroad. |
 | 134 | 10 | `static Map<String, SplitState> splitsOf(Map<Good, Sector.Split> from)` |  |
 | 145 | 12 | `static Map<Good, Sector.Split> splitsTo(Map<String, SplitState> from)` |  |
-| 162 | 84 | **type** `public static final class LedgerState` | The month in progress, unstruck. |
-| 190 | 24 | `static LedgerState of(Sector.Ledger l)` _(in SectorState.LedgerState)_ |  |
-| 215 | 30 | `Sector.Ledger toLedger()` _(in SectorState.LedgerState)_ |  |
-| 248 | 77 | **type** `public static final class StatementState` | The month last struck. |
-| 274 | 24 | `static StatementState of(Sector.Statement t)` _(in SectorState.StatementState)_ |  |
-| 299 | 25 | `Sector.Statement toStatement()` _(in SectorState.StatementState)_ |  |
+| 162 | 92 | **type** `public static final class LedgerState` | The month in progress, unstruck. |
+| 194 | 26 | `static LedgerState of(Sector.Ledger l)` _(in SectorState.LedgerState)_ |  |
+| 221 | 32 | `Sector.Ledger toLedger()` _(in SectorState.LedgerState)_ |  |
+| 256 | 81 | **type** `public static final class StatementState` | The month last struck. |
+| 284 | 25 | `static StatementState of(Sector.Statement t)` _(in SectorState.StatementState)_ |  |
+| 310 | 26 | `Sector.Statement toStatement()` _(in SectorState.StatementState)_ |  |
 

@@ -1,6 +1,6 @@
 # BuildingManager.java - 10,502 lines · 364 methods · 8 constants · model
 
-`ham/citybuildersim/BuildingManager.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingManager.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The city's buildings: the catalogue of templates, the stacks standing and
 > on site with the contracts the builders are working to and who placed

@@ -1,6 +1,6 @@
 # SheetTable.java - 569 lines · 41 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/SheetTable.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SheetTable.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups
 > with their unit under their heading, every second row shaded, and a totals row; drawn from a {@link Sheet}, which

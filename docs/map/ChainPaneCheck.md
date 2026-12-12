@@ -1,6 +1,6 @@
-# ChainPaneCheck.java - 110 lines · 6 methods · 0 constants · interface
+# ChainPaneCheck.java - 126 lines · 7 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/ChainPaneCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ChainPaneCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The combined picture on the real drawer, kept and built new at the same camera (UX26).
 
@@ -12,11 +12,12 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 96 | **type** `public final class ChainPaneCheck` | The combined picture on the real drawer, kept and built new at the same camera (UX26). |
+| 15 | 112 | **type** `public final class ChainPaneCheck` | The combined picture on the real drawer, kept and built new at the same camera (UX26). |
 | 16 | 1 | `private ChainPaneCheck()` |  |
 | 18 | 5 | `private static ChainPane draw(Kept.Pool pool, ChainView.Chain c, ChainPane.State state)` |  |
 | 24 | 10 | `private static int[] pixels(ChainPane pane)` |  |
-| 35 | 37 | `public static void run(Game game) throws Exception` |  |
-| 73 | 9 | `public static void afterLoad(ChainView.Chain empty) throws Exception` |  |
-| 84 | 26 | `public static void stocksWithoutWorks(Game game) throws Exception` | Works and stocks are independent: a real View's tank must survive an empty works list. |
+| 35 | 46 | `public static void run(Game game) throws Exception` |  |
+| 82 | 6 | `private static int differing(int[] a, int[] b)` |  |
+| 89 | 9 | `public static void afterLoad(ChainView.Chain empty) throws Exception` |  |
+| 100 | 26 | `public static void stocksWithoutWorks(Game game) throws Exception` | Works and stocks are independent: a real View's tank must survive an empty works list. |
 

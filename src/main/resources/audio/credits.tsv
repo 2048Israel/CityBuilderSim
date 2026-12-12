@@ -1,0 +1,8 @@
+# Every sound the game carries (SND1): file under /audio/, effect or music, title, author, licence, source; tab-separated.
+# Credits.SOUNDS reads it for the Credits page, ui.Sound for its music, and SoundCheck holds every file under /audio/ to a row.
+# Music: a row a track, and the file in audio/music/. docs/notes/audio.md lists the same files for the record.
+effects/click.wav	effect	a click	Civic Ledger, made in code by tools/SoundEffects.java	the game's own	src/main/java/ham/citybuildersim/tools/SoundEffects.java
+effects/placed.wav	effect	a building placed	Civic Ledger, made in code by tools/SoundEffects.java	the game's own	src/main/java/ham/citybuildersim/tools/SoundEffects.java
+effects/bond.wav	effect	a bond issued	Civic Ledger, made in code by tools/SoundEffects.java	the game's own	src/main/java/ham/citybuildersim/tools/SoundEffects.java
+effects/warning.wav	effect	a warning	Civic Ledger, made in code by tools/SoundEffects.java	the game's own	src/main/java/ham/citybuildersim/tools/SoundEffects.java
+effects/milestone.wav	effect	a milestone	Civic Ledger, made in code by tools/SoundEffects.java	the game's own	src/main/java/ham/citybuildersim/tools/SoundEffects.java

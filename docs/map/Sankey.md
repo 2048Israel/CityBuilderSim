@@ -1,6 +1,6 @@
 # Sankey.java - 546 lines · 47 methods · 3 constants · model
 
-`ham/citybuildersim/Sankey.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Sankey.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in
 > columns, the links between them each a figure the model keeps, and their layout to scale, which

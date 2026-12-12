@@ -145,7 +145,7 @@ public class HomePowerCheck {
         int month;
         MoneyAudit.Result money;
         MoneyAudit.Households households;
-        double billed, creditInAudit, rowsPower, accountsPower, leftOverGap, flowGap, flowGapAllowed, flowRowPower;
+        double billed, paid, creditInAudit, rowsPower, accountsPower, leftOverGap, flowGap, flowGapAllowed, flowRowPower;
         boolean powerOnARow;
         /**
          * The rate case after the month (section 7): its tariff, the rule's price a kWh and the kWh delivered it recorded, its months kept;
@@ -240,6 +240,7 @@ public class HomePowerCheck {
         s.money = g.getLastMoneyAudit();
         s.households = g.getLastHouseholdsAudit();
         s.billed = g.getHouseholdBalance().getLastPowerBilled();
+        s.paid = g.getHouseholdBalance().getLastPowerPaid();
         s.creditInAudit = s.money.figures.getOrDefault("+ utilities HomePower", 0.0);
         s.accountsPower = books.getPower();
         for (int r = 0; r < books.getRowCount(); r++) {
@@ -282,7 +283,7 @@ public class HomePowerCheck {
         Cos cos;
         Map<String, Double> measured, pending;
         Map<String, Double> settled;
-        double settledTotal, billed, billedWant, reStatement, revenue, charges;
+        double settledTotal, billed, paid, billedWant, reStatement, revenue, charges;
         Struck(Town town) { this.town = town; }
     }
 
@@ -342,6 +343,7 @@ public class HomePowerCheck {
         s.settledTotal = hp.settledTotal();
         s.lampAfter = g.getHomeFuel().getLampShare();
         s.billed = hb.getLastPowerBilled();
+        s.paid = hb.getLastPowerPaid();
         for (Household c : hb.cells()) s.billedWant += hp.billFor(c.key(), c.households()) * c.households();
         s.reStatement = t.re().statement().electricity;
         s.revenue = t.city.u.getElectricityRevenue();
@@ -646,8 +648,11 @@ public class HomePowerCheck {
         check("its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff",
                 rel(plain.reDraw + plain.electrifiedKw, plain.whole) <= TOL && rel(plain.reStatement + plain.pendingTotal, plain.reDraw * rate + homes) <= TOL,
                 f(plain.reStatement + plain.pendingTotal) + " against " + f(plain.reDraw * rate + homes));
-        check("the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked",
-                plain.billed > 0 && rel(plain.revenue, plain.charges + plain.billed) <= TOL, f(plain.revenue) + " against " + f(plain.charges) + " + " + f(plain.billed));
+        // HL2 (REV-HL2): the utility books the part of the homes' bill the households paid (getLastPowerPaid()); what no savings funded
+        // it never received, as a real utility writes off a bill it was never paid.
+        check("the utility's electricity revenue is the sectors' charges and what the households paid of their power bill, in the month booked",
+                plain.billed > 0 && rel(plain.revenue, plain.charges + plain.paid) <= TOL,
+                f(plain.revenue) + " against " + f(plain.charges) + " + " + f(plain.paid) + " (billed " + f(plain.billed) + ")");
 
         // the twins: one on the grid (lamp 0), one on the lamp (lamp 1)
         check("premise: the twins stood alike when the lamp was set: the same cells measured, the same kW, the grid twin's homes billed",
@@ -664,11 +669,11 @@ public class HomePowerCheck {
                         && rel(reMore, b.reDraw * b.ratio * b.season * b.price - a.reDraw * a.ratio * a.season * a.price) <= TOL,
                 f(b.reDraw - a.reDraw) + " kW against " + f(a.electrifiedKw) + ", " + f(reMore) + " more");
         double diff = a.revenue - b.revenue;
-        check("the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more",
-                Math.abs(diff - (a.billed - reMore)) <= TOL * Math.max(Math.abs(a.revenue), Math.abs(b.revenue)),
-                f(diff) + " against " + f(a.billed) + " - " + f(reMore));
-        check("...whatever the sectors' charges were (revenue less charges is each twin's own bill)",
-                rel(a.revenue - a.charges, a.billed) <= TOL && Math.abs(b.revenue - b.charges) <= TOL * b.revenue, f(a.revenue - a.charges) + " and " + f(b.revenue - b.charges));
+        check("the utility's revenue on the grid differs from the lamp's by exactly what the grid twin's homes paid of their bill less what the lamp twin's Real Estate pays more",
+                Math.abs(diff - (a.paid - reMore)) <= TOL * Math.max(Math.abs(a.revenue), Math.abs(b.revenue)),
+                f(diff) + " against " + f(a.paid) + " - " + f(reMore) + " (billed " + f(a.billed) + ")");
+        check("...whatever the sectors' charges were (revenue less charges is what each twin's homes paid)",
+                rel(a.revenue - a.charges, a.paid) <= TOL && Math.abs(b.revenue - b.charges) <= TOL * b.revenue, f(a.revenue - a.charges) + " and " + f(b.revenue - b.charges));
         sectionEnd();
     }
 
@@ -721,7 +726,7 @@ public class HomePowerCheck {
             if (s.billed > 0) billedMonths++;
             if (Math.abs(s.money.residual) > MoneyAudit.CENT && s.money.relative() > 1e-7) { if (moneyOpen++ == 0) firstMoney = s.town + " m" + s.month + ": " + s.money; }
             if (Math.abs(s.households.residual) > MoneyAudit.CENT && s.households.relative() > 1e-7) { if (householdsOpen++ == 0) firstHouseholds = s.town + " m" + s.month + ": " + s.households; }
-            double credit = rel(s.creditInAudit, s.billed);
+            double credit = rel(s.creditInAudit, s.paid);
             worstCredit = Math.max(worstCredit, credit);
             if (credit > TOL) creditOff++;
             double rows = Math.max(rel(s.rowsPower, s.accountsPower), rel(s.accountsPower, s.billed));
@@ -740,7 +745,7 @@ public class HomePowerCheck {
         check("every month of every fixture the pools' money audit closes (a cent, or a part in ten million of what moved: LongPlaytest.audit's)", moneyOpen == 0,
                 moneyOpen + " open, first " + firstMoney);
         check("every month of every fixture the households' identity closes", householdsOpen == 0, householdsOpen + " open, first " + firstHouseholds);
-        check("the audit's + utilities HomePower credit is getLastPowerBilled() in every month", creditOff == 0, creditOff + " off, worst " + worstCredit);
+        check("the audit's + utilities HomePower credit is what the households paid, getLastPowerPaid(), in every month (HL2: billed less HouseholdBalance.Unpaid.POWER)", creditOff == 0, creditOff + " off, worst " + worstCredit);
         check("the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month", rowsOff == 0, rowsOff + " off, worst " + worstRows);
         check("getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month", leftOff == 0,
                 leftOff + " off, worst " + worstLeft);

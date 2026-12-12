@@ -1,6 +1,6 @@
 # PromisesFlowCheck.java - 501 lines · 19 methods · 12 constants · harnesses
 
-`ham/citybuildersim/PromisesFlowCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PromisesFlowCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
 > The six promises' money as a flow (UX23, docs/queue/UX23.md 5, 15 and The guard): PromisesFlow's bands held to the
 > getters the Promises pages print, on the playtest's young town month by month and on its city of millions, with the
