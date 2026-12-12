@@ -18,6 +18,13 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.324 — PTW1, a terminal ordered on what no berth takes — 2026-12-12, ready, see docs/queue/PTW1-notes.md
+Once a Bulk Terminal stands, the port advice and the auto-builder order another only when
+the cargo left for it can pay its dues. A smaller shortfall can still buy Bulk Berths.
+A city's first Bulk Terminal can still qualify on its whole dry-bulk trade, even when
+smaller berths already handle much of it. The same rule applies to other terminal types.
+Cost at the gate: on box: month 14.33 yardsticks (main 15.00, -4.5%), -5.5% at matched load (main scaled to 15.17, the yardstick 6.65 ms against 6.42), 95.3 ms (main 96.3, -1.0%), at 5337853 people, 25 sectors, 513 home-market rows; 310 harnesses, 29.7 s a harness (main 30.9, -4.0%), 9198 s summed, 2515 s wall.
+
 ### 0.9.323 — FG1, a first goal — 2026-12-12, ready, see docs/queue/FG1-notes.md
 A card under Needs names the city's first goal: the next real city region up
 the Rankings to pass in people, "NEXT TO PASS · Hobart · 60,001 people" to
