@@ -1,5 +1,5 @@
 ## changelog
-### {next} — YS1, the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
+### YS1 — the cost check's yardstick steadied and an untouched model proved by the diff — 2026-12-11, ready, see docs/queue/YS1-notes.md
 The gate's check that the game grows no slower stopped two batches of text at random: its yardstick, the
 fixed piece of work the month is measured in, spread 14% over five readings of one unchanged model. Its
 second edition, a third each of memory read at random, powers and logarithms, and calls to objects, timed
