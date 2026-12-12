@@ -204,13 +204,22 @@ public class PlaytestFixCheck {
         quietly(young::newGame);
         check("premise: a founded city has no GDP before its first month",
                 young.getEconomyManager().getYearGdp() == 0);
+        // FRZ1: the old monthly report prints only under Settings' "Monthly reports" (off by default), so it is switched on to read it.
+        quietly(young::toggleReports);
         String log = printed(young::toggleNextMonth);
         String debtLine = lineStarting(log, "Debt-to-GDP Ratio:");
         String rateLine = lineStarting(log, "Interest Rate:");
-        check("month 1's log prints a debt-to-GDP line, and it is not NaN: " + plain(String.valueOf(debtLine)),
+        check("with Monthly reports on, month 1's log prints a debt-to-GDP line, and it is not NaN: " + plain(String.valueOf(debtLine)),
                 debtLine != null && !debtLine.contains("NaN"));
-        check("month 1's log prints the interest rate with its sign after the figure: " + rateLine,
+        check("with Monthly reports on, month 1's log prints the interest rate with its sign after the figure: " + rateLine,
                 rateLine != null && rateLine.matches("Interest Rate: -?[0-9][0-9,.]*%") && !rateLine.contains("%3"));
+        quietly(young::toggleReports);
+        String quiet = printed(young::toggleNextMonth);
+        List<String> report = List.of("====================", "CITY FINANCIAL REPORT", "Interest Rate:", "--- Month ",
+                "Construction Capacity:", "Construction Materials Produced:", "Total Available:", "finished construction");
+        List<String> printedAnyway = report.stream().filter(quiet::contains).toList();
+        check("with Monthly reports off (FRZ1), month 2 prints none of the old report's lines: " + printedAnyway,
+                printedAnyway.isEmpty());
 
         OUT.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

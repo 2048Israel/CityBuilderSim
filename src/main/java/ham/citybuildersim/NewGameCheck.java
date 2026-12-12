@@ -1757,6 +1757,9 @@ public class NewGameCheck {
         // LN1: Send feedback's box is reached with a city open or none; what the player is writing to the developer is theirs, not the city's.
         windows("the words being written in Send feedback, and its last send's, kept until a send is stored (LN1)", "FeedbackScreen.contact", "FeedbackScreen.draft",
                 "FeedbackScreen.said", "FeedbackScreen.saidSent", "FeedbackScreen.sending");
+        // SND1: the volumes are the game's, not a city's (GamePrefs); the music plays on from city to city; a line said once is not said again. A city's news is forget()'s.
+        windows("the window's sound, kept with the game: its volumes, its music playing on, its last line said (SND1)", "Sound.effectGain", "Sound.musicGain",
+                "Sound.musicStarted", "Sound.musicGone", "Sound.lastSaid");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
     }

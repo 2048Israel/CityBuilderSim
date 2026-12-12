@@ -16371,19 +16371,21 @@ public class Game {
         printStartOfMonth();
     }
     private void printStartOfMonth() {
-        System.out.println("\n================================================================================================================================================================");
-        System.out.println("\n================================================================================================================================================================");
-        System.out.println("\n================================================================================================================================================================");
-        
+        // FRZ1 (Jerus, 2026-12-11: "why is that even therer?"): the old text report prints only when Settings'
+        // "Monthly reports" (or graphs) is on. It printed every month regardless, and a console nobody read froze the game.
+        if (!reports && !graphs) return;
         if(reports){
+            System.out.println("\n================================================================================================================================================================");
+            System.out.println("\n================================================================================================================================================================");
+            System.out.println("\n================================================================================================================================================================");
             printPopulationInfo();
             economyManager.printWageTaxInfo();
             printSectorInfo();
             printUtilityInfo();
             debtManager.printDebtInfo(month);
+            printCityStats();
+            System.out.println("Interest Rate: " + formatter.format(debtManager.getRate()*100) + "%");
         }
-        printCityStats();
-        System.out.println("Interest Rate: " + formatter.format(debtManager.getRate()*100) + "%");
         if(graphs){
             historyGrapher.printLineGraph(historySave.getDebt(),historySave.getMonth(), "DEBT");
             historyGrapher.printLineGraph(historySave.getInterestRate(),historySave.getMonth(), "INTEREST RATE");
@@ -21845,6 +21847,7 @@ public class Game {
     
     
     public void printEndOfTurn(){
+        if (!reports) return; // FRZ1: the old text report, only under Settings' "Monthly reports".
         System.out.println("\n--- Month " + month + "---");
         System.out.println("Construction Capacity: " + buildingManager.getTotalConstructionCapacity());
     }

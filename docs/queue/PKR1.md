@@ -16,10 +16,12 @@ makes the rule general.
    Not the whole suite.
 2. A batch that does (the month, money, saves, the sectors, buildings.json,
    anything that moves the playtest) keeps the whole suite, as today.
-3. The whole suite runs once a night on main, so what a short run missed is
-   found by morning. tools/nightly.sh is there: make sure it covers every
-   registered harness, and that a new red names the merges since the last
-   green night.
+3. DROPPED (Jerus, 12-11 23:31-23:37, by the desk chat): no whole suite
+   every night; the nightly stays as it is. Nearly every batch changes game
+   code and runs the whole suite anyway (73 of 75 merges from 12-01), so what
+   a screens-only batch missed shows at the next such gate, the same day.
+   Before an upload to Steam or itch the whole suite must still have passed
+   on that build.
 4. Registering a harness stops picking ALL. A diff of AllChecks.java that only
    adds names to its lists picks the added harnesses; any other edit of it
    stays ALL. 24 of the 75 merges since 12-01 changed that file.
@@ -49,11 +51,9 @@ those cases. Never drop the rule quietly, and never ship it blind.
   buildings.json and consumption.json do; `ui/`, sound and text do not. The
   pure `*View` models and anything a harness of the month reads count as the
   simulation. Rules 4 and 5 go into the pick.
-- `tools/nightly.sh`: every registered harness (AllChecks.HARNESSES and
-  NIGHTLY), and a new red names the merges since the last green night.
 - `docs/contract.md`, sections 5.4, 5.5 and 6, say the new rule. `docs/orchestrator.md`
   too, where it describes the selection.
-- Self-tests: ship-selftest.sh, the pick's and the nightly's, each with a case
+- Self-tests: ship-selftest.sh, the pick's, each with a case
   for every rule above, including "in doubt, it does" (a ui/ class that a
   month harness reads stays ALL).
 
