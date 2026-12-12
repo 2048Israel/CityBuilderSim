@@ -38,7 +38,7 @@ class SelectionTest(unittest.TestCase):
 
     def run_helper(self, options):
         env = dict(os.environ, JDK_JAVA_OPTIONS=options, PATH=str(self.bin) + os.pathsep + os.environ['PATH'])
-        return subprocess.run([BASH, '-c', 'set -e; PATH="$(cd "$3" && pwd):$PATH"; export PATH; . "$1"; cbs_check_data "$2"; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"',
+        return subprocess.run([BASH, '-c', 'set -e; PATH="$(cd "$3" && pwd):$PATH"; export PATH; . "$1"; cbs_check_data "$2" || exit; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"',
                                'wd1-fixture', HELPER.as_posix(), self.main.as_posix(), self.bin.as_posix()], cwd=self.root,
                               env=env, capture_output=True, text=True)
 
@@ -90,6 +90,23 @@ class SelectionTest(unittest.TestCase):
         self.assertIn('cannot fetch verified world-2', result.stderr)
         self.assertFalse(self.new.exists())
         self.assertEqual(self.old.read_bytes(), b'LC3 original')
+        self.assertEqual(list(self.new.parent.glob('*.download')), [])
+
+    def test_failed_install_stops_even_when_the_caller_handles_failure(self):
+        self.new.write_bytes(b'old corrupt cache')
+        curl = self.bin / 'curl'
+        curl.write_text('#!/bin/sh\nwhile [ "$#" -gt 1 ]; do\n'
+                        'if [ "$1" = "-o" ]; then printf "WD1 fixture" > "$2"; exit; fi\n'
+                        'shift\ndone\nexit 22\n', encoding='utf-8')
+        move = self.bin / 'mv'
+        move.write_text('#!/bin/sh\nexit 17\n', encoding='utf-8')
+        curl.chmod(0o755)
+        move.chmod(0o755)
+        result = self.run_helper('')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('OPTIONS=', result.stdout)
+        self.assertEqual(self.old.read_bytes(), b'LC3 original')
+        self.assertEqual(self.new.read_bytes(), b'old corrupt cache')
         self.assertEqual(list(self.new.parent.glob('*.download')), [])
 
     def test_gate_stops_before_ship_on_failed_resolution(self):

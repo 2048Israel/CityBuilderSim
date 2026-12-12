@@ -24,7 +24,7 @@ cbs_check_data() {
             cbs_part="$cbs_data_file.$$.download"
             mkdir -p "$(dirname "$cbs_data_file")"
             if [ -f "$cbs_hash" ] && curl -fsSL --connect-timeout 15 --max-time 180 --retry 2 "https://github.com/2048Israel/CityBuilderSim/releases/download/$cbs_world/$cbs_world.bin" -o "$cbs_part" &&
-                [ "$(sha256sum "$cbs_part" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$cbs_hash")" ]; then mv "$cbs_part" "$cbs_data_file"; else rm -f "$cbs_part"; echo "data      cannot fetch verified $cbs_world" >&2; return 1; fi
+                [ "$(sha256sum "$cbs_part" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$cbs_hash")" ] && mv "$cbs_part" "$cbs_data_file"; then :; else rm -f "$cbs_part"; echo "data      cannot fetch verified $cbs_world" >&2; return 1; fi
         fi
         [ -f "$cbs_data_file" ] || { cbs_data_report="$cbs_data_report ${cbs_data_pair#*:} not found;"; continue; }
         case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) cbs_data_file=$(cygpath -m "$cbs_data_file") ;; esac
