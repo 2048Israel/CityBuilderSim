@@ -378,7 +378,8 @@ public class RobustnessCheck {
         java.io.ByteArrayOutputStream file = new java.io.ByteArrayOutputStream();
         GameLog.Sink sink = new GameLog.Sink(file, GameLog.FAILURE_BYTES);
         java.io.PrintStream tee = new java.io.PrintStream(new GameLog.TeeStream(
-                java.io.OutputStream.nullOutputStream(), sink, 100), true, utf8);
+                GameLog.Console.start(java.io.OutputStream.nullOutputStream(), "robustness-console", GameLog.CONSOLE_ROOM),
+                sink, 100), true, utf8);
         tee.print("x".repeat(150));
         int atCap = file.size();
         tee.println("ordinary output past the cap");
@@ -415,11 +416,101 @@ public class RobustnessCheck {
         tee.println("nor ordinary output");
         assertTrue("...after which the file takes nothing more", file.size() == closed);
 
+        /*
+         * THE CONSOLE NEVER STOPS THE GAME (FRZ2). 0.9.317 froze run from
+         * NetBeans with its JavaFX thread in println, writing through the
+         * console half into an Output window that had stopped reading. Here
+         * a console whose write never returns, behind a 1,000-byte room: the
+         * game's thread prints far past it and goes on, the file has every
+         * line and says once that the console lost some. Then a console that
+         * reads again: what it held, in order, and once where the gap is.
+         */
+        System.out.println("\n--- the console never stops the game (FRZ2) ---");
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch never = new java.util.concurrent.CountDownLatch(1);
+        Thread[] stuckIn = new Thread[1];
+        java.io.OutputStream stuck = new java.io.OutputStream() {
+            @Override public void write(int b) { write(new byte[] { (byte) b }, 0, 1); }
+            @Override public void write(byte[] b, int off, int len) {
+                stuckIn[0] = Thread.currentThread();
+                entered.countDown();
+                waitFor(never);
+            }
+        };
+        java.io.ByteArrayOutputStream stuckFile = new java.io.ByteArrayOutputStream();
+        GameLog.Console stuckConsole = GameLog.Console.start(stuck, "robustness-console-stuck", 1_000);
+        java.io.PrintStream gamePrints = new java.io.PrintStream(new GameLog.TeeStream(stuckConsole,
+                new GameLog.Sink(stuckFile, GameLog.FAILURE_BYTES), 1_000_000), true, utf8);
+        int lines = 5_000;
+        Thread gameThread = new Thread(() -> {
+            for (int k = 0; k < lines; k++) gamePrints.println("month " + k + " of the report");
+        }, "robustness-game");
+        gameThread.start();
+        gameThread.join(60_000);    // a guard against a hang, not a measure: the thread either finished or is stuck
+        boolean ranOn = !gameThread.isAlive();
+        assertTrue("fixture: the console's write is entered and never returns",
+                entered.await(30, java.util.concurrent.TimeUnit.SECONDS) && never.getCount() == 1);
+        assertTrue("the game's thread prints 5,000 lines past the console's room and goes on", ranOn);
+        assertTrue("...the stuck write is on the console's own thread, not the game's",
+                stuckIn[0] == stuckConsole.thread() && stuckIn[0] != gameThread);
+        assertTrue("...a daemon, so it never holds the game open at its exit", stuckConsole.thread().isDaemon());
+        assertTrue("...and holds no more than its room meanwhile", stuckConsole.held() <= 1_000);
+        String stuckSaid = stuckFile.toString(utf8);
+        assertEquals("the file has every line, written on the game's thread",
+                stuckSaid.split("of the report", -1).length - 1, lines);
+        assertEquals("...and says once that the console lost lines",
+                stuckSaid.split(java.util.regex.Pattern.quote(GameLog.TeeStream.DROPPING), -1).length - 1, 1);
+        never.countDown();
+
+        java.util.concurrent.CountDownLatch open = new java.util.concurrent.CountDownLatch(1);
+        java.io.ByteArrayOutputStream heard = new java.io.ByteArrayOutputStream();
+        java.io.OutputStream slow = new java.io.OutputStream() {
+            @Override public void write(int b) { write(new byte[] { (byte) b }, 0, 1); }
+            @Override public void write(byte[] b, int off, int len) {
+                waitFor(open);
+                heard.write(b, off, len);
+            }
+        };
+        GameLog.Console slowConsole = GameLog.Console.start(slow, "robustness-console-slow", 1_000);
+        java.io.PrintStream back = new java.io.PrintStream(new GameLog.TeeStream(slowConsole,
+                new GameLog.Sink(new java.io.ByteArrayOutputStream(), GameLog.FAILURE_BYTES), 1_000_000), true, utf8);
+        int sent = 500;
+        boolean idle = false;
+        if (ranOn) {    // on this thread only once the game's thread is known not to wait
+            for (int k = 0; k < sent; k++) back.println("line " + k);
+            open.countDown();
+            idle = slowConsole.awaitIdle(30_000);
+            back.println("after the gap");
+            idle &= slowConsole.awaitIdle(30_000);
+        }
+        String[] got = heard.toString(utf8).split("\\R");
+        int held = 0;
+        while (held < got.length && got[held].equals("line " + held)) held++;
+        int saidAt = held < got.length && got[held].isEmpty() ? held + 1 : held;
+        assertTrue("fixture: the console reads again and prints all it holds", idle && held > 10 && held < sent);
+        assertTrue("a console that reads again is sent what it held, in order, from the first line", held > 10);
+        assertEquals("...then, once, where the gap is, how many writes it lost there",
+                saidAt < got.length ? got[saidAt] : "(nothing)", GameLog.Console.DROPPED + (sent - held));
+        assertEquals("...then the lines after the gap, and nothing else",
+                java.util.Arrays.asList(got).subList(Math.min(saidAt + 1, got.length), got.length), java.util.List.of("after the gap"));
+
         cleanUp(root);
         cleanUp(logRoot);
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** Waits on the latch however often it is interrupted: a fake console's write, returning only when the check lets it (FRZ2). */
+    static void waitFor(java.util.concurrent.CountDownLatch latch) {
+        while (true) {
+            try {
+                latch.await();
+                return;
+            } catch (InterruptedException ignored) {
+                // a fake console's write does not end early
+            }
+        }
     }
 
     static void cleanUp(Path root) {
