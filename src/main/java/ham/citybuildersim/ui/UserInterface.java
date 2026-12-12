@@ -808,7 +808,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
+                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
         // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
         frame.dock.standOn(stagePane);
 
@@ -3567,7 +3567,7 @@ public class UserInterface extends Application {
         // window, less on a short one, so the last button clears the foot.
         // SCW1 (MFT1): the foot is the version line's top, measured, less MENU_CLEAR; a column that
         // still reaches it (a city's, at 1536 x 864: Quit stood over the version) closes its gaps and
-        // the strapline's foot, then its buttons' spare height, then the version line comes down toward
+        // the strapline's foot, then its buttons' vertical padding, then the version line comes down toward
         // the window's foot (MENU_FOOT to MENU_FOOT_LEAST), each only as far as it must.
         Runnable place = () -> {
             column.applyCss();      // its sizes are the stylesheet's, before the first layout
@@ -3634,17 +3634,29 @@ public class UserInterface extends Application {
     /** The least that room closes to on a short window (SCW1, MFT1). */
     static final double MENU_HEAD_FOOT_LEAST = 8;
 
-    /** A menu button's least height where the window has room, the mockups' 56; on a short window it falls to its face, words and padding. */
+    /** A menu button's least height where the window has room, the mockups' 56. */
     static final double MENU_FACE = 56;
+
+    /** The vertical padding on a menu button where the window has room. */
+    static final double MENU_BUTTON_PAD = 12;
+
+    /** The least vertical padding on the button when the column needs to shrink (SCW1, MFT1). */
+    static final double MENU_BUTTON_PAD_LEAST = 7;
 
     /**
      * The menu's column at two shares of closed, each from 0 (the mockups') to 1 (the least): its gaps and the
-     * strapline's foot, then its buttons' height over their faces (SCW1, MFT1). Each placing starts from 0, 0.
+     * strapline's foot, then its buttons' height and padding (SCW1, MFT1). Each placing starts from 0, 0.
      */
     static void tightenMenu(VBox column, Label line, double gaps, double faces) {
         column.setSpacing(MENU_GAP - (MENU_GAP - MENU_GAP_LEAST) * gaps);
         VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT - (MENU_HEAD_FOOT - MENU_HEAD_FOOT_LEAST) * gaps, 0));
-        for (javafx.scene.Node n : column.getChildren()) if (n instanceof Button b) b.setMinHeight(MENU_FACE * (1 - faces));
+        double padding = MENU_BUTTON_PAD - (MENU_BUTTON_PAD - MENU_BUTTON_PAD_LEAST) * faces;
+        for (javafx.scene.Node n : column.getChildren()) {
+            if (n instanceof Button b) {
+                b.setMinHeight(MENU_FACE * (1 - faces));
+                b.setPadding(new javafx.geometry.Insets(padding, 20, padding, 20));
+            }
+        }
     }
 
     /** The menu's buttons' width, as the mockups draw them. */
@@ -3671,7 +3683,7 @@ public class UserInterface extends Application {
         button.setMinHeight(MENU_FACE);
         String ground = primary ? Palette.MONEY : Palette.RAISED;
         String lit = primary ? Palette.ACCENT_LIGHT : Palette.PINNED;
-        String rest = "-fx-padding: 12 20 12 20; -fx-background-radius: 10; -fx-border-radius: 10;"
+        String rest = "-fx-background-radius: 10; -fx-border-radius: 10;"
                 + " -fx-cursor: hand; -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";";
         button.setStyle(rest + " -fx-background-color: " + ground + ";");
         Kept.give(button.onMouseEnteredProperty(), e -> button.setStyle(rest + " -fx-background-color: " + lit + ";"));

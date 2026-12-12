@@ -121,6 +121,7 @@ public class BooksPanelCheck {
             itFits();
             wide();
             aDraw();
+            dividendFromTheTill();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -139,6 +140,63 @@ public class BooksPanelCheck {
     static boolean runs(int section) {
         String only = System.getProperty("panel.only", "");
         return only.isBlank() || List.of(only.split(",")).contains(String.valueOf(section));
+    }
+
+    /** The Investors dividend strip on the stocked city's books. Run last because it spends the fixture's till. */
+    static void dividendFromTheTill() throws Exception {
+        if (!runs(5)) return;
+        long start = System.nanoTime();
+        out.println("--- 5. Investors: the dividend a share when the till was spent down ---");
+        String key = Sectors.REAL_ESTATE;
+        EconomyManager economy = g.getEconomyManager();
+        Equity equity = g.getEquity();
+        int company = Equity.indexOf(key);
+        double shares = equity.getShares(company);
+        double floor = equity.noValue() * shares;
+        double due = g.dividendDueFor(key);
+        check("fixture: Real Estate has shares and a dividend due above its share floor", shares > 0 && due > floor,
+                "due " + due + ", floor " + floor);
+        if (!(shares > 0 && due > floor)) return;
+
+        var payDividends = Game.class.getDeclaredMethod("payDividends");
+        payDividends.setAccessible(true);
+        double roundoff = quietly(() -> FollowBench.fx(() -> {
+            g.getOutwardInvestment().recall(key, Double.MAX_VALUE, economy);
+            double scale = Math.scalb(1.0, Math.getExponent(due) + 8);
+            economy.setSectorCash(key, .1 * scale + .2 * scale);
+            g.getSectorInvestor(key).spend(.3 * scale);
+            return economy.getSectorCash(key);
+        }));
+        check("fixture: spending the till leaves a positive rounding residue and the company has nothing to recall",
+                roundoff > 0 && roundoff < floor && g.getOutwardInvestment().localValue(key) == 0
+                        && g.getOutwardInvestment().paperOf(key) == 0, "residue " + roundoff);
+
+        for (double available : new double[] { roundoff, floor / 2 }) {
+            quietly(() -> FollowBench.fx(() -> {
+                equity.startMonth();
+                economy.clearEquityFlows();
+                economy.setSectorCash(key, available);
+                payDividends.invoke(g);
+                g.getSectorBooks().takeMonth(g);
+                return null;
+            }));
+            b.sector(key, "Investors", false);
+            String strip = b.at("sector.shares.figures");
+            double paid = economy.getDividendsPaid(key);
+            if (available == roundoff) {
+                check("the dividend leaves the residue in the till and pays nothing", paid == 0
+                        && economy.getSectorCash(key) == roundoff && equity.getDividendThisMonth(company) == 0,
+                        "paid " + paid + ", till " + economy.getSectorCash(key));
+                check("the dividend a share says $0 after the till was spent down",
+                        strip != null && strip.contains("DIVIDEND A SHARE | $0 |"), strip);
+            } else {
+                check("a genuine small payment below the share floor still pays out in full", paid == available, "paid " + paid);
+                String words = BooksBench.shareWords(available / shares, "$");
+                check("the small dividend a share still shows its positive amount", !words.equals("$0")
+                        && strip != null && strip.contains("DIVIDEND A SHARE | " + words + " |"), strip);
+            }
+        }
+        out.printf("   The two dividend cases took %.3f s%n", (System.nanoTime() - start) / 1e9);
     }
 
     /** 11: the ladder redrawn with marks gone off the book against the ladder drawn new with those marks; no city needed. */
@@ -779,9 +837,6 @@ public class BooksPanelCheck {
     /** A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. */
     static final Pattern RATE = Pattern.compile("[0-9]+\\.[0-9]{2}%");
 
-    /** A money figure printed past six zeros after the point: a residue formatted in full (SCW1, NZF1: "$0.000000000000000468"). */
-    static final Pattern DUST = Pattern.compile("\\$0\\.0{6,}");
-
     /**
      * The Overview's month, with the gains the books carry in it: BudgetLines' lines come to what the head and the flow card say, the flow
      * closes on the balance and the gains join it, and the walk's three tiles are the model's own figures.
@@ -1320,24 +1375,6 @@ public class BooksPanelCheck {
             @Override public double capacity(String who, OrderBook.Side side, double price) { return Double.MAX_VALUE; }
             @Override public void settle(String buyer, String seller, double quantity, double price) { }
         };
-        /*
-         * SCW1 (NZF1): A TILL'S RESIDUE IS NO DIVIDEND. Real Estate's till, after it spent what it borrowed, held 2 ulps of
-         * the loan (1.4e-14 thousands) when its dividend fell due, paid out whole: its Investors page printed "Dividend a
-         * share, the month: $0.000000000000000468". The residue is seen either way - a dividend under a share at the market's
-         * floor a share (Equity.noValue(), the year's floor since 0.7.17), or a profit-making month's till left holding one.
-         */
-        String dustPaid = "", residues = "";
-        for (int c = 0; c < Equity.COMPANIES.length; c++) {
-            if (c == Equity.BANK || register.getShares(c) <= 0) continue;
-            String key = Equity.COMPANIES[c];
-            double floor = register.noValue() * register.getShares(c), paid = register.getDividendThisMonth(c), till = g.getEconomyManager().getSectorCash(key);
-            SectorBooks.SectorMonth m = g.getSectorBooks().get(key);
-            if (paid > 0 && paid <= floor) dustPaid += " " + key + " paid " + paid + " under its floor " + floor + ";";
-            if (paid > 0 && paid <= floor || paid == 0 && till > 0 && till <= floor && m != null && m.netIncome() > 0) residues += " " + key;
-        }
-        check("fixture: a company's till held a residue when its dividend fell due, under a share at the market's floor a share (" + residues.trim() + ")", !residues.isEmpty());
-        check("every dividend the month paid is a real one, none under a share at the market's floor a share: the residue stays in the till", dustPaid.isEmpty(), dustPaid);
-        String dust = "";
         Sector laddered = null;
         OrderBook rung = null;
         for (Sector s : g.getSectors().all()) {
@@ -1389,8 +1426,6 @@ public class BooksPanelCheck {
                 pages++;
                 String form = " " + s.key() + (wide ? " wide" : " panel");
                 List<String> words = b.words();
-                // ...and no figure on it printed in full past a millionth, a residue's look (SCW1, NZF1).
-                for (String w : words) if (DUST.matcher(w).find()) dust += form + " \"" + w + "\"";
                 // The word first, with its door, then the buildings, then the four figures, then the share.
                 String said = b.at("sectors.investors");
                 String first = said == null ? null : said.split(" \\| ")[0];
@@ -1489,7 +1524,6 @@ public class BooksPanelCheck {
         check("who holds it is one key of three parts that comes to the whole", held.isEmpty(), held);
         check("the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open", fits.isEmpty(), fits);
         check("its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares", twice.isEmpty() && gone.isEmpty(), twice + gone);
-        check("no figure on an Investors page is printed in full past a millionth, the look of a residue: a share's month dividend of nothing says $0", dust.isEmpty(), dust);
         out.println("  (this fixture: " + five + " ladders with all five marks, " + fewer + " with a mark the book has not: the young town's books rest no orders, so the one it was given is " + (laddered == null ? "none" : laddered.key()) + ")");
         if (folded == null) return;
         // The fold: Order book opens the order book's rows and the share's history in place, in both forms, and closes again.

@@ -5346,13 +5346,15 @@ public class Game {
                 if (till < due) till += outward.recall(sector, due - till, economyManager);
                 paid = Math.min(due, Math.max(0, till));
                 /*
-                 * ...AND NOTHING WHEN THE TILL HOLDS A RESIDUE (SCW1, NZF1), the floor the year's dividend has had
-                 * since 0.7.17 (Equity.dividendPerShareAnnual()): less than a share at the market's floor a share
-                 * is the arithmetic's dust. Real Estate's till after it spent what it borrowed held 2 ulps of the
-                 * loan (1.4e-14 thousands), paid out whole as a dividend, and its Investors page printed "Dividend a
-                 * share, the month: $0.000000000000000468". The dust stays in the till (recall() credited it there).
+                 * ...AND NOTHING WHEN SPENDING THE TILL LEFT ONLY ROUNDOFF (SCW1, NZF1). Real Estate paid the
+                 * residue from spending what it borrowed, 1.4e-14 thousands, as its entire dividend. Check the
+                 * size of that subtraction as well as the share floor: even a small payout can be real.
+                 * Leave the residue in the till so no cash disappears.
                  */
-                if (paid <= equity.noValue() * equity.getShares(c)) paid = 0;
+                if (paid > 0 && paid < due && paid <= equity.noValue() * equity.getShares(c)) {
+                    double spent = getInvestedThisMonth(sector);
+                    if (spent > 0 && paid <= 8 * Math.ulp(spent)) paid = 0;
+                }
                 if (paid > 0) {
                     economyManager.setSectorCash(sector, till - paid);
                     economyManager.recordDividendPaid(sector, paid);

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,475 labelled assertions.** AllChecks runs 324 of them.
+**325 harness files, 40,520 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -141,7 +141,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, DrawnEdgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [EconomyPage](map/EconomyPage.md) | **none** |
 | [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, PromisesFlowCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
@@ -164,7 +164,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancesPanel](map/FinancesPanel.md) | **none** |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
-| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck |
+| [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, NeedsBarCheck |
+| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
 | [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
@@ -203,6 +204,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GhostLayer](map/GhostLayer.md) | **none** |
 | [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapHooksCheck, MapWaitCheck |
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, FrameCheck, GlobeCheck, MapCheck, MapWaitCheck |
+| [GoalCard](map/GoalCard.md) | **none** |
 | [GoldMining](map/GoldMining.md) | BuildingDataCheck, GoldMiningCheck, GroundInputCheck |
 | [GoldPrice](map/GoldPrice.md) | GoldMiningCheck, GoldPriceCheck, GoldStandardCheck, PegAnchorCheck, TradeCostCheck, VaultMoneysCheck |
 | [Good](map/Good.md) | AgricultureCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CardCheck, CementConcreteCheck, ChainPictureCheck, ChainViewCheck, CoalMiningCheck, ConstructionControlCheck, ConsumptionCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DenominationCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomePowerCheck, HomeRailCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, PanelPagesCheck, PartnerCallsCheck, PartnersCheck, PlantFreightCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, RestaurantsCheck, RoadCheck, SankeyCheck, SaveFileCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WellCheck, WoodProductsCheck, WorldMarketCheck, WorldMoneysCheck, ZoningCheck |
@@ -519,7 +521,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
-| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
+| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
@@ -3432,7 +3434,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L291 ...nor expensed again the month after
   - L294 ...and the reloaded one expenses the same next month
 
-## BooksPanelCheck.java - 141 labelled assertions
+## BooksPanelCheck.java - 144 labelled assertions
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.
@@ -3448,158 +3450,162 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >   1. THE LIST (UX21): three tabs; the gate that holds most of the plants and the investors' shared word each said once and on
 > ...
 
-- **L147 11. the ladder redrawn the month a mark went off the book is the ladder built new: a hidden tick, label or band holds no bounds**
-  - L149 the bid gone off the book: the ladder redrawn is the ladder built new, part for part, shown or hidden, at the same bounds
-  - L151 ...and with the ask and the last gone off it
-  - L153 ...and with every mark still on the book (the bench's own control)
-- **L194 1, the same town stocked: every business with a building has a row**
-  - L199 fixture: over both cities, a break that is all abroad and one that is only part of it (
-- **L208 1. the list: three tabs, the gate and the shared word said once, a row a business with something standing, the rest folded by why**
-  - L210 the list opens in the panel on The list
-  - L220 wide: the same rows, and the three tabs over them
-  - L405 the three tabs are chips at the head of the list
-  - L406 The chain opens By stage by its chip, the three tabs still over it
-  - L409 ...and The list is back under its tab
-  - L410 The economy opens its page, the three tabs over it, and The list is back under its tab
-  - L421 The chain's first tab press opens Picture in Wide
-  - L460 back to the chain:
-  - L462 back to the chain:
-  - L630 empty books: By stage opens by its chip
-  - L631 empty books: the books are empty
-  - L632 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
-  - L639 the books are back, and the chain's rows with them
-- **L687 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
-  - L688 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
-  - L700 the balance is what came in less what was paid out and the gains the books carry
-  - L702 ...a gain on a line of its own under the bars
-  - L703 ...and the one on its own paper come to it
-  - L705 the strip's verdict is the balance's, figure and word
-  - L706 ...and the block's
-  - L709 what the two bars leave is their difference
-  - L712 the walk passes
-  - L716 EARNED and its steps come to the balance
-  - L718 the balance and its steps come to BANKED
-  - L722 ...the gain on its own paper a step of it, in the bridge's fold
-  - L727 ...and a line of the treasury's month
-  - L729 EARNED is the header's figure, BANKED the cash's
-  - L735 Spending's gains stand under its total, the exchange's and its own paper's
-  - L746 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
-  - L750 ...which is AGAINST THE ECONOMY's Paid out
-  - L756 TAX TAKE is the last twelve months' take over the year's output
-  - L758 ...which is AGAINST THE ECONOMY's Taken in
-  - L760 OWED is every piece of paper's principal
-  - L764 ...and Revenue's line for the year says it
-  - L769 THE DEBT on Spending is OWED
-  - L793 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
-  - L798 the flow card's head is the same two figures
-  - L803 fixture: a month that kept money, with gains the balance carries and no cash paid
-  - L805 the flow closes on the balance:
-  - L806 ...the gains join it, each by its name and figure
-  - L811 the walk's EARNED is the header's income
-  - L812 ...its budget tile is the balance
-  - L813 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
-  - L843 each of the four levies that are not a share says its dial in its rate cell as Policy states it: a litre's duty, the dues'
-  - L863 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
-  - L864 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
-  - L865 the taxes stand first and what is not a tax apart, after them
-  - L867 the taxes and what is not a tax are what was taken in
-  - L869 the taxes' head says what the taxes took in
-  - L871 ...and what is not a tax has a head of its own with its figure
-  - L880 Spending's lines are BudgetLines' (its names and its figures, in its order)
-  - L888 every line of BudgetLines with something in it is a row with its figure (
-  - L890 ...and those with nothing in them are one line that names them (
-  - L892 Infrastructure's cost is a line, EconomyManager's own figure
-  - L900 THE DEBT says what is owed, the face of all of it
-  - L901 ...its cost's first line is the coupons paid in cash
-  - L904 ...the discount or premium wearing off is a line only when it is something, with its figure
-  - L906 ...and its last line is the budget's interest on the city's paper
-  - L907 ...which the cash coupons and the wearing off come to
-  - L947 The economy's
-  - L949 the four parts are GDP
-  - L950 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
-  - L955 the page's figure is GDP: this month's, in the year's line and the figures
-  - L957 ...and the year it makes is a year of output
-  - L966 the bar's key has the four parts
-  - L982 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
-  - L983 ...the biggest first
-  - L984 ...and the head says what the three come to
-  - L1034 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
-  - L1035 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
-- **L1100 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
-  - L1114 of
-  - L1128 fixture: the city runs a deficit
-  - L1131 DEFICIT is drawn, and not in green
-  - L1132 ...and the strip over the pages says DEFICIT
-  - L1133 ...and Overview with it still fits
-- **L1140 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
-  - L1143 a click on the top strip's GDP opens Sectors' The economy
-  - L1144 ...beside the map
-  - L1146 ...which says the month's GDP
-  - L1151 ...and from Government's own Overview
-  - L1154 ...and Government's AGAINST THE ECONOMY has its door to it
-  - L1158 ...and so has Finances' debt against a year of output, wide
-- **L1170 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
-  - L1172 a business has three pages: The month, The books and Investors
-  - L1173 ...and The books has the three old names for doors to their statement
-  - L1211 each tab opens its page (
-  - L1212 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
-  - L1214 the investors' status line is drawn once, on Investors, and on no other page (
-  - L1215 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
-  - L1216 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
-  - L1217 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
-  - L1218 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
-  - L1232 ...and on the statements, in the panel and wide (
-  - L1237 Retail's bank branches are said on both of Investors' views, or on neither
-  - L1252 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
-  - L1253 Investors is reached by its tab, and by no second door
-  - L1254 no pill holds a dash and nothing else
-  - L1255 what a business owns, line by line, is its total assets
-  - L1256 fixture: a business with a plant and a building to draw the month on (
-  - L1266 a figure is a door: KEPT opens The books at Income
-  - L1268 ...CASH at Cash & debt
-  - L1270 fixture: a plant whose other five gates are all open enough to let the road be the least (
-  - L1281 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
-  - L1282 ...and the line under the tiles says it and its door
-  - L1291 ...the month's flow, then what holds the plant, then its buildings
-  - L1292 ...and the Roads door opens Infrastructure's Roads
-  - L1298 a row of ITS BUILDINGS opens Build
-- **L1311 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
-  - L1338 fixture: a company's till held a residue when its dividend fell due, under a share at the market's floor a share (
-  - L1339 every dividend the month paid is a real one, none under a share at the market's floor a share: the residue stays in the till
-  - L1481 fixture: businesses with a month on their books (
-  - L1482 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
-  - L1484 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
-  - L1485 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
-  - L1486 a row for each building the investors weigh (
-  - L1487 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
-  - L1488 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
-  - L1489 who holds it is one key of three parts that comes to the whole
-  - L1490 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
-  - L1491 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
-  - L1492 no figure on an Investors page is printed in full past a millionth, the look of a residue: a share's month dividend of nothing says $0
-  - L1508 Order book opens the strip of figures, the order book and the history in place, and closes again (
-  - L1510 the Construction door opens Build's construction page
-  - L1671 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
-  - L1766 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
-- **L1778 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
-  - L1779 the pages walked are the tab's own three (Output left for Sectors' The economy)
-  - L1782 Government's
-  - L1784 Government's
-  - L1787 Sectors' The economy
-  - L1789 Sectors' The economy with its
-  - L1792 Sectors' The economy fits wide: no words over others, none cut, none past a card
-  - L1795 the list
-  - L1798 the list, sorted
-  - L1802 chain fit: By stage opens by its chip
-  - L1804 the chain, By stage
-  - L1827 Freight's
-- **L1851 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
-  - L1878 fixture: pages with a piece to fit and its pill drawn (
-  - L1879 no words over others, none cut and none past a card, on either page of any business, wide
-  - L1886 ...nor in the panel with the pieces to fit
-- **L1899 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
-  - L1905 ...and the fold says
-  - L1906 ...and fits
+- **L149 5. Investors: the dividend a share when the till was spent down**
+  - L157 fixture: Real Estate has shares and a dividend due above its share floor
+  - L170 fixture: spending the till leaves a positive rounding residue and the company has nothing to recall
+  - L187 the dividend leaves the residue in the till and pays nothing
+  - L190 the dividend a share says $0 after the till was spent down
+  - L193 a genuine small payment below the share floor still pays out in full
+  - L195 the small dividend a share still shows its positive amount
+- **L205 11. the ladder redrawn the month a mark went off the book is the ladder built new: a hidden tick, label or band holds no bounds**
+  - L207 the bid gone off the book: the ladder redrawn is the ladder built new, part for part, shown or hidden, at the same bounds
+  - L209 ...and with the ask and the last gone off it
+  - L211 ...and with every mark still on the book (the bench's own control)
+- **L252 1, the same town stocked: every business with a building has a row**
+  - L257 fixture: over both cities, a break that is all abroad and one that is only part of it (
+- **L266 1. the list: three tabs, the gate and the shared word said once, a row a business with something standing, the rest folded by why**
+  - L268 the list opens in the panel on The list
+  - L278 wide: the same rows, and the three tabs over them
+  - L463 the three tabs are chips at the head of the list
+  - L464 The chain opens By stage by its chip, the three tabs still over it
+  - L467 ...and The list is back under its tab
+  - L468 The economy opens its page, the three tabs over it, and The list is back under its tab
+  - L479 The chain's first tab press opens Picture in Wide
+  - L518 back to the chain:
+  - L520 back to the chain:
+  - L688 empty books: By stage opens by its chip
+  - L689 empty books: the books are empty
+  - L690 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
+  - L697 the books are back, and the chain's rows with them
+- **L745 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
+  - L746 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
+  - L758 the balance is what came in less what was paid out and the gains the books carry
+  - L760 ...a gain on a line of its own under the bars
+  - L761 ...and the one on its own paper come to it
+  - L763 the strip's verdict is the balance's, figure and word
+  - L764 ...and the block's
+  - L767 what the two bars leave is their difference
+  - L770 the walk passes
+  - L774 EARNED and its steps come to the balance
+  - L776 the balance and its steps come to BANKED
+  - L780 ...the gain on its own paper a step of it, in the bridge's fold
+  - L785 ...and a line of the treasury's month
+  - L787 EARNED is the header's figure, BANKED the cash's
+  - L793 Spending's gains stand under its total, the exchange's and its own paper's
+  - L804 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
+  - L808 ...which is AGAINST THE ECONOMY's Paid out
+  - L814 TAX TAKE is the last twelve months' take over the year's output
+  - L816 ...which is AGAINST THE ECONOMY's Taken in
+  - L818 OWED is every piece of paper's principal
+  - L822 ...and Revenue's line for the year says it
+  - L827 THE DEBT on Spending is OWED
+  - L848 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
+  - L853 the flow card's head is the same two figures
+  - L858 fixture: a month that kept money, with gains the balance carries and no cash paid
+  - L860 the flow closes on the balance:
+  - L861 ...the gains join it, each by its name and figure
+  - L866 the walk's EARNED is the header's income
+  - L867 ...its budget tile is the balance
+  - L868 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
+  - L898 each of the four levies that are not a share says its dial in its rate cell as Policy states it: a litre's duty, the dues'
+  - L918 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
+  - L919 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
+  - L920 the taxes stand first and what is not a tax apart, after them
+  - L922 the taxes and what is not a tax are what was taken in
+  - L924 the taxes' head says what the taxes took in
+  - L926 ...and what is not a tax has a head of its own with its figure
+  - L935 Spending's lines are BudgetLines' (its names and its figures, in its order)
+  - L943 every line of BudgetLines with something in it is a row with its figure (
+  - L945 ...and those with nothing in them are one line that names them (
+  - L947 Infrastructure's cost is a line, EconomyManager's own figure
+  - L955 THE DEBT says what is owed, the face of all of it
+  - L956 ...its cost's first line is the coupons paid in cash
+  - L959 ...the discount or premium wearing off is a line only when it is something, with its figure
+  - L961 ...and its last line is the budget's interest on the city's paper
+  - L962 ...which the cash coupons and the wearing off come to
+  - L1002 The economy's
+  - L1004 the four parts are GDP
+  - L1005 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
+  - L1010 the page's figure is GDP: this month's, in the year's line and the figures
+  - L1012 ...and the year it makes is a year of output
+  - L1021 the bar's key has the four parts
+  - L1037 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
+  - L1038 ...the biggest first
+  - L1039 ...and the head says what the three come to
+  - L1089 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
+  - L1090 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
+- **L1155 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
+  - L1169 of
+  - L1183 fixture: the city runs a deficit
+  - L1186 DEFICIT is drawn, and not in green
+  - L1187 ...and the strip over the pages says DEFICIT
+  - L1188 ...and Overview with it still fits
+- **L1195 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
+  - L1198 a click on the top strip's GDP opens Sectors' The economy
+  - L1199 ...beside the map
+  - L1201 ...which says the month's GDP
+  - L1206 ...and from Government's own Overview
+  - L1209 ...and Government's AGAINST THE ECONOMY has its door to it
+  - L1213 ...and so has Finances' debt against a year of output, wide
+- **L1225 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
+  - L1227 a business has three pages: The month, The books and Investors
+  - L1228 ...and The books has the three old names for doors to their statement
+  - L1266 each tab opens its page (
+  - L1267 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
+  - L1269 the investors' status line is drawn once, on Investors, and on no other page (
+  - L1270 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
+  - L1271 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
+  - L1272 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
+  - L1273 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
+  - L1287 ...and on the statements, in the panel and wide (
+  - L1292 Retail's bank branches are said on both of Investors' views, or on neither
+  - L1307 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
+  - L1308 Investors is reached by its tab, and by no second door
+  - L1309 no pill holds a dash and nothing else
+  - L1310 what a business owns, line by line, is its total assets
+  - L1311 fixture: a business with a plant and a building to draw the month on (
+  - L1321 a figure is a door: KEPT opens The books at Income
+  - L1323 ...CASH at Cash & debt
+  - L1325 fixture: a plant whose other five gates are all open enough to let the road be the least (
+  - L1336 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
+  - L1337 ...and the line under the tiles says it and its door
+  - L1346 ...the month's flow, then what holds the plant, then its buildings
+  - L1347 ...and the Roads door opens Infrastructure's Roads
+  - L1353 a row of ITS BUILDINGS opens Build
+- **L1366 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
+  - L1516 fixture: businesses with a month on their books (
+  - L1517 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
+  - L1519 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
+  - L1520 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
+  - L1521 a row for each building the investors weigh (
+  - L1522 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
+  - L1523 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
+  - L1524 who holds it is one key of three parts that comes to the whole
+  - L1525 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
+  - L1526 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
+  - L1542 Order book opens the strip of figures, the order book and the history in place, and closes again (
+  - L1544 the Construction door opens Build's construction page
+  - L1705 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
+  - L1800 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
+- **L1812 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
+  - L1813 the pages walked are the tab's own three (Output left for Sectors' The economy)
+  - L1816 Government's
+  - L1818 Government's
+  - L1821 Sectors' The economy
+  - L1823 Sectors' The economy with its
+  - L1826 Sectors' The economy fits wide: no words over others, none cut, none past a card
+  - L1829 the list
+  - L1832 the list, sorted
+  - L1836 chain fit: By stage opens by its chip
+  - L1838 the chain, By stage
+  - L1861 Freight's
+- **L1885 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
+  - L1912 fixture: pages with a piece to fit and its pill drawn (
+  - L1913 no words over others, none cut and none past a card, on either page of any business, wide
+  - L1920 ...nor in the panel with the pieces to fit
+- **L1933 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
+  - L1939 ...and the fold says
+  - L1940 ...and fits
 
 ## BorrowCheck.java - 71 labelled assertions
 
@@ -14528,6 +14534,54 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1727 ...it says the fund's free cash is
   - L1730 a month played takes every order from the fund, of any kind and of each
   - L1731 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
+
+## FirstGoalCheck.java - 26 labelled assertions
+
+> The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people",
+> one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. Pure - no window,
+> no city: the card that draws it and the tour's last stop are NeedsBarCheck's section 10, in the real window.
+> 
+> WHAT THIS HAS TO PROVE:
+> 
+>   1. THE LADDER IS THE FILE'S: every city region with a people figure, and only those, smallest first, a tie by name;
+>      each rung's figure the very object WorldMeasures.Place.figure(MEASURE) returns - read through the getters, never
+>      a copy - held for the file, so asked again it is the same list and no redraw sorts it (REV-FG1); and, as a data
+>      guard on today's file, the regions the file counts.
+> 
+>   2. A CITY BETWEEN TWO REGIONS (a fixture: one person past the lower of two neighbouring rungs) names the upper by
+> ...
+
+- **L83 1. the ladder is the file's**
+  - L87 every city region with a people figure is on it, and nothing else (
+  - L91 data guard, today's file: every one of its
+  - L93 the ladder is held for the file: asked again it is the very same list, unmodifiable, sorted once
+  - L108 ...each rung's figure the file's own object through Place.figure(\"
+  - L109 ...smallest first, a tie by name
+- **L116 2. a city between two regions names the next**
+  - L121 fixture:
+  - L124 the goal is
+  - L127 ...in a line: \"
+  - L128 ...the card's words: its name and \"
+  - L132 ...the regions passed counted:
+  - L133 ...to go: one past its figure, less the city's
+  - L134 ...the bar between empty and full, the city's people over the region's
+  - L138 ...the hover names the region, its nation, the figure's year, the city's people and what is left
+  - L142 a founded city of no one names the smallest region,
+  - L145 ...and the tour's line says it
+- **L153 3. it moves on when the city passes it**
+  - L157 at
+  - L159 ...one person past it, the next one up,
+  - L177 walked up the whole ladder, each region is named until the city passes it, never one already passed
+  - L178 ...and the count passed only rises, to
+- **L184 4. past the top nothing is wrong**
+  - L189 past
+  - L192 ...the words name the largest region and say none is left, with no null or NaN in them
+  - L196 ...and the tour's last stop takes no goal line
+  - L200 a file with no region's people: an empty ladder, no goal and no top, words that say so
+- **L208 5. it reads the file it is given**
+  - L216 a copy with
+  - L222 a copy with
+  - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
 ## FirstHourCheck.java - 85 labelled assertions
 
@@ -34191,7 +34245,7 @@ _(no printed sections or labelled assertions found)_
 - **L664 what Random counts across all the nations (full)**
   - L678 some nation-years fell more than 5% and not all of them: the share is between 1% and 20%
 
-## NeedsBarCheck.java - 64 labelled assertions
+## NeedsBarCheck.java - 80 labelled assertions
 
 > The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
 > is met, and the sidebar, Build's rings and the Services rings say the same (UX4).
@@ -34207,80 +34261,97 @@ _(no printed sections or labelled assertions found)_
 >      ring whole exactly when the need is met and a gap in it that shows when it is short; red only short; "served"
 > ...
 
-- **L197 1. every kind's verdict, from nothing met to three times over**
-  - L209 ...
-  - L223 ...
-  - L242 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
-  - L256 JOBS: its ring, colour and word agree from nobody to four in ten out of work
-  - L257 ...JOBS:
-  - L259 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
-- **L282 2. a circle says its state**
-  - L309 the jobs' circle says the share idle, red and open at a half (\"
-  - L312 every circle was read by a fixture
-  - L314 a circle with nothing asked of it is met, with a dash and no per cent
-  - L317 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
-  - L320 a circle's ring at 99.6% is open, reads 99% and short
-- **L328 2b. amber before the list names it**
-  - L332 crime at
-- **L347 3. one need speaks for a circle**
-  - L350 fixture: one enough, two amber and one red
-  - L352 the worst verdict speaks, wherever it stands
-  - L354 ...of equals, the least met
-  - L357 ...of those, the first in order
-  - L358 ...and of all enough, the least of them
-  - L360 with none of its rows there is none
-- **L427 4. the town's eleven circles**
-  - L446 eleven circles in their order, the people's, the services' and the ground's together
-  - L447 each the least met of its own rows, with that row's verdict
-  - L450 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
-  - L453 the homes' row on its own is NEEDS YOU's
-  - L456 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
-  - L472 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
-- **L486 5. the bar at the window's right edge**
-  - L492 over the map:
-  - L514 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
-  - L515 ...inside the bar, one under the other
-  - L517 ...no word or figure cut, and room for a figure of
-  - L522 ...the map's key, out, is clear of it
-  - L535 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
-  - L549 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
-  - L556 with the construction panel out the bar stands beside it
-  - L560 cinematic mode takes it away
-  - L562 ...and gives it back
-  - L564 the game menu has none of it
-  - L566 ...and the map has it again
-- **L572 6. a click opens the need's page**
-  - L573 on the map no circle is lit
-  - L586 ...closed onto the map, where none is
-  - L590 Services ›
-  - L593 Government lights none
-  - L597 over the land office's map it stands under the head, on the pane
-  - L602 ...the buying card is clear of it
-  - L606 from the land office's map a circle opens its page, and the map's head goes
-- **L614 7. one reading: the sidebar, Build's rings and Services'**
-  - L642 month
-  - L646 Services'
-  - L648 Services' death care
-  - L653 Services'
-  - L662 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L674 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L681 9. who the city does not reach**
-  - L704 care half its people cannot pay for is served as the month applies it
-  - L707 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
-  - L708 
-  - L712 ...and the sidebar's Health is no better
-  - L713 ...while the list is read on the places, as it was: the fee is the lever
-  - L716 fixture: a kind of care had places to spare past those who could pay
-  - L727 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
-  - L728 
-  - L744 fixture: the cemetery is full and the dead wait, both red
-  - L748 ...Build's ring and Services' card are the plots', as the one that speaks for them
-  - L749 
-  - L750 ...the advice's order is the dead's first, as it was
-  - L756 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
-- **L768 8. a redraw and a month move no circle**
-  - L777 an unchanged redraw on
-  - L779 a month on
+- **L205 1. every kind's verdict, from nothing met to three times over**
+  - L217 ...
+  - L231 ...
+  - L250 POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (
+  - L264 JOBS: its ring, colour and word agree from nobody to four in ten out of work
+  - L265 ...JOBS:
+  - L267 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
+- **L290 2. a circle says its state**
+  - L317 the jobs' circle says the share idle, red and open at a half (\"
+  - L320 every circle was read by a fixture
+  - L322 a circle with nothing asked of it is met, with a dash and no per cent
+  - L325 the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)
+  - L328 a circle's ring at 99.6% is open, reads 99% and short
+- **L336 2b. amber before the list names it**
+  - L340 crime at
+- **L355 3. one need speaks for a circle**
+  - L358 fixture: one enough, two amber and one red
+  - L360 the worst verdict speaks, wherever it stands
+  - L362 ...of equals, the least met
+  - L365 ...of those, the first in order
+  - L366 ...and of all enough, the least of them
+  - L368 with none of its rows there is none
+- **L436 4. the town's eleven circles**
+  - L455 eleven circles in their order, the people's, the services' and the ground's together
+  - L456 each the least met of its own rows, with that row's verdict
+  - L459 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
+  - L462 the homes' row on its own is NEEDS YOU's
+  - L465 the Jobs reading says CityNeeds.NO_WORKERS_FREE where the share out of work is under JOBLESS_SHORT, and only there
+  - L481 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
+- **L495 5. the bar at the window's right edge**
+  - L501 over the map:
+  - L523 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
+  - L524 ...inside the bar, one under the other
+  - L526 ...no word or figure cut, and room for a figure of
+  - L531 ...the map's key, out, is clear of it
+  - L544 ...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture
+  - L558 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
+  - L565 with the construction panel out the bar stands beside it
+  - L569 cinematic mode takes it away
+  - L571 ...and gives it back
+  - L573 the game menu has none of it
+  - L575 ...and the map has it again
+- **L582 10. the first goal under the bar (FG1)**
+  - L591 a card of the bar's width,
+  - L598 ...it names FirstGoal's goal on the header's
+  - L602 ...none of its words cut
+  - L608 ...never under the map's key: out, it is clear of the card, or the card stands aside while it covers its place
+  - L613 ...and with the key folded it is back where it stood
+  - L615 fixture: at one size at least the map's key, out, covers the card's place, so standing aside is caused
+  - L633 every city region's name and people, and past the top, drawn whole in it at 1536x864 (
+  - L634 ...and clear of the zoom, whatever its lines
+  - L640 a redraw keeps the card's node
+  - L645 a click opens the Rankings on people, Real world 2025, with
+  - L652 under the wide sheet it is away
+  - L657 with the construction panel out it stands under the bar, beside the panel
+  - L661 cinematic mode takes it away
+  - L664 the game menu has none of it
+  - L666 ...and the map has it again
+  - L669 the tour's last stop ends with the same goal: \"
+- **L696 6. a click opens the need's page**
+  - L697 on the map no circle is lit
+  - L710 ...closed onto the map, where none is
+  - L714 Services ›
+  - L717 Government lights none
+  - L721 over the land office's map it stands under the head, on the pane
+  - L726 ...the buying card is clear of it
+  - L730 from the land office's map a circle opens its page, and the map's head goes
+- **L738 7. one reading: the sidebar, Build's rings and Services'**
+  - L766 month
+  - L770 Services'
+  - L772 Services' death care
+  - L777 Services'
+  - L786 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L798 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L805 9. who the city does not reach**
+  - L828 care half its people cannot pay for is served as the month applies it
+  - L831 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
+  - L832 
+  - L836 ...and the sidebar's Health is no better
+  - L837 ...while the list is read on the places, as it was: the fee is the lever
+  - L840 fixture: a kind of care had places to spare past those who could pay
+  - L851 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
+  - L852 
+  - L868 fixture: the cemetery is full and the dead wait, both red
+  - L872 ...Build's ring and Services' card are the plots', as the one that speaks for them
+  - L873 
+  - L874 ...the advice's order is the dead's first, as it was
+  - L880 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
+- **L892 8. a redraw and a month move no circle**
+  - L901 an unchanged redraw on
+  - L903 a month on
 
 ## NewGameCheck.java - 184 labelled assertions
 
@@ -45079,11 +45150,11 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L959 Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name**
   - L1039 the rows pair:
   - L1040 the rows pair in a drawn view of a city:
-  - L1076 fixture: Freight has no building of its own standing or on site, and still works the berths: workers and takings this month
-  - L1078 ...so it has no works to draw: no picture
-  - L1079 ...and its card says it works with no building of its own, with its workers and the month's takings, not that nothing stands
-  - L1716 section 8 skipped: the JavaFX toolkit cannot start here (
-  - L1720 the first of KeptBench.sectorPages() is The month (
+  - L1077 fixture: Freight has no building of its own standing or on site, and still works the berths: workers and takings this month
+  - L1079 ...so it has no works to draw: no picture
+  - L1080 ...and its card says it works with no building of its own, with its workers and the month's takings, not that nothing stands
+  - L1718 section 8 skipped: the JavaFX toolkit cannot start here (
+  - L1722 the first of KeptBench.sectorPages() is The month (
 
 ## SectorStatementCheck.java - 43 labelled assertions
 

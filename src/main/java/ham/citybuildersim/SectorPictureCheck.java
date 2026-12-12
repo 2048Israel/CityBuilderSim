@@ -1051,6 +1051,7 @@ public class SectorPictureCheck {
      * planner held, the city's two Bulk Terminals and ore across them kept, one month run. Run last: it changes the fixture.
      */
     static void noBuildingOfItsOwn() {
+        long start = System.nanoTime();
         section(9, "a sector that works with no building of its own says so on its card, with the model's figures");
         City c = freightCity;
         cityNow = c.name();
@@ -1079,6 +1080,7 @@ public class SectorPictureCheck {
         report("...and its card says it works with no building of its own, with its workers and the month's takings, not that nothing stands",
                 says.contains("no building of its own") && says.contains(String.format("%,.0f", workers)) && says.contains(IndustryView.money(took))
                         && !says.endsWith("has nothing standing."), says);
+        out.printf("   The retirement and its next month took %.3f s%n", (System.nanoTime() - start) / 1e9);
     }
 
     /* ============================ 6. the money form foots to the books ============================ */
