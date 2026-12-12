@@ -242,6 +242,13 @@ public final class FirstHourBench {
     /** Whether the spot's card has been measured. */
     public boolean cardMeasured() throws Exception { return read(() -> field("card") != null); }
 
+    /** Whether the spot's card makes a good first city, as the quick start asks (FoundingScreen.goodStart), and its warnings. */
+    public boolean goodStart() throws Exception { return read(() -> FoundingScreen.goodStart((ham.citybuildersim.EarthSite.Card) field("card"))); }
+    public List<String> cardWarnings() throws Exception {
+        return read(() -> field("card") instanceof ham.citybuildersim.EarthSite.Card c ? c.warnings() : List.<String>of());
+    }
+    public static int quickTries() { return FoundingScreen.QUICK_TRIES; }
+
     /** What the name field holds. */
     public String nameShown() throws Exception { return read(() -> ((TextField) field("nameField")).getText()); }
 

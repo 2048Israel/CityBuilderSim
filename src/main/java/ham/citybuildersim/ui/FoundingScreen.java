@@ -236,8 +236,8 @@ public final class FoundingScreen {
                 earth = d.here();
                 if (!SCREEN.equals(ui.currentScreen)) return;
                 draw();
-                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random spot already pressed.
-                if (earth && ui.launched() && Double.isNaN(spotLat)) randomSpot();
+                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random spot already pressed, on a good first spot.
+                if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
             });
         });
         draw();
@@ -670,6 +670,70 @@ public final class FoundingScreen {
                 spotPlace = p.name().trim();
                 namedFor(spotPlace);
                 pick(p.lat(), p.lon(), true);
+            });
+        });
+    }
+
+    /** How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. */
+    static final int QUICK_TRIES = 8;
+
+    /**
+     * Whether a spot's card makes a good first city: a city may be founded there, not on ice or in a desert, with a river or lake
+     * within the card's reach for its first water plant (EarthSite.NO_FRESH_WORDS, NO_WATER_WORDS: Random spot can land where the
+     * city has nowhere near to draw its water from).
+     */
+    static boolean goodStart(EarthSite.Card c) {
+        return c != null && c.hasSite() && c.refusal() == null && !c.ice() && !c.desert() && !Double.isNaN(c.freshKm());
+    }
+
+    /**
+     * The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again
+     * until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the worker; the last card measured
+     * is the one shown, so the page does not measure it again. A player's own Random spot draws once, as it always has.
+     */
+    private void quickStart() {
+        if (earthData == null || !earthData.here()) return;
+        EarthData d = earthData.reader();
+        long asked = ++cardAsked;
+        card = null;
+        fillCard();
+        refresh();
+        CARDS.submit(() -> {
+            EarthData.Place chosen = null;
+            EarthSite.Card chosenCard = null;
+            long chosenSeed = 0;
+            for (int i = 0; i < QUICK_TRIES && !goodStart(chosenCard); i++) {
+                long seed = Founding.rollWorldSeed();
+                EarthData.Place p = EarthSite.randomPlace(d, EarthData.EARTH_2, seed);
+                if (p == null) continue;
+                EarthSite.Card c;
+                try {
+                    c = EarthSite.measure(World.Key.earth(seed, p.lat(), EarthProj.normaliseLon(p.lon()), EarthData.EARTH_2));
+                } catch (RuntimeException e) {
+                    c = null;
+                }
+                if (c == null || !c.hasSite() || c.refusal() != null) continue;
+                chosen = p;
+                chosenCard = c;
+                chosenSeed = seed;
+            }
+            EarthData.Place p = chosen;
+            EarthSite.Card c = chosenCard;
+            long seed = chosenSeed;
+            Platform.runLater(() -> {
+                if (asked != cardAsked) return;
+                if (p == null) { randomSpot(); return; }
+                worldSeed = String.valueOf(seed);
+                spotPlace = p.name().trim();
+                namedFor(spotPlace);
+                spotLat = p.lat();
+                spotLon = EarthProj.normaliseLon(p.lon());
+                cardKey = c.key();
+                card = c;
+                globe.centre(spotLat, spotLon, true);
+                fillCard();
+                refresh();
+                globe.repaint();
             });
         });
     }

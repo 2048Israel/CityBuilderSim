@@ -64,6 +64,13 @@ can do about them, and never calls a stall growth.
 - **Quick start** (slice 1): on the real Earth, in a player's launch, the
   founding page opens with Random spot pressed; Random spot now names the city
   for its place as a search pick does (FoundingName: a typed name stays).
+  ★ **A good first spot:** the first after-picture landed on a place whose
+  card said "No river, lake or sea within 5 km: the city has nowhere near to
+  draw its water from" (Random spot has always drawn any place). The quick
+  start draws again, up to `FoundingScreen.QUICK_TRIES` = 8 times, until the
+  card is `goodStart()`: ground to found on, no ice or desert, a river or
+  lake in reach for the first water plant; the last card measured is the one
+  shown. A player's own press of Random spot still draws once.
   ★ Gated on `UserInterface.launched()`: `OpeningBench.openFoundingScreen`
   turns the page to Generated as the Earth data arrives, and an ungated pick
   would race it; a bench window opens the page as before (section 1 asserts
@@ -150,3 +157,64 @@ what a page about the first hour would say:
   none, play while the city has not run a month, then the page the game names
   for the first warning on the alert row, then Build, Borrow and Policy until
   you have seen them, then History. A click on the step takes you there.
+
+## The checks
+
+- **FirstHourCheck** (new, display): 1 the quick start in a player's launch
+  at both sizes; 2 the defaults button, Enter, the fit, and its city the same
+  save as "Start as it stands" and the same books as `newGame()`; 3 the
+  advice box: the sequence on the model, 200 played months with warnings
+  (every step a page the Alerts model names), the bench at both sizes with a
+  click on each step; 4 the offer, never on a loaded save; 5 every stop on a
+  real control, found by its id, on show and whole, ringed, and the card not
+  over it, at both sizes (a control on no node is red, and the card then
+  stands in the middle with its buttons, so the player is not stuck); 6 Skip or
+  finish leaves the city untouched and the clock as it was, the menu's
+  Tutorial reopens it; 7 the labels found by their constants, none of the old
+  words on show, the strip, console and page whole at 1536 and 1920 (and the
+  strip at 1366).
+- **Restated, each to what the batch now does:** LaunchNoteCheck's point 5
+  (the tutorial line, on LN2's dates after the merge) and its switch-off
+  check; LaunchNoteBench skips the offer as a player does (a new assertion
+  says one press of Skip puts it away); NewGameCheck 19 found `Tour.drop()`
+  leaving fields over from the last city (mended, not restated);
+  NeedsBarCheck, AlertsCheck and FinancesPanelCheck read the relabelled
+  strings through their constants. No harness's premise moved.
+- **Green on the merge with 907af9689** (0.9.317), on the gate box:
+  FirstHourCheck, LaunchNoteCheck, OpeningPoliciesCheck, NewGameCheck,
+  UiSteadyCheck, DrawnEdgeCheck, FrameCheck, AlertsCheck, NeedsBarCheck,
+  FinancesPanelCheck, InboxCheck, GovernmentViewCheck, CurrencyCheck,
+  MoneyPagesCheck, SoundCheck; StaleCheck after CLAUDE.md's count (ui/ holds
+  124: SND1's Sound, TOUR1's Tour and FirstHourBench).
+- **SND1's click:** one scene filter clicks on a primary press of anything
+  pressable; the tour's buttons are pressed through it once and the tour
+  plays no sound of its own and fires no synthetic press, so a tour press
+  clicks once.
+
+## The pictures (for the trailer)
+
+On the laptop in `Documents\Civic Ledger\trailer-pictures\TOUR1\`, 102 PNGs
+at 1536x864 and 1920x1080:
+
+- **Before and after on one main** (907af9689, 0.9.317; the before on a spare
+  worktree of it, the after on TOUR1 merged with it), `PagePictures founding`
+  with `console` and `opening-the-page`: `before-` and `after-console-*` (the
+  month-1 city: the advice box says "nothing to suggest" before and "Press
+  play (Space) to run the months. ›" after, beside the strip's and the
+  console's relabels), `console-debt`, `console-rollover`, `console-buyback`
+  (and their `-whole`), `console-settings-left/right`, `console-lenses`,
+  `console-gauges`, `console-swapped`, `console-folded`, and
+  `opening-the-page` (the defaults button after).
+- **After only**, from FirstHourCheck with `-Dcbs.tour.pictures` (a player's
+  launch; nothing before has them): `after-1-founding-quick-start-*` (the
+  founding page as it opens, a real place and its name filled in, Found
+  lit), `after-2-opening-defaults-*`, `after-offer-*` (Tutorial or Skip),
+  `after-stop-01-build-*` to `after-stop-18-play-*` (one per stop, at both
+  sizes), `after-3-advice-play-*` and `after-3-advice-played-*` (the
+  console on a city played with automatic building, months 121 and 145).
+- For the trailer's first five minutes: founding quick start, offer, stop 01
+  (Build), stop 02 (automatic building), stop 03 (Borrow), stop 18 (play),
+  then `before-console` against `after-console` at 1920x1080.
+- One loss seen in the pair: beside the next step YOUR LAST has no room for
+  its "· built most" note at month 1 (its tiles stand whole; DrawnEdgeCheck
+  section 5 holds them).

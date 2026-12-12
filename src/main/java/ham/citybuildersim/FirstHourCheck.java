@@ -129,7 +129,6 @@ public class FirstHourCheck {
             check(at + ": the Earth's data is here, so the page stands on the real Earth", b.until(WAIT_MS, b::earthKnown) && b.onEarth());
             boolean chosen = b.until(WAIT_MS, () -> b.spotChosen() && !b.nameShown().isBlank());
             check(at + ": the page opens with a spot chosen and a name in its field, no press made", chosen, "spot " + b.spotChosen() + ", name \"" + b.nameShown() + "\"");
-            picture(b, "1-founding-quick-start", size);
             String place = b.spotPlace();
             double[] spot = b.spot();
             check(at + ": the spot is a place of the Earth's data (" + place + ") on the globe, not a click", place != null && !place.isBlank()
@@ -138,6 +137,11 @@ public class FirstHourCheck {
             check(at + ": the name in its field is that place's, as FoundingName gives it: " + name, name.equals(FoundingName.fromPlace(place)));
             boolean lit = b.until(WAIT_MS, () -> b.enabled("Found the city"));
             check(at + ": Found the city lights once the spot's card is measured", lit && b.cardMeasured(), "card measured " + b.cardMeasured());
+            check(at + ": ...and the spot is a good first city (FoundingScreen.goodStart, of at most " + FirstHourBench.quickTries()
+                    + " draws): a river or lake in reach, no desert or ice, ground to found on", b.goodStart(), b.cardWarnings().toString());
+            // The picture once the page is ready to found: the button lit, and the globe drawn (only where pictures are asked for).
+            if (PICTURES != null && !PICTURES.isBlank()) b.until(WAIT_MS, () -> b.words().stream().noneMatch(w -> w.startsWith("Drawing the Earth")));
+            picture(b, "1-founding-quick-start", size);
             choicesStay(at, b);
             List<String> faults = b.faults();
             check(at + ": the page fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
