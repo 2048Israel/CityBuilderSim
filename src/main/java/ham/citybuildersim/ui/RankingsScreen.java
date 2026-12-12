@@ -406,6 +406,12 @@ final class RankingsScreen {
         showRankingsMenu();
     }
 
+    /** The goal card's door in (FG1, ui.GoalCard): openOn() at a measure of the file, the region to pass open; a key the file does not know keeps the measure. */
+    void openOn(String measureKey, String placeId) {
+        if (measureKey != null && WorldMeasures.load().measure(measureKey) != null) measure = measureKey;
+        openOn(placeId);
+    }
+
     /** The keys in a node's properties for what frameOver() has bound it to or added to it: the scroller's height to the frame, a box's width to the scroller, the scroller's width listener. */
     private static final String BOUND_TO_FRAME = "rankings.frame", BOUND_TO_SCROLLER = "rankings.scroller", FOLLOWS = "rankings.follows";
 

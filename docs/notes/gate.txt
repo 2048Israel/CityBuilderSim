@@ -1,10 +1,10 @@
-# gate of Merge batch/FRZ2: the sound row (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"; FRZ1's two leftovers with SND1-M): the console can never stall the game, and a click in the menu (cut from FRZ1, Jerus 2026-12-11 23:01): the console half of the log on its own daemon thread with a bounded queue that drops, proved by a console that never returns; "no sounds in menu" and "sounds died after a few clicks" proved or mended on his real paths; and SND1-M, the music: first the two latent faults REV-SND1 found in ui/Sound, then 3 to 5 calm tracks on shuffle; its tracks are his to pick; the rest does not wait for them, 0.9.322
+# gate of Merge batch/PTW1: a terminal of a kind already standing is ordered on what no berth takes, not on the kind's whole trade. `Ports.payingTerminal()` (Ports.java:330) chooses the largest terminal whose break-even the kind's whole sea trade reaches, the berths standing included, so once Bulk Terminals stand, any uncovered tonnes that pay back a Bulk Berth order another Bulk Terminal (REV-WRS1 r4). LongPlaytest's own run on the laptop (12-11, probe `target/wrs1/term/`) ordered 6 so on main, at 4% to 57% of the terminal's month uncovered (month 1,517 to 2,145, with 2 to 16 of them standing), and 3 on WRS1's tree. Those cities' trade grew into them within a year (the kind's berths 90% to 100% busy a year on), but the order is under the terminal's own break-even, and the advice's card and the auto-builder choose by the same function. It passes the filter: a player sees the advice and the auto-builder buy a terminal the cargo no berth takes does not pay back, which a city whose trade stalls leaves idle. SL1's first terminal (none of its name standing) is the rule and stays; PortCheck's SL1 section (:621-654) holds it, 0.9.324
 # date: 2026-12-12
 # earth-2.bin: named
-# selection: the whole suite - the simulation: GameLog.java
+# selection: the whole suite - the simulation: AutoBuilder.java, BuildAdvice.java, BuildingManager.java, +1 more
 # nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
-# suite: 309 harnesses run in 2055s: 295 passed, 14 failed
-# cost: on box: month 15.07 yardsticks (main 16.22, -7.1%), -0.7% at matched load (main scaled to 15.18, the yardstick 6.12 ms against 7.52), 92.2 ms (main 122.0, -24.4%), at 3221519 people, 25 sectors, 888 home-market rows; 309 harnesses, 30.7 s a harness (main 30.2, +1.7%), 9501 s summed, 2055 s wall
+# suite: 321 harnesses run in 2515s: 305 passed, 16 failed
+# cost: on box: month 14.33 yardsticks (main 15.00, -4.5%), -5.5% at matched load (main scaled to 15.17, the yardstick 6.65 ms against 6.42), 95.3 ms (main 96.3, -1.0%), at 5337853 people, 25 sectors, 513 home-market rows; 310 harnesses, 29.7 s a harness (main 30.9, -4.0%), 9198 s summed, 2515 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -40,12 +40,22 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 3
+KeptCheck | Services in the panel: ...each figure says the new month's worst (16 of 16 the model's words), its dot that row's verdict (16 of 16), and some figure moved over the months (0) FAIL
+KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
+KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (2 of 4, at the foot) FAIL
+KeptCheck | 3 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.6 minutes; its output: /tmp/citybuildersim-tmp/729217/copperrefiningcheck-rodmills3001590346908260842/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  13 Rod Mills, 6.6 minutes
+CopperRefiningCheck | 3 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -55,10 +65,3 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 159
-KeptCheck | exit 2
-KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | 2 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  9 Rod Mills, 5.4 minutes
-CopperRefiningCheck | 1 FAILED
