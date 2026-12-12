@@ -87,7 +87,44 @@ and its QUEUE row (Jerus, 2026-12-11).
 
 ## Checks
 
-(filled in below as they ran)
+- `./batch-check.sh --fast` (e4554c6ab): compile OK, maps regenerated,
+  Stale 1 firm (CLAUDE.md's "122 files": DemoEndScreen makes `ui/` 123,
+  mended), exit 0.
+- `./batch-check.sh DemoCapCheck PackagingCheck` (laptop; the box had YS1's
+  gate), first run: DemoCapCheck 3 red, all the harness's own: its source
+  scan counted its own string, its bat check found the marker's path in the
+  comment above the demo block, and it read the clock's line on the closing
+  screen, where the header hides the clock (game menus draw no clock); the
+  line is read back in the city now, where a player sees it. PackagingCheck
+  was held by a gate on the laptop and did not run.
+- Second run (03c62356c): DemoCapCheck all ok, 58 lines, 103 s on the laptop
+  (85 s the fixture: the playtest's founding and first builds, then one skip
+  to January 1949; it was 145 s with probePlay's advisor to the same month).
+  PackagingCheck all ok, its CAP1 line included.
+- Mutation (`--here`, 03c62356c with `Game.ourMonth`'s guard removed):
+  DemoCapCheck 7 red: Game's own month and the skip played past the cap
+  (April 1950), the city past January 1950 after Read the city, the save no
+  longer at the cap, the paid build's months off by the extra. The window's
+  gate alone still stopped the clock at the cap (2 and 3 green), as built:
+  each gate is seen apart. Reverted; the next compile replaced the classes.
+- `sh tools/pick.sh origin/main HEAD`: ALL (AllChecks.java changed, 41
+  files); review needed: threading (+volatile in DemoCap), UserInterface
+  (UI-wide).
+- Red on main by construction: main has no DemoCap, DemoEndScreen or
+  LaunchNoteBench's CAP1 methods, so DemoCapCheck does not compile there.
+
+## The suite's budget
+
+DemoCapCheck is new, about 100 s on the laptop (the box runs it in about
+half). It replaced no other harness's seconds: nothing on main asserted the
+cap, and the slow harnesses are SCT1's to cut (in flight, its files). Its
+own cost was halved by the fixture's single skip.
+
+## No 80
+
+The paid build's month does not move: without the jar's marker
+`DemoCap.stops` is a false boolean read, in `Game.ourMonth`, the skip loop and
+the clock's frame. No saved field, no format bump.
 
 ## For the manual
 
