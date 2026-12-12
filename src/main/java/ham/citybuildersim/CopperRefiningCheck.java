@@ -125,11 +125,13 @@ import java.util.Locale;
  *      price, their correlation at least CYCLE_SEEN, and its range keeps
  *      RANGE_KEPT of the treatment part's.
  *
- *  11. SEED 1'S ROD MILLS, PLAYED (CU2): the playtest's seed 1 played 2,400
- *      months (LongPlaytest in a child JVM) stands at most ROD_MILLS_STANDING
- *      Rod Mill; main's stood 363 on rod priced apart from its cathode. It
- *      takes minutes: -DcopperRefining.played=false skips it (the suite never
- *      sets it).
+ *  11. SEED 1'S ROD MILLS, PLAYED (CU2; restated SCT1): the playtest's seed 1
+ *      played 2,400 months (LongPlaytest in a child JVM) stands no more Rod
+ *      Mills than ROD_FEED_SHARE of its own refineries' cathode and its Wire &
+ *      Cable Works' rod can feed, at nameplate: a mill on imported cathode
+ *      exporting rod loses. Main's 363, on rod priced apart from its cathode
+ *      beside two refineries at most, rolled sixteen times that. It takes
+ *      minutes: -DcopperRefining.played=false skips it (the suite never sets it).
  */
 public class CopperRefiningCheck {
 
@@ -1428,8 +1430,14 @@ public class CopperRefiningCheck {
     /** The minutes the child may take before it is ended and the section fails: the 12 to 14 the playtest took under the suite's load, doubled. */
     static final int ROD_CHILD_MINUTES = 28;
 
-    /** The Rod Mills seed 1's 2,400 months may leave standing: one, as the study's chained seed 1 stood one, losing; main's 363 fails it (spec-world-prices.md 5). */
-    static final int ROD_MILLS_STANDING = 1;
+    /** The share of the cathode seed 1's refineries make, with the rod its Wire & Cable Works take, that its Rod Mills may roll at month 2400: all of it and no more, since a mill on imported cathode exporting rod pays 1.03 of its sales for its feed and loses ("it wants a refinery beside it or a home market", spec-copper-margin.md 2); main's 363 rolled sixteen times what two refineries and 81 wire works take. */
+    static final double ROD_FEED_SHARE = 1.0;
+
+    /** How many of a works the playtest's copper works line stands ("Rod Mill 9"), -1 if the line does not name it. */
+    static int standing(String works, BuildingsTemplate t) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(t.getName()) + " (\\d+)").matcher(works);
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
 
     /** The playtest's own line of the copper works it ended with. */
     static final String WORKS_LINE = "copper works at the end:";
@@ -1439,7 +1447,7 @@ public class CopperRefiningCheck {
      * the Rod Mills it ends with.
      */
     static void rodMillsPlayed() throws Exception {
-        out.println("\n--- 11. seed 1's Rod Mills, played: the playtest's seed 1 for 2,400 months stands no Rod Mill that lives ---");
+        out.println("\n--- 11. seed 1's Rod Mills, played: the playtest's seed 1 for 2,400 months stands no Rod Mill beyond its own cathode and wire ---");
         if (WorldData.locate() == null) {
             // ...with no world file the child would play on the literals, where rod is priced apart from its cathode and the mills stand (main's 363): not this check's subject.
             out.println("the world file is not named: the playtest would play on the literals; section 11 was not played");
@@ -1490,10 +1498,19 @@ public class CopperRefiningCheck {
         report("the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line", exit == 0 && works != null,
                 String.format("exit %d, %.1f minutes; %s", exit, minutes, works == null ? "no line; its output: " + log : "its output: " + log));
         if (works == null) return;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Rod Mill (\\d+)").matcher(works);
-        int mills = m.find() ? Integer.parseInt(m.group(1)) : -1;
+        BuildingManager tb = new BuildingManager();
+        tb.initializeTemplates();
+        BuildingsTemplate refinery = tb.getTemplate(CopperRefining.ELECTROLYTIC_REFINERY), scrapWorks = tb.getTemplate(CopperRefining.SCRAP_REFINERY),
+                rodMill = tb.getTemplate(CopperRefining.ROD_MILL), wire = tb.getTemplate(Manufacturing.WIRE_CABLE_WORKS);
+        int refineries = standing(works, refinery), scrapRefineries = standing(works, scrapWorks), mills = standing(works, rodMill), wireWorks = standing(works, wire);
+        // At nameplate: the cathode the mills roll, the cathode the city's own refineries make, and the cathode in the rod its own wire works take.
+        double rolled = mills * rodMill.uses(Good.COPPER);
+        double own = refineries * refinery.makes(Good.COPPER) + scrapRefineries * scrapWorks.makes(Good.COPPER);
+        double home = wireWorks * wire.uses(Good.COPPER_ROD) * rodMill.uses(Good.COPPER) / rodMill.makes(Good.COPPER_ROD);
         out.println("      seed 1 at month 2400: " + works.substring(WORKS_LINE.length()).trim() + " (main's seeds 1-3 stood 363, 397 and 446 Rod Mills, 53-81 Wire & Cable Works; spec-world-prices.md 5)");
-        report("seed 1's 2,400 months stand at most ROD_MILLS_STANDING (" + ROD_MILLS_STANDING + ") Rod Mill", mills >= 0 && mills <= ROD_MILLS_STANDING,
-                mills + " Rod Mills, " + String.format("%.1f minutes", minutes));
+        report("seed 1's Rod Mills at month 2400 roll at most ROD_FEED_SHARE (" + ROD_FEED_SHARE + ") of the cathode its refineries make and its Wire & Cable Works take as rod: "
+                        + "none stands on imported cathode", mills >= 0 && refineries >= 0 && scrapRefineries >= 0 && wireWorks >= 0 && rolled <= ROD_FEED_SHARE * (own + home),
+                String.format("%d Rod Mills roll %,.0f t a month; %d + %d refineries make %,.0f t, %d wire works take %,.0f t: %.2f of it; %.1f minutes",
+                        mills, rolled, refineries, scrapRefineries, own, wireWorks, home, (own + home) > 0 ? rolled / (own + home) : Double.POSITIVE_INFINITY, minutes));
     }
 }
