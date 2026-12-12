@@ -2679,31 +2679,46 @@ public class KeptCheck {
                 first.size() == 4 && first.stream().allMatch(t -> !t.figure().getText().isBlank() && t.dotShowsLevel()));
         int had = 0, chips = 0, names = 0, figures = 0, dots = 0, words = 0, levels = 0, moved = 0;
         List<String> said = new ArrayList<>(), differ = new ArrayList<>();
+        String[] safetyWords = new String[2];
+        int[] cellLevels = {-1, -1};
         for (int m = 1; m <= UX20_MONTHS; m++) {
+            int step = m - 1;
             Object[] r = fx(() -> {
                 List<KeptBench.Tab> was = bench.servicesTabs();
                 // A kept label is one object before and after, so what it said before the month is read now.
                 Map<String, String> said_ = new java.util.HashMap<>();
                 for (KeptBench.Tab t : was) said_.put(t.area(), t.figure().getText());
                 month(g);
-                bench.drawKept(services);
-                bench.passes();
-                int[] c = new int[8];
-                List<String> wrong = new ArrayList<>();
-                for (KeptBench.Tab t : bench.servicesTabs()) {
-                    KeptBench.Tab w = was.stream().filter(x -> x.area().equals(t.area())).findFirst().orElse(null);
-                    if (w == null) continue;
-                    c[0]++;
-                    if (w.chip() == t.chip()) c[1]++;
-                    if (w.name() == t.name()) c[2]++;
-                    if (w.figure() == t.figure()) c[3]++;
-                    if (w.dot() == t.dot()) c[4]++;
-                    if (t.figure().getText().equals(t.words())) c[5]++;
-                    else wrong.add(t.area() + " \"" + t.figure().getText() + "\" for \"" + t.words() + "\"");
-                    if (t.dotShowsLevel()) c[6]++;
-                    if (!said_.get(t.area()).equals(t.figure().getText())) c[7]++;
+                Crime crime = g.getCrime();
+                // Give both draws the same caused month, then return the played city's crime before it advances again.
+                double[] actualCrime = step < safetyWords.length ? crime.getState() : null;
+                try {
+                    if (actualCrime != null) {
+                        ux20SafetyCells(crime, step == 1);
+                        cellLevels[step] = CityNeeds.notHeldLevel(crime.getNotHeld());
+                    }
+                    bench.drawKept(services);
+                    bench.passes();
+                    int[] c = new int[8];
+                    List<String> wrong = new ArrayList<>();
+                    for (KeptBench.Tab t : bench.servicesTabs()) {
+                        KeptBench.Tab w = was.stream().filter(x -> x.area().equals(t.area())).findFirst().orElse(null);
+                        if (w == null) continue;
+                        c[0]++;
+                        if (w.chip() == t.chip()) c[1]++;
+                        if (w.name() == t.name()) c[2]++;
+                        if (w.figure() == t.figure()) c[3]++;
+                        if (w.dot() == t.dot()) c[4]++;
+                        if (t.figure().getText().equals(t.words())) c[5]++;
+                        else wrong.add(t.area() + " \"" + t.figure().getText() + "\" for \"" + t.words() + "\"");
+                        if (t.dotShowsLevel()) c[6]++;
+                        if (!said_.get(t.area()).equals(t.figure().getText())) c[7]++;
+                        if (actualCrime != null && t.area().equals("Safety")) safetyWords[step] = t.figure().getText();
+                    }
+                    return new Object[]{c, wrong, againstNewHeld(bench, services, false)};
+                } finally {
+                    if (actualCrime != null) crime.restore(actualCrime);
                 }
-                return new Object[]{c, wrong, againstNewHeld(bench, services, false)};
             });
             int[] c = (int[]) r[0];
             had += c[0];
@@ -2724,7 +2739,19 @@ public class KeptCheck {
                 + ", figures " + figures + ", dots " + dots + " of " + had + ")", had == UX20_MONTHS * 4 && chips == had && names == had && figures == had && dots == had);
         check("Services " + form + ": ...each figure says the new month's worst (" + words + " of " + had + " the model's words" + (said.isEmpty() ? "" : "; " + said) + "), its dot that row's verdict ("
                 + levels + " of " + had + "), and some figure moved over the months (" + moved + ")", words == had && levels == had && moved > 0);
+        check("Services " + form + ": staffed cells take Safety's figure from \"" + safetyWords[0] + "\" to \"" + safetyWords[1] + "\" (unheld verdicts "
+                + cellLevels[0] + " to " + cellLevels[1] + ")", cellLevels[0] > 0 && cellLevels[1] == 0
+                && safetyWords[0] != null && safetyWords[1] != null && !safetyWords[0].equals(safetyWords[1]));
         check("Services " + form + ": ...and the tabs' page equals a page built new at each month (" + differ.size() + " differ)", differ.isEmpty());
+    }
+
+    /** Rounded figures can hold for months. Cause a change in the prisoners held, with the same crime and police on both draws. */
+    static void ux20SafetyCells(Crime crime, boolean open) {
+        double people = 100_000;
+        double adults = people * PopulationCohorts.equilibriumShare(AgeBand.ADULT);
+        double officers = people * Crime.FULL_OFFICERS_PER_100K / 100_000;
+        double cells = open ? crime.prisoners() + adults : 0;
+        crime.advanceMonth(Crime.Causes.canadaLike(adults), people, officers, cells, 0, 0);
     }
 
     /**
