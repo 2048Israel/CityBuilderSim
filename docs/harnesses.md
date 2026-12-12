@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**323 harness files, 40,368 labelled assertions.** AllChecks runs 323 of them.
+**324 harness files, 40,460 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -94,7 +94,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBalance](map/CityBalance.md) | FinancesPanelCheck |
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
-| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
+| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
 | [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
@@ -127,6 +127,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FirstHourCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, HousingViewCheck, MoneyWordsCheck, ReadPathCheck |
 | [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CardCheck, CentralBankCheck, ChartCheck, CurrencyCheck, DrawnEdgeCheck, FirstHourCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, HistoryCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPagesCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
+| [DemoCap](map/DemoCap.md) | DemoCapCheck |
+| [DemoEndScreen](map/DemoEndScreen.md) | **none** |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MortgageCheck |
 | [Denomination](map/Denomination.md) | DenominationCheck, MoneyPagesCheck, NewGameCheck, VaultMoneysCheck |
 | [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, PowerDrawCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
@@ -177,7 +179,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
 | [Formats](map/Formats.md) | AgricultureCheck, AlertsCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, ChainPictureCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, FreightViewCheck, KeptCheck, LandCheck, MoneySignCheck, MortgageCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
-| [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, ChainPictureCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LaunchNoteCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StepsCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, ChainPictureCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DemoCapCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LaunchNoteCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StepsCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | FirstHourCheck, NewGameCheck |
 | [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, KeptCheck, LongPlaytest, PanelPagesCheck, SchoolAttendanceCheck, Village1900Check |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
@@ -190,10 +192,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PackageCheck, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
 | [FundingBench](map/FundingBench.md) | FundingPageCheck, SoundCheck |
-| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LaunchNoteCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LaunchNoteCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DemoCapCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LaunchNoteCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LaunchNoteCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
-| [GamePrefs](map/GamePrefs.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FirstHourCheck, FrameCheck, FundingPageCheck, KeptCheck, LaunchNoteCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, SoundCheck, TruckRouteCheck, UiSteadyCheck |
+| [GamePrefs](map/GamePrefs.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DemoCapCheck, DrawnEdgeCheck, FinancesPanelCheck, FirstHourCheck, FrameCheck, FundingPageCheck, KeptCheck, LaunchNoteCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, SoundCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
 | [GapFunding](map/GapFunding.md) | FundingPageCheck, GapFundingCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
@@ -288,7 +290,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Landmasses](map/Landmasses.md) | BridgeCheck, BuildAdviceCheck, BuildingStackCheck, CapitalFlowCheck, FB13Check, FittingCheck, FloatLinkCheck, ForeignCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandNationsCheck, LandmassCheck, LongPlaytest, NewGameCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SaveSlotCheck |
 | [LargeExposures](map/LargeExposures.md) | LargeExposureCheck |
 | [LaunchNote](map/LaunchNote.md) | LaunchNoteCheck |
-| [LaunchNoteBench](map/LaunchNoteBench.md) | LaunchNoteCheck |
+| [LaunchNoteBench](map/LaunchNoteBench.md) | DemoCapCheck, LaunchNoteCheck |
 | [LaunchNoteScreen](map/LaunchNoteScreen.md) | **none** |
 | [Levers](map/Levers.md) | **none** |
 | [LicenceFees](map/LicenceFees.md) | DriverlessTruckCheck, ElectrolyserCheck, FB13Check, FieldOperatorsCheck, FittingCheck, HeldQuotesCheck, HistoricalLicenceCheck, HydrogenSteelCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, PostwarRecipeCheck, PublicLicenceCheck |
@@ -470,7 +472,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
 | [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, PromisesFlowCheck, ReadPathCheck, ReplayCheck, SankeyCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
-| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [TilePainter](map/TilePainter.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, TruckRouteCheck |
 | [TileRaster](map/TileRaster.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, PortCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck |
 | [TimeChart](map/TimeChart.md) | **none** |
@@ -10779,6 +10781,87 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L103 history's debt/income ratio survives a currency reform
   - L109 tier groups plus the explicitly untiered residents foot to the city
   - L112 aggregate disposable income keeps a negative cell's actual contribution
+
+## DemoCapCheck.java - 56 labelled assertions
+
+> CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city
+> on scratch, and the paid build plays on, a save made at the cap included.
+> 
+> What it has to prove:
+>   1. The switch is the build's: off in every JVM that does not set it (this one's classpath has no
+>      marker, and the paid build's resources none); read from the jar's marker; only CityBuilderSim.main
+>      reads it and only this harness sets it; "Build EXE.bat demo" alone puts the marker in, and both
+>      builds have DemoCap's main say which they are. The cap is January 1950, fifty years after the
+>      founding; stops() holds only in the demo build, at the cap and past it. The store address is the
+>      full game's app, and docs/steam/demo.md gives the steps.
+>   2. In the demo build the window's own clock, run by its play button at the top speed, stops at
+>      January 1950 with the closing screen up: the city's fifty years, the save carrying over, the
+> ...
+
+- **L87 1. the switch is the build's, and the cap is January 1950**
+  - L88 no JVM is the demo build unless it sets the switch: this one is not
+  - L89 ...and is no player's game
+  - L90 this classpath carries no demo marker
+  - L91 the paid build's resources carry none: src/main/resources has no file at the marker's path
+  - L93 DemoCap's own main, which Build EXE.bat runs on the jar, says full here
+  - L101 a jar or folder with the marker reads as the demo build
+  - L102 one without it as the paid build
+  - L105 the cap is January 1950
+  - L107 fifty years after every city's founding, January 1900
+  - L111 the paid build stops at no month
+  - L117 the demo build plays every month before the cap
+  - L118 and none at the cap or past it (a city an older demo played on)
+  - L120 the store is the full game's Steam app, 5571850, over https
+  - L132 only CityBuilderSim.main reads the build's switch
+  - L133 and nothing but this harness sets it or the player's-game flag: no harness, bench, LongPlaytest or the 80 runs as the demo
+  - L150 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
+  - L152 the demo branch is the argument demo's alone, and the paid build is the default
+  - L155 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
+  - L162 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
+- **L169 2. the demo build's clock stops at January 1950, the closing screen up**
+  - L180 the played city stands before the cap, the paid build having played it there
+  - L185 its city is open in the window
+  - L199 the window's own clock, its play button pressed at the top speed, stops by itself
+  - L200 at January 1950, the cap, and not a month past it
+  - L201 with the closing screen up
+  - L204 it says the demo ends at January 1950
+  - L205 it gives the city's fifty years, January 1900 to January 1950
+  - L206 it says to continue this city in the full game: the save carries over
+  - L207 it says every screen and the history stay open, and only the months have stopped
+  - L208 its table heads the founding's date and the cap's
+  - L211 and has a row each for the people, the jobs, the output and the treasury, from the city's history
+  - L212 it names the store
+  - L213 Read the city is the button Enter presses; Save this city and Open the store page beside it
+- **L216 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
+- **L226 4. no month past the cap**
+  - L228 play at the cap runs no month and leaves the clock stopped
+  - L229 it brings the closing screen back
+  - L231 Game's own month is refused at the cap
+  - L233 and a skip plays none of its months, and counts none
+- **L235 5. the store button: the browser in a player's game alone**
+  - L239 it asks for the store's address, once
+  - L240 and, this being no player's game, nothing reaches the browser's door
+  - L247 in a player's game the same press hands the browser the store's address, once
+- **L249 6. every screen stays open to read**
+  - L251 Read the city goes back to the city, off the game's menus
+  - L252 where the line under the clock says the demo stops at January 1950
+  - L253 and is not cut short
+  - L255 the History tab opens and has words on show
+  - L256 and the city is still at January 1950
+  - L259 Save this city opens the save menu
+  - L262 and writes nothing: no slot 1-9 in the scratch folder
+- **L265 7. a save made at the cap: the demo holds it there, the paid build plays on**
+  - L268 the city at the cap saves to the scratch slot
+  - L271 in the demo build it loads, at January 1950
+  - L273 and stays there
+  - L278 in the paid build it loads, the same city at January 1950
+  - L282 and plays on: February, then March 1950
+  - L285 and into 1951, its people still there
+- **L288 8. a new city in the demo build plays its own fifty years**
+  - L291 a new city is founded in the demo build, at January 1900
+  - L301 its clock runs
+  - L302 and no cap's line under its clock: the old city's cap did not come with it
+  - L305 in the whole run nothing reached the browser's door but the player's-game press
 
 ## DenominationCheck.java - 122 labelled assertions
 
@@ -34407,14 +34490,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1790 19. what the window keeps of a city (NGR1)**
-  - L1816 the fixture: the window, its tabs and their parts are found (
-  - L1842 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1843 ...and every one so named is there to be
-  - L1844 nothing is dialled up, staged or read of the new city
-  - L1845 the caps are the defaults
-  - L1846 the business open is the new city's, of the same trade
-  - L1848 the clock is paused, on the city's first day
+- **L1791 19. what the window keeps of a city (NGR1)**
+  - L1817 the fixture: the window, its tabs and their parts are found (
+  - L1843 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1844 ...and every one so named is there to be
+  - L1845 nothing is dialled up, staged or read of the new city
+  - L1846 the caps are the defaults
+  - L1847 the business open is the new city's, of the same trade
+  - L1849 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
@@ -35834,7 +35917,7 @@ _(no printed sections or labelled assertions found)_
   - L2345 package-check-partial-within
   - L2346 package-check-partial-past
 
-## PackagingCheck.java - 67 labelled assertions
+## PackagingCheck.java - 68 labelled assertions
 
 > The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime
 > files, the libraries' texts and the complete corresponding source archives, unchanged, and a
@@ -35914,16 +35997,17 @@ _(no printed sections or labelled assertions found)_
   - L340 the JDK is held to the pins and the archives fetched before jpackage
   - L341 the image is staged and checked after jpackage and before the zip
   - L342 the zip is made by Windows' own tar, never a tar found on PATH (BX1)
-  - L343 a failed stage or check goes to the removal of the image
-  - L346 and of this version's zip, an earlier build's left by none
-  - L348 a failed fetch stops the build
-  - L352 no exit code is read with \"if errorlevel\", which a negative code passes
-  - L354 from the runtime step on, every stop goes through :unfit
-  - L356 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
-  - L357 the exe carries the game's copyright, Credits.COPYRIGHT
-  - L362 its jlink line is the pins' runtime.jlink, which the README gives
-  - L363 nopause neither pauses nor starts the game
-  - L365 every other pause is %PAUSE%
+  - L349 the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)
+  - L355 a failed stage or check goes to the removal of the image
+  - L358 and of this version's zip, an earlier build's left by none
+  - L361 a failed fetch stops the build
+  - L365 no exit code is read with \"if errorlevel\", which a negative code passes
+  - L367 from the runtime step on, every stop goes through :unfit
+  - L369 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
+  - L370 the exe carries the game's copyright, Credits.COPYRIGHT
+  - L375 its jlink line is the pins' runtime.jlink, which the README gives
+  - L376 nopause neither pauses nor starts the game
+  - L378 every other pause is %PAUSE%
 
 ## PanelPagesCheck.java - 398 labelled assertions
 
@@ -42890,7 +42974,7 @@ _(no printed sections or labelled assertions found)_
   - L1194 in the network once one stands: the street capacity is what it was, the pool is up by the highway, and the
   - L1207 the streets' ranking never names the Elevated Highway
 
-## RobustnessCheck.java - 66 labelled assertions
+## RobustnessCheck.java - 93 labelled assertions
 
 > What the game does when something is already broken.
 > 
@@ -42972,15 +43056,43 @@ _(no printed sections or labelled assertions found)_
 - **L343 6. the log**
   - L355 the log lives beside the saves
   - L358 the previous run's log has its own name
-  - L386 fixture: 150 bytes behind a 100-byte cap reach it
-  - L387 past the cap, ordinary output is not written
-  - L388 ...and the file says where it stopped, once
-  - L398 a failure thrown on each of 10,000 frames goes in once
-  - L399 ...whole, as failure() prints it
-  - L402 a different failure past the cap goes in as well
-  - L410 fixture: distinct failures fill the room:
-  - L411 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
-  - L416 ...after which the file takes nothing more
+  - L387 fixture: 150 bytes behind a 100-byte cap reach it
+  - L388 past the cap, ordinary output is not written
+  - L389 ...and the file says where it stopped, once
+  - L399 a failure thrown on each of 10,000 frames goes in once
+  - L400 ...whole, as failure() prints it
+  - L403 a different failure past the cap goes in as well
+  - L411 fixture: distinct failures fill the room:
+  - L412 ...and no more than GameLog.FAILURE_BYTES of failures go in past the cap
+  - L417 ...after which the file takes nothing more
+- **L428 the console never stops the game (FRZ2)**
+  - L451 fixture: the console's write is entered and never returns
+  - L453 the game's thread prints 5,000 lines past the console's room and goes on
+  - L454 ...the stuck write is on the console's own thread, not the game's
+  - L456 ...a daemon, so it never holds the game open at its exit
+  - L457 ...and holds no more than its room meanwhile
+  - L459 the file has every line, written on the game's thread
+  - L461 ...and says once that the console lost lines
+  - L489 fixture: the console reads again and prints all it holds
+  - L490 a console that reads again is sent what it held, in order, from the first line
+  - L491 ...then, once, on a line of its own where the gap is, how many lines it lost there
+  - L493 ...then the lines after the gap, and nothing else
+  - L515 fixture: 100,000 empty writes, 100,000 of one byte and no line's end, then 100,000 line ends, to a console that never reads
+  - L517 ...it holds no more lines than its room has for (REV-FRZ2):
+  - L519 ...and no more than its room in all
+  - L573 fixture: the console reads again and prints all it holds
+  - L574 fixture: the 600-line println reached the console in more than one write, the first ending inside a line, at byte
+  - L576 every line the console printed is whole: none cut where a write ended or the room ran out (REV-FRZ2):
+  - L578 ...the 600 lines arrive in order, each whole, past the write's cut, until the room ran out:
+  - L581 ...then, once, on a line of its own, how many lines it lost, and the line after the gap
+  - L585 the file has every line, each whole, and nothing else but its notice
+  - L588 ...which is a line of its own, said once
+  - L599 one write of 10,000,000 bytes and no line end, to a console with room for 1,000, takes no memory past its room (REV-FRZ2-r2):
+  - L604 ...and the next line's first 900 bytes, waiting for its end, count in what it holds:
+  - L627 fixture: the other stream writes a part of a line while the notice is going in
+  - L628 the notice is a line of its own though the other stream wrote meanwhile: its part waited for the notice (REV-FRZ2-r2)
+  - L657 fixture: the console lost lines and prints all it holds
+  - L658 at the exit the console is told of its gap, then sent the last part of a line, which no line end queued (REV-FRZ2-r2)
 
 ## RunWorksCheck.java - 120 labelled assertions
 
@@ -45649,7 +45761,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L984 ...and no building stands on it: buildings and the runs off the steep never exceed the flat and foothill, the works' and the runs' parts on the steep alone, ...
   - L987 ...the points billed for preparation are what the foothill prepared comes to (an instant build prepares without charge, so never more)
 
-## SoundCheck.java - 100 labelled assertions
+## SoundCheck.java - 108 labelled assertions
 
 > SND1's harness: the game's first sound - the effects tools.SoundEffects makes, the list that credits them, the volumes Settings keeps,
 > and ui.Sound, which plays them through a speaker that here only writes down what it is asked (SoundBench's ear).
@@ -45665,118 +45777,126 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      it plays gives way to the next, and when none can play the music stops with a line.
 > ...
 
-- **L104 1. every effect is in the build, short, quiet and the generator's own**
-  - L105 the generator makes exactly the window's effects, by the same names
-  - L128 the generator is the same twice running (no clock, no unseeded noise)
-- **L167 2. every sound is listed with its licence, and credited**
-  - L171 the list has one row a file, no file twice (
-  - L180 every file under audio/ has its row, and every row its file
-  - L186 every row's file is in the build at the place its row names
-  - L187 every row says its title, who made it, its licence and where it came from
-  - L192 the effect rows are the window's effects, every one
-  - L193 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
-  - L202 docs/notes/audio.md names every file with its licence on its line
-  - L205 the Credits page has \"The sounds\", from the list
-  - L209 ...naming every sound by its title, and whose it is
-  - L218 a row without its six columns is refused, never read as a sound without a licence
-- **L224 3. the volumes are kept, and make the gain**
-  - L226 a new player's sound is on, at the defaults: volume
-  - L230 the music sits below the effects by default, the volume above both
-  - L236 a volume is kept to 0-100
-  - L240 a folder with no prefs reads the defaults
-  - L245 the mute and the three volumes are written and read back (scratch)
-  - L251 a prefs file written before SND1 reads the defaults for the sound
-  - L254 muted, every gain is 0
-  - L255 at 100 and 100 the gain is 1, the file as made
-  - L256 the gain is the volumes' product squared: 50 and 100 give a quarter
-  - L260 ...rising with every step of the slider, 0 at 0
-  - L261 ...and never above 1, whatever a file says
-  - L265 a Sound takes the prefs' gains at once: muted, both 0
-  - L268 ...unmuted, the gains the formula gives
-- **L274 4. a missing or unplayable file is silence and a line**
-  - L280 a file missing from the build is not played, and says so:
-  - L285 ...and is not tried again, nor said twice
-  - L288 a file the speaker cannot play is silent and says so, never thrown:
-  - L291 ...and the other effects still play
-  - L297 music with one track missing and one unopenable plays the one that can:
-  - L300 ...that one ended, it plays again, the only one left
-  - L302 ...and failing while it plays, the music stops with a line:
-  - L306 ...and nothing more is asked of the speaker
-  - L312 a track that fails while it plays gives way to another (
-  - L315 the music starts once, however often it is asked
-  - L318 a build without music asks the speaker for nothing, and says nothing
-- **L324 5. the shuffle: every track once a round, never one twice running**
-  - L342 over
-  - L343 ...and no track ever plays twice running, a round's end to the next's start included
-  - L344 ...and the order is shuffled:
-  - L352 two tracks alternate, ten plays running
-- **L358 6. the gaps: a burst is one sound**
-  - L370 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
-  - L376 different effects at the same moment each play: a gap is its own effect's
-  - L382 muted, no effect asks the speaker for anything
-  - L387 ...nor at an effects volume of 0
-  - L391 an effect plays at the effects' gain
-- **L397 7. never on the caller's thread**
-  - L403 the sound thread has done it
-  - L405 the speaker is asked on the sound thread, not the caller's (
-  - L410 the volumes moved, the playing track's gain is set there too
-  - L417 fixture: the speaker is busy, an effect held on the sound thread
-  - L426 ...and once it is free
-  - L428 ...the one held and the
-  - L434 closed, the speaker is let go on the sound thread
-- **L440 8. the month: a red alert stings, a milestone chimes**
-  - L444 a city's first month only listens: its red and its milestone are not news
-  - L447 a red that was red last month is quiet
-  - L449 an alert new to red stings
-  - L452 a month heard is heard once, however often the window redraws in it
-  - L455 red again
-  - L458 red again after
-  - L461 a new milestone chimes, over a sting in the same month
-  - L464 ...and once: the same milestone next month is quiet
-  - L468 another city's first month only listens, whatever the last one heard
-  - L474 muted, the news is heard and nothing is played
-- **L480 9. silent by default**
-  - L481 a window made in this JVM, a harness's, is silent
-  - L483 a player's game, nothing set, may sound
-  - L484 ...nothing that is not a player's game may
-  - L487 ...a player's game on Monocle's headless glass (the gate box) is silent
-  - L490 ...and with -Dcbs.sound=off, as a smoke run may start it
-  - L493 -Dcbs.sound=
-  - L496 ...and its window plays the click unpressed and says so in the log:
-  - L501 ...or, the natives failing, says why:
-  - L509 only CityBuilderSim.main, a player's launch, marks a game as a player's
-  - L512 ...inside its main()
-- **L517 9. (at the end) no sound thread ran**
-  - L519 after every bench and window here, no thread called
-- **L550 10. the window's hooks, heard**
-  - L551 the window a harness makes has a silent Sound of its own
-  - L553 ...set at its start to the volumes kept with the game (
-  - L561 a primary press on a button (
-  - L565 a secondary press, and a press where nothing can be pressed, are quiet
-  - L581 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
-  - L590 a run of
-  - L596 short of cash, the run opens the funding page and places nothing, so nothing is heard
-  - L599 the bond pressed for the run: the click, the bond sold, then the run placed
-  - L607 five plots bought short of cash open their funding in the land office
-  - L612 the bond pressed for the plots: the click, then the bond sold
-  - L623 the month on show is heard as the frame is laid (month
-  - L628 ...and heard once: the autosave's alert turned red within the month is no news until the next
-  - L634 a month landed by the window's own clock (
-  - L636 ...handed exactly the alerts the model has red, the autosave's among them
-  - L638 ...and the autosave's alert newly red, it stings
-  - L646 an urgent letter toasted stings once
-  - L650 ...and once only: drawn again, it is not toasted again
-  - L677 Borrow pressed on Finances: the bond is sold, and heard
-- **L685 11. Settings: the mute and the volumes**
-  - L694 Settings has the sound's block: its head, its switch on
-  - L695 ...the three volumes by name
-  - L696 ...each at the kept value
-  - L697 ...and, the build having no music, the Music volume says it comes later
-  - L700 the city's folder is the fixture's scratch, never a player's (
-  - L706 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
-  - L711 the switch turned off: the mute kept on disk, the gains 0
-  - L713 ...and the page drawn again says OFF
-  - L715 turned on again, kept so
+- **L105 1. every effect is in the build, short, quiet and the generator's own**
+  - L106 the generator makes exactly the window's effects, by the same names
+  - L129 the generator is the same twice running (no clock, no unseeded noise)
+- **L168 2. every sound is listed with its licence, and credited**
+  - L172 the list has one row a file, no file twice (
+  - L181 every file under audio/ has its row, and every row its file
+  - L187 every row's file is in the build at the place its row names
+  - L188 every row says its title, who made it, its licence and where it came from
+  - L193 the effect rows are the window's effects, every one
+  - L194 the build lists no music yet (Jerus, 12-11: the music waits on its source), and Settings knows it
+  - L203 docs/notes/audio.md names every file with its licence on its line
+  - L206 the Credits page has \"The sounds\", from the list
+  - L210 ...naming every sound by its title, and whose it is
+  - L219 a row without its six columns is refused, never read as a sound without a licence
+- **L225 3. the volumes are kept, and make the gain**
+  - L227 a new player's sound is on, at the defaults: volume
+  - L231 the music sits below the effects by default, the volume above both
+  - L237 a volume is kept to 0-100
+  - L241 a folder with no prefs reads the defaults
+  - L246 the mute and the three volumes are written and read back (scratch)
+  - L252 a prefs file written before SND1 reads the defaults for the sound
+  - L255 muted, every gain is 0
+  - L256 at 100 and 100 the gain is 1, the file as made
+  - L257 the gain is the volumes' product squared: 50 and 100 give a quarter
+  - L261 ...rising with every step of the slider, 0 at 0
+  - L262 ...and never above 1, whatever a file says
+  - L266 a Sound takes the prefs' gains at once: muted, both 0
+  - L269 ...unmuted, the gains the formula gives
+- **L275 4. a missing or unplayable file is silence and a line**
+  - L281 a file missing from the build is not played, and says so:
+  - L286 ...and is not tried again, nor said twice
+  - L289 a file the speaker cannot play is silent and says so, never thrown:
+  - L292 ...and the other effects still play
+  - L298 music with one track missing and one unopenable plays the one that can:
+  - L301 ...that one ended, it plays again, the only one left
+  - L303 ...and failing while it plays, the music stops with a line:
+  - L307 ...and nothing more is asked of the speaker
+  - L313 a track that fails while it plays gives way to another (
+  - L317 ...and the failed one's end, told late, does not cut the other short (FRZ2)
+  - L319 ...while the other's own end moves the music on
+  - L321 the music starts once, however often it is asked
+  - L324 a build without music asks the speaker for nothing, and says nothing
+- **L330 5. the shuffle: every track once a round, never one twice running**
+  - L348 over
+  - L349 ...and no track ever plays twice running, a round's end to the next's start included
+  - L350 ...and the order is shuffled:
+  - L358 two tracks alternate, ten plays running
+- **L364 6. the gaps: a burst is one sound**
+  - L376 the warning's gap is the longest: at 50x a month passes in a tenth of a second, and it must not chatter
+  - L382 different effects at the same moment each play: a gap is its own effect's
+  - L388 muted, no effect asks the speaker for anything
+  - L393 ...nor at an effects volume of 0
+  - L397 an effect plays at the effects' gain
+- **L403 7. never on the caller's thread**
+  - L409 the sound thread has done it
+  - L411 the speaker is asked on the sound thread, not the caller's (
+  - L416 the volumes moved, the playing track's gain is set there too
+  - L423 fixture: the speaker is busy, an effect held on the sound thread
+  - L442 ...and once it is free
+  - L444 ...the one held and the
+  - L447 ...but the music's own tasks asked behind them are never dropped (FRZ2): its volume moved, its next track, the close
+  - L451 ...and the slider's
+  - L457 closed, the speaker is let go on the sound thread, once however often the window closes
+  - L472 fixture: the queue was full, one press past it dropped
+  - L473 the music asked to start while the queue is full of effects starts once the speaker is free (FRZ2)
+  - L486 as the window opens, every effect is loaded on the sound thread, and none is played (FRZ2)
+  - L503 ...and one in the build the speaker cannot load is tried once, as the window opens, said once, and stays silent at its presses
+- **L511 8. the month: a red alert stings, a milestone chimes**
+  - L515 a city's first month only listens: its red and its milestone are not news
+  - L518 a red that was red last month is quiet
+  - L520 an alert new to red stings
+  - L523 a month heard is heard once, however often the window redraws in it
+  - L526 red again
+  - L529 red again after
+  - L532 a new milestone chimes, over a sting in the same month
+  - L535 ...and once: the same milestone next month is quiet
+  - L539 another city's first month only listens, whatever the last one heard
+  - L545 muted, the news is heard and nothing is played
+- **L551 9. silent by default**
+  - L552 a window made in this JVM, a harness's, is silent
+  - L554 a player's game, nothing set, may sound
+  - L555 ...nothing that is not a player's game may
+  - L558 ...a player's game on Monocle's headless glass (the gate box) is silent
+  - L561 ...and with -Dcbs.sound=off, as a smoke run may start it
+  - L564 -Dcbs.sound=
+  - L567 ...and its window plays the click unpressed and says so in the log:
+  - L572 ...or, the natives failing, says why:
+  - L580 only CityBuilderSim.main, a player's launch, marks a game as a player's
+  - L583 ...inside its main()
+- **L588 9. (at the end) no sound thread ran**
+  - L590 after every bench and window here, no thread called
+- **L621 10. the window's hooks, heard**
+  - L622 the window a harness makes has a silent Sound of its own
+  - L624 ...set at its start to the volumes kept with the game (
+  - L632 a primary press on a button (
+  - L636 a secondary press, and a press where nothing can be pressed, are quiet
+  - L652 the click's rule: a disabled button no, a hand yes, bare words no, words on a button or in a hand's row yes
+  - L661 a run of
+  - L667 short of cash, the run opens the funding page and places nothing, so nothing is heard
+  - L670 the bond pressed for the run: the click, the bond sold, then the run placed
+  - L678 five plots bought short of cash open their funding in the land office
+  - L683 the bond pressed for the plots: the click, then the bond sold
+  - L694 the month on show is heard as the frame is laid (month
+  - L699 ...and heard once: the autosave's alert turned red within the month is no news until the next
+  - L705 a month landed by the window's own clock (
+  - L707 ...handed exactly the alerts the model has red, the autosave's among them
+  - L709 ...and the autosave's alert newly red, it stings
+  - L717 an urgent letter toasted stings once
+  - L721 ...and once only: drawn again, it is not toasted again
+  - L748 Borrow pressed on Finances: the bond is sold, and heard
+- **L756 11. Settings: the mute and the volumes**
+  - L765 Settings has the sound's block: its head, its switch on
+  - L766 ...the three volumes by name
+  - L767 ...each at the kept value
+  - L768 ...and, the build having no music, the Music volume says it comes later
+  - L771 the city's folder is the fixture's scratch, never a player's (
+  - L777 the Effects volume moved to 45 and let go: kept on disk, the gain taken, and a click at the new level
+  - L782 the switch turned off: the mute kept on disk, the gains 0
+  - L784 ...and the page drawn again says OFF
+  - L786 turned on again, kept so
 
 ## StaffingDrawCheck.java - 148 labelled assertions
 

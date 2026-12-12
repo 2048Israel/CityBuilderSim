@@ -340,11 +340,24 @@ public class PackagingCheck {
             check("the JDK is held to the pins and the archives fetched before jpackage", jdkCheck > 0 && fetch > jdkCheck && jpackage > fetch, null);
             check("the image is staged and checked after jpackage and before the zip", stage > jpackage && verify > stage && zip > verify, null);
             check("the zip is made by Windows' own tar, never a tar found on PATH (BX1)", zip > 0 && !bat.matches("(?ms).*^tar\\s.*"), null);
-            check("a failed stage or check goes to the removal of the image", bat.contains("Packaging stage \"%SOURCES%\" \"dist\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
-                    && bat.contains("Packaging verify \"dist\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
-                    && unfit > zip && bat.indexOf("rmdir /s /q \"dist\\%APPNAME%\"", unfit) > unfit, null);
-            check("and of this version's zip, an earlier build's left by none", bat.indexOf("del /q \"dist\\%APPNAME%-%APPVER%.zip\"", unfit) > unfit
-                    && bat.indexOf("exit /b 1", unfit) > bat.indexOf("del /q \"dist\\%APPNAME%-%APPVER%.zip\"", unfit), null);
+            // CAP1: the image's folder is %DIST% and the zip's tag %ZIPTAG%: dist\ and none for the paid build, dist-demo\ and -demo
+            // for the demo's alone, so the paid zip is dist\%APPNAME%-%APPVER%.zip as before (REV-CAP1). The laws below are the same of either.
+            int demoReset = bat.indexOf("set \"DEMO=\"\n"), demoAsked = bat.indexOf("for %%a in (%*) do if /i \"%%~a\"==\"demo\" set \"DEMO=1\"\n"),
+                    paidDist = bat.indexOf("set \"DIST=dist\"\n"), paidTag = bat.indexOf("set \"ZIPTAG=\"\n"),
+                    demoIf = bat.indexOf("if defined DEMO (\n"), demoEnd = demoIf < 0 ? -1 : bat.indexOf("\n)\n", demoIf),
+                    demoDist = bat.indexOf("    set \"DIST=dist-demo\"\n"), demoTag = bat.indexOf("    set \"ZIPTAG=-demo\"\n");
+            check("the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)",
+                    demoReset >= 0 && demoAsked > demoReset && bat.split("set \"DEMO=", -1).length == 3
+                    && paidDist > demoAsked && paidTag > demoAsked && demoIf > paidDist && demoIf > paidTag
+                    && bat.split("set \"DIST=", -1).length == 3 && bat.split("set \"ZIPTAG=", -1).length == 3
+                    && demoDist > demoIf && demoDist < demoEnd && demoTag > demoIf && demoTag < demoEnd
+                    && bat.contains("--dest \"%DIST%\" ^"), null);
+            check("a failed stage or check goes to the removal of the image", bat.contains("Packaging stage \"%SOURCES%\" \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
+                    && bat.contains("Packaging verify \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit")
+                    && unfit > zip && bat.indexOf("rmdir /s /q \"%DIST%\\%APPNAME%\"", unfit) > unfit, null);
+            check("and of this version's zip, an earlier build's left by none", bat.indexOf("del /q \"%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"", unfit) > unfit
+                    && bat.contains("set \"ZIP=%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"")
+                    && bat.indexOf("exit /b 1", unfit) > bat.indexOf("del /q \"%DIST%\\%APPNAME%-%APPVER%%ZIPTAG%.zip\"", unfit), null);
             check("a failed fetch stops the build", bat.substring(fetch).startsWith("Packaging fetch \"%SOURCES%\"\nif not \"%ERRORLEVEL%\"==\"0\" (")
                     && bat.indexOf("exit /b 1", fetch) < jpackage, null);
             // The CR1-J review: "if errorlevel 1" passes a negative code (a crash's 0xC0000005), and a stop

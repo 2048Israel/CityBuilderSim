@@ -34,21 +34,63 @@ game is chosen. Each track then needs:
   title, its composer, its licence and its source;
 - a line here.
 
-The batch that adds the first track (SND1-M) also mends two faults in
-`ui/Sound` that REV-SND1 found. Neither can happen while there are no
-tracks:
+FRZ2 (2026-12-12) mended the two faults in `ui/Sound` that REV-SND1 found,
+so the first track has nothing to wait for but its file:
 
-- **Sound's queue drops more than effects.** The sound thread's queue
-  (`QUEUE_MOST`, 16, `DiscardPolicy`) is meant to drop an effect rather
-  than make a press wait. When 16 tasks are waiting, it also drops the
-  music's control tasks: the start (`music()`), the move to the next
-  track when one ends, a change of gain (`levels()`) and `close()`. The
-  music could then stop for good, or ignore the mute. Control tasks need a
-  way onto the thread that is never dropped; only effects should drop.
-- **The end of a track lacks the failure's guard.** When a track fails,
-  the next one starts only if `playing == t`. When a track ends,
-  `() -> run(this::next)` starts the next one without that check. A late
-  end from a replaced track could then skip one.
+- **Only effects are dropped.** The sound thread's queue is unbounded.
+  An effect is dropped when `QUEUE_MOST` (16) effects already wait, so a
+  press still never waits. The music's own tasks are never dropped: its
+  start, the next track when one ends, a change of gain, and `close()`.
+  Before, a burst of clicks could drop the next track, and the music
+  stopped for good.
+- **A play's end counts only while it is the play playing.** Each play the
+  speaker is asked for is counted (`Sound.plays`). A play's end, or its
+  failure, moves the music on only while that play is the last one asked
+  for. An end told late, after a failure had already moved the music on,
+  would have cut the next track short.
+
+SoundCheck 4 and 7 prove both.
+
+## On his laptop (FRZ2)
+
+Jerus, 2026-12-11, on 0.9.317 from NetBeans: "sounds died after a few
+clicks", "no sounds in menu". FRZ2 measured on his laptop, the ASUS, from
+the game run on scratch:
+
+- **Every menu press clicks.** A probe started the real game (classes, as
+  NetBeans runs it) with `APPDATA` and `user.home` on a temp folder. It
+  pressed the launch note's OK, Credits, Back, Settings and Back ten
+  seconds apart, then eight presses 0.4 s apart, through the window's own
+  event chain. A WASAPI loopback recorder heard 13 clicks for the 13
+  presses, at -22.8 dBFS (the default volumes, a gain of 0.31).
+- **Late, by JavaFX's AudioClip.** A click reached Windows' mix about
+  265 ms after its press. The first after a start came at 565 ms: the
+  media natives and the file were read at that press, and at 6.6 s on the
+  laptop busy with builds. Since FRZ2 the window loads every effect as it
+  opens (`Sound.prepare`, which opens no audio stream: the codec stayed
+  asleep through a start), and the first click came at 469 ms.
+- **The speakers sleep.** The Realtek codec powers down (D3) after 5 s of
+  silence (its driver's `ConservationIdleTime`) and wakes 60 to 140 ms
+  after a stream starts. The Cirrus Logic amplifiers behind it powered up
+  only for a sound loud enough. A click at -12.8 dBFS woke them 1.3 s
+  after it began, and they went back to sleep about 2.5 s later.
+  Digital silence, a -60 dBFS tone and -90 dBFS noise left them asleep.
+  In the game run they stayed asleep through all 13 clicks. These traces
+  were taken with Windows muted at 0%, his setting that night, which FRZ2
+  did not change. They show what powers up, not what is heard.
+- **The exe plays too.** The image built from FRZ2's jar, started on
+  scratch with `-Dcbs.sound=check`, logged "Sound: the speaker is ready".
+  Windows' mix had its click 13 s after launch, at -22.9 dBFS. On its
+  first run the exe unpacks the media natives (`gstreamer-lite.dll`,
+  `glib-lite.dll`, `jfxmedia.dll`, `fxplugins.dll`, 1.8 MB) into
+  `~\.openjfx\cache\21+31`, beside the graphics' own. On
+  a player's fresh install the first sound waits for that, and
+  `Sound.prepare` now does it as the window opens.
+
+So a lone click after a few seconds of quiet may be lost before the
+amplifiers are on. No click short enough to be a click outlasts a 1.3 s
+wake, so the click is unchanged. Music playing at its volume would keep
+them awake once the tracks are in.
 
 ## The player's libraries
 

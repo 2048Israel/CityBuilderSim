@@ -3,13 +3,18 @@
 #   sh tools/cost.sh CHECKS VERSION ID LEDGER SHIPFILE [CHANGED]
 # Reads CHECKS' LongPlaytest.log (MONTH COST, MONTH IN YARDSTICKS), times.tsv (the nightly set left out), suite.txt and
 # measured-on.txt, the machine AllChecks measured them on; prints one line against LEDGER's last row of that machine and that edition
-# of the yardstick, adds its row. CHANGED lists the paths the batch changes. Exit 0: within CBS_COST_MARGIN (5%) in yardsticks, over
-# it with a measured '## cost' ('rise: N yardsticks', 'content: N yardsticks', each with how; the proportion is the reviewer's) or
-# with the model untouched by CHANGED, or the first such row (said); 5: over, neither; 4: a figure missing or not a number; 2: usage;
-# a row only on 0. Yardsticks, not ms: the box's load moves the ms; seconds a harness are recorded, not judged (-7% to +13%) (SSP1).
+# of the yardstick, raw and with main's matched to this run's load, adds its row. CHANGED lists the paths the batch changes. Exit 0:
+# within CBS_COST_MARGIN (5%) of the matched figure in yardsticks, over it with a measured '## cost' ('rise: N yardsticks', 'content:
+# N yardsticks', each with how; the proportion is the reviewer's) or with the model untouched by CHANGED, or the first such row
+# (said); 5: over, neither; 4: a figure missing or not a number; 2: usage; a row only on 0. Yardsticks, not ms: the box's load moves
+# the ms; seconds a harness are recorded, not judged (-7% to +13%) (SSP1).
 # WHY (SSP1, 2026-12-09): the played month grew fourfold with its age and no gate said so; (REV-SSP1, 12-10) a gate with no figures
 # passed, and the month was judged against any machine's last row; (YS1, 12-11) the first yardstick spread 14% on one model and stopped
-# LN1 and LN2, two batches of text, and '## cost' could not say so.
+# LN1 and LN2, two batches of text, and '## cost' could not say so; (SCT1-C, 12-12) the second still climbed with the load and stopped
+# CAP1 twice, one boolean a month, at +6.0% with a yardstick of 7.34 ms against main's 6.45.
+# How far the yardsticks still climb with the load: main's are scaled by (this yardstick's ms / main's) to this power, a row's ms
+# being month_ms / yardsticks (least squares on logs, fourteen readings of one unchanged month on the box: docs/queue/SCT1-C-notes.md).
+LOAD_EXPONENT=0.32
 [ "$#" = 5 ] || [ "$#" = 6 ] || { echo "usage: sh tools/cost.sh CHECKS VERSION ID LEDGER SHIPFILE [CHANGED]" >&2; exit 2; }
 D=$1; V=$2; ID=$3; L=$4; S=$5; CH=${6:-}; J=src/main/java/ham/citybuildersim
 # The root's classes that only show or start the game: nothing a month runs calls them. Any other class of the root or of sectors/
@@ -50,14 +55,18 @@ SAID=; [ -z "$WHY" ] || SAID=", and ## cost measures nothing: it needs \"rise: N
 CLAIM=$(printf '%s\n' "$WHY" | grep -c -E '^[-*]* *model: *untouched'); [ "$CLAIM" = 0 ] || SAID=", as ## cost says it is"
 EXPLAINED=0; pos "$RISE" && pos "$CONTENT" && EXPLAINED=1
 printf '%s\n%s\n' "$LAST" "$ROW" | awk -F'\t' -v margin="${CBS_COST_MARGIN:-5}" -v explained="$EXPLAINED" -v rise="$RISE" -v content="$CONTENT" \
-        -v said="$SAID" -v claim="$CLAIM" -v moved="$MOVED" '
+        -v said="$SAID" -v claim="$CLAIM" -v moved="$MOVED" -v e="$LOAD_EXPONENT" '
     function was(now, then, f) { return then > 0 ? sprintf(" (main " f ", %+.1f%%)", then, 100 * (now - then) / then) : "" }
-    NR == 1 { pm = $5 + 0; py = $6 + 0; ph = $10 > 0 ? $11 / $10 : 0; next }
+    NR == 1 { pm = $5 + 0; py = $6 + 0; ph = $10 > 0 ? $11 / $10 : 0; ps = py > 0 ? pm / py : 0; next }
     {
-        line = sprintf("on %s: month %.2f yardsticks%s, %.1f ms%s, at %s people, %s sectors, %s home-market rows", $4, $6, was($6, py, "%.2f"), $5, was($5, pm, "%.1f"), $7, $8, $9)
+        s = $5 / $6; my = ps > 0 ? py * (s / ps) ^ e : py   # main at this load; a row with no ms is not matched (said)
+        line = sprintf("on %s: month %.2f yardsticks%s", $4, $6, was($6, py, "%.2f"))
+        if (ps > 0) line = line sprintf(", %+.1f%% at matched load (main scaled to %.2f, the yardstick %.2f ms against %.2f)", 100 * ($6 - my) / my, my, s, ps)
+        else if (py > 0) line = line ", not matched to the load (no ms in the row of main)"
+        line = line sprintf(", %.1f ms%s, at %s people, %s sectors, %s home-market rows", $5, was($5, pm, "%.1f"), $7, $8, $9)
         line = line sprintf("; %d harnesses, %.1f s a harness%s, %d s summed, %s s wall", $10, $11 / $10, was($11 / $10, ph, "%.1f"), $11, $12)
         if (!(py > 0)) line = line "; the first row of " $4 ($13 > 1 ? " in yardstick " $13 : "") ": recorded, not judged"
-        over = py > 0 && $6 > py * (1 + margin / 100); rc = 0
+        over = py > 0 && $6 > my * (1 + margin / 100); rc = 0
         if (over && moved == "") { line = line "; over the margin, the model untouched (nothing the month runs is changed): noise, no baseline"; rc = 6 }
         else if (over && explained) line = line sprintf("; over the margin, explained under ## cost (rise %s yardsticks, content %s yardsticks)", rise, content)
         else if (over) { line = line "; OVER THE MARGIN (" margin "%), the model not untouched (" moved ")" said; rc = 5 }
