@@ -3072,18 +3072,18 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 64 | `Landmasses.GATE_TILES_MOST` | `100` | The most 1-degree tiles the gate looks through; a box over more is read by the tiles. |
 | 67 | `Landmasses.GATE_LAT_MOST` | `85` | The latitude past which the gate gives up (a box near a pole is not a box in latitude and longitude). |
 | 70 | `Landmasses.NEAR_KEPT` | `100_000` | The tiles whose window of cells (World.idsNear()) is remembered before the memory is cleared: 100,000 (about 8 MB). |
-| 277 | `Landmasses.RECOUNTS_VERIFIED` | `new java.util.concurrent.atomic.AtomicLong()` | (SPD1-L) With verifyKept: the recounts done again... |
-| 279 | `Landmasses.SPLITS_HELD` | `new java.util.concurrent.atomic.AtomicLong()` | ...the offer splits kept that held... |
-| 281 | `Landmasses.KEPT_ASTRAY` | `new java.util.concurrent.atomic.AtomicLong()` | ...and the recounts and splits whose kept answer differed from the bare one: none. |
-| 500 | `Landmasses.T_NEAR` | `1` | A kept tile's flag: whether its window of cells has been read (near())... |
-| 502 | `Landmasses.T_READ` | `2` | ...and holds a landmass but home's, so the first pass reads it plot by plot... |
-| 504 | `Landmasses.T_COUNTS` | `4` | ...whether its counts by class have been read (CityLand.tileCounts())... |
-| 506 | `Landmasses.T_SALTY` | `8` | ...and it holds salt or shallow water... |
-| 508 | `Landmasses.T_STEEP` | `16` | ...and steep or very steep ground. |
-| 776 | `Landmasses.SPLITS_KEPT` | `4096` | (SPD1-L) The offers' splits kept before the memory is cleared: 4,096 rectangles (a market lists a few dozen). |
-| 840 | `Landmasses.CHOSEN` | `- 1` | portLandmass()'s `asked`: the card's choice if there is one and it will do, else the rule. |
-| 843 | `Landmasses.RULE` | `- 2` | ...the rule alone: the automatic builder and the advice never link an island by choosing it (ET5 D10). |
-| 846 | `Landmasses.NO_LANDMASS` | `- 3` | portLandmass()'s answer when no landmass will do: the order is NO_COAST. |
+| 298 | `Landmasses.RECOUNTS_VERIFIED` | `new java.util.concurrent.atomic.AtomicLong()` | (SPD1-L) With verifyKept: the recounts done again... |
+| 300 | `Landmasses.SPLITS_HELD` | `new java.util.concurrent.atomic.AtomicLong()` | ...the offer splits kept that held... |
+| 302 | `Landmasses.KEPT_ASTRAY` | `new java.util.concurrent.atomic.AtomicLong()` | ...and the recounts and splits whose kept answer differed from the bare one: none. |
+| 521 | `Landmasses.T_NEAR` | `1` | A kept tile's flag: whether its window of cells has been read (near())... |
+| 523 | `Landmasses.T_READ` | `2` | ...and holds a landmass but home's, so the first pass reads it plot by plot... |
+| 525 | `Landmasses.T_COUNTS` | `4` | ...whether its counts by class have been read (CityLand.tileCounts())... |
+| 527 | `Landmasses.T_SALTY` | `8` | ...and it holds salt or shallow water... |
+| 529 | `Landmasses.T_STEEP` | `16` | ...and steep or very steep ground. |
+| 802 | `Landmasses.SPLITS_KEPT` | `4096` | (SPD1-L) The offers' splits kept before the memory is cleared: 4,096 rectangles (a market lists a few dozen). |
+| 871 | `Landmasses.CHOSEN` | `- 1` | portLandmass()'s `asked`: the card's choice if there is one and it will do, else the rule. |
+| 874 | `Landmasses.RULE` | `- 2` | ...the rule alone: the automatic builder and the advice never link an island by choosing it (ET5 D10). |
+| 877 | `Landmasses.NO_LANDMASS` | `- 3` | portLandmass()'s answer when no landmass will do: the order is NO_COAST. |
 
 ### LargeExposures.java ([map](map/LargeExposures.md))
 
@@ -10387,15 +10387,15 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 135 | `LandmassCheck.SQUARE` | `64` | The side of an island square, in plots. |
 | 138 | `LandmassCheck.RLAT` | `51.90625, RLON = 4.48125` | Rotterdam, the fixture's window: where the city is founded. |
 | 141 | `LandmassCheck.ON_THE_ISLAND` | `{ { 51.77, 4.15 }, { 51.75, 4.20 }, { 51.80, 4.10 } }` | Where a city on Goeree-Overflakkee is founded (the mainland is then across the water): candidate spots, the first that serves. |
-| 1216 | `LandmassCheck.FOOTHILL_X` | `376_640, FOOTHILL_Y = 375_616` | A square of home's ground in the Ardennes' foothills, 38 tiles south-west of Rotterdam (found by a scan of the fixture; its foothill count is a premise below). |
-| 1768 | `LandmassCheck.STAND_WORK` | `2` | The builders' work a wait on site is given, as many times the points owed on the city's sites when it began (FS7): 2. |
-| 1771 | `LandmassCheck.STALL_MONTHS` | `24` | Months running in which the builders put nothing on site that end a wait as a fixture failure: 24. |
-| 1819 | `LandmassCheck.HOME_COAST_SHORE` | `90` | Shore plots the square of home's open coast must hold in section 10: 90. |
-| 1822 | `LandmassCheck.GROWN_MONTHS` | `480` | Months section 12 runs after its two terminals are ordered, for its audit's breadth: 480 (it was 96, for terminals of 35,000 points; the link itself waits on the builders, Wait). |
-| 1853 | `LandmassCheck.GSON` | `new com.google.gson.Gson()` |  |
-| 3530 | `LandmassCheck.SHORT_MONTHS` | `24` | Months section 12's short-ground twin is given to meet an order short of ground and order the island's link: 24, as the section's first stretch. |
-| 3601 | `LandmassCheck.RUN_MONTHS` | `1200` | The months the Rotterdam run plays. |
-| 3709 | `LandmassCheck.WINDOW` | `48` | Tiles either side of the founding tile of the window section 14 reads: a window of (2 * 48 + 1) tiles a side. |
+| 1262 | `LandmassCheck.FOOTHILL_X` | `376_640, FOOTHILL_Y = 375_616` | A square of home's ground in the Ardennes' foothills, 38 tiles south-west of Rotterdam (found by a scan of the fixture; its foothill count is a premise below). |
+| 1814 | `LandmassCheck.STAND_WORK` | `2` | The builders' work a wait on site is given, as many times the points owed on the city's sites when it began (FS7): 2. |
+| 1817 | `LandmassCheck.STALL_MONTHS` | `24` | Months running in which the builders put nothing on site that end a wait as a fixture failure: 24. |
+| 1865 | `LandmassCheck.HOME_COAST_SHORE` | `90` | Shore plots the square of home's open coast must hold in section 10: 90. |
+| 1868 | `LandmassCheck.GROWN_MONTHS` | `480` | Months section 12 runs after its two terminals are ordered, for its audit's breadth: 480 (it was 96, for terminals of 35,000 points; the link itself waits on the builders, Wait). |
+| 1899 | `LandmassCheck.GSON` | `new com.google.gson.Gson()` |  |
+| 3576 | `LandmassCheck.SHORT_MONTHS` | `24` | Months section 12's short-ground twin is given to meet an order short of ground and order the island's link: 24, as the section's first stretch. |
+| 3647 | `LandmassCheck.RUN_MONTHS` | `1200` | The months the Rotterdam run plays. |
+| 3755 | `LandmassCheck.WINDOW` | `48` | Tiles either side of the founding tile of the window section 14 reads: a window of (2 * 48 + 1) tiles a side. |
 
 ### LargeExposureCheck.java ([map](map/LargeExposureCheck.md))
 
