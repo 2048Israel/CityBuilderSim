@@ -20963,24 +20963,41 @@ public class Game {
             }
         }
         // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than there are (saleRoom()). Past
-        // them every piece's face is cut by the same share, a billionth under, and its price with it (a piece's price is its face's share
-        // of its market value), so the summed price never passes them. A sale within them is the one above, to the bit.
+        // them every piece is cut by the same share (cutSaleToRoom()). A sale within them is the one above, to the bit.
         double room = centralBank.saleRoom();
         if (move < 0 && price > room) {
-            double k = room / price * (1 - 1e-9);
-            face *= k;
-            price = 0;
-            unearned = 0;
-            weight = 0;
-            for (int i = 0; i < pieces.size(); i++) {
-                faceOf[i] *= k;
-                priceOf[i] *= k;
-                price += priceOf[i];
-                unearned += faceOf[i] - priceOf[i];
-                weight += Bank.cityPaperWeight(faceOf[i], pieces.get(i).getRemainingMonths());
-            }
+            int[] months = new int[pieces.size()];
+            for (int i = 0; i < months.length; i++) months[i] = pieces.get(i).getRemainingMonths();
+            double[] cut = cutSaleToRoom(room, price, faceOf, priceOf, months);
+            face = cut[0];
+            price = cut[1];
+            unearned = cut[2];
+            weight = cut[3];
         }
         return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf, priceOf);
+    }
+
+    /**
+     * A central bank's sale of its paper cut to the reserves it is paid in (NO MORE THAN IT MADE, GM1): every piece's face cut in place by
+     * one share, a billionth under room / price, and its price with it (a piece's price is its face's share of its market value), so the
+     * summed price never passes the room. Returns the cut sale's face, price, unearned discount (the face less the price, Debt.sell()) and
+     * weight, each summed from the cut pieces in one pass.
+     *
+     * WHY summed from the pieces (REV-GM1, 2026-12-13): the total face scaled apart from its pieces came out a ULP over their sum (par
+     * faces 0.75 and 1.25, room 1), so the face booked was not the face the pieces moved.
+     */
+    static double[] cutSaleToRoom(double room, double price, double[] faceOf, double[] priceOf, int[] months) {
+        double k = room / price * (1 - 1e-9);
+        double face = 0, sold = 0, unearned = 0, weight = 0;
+        for (int i = 0; i < faceOf.length; i++) {
+            faceOf[i] *= k;
+            priceOf[i] *= k;
+            face += faceOf[i];
+            sold += priceOf[i];
+            unearned += faceOf[i] - priceOf[i];
+            weight += Bank.cityPaperWeight(faceOf[i], months[i]);
+        }
+        return new double[] { face, sold, unearned, weight };
     }
 
     /**
@@ -22052,8 +22069,11 @@ public class Game {
     private void centralBankLentBack(double x) {
         if (!(x > 0)) return;
         cash += x;
-        treasuryJournal.record("Advanced by the central bank to pay it (printed)", x);
+        treasuryJournal.record(CENTRAL_BANK_LENT_BACK, x);
     }
+
+    /** The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). */
+    static final String CENTRAL_BANK_LENT_BACK = "Advanced by the central bank to pay it (printed)";
 
     /**
      * EVERY PAYMENT THE TREASURY MAKES, through one door (0.7.0).

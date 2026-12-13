@@ -1353,10 +1353,43 @@ public class GoldStandardCheck {
             cb.paperBoughtBack(x, x);
             return cb.settleRedemptions();
         });
+        toTheBit();
+        theCutSumsItsPieces();
         CentralBank none = madeAndRetired(false);
         same("an open-market sale may fetch the reserves and no more (saleRoom(); Game.holdingsPlan() sizes it, CentralBankCheck 15b)", none.saleRoom(), none.getReserves());
         none.repayFromTreasury(MADE);
         same("...and nothing once the reserves are gone", none.saleRoom(), 0);
+    }
+
+    /** REV-GM1's case: reserves of 0.09 under a payment of 0.45, which issuing the lent 0.36 and retiring the 0.45 took to -2^-54. */
+    static final double FEW = 0.09, ASKED = 0.45;
+
+    /** Each payment past the reserves leaves M0 at nothing to the bit, not a rounding under it, which the cover would read as covered. */
+    static void toTheBit() {
+        String[] names = { "the overdraft's interest", "a coupon", "principal", "a buyback" };
+        TreasuryPayment[] payments = { (cb, x) -> cb.chargeAdvances(x), (cb, x) -> cb.takeCoupon(x), (cb, x) -> cb.takePrincipal(x),
+                (cb, x) -> {
+                    cb.paperBoughtBack(x, x);
+                    return cb.settleRedemptions();
+                } };
+        for (int i = 0; i < payments.length; i++) {
+            CentralBank cb = new CentralBank();
+            cb.advanceToTreasury(FEW);
+            cb.startMonth();
+            double paid = payments[i].pay(cb, ASKED);
+            same("   " + names[i] + " of 0.45 on reserves of 0.09 (REV-GM1): the bank took the 0.09", paid, FEW);
+            same("   ...and M0 is nothing to the bit", cb.m0(), 0);
+        }
+    }
+
+    /** REV-GM1's case for the sale's cut: par faces 0.75 and 1.25 cut to a room of 1, whose total scaled apart came out a ULP over its pieces. */
+    static void theCutSumsItsPieces() {
+        double[] faces = { .75, 1.25 }, prices = { .75, 1.25 };
+        double[] cut = Game.cutSaleToRoom(1, faces[0] + faces[1], faces, prices, new int[] { 120, 120 });
+        same("a sale cut to the reserves books the face its pieces move, to the bit (par 0.75 and 1.25 to a room of 1, REV-GM1)",
+                cut[0], faces[0] + faces[1]);
+        same("...and the price they fetch", cut[1], prices[0] + prices[1]);
+        assertTrue("...which is within the room", cut[1] <= 1);
     }
 
     /**
@@ -1386,7 +1419,9 @@ public class GoldStandardCheck {
             }
             assertTrue(side + "M0 moved by exactly the money made less the money retired",
                     Math.abs((cb.m0() - m0) - (cb.getIssued() - cb.getRetired())) <= MoneyAudit.CENT / 2);
-            assertTrue(side + "the treasury's cash moved by exactly the bank's lines to it (every dollar on a line)",
+            // The bank's own word, what it says it took and lent, against its lines; the treasury's cash and journal themselves are
+            // CentralBankCheck 15b's, on a city (REV-GM1).
+            assertTrue(side + "what the bank took in money and lent back sums to its lines to the treasury",
                     Math.abs(treasury - declared) <= MoneyAudit.CENT / 2);
             cb.closeMonth();
             assertTrue(side + "the bank kept nothing: equity less the vault, plus its new money in the vault, is the remittance due",

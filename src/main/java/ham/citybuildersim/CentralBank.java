@@ -251,6 +251,8 @@ public final class CentralBank {
     private double issued, retired;
     private double advancedToBank, repaidByBank;
     private double advancedToTreasury, repaidByTreasury;
+    /** The reserves the treasury's repayment met this month, the most it could take (NO MORE THAN IT MADE); a month's figure, not saved: read in the month it is made. */
+    private double repaymentMet;
     private double interestOnReserves, windowInterest, advancesInterest;
     private double remitted;
     /** The holdings' month (0.7.1): paid for paper and received for it, the coupons and principal on it, what a buyback redeemed, and the gains and losses against face. */
@@ -331,7 +333,7 @@ public final class CentralBank {
         struckProfit = lossRecovered = toRemit = lossAdded = 0;
         issued = retired = 0;
         advancedToBank = repaidByBank = 0;
-        advancedToTreasury = repaidByTreasury = 0;
+        advancedToTreasury = repaidByTreasury = repaymentMet = 0;
         interestOnReserves = windowInterest = advancesInterest = 0;
         windowInterestDueChange = 0;
         remitted = 0;
@@ -511,6 +513,10 @@ public final class CentralBank {
      * A treasury payment of x to this bank, booked on its own line by the caller first: retired whole, the part past the reserves lent
      * back on the overdraft as it is paid (NO MORE THAN IT MADE), so M0 falls by what the reserves held. Returns what the treasury paid
      * in money; it is handed the rest back, the advance.
+     *
+     * WHY the reserves are debited by what was paid and not by issue() then retire() (REV-GM1, 2026-12-13): issuing the lent part and
+     * retiring the whole took 0.09 of reserves under a payment of 0.45 to (0.09 + 0.36) - 0.45, -2^-54, an M0 under nothing that the
+     * cover reads as covered. The month's and the lifetime's issue and retirement still count both gross.
      */
     private double takeFromTreasury(double x) {
         double paid = takable(x);
@@ -519,9 +525,12 @@ public final class CentralBank {
             advancesToTreasury += lent;
             advancedToTreasury += lent;
             printedLifetime += lent;
-            issue(lent);
+            issued += lent;
+            issuedLifetime += lent;
         }
-        retire(x);
+        retired += x;
+        retiredLifetime += x;
+        reserves -= paid;
         return paid;
     }
 
@@ -537,6 +546,7 @@ public final class CentralBank {
 
     /** ...and repaid out of cash above zero, which destroys it: no further than the reserves, the rest still owed (NO MORE THAN IT MADE). */
     public double repayFromTreasury(double x) {
+        repaymentMet = Math.max(0, reserves);
         double paid = Math.min(takable(x), advancesToTreasury);
         if (paid <= 0) return 0;
         advancesToTreasury -= paid;
@@ -771,8 +781,14 @@ public final class CentralBank {
         return paid;
     }
 
-    /** The most an open-market sale may fetch: the reserves it is paid in (NO MORE THAN IT MADE), never under nothing. Game.holdingsPlan() sizes a sale to it. */
-    public double saleRoom() { return Math.max(0, reserves); }
+    /**
+     * The most an open-market sale may fetch: the reserves it is paid in (NO MORE THAN IT MADE), never under nothing, less what the top
+     * of the next month takes back of them before the sale: the gold the mint paid out at the reprice (settleGoldRedeemed()) and a buyback
+     * of the paper it holds (settleRedemptions()). Game.holdingsPlan() sizes a sale to it. In the month, at the sale, both are settled and
+     * it is the reserves; between months it is what the screen's next press can sell (REV-GM1: quoted on the reserves alone, the Policy
+     * screen promised the commercial bank paper a pending gold retirement left no reserves to sell).
+     */
+    public double saleRoom() { return Math.max(0, reserves - goldRedeemDue - redemptionDue); }
 
     /** ...and sells it back, which destroys the price; its own discount on the face leaves with it pro rata to the book (see the next). */
     public double sellPaper(double price, double face) {
@@ -1188,6 +1204,8 @@ public final class CentralBank {
     /** Printed this month: what was advanced to the treasury. */
     public double getAdvancedToTreasury() { return advancedToTreasury; }
     public double getRepaidByTreasury()   { return repaidByTreasury; }
+    /** The reserves the month's repayment of the overdraft met, the most it could take back (NO MORE THAN IT MADE; REV-GM1). */
+    public double getRepaymentMet()       { return repaymentMet; }
     public double getInterestOnReserves() { return interestOnReserves; }
     public double getWindowInterest()     { return windowInterest; }
     public double getWindowInterestDue()  { return windowInterestDue; }
@@ -1647,7 +1665,7 @@ public final class CentralBank {
         retiredLifetime *= scale;  remittedLifetime *= scale;
         issued *= scale;  retired *= scale;
         advancedToBank *= scale;  repaidByBank *= scale;
-        advancedToTreasury *= scale;  repaidByTreasury *= scale;
+        advancedToTreasury *= scale;  repaidByTreasury *= scale;  repaymentMet *= scale;
         interestOnReserves *= scale;  windowInterest *= scale;  advancesInterest *= scale;
         remitted *= scale;
         redemptionDue *= scale;  redemptionGainDue *= scale;

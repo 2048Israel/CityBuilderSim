@@ -838,9 +838,14 @@ public class CentralBankCheck {
          * back no more than it made: M0 stops at nothing (it was D$-65k here
          * before GM1) and the rest stays on the overdraft.
          */
-        assertTrue("the central bank was repaid in full, or to the last of the money it made, the rest still owed",
-                cb.getAdvancesToTreasury() <= 1e-6 || Math.abs(cb.m0()) <= 1e-6);
-        assertTrue("...and M0 is not under nothing", cb.m0() >= -1e-6);
+        // REV-GM1: against the reserves the repayment met at settlement (later flows move M0), and the exact remainder, a debt.
+        double repaid = cb.getRepaidByTreasury(), met = cb.getRepaymentMet(), advanced = cb.getAdvancedToTreasury();
+        assertTrue("fixture: the reserves the repayment met were fewer than the treasury owed", met > 0 && met < advancesOwed + advanced);
+        close("the central bank took back the reserves it met at settlement, and no more", repaid, met, 0);
+        close("...the rest is still owed, to the cent: what was owed and advanced, less the repayment",
+                cb.getAdvancesToTreasury(), advancesOwed + advanced - repaid, MoneyAudit.CENT);
+        assertTrue("...a debt, not a balance forgiven", cb.getAdvancesToTreasury() > MoneyAudit.CENT);
+        assertTrue("...and M0 is not under nothing", cb.m0() >= 0);
         close("...and then the arrears", city.getArrearsTotal(), grantArrears, 1e-6);
         close("...every dollar of them", city.getArrearsPaidThisMonth(), arrearsOwed - grantArrears, 1e-6);
         /*
@@ -1297,8 +1302,48 @@ public class CentralBankCheck {
         assertTrue(String.format("the sale is cut to what the reserves pay for (%.6f of %.6f)", cut.price(), cb.saleRoom()),
                 cut.price() <= cb.saleRoom() && cut.price() > keep * (1 - 1e-6));
         assertTrue("...on less face than the dial asked", cut.face() < ask.face());
+        double cutPieces = 0;
+        for (double f : cut.faceOf()) cutPieces += f;
+        close("...and the face it books is the face its pieces move, to the bit (REV-GM1)", cut.face(), cutPieces, 0);
+        // REV-GM1: the next press quoted on what the top of the month leaves. The gold the mint paid out at a reprice is retired there,
+        // before the holdings step (Game, settleGoldRedeemed()), so the Policy screen promises no more than will be sold.
+        cb.goldPaidOut(keep / 2);
+        Game.HoldingsPlan quoted = city.holdingsPlan();
+        assertTrue(String.format("the next press is quoted on the reserves the gold's retirement leaves (%.6f of %.6f, REV-GM1)", quoted.price(), keep / 2),
+                quoted.price() <= keep / 2 && quoted.price() > keep / 2 * (1 - 1e-6));
+        cb.settleGoldRedeemed();
+        close("...which is the sale planned once it is retired", city.holdingsPlan().price(), quoted.price(), 1e-12 * keep);
+        // REV-GM1: a payment past the reserves through the treasury's own cash and journal - a coupon on the paper the bank holds, three
+        // times its reserves - not the bank's word for them (GoldStandardCheck 16).
+        Debt couponed = null;
+        for (Debt d : cut.pieces()) if (d.centralBankPrincipal() > 0) { couponed = d; break; }
+        assertTrue("fixture: the central bank holds a piece for a coupon", couponed != null);
+        if (couponed != null) {
+            double outstanding = couponed.getOustandingPrincipal(), reservesThen = cb.getReserves();
+            double owed = 3 * reservesThen * outstanding / couponed.centralBankPrincipal();
+            double toBank = owed * couponed.centralBankPrincipal() / outstanding;
+            double outside = owed * couponed.householdPrincipal() / outstanding + toBank + owed * couponed.firmPrincipal() / outstanding
+                    + owed * couponed.worldPrincipal() / outstanding;
+            city.setCashForTest(Math.max(city.getCash(), 10 * owed));
+            double cashThen = city.getCash(), journalThen = lentBackLine(city), advancedThen = cb.getAdvancedToTreasury();
+            city.payDomesticCoupon(couponed, owed);
+            double lent = cb.getAdvancedToTreasury() - advancedThen;
+            close("fixture: the coupon passes the reserves, and the bank lends the rest back", lent, toBank - reservesThen, 1e-9 * toBank);
+            close("the treasury's cash moved by the coupon less what the bank lent it back (its cash, not the bank's word)",
+                    city.getCash() - cashThen, lent - outside, 1e-9 * owed);
+            close("...and its journal names the advance", lentBackLine(city) - journalThen, lent, 1e-9 * owed);
+            close("...and M0 is nothing, to the bit", cb.m0(), 0, 0);
+        }
         // No month is played on it (the suite's budget, 2026-12-11): the month's sale is the one holdingsPlan() plans, which section 15
         // plays back to nothing, and section 6's set cash proves M0 stops at nothing in a played month.
+    }
+
+    /** What this month's treasury journal holds on the line Game.centralBankLentBack() writes (GM1). */
+    static double lentBackLine(Game city) {
+        double sum = 0;
+        for (TreasuryJournal.Entry e : city.getTreasuryJournalBook().thisMonth())
+            if (e.label().equals(Game.CENTRAL_BANK_LENT_BACK)) sum += e.amount();
+        return sum;
     }
 
     /* =====================================================================
