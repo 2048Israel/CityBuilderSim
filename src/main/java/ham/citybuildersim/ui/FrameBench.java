@@ -847,6 +847,26 @@ public final class FrameBench {
         return at;
     }
 
+    /**
+     * A toast's timer as Arrival reads it (SCT1): the animations playing with one toast raised, in its hold; those Arrival counts as
+     * moving the page then; once the toast is off the stack (pushed off by a newer one, or cleared); and once its timer is put within
+     * mostMs of its fade. Null where the city has no notice to raise. The timer is run to its end after.
+     */
+    public long[] toastMoving(int mostMs) throws Exception {
+        if (g.getInbox().all().isEmpty()) return null;
+        Label toast = raise();
+        return FollowBench.fx(() -> {
+            javafx.animation.Animation life = (javafx.animation.Animation) toast.getProperties().get(UserInterface.TOAST_LIFE);
+            long playing = Arrival.playing(), held = Arrival.moving(mostMs);
+            ui.toastStack.getChildren().remove(toast);
+            long off = Arrival.moving(mostMs);
+            life.jumpTo(javafx.util.Duration.millis(UserInterface.TOAST_SECONDS * 1000 - mostMs / 2.0));
+            long near = Arrival.moving(mostMs);
+            life.jumpTo(life.getTotalDuration());
+            return new long[] { playing, held, off, near };
+        });
+    }
+
     /** The thumb taken hold of: whether it heard the press (or stands pressed, where no press is heard). */
     private static boolean take(ScrollPane sp, Press how) {
         Node thumb = thumb(sp);

@@ -1,10 +1,10 @@
-# gate of Merge batch/FG1: a first goal (Jerus, 2026-12-11, from the desk chat: "Yes, send it"): "next to pass: <real city region> at N people", one step up the Rankings at a time (2025 figures, WorldMeasures, 62 city regions), shown where a new player sees it; not the founded spot's real growth (no history held); after TOUR1, 0.9.323
+# gate of Merge batch/SCT1: the suite cut to its budget (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"; `docs/contract.md`, section 1): 60 summed minutes on the box for every harness together (cost.tsv's summed_s at 3,600; 9,239 today). Read from the runs since 11-10 what each harness caught that no other did; delete those that caught nothing of their own, merge those that play the same city, shorten the longest (KeptCheck 1,123 s, PanelPagesCheck 815, CentralBankCheck 725, UiSteadyCheck 520, MoneyPagesCheck 439 are 31% of it). Known-red lines for a harness that goes, go with it; a known red nobody will mend before launch is deleted or asserts what is true. If 60 minutes cannot be reached without losing a check that caught a real fault, stop at what is safe and report the number, 0.9.324
 # date: 2026-12-12
 # earth-2.bin: named
-# selection: the whole suite - the simulation: FirstGoal.java, FirstHour.java
+# selection: the whole suite - ALL: src/main/java/ham/citybuildersim/AllChecks.java changed beyond adding names
 # nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
-# suite: 310 harnesses run in 2075s: 296 passed, 14 failed
-# cost: on box: month 15.00 yardsticks (main 15.07, -0.5%), -2.0% at matched load (main scaled to 15.30, the yardstick 6.42 ms against 6.12), 96.3 ms (main 92.2, +4.4%), at 3221519 people, 25 sectors, 888 home-market rows; 310 harnesses, 30.9 s a harness (main 30.7, +0.5%), 9577 s summed, 2075 s wall
+# suite: 313 harnesses run in 2141s: 298 passed, 15 failed
+# cost: on box: month 14.51 yardsticks (main 14.33, +1.3%), +4.7% at matched load (main scaled to 13.86, the yardstick 5.99 ms against 6.65), 86.9 ms (main 95.3, -8.8%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.5 s a harness (main 29.7, -7.4%), 8488 s summed, 2141 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -21,10 +21,6 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-MonetaryCheck | exit 1
-MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
-MonetaryCheck | that higher-rate supply shortage raises the same class's rents later FAIL
-MonetaryCheck | 2 FAILED
 DenominationCheck | exit 1
 DenominationCheck | a decade on, output is the same                                FAIL  3.5431608940 != 3.5433864430  (6.37e-05 apart)
 DenominationCheck | a decade on, and so is its year's                              FAIL  43.2347195865 != 43.2409975654  (0.000145 apart)
@@ -40,12 +36,20 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 2
+KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
+KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (2 of 4, at the foot) FAIL
+KeptCheck | 2 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.9 minutes; its output: /tmp/citybuildersim-tmp/1610644/copperrefiningcheck-rodmills4035807317051611212/seed1.log
+CopperRefiningCheck | 2 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -55,10 +59,3 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 159
-KeptCheck | exit 2
-KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | 2 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  9 Rod Mills, 5.4 minutes
-CopperRefiningCheck | 1 FAILED

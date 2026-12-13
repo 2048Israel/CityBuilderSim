@@ -1,6 +1,6 @@
 package ham.citybuildersim.ui;
 
-import ham.citybuildersim.ChainPictureCheck;
+import ham.citybuildersim.SectorPictureCheck.ChainPicture;
 import ham.citybuildersim.ChainView;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Sankey;
@@ -38,11 +38,11 @@ public final class ChainPaneCheck {
             Kept.Pool pool = new Kept.Pool();
             ChainPane.State state = new ChainPane.State();
             ChainPane pane = draw(pool, chain, state);
-            ChainPictureCheck.check("6. picture opens at fit", state.camera.zoom() == 1 && state.camera.x() == 0 && state.camera.y() == 0, null);
+            ChainPicture.check("6. picture opens at fit", state.camera.zoom() == 1 && state.camera.x() == 0 && state.camera.y() == 0, null);
             boolean fits = true;
             for (Sankey.Box box : pane.drawer().laidOut().boxes()) fits &= box.x() >= 0 && box.y() >= 0
                     && box.right() <= pane.drawer().viewWidth() + .5 && box.y() + box.h() <= pane.drawer().viewHeight() + .5;
-            ChainPictureCheck.check("6. every box is inside the picture's fit viewport", fits, null);
+            ChainPicture.check("6. every box is inside the picture's fit viewport", fits, null);
             state.camera.set(4, 120, 180); state.onlyAbroad = true;
             pane = draw(pool, chain, state);
             // REV-HL2's dry run (2026-12-11): a page's first paint can differ from every later paint of the same page, nothing redrawn between: 1,257
@@ -55,26 +55,26 @@ public final class ChainPaneCheck {
             Sankey.Layout painted = pane.drawer().laidOut();
             double x = state.camera.x(), y = state.camera.y();
             ChainPane kept = draw(pool, ChainView.picture(game), state);
-            ChainPictureCheck.check("7. an equal month's chain reuses its pane and painted layout", kept == pane && kept.drawer().laidOut() == painted, null);
-            ChainPictureCheck.check("7. redraw keeps zoom, pan and Only abroad", state.camera.zoom() == 4 && state.camera.x() == x && state.camera.y() == y && kept.onlyAbroad(), state.camera);
+            ChainPicture.check("7. an equal month's chain reuses its pane and painted layout", kept == pane && kept.drawer().laidOut() == painted, null);
+            ChainPicture.check("7. redraw keeps zoom, pan and Only abroad", state.camera.zoom() == 4 && state.camera.x() == x && state.camera.y() == y && kept.onlyAbroad(), state.camera);
             java.util.Set<Sankey.Link> lit = java.util.Set.copyOf(ChainView.abroad(chain).stream().map(ChainView::link).toList());
             boolean light = true; int paths = 0;
             for (javafx.scene.Node node : kept.drawer().parts()) if (node.getUserData() instanceof Sankey.Link link) {
                 paths++; light &= node.getOpacity() == (lit.contains(link) ? SankeyPane.LIT : SankeyPane.DIM);
             }
-            ChainPictureCheck.check("7. Only abroad actually dims every other painted ribbon", light && paths == kept.drawer().sankey().links().size(), paths);
+            ChainPicture.check("7. Only abroad actually dims every other painted ribbon", light && paths == kept.drawer().sankey().links().size(), paths);
             ChainView.Chain next = new ChainView.Chain(chain.month() + 1, chain.nodes(), chain.edges(), chain.figures(), chain.recorded(), chain.recipes());
             ChainPane nextMonth = draw(pool, next, state);
-            ChainPictureCheck.check("7. a new month with an equal chain repaints nothing", nextMonth.drawer().laidOut() == painted && state.onlyAbroad, null);
+            ChainPicture.check("7. a new month with an equal chain repaints nothing", nextMonth.drawer().laidOut() == painted && state.onlyAbroad, null);
             int[] after = pixels(kept);
             ChainPane.State freshState = new ChainPane.State();
             freshState.camera.set(4, x, y); freshState.onlyAbroad = true;
             ChainPane fresh = draw(new Kept.Pool(), chain, freshState);
             pixels(fresh);
             int[] built = pixels(fresh);
-            ChainPictureCheck.check("7. kept redraw equals a page built new at the same camera and switch", Arrays.equals(before, after) && Arrays.equals(after, built),
+            ChainPicture.check("7. kept redraw equals a page built new at the same camera and switch", Arrays.equals(before, after) && Arrays.equals(after, built),
                     differing(before, after) + " pixels differ from the page before, " + differing(after, built) + " from the page built new");
-            ChainPictureCheck.check("6. the pane's foot is its camera's layout", kept.foot().equals(ChainView.foot(kept.drawer().laidOut(), chain)), kept.foot());
+            ChainPicture.check("6. the pane's foot is its camera's layout", kept.foot().equals(ChainView.foot(kept.drawer().laidOut(), chain)), kept.foot());
             return null;
         });
     }
@@ -90,7 +90,7 @@ public final class ChainPaneCheck {
         FollowBench.fx(() -> {
             ChainPane pane = draw(new Kept.Pool(), empty, new ChainPane.State());
             boolean notice = pane.getChildren().stream().anyMatch(n -> n instanceof javafx.scene.control.Label label && ChainPane.AFTER_LOAD.equals(label.getText()));
-            ChainPictureCheck.check("8. the loaded pane shows its structures and the one line, with no ribbon", notice && pane.drawer().laidOut().ribbons().isEmpty()
+            ChainPicture.check("8. the loaded pane shows its structures and the one line, with no ribbon", notice && pane.drawer().laidOut().ribbons().isEmpty()
                     && pane.drawer().laidOut().boxes().size() == empty.nodes().size(), null);
             return null;
         });
@@ -101,7 +101,7 @@ public final class ChainPaneCheck {
         ChainView.Chain chain = ChainView.picture(game);
         var fixture = chain.nodes().stream().filter(n -> !n.tank().held().isEmpty()
                 && n.tank().held().stream().allMatch(h -> h.money() > 0)).findFirst();
-        ChainPictureCheck.check("7. stocks-without-works fixture has a genuine positive own-View tank", fixture.isPresent(), null);
+        ChainPicture.check("7. stocks-without-works fixture has a genuine positive own-View tank", fixture.isPresent(), null);
         if (fixture.isEmpty()) return;
         ChainView.Node original = fixture.get();
         FollowBench.fx(() -> {
@@ -110,7 +110,7 @@ public final class ChainPaneCheck {
             ChainView.Chain snapshot = new ChainView.Chain(chain.month(), List.of(stocked), List.of(), chain.figures(), false);
             ChainPane pane = draw(new Kept.Pool(), snapshot, new ChainPane.State());
             var tanks = pane.drawer().parts().stream().filter(n -> n.getUserData() instanceof SectorView.Held).toList();
-            ChainPictureCheck.check("7. every held good is visibly drawn even without works", tanks.size() == original.tank().held().size()
+            ChainPicture.check("7. every held good is visibly drawn even without works", tanks.size() == original.tank().held().size()
                     && original.tank().held().stream().allMatch(h -> tanks.stream().filter(n -> h.equals(n.getUserData())).count() == 1)
                     && tanks.stream().allMatch(n -> n instanceof javafx.scene.shape.Rectangle r
                     && r.getWidth() > 0 && r.getHeight() > 0 && n.isVisible()),
@@ -118,7 +118,7 @@ public final class ChainPaneCheck {
             ChainView.Node empty = new ChainView.Node(stocked.key(), stocked.label(), stocked.stage(), stocked.tone(),
                     stocked.icon(), List.of(), new SectorView.Tank(List.of()), stocked.door());
             ChainPane control = draw(new Kept.Pool(), new ChainView.Chain(chain.month(), List.of(empty), List.of(), chain.figures(), false), new ChainPane.State());
-            ChainPictureCheck.check("7. an empty tank without works draws no held-good mark", control.drawer().parts().stream()
+            ChainPicture.check("7. an empty tank without works draws no held-good mark", control.drawer().parts().stream()
                     .noneMatch(n -> n.getUserData() instanceof SectorView.Held), null);
             return null;
         });
