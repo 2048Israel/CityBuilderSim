@@ -15239,7 +15239,8 @@ public class Game {
         buybackToHouseholds = buybackToHouseholdsUnsettled;
         buybackAbroad = buybackAbroadUnsettled;
         buybackToHouseholdsUnsettled = buybackAbroadUnsettled = 0;
-        centralBank.settleRedemptions();
+        double redemptionDue = centralBank.getRedemptionDue();
+        centralBankLentBack(redemptionDue - centralBank.settleRedemptions());
         // ...and the dollars the vault took at the strong edge of a band or a
         // peg at the last reprice are paid for here, by their payer (XR2).
         settleTheEdge();
@@ -20399,7 +20400,7 @@ public class Game {
         cityInterestPaid += paid;
         householdBalance.creditPaperCoupon(s[0]);
         couponsToHouseholds += s[0];
-        centralBank.takeCoupon(s[1]);
+        centralBankLentBack(s[1] - centralBank.takeCoupon(s[1]));
         // ...and the businesses' into their tills, pro rata to the paper each holds.
         outward.creditPaperCoupon(s[2], economyManager);
         couponsToFirms += s[2];
@@ -20421,7 +20422,7 @@ public class Game {
         paper.repay(Debt.Holder.WORLD, s[3]);
         householdBalance.creditPaperPrincipal(s[0]);
         principalToHouseholds += s[0];
-        centralBank.takePrincipal(s[1]);
+        centralBankLentBack(s[1] - centralBank.takePrincipal(s[1]));
         // ...and the businesses' into their tills with their paper down by the same.
         outward.creditPaperPrincipal(s[2], economyManager);
         principalToFirms += s[2];
@@ -20939,6 +20940,14 @@ public class Game {
             pool += available;
         }
         double face = Math.min(Math.abs(move), pool);
+        // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than there are (saleRoom()) - the face
+        // cut to what they pay for at the pieces' prices below, a billionth under, so the pieces' summed price never passes them.
+        if (move < 0 && face > 0) {
+            double perFace = 0;
+            for (Debt d : pieces) perFace += debtManager.marketValue(d) * (d.centralBankPrincipal() / pool) / d.getOustandingPrincipal();
+            double room = centralBank.saleRoom();
+            if (perFace > 0 && face * perFace > room) face = room / perFace * (1 - 1e-9);
+        }
         double price = 0, unearned = 0, weight = 0;
         double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         if (face > 0) {
@@ -21977,7 +21986,7 @@ public class Game {
 
         double interest = treasuryPays(TreasuryLine.CENTRAL_BANK_INTEREST,
                 centralBank.advancesInterestDue(debtManager.getPolicyRate()));
-        centralBank.chargeAdvances(interest);
+        centralBankLentBack(interest - centralBank.chargeAdvances(interest));
 
         double remitted = centralBank.remit();
         cash += remitted;
@@ -22019,6 +22028,17 @@ public class Game {
             cash += advanced;
             treasuryJournal.record("Advanced by the central bank (printed)", advanced);
         }
+    }
+
+    /**
+     * What the central bank lent the treasury back of a payment to it past its reserves (CentralBank, NO MORE THAN IT MADE; GM1): the
+     * treasury paid the whole, and the part past the money the bank has made is an advance on its overdraft, handed back into its cash
+     * and named in the journal beside the advances. Nothing where the reserves held the payment.
+     */
+    private void centralBankLentBack(double x) {
+        if (!(x > 0)) return;
+        cash += x;
+        treasuryJournal.record("Advanced by the central bank to pay it (printed)", x);
     }
 
     /**

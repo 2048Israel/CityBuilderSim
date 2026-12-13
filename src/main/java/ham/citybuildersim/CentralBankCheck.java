@@ -1271,6 +1271,26 @@ public class CentralBankCheck {
         assertTrue("...and the first month in the new money closes", monthsBroken == brokenBefore);
         assertTrue(String.format("every month the holdings were played closed the audit, and M0"
                 + " moved by exactly the money made (%d months in all)", monthsPlayed), monthsBroken == 0);
+
+        /* ---- 15b. a sale is paid in reserves (GM1) ---- */
+        out.println("\n--- 15b. a sale fetches no more than the reserves it is paid in (GM1, CentralBank's NO MORE THAN IT MADE) ---");
+        cb.setTargetShare(0);
+        Game.HoldingsPlan ask = city.holdingsPlan();
+        assertTrue("fixture: with the dial at nothing it plans a sale of the paper it holds", !ask.centralBankBuys() && ask.movesTheBank() && ask.price() > 0);
+        // The reserves taken down to a fifth of what that sale fetches by the bank's own retirement for gold (goldPaidOut() at a reprice,
+        // settleGoldRedeemed() at the next top; FB14), as a Gold city's sales take its money home.
+        double keep = ask.price() / 5;
+        cb.goldPaidOut(cb.getReserves() - keep);
+        cb.settleGoldRedeemed();
+        close("fixture: the reserves are a fifth of what the sale would fetch", cb.getReserves(), keep, 1e-9);
+        Game.HoldingsPlan cut = city.holdingsPlan();
+        assertTrue(String.format("the sale is cut to what the reserves pay for (%.6f of %.6f)", cut.price(), cb.saleRoom()),
+                cut.price() <= cb.saleRoom() && cut.price() > keep * (1 - 1e-6));
+        assertTrue("...on less face than the dial asked", cut.face() < ask.face());
+        int brokenBeforeSale = monthsBroken;
+        play(city);
+        assertTrue(String.format("the month with the sale leaves M0 not under nothing (%.6f)", cb.m0()), cb.m0() >= 0);
+        assertTrue("...and closes the audit, M0 moved by exactly the money made, the bank keeping nothing", monthsBroken == brokenBeforeSale);
     }
 
     /* =====================================================================

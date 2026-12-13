@@ -90,7 +90,10 @@ package ham.citybuildersim;
  * the vault, and the identity was false by that term under a peg or a band).
  * The gold the mint pays out under Gold retires the D$ it takes back (FB14),
  * so it too leaves equity where it was, M0 down with the vault: the term
- * taken off.
+ * taken off. The gold the mint buys from the city's own miners (GD4) it pays
+ * for in new money, M0 up with the vault, so it is added back with the
+ * dollars (GM1; until then the identity was false by it under Gold with a
+ * gold mine).
  */
 public final class CentralBank {
 
@@ -465,6 +468,63 @@ public final class CentralBank {
 
     /* ============================ THE TREASURY ============================ */
 
+    /*
+     * ----- NO MORE THAN IT MADE (GM1, 2026-12-13) -----
+     *
+     * A central bank takes back only its own money: what it has made and not
+     * taken back, its reserves here. The window's repayment (RES3) and its
+     * interest (CBK3) and the gold's retirement (FB14) already stopped there;
+     * the treasury's repayment, its interest, the coupons and principal on the
+     * paper held here and a buyback's settle did not, so a city whose gold had
+     * taken nearly all of its money home went under nothing on the next of
+     * them: a D$156k custom founding with the start-on-gold box and five years
+     * of no taxes, M0 D$-19.9k in month 134, D$-56.6k at its lowest, as the
+     * treasury repaid an overdraft whose money the gold had already retired,
+     * and the cover read the bank as fully covered.
+     *
+     * What a real one does with a payment owed to it past its money: it cannot
+     * be paid in money that does not exist. A treasury owing its central bank
+     * more than that carries the rest on its overdraft there (the Bank of
+     * England's Ways and Means advances); a bank short of reserves borrows
+     * them at the window ("the market is in the Bank" of the 19th century's
+     * gold drains); a maturing bond the central bank holds is rolled, not paid
+     * (the Federal Reserve's add-ons at auction); and an open-market sale is
+     * paid in reserves, so it drains no more than there are. So here: the
+     * treasury repays its overdraft no further than the reserves, the rest
+     * still owed; and a payment the treasury makes here past the reserves -
+     * interest on the overdraft, a coupon, principal, a buyback - is taken
+     * whole, its part past them lent back on the overdraft as it is paid,
+     * made as an advance and taken back in the same step, so M0 falls by what
+     * the reserves held and no further. Every dollar is on a line: the
+     * payment's own and "+ centralbank AdvancedToTreasury" for what was lent
+     * back, which the treasury is handed back (Game.centralBankLentBack()).
+     * The open-market sale is sized to the reserves where it is planned
+     * (Game.holdingsPlan()). A city never on gold did not reach it (M0 at
+     * least D$2.07k in every preset founded off the box), and its month is
+     * unchanged.
+     */
+
+    /** What of a payment this bank can take back in its own money: no more than it has made and not taken back (its reserves), never under nothing. */
+    private double takable(double x) { return Math.min(Math.max(0, x), Math.max(0, reserves)); }
+
+    /**
+     * A treasury payment of x to this bank, booked on its own line by the caller first: retired whole, the part past the reserves lent
+     * back on the overdraft as it is paid (NO MORE THAN IT MADE), so M0 falls by what the reserves held. Returns what the treasury paid
+     * in money; it is handed the rest back, the advance.
+     */
+    private double takeFromTreasury(double x) {
+        double paid = takable(x);
+        double lent = x - paid;
+        if (lent > 0) {
+            advancesToTreasury += lent;
+            advancedToTreasury += lent;
+            printedLifetime += lent;
+            issue(lent);
+        }
+        retire(x);
+        return paid;
+    }
+
     /** The treasury's shortfall, advanced in money made for it. What the screens call printing. */
     public double advanceToTreasury(double x) {
         if (!(x > 0)) return 0;
@@ -475,9 +535,9 @@ public final class CentralBank {
         return x;
     }
 
-    /** ...and repaid out of cash above zero, which destroys it. */
+    /** ...and repaid out of cash above zero, which destroys it: no further than the reserves, the rest still owed (NO MORE THAN IT MADE). */
     public double repayFromTreasury(double x) {
-        double paid = Math.min(Math.max(0, x), advancesToTreasury);
+        double paid = Math.min(takable(x), advancesToTreasury);
         if (paid <= 0) return 0;
         advancesToTreasury -= paid;
         repaidByTreasury += paid;
@@ -500,12 +560,11 @@ public final class CentralBank {
         return advance * advanceRate(policyAnnual) / 12;
     }
 
-    /** The treasury's interest on its advances: income here, and money destroyed. */
+    /** The treasury's interest on its advances: income here, and money destroyed; past the reserves, lent back on the overdraft (NO MORE THAN IT MADE). Returns what it paid in money. */
     public double chargeAdvances(double x) {
         if (!(x > 0)) return 0;
         advancesInterest += x;
-        retire(x);
-        return x;
+        return takeFromTreasury(x);
     }
 
     /**
@@ -712,6 +771,9 @@ public final class CentralBank {
         return paid;
     }
 
+    /** The most an open-market sale may fetch: the reserves it is paid in (NO MORE THAN IT MADE), never under nothing. Game.holdingsPlan() sizes a sale to it. */
+    public double saleRoom() { return Math.max(0, reserves); }
+
     /** ...and sells it back, which destroys the price; its own discount on the face leaves with it pro rata to the book (see the next). */
     public double sellPaper(double price, double face) {
         return sellPaper(price, face, ownOn(face));
@@ -749,21 +811,22 @@ public final class CentralBank {
         paperAccreted += step;
     }
 
-    /** The coupon on its share, from the treasury: income here, and money destroyed. */
+    /** The coupon on its share, from the treasury: income here, and money destroyed; past the reserves, lent back on the overdraft (NO MORE THAN IT MADE). Returns what it paid in money. */
     public double takeCoupon(double x) {
         if (!(x > 0)) return 0;
         paperCoupons += x;
-        retire(x);
-        return x;
+        return takeFromTreasury(x);
     }
 
-    /** Principal repaid on its share: off the book at face, and destroyed. Its own discount stays on what is left (the interest method's, to nothing by maturity). */
+    /**
+     * Principal repaid on its share: off the book at face, and destroyed; past the reserves, rolled into the overdraft (NO MORE THAN IT
+     * MADE). Its own discount stays on what is left (the interest method's, to nothing by maturity). Returns what it paid in money.
+     */
     public double takePrincipal(double x) {
         if (!(x > 0)) return 0;
         paperHeld = Math.max(0, paperHeld - x);
         paperRedeemed += x;
-        retire(x);
-        return x;
+        return takeFromTreasury(x);
     }
 
     /**
@@ -784,7 +847,11 @@ public final class CentralBank {
         redemptionGainDue += Math.max(0, price) - (Math.max(0, face) - own);
     }
 
-    /** ...and settled: the price destroyed, the gain into this month's profit. Called at the top of the month, inside the audit's window. */
+    /**
+     * ...and settled: the price destroyed, the gain into this month's profit; past the reserves, lent back on the overdraft (NO MORE THAN
+     * IT MADE). Called at the top of the month, inside the audit's window. Returns what the treasury paid in money: the rest of
+     * getRedemptionDue() as it was read before is handed back to it.
+     */
     public double settleRedemptions() {
         double x = redemptionDue;
         redemptionDue = 0;
@@ -792,8 +859,7 @@ public final class CentralBank {
         redemptionGainDue = 0;
         if (!(x > 0)) return 0;
         boughtBack += x;
-        retire(x);
-        return x;
+        return takeFromTreasury(x);
     }
 
     /** What the treasury has paid for this bank's share of a buyback and it has not yet settled: carried in the treasury's pool until it has. */
@@ -999,13 +1065,15 @@ public final class CentralBank {
     public double getGoldRedeemDue()        { return goldRedeemDue; }
 
     /**
-     * What the vault holds in money this bank made, net: the dollars it bought at the strong edge in new money less what the gold it paid out
-     * retired (FB14). The term that takes the vault out of equity's identity (the class's EQUITY paragraph): equity less the vault, plus this,
-     * is the remittance due less the loss carried, to the cent.
+     * What the vault holds in money this bank made, net: the dollars it bought at the strong edge in new money, and the gold the mint
+     * bought from the city's own miners in new money (GD4; GM1), less what the gold it paid out retired (FB14). The term that takes the
+     * vault out of equity's identity (the class's EQUITY paragraph): equity less the vault, plus this, is the remittance due less the
+     * loss carried, to the cent. WHY (GM1): the mint's purchases were left out, so a Gold city with a gold mine read the bank as keeping
+     * every D$ the mint had paid (GoldMiningCheck 5 and 7, red without the term).
      */
-    public double vaultInNewMoney() { return dollarsBoughtLifetime - goldRedeemedLifetime; }
+    public double vaultInNewMoney() { return dollarsBoughtLifetime + goldMintedLifetime - goldRedeemedLifetime; }
 
-    /** Issues the mint's payment to a domestic miner, thousands of D$ (GD4). */
+    /** Issues the mint's payment to a domestic miner, thousands of D$ (GD4): M0 up with the vault's gold, equity where it was (vaultInNewMoney()). */
     public void mintGold(double local) {
         if (!(local > 0) || !Double.isFinite(local)) return;
         issue(local);
