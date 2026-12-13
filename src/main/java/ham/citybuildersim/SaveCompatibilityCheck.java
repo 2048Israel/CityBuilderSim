@@ -872,14 +872,14 @@ public final class SaveCompatibilityCheck {
             GameFiles.Result partial = city.getLastSaveResult();
             Notice notice = city.getInbox().live("autosave");
             body = liveAutosaveWords(city);
-            check("real history-only autosave failure still reports its older history beside the newly written city", partial != null
+            check("real history-only autosave failure reports the failed history write beside the newly written city", partial != null
                     && partial.ok && !partial.whole() && partial.historyError != null
                     && Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
                     && !Arrays.equals(original.get(0), Files.readAllBytes(files.saveFile(0)))
                     && notice != null && notice.getTitle().equals("The autosave's history could not be written")
-                    && body.contains("older history") && !body.contains("previous autosave"));
+                    && body.contains("history could not be") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
-        refusedAfterPartialAutosave(city, files, "history-only", "older history");
+        refusedAfterPartialAutosave(city, files, "history-only", "history could not be");
         byte[] beforeHistoryRetry = Files.readAllBytes(files.historyFile(0));
         byte[] beforeCityRetry = Files.readAllBytes(files.saveFile(0));
         Files.createDirectory(historyTmp);
@@ -929,9 +929,60 @@ public final class SaveCompatibilityCheck {
         check("numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt", numbered.whole()
                 && liveAutosaveWords(city).equals(beforeSaveAs) && savedAutosaveWords(files, 10).equals(beforeSaveAs)
                 && numberedCity.getLoadFailure() == null && liveAutosaveWords(numberedCity).equals(beforeSaveAs));
+        numberedPairReopenChecks(numberedCity, files, beforeSaveAs);
         wholeAutosaveReopenChecks(city, files);
         interruptedAutosaveChecks(city, original.get(0), original.get(1), original.get(2));
         firstAbsentHistoryChecks(city);
+    }
+
+    /** A numbered pair's own mismatch must coexist with the autosave warnings carried in its saved city. */
+    private static void numberedPairReopenChecks(Game numberedCity, GameFiles files, String matchedAutosaveWords) throws Exception {
+        byte[] numberedSave = Files.readAllBytes(files.saveFile(10));
+        byte[] numberedHistory = Files.readAllBytes(files.historyFile(10));
+        List<Path> autosaveBundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> autosaveBytes = new ArrayList<>();
+        for (Path path : autosaveBundle) autosaveBytes.add(Files.readAllBytes(path));
+        JsonObject copiedCity = object(autosaveBytes.get(0));
+        int cityMonth = copiedCity.get("month").getAsInt();
+        int historyMonth = lastHistoryMonth(object(numberedHistory));
+        String copiedAutosaveWords = savedAutosaveWords(files, 0);
+        check("numbered mixed-pair fixture copies an actual city month " + cityMonth + " beside history month " + historyMonth,
+                cityMonth != historyMonth);
+        try {
+            Files.write(files.saveFile(10), autosaveBytes.get(0));
+            quiet(() -> { numberedCity.loadGame(10); return null; });
+            check("initialized numbered mixed-pair load restores its exact date and cash without changing either input",
+                    numberedCity.getLoadFailure() == null && numberedCity.getMonth() == cityMonth
+                            && Double.compare(numberedCity.getCash(), copiedCity.get("cash").getAsDouble()) == 0
+                            && Arrays.equals(autosaveBytes.get(0), Files.readAllBytes(files.saveFile(10)))
+                            && Arrays.equals(numberedHistory, Files.readAllBytes(files.historyFile(10))));
+            check("numbered mismatch preserves the loaded city's autosave and refused-attempt bodies",
+                    numberedCity.getInbox().live("autosave") != null && numberedCity.getInbox().live("autosave-attempt") != null
+                            && liveAutosaveWords(numberedCity).equals(copiedAutosaveWords));
+            Notice mismatch = numberedCity.getInbox().live("saved-history");
+            String words = mismatch == null ? "" : String.join(" ", mismatch.getBody()).toLowerCase(java.util.Locale.ROOT);
+            check("numbered mixed pair has one factual saved-history notice routed to Autosaves",
+                    mismatch != null && numberedCity.getInbox().all().stream()
+                            .filter(n -> !n.isResolved() && n.getKey().equals("saved-history")).count() == 1
+                            && words.contains(GameFiles.slotLabel(10).toLowerCase(java.util.Locale.ROOT))
+                            && savedPairWords(words, cityMonth, historyMonth) && noHistoryBackupClaim(words)
+                            && Alerts.kindsOf("saved-history").contains(Alerts.Kind.AUTOSAVE));
+            Alerts.Reading alert = Alerts.measure(numberedCity).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+            String detail = alert == null ? "" : String.join(" ", alert.said()).toLowerCase(java.util.Locale.ROOT);
+            check("numbered mixed-pair AUTOSAVE detail includes the actual loaded city and history months",
+                    alert != null && alert.holds() && alert.bad() && savedPairWords(detail, cityMonth, historyMonth)
+                            && detail.contains(GameFiles.slotLabel(10).toLowerCase(java.util.Locale.ROOT)));
+            Files.write(files.saveFile(10), numberedSave);
+            quiet(() -> { numberedCity.loadGame(10); return null; });
+            check("initialized matched numbered reload clears saved-history while preserving its slot-zero warnings",
+                    numberedCity.getLoadFailure() == null && numberedCity.getInbox().live("saved-history") == null
+                            && liveAutosaveWords(numberedCity).equals(matchedAutosaveWords)
+                            && Arrays.equals(numberedSave, Files.readAllBytes(files.saveFile(10)))
+                            && Arrays.equals(numberedHistory, Files.readAllBytes(files.historyFile(10))));
+        } finally { Files.write(files.saveFile(10), numberedSave); }
+        boolean autosaveUnchanged = true;
+        for (int i = 0; i < autosaveBundle.size(); i++) autosaveUnchanged &= Arrays.equals(autosaveBytes.get(i), Files.readAllBytes(autosaveBundle.get(i)));
+        check("numbered mixed and matched initialized loads leave every source autosave byte unchanged", autosaveUnchanged);
     }
 
     /** A whole retry must stay repaired when Quit and Resume run before another monthly autosave. */

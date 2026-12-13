@@ -432,8 +432,7 @@ public class Inbox {
         } else if (result.historyError != null) {
             title = "The autosave's history could not be written";
             body = wrapped("Month " + month + "'s autosave was written, but its history could not be: " + result.historyError
-                    + ". An older history may still be present, or no history may be available. "
-                    + "The saved city and history may be from different months. The next autosave tries again.",
+                    + ". The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
         } else {
             title = "";
