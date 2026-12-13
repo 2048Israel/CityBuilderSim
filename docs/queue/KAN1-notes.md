@@ -3503,6 +3503,39 @@ Every listed run's driver/model and controller identities have independent
 closed-generation receipts; no owned JVM remains. These selector results do
 not replace the withheld full final Kept or hard box measurement.
 
+## SCW1 integration and the remaining native raster red, 13 December
+
+Merged main0.9.325, f643b8b174b6e3a0fd05e04c0c3aa559e81bc871,
+in e0765e956. Only UserInterface overlaps the seven new source files, with
+no overlapping production hunk. Five generated-map conflicts were rebuilt
+from the merged source; no source conflict was resolved by choosing a side.
+Merged Fast035001 exits0, Stale0 firm/262 soft; merged full UiSteady035446
+passes859 assertions, and merged focused Kept040141 passes81. Their native
+process generations are independently closed. The static pick is46 of324,
+not ALL, with the existing UI-wide/threading review line; scope is simulation
+because the independent reading helper is outside ui. No dry run was started.
+
+SCW1 does not settle SRP1: its notes explicitly exclude it from the five
+UIW1 screen fixes. The merged full native Sankey run040410 is160 OK/1 FAIL,
+the same exact body: “...kept and fresh pixels are identical after each
+transition”. Its condition, pane identity, attached graphics and signatures
+pass. All eight subsequent presentation controls pass. It was classified
+known by the old provisional SCW1 row, yielding batch3; that is not a valid
+waiver now that SCW1 shipped. The row has been removed from the ship file.
+
+The new pristine main control is `target/KAN1-main-sankey199/clone`, detached
+at f643b8b1, without copied source or fixtures. Its original `sankey.only=5`
+native Windows/D3D run040720 reproduces the same exact assertion,35 OK/1 FAIL,
+actual batch4, with condition, pane/graphics ownership and signatures green.
+Its Kept SHA256 is66dab0c1b4586e8d232c27ff0150cdbd26f47da372e4d9178564b14a8063d708;
+all retained native identities are independently closed. The strict pixel
+law remains intact and the current operands' raster cause remains unresolved.
+Neither main's gate.txt nor known-reds.txt has this exact Sankey body. Main's
+related KeptCheck entry still names UIW1/SRP1; there is no active SRP1/UIW1
+queue row after SCW1. No replacement row or broad exemption was invented.
+This inherited native failure remains unexempted for the fresh gate to judge;
+the provisional review delta is not a ready claim or a final box verdict.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
