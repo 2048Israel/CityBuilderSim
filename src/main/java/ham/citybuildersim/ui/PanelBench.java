@@ -886,6 +886,52 @@ public final class PanelBench {
         });
     }
 
+    /** The page docked beside the panel and on show, or null (KeptCheck 114 reads the household's books by it, as it reads Who pays by PolicyBench's). */
+    public String docked() throws Exception {
+        return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null);
+    }
+
+    /** The dock's scroll: {px from its top, its run, its window's height}; null with nothing docked. */
+    public double[] dockScroll() throws Exception {
+        return frame.read(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return null;
+            double run = Math.max(0, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            return new double[] {dock.scroller.getVvalue() * run, run, dock.scroller.getViewportBounds().getHeight()};
+        });
+    }
+
+    /** The dock scrolled to a pixel, as the wheel does (its value is a fraction of the run). */
+    public void dockScrollTo(double px) throws Exception {
+        frame.act(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            double run = Math.max(1, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            dock.scroller.setVvalue(Math.max(0, Math.min(1, px / run)));
+        });
+    }
+
+    /** How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. */
+    public int[] monthKeeps() throws Exception {
+        java.util.Set<Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        frame.act(() -> {
+            FrameBench.walk(frame.ui.rootMenu, before::add);
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, before::add);
+        });
+        frame.month();
+        int[] out = {0, 0, 0, 0};
+        frame.act(() -> {
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                out[0]++;
+                if (before.contains(n)) out[1]++;
+            });
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                out[2]++;
+                if (before.contains(n)) out[3]++;
+            });
+        });
+        return out;
+    }
+
     /**
      * The dock as laid out, in the stage's frame: {its cards' height at their width, the room it has (PageDock.room()), the scroller's
      * height, 1 where its cards are taller than its view (it scrolls) else 0, the scroller's left edge, its right edge, the Needs column's

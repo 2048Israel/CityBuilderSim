@@ -3139,7 +3139,7 @@ public class PanelPagesCheck {
 
     /**
      * The docked books of the family `key`, open as a flow: its nodes' labels (HouseholdFlow.of); then "The statement", every line of statementFor()
-     * and the fee parts with their figures, in two columns, whole; each kept across a redraw and at the books' type or more (section 12b).
+     * and the fee parts with their figures, in two columns; each whole and readable (section 2) and at the books' type or more (section 12b).
      */
     static void dockHalves(String key) throws Exception {
         int label = Palette.SIZE_LABEL;

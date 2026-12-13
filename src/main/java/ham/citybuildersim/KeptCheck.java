@@ -95,7 +95,7 @@ import java.util.concurrent.TimeUnit;
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
- * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, each docked beside the panel, drawn, a month played and drawn
+ * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, and a household's books (HHS1), each docked beside the panel, drawn, a month played and drawn
  *      again: the same nodes (none new) and the dock's scroll at its pixel (PageDock).
  * 115. HO5's households' homes: THEIR HOMES on Household money (four figures, stage rows, two sentences) and the families' two books on Lending (THE FAMILIES' CARDS, THE FAMILIES'
  *      MORTGAGES), wide and in the panel, on a city with owners and both books: the page says the view's words, a month played and redrawn keeps the nodes and the scroll and equals a page built new.
@@ -3120,7 +3120,7 @@ public class KeptCheck {
         }
     }
 
-    /** An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month. */
+    /** An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month (Wide; in the panel they dock beside it, HHS1, and section 114 holds them). */
     static void ux20Books(Game g, KeptBench bench, String form) throws Exception {
         System.out.println("\n--- UX20: Household money " + form + ": an open household's books and a tier's across a month ---");
         KeptBench.Page money = fx(() -> bench.householdMoney("Household money " + form));
@@ -3134,6 +3134,23 @@ public class KeptCheck {
         check("fixture: Household money " + form + " has a family cell and a tier with a month to open the books of (" + cell + ", " + tier + ")",
                 cell != null && tier != null);
         if (cell == null || tier == null) return;
+        if ("in the panel".equals(form)) {
+            // HHS1: in the panel a household's books dock beside it (PageDock), not on the page; this bench has no frame to dock them on, so
+            // section 114 holds them across a month on PanelBench's frame, and here the page is read without them.
+            Object[] none = fx(() -> {
+                bench.home(money);
+                bench.householdCell(cell);
+                bench.drawKept(money);
+                bench.passes();
+                Object[] o = {bench.householdBooks() == null, bench.sankeyPanes().isEmpty()};
+                bench.householdCell("");
+                bench.home(money);
+                return o;
+            });
+            check("Household money " + form + ", the cell " + cell + " open: its books are not on the page, which docks them beside the panel (section 114 holds them)",
+                    (boolean) none[0] && (boolean) none[1], "no card " + none[0] + ", no pane " + none[1]);
+            return;
+        }
         ux20Book(g, bench, money, form, "the cell " + cell, cell);
         ux20Book(g, bench, money, form, "the tier " + tier, tier);
         fx(() -> {
@@ -14365,10 +14382,10 @@ public class KeptCheck {
     /**
      * Section 114 (UX23, slice 18): the pages docked beside the panel, each drawn in the panel (a window short enough that its cards are taller than the room beside the
      * panel, so the dock scrolls), a month played and drawn again: every node of the dock is one it had (none new), and the dock's scroll is at its pixel. Who pays and a
-     * promise's page (Policy's), Pull down's picker with a word typed in its find box (kept as the same box with the same word) and its staging card (Construction's).
+     * promise's page (Policy's), Pull down's picker with a word typed in its find box (kept as the same box with the same word) and its staging card (Construction's); a household's books on Household money (HHS1, PanelBench's).
      */
     static void dockedKept() throws Exception {
-        System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the dock's scroll at its pixel ---");
+        System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card, a household's books, each kept across a month, the dock's scroll at its pixel ---");
         GameFiles files = GameFiles.scratch("keptcheck-docks");
         GamePrefs prefs = GamePrefs.load(files);
         prefs.setFullScreen(false);
@@ -14422,6 +14439,18 @@ public class KeptCheck {
             }
         } finally {
             c.frame.shut();
+        }
+        // A household's books (HHS1): a click on Household money's commonest household docks them beside the panel, a family's, open on the flow.
+        ham.citybuildersim.ui.PanelBench h = new ham.citybuildersim.ui.PanelBench(town);
+        try {
+            h.frame.size(1280, 560);
+            h.open("people-household");
+            String cell = h.commonCell();
+            h.openCell(cell);
+            dockHeld("Household money's books (" + cell + ")", ham.citybuildersim.ui.PanelBench.booksDock(), h::docked, h::dockScroll, h::dockScrollTo, h::monthKeeps);
+            check("...and the same household's books stay open through the month", !cell.isEmpty() && cell.equals(h.openKey()), h.openKey());
+        } finally {
+            h.frame.shut();
         }
     }
 
