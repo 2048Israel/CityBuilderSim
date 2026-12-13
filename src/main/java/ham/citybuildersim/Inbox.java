@@ -409,7 +409,8 @@ public class Inbox {
     /**
      * An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed
      * beside a history that could not be written (the slot then holds the new save and an older history). A whole result settles
-     * the one standing. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
+     * the one standing. A refused attempt which changed no files is a separate condition, so it cannot erase an older partial
+     * warning. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
      */
     public void autosaveWritten(int month, GameFiles.Result result) {
         String title;
@@ -417,8 +418,12 @@ public class Inbox {
         if (!result.ok && result.unchanged) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
-                    + ". This attempt left the previous autosave intact. The next autosave tries again.", BODY_COLUMNS);
-        } else if (!result.ok) {
+                    + ". This attempt changed no files. The next autosave tries again.", BODY_COLUMNS);
+            take(null, month, "autosave-attempt", true, title, body);
+            return;
+        }
+        take(null, month, "autosave-attempt", false, "", List.of());
+        if (!result.ok) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". The save and its history may be from different months: the history is written even if the save fails. "

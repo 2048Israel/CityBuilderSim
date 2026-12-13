@@ -528,6 +528,7 @@ public class AlertsCheck {
             Map.entry("overtime", List.of(Alerts.Kind.OVERTIME)),
             Map.entry("autobuild", List.of(Alerts.Kind.AUTO_BUILD)),
             Map.entry("autosave", List.of(Alerts.Kind.AUTOSAVE)),
+            Map.entry("autosave-attempt", List.of(Alerts.Kind.AUTOSAVE)),
             Map.entry("autosave-paused", List.of(Alerts.Kind.AUTOSAVE)),
             Map.entry(LandmassView.noticeKey(3), List.of(Alerts.Kind.ISLANDS)),
             Map.entry(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.BROKE, List.of(Alerts.Kind.WEALTH)),

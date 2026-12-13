@@ -242,6 +242,7 @@ public final class Alerts {
             Map.entry("overtime", List.of(Kind.OVERTIME)),
             Map.entry("autobuild", List.of(Kind.AUTO_BUILD)),
             Map.entry("autosave", List.of(Kind.AUTOSAVE)),
+            Map.entry("autosave-attempt", List.of(Kind.AUTOSAVE)),
             Map.entry("autosave-paused", List.of(Kind.AUTOSAVE)));
 
     /** The kinds an inbox notice is told by, empty for a letter: what happened once and is read once (the bank's letters, a rollover's sale, the gold's, a technology found, a demolition done). */
@@ -791,10 +792,17 @@ public final class Alerts {
         /* ----- the files ----- */
 
         private void files() {
-            boolean failed = stands("autosave"), paused = stands("autosave-paused");
-            String key = failed ? "autosave" : "autosave-paused";
-            put(Kind.AUTOSAVE, failed || paused, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
-                    failed ? "The last autosave could not be written whole" : "The game has stopped autosaving", failed && paused ? 2 : 1, null, body(key), Page.SAVES);
+            boolean failed = stands("autosave"), refused = stands("autosave-attempt"), paused = stands("autosave-paused");
+            String key = failed ? "autosave" : refused ? "autosave-attempt" : "autosave-paused";
+            List<String> detail = new ArrayList<>();
+            for (String condition : List.of("autosave", "autosave-attempt", "autosave-paused")) if (stands(condition)) {
+                if (!detail.isEmpty()) detail.add("");
+                detail.addAll(body(condition));
+            }
+            int count = (failed ? 1 : 0) + (refused ? 1 : 0) + (paused ? 1 : 0);
+            put(Kind.AUTOSAVE, failed || refused || paused, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
+                    failed ? "The last autosave could not be written whole" : refused ? "The last autosave attempt changed no files" : "The game has stopped autosaving",
+                    Math.max(1, count), null, detail, Page.SAVES);
         }
 
         /* ----- the steps ----- */

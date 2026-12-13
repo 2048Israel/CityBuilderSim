@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,789 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,791 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -15,7 +15,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AgeBand](map/AgeBand.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, DialysisCheck, EducationCheck, EssentialWorksCheck, FoundingSchoolsCheck, HealthCheck, HomeMarketCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MedicineCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, RankingsCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SicknessCheck, Village1900Check, WorksFinanceCheck |
 | [Agriculture](map/Agriculture.md) | AgricultureCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, FoodIndustryCheck, Forms1900Check, LabourCheck, LongPlaytest, ScaleCheck, ZoningCheck |
 | [AlertRow](map/AlertRow.md) | **none** |
-| [Alerts](map/Alerts.md) | AlertsCheck, FirstHourCheck, FrameCheck, InboxCheck, KeptCheck, PanelPagesCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
+| [Alerts](map/Alerts.md) | AlertsCheck, FirstHourCheck, FrameCheck, InboxCheck, KeptCheck, PanelPagesCheck, SaveCompatibilityCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [AlertsBench](map/AlertsBench.md) | AlertsCheck, KeptCheck |
 | [AlertsScreen](map/AlertsScreen.md) | **none** |
 | [Arrival](map/Arrival.md) | **none** |
@@ -683,145 +683,145 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L471 and its row is whole before its next month: what holds, all of it on the row
   - L477 the loaded city's month takes the standings on
   - L481 a new city starts with none
-- **L542 9. every one of today's warnings has its kind**
-  - L546 the sidebar's
-  - L547 the list's
-  - L550 the notice \"
-  - L554 \"
-  - L560 a city that has just been founded has no alert
-  - L577 its title and line say something, its step is at least one, its page has a name
-  - L585 its steps worsen one after the other, and the figure is past the first
-  - L589 the city's marks and its circles are one verdict
-  - L592 every kind was caused
-  - L604 the calendar wave names the workforce share off sick with influenza and opens Services: Health
-  - L607 the sickness trend records all causes and its thresholds use that same share
-  - L610 the influenza notice says fewer than one modeled death when the positive count is below half
-  - L614 a coincident ordinary outbreak still offers Build: healthcare
-  - L627 every row the list shows in a town of homes alone is an alert
-  - L635 money leaving and hot money barely backed are one mark, counted two
-  - L641 a letter is in the envelope and on no row
-  - L644 a condition's notice is on the row and not in the envelope
-  - L646 it stops the clock until it is seen
-  - L648 and not after its mark was opened
-- **L700 10. a currency reform divides its figures in money, and only those**
-  - L702 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
-  - L705 the treasury's months are in the new money, the dismissal and its step where they were
-  - L710 its last month is the figure the reading gives now, at the same step against the reading's own lines
-  - L712 a reform brings no dismissed alert back and tells no story
-  - L720 a treasury with no tax behind it stands at the same step before a reform and after
-  - L728 the kinds it divides are the ones whose figure is in money
-- **L753 11. a month with no figure is a gap in its line**
-  - L763 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
-  - L766 a month taken twice, figure or not, stays one point
-  - L768 ...and the second with none takes the point back
-  - L772 months it was not told of are gaps too
-  - L775 a kind that has never had a figure keeps no months
-  - L779 a line is never longer than two years
-- **L800 12. what to do is Build's suggestion for the same measure, not one like it**
-  - L817 fixture: three kinds of care and at least two schools share a kind
-  - L834 a reading with no need, or with one the city builds nothing for, has none
-- **L928 13. one verdict: the mark, the circle and the row**
-  - L953 fixture: the
-  - L954 at every share the mark is red exactly while the circle and the row are
-  - L955 ...and turning red is a step of its figure
-  - L957 ...that step is crossed under 100% and not at it, where the circle is still tight
-  - L964 streets at
-  - L978 streets put away at 108% are out at 101% and back at 99%, red
-  - L1013 ...put away with it on site, it stays away when it has opened and the figure is what it was
-  - L1023 96% of the month's load delivered, 300% at the peak hour: a red mark and a red circle, both at 96%
-  - L1037 fixture: general care is off the list and serves 40%, the rest priced out
-  - L1039 ...its circle is red, and so is its mark
-  - L1045 out of work past
-  - L1053 a first bank on site: the mark still says there is none, and not that it has lent all it can
-- **L1259 14. the figure that heads an alert is the one its line is about**
-  - L1265 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
-  - L1267 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
-  - L1272 PENSIONS: the figure is what is short a month, in money, the words its line opens with
-  - L1278 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
-  - L1283 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
-  - L1294 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
-  - L1296 the backing it was is still its value, and its steps, red and standing are as they were
-  - L1301 stopped by anything else it has no fall to name, and prints the backing as before
-  - L1305 every other kind prints its value in its unit
-- **L1313 15. the open alerts by the page that answers them, by age and worst first**
-  - L1326 there are alerts of more than one colour and group to put in order
-  - L1338 every alert of the row is in a group once, the group its kind is in
-  - L1339 the groups are in the needs' order, people, services, the ground, the money, the business, the game
-  - L1340 within a group the alerts keep the row's order: red before amber, the newest first
-  - L1341 a group's red and amber are counted by the model
-  - L1346 by age: every alert once, the oldest first
-  - L1354 worst: red before amber, then by how many steps past
-  - L1356 the oldest is the one that opened first, and the reds and ambers are the row's
-  - L1361 every group has a kind, and a page to link to
-- **L1369 16. the record of alerts: counts the inbox gives**
-  - L1371 an empty record has none, and no first month
-  - L1377 three in the record, two still open, the first opened in month 10
-  - L1379 a story's opened and settled months are its first line's and its last
-  - L1380 settled since a month counts those whose settling is at or after it
-  - L1381 open before a month counts the open ones that opened before it, never the settled
-  - L1482 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
-  - L1496 the page is Alerts on its Open tab, with alerts to show
-  - L1518 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
-  - L1521 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
-  - L1532 TO ACT ON pressed filters the list to the reds, and pressed again to all
-  - L1537 TO WATCH pressed filters it to the ambers
-  - L1543 openWatch opens the page on the Open tab filtered to the ambers
-  - L1564 the order
-  - L1569 the order chosen is kept for the session
-  - L1572 a row pressed opens in place, with its page and Dismiss
-  - L1575 a second press closes it
-  - L1577 the row's title opens the alert's own view
-  - L1581 the cross puts the alert away: off the row, dismissed, off the page
-  - L1590 fit at
-  - L1613 a month passing keeps each row that is still open: the same node, drawn again
-  - L1616 ...and where the page was scrolled to (
-  - L1630 the mail chip counts the letters not yet read
-  - L1636 the chip opens Alerts on Letters: the letters and only the letters, each once
-  - L1640 a letter opened is read, its body shown, and the chip counts one fewer
-  - L1647 the head: in the record, still open with its reds and ambers, settled this year
-  - L1667 History from
-  - L1671 one sentence the record earns, from the inbox's counts
-  - L1679 a bar pressed opens its card under the line: title, opened, settled and how long it ran
-  - L1681 ...and pressed again closes it
-  - L1686 fit at
-  - L1757 fixture: the city has red alerts and ambers to show
-  - L1758 every red alert is a mark, once, in the needs' order, the newest first inside a group
-  - L1764 ...which is the groups' order, then newest first (
-  - L1777 each mark carries its figure() under its icon
-  - L1785 ...a small gap between the marks of a group and a larger one between groups
-  - L1786 no \"+N\": nothing on the row says one
-  - L1795 the ambers are one chip after the reds that names every amber and only the ambers
-  - L1797 ...over their short names, one each
-  - L1800 ...and it opens Alerts on its watch list, the ambers only
-  - L1811 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
-  - L1815 a second click closes it
-  - L1821 Esc closes it, and so does a click on the map
-  - L1824 the card's title opens the one-alert view on Alerts, and the card goes
-  - L1830 the page button lands on the alert's page, and the card goes
-  - L1867 the marks fit the room at
-  - L1869 ...the marks are
-  - L1870 ...no mark cut, no words over words, the chip's names given way first, whole names only (
-  - L1872 fixture: the 1536x864 city of millions has compact marks beside the panel
-  - L1877 unchanged compact redraw
-  - L1890 a label whose top is
-  - L1895 no place label of the map (
-  - L1899 a right click puts the alert away by the model's rule, and its mark goes
-  - L1906 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
-  - L1922 the strip has its six figures in order
-  - L1932 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
-  - L1937 population says \"N this month\" from the migration's and the cohorts' getters (
-  - L1940 GDP says \"a year\", and \"N% real\" once two years are recorded
-  - L1946 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
-  - L1949 CHECK 5(a): the strip's trust and the alert's figure are the same string (
-  - L1951 ...and it is the floored whole per cent, not words()'s rounding, where they differ
-  - L1954 out of work says the number out of work, \"N people\", in place of \"high\"
-  - L1956 the policy rate has the currency's price beside it
-  - L1961 the strip's one static map (kind to tile) is the one this check holds,
-  - L1976 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
-  - L1977 fixture: a tile with an alert and one without
-  - L1981 the mail chip is the letters not yet read (
-  - L1987 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
-  - L1989 fixture: orders put on site gave the chip a queue to say
+- **L543 9. every one of today's warnings has its kind**
+  - L547 the sidebar's
+  - L548 the list's
+  - L551 the notice \"
+  - L555 \"
+  - L561 a city that has just been founded has no alert
+  - L578 its title and line say something, its step is at least one, its page has a name
+  - L586 its steps worsen one after the other, and the figure is past the first
+  - L590 the city's marks and its circles are one verdict
+  - L593 every kind was caused
+  - L605 the calendar wave names the workforce share off sick with influenza and opens Services: Health
+  - L608 the sickness trend records all causes and its thresholds use that same share
+  - L611 the influenza notice says fewer than one modeled death when the positive count is below half
+  - L615 a coincident ordinary outbreak still offers Build: healthcare
+  - L628 every row the list shows in a town of homes alone is an alert
+  - L636 money leaving and hot money barely backed are one mark, counted two
+  - L642 a letter is in the envelope and on no row
+  - L645 a condition's notice is on the row and not in the envelope
+  - L647 it stops the clock until it is seen
+  - L649 and not after its mark was opened
+- **L701 10. a currency reform divides its figures in money, and only those**
+  - L703 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
+  - L706 the treasury's months are in the new money, the dismissal and its step where they were
+  - L711 its last month is the figure the reading gives now, at the same step against the reading's own lines
+  - L713 a reform brings no dismissed alert back and tells no story
+  - L721 a treasury with no tax behind it stands at the same step before a reform and after
+  - L729 the kinds it divides are the ones whose figure is in money
+- **L754 11. a month with no figure is a gap in its line**
+  - L764 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
+  - L767 a month taken twice, figure or not, stays one point
+  - L769 ...and the second with none takes the point back
+  - L773 months it was not told of are gaps too
+  - L776 a kind that has never had a figure keeps no months
+  - L780 a line is never longer than two years
+- **L801 12. what to do is Build's suggestion for the same measure, not one like it**
+  - L818 fixture: three kinds of care and at least two schools share a kind
+  - L835 a reading with no need, or with one the city builds nothing for, has none
+- **L929 13. one verdict: the mark, the circle and the row**
+  - L954 fixture: the
+  - L955 at every share the mark is red exactly while the circle and the row are
+  - L956 ...and turning red is a step of its figure
+  - L958 ...that step is crossed under 100% and not at it, where the circle is still tight
+  - L965 streets at
+  - L979 streets put away at 108% are out at 101% and back at 99%, red
+  - L1014 ...put away with it on site, it stays away when it has opened and the figure is what it was
+  - L1024 96% of the month's load delivered, 300% at the peak hour: a red mark and a red circle, both at 96%
+  - L1038 fixture: general care is off the list and serves 40%, the rest priced out
+  - L1040 ...its circle is red, and so is its mark
+  - L1046 out of work past
+  - L1054 a first bank on site: the mark still says there is none, and not that it has lent all it can
+- **L1260 14. the figure that heads an alert is the one its line is about**
+  - L1266 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
+  - L1268 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
+  - L1273 PENSIONS: the figure is what is short a month, in money, the words its line opens with
+  - L1279 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
+  - L1284 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
+  - L1295 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
+  - L1297 the backing it was is still its value, and its steps, red and standing are as they were
+  - L1302 stopped by anything else it has no fall to name, and prints the backing as before
+  - L1306 every other kind prints its value in its unit
+- **L1314 15. the open alerts by the page that answers them, by age and worst first**
+  - L1327 there are alerts of more than one colour and group to put in order
+  - L1339 every alert of the row is in a group once, the group its kind is in
+  - L1340 the groups are in the needs' order, people, services, the ground, the money, the business, the game
+  - L1341 within a group the alerts keep the row's order: red before amber, the newest first
+  - L1342 a group's red and amber are counted by the model
+  - L1347 by age: every alert once, the oldest first
+  - L1355 worst: red before amber, then by how many steps past
+  - L1357 the oldest is the one that opened first, and the reds and ambers are the row's
+  - L1362 every group has a kind, and a page to link to
+- **L1370 16. the record of alerts: counts the inbox gives**
+  - L1372 an empty record has none, and no first month
+  - L1378 three in the record, two still open, the first opened in month 10
+  - L1380 a story's opened and settled months are its first line's and its last
+  - L1381 settled since a month counts those whose settling is at or after it
+  - L1382 open before a month counts the open ones that opened before it, never the settled
+  - L1483 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
+  - L1497 the page is Alerts on its Open tab, with alerts to show
+  - L1519 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
+  - L1522 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
+  - L1533 TO ACT ON pressed filters the list to the reds, and pressed again to all
+  - L1538 TO WATCH pressed filters it to the ambers
+  - L1544 openWatch opens the page on the Open tab filtered to the ambers
+  - L1565 the order
+  - L1570 the order chosen is kept for the session
+  - L1573 a row pressed opens in place, with its page and Dismiss
+  - L1576 a second press closes it
+  - L1578 the row's title opens the alert's own view
+  - L1582 the cross puts the alert away: off the row, dismissed, off the page
+  - L1591 fit at
+  - L1614 a month passing keeps each row that is still open: the same node, drawn again
+  - L1617 ...and where the page was scrolled to (
+  - L1631 the mail chip counts the letters not yet read
+  - L1637 the chip opens Alerts on Letters: the letters and only the letters, each once
+  - L1641 a letter opened is read, its body shown, and the chip counts one fewer
+  - L1648 the head: in the record, still open with its reds and ambers, settled this year
+  - L1668 History from
+  - L1672 one sentence the record earns, from the inbox's counts
+  - L1680 a bar pressed opens its card under the line: title, opened, settled and how long it ran
+  - L1682 ...and pressed again closes it
+  - L1687 fit at
+  - L1758 fixture: the city has red alerts and ambers to show
+  - L1759 every red alert is a mark, once, in the needs' order, the newest first inside a group
+  - L1765 ...which is the groups' order, then newest first (
+  - L1778 each mark carries its figure() under its icon
+  - L1786 ...a small gap between the marks of a group and a larger one between groups
+  - L1787 no \"+N\": nothing on the row says one
+  - L1796 the ambers are one chip after the reds that names every amber and only the ambers
+  - L1798 ...over their short names, one each
+  - L1801 ...and it opens Alerts on its watch list, the ambers only
+  - L1812 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
+  - L1816 a second click closes it
+  - L1822 Esc closes it, and so does a click on the map
+  - L1825 the card's title opens the one-alert view on Alerts, and the card goes
+  - L1831 the page button lands on the alert's page, and the card goes
+  - L1868 the marks fit the room at
+  - L1870 ...the marks are
+  - L1871 ...no mark cut, no words over words, the chip's names given way first, whole names only (
+  - L1873 fixture: the 1536x864 city of millions has compact marks beside the panel
+  - L1878 unchanged compact redraw
+  - L1891 a label whose top is
+  - L1896 no place label of the map (
+  - L1900 a right click puts the alert away by the model's rule, and its mark goes
+  - L1907 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
+  - L1923 the strip has its six figures in order
+  - L1933 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
+  - L1938 population says \"N this month\" from the migration's and the cohorts' getters (
+  - L1941 GDP says \"a year\", and \"N% real\" once two years are recorded
+  - L1947 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
+  - L1950 CHECK 5(a): the strip's trust and the alert's figure are the same string (
+  - L1952 ...and it is the floored whole per cent, not words()'s rounding, where they differ
+  - L1955 out of work says the number out of work, \"N people\", in place of \"high\"
+  - L1957 the policy rate has the currency's price beside it
+  - L1962 the strip's one static map (kind to tile) is the one this check holds,
+  - L1977 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
+  - L1978 fixture: a tile with an alert and one without
+  - L1982 the mail chip is the letters not yet read (
+  - L1988 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
+  - L1990 fixture: orders put on site gave the chip a queue to say
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -43496,7 +43496,7 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 130 labelled assertions
+## SaveCompatibilityCheck.java - 132 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
@@ -43553,86 +43553,88 @@ _(no printed sections or labelled assertions found)_
   - L687 slow setup still tries the free OS slot lock once and writes instead of reporting busy
   - L723 slow lookup fixture stalls inside mutex lookup before attempting either free lock
   - L728 expired setup budget still attempts the free JVM mutex once and writes
-  - L777 busy autosave fixture begins with a whole city, history and real map
-  - L796 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
-  - L797 busy autosave refusal names Autosave instead of Slot 0
-  - L801 busy autosave notice says the previous autosave is intact without claiming history was written or mismatched
-  - L814 real history-only autosave failure still reports its older history beside the newly written city
-  - L832 real city-only autosave failure still warns that its successfully written history may be from another month
-  - L838 the next whole autosave settles its real writer failure notice
-  - L883 non-JVM process holds the OS slot lock before the bounded-wait fixture
-  - L887 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
-  - L903 the slot is writable after its non-JVM OS lock holder exits
-  - L912 recording lock-scope fixture loads a native city with a real map
-  - L919 recording lock-scope checkpoint writes through the real save writer
-  - L925 beginning a recording and three real ticks writes all three replayable month files
-  - L929 recording ticks create no permanent per-file lock metadata or cached mutex entries
-  - L932 the recording checkpoint restores its original month and active recording id
-  - L940 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
-  - L945 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
-  - L951 the existing recording prefix and rewritten month both replay their original city state
-  - L953 generic yearbook files write without permanent lock metadata or additional cached mutex entries
-  - L987 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
-  - L990 generation fixture saves slot A with its exact dated sidecar
-  - L1010 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
-  - L1014 manual parcel purchase saves immediately without a month or a manual reconcile
-  - L1019 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
-  - L1021 immediate purchase save reopens with the exact dated journal and all current holdings
-  - L1063 held writer coalesces newer A in front of the already captured Save As B
-  - L1067 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
-  - L1074 Save As B reopens with its captured old dated journal and history after coalesced A writes first
-  - L1171 native released-format fixtures are present
-  - L1177 fixture directory matches its native format
-  - L1182 native
-  - L1185 native
-  - L1193 native map bytes match their manifest
-  - L1197 prelaunch format below the current floor is refused intact
-  - L1203 native
-  - L1225 newest
-  - L1247 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
-  - L1255 initialized direct native load
-  - L1262 unit reset fixture starts in native unit one and really reforms the city's money
-  - L1269 real reform moves the capital-flow floor below the native half-floor probe
-  - L1273 direct native unit-one load restores the capital-flow floor in the existing managers
-  - L1310 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
-  - L1336 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
-  - L1342 active catalogue refusal preserves every source byte and creates neither originals nor a success log
-  - L1348 active catalogue refusal reports one clear preparation failure
-  - L1402 direct native load with
-  - L1414 public loadHistory with
-  - L1509 native no-temp fixture really refuses creation of a new TempDirs directory
-  - L1513 healthy native load needs no writable validation temp, new files or conversion originals
-  - L1530 damaged-history recovery opens the native city with empty graphs
-  - L1539 two saves after damaged-history recovery retain the exact unreadable original permanently
-  - L1553 post-fold native save and history archives match their frozen provenance
-  - L1558 post-fold native source bytes match the uncompressed hashes and sizes
-  - L1566 post-fold historical format outside the readable floor is refused with every source byte intact
-  - L1579 post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years
-  - L1580 post-fold load preserves the frozen native source bytes
-  - L1584 post-fold native continuation reaches month 6026 with its money audit
-  - L1591 post-fold continuation saves its model and history twice through the real writer
-  - L1593 post-fold save and reload preserve every graph, debt survey and exact city figure
-  - L1598 post-fold continuation never changes the frozen source archives
-  - L1617 post-fold native header displays the exact streamed month, population, cash and source format
-  - L1629 post-fold supported old header has a metadata-only route before reading the large native payload
-  - L1635 post-fold header pair has an exact current-thread allocation counter
-  - L1657 post-fold supported old header projects exact native figures without its full converter or history
-  - L1660 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
-  - L1702 native optional map is still a regular file but the OS refuses its bytes
-  - L1706 current native young save loads exact figures while its optional map remains unreadable
-  - L1716 conversion refuses an unreadable native map original before changing the active city
-  - L1724 unreadable optional map loads and refused conversion keep every native source byte and create no originals
-  - L1742 native young history is still a regular file but the OS refuses its bytes
-  - L1748 OS-unreadable native history recovers the exact city with empty graphs and its source intact
-  - L1755 byte writer refuses
-  - L1763 streamed writer refuses
-  - L1774 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
-  - L1848 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
-  - L1855 native-map resource fixture has an exact current-thread allocation counter
-  - L1895 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
-  - L1905 healthy native map remains deferred until requested without losing the saved city's figures
-  - L1909 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
-  - L1916 first map request after saving and reopening a deferred native map restores the exact native sidecar
+  - L776 first refused autosave fixture has no predecessor
+  - L784 first refused autosave changes no files and claims no intact predecessor
+  - L795 busy autosave fixture begins with a whole city, history and real map
+  - L813 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
+  - L814 busy autosave refusal names Autosave instead of Slot 0
+  - L817 busy autosave notice says this attempt changed no files without claiming history was written or mismatched
+  - L830 real history-only autosave failure still reports its older history beside the newly written city
+  - L848 real city-only autosave failure still warns that its successfully written history may be from another month
+  - L855 the next whole autosave settles its real writer failure notice
+  - L951 non-JVM process holds the OS slot lock before the bounded-wait fixture
+  - L955 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
+  - L971 the slot is writable after its non-JVM OS lock holder exits
+  - L980 recording lock-scope fixture loads a native city with a real map
+  - L987 recording lock-scope checkpoint writes through the real save writer
+  - L993 beginning a recording and three real ticks writes all three replayable month files
+  - L997 recording ticks create no permanent per-file lock metadata or cached mutex entries
+  - L1000 the recording checkpoint restores its original month and active recording id
+  - L1008 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
+  - L1013 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
+  - L1019 the existing recording prefix and rewritten month both replay their original city state
+  - L1021 generic yearbook files write without permanent lock metadata or additional cached mutex entries
+  - L1055 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
+  - L1058 generation fixture saves slot A with its exact dated sidecar
+  - L1078 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
+  - L1082 manual parcel purchase saves immediately without a month or a manual reconcile
+  - L1087 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
+  - L1089 immediate purchase save reopens with the exact dated journal and all current holdings
+  - L1131 held writer coalesces newer A in front of the already captured Save As B
+  - L1135 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
+  - L1142 Save As B reopens with its captured old dated journal and history after coalesced A writes first
+  - L1239 native released-format fixtures are present
+  - L1245 fixture directory matches its native format
+  - L1250 native
+  - L1253 native
+  - L1261 native map bytes match their manifest
+  - L1265 prelaunch format below the current floor is refused intact
+  - L1271 native
+  - L1293 newest
+  - L1315 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
+  - L1323 initialized direct native load
+  - L1330 unit reset fixture starts in native unit one and really reforms the city's money
+  - L1337 real reform moves the capital-flow floor below the native half-floor probe
+  - L1341 direct native unit-one load restores the capital-flow floor in the existing managers
+  - L1378 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
+  - L1404 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
+  - L1410 active catalogue refusal preserves every source byte and creates neither originals nor a success log
+  - L1416 active catalogue refusal reports one clear preparation failure
+  - L1470 direct native load with
+  - L1482 public loadHistory with
+  - L1577 native no-temp fixture really refuses creation of a new TempDirs directory
+  - L1581 healthy native load needs no writable validation temp, new files or conversion originals
+  - L1598 damaged-history recovery opens the native city with empty graphs
+  - L1607 two saves after damaged-history recovery retain the exact unreadable original permanently
+  - L1621 post-fold native save and history archives match their frozen provenance
+  - L1626 post-fold native source bytes match the uncompressed hashes and sizes
+  - L1634 post-fold historical format outside the readable floor is refused with every source byte intact
+  - L1647 post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years
+  - L1648 post-fold load preserves the frozen native source bytes
+  - L1652 post-fold native continuation reaches month 6026 with its money audit
+  - L1659 post-fold continuation saves its model and history twice through the real writer
+  - L1661 post-fold save and reload preserve every graph, debt survey and exact city figure
+  - L1666 post-fold continuation never changes the frozen source archives
+  - L1685 post-fold native header displays the exact streamed month, population, cash and source format
+  - L1697 post-fold supported old header has a metadata-only route before reading the large native payload
+  - L1703 post-fold header pair has an exact current-thread allocation counter
+  - L1725 post-fold supported old header projects exact native figures without its full converter or history
+  - L1728 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
+  - L1770 native optional map is still a regular file but the OS refuses its bytes
+  - L1774 current native young save loads exact figures while its optional map remains unreadable
+  - L1784 conversion refuses an unreadable native map original before changing the active city
+  - L1792 unreadable optional map loads and refused conversion keep every native source byte and create no originals
+  - L1810 native young history is still a regular file but the OS refuses its bytes
+  - L1816 OS-unreadable native history recovers the exact city with empty graphs and its source intact
+  - L1823 byte writer refuses
+  - L1831 streamed writer refuses
+  - L1842 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
+  - L1916 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
+  - L1923 native-map resource fixture has an exact current-thread allocation counter
+  - L1963 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
+  - L1973 healthy native map remains deferred until requested without losing the saved city's figures
+  - L1977 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
+  - L1984 first map request after saving and reopening a deferred native map restores the exact native sidecar
 
 ## SaveFileCheck.java - 1080 labelled assertions
 
