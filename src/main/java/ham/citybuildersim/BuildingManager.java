@@ -7205,7 +7205,16 @@ public class BuildingManager {
      */
     public OrderAbroad abroadOfOrder(double pointsAhead, double abroadAhead, double pointsEach, long n, BuildingsTemplate of,
                                      java.util.Map<BuildingsTemplate, Double> siteAhead) {
-        ForeignTerms now = foreignTerms();
+        return abroadOfOrder(foreignTerms(), pointsAhead, abroadAhead, pointsEach, n, of, siteAhead);
+    }
+
+    /** One read-only quantity search shares the current terms across all its quotes. */
+    OrderAbroad abroadOfOrder(ForeignTerms now, double pointsEach, long n, BuildingsTemplate of) {
+        return abroadOfOrder(now, 0, 0, pointsEach, n, of, java.util.Map.of());
+    }
+
+    private OrderAbroad abroadOfOrder(ForeignTerms now, double pointsAhead, double abroadAhead, double pointsEach, long n,
+                                      BuildingsTemplate of, java.util.Map<BuildingsTemplate, Double> siteAhead) {
         if (now == null) return null;
         double ahead = Double.isNaN(pointsAhead) ? 0 : Math.max(0, pointsAhead);
         double away = Double.isNaN(abroadAhead) ? 0 : Math.max(0, Math.min(ahead, abroadAhead));

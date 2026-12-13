@@ -1623,7 +1623,10 @@ public class ScaleCheck {
             invested++;
             largestInvested = Math.max(largestInvested, d.quantity);
             mostDesk = Math.max(mostDesk, found.deskCalls());
-            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) overDesk++;
+            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) {
+                out.printf("      desk excess: %s %,d, %s%n", d.template.getName(), d.quantity, found);
+                overDesk++;
+            }
         }
 
         @Override

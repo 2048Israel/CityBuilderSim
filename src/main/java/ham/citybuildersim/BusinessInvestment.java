@@ -294,7 +294,7 @@ public class BusinessInvestment {
 
         /*
          * EVERY COUNT BUILT PASSES THE GATES IT WAS ORDERED UNDER, ASKED OF THAT COUNT (REV-ASH3, its third look, 2026-11-28).
-         * An order the money cuts (Game.consider(): the slice that carries its interest, the door's halving; the landlords'
+         * An order the money cuts (Game.consider(): the slice that carries its interest and a retry at the door; the landlords'
          * halving in considerOnMortgage()) is cut to a count that passes each gate itself, never one inferred from a
          * neighbour: neither the shops' staffing (the share of the job lifts the count that closes the town's gap, so their
          * pass runs in two stretches, Sector.staffableCount()) nor the interest test (a bond's cheaper rate opens a window of
@@ -399,7 +399,10 @@ public class BusinessInvestment {
     public double leadTime(BuildingsTemplate template, long quantity, double siteOutput) {
         if (siteOutput <= 0) return Double.MAX_VALUE;
         // ...on the work its buildings would owe with the equipment they would come with (R1e), as the quote's wait reads it.
-        Fitout fit = template == null ? null : fitoutOf(template);
+        return leadTime(template, quantity, siteOutput, template == null ? null : fitoutOf(template));
+    }
+
+    private double leadTime(BuildingsTemplate template, long quantity, double siteOutput, Fitout fit) {
         if (fit == null || fit.isWhole()) return buildingManager.waitFor(template, quantity, siteOutput);
         return buildingManager.waitFor(template, quantity, -(quantity * fit.pointsLeftOff()), siteOutput);
     }
@@ -1590,11 +1593,10 @@ public class BusinessInvestment {
        THE WAIT IS THE ORDER'S WHOLE WAIT, leadTime(): the months until its
        LAST building opens (BuildingManager.waitFor()), not the mean of its
        buildings' openings. That is conservative for an order of many, which
-       open one by one, and DECIDED so: it rises with the order (THE WAIT
-       GROWS WITH THE ORDER), which keeps the largest order that carries its
-       interest a run from one, so Game.consider() and Mortgage.decide() may
-       still search it by halving. The landlord's order is then asked the
-       lender's test on its shortfall grown by the same carry (Mortgage.decide()).
+       open one by one, and DECIDED so (THE WAIT GROWS WITH THE ORDER).
+       Game.consider() also reads the payroll at each quantity. The landlord's
+       order is asked the lender's test on its shortfall grown by the same
+       carry (Mortgage.decide()).
        ===================================================================== */
 
     /** The site output an order's wait is read at (Game.orderWaitOutput()); null in a bare fixture, where no wait is known and every carry is 1. */
@@ -1657,8 +1659,8 @@ public class BusinessInvestment {
        consider()'s slices, the spread planners' money gate, Oil's, the build
        card's and the landlords' lender. At or under the knee a point carries
        no premium, the multiple is exactly 1 and nothing changes; the young
-       city's orders are FC1's. It rises with the order, as the carry does, so
-       the searches by halving still hold.
+       city's orders are FC1's. The order's own multiple is read for each
+       quantity in Game.consider().
 
        Measured on AUTO2's 16 seeds: the queue's p90 went from 58 to 44
        months, busts from 25 in 13 seeds to 14 in 11, and people at m240,
@@ -1783,12 +1785,9 @@ public class BusinessInvestment {
     }
 
     /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
-    java.util.function.LongToDoubleFunction orderEarnings(Game game, Decision decision) {
+    OrderEarnings orderEarnings(Game game, Decision decision) {
         Sector owner = economyManager.getSectors().byKey(decision.sector);
-        NewUnit unit = newUnit(decision.template);
-        if (unit != null && unit.proposed()) return new OrderEarnings(game, owner, unit);
-        double each = profitAsGiven(owner, unit);
-        return n -> n > 0 ? each * n : 0;
+        return new OrderEarnings(game, owner, newUnit(decision.template));
     }
 
     private double profitAsGiven(Sector owner, NewUnit unit) {
@@ -1806,7 +1805,7 @@ public class BusinessInvestment {
     }
 
     /** The sector's estimate calls for payroll only where its own formula pays it. */
-    private final class OrderEarnings implements java.util.function.LongToDoubleFunction {
+    final class OrderEarnings implements java.util.function.LongToDoubleFunction {
         private final Sector owner;
         private final NewUnit priced;
         private final OpeningCrew crew;
@@ -1815,9 +1814,18 @@ public class BusinessInvestment {
 
         OrderEarnings(Game game, Sector owner, NewUnit unit) {
             this.owner = owner;
-            crew = new OpeningCrew(game, unit);
-            priced = new NewUnit(unit, crew);
+            if (unit != null && unit.proposed()) {
+                crew = new OpeningCrew(game, unit);
+                priced = new NewUnit(unit, crew);
+            } else {
+                crew = null;
+                priced = unit;
+                fixed = true;
+                profitPerUnit = profitAsGiven(owner, unit);
+            }
         }
+
+        double fixedProfitPerUnit() { return fixed ? profitPerUnit : Double.NaN; }
 
         @Override public double applyAsDouble(long n) {
             if (n <= 0) return 0;
@@ -1923,11 +1931,6 @@ public class BusinessInvestment {
      * ones before it leave (BA1); the material and the ground do not.
      */
     private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor) {
-        double stock = buildingManager.getConstructionMaterials();
-        double required = t.getConstructionMaterials() * (double) quantity;
-        double shortfall = Math.max(required - stock, 0);
-        double works = Game.isRun(t) ? runWorksCost.applyAsDouble(t, quantity) : 0;
-        if (deepFactor > 1) works += deepWaterPrice.moneyBeforeTax(t, quantity, deepFactor);
         // The work's price carries the builders' scarcity multiple (FC1; BuildersShort), as the quote does, so a planner
         // sees what it will pay and backs off while the builders are short; the material and the ground do not. Each building
         // of the order is priced on the queue the ones before it leave (BA1; BuildersShort.meanPremium()), as the quote prices them.
@@ -1936,10 +1939,58 @@ public class BusinessInvestment {
         Fitout fit = fitoutOf(t);
         // ...its work past the threshold at the share the order itself makes the foreign crews ask (REV-FC2), as the quote has it.
         double scarcity = buildingManager.orderPriceMultiplier(0, fit.points(), quantity, t);
+        return totalCostOf(t, quantity, deepFactor, buildingManager.nonMaterialCost(fit), scarcity);
+    }
+
+    private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor, double cashEach, double scarcity) {
+        double stock = buildingManager.getConstructionMaterials();
+        double required = t.getConstructionMaterials() * (double) quantity;
+        double shortfall = Math.max(required - stock, 0);
+        double works = Game.isRun(t) ? runWorksCost.applyAsDouble(t, quantity) : 0;
+        if (deepFactor > 1) works += deepWaterPrice.moneyBeforeTax(t, quantity, deepFactor);
         // (Summed in the order it always was, so a multiple of one is the old price to the last bit.)
-        return economyManager.withBuildersTax(buildingManager.nonMaterialCost(fit) * quantity * scarcity
+        return economyManager.withBuildersTax(cashEach * quantity * scarcity
                         + shortfall * buildingManager.getConstructionMaterialPrice() + works * scarcity)
                 + groundCostOf(t, quantity);
+    }
+
+    record SliceCost(double total, double scarcity) { }
+
+    /** One quantity search observes the same builders and works until it returns. */
+    final class OrderCosts {
+        private final BuildingsTemplate template;
+        private final Fitout fit;
+        private final BuildingManager.ForeignTerms foreign;
+        private final double deepFactor;
+        private final double cashEach;
+        private final double output;
+
+        OrderCosts(BuildingsTemplate template) {
+            this.template = template;
+            fit = fitoutOf(template);
+            foreign = buildingManager.foreignTerms();
+            deepFactor = deepWaterFactorOf(template);
+            cashEach = buildingManager.nonMaterialCost(fit);
+            output = orderWaitOutput == null ? 0 : orderWaitOutput.getAsDouble();
+        }
+
+        SliceCost quote(long quantity) {
+            BuildingManager.OrderAbroad abroad = buildingManager.abroadOfOrder(foreign, fit.points(), quantity, template);
+            double scarcity = buildingManager.orderPriceMultiplier(abroad, quantity);
+            return new SliceCost(totalCostOf(template, quantity, deepFactor, cashEach, scarcity), scarcity);
+        }
+
+        java.util.function.DoubleUnaryOperator carryByRate(long quantity, SliceCost quote) {
+            if (orderWaitOutput == null) return rate -> 1;
+            double months = output <= 0 ? Double.MAX_VALUE : leadTime(template, quantity, output, fit);
+            return rate -> waitCarry(rate, months) * quote.scarcity();
+        }
+
+        /** Even a site with every crew cannot work its new points faster than this. */
+        double waitCarryFloor(long quantity, double annualRate) {
+            return fit.points() > 0 && output > 0
+                    ? waitCarry(annualRate, quantity * fit.points() / output * (1 - 1e-12)) : 1;
+        }
     }
 
     /**
@@ -1986,6 +2037,30 @@ public class BusinessInvestment {
 
     public double getCostOf(BuildingsTemplate t, long quantity) {
         return totalCostOf(t, quantity, deepWaterFactorOf(t));
+    }
+
+    /** With plain ground and no special works or variable builder premium, all three cost terms only grow. */
+    boolean hasMonotoneOrderCost(BuildingsTemplate t) {
+        return !Game.isRun(t) && !t.isPlatform() && !t.isPlatformWell() && !buildingManager.foreignTradeOn()
+                && !zoneLand.containsKey(t.getSector()) && t.getLandSqFt() >= 0 && landPricePerSqFt >= 0
+                && buildingManager.nonMaterialCost(fitoutOf(t)) >= 0 && economyManager.withBuildersTax(1) >= 0
+                && t.getConstructionMaterials() >= 0 && buildingManager.getConstructionMaterialPrice() >= 0;
+    }
+
+    /** A lower bound on the cost per unit at this or any larger plain order. */
+    double orderCostPerUnitFloor(BuildingsTemplate t, long n) {
+        if (Game.isRun(t) || t.isPlatform() || t.isPlatformWell()) return Double.NaN;
+        double work = buildingManager.nonMaterialCost(fitoutOf(t));
+        double materialPrice = buildingManager.getConstructionMaterialPrice();
+        double stock = buildingManager.getConstructionMaterials();
+        double[] zone = zoneLand.get(t.getSector());
+        double land = t.getLandSqFt() * landPricePerSqFt;
+        if (zone != null) land *= Math.min(1, zone[1]);
+        if (!(work >= 0 && materialPrice >= 0 && stock >= 0 && land >= 0 && economyManager.withBuildersTax(1) >= 0))
+            return Double.NaN;
+        // Builder scarcity only adds to the work. Yard stock is spread over at least n units.
+        double material = Math.max(0, t.getConstructionMaterials() - stock / n) * materialPrice;
+        return economyManager.withBuildersTax(work + material) + land;
     }
 
     /**

@@ -484,6 +484,8 @@ public class InvestCheck {
         /* ==================== 6b. ON ITS WHOLE COST (0.7.113) ==================== */
         wholeCost(root);
         groceryOrderDebt();
+        groceryOrderSearch();
+        groceryOrderRetry();
 
         /* ==================== 7. costing matches the build path ==================== */
         System.out.println("\n--- quoted cost matches what the build charges ---");
@@ -1751,8 +1753,7 @@ public class InvestCheck {
         System.exit(fails == 0 ? 0 : 1);
     }
 
-    static void groceryOrderDebt() throws Exception {
-        out.println("\n--- the debt test prices the crew of the grocery order (SCH1) ---");
+    static Game groceryOrderCity() throws Exception {
         Game g = new Game(GameFiles.scratch("invest-grocery-crew"));
         HistoricalRecipeCheck.silent(() -> g.newGame(Founding.defaults().withUnfitted(true)));
         g.getLandManager().setOwnedSqFt(50_000_000);
@@ -1766,7 +1767,15 @@ public class InvestCheck {
         HistoricalRecipeCheck.allExcept(g, "B5");
         HistoricalRecipeCheck.at(g, ResearchCatalog.knownFrom("B5") - 1);
         HistoricalRecipeCheck.run(g);
+        return g;
+    }
 
+    static void groceryOrderDebt() throws Exception {
+        out.println("\n--- the debt test prices the crew of the grocery order (SCH1) ---");
+        Game g = groceryOrderCity();
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsStacks stack = buildings.getStack(grocery);
         EconomyManager economy = g.getEconomyManager();
         BusinessInvestment plans = g.getBusinessInvestment();
         BusinessDebtManager credit = economy.getBusinessDebtManager();
@@ -1838,6 +1847,113 @@ public class InvestCheck {
                 plans.servicesItsOwnDebt(primeMargin - payroll, cost, prime)
                         && plans.servicesItsOwnDebt(normalMargin - payroll, cost, normal)
                         && !plans.servicesItsOwnDebt(normalMargin - 2 * eachWage, cost, normal));
+    }
+
+    static void groceryOrderSearch() throws Exception {
+        out.println("\n--- rounded grocery payroll can pass, fail, and pass again (SCH1) ---");
+        Game g = groceryOrderCity();
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsStacks stack = buildings.getStack(grocery);
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        int asked = 23;
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, .50);
+        wages[diploma] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        credit.setPrimeRate(.05);
+        buildings.setConstructionMaterials(2 * asked * grocery.getConstructionMaterials());
+        plans.setOrderWaitOutput(null);
+        double unitCost = plans.getCostOf(grocery, 1);
+        double cash = (asked + .5) * unitCost;
+        economy.setSectorCash(retail.key(), cash);
+        double rate = credit.projectRate(retail.key(), 0);
+        double interest = plans.interestHurdle(unitCost, rate);
+        NewUnit unit = plans.newUnit(grocery);
+        long[] oneCrew = RecipeChanges.crewAt(g, grocery, java.util.Map.of("barcode-scanner", 1L), 1, unit.recipeIds());
+        double baseWages = java.util.Arrays.stream(oneCrew).sum() * wages[ordinary];
+        double premium = wages[diploma] - wages[ordinary];
+        double coverage = retail.unitsOf(grocery);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (interest + baseWages + .52 * premium) / coverage);
+        double margin = coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+
+        java.util.List<Integer> passing = new java.util.ArrayList<>();
+        boolean flat = unitCost > 0;
+        for (int n = 1; n <= asked; n++) {
+            long[] crew = RecipeChanges.crewAt(g, grocery, java.util.Map.of("barcode-scanner", (long) n), n, unit.recipeIds());
+            double payroll = 0;
+            for (JobType job : JobType.values()) payroll += crew[job.ordinal()] * wages[job.ordinal()];
+            double cost = plans.getCostOf(grocery, n);
+            flat &= Math.abs(cost / n - unitCost) < 1e-8 && cost <= cash;
+            if (plans.servicesItsOwnDebt(n * margin - payroll, cost, rate)) passing.add(n);
+        }
+        assertTrue("fixture: all 23 stores are cash-funded at the same unit cost, with only scanners absent",
+                flat && interest > 0 && unit.proposed() && unit.fitted().isEmpty() && grocery.getEquipment().size() == 1);
+        assertTrue("the exhaustive payroll and interest calculation passes exactly 2, 4 and 6 stores",
+                passing.equals(java.util.List.of(2, 4, 6)));
+        BusinessInvestment.Decision decision = new BusinessInvestment.Decision(retail.key(), grocery, asked, "grocery crew", true);
+        Game.Afford[] quote = new Game.Afford[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double till, double each, Game.Afford found) {
+                quote[0] = found;
+            }
+        });
+        double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
+        double primeMargin = plans.interestHurdle(unitCost, prime) + baseWages + .52 * premium;
+        long largeOrder = 4_097;
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of(retail.key(), 1));
+        retail.setStoreSellPrice(retail.getFoodPrice() + primeMargin / coverage);
+        OrderDoorCheck.consider(g, new BusinessInvestment.Decision(retail.key(), grocery, largeOrder, "grocery crew at prime", true));
+        out.printf("  borrowing ban, %d requested, %d cash-funded, quote %s%n", largeOrder, asked, quote[0]);
+        assertTrue("the refusal finds the intervening counts that carry at prime on a large banned order",
+                quote[0] != null && quote[0].quantity() == 0 && quote[0].atPrime()
+                        && quote[0].firstRate() == rate && stack.getUnderConstruction() == 0);
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of());
+        retail.setStoreSellPrice(retail.getFoodPrice() + margin / coverage);
+        double principal = credit.getPrincipal(retail.key());
+        OrderDoorCheck.consider(g, decision);
+        out.printf("  exhaustive passing counts %s, quote %s, ordered %d%n", passing, quote[0], stack.getUnderConstruction());
+        int largest = passing.isEmpty() ? 0 : passing.get(passing.size() - 1);
+        assertTrue("the native debt search and purchase take the largest passing count",
+                quote[0] != null && quote[0].quantity() == largest && stack.getUnderConstruction() == largest);
+        assertTrue("the accepted grocery order uses cash and never visits the bond desk",
+                quote[0] != null && quote[0].deskCalls() == 0 && credit.getPrincipal(retail.key()) == principal);
+    }
+
+    static void groceryOrderRetry() throws Exception {
+        Game g = groceryOrderCity();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        EconomyManager economy = g.getEconomyManager();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        String sector = retail.key();
+        credit.setCapitalRule(0, false);
+        g.getBuildingManager().setConstructionMaterials(12 * grocery.getConstructionMaterials());
+        double two = g.doorPriceOf(grocery, 2), three = g.doorPriceOf(grocery, 3);
+        economy.setSectorCash(sector, (two + three) / 2 - OrderDoorCheck.shopBrings(g, grocery));
+        double principal = credit.getPrincipal(sector);
+        retail.setStoreSellPrice(retail.getFoodPrice() + g.doorPriceOf(grocery, 6) / retail.unitsOf(grocery));
+        Game.Afford[] quote = new Game.Afford[1];
+        double[] till = new double[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                quote[0] = found;
+                till[0] = cash;
+            }
+        });
+        OrderDoorCheck.consider(g, new BusinessInvestment.Decision(sector, grocery, 6, "grocery door retry", true));
+        out.printf("  capital limit, till %.3f, two cost %.3f, three cost %.3f, %s%n", till[0], two, three, g.getLastInvestment(sector));
+        assertTrue("fixture: six carry their interest, the till covers two but falls short of three, and loan room is zero",
+                quote[0] != null && quote[0].quantity() == 6 && till[0] >= two && till[0] < three
+                        && credit.capitalRoom(sector) == 0);
+        assertTrue("the lender's refusal retries down to two stores and buys both from the till",
+                g.getBuildingManager().getStack(grocery).getUnderConstruction() == 2
+                        && Math.abs(till[0] - economy.getSectorCash(sector) - two) < 1e-9
+                        && credit.getPrincipal(sector) == principal && !credit.wasProjectRefusedForCapital(sector));
     }
 
     /*

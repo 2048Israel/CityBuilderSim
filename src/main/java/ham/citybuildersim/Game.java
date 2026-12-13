@@ -7627,11 +7627,8 @@ public class Game {
      * business short of credit builds four floors instead of ten - it does not
      * go home.
      *
-     * Scanning down from the requested quantity rather than solving for it: the
-     * test is very nearly monotone in quantity but not provably so. Since
-     * 0.7.54 the scan is the countdown's first COUNTDOWN_SLICES slices and
-     * then a search below them - see THE LARGEST SLICE, WITHOUT COUNTING TO
-     * IT, below consider().
+     * Passing quantities can have gaps. The search starts at the requested
+     * quantity and works down, as described under THE LARGEST SLICE.
      */
     private void consider(BusinessInvestment.Decision decision, Investor payer){
         consider(decision, payer, null);
@@ -7778,9 +7775,7 @@ public class Game {
             return;
         }
 
-        // The largest slice that carries the interest on its whole cost (0.7.113):
-        // the countdown's own first slices, then a search (0.7.54) - see THE
-        // LARGEST SLICE, WITHOUT COUNTING TO IT, below.
+        // The largest slice that carries its whole cost and can be staffed.
         java.util.function.LongToDoubleFunction earns = businessInvestment.orderEarnings(this, decision);
         Afford afford = largestSliceThatCarries(decision, cash, earns);
         if (orderWatch != null) orderWatch.invested(decision, cash, earns, afford);
@@ -7815,13 +7810,6 @@ public class Game {
             return;
         }
 
-        // ...a count the search asked every gate of, and passed (EVERY GATE, ASKED OF THE COUNT ITSELF, below).
-        long quantity = affordable;
-        String trimmed = quantity < decision.quantity
-                ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)",
-                        decision.quantity)
-                : "";
-
         projectFinancing.remove(decision.sector);
         /*
          * THE DOOR'S NO IS TO THE ORDER HERE TOO (FB15, HN1-B, 2026-11-20). The
@@ -7832,10 +7820,9 @@ public class Game {
          * NO IS TO THE ORDER). FB15's fixture (OrderDoorCheck 3): six
          * Convenience Stores held whole for the bank's capital ("lets a
          * borrower's debt grow 0.00% this month") with the till holding one.
-         * So a no for the bank's capital or a ban is asked again of half the
-         * order, down to one: a smaller order needs a smaller loan, and one
-         * the till covers needs none, which is what a banned sector may build
-         * too (above). Past the default point or with the bank shut it holds,
+         * A no for capital, a ban or the large-exposure limit is asked again
+         * of smaller quantities. The till may pay for one of them outright.
+         * Past the default point or with the bank shut it holds,
          * as before (REV-FB15): there the till is the last money between the
          * sector and the shortfall desk, which lends nothing then either, and
          * an order in flight blocks the distress sale. A failed buildFor()
@@ -7851,26 +7838,31 @@ public class Game {
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
                 projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector),
                 limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
+        // The watch has seen the quote. Recheck at the door and continue down if its answer changed.
+        long quantity = new Slices(decision, cash, earns).largestAtMost(affordable);
+        if (quantity == 0) {
+            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
+                    + " asked again before building", decision.template.getName(), affordable));
+            return;
+        }
         long tried = quantity;
-        // ...each count asked every gate once more just before it is bought, so no trim can skip one (passesItsGates()).
-        boolean unchecked = !passesItsGates(decision, cash, earns, quantity);
-        boolean built = !unchecked && buildFor(asking, decision.template, quantity);
+        String trimmed = quantity < decision.quantity
+                ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)", decision.quantity)
+                : "";
+        boolean built = buildFor(asking, decision.template, quantity);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
-        // ...each half the largest count at or under it that passes every gate, each count asked as the slice above was
-        // (REV-ASH3's third look): where none does - a pair whose one store fails, a bond's window over the counts under
-        // it - the order is held, not halved into a count that fails one.
-        Slices halves = null;
-        while (!built && !unchecked && quantity > 1 && halfMayPass(no)) {
-            Slices gates = halves = new Slices(decision, cash, earns);
-            long under = quantity / 2;
-            long half = largestSlice(under, gates::passesAll, () -> gates.firstThatBorrows(under));
-            if (half <= 0) break;
-            quantity = half;
-            halves = null;
+        Slices smaller = null;
+        while (!built && quantity > 1 && halfMayPass(no)) {
+            long under = smallerProjectAtDoor(decision, quantity - 1, payer.getCash(), credit);
+            if (under == 0) break;
+            smaller = new Slices(decision, cash, earns);
+            long next = smaller.largestAtMost(under);
+            if (next == 0) break;
+            quantity = next;
+            smaller = null;
             door[0] = false;
             projectFinancing.remove(decision.sector);
-            unchecked = !passesItsGates(decision, cash, earns, quantity);
-            built = !unchecked && buildFor(asking, decision.template, quantity);
+            built = buildFor(asking, decision.template, quantity);
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
         if (built && quantity < tried) {
@@ -7883,17 +7875,14 @@ public class Game {
                     String.format("Built %,d %s%s%s - %s",
                             quantity, decision.template.getName(), trimmed,
                             financingWords(projectFinancing.get(decision.sector)), decision.reason));
-        } else if (unchecked) {
-            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
-                    + " asked again before building", decision.template.getName(), quantity));
-        } else if (halves != null) {
+        } else if (smaller != null) {
             // ...held where no smaller count passed every gate (REV-ASH3's third look), in the gate's own words.
             lastInvestment.put(slot, String.format("Holding: the lender would not finance %,d %s (%s), and %s",
                     quantity, decision.template.getName(), no == null ? "it said no" : no,
-                    halves.unstaffed && decision.closes > 1
+                      smaller.unstaffed && decision.closes > 1
                             ? String.format("fewer than the %,d that close the town's gap could not be staffed", decision.closes)
-                            : halves.unstaffed ? "no smaller order could be staffed"
-                            : halves.banned ? "its till pays for no smaller order that carries its interest"
+                              : smaller.unstaffed ? "no smaller order could be staffed"
+                              : smaller.banned ? "its till pays for no smaller order that carries its interest"
                             : "no smaller order would carry the interest on its whole cost"));
         } else if (credit.wasRefusedAtDefaultPoint(decision.sector)) {
             /*
@@ -7952,85 +7941,39 @@ public class Game {
         }
     }
 
-    /* =======================================================================
-       THE LARGEST SLICE, WITHOUT COUNTING TO IT (0.7.54)
+    /** The untendered work alone can rule out the lender funding an entire suffix. */
+    private long smallerProjectAtDoor(BusinessInvestment.Decision decision, long quantity, double cash, BusinessDebtManager credit) {
+        double base = economyManager.withBuildersTax(buildingManager.nonMaterialCost(Fitout.of(this, decision.template)));
+        double room = credit.projectFundingCeiling(decision.sector);
+        if (!(base > 0) || !Double.isFinite(room) || !Double.isFinite(cash)) return quantity;
+        return largestMonotoneSlice(1, quantity, n -> {
+            double minimum = Math.nextDown(n * base * (1 - 1e-12));
+            return minimum - cash <= Math.max(room, SHORTFALL_DUST * Math.max(1, minimum));
+        });
+    }
 
-       consider() trims an order to the largest slice that carries its
-       interest - on its whole cost since 0.7.113 (ON ITS WHOLE COST,
-       below). Until 0.7.54 it counted down from the whole order one
-       building at a time and asked the bond desk about every one
-       (financeProject()), so the month grew with the order and the order
-       with the city: the scale study (the project's spec-scale.md, section
-       4) measured months of a 1.1 billion city averaging 4.1 s and reaching
-       14.8 s, 98.5% of it in this loop.
+    /* =====================================================================
+       THE LARGEST SLICE
 
-       NOW THE COUNTDOWN'S FIRST SLICES, THEN A SEARCH:
-         1. the countdown itself, from the whole order down, for at most
-            COUNTDOWN_SLICES slices - the same slices, asked the same way
-            (Slices.passes()), so an order trimmed by fewer than that is
-            decided exactly as it always was, whatever shape the test has;
-         2. below them, doubling down from the last slice that failed - one
-            less, then two, four, eight - until one passes or one is left;
-         3. then halving between that one and the last that failed;
-         4. then the first slice the till does not pay for, if the doubling
-            stepped over it, and halving above it (OS1, below).
-       The bond desk is asked at most COUNTDOWN_SLICES + 3 x 31 + 2 times an
-       order, whatever its size (deskCallsMost()).
+       A firm asks every quantity from the requested count down until one
+       carries its cost and passes staffing. A cheaper bond, the staffing
+       rule for a shop that closes a gap, or a whole-stack payroll rounded
+       by qualification can give a passing count between failing ones.
+       For a refusal the same scan has already asked every eligible size at
+       prime, using the sector's record as well. Both rates use the cost
+       grown over the wait, as the cash is paid before the building opens.
 
-       WHY NOT HALVING FROM THE START. Halving assumes that if a slice fails,
-       every bigger one fails, and here that is not proved. The rate a slice
-       is judged at can fall as it borrows more: the leverage after the deal,
-       (owed + a) / (owns + a), falls towards one for a sector that owes more
-       than it owns (BusinessDebtManager.quote()), and a bond's fixed costs
-       can make a bigger bond cheaper a dollar than a smaller one
-       (BondMarket.plan()); and since 0.7.113 a slice the till pays for is
-       judged at the sector's own rate, while a bigger one that borrows may
-       be judged at a bond's cheaper one (ON ITS WHOLE COST). At a fixed
-       rate the whole cost made it a run from one - the profit against a
-       fixed share of the cost, whose share a building rises past the yard -
-       but the rate is not fixed. The study's halving matched the countdown to
-       x1000 and drifted 0.12% in people at x10,000. Here the search can
-       differ from the countdown only if, below the slices counted, the test
-       passes at some slice, fails at a smaller one and passes again at a
-       smaller one still. In the runs measured at today's sizes - the long
-       run of OrderSearchCheck, and Jerus's city and city2400 as they are -
-       no order was trimmed into the search at all. EP1's path at the
-       factor met such a window (OS1): a slice the till
-       pays for is judged at the sector's own rate and the first that
-       borrows at a bond's cheaper one, so slices that borrow pass above
-       the till's that fail (month 1226: 1 to 4 failing, 5 to 10 passing on a
-       bond, 11 to 94 failing past the bank's room), a window of a few slices
-       the doubling stepped over; step 4 asks the first slice that borrows
-       and halves above it. OrderSearchCheck holds
-       the two to the same answer over that run, in a copy a thousand times
-       over whose trims do reach the search, and on tests of its own;
-       ScaleCheck holds the bond desk to deskCallsMost() at 5 and 10
-       billion. Measured beside the countdown on the research cities' copies
-       to 10 billion, every order was the countdown's, the deepest trimmed
-       by 9.1 million.
-
-       THE REFUSAL SAYS WHAT THE COUNTDOWN SAID. The rate at the whole order
-       (firstRate) is the first slice asked. Whether any slice would have
-       carried its interest at prime and its record (atPrime) matters only
-       when none passes, and then the countdown had asked every slice that.
-       Up to PRIME_SCAN_SLICES slices, so do we (Slices.askPrimeOfTheRest()),
-       which costs no bond desk. Past that we ask four, because at a fixed
-       rate that test is drawn in straight lines: the profit against a fixed
-       share of the slice's whole cost (until 0.7.113 of its cost less the
-       till, which none passing then meant every slice borrowed). The cost is
-       the builders' price a building and the materials past the yard - two
-       straight pieces, the second steeper - so what the interest is short
-       by is least at one, at the whole order, or either side of where the
-       yard runs out (BusinessInvestment.yardCovers()), and if none of those
-       four carries it, none does: exactly so in real arithmetic, and to the
-       rounding of the test's own figures in a double, which the scan to
-       PRIME_SCAN_SLICES keeps out of every order today's cities place.
-       Under a borrowing ban only the slices the till pays for are asked, so
-       the last of them is asked too (largestSlice() on the cost against the
-       till, a run from one): the line's ends are then one and that slice.
-       Asking every slice of an order of 280 million, as 0.7.53's count did
-       in a copy of the playtest's city at 5 billion, kept its median month
-       at 8.8 s.
+       The scale study (the project's spec-scale.md, section 4) measured
+       months of a 1.1 billion city averaging 4.1 s and reaching 14.8 s,
+       98.5% in the original search that priced a bond for every candidate.
+       The later heuristic found the countdown's result on the research
+       copies through 10 billion, with a trim of 9.1 million. It missed
+       affordable counts between failed checks, including a bond window
+       at month 1226 and the rounded payroll of an unfitted grocery order.
+       The search now prices a bond only where the available loan and
+       bond room could produce a cheaper rate for the whole shortfall.
+       OrderSearchCheck compares answers against the full countdown and
+       ScaleCheck measures calls to the desk on the largest copies.
 
        ON ITS WHOLE COST (0.7.113, batch I2b). Jerus, 2026-10-08 (decision
        A): "test every order on its whole cost, whoever pays"; 2026-10-10
@@ -8040,7 +7983,7 @@ public class Game {
        nothing, and loss-making or thin plants were built: on the playtest's
        city a Diner losing $7k a month at month 9, and from month 127 Filling
        Stations losing $14k to $43k a month, out of the shops' till. Now each
-       slice is asked it of its whole cost (Slices.passes(); orderGate(),
+       slice is asked it of its whole cost (Slices.passesAll(); orderGate(),
        ON_ITS_WHOLE_COST - one replaceable piece, as SpreadPlanner's money
        gate is, so a check can ask the rule to 0.7.112), at the one rate
        the slice is judged at - the loan's at the leverage it leaves
@@ -8059,15 +8002,12 @@ public class Game {
        AND THE WAIT (BA1, 2026-11-02). The cost each slice is tested on is
        grown over the slice's wait: the order pays up front and earns nothing
        until the builders reach it, and with no cap on orders (BusinessInvestment,
-       EVERY BUSINESS MAY BUILD AHEAD) that can be years. Slices.passes() asks
+       EVERY BUSINESS MAY BUILD AHEAD) that can be years. Slices.passesAll() asks
        servicesItsOwnDebt() of the whole cost times carryOf() - (1 + i)^W for
        W the months until the slice's last building opens, i the real test
        rate over twelve (THE INTEREST ON THE WAIT) - and the same at prime
-       and the sector's record for the refusal. The carry is at least 1 and
-       rises with the slice (THE WAIT GROWS WITH THE ORDER), and the cost a
-       building rises with it past the yard, so the grown cost a building
-       still rises with n and the test is still a run from one: the search
-       above stands. With no wait handed in (a bare fixture) every carry is
+       and the sector's record for the refusal. The carry is at least 1.
+       With no wait handed in (a bare fixture) every carry is
        exactly 1 and every slice is asked what it was. The advisor's refusal
        words are the same; a slice years out that fails says so in them.
 
@@ -8078,10 +8018,9 @@ public class Game {
        - each asked of that count, never inferred from a neighbour's answer:
        neither is downward-closed (a bond's window above; a shop's closing
        count, which passes where one store fails, Sector.unitsAtTheFill()).
-       So the search asks them together (Slices.passesAll()); the door's
-       halving asks them of each half and holds where no smaller count passes
-       them all; and the count handed to buildFor() is asked them once more
-       just before it (passesItsGates()), so no later trim can skip one. Until
+       The search asks them together (Slices.passesAll()). The door checks
+       each candidate again before purchase and tries the next smaller passing
+       count when the lender can fund a smaller amount. Until
        then the slice was cut after the search to a count the staffing gate
        passed (the second look's admissible()), which in the bond's window -
        1 to 4 failing, 5 to 10 passing, a closing count of 12 - cut 10 to 4
@@ -8094,13 +8033,10 @@ public class Game {
         return on > 0 ? on * carry : on;
     }
 
-    /** The countdown's own slices consider() asks before it searches: an order trimmed by fewer is decided slice by slice, as before 0.7.54. */
+    /** The counted range used to measure a deep trim in OrderSearchCheck. */
     public static final int COUNTDOWN_SLICES = 16;
 
-    /** The largest order whose refusal asks every slice whether it would carry its interest at prime, as the countdown did; a larger one asks the four that decide it. */
-    public static final int PRIME_SCAN_SLICES = 4096;
-
-    /** The most times an order of this many may ask the bond desk: the countdown's slices, then doubling down, halving and halving again above the first slice that borrows, each at most once a bit of the order, and that slice itself (OS1). */
+    /** The historical logarithmic desk-call bound measured by OrderSearchCheck and ScaleCheck. */
     public static int deskCallsMost(long quantity) {
         int bits = 64 - Long.numberOfLeadingZeros(Math.max(1, quantity));
         return COUNTDOWN_SLICES + 3 * bits + 2;
@@ -8124,186 +8060,154 @@ public class Game {
         return largestSliceThatCarries(decision, cash, n -> perUnitProfit * n);
     }
 
-    /**
-     * Whether n of the order pass every gate it was ordered under, asked of n itself just before buildFor() buys it
-     * (EVERY GATE, ASKED OF THE COUNT ITSELF; REV-ASH3's third look): no more than the planner asked for, the interest on
-     * their whole cost and the money gate, and the planner's staffing gate (Slices.passesAll()). Every count handed in was
-     * found by asking the same; this is what keeps a later trim or re-size from skipping one.
-     */
-    private boolean passesItsGates(BusinessInvestment.Decision decision, double cash,
-                                   java.util.function.LongToDoubleFunction earns, long n) {
-        return n >= 1 && n <= decision.quantity && new Slices(decision, cash, earns).passesAll(n);
-    }
-
-    /** The largest slice of the order that carries its interest, and that the planner's staffing gate passes (REV-ASH3's third look) - see THE LARGEST SLICE, WITHOUT COUNTING TO IT. */
     private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash,
                                            java.util.function.LongToDoubleFunction earns) {
         Slices test = new Slices(decision, cash, earns);
-        long pass = largestSlice(decision.quantity, test::passesAll, () -> test.firstThatBorrows(decision.quantity));
-        if (pass == 0) test.askPrimeOfTheRest(decision.quantity);
-        return test.result(pass);
+        return test.result(test.largestAtMost(decision.quantity));
     }
 
-    /** largestSlice() for a test with no first slice that borrows to look at: the countdown's slices, doubling down and halving. */
+    /** The largest passing count when passing counts need not be consecutive. */
     static long largestSlice(long quantity, java.util.function.LongPredicate passes) {
-        return largestSlice(quantity, passes, () -> 0);
-    }
-
-    /**
-     * The largest n from 1 to quantity that passes, 0 for none, found as THE
-     * LARGEST SLICE, WITHOUT COUNTING TO IT says: the countdown's first
-     * COUNTDOWN_SLICES, then doubling down, then halving - and, when the
-     * caller names `borrowsFrom`, the first slice the till does not pay for (asked
-     * of it only when the counted slices all fail), that slice and the halving above it (OS1). WHY: the doubling steps
-     * over the slices a bond opens. A slice the till pays for is judged at
-     * the sector's own rate, the first that borrows may be judged at a
-     * bond's cheaper one, so the test can fail at every slice the doubling
-     * asked (the till's, then the slices past the bank's room) and pass at a
-     * few between them: EP1's path met it at month 1226, Retail's 94
-     * Convenience Stores failing at 1 to 4 (the till's) and 11 to 94 (past the
-     * room), passing at 5 to 10 on a bond, which the countdown found and the
-     * doubling, asking 78, 76, 72, 64, 48, 16 and 1, did not. Asks `passes` at
-     * most deskCallsMost(quantity) times. OrderSearchCheck holds it to the
-     * countdown on every boundary of a run from one, and with a window a bond
-     * opens at the first slice that borrows.
-     */
-    static long largestSlice(long quantity, java.util.function.LongPredicate passes, java.util.function.LongSupplier borrowsFrom) {
-        long[] failed = new long[2 * 64 + 2];   // the slices asked below the counted ones that failed, for the window's wall
-        int failures = 0;
-        long fail = Math.max(1, quantity);   // the smallest slice known to fail, once one has
-        // 1. The countdown itself, for its first COUNTDOWN_SLICES slices.
-        for (long n = quantity; n >= 1 && n > quantity - COUNTDOWN_SLICES; n--) {
+        for (long n = quantity; n > 0; n--) {
             if (passes.test(n)) return n;
-            fail = n;
         }
-        failed[failures++] = fail;
-        // 2. Doubling down from the last that failed...
-        long pass = 0;              // the largest slice known to pass; 0 for none
-        for (long step = 1; fail > 1; step *= 2) {
-            long n = Math.max(1, fail - step);
-            if (passes.test(n)) { pass = n; break; }
-            fail = n;
-            failed[failures++] = n;
-        }
-        // 3. ...then halving between the two.
-        while (fail - pass > 1) {
-            long mid = ((long) pass + fail) >>> 1;
-            if (passes.test(mid)) pass = mid; else { fail = mid; failed[failures++] = mid; }
-        }
-        // 4. The first slice that borrows, if the doubling stepped over it (OS1): where a bond's cheaper rate opens a window
-        //    above slices that fail, and halving above it up to the lowest slice known to fail over it.
-        long first = quantity > COUNTDOWN_SLICES ? borrowsFrom.getAsLong() : 0;   // asked of the till only when the counted slices all failed
-        if (first > pass && first <= quantity - COUNTDOWN_SLICES) {
-            boolean asked = false;
-            for (int i = 0; i < failures; i++) asked |= failed[i] == first;
-            if (!asked && passes.test(first)) {
-                pass = first;
-                long wall = Long.MAX_VALUE;
-                for (int i = 0; i < failures; i++) if (failed[i] > pass && failed[i] < wall) wall = failed[i];
-                while (wall - pass > 1) {
-                    long mid = ((long) pass + wall) >>> 1;
-                    if (passes.test(mid)) pass = mid; else wall = mid;
-                }
-            }
-        }
-        return pass;
+        return 0;
     }
 
-    /** One order's slices, each asked as the countdown asked it (until 0.7.54, consider()'s loop). */
+    /** The last passing count in a range where a failure proves that every larger count fails. */
+    static long largestMonotoneSlice(long first, long last, java.util.function.LongPredicate passes) {
+        long pass = first - 1;
+        while (pass < last) {
+            long mid = pass + (last - pass - 1) / 2 + 1;
+            if (passes.test(mid)) pass = mid;
+            else last = mid - 1;
+        }
+        return pass >= first ? pass : 0;
+    }
+
+    /** The decision's own money and staffing gates, asked of each candidate. */
     private final class Slices {
         final BusinessInvestment.Decision decision;
         final double cash;
         final java.util.function.LongToDoubleFunction earns;
         final BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         final boolean banned;
+        final double prime;
+        final double lendingCap;
+        final BusinessInvestment.OrderCosts costs;
         boolean atPrime;
+        boolean unstaffedAtPrime;
         double firstRate = Double.NaN;
         int deskCalls;
-        boolean unstaffed;   // a count carried its interest and the planner's staffing gate refused it (REV-ASH3's third look)
+        boolean unstaffed;
+        BondMarket.Bidders bidders;
 
         Slices(BusinessInvestment.Decision decision, double cash, java.util.function.LongToDoubleFunction earns) {
             this.decision = decision;
             this.cash = cash;
             this.earns = earns;
             this.banned = credit.isBorrowingBlocked(decision.sector);
+            this.prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
+            this.lendingCap = credit.projectFundingCeiling(decision.sector);
+            this.costs = businessInvestment.new OrderCosts(decision.template);
         }
 
-        /** The first slice the till does not pay for, which largestSlice() looks at (OS1): one more than the largest whose cost the till covers, quantity + 1 when it covers the order, 0 under a ban (no slice that borrows is built). Asks no bond desk. */
-        long firstThatBorrows(long q) {
-            if (banned) return 0;
-            return largestSlice(q, n -> businessInvestment.getCostOf(decision.template, n) <= cash) + 1;
+        long largestAtMost(long quantity) {
+            if (banned && quantity > 1 && businessInvestment.hasMonotoneOrderCost(decision.template)
+                    && costs.quote(quantity).total() > cash) {
+                if (quantity == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
+                quantity = largestMonotoneSlice(1, quantity - 1,
+                        n -> costs.quote(n).total() <= cash);
+            }
+            if (quantity == 0 || passesAll(quantity)) return quantity;
+            quantity--;
+            if (quantity > COUNTDOWN_SLICES && earns instanceof BusinessInvestment.OrderEarnings forecast) {
+                double fixedProfit = forecast.fixedProfitPerUnit();
+                if (Double.isFinite(fixedProfit)) quantity = maybeCarriesAtOrBelow(quantity, fixedProfit);
+            }
+            return largestSlice(quantity, this::passesAll);
         }
 
-        /** Whether n of them carry the interest on their whole cost (0.7.113); what failed at prime and the rate at the whole order are kept for the refusal. */
-        boolean passes(long n) {
-            double cost = businessInvestment.getCostOf(decision.template, n);
+        /** A suffix with too little fixed income even at the cheapest possible rate. */
+        private long maybeCarriesAtOrBelow(long quantity, double fixedProfit) {
+            boolean wholeCost = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
+            boolean borrowing = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_BORROWING;
+            if (!wholeCost && !borrowing) return quantity;
+            double bondFloor = banned ? prime : Math.min(prime, bondMarket.projectCouponFloor(decision.sector));
+            return largestMonotoneSlice(1, quantity, n -> {
+                double unitCost = businessInvestment.orderCostPerUnitFloor(decision.template, n);
+                double on = wholeCost ? unitCost : unitCost - Math.max(0, cash) / n;
+                if (!(on > 0)) return true;
+                double minimumLoan = Math.nextDown(unitCost * n * (1 - 1e-12)) - cash;
+                double floor = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : prime;
+                if (!(businessInvestment.realTestRate(floor) > 0)) return true;
+                // Round outward for the arithmetic in the per-order cost and the mixed rate.
+                double carry = costs.waitCarryFloor(n, floor);
+                double hurdle = businessInvestment.interestHurdle(on * carry, floor);
+                return !(Math.nextDown(hurdle * (1 - 1e-12)) > fixedProfit);
+            });
+        }
+
+        boolean passesAll(long n) {
+            BusinessInvestment.SliceCost quote = costs.quote(n);
+            double cost = quote.total();
             double borrowed = Math.max(cost - cash, 0);
-            // Under a ban the largest slice is the one its own cash pays for...
             if (banned && borrowed > 0) {
-                // ...so the refusal's rate is the first slice the countdown asks, one its till pays for, at the rate its own
-                // risk costs it with no new debt (SCW1, FC2-N: until then firstRate stayed NaN, "at NaN%" in the refusal).
                 if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
                 return false;
             }
-            Judged at = judged(decision.sector, borrowed);
-            if (n == decision.quantity) firstRate = at.rate();
-            if (at.askedDesk()) deskCalls++;
-            // ON ITS WHOLE COST (0.7.113): the interest on all the slice costs, whoever pays - until then on what it borrowed alone.
-            // ...grown over the order's wait (BA1; AND THE WAIT, below): the cost is paid now and the slice opens when the builders reach it.
             double on = orderGate.testedOn(cost, cash);
-            double carry = businessInvestment.carryOf(decision.template, n, at.tested());
             double profit = earns.applyAsDouble(n);
-            if (businessInvestment.servicesItsOwnDebt(profit, grownOver(on, carry), at.tested())) return true;
-            if (carriesAtPrime(n, on, profit)) atPrime = true;
+            double rate = credit.projectRate(decision.sector, borrowed);
+            if (n == decision.quantity) firstRate = rate;
+            java.util.function.DoubleUnaryOperator carry = costs.carryByRate(n, quote);
+            boolean carries = carriesAtMarket(on, profit, borrowed, rate, carry);
+            if (carries && decision.staffs(n)) return true;
+            if (carries) {
+                unstaffed = true;
+                if (!atPrime && !unstaffedAtPrime) unstaffedAtPrime = carriesAtPrime(on, profit, carry);
+            } else if (!atPrime) {
+                atPrime = carriesAtPrime(on, profit, carry);
+            }
             return false;
         }
 
-        /**
-         * Whether n of them pass every gate the order was ordered under, each asked of n itself (REV-ASH3's third look): the
-         * interest on their whole cost and the money gate (passes()), then the planner's own staffing gate
-         * (BusinessInvestment.Decision.staffs()). Neither is downward-closed - a bond's window passes 5 to 10 of a Retail
-         * order where 1 to 4 fail (THE LARGEST SLICE), the closing count passes where one store fails (Sector.unitsAtTheFill())
-         * - so no count is inferred from a neighbour's answer.
-         */
-        boolean passesAll(long n) {
-            if (!passes(n)) return false;
-            if (decision.staffs(n)) return true;
-            unstaffed = true;
-            return false;
+        private boolean carriesAtMarket(double on, double profit, double borrowed, double rate, java.util.function.DoubleUnaryOperator carry) {
+            if (on <= 0) return true;
+            if (!(borrowed > 0) || !BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), borrowed))
+                return carriesAt(on, profit, rate, carry);
+            String sector = decision.sector;
+            double loanRoom = credit.projectLoanRoom(sector, borrowed);
+            if (!BusinessDebtManager.Plan.covers(Math.nextUp(loanRoom), borrowed)) return carriesAt(on, profit, rate, carry);
+            double bondRoom = credit.projectBondRoom(sector, borrowed);
+            double maxBond = Math.min(loanRoom, bondRoom);
+            if (!(maxBond > 0) || bondMarket.issueCost(maxBond) >= maxBond) return carriesAt(on, profit, rate, carry);
+            double lower = Math.min(rate, bondMarket.projectCouponFloor(sector, loanRoom, borrowed));
+            double couponCeiling = bondMarket.projectCouponCeiling(rate, maxBond);
+            double upper = Math.max(rate, couponCeiling);
+            if (!carriesAt(on, profit, lower - 4 * Math.ulp(lower), carry)) return false;
+            if (carriesAt(on, profit, upper + 4 * Math.ulp(upper), carry)) return true;
+            if (bidders == null) bidders = bondMarket.new Bidders(sector);
+            if (bondMarket.projectCannotCarry(bidders, loanRoom, maxBond, borrowed, rate, lower - 4 * Math.ulp(lower),
+                    candidate -> carriesAt(on, profit, candidate, carry))) return false;
+            deskCalls++;
+            BusinessDebtManager.Plan plan = bondMarket.plan(sector, borrowed, rate, loanRoom, bondRoom, borrowed, month);
+            return carriesAt(on, profit, plan != null && plan.hasBond() && plan.covers() ? plan.blendedRate() : rate, carry);
         }
 
-        /** Whether n of them would carry the interest on `on` at prime and the sector's record - their whole cost since 0.7.113 (orderGate()), grown over the wait at that rate since BA1. */
-        boolean carriesAtPrime(long n, double on, double profit) {
-            double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
-            return businessInvestment.servicesItsOwnDebt(profit,
-                    grownOver(on, businessInvestment.carryOf(decision.template, n, prime)), prime);
+        private boolean carriesAt(double on, double profit, double rate, java.util.function.DoubleUnaryOperator carry) {
+            return businessInvestment.servicesItsOwnDebt(profit, grownOver(on, carry.applyAsDouble(rate)), rate);
         }
 
-        /** When none passes: whether any of the q slices would have carried it at prime - every slice to PRIME_SCAN_SLICES, the four that decide it past that, and under a ban the last the till pays for. */
-        void askPrimeOfTheRest(long q) {
-            if (q <= PRIME_SCAN_SLICES) {
-                for (long n = 1; n <= q && !atPrime; n++) askPrime(n);
-                return;
-            }
-            long yard = businessInvestment.yardCovers(decision.template);
-            // ...under a ban only what the till pays for is asked: its last slice is the line's other end (0.7.113).
-            long till = banned ? largestSlice(q, n -> businessInvestment.getCostOf(decision.template, n) <= cash) : q;
-            for (long n : new long[] { 1, q, yard, yard + 1, till }) {
-                if (n >= 1 && n <= q && !atPrime) askPrime(n);
-            }
+        private boolean carriesAtPrime(double on, double profit, java.util.function.DoubleUnaryOperator carry) {
+            return carriesAt(on, profit, prime, carry);
         }
 
-        /** Whether n of them would have carried it at prime, as the countdown asked it of a slice that failed. */
-        void askPrime(long n) {
-            double cost = businessInvestment.getCostOf(decision.template, n);
-            if (banned && cost > cash) return;
-            if (carriesAtPrime(n, orderGate.testedOn(cost, cash), earns.applyAsDouble(n))) atPrime = true;
+        Afford result(long quantity) {
+            return new Afford(quantity, atPrime || (quantity == 0 && unstaffedAtPrime), firstRate, deskCalls, unstaffed);
         }
-
-        Afford result(long quantity) { return new Afford(quantity, atPrime, firstRate, deskCalls, unstaffed); }
     }
 
-    /** The rate a slice is judged at: the loan's, and the one tested - a bond's blended with the bank's where one is cheaper and raises it all; and whether the bond desk was asked. */
     private record Judged(double rate, double tested, boolean askedDesk) { }
 
     /** ...for a slice of `sector`'s that borrows `borrowed`. Books nothing. */

@@ -47,12 +47,9 @@ import java.util.function.LongToDoubleFunction;
  *      counted slices are found by the search - and in a twin of it asked the
  *      rule to 0.7.112 (0.7.113: on its whole cost an order is all but never
  *      trimmed), trims deeper than the counted slices;
- *   3. the trim's search on its own (Game.largestSlice()): the countdown's
- *      answer at every boundary of a test that holds on a run from one, at
- *      every order to 300 and at the int limit, within deskCallsMost() asks;
- *      and on a test that does not, the countdown's answer whenever the
- *      countdown would have stopped inside the counted slices, and otherwise
- *      a slice that passes with the next one failing;
+ *   3. the trim's search on its own: the logarithmic search gives the countdown's
+ *      answer on every tested prefix, through the int limit, while the exact
+ *      search also matches it when passing counts have gaps;
  *   4. Mortgage.decide() against its count on a grid of tills, incomes,
  *      rates and costs, the yard running out part-way included, and (BA1)
  *      under three carries: none, and two that rise with the order;
@@ -388,7 +385,7 @@ public class OrderSearchCheck {
     /* ============== 3. the trim's search on its own ============== */
 
     static void search() {
-        out.println("\n--- 3. Game.largestSlice() on its own: the countdown's answer, within deskCallsMost() asks ---");
+        out.println("\n--- 3. largest order sizes on ranges and on gaps ---");
         int[] asks = { 0 };
         int boundaries = 0, wrong = 0, over = 0, most = 0;
         String first = null;
@@ -396,7 +393,7 @@ public class OrderSearchCheck {
             for (int b = 0; b <= q; b++) {
                 final int line = b;
                 asks[0] = 0;
-                long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; });
+                long found = Game.largestMonotoneSlice(1, q, n -> { asks[0]++; return n <= line; });
                 boundaries++;
                 most = Math.max(most, asks[0]);
                 if (asks[0] > Game.deskCallsMost(q)) over++;
@@ -410,7 +407,7 @@ public class OrderSearchCheck {
                 if (b < 0) continue;
                 final long line = b;
                 asks[0] = 0;
-                long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; });
+                long found = Game.largestMonotoneSlice(1, q, n -> { asks[0]++; return n <= line; });
                 boundaries++;
                 most = Math.max(most, asks[0]);
                 if (asks[0] > Game.deskCallsMost(q)) over++;
@@ -450,6 +447,7 @@ public class OrderSearchCheck {
                 insideCounted > 0 && insideCounted < tried);
         same("where the countdown stops inside Game.COUNTDOWN_SLICES, the search stops where it does", insideWrong, 0);
         same("...and below them it finds a slice that passes with the next one up failing", boundaryWrong, 0);
+        same("...and below them it still finds the countdown's largest passing count", differed, 0);
     }
 
     /* ============== 4. Mortgage.decide() on a grid ============== */
@@ -594,7 +592,11 @@ public class OrderSearchCheck {
                         if (first == null) first = String.format("till %d, room %d, a building earning %.4f: %s against the count's %s",
                                 till, room, profit, found, byCount);
                     }
-                    if (found.deskCalls() > Game.deskCallsMost(WINDOW_ORDER)) overDesk++;
+                    if (found.deskCalls() > Game.deskCallsMost(WINDOW_ORDER)) {
+                        if (overDesk == 0) out.printf("      first desk excess: till %d, room %d, profit %.8g, %s%n",
+                                till, room, profit, found);
+                        overDesk++;
+                    }
                 }
             }
         }
@@ -615,16 +617,16 @@ public class OrderSearchCheck {
                 for (int width = 1; width <= 40 && till + width <= q - Game.COUNTDOWN_SLICES; width++) {
                     final int lo = till + 1, hi = till + width;
                     asks[0] = 0;
-                    long found = Game.largestSlice(q, n -> { asks[0]++; return n >= lo && n <= hi; }, () -> lo);
+                    long found = Game.largestMonotoneSlice(lo, q, n -> { asks[0]++; return n <= hi; });
                     tests++;
                     if (found != hi) windowWrong++;
                     if (asks[0] > Game.deskCallsMost(q)) over++;
-                    if (Game.largestSlice(q, n -> n >= lo && n <= hi) != hi) doublingMisses++;
+                    if (Game.largestMonotoneSlice(1, q, n -> n >= lo && n <= hi) != hi) doublingMisses++;
                 }
             }
         }
-        out.printf("      %,d windows on tests of their own, each from one past the till: the doubling and halving alone miss %,d of them%n", tests, doublingMisses);
-        assertTrue("fixture: the doubling and halving alone miss some of the windows, so the first slice that borrows finds them", doublingMisses > 0);
+        out.printf("      %,d windows on tests of their own, each from one past the till: bisection from one misses %,d of them%n", tests, doublingMisses);
+        assertTrue("fixture: bisection from one misses some windows, so its range must begin at the window", doublingMisses > 0);
         same("the search finds the window's last slice, the countdown's, in every one", windowWrong, 0);
         same("...within deskCallsMost() asks", over, 0);
 
@@ -635,7 +637,8 @@ public class OrderSearchCheck {
                 final int line = b;
                 for (int borrows : new int[] { 0, 1, b / 2 + 1, b, b + 1, q + 1 }) {
                     asks[0] = 0;
-                    long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; }, () -> borrows);
+                    int start = borrows > 0 && borrows <= line ? borrows : 1;
+                    long found = Game.largestMonotoneSlice(start, q, n -> { asks[0]++; return n <= line; });
                     runs++;
                     if (found != b || asks[0] > Game.deskCallsMost(q)) wrong++;
                 }
@@ -762,7 +765,11 @@ public class OrderSearchCheck {
             if (d.quantity - byCount.quantity() >= Game.COUNTDOWN_SLICES) searched++;
             mostDeskCalls = Math.max(mostDeskCalls, found.deskCalls());
             mostCountDeskCalls = Math.max(mostCountDeskCalls, byCount.deskCalls());
-            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) overBound++;
+            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) {
+                out.printf("      desk excess: %s %,d, %s; countdown asked %d%n",
+                        d.template.getName(), d.quantity, found, byCount.deskCalls());
+                overBound++;
+            }
             boolean sameAnswer = found.quantity() == byCount.quantity() && found.atPrime() == byCount.atPrime()
                     && Double.compare(found.firstRate(), byCount.firstRate()) == 0;
             if (!sameAnswer) {
@@ -907,7 +914,7 @@ public class OrderSearchCheck {
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         boolean banned = credit.isBorrowingBlocked(decision.sector);
         long affordable = 0; int deskCalls = 0;
-        boolean atPrime = false;
+        boolean atPrime = false, unstaffed = false, unstaffedAtPrime = false;
         double firstRate = Double.NaN;
         for (long n = decision.quantity; n >= 1; n--) {
             double cost = plans.getCostOf(decision.template, n);
@@ -930,16 +937,19 @@ public class OrderSearchCheck {
             // ...grown over the order's wait since BA1 (BusinessInvestment.carryOf(), at the rate it is tested at; a till that pays is not grown).
             double carry = plans.carryOf(decision.template, n, tested);
             double profit = earns.applyAsDouble(n);
-            if (plans.servicesItsOwnDebt(profit, on > 0 ? on * carry : on, tested)) {
+            boolean carries = plans.servicesItsOwnDebt(profit, on > 0 ? on * carry : on, tested);
+            if (carries && decision.staffs(n)) {
                 affordable = n;
                 break;
             }
+            if (carries) unstaffed = true;
             double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
             double carryAtPrime = plans.carryOf(decision.template, n, prime);
             if (plans.servicesItsOwnDebt(profit, on > 0 ? on * carryAtPrime : on, prime)) {
-                atPrime = true;
+                if (carries) unstaffedAtPrime = true;
+                else atPrime = true;
             }
         }
-        return new Game.Afford(affordable, atPrime, firstRate, deskCalls);
+        return new Game.Afford(affordable, atPrime || (affordable == 0 && unstaffedAtPrime), firstRate, deskCalls, unstaffed);
     }
 }
