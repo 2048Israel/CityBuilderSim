@@ -81,8 +81,8 @@ import java.util.Set;
  *      dial's scale; only the binding rule's track amber - CAUSED from both sides on the city of millions: move the laws and the amber
  *      follows Bank.leverageBinds(); Money > Bank rules lands on it.
  *
- *   7. PROMISES (the sixth slice). One page, Policy > Promises, and its six sub-pages (today's Pensions, Out of work, Food, Health, Schools and
- *      Subsidies, each starting from its outcome) in the panel at both windows in both cities with nothing cut; a switch, By whom and The
+ *   7. PROMISES (the sixth slice). One page, Policy > Promises, in the panel at both windows in both cities with nothing cut (its six
+ *      sub-pages, docked in the panel, are swept at both windows in both cities by section 9 since TXS1-T); a switch, By whom and The
  *      money, drawn one way whether chosen or not. By whom: six rows WORST FIRST by the level of the alarm the colour comes from (the hub's
  *      own lines, CityNeeds), then by cost - CAUSED: price the town out of a basket and the hungry row is red and first, feed it and the
  *      level and the order move - each row its words, the dial that keeps the promise with its value and its cost, which is PromisesFlow's
@@ -113,7 +113,7 @@ import java.util.Set;
  *      Taxes, Promises > Schools and a zone's page of the Land office's Zoning (a zone made where the town has none), and on Research at
  *      section 8's end (the 1900 town, whose grant is open), in the panel at the laptop's window: the tray lists it, stacked (the changes,
  *      the budget, Apply and Discard side by side), nothing of it or of its page column past the panel's side, no word of it cut short and
- *      no two of its parts over each other (PolicyBench.trayFaults); laid wide, the same tray in its row, as clean.
+ *      no two of its parts over each other (PolicyBench.trayFaults); Taxes laid wide, the same tray in its row, as clean.
  *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
@@ -1440,9 +1440,13 @@ public class PolicyPagesCheck {
         out.printf("  section 7: %d assertions%n", asserted - was);
     }
 
-    /** The list's page and every sub-page in the panel at both windows, and the list again with the flow: nothing past its side, cut short or over other words. */
+    /**
+     * The list's page in the panel at both windows, and the list again with the flow: nothing past its side, cut short or over other words.
+     * The six sub-pages dock beside the list in the panel, and section 9 sweeps each docked at both windows in both cities (promiseDocked):
+     * their sweep here was the same twice over, 12.6 s on the laptop, and went for section 10's tray (TXS1-T).
+     */
     static void fitsPromises(String city) throws Exception {
-        for (String page : PolicyBench.pagesOf("Promises")) fitsPanel(city, "Promises", page);
+        fitsPanel(city, "Promises", PolicyBench.pagesOf("Promises").get(0));
         for (double[] w : WINDOWS) {
             b.frame.size(w[0], w[1]);
             b.open("Promises", "Promises");
@@ -2189,7 +2193,7 @@ public class PolicyPagesCheck {
         researchPage("the 1900 town with the find taken away");
         check("...and gone with it", !b.researchPage().lanes().contains("MEDICINE"), b.researchPage().lanes().toString());
         // Section 10's tray on Research, here where the 1900 town has a grant open to stage (TXS1-T).
-        trayOn("Research, the 1900 town", "Research", "Research");
+        trayOn("Research, the 1900 town", "Research", "Research", false);
     }
 
     /* ===== 10. the staged tray in the panel (TXS1-T) ===== */
@@ -2206,21 +2210,23 @@ public class PolicyPagesCheck {
         if (g.getZoning().zones().isEmpty()) change(() -> g.setZone(Sectors.RETAIL, Zoning.Size.SHARE, .02, 1));
         List<Zoning.Zone> zones = g.getZoning().zones();
         check("fixture: the town has a zone (" + zones.size() + "), so the Land office's Zoning has a zone's page with dials", !zones.isEmpty());
-        trayOn("Taxes", "Taxes", null);
-        trayOn("Promises > Schools", "Promises", "Schools");
-        if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()));
+        long began = System.nanoTime();
+        trayOn("Taxes", "Taxes", null, true);
+        trayOn("Promises > Schools", "Promises", "Schools", false);
+        if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()), false);
         b.openHub();
-        out.printf("  section 10: %d assertions%n", asserted - was);
+        out.printf("  section 10: %d assertions in %.1f s%n", asserted - was, (System.nanoTime() - began) / 1e9);
     }
 
     /**
-     * One change staged on the page, in the panel at the laptop's window and then laid wide: the tray lists it; in the panel it is stacked
-     * (the changes, then the budget, then Apply and Discard side by side), wide it is its row; and either way nothing of it or of the page
-     * column it stands in reaches past the side, none of its words is cut short and no two of its parts lie over each other.
+     * One change staged on the page, in the panel at the laptop's window and, `wideToo`, laid wide: the tray lists it; in the panel it is
+     * stacked (the changes, then the budget, then Apply and Discard side by side), wide it is its row; and either way nothing of it or of
+     * the page column it stands in reaches past the side, none of its words is cut short and no two of its parts lie over each other. The
+     * wide form is one code path whatever the page (Pieces.rowTray), so Taxes alone is laid wide.
      */
-    static void trayOn(String name, String area, String page) throws Exception {
+    static void trayOn(String name, String area, String page, boolean wideToo) throws Exception {
         b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
-        for (boolean wide : new boolean[] {false, true}) {
+        for (boolean wide : wideToo ? new boolean[] {false, true} : new boolean[] {false}) {
             b.open(area, page);
             if (wide) b.frame.pathButton("Wide");
             String mode = b.frame.mode(), key = stageOne();
