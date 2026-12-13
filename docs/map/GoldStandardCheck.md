@@ -1,4 +1,4 @@
-# GoldStandardCheck.java - 1,311 lines · 35 methods · 18 constants · harnesses
+# GoldStandardCheck.java - 1,396 lines · 39 methods · 20 constants · harnesses
 
 `ham/citybuildersim/GoldStandardCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -46,7 +46,7 @@
 > 
 > Money is in thousands, as everywhere; gold is in thousands of ounces, as the vault keeps it.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [DebtManager](DebtManager.md) (46), [Game](Game.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (28), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (20), [CentralBank](CentralBank.md) (9), [Bank](Bank.md) (8), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [DebtManager](DebtManager.md) (46), [Game](Game.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (29), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (23), [CentralBank](CentralBank.md) (15), [Bank](Bank.md) (8), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
 
 **Used by (2):** [ExchangeRateCheck](ExchangeRateCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -54,17 +54,18 @@
 
 | line | section |
 |---:|---|
-| 121 | THE FIXTURES |
-| 161 | 1. ENTERING GOLD KEEPS THE D$'S VALUE |
-| 247 | 2. THE GOLD POINTS HOLD THE RATE; GOLD IS PAID FIRST AND BOUGHT |
-| 338 | 3. THE CENTRE MOVES WITH GOLD; FOLLOWING HOLDS IT |
-| 405 | 4. THE COVER BREAKS IT |
-| 477 | 5. DOUBT IS SCALED BY THE COVER |
-| 541 | 6. DEFEND THE GOLD SETS THE DIAL |
-| 611 | THE TOWN (7-10): one town played to March 1933, saved once, loaded for each |
-| 896 | 11 and 12 |
-| 938 | 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX |
-| 1119 | 15 |
+| 122 | THE FIXTURES |
+| 162 | 1. ENTERING GOLD KEEPS THE D$'S VALUE |
+| 248 | 2. THE GOLD POINTS HOLD THE RATE; GOLD IS PAID FIRST AND BOUGHT |
+| 339 | 3. THE CENTRE MOVES WITH GOLD; FOLLOWING HOLDS IT |
+| 406 | 4. THE COVER BREAKS IT |
+| 478 | 5. DOUBT IS SCALED BY THE COVER |
+| 542 | 6. DEFEND THE GOLD SETS THE DIAL |
+| 612 | THE TOWN (7-10): one town played to March 1933, saved once, loaded for each |
+| 897 | 11 and 12 |
+| 939 | 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX |
+| 1120 | 15 |
+| 1313 | 16. GM1: NO MORE THAN IT MADE - the treasury's payments to a central |
 
 ## Constants
 
@@ -76,126 +77,138 @@
 | 65 | `GoldStandardCheck.GOLD` | `ForeignAccounts.GOLD` | Gold's index in the vault, and the trade a quiet currency settles on, and a vault no fixture of these can empty. |
 | 66 | `GoldStandardCheck.TRADE` | `CurrencyRegimeCheck.TRADE, DEEP = CurrencyRegimeCheck.DEEP` |  |
 | 69 | `GoldStandardCheck.PRICE` | `GoldPrice.PAR_1900` | Gold's price while the statute fixes it at the first par, US$ an ounce: the price the bare currencies are handed unless a section moves it. |
-| 343 | `GoldStandardCheck.FIRST` | `GoldPrice.FLOAT_START - 1, LAST = GoldPrice.FLOAT_START + GoldPrice.FLOAT_STEPS` | The months of the US$'s leaving gold: March 1933, the last month at the first par, to February 1934, the first at the second. |
-| 482 | `GoldStandardCheck.SEEDS` | `100, MONTHS = 12` | How many seeded currencies and months the doubt is counted over. |
-| 485 | `GoldStandardCheck.LEGAL` | `ForeignAccounts.COVER_RATIO * 1.001` | The legal cover a sale does not break: just over COVER_RATIO, by more than a month's sale of this deep a vault takes off it. |
-| 616 | `GoldStandardCheck.SLOT` | `2` | The slot the shared town is saved to, in the harness's own scratch folder (GameFiles.scratch): never one of the nine. |
-| 619 | `GoldStandardCheck.GOLD_LOCAL` | `40_000` | The founders' money put into gold by name, D$ thousands: with less the cover (gold at the mint price over M0) falls under the floor on the way to 1933 and the city is off gold before the dates. |
-| 622 | `GoldStandardCheck.HELD_COVER` | `1` | The cover section 7 holds the town's gold at or over at every month's end on its way to 1933 (FS10): a full one, at which doubt has no chance (ForeignAccounts.goldHazard(gap, 1) is nothing, section 5). |
-| 625 | `GoldStandardCheck.MIDWAY` | `(ForeignAccounts.COVER_RATIO + DebtManager.GOLD_DEFENCE_FROM) / 2` | The cover section 9 sets the town's gold to, between the floor and the defence's own: where the autopilot's spread is neither nothing nor the whole. |
-| 628 | `GoldStandardCheck.QUIET_SLOT` | `4` | The slot section 9 saves its town to after the quiet month, in the same scratch folder as SLOT (and not section 10's). |
-| 631 | `GoldStandardCheck.M0_FLOOR` | `5_000` | The base section 9 puts under the town when its own is less, D$ thousands: what the central bank held in March 1933 on the path without the builders' trade (4,964), so the gold the cover keeps outlasts the months' pay... |
-| 953 | `GoldStandardCheck.REDEEM_MONTHS` | `120` | The months section 13 plays its town on Gold, looking for the gold's sales. |
-| 956 | `GoldStandardCheck.RESERVES_BY_HAND` | `4` | The reserves section 13 has the bank borrow at the window before its sale by hand (ASH3), D$4k: four of its D$1k sales, so the reserves can pay one whatever its 120 months left of them. |
-| 1049 | `GoldStandardCheck.DEEP_VAULT_USD` | `Game.FOUNDING_CASH` | A custom founding whose vault is the treasury's worth: deeper than the law's 40%, so the box keeps the rest in dollars. |
+| 344 | `GoldStandardCheck.FIRST` | `GoldPrice.FLOAT_START - 1, LAST = GoldPrice.FLOAT_START + GoldPrice.FLOAT_STEPS` | The months of the US$'s leaving gold: March 1933, the last month at the first par, to February 1934, the first at the second. |
+| 483 | `GoldStandardCheck.SEEDS` | `100, MONTHS = 12` | How many seeded currencies and months the doubt is counted over. |
+| 486 | `GoldStandardCheck.LEGAL` | `ForeignAccounts.COVER_RATIO * 1.001` | The legal cover a sale does not break: just over COVER_RATIO, by more than a month's sale of this deep a vault takes off it. |
+| 617 | `GoldStandardCheck.SLOT` | `2` | The slot the shared town is saved to, in the harness's own scratch folder (GameFiles.scratch): never one of the nine. |
+| 620 | `GoldStandardCheck.GOLD_LOCAL` | `40_000` | The founders' money put into gold by name, D$ thousands: with less the cover (gold at the mint price over M0) falls under the floor on the way to 1933 and the city is off gold before the dates. |
+| 623 | `GoldStandardCheck.HELD_COVER` | `1` | The cover section 7 holds the town's gold at or over at every month's end on its way to 1933 (FS10): a full one, at which doubt has no chance (ForeignAccounts.goldHazard(gap, 1) is nothing, section 5). |
+| 626 | `GoldStandardCheck.MIDWAY` | `(ForeignAccounts.COVER_RATIO + DebtManager.GOLD_DEFENCE_FROM) / 2` | The cover section 9 sets the town's gold to, between the floor and the defence's own: where the autopilot's spread is neither nothing nor the whole. |
+| 629 | `GoldStandardCheck.QUIET_SLOT` | `4` | The slot section 9 saves its town to after the quiet month, in the same scratch folder as SLOT (and not section 10's). |
+| 632 | `GoldStandardCheck.M0_FLOOR` | `5_000` | The base section 9 puts under the town when its own is less, D$ thousands: what the central bank held in March 1933 on the path without the builders' trade (4,964), so the gold the cover keeps outlasts the months' pay... |
+| 954 | `GoldStandardCheck.REDEEM_MONTHS` | `120` | The months section 13 plays its town on Gold, looking for the gold's sales. |
+| 957 | `GoldStandardCheck.RESERVES_BY_HAND` | `4` | The reserves section 13 has the bank borrow at the window before its sale by hand (ASH3), D$4k: four of its D$1k sales, so the reserves can pay one whatever its 120 months left of them. |
+| 1050 | `GoldStandardCheck.DEEP_VAULT_USD` | `Game.FOUNDING_CASH` | A custom founding whose vault is the treasury's worth: deeper than the law's 40%, so the box keeps the rest in dollars. |
+| 1319 | `GoldStandardCheck.MADE` | `100` | The overdraft the fixtures' bank made for the treasury, and the paper it bought in new money, D$k each: M0 twice this before the gold. |
+| 1322 | `GoldStandardCheck.GOLD_TOOK` | `1.8 * MADE` | What the gold's sales took home of it before the payment, D$k (settleGoldRedeemed(), FB14): nine tenths, the reserves left a tenth. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 56 | `static int fails` |  |
-| 633 | `static Game shared` |  |
-| 634 | `static double entryRate, coverMarch1933, centreMarch1933` |  |
-| 652 | `Game g` |  |
-| 653 | `ForeignAccounts fx` |  |
-| 654 | `boolean leftOpen, noticeStood, noticeResolved, parOpen, parNoticeStood, wordedAnswer, centreHeld` |  |
-| 655 | `int raised, resolved, answeredIn, onGoldMonths` |  |
-| 656 | `double centreFeb, rateFeb, worstOff` |  |
+| 634 | `static Game shared` |  |
+| 635 | `static double entryRate, coverMarch1933, centreMarch1933` |  |
+| 653 | `Game g` |  |
+| 654 | `ForeignAccounts fx` |  |
+| 655 | `boolean leftOpen, noticeStood, noticeResolved, parOpen, parNoticeStood, wordedAnswer, centreHeld` |  |
+| 656 | `int raised, resolved, answeredIn, onGoldMonths` |  |
+| 657 | `double centreFeb, rateFeb, worstOff` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 1258 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
+| 54 | 1343 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
 | 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 77 | 5 | `static void same(String label, double actual, double expected)` | Equal to the bit (and so a -0.0 is not a 0.0). |
 | 84 | 5 | `static void close(String label, double actual, double expected, double tol)` | Equal within a share of the expected. |
 | 91 | 1 | `static boolean within(double actual, double expected, double tol)` | Whether a figure is within a share of another: the loops' accumulator. |
 | 94 | 1 | `static void quietly(Runnable work)` | Runs a piece of work with the game's narration sent nowhere. |
-| 96 | 24 | `public static void main(String[] args) throws Exception` |  |
+| 96 | 25 | `public static void main(String[] args) throws Exception` |  |
 
-### THE FIXTURES (lines 121-160)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 126 | 6 | `static double[] rates(double goldUsd)` | The eight's rates (VaultMoneysCheck's cross rates) with gold at this price an ounce as the ninth. |
-| 137 | 9 | `static ForeignAccounts onGold(double exports, double imports, double usdK, double goldK, long seed, double cover)` | A settled currency on this trade whose vault holds usdK in dollars and goldK in gold (bought by name at PAR_1900, then forgotten as a set-up and not a deal, as the vault of every fixture is), put on Gold at the rate o... |
-| 148 | 4 | `static void month(ForeignAccounts fx, double goldUsd, double exports, double imports)` | One month of this trade with gold at this price handed first. |
-| 154 | 6 | `static ForeignAccounts bandOfThePoints()` | A band of the gold points' width centred on the rate of the day, on a deep vault of dollars: the twin whose rule Gold's hold is. |
-
-### 1. ENTERING GOLD KEEPS THE D$'S VALUE (lines 161-246)
+### THE FIXTURES (lines 122-161)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 165 | 81 | `static void enteringGoldKeepsTheValue()` |  |
+| 127 | 6 | `static double[] rates(double goldUsd)` | The eight's rates (VaultMoneysCheck's cross rates) with gold at this price an ounce as the ninth. |
+| 138 | 9 | `static ForeignAccounts onGold(double exports, double imports, double usdK, double goldK, long seed, double cover)` | A settled currency on this trade whose vault holds usdK in dollars and goldK in gold (bought by name at PAR_1900, then forgotten as a set-up and not a deal, as the vault of every fixture is), put on Gold at the rate o... |
+| 149 | 4 | `static void month(ForeignAccounts fx, double goldUsd, double exports, double imports)` | One month of this trade with gold at this price handed first. |
+| 155 | 6 | `static ForeignAccounts bandOfThePoints()` | A band of the gold points' width centred on the rate of the day, on a deep vault of dollars: the twin whose rule Gold's hold is. |
 
-### 2. THE GOLD POINTS HOLD THE RATE; GOLD IS PAID FIRST AND BOUGHT (lines 247-337)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 251 | 86 | `static void theGoldPointsHoldTheRate()` |  |
-
-### 3. THE CENTRE MOVES WITH GOLD; FOLLOWING HOLDS IT (lines 338-404)
+### 1. ENTERING GOLD KEEPS THE D$'S VALUE (lines 162-247)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 345 | 59 | `static void theCentreMovesWithGold()` |  |
+| 166 | 81 | `static void enteringGoldKeepsTheValue()` |  |
 
-### 4. THE COVER BREAKS IT (lines 405-476)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 409 | 67 | `static void theCoverBreaksIt()` |  |
-
-### 5. DOUBT IS SCALED BY THE COVER (lines 477-540)
+### 2. THE GOLD POINTS HOLD THE RATE; GOLD IS PAID FIRST AND BOUGHT (lines 248-338)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 488 | 23 | `static double[] doubtRun(double cover)` | The doubt over SEEDS seeded gold currencies held at a gap of about a quarter above the centre, each kept at this cover: breaks by doubt, by cover, the expected and its sd, the months' hazard range. |
-| 512 | 28 | `static void doubtIsScaledByTheCover()` |  |
+| 252 | 86 | `static void theGoldPointsHoldTheRate()` |  |
 
-### 6. DEFEND THE GOLD SETS THE DIAL (lines 541-610)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 545 | 65 | `static void defendTheGoldSetsTheDial()` |  |
-
-### THE TOWN (7-10): one town played to March 1933, saved once, loaded for each (lines 611-895)
+### 3. THE CENTRE MOVES WITH GOLD; FOLLOWING HOLDS IT (lines 339-405)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 636 | 5 | `static Game reload(Game from, int slot)` |  |
-| 642 | 1 | `static int world(Game g)` |  |
-| 644 | 5 | `static boolean said(Game g, int from, String text)` |  |
-| 651 | 7 | **type** `static final class Run` | One answer's run from March 1933 to February 1934 (or the month the city came off gold). |
-| 659 | 40 | `static Run through(Game from, ForeignAccounts.GoldChoice answer, String said)` |  |
-| 700 | 72 | `static void aTownOnGoldThroughNineteenThirtyThreeAndFour()` |  |
-| 773 | 81 | `static void theDialInTheTown()` |  |
-| 855 | 34 | `static void savedMidGold()` |  |
-| 890 | 1 | `static double[] figures(Game g)` |  |
-| 892 | 1 | `static boolean sameBits(double[] a, double[] b)` |  |
-| 894 | 1 | `static void play(Game g, int months)` |  |
+| 346 | 59 | `static void theCentreMovesWithGold()` |  |
 
-### 11 and 12 (lines 896-937)
+### 4. THE COVER BREAKS IT (lines 406-477)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 900 | 25 | `static void gdTwosTwoFindings()` |  |
-| 926 | 11 | `static void leanIsTheDefault()` |  |
+| 410 | 67 | `static void theCoverBreaksIt()` |  |
 
-### 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX (lines 938-1118)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 943 | 8 | `static Game founded(String label, Founding f)` | A city founded through newGame(), the founding screen's door (UserInterface.foundCity()), in the harness's own scratch folder. |
-| 958 | 89 | `static void theGoldsSalesRetireMZero()` |  |
-| 1051 | 67 | `static void theStartOnGoldBox()` |  |
-
-### 15 (lines 1119-1311)
+### 5. DOUBT IS SCALED BY THE COVER (lines 478-541)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1123 | 52 | `static void theDatesPassItBy()` |  |
-| 1177 | 72 | `static int[] playedWindowArrears(Game g)` | Continue the already played city after the fixed calendar proof; actual paper, vault, reserve and month operations cause arrears. |
-| 1251 | 60 | `static void windowStillOwedAfterGold()` | Cause the RES3 condition by native gold retirement, without changing the calendar town or relying on an incidental default funding path. |
+| 489 | 23 | `static double[] doubtRun(double cover)` | The doubt over SEEDS seeded gold currencies held at a gap of about a quarter above the centre, each kept at this cover: breaks by doubt, by cover, the expected and its sd, the months' hazard range. |
+| 513 | 28 | `static void doubtIsScaledByTheCover()` |  |
+
+### 6. DEFEND THE GOLD SETS THE DIAL (lines 542-611)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 546 | 65 | `static void defendTheGoldSetsTheDial()` |  |
+
+### THE TOWN (7-10): one town played to March 1933, saved once, loaded for each (lines 612-896)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 637 | 5 | `static Game reload(Game from, int slot)` |  |
+| 643 | 1 | `static int world(Game g)` |  |
+| 645 | 5 | `static boolean said(Game g, int from, String text)` |  |
+| 652 | 7 | **type** `static final class Run` | One answer's run from March 1933 to February 1934 (or the month the city came off gold). |
+| 660 | 40 | `static Run through(Game from, ForeignAccounts.GoldChoice answer, String said)` |  |
+| 701 | 72 | `static void aTownOnGoldThroughNineteenThirtyThreeAndFour()` |  |
+| 774 | 81 | `static void theDialInTheTown()` |  |
+| 856 | 34 | `static void savedMidGold()` |  |
+| 891 | 1 | `static double[] figures(Game g)` |  |
+| 893 | 1 | `static boolean sameBits(double[] a, double[] b)` |  |
+| 895 | 1 | `static void play(Game g, int months)` |  |
+
+### 11 and 12 (lines 897-938)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 901 | 25 | `static void gdTwosTwoFindings()` |  |
+| 927 | 11 | `static void leanIsTheDefault()` |  |
+
+### 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX (lines 939-1119)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 944 | 8 | `static Game founded(String label, Founding f)` | A city founded through newGame(), the founding screen's door (UserInterface.foundCity()), in the harness's own scratch folder. |
+| 959 | 89 | `static void theGoldsSalesRetireMZero()` |  |
+| 1052 | 67 | `static void theStartOnGoldBox()` |  |
+
+### 15 (lines 1120-1312)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1124 | 52 | `static void theDatesPassItBy()` |  |
+| 1178 | 72 | `static int[] playedWindowArrears(Game g)` | Continue the already played city after the fixed calendar proof; actual paper, vault, reserve and month operations cause arrears. |
+| 1252 | 60 | `static void windowStillOwedAfterGold()` | Cause the RES3 condition by native gold retirement, without changing the calendar town or relying on an incidental default funding path. |
+
+### 16. GM1: NO MORE THAN IT MADE - the treasury's payments to a central (lines 1313-1396)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1329 | 11 | `static CentralBank madeAndRetired(boolean deep)` | A bank that made MADE for the treasury's overdraft and MADE more for the city's paper, through its own calls as the month makes them, and, unless deep, whose gold's sales then retired GOLD_TOOK of it (goldPaidOut() at... |
+| 1342 | 1 | **type** `interface TreasuryPayment` | One of the treasury's payments to the bank, as the month books it, returning what the bank took in money. |
+| 1342 | 1 | `double pay(CentralBank cb, double x)` _(in GoldStandardCheck.TreasuryPayment)_ |  |
+| 1344 | 17 | `static void noMoreThanItMade()` |  |
+| 1367 | 29 | `static void pastTheReserves(String what, double x, boolean lends, TreasuryPayment payment)` | One treasury payment of x, on a bank whose reserves the gold took down under it and on a deep one: the treasury pays x on its line and is handed back what the bank lent it (Game.centralBankLentBack()), or, repaying, p... |
 
