@@ -244,7 +244,7 @@ public final class HomeLoan {
         }
 
         /** The premium share of each DOWN_TIERS step over an amortization. */
-        private static double[] premiums(int months) {
+        static double[] premiums(int months) {
             double[] p = new double[DOWN_TIERS.length];
             for (int j = 0; j < p.length; j++) p[j] = premiumRate(DOWN_TIERS[j], months);
             return p;
@@ -313,6 +313,12 @@ public final class HomeLoan {
             this.b = b;
             savings = b.savingsMean() * Math.exp(Z_TAIL * b.savingsSigma() - b.savingsSigma() * b.savingsSigma() / 2);
             income = Math.exp(Z_TAIL * b.incomeSigma() - b.incomeSigma() * b.incomeSigma() / 2);
+        }
+
+        /** A price can pass the savings test only if its smallest down payment reaches the cutoff. */
+        boolean canSave(Terms t) {
+            double least = t.savings[0];
+            return b.savingsMean() > 0 && least < Double.POSITIVE_INFINITY && least <= savings * (1 + 1e-9);
         }
 
         boolean any(Needs n) {
@@ -492,15 +498,24 @@ public final class HomeLoan {
                     byIncome[y] = k;
                 }
                 band();
+                double boundary = 0;
+                boolean haveBoundary = false, boundaryAbove = false;
                 for (int x = 0, then; x < held && income[byIncome[x]] < Double.POSITIVE_INFINITY; x = then) {
                     int lo = byIncome[x];
                     double u = Math.max(0, income[lo]);
                     for (then = x; then < held && Math.max(0, income[byIncome[then]]) == u; then++) reach(byIncome[then], band[byIncome[then]] - 1);
-                    double slice = u > 0 ? needs[lo].share(2, band[lo] - 1) : 1;
-                    if (then < held && income[byIncome[then]] < Double.POSITIVE_INFINITY) {
+                    boolean last = then == held || !(income[byIncome[then]] < Double.POSITIVE_INFINITY);
+                    boolean above = last || u >= 1;
+                    // The old interval's upper cut is the new one's lower cut. The tail changes at the mean and at the last interval.
+                    double lowerTail = above ? 1 : 0;
+                    if (u > 0) lowerTail = haveBoundary && above == boundaryAbove ? boundary : needs[lo].share(above ? 2 : 3, band[lo] - 1);
+                    double slice = lowerTail;
+                    if (!last) {
                         int hi = byIncome[then];
-                        slice = Math.max(0, u >= 1 ? slice - needs[hi].share(2, band[hi] - 1)
-                                : needs[hi].share(3, band[hi] - 1) - (u > 0 ? needs[lo].share(3, band[lo] - 1) : 0));
+                        boundary = needs[hi].share(above ? 2 : 3, band[hi] - 1);
+                        boundaryAbove = above;
+                        haveBoundary = true;
+                        slice = Math.max(0, above ? lowerTail - boundary : boundary - lowerTail);
                     }
                     double m = share * slice;
                     if (m > 0) region(m);

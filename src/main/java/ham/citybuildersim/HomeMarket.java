@@ -2069,6 +2069,7 @@ public final class HomeMarket {
         boolean exitLet;
         double supply;
         final List<Integer> listings = new ArrayList<>();
+        int[] listingIds;
         Door door;
         HomeLoan.Terms terms;
         Offering(Key key, double price, boolean occupied) { this.key = key; this.price = price; this.occupied = occupied; }
@@ -2083,6 +2084,7 @@ public final class HomeMarket {
         final Charge charge;
         final HousingRecipe.Dwelling dwelling;
         final int at;
+        final List<Integer> vacant = new ArrayList<>();
         Door(Info i, Charge charge, int at) { key = i.key; offer = doorOf(i, 0); this.charge = charge; dwelling = i.stock.dwelling(); this.at = at; }
     }
 
@@ -2100,7 +2102,7 @@ public final class HomeMarket {
     private final class Shopper {
         private final Search s;
         private final Offering[] offs;
-        private final int classes;
+        private final List<Door> doors;
         private final Parking parking;
         private final HomeLoan.Reach reach;
         private final double[] score;
@@ -2110,8 +2112,9 @@ public final class HomeMarket {
         private final HomeLoan.Carry[] carryOf;
         private final java.util.Comparator<Integer> better;
 
-        Shopper(Search s, Offering[] offs, int classes, Parking parking) {
-            this.s = s; this.offs = offs; this.classes = classes; this.parking = parking;
+        Shopper(Search s, Offering[] offs, List<Door> doors, Parking parking) {
+            this.s = s; this.offs = offs; this.doors = doors; this.parking = parking;
+            int classes = doors.size();
             reach = new HomeLoan.Reach(s.buyer());
             score = new double[offs.length];
             needs = new HomeLoan.Needs[offs.length];
@@ -2157,17 +2160,22 @@ public final class HomeMarket {
         private List<Integer> weighed(java.util.Collection<Integer> owns) {
             List<Integer> eligible = new ArrayList<>();
             int suitable = 0;
-            for (int oi = 0; oi < offs.length; oi++) {
-                if (offs[oi].occupied || !suits(offs[oi].door)) continue;     // a tenant's home is for its own tenants
-                suitable++;
-                if (affords(oi)) eligible.add(oi);
+            for (Door door : doors) {
+                if (door.vacant.isEmpty() || !suits(door)) continue;
+                suitable += door.vacant.size();
+                // Each door has one score. Once savings fail or the door has its cheapest MAX_LOTS affordable offers,
+                // the remaining prices at that door cannot reach the cell's list.
+                int keptAtDoor = 0;
+                for (int oi : door.vacant) {
+                    if (!reach.canSave(offs[oi].terms)) break;
+                    if (!affords(oi)) continue;
+                    eligible.add(oi);
+                    if (++keptAtDoor == MAX_LOTS) break;
+                }
             }
             eligible.sort(better);
             List<Integer> real = new ArrayList<>(), shadows = new ArrayList<>();
-            // a class's lots are one home at several prices: the cheapest few of them, so the rest of the list is other classes
-            int[] lots = new int[classes];
             for (int oi : eligible) {
-                if (++lots[offs[oi].door.at] > MAX_LOTS) continue;
                 // a class nobody lists (a shadow) is a home with nothing to sell: the best few, and none of them takes the place of a home that is for sale
                 if (!offs[oi].listings.isEmpty()) real.add(oi);
                 else if (shadows.size() < MAX_SHADOWS) shadows.add(oi);
@@ -2311,15 +2319,30 @@ public final class HomeMarket {
         }
         Offering[] offs = offered.toArray(new Offering[0]);
         double[] supply = new double[offs.length];
-        Map<Key, Door> doors = new HashMap<>();
+        Map<Key, Door> doorByKey = new HashMap<>();
+        List<Door> doors = new ArrayList<>();
         Map<Key, List<Integer>> ownable = new HashMap<>();                    // a class's listings with its tenants in them: an exit's are one an ask (REV-RES5 1)
+        Map<Double, HomeLoan.Terms> termsAtPrice = new HashMap<>();
+        double[] listingSupply = new double[n];
         for (int oi = 0; oi < offs.length; oi++) {
             Offering o = offs[oi];
-            o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
-            o.terms = new HomeLoan.Terms(o.price, rate, m.rules, m.widen);
+            o.door = doorByKey.computeIfAbsent(o.key, k -> {
+                Door door = new Door(infos.get(k), chargeOf(k, live), doors.size());
+                doors.add(door);
+                return door;
+            });
+            o.terms = termsAtPrice.computeIfAbsent(o.price, p -> new HomeLoan.Terms(p, rate, m.rules, m.widen));
             supply[oi] = o.supply;
             if (o.ownable) ownable.computeIfAbsent(o.key, k -> new ArrayList<>()).add(oi);
+            if (!o.occupied) o.door.vacant.add(oi);
+            o.listingIds = new int[o.listings.size()];
+            for (int i = 0; i < o.listingIds.length; i++) {
+                int li = o.listings.get(i);
+                o.listingIds[i] = li;
+                listingSupply[li] = listings.get(li).left;
+            }
         }
+        for (Door door : doors) door.vacant.sort(java.util.Comparator.comparingDouble(oi -> offs[oi].price));
         List<HomeLoan.Request> requests = new ArrayList<>();
         List<Want> wants = new ArrayList<>();
         Map<String, Integer> cellIds = new HashMap<>();                       // a cell's place among the searches', and its name
@@ -2327,12 +2350,13 @@ public final class HomeMarket {
         List<Integer> trades = new ArrayList<>();                             // ...a trade's traders a place of their own (REV-HO2 2: what each bought is told apart)
         for (Search s : searches) {
             int cell = cellIds.computeIfAbsent(s.trade() >= 0 ? s.cell() + "\n" + s.trade() : s.cell(), k -> { names.add(s.cell()); trades.add(s.trade()); return names.size() - 1; });
-            new Shopper(s, offs, doors.size(), parking).ask(cell, ownable, requests, wants);
+            new Shopper(s, offs, doors, parking).ask(cell, ownable, requests, wants);
         }
         mostRequests = Math.max(mostRequests, requests.size());
         HomeLoan.Shared shared = HomeLoan.share(requests, supply);
         // what each cell buys of each listing at each tier, a listing's table opened at its first sale and read out in the order the sales came
         int steps = HomeLoan.DOWN_TIERS.length;
+        int tiersPerListing = names.size() * steps;
         double[][] bought = new double[n][];
         List<int[]> sales = new ArrayList<>();
         for (int r = 0; r < requests.size(); r++) {
@@ -2346,10 +2370,11 @@ public final class HomeMarket {
                     double of = q * w.down()[j][t];
                     if (!(of > 0)) continue;
                     int at = w.cell() * steps + t;
-                    for (int li : o.listings) {
-                        if (bought[li] == null) bought[li] = new double[names.size() * steps];
-                        if (bought[li][at] == 0) sales.add(new int[] { li, at });
-                        bought[li][at] += o.listings.size() == 1 ? of : of * listings.get(li).left / o.supply;
+                    for (int li : o.listingIds) {
+                        double[] boughtHere = bought[li];
+                        if (boughtHere == null) bought[li] = boughtHere = new double[tiersPerListing];
+                        if (boughtHere[at] == 0) sales.add(new int[] { li, at });
+                        boughtHere[at] += o.listingIds.length == 1 ? of : of * listingSupply[li] / o.supply;
                     }
                 }
             }
@@ -2363,7 +2388,7 @@ public final class HomeMarket {
             while (first < q.choices().length && q.own()[first] > 0 && (first != shared.own[a] || offs[q.choices()[first]].exitLet)) first++;
             if (first < q.choices().length) row(infos.get(offs[q.choices()[first]].key)).wanted += shared.need[a];
         }
-        List<Purchase> out = new ArrayList<>();
+        List<Purchase> out = new ArrayList<>(sales.size());
         for (int[] x : sales) out.add(new Purchase(x[0], names.get(x[1] / steps), x[1] % steps, bought[x[0]][x[1]], trades.get(x[1] / steps)));
         return out;
     }
@@ -2742,9 +2767,13 @@ public final class HomeMarket {
             if (want[asks.get(k).listing()] > l.left) q[k] *= l.left / want[asks.get(k).listing()];
         }
         double needInsured = 0, needUninsured = 0;
+        double[] premiums = HomeLoan.Terms.premiums(m.rules.amortizationMonths());
         for (int k = 0; k < n; k++) if (q[k] > 0) {
-            double need = loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k], m.rules.amortizationMonths());
-            if (HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()])) needInsured += need; else needUninsured += need;
+            Purchase p = asks.get(k);
+            double down = HomeLoan.DOWN_TIERS[p.tier()];
+            double base = listings.get(p.listing()).price * q[k] * (1 - down);
+            double need = base * (1 + premiums[p.tier()]);
+            if (HomeLoan.insured(down)) needInsured += need; else needUninsured += need;
         }
         if (needInsured + needUninsured > 0) {
             Bank.HomeRoom room = m.room();
@@ -2761,6 +2790,9 @@ public final class HomeMarket {
         }
         double spare = spareCash(m), collateral = collateral(m);
         double[] total = new double[nl];
+        double[] scale = new double[nl];
+        boolean[] limited = new boolean[nl];
+        boolean anyLimited = false;
         for (int k = 0; k < n; k++) if (asks.get(k).listing() >= 0 && asks.get(k).listing() < nl) total[asks.get(k).listing()] += q[k];
         for (int li = 0; li < nl; li++) {
             Listing l = listings.get(li);
@@ -2770,23 +2802,23 @@ public final class HomeMarket {
             double gap = released(m.game, info, 1, collateral) - l.price;
             if (gap <= 0) continue;
             double allowed = Math.min(total[li], spare / gap);
-            for (int k = 0; k < n; k++) if (asks.get(k).listing() == li) q[k] *= allowed / total[li];
+            scale[li] = allowed / total[li];
+            limited[li] = anyLimited = true;
             spare = Math.max(0, spare - gap * allowed);
         }
+        if (anyLimited) for (int k = 0; k < n; k++) {
+            int li = asks.get(k).listing();
+            if (li >= 0 && li < nl && limited[li]) q[k] *= scale[li];
+        }
         return q;
-    }
-
-    private static double loanOf(Listing l, int tier, double q, int amortization) {
-        double down = HomeLoan.DOWN_TIERS[tier], base = l.price * q * (1 - down);
-        return base * (1 + HomeLoan.premiumRate(down, amortization));
     }
 
     /** What a household closing moves: the price, the down payment's share, the financed loan and its premium, the closing tax and the cash the buyers put down. */
     private record Terms(double gross, double down, boolean insured, double loan, double premium, double tax, double cash) { }
 
-    private static Terms terms(double price, int tier, double q, int amortization) {
+    private static Terms terms(double price, int tier, double q, double[] premiums) {
         double gross = price * q, down = HomeLoan.DOWN_TIERS[tier];
-        double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, amortization) * base, tax = HomeLoan.CLOSING_TAX * gross;
+        double base = gross * (1 - down), premium = premiums[tier] * base, tax = HomeLoan.CLOSING_TAX * gross;
         return new Terms(gross, down, HomeLoan.insured(down), base + premium, premium, tax, down * gross + tax);
     }
 
@@ -2885,6 +2917,7 @@ public final class HomeMarket {
         double collateral = collateral(m);
         double lentInsured = 0, lentUninsured = 0;                        // the bank's room, consumed as asks are accepted: one pool for both kinds (Bank.HomeRoom)
         Terms[] terms = new Terms[n];
+        double[] premiums = HomeLoan.Terms.premiums(m.rules.amortizationMonths());
         // ---- 2. the positions: one per (cell, class, insured), as its first ask is accepted
         List<Bought> groups = new ArrayList<>();
         int[] groupOf = new int[n];
@@ -2905,7 +2938,7 @@ public final class HomeMarket {
             if (l.cohort != null) available = Math.min(available, homes[li]);
             if (qk > available * (1 + DUST) + DUST || qk > left[li] * (1 + DUST) + DUST) continue;
             qk = Math.min(qk, available);
-            Terms t = terms(l.price, p.tier(), qk, m.rules.amortizationMonths());
+            Terms t = terms(l.price, p.tier(), qk, premiums);
             CellLeft cl = p.cell().equals(cellNow) ? leftNow : cells.get(p.cell());
             if (cl == null) {
                 Household cell = balance.cellByKey(p.cell());
