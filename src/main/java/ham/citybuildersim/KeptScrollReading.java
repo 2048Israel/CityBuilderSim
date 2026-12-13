@@ -12,7 +12,7 @@ import javafx.scene.text.Text;
 /** The words a player was reading, measured independently of Kept's scroll hold (KAN1).
  * WHY: a pixel-only oracle blesses rows sliding when content above the window changes. */
 public final class KeptScrollReading {
-    private record Word(String text, double y) { }
+    private record Word(String text, double y, javafx.geometry.Bounds area) { }
     private record Anchor(Word before, Word after) { }
     private final ScrollPane pane;
     private final Node content;
@@ -29,11 +29,31 @@ public final class KeptScrollReading {
         List<Word> all = words(content);
         beforeWords = all;
         // Uniqueness depends on the final viewport's band, which is not known yet.
-        marks = all.stream().filter(w -> w.y >= px && w.y < px + window)
+        javafx.geometry.Bounds view = readingWindow(pane, content);
+        marks = all.stream().filter(w -> view != null
+                        && Math.min(w.area.getMaxX(), view.getMaxX()) > Math.max(w.area.getMinX(), view.getMinX())
+                        && Math.min(w.area.getMaxY(), view.getMaxY()) > Math.max(w.area.getMinY(), view.getMinY()))
                 .sorted(Comparator.comparingDouble(Word::y)).toList();
     }
 
     public static KeptScrollReading take(ScrollPane pane) { return new KeptScrollReading(pane); }
+
+    private static javafx.geometry.Bounds readingWindow(ScrollPane pane, Node content) {
+        if (pane == null || content == null) return null;
+        Node viewport = pane.lookup(".viewport");
+        if (viewport == null) return null;
+        var bounds = viewport.localToScene(viewport.getLayoutBounds());
+        double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
+        for (Node parent = content.getParent(); parent != null; parent = parent.getParent()) {
+            if (!parent.isVisible()) return null;
+            if (parent.getClip() != null) {
+                var clip = parent.localToScene(parent.getClip().getBoundsInParent());
+                left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+            }
+        }
+        return right > left && bottom > top ? new javafx.geometry.BoundingBox(left, top, right - left, bottom - top) : null;
+    }
 
     /** Expected scroll from an independently measured surviving word, clamped to available travel. */
     public double expected(ScrollPane now) {
@@ -101,7 +121,7 @@ public final class KeptScrollReading {
             // A parent's own bounds do not clip children overflowing back into an ancestor's clip.
             javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
             double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
-            boolean visible = true;
+            boolean visible = right > left && bottom > top;
             for (Node ancestor = node; ancestor != null; ancestor = ancestor.getParent()) {
                 if (ancestor.getClip() != null) {
                     // Each ancestor clips the area left by the previous one.
@@ -117,7 +137,7 @@ public final class KeptScrollReading {
             }
             if (visible) {
                 double y = content.sceneToLocal(bounds).getMinY() - content.getLayoutBounds().getMinY();
-                result.add(new Word(text, y));
+                result.add(new Word(text, y, new javafx.geometry.BoundingBox(left, top, right - left, bottom - top)));
             }
         }
         if (node instanceof Labeled) return; // its skin's Text repeats the label

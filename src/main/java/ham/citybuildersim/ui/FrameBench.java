@@ -323,7 +323,7 @@ public final class FrameBench {
         } finally { FollowBench.fx(() -> { on.removePostLayoutPulseListener(barrier[0]); return null; }); }
     }
 
-    private record Word(String text, double y) { }
+    private record Word(String text, double y, boolean shown) { }
 
     /** Visible candidates and the original text band: uniqueness is checked in the same band before and after. */
     public static final class WordBand {
@@ -344,8 +344,8 @@ public final class FrameBench {
         if (sp == null || sp.getContent() == null) return null;
         Node content = sp.getContent();
         double top = Frame.scrollPx(sp), window = sp.getViewportBounds().getHeight();
-        List<Word> all = wordTops(content);
-        List<Word> visible = all.stream().filter(w -> w.y >= top - .5 && w.y < top + window)
+        List<Word> all = wordTops(content, sp);
+        List<Word> visible = all.stream().filter(Word::shown)
                 .sorted(java.util.Comparator.comparingDouble(Word::y)).toList();
         return visible.isEmpty() ? null : new WordBand(visible, all, top, window, content.getLayoutBounds().getHeight());
     }
@@ -425,17 +425,52 @@ public final class FrameBench {
         });
     }
 
-    /** Every visible label's and lone text's words, with its top relative to the content bounds' minimum. */
+    /** Matching words retain their original tops, including words outside the owner's viewport. */
     private static List<Word> wordTops(Node content) {
+        return wordTops(content, null);
+    }
+
+    private static List<Word> wordTops(Node content, ScrollPane initial) {
         List<Word> out = new ArrayList<>();
+        Node viewport = initial == null ? null : initial.lookup(".viewport");
+        javafx.geometry.Bounds view = viewport == null ? null : viewport.localToScene(viewport.getLayoutBounds());
         java.util.ArrayDeque<Node> todo = new java.util.ArrayDeque<>(List.of(content));
         while (!todo.isEmpty()) {
             Node n = todo.pop();
-            if (!n.isVisible()) continue;
+            if (!n.isVisible() || n instanceof ScrollPane && n != content) continue;
             String said = n instanceof javafx.scene.control.Labeled l ? l.getText()
                     : n instanceof javafx.scene.text.Text t && !(t.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
-            if (said != null && !said.isBlank()) out.add(new Word(said,
-                    content.sceneToLocal(n.localToScene(0, n.getLayoutBounds().getMinY())).getY() - content.getLayoutBounds().getMinY()));
+            if (said != null && !said.isBlank()) {
+                var bounds = n.localToScene(n.getLayoutBounds());
+                double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
+                for (Node ancestor = n; ancestor != null; ancestor = ancestor.getParent()) {
+                    if (ancestor.getClip() != null) {
+                        var clip = ancestor.localToScene(ancestor.getClip().getBoundsInParent());
+                        left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                        top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+                    }
+                    if (ancestor == content) break;
+                }
+                if (right > left && bottom > top) {
+                    double y = content.sceneToLocal(bounds).getMinY() - content.getLayoutBounds().getMinY();
+                    boolean shown = false;
+                    if (view != null) {
+                        left = Math.max(left, view.getMinX()); right = Math.min(right, view.getMaxX());
+                        top = Math.max(top, view.getMinY()); bottom = Math.min(bottom, view.getMaxY());
+                        for (Node ancestor = content.getParent(); ancestor != null; ancestor = ancestor.getParent()) {
+                            if (!ancestor.isVisible()) { right = left; break; }
+                            if (ancestor.getClip() != null) {
+                                var clip = ancestor.localToScene(ancestor.getClip().getBoundsInParent());
+                                left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                                top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+                            }
+                        }
+                        shown = right > left && bottom > top;
+                    }
+                    out.add(new Word(said, y, shown));
+                }
+            }
+            if (n instanceof javafx.scene.control.Labeled) continue;
             if (n instanceof javafx.scene.Parent p) todo.addAll(p.getChildrenUnmodifiable());
         }
         return out;

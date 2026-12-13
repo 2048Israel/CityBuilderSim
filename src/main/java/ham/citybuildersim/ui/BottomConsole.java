@@ -11,6 +11,10 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.input.TouchEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
@@ -130,6 +134,7 @@ final class BottomConsole {
     private javafx.scene.Scene arrivalScene;
     private Runnable arrivalPulse;
     private long arrivalGeneration;
+    private boolean arrivalTaken, arrivalWriting;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
     private double adviceInvoice;
@@ -190,6 +195,18 @@ final class BottomConsole {
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
         Kept.followEnd(scroll);
+        // Input owns the pending card even before layout gives it travel; skin normalization is not input.
+        scroll.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            switch (e.getCode()) {
+                case HOME, END, PAGE_UP, PAGE_DOWN, UP, DOWN -> takeArrival();
+                default -> { }
+            }
+        });
+        scroll.addEventFilter(ScrollEvent.SCROLL, e -> {
+            if (e.getDeltaY() != 0 || e.getTextDeltaY() != 0) takeArrival();
+        });
+        scroll.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> takeArrival());
+        scroll.addEventFilter(TouchEvent.TOUCH_PRESSED, e -> takeArrival());
         scroll.sceneProperty().addListener((o, was, now) -> { cancelArrival(); awaitCardLayout(); });
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
@@ -210,7 +227,7 @@ final class BottomConsole {
         on = shown;
         panel = inPanel;
         showIf(box, on);
-        if (!on) { surface = null; cardSurface = null; cancelArrival(); }
+        if (!on) { surface = null; cardSurface = null; arrivalTaken = false; cancelArrival(); }
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
@@ -306,6 +323,7 @@ final class BottomConsole {
     void fold() {
         folded = !folded;
         surface = null;
+        arrivalTaken = false;
         knob.setAccessibleText(folded ? "Unfold console" : "Fold console");
         knobIcon();
         place(on, panel);
@@ -331,7 +349,7 @@ final class BottomConsole {
         pool.forget();
         cardPool.forget();
         rollover.leaveCity();
-        if (!keep) { surface = null; cardSurface = null; cancelArrival(); }
+        if (!keep) { surface = null; cardSurface = null; arrivalTaken = false; cancelArrival(); }
     }
 
     void open(String next) {
@@ -342,7 +360,8 @@ final class BottomConsole {
         }
         if (!Objects.equals(surface, next)) {
             cancelArrival(); cardSurface = null;
-            cardPool.forget(); Kept.Places.release(scroll); scroll.setVvalue(0);
+            arrivalTaken = false;
+            cardPool.forget(); Kept.Places.release(scroll); arrivalHeading();
         }
         surface = next;
         if (next != null && (!on || Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName()))) {
@@ -366,6 +385,7 @@ final class BottomConsole {
             surface = "debt";
             cardPool.forget();
             cancelArrival(); cardSurface = null;
+            arrivalTaken = false;
         }
         buildsRead = false;
         Kept.draw(pool, () -> {
@@ -376,18 +396,32 @@ final class BottomConsole {
         });
         card.setVisible(surface != null);
         if (surface != null) {
-            if (Objects.equals(cardSurface, surface)) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+            if (Objects.equals(cardSurface, surface) || arrivalTaken) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
             else {
                 // A different card arrives at its heading even if the old fitting card was at its foot.
                 Kept.Places.release(scroll);
                 Kept.draw(cardPool, this::drawCard);
-                scroll.setVvalue(0);
-                awaitCardLayout();
+                arrivalHeading();
             }
+            awaitCardLayout();
         } else {
             cardSurface = null;
+            arrivalTaken = false;
             cancelArrival();
         }
+    }
+
+    /** A player's key, wheel or press takes this arrival, regardless of its current layout. */
+    private void takeArrival() {
+        if (!arrivalWriting && surface != null && !Objects.equals(cardSurface, surface)) arrivalTaken = true;
+    }
+
+    /** Own heading writes cannot take an arrival, and yield once the player has taken it. */
+    private void arrivalHeading() {
+        if (arrivalTaken) return;
+        arrivalWriting = true;
+        try { scroll.setVvalue(scroll.getVmin()); }
+        finally { arrivalWriting = false; }
     }
 
     /** Repacking can draw twice before layout: old card geometry never supplies the new card's intent. */
@@ -405,7 +439,7 @@ final class BottomConsole {
                     || scroll.getViewportBounds().getWidth() <= 0 || scroll.getViewportBounds().getHeight() <= 0) return;
             cardSurface = arriving;
             Kept.Places.release(scroll);
-            scroll.setVvalue(scroll.getVmin());
+            arrivalHeading();
             cancelArrival();
         };
         scene.addPostLayoutPulseListener(arrivalPulse);

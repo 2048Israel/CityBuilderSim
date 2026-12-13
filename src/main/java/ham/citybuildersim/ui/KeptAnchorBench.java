@@ -28,6 +28,12 @@ public final class KeptAnchorBench {
         duplicateChanges(results);
         viewportDuplicate(results);
         bottomEdge(results);
+        partialTop(results);
+        movingContentMinimum(results);
+        for (String edge : List.of("top", "bottom", "left", "right")) {
+            viewportEdge(results, edge, false);
+            viewportEdge(results, edge, true);
+        }
         clearanceDuringMonth(results);
         firstOverflow(results, true);
         firstOverflow(results, false);
@@ -36,10 +42,194 @@ public final class KeptAnchorBench {
         overflowingWord(results);
         clippedWord(results, true);
         clippedWord(results, false);
-        disjointClips(results);
+        disjointClips(results, false);
+        disjointClips(results, true);
         lateLayout(results);
         Kept.Places.letGo();
         return results;
+    }
+
+    /** A row already entering through the top stays the anchor when an insertion moves it down. */
+    private static void partialTop(List<Result> results) throws Exception {
+        Label word = row("Partial row beginning at 399"), next = row("Unseen row beginning at 656");
+        word.setManaged(false); word.resizeRelocate(16, 399, 320, ROW);
+        next.setManaged(false); next.resizeRelocate(16, 656, 320, ROW);
+        var content = new javafx.scene.layout.Pane(word, next);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true); pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = content.sceneToLocal(viewport.localToScene(viewport.getLayoutBounds()));
+            var bounds = content.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+            var nextBounds = content.sceneToLocal(next.localToScene(next.getLayoutBounds()));
+            boolean premise = content.getHeight() == 1200 && window.getHeight() == 256
+                    && Math.abs(window.getMinY() - 400) < 1e-6 && Math.abs(window.getMaxY() - 656) < 1e-6
+                    && bounds.getMinY() == 399 && bounds.getMaxY() == 431 && nextBounds.getMinY() == 656;
+            results.add(new Result("the partial-top fixture shows 31 pixels of row 399..431 and none of the row at 656", premise));
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            Label inserted = row("Inserted above both original rows");
+            inserted.setManaged(false); inserted.resizeRelocate(16, 0, 320, ROW);
+            content.getChildren().add(0, inserted);
+            word.setLayoutY(431); next.setLayoutY(688);
+            content.setMinHeight(1232); content.setPrefHeight(1232); content.setMaxHeight(1232);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterWindow = content.sceneToLocal(viewport.localToScene(viewport.getLayoutBounds()));
+            var afterWord = content.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+            boolean changed = content.getHeight() == 1232 && word.getLayoutY() == 431 && next.getLayoutY() == 688;
+            results.add(new Result("row 399..431 partly enters [400,656); inserting 32 above it keeps its original top at -1 px",
+                    premise && changed && accepted && Math.abs(px(pane) - 432) < .5
+                    && Math.abs(afterWord.getMinY() - afterWindow.getMinY() + 1) < .5));
+            results.add(new Result("both independent oracles use the partial row's original 399 top: expected 432, growth below zero",
+                    premise && changed && reading.witness(pane) != null && reading.witness(pane).contains("'Partial row beginning at 399'")
+                    && Math.abs(reading.expected(pane) - 432) < .5 && reading.lost(pane, .5) == null
+                    && band != null && Math.abs(FrameBench.under(pane, band)) < .5));
+            Kept.Places.letGo();
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result("the partial-row reading rejects forcing the old 400 px offset after the insertion",
+                    premise && changed && Math.abs(px(pane) - 400) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** Moving a Group's whole coordinate range changes neither a word's logical top nor the reader's offset. */
+    private static void movingContentMinimum(List<Result> results) throws Exception {
+        var background = new javafx.scene.shape.Rectangle(0, 100, 380, 1200);
+        background.setFill(javafx.scene.paint.Color.TRANSPARENT);
+        Label word = row("Group partial row at logical 399"), next = row("Group unseen row at logical 656");
+        word.setManaged(false); word.resizeRelocate(16, 499, 320, ROW);
+        next.setManaged(false); next.resizeRelocate(16, 756, 320, ROW);
+        var content = new javafx.scene.Group(background, word, next);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true); pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var bounds = word.localToScene(word.getLayoutBounds());
+            var wordInContent = content.sceneToLocal(bounds);
+            var nextInContent = content.sceneToLocal(next.localToScene(next.getLayoutBounds()));
+            var windowInContent = content.sceneToLocal(window);
+            double before = bounds.getMinY() - window.getMinY();
+            boolean premise = content.getLayoutBounds().getMinY() == 100 && content.getLayoutBounds().getHeight() == 1200
+                    && wordInContent.getMinY() == 499 && wordInContent.getMaxY() == 531 && nextInContent.getMinY() == 756
+                    && windowInContent.getHeight() == 256 && Math.abs(windowInContent.getMinY() - 500) < 1e-6
+                    && Math.abs(windowInContent.getMaxY() - 756) < 1e-6 && Math.abs(px(pane) - 400) < .5;
+            results.add(new Result("Group content begins at 100, with partial row 499..531 entering viewport 500..756 and next row at its excluded foot", premise));
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            for (javafx.scene.Node child : content.getChildren()) child.setTranslateY(ROW);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            var afterWord = word.localToScene(word.getLayoutBounds());
+            var afterInContent = content.sceneToLocal(afterWord);
+            var afterNext = content.sceneToLocal(next.localToScene(next.getLayoutBounds()));
+            boolean changed = content.getLayoutBounds().getMinY() == 132 && content.getLayoutBounds().getHeight() == 1200
+                    && background.getBoundsInParent().getMinY() == 132 && background.getBoundsInParent().getMaxY() == 1332
+                    && afterInContent.getMinY() == 531 && afterInContent.getMaxY() == 563 && afterNext.getMinY() == 788
+                    && afterInContent.getMinY() - content.getLayoutBounds().getMinY() == 399;
+            results.add(new Result("translating every Group child by 32 moves its minimum 100 -> 132 without changing height or logical word positions", premise && changed));
+            results.add(new Result("moving the Group coordinate range preserves the 400 px offset and the partial row's -1 px screen top",
+                    premise && changed && accepted && Math.abs(px(pane) - 400) < .5
+                    && Math.abs(afterWord.getMinY() - afterWindow.getMinY() - before) < .5));
+            results.add(new Result("both independent oracles ignore the Group minimum's movement: expected offset 400 and growth below zero",
+                    premise && changed && reading.witness(pane) != null && reading.witness(pane).contains("'Group partial row at logical 399'")
+                    && Math.abs(reading.expected(pane) - 400) < .5 && reading.lost(pane, .5) == null
+                    && band != null && Math.abs(FrameBench.under(pane, band)) < .5));
+            Kept.Places.letGo();
+            pane.setVvalue(432 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result("the Group reading rejects a forced 32 px slide caused only by its coordinate minimum",
+                    premise && changed && Math.abs(px(pane) - 432) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** Exact viewport tangencies and a one-pixel overlap on each side, with no parent bounds acting as a clip. */
+    private static void viewportEdge(List<Result> results, String edge, boolean partial) throws Exception {
+        Label word = row(edge + (partial ? " one-pixel survivor" : " tangent survivor")), other = row("Old visible fallback");
+        word.setManaged(false); word.resizeRelocate(16, 420, 320, ROW);
+        other.setManaged(false); other.resizeRelocate(16, 500, 320, ROW);
+        var content = new javafx.scene.layout.Pane(word, other);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true); pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = content.sceneToLocal(viewport.localToScene(viewport.getLayoutBounds()));
+            double inset = partial ? 1 : 0;
+            switch (edge) {
+                case "top" -> word.setLayoutY(window.getMinY() - ROW + inset);
+                case "bottom" -> word.setLayoutY(window.getMaxY() - inset);
+                case "left" -> word.setLayoutX(window.getMinX() - 320 + inset);
+                case "right" -> word.setLayoutX(window.getMaxX() - inset);
+                default -> throw new IllegalArgumentException(edge);
+            }
+            benchmarkPasses(root);
+            var bounds = content.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+            double overlapX = Math.min(bounds.getMaxX(), window.getMaxX()) - Math.max(bounds.getMinX(), window.getMinX());
+            double overlapY = Math.min(bounds.getMaxY(), window.getMaxY()) - Math.max(bounds.getMinY(), window.getMinY());
+            boolean vertical = edge.equals("top") || edge.equals("bottom");
+            boolean premise = content.getClip() == null && content.getHeight() == 1200 && window.getHeight() == 256
+                    && Math.abs(px(pane) - 400) < .5 && bounds.getWidth() == 320 && bounds.getHeight() == ROW
+                    && Math.abs((vertical ? overlapY : overlapX) - inset) < 1e-6
+                    && (vertical ? overlapX : overlapY) > 0;
+            results.add(new Result(edge + " viewport fixture has exactly " + inset + " pixels of common area on its tested axis", premise));
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            double originalTop = word.getLayoutY();
+            word.setLayoutY(originalTop + ROW);
+            other.setText("Changed visible fallback");
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            double expected = partial ? 432 : 400;
+            double below = FrameBench.under(pane, band);
+            boolean changed = content.getHeight() == 1200 && word.getLayoutY() == originalTop + ROW
+                    && other.getLayoutY() == 500 && other.getText().equals("Changed visible fallback");
+            results.add(new Result(edge + " viewport " + (partial ? "one-pixel overlap follows its surviving word" : "tangency has no surviving visible word"),
+                    premise && changed && accepted && Math.abs(px(pane) - expected) < .5));
+            String witness = reading.witness(pane);
+            results.add(new Result(edge + " viewport control agrees in both independent word oracles",
+                    premise && changed && Math.abs(reading.expected(pane) - expected) < .5 && reading.lost(pane, .5) == null
+                    && (partial ? witness != null && witness.contains("'" + word.getText() + "'") && Math.abs(below + ROW) < .5
+                                : witness == null && Double.isNaN(below))));
+            Kept.Places.letGo();
+            double wrong = partial ? 400 : 432;
+            pane.setVvalue(wrong / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result(edge + " viewport control rejects a forced " + wrong + " px offset",
+                    premise && changed && Math.abs(px(pane) - wrong) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
     }
 
     private static void firstOverflow(List<Result> results, boolean log) throws Exception {
@@ -458,13 +648,13 @@ public final class KeptAnchorBench {
     }
 
     /** Separate word/clip overlaps cannot make a word visible through two disjoint ancestor clips. */
-    private static void disjointClips(List<Result> results) throws Exception {
+    private static void disjointClips(List<Result> results, boolean touching) throws Exception {
         Label ghost = row("disjoint clips ghost"), word = row("unique visible fallback below disjoint clips");
-        ghost.setManaged(false); ghost.resizeRelocate(16, 420, 320, ROW);
+        ghost.setManaged(false); ghost.resizeRelocate(16, touching ? 430 : 420, 320, ROW);
         word.setManaged(false); word.resizeRelocate(16, 500, 320, ROW);
         var inner = new javafx.scene.layout.Pane(ghost);
         inner.setManaged(false); inner.resizeRelocate(0, 0, 380, 1200);
-        inner.setClip(new javafx.scene.shape.Rectangle(0, 440, 380, 32));
+        inner.setClip(new javafx.scene.shape.Rectangle(0, touching ? 430 : 440, 380, 32));
         var outer = new javafx.scene.layout.Pane(inner);
         outer.setManaged(false); outer.resizeRelocate(0, 0, 380, 1200);
         outer.setClip(new javafx.scene.shape.Rectangle(0, 400, 380, 30));
@@ -489,11 +679,16 @@ public final class KeptAnchorBench {
             var outerBefore = outer.localToScene(outer.getClip().getBoundsInParent());
             double before = wordBefore.getMinY() - window.getMinY();
             boolean premise = content.getHeight() == 1200 && pane.getViewportBounds().getHeight() == 256
-                    && Math.abs(px(pane) - 400) < .5 && ghost.getLayoutY() == 420
+                    && Math.abs(px(pane) - 400) < .5 && ghost.getLayoutY() == (touching ? 430 : 420)
                     && window.contains(ghostBefore) && window.contains(wordBefore)
-                    && innerBefore.intersects(ghostBefore) && outerBefore.intersects(ghostBefore)
-                    && outerBefore.getMaxY() < innerBefore.getMinY();
+                    && (touching ? outerBefore.getMaxY() == innerBefore.getMinY() && ghostBefore.getMinY() == innerBefore.getMinY()
+                                    && ghostBefore.getMaxY() == innerBefore.getMaxY() && outerBefore.getMinY() < ghostBefore.getMinY()
+                                    && Math.min(innerBefore.getMaxX(), outerBefore.getMaxX()) > Math.max(innerBefore.getMinX(), outerBefore.getMinX())
+                                 : innerBefore.intersects(ghostBefore) && outerBefore.intersects(ghostBefore)
+                                    && outerBefore.getMaxY() < innerBefore.getMinY());
+            results.add(new Result("the " + (touching ? "touching" : "disjoint") + " ancestor clips leave no positive common area", premise));
             var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
             Kept.Places hold = Kept.Places.of(pane, null);
             outer.setLayoutY(ROW); // Ghost and both mutually exclusive clips move; the visible fallback does not.
             boolean accepted = hold.hold(scene);
@@ -504,15 +699,22 @@ public final class KeptAnchorBench {
             var innerAfter = inner.localToScene(inner.getClip().getBoundsInParent());
             var outerAfter = outer.localToScene(outer.getClip().getBoundsInParent());
             boolean changed = content.getHeight() == 1200 && outer.getLayoutY() == ROW && word.getLayoutY() == 500
-                    && innerAfter.intersects(ghostAfter) && outerAfter.intersects(ghostAfter)
-                    && outerAfter.getMaxY() < innerAfter.getMinY() && afterWindow.contains(wordAfter);
-            results.add(new Result("word 420..452 separately meets clips 400..430 and 440..472, but their common area is empty: moving them 32 px keeps the visible fallback",
+                    && (touching ? outerAfter.getMaxY() == innerAfter.getMinY() && ghostAfter.getMinY() == innerAfter.getMinY()
+                                    && ghostAfter.getMaxY() == innerAfter.getMaxY()
+                                 : innerAfter.intersects(ghostAfter) && outerAfter.intersects(ghostAfter)
+                                    && outerAfter.getMaxY() < innerAfter.getMinY())
+                    && afterWindow.contains(wordAfter);
+            results.add(new Result((touching ? "word 430..462 meets clips 400..430 and 430..462 only on an edge"
+                                            : "word 420..452 separately meets clips 400..430 and 440..472")
+                    + ": their empty common area cannot move the visible fallback",
                     premise && changed && accepted && Math.abs(px(pane) - 400) < .5
                     && Math.abs(wordAfter.getMinY() - afterWindow.getMinY() - before) < .5));
             String witness = reading.witness(pane);
             results.add(new Result("the independent reading rejects the disjoint-clips ghost and names the visible fallback: " + witness,
                     premise && changed && witness != null && witness.contains("'unique visible fallback below disjoint clips'")
                     && Math.abs(reading.expected(pane) - 400) < .5 && reading.lost(pane, .5) == null));
+            results.add(new Result("the frame word band rejects the " + (touching ? "touching" : "disjoint") + " clips ghost and measures zero growth below its fallback",
+                    premise && changed && band != null && Math.abs(FrameBench.under(pane, band)) < .5));
             Kept.Places.letGo();
             pane.setVvalue((400 + ROW) / Kept.Places.run(pane));
             benchmarkPasses(root);

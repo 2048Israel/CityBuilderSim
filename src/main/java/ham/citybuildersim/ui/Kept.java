@@ -111,6 +111,10 @@ import java.util.function.Consumer;
  * A draw gives optional state through {@link #give}, and a grid's constraints through {@link #columns}
  * and {@link #rows}: reset at the draw's end only what that draw did not set. An unchanged assignment
  * still counts as given, so a greyed control and an unchanged grid never reset and set back.
+ * A scroll anchor candidate is a word whose transformed bounds, viewport and every ancestor clip have common positive
+ * width and height: their rectangles are half open, partial words count, and its original unclipped
+ * top relative to the content bounds' minimum determines order and displacement. Matching and duplicate
+ * counts retain words outside the viewport.
  */
 public final class Kept {
 
@@ -1218,14 +1222,14 @@ public final class Kept {
         }
 
         /**
-         * The words shown on the nodes reaching into [lo, hi] of a scroller's content, at and under `n` (whose origin lies `origin` px
-         * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
+         * Intrinsically clipped words whose original tops reach [lo, hi], independent of the viewport.
+         * When requested, areas records each word's surviving rectangle for initial candidacy.
          */
-        private static void words(Node n, double origin, double lo, double hi, List<Object> words, List<Double> tops) {
+        private static void words(Node n, double lo, double hi, List<Object> words, List<Double> tops,
+                                  List<javafx.geometry.Bounds> areas) {
             List<Node> nodes = new ArrayList<>();
             List<Integer> parents = new ArrayList<>();
             wordsBranch(n, -1, nodes, parents);
-            double[] origins = new double[nodes.size()];
             double[] left = new double[nodes.size()], right = new double[nodes.size()];
             double[] low = new double[nodes.size()], high = new double[nodes.size()];
             boolean[] attached = new boolean[nodes.size()];
@@ -1233,9 +1237,8 @@ public final class Kept {
                 Node at = nodes.get(i);
                 int parent = parents.get(i);
                 if (!at.isVisible() || parent >= 0 && (!attached[parent] || at.getParent() != nodes.get(parent))) continue;
-                origins[i] = parent < 0 ? origin : origins[parent] + at.localToParent(0, 0).getY();
-                low[i] = parent < 0 ? lo : low[parent];
-                high[i] = parent < 0 ? hi : high[parent];
+                low[i] = parent < 0 ? Double.NEGATIVE_INFINITY : low[parent];
+                high[i] = parent < 0 ? Double.POSITIVE_INFINITY : high[parent];
                 left[i] = parent < 0 ? Double.NEGATIVE_INFINITY : left[parent];
                 right[i] = parent < 0 ? Double.POSITIVE_INFINITY : right[parent];
                 // Region bounds do not clip children. Only an actual clip limits their visible band.
@@ -1245,19 +1248,20 @@ public final class Kept {
                     high[i] = Math.min(high[i], clip.getMaxY());
                     left[i] = Math.max(left[i], clip.getMinX());
                     right[i] = Math.min(right[i], clip.getMaxX());
-                    if (low[i] > high[i] || left[i] > right[i]) continue;
+                    if (low[i] >= high[i] || left[i] >= right[i]) continue;
                 }
                 attached[i] = true;
                 String w = at instanceof javafx.scene.control.Labeled l ? l.getText()
                         : at instanceof javafx.scene.text.Text t && !(at.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
                 if (w != null && !w.isBlank()) {
-                    javafx.geometry.Bounds b = at.getLayoutBounds();
-                    double top = origins[i] + b.getMinY();
-                    javafx.geometry.Bounds seen = left[i] == Double.NEGATIVE_INFINITY && right[i] == Double.POSITIVE_INFINITY
-                            ? null : n.sceneToLocal(at.localToScene(b));
-                    if (top >= low[i] && top <= high[i] && (seen == null || seen.getMaxX() >= left[i] && seen.getMinX() <= right[i])) {
+                    javafx.geometry.Bounds seen = n.sceneToLocal(at.localToScene(at.getLayoutBounds()));
+                    double top = seen.getMinY() - n.getLayoutBounds().getMinY();
+                    double x = Math.max(left[i], seen.getMinX()), y = Math.max(low[i], seen.getMinY());
+                    double farX = Math.min(right[i], seen.getMaxX()), farY = Math.min(high[i], seen.getMaxY());
+                    if (top >= lo && top <= hi && farX > x && farY > y) {
                         words.add(at.hasProperties() ? at.getProperties().getOrDefault("kept.anchor", w) : w);
                         tops.add(top);
+                        if (areas != null) areas.add(new javafx.geometry.BoundingBox(x, y, farX - x, farY - y));
                     }
                 }
             }
@@ -1289,9 +1293,9 @@ public final class Kept {
         private static void mark(Place p) {
             List<Object> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
+            List<javafx.geometry.Bounds> areas = new ArrayList<>();
             javafx.geometry.Bounds b = p.content.getLayoutBounds();
-            double edge = b.getMinY() + p.px;
-            words(p.content, 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, w, t);
+            words(p.content, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, w, t, areas);
             p.beforeWords = w;
             p.beforeTops = t;
             Integer[] order = new Integer[w.size()];
@@ -1299,17 +1303,36 @@ public final class Kept {
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
             // The redraw's final viewport determines the matching band. A prefilter based on the old
             // viewport can discard its only unique mark; ambiguous candidates must not crowd it out either.
-            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) < edge + p.window)
+            javafx.geometry.Bounds window = window(p);
+            order = java.util.Arrays.stream(order).filter(i -> window != null
+                    && Math.min(areas.get(i).getMaxX(), window.getMaxX()) > Math.max(areas.get(i).getMinX(), window.getMinX())
+                    && Math.min(areas.get(i).getMaxY(), window.getMaxY()) > Math.max(areas.get(i).getMinY(), window.getMinY()))
                     .toArray(Integer[]::new);
             int n = order.length;
             p.marks = new Object[n];
             p.under = new double[n];
             for (int i = 0; i < n; i++) {
                 p.marks[i] = w.get(order[i]);
-                p.under[i] = b.getMaxY() - t.get(order[i]);
+                p.under[i] = b.getHeight() - t.get(order[i]);
             }
-            p.foot = b.getMaxY();
+            p.foot = b.getHeight();
             p.markWindow = p.window;
+        }
+
+        /** The real viewport and clips above the content apply only when taking initial candidates. */
+        private static javafx.geometry.Bounds window(Place p) {
+            Node viewport = p.at.lookup(".viewport");
+            if (viewport == null) return null;
+            javafx.geometry.Bounds box = p.content.sceneToLocal(viewport.localToScene(viewport.getLayoutBounds()));
+            double left = box.getMinX(), right = box.getMaxX(), top = box.getMinY(), bottom = box.getMaxY();
+            for (Node ancestor = p.content.getParent(); ancestor != null; ancestor = ancestor.getParent()) {
+                if (!ancestor.isVisible()) return null;
+                if (ancestor.getClip() == null) continue;
+                javafx.geometry.Bounds clip = p.content.sceneToLocal(ancestor.localToScene(ancestor.getClip().getBoundsInParent()));
+                left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+            }
+            return right > left && bottom > top ? new javafx.geometry.BoundingBox(left, top, right - left, bottom - top) : null;
         }
 
         /**
@@ -1319,11 +1342,11 @@ public final class Kept {
          */
         private static double grownUnder(Place p) {
             if (p.marks == null || p.marks.length == 0) return Double.NaN;
-            double foot = p.content.getLayoutBounds().getMaxY();
+            double foot = p.content.getLayoutBounds().getHeight();
             double reach = Math.abs(foot - p.foot) + p.markWindow + p.at.getViewportBounds().getHeight();
             List<Object> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
-            words(p.content, 0, p.px - reach, p.px + p.markWindow + reach, w, t);
+            words(p.content, p.px - reach, p.px + p.markWindow + reach, w, t, null);
             Map<Object, Integer> before = new HashMap<>(), matches = new HashMap<>();
             Map<Object, Double> afterTop = new HashMap<>();
             for (int j = 0; j < p.beforeWords.size(); j++) {
@@ -1560,7 +1583,7 @@ public final class Kept {
             else {
                 // KAN1: movement ABOVE a surviving word changes the pixel; movement below it does not.
                 double under = grownUnder(p);
-                double shift = Double.isNaN(under) ? 0 : p.content.getLayoutBounds().getMaxY() - p.foot - under;
+                double shift = Double.isNaN(under) ? 0 : p.content.getLayoutBounds().getHeight() - p.foot - under;
                 double at = Math.max(0, Math.min(run, p.px + shift + p.clearance));
                 to = sp.getVmin() + at / run * span;
             }

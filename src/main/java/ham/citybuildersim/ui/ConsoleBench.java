@@ -24,6 +24,7 @@ import javafx.scene.control.Labeled;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
@@ -723,6 +724,60 @@ public final class ConsoleBench {
         debtArrival(bench, checks, "the panel-to-ground repacking arrival");
         bench.size(1024, 480);
         settle(bench);
+        pendingArrivalInput(bench, checks, false);
+        pendingArrivalInput(bench, checks, true);
+    }
+
+    /** End goes through the real Scene while the arrival is still pending, with and without another draw. */
+    private static void pendingArrivalInput(FrameBench bench, Checks checks, boolean redraw) throws Exception {
+        String at = redraw ? "End before a pending arrival redraw" : "End before the arrival callback";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field arrivalScene = BottomConsole.class.getDeclaredField("arrivalScene");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        for (Field field : List.of(pulse, arrivalScene, settled)) field.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            checks.that(at + ": a Scene listener is pending before manual layout", pending != null
+                    && arrivalScene.get(c) == scene && settled.get(c) == null);
+            scene.getRoot().applyCss(); scene.getRoot().layout();
+            checks.that(at + ": manual layout gives travel before that Scene listener runs", Frame.run(c.scroll) > 10
+                    && c.scroll.getViewportBounds().getHeight() > 0 && pulse.get(c) == pending && settled.get(c) == null);
+            c.scroll.requestFocus();
+            Node target = scene.getFocusOwner();
+            int[] routed = {0};
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.END) routed[0]++;
+            };
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                checks.that(at + ": the actual Scene focus is the console scroller", target == c.scroll);
+                Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.END, false, false, false, false));
+                Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.END, false, false, false, false));
+                checks.that(at + ": routed End reaches the foot before the Scene callback", routed[0] == 1
+                        && c.scroll.getVvalue() == c.scroll.getVmax() && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                if (redraw) {
+                    c.draw();
+                    checks.that(at + ": the explicit draw keeps the foot while the listener is pending",
+                            c.scroll.getVvalue() == c.scroll.getVmax() && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5
+                                    && pulse.get(c) == pending && settled.get(c) == null);
+                }
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+            }
+            return null;
+        });
+        postLayout(bench);
+        checks.that(at + ": the actual Scene callback settles debt without undoing End", bench.read(() -> {
+            BottomConsole c = console(bench);
+            return "debt".equals(settled.get(c)) && pulse.get(c) == null && arrivalScene.get(c) == null
+                    && Frame.run(c.scroll) > 10 && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5;
+        }));
     }
 
     private static void debtArrival(FrameBench bench, Checks checks, String at) throws Exception {

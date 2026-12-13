@@ -3614,6 +3614,74 @@ its pinned main, not a claim to have retested the new main or a new waiver.
 The final range check also removed two generated maps' new blank EOF lines;
 no source or measured program changed after the merged checks.
 
+## Review delta 4: one visibility rule and arrival input, 13 December
+
+REV-KAN1's delta3 on413c4cc5d found four remaining edge faults. The rule is
+now stated in Kept's class javadoc: an anchor candidate has positive common
+width and height through the viewport and every ancestor clip; bounds are
+half open and partial words count. Its original unclipped top determines
+order and movement. The keeper and two independent oracles implement this
+geometry separately. No tolerance changed.
+
+★ Rechecked [CSS anchor selection](https://www.w3.org/TR/css-scroll-anchoring-1/#anchor-node-selection)
+and [overflow-anchor](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-anchor).
+The specification admits partial nodes and excludes fully clipped nodes.
+We take that visible-area rule and content displacement; the previously
+recorded choices about text identity, explicit top/end intent and JavaFX
+suppression remain. We do not implement a browser DOM or its focus/find
+priority system. Matching and duplicate counts still include words outside
+the current viewport, so the correction can find a word which growth moved
+out of view. Parent pane bounds do not clip overflowing children.
+
+★ Production coordinates now use the content bounds' minimum as their
+origin, matching the independent oracles. Clip intersections retain raw
+transformed rectangles. Content height, rather than an absolute maximum,
+measures what grew below an anchor. A Group control translates its minimum
+100 to132 while keeping normalized positions and height:400px must remain
+400px. The old keeper happens to hold that pixel by fallback; its missing
+partial-word witness and Frame oracle are still red. This is not claimed
+as an old production displacement failure.
+
+★ Pending console arrivals yield to actual navigation, vertical wheel,
+mouse and touch input. These nonconsuming input filters distinguish the
+player's action from skin layout normalization; no raw value-change guess
+or layout-dirty heuristic is used. Every owned heading write yields after
+input. A taken pending draw uses the ordinary Places hold; only the valid
+post-layout pulse promotes the card. Scene listener rearming preserves the
+input latch, while a different card, close, fold or discarded city resets it.
+
+The fixture-only control is `target/KAN1-delta4-red211/clone`, detached at
+413c4cc5dd99e6b17ac88f6a2c2b185cdae8c245. Its manifest pins all six files:
+only ConsoleBench and KeptAnchorBench differ; the four production/oracle
+files remain exact reviewed blobs. Baseline Kept065324 is120 OK/17 FAIL;
+candidate065046 is137 OK/0 FAIL. Every geometry premise passes in both.
+The31 visible pixels of row399..431 fail the old keeper and both oracles.
+The touching clips400..430/430..462 expose the keeper's zero-area contact;
+the disjoint clips400..430/440..472 expose Frame's hidden witness. The
+existing exact-bottom exclusion stays green. Tangency and1px overlap at
+all four viewport edges test the whole two-dimensional rule, including
+horizontal tangencies, and forced wrong offsets are rejected.
+
+Baseline focused console070019 is55 OK/3 FAIL; candidate065742 is58 OK/0 FAIL.
+Two independent arms focus the actual console ScrollPane and route real
+End press/release events inside one FX turn, after manual layout gives
+travel and before the Scene callback. Both prove listener identity, focus,
+route count and the reached foot. The baseline callback undoes End; an
+explicit pending redraw also undoes it. Both candidate arms retain it.
+The older doubledraw, narrow-panel arrival, debt age and following-foot
+controls remain green.
+
+Final source is still on merged main0.9.326, f60888074; the final fetch found
+no newer main. Fast064717 exits0, Stale0 firm/262 soft; full UiSteady070308
+passes880 assertions; Frame070934 passes209; focused Kept065046 passes137.
+Counts exclude harness footers. Every listed candidate and baseline run
+has independent native-generation closure receipts and no owned job remains.
+Kept SHA256 isdd55f3608b4878898d181788bb1f28987cbd35d5763aa6ec43d7efe64254f5f6.
+Full final Kept, hard timing and new native photographs remain withheld by
+the orchestrator's explicit HOLD until a delta says SHIP. No box action,
+ensemble or dry run was started. The older native Sankey evidence remains
+pinned and unexempted as recorded above.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
