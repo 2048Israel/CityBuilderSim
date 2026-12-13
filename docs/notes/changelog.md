@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### SCT1 — the suite cut to its budget — 2026-12-12, ready, see docs/queue/SCT1-notes.md
+The suite's time taken from how its checks run, no check lost (Jerus's point 4
+and his correction of 12-12). A bench's wait for the page to settle no longer
+runs to its cap while a toast's timer plays (`Arrival.moving()`, every bench
+harness); CentralBankCheck plays STRICT_SHAPES' other 23 cities only for FS10's
+finding (`-Dcbs.strictCities=true`), 740 s to 61 on the box; ChainPictureCheck
+is SectorPictureCheck's section 9 on its big city, 418 s to 234; PriceLevelCheck
+starts each pair of children together. Four parked known reds assert what is
+true: MonetaryCheck's timing on verified premia and its rent line on the class
+the starts fell in, CopperRefiningCheck's Rod Mills within their own cathode
+and wire, ChainPictureCheck's premise the law of every city. Summed on the box:
+9,452 s before (TOUR1), about 8,400 after: 140 minutes, 60 not reached.
+Cost at the gate: on box: month 14.51 yardsticks (main 14.33, +1.3%), +4.7% at matched load (main scaled to 13.86, the yardstick 5.99 ms against 6.65), 86.9 ms (main 95.3, -8.8%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.5 s a harness (main 29.7, -7.4%), 8488 s summed, 2141 s wall. rise: 0 yardsticks - how: model untouched; the diff is harnesses and ui/ bench code (Arrival, FrameBench), nothing a month runs. content: 0 yardsticks - how: no new simulation. suite: SCT1 adds no harness and removes ChainPictureCheck (199 s, its assertions in SectorPictureCheck 9). Seconds a harness, box (12-12 after-measure, sets of three to six, against the 14 full suites of 12-10/11): CentralBankCheck 740 to 61, SectorPictureCheck with ChainPictureCheck 418 to 234, MoneyPagesCheck 371 to 329, AlertsCheck 109 to 69, PanelPagesCheck 363 to 346, FundingPageCheck 39 to 32, FrameCheck 110 to 109. Summed: 9,452 s (TOUR1) before, about 8,400 after (about 140 minutes against the aim of 60; the sum of the savings measured, the dry run's own figure to replace it).
+
 ### 0.9.324 — PTW1, a terminal ordered on what no berth takes — 2026-12-12, ready, see docs/queue/PTW1-notes.md
 Once a Bulk Terminal stands, the port advice and the auto-builder order another only when
 the cargo left for it can pay its dues. A smaller shortfall can still buy Bulk Berths.
