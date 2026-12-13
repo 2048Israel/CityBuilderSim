@@ -616,46 +616,83 @@ public final class HistoricalRecipeCheck {
         Game g = town("R2d-one-rounding", true);
         allExcept(g, "");
         at(g, PolicyDates.monthOf(1950, 1));
-        BuildingsTemplate t = g.getBuildingManager().getTemplateByName("Underground Coal Mine");
-        RecipeCheck.stand(g, t, 7, new int[1]);
-        BuildingsStacks stack = g.getBuildingManager().getStack(t);
-        fitted(t, stack);
-        stack.setUnfitted("coal-cutter", 3);
-        stack.setUnfitted("coal-loader", 2);
-        RecipeChange loaderChange = t.getRecipeChanges().stream().filter(c -> c.code().equals("PE15")).findFirst().orElseThrow();
-        double loader = loaderChange.jobs().get(JobType.NO_DIPLOMA);
+        double[] wages = new double[JobType.values().length];
+        for (JobType type : JobType.values()) wages[type.ordinal()] = 1 + type.ordinal();
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        BuildingsTemplate mine = g.getBuildingManager().getTemplateByName("Underground Coal Mine");
+        RecipeCheck.stand(g, mine, 3, new int[1]);
+        BuildingsStacks mines = g.getBuildingManager().getStack(mine);
+        fitted(mine, mines);
+        // Physical counts from dceca0dc5. The hand-cut stage moves 28 posts and a missing loader moves 44.
+        coalCrew(g, mines, 3, 2, 1, 1422, 230);
+        coalCrew(g, mines, 3, 2, 0, 1290, 274);
+        RecipeCheck.stand(g, mine, 7, new int[1]);
+        fitted(mine, mines);
+        coalCrew(g, mines, 7, 3, 2, 3073, 598);
+        coalCrew(g, mines, 7, 4, 1, 3059, 614);
+
+        BuildingsTemplate bank = g.getBuildingManager().getTemplateByName("Commercial Bank");
+        RecipeCheck.stand(g, bank, 9, new int[1]);
+        BuildingsStacks branches = g.getBuildingManager().getStack(bank);
+        fitted(bank, branches);
+        branches.setUnfitted("cash-machine", 1);
         run(g);
-        int machinePosts = t.getRecipe("machine-cut").getJobs(JobType.NO_DIPLOMA);
-        int handPosts = t.getRecipe("hand-cut").getJobs(JobType.NO_DIPLOMA);
-        double process = (4.0 * machinePosts + 3.0 * handPosts) / 7;
-        double loading = 2 * loader / 7;
-        long expected = Math.round(process + loading);
-        check("fixture: seven mines, three missing cutters and two missing loaders cause a nonintegral process mix",
-                stack.getQuantity() == 7 && stack.getUnfitted("coal-cutter") == 3 && stack.getUnfitted("coal-loader") == 2
-                        && process != Math.round(process) && loader > 0, "");
-        long transferred = 2L * loaderChange.diplomaTransfer();
-        long expectedFleet = Math.round(process * 7) + 7 * (expected - Math.round(process)) + transferred;
-        check("the loader's physical work is rounded once and the fleet transfers every reclassified post",
-                stack.getTotalJobs(JobType.NO_DIPLOMA) == expectedFleet, stack.getTotalJobs(JobType.NO_DIPLOMA) + " vs " + expectedFleet);
-        for (int missingCutters = 1; missingCutters < stack.getQuantity(); missingCutters++) {
-            double cutterMix = machinePosts + (handPosts - machinePosts) * (double) missingCutters / stack.getQuantity();
-            for (int missingLoaders = 1; missingLoaders < stack.getQuantity(); missingLoaders++) {
-                double loaderMix = loader * missingLoaders / stack.getQuantity();
-                long once = Math.round(cutterMix + loaderMix);
-                if (once == Math.round(Math.round(cutterMix) + loaderMix)) continue;
-                stack.setUnfitted("coal-cutter", missingCutters);
-                stack.setUnfitted("coal-loader", missingLoaders);
-                run(g);
-                expectedFleet = Math.round(cutterMix * 7) + 7 * (once - Math.round(cutterMix))
-                        + missingLoaders * (long) loaderChange.diplomaTransfer();
-                check("the seven mines also make rounding each process separately give the wrong headcount",
-                        stack.getTotalJobs(JobType.NO_DIPLOMA) == expectedFleet,
-                        stack.getTotalJobs(JobType.NO_DIPLOMA) + " vs " + expectedFleet);
-                return;
-            }
+        check("fixture: all nine branches have computers, one still lacks a cash machine",
+                branches.getQuantity() == 9 && branches.getUnfitted("business-computer") == 0
+                        && branches.getUnfitted("cash-machine") == 1, "");
+        Recipe modern = bank.defaultRecipe();
+        Recipe mixed = RecipeChanges.compose(bank, modern, 9, modern, 0, Map.of("B3", 1.0 / 9), modern.getId());
+        checkFleetCrew(g, branches, mixed, "nine branches before the last cash machine", 108, 78);
+        double quotedGain = RecipeChanges.grossGainForRefit(g, bank, bank.getEquipment("cash-machine"));
+        branches.setUnfitted("cash-machine", 0);
+        run(g);
+        checkFleetCrew(g, branches, modern, "nine branches after the last cash machine", 99, 81);
+        double payrollGain = 12 * wages[JobType.NO_DIPLOMA.ordinal()] - 3 * wages[JobType.DIPLOMA.ordinal()];
+        check("the last cash machine's refit quote includes its actual twelve fewer ordinary posts and three more diploma posts",
+                HistoricalLicenceCheck.near(quotedGain, payrollGain), quotedGain + " vs " + payrollGain);
+    }
+
+    private static void coalCrew(Game game, BuildingsStacks mines, int quantity, int cutters, int loaders,
+                                 int physical, int diplomas) {
+        BuildingsTemplate mine = mines.getBuilding();
+        mines.setUnfitted("coal-cutter", cutters);
+        mines.setUnfitted("coal-loader", loaders);
+        run(game);
+        String label = quantity + " mines without " + cutters + " of their cutters and " + loaders + " of their loaders";
+        check("fixture: " + label + " have all shields fitted", mines.getQuantity() == quantity
+                && mines.getUnfitted("coal-cutter") == cutters && mines.getUnfitted("coal-loader") == loaders
+                && mines.getUnfitted("longwall-shields") == 0, "");
+        Recipe machine = mine.getRecipe("machine-cut"), hand = mine.getRecipe("hand-cut");
+        Recipe mixed = RecipeChanges.compose(mine, machine, quantity - cutters, hand, cutters,
+                Map.of("PE15", loaders / (double) quantity), machine.getId());
+        checkFleetCrew(game, mines, mixed, label, physical, diplomas);
+    }
+
+    private static void checkFleetCrew(Game game, BuildingsStacks stack, Recipe recipe, String label,
+                                       int physical, int diplomas) {
+        BuildingsTemplate template = stack.getBuilding();
+        long quantity = stack.getQuantity();
+        long actualHands = stack.getTotalJobs(JobType.NO_DIPLOMA), actualDiplomas = stack.getTotalJobs(JobType.DIPLOMA);
+        check(label + " preserve the physical crew", actualHands + actualDiplomas == physical,
+                (actualHands + actualDiplomas) + " vs " + physical);
+        check(label + " have the required diploma posts", actualDiplomas == diplomas, actualDiplomas + " vs " + diplomas);
+        Recipes.Prices prices = Recipes.pricesOf(game, template);
+        Recipe modern = template.defaultRecipe();
+        double payroll = 0;
+        boolean sameCrew = true;
+        for (JobType type : JobType.values()) {
+            long expected = switch (type) {
+                case NO_DIPLOMA -> physical - diplomas;
+                case DIPLOMA -> diplomas;
+                default -> quantity * modern.getJobs(type);
+            };
+            long actual = stack.getTotalJobs(type);
+            sameCrew &= actual == expected && recipe.fleetJobs(type, quantity) == actual
+                    && Math.abs(template.averageJobs(type) * quantity - actual) < 1e-9;
+            payroll += expected * prices.wages()[type.ordinal()];
         }
-        check("the seven mines also make rounding each process separately give the wrong headcount", false,
-                "no distinct single-rounding case");
+        check(label + " agree with the standing average, recipe and payroll in every band", sameCrew
+                && HistoricalLicenceCheck.near(-quantity * Recipes.lessPayroll(0, recipe, prices), payroll), "");
     }
 
     static void recoveryDepletion() throws Exception {

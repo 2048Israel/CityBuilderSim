@@ -183,14 +183,17 @@ public class RecipeCheck {
         Map<String, Double> absent = new java.util.TreeMap<>();
         BuildingsStacks stack = g.getBuildingManager().getStack(t);
         long n = stack == null ? 0 : stack.getQuantity();
+        List<String> fittedChoice = List.of(fitted.getId().split("~"));
+        List<String> unfittedChoice = List.of(unfitted.getId().split("~"));
         for (RecipeChange c : t.getRecipeChanges()) {
-            if (c.piece() == null) continue; // Already included in the decoded chosen process ids.
-            double share = !c.knownAt(g.getMonth(), g.getResearch()) ? 1
-                    : n == 0 ? 0 : (double) Math.min(n, stack.getUnfitted(c.piece())) / n;
-            absent.put(c.code(), share);
+            double missing = c.piece() == null
+                    ? ((fittedChoice.contains(c.code()) ? nf : 0) + (unfittedChoice.contains(c.code()) ? nu : 0)) / (double) (nf + nu)
+                    : !c.knownAt(g.getMonth(), g.getResearch()) ? 1 : n == 0 ? 0 : (double) stack.getUnfitted(c.piece()) / n;
+            absent.put(c.code(), missing);
         }
         double share = t.qualificationsByYear() ? JobQualifications.share(g.getMonth()) : 1;
-        return differs(t, RecipeChanges.compose(t, fitted, nf, unfitted, nu, absent, "expected"), share);
+        return differs(t, RecipeChanges.compose(t, t.getRecipe(fittedChoice.getFirst()), nf,
+                t.getRecipe(unfittedChoice.getFirst()), nu, absent, "expected"), share);
     }
 
     /** The process id with its independently chosen recipe undos, as saved by the driver. */
@@ -818,9 +821,9 @@ public class RecipeCheck {
                 differs(t, p, diplomaShare) != null && differs(t, d, diplomaShare) != null && notMix(t, p, 1, d, 1, diplomaShare) != null);
         check("...the posts of NO_DIPLOMA are the rounded (3 x 20 + 2 x 28) / 5, 23.2 to 23, and the draw the rounded (3 x 30 + 2 x 24) / 5, 27.6 to 28",
                 t.undatedJobs(JobType.NO_DIPLOMA) == 23 && t.getElectricityConsumption() == 28, t.undatedJobs(JobType.NO_DIPLOMA) + " / " + t.getElectricityConsumption());
-        check("the fleet retains the exact crew in both bands",
-                stack.getTotalJobs(JobType.DIPLOMA) == 3L * p.getJobs(JobType.DIPLOMA) + 2L * d.getJobs(JobType.DIPLOMA)
-                        && stack.getTotalJobs(JobType.NO_DIPLOMA) == 3L * p.getJobs(JobType.NO_DIPLOMA) + 2L * d.getJobs(JobType.NO_DIPLOMA));
+        check("the fleet retains 115 ordinary posts and the five bakeries' diploma posts",
+                stack.getTotalJobs(JobType.DIPLOMA) == 5L * d.getJobs(JobType.DIPLOMA)
+                        && stack.getTotalJobs(JobType.NO_DIPLOMA) == 115);
         quietly(() -> g.getRecipes().apply(g));
         check("applying again changes nothing", notMix(t, p, 3, d, 2, diplomaShare) == null);
 

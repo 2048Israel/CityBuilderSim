@@ -116,6 +116,62 @@ public class BuildingDataCheck {
             141 PE21=0/0
             """;
 
+    /** Original basic fleet sizes at dceca0dc5 for the stage and absence combinations below. */
+    private static final String MIXED_CREWS = """
+            2 18 42 45
+            3 195 455 585
+            5 87 189 234
+            7 156 364 468
+            8 720 1680 2160
+            9 180 420 540
+            10 66 154 198
+            11 111 245 315
+            12 390 847 1080
+            14 210 246 434 630 549 819
+            40 54 98 117
+            46 1005 2163 2754
+            47 330 693 873
+            49 1941 2457 2718
+            50 2217 3220 3411
+            51 3843 4900 5427
+            52 12 18 35 42 45 45
+            53 57 36 126 147 135 153
+            55 72 90 119 140 144 162
+            57 18 42 54
+            62 495 1155 1485
+            63 1785 4165 5355
+            64 4230 9870 12690
+            65 1953 5026 5427
+            66 6726 17409 19053
+            67 3162 8183 8955
+            68 840 1960 2520
+            73 66 154 198
+            79 24 56 72
+            80 96 224 288
+            91 9 21 27
+            95 1593 1968 3220 5089 4032 6651
+            103 735 933 1449 2443 1800 3204
+            106 34044 16317 24879 40453 53018 62181 43659 57195 66357
+            107 1203 2632 3339
+            108 2010 2970 3409 8211 4113 10827
+            113 3468 4278 4865 6552 5571 7488
+            115 99 132 182 357 225 468
+            116 528 726 966 1960 1179 2583
+            118 183 201 399 497 504 648
+            119 402 938 1206
+            120 120 280 360
+            121 582 822 1036 2240 1269 2943
+            122 1182 2758 3546
+            128 1152 2688 3456
+            129 30 70 90
+            133 93 217 279
+            134 345 805 1035
+            136 474 474 474 1106 1106 1106 1422 1422 1422
+            137 285 665 855
+            140 114 266 342
+            141 423 987 1269
+            """;
+
     private static int basicCrew(Recipe recipe) {
         return recipe.getJobs(JobType.NO_DIPLOMA) + recipe.getJobs(JobType.DIPLOMA);
     }
@@ -161,6 +217,34 @@ public class BuildingDataCheck {
         assertTrue("every recipe template has frozen physical crew expectations",
                 data.stream().filter(BuildingsTemplate::hasRecipeChoice).map(BuildingsTemplate::getId)
                         .collect(java.util.stream.Collectors.toSet()).equals(covered));
+        assertTrue("every recipe template has mixed fleet expectations", mixedCrews(data).equals(covered));
+    }
+
+    private static Set<Integer> mixedCrews(List<BuildingsTemplate> data) {
+        Set<Integer> covered = new TreeSet<>();
+        for (String line : MIXED_CREWS.lines().toList()) {
+            String[] totals = line.split(" ");
+            BuildingsTemplate template = byId(data, Integer.parseInt(totals[0]));
+            if (template == null) continue;
+            List<Recipe> stages = template.getRecipes();
+            List<RecipeChange> changes = template.getRecipeChanges();
+            if (totals.length != 1 + 3 * stages.size()) continue;
+            covered.add(template.getId());
+            int expected = 1;
+            for (int quantity : new int[] {3, 7, 9}) {
+                for (int stage = 0; stage < stages.size(); stage++) {
+                    Recipe main = stages.get(stage), other = stages.get((stage + 1) % stages.size());
+                    Map<String, Double> absent = new HashMap<>();
+                    for (int i = 0; i < changes.size(); i++)
+                        absent.put(changes.get(i).code(), ((stage + i + 1) % quantity + 1.0) / quantity);
+                    Recipe mixed = RecipeChanges.compose(template, main, quantity - 1, other, 1, absent, main.getId());
+                    long crew = mixed.fleetJobs(JobType.NO_DIPLOMA, quantity) + mixed.fleetJobs(JobType.DIPLOMA, quantity);
+                    check(template.getName() + " " + main.getId() + " fleet of " + quantity, crew,
+                            Integer.parseInt(totals[expected++]));
+                }
+            }
+        }
+        return covered;
     }
 
     public static void main(String[] args) {

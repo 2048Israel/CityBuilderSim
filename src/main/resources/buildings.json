@@ -211,7 +211,7 @@
   "entry is the research catalogue code; equipment is the optional piece whose own unfitted count applies the undo.",
   "without holds per-good makes/uses and per-job changes, plus electricity, gen, water and consumables differences; omitted differences are zero.",
   "production1 changes utility output; dig is field tonnes per output; steamRail is the steam-engine share; crackerPetrol is the petrol-per-feed difference.",
-  "SCH1 shifts diploma posts to no-diploma work without relevant equipment. The integer transfers are staffing estimates, with cutting, rolling and clerical additions kept in the total crew.",
+  "SCH1 uses diplomaTransfer in explicit recipes and in without changes. It moves posts to no-diploma work after rounding the original physical crew. The integer transfers are staffing estimates.",
   "Tractor and combine staffing changes cover maintenance; the cab operators themselves keep the band the autonomy kit counts.",
   "Each source names every figure and every estimate. Recipe alternatives and these independent changes compose before whole jobs and draw are rounded.",
   "id and since override the change key and known date for a known-1900 step. The tilde is reserved for saved composite recipe ids.",
@@ -1031,9 +1031,10 @@
      "uses": {
       "DIESEL": 45000
      },
+     "diplomaTransfer": 10,
      "jobs": {
-      "NO_DIPLOMA": 93,
-      "DIPLOMA": 2,
+      "NO_DIPLOMA": 83,
+      "DIPLOMA": 12,
       "COLLEGE_ENGINEERING": 3
      }
     }
@@ -2145,10 +2146,7 @@
      "id": "horses",
      "name": "Horses",
      "since": "1900",
-     "jobs": {
-      "NO_DIPLOMA": 3,
-      "DIPLOMA": 0
-     },
+     "diplomaTransfer": 1,
      "uses": {}
     }
    ],
@@ -2409,10 +2407,7 @@
      "id": "horses",
      "name": "Horses",
      "since": "1900",
-     "jobs": {
-      "NO_DIPLOMA": 10,
-      "DIPLOMA": 2
-     },
+     "diplomaTransfer": 1,
      "uses": {}
     }
    ],
@@ -3786,9 +3781,10 @@
      "id": "hand",
      "name": "Rope and tub",
      "since": "1900",
+     "diplomaTransfer": 96,
      "jobs": {
-      "NO_DIPLOMA": 764,
-      "DIPLOMA": 17,
+      "NO_DIPLOMA": 668,
+      "DIPLOMA": 113,
       "COLLEGE_ENGINEERING": 20
      }
     }
@@ -4012,9 +4008,10 @@
      },
      "gen": 0,
      "electricity": 220,
+     "diplomaTransfer": 60,
      "jobs": {
-      "NO_DIPLOMA": 368,
-      "DIPLOMA": 10,
+      "NO_DIPLOMA": 308,
+      "DIPLOMA": 70,
       "COLLEGE_ENGINEERING": 9
      }
     }
@@ -4351,9 +4348,10 @@
      "uses": {
       "DIESEL": 1125000
      },
+     "diplomaTransfer": 94,
      "jobs": {
-      "NO_DIPLOMA": 1294,
-      "DIPLOMA": 16,
+      "NO_DIPLOMA": 1200,
+      "DIPLOMA": 110,
       "COLLEGE_ENGINEERING": 40,
       "UNIV_SCIENCE": 10
      }
@@ -4562,9 +4560,10 @@
      "name": "Pick and powder",
      "since": "1900",
      "electricity": 28100,
+     "diplomaTransfer": 28,
      "jobs": {
-      "NO_DIPLOMA": 388,
-      "DIPLOMA": 82,
+      "NO_DIPLOMA": 360,
+      "DIPLOMA": 110,
       "COLLEGE_ENGINEERING": 40,
       "UNIV_SCIENCE": 10
      }
@@ -4671,9 +4670,10 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 80,
+     "diplomaTransfer": 3,
      "jobs": {
-      "NO_DIPLOMA": 55,
-      "DIPLOMA": 1,
+      "NO_DIPLOMA": 52,
+      "DIPLOMA": 4,
       "COLLEGE_ENGINEERING": 1
      }
     }
@@ -4732,9 +4732,10 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 500,
+     "diplomaTransfer": 29,
      "jobs": {
-      "NO_DIPLOMA": 304,
-      "DIPLOMA": 5,
+      "NO_DIPLOMA": 275,
+      "DIPLOMA": 34,
       "COLLEGE_ENGINEERING": 13,
       "UNIV_SCIENCE": 3
      }
@@ -4848,9 +4849,10 @@
       "THERMAL_COAL": 4690
      },
      "electricity": 2800,
+     "diplomaTransfer": 18,
      "jobs": {
-      "NO_DIPLOMA": 71,
-      "DIPLOMA": 3,
+      "NO_DIPLOMA": 53,
+      "DIPLOMA": 21,
       "COLLEGE_ENGINEERING": 5,
       "UNIV_SCIENCE": 1
      }
@@ -5060,9 +5062,10 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 5000,
+     "diplomaTransfer": 20,
      "jobs": {
-      "NO_DIPLOMA": 350,
-      "DIPLOMA": 4,
+      "NO_DIPLOMA": 330,
+      "DIPLOMA": 24,
       "COLLEGE_ENGINEERING": 6,
       "UNIV_SCIENCE": 0
      }

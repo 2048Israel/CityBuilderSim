@@ -738,11 +738,13 @@ public final class PostwarRecipeCheck {
         double actual = actualValue(grocery, shopPrices) * storeStack.getQuantity() - before;
         long fittedHands = storeStack.getTotalJobs(JobType.NO_DIPLOMA);
         long fittedDiploma = storeStack.getTotalJobs(JobType.DIPLOMA);
+        // At one unfitted store the original 0.565 extra diploma post offsets part of the ten-post transfer.
+        int diplomaChange = 9;
         check("the half-fitted and fitted fleet both retain 25 ordinary and diploma posts per store",
                 oldHands + oldDiploma == 50 && fittedHands + fittedDiploma == 50
                         && fittedHands == 2L * 15 && fittedDiploma == 2L * 10
-                        && fittedDiploma - oldDiploma == scannerChange.diplomaTransfer()
-                        && oldHands - fittedHands == scannerChange.diplomaTransfer(),
+                        && fittedDiploma - oldDiploma == diplomaChange
+                        && oldHands - fittedHands == diplomaChange,
                 "old posts " + oldHands + "+" + oldDiploma + ", fitted posts " + fittedHands + "+" + fittedDiploma);
         check("the next scanner refit quotes the fleet's actual payroll increase and is refused",
                 actual < 0 && HistoricalLicenceCheck.near(verdict.gain(), actual) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
@@ -759,8 +761,8 @@ public final class PostwarRecipeCheck {
         check("the last missing scanner changes exact fleet posts even when the per-store count rounds it away",
                 storeStack.getQuantity() == storeCount && storeStack.getUnfitted("barcode-scanner") == 1
                         && grocery.getJobs(JobType.NO_DIPLOMA) == 15 && grocery.getJobs(JobType.DIPLOMA) == 10
-                        && storeStack.getTotalJobs(JobType.NO_DIPLOMA) == 15L * storeCount + scannerChange.diplomaTransfer()
-                        && storeStack.getTotalJobs(JobType.DIPLOMA) == 10L * storeCount - scannerChange.diplomaTransfer(), "");
+                        && storeStack.getTotalJobs(JobType.NO_DIPLOMA) == 15L * storeCount + diplomaChange
+                        && storeStack.getTotalJobs(JobType.DIPLOMA) == 10L * storeCount - diplomaChange, "");
         storeStack.setUnfitted("barcode-scanner", 0);
         run(shops);
         double lastGain = actualValue(grocery, shopPrices) * storeCount - before;

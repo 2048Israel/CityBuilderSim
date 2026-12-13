@@ -69,13 +69,14 @@ public final class RecipeChanges {
         if (na + nb == 0) na = 1;
         if (na == 0) { a = b; na = nb; nb = 0; }
         boolean same = nb == 0 || a.getId().equals(b.getId());
+        long quantity = na + nb;
         double all = na + (double) nb;
         Map<Good, Double> made = new EnumMap<>(Good.class), used = new EnumMap<>(Good.class);
         double[] posts = new double[JobType.values().length];
         if (same) {
             made.putAll(a.makes());
             used.putAll(a.uses());
-            for (JobType j : JobType.values()) posts[j.ordinal()] = a.getJobs(j);
+            for (JobType j : JobType.values()) posts[j.ordinal()] = a.physicalJobs(j);
         } else {
             for (Good g : Good.values()) {
                 double m = (na * a.makes().getOrDefault(g, 0.0) + nb * b.makes().getOrDefault(g, 0.0)) / all;
@@ -83,13 +84,15 @@ public final class RecipeChanges {
                 if (m > 0) made.put(g, m);
                 if (u > 0) used.put(g, u);
             }
-            for (JobType j : JobType.values()) posts[j.ordinal()] = (na * (double) a.getJobs(j) + nb * (double) b.getJobs(j)) / all;
+            for (JobType j : JobType.values()) posts[j.ordinal()] = (na * (double) a.physicalJobs(j) + nb * (double) b.physicalJobs(j)) / all;
         }
         double draw = same ? a.getElectricity() : (na * (double) a.getElectricity() + nb * (double) b.getElectricity()) / all;
         double gen = same ? a.getGen() : (na * a.getGen() + nb * b.getGen()) / all;
         double water = same ? a.getWater() : (na * a.getWater() + nb * b.getWater()) / all;
         double consumables = same ? a.getConsumables() : (na * a.getConsumables() + nb * b.getConsumables()) / all;
-        double diplomaTransfer = 0;
+        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
+        double diplomaPosts = same ? quantity * a.getJobs(JobType.DIPLOMA)
+                : na * a.getJobs(JobType.DIPLOMA) + nb * b.getJobs(JobType.DIPLOMA);
         for (RecipeChange c : t.getRecipeChanges()) {
             double share = share(c, absent);
             if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("undo share " + share);
@@ -97,36 +100,28 @@ public final class RecipeChanges {
             for (var e : c.makes().entrySet()) made.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.uses().entrySet()) used.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.jobs().entrySet()) posts[e.getKey().ordinal()] += share * e.getValue();
-            diplomaTransfer += share * c.diplomaTransfer();
+            diplomaPosts += (share * quantity) * (c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - c.diplomaTransfer());
             draw += share * c.electricity();
             gen += share * c.gen();
             water += share * c.water();
             consumables += share * c.consumables();
         }
-        long quantity = na + nb;
-        long[] fleet = !same || diplomaTransfer > 0 && quantity > 1 ? new long[posts.length] : null;
         int[] jobs = new int[posts.length];
-        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
-        for (JobType type : JobType.values()) {
-            int i = type.ordinal();
-            jobs[i] = (int) Math.round(posts[i]);
-            if (fleet != null) {
-                long base = same ? quantity * a.getJobs(type) : na * a.getJobs(type) + nb * b.getJobs(type);
-                // Keep the exact process crews and the original per-building rounding of physical undos.
-                fleet[i] = i == hands || i == diplomas ? base + quantity * (jobs[i] - Math.round(base / all)) : quantity * jobs[i];
-            }
-        }
-        if (fleet == null) {
-            int moved = (int) Math.round(diplomaTransfer);
-            jobs[hands] += moved;
-            jobs[diplomas] -= moved;
-        } else {
-            long moved = Math.round(diplomaTransfer * quantity);
-            if (moved > fleet[diplomas]) throw new IllegalArgumentException("diploma transfer exceeds crew on " + t.getName());
-            fleet[hands] += moved;
-            fleet[diplomas] -= moved;
-            jobs[diplomas] = (int) Math.round(fleet[diplomas] / all);
-            jobs[hands] = (int) Math.round((fleet[hands] + fleet[diplomas]) / all) - jobs[diplomas];
+        for (int i = 0; i < jobs.length; i++) jobs[i] = (int) Math.round(posts[i]);
+
+        // Keep the original rounded physical crew. Requirements follow the actual stage and fitting counts across the fleet.
+        int basicCrew = jobs[hands] + jobs[diplomas];
+        long qualified = Math.round(diplomaPosts);
+        long ordinary = quantity * basicCrew - qualified;
+        if (qualified < 0 || ordinary < 0) throw new IllegalArgumentException("invalid crew on " + t.getName());
+        jobs[diplomas] = (int) Math.round(qualified / all);
+        jobs[hands] = basicCrew - jobs[diplomas];
+        long[] fleet = null;
+        if (qualified != quantity * jobs[diplomas]) {
+            fleet = new long[jobs.length];
+            for (int i = 0; i < jobs.length; i++) fleet[i] = quantity * jobs[i];
+            fleet[diplomas] = qualified;
+            fleet[hands] = ordinary;
         }
         return new Recipe(id, a.getName(), a.getSince(), a.getNeedsEquipment(), false,
                 made, used, jobs, (int) Math.round(draw), gen, water, consumables, fleet, quantity);
