@@ -1521,8 +1521,8 @@ public class WorldMarketCheck {
                 }
                 double[] quotes=referenceQuotes(sc,m,g,e,referencePh);double marginal=Double.NEGATIVE_INFINITY,selectedBid=Double.NaN;boolean selectedEligible=false;
                 for(WorldMarket.Curve.Sink sink:curve.sinks()){
-                    int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*referenceDemand[j],bid=quotes[j]-sc.base.phi(g)*legs.fc()[j];
-                    if(referenceQ[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12){
+                    int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j],bid=quotes[j]-sc.base.phi(g)*legs.fc()[j];
+                    if(e.tonnes()[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12){
                         if(bid>marginal)marginal=bid;
                         if(j==fresh.nextBuyer()){selectedEligible=true;selectedBid=bid;}
                     }

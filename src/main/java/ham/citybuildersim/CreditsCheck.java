@@ -98,14 +98,14 @@ public class CreditsCheck {
     static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception {
         System.out.println("--- the libraries' release notices and licences ---");
         check("the game's own notice first; the icons, the sounds and the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source",
-                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "The icons", "The sounds", "Gson", "OpenJFX",
+                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "The icons", "The sounds", "Gson", "EJML", "SciPy", "OpenJFX",
                         "The Java runtime", "Microsoft's runtime libraries", "The source code")), null);
         String provenance = Credits.readResource("/credits/sources.properties");
         check("the jar carries the legal texts' release provenance", provenance != null, null);
         if (provenance == null) return;
         Properties sources = new Properties();
         sources.load(new StringReader(provenance));
-        List<String> paths = new ArrayList<>(List.of(Credits.GSON));
+        List<String> paths = new ArrayList<>(List.of(Credits.GSON, Credits.EJML, Credits.SCIPY));
         paths.addAll(Credits.OPENJFX_FILES);
         for (String path : paths) {
             String text = Credits.readResource(path);
@@ -119,13 +119,15 @@ public class CreditsCheck {
                 check(path + " matches its single source copy", Files.exists(source) && text.equals(read(source)), source.toString());
             }
         }
-        for (String resource : List.of(Credits.GSON, Credits.OPENJFX)) {
+        for (String resource : List.of(Credits.GSON, Credits.EJML, Credits.SCIPY, Credits.OPENJFX)) {
             Credits.Section section = sections.stream().filter(s -> java.util.Objects.equals(s.resource(), resource)).findFirst().orElse(null);
             check(resource + " has a section with all its texts", section != null && !section.missing(), null);
             if (section == null || section.missing()) continue;
-            if (resource.equals(Credits.GSON)) {
-                check("Gson shows its Apache licence exactly", section.text().equals(Credits.readResource(Credits.GSON))
-                        && section.text().contains("Apache License") && section.lead().contains("Version 2.0"), null);
+            if (!resource.equals(Credits.OPENJFX)) {
+                check(section.title() + " shows its licence exactly", section.text().equals(Credits.readResource(resource)), null);
+                check(section.title() + " names its licence", resource.equals(Credits.SCIPY)
+                        ? section.text().contains("SciPy Developers") && section.lead().contains("BSD 3-Clause")
+                        : section.text().contains("Apache License") && section.lead().contains("Version 2.0"), null);
             } else {
                 List<String> files = new ArrayList<>();
                 for (String path : Credits.OPENJFX_FILES) files.add(path.substring(path.lastIndexOf('/') + 1) + "\n\n" + Credits.readResource(path));
@@ -136,7 +138,7 @@ public class CreditsCheck {
             }
         }
         for (String missing : paths) {
-            String resource = missing.equals(Credits.GSON) ? Credits.GSON : Credits.OPENJFX;
+            String resource = Credits.OPENJFX_FILES.contains(missing) ? Credits.OPENJFX : missing;
             Credits.Section section = Credits.sections(path -> path.equals(missing) ? null : Credits.readResource(path)).stream()
                     .filter(s -> java.util.Objects.equals(s.resource(), resource)).findFirst().orElseThrow();
             check("missing " + missing + " marks the whole library section missing", section.missing(), null);
@@ -149,6 +151,12 @@ public class CreditsCheck {
                     "/project/dependencies/dependency[artifactId='gson']/version", pom)), sources.getProperty("gson.source"));
             check("OpenJFX's legal release version is pinned to pom.xml", sources.getProperty("openjfx.version").equals(xpath.evaluate(
                     "/project/properties/javafx.version", pom)), sources.getProperty("openjfx.source"));
+            check("EJML's legal release version is pinned to both dense dependencies", sources.getProperty("ejml.version").equals(xpath.evaluate(
+                    "/project/properties/ejml.version", pom)) && "${ejml.version}".equals(xpath.evaluate(
+                    "/project/dependencies/dependency[artifactId='ejml-core']/version", pom)) && "${ejml.version}".equals(xpath.evaluate(
+                    "/project/dependencies/dependency[artifactId='ejml-ddense']/version", pom)), sources.getProperty("ejml.source"));
+            check("the translated solver names its audited SciPy release", read(Path.of("src/main/java/ham/citybuildersim/BoundedLeastSquares.java"))
+                    .contains("SciPy " + sources.getProperty("scipy.version")), sources.getProperty("scipy.source"));
             check("every OpenJFX dependency, the media module's (SND1) too, uses the audited version", "${javafx.version}".equals(xpath.evaluate(
                     "/project/dependencies/dependency[artifactId='javafx-controls']/version", pom)) && "${javafx.version}".equals(xpath.evaluate(
                     "/project/dependencies/dependency[artifactId='javafx-fxml']/version", pom)) && "${javafx.version}".equals(xpath.evaluate(

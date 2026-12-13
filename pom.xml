@@ -16,6 +16,7 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <javafx.version>21</javafx.version>
+        <ejml.version>0.46.1</ejml.version>
     </properties>
 
     <dependencies>
@@ -25,6 +26,18 @@
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>2.10.1</version>
+        </dependency>
+
+        <!-- WD1: dense SVD for the bounded world-market solve; no EJML solver defaults. -->
+        <dependency>
+            <groupId>org.ejml</groupId>
+            <artifactId>ejml-core</artifactId>
+            <version>${ejml.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ejml</groupId>
+            <artifactId>ejml-ddense</artifactId>
+            <version>${ejml.version}</version>
         </dependency>
 
         <!-- JavaFX -->
@@ -101,6 +114,8 @@
                                     <files>
                                         <file>${project.basedir}/tools/credits/lucide/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/gson/LICENSE</file>
+                                        <file>${project.basedir}/tools/credits/ejml/LICENSE</file>
+                                        <file>${project.basedir}/tools/credits/scipy/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/openjfx/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/openjfx/ADDITIONAL_LICENSE_INFO</file>
                                         <file>${project.basedir}/tools/credits/openjfx/ASSEMBLY_EXCEPTION</file>

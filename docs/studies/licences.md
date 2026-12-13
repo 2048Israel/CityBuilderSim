@@ -13,6 +13,13 @@
 | EIA, International Energy Statistics and US Petroleum Supply, production | https://www.eia.gov/about/copyrights_reuse.php | yes, public domain US government data | Source: U.S. Energy Information Administration, publication date; identify aggregation and conversion; no protected contributed material or logo. The selected INTL and PET series identify EIA as source and copyright as None. |
 | WDI NE.CON.PRVT.CN and NE.CON.PRVT.KN, household and NPISH final consumption in current and constant local currency | https://data.worldbank.org/indicator/NE.CON.PRVT.CN and https://data.worldbank.org/indicator/NE.CON.PRVT.KN | yes, CC BY 4.0, World Bank national accounts from national statistics and Bank estimates | Credit World Bank WDI; the game's consumption deflator is their ratio, rebased. These are not the IMF CPI series. |
 
+## WD1 numerical solver (read 2026-12-13)
+
+| source | terms read | may ship | attribution and limits |
+|---|---|---|---|
+| EJML 0.46.1, core and dense real matrices | https://github.com/lessthanoptimal/ejml/blob/v0.46.1/LICENSE-2.0.txt | yes, Apache License 2.0 | The unchanged dependency jars supply dense SVD only. The full release licence is bundled, pinned and shown on Credits; no separate NOTICE is present in the audited release. |
+| SciPy 1.18.1, optimize/_lsq/trf.py and common.py | https://github.com/scipy/scipy/blob/v1.18.1/LICENSE.txt | yes, BSD 3-Clause | Narrow Java translation in BoundedLeastSquares; retain the copyright, conditions and disclaimer in source and binary documentation. Full release licence bundled, pinned and shown on Credits. No SciPy binary or unrelated third-party code is included. |
+
 ## The rule
 
 - **Yes** means the provider's own terms allow use in a product that is sold. **No** means they forbid it, or ask for permission first. **Unclear** means no licence is stated, or the provider's pages disagree: it is treated as no until the provider says otherwise.

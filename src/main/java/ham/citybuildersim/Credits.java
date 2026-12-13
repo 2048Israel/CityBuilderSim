@@ -64,6 +64,9 @@ public final class Credits {
     /** Gson's Apache 2.0 licence, copied from its upstream release because its jar omits it. */
     public static final String GSON = "/credits/gson/LICENSE";
 
+    /** The dense SVD library's Apache 2.0 licence and the translated solver's BSD licence. */
+    public static final String EJML = "/credits/ejml/LICENSE", SCIPY = "/credits/scipy/LICENSE";
+
     /** OpenJFX's GPL v2 licence including the Classpath Exception, copied from its upstream release. */
     public static final String OPENJFX = "/credits/openjfx/LICENSE";
 
@@ -170,6 +173,10 @@ public final class Credits {
         out.add(new Section("The sounds", SOUNDS, null, SOUNDS_LEAD, sounds == null ? null : soundsText(sounds(sounds))));
         out.add(new Section("Gson", GSON, null,
                 "Gson, used under the Apache License, Version 2.0, which follows in full.", reader.apply(GSON)));
+        out.add(new Section("EJML", EJML, null,
+                "EJML 0.46.1, core and dense real matrices, used under the Apache License, Version 2.0. Its licence follows in full.", reader.apply(EJML)));
+        out.add(new Section("SciPy", SCIPY, null,
+                "The bounded world-market solver translates parts of SciPy 1.18.1's trust-region reflective least-squares solver into Java. Its BSD 3-Clause licence follows in full.", reader.apply(SCIPY)));
         out.add(new Section("OpenJFX", OPENJFX, null,
                 "OpenJFX, used under the GNU General Public License, version 2, with the Classpath Exception. "
                 + "Its licence and notices follow in full. Its media module plays the game's sounds through GStreamer and GLib, used under the GNU Lesser General Public License."

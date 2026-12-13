@@ -131,6 +131,8 @@ public final class Packaging {
         List<String> out = new ArrayList<>();
         out.add(Credits.LUCIDE);
         out.add(Credits.GSON);
+        out.add(Credits.EJML);
+        out.add(Credits.SCIPY);
         out.addAll(Credits.OPENJFX_FILES);
         out.addAll(Credits.MICROSOFT_FILES);
         out.add("/credits/sources.properties");
