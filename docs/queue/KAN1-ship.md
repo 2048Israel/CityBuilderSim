@@ -7,8 +7,8 @@ stays there, and logs and the same console card follow their end; a different ca
 opens at its heading through repeated draws before layout. Changing log ages and
 debt countdowns keep their entry, and a dock redraw keeps the sibling logs held.
 The scroll checks state this content law, including the unseen word at the foot
-and words hidden by intersecting clips. Native photographs
-are retained with their source pins; final box verification follows review approval.
+and words hidden by intersecting clips. Earlier native photographs retain their
+source pins; final photographs and box verification follow review approval.
 ## cost
 model: untouched
 No new harness or extended played-city fixture. The new controls use model-free layout,
