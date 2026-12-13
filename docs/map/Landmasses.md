@@ -1,4 +1,4 @@
-# Landmasses.java - 1,475 lines · 106 methods · 20 constants · model
+# Landmasses.java - 1,476 lines · 106 methods · 20 constants · model
 
 `ham/citybuildersim/Landmasses.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -46,9 +46,9 @@
 | 230 | RECOUNT - the books, from the grid and the frozen data |
 | 497 | · (SPD1-L) each owned tile's share of the books, kept between recounts |
 | 693 | OFFERS - the same split of the ground a purchase would add |
-| 793 | REFRESH - the linked set and the unlinked sums |
-| 823 | THE PORTS - where each terminal stands, and what links the landmasses |
-| 1349 | READS - plain getters; none fills anything |
+| 794 | REFRESH - the linked set and the unlinked sums |
+| 824 | THE PORTS - where each terminal stands, and what links the landmasses |
+| 1350 | READS - plain getters; none fills anything |
 
 ## Constants
 
@@ -71,9 +71,9 @@
 | 506 | `Landmasses.T_SALTY` | `8` | ...and it holds salt or shallow water... |
 | 508 | `Landmasses.T_STEEP` | `16` | ...and steep or very steep ground. |
 | 776 | `Landmasses.SPLITS_KEPT` | `4096` | (SPD1-L) The offers' splits kept before the memory is cleared: 4,096 rectangles (a market lists a few dozen). |
-| 839 | `Landmasses.CHOSEN` | `- 1` | portLandmass()'s `asked`: the card's choice if there is one and it will do, else the rule. |
-| 842 | `Landmasses.RULE` | `- 2` | ...the rule alone: the automatic builder and the advice never link an island by choosing it (ET5 D10). |
-| 845 | `Landmasses.NO_LANDMASS` | `- 3` | portLandmass()'s answer when no landmass will do: the order is NO_COAST. |
+| 840 | `Landmasses.CHOSEN` | `- 1` | portLandmass()'s `asked`: the card's choice if there is one and it will do, else the rule. |
+| 843 | `Landmasses.RULE` | `- 2` | ...the rule alone: the automatic builder and the advice never link an island by choosing it (ET5 D10). |
+| 846 | `Landmasses.NO_LANDMASS` | `- 3` | portLandmass()'s answer when no landmass will do: the order is NO_COAST. |
 
 ## Fields (state)
 
@@ -120,24 +120,24 @@
 | 523 | `private int keptHome` |  |
 | 530 | `final TreeMap<Integer, Books> books` |  |
 | 531 | `long homeShore` |  |
-| 790 | `private final java.util.HashMap<SplitKey, Split> splits` | (SPD1-L) The offers' splits by rectangle, kept while nothing they read moves: restateOffers() splits every offer listed again after each purchase, which read every tile of each from the Earth again (slot 6: 5.1 s a pu... |
-| 791 | `private boolean keepsSplits` |  |
-| 876 | `final List<Integer> standing` |  |
-| 881 | `final int demolition, template` |  |
-| 882 | `final List<Integer> landmasses` |  |
-| 892 | `public int template` |  |
-| 893 | `public int[] standing, onSite, shell` |  |
-| 899 | `public int demolition` |  |
-| 900 | `public int template` |  |
-| 901 | `public int[] landmasses` |  |
-| 910 | `public List<PortRow> ports` |  |
-| 911 | `public List<Leaving> leaving` |  |
+| 791 | `private final java.util.HashMap<SplitKey, Split> splits` | (SPD1-L) The offers' splits by rectangle, kept while nothing they read moves: restateOffers() splits every offer listed again after each purchase, which read every tile of each from the Earth again (slot 6: 5.1 s a pu... |
+| 792 | `private boolean keepsSplits` |  |
+| 877 | `final List<Integer> standing` |  |
+| 882 | `final int demolition, template` |  |
+| 883 | `final List<Integer> landmasses` |  |
+| 893 | `public int template` |  |
+| 894 | `public int[] standing, onSite, shell` |  |
+| 900 | `public int demolition` |  |
+| 901 | `public int template` |  |
+| 902 | `public int[] landmasses` |  |
+| 911 | `public List<PortRow> ports` |  |
+| 912 | `public List<Leaving> leaving` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 1430 | **type** `public final class Landmasses` | The city's ground counted by landmass, and which landmasses the city's buildings may stand on: its books by landmass (each landmass's owned dry ground by relief and forest, its shore, the holding it was first owned by... |
+| 46 | 1431 | **type** `public final class Landmasses` | The city's ground counted by landmass, and which landmasses the city's buildings may stand on: its books by landmass (each landmass's owned dry ground by relief and forest, its shore, the holding it was first owned by... |
 
 ### THE JOINS AND THE CLOSURE (lines 72-112)
 
@@ -158,7 +158,7 @@
 | 145 | 1 | `public double drySqFt()` _(in Landmasses.Row)_ | Its dry ground in square feet. |
 | 148 | 1 | `public double buildableSqFt()` _(in Landmasses.Row)_ | Its flat and foothill ground, the ground a building may stand on, in square feet. |
 | 188 | 3 | `public Landmasses()` | A bare one: no landmass, home 0, every plot home's and linked. |
-| 193 | 9 | `Landmasses forOffers()` | Owner-thread snapshot for a draft worker's offerSplit: private caches, no live books, ports, joins or stock (WN5c). |
+| 193 | 9 | `Landmasses forOffers()` | Owner-thread snapshot for splits on a draft worker's or rehearsal's copy of the land: no live books, ports, joins or stock (WN5c, SPD1-L). |
 | 204 | 25 | `void reset()` | Back to a bare one (LandManager.reset(): a new city): nothing counted, nothing unlinked. |
 
 ### RECOUNT - the books, from the grid and the frozen data (lines 230-496)
@@ -193,7 +193,7 @@
 | 677 | 10 | `private static boolean saltAcrossEdge(LandGrid grid, World world, long tx, long ty, int[] held)` | Whether any owned plot on the edge of the tile (tx, ty) has owned salt water on the other side of the edge, in the tile beside. |
 | 689 | 3 | `private static boolean edgeSalt(LandGrid grid, World world, long x, long y)` | Whether a plot outside the tile being read is owned salt. |
 
-### OFFERS - the same split of the ground a purchase would add (lines 693-792)
+### OFFERS - the same split of the ground a purchase would add (lines 693-793)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -201,100 +201,100 @@
 | 779 | 1 | **type** `private record SplitKey(long x0, long y0, long x1, long y1, boolean flat)` | (SPD1-L) A rectangle offerSplit() has worked out, and whether its offer reads as flat ground. |
 | 782 | 2 | **type** `private record Split(CityLand land, LandGrid grid, int fills, World.Key key, int home, SortedSet<Integer> l...` | (SPD1-L) Its split, and what the split read: the land, its grid and that grid's fills then, the world, home and the linked set. |
 
-### REFRESH - the linked set and the unlinked sums (lines 793-822)
+### REFRESH - the linked set and the unlinked sums (lines 794-823)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 801 | 21 | `void refresh()` | Works out the linked set and the unlinked ground again, eagerly - after a recount, and after anything that moves a port (never in a getter: ReadPathCheck holds that no read fills a cache). |
+| 802 | 21 | `void refresh()` | Works out the linked set and the unlinked ground again, eagerly - after a recount, and after anything that moves a port (never in a getter: ReadPathCheck holds that no read fills a cache). |
 
-### THE PORTS - where each terminal stands, and what links the landmasses (lines 823-1348)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 848 | 25 | **type** `public interface Stock` | What Landmasses reads of the buildings: Game wires it; a bare one has none, and then no port is placed and every one reads as home. |
-| 850 | 1 | `int[] portTemplates()` _(in Landmasses.Stock)_ | The ids of the sea terminals' templates. |
-| 853 | 1 | `boolean known(int template)` _(in Landmasses.Stock)_ | Whether the template is one of them (a saved row of any other is passed over). |
-| 856 | 1 | `long standing(int template)` _(in Landmasses.Stock)_ | The finished terminals of a template that no demolition has been ordered for. |
-| 859 | 1 | `long onSite(int template)` _(in Landmasses.Stock)_ | ...those under construction. |
-| 862 | 1 | `long shell(int template)` _(in Landmasses.Stock)_ | ...those a stopped order left standing as a shell. |
-| 865 | 1 | `List<long[]> demolitions(int template)` _(in Landmasses.Stock)_ | The demolitions on site of a template, each as {the demolition's id, its buildings}. |
-| 868 | 1 | `double landSqFt(int template)` _(in Landmasses.Stock)_ | The land one terminal of the template takes, square feet. |
-| 871 | 1 | `int cargo(int template)` _(in Landmasses.Stock)_ | The template's cargo, as Ports.Cargo's ordinal. |
-| 875 | 3 | **type** `private static final class Segments` | One template's units by where they stand, each list the landmass ids of its units, oldest first. |
-| 880 | 9 | **type** `private static final class Leave` | The units a demolition on site is taking down: the landmass ids, oldest first. |
-| 884 | 4 | `Leave(int demolition, int template)` _(in Landmasses.Leave)_ |  |
-| 891 | 5 | **type** `public static final class PortRow` | One template's row as saved: the landmass ids of its standing, on-site and shell units, oldest first. |
-| 894 | 1 | `public PortRow()` _(in Landmasses.PortRow)_ |  |
-| 898 | 6 | **type** `public static final class Leaving` | A demolition on site as saved: the landmass ids of the units it is taking down. |
-| 902 | 1 | `public Leaving()` _(in Landmasses.Leaving)_ |  |
-| 909 | 5 | **type** `public static final class State` | DataSave's landmasses (ET5): where the terminals stand, for a city with one off its home landmass. |
-| 912 | 1 | `public State()` _(in Landmasses.State)_ |  |
-| 916 | 1 | `void setStock(Stock stock)` | Wires the buildings' counts (Game, once). |
-| 919 | 1 | `void setJoins(Joins joins)` | Wires the joins the closure reads besides the ports (ET6: LandManager's Bridges, once); null, none. |
-| 922 | 1 | `public boolean hasPlacements()` | Whether any terminal has a place of its own: a row, or a demolition taking some down. |
-| 924 | 3 | `private static void fill(List<Integer> list, int id, long n)` |  |
-| 928 | 5 | `private static int count(List<Integer> list, int id)` |  |
-| 934 | 4 | `private boolean allHome(List<Integer> list)` |  |
-| 940 | 4 | `private void fit(List<Integer> list, long n)` | Fits a list to n units: short, home at the oldest end; long, the newest dropped. |
-| 946 | 14 | `void ordered(int template, int landmass, long n, boolean instant)` | An order of n terminals of a template was placed on a landmass, after the stack took it (`instant`: built at once, no construction). |
-| 962 | 11 | `void demolishing(int template, long n, int demolition)` | A demolition of n of a template's standing units was ordered (id `demolition`), the units' count already off standing: the n newest whose loss unlinks nothing go to leaving. |
-| 975 | 8 | `void shellDemolishing(int template, int demolition)` | A template's shell was ordered demolished (id `demolition`): its units go to leaving. |
-| 985 | 6 | `void restarted(int template)` | A template's shell was put back on site: its units go to the oldest end of on site (they were ordered first). |
-| 993 | 3 | `void demolished(int demolition)` | A demolition finished: its units no longer hold their ground. |
-| 1003 | 19 | `void reconcile()` | Fits every template's lists to the buildings' own counts (at the month's settle and at a load), then works the linked set out again: a completion has taken the oldest unit on site to standing, a stop the newest to the... |
-| 1023 | 16 | `private void fitRow(int template, Segments s)` |  |
-| 1041 | 6 | `boolean settle()` | The month's settle (Game.settleConstructionControl()): the choices are forgotten (one order's), the lists fitted. |
-| 1049 | 14 | `SortedMap<Integer, Long> standingPorts()` | The ports standing on each landmass, by id (a template with no row stands at home): what closure() links by. |
-| 1065 | 17 | `private long unitsOn(int template, int id)` | A template's units on a landmass, wherever they are: standing, on site, stopped, or being demolished. |
-| 1084 | 7 | `private List<Integer> standingUnits(int template, boolean raw)` | The standing terminals of a template as landmass ids, oldest first: fitted to the buildings' count unless `raw` (an event's, whose count has already moved). |
-| 1093 | 15 | `private List<Integer> removable(int template, boolean raw)` | The indices of a template's standing units (into the list standingUnits() gives) that may go, newest first: each is judged with the ones taken before it gone, and stays if its going would take a landmass out of the li... |
-| 1114 | 5 | `public long freeToGo(int template)` | How many of a template's standing terminals the city may demolish: those whose loss leaves every landmass it links linked (ET5 D11 - unlinking is refused, the builders'-last-depot shape). |
-| 1121 | 10 | `public String linkedBy(int template)` | The landmasses that would leave the linked set were all of a template's standing terminals gone, named for a sentence ("Island 2"); empty when they link nothing. |
-| 1133 | 1 | `public void choose(int template, int landmass)` | The card's pick of a landmass for a template's next order (ONE order's); portLandmass() uses it if the landmass will do. |
-| 1136 | 1 | `public int chosen(int template)` | The landmass the card picked for a template, NO_LANDMASS for none. |
-| 1139 | 1 | `void clearChoice(int template)` | An order was placed: its pick is spent. |
-| 1148 | 10 | `public int portLandmass(int template, int asked)` | The landmass an order for a sea terminal stands on (ET5 D10), or NO_LANDMASS when none will do (NO_COAST). |
-| 1159 | 3 | `private boolean hasShore(int id)` |  |
-| 1163 | 13 | `private int byRule()` |  |
-| 1178 | 5 | `public boolean linkedShore()` | Whether some landmass the city has linked has shore it owns - the desalination plant's coast (ET5 D9): home's if it has any, else a linked island's. |
-| 1191 | 4 | `public static int fieldLandmass(World world, long x, long y)` | The landmass a works field centred on plot (x, y) stands on (ET5 D9): the plot's 15" cell resolved as a dry plot's is (World.landmassOfPlot()), so a field centred on a lake plot of an island is on the island and not o... |
-| 1197 | 6 | `public List<Row> portChoices()` | The landmasses the card offers for a sea terminal: those the city owns shore on, home first and then as rows() lists them; empty for a city on one landmass. |
-| 1205 | 15 | `public long portsAt(int id)` | The sea terminals standing or on site on a landmass, every port template (not a stopped shell, not one being demolished; a template with no row stands at home). |
-| 1222 | 11 | `public long[] portsOn(int id)` | The ports standing on a landmass, by Ports.Cargo's ordinal (a template with no row stands at home). |
-| 1239 | 7 | `public double padSqFt(int id, double sqFt, double aheadSqFt)` | The foothill an island's terminals are cut into when they stand on more than its flat ground, square feet (the pad a building on foothill is charged, ET2): the rise in max(0, ports - flat) that `sqFt` more would make,... |
-| 1252 | 1 | **type** `public record Picture(int home, int[] linked, long[] portsByTypeAndLandmass, long stamp)` | What the map is handed (slice C): home, the linked ids ascending, the standing terminals by template and landmass as triples {template id, landmass id, units} in one array, and a stamp that changes when the linked set... |
-| 1255 | 29 | `public Picture picture()` | The picture of the linked set and the terminals on it; null while the city owns nothing off home. |
-| 1290 | 22 | `public State toState()` | DataSave's landmasses: where the terminals stand and which demolitions are taking some down; fresh on every call (the autosave's snapshot shares nothing), null when nothing stands off home. |
-| 1313 | 5 | `private static int[] toArray(List<Integer> list)` |  |
-| 1319 | 3 | `private static void into(List<Integer> list, int[] ids)` |  |
-| 1324 | 24 | `void restore(State s)` | Puts the placements back as saved; null, none. |
-
-### READS - plain getters; none fills anything (lines 1349-1475)
+### THE PORTS - where each terminal stands, and what links the landmasses (lines 824-1349)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1354 | 1 | `public int home()` | The home landmass's id: the landmass at the land's site plot; 0 where there are no landmasses to read. |
-| 1357 | 1 | `public boolean single()` | Whether the city owns dry ground on no landmass but home's: then every figure of the free ground is the old one, to the bit. |
-| 1360 | 1 | `public boolean anyUnlinked()` | Whether the city owns dry ground on a landmass it has not linked. |
-| 1363 | 1 | `public boolean linked(int id)` | Whether a landmass is one the city's buildings may stand on: home, none (0) and the linked set (closure()). |
-| 1366 | 8 | `public int[] linkedIds()` | The ids of the landmasses the city's buildings may stand on, ascending (ET6): home and the linked set (closure()). |
-| 1376 | 1 | `public List<Integer> unlinkedIds()` | The ids of the landmasses the city owns dry ground on and has not linked, ascending. |
-| 1379 | 1 | `public double unlinkedDrySqFt()` | The unlinked landmasses' dry ground, square feet: what the free ground takes off the owned (LandManager). |
-| 1382 | 1 | `public double unlinkedReliefSqFt(int relief)` | ...their ground of one relief (CityLand.RELIEF_FLAT to RELIEF_VERY_STEEP), square feet. |
-| 1385 | 1 | `public double unlinkedForestSqFt()` | ...their forest, square feet (part of their dry ground). |
-| 1388 | 1 | `public double unlinkedPortsSqFt()` | The ground the ports standing on unlinked landmasses stand on, square feet: part of the city's allocated ground, and part of what an unlinked landmass holds (0 while no port stands, is being built or is being demolish... |
-| 1391 | 4 | `public double unlinkedFreeSqFt(int id)` | The dry ground of an unlinked landmass nothing stands on, square feet; 0 for a linked one or one the city owns none of. |
-| 1397 | 5 | `public double unlinkedFreeSqFt()` | ...all the unlinked landmasses' together. |
-| 1404 | 6 | `public double portsGroundSqFt(int id)` | The ground the ports standing, being built, stopped or being demolished on a landmass hold, square feet: 0 where there are none. |
-| 1412 | 4 | `public double portRoomSqFt(int id)` | What a port may be built on on a landmass: its flat and foothill ground less the ports' on it, square feet, never below nothing. |
-| 1418 | 5 | `public long shorePlots(int id)` | The plots of a landmass the city owns that are shore: flat or foothill dry ground with owned salt water beside it. |
-| 1425 | 4 | `public long dryPlots(int id)` | The dry plots of a landmass the city owns (home's: the land's less the others'). |
-| 1431 | 5 | `public String name(int id)` | A landmass's name: "Home", the data's name as the founding card writes it ("Charlottetown's"), else "Island N" (N from 2, in the order the city first owned them). |
-| 1438 | 5 | `public String unlinkedNames()` | The unlinked landmasses' names joined for a sentence: "Island 2", "Island 2 and Island 3", "Island 2, Island 3 and Island 4"; empty for none. |
-| 1445 | 5 | `private static String joined(List<String> list)` | Names joined for a sentence: "Island 2", "Island 2 and Island 3", "Island 2, Island 3 and Island 4"; empty for none. |
-| 1452 | 8 | `public List<Row> rows()` | The landmasses the city owns, home first and then in the order it first owned them. |
-| 1461 | 5 | `private Row row(Books b, boolean isHome)` |  |
-| 1468 | 1 | `public int version()` | How many times the linked set has moved: what a cache of anything that depends on it keys on. |
-| 1471 | 1 | `public long plotsRead()` | How many plots recount() and offerSplit() have read since this was made (cumulative): 0 for a city that owns nothing near another landmass, and for every generated world. |
-| 1474 | 1 | `public boolean active()` | Whether the last recount read a world with landmasses: false on a generated world and an earth-1 file. |
+| 849 | 25 | **type** `public interface Stock` | What Landmasses reads of the buildings: Game wires it; a bare one has none, and then no port is placed and every one reads as home. |
+| 851 | 1 | `int[] portTemplates()` _(in Landmasses.Stock)_ | The ids of the sea terminals' templates. |
+| 854 | 1 | `boolean known(int template)` _(in Landmasses.Stock)_ | Whether the template is one of them (a saved row of any other is passed over). |
+| 857 | 1 | `long standing(int template)` _(in Landmasses.Stock)_ | The finished terminals of a template that no demolition has been ordered for. |
+| 860 | 1 | `long onSite(int template)` _(in Landmasses.Stock)_ | ...those under construction. |
+| 863 | 1 | `long shell(int template)` _(in Landmasses.Stock)_ | ...those a stopped order left standing as a shell. |
+| 866 | 1 | `List<long[]> demolitions(int template)` _(in Landmasses.Stock)_ | The demolitions on site of a template, each as {the demolition's id, its buildings}. |
+| 869 | 1 | `double landSqFt(int template)` _(in Landmasses.Stock)_ | The land one terminal of the template takes, square feet. |
+| 872 | 1 | `int cargo(int template)` _(in Landmasses.Stock)_ | The template's cargo, as Ports.Cargo's ordinal. |
+| 876 | 3 | **type** `private static final class Segments` | One template's units by where they stand, each list the landmass ids of its units, oldest first. |
+| 881 | 9 | **type** `private static final class Leave` | The units a demolition on site is taking down: the landmass ids, oldest first. |
+| 885 | 4 | `Leave(int demolition, int template)` _(in Landmasses.Leave)_ |  |
+| 892 | 5 | **type** `public static final class PortRow` | One template's row as saved: the landmass ids of its standing, on-site and shell units, oldest first. |
+| 895 | 1 | `public PortRow()` _(in Landmasses.PortRow)_ |  |
+| 899 | 6 | **type** `public static final class Leaving` | A demolition on site as saved: the landmass ids of the units it is taking down. |
+| 903 | 1 | `public Leaving()` _(in Landmasses.Leaving)_ |  |
+| 910 | 5 | **type** `public static final class State` | DataSave's landmasses (ET5): where the terminals stand, for a city with one off its home landmass. |
+| 913 | 1 | `public State()` _(in Landmasses.State)_ |  |
+| 917 | 1 | `void setStock(Stock stock)` | Wires the buildings' counts (Game, once). |
+| 920 | 1 | `void setJoins(Joins joins)` | Wires the joins the closure reads besides the ports (ET6: LandManager's Bridges, once); null, none. |
+| 923 | 1 | `public boolean hasPlacements()` | Whether any terminal has a place of its own: a row, or a demolition taking some down. |
+| 925 | 3 | `private static void fill(List<Integer> list, int id, long n)` |  |
+| 929 | 5 | `private static int count(List<Integer> list, int id)` |  |
+| 935 | 4 | `private boolean allHome(List<Integer> list)` |  |
+| 941 | 4 | `private void fit(List<Integer> list, long n)` | Fits a list to n units: short, home at the oldest end; long, the newest dropped. |
+| 947 | 14 | `void ordered(int template, int landmass, long n, boolean instant)` | An order of n terminals of a template was placed on a landmass, after the stack took it (`instant`: built at once, no construction). |
+| 963 | 11 | `void demolishing(int template, long n, int demolition)` | A demolition of n of a template's standing units was ordered (id `demolition`), the units' count already off standing: the n newest whose loss unlinks nothing go to leaving. |
+| 976 | 8 | `void shellDemolishing(int template, int demolition)` | A template's shell was ordered demolished (id `demolition`): its units go to leaving. |
+| 986 | 6 | `void restarted(int template)` | A template's shell was put back on site: its units go to the oldest end of on site (they were ordered first). |
+| 994 | 3 | `void demolished(int demolition)` | A demolition finished: its units no longer hold their ground. |
+| 1004 | 19 | `void reconcile()` | Fits every template's lists to the buildings' own counts (at the month's settle and at a load), then works the linked set out again: a completion has taken the oldest unit on site to standing, a stop the newest to the... |
+| 1024 | 16 | `private void fitRow(int template, Segments s)` |  |
+| 1042 | 6 | `boolean settle()` | The month's settle (Game.settleConstructionControl()): the choices are forgotten (one order's), the lists fitted. |
+| 1050 | 14 | `SortedMap<Integer, Long> standingPorts()` | The ports standing on each landmass, by id (a template with no row stands at home): what closure() links by. |
+| 1066 | 17 | `private long unitsOn(int template, int id)` | A template's units on a landmass, wherever they are: standing, on site, stopped, or being demolished. |
+| 1085 | 7 | `private List<Integer> standingUnits(int template, boolean raw)` | The standing terminals of a template as landmass ids, oldest first: fitted to the buildings' count unless `raw` (an event's, whose count has already moved). |
+| 1094 | 15 | `private List<Integer> removable(int template, boolean raw)` | The indices of a template's standing units (into the list standingUnits() gives) that may go, newest first: each is judged with the ones taken before it gone, and stays if its going would take a landmass out of the li... |
+| 1115 | 5 | `public long freeToGo(int template)` | How many of a template's standing terminals the city may demolish: those whose loss leaves every landmass it links linked (ET5 D11 - unlinking is refused, the builders'-last-depot shape). |
+| 1122 | 10 | `public String linkedBy(int template)` | The landmasses that would leave the linked set were all of a template's standing terminals gone, named for a sentence ("Island 2"); empty when they link nothing. |
+| 1134 | 1 | `public void choose(int template, int landmass)` | The card's pick of a landmass for a template's next order (ONE order's); portLandmass() uses it if the landmass will do. |
+| 1137 | 1 | `public int chosen(int template)` | The landmass the card picked for a template, NO_LANDMASS for none. |
+| 1140 | 1 | `void clearChoice(int template)` | An order was placed: its pick is spent. |
+| 1149 | 10 | `public int portLandmass(int template, int asked)` | The landmass an order for a sea terminal stands on (ET5 D10), or NO_LANDMASS when none will do (NO_COAST). |
+| 1160 | 3 | `private boolean hasShore(int id)` |  |
+| 1164 | 13 | `private int byRule()` |  |
+| 1179 | 5 | `public boolean linkedShore()` | Whether some landmass the city has linked has shore it owns - the desalination plant's coast (ET5 D9): home's if it has any, else a linked island's. |
+| 1192 | 4 | `public static int fieldLandmass(World world, long x, long y)` | The landmass a works field centred on plot (x, y) stands on (ET5 D9): the plot's 15" cell resolved as a dry plot's is (World.landmassOfPlot()), so a field centred on a lake plot of an island is on the island and not o... |
+| 1198 | 6 | `public List<Row> portChoices()` | The landmasses the card offers for a sea terminal: those the city owns shore on, home first and then as rows() lists them; empty for a city on one landmass. |
+| 1206 | 15 | `public long portsAt(int id)` | The sea terminals standing or on site on a landmass, every port template (not a stopped shell, not one being demolished; a template with no row stands at home). |
+| 1223 | 11 | `public long[] portsOn(int id)` | The ports standing on a landmass, by Ports.Cargo's ordinal (a template with no row stands at home). |
+| 1240 | 7 | `public double padSqFt(int id, double sqFt, double aheadSqFt)` | The foothill an island's terminals are cut into when they stand on more than its flat ground, square feet (the pad a building on foothill is charged, ET2): the rise in max(0, ports - flat) that `sqFt` more would make,... |
+| 1253 | 1 | **type** `public record Picture(int home, int[] linked, long[] portsByTypeAndLandmass, long stamp)` | What the map is handed (slice C): home, the linked ids ascending, the standing terminals by template and landmass as triples {template id, landmass id, units} in one array, and a stamp that changes when the linked set... |
+| 1256 | 29 | `public Picture picture()` | The picture of the linked set and the terminals on it; null while the city owns nothing off home. |
+| 1291 | 22 | `public State toState()` | DataSave's landmasses: where the terminals stand and which demolitions are taking some down; fresh on every call (the autosave's snapshot shares nothing), null when nothing stands off home. |
+| 1314 | 5 | `private static int[] toArray(List<Integer> list)` |  |
+| 1320 | 3 | `private static void into(List<Integer> list, int[] ids)` |  |
+| 1325 | 24 | `void restore(State s)` | Puts the placements back as saved; null, none. |
+
+### READS - plain getters; none fills anything (lines 1350-1476)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1355 | 1 | `public int home()` | The home landmass's id: the landmass at the land's site plot; 0 where there are no landmasses to read. |
+| 1358 | 1 | `public boolean single()` | Whether the city owns dry ground on no landmass but home's: then every figure of the free ground is the old one, to the bit. |
+| 1361 | 1 | `public boolean anyUnlinked()` | Whether the city owns dry ground on a landmass it has not linked. |
+| 1364 | 1 | `public boolean linked(int id)` | Whether a landmass is one the city's buildings may stand on: home, none (0) and the linked set (closure()). |
+| 1367 | 8 | `public int[] linkedIds()` | The ids of the landmasses the city's buildings may stand on, ascending (ET6): home and the linked set (closure()). |
+| 1377 | 1 | `public List<Integer> unlinkedIds()` | The ids of the landmasses the city owns dry ground on and has not linked, ascending. |
+| 1380 | 1 | `public double unlinkedDrySqFt()` | The unlinked landmasses' dry ground, square feet: what the free ground takes off the owned (LandManager). |
+| 1383 | 1 | `public double unlinkedReliefSqFt(int relief)` | ...their ground of one relief (CityLand.RELIEF_FLAT to RELIEF_VERY_STEEP), square feet. |
+| 1386 | 1 | `public double unlinkedForestSqFt()` | ...their forest, square feet (part of their dry ground). |
+| 1389 | 1 | `public double unlinkedPortsSqFt()` | The ground the ports standing on unlinked landmasses stand on, square feet: part of the city's allocated ground, and part of what an unlinked landmass holds (0 while no port stands, is being built or is being demolish... |
+| 1392 | 4 | `public double unlinkedFreeSqFt(int id)` | The dry ground of an unlinked landmass nothing stands on, square feet; 0 for a linked one or one the city owns none of. |
+| 1398 | 5 | `public double unlinkedFreeSqFt()` | ...all the unlinked landmasses' together. |
+| 1405 | 6 | `public double portsGroundSqFt(int id)` | The ground the ports standing, being built, stopped or being demolished on a landmass hold, square feet: 0 where there are none. |
+| 1413 | 4 | `public double portRoomSqFt(int id)` | What a port may be built on on a landmass: its flat and foothill ground less the ports' on it, square feet, never below nothing. |
+| 1419 | 5 | `public long shorePlots(int id)` | The plots of a landmass the city owns that are shore: flat or foothill dry ground with owned salt water beside it. |
+| 1426 | 4 | `public long dryPlots(int id)` | The dry plots of a landmass the city owns (home's: the land's less the others'). |
+| 1432 | 5 | `public String name(int id)` | A landmass's name: "Home", the data's name as the founding card writes it ("Charlottetown's"), else "Island N" (N from 2, in the order the city first owned them). |
+| 1439 | 5 | `public String unlinkedNames()` | The unlinked landmasses' names joined for a sentence: "Island 2", "Island 2 and Island 3", "Island 2, Island 3 and Island 4"; empty for none. |
+| 1446 | 5 | `private static String joined(List<String> list)` | Names joined for a sentence: "Island 2", "Island 2 and Island 3", "Island 2, Island 3 and Island 4"; empty for none. |
+| 1453 | 8 | `public List<Row> rows()` | The landmasses the city owns, home first and then in the order it first owned them. |
+| 1462 | 5 | `private Row row(Books b, boolean isHome)` |  |
+| 1469 | 1 | `public int version()` | How many times the linked set has moved: what a cache of anything that depends on it keys on. |
+| 1472 | 1 | `public long plotsRead()` | How many plots recount() and offerSplit() have read since this was made (cumulative): 0 for a city that owns nothing near another landmass, and for every generated world. |
+| 1475 | 1 | `public boolean active()` | Whether the last recount read a world with landmasses: false on a generated world and an earth-1 file. |
 
