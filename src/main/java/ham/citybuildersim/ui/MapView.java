@@ -516,7 +516,7 @@ final class MapView {
     private PurchaseShelf officeShelf, warmedShelf;
 
     private void rowsReady() {
-        if ("showLandMenu".equals(ui.currentScreen)) ui.landScreen.showLandMenu();
+        if (!rowRead.failed() && "showLandMenu".equals(ui.currentScreen)) ui.landScreen.showLandMenu();
     }
 
     private record ReadKey(Game game, CityLand land, long stamp, int month, Object at) { }
@@ -4463,6 +4463,7 @@ final class MapView {
         int listing = market.getNextOfferId();
         ReadKey key = readKey(new RowRead(listing, List.copyOf(ids)));
         officeShelf = new PurchaseShelf(land, key.stamp(), listing);
+        rowRead.retryFailed();
         List<java.util.Map<Resource, long[]>> types = rowRead.get(key, () -> {
             CityLand copy = land.copy();
             List<LandReads.Purchase.Ground> ground = purchaseGround();

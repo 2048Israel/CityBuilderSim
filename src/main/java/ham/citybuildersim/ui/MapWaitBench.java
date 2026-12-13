@@ -582,6 +582,15 @@ public final class MapWaitBench {
     /** Whether the office's rows' read is still out. */
     public boolean rowsPending() throws Exception { return readPending("rowRead"); }
 
+    public record RowsRead(Object key, Object ticket) { }
+
+    public RowsRead rowsRead() throws Exception {
+        return fx(() -> {
+            Object rows = get(map(), "rowRead");
+            return new RowsRead(get(rows, "key"), get(rows, "ticket"));
+        });
+    }
+
     private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
                                                        javafx.scene.input.MouseButton button, int clicks, boolean down) {
         return new javafx.scene.input.MouseEvent(type, x, y, x, y, button, clicks,
@@ -670,6 +679,13 @@ public final class MapWaitBench {
             ui.landScreen.showLandMenu();
             ui.landScreen.showLandMenu();
             return ui.narrowNow() && map().grounded() && !map().landTools() && "showLandMenu".equals(ui.currentScreen);
+        });
+    }
+
+    public boolean leaveOffice() throws Exception {
+        return fx(() -> {
+            ui.frame.showGround();
+            return Frame.GROUND.equals(ui.currentScreen);
         });
     }
 

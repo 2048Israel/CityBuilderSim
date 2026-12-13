@@ -1890,6 +1890,9 @@ public final class MapWaitCheck {
                 !c.g.landNeedsFunding(List.of(best.getId())) && !c.g.landNeedsFunding(c.g.nextLandParcels(1)));
         Gate gate = coldInputs(fixture, b);
         held[0] = gate;
+        AtomicBoolean failed = new AtomicBoolean();
+        gate.fail = () -> Thread.currentThread().getName().equals("city-map") && failed.compareAndSet(false, true)
+                ? new Broken() : null;
         Run<Boolean> open = Run.start("first office draw", b::panelOffice);
         boolean returned = inputReturns(open, gate);
         check("fixture: the office is drawn in the panel beside the plain ground map", returned && Boolean.TRUE.equals(open.got));
@@ -1902,12 +1905,20 @@ public final class MapWaitCheck {
             check("on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing",
                     pressed && Boolean.TRUE.equals(press.got) && before.equals(b.purchaseState()));
         }
+        MapWaitBench.RowsRead first = b.rowsRead();
         gate.letGo();
         check("the office opens without waiting for the warm to finish", open.ends() && open.threw == null);
-        b.settle(false);
-        check("the worker's answer enables the Buy pills and Best N without another input",
-                b.officeBuys(best, false) && !b.rowsPending());
-        check("the first office draw and its answered redraw read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
+        check("the failed first office read leaves the Buy pills and Best N disabled without an automatic retry",
+                b.settle(false) && failed.get() && !b.rowsPending() && first.equals(b.rowsRead()) && b.officeBuys(best, true));
+        check("fixture: the office is closed back to the ground map", b.leaveOffice());
+        check("fixture: the office reopens in the panel", b.panelOffice());
+        boolean settled = b.settle(false);
+        MapWaitBench.RowsRead retried = b.rowsRead();
+        check("reopening the office retries the failed read with the same key",
+                first.key() != null && first.key().equals(retried.key()) && first.ticket() != retried.ticket());
+        check("the retried answer enables the Buy pills and Best N without another input",
+                settled && !b.rowsPending() && b.officeBuys(best, false));
+        check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
     }
 
     /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
