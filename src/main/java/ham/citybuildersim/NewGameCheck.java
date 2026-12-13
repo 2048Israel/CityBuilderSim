@@ -1600,7 +1600,11 @@ public class NewGameCheck {
 
     /** Every field of the two games but the kept, then two months of each. */
     static void standsAsFresh(String said, Game fresh, Game used) throws Exception {
-        none(said + ": every field of the game is a fresh one's", SaveFileCheck.WholeState.off(fresh, used, kept()));
+        java.util.Set<String> independent = new java.util.TreeSet<>(kept());
+        // These are separate foundings; each DTO must identify its own new city.
+        independent.add("dataSave.cityId");
+        independent.add("historySave.cityId");
+        none(said + ": every field of the game is a fresh one's", SaveFileCheck.WholeState.off(fresh, used, independent));
         for (int m = 1; m <= 2; m++) {
             quietly(fresh::toggleNextMonth);
             quietly(used::toggleNextMonth);
@@ -1619,11 +1623,13 @@ public class NewGameCheck {
         used.awaitSaves();
     }
 
-    /** The city's own save, as it is written. */
+    /** Independent foundings' saves, apart from their distinct founded-city identities. */
     static com.google.gson.JsonElement saveOf(Game g) throws Exception {
         quietly(() -> g.saveGame(USED_SLOT, "used"));
         g.awaitSaves();
-        return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(USED_SLOT)));
+        com.google.gson.JsonObject saved = com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(USED_SLOT))).getAsJsonObject();
+        saved.remove("cityId");
+        return saved;
     }
 
     static void none(String label, java.util.List<String> off) {

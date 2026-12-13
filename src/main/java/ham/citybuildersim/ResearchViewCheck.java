@@ -884,9 +884,9 @@ public class ResearchViewCheck {
         HistorySave loaded = back.getHistorySave();
         check("a load restores the history whole: the three kinds of series, the same length and the same figures",
                 back.getLoadFailure() == null && loaded.months() == h.months() && sameSeries(h, loaded));
-        quietly(() -> loaded.recordMonth(back));
+        quietly(() -> back.simulateMonths(1));
         check("...and a month recorded on it follows: every series is still the axis' length",
-                loaded.months() == h.months() + 1 && loaded.seriesByName().get(HistorySave.RESEARCH_SPEND).size() == loaded.months()
+                back.getMonth() == g.getMonth() + 1 && loaded.months() == h.months() + 1 && loaded.seriesByName().get(HistorySave.RESEARCH_SPEND).size() == loaded.months()
                         && loaded.seriesByName().get(HistorySave.EQUIPMENT_FITTED).size() == loaded.months()
                         && loaded.seriesByName().get(HistorySave.researchersKey(Field.LAW)).size() == loaded.months());
 

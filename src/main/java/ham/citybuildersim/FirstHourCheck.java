@@ -1340,9 +1340,9 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. */
+    /** One city's save before and after the tour, apart from each write's metadata. */
     static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception {
-        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
         check(label, off.isEmpty(), off.toString());
     }
 
@@ -1377,10 +1377,10 @@ public class FirstHourCheck {
         check(label + " have the same dials, protected sectors and decision log", same, what(one) + " against " + what(two));
     }
 
-    /** Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). */
+    /** Independent foundings' saves, apart from their identities and each write's metadata. */
     static void sameCity(String label, Game one, Game two) throws Exception {
         com.google.gson.JsonElement a = SaveFileCheck.handSave(one), b = SaveFileCheck.handSave(two);
-        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId"));
         check(label + ", at month " + one.getMonth(), off.isEmpty() && one.getMonth() == two.getMonth(), off.toString());
     }
 

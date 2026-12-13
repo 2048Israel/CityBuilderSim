@@ -7465,6 +7465,7 @@ public class LongPlaytest {
         // The city map (0.7.60): read back from its sidecar, the same map.
         if (g.hasCityMap()) {
             mapReloads++;
+            back.getCityMap(); // A native load defers decoding its saved sidecar until the first map request.
             if (back.hasCityMap() && back.getCityMap().same(g.getCityMap())) mapReloadsSame++;
             else flag(month, "the city map across a save", "slot " + slot);
             try {

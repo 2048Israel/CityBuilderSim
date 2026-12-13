@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 public final class CpiCoverageFinding {
     private static final double[] FEES = { 2, 1, .5, .1 }, FEE_SPEND = { 5, 3, 2, 0 };
     private static final Pattern SAVED_AT = Pattern.compile("(\"savedAt\"\\s*:\\s*)[0-9]+");
+    private static final Pattern SAVE_PAIR_TOKEN = Pattern.compile("(\"savePairToken\"\\s*:\\s*\")[^\"]+(\")");
     private static int nativeRead;
 
     private static void check(String label, boolean ok) { CpiReferenceFinding.check(label, ok); }
@@ -132,20 +133,32 @@ public final class CpiCoverageFinding {
         Guards before = guards(g);
         double[] savedIndex = g.getPriceIndex().toSaveArray();
         HistorySave recorded = new HistorySave();
+        HistorySave first = null;
+        boolean refreshed = true;
         for (int i = 0; i < 3; i++) {
             g.indexPrices(); g.indexSpends(); g.indexFees(); g.indexFeeSpends();
             g.getMotoring().newTradeForSave(); g.getMotoring().petrolPricesForSave();
             g.getSectors().realEstate().housingMarket().forecast(g).income(g.getBuildingManager().getTemplateByName("House"), 1);
+            // Make the isolated recorded point stale: a same-month no-op must fail this refresh proof.
+            if (i > 0) recorded.getCash().set(0, recorded.getCash().get(0) + 1);
             recorded.recordMonth(g);
+            if (first == null) first = recorded.snapshot();
+            else {
+                refreshed &= recorded.getMonth().equals(first.getMonth()) && recorded.seriesByName().equals(first.seriesByName());
+                for (String name : first.seriesByName().keySet())
+                    refreshed &= Arrays.equals(recorded.aligned(name), first.aligned(name));
+            }
         }
+        check("same-month records refresh the stale point to every original series value on one unchanged axis",
+                refreshed && recorded.getMonth().equals(List.of(g.getMonth())));
         check("getters, housing forecasts and repeated records preserve exact cash, claims, stocks and saved transport observations", before.equals(guards(g)));
         check("getters, forecasts and records never price another month", Arrays.equals(savedIndex, g.getPriceIndex().toSaveArray()));
         HistorySave copied = new HistorySave();
         copied.restoreFrom(recorded);
         for (int k : new int[] { PriceIndex.NEW_CARS, PriceIndex.PETROL, PriceIndex.LAMP_OIL, PriceIndex.HOME_COAL }) {
             double[] levels = recorded.aligned(HistorySave.indexKey(k)), weights = recorded.aligned(HistorySave.weightKey(k));
-            check("history records and exports " + PriceIndex.COMPONENT_NAMES[k] + " levels and weights", levels.length == 3 && weights.length == 3
-                    && Double.isFinite(levels[2]) && Double.isFinite(weights[2]));
+            check("history records and exports " + PriceIndex.COMPONENT_NAMES[k] + " levels and weights", levels.length == 1 && weights.length == 1
+                    && Double.isFinite(levels[0]) && Double.isFinite(weights[0]));
             check("history copies " + PriceIndex.COMPONENT_NAMES[k] + " levels and weights", Arrays.equals(levels, copied.aligned(HistorySave.indexKey(k)))
                     && Arrays.equals(weights, copied.aligned(HistorySave.weightKey(k))));
         }
@@ -188,7 +201,7 @@ public final class CpiCoverageFinding {
                 Math.abs(wrongPeriod - sameBook) > 1e-8 * Math.max(1, previousNet));
     }
 
-    /** Preserve all serialized text except the one wall-clock metadata timestamp. */
+    /** Preserve all serialized text except the current job's pair token and wall-clock timestamp; cityId stays exact. */
     private static String nativeText(GameFiles files, boolean history) throws Exception {
         String raw = Files.readString(history ? files.historyFile(10) : files.saveFile(10), StandardCharsets.UTF_8);
         Path snapshots = Path.of("target", "cpi-native-snapshots", Long.toString(ProcessHandle.current().pid()));
@@ -196,10 +209,13 @@ public final class CpiCoverageFinding {
         Path snapshot = snapshots.resolve(String.format("%03d-%s.json", nativeRead++, history ? "history" : "data"));
         Files.writeString(snapshot, raw, StandardCharsets.UTF_8);
         CpiReferenceFinding.OUT.println("native snapshot " + snapshot);
-        if (history) return raw;
+        var pair = SAVE_PAIR_TOKEN.matcher(raw);
+        check("native " + (history ? "history" : "save") + " has exactly one pair write metadata field", pair.results().count() == 1);
+        String normalized = SAVE_PAIR_TOKEN.matcher(raw).replaceFirst("$1<write>$2");
+        if (history) return normalized;
         var matcher = SAVED_AT.matcher(raw);
         check("native save has exactly one wall-clock savedAt metadata field", matcher.results().count() == 1);
-        return SAVED_AT.matcher(raw).replaceFirst(match -> match.group(1) + "0");
+        return SAVED_AT.matcher(normalized).replaceFirst(match -> match.group(1) + "0");
     }
 
     /** Bounded read-only evidence for money inputs not represented by the native save's cached totals. */

@@ -229,6 +229,9 @@ public final class GovernmentViewCheck {
         policyAdvice();
 
         System.out.println("--- 5. the same reading after a save, before another month ---");
+        // This synthetic revenue history stands for a grown city, not future observations of a founding.
+        // Match its model date before saving so the load's required future-history cut keeps that same year.
+        ResearchCheck.atMonth(g, h.getMonth().get(h.months() - 1));
         GovernmentView before = GovernmentView.of(g);
         quiet(() -> g.saveGame(10, "GV1 scratch"));
         Game loaded = new Game(files);

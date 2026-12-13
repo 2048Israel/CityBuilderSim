@@ -2239,7 +2239,7 @@ public class LandmassCheck {
         quietly(() -> back.saveGame(2, "again"));
         com.google.gson.JsonObject one = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(1))).getAsJsonObject();
         com.google.gson.JsonObject two = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(2))).getAsJsonObject();
-        java.util.List<String> moved = SaveFileCheck.jsonDiff(one, two, java.util.Set.of("savedAt", "slotName", "mapStamp"));
+        java.util.List<String> moved = SaveFileCheck.jsonDiff(one, two, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
         java.util.List<String> paths = new java.util.ArrayList<>();
         if (!moved.isEmpty()) diffPaths("", one, two, paths, 12);
         report("...read back and written again (" + what + ") it is the same bytes but for its time and name, and the load failed nothing", back.getLoadFailure() == null && moved.isEmpty(), moved + " " + paths);
@@ -2387,7 +2387,7 @@ public class LandmassCheck {
                 back.getLoadFailure() == null ? stateOf(c) : back.getLoadFailure());
         quietly(() -> back.saveGame(2, "again"));
         com.google.gson.JsonObject again = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(2))).getAsJsonObject();
-        java.util.List<String> moved = SaveFileCheck.jsonDiff(json, again, java.util.Set.of("savedAt", "slotName", "mapStamp"));
+        java.util.List<String> moved = SaveFileCheck.jsonDiff(json, again, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
         java.util.List<String> paths = new java.util.ArrayList<>();
         if (!moved.isEmpty()) diffPaths("", json, again, paths, 12);
         report("...and written again it is the same bytes but for its time and name", moved.isEmpty(), moved + " " + paths);

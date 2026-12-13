@@ -302,6 +302,7 @@ public class FrameCheck {
                 // These stamp this write, not the city: every model field is compared below.
                 saved.remove("savedAt");
                 saved.remove("mapStamp");
+                saved.remove("savePairToken");
                 if (first == null) first = saved.deepCopy();
                 Game loadedCity = loaded[0];
                 check("with " + wing + " every saved model field and the loaded city's figures are the same",
