@@ -476,6 +476,8 @@ public final class HomeLoan {
             int[] band = new int[n], byIncome = new int[n];                   // an offer's tier in the band and one; the offers the band reaches, in the order of the income they need
             double[] income = new double[n];
             int held = 0;
+            double savingsBoundary = 0;
+            boolean haveSavingsBoundary = false, savingsAbove = false;
             for (int i = 0, next; i < cuts; i = next) {
                 for (next = i; next < cuts && at[next] == at[i]; next++) {
                     int k = whose[next] / steps, j = whose[next] % steps;
@@ -484,12 +486,17 @@ public final class HomeLoan {
                 }
                 Needs lower = needs[whose[i] / steps];
                 int lowerTier = whose[i] % steps;
-                double share;
-                if (next >= cuts || at[next] == Double.POSITIVE_INFINITY) share = lower.share(0, lowerTier);
-                else {
+                boolean lastBand = next >= cuts || at[next] == Double.POSITIVE_INFINITY;
+                boolean aboveSavings = lastBand || at[i] >= b.savingsMean();
+                double lowerSavings = haveSavingsBoundary && savingsAbove == aboveSavings ? savingsBoundary : lower.share(aboveSavings ? 0 : 1, lowerTier);
+                double share = lowerSavings;
+                haveSavingsBoundary = !lastBand;
+                if (!lastBand) {
                     Needs upper = needs[whose[next] / steps];
                     int upperTier = whose[next] % steps;
-                    share = Math.max(0, at[i] >= b.savingsMean() ? lower.share(0, lowerTier) - upper.share(0, upperTier) : upper.share(1, upperTier) - lower.share(1, lowerTier));
+                    savingsBoundary = upper.share(aboveSavings ? 0 : 1, upperTier);
+                    savingsAbove = aboveSavings;
+                    share = Math.max(0, aboveSavings ? lowerSavings - savingsBoundary : savingsBoundary - lowerSavings);
                 }
                 if (!(share > 0)) continue;
                 for (int x = 1; x < held; x++) {

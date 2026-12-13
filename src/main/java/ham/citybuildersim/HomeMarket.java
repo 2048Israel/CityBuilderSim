@@ -2219,6 +2219,7 @@ public final class HomeMarket {
             }
             if (!(all > 0)) return;
             List<Integer> homes = weighed(tenants.keySet());
+            if (homes.isEmpty()) return;
             int n = homes.size(), columns = 0, steps = HomeLoan.DOWN_TIERS.length;
             // the same class at the same price, vacant and with its tenants, needs the same of a buyer: one column of the partition
             int[] column = new int[n];
@@ -2246,22 +2247,23 @@ public final class HomeMarket {
                 for (int j = 0; j < n; j++) if (p.holds(set, column[j])) k++;
                 int[] choices = new int[k];
                 double[] own = new double[k];
-                double[][] down = new double[k][steps];
+                double[] down = new double[k * steps];
+                double mass = p.mass(set);
                 k = 0;
                 for (int j = 0; j < n; j++) if (p.holds(set, column[j])) {
                     choices[k] = homes.get(j);
                     if (offs[choices[k]].occupied) own[k] = tenants.get(choices[k]) / all;
-                    for (int d = 0; d < steps; d++) down[k][d] = p.down(set, column[j], d) / p.mass(set);
+                    for (int d = 0; d < steps; d++) down[k * steps + d] = p.down(set, column[j], d) / mass;
                     k++;
                 }
-                requests.add(new HomeLoan.Request(scale * p.mass(set), choices, own));
+                requests.add(new HomeLoan.Request(scale * mass, choices, own));
                 wants.add(new Want(cell, down));
             }
         }
     }
 
     /** Whose a request is, and of what each of its choices sells to it the share bought at each down payment tier. */
-    private record Want(int cell, double[][] down) { }
+    private record Want(int cell, double[] down) { }
 
     /**
      * The households' asks for the month's listings, from the searches given: listings of one class, price and occupancy are one offer
@@ -2358,22 +2360,30 @@ public final class HomeMarket {
         int steps = HomeLoan.DOWN_TIERS.length;
         int tiersPerListing = names.size() * steps;
         double[][] bought = new double[n][];
-        List<int[]> sales = new ArrayList<>();
+        // Upper word: listing index. Lower word: the buyer and tier in that listing's table.
+        long[] sales = new long[Math.max(n, 16)];
+        int sold = 0;
         for (int r = 0; r < requests.size(); r++) {
             int[] choices = requests.get(r).choices();
+            double[] got = shared.got[r];
             Want w = wants.get(r);
+            int buyer = w.cell() * steps;
             for (int j = 0; j < choices.length; j++) {
-                double q = shared.got[r][j];
-                if (!(q > 1e-12 * supply[choices[j]])) continue;
-                Offering o = offs[choices[j]];
+                int oi = choices[j];
+                double q = got[j];
+                if (!(q > 1e-12 * supply[oi])) continue;
+                Offering o = offs[oi];
                 for (int t = 0; t < steps; t++) {
-                    double of = q * w.down()[j][t];
+                    double of = q * w.down()[j * steps + t];
                     if (!(of > 0)) continue;
-                    int at = w.cell() * steps + t;
+                    int at = buyer + t;
                     for (int li : o.listingIds) {
                         double[] boughtHere = bought[li];
                         if (boughtHere == null) bought[li] = boughtHere = new double[tiersPerListing];
-                        if (boughtHere[at] == 0) sales.add(new int[] { li, at });
+                        if (boughtHere[at] == 0) {
+                            if (sold == sales.length) sales = java.util.Arrays.copyOf(sales, sold + (sold >> 1));
+                            sales[sold++] = (long) li << 32 | at;
+                        }
                         boughtHere[at] += o.listingIds.length == 1 ? of : of * listingSupply[li] / o.supply;
                     }
                 }
@@ -2388,8 +2398,11 @@ public final class HomeMarket {
             while (first < q.choices().length && q.own()[first] > 0 && (first != shared.own[a] || offs[q.choices()[first]].exitLet)) first++;
             if (first < q.choices().length) row(infos.get(offs[q.choices()[first]].key)).wanted += shared.need[a];
         }
-        List<Purchase> out = new ArrayList<>(sales.size());
-        for (int[] x : sales) out.add(new Purchase(x[0], names.get(x[1] / steps), x[1] % steps, bought[x[0]][x[1]], trades.get(x[1] / steps)));
+        List<Purchase> out = new ArrayList<>(sold);
+        for (int k = 0; k < sold; k++) {
+            int li = (int) (sales[k] >>> 32), at = (int) sales[k], cell = at / steps;
+            out.add(new Purchase(li, names.get(cell), at % steps, bought[li][at], trades.get(cell)));
+        }
         return out;
     }
 
@@ -2916,7 +2929,6 @@ public final class HomeMarket {
         ReBooks books = null;
         double collateral = collateral(m);
         double lentInsured = 0, lentUninsured = 0;                        // the bank's room, consumed as asks are accepted: one pool for both kinds (Bank.HomeRoom)
-        Terms[] terms = new Terms[n];
         double[] premiums = HomeLoan.Terms.premiums(m.rules.amortizationMonths());
         // ---- 2. the positions: one per (cell, class, insured), as its first ask is accepted
         List<Bought> groups = new ArrayList<>();
@@ -2957,7 +2969,7 @@ public final class HomeMarket {
             }
             // the households' books: no household left to own the homes (a stage's traders own one each already and sell it as they buy: REV-HO2 2)
             if (!p.traders() && cl.owners + qk / cl.households > 1 + DUST) continue;
-            done[k] = qk; releasedOf[k] = rel; terms[k] = t;
+            done[k] = qk; releasedOf[k] = rel;
             if (t.insured()) lentInsured += t.loan(); else lentUninsured += t.loan();
             left[li] = Math.max(0, left[li] - qk);
             if (l.cohort != null) homes[li] = Math.max(0, homes[li] - qk);
@@ -3011,7 +3023,7 @@ public final class HomeMarket {
             int li = asks.get(k).listing();
             Listing l = listings.get(li);
             Info info = infos[classOf[li]];
-            Terms t = terms[k];
+            Terms t = terms(l.price, asks.get(k).tier(), done[k], premiums);
             loan += t.loan(); if (t.insured()) insuredLoan += t.loan(); tax += t.tax(); premium += t.premium(); down += t.down() * t.gross();
             if (titleHomes[titleOf[li]] == 0) titles.add(titleOf[li]);
             titleHomes[titleOf[li]] += done[k];
