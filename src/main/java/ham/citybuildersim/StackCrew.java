@@ -16,60 +16,54 @@ final class StackCrew {
     private StackCrew() {}
 
     /** The standing and saved on-site equipment to which either opening alternative is added. */
-    record Committed(long quantity, Map<String, Long> unfitted) {
-        Map<String, Long> afterOpening(Map<String, Long> perBuilding, long count) {
-            Map<String, Long> counts = new TreeMap<>(unfitted);
-            perBuilding.forEach((piece, missing) -> counts.merge(piece, count * missing, Long::sum));
-            return counts;
-        }
-    }
-
-    static Committed committed(Game game, BuildingsTemplate t, Set<String> looseFitted, long completing) {
+    static FleetEconomics.State committed(Game game, BuildingsTemplate t, Set<String> looseFitted, long completing, String[] ids) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        if (stack == null) return new Committed(0, Map.of());
+        if (stack == null) return new FleetEconomics.State(0, Map.of(), ids);
         long standing = Math.max(0, stack.getQuantity() - completing);
         long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(t.getId()));
         long queued = pending(game, t, stack);
-        return new Committed(remaining + queued, equipmentAbsences(stack, looseFitted, standing, remaining, queued));
+        return new FleetEconomics.State(Math.addExact(remaining, queued),
+                equipmentAbsences(stack, looseFitted, standing, remaining, queued), ids);
     }
 
     /** A fresh order after the committed site opens. Positive entries are added posts. */
     static long[] opening(Game game, NewUnit unit, long count) {
         if (count == 0) return new long[JOBS.length];
         if (!unit.proposed()) return linear(unit.template(), count);
-        BuildingsTemplate t = unit.template();
-        BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        long pending = pending(game, t, stack);
-        return change(game, t, stack, unit, pending, Math.addExact(pending, count));
+        return new Opening(game, unit).at(count);
     }
 
     /** Fixed inputs of a batch of quotes, with bounds from the same saved equipment and recipes. */
     static final class Opening {
         private final Game game;
-        private final NewUnit unit;
         private final BuildingsTemplate template;
         private final long[] before;
         private final long committed;
-        private final Map<String, Long> unfitted;
-        private final String[] ids;
+        private final FleetEconomics.State fleet;
+        private final Map<String, Long> offTheOrder;
 
         Opening(Game game, NewUnit unit) {
+            this(game, unit.template(), unit.fitted(), unit.recipeIds());
+        }
+
+        /** Also used by equipment-only templates, whose new units keep the template's operating figures. */
+        Opening(Game game, BuildingsTemplate template, Set<String> fitted, String[] recipes) {
             this.game = game;
-            this.unit = unit;
-            template = unit.template();
+            this.template = template;
             BuildingsStacks stack = game.getBuildingManager().getStack(template);
             long standing = stack == null ? 0 : stack.getQuantity();
             long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(template.getId()));
             long queued = pending(game, template, stack);
             committed = Math.addExact(remaining, queued);
-            if (unit.proposed() && game.foundedUnfitted() && template.hasRecipeChoice()) {
-                before = project(game, template, stack, unit, queued, queued);
-                unfitted = equipmentAbsences(stack, unit.fitted(), standing, remaining, queued);
-                ids = template.hasRunningRecipes() ? template.runningRecipeIds() : unit.recipeIds();
+            if (fitted != null && game.foundedUnfitted()) {
+                String[] ids = template.hasRunningRecipes() || recipes == null ? template.runningRecipeIds() : recipes;
+                fleet = new FleetEconomics.State(committed, equipmentAbsences(stack, fitted, standing, remaining, queued), ids);
+                before = standing > 0 && standing == remaining && queued == 0 ? installedCrew(stack) : FleetEconomics.crewAt(game, template, fleet);
+                offTheOrder = RecipeChanges.counts(template, fitted);
             } else {
                 before = null;
-                unfitted = null;
-                ids = null;
+                fleet = null;
+                offTheOrder = null;
             }
         }
 
@@ -78,7 +72,11 @@ final class StackCrew {
         long[] at(long count) {
             if (count > room()) throw new ArithmeticException("stack quantity overflow");
             if (before == null) return linear(template, count);
-            return subtract(RecipeChanges.crewAt(game, template, with(count), committed + count, ids), before);
+            return economics(count).crew();
+        }
+
+        FleetEconomics economics(long count) {
+            return fleet == null ? null : new FleetEconomics(game, template, fleet, fleet.withOpening(offTheOrder, count), before);
         }
 
         RecipeChanges.CrewRange[] range(long lo, long hi) {
@@ -88,17 +86,18 @@ final class StackCrew {
                 for (JobType job : JOBS) jobs[job.ordinal()] = quantity.times(template.getJobs(job));
                 return jobs;
             }
-            RecipeChanges.CrewRange[] jobs = RecipeChanges.crewRange(game, template, with(lo), with(hi),
-                    committed + lo, committed + hi, ids);
+            RecipeChanges.CrewRange[] jobs = RecipeChanges.crewRange(game, template, fleet.withOpening(offTheOrder, lo).unfitted(),
+                    fleet.withOpening(offTheOrder, hi).unfitted(), committed + lo, committed + hi, fleet.recipes());
             for (int j = 0; j < jobs.length; j++) jobs[j] = jobs[j].minus(RecipeChanges.CrewRange.point(before[j]));
             return jobs;
         }
 
-        private Map<String, Long> with(long count) {
-            Map<String, Long> result = new TreeMap<>(unfitted);
-            countAbsences(template, unit.fitted(), count, result);
-            return result;
-        }
+    }
+
+    private static long[] installedCrew(BuildingsStacks stack) {
+        long[] posts = new long[JOBS.length];
+        for (JobType job : JOBS) posts[job.ordinal()] = stack.getTotalJobs(job);
+        return posts;
     }
 
     /** The site's opening crew by itself, after closures already ordered. */
@@ -108,6 +107,19 @@ final class StackCrew {
         if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return linear(t, count);
         NewUnit loose = count > 0 && (stack.getLooseOnSite() > 0 || !t.hasRunningRecipes()) ? NewUnit.of(game, t) : null;
         return change(game, t, stack, loose, 0, count);
+    }
+
+    /** The standing fleet and the same fleet after the frozen lots on its site open. */
+    static FleetEconomics siteEconomics(Game game, BuildingsStacks stack, NewUnit loose, String[] ids) {
+        BuildingsTemplate t = stack.getBuilding();
+        long standing = stack.getQuantity();
+        long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(t.getId()));
+        long count = pending(game, t, stack);
+        Set<String> fitted = loose == null ? null : loose.fitted();
+        FleetEconomics.State before = new FleetEconomics.State(remaining, equipmentAbsences(stack, fitted, standing, remaining, 0), ids);
+        FleetEconomics.State after = new FleetEconomics.State(Math.addExact(remaining, count),
+                equipmentAbsences(stack, fitted, standing, remaining, count), ids);
+        return new FleetEconomics(game, t, before, after, project(game, t, stack, loose, 0, count));
     }
 
     /** A gate that asks for units on this site and any new units after them. */
@@ -149,11 +161,7 @@ final class StackCrew {
         long remaining = Math.max(0, standing - closing + Math.min(0, count));
         long quantity = Math.addExact(remaining, Math.max(0, count));
         if (quantity == 0) return new long[JOBS.length];
-        if (quantity == standing && count <= 0 && closing == 0) {
-            long[] posts = new long[JOBS.length];
-            for (JobType job : JOBS) posts[job.ordinal()] = stack.getTotalJobs(job);
-            return posts;
-        }
+        if (quantity == standing && count <= 0 && closing == 0) return installedCrew(stack);
         if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return linear(t, quantity);
 
         long onSite = Math.max(0, Math.min(pending, count));
@@ -182,7 +190,7 @@ final class StackCrew {
                 ? 0 : stack.getUnderConstruction();
     }
 
-    private static long[] linear(BuildingsTemplate t, long count) {
+    static long[] linear(BuildingsTemplate t, long count) {
         long[] posts = new long[JOBS.length];
         for (JobType job : JOBS) posts[job.ordinal()] = Math.multiplyExact(count, t.getJobs(job));
         return posts;

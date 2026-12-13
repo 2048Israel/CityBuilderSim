@@ -202,14 +202,11 @@ public final class EquipmentFit {
         boolean recipePiece = piece.getId().equals(t.recipePieceId());
         // A piece that ends a form keeps its form's gain though a recipe needs it (R1c; RecipeCheck 6), but the horse form's gain is a recipe
         // change, the feed and hands it saves less the tractor's fuel (R1d call 7), so the tractor is judged on that comparison, its rent with it.
-        if (t.changeNeeds(piece.getId()) || recipePiece && (piece.getEnds() == null || piece.getEnds() == Equipment.Form.FARM_HORSES)) {
+        if (t.changeNeeds(piece.getId()) || recipePiece || piece.getEnds() != null) {
             return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece)
                     : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(), proposed.completing());
         }
-        if (piece.getEnds() == null) return 0;
-        double gross = grossGainOf(game, t, piece);
-        return gross - (game.foundedUnfitted()
-                ? LicenceFees.onGain(piece.getSince(), game.getMonth(), game.getResearch(), gross) : 0);
+        return 0;
     }
 
     /** Gain before patent rent, also used to bill the pieces actually fitted (R2c). */

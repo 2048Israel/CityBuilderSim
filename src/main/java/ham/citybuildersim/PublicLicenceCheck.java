@@ -618,6 +618,13 @@ public final class PublicLicenceCheck {
         check("P2-2 units: runningChange charges one plant the fee of one", near(charged1, one), charged1 + " vs " + one);
         check("P2-2 units: runningChange charges three plants the bill of three, worked independently, which is under three times one plant's fee",
                 near(charged3, threeFee) && charged3 < 3 * charged1 && charged3 > 0, "three " + charged3 + " independent " + threeFee + " one " + charged1);
+        double annual = BuildAdvice.yearCost(g, w.plant, 3, 0, 1);
+        allExcept(g, "");
+        double annualLocal = BuildAdvice.yearCost(g, w.plant, 3, 0, 1);
+        allExcept(g, "PE5");
+        double expected = 12 * threeFee * share(g, termLeft);
+        check("the annual screening cost uses the same three plants' fee, weighted over the life",
+                near(annual - annualLocal, expected), (annual - annualLocal) + " vs " + expected);
     }
 
     /* ===================== 7d. what the auto-builder reads of a utility's cost ===================== */

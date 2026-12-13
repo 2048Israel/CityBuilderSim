@@ -206,6 +206,33 @@ public final class HistoricalLicenceCheck {
                 near(secondFee, addedBill), secondFee + " vs " + addedBill);
         check("the second fitted furnace's financed earnings deduct the accrued E9 difference",
                 near(local - imported, addedBill), (local - imported) + " vs " + addedBill);
+
+        fleet.removeQuantity(1);
+        HistoricalRecipeCheck.allExcept(g, "PE1");
+        ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("PE1"));
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.STEEL, 500);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, 1_000_000);
+        wages[JobType.NO_DIPLOMA.ordinal()] = 10;
+        wages[JobType.DIPLOMA.ordinal()] = 20;
+        economy.updateWages(wages, new long[wages.length]);
+        casterValue(g, fleet, prices, 1);
+        NewUnit early = plans.newUnit(furnace);
+        long[] crew = StackCrew.opening(g, early, 1);
+        double forecastPayroll = FleetEconomics.payroll(crew, economy.getWageRates(), null);
+        double standingPayroll = plans.standingWageBill(furnace);
+        double card = LicenceFees.rentOnNew(g, furnace).perMonth();
+        double forecast = plans.estimatedMonthlyProfit(mills, early);
+        HistoricalRecipeCheck.allExcept(g, "");
+        double beforeRent = plans.estimatedMonthlyProfit(mills, early);
+        HistoricalRecipeCheck.allExcept(g, "PE1");
+        double expected = LicenceFees.onGain("PE1", g.getMonth(), g.getResearch(), beforeRent);
+        double rentOnStandingCrew = LicenceFees.onGain("PE1", g.getMonth(), g.getResearch(),
+                beforeRent + forecastPayroll - standingPayroll);
+        check("fixture: the second early furnace is casterless and its added crew changes the PE1 rent",
+                !early.fitted().contains(caster.getId()) && expected > 0 && !near(expected, rentOnStandingCrew),
+                java.util.Arrays.toString(crew) + ", fee " + expected + " vs " + rentOnStandingCrew);
+        check("the PE1 card and financed forecast strike the same rent on the actual opening crew",
+                near(card, expected) && near(beforeRent - forecast, expected), card + "/" + (beforeRent - forecast) + " vs " + expected);
     }
 
     private static double captureCasterBill(Game g, BuildingsStacks fleet, Sector mills, double rate) {

@@ -329,6 +329,19 @@ public class ElectrolyserCheck {
                 && cheap.lifeMonths() == dear.lifeMonths() && (cheap.gain() < cheap.cost() / cheap.factor() || cheap.gain() < cheap.hurdle()), cheap.toString());
         near("the gain between the two tariffs differs by the units saved at the difference of the prices, net of the rent", dear.gain() - cheap.gain(),
                 net * units * breakEven * (1.25 - 0.8), 1e-9 * dear.gain());
+        HistoricalRecipeCheck.allExcept(g, "FE10");
+        g.getEconomyManager().setPricePerWatt(1.25 * breakEven);
+        HeavyIndustry heavy = g.getSectors().heavyIndustry();
+        heavy.setEnergyRatio(1);
+        heavy.setWaterRatio(1);
+        heavy.setRoadRatio(1);
+        heavy.setHealthRatio(1);
+        double dispatch = Math.min(1, heavy.getOperatingRate());
+        check("fixture: the equipment-only steelworks opens with the imported electrolyser at a positive activity rate",
+                !t.hasRecipeChoice() && EquipmentFit.fittedForNew(g, t).contains(e.getId()) && dispatch > 0, "activity " + dispatch);
+        double rent = LicenceFees.onGain("FE10", g.getMonth(), g.getResearch(), units * 1.25 * breakEven) * dispatch;
+        near("the private steelworks' operating-cost quote includes the electrolyser rent", LicenceFees.forNew(g, t), rent, 1e-9 * rent);
+        near("the steelworks' research card shows the same rent", LicenceFees.rentOnNew(g, t).perMonth(), rent, 1e-9 * rent);
         g.getEconomyManager().setPricePerWatt(0);
         check("at no price for power the piece saves nothing and is not fitted: NOT_YET", EquipmentFit.verdict(g, stack, e).kind() == EquipmentFit.Kind.NOT_YET
                 && EquipmentFit.grossGainOf(g, t, e) == 0);

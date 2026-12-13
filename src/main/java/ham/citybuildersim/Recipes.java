@@ -89,10 +89,18 @@ public final class Recipes {
      * unit's price and a surplus credited at the works' (powerCost(), PW1-G), its water, and its consumables at the exchange factor (as every sector's consumables are paid abroad).
      */
     public static double value(Recipe r, Prices p) {
+        return value(r, p, true);
+    }
+
+    static double valueBeforePayroll(Recipe r, Prices p) {
+        return value(r, p, false);
+    }
+
+    private static double value(Recipe r, Prices p, boolean payroll) {
         double v = 0;
         for (Map.Entry<Good, Double> e : r.makes().entrySet()) v += e.getValue() * p.good().applyAsDouble(e.getKey());
         for (Map.Entry<Good, Double> e : r.uses().entrySet()) v -= e.getValue() * p.good().applyAsDouble(e.getKey());
-        v = lessPayroll(v, r, p);
+        if (payroll) v = lessPayroll(v, r, p);
         v -= powerCost(r, p);
         v -= r.getWater() * p.pricePerWaterUnit();
         v -= r.getConsumables() * p.exchange();

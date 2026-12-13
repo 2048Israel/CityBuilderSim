@@ -238,6 +238,27 @@ public class DriverlessTruckCheck {
         System.out.printf("  the kit at month %d: gain %.2f a month on a cost of %.2f, earnsBack %.2f, hurdle %.2f: %s%n", g.getMonth(), v.gain(), v.cost(),
                 v.earnsBack(), v.hurdle(), v.kind());
 
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
+        Freight freight = g.getSectors().freight();
+        freight.setEnergyRatio(1);
+        freight.setWaterRatio(1);
+        freight.setRoadRatio(1);
+        freight.setHealthRatio(1);
+        double[] wages = g.getEconomyManager().getWageRates();
+        double[] fill = new double[wages.length];
+        java.util.Arrays.fill(fill, 1);
+        freight.updateJobFillRate(fill);
+        freight.updateWages(wages, g.getBuildingManager().getJobArrayBySector(freight.key()));
+        double dispatch = Math.min(1, freight.getOperatingRate());
+        double openingRent = LicenceFees.onGain("FE1", g.getMonth(), g.getResearch(),
+                EquipmentFit.driverGain(room, driverWage(g), truckCapitalMonth(g))) * dispatch;
+        check("fixture: the equipment-only depot opens with a paying driverless kit at a positive activity rate",
+                !dt.hasRecipeChoice() && EquipmentFit.fittedForNew(g, dt).contains(kit.getId()) && openingRent > 0, "activity " + dispatch);
+        near("the private depot's operating-cost quote includes the imported kit's rent",
+                LicenceFees.forNew(g, dt), openingRent, 1e-9 * openingRent);
+        near("the depot's research card shows the same rent",
+                LicenceFees.rentOnNew(g, dt).perMonth(), openingRent, 1e-9 * openingRent);
+
         // A city whose research found FE1 before history's month knows the kit from that month.
         Game early = village("driverless-found", true);
         int found = fe1() - 12;

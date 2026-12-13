@@ -430,9 +430,10 @@ public final class Agriculture extends Sector {
             }
         }
 
-        double cost = plans.getCostOf(wanted.template, Math.max(1, wanted.quantity));
+        long count = Math.max(1, wanted.quantity);
+        double cost = plans.getCostOf(wanted.template, count);
         double rate = game.getEconomyManager().getBusinessDebtManager().getRate(key());
-        double atFloor = worthAtTheFloor(wanted.template, plans);
+        double atFloor = worthAtTheFloor(wanted.template, count, plans);
         if (plans.servicesItsOwnDebt(atFloor, cost, rate)) return wanted;
 
         double ground = wanted.template.getLandSqFt()
@@ -465,7 +466,7 @@ public final class Agriculture extends Sector {
      * sixth of the land for three times the crop, goes on clearing the same test
      * at sixty.
      */
-    private double worthAtTheFloor(ham.citybuildersim.BuildingsTemplate t, BusinessInvestment plans) {
+    private double worthAtTheFloor(ham.citybuildersim.BuildingsTemplate t, long count, BusinessInvestment plans) {
         if (t == null || markets == null) return 0;
         /*
          * EVERY GOOD THE FARM MAKES, EACH AT ITS OWN FLOOR. It read CROPS alone
@@ -476,16 +477,14 @@ public final class Agriculture extends Sector {
          * price the world will ever pay for it, and if the mortgage still
          * clears, the city can afford to grow its own.
          */
-        // ...of one new farm as it would open (QN1, NewUnit): its own harvest and running bill; its ground and tax its template's.
+        // Each newly staffed farm opens on the chosen recipe, and the fleet pays the order's full running bill.
         NewUnit unit = plans.newUnit(t);
         double atTheFloor = 0;
         for (Good g : goodsMade()) {
             double made = unit.makes(g);
             if (made > 0) atTheFloor += made * Math.max(0, markets.get(g).netExportPrice());
         }
-        return atTheFloor
-                - plans.runningCostOf(unit)
-                - plans.standingCostOf(this, t);
+        return count * (atTheFloor - plans.standingCostOf(this, t)) - plans.runningCostOf(unit, count);
     }
 
     /**

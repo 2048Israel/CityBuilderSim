@@ -45,8 +45,9 @@ public final class NewUnit {
         long[] crew();
         double payrollPerUnit();
 
-        /** Fresh buildings priced by this quote. Zero for a committed site. */
-        default long openingCount() { return 0; }
+        /** The fleet change and number of buildings sharing its bill. */
+        default FleetEconomics economics() { return null; }
+        default long count() { return 1; }
     }
 
     private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, boolean extras,

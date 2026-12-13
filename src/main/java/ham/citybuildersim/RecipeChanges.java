@@ -340,105 +340,55 @@ public final class RecipeChanges {
     private static double gainForRefit(Game game, BuildingsTemplate t, Equipment piece, boolean net) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         if (stack == null || stack.getQuantity() <= 0 || stack.getUnfitted(piece.getId()) <= 0) return 0;
-        Map<String, Long> before = new TreeMap<>(stack.getUnfittedView()), after = new TreeMap<>(before);
-        after.put(piece.getId(), stack.getUnfitted(piece.getId()) - 1);
         Recipes.Prices prices = Recipes.pricesOf(game, t);
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : newChoices(game, t, prices);
-        return net ? netDifferenceAt(game, t, after, before, stack.getQuantity(), ids, prices)
-                : differenceAt(game, t, after, before, stack.getQuantity(), ids, prices);
+        FleetEconomics.State before = FleetEconomics.installed(stack, ids);
+        FleetEconomics.State after = before.withMissing(piece.getId(), before.missing(piece.getId()) - 1);
+        FleetEconomics change = new FleetEconomics(game, t, before, after);
+        return change.gross(prices) - (net ? change.royalty() : 0);
     }
 
     /** The whole actual production fleet's benefit from the pieces it really has. */
     static double gainForStanding(Game game, BuildingsTemplate t, Equipment piece) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         if (stack == null || stack.getQuantity() <= 0) return 0;
-        Map<String, Long> with = new TreeMap<>(stack.getUnfittedView()), without = new TreeMap<>(with);
-        without.put(piece.getId(), stack.getQuantity());
-        return differenceAt(game, t, with, without, stack.getQuantity(), t.runningRecipeIds(), Recipes.pricesOf(game, t));
+        return fleetGain(game, t, piece, FleetEconomics.installed(stack, t.runningRecipeIds()), Recipes.pricesOf(game, t));
     }
 
-    /** One proposed building, with exactly the chosen pieces, compared with the same set lacking this piece. */
-    static double gainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted) {
-        Recipes.Prices prices = Recipes.pricesOf(game, t);
-        return gainForOpening(game, t, piece, fitted, 1, newChoices(game, t, prices), prices);
+    /** The benefit on which the whole fitted cohort's patent is struck. */
+    static double fleetGain(Game game, BuildingsTemplate t, Equipment piece, FleetEconomics.State with, Recipes.Prices prices) {
+        if (with.missing(piece.getId()) == with.quantity()) return 0;
+        FleetEconomics.State without = with.withMissing(piece.getId(), with.quantity());
+        return new FleetEconomics(game, t, without, with).gross(prices);
     }
 
     static double netGainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
                                 java.util.Set<String> looseFitted, long completing) {
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        return gainForOpening(game, t, piece, fitted, Math.max(1, completing), newChoices(game, t, prices), prices,
-                looseFitted, completing, true);
+        return gainForOpening(game, t, piece, fitted, looseFitted, completing, prices, true);
     }
 
-    /** Gross gain across a fresh order, or the established per-building appraisal of a lot on site (count zero). */
-    static double gainForOpening(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
-                                 long count, String[] ids, Recipes.Prices prices) {
-        return Math.max(1, count) * gainForOpening(game, t, piece, fitted, count, ids, prices, fitted, 0, false);
+    /** Gross gain of one piece on a fresh opening, for the form's own valuation. */
+    static double gainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted) {
+        return gainForOpening(game, t, piece, fitted, fitted, 0, Recipes.pricesOf(game, t), false);
     }
 
     private static double gainForOpening(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
-                                         long count, String[] ids, Recipes.Prices prices, java.util.Set<String> looseFitted,
-                                         long completing, boolean net) {
+                                         java.util.Set<String> looseFitted, long completing, Recipes.Prices prices, boolean net) {
         java.util.Set<String> with = new java.util.HashSet<>(fitted), without = new java.util.HashSet<>(fitted);
         with.add(piece.getId());
         without.remove(piece.getId());
-        Map<String, Long> fittedCounts = counts(t, with), unfittedCounts = counts(t, without);
-        OpeningPayroll payroll = null;
-        if (count > 0 && t.isOwnedBySector()) {
-            StackCrew.Committed existing = StackCrew.committed(game, t, looseFitted, completing);
-            String[] fleetIds = t.hasRunningRecipes() ? t.runningRecipeIds() : ids;
-            if (existing.quantity() > 0 || count > 1 || !java.util.Arrays.equals(ids, fleetIds))
-                payroll = new OpeningPayroll(existing, count, fleetIds);
-        }
-        double gain = openingDifference(game, t, fittedCounts, unfittedCounts, ids, prices, payroll);
-        if (net)
-            gain += feesAt(game, t, unfittedCounts, 1, ids, true, payroll)
-                    - feesAt(game, t, fittedCounts, 1, ids, true, payroll);
-        return gain;
-    }
-
-    private record OpeningPayroll(StackCrew.Committed committed, long count, String[] recipeIds) {}
-
-    /** A new machine uses the other pieces on its own building. Its wages change the fleet's rounded payroll. */
-    private static double openingDifference(Game game, BuildingsTemplate t, Map<String, Long> with, Map<String, Long> without,
-                                            String[] ids, Recipes.Prices prices, OpeningPayroll payroll) {
-        double gain = differenceAt(game, t, with, without, 1, ids, prices, true);
-        if (payroll == null) return gain;
-        long count = payroll.count(), total = payroll.committed().quantity() + count;
-        return gain - staffingSavings(game, t, with, without, 1, ids, prices, true)
-                + staffingSavings(game, t, payroll.committed().afterOpening(with, count),
-                payroll.committed().afterOpening(without, count), total, payroll.recipeIds(), prices, false) / count;
-    }
-
-    private static double staffingSavings(Game game, BuildingsTemplate t, Map<String, Long> with, Map<String, Long> without,
-                                          long quantity, String[] ids, Recipes.Prices prices, boolean proposed) {
-        long[] fitted = crewAt(game, t, with, quantity, ids), unfitted = crewAt(game, t, without, quantity, ids);
-        double savings = 0;
-        for (int i = 0; i < Math.min(fitted.length, prices.wages().length); i++)
-            savings += (unfitted[i] - fitted[i]) * prices.wages()[i];
-        if (t.getSector().equals(game.getSectors().agriculture().key())) {
-            Recipe oldRecipe = recipeAt(t, without, quantity, ids, absencesAt(game, t, without, quantity, ids));
-            Recipe fittedRecipe = recipeAt(t, with, quantity, ids, absencesAt(game, t, with, quantity, ids));
-            savings += horseCostAt(game, t, without, quantity, oldRecipe, prices, proposed)
-                    - horseCostAt(game, t, with, quantity, fittedRecipe, prices, proposed);
-        }
-        return savings;
-    }
-
-    private static double netDifferenceAt(Game game, BuildingsTemplate t, Map<String, Long> with, Map<String, Long> without,
-                                          long quantity, String[] ids, Recipes.Prices prices) {
-        return differenceAt(game, t, with, without, quantity, ids, prices)
-                - feesAt(game, t, with, quantity, ids) + feesAt(game, t, without, quantity, ids);
-    }
-
-    private static double differenceAt(Game game, BuildingsTemplate t, Map<String, Long> with, Map<String, Long> without,
-                                       long quantity, String[] ids, Recipes.Prices prices) {
-        return differenceAt(game, t, with, without, quantity, ids, prices, false);
-    }
-
-    private static double differenceAt(Game game, BuildingsTemplate t, Map<String, Long> with, Map<String, Long> without,
-                                       long quantity, String[] ids, Recipes.Prices prices, boolean proposed) {
-        return valueAt(game, t, with, quantity, ids, prices, proposed) - valueAt(game, t, without, quantity, ids, prices, proposed);
+        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : newChoices(game, t, prices);
+        FleetEconomics.State committed = StackCrew.committed(game, t, looseFitted, completing, ids);
+        long count = Math.max(1, completing);
+        Map<String, Long> offBefore = counts(t, without), offAfter = counts(t, with);
+        FleetEconomics.State before = committed.withOpening(offBefore, count);
+        FleetEconomics.State after = committed.withOpening(offAfter, count);
+        FleetEconomics change = new FleetEconomics(game, t, before, after);
+        FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
+        // A lot has its own prerequisites even when the older buildings lack them.
+        double gross = change.gross(prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count));
+        return (gross - (net ? change.royalty() : 0)) / count;
     }
 
     static Recipe recipeForNew(Game game, BuildingsTemplate t, java.util.Set<String> fitted) {
@@ -534,36 +484,41 @@ public final class RecipeChanges {
         return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen)).getElectricity();
     }
 
-    private static double valueAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity,
-                                  String[] ids, Recipes.Prices prices, boolean proposed) {
+    static double valueBeforePayroll(Game game, BuildingsTemplate t, FleetEconomics.State state, Recipes.Prices prices) {
+        long quantity = state.quantity();
+        if (quantity == 0) return 0;
+        Map<String, Long> counts = state.unfitted();
+        String[] ids = state.recipes();
         Absences absent = absencesAt(game, t, counts, quantity, ids);
         Recipe recipe = recipeAt(t, counts, quantity, ids, absent);
-        double value = Recipes.value(recipe, prices);
+        double value = Recipes.valueBeforePayroll(recipe, prices);
         for (RecipeChange change : t.getRecipeChanges())
             value += absent.share(change) * extraValue(t, change, prices, t.feedPerMonth());
-        double total = value * quantity - horseCostAt(game, t, counts, quantity, recipe, prices, proposed);
+        double total = value * quantity;
         for (Equipment piece : t.getEquipment()) {
-            if (piece.getEnds() != Equipment.Form.STEAM || !piece.knownAt(game.getMonth(), game.getResearch())) continue;
-            long fitted = quantity - Math.min(quantity, counts.getOrDefault(piece.getId(), 0L));
-            total += fitted * EquipmentFit.steamGainOf(game, t);
+            long fitted = quantity - state.missing(piece.getId());
+            if (fitted == 0 || piece.getEnds() == null || !piece.knownAt(game.getMonth(), game.getResearch())) continue;
+            if (piece.getEnds() == Equipment.Form.STEAM) total += fitted * EquipmentFit.steamGainOf(game, t);
+            else if (piece.getEnds() != Equipment.Form.FARM_HORSES && !t.changeNeeds(piece.getId()))
+                total += fitted * EquipmentFit.grossGainOf(game, t, piece);
         }
         return total;
     }
 
     /** Agriculture's actual form uses one land-weighted share on the whole sector's crops and rounded posts (R1d review). */
-    private static double horseCostAt(Game game, BuildingsTemplate target, Map<String, Long> counts, long quantity,
-                                      Recipe recipe, Recipes.Prices prices, boolean proposed) {
+    static double horseCostAt(Game game, BuildingsTemplate target, FleetEconomics.State state, Recipes.Prices prices) {
         if (!target.getSector().equals(game.getSectors().agriculture().key())) return 0;
+        Map<String, Long> counts = state.unfitted();
+        long quantity = state.quantity();
+        String[] ids = state.recipes();
+        Recipe recipe = recipeAt(target, counts, quantity, ids, absencesAt(game, target, counts, quantity, ids));
         double land = quantity * (double) target.getLandSqFt();
         double offLand = missingHorses(target, counts, quantity) * (double) target.getLandSqFt();
         double crops = quantity * recipe.makes().getOrDefault(Good.CROPS, 0.0);
-        long[] posts = new long[JobType.values().length];
-        int transfer = JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), prices.diplomaShare());
-        for (JobType job : JobType.values())
-            posts[job.ordinal()] = recipe.fleetJobs(job, quantity) + quantity * JobQualifications.posts(job, 0, transfer);
+        long[] posts = crewAt(game, target, counts, quantity, ids);
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
             BuildingsTemplate other = stack.getBuilding();
-            if (!other.getSector().equals(target.getSector()) || !proposed && other.getId() == target.getId()) continue;
+            if (!other.getSector().equals(target.getSector()) || other.getId() == target.getId()) continue;
             long n = stack.getQuantity();
             land += n * (double) other.getLandSqFt();
             offLand += missingHorses(other, stack.getUnfittedView(), n) * (double) other.getLandSqFt();
@@ -640,18 +595,17 @@ public final class RecipeChanges {
     }
 
     /** Every royalty on the same rounded physical state used to judge a fitting. */
-    static double feesAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
-        return feesAt(game, t, counts, quantity, ids, false, null);
-    }
-
-    private static double feesAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids,
-                                 boolean proposed, OpeningPayroll payroll) {
+    static double feesAt(Game game, BuildingsTemplate t, FleetEconomics.State state) {
+        long quantity = state.quantity();
+        if (quantity == 0) return 0;
+        Map<String, Long> counts = state.unfitted();
+        String[] ids = state.recipes();
         // R2c-P: the city's own works pay their licences too, so the public fitting verdict nets exactly the bill the capture would strike in the
         // same state (REV-R2c-P-1: LicenceFees.billOf(), not the nameplate gain the verdict's own difference counts); the bank's branch pays none.
         if (!t.isOwnedBySector()) {
             if (!game.isCitysToDemolish(t)) return 0;
-            LicenceFees.Fitting state = proposed ? LicenceFees.Fitting.added(counts, 1, ids) : LicenceFees.Fitting.standing(counts, quantity, ids);
-            return LicenceFees.billOf(game, t, state, BuildAdvice.rawRunningCostAt(game, t, 0), game.getMonth(), false);
+            LicenceFees.Fitting fitting = LicenceFees.Fitting.standing(counts, quantity, ids);
+            return LicenceFees.billOf(game, t, fitting, BuildAdvice.rawRunningCostAt(game, t, 0), game.getMonth(), false);
         }
         java.util.Set<String> charged = new java.util.HashSet<>();
         double bill = 0;
@@ -676,21 +630,13 @@ public final class RecipeChanges {
             bill += LicenceFees.onGain(change.since(), game.getMonth(), game.getResearch(), benefit);
         }
         for (Equipment piece : t.getEquipment()) {
-            if (counts.getOrDefault(piece.getId(), 0L) >= quantity || !piece.knownAt(game.getMonth(), game.getResearch())
+            if (!piece.getId().equals(t.recipePieceId()) || state.missing(piece.getId()) >= quantity || !piece.knownAt(game.getMonth(), game.getResearch())
                     || !charged.add(piece.getSince())
                     || !LicenceFees.payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
-            Map<String, Long> without = new TreeMap<>(counts);
-            without.put(piece.getId(), quantity);
-            double benefit;
-            if (t.changeNeeds(piece.getId()) || piece.getId().equals(t.recipePieceId())) {
-                benefit = proposed ? openingDifference(game, t, counts, without, ids, prices, payroll)
-                        : differenceAt(game, t, counts, without, quantity, ids, prices);
-            } else {
-                benefit = EquipmentFit.grossGainOf(game, t, piece) * (quantity - counts.getOrDefault(piece.getId(), 0L));
-            }
+            double benefit = fleetGain(game, t, piece, state, prices);
             bill += LicenceFees.onGain(piece.getSince(), game.getMonth(), game.getResearch(), benefit);
         }
-        return bill;
+        return bill + LicenceFees.fleetEquipmentBill(game, t, state, 1, null, true);
     }
 
     /** The benefit of removing this undo at the stated prices, without mutating a template. */

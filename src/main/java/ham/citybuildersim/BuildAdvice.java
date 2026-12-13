@@ -2652,9 +2652,10 @@ public final class BuildAdvice {
     }
 
     private static double runningCostAt(Game game, NewUnit u, double streetUtilisation, long count, long[] crew) {
-        if (count <= 0 || crew == null) return count * runningCostAt(game, u, streetUtilisation);
-        double raw = rawRunningCostAt(game, u, streetUtilisation, count, crew);
-        return raw + count * LicenceFees.forNewWork(game, u.template(), raw / count);
+        if (count <= 0) return count * runningCostAt(game, u, streetUtilisation);
+        double raw = crew == null ? count * rawRunningCostAt(game, u, streetUtilisation)
+                : rawRunningCostAt(game, u, streetUtilisation, count, crew);
+        return raw + LicenceFees.forNewWorkOverLife(game, u.template(), raw / count, count);
     }
 
     /**

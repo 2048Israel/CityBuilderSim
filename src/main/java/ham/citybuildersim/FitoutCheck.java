@@ -781,6 +781,7 @@ public final class FitoutCheck {
         BuildingsTemplate branch = HistoricalLicenceCheck.stand(g, "Commercial Bank", 9);
         BuildingsStacks fleet = g.getBuildingManager().getStack(branch);
         Equipment machine = branch.getEquipment("cash-machine");
+        String computer = "business-computer";
         int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
         double[] wages = g.getEconomyManager().getWageRates();
         wages[ordinary] = 10;
@@ -790,26 +791,47 @@ public final class FitoutCheck {
         HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
 
         fleet.addQuantity(1);
-        fleet.setUnfitted(machine.getId(), 1);
-        HistoricalRecipeCheck.run(g);
-        long withoutHands = fleet.getTotalJobs(JobType.NO_DIPLOMA);
-        long withoutDiplomas = fleet.getTotalJobs(JobType.DIPLOMA);
+        long[] jobsComputer = branchJobs(g, fleet, computer, machine.getId(), 0, 1);
+        long[] jobsBoth = branchJobs(g, fleet, computer, machine.getId(), 0, 0);
+        long[] jobsCashOnly = branchJobs(g, fleet, computer, machine.getId(), 1, 0);
+        long[] jobsNeither = branchJobs(g, fleet, computer, machine.getId(), 1, 1);
+        double savings = payrollDifference(jobsComputer, jobsBoth, wages);
+        double cashOnlySavings = payrollDifference(jobsNeither, jobsCashOnly, wages);
+        fleet.setUnfitted(computer, 0);
         fleet.setUnfitted(machine.getId(), 0);
-        HistoricalRecipeCheck.run(g);
-        long withHands = fleet.getTotalJobs(JobType.NO_DIPLOMA);
-        long withDiplomas = fleet.getTotalJobs(JobType.DIPLOMA);
-        double savings = (withoutHands - withHands) * wages[ordinary] + (withoutDiplomas - withDiplomas) * wages[diploma];
         fleet.removeQuantity(1);
         HistoricalRecipeCheck.run(g);
 
-        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, branch, machine);
+        EquipmentFit.Verdict nativeVerdict = EquipmentFit.verdictForNew(g, branch, machine);
+        double withComputer = RecipeChanges.netGainForSet(g, branch, machine, Set.of(computer, machine.getId()), Set.of(computer), 0);
+        EquipmentFit.Verdict conditional = EquipmentFit.judge(machine, branch, g.getMonth(), 1, withComputer,
+                nativeVerdict.cost(), nativeVerdict.realRate(), nativeVerdict.hurdle(), g.getResearch());
         Fitout fit = g.quoteBuild(branch, 1).fitout();
         check("fixture: the tenth branch's actual cash machine moves 23/87 to 20/90 and costs more in wages",
-                fleet.getQuantity() == 9 && withoutHands == 23 && withoutDiplomas == 87 && withHands == 20
-                        && withDiplomas == 90 && savings < 0,
-                withoutHands + "/" + withoutDiplomas + " to " + withHands + "/" + withDiplomas);
-        check("the tenth branch refuses the cash machine whose new diploma wages exceed its savings",
-                verdict.kind() == EquipmentFit.Kind.NOT_YET && near(verdict.gain(), savings)
-                        && fit != null && fit.without().equals(Set.of(machine.getId())), verdict + "; fitout " + fit);
+                fleet.getQuantity() == 9 && jobsComputer[ordinary] == 23 && jobsComputer[diploma] == 87
+                        && jobsBoth[ordinary] == 20 && jobsBoth[diploma] == 90 && savings < 0,
+                Arrays.toString(jobsComputer) + " to " + Arrays.toString(jobsBoth));
+        check("the tenth branch refuses the cash machine when the computer is fitted and new wages exceed its savings",
+                conditional.kind() == EquipmentFit.Kind.NOT_YET && near(conditional.gain(), savings), conditional + " vs " + savings);
+        check("the native fitout omits the computer from the paying cash-only branch and charges its actual crew",
+                cashOnlySavings > 0 && nativeVerdict.kind() == EquipmentFit.Kind.PAYS && near(nativeVerdict.gain(), cashOnlySavings)
+                        && fit != null && fit.without().equals(Set.of(computer)), nativeVerdict + " vs " + cashOnlySavings + "; " + fit
+                        + "; " + Arrays.toString(jobsNeither) + " to " + Arrays.toString(jobsCashOnly));
+    }
+
+    private static long[] branchJobs(Game g, BuildingsStacks fleet, String computer, String machine, int offComputer, int offMachine) {
+        fleet.setUnfitted(computer, offComputer);
+        fleet.setUnfitted(machine, offMachine);
+        HistoricalRecipeCheck.run(g);
+        return g.getBuildingManager().getJobArrayByName(fleet.getBuilding().getName());
+    }
+
+    private static double payrollDifference(long[] before, long[] after, double[] wages) {
+        double difference = 0;
+        for (JobType grade : JobType.values()) {
+            int i = grade.ordinal();
+            difference += (before[i] - after[i]) * wages[i];
+        }
+        return difference;
     }
 }

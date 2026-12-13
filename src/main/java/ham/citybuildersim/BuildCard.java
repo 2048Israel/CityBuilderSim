@@ -577,12 +577,7 @@ public final class BuildCard {
     }
 
     private static double payroll(long[] crew, double[] wages, double[] fill) {
-        if (wages == null) return 0;
-        double bill = 0;
-        for (int i = 0; i < Math.min(wages.length, crew.length); i++) {
-            bill += crew[i] * wages[i] * (fill == null ? 1 : fill[i]);
-        }
-        return bill;
+        return FleetEconomics.payroll(crew, wages, fill);
     }
 
     /** The same full-horizon sum the advice uses, exposed to every city work's card (HW1). */

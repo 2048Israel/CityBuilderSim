@@ -1751,11 +1751,7 @@ public class BusinessInvestment {
     }
 
     private double wageBill(long[] crew) {
-        double[] rates = economyManager.getWageRates();
-        if (rates == null) return 0;
-        double total = 0;
-        for (int i = 0; i < Math.min(crew.length, rates.length); i++) total += crew[i] * rates[i];
-        return total;
+        return FleetEconomics.payroll(crew, economyManager.getWageRates(), null);
     }
 
     /**
@@ -1806,15 +1802,17 @@ public class BusinessInvestment {
 
         Sector owner = economyManager.getSectors().byKey(payer);
         long count = stack.getUnderConstruction();
-        long[] posts = StackCrew.onSite(game, stack);
-        SiteCrew crew = new SiteCrew(posts, wageBill(posts) / count);
         long loose = stack.getLooseOnSite();
-        double monthly = loose == 0 ? 0 : loose * profitAsGiven(owner, new NewUnit(newUnit(t), crew));
+        NewUnit looseUnit = loose == 0 ? null : newUnit(t);
+        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
+        FleetEconomics economics = StackCrew.siteEconomics(game, stack, looseUnit, ids);
+        long[] posts = economics.crew();
+        SiteCrew crew = new SiteCrew(posts, wageBill(posts) / count, economics, count);
+        double monthly = looseUnit == null ? 0 : loose * profitAsGiven(owner, new NewUnit(looseUnit, crew));
         Map<Set<String>, Long> quantities = new LinkedHashMap<>();
         for (BuildingsStacks.Lot lot : stack.getLots())
             quantities.merge(lot.fitOf(t).without(), lot.buildings, Long::sum);
         if (!quantities.isEmpty()) {
-            String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
             for (Map.Entry<Set<String>, Long> kind : quantities.entrySet()) {
                 NewUnit unit = RecipeChanges.siteUnit(game, t, kind.getKey(), ids);
                 monthly += kind.getValue() * profitAsGiven(owner, new NewUnit(unit, crew));
@@ -1823,7 +1821,7 @@ public class BusinessInvestment {
         return monthly * (shareBuildings / count);
     }
 
-    private record SiteCrew(long[] crew, double payrollPerUnit) implements NewUnit.OpeningQuote {}
+    private record SiteCrew(long[] crew, double payrollPerUnit, FleetEconomics economics, long count) implements NewUnit.OpeningQuote {}
 
     private double profitAsGiven(Sector owner, NewUnit unit) {
         if (unit == null) return 0;
@@ -1873,6 +1871,7 @@ public class BusinessInvestment {
             if (!fixed) {
                 crew.count = n;
                 crew.posts = null;
+                crew.economics = null;
                 crew.countRead = false;
                 profitPerUnit = profitAsGiven(owner, priced);
                 fixed = crew.posts == null && !crew.countRead;
@@ -1904,6 +1903,7 @@ public class BusinessInvestment {
         private long[] posts;
         private double perUnit;
         private StackCrew.Opening projection;
+        private FleetEconomics economics;
 
         OpeningCrew(Game game, NewUnit unit) {
             this.game = game;
@@ -1912,7 +1912,8 @@ public class BusinessInvestment {
 
         @Override public long[] crew() {
             if (posts == null) {
-                posts = count == 1 && projection == null ? StackCrew.opening(game, unit, count) : projection().at(count);
+                FleetEconomics change = economics();
+                posts = change == null ? projection().at(count) : change.crew();
                 perUnit = wageBill(posts) / count;
             }
             return posts;
@@ -1928,7 +1929,12 @@ public class BusinessInvestment {
             return perUnit;
         }
 
-        @Override public long openingCount() {
+        @Override public FleetEconomics economics() {
+            if (economics == null) economics = projection().economics(count);
+            return economics;
+        }
+
+        @Override public long count() {
             countRead = true;
             return count;
         }
@@ -1968,6 +1974,15 @@ public class BusinessInvestment {
     /** ...for one new building already resolved (QN1): its own posts, draw and water, and the rent LicenceFees.forNew() strikes on it. */
     public double runningCostOf(NewUnit t) {
         return runningCostOf(t, licenceCost.applyAsDouble(t));
+    }
+
+    /** The whole new order's utilities, wages and royalties. */
+    public double runningCostOf(NewUnit unit, long count) {
+        if (count <= 0) return 0;
+        if (!unit.proposed() || newUnitGame == null) return count * runningCostOf(unit);
+        OpeningCrew opening = new OpeningCrew(newUnitGame, unit);
+        opening.count = count;
+        return count * runningCostOf(new NewUnit(unit, opening));
     }
 
     /** The same operating costs with the installed entry's standing royalty (R2c). */
