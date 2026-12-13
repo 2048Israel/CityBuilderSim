@@ -1,4 +1,4 @@
-# RES5Check.java - 1,730 lines · 65 methods · 6 constants · harnesses
+# RES5Check.java - 1,740 lines · 65 methods · 6 constants · harnesses
 
 `ham/citybuildersim/RES5Check.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -39,8 +39,8 @@
 >     stays under its own schedule by less than JOIN_STEPS + 1 markdowns (1 - .99^3 = 2.9701% at 1%) and never rises; at a steady quote a seller adds a row at most
 >     every JOIN_STEPS + 1 months, and never more rows than the grid's points. WRS1: a leaver's (a seller who must) is cut to the market where the
 >     market fell under it, so each leaver's intake is at min(its point a month before - 1, the market's point), its schedule repriced
->     (own = min(own x (1 - MARKDOWN), the quote)), and the falling year cuts some and keeps the leaver's rows few. WRS2 also reprices
->     a seasoned leaver's schedule by the points it gives up in a meeting within its discount band. Exits keep their own schedules;
+>     (own = min(own x (1 - MARKDOWN), the quote)), and the falling year cuts some and keeps the leaver's rows few. WRS2 tracks the original
+>     WRS1 schedule alongside the actual asks to bound a leaver's cumulative discount. Exits keep their own schedules;
 > 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
 >     scaled once, no markdown, and what the rows ask foots before and after.
 > The ALL dry run on d801fa34f (PriceLevelCheck's twins parted: the tick was today's cent in a city founded at 1900's prices):
@@ -51,7 +51,7 @@
 > 22. a city reformed 1,000:1, saved, and the same save without its tick, as a save from before RES5 holds none, load to one tick, the
 >     founding's cent in the city's money, to the bit, and ask and close the next month the same.
 
-**Uses:** [HomeMarket](HomeMarket.md) (315), [HomeMarketCheck](HomeMarketCheck.md) (128), [Game](Game.md) (47), [HousingInventory](HousingInventory.md) (40), [Household](Household.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (21), [ParkingCheck](ParkingCheck.md) (9), [BusinessInvestment](BusinessInvestment.md) (7), [PriceLevelCheck](PriceLevelCheck.md) (5), [HousingRecipe](HousingRecipe.md) (3), [PriceLevel](PriceLevel.md) (3), [HousingForms](HousingForms.md) (2), [HomeLoan](HomeLoan.md) (2), [MoneyAudit](MoneyAudit.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [EconomyManager](EconomyManager.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [RealEstate](RealEstate.md) (1), [AllChecks](AllChecks.md) (1), [WorldData](WorldData.md) (1), [TempDirs](TempDirs.md) (1), [GameFiles](GameFiles.md) (1)
+**Uses:** [HomeMarket](HomeMarket.md) (314), [HomeMarketCheck](HomeMarketCheck.md) (128), [Game](Game.md) (47), [HousingInventory](HousingInventory.md) (40), [Household](Household.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (21), [ParkingCheck](ParkingCheck.md) (9), [BusinessInvestment](BusinessInvestment.md) (7), [PriceLevelCheck](PriceLevelCheck.md) (5), [HousingRecipe](HousingRecipe.md) (3), [PriceLevel](PriceLevel.md) (3), [HousingForms](HousingForms.md) (2), [HomeLoan](HomeLoan.md) (2), [MoneyAudit](MoneyAudit.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [EconomyManager](EconomyManager.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [RealEstate](RealEstate.md) (1), [AllChecks](AllChecks.md) (1), [WorldData](WorldData.md) (1), [TempDirs](TempDirs.md) (1), [GameFiles](GameFiles.md) (1)
 
 **Used by (1):** [HomeRowsCheck](HomeRowsCheck.md)
 
@@ -67,19 +67,19 @@
 | 854 | 14 to 17: the stranger review's (REV-RES5) |
 | 1127 | 18: its delta look's (REV-RES5 on 1553f908f) |
 | 1231 | 19 and 20: its delta look's (REV-RES5 on 80cfab01a) |
-| 1530 | · 21. the grid at another price level |
-| 1669 | · 22. an old save of a reformed city |
+| 1540 | · 21. the grid at another price level |
+| 1679 | · 22. an old save of a reformed city |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1533 | `RES5Check.LEVEL_CHILD` | `"--level-rows"` | The flag a child JVM is started with to print section 21's rows for the city at its own price level. |
-| 1536 | `RES5Check.LEVELS` | `{ 1, 25 }` | The price levels, as multiples of today's, the twins of section 21 are founded at in JVMs of their own: today's, and dearer than any. |
-| 1539 | `RES5Check.LEVEL_MONTHS` | `36` | The months section 21's city puts homes up. |
-| 1545 | `RES5Check.LEVEL_QUOTE` | `50_000` | Section 21's class quote at the start, in today's money, priced at the founding's level: set, not read from the fixture city, whose wages, land and utilities are literals (HomeMarketCheck.homeCity) and whose quotes ar... |
-| 1548 | `RES5Check.LEVEL_CHILD_MINUTES` | `5` | The minutes a child of section 21 may take before it is killed and fails. |
-| 1672 | `RES5Check.OLD_REFORM` | `1000` | The reform section 22's city goes through before it saves: the dearest a player may choose (Denomination.FACTORS). |
+| 1543 | `RES5Check.LEVEL_CHILD` | `"--level-rows"` | The flag a child JVM is started with to print section 21's rows for the city at its own price level. |
+| 1546 | `RES5Check.LEVELS` | `{ 1, 25 }` | The price levels, as multiples of today's, the twins of section 21 are founded at in JVMs of their own: today's, and dearer than any. |
+| 1549 | `RES5Check.LEVEL_MONTHS` | `36` | The months section 21's city puts homes up. |
+| 1555 | `RES5Check.LEVEL_QUOTE` | `50_000` | Section 21's class quote at the start, in today's money, priced at the founding's level: set, not read from the fixture city, whose wages, land and utilities are literals (HomeMarketCheck.homeCity) and whose quotes ar... |
+| 1558 | `RES5Check.LEVEL_CHILD_MINUTES` | `5` | The minutes a child of section 21 may take before it is killed and fails. |
+| 1682 | `RES5Check.OLD_REFORM` | `1000` | The reform section 22's city goes through before it saves: the dearest a player may choose (Denomination.FACTORS). |
 
 ## Fields (state)
 
@@ -87,12 +87,14 @@
 |---:|---|---|
 | 63 | `static int fails` |  |
 | 64 | `static int checks` |  |
+| 1261 | `final int month` |  |
+| 1262 | `int point, schedule, spent` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 1670 | **type** `public class RES5Check` | Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing, and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a ti... |
+| 61 | 1680 | **type** `public class RES5Check` | Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing, and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a ti... |
 | 66 | 5 | `static void check(String label, boolean ok)` |  |
 | 72 | 3 | `static void close(String label, double got, double want, double rel)` |  |
 | 76 | 4 | `static void section(String title)` |  |
@@ -181,32 +183,33 @@
 | 1152 | 7 | `static String asksOf(HomeMarket hm, Key key, double per)` | A class's leavers' and exit rows, each "kind ask (months listed)", the asks per hundred of a quote. |
 | 1169 | 61 | `static void ownSchedule()` | No row's ask falls faster than its own schedule, the quote it came in at less MARKDOWN for each month listed (REV-RES5's delta look on 1553f908f: rows listed about as long met at the lower ask, so homes taken in at 10... |
 
-### 19 and 20: its delta look's (REV-RES5 on 80cfab01a) (lines 1231-1529)
+### 19 and 20: its delta look's (REV-RES5 on 80cfab01a) (lines 1231-1539)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1234 | 17 | `static Map<Integer, Double> points(HomeMarket hm, Key key, boolean leavers)` | A seller's rows of a class, the leavers' (uninsured) or the exit's (ordinary), as their points of the grid and the homes at each; null if a row asks off the grid. |
 | 1253 | 5 | `static Map<Integer, Double> model(List<double[]> intakes, int now)` | What a seller's homes put up so far ask after month `now`, by the model: each intake {month, quote, entry point, homes} its entry less a point a month listed. |
-| 1260 | 5 | `static Map<Integer, Double> modelCut(List<double[]> leavers)` | What a leaver's homes put up so far ask, summed at the point the month's markdown and any meeting left each intake. |
-| 1267 | 16 | `static Map<Integer, Integer> outboundMeetings(HomeMarket hm, Key key, int fresh, double each, int market)` | For a book with no sales, the exact discounted points that meet after the one-point markdown. |
-| 1285 | 12 | `static int added(Map<Integer, Double> before, Map<Integer, Double> after, double homes)` | The one point at which `after` holds `homes` more than `before`, the rest the same; -1 if not so. |
-| 1314 | 108 | `static void eachHome()` | Each home's ask against its own schedule, for years: a seller's homes of a class put up every month, a leaver's (the month's intake) and an exit's while Real Estate has titles to put up, at a quote held two years, the... |
-| 1431 | 26 | `static void joinedMonths()` | Homes joining a row bring their months in: a leaver's tenth of a home listed a month, then three tenths more at the same quote, which join its row a step under their own point, are one row whose months listed are its ... |
-| 1459 | 5 | `static boolean noRise(Map<Integer, Double> before, Map<Integer, Double> after, int fresh)` | A seller's dearest point a month on is under its dearest before, or at most the month's fresh ask's point: no row's ask rose. |
-| 1466 | 5 | `static boolean close(Map<Integer, Double> a, Map<Integer, Double> b)` | Two maps of points to homes alike, to a rounding. |
-| 1479 | 50 | `static void reform()` | A currency reform changes no market: a seller's twelve exit rows of a class, keyed by the month, and a thirteenth put up since, then a redenomination: the rows and their homes are what they were, every ask and the tic... |
+| 1260 | 9 | **type** `static final class LeaverIntake` | An intake's price with meetings and its independent WRS1 schedule starting at the same entry price. |
+| 1264 | 4 | `LeaverIntake(int month, int entry)` _(in RES5Check.LeaverIntake)_ |  |
+| 1271 | 17 | `static Map<Integer, Integer> outboundMeetings(List<LeaverIntake> leavers, int month, int market)` | Infer the seasoned rows from the unsold intakes, independently of the model's saved row ages and discount counters. |
+| 1290 | 12 | `static int added(Map<Integer, Double> before, Map<Integer, Double> after, double homes)` | The one point at which `after` holds `homes` more than `before`, the rest the same; -1 if not so. |
+| 1319 | 113 | `static void eachHome()` | Each home's ask against its own schedule, for years: a seller's homes of a class put up every month, a leaver's (the month's intake) and an exit's while Real Estate has titles to put up, at a quote held two years, the... |
+| 1441 | 26 | `static void joinedMonths()` | Homes joining a row bring their months in: a leaver's tenth of a home listed a month, then three tenths more at the same quote, which join its row a step under their own point, are one row whose months listed are its ... |
+| 1469 | 5 | `static boolean noRise(Map<Integer, Double> before, Map<Integer, Double> after, int fresh)` | A seller's dearest point a month on is under its dearest before, or at most the month's fresh ask's point: no row's ask rose. |
+| 1476 | 5 | `static boolean close(Map<Integer, Double> a, Map<Integer, Double> b)` | Two maps of points to homes alike, to a rounding. |
+| 1489 | 50 | `static void reform()` | A currency reform changes no market: a seller's twelve exit rows of a class, keyed by the month, and a thirteenth put up since, then a redenomination: the rows and their homes are what they were, every ask and the tic... |
 
-### 21. the grid at another price level (lines 1530-1668)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1556 | 32 | `static List<String> levelRows()` | Section 21's city at the level its JVM is founded at (PriceLevel.FACTOR): a leaver's homes put up each month and an exit's every third, for LEVEL_MONTHS months at a quote from LEVEL_QUOTE steady, rising, falling and w... |
-| 1590 | 33 | `static List<String> levelChild(double level)` | Section 21's rows from a JVM founded at `level` times today's prices, or null when it failed (and said so). |
-| 1631 | 37 | `static void levels()` | Money is neutral to the grid (the ALL dry run on d801fa34f: PriceLevelCheck's four twins parted, worst 4.78e-05 of Real Estate's cash at month 9, as the tick was today's cent in a city founded at 1900's prices and its... |
-
-### 22. an old save of a reformed city (lines 1669-1730)
+### 21. the grid at another price level (lines 1540-1678)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1680 | 50 | `static void oldReformed()` | A save from before RES5 holds no tick, and the load reads it as the founding's cent in the city's own money (HomeMarket.restore(s, unit), the unit restored first). |
+| 1566 | 32 | `static List<String> levelRows()` | Section 21's city at the level its JVM is founded at (PriceLevel.FACTOR): a leaver's homes put up each month and an exit's every third, for LEVEL_MONTHS months at a quote from LEVEL_QUOTE steady, rising, falling and w... |
+| 1600 | 33 | `static List<String> levelChild(double level)` | Section 21's rows from a JVM founded at `level` times today's prices, or null when it failed (and said so). |
+| 1641 | 37 | `static void levels()` | Money is neutral to the grid (the ALL dry run on d801fa34f: PriceLevelCheck's four twins parted, worst 4.78e-05 of Real Estate's cash at month 9, as the tick was today's cent in a city founded at 1900's prices and its... |
+
+### 22. an old save of a reformed city (lines 1679-1740)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1690 | 50 | `static void oldReformed()` | A save from before RES5 holds no tick, and the load reads it as the founding's cent in the city's own money (HomeMarket.restore(s, unit), the unit restored first). |
 
