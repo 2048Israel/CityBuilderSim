@@ -469,8 +469,20 @@ public final class Rankings {
             if (us < 0) return Double.NaN;
             Nations.Year now = nations.year(i, year), base = nations.year(i, BASE_YEAR);
             Nations.Year usNow = nations.year(us, year), usBase = nations.year(us, BASE_YEAR);
-            return now.output() * (now.priceLevel() / base.priceLevel()) * (base.rateToUsd() / now.rateToUsd())
+            return now.output() * (now.priceLevel() / base.priceLevel()) * (rateInFirst(i, BASE_YEAR) / rateInFirst(i, year))
                     * (usBase.priceLevel() / usNow.priceLevel());
+        }
+
+        /**
+         * A nation's money a US$ in the year, in the units of the money it used in the first January: its rate times
+         * RealDollar.moneyChain, which is exactly 1 for a nation that never changed its money (its rate as it was, to the bit).
+         * WHY (EP1b-A, 2026-12-13): market and priceLevel set a year's rate against another year's, and a nation that changed
+         * its money between the two (Italy's lira to the euro at 1,936.27 in 1999, Lithuania's litas at 3.4528 in 2015) read a
+         * new money's rate against an old one's: Italy's 1950 output stood at a 1,936th of itself, Lithuania's 2012 at a
+         * 3.45th, since the founders' own moneys run to 1998 in the century file and the later members' did already.
+         */
+        private double rateInFirst(int i, int y) {
+            return nations.year(i, y).rateToUsd() * RealDollar.moneyChain(nations, us, i, y);
         }
 
         /** The nation's price level against the US at the city's year: the file's 2025 figure (none: 1) moved by relative prices and the rate since (D13). The US is 1. */
@@ -481,7 +493,7 @@ public final class Rankings {
             double at = f == null ? 1 : f.value();
             Nations.Year now = nations.year(i, year), then = nations.year(i, wm.year());
             Nations.Year usNow = nations.year(us, year), usThen = nations.year(us, wm.year());
-            return at * (now.priceLevel() / then.priceLevel()) / (usNow.priceLevel() / usThen.priceLevel()) * (then.rateToUsd() / now.rateToUsd());
+            return at * (now.priceLevel() / then.priceLevel()) / (usNow.priceLevel() / usThen.priceLevel()) * (rateInFirst(i, wm.year()) / rateInFirst(i, year));
         }
 
         /** A nation's output in the converted money (US$ of 2015): this month's rate, the output as it is under Constant, or PPP, the market figure over the price level. */

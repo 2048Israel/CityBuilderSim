@@ -86,6 +86,14 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
   it follows its nearest money market (Canada and China New York's, Australia
   London's) or holds its first known rate. The game's own rule takes over in
   January 2026.
+- On the Historical path every nation's prices and money move as they did from
+  1900, each in its own money: the franc, the lira, the guilder and the other
+  founders' moneys until the euro in 1999, every other nation in today's money
+  chained back through its reforms (a 1900 rouble is a tiny fraction of
+  today's). Where a nation has no price records, its prices follow its money;
+  no nation's prices against its money stray more than tenfold from where they
+  stood in 2000. Your world's rankings carry a nation through a change of money
+  at the rate it changed.
 
 ## 4. The design for the rest of EP1b-A (decided 2026-12-13)
 
@@ -200,6 +208,62 @@ copy of the world file: `anchors.py` (each nation's anchor by period),
 - **The picked harnesses on the century file** (`--here`, 2026-12-13): green
   but CopperRefiningCheck and DenominationCheck, main's known reds (FS8; the
   decade-on drift in `gate.txt`).
+- ★ **A nation's prices and its money tell one story** (`extend.py`
+  `mend_real_rate`, `REAL_BAND` 10). A probe of each nation's real rate (its
+  cpi over its money a US$ over the US's cpi, against 2000's;
+  `target/ep1b/probe_real.py`) found the two makers, built apart, had 39
+  nations drifting tenfold or more: Montenegro's prices on the US's and its
+  money on the mark's line (6E11 in 1913, so Rankings put it first among the
+  world's economies), Indonesia's prices on the Netherlands' through the
+  rupiah's collapse (3E3), Serbia's 1993 dinar chained by one source and not
+  the other (1.5E-8 to 1992), Guinea-Bissau's peso inflation priced in the CFA
+  franc it joined in 1997. The mend, walking back from 2000 with the rate
+  chained into the 2000 money (a founder's conversion, Ecuador's sucres a
+  dollar): (1) a year the cpi maker filled from another nation's prices outside
+  the nation's own sources (`gap:`) changes as its money does times the US's
+  prices (PPP through the money it used: 9,745 years in 159 nations); (2) no
+  year's real rate stands more than tenfold from 2000's; beyond, it is brought
+  to the edge (654 years in 14 nations: SRB, IDN, NIC, HRV, IRQ, DEU 1922 alone,
+  GNB, GHA, UGA, POL, MMR, GIN, SUR, LAO). The dial is the Penn World Table's
+  envelope: of the 158 nations with twenty years of pl_con (over the US's)
+  1950-2000, every one stayed within tenfold of its 2000 level and 97% within
+  fivefold, official rates and all (the widest Iran's, 7.9;
+  `target/ep1b/probe_pwt_band.py`). The money is never moved. A seam rule
+  (take out any one-year step beyond threefold, PPP holding in hyperinflations,
+  Frenkel 1978) was tried and dropped: an official rate held while prices rose
+  (Iran's to 1993, Suriname's, Italy's 1943-46) ends in one large step after
+  many small ones, and taking out the step alone moved Iran's whole century from
+  1.0 to 0.06. Germany's 1919-23 months are spread from annual figures (no
+  monthly source under LC1's terms), so their annual means are not the sources'
+  annual averages; only 1922 leaves the band, and Germany's 1900 level (0.31)
+  stands.
+- ★ **Rankings chains a nation's rates across a change of money**
+  (`Rankings.World.rateInFirst`, `RealDollar.moneyChain`): market and
+  priceLevel set a year's rate against 2015's, so a nation that changed money in
+  between read a new money's rate against an old one's. A bug before this
+  batch (Lithuania's 2012 output stood at a 3.45th of itself, Latvia's at a
+  1.42nd, Croatia's before 2023 at a 7.53rd) that the founders' own moneys
+  widened to the century (Italy's 1950 at a 1,936th). RankingsCheck 4 had the
+  unchained formula as its want; restated chained, and a new tally: at each
+  change of money on Historical a nation's market output moves less than x3 in
+  the year (`MONEY_CHANGE_STEP`; unchained, eight of the eleven founders fail).
+- **EP1b-B's series, built ahead** (`tools/history1900/people_output_1900.py`,
+  `extend.py --people --output`, not used by A's file): people from WPP 1950 on
+  and OWID's long-run series before (195 of 196; the 196 sum to 1.625 billion in
+  1900 against OWID's world of 1.627); real output chained back from the file's
+  2000 by growth only (WDI, PWT 11.0 rgdpna to 1950, Maddison 2023 before,
+  Maddison's regions where a nation has none, the former state for the USSR's,
+  Yugoslavia's and Czechoslovakia's successors). Real output 2000 over 1900:
+  US 21.5, UK 6.6, Germany 11.3, Japan 40.9, China 43.4, India 11.1, Brazil
+  93.7; the world's 18.4 (Maddison's own about 18.6). Five artifacts mended
+  with a reason each (WDI breaks HUN 1965, KHM 1994, TZA 1970, TKM 1990;
+  Romania's 1948-49 Maddison hump; Saudi Arabia's OWID-WPP seam at 1950).
+  Ireland before 1921 is OWID's island times a border share (0.7376), Maddison's
+  growth after; OWID's UK holds Ireland before 1922 too (3.3 million counted
+  twice then, under the 30% screen). Sources: OWID population
+  (`ep1b-owid-pop/`, CC BY, 2026-12-13), WDI NY.GDP.MKTP.KD 1960-2025
+  (`ep1b-wdi-gdpkd-full/`, CC BY 4.0, 2026-12-13), Maddison 2023 and PWT 11.0
+  (in `world-sources` already, CC BY 4.0).
 - **Not in EP1b-A**: the goods' real prices (the file's prices layer) still
   begin in 2000 and hold their 2000 ratios before it (the stand-in's rule);
   `LandFactors.fileMove` reads people and gdp_2015usd, held at 2000's in A, so

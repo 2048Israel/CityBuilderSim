@@ -1,7 +1,8 @@
 """Writes the century into a world file (EP1b-A, 2026-12-13): a world-1.bin whose figures begin in 2000 becomes one
 that begins in 1900, every other layer kept byte for byte.
 
-    python -I extend.py --world IN.bin --out OUT.bin [--cpi cpi-1900.tsv] [--moneys moneys-1900.tsv] [--name NAME]
+    python -I extend.py --world IN.bin --out OUT.bin [--cpi cpi-1900.tsv] [--moneys moneys-1900.tsv]
+                        [--people people-1900.tsv] [--output output-1900.tsv] [--name NAME]
 
 WHY. The game starts in January 1900 and the file began in 2000; until EP1b the reader (WorldData's stand-in
 century) held every figure flat before 2000 and moved each nation's prices with the US's. EP1b replays each
@@ -16,9 +17,16 @@ What it writes, 1900-01 to 1999-12 (marks: 3 a source's figure, 1 an estimate, 0
     in their own units, to December 1998. A money --moneys lacks holds its first figure (the stand-in's rule).
   - paths: cpi from --cpi's index, joined at the nation's first cpi year in the file; rate the year's average
     of the monthly rates of the money the nation used that year; gdp_usd its first figure moved with the
-    nation's own prices and money; people, gdp_2015usd and gdp_ppp held at their first figure (EP1b-B replays
-    them). A nation --cpi lacks moves with the US's prices (PriceLevel's US series, read from its source), the
-    stand-in's rule. The first year becomes 1900.
+    nation's own prices and money, and with its real output when --output is given (its first figure times the
+    real index's growth times its own price level, over its money); people from --people's index, joined at the
+    nation's first people year in the file; gdp_2015usd and gdp_ppp from --output's one index, each joined at its
+    own first year (the factor that makes the maker agree with the file there is printed: people's is 1 where the
+    file's people are the maker's WPP). A series whose option is absent, and a nation its option lacks, hold the
+    first figure (the stand-in's rule: without --people and --output the file is the one EP1b-A wrote). A nation
+    --cpi lacks moves with the US's prices (PriceLevel's US series, read from its source), the stand-in's rule.
+    The first year becomes 1900.
+  - the real rate (mend_real_rate, with --cpi and --moneys): a cpi year filled from another nation's prices moves
+    with the nation's money instead, and no year's real rate stands more than REAL_BAND from 2000's.
   - nations: each money history's first entry, CODE:2000-01, begins in 1900-01; a euro founder's becomes its
     own money from 1900-01 and EUR from 1999-01.
 """
@@ -63,8 +71,16 @@ LEGACY = {
 LEGACY_USERS = {'MCO': 'FRA', 'SMR': 'ITA', 'VAT': 'ITA', 'AND': 'FRA'}
 EURO_FROM = (1999, 1)
 HELD = ('people', 'gdp_2015usd', 'gdp_ppp')
+UNIT_CHECKED = ('people', 'gdp_2015usd')     # the series the maker's index is in the unit of (gdp_ppp is in international dollars: only its shape joins)
+JOINED = (('people', 'people'), ('gdp_2015usd', 'output'), ('gdp_ppp', 'output'))     # series, the option that joins it
 NOMINAL = ('gdp_usd',)
 UNITS_TOLERANCE = 0.05     # |log10(join factor)| above this: the maker's units differ from the file's (12%)
+# The real rate's band (EP1b-A, 2026-12-13): how far a nation's real rate (its prices over its money a US$ and the US's
+# prices) may stand from its 2000 level before its prices are taken from its money (mend_real_rate). In the Penn World Table
+# 11.0, every one of the 158 nations with twenty years of pl_con between 1950 and 2000 stayed within tenfold of its 2000
+# level against the US's, official rates and all (97% within fivefold; the widest Iran's, 7.9): the envelope real history
+# has, not one the century may leave.
+REAL_BAND = 10.0
 
 
 def nan(v):
@@ -91,6 +107,64 @@ US = us_cpi_series()
 def us_level(year):
     """WorldData.usLevel: the US series, the year held inside its own years."""
     return US[max(0, min(len(US) - 1, year - FIRST_YEAR))]
+
+
+def mend_real_rate(iso, lead, lmk, row, src, money_in, units_per, mended, band=REAL_BAND):
+    """A nation's prices and its money tell one story (EP1b-A, 2026-12-13). Its money's rate is chained back from 2000 into
+    the units of its 2000 money (across a change of money, the old money's units per new at the old one's last month:
+    a founder's 1998 conversion, Ecuador's sucres a dollar), and its cpi lead is then mended in two steps, walking back:
+      1. a year the cpi maker filled from another nation's prices outside the nation's own sources (how gap:ANC, before
+         its first source year or after its last) changes as its money does, times the US's prices (purchasing power
+         parity with the US, through the money it used): the money says what the nation's prices did where no price
+         source does;
+      2. a year whose real rate (prices over money a US$ over the US's prices) stands more than REAL_BAND from the
+         real rate of 2000 is brought to the band's edge.
+    Each mended year is marked estimate. The money is never moved: it is the monthly figure a player sees, and its
+    sources (the BIS, the pars) are firmer than an annual price change.
+
+    WHY. The cpi maker and the moneys maker fill their gaps each by an anchor and take each their own sources, and built
+    apart 39 nations' real rates drifted tenfold or more over the century: Montenegro's prices on the US's and its money
+    on the mark's line (6E11 in 1913), Indonesia's prices on the Netherlands' through the rupiah's collapse of the 1960s
+    (3E3), Serbia's 1993 dinar chained by one source and not by the other (1.5E-8 to 1992), Guinea-Bissau's peso
+    inflation priced in the CFA franc it joined in 1997. Rankings and RealDollar read the two together, so Montenegro
+    stood first among the world's economies in 1913. Taking out single large steps (a seam rule) was tried and dropped:
+    an official rate that held while prices rose (Iran's to 1993, Suriname's, Indonesia's before 1966) ends in one large
+    step after many small ones, and taking out the step alone moved the whole century the wrong way. The band bounds
+    what is left without choosing between two sources."""
+    c = list(lead['cpi']) + [row['cpi'][0] if 'cpi' in row else NAN]
+    rr = list(lead['rate']) + [row['rate'][0] if 'rate' in row else NAN]
+    money = [money_in(iso, y * 12 + 11) for y in range(LEAD_YEARS + 1)]
+    f = 1.0
+    for y in range(LEAD_YEARS - 1, -1, -1):
+        if money[y] != money[y + 1]:
+            last = (y + 1) * 12 + 11
+            while last > y * 12 and money_in(iso, last) != money[y]:
+                last -= 1
+            f *= units_per(money[y], money[y + 1], last)
+        rr[y] = rr[y] / f if not nan(f) else NAN
+    top = LEAD_YEARS if not nan(c[LEAD_YEARS]) and not nan(rr[LEAD_YEARS]) else LEAD_YEARS - 1
+    good = lambda *xs: all(not nan(x) and x > 0 for x in xs)
+    out = c[:]
+    for y in range(top - 1, -1, -1):
+        sc = c[y] / c[y + 1]
+        how = src.get(FIRST_YEAR + y + 1, (0, 0, ''))[2]
+        if how.startswith('gap:') and good(rr[y], rr[y + 1]):
+            sc = rr[y] / rr[y + 1] * us_level(FIRST_YEAR + y) / us_level(FIRST_YEAR + y + 1)
+            lmk['cpi'][y] = MARK_ESTIMATE
+            mended['ppp'].append((iso, FIRST_YEAR + y))
+        out[y] = out[y + 1] * sc
+    if good(out[top], rr[top]):
+        for y in range(top):
+            if not good(out[y], rr[y]):
+                continue
+            q = (out[y] / out[top]) / (rr[y] / rr[top]) / (us_level(FIRST_YEAR + y) / us_level(FIRST_YEAR + top))
+            if q > band or q < 1.0 / band:
+                edge = band if q > band else 1.0 / band
+                out[y] = out[y] * edge / q
+                lmk['cpi'][y] = MARK_ESTIMATE
+                mended['band'].append((iso, FIRST_YEAR + y, q))
+    for y in range(top):
+        lead['cpi'][y] = out[y]
 
 
 def read_maker(path, key_col, time_col, value_col, time_of):
@@ -151,12 +225,18 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--cpi', help='cpi-1900.tsv: iso3, year, index, mark, how')
     p.add_argument('--moneys', help='moneys-1900.tsv: code, month, rate, mark, how')
+    p.add_argument('--people', help='people-1900.tsv: iso3, year, index, mark, how (persons)')
+    p.add_argument('--output', help='output-1900.tsv: iso3, year, index, mark, how (real output, for gdp_2015usd and gdp_ppp)')
     p.add_argument('--name', help="the meta's name row (the file's identity's prefix)")
+    p.add_argument('--band', type=float, default=REAL_BAND, help="how far a real rate may stand from 2000's (REAL_BAND)")
     a = p.parse_args()
     wf = worldread.WorldFile(a.world)
     layers = stored_layers(wf)
     cpi_src = read_maker(a.cpi, 'iso3', 'year', 'index', int)
     money_src = read_maker(a.moneys, 'code', 'month', 'rate', month_index)
+    makers = {'people': read_maker(a.people, 'iso3', 'year', 'index', int), 'output': read_maker(a.output, 'iso3', 'year', 'index', int)}
+    joins = {s: [] for s, _ in JOINED}       # series -> [(iso3, join factor)]
+    mended = {'ppp': [], 'band': []}         # mend_real_rate's years: (iso3, year[, the real rate it found])
 
     # ----- nations: the money histories
     head, rows = worldread.parse_table(wf.payload('nations'))
@@ -229,6 +309,15 @@ def main():
     mo2 = dict(codes=codes, names=names, first_month=-LEAD_MONTHS, months=file_months + LEAD_MONTHS, rate=rates, mark=marks)
     code_row = {c: i for i, c in enumerate(codes)}
 
+    def units_per(old, new, t):
+        """The old money's units per unit of the new at month t, its last: a founder's conversion to the euro, else the two
+        moneys' rates a US$ that month (NaN where either has none)."""
+        if old in conversion and new == 'EUR':
+            return conversion[old]
+        ro = rates[code_row[old]][t] if old in code_row else NAN
+        rn = rates[code_row[new]][t] if new in code_row else NAN
+        return ro / rn if not (nan(ro) or nan(rn)) and rn > 0 else NAN
+
     def money_in(iso, t):
         found = None
         for start, c in history.get(iso, []):
@@ -273,6 +362,24 @@ def main():
             if s in sk and first[s] is not None:
                 lead[s] = [row[s][first[s]]] * LEAD_YEARS
                 lmk[s] = [MARK_ESTIMATE] * LEAD_YEARS
+        # people, gdp_2015usd, gdp_ppp: the maker's index joined at the series' first year in the file
+        for s, which in JOINED:
+            msrc = makers[which].get(iso, {})
+            if s in sk and first[s] is not None and msrc:
+                jy2 = FILE_FIRST_YEAR + first[s]
+                if jy2 not in msrc:
+                    raise SystemExit('extend: --%s has %s but not its first %s year in the file, %d' % (which, iso, s, jy2))
+                got = [NAN] * LEAD_YEARS
+                gmk = [MARK_NONE] * LEAD_YEARS
+                for y in range(LEAD_YEARS):
+                    if FIRST_YEAR + y in msrc:
+                        v, m, _ = msrc[FIRST_YEAR + y]
+                        got[y], gmk[y] = row[s][first[s]] * v / msrc[jy2][0], m
+                missing = [FIRST_YEAR + y for y in range(LEAD_YEARS) if nan(got[y])]
+                if missing:
+                    raise SystemExit('extend: --%s has %s without %s' % (which, iso, missing[:5]))
+                lead[s], lmk[s] = got, gmk
+                joins[s].append((iso, row[s][first[s]] / msrc[jy2][0]))
         # cpi
         j = first.get('cpi')
         src = cpi_src.get(iso, {})
@@ -301,6 +408,8 @@ def main():
             if nan(v) and fr is not None:
                 v, m = row['rate'][fr], MARK_ESTIMATE
             lead['rate'][y], lmk['rate'][y] = v, (m if not nan(v) else MARK_NONE)
+        if src and iso != 'USA' and money_src:
+            mend_real_rate(iso, lead, lmk, row, src, money_in, units_per, mended, a.band)
         # gdp_usd: its first figure, moved with the nation's own prices and money (in the first year's money's units)
         g = first.get('gdp_usd')
         if 'gdp_usd' in sk and g is not None:
@@ -308,7 +417,9 @@ def main():
             cg = row['cpi'][g] if 'cpi' in sk else NAN
             rg = row['rate'][g] if 'rate' in sk else NAN
             money_g = money_in(iso, (gy - FIRST_YEAR) * 12 + 11)
+            real_g = row['gdp_2015usd'][g] if 'gdp_2015usd' in sk and makers['output'].get(iso) and first['gdp_2015usd'] is not None else NAN
             for y in range(LEAD_YEARS):
+                rf = lead['gdp_2015usd'][y] / real_g if real_g > 0 else None    # the real index's growth since the first figure (None: held, as before)
                 cy, ry = lead['cpi'][y], lead['rate'][y]
                 money_y = money_in(iso, y * 12 + 11)
                 if money_y in conversion and money_g == 'EUR':
@@ -317,6 +428,8 @@ def main():
                     v = row['gdp_usd'][g] * (cy / cg) * (rg / ry)
                 else:
                     v = row['gdp_usd'][g] * (us_level(FIRST_YEAR + y) / us_level(gy))
+                if rf is not None:
+                    v = v * rf
                 lead['gdp_usd'][y], lmk['gdp_usd'][y] = v, MARK_ESTIMATE
         for s in names_s:
             k = sk[s]
@@ -357,8 +470,26 @@ def main():
     print('extend: cpi from --cpi for %d nations; on the US price level (no --cpi row) for %d%s'
           % (n - len(stand_in_cpi), len(stand_in_cpi), (': ' + ' '.join(stand_in_cpi[:12]) + (' ...' if len(stand_in_cpi) > 12 else '')) if stand_in_cpi and cpi_src else ''))
     print('extend: moneys from --moneys: %d of %d' % (sum(1 for c in codes if c in money_src), len(codes)))
-    for s in said:
-        print('extend: ' + s)
+    if mended['ppp'] or mended['band']:
+        far = {}
+        for iso, y, q in mended['band']:
+            if iso not in far or abs(math.log10(q)) > abs(math.log10(far[iso][1])):
+                far[iso] = (y, q)
+        print('extend: the real rate (mend_real_rate): %d gap years in %d nations take their money\'s change; %d years in %d nations brought inside x%g of 2000: %s'
+              % (len(mended['ppp']), len({m[0] for m in mended['ppp']}), len(mended['band']), len(far), a.band,
+                 ' '.join('%s %d (%.3g)' % (iso, y, q) for iso, (y, q) in sorted(far.items(), key=lambda kv: -abs(math.log10(kv[1][1]))))))
+    for s, which in JOINED:
+        if not makers[which]:
+            continue
+        fs = sorted(f for _, f in joins[s])
+        if not fs:
+            print('extend: %s: --%s has none of the nations in the file' % (s, which))
+            continue
+        far = [iso for iso, f in joins[s] if abs(math.log10(f)) > UNITS_TOLERANCE]
+        print('extend: %s from --%s for %d of %d nations (the rest hold their first figure); join factor min %.6g median %.6g max %.6g%s'
+              % (s, which, len(fs), n, fs[0], fs[len(fs) // 2], fs[-1],
+                 ('; %d beyond x%.3g either way%s' % (len(far), 10 ** UNITS_TOLERANCE, (': ' + ' '.join(far[:12]) + (' ...' if len(far) > 12 else '')) if far else ''))
+                 if s in UNIT_CHECKED else ' (a unit other than the maker\'s: only the shape counts)'))
 
 
 if __name__ == '__main__':

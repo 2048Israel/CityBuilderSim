@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -68,7 +69,8 @@ import java.util.function.Supplier;
  *      level are the same US$ of 2015 under Constant, and not under this month's rate.
  *   4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH: people, output, inflation, growth, area and
  *      density of every nation, on both paths at two years; Historical's equal the world file to 2025; a region is
- *      its nation's times its share; the board ranks exactly the ten measures D15 names.
+ *      its nation's times its share; the board ranks exactly the ten measures D15 names; a change of money moves no
+ *      nation's output at this month's rate (its rates chained into one money, RealDollar.moneyChain).
  *   5. LOWER IS BETTER RANKS ASCENDING: a DOWN measure's first row has the least value, an UP's and a NONE's the most.
  *   6. TIES SHARE A RANK: equal values share one, the next rank skips, the tie is by name.
  *   7. A PLACE WITH NO FIGURE IS OFF, NEVER 0: and a measure nothing real publishes has the city alone.
@@ -153,6 +155,9 @@ public class RankingsCheck {
 
     /** The years Your world is read at: one inside the world file's history, one the game's rule makes. */
     static final int YEAR_HISTORY = 2012, YEAR_RULE = 2050;
+
+    /** The most a nation's output at this month's rate may move in the year it changes money: a year's prices, output and rate, never a new money's units per old (the lira's 1,936.27 a euro; the guilder's 2.2 passes, eight of the eleven founders fail it unchained). */
+    static final double MONEY_CHANGE_STEP = 3.0;
 
     /** The money measures of the file, and the ones Your world ranks of them. */
     static final List<String> MONEY = List.of("gdp", "gdp_pp", "hh_spend_pp", "avg_wage", "min_wage");
@@ -481,12 +486,14 @@ public class RankingsCheck {
                         output.see(o.value() == data.pathValue("gdp_2015usd", i, year), () -> iso + " " + year + " output is the world file's");
                         double cpi = data.pathValue("cpi", i, year), before = data.pathValue("cpi", i, year - 1);
                         growth.see(near(inf.value(), 100 * (cpi / before - 1)), () -> iso + " " + year + " inflation is the world file's prices over the year before");
-                        int us = data.numberOf(Nations.FRONTIER);
+                        int us = data.numberOf(Nations.FRONTIER), usIndex = nations.index(Nations.FRONTIER);
+                        // The rates chained into one money (RealDollar.moneyChain): Latvia's lats of 2012 against its euro of 2015 (EP1b-A).
                         double market = data.pathValue("gdp_2015usd", i, year) * (cpi / data.pathValue("cpi", i, Rankings.BASE_YEAR))
-                                * (data.pathValue("rate", i, Rankings.BASE_YEAR) / data.pathValue("rate", i, year))
+                                * (data.pathValue("rate", i, Rankings.BASE_YEAR) * RealDollar.moneyChain(nations, usIndex, i, Rankings.BASE_YEAR)
+                                        / (data.pathValue("rate", i, year) * RealDollar.moneyChain(nations, usIndex, i, year)))
                                 * (data.pathValue("cpi", us, Rankings.BASE_YEAR) / data.pathValue("cpi", us, year));
                         Row m = byId(tables.get("gdp/m")).get(iso);
-                        output.see(m != null && near(m.value(), market), () -> iso + " " + year + " gdp at this month's rate is the file's output at that year's prices and rate, in 2015 dollars");
+                        output.see(m != null && near(m.value(), market), () -> iso + " " + year + " gdp at this month's rate is the file's output at that year's prices and rate, chained across a change of money, in 2015 dollars");
                     }
                     marks.see(p.mark() >= 1 && p.mark() <= 3 && o.mark() >= 1 && o.mark() <= 3, () -> iso + " " + year);
                 }
@@ -531,6 +538,31 @@ public class RankingsCheck {
                         && tables.get("people/c").rows().size() == nations.count() + shared + 1);
             }
         }
+
+        // A change of money moves no nation's output at this month's rate (EP1b-A): the year a nation takes a new money (the
+        // euro's founders in 1999, Lithuania in 2015, Ecuador's dollar in 2000) its market output moves as its prices and
+        // output do, never by the new money's units per old (Italy's lira read against its euro stood at a 1,936th).
+        Map<Integer, List<Integer>> changed = new TreeMap<>();
+        for (int i = 1; i <= historical.count(); i++)
+            for (int y = Nations.FIRST_YEAR + 1; y <= Nations.HISTORY_LAST_YEAR; y++)
+                if (!java.util.Objects.equals(historical.year(i, y).money(), historical.year(i, y - 1).money())) changed.computeIfAbsent(y, k -> new ArrayList<>()).add(i);
+        Tally switches = new Tally();
+        int founders = 0;
+        for (Map.Entry<Integer, List<Integer>> e : changed.entrySet()) {
+            int y = e.getKey();
+            Map<String, Row> before = byId(Rankings.table(wm, historical, at(live, y - 1), set(Board.YOUR_WORLD, Money.REAL_USD, Convert.MARKET), "gdp"));
+            Map<String, Row> after = byId(Rankings.table(wm, historical, at(live, y), set(Board.YOUR_WORLD, Money.REAL_USD, Convert.MARKET), "gdp"));
+            for (int i : e.getValue()) {
+                String iso = historical.iso3(i);
+                if (y == 1999) founders++;
+                Row b = before.get(iso), a = after.get(iso);
+                double step = a == null || b == null ? Double.NaN : a.value() / b.value();
+                switches.see(step > 1 / MONEY_CHANGE_STEP && step < MONEY_CHANGE_STEP, () -> iso + " " + (y - 1) + "-" + y + " (" + historical.year(i, y - 1).money() + " to " + historical.year(i, y).money() + "): x" + step);
+            }
+        }
+        check("Historical: the euro's founders change money in 1999 (" + founders + " nations)", founders >= 11);
+        tally("Historical: at each of " + changed.values().stream().mapToInt(List::size).sum() + " changes of money, the nation's output at this month's rate moves less than x"
+                + MONEY_CHANGE_STEP + " in the year (its prices and output, not the new money's units per old)", switches);
     }
 
     /* =====================================================================
