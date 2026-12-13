@@ -7502,6 +7502,15 @@ public class LongPlaytest {
                 for (java.nio.file.Path p : held.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().startsWith(stem)).toList())
                     Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
+            // -Dplaytest.twins=<folder>: the save kept there too, for a probe to replay the date (CUR1's trace).
+            String keep = System.getProperty("playtest.twins");
+            if (keep != null) {
+                Files.createDirectories(java.nio.file.Path.of(keep));
+                try (var held = Files.list(to)) {
+                    for (java.nio.file.Path p : held.filter(Files::isRegularFile).toList())
+                        Files.copy(p, java.nio.file.Path.of(keep).resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
         } catch (java.io.IOException e) {
             flag(saved, "the twins' save could not be copied", e.toString());
             return;
@@ -7516,6 +7525,7 @@ public class LongPlaytest {
             flag(date, "the moneys' own reform did not drop on its date the zeros the prices count", "zeros " + zeros + ", the unit moved " + factor);
         int firstParted = -1;
         double lastGap = 0;
+        String partedBy = "";
         for (int k = 0; k < TWIN_MONTHS; k++) {
             double f = on[k][0] / off[k][0], gap = on[k][1] == off[k][1] ? 0 : 1;
             gap = Math.max(gap, Math.abs(on[k][2] - off[k][2]) / Math.max(1e-12, Math.abs(off[k][2])));
@@ -7523,8 +7533,11 @@ public class LongPlaytest {
                 gap = Math.max(gap, Math.abs(on[k][c] * f - off[k][c]) / Math.max(1e-12, Math.abs(off[k][c])));
             int month = saved + 1 + k;
             if (month - date < TWIN_HELD - 1 && gap > 1e-9)
-                flag(month, "the twins across the moneys' own reform part by the month after the date", String.format("%.3g apart", gap), gap);
-            if (gap > 1e-9 && firstParted < 0) firstParted = month;
+                flag(month, "the twins across the moneys' own reform part by the month after the date", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], f)), gap);
+            if (gap > 1e-9 && firstParted < 0) {
+                firstParted = month;
+                partedBy = twinParts(on[k], off[k], f);
+            }
             lastGap = gap;
         }
         int told = 0, offTold = 0;
@@ -7539,7 +7552,20 @@ public class LongPlaytest {
         if (offTold != 0 || offMoved)
             flag(date, "the switch off did not hold the unit and the inbox still", offTold + " notices, the unit " + (offMoved ? "moved" : "held"));
         out.printf("  ...the same city in both units to the billionth from m%d to m%d; %s; %.3g apart at m%d%n", saved + 1, date + TWIN_HELD - 2,
-                firstParted < 0 ? "and to the end of the year after" : "first parted at m" + firstParted, lastGap, saved + TWIN_MONTHS);
+                firstParted < 0 ? "and to the end of the year after" : "first parted at m" + firstParted + " (" + partedBy + ")", lastGap, saved + TWIN_MONTHS);
+    }
+
+    /** The twin row's figures a month parts by, each named with its two readings (the reformed copy's in the plain one's unit). */
+    static String twinParts(double[] on, double[] off, double f) {
+        String[] names = { "unit", "people", "price index", "notices", "month's GDP", "year's GDP", "rent", "rate", "cash", "debt", "deposits" };
+        StringBuilder s = new StringBuilder();
+        for (int c = 1; c < on.length; c++) {
+            if (c == TWIN_NOTICES) continue;
+            double a = c < TWIN_MONEY_FROM ? on[c] : on[c] * f;
+            if (Math.abs(a - off[c]) > 1e-9 * Math.max(1e-12, Math.abs(off[c])))
+                s.append(s.length() == 0 ? "" : ", ").append(String.format("%s %.10g on, %.10g off", names[c], a, off[c]));
+        }
+        return s.toString();
     }
 
     /** A save's slot for the twins, in their own scratch folder: never a player's. */

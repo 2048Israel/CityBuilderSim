@@ -193,6 +193,7 @@ public class UserInterface extends Application {
         this.game = game;
         this.launched = launched;
         if (game != null) Currency.use(game.getCurrency());   // FM1: the static formatters write this city's sign
+        if (game != null) draftUnits = unitsOf(game);   // (REV-CUR1 13) the units the first draft is typed in
     }
 
     /**
@@ -1549,7 +1550,30 @@ public class UserInterface extends Application {
      * one tab (the staged-lever slider is on Policy and on Services) and
      * cannot know which screen to redraw by name.
      */
-    void redraw() { redrawScreen.run(); }
+    void redraw() {
+        dropDraftsIfUnitsMoved();
+        redrawScreen.run();
+    }
+
+    /** The units the drafts were typed in: the founding money's unit and the foreign moneys' zeros; null until a game has been seen. */
+    private String draftUnits;
+
+    private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + new java.util.TreeMap<>(g.getMoneyReform().zeros()); }
+
+    /** Money typed and not yet sent (Borrow, Trade, Policy) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13); true when it was. */
+    boolean dropDraftsIfUnitsMoved() {
+        if (game == null) return false;
+        String units = unitsOf(game);
+        boolean moved = draftUnits != null && !units.equals(draftUnits);
+        draftUnits = units;
+        if (!moved) return false;
+        financesScreen.borrowAsk = 0;
+        financesScreen.askTyped = null;
+        financesScreen.askRefused = null;
+        tradeScreen.tradeExchange = 0;
+        policyScreen.dropProposal();
+        return true;
+    }
 
     /** How the screen on show is drawn again (clearMenu's `again`): what the tour puts back when it ends (TOUR1), as Continue puts back the screen Esc was pressed on. */
     Runnable screenAgain() { return redrawScreen; }
@@ -6882,6 +6906,11 @@ public class UserInterface extends Application {
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
+                // (REV-CUR1 13) A month that moved the units clears the money typed and draws at once, never leaving it on show; a held press draws on its release.
+                if (landed > 0 && !capToShow && dropDraftsIfUnitsMoved() && !pressHeld) {
+                    redrawPending = false;
+                    drawPaced();
+                }
                 // (CAP1) The month that reached the cap is drawn by the closing screen's way back, not here: the screen is up first.
                 if (capToShow) {
                     capToShow = false;
@@ -6920,6 +6949,7 @@ public class UserInterface extends Application {
 
     /** The clock's redraw of the open screen: begun for the pace, which takes its cost when the layout pass after it is done. */
     private void drawPaced() {
+        dropDraftsIfUnitsMoved();
         pace.redrawStarted();
         redrawScreen.run();
     }

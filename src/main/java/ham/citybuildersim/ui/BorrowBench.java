@@ -354,6 +354,26 @@ public final class BorrowBench {
     /** The city changed by the model's own hand, and the window drawn: a month, a window shut. */
     public void change(Runnable r) throws Exception { act(() -> { r.run(); ui.redraw(); }); }
 
+    /** The money typed and not yet sent, as a hand leaves it (REV-CUR1 13): a Borrow ask and its typing, a Trade amount, a staged Policy lever. */
+    public void draft(double thousands) throws Exception {
+        act(() -> {
+            ui.financesScreen.borrowAsk = thousands;
+            ui.financesScreen.askTyped = "123";
+            ui.financesScreen.askTypedOver = thousands;
+            ui.financesScreen.askRefused = "not an amount";
+            ui.tradeScreen.tradeExchange = thousands;
+            ui.policyScreen.stage("fare", 1);
+        });
+    }
+
+    /** What is left of it: the ask, the typing, the refusal under the box, the Trade amount and whether a lever stands staged. */
+    public record Drafts(double ask, String typed, String refused, double exchange, boolean staged) { }
+
+    public Drafts drafts() throws Exception {
+        return fx(() -> new Drafts(ui.financesScreen.borrowAsk, ui.financesScreen.askTyped, ui.financesScreen.askRefused,
+                ui.tradeScreen.tradeExchange, ui.policyScreen.isStaged("fare")));
+    }
+
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */
     public List<String> setsAgain(On on) throws Exception {
         return fx(() -> KeptBench.redrawSets(on == On.TICKET ? ui.frame.ticket.box : ui.frame.borrowDock, ui::redraw, Set.of()).first());

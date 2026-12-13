@@ -709,6 +709,25 @@ public class BorrowScreenCheck {
             System.setOut(new PrintStream(OutputStream.nullOutputStream()));
             try { atSpeed(on, at[0], (int) at[1]); } finally { System.setOut(out); }
         }
+
+        out.println("--- 11. a reform drops the money typed and not yet sent ---");
+        ready();
+        b.open(On.PANEL);
+        b.draft(500);
+        b.change(() -> { });
+        BorrowBench.Drafts kept = b.drafts();
+        check("a draw in the same units keeps the ask, its typing and refusal, the Trade amount and the staged lever", kept.ask() == 500 && "123".equals(kept.typed())
+                && kept.refused() != null && kept.exchange() == 500 && kept.staged(), kept.toString());
+        boolean[] reformed = new boolean[1];
+        quietly(() -> b.change(() -> reformed[0] = g.reformCurrencyForTest(100)));
+        check("fixture: the city reformed by a hundred", reformed[0]);
+        BorrowBench.Drafts gone = b.drafts();
+        check("the reform and the draw after it: no ask, no typing, no refusal, no Trade amount and no staged lever, none to send in the new unit",
+                gone.ask() == 0 && gone.typed() == null && gone.refused() == null && gone.exchange() == 0 && !gone.staged(), gone.toString());
+        b.draft(5);
+        b.change(() -> { });
+        BorrowBench.Drafts again = b.drafts();
+        check("typed in the new unit, a draw keeps them again", again.ask() == 5 && "123".equals(again.typed()) && again.exchange() == 5 && again.staged(), again.toString());
         b.shut();
     }
 }
