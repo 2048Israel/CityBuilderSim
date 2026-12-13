@@ -80,3 +80,39 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
   it follows its nearest money market (Canada and China New York's, Australia
   London's) or holds its first known rate. The game's own rule takes over in
   January 2026.
+
+## 4. The design for the rest of EP1b-A (decided 2026-12-13)
+
+- ★ **Units: today's, chained** (the file's convention since WN0, the BIS's and
+  PWT's: BIS XRU writes Argentina's 1940 peso as 9E-13 of today's). Every nominal
+  figure, a money's rate and a nation's price level alike, is in today's unit of
+  its money. The game reads only ratios across them (inflation, real rates, the
+  parity), so the unit cancels; what shows is the level of a money that lost its
+  zeros in a reform: the mark line runs about 2e-12 euro a US$ before 1924,
+  chained through the paper mark. A rescale to 1900's units (each money's path
+  times the powers of ten that bring 1900 to 0.1 or more) was weighed and
+  refused: it would show the euro at about 9e11 a US$ in 2025 until CUR1's first
+  shared date (January 2050 for a 1900 city), and CUR1's early drops are its
+  builder's call, not made yet. For CUR1: on Historical the moneys that lost zeros
+  in the century (the mark, the yuan, the peso, the lira, the real...) start tiny
+  and end at today's figures; nothing grows past today's.
+- ★ **Random keeps the year-2000 world** (main's): a Random path reads a
+  stand-in view of the file (`WorldData`'s stand-in century built from the file's
+  own 2000-on figures, exactly as EP1 built it), so a Random city opens at the
+  same figures as on main. Historical reads the file as it is, from 1900.
+  WHY: on the file from 1900 a Random world would open at 1900's moneys in
+  today's units (the euro 2e-12, the yuan 5e-16) and walk from there for the
+  whole game; and EP1b-B replays people and output on Historical only. The
+  trap's fix follows from it: Random's base year is the calendar's
+  (`WorldMarket.baseYearRead`), the year-2000 world moved to January 1900, not
+  the file's first year less `standInYears`.
+- ★ **The euro's founders get their own moneys before 1999** (call 6 (a)):
+  ATS, BEF, FIM, FRF, IEP, ITL, LUF, NLG, PTE and ESP, each in its own unit
+  (chained), switching to EUR in January 1999 at the conversion rate, as GRD
+  already does in 2001. Germany stays on EUR, which before 1999 is the mark line
+  divided by 1.95583 (the study's rec.; the vault's euro before the euro).
+- Every other nation keeps its 2000 money code; before a money's first sourced
+  figure it follows its anchor at the par of its first figure (the gap rule).
+  The rulers' moneys and their code switches are EP1b-B's (call 7).
+- The parity constant keeps its years, 2000-2025 (`WorldMoneys`), not the file's
+  first year: the floating era, the same as main's.
