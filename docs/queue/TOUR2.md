@@ -9,7 +9,16 @@ a lane at once (Claude).
 
 Picture, outside the repository (a picture on main refuses the kept dry
 runs): `C:\Users\Jerus\cbs\studies\2026-12-13\tutorial-new.png`. The words on
-its cards are the words he approved: use them.
+its cards are the words he approved. The picture was replaced at the same
+path after his correction of one card ("Bank who gets loans idk its not
+that, and also wheres finances?").
+
+His rule for every screen drawn for him: "Basically let the batch builder go
+off of yours but obviously do whats correct". The picture and its words are
+the starting point, not law. Where the game says otherwise, check the source,
+do what is correct, and list each change in the ship file. What he asked for
+himself stays: 8 short cards with little repetition, automatic building
+recommended, and Finances in the list.
 
 ## What changes
 
@@ -17,7 +26,20 @@ its cards are the words he approved: use them.
   investors, automatic building, borrow, rules, warnings, the rest of the
   rail, go.
   - Each card has an icon, a short title, one or two short sentences, a row of icon chips, and dots for progress.
-  - The 13 "This is where" rail stops become one card. Build, Finances and Policy are not repeated on it.
+  - The 13 "This is where" rail stops become one card. Only Build and Policy are left off it, as repeats.
+  - The rail card has 11 entries, in the rail's order:
+    - Land office, "buy ground"
+    - People, "who lives here"
+    - Services, "care, schools, power"
+    - Infrastructure, "roads, ports"
+    - Sectors, "every business"
+    - Government, "the budget"
+    - Finances, "your cash and debt"
+    - Bank, "rates and bonds"
+    - Trade, "imports, exports"
+    - History, "your charts"
+    - Rankings, "who to beat"
+  - The borrow card: "You borrow in Finances: money today, paid back with interest. The letters show how much lenders trust you."
 - Automatic building's card carries the real switch, marked RECOMMENDED.
   - "Turn it on" turns it on (`AutoBuilder.setOn` with the decision log); "I'll build it myself" moves on.
   - Automatic building is off by default and stays so. If it is already on (the tour replayed), the card says so.

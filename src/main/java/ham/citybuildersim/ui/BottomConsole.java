@@ -4,13 +4,23 @@ import ham.citybuildersim.*;
 import ham.citybuildersim.GamePrefs.ConsoleFigure;
 import ham.citybuildersim.GamePrefs.ConsoleWing;
 import java.util.*;
+import javafx.event.Event;
+import javafx.event.EventDispatchChain;
+import javafx.event.EventDispatcher;
+import javafx.event.EventTarget;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.control.ButtonBase;
+import javafx.scene.control.Control;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
@@ -125,6 +135,14 @@ final class BottomConsole {
     private boolean on, panel;
     private double available, lastWidth = -1, lastLeftWidth = -1, lastRightWidth = -1, lastScale = -1;
     private String surface;
+    /** The card laid out last: rebuilding its pool is not a new card's arrival. */
+    private String cardSurface;
+    private javafx.scene.Scene arrivalScene;
+    private Runnable arrivalPulse;
+    private long arrivalGeneration;
+    private boolean arrivalTaken, arrivalWriting;
+    private Kept.Places arrivalPlace;
+    private double arrivalBarValue = Double.NaN;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
     private double adviceInvoice;
@@ -184,6 +202,10 @@ final class BottomConsole {
         card.setMinSize(0, 0);
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
+        Kept.followEnd(scroll);
+        EventDispatcher dispatcher = scroll.getEventDispatcher();
+        scroll.setEventDispatcher((event, tail) -> arrivalInput(dispatcher, event, tail));
+        scroll.sceneProperty().addListener((o, was, now) -> { cancelArrival(); awaitCardLayout(); });
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
         // The card is unmanaged: a body grown after the card opens (its words' CSS lands a pulse later) asks lay() again, else the
@@ -203,7 +225,7 @@ final class BottomConsole {
         on = shown;
         panel = inPanel;
         showIf(box, on);
-        if (!on) surface = null;
+        if (!on) { surface = null; cardSurface = null; resetArrival(); cancelArrival(); }
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
@@ -299,6 +321,7 @@ final class BottomConsole {
     void fold() {
         folded = !folded;
         surface = null;
+        resetArrival();
         knob.setAccessibleText(folded ? "Unfold console" : "Fold console");
         knobIcon();
         place(on, panel);
@@ -324,17 +347,21 @@ final class BottomConsole {
         pool.forget();
         cardPool.forget();
         rollover.leaveCity();
-        if (!keep) surface = null;
+        if (!keep) { surface = null; cardSurface = null; resetArrival(); cancelArrival(); }
     }
 
     void open(String next) {
         if (next != null) frame.ticket.close();
-        if (!Objects.equals(surface, next)) { cardPool.forget(); scroll.setVvalue(0); }
-        surface = next;
-        if (next != null && next.equals("buyback")) {
+        if ("buyback".equals(next)) {
             Debt d = ui.financesScreen.soonest();
-            if (d != null) ui.financesScreen.prepareClose(d); else surface = "debt";
+            if (d != null) ui.financesScreen.prepareClose(d); else next = "debt";
         }
+        if (!Objects.equals(surface, next)) {
+            cancelArrival(); cardSurface = null;
+            resetArrival();
+            cardPool.forget(); arrivalHeading();
+        }
+        surface = next;
         if (next != null && (!on || Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName()))) {
             frame.leaveMapTools();
             frame.showGround();
@@ -355,6 +382,8 @@ final class BottomConsole {
                 || !ui.game.getDebtManager().getDebt().contains(ui.financesScreen.closing))) {
             surface = "debt";
             cardPool.forget();
+            cancelArrival(); cardSurface = null;
+            resetArrival();
         }
         buildsRead = false;
         Kept.draw(pool, () -> {
@@ -364,7 +393,150 @@ final class BottomConsole {
             if (!foldIcons.getChildren().equals(icons)) foldIcons.getChildren().setAll(icons);
         });
         card.setVisible(surface != null);
-        if (surface != null) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+        if (surface != null) {
+            if (Objects.equals(cardSurface, surface) || arrivalTaken && arrivalTravel())
+                Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+            else if (arrivalTaken) Kept.draw(cardPool, this::drawCard);
+            else {
+                // A different card arrives at its heading even if the old fitting card was at its foot.
+                Kept.Places.release(scroll);
+                Kept.draw(cardPool, this::drawCard);
+                arrivalHeading();
+            }
+            awaitCardLayout();
+        } else {
+            cardSurface = null;
+            resetArrival();
+            cancelArrival();
+        }
+    }
+
+    /**
+     * Player intent moves or asks to move this pane while it has scroll travel: a vertical wheel, scrolling key
+     * (including Home or End), scrollbar movement or panning drag. A plain press that cannot move it is not intent.
+     * Read the position after native dispatch, so child-owned navigation counts only when this pane actually moves.
+     */
+    private Event arrivalInput(EventDispatcher dispatcher, Event event, EventDispatchChain tail) {
+        String arriving = surface;
+        javafx.scene.Scene scene = scroll.getScene();
+        long generation = arrivalGeneration;
+        boolean pending = !arrivalWriting && on && arriving != null && !Objects.equals(cardSurface, arriving);
+        if (!pending && arrivalPlace == null) return dispatcher.dispatchEvent(event, tail);
+        boolean usable = pending && arrivalTravel();
+        double before = scroll.getVvalue();
+        boolean key = event instanceof KeyEvent e && e.getEventType() == KeyEvent.KEY_PRESSED
+                && !e.isShiftDown() && !e.isControlDown() && !e.isAltDown() && !e.isMetaDown() && switch (e.getCode()) {
+            case HOME, END, PAGE_UP, PAGE_DOWN, UP, DOWN -> true;
+            default -> false;
+        };
+        boolean wheel = event instanceof ScrollEvent e && e.getEventType() == ScrollEvent.SCROLL
+                && (e.getDeltaY() != 0 || e.getTextDeltaY() != 0);
+        boolean bar = verticalBar(event.getTarget());
+        boolean mouse = event instanceof MouseEvent e && (bar
+                && (e.getEventType() == MouseEvent.MOUSE_PRESSED || e.getEventType() == MouseEvent.MOUSE_DRAGGED
+                    || e.getEventType() == MouseEvent.MOUSE_RELEASED)
+                || scroll.isPannable() && e.getEventType() == MouseEvent.MOUSE_DRAGGED);
+        boolean release = event instanceof MouseEvent e && e.getEventType() == MouseEvent.MOUSE_RELEASED;
+        if (event instanceof MouseEvent e && e.getEventType() == MouseEvent.MOUSE_PRESSED)
+            arrivalBarValue = usable && bar ? before : Double.NaN;
+        double barStart = arrivalBarValue;
+        Event result = dispatcher.dispatchEvent(event, tail);
+        if (usable && !arrivalWriting && generation == arrivalGeneration && scroll.getScene() == scene && Objects.equals(arriving, surface)
+                && !Objects.equals(cardSurface, surface) && arrivalTravel()) {
+            boolean moved = scroll.getVvalue() != before;
+            boolean asked = (key || wheel) && (paneNavigation(event) || moved);
+            if (asked || mouse && moved || release && !Double.isNaN(barStart) && scroll.getVvalue() != barStart) {
+                arrivalTaken = true;
+                Kept.Places.release(scroll);
+                arrivalPlace = Kept.Places.capture(scroll);
+                armArrivalPlace();
+            }
+        }
+        if (release) {
+            arrivalBarValue = Double.NaN;
+            // A thumb or panning drag cannot be held until the native dispatch has released it.
+            if (arrivalPlace != null) {
+                if (arrivalTravel()) arrivalPlace = Kept.Places.capture(scroll);
+                armArrivalPlace();
+            }
+        }
+        return result;
+    }
+
+    /** A fitting card supplies no scroll intent, including the old card's still-fitting geometry. */
+    private boolean arrivalTravel() {
+        return scroll.getViewportBounds().getWidth() > 0 && scroll.getViewportBounds().getHeight() > 0 && Frame.run(scroll) > 0;
+    }
+
+    /** Controls with their own navigation keep an unmoving key or wheel; plain content can ask this pane to move. */
+    private boolean paneNavigation(Event event) {
+        boolean pageKey = event instanceof KeyEvent e && switch (e.getCode()) {
+            case HOME, END, PAGE_UP, PAGE_DOWN -> true;
+            default -> false;
+        };
+        for (Node n = event.getTarget() instanceof Node node ? node : null; n != null && n != scroll; n = n.getParent())
+            if (n instanceof Control && !(n instanceof Label)
+                    && !(n instanceof ButtonBase && (pageKey || event instanceof ScrollEvent))) return false;
+        return true;
+    }
+
+    private boolean verticalBar(EventTarget target) {
+        for (Node n = target instanceof Node node ? node : null; n != null && n != scroll; n = n.getParent())
+            if (n instanceof ScrollBar bar && bar.getParent() == scroll
+                    && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL) return true;
+        return false;
+    }
+
+    private void armArrivalPlace() {
+        if (arrivalPlace != null && arrivalPlace.hold(scroll.getScene())) arrivalPlace = null;
+    }
+
+    /** Only a new card or a closed console retires the player's arrival and its pane-scoped hold. */
+    private void resetArrival() {
+        arrivalTaken = false;
+        arrivalPlace = null;
+        arrivalBarValue = Double.NaN;
+        Kept.Places.release(scroll);
+    }
+
+    /** Own heading writes cannot take an arrival, and yield once the player has taken it. */
+    private void arrivalHeading() {
+        if (arrivalTaken) return;
+        arrivalWriting = true;
+        try { scroll.setVvalue(scroll.getVmin()); }
+        finally { arrivalWriting = false; }
+    }
+
+    /** Repacking can draw twice before layout: old card geometry never supplies the new card's intent. */
+    private void awaitCardLayout() {
+        javafx.scene.Scene scene = scroll.getScene();
+        if (!on || surface == null || Objects.equals(cardSurface, surface) || scene == null) return;
+        if (arrivalScene == scene && arrivalPulse != null) return;
+        cancelArrival();
+        arrivalScene = scene;
+        long generation = arrivalGeneration;
+        String arriving = surface;
+        arrivalPulse = () -> {
+            if (generation != arrivalGeneration || scroll.getScene() != scene || !on || !Objects.equals(arriving, surface)) return;
+            if (card.isNeedsLayout() || scroll.isNeedsLayout() || body.isNeedsLayout()
+                    || scroll.getViewportBounds().getWidth() <= 0 || scroll.getViewportBounds().getHeight() <= 0) return;
+            cardSurface = arriving;
+            if (!arrivalTaken) {
+                Kept.Places.release(scroll);
+                arrivalHeading();
+            }
+            cancelArrival();
+        };
+        scene.addPostLayoutPulseListener(arrivalPulse);
+    }
+
+    /** Retire a listener outside the Scene's current walk; stale callbacks are inert immediately. */
+    private void cancelArrival() {
+        arrivalGeneration++;
+        javafx.scene.Scene scene = arrivalScene;
+        Runnable pulse = arrivalPulse;
+        arrivalScene = null; arrivalPulse = null;
+        if (scene != null && pulse != null) javafx.application.Platform.runLater(() -> scene.removePostLayoutPulseListener(pulse));
     }
 
     /* ----- the wings ----- */
@@ -528,9 +700,9 @@ final class BottomConsole {
         Game g = ui.game;
         HBox row = Kept.row(0);
         row.setAlignment(Pos.TOP_LEFT);
-        double room = inWing ? available : Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2));
+        double room = inWing ? wingWidth(left) : Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2));
         // A first count by the tiles alone (the row fits its words to its room below).
-        int limit = Math.max(1, (int) ((room - TILE_WIDTH - (1 + 2 * DIVIDER_SIDE)) / TILE_WIDTH));
+        int limit = Math.max(1, (int) ((room - shell.snapSizeX(MORE_WIDTH)) / shell.snapSizeX(TILE_WIDTH)));
         LinkedHashMap<String, Pick> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(),
                 new Pick(s.template(), s.count(), "The advice: " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " all in", null));
@@ -598,8 +770,8 @@ final class BottomConsole {
             if (quickWidth(leads, from, said, a, null, 0) > room) said = null;
             while (l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) > room && quickWidth(leads, from, said, a, null, l) > room) l--;
         } else {
-            double floor = nextFloor(said), lead = from + (leads ? CHOOSER + 4 + 4 : 0) + NEXT_SLACK;
-            while (l > 0 && room - lastWidth(null, l) - lead < floor) l--;
+            double floor = nextFloor(said), lead = shell.snapSpaceX(from + (leads ? CHOOSER + 4 + 4 : 0));
+            while (l > 0 && quickWidth(leads, from, said, a, null, l, floor) > room) l--;
             under = Math.max(floor, Math.min(NEXT_WIDTH, room - lastWidth(null, l) - lead));
         }
         String lastSaid = l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l, under) <= room ? lastWords(last, l) : null;
@@ -649,9 +821,6 @@ final class BottomConsole {
     /** The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). */
     static final double NEXT_WIDTH = 3 * TILE_WIDTH;
 
-    /** The next step's words leave this much of the row's room unused, for the layout snaps each piece up to a whole pixel and a row filled to its last pixel put More past the wing's end. */
-    static final double NEXT_SLACK = 2;
-
     /** The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. */
     static final int NEXT_LINES = 4;
 
@@ -689,19 +858,20 @@ final class BottomConsole {
     }
 
     /** The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. */
-    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
+    private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
         return quickWidth(leads, from, adviceSub, advised, lastSub, last, captionWidth(ADVICE_HEAD));
     }
 
     /** ...with the advice's words, where it has no tiles, in lines no wider than `under` (the caption's, or the next step's). */
-    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under) {
+    private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under) {
         return groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised, under) + lastWidth(lastSub, last);
     }
 
     /** What the row takes past the advice's group: the divider and YOUR LAST's group where it has tiles, and More. */
-    private static double lastWidth(String lastSub, int last) {
-        double w = last > 0 ? 1 + 2 * DIVIDER_SIDE + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
-        return w + MORE_WIDTH;
+    private double lastWidth(String lastSub, int last) {
+        double w = last > 0 ? shell.snapSizeX(1) + 2 * shell.snapSpaceX(DIVIDER_SIDE)
+                + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
+        return w + shell.snapSizeX(MORE_WIDTH);
     }
 
     /**
@@ -725,16 +895,19 @@ final class BottomConsole {
      * and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) and its words (9.5 px), and,
      * with no tiles, its words' lines under the caption (underCaption()).
      */
-    static double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
+    double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
         return groupWidth(leads, from, name, sub, tiles, captionWidth(name));
     }
 
     /** ...with the words of a group that has no tiles broken at `under` (the caption's width, or the advice's next step's). */
-    static double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under) {
-        double lead = from + (leads ? CHOOSER + 4 + 4 : 0);
-        double head = lead + captionWidth(name) + (sub == null || tiles == 0 ? 0 : 4 + wordsWidth(sub));
-        double lines = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, under));
-        return Math.max(Math.max(head, lines), tiles * TILE_WIDTH);
+    double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under) {
+        // Region snaps each child's preferred width and each margin/spacing separately, before the group's USE_PREF_SIZE minimum.
+        double lead = shell.snapSpaceX(from) + (leads ? shell.snapSizeX(CHOOSER) + 2 * shell.snapSpaceX(4) : 0);
+        double head = lead + shell.snapSizeX(TimeChart.textWidth(name, Palette.Fonts.sansStrongFont(9)))
+                + (sub == null || tiles == 0 ? 0 : shell.snapSpaceX(4) + shell.snapSizeX(TimeChart.textWidth(sub, Palette.Fonts.sansFont(9.5))));
+        double lines = sub == null || tiles > 0 ? 0 : shell.snapSpaceX(from + (leads ? CHOOSER + 4 + 4 : 0))
+                + shell.snapSizeX(linesWidth(underCaption(sub, under)));
+        return shell.snapSizeX(Math.max(Math.max(head, lines), tiles * shell.snapSizeX(TILE_WIDTH)));
     }
 
     /** A caption's width as caption() draws it (9 px semibold). */
@@ -746,7 +919,7 @@ final class BottomConsole {
     /** The widest of these lines (9.5 px). */
     static double linesWidth(String lines) {
         double w = 0;
-        for (String line : lines.split("\n")) w = Math.max(w, wordsWidth(line));
+        for (String line : lines.split("\n")) w = Math.max(w, TimeChart.textWidth(line, Palette.Fonts.sansFont(9.5)));
         return w;
     }
 
@@ -1074,10 +1247,10 @@ final class BottomConsole {
             Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
             top.getChildren().addAll(push, Kept.scope("buy", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN, "Open this piece's buyback card", () -> buyback(d))));
             HBox figs = Kept.row(0,
-                    Kept.scope("coupon", () -> cell("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate()) + (d instanceof InflationLinkedBond ? " real" : ""), true)),
-                    Kept.scope("left", () -> cell("LEFT", Money.money(line.face()), CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), false)),
-                    Kept.scope("month", () -> cell("A MONTH", Money.money(line.coupon()), "its coupon", false)),
-                    Kept.scope("closed", () -> cell("IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash", false)));
+                    Kept.scope("coupon", () -> cell("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate()) + (d instanceof InflationLinkedBond ? " real" : ""), true, null)),
+                    Kept.scope("left", () -> cell("LEFT", Money.money(line.face()), CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), false, d)),
+                    Kept.scope("month", () -> cell("A MONTH", Money.money(line.coupon()), "its coupon", false, null)),
+                    Kept.scope("closed", () -> cell("IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash", false, null)));
             VBox piece = Kept.column(6, top, figs);
             piece.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: "
                     + Palette.EDGE + "; -fx-padding: 8 10 8 10;");
@@ -1099,8 +1272,11 @@ final class BottomConsole {
     }
 
     /** One figure of a piece: its caption, the figure and its line, behind a hairline after the first. */
-    private static VBox cell(String label, String value, String note, boolean first) {
-        VBox c = Kept.column(1, caption(label, Palette.MONEY), figure(value, 13, Palette.TEXT_HEAD), words(note, 10, Palette.TEXT_LABEL));
+    private static VBox cell(String label, String value, String note, boolean first, Object noteKey) {
+        Label cap = caption(label, Palette.MONEY), amount = figure(value, 13, Palette.TEXT_HEAD);
+        Label foot = words(note, 10, Palette.TEXT_LABEL);
+        if (noteKey != null) Kept.anchor(foot, noteKey);
+        VBox c = Kept.column(1, cap, amount, foot);
         c.setMinWidth(Region.USE_PREF_SIZE);
         c.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(c, Priority.ALWAYS);
