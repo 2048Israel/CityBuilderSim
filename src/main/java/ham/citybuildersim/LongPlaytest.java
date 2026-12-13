@@ -1331,6 +1331,16 @@ public class LongPlaytest {
     static double totalDepartures = 0;
     static double totalArrivals = 0;
 
+    /**
+     * The city's money's factor if the moneys reformed themselves at the open of `month` (CUR1: Game.reformTheMoneys(), the month's first
+     * act), else 1. A redenomination restates the last close in the new unit, as a real ledger does, so a close kept from the month before is
+     * divided by it before the open is chained to it.
+     */
+    static double reformedBy(Game g, int month) {
+        MoneyReform.Reform r = g.getMoneyReform().getLast();
+        return r != null && r.month() == month && r.cityZeros() > 0 ? Math.pow(10, r.cityZeros()) : 1;
+    }
+
     /** M0 at the last audit, so the next can say what it moved by. NaN until the first. */
     static double lastM0 = Double.NaN;
 
@@ -1444,14 +1454,17 @@ public class LongPlaytest {
      * paid, in a gap no window saw. A month audit() reads twice is chained once; a month that does not follow the last read is
      * not chained.
      */
-    static void chainOpen(int month, MoneyAudit.Households hh) {
+    static void chainOpen(int month, MoneyAudit.Households hh) { chainOpen(month, hh, 1); }
+
+    /** ...with the last close restated in a new unit: `by` is the city's money's factor if it reformed at this month's open (reformedBy()). */
+    static void chainOpen(int month, MoneyAudit.Households hh, double by) {
         if (hh == MoneyAudit.Households.NONE || hh == chainLast) return;
         MoneyAudit.Households last = chainLast;
         chainLast = hh;
         double acts = chainActs;
         chainActs = 0;
         if (last == MoneyAudit.Households.NONE || hh.month != last.month + 1) return;
-        double gap = hh.before - last.after - acts;
+        double gap = hh.before - (last.after + acts) / by;
         if (Math.abs(gap) > MoneyAudit.CENT && Math.abs(gap) / Math.max(1, hh.moved()) > 1e-7) {
             flag(month, "the households' open is not their last close",
                     String.format("month %d closed at %,.2f, month %d opened at %,.2f: %,.2f between", last.month, last.after,
@@ -2073,7 +2086,7 @@ public class LongPlaytest {
             for (String line : MoneyAudit.OWN_LINES) worstLine = Math.max(worstLine, Math.abs(hh.figure(line)));
             flag(month, "the households' own lines were not nought", hh.toString() + "\n" + hh.detail, Math.max(Math.abs(hh.own), worstLine));
         }
-        chainOpen(month, hh);
+        chainOpen(month, hh, reformedBy(g, hh.month));
         // ...and every bond's households' face is its cells' own (HL2, item 7), as the city's paper is its holders'.
         for (CorporateBond bond : g.getBondMarket().getBonds()) {
             double cells = g.getHouseholdBalance().bondFaceHeld(bond.id), apart = bond.households() - cells;
@@ -2103,10 +2116,11 @@ public class LongPlaytest {
             flag(month, "the audit and the central bank disagree about the money made",
                     String.format("audit $%,.2f, central bank $%,.2f", money.moneyMade(), made));
         }
-        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - lastM0) - made) > .01
-                && Math.abs((cb.m0() - lastM0) - made) > 1e-9 * Math.abs(cb.m0())) {
+        double m0Was = lastM0 / reformedBy(g, month);   // the last close in this month's unit (CUR1)
+        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - m0Was) - made) > .01
+                && Math.abs((cb.m0() - m0Was) - made) > 1e-9 * Math.abs(cb.m0())) {
             flag(month, "M0 moved by something other than the money made",
-                    String.format("M0 moved $%,.2f, made $%,.2f", cb.m0() - lastM0, made));
+                    String.format("M0 moved $%,.2f, made $%,.2f", cb.m0() - m0Was, made));
         }
         lastM0 = cb.m0();
         double kept = cb.equity() - cb.getVault() + cb.vaultInNewMoney() - (cb.getRemittanceDue() - cb.getLossCarried());
