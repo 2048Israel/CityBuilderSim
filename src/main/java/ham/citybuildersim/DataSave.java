@@ -663,6 +663,11 @@ public class DataSave implements Cloneable {
     //settings
     private boolean reports = true;
     private boolean graphs = true;
+    /** Whether the moneys reform themselves (CUR1, Settings); null, a save from before it, is on. */
+    private Boolean moneysReform;
+
+    public void setMoneysReform(boolean on) { this.moneysReform = on; }
+    public Boolean getMoneysReform()        { return moneysReform; }
 
     /*
      * THE RECORDING'S SWITCH AND ID (TR1, 2026-10-31).
@@ -2324,6 +2329,16 @@ public class DataSave implements Cloneable {
 
     public void setDenomination(double[] state) { this.denomination = state; }
     public double[] getDenomination()           { return denomination; }
+
+    /**
+     * The zeros each foreign money has dropped since the founding (CUR1,
+     * MoneyReform): carried, because a rate cannot say what unit it is shown
+     * in. Absent (null), a save from before it, is a world in founding units.
+     */
+    private java.util.Map<String, Integer> moneyZeros;
+
+    public void setMoneyZeros(java.util.Map<String, Integer> zeros) { this.moneyZeros = zeros; }
+    public java.util.Map<String, Integer> getMoneyZeros()           { return moneyZeros; }
 
     /**
      * The policy rate. A decision, not a derivation - so it has to be carried.

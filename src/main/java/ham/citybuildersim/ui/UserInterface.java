@@ -4560,6 +4560,16 @@ public class UserInterface extends Application {
                     showSettingsMenu();
                 }));
 
+        // The moneys' own reform (CUR1, Jerus 2026-12-13): on by default, kept with the city.
+        column.getChildren().add(statementHead("The money"));
+        column.getChildren().add(toggleRow("Moneys reform themselves",
+                game.getMoneyReform().isOn(),
+                "Every " + ham.citybuildersim.MoneyReform.EVERY_YEARS + " years from the founding, your money and "
+                + "every nation's drop the zeros their prices have gained, all on the same date, so the "
+                + "charts keep their size. Only the units change. Off: nothing happens by itself, and "
+                + "your own reform button stays as it is either way. Kept with the city.",
+                () -> { game.getMoneyReform().setOn(!game.getMoneyReform().isOn()); showSettingsMenu(); }));
+
         column.getChildren().add(statementHead("What the city prints"));
         column.getChildren().add(toggleRow("Graphs", game.isGraphsEnabled(),
                 "The month-by-month charts under City History.",

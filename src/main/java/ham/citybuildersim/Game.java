@@ -15068,6 +15068,14 @@ public class Game {
     
     private void nextMonth() {
         /*
+         * THE MONEYS REFORM THEMSELVES (CUR1), in the gap between two presses
+         * where the player's own reform lands, before anything in the coming
+         * month is built, struck or priced: at a shared date every money drops
+         * its zeros, between them a nation's money past a thousandfold. Off in
+         * Settings, nothing.
+         */
+        reformTheMoneys();
+        /*
          * AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it
          * on: between the presses, where the player's own Build lands, on the
          * city the last press left and at the prices it was quoted - before the
@@ -19701,6 +19709,9 @@ public class Game {
         dataSave.setGovernmentMonth(economyManager.governmentMonthToSave());
         dataSave.setReports(reports);
         dataSave.setGraphs(graphs);
+        // ...and the moneys' own reform, its switch and each foreign money's zeros (CUR1).
+        dataSave.setMoneysReform(moneyReform.isOn());
+        dataSave.setMoneyZeros(moneyReform.toSave());
         // ...and the recording's switch and id (TR1; THE RECORDING).
         dataSave.setRecording(recordingId, recording);
         dataSave.setSlotName(slotName);
@@ -23809,6 +23820,8 @@ public class Game {
             households.setCumulativeSaving(loaded.getHouseholdSavings());
             this.reports = loaded.getReports();
             this.graphs = loaded.getGraphs();
+            // ...and the moneys' own reform (CUR1): on, in founding units, in a save from before it.
+            moneyReform.restore(loaded.getMoneysReform(), loaded.getMoneyZeros());
             // ...and the recording's id and switch (TR1): none in a save from before it, and never on in a replay copy.
             this.recordingId = loaded.getRecordingId();
             this.recording = loaded.isRecording() && recordingId != null && !replayCopy;
@@ -25358,6 +25371,59 @@ public class Game {
     }
 
     private boolean forcedReform;
+
+    /* =====================================================================
+       THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat)
+       ===================================================================== */
+
+    /** The automatic reform's switch and every foreign money's unit (MoneyReform). */
+    private final MoneyReform moneyReform = new MoneyReform();
+
+    public MoneyReform getMoneyReform() { return moneyReform; }
+
+    /**
+     * The moneys' own reform, at the start of a month (nextMonth).
+     *
+     * At a shared date the city's money drops the whole powers of ten in its
+     * price index through reformCurrency(), exactly as the player's button
+     * does, in one step of any power of ten the unit's ceiling allows (the
+     * button's three factors are the dialog's); every foreign money drops its
+     * own through MoneyReform's units. Between the dates a nation's money past
+     * MoneyReform.EARLY_AT drops its zeros. Measured on the prices the last
+     * month ended on. Off, nothing.
+     */
+    private void reformTheMoneys() {
+        int forced = cityZerosForTest;
+        cityZerosForTest = -1;
+        if (!moneyReform.isOn()) return;
+        int coming = month + 1;
+        boolean date = forced >= 0 || MoneyReform.isDate(coming);
+        double us = world.getPriceLevel();
+        java.util.Map<String, Double> levels = new java.util.LinkedHashMap<>();
+        WorldMoneys moneys = worldMoneys;
+        if (moneys == null) levels.put(Nations.DOLLAR, us);
+        else for (String code : moneys.codes()) {
+            double rate = moneys.rate(code), start = moneys.rateAtStart(code);
+            if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
+        }
+        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex(), MoneyReform.DATE_AT) : 0;
+        // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
+        while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
+        MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
+        if (done == null) return;
+        if (done.cityZeros() > 0) {
+            forcedReform = true;
+            try { reformCurrency(Math.pow(10, done.cityZeros())); } finally { forcedReform = false; }
+        }
+        System.out.println("Moneys reformed in " + CityCalendar.monthName(coming) + " " + CityCalendar.yearOf(coming)
+                + (date ? " (the shared date)" : "") + ": the city's money " + done.cityZeros() + " zeros, "
+                + done.zeros().size() + " foreign moneys " + done.zeros());
+    }
+
+    /** The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's twin (the count is MoneyReformCheck's). */
+    void reformTheMoneysNextMonthForTest(int cityZeros) { cityZerosForTest = Math.max(0, cityZeros); }
+
+    private int cityZerosForTest = -1;
 
 }
  

@@ -4053,6 +4053,11 @@ public class ForeignAccounts {
         edgeOwedLocal *= scale;
         edgeBoughtLocal *= scale;
         lastShadowLog += Math.log(scale);
+        // ...and the gold's mint (CUR1): its price, D$ an ounce, and the rate it was struck at, D$ per US$, are the city's
+        // money like the peg's; left whole, a reform under Gold made the mint ten times dearer in real terms, and the
+        // automatic reform would have done it to every city still on gold at its date.
+        mintPrice *= scale;
+        mintRate *= scale;
     }
 
 }
