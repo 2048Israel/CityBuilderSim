@@ -1,4 +1,4 @@
-# RailDrawCheck.java - 1,983 lines · 82 methods · 4 constants · harnesses
+# RailDrawCheck.java - 1,998 lines · 82 methods · 4 constants · harnesses
 
 `ham/citybuildersim/RailDrawCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      the fan closes on the line the yard stands on, not on the middle of
 > ... (52 more lines in the source)
 
-**Uses:** [TileRaster](TileRaster.md) (175), [TilePainter](TilePainter.md) (137), [BuildingVisual](BuildingVisual.md) (69), [CityMap](CityMap.md) (43), [MapTiles](MapTiles.md) (39), [TrackCurves](TrackCurves.md) (35), [World](World.md) (34), [LandMap](LandMap.md) (17), [TrainSchedule](TrainSchedule.md) (14), [MapCheck](MapCheck.md) (13), [CityRuns](CityRuns.md) (10), [MapFrame](MapFrame.md) (8), [DistrictPlan](DistrictPlan.md) (6), [Founding](Founding.md) (5), [BuildingCatalog](BuildingCatalog.md) (3), [BuildingType](BuildingType.md) (3), [JunctionCheck](JunctionCheck.md) (2), [Resource](Resource.md) (1), [CityShore](CityShore.md) (1), [Mining](Mining.md) (1)
+**Uses:** [TileRaster](TileRaster.md) (175), [TilePainter](TilePainter.md) (138), [BuildingVisual](BuildingVisual.md) (69), [CityMap](CityMap.md) (43), [MapTiles](MapTiles.md) (39), [TrackCurves](TrackCurves.md) (35), [World](World.md) (34), [LandMap](LandMap.md) (17), [TrainSchedule](TrainSchedule.md) (14), [MapCheck](MapCheck.md) (13), [CityRuns](CityRuns.md) (10), [MapFrame](MapFrame.md) (8), [DistrictPlan](DistrictPlan.md) (6), [Founding](Founding.md) (5), [BuildingCatalog](BuildingCatalog.md) (3), [BuildingType](BuildingType.md) (3), [Mining](Mining.md) (2), [JunctionCheck](JunctionCheck.md) (2), [Resource](Resource.md) (1), [CityShore](CityShore.md) (1)
 
 ## Sections
 
@@ -99,8 +99,8 @@
 | 1365 | 27. a yard longer than a tile, drawn whole (FX5 Y2) |
 | 1456 | 28. a depot drawn whole at its own footprint, on its line with no track yet (CL4; threw on 0.8.18) |
 | 1640 | 29. (MF1) a siding that turns a corner is drawn as an arc, and the trains ride it |
-| 1856 | 31. (RR1) a plan's siding keeps its train and its arcs past a month |
-| 1929 | 30. (MF1) a stub is not drawn: a siding no train fits, a siding whose works is gone |
+| 1871 | 31. (RR1) a plan's siding keeps its train and its arcs past a month |
+| 1944 | 30. (MF1) a stub is not drawn: a siding no train fits, a siding whose works is gone |
 
 ## Constants
 
@@ -109,7 +109,7 @@
 | 131 | `RailDrawCheck.T` | `TilePainter.TILE` |  |
 | 134 | `RailDrawCheck.TYPES` | `BuildingVisual.table(new BuildingCatalog().load())` | The game's building templates, as the map draws them. |
 | 1643 | `RailDrawCheck.SPURS` | `30, WORKS = 300` | The Rail Spurs and bulk works added to the sidings fixture: 30 and 300, more than MapCheck 8c's 12 and 90, so that several sidings are laid that a unit train fits on and some turn corners. |
-| 1859 | `RailDrawCheck.MONTHS_31` | `6` | How many months section 31 plays its siding city on at most (6): one for each type the chain's first district alone holds. |
+| 1874 | `RailDrawCheck.MONTHS_31` | `6` | How many months section 31 plays its siding city on at most (6): one for each type the chain's first district alone holds. |
 
 ## Fields (state)
 
@@ -125,7 +125,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 122 | 1862 | **type** `public class RailDrawCheck` | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). |
+| 122 | 1877 | **type** `public class RailDrawCheck` | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). |
 | 126 | 4 | `static void check(String label, boolean ok)` |  |
 | 137 | 4 | `static BuildingVisual.Type terminal()` | The Rail Terminal type. |
 | 143 | 6 | `static int[] raster(TilePainter.Input in, TilePainter.Painted p, int px)` | The image a painted tile rasters to at px pixels a plot. |
@@ -340,7 +340,7 @@
 | 1472 | 28 | `static void depotAt(BuildingVisual.Type depot, int[] fd, int boxX, int boxY, int[] layout, int px)` | Section 28's depot drawn at px, on a thread that drew no yard before. |
 | 1501 | 139 | `static void yardAcrossTiles()` |  |
 
-### 29. (MF1) a siding that turns a corner is drawn as an arc, and the trains ride it (lines 1640-1855)
+### 29. (MF1) a siding that turns a corner is drawn as an arc, and the trains ride it (lines 1640-1870)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -351,18 +351,18 @@
 | 1694 | 4 | `Shot(MapTiles tiles, long tx, long ty, int px)` _(in RailDrawCheck.Shot)_ |  |
 | 1701 | 15 | `static List<List<long[]>> drawnSidingWays(CityMap m)` | Every plan siding the map draws, as the world plots of its way: the railway plot it meets, its corners, its shed - in the districts' order. |
 | 1718 | 16 | `static int sidingPlotsOnTiles(CityMap m)` | How many plots of plan sidings the tile inputs of every district carry. |
-| 1735 | 120 | `static void sidingsTurnCorners()` |  |
+| 1735 | 135 | `static void sidingsTurnCorners()` |  |
 
-### 31. (RR1) a plan's siding keeps its train and its arcs past a month (lines 1856-1928)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1862 | 5 | `static int planSidingRoutes(CityMap m)` | The trains' routes into the plans' sidings: the works' routes past the runs' own sidings'. |
-| 1878 | 50 | `static void sidingsAfterAMonth()` | Jerus, 2026-11-20 (his shot 5, month 1,208): "rail still has dead ends and random 90 degree turns". |
-
-### 30. (MF1) a stub is not drawn: a siding no train fits, a siding whose works is gone (lines 1929-1983)
+### 31. (RR1) a plan's siding keeps its train and its arcs past a month (lines 1871-1943)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1931 | 51 | `static void sidingStubs()` |  |
+| 1877 | 5 | `static int planSidingRoutes(CityMap m)` | The trains' routes into the plans' sidings: the works' routes past the runs' own sidings'. |
+| 1893 | 50 | `static void sidingsAfterAMonth()` | Jerus, 2026-11-20 (his shot 5, month 1,208): "rail still has dead ends and random 90 degree turns". |
+
+### 30. (MF1) a stub is not drawn: a siding no train fits, a siding whose works is gone (lines 1944-1998)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1946 | 51 | `static void sidingStubs()` |  |
 

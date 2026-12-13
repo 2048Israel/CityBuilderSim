@@ -483,8 +483,8 @@ public final class TileRaster {
             }
             boolean edged = px >= EDGE_FROM;
             int look = t == null ? BuildingVisual.PLAIN : t.look();
-            // A street across a mine (FB9) keeps its pixels: the mine is drawn over its box, the street's plots put back.
-            int[] across = site >= 0 ? streetsAcross(p, b, px, img, w) : null;
+            // Street and rail through a mine keep their pixels when the mine is drawn over its box.
+            int[] across = site >= 0 ? waysAcross(p, b, px, img, w) : null;
             if (look != BuildingVisual.PLAIN && px >= LOOK_FROM && !p.bpacked[b] && (p.bw[b] > 1 || p.bh[b] > 1 || site >= 0)) {
                 // A materials building as itself (0.8.0, batch I14): its pit, quarry, heaps, works, camp or forest.
                 drawLook(in, t, site, px, edged, img, w, x0, y0, x1, y1);
@@ -506,6 +506,7 @@ public final class TileRaster {
                 for (int y = cy - r; y <= cy + r; y++) {
                     for (int x = cx - r; x <= cx + r; x++) {
                         if (x < x0 || y < y0 || x >= x1 || y >= y1) continue;
+                        if (p.run[y / px * tile + x / px] == TilePainter.RAIL) continue;
                         boolean ring = y == cy - r || y == cy + r || x == cx - r || x == cx + r;
                         img[y * w + x] = ring ? RING : colour;
                     }
@@ -517,24 +518,25 @@ public final class TileRaster {
     }
 
     /*
-     * THE STREET ACROSS A MINE (batch FB9, 2026-11-18; BF1-M, DM3-R). A mine born on a site after a cell's street was laid
-     * across it keeps the street (TilePainter's THE STREET ACROSS A MINE: the plot is the street's, the mine on the rest of
-     * its site), but a building is drawn over the whole of its box, and a mine's box is its site's plots' bounds. The street's
-     * plots inside it, drawn by the ground and ways() before the buildings, are kept and put back after the mine is drawn,
-     * before its mark: the street through the mine as the painter has it.
+     * WAYS ACROSS A MINE (FB9, MVF1). Streets and the railway can cross a mine's site. The mine is drawn over the whole
+     * of its box, so keep the way's plots drawn by ways() and put them back afterwards.
      */
 
-    /** The pixels of the street plots drawn inside mine b's box (Painted.use ROAD), row by row of each plot in the box's order; null for none. */
-    private static int[] streetsAcross(TilePainter.Painted p, int b, int px, int[] img, int w) {
+    private static boolean wayAcross(TilePainter.Painted p, int i) {
+        return p.use[i] == TilePainter.ROAD || p.use[i] == TilePainter.RAIL;
+    }
+
+    /** The pixels of street and rail inside mine b's box, in plot order, or null for none. */
+    private static int[] waysAcross(TilePainter.Painted p, int b, int px, int[] img, int w) {
         int tile = TilePainter.TILE, n = 0;
         int xe = Math.min(tile, p.bx[b] + p.bw[b]), ye = Math.min(tile, p.by[b] + p.bh[b]);
-        for (int y = p.by[b]; y < ye; y++) for (int x = p.bx[b]; x < xe; x++) if (p.use[y * tile + x] == TilePainter.ROAD) n++;
+        for (int y = p.by[b]; y < ye; y++) for (int x = p.bx[b]; x < xe; x++) if (wayAcross(p, y * tile + x)) n++;
         if (n == 0) return null;
         int[] kept = new int[n * px * px];
         int k = 0;
         for (int y = p.by[b]; y < ye; y++) {
             for (int x = p.bx[b]; x < xe; x++) {
-                if (p.use[y * tile + x] != TilePainter.ROAD) continue;
+                if (!wayAcross(p, y * tile + x)) continue;
                 for (int yy = 0; yy < px; yy++) {
                     System.arraycopy(img, (y * px + yy) * w + x * px, kept, k, px);
                     k += px;
@@ -544,13 +546,13 @@ public final class TileRaster {
         return kept;
     }
 
-    /** Puts back the pixels streetsAcross() kept of mine b's box. */
+    /** Puts back the pixels waysAcross() kept of mine b's box. */
     private static void putBack(TilePainter.Painted p, int b, int px, int[] img, int w, int[] kept) {
         int tile = TilePainter.TILE, k = 0;
         int xe = Math.min(tile, p.bx[b] + p.bw[b]), ye = Math.min(tile, p.by[b] + p.bh[b]);
         for (int y = p.by[b]; y < ye; y++) {
             for (int x = p.bx[b]; x < xe; x++) {
-                if (p.use[y * tile + x] != TilePainter.ROAD) continue;
+                if (!wayAcross(p, y * tile + x)) continue;
                 for (int yy = 0; yy < px; yy++) {
                     System.arraycopy(kept, k, img, (y * px + yy) * w + x * px, px);
                     k += px;
