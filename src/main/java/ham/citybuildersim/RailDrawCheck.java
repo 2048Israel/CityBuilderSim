@@ -1775,6 +1775,21 @@ public class RailDrawCheck {
         // The tiles: each corner a bend of TrackCurves, its plot replaced by the arc.
         MapTiles tiles = new MapTiles(m);
         int px = 8, w = T * px, bent = 0, replaced = 0, arcTrack = 0, cornerGround = 0;
+        Shot iron = new Shot(tiles, 11239, 11611, px);
+        int mineX = 8, mineY = 24, rail = mineY * T + mineX;
+        int site = -1;
+        for (int i = 0; i < iron.in.sites; i++) {
+            if (mineX >= iron.in.siteX0[i] && mineX <= iron.in.siteX1[i]
+                    && mineY >= iron.in.siteY0[i] && mineY <= iron.in.siteY1[i]) {
+                site = i;
+                break;
+            }
+        }
+        check("the iron city's main line crosses a standing Iron Mine below the turnout",
+                site >= 0 && iron.in.siteMine[site] == ham.citybuildersim.sectors.Mining.IRON_MINE
+                        && iron.in.fixed[rail] == TilePainter.RAIL && !iron.in.curved[rail]);
+        check("the mine keeps the main line visible through its box",
+                isTrack(iron.img[(mineY * px + px / 2) * w + mineX * px + px / 2]));
         java.util.Map<Long, Shot> shots = new java.util.HashMap<>();
         for (List<long[]> way : ways) {
             for (int k = 1; k + 1 < way.size(); k++) {

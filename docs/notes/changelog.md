@@ -18,6 +18,10 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.327 — MVF1, the map's visible faults — 2026-12-13, ready, see docs/queue/MVF1-notes.md
+The map draws rail turnouts through occupied plots, keeps the same freight allocation when reloaded, and fits longer shore stations when their straight approach allows it. Shore streets keep their space, buildings held at a district wall keep their place on replay, and the street watch counts legal connections. The city packs the homes it cannot place at its rim in arrival order and uses more eligible street frontage before sending homes there.
+Cost at the gate: on box: month 14.13 yardsticks (main 13.72, +3.0%), +2.1% at matched load (main scaled to 13.84, the yardstick 6.23 ms against 6.06), 88.1 ms (main 83.2, +5.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 27.8, +1.9%), 8751 s summed, 2306 s wall.
+
 ### 0.9.326 — SPD1-L, faster land purchases in large cities — 2026-12-13, ready, see docs/queue/SPD1-L-notes.md
 Buying the first plot in a city of 19.2 million took 7,026 ms, down from 47,830 ms.
 Buying the next ten together took 5,936 ms, down from 529,877 ms. These were single trials

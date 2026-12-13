@@ -1849,10 +1849,13 @@ public class MapCheck {
                 ways[0] + ways[1] + ways[2] + ways[3] == pk[0] - pk[2] && ways[3] == 0);
         check("...the streets laid are none longer than LAID_MOST (" + CityMap.LAID_MOST + ") plots", ways[6] <= CityMap.LAID_MOST && ways[4] * CityMap.LAID_MOST >= ways[5] && (ways[4] == 0) == (ways[5] == 0));
         check("the hover says what they are, a building packed at the city's edge: no longer \"without a street\"", !LandMap.PACKED_WORDS.contains("without a street") && LandMap.PACKED_WORDS.contains("packed at the city's edge"));
-        // From month to month: the buildings are packed largest first (BuildingVisual.rankedTypes()), so one added displaces only those ranked after it.
+        // Appending arrivals on the same ground keeps the boxes that already stand there.
         java.util.Set<String> before = packedBoxes(m);
         r.runFlats();
+        CityMap.District edge = m.districts().iterator().next();
+        check("the packing tally flags an out-of-date band before adopting its new plan", m.packedDrawnInBand(edge) < 0);
         java.util.Set<String> after = packedBoxes(m);
+        check("the refreshed band's packing tally counts the boxes the raster draws", m.packedDrawnInBand(edge) == after.size());
         int moved = 0;
         for (String b : before) if (!after.contains(b)) moved++;
         out.printf("      ...a month of flats more, %,d packed (%,d before): %,d of the %,d boxes that stood moved%n", after.size(), before.size(), moved, before.size());
@@ -1861,20 +1864,52 @@ public class MapCheck {
         java.util.Set<String> then = packedBoxes(m);
         for (int k = 0; k < 3; k++) r.run();
         java.util.Set<String> later = packedBoxes(m);
-        int[] rank = new int[r.types.length];
-        int[] ranked = BuildingVisual.rankedTypes(r.types);
-        for (int i = 0; i < ranked.length; i++) rank[ranked[i]] = i;
-        int shifted = 0, dearer = 0;
-        for (String b : then) {
-            if (later.contains(b)) continue;
-            shifted++;
-            if (rank[Integer.parseInt(b.substring(b.lastIndexOf(':') + 1))] <= rank[r.works]) dearer++;
-        }
-        out.printf("      ...three months of works and flats more, %,d packed (%,d before): %,d of the boxes that stood moved, %d of them not flats%n", later.size(), then.size(), shifted, dearer);
-        check("...works and flats added together displace only the flats, which come after the works in the order they are packed in: none of the works moved (" + shifted + " boxes, " + dearer + " of works)",
-                then.size() > 0 && dearer == 0 && later.size() > then.size());
+        long shifted = then.stream().filter(b -> !later.contains(b)).count();
+        out.printf("      ...three months of works and flats more, %,d packed (%,d before): %,d of the boxes that stood moved%n", later.size(), then.size(), shifted);
+        check("...adding both works and flats keeps every box that stood and adds new boxes", then.size() > 0 && shifted == 0 && later.size() > then.size());
+        rimArrivalOrder(r.types, r.works);
+        rimHomesFit(r.types);
         laidByHand(r.types);
         pastByHand(r.types);
+    }
+
+    /** The whole-plot reserve fills before the small houses have used the land in this square city. */
+    static void rimHomesFit(BuildingVisual.Type[] types) {
+        int house = idNamed("House"), side = 2, ground = 1000;
+        long seed = Founding.DEFAULT_WORLD_SEED;
+        long[] place = dryPlace(World.of(seed));
+        long[] model = new long[types.length];
+        CityMap m = CityMap.square(seed, place[0], place[1], types, side, ground, model);
+        long regularRoom = m.districts().stream().mapToLong(d -> d.room()).sum();
+        long extra = Math.round(regularRoom * (1 - types[house].plots()));
+        model[house] = regularRoom + extra;
+        check("fixture: houses have fractional catalog land and need the spare capacity after the district reserve fills",
+                extra > 0 && m.reconcile(model, 1));
+        long counted = m.districts().stream().mapToLong(d -> d.counts[house]).sum();
+        check("small homes can take unused land in other districts without exceeding any district's plots",
+                counted == model[house] && m.districts().stream().allMatch(d -> d.usedCells() <= d.owned));
+    }
+
+    /** One vacant tile where the first house and a later, larger works compete for the first plot. */
+    static void rimArrivalOrder(BuildingVisual.Type[] types, int works) {
+        int house = idNamed("House");
+        long[] free = new long[CityMap.DISTRICT * (CityMap.DISTRICT / 64)];
+        long[] streets = free.clone();
+        CityMap.District edge = new CityMap.District(0, 0, types.length, 0);
+        for (int y = 1; y < TilePainter.TILE - 1; y++) {
+            for (int x = 1; x < TilePainter.TILE - 1; x++) plotOn(free, x, y);
+        }
+        var edges = new CityMap.District[] { edge };
+        CityMap.Pack before = CityMap.packAtEdge(new int[] { house }, types, edges,
+                new long[][] { free.clone() }, new long[][] { streets.clone() }, new long[] { 0 });
+        // A duplicate departure of the first works must not remove either of the live arrivals.
+        int[] log = { 1, works, 2, house, 3, ~0, 4, works, 5, ~0 };
+        int[] arrivals = CityMap.arrivalsOf(log, types.length);
+        CityMap.Pack after = CityMap.packAtEdge(arrivals, types, edges,
+                new long[][] { free }, new long[][] { streets }, new long[] { 0 });
+        check("the first house keeps its exact box when the larger works arrives in the same tile",
+                before.none == 0 && after.none == 0 && after.packed == 2
+                        && Arrays.stream(after.boxes.get(edge)[0]).anyMatch(b -> b == before.boxes.get(edge)[0][0]));
     }
 
     /** A plot of a district's mask (a bit a plot, DISTRICT / 64 words a row). */
@@ -1890,9 +1925,7 @@ public class MapCheck {
     static CityMap.Pack handPack(BuildingVisual.Type[] types, int t, long[] free, long[] street, CityMap.District e) {
         long[] order = new long[CityMap.TILES];
         for (int k = 0; k < CityMap.TILES; k++) order[k] = k;
-        int[] carry = new int[types.length];
-        carry[t] = 1;
-        return CityMap.packAtEdge(carry, types, new CityMap.District[] { e }, new long[][] { free }, new long[][] { street }, order);
+        return CityMap.packAtEdge(new int[] { t }, types, new CityMap.District[] { e }, new long[][] { free }, new long[][] { street }, order);
     }
 
     /** The one box a hand-made packing put on tile 25 of the district, or none. */
@@ -1963,8 +1996,8 @@ public class MapCheck {
     static CityMap.Pack handPack(BuildingVisual.Type[] types, int t, int n, long[] owned, long[] past, long[] street, CityMap.District e) {
         long[] order = new long[CityMap.TILES];
         for (int k = 0; k < CityMap.TILES; k++) order[k] = k;
-        int[] carry = new int[types.length];
-        carry[t] = n;
+        int[] carry = new int[n];
+        Arrays.fill(carry, t);
         long[] free = owned.clone();
         if (past != null) {
             free = Arrays.copyOf(owned, 2 * owned.length);
@@ -4225,7 +4258,7 @@ public class MapCheck {
         final long px0, py0;
         final int w, h;
         final byte[] use, road, width, role, run;
-        final boolean[] owned, sea, wet, bridge, beneath, mined;
+        final boolean[] owned, sea, wet, bridge, beneath, mined, bridgeable, buildable;
         /** Each building: {x0, y0, w, h, type, site (or -1), packed (1 or 0)} in the box's plots. */
         final List<int[]> boxes = new ArrayList<>();
         long rail, crossings, packed, siding;
@@ -4250,6 +4283,8 @@ public class MapCheck {
             bridge = new boolean[w * h];
             beneath = new boolean[w * h];
             mined = new boolean[w * h];
+            bridgeable = new boolean[w * h];
+            buildable = new boolean[w * h];
             buildings = new long[map.types().length];
             TilePainter.Input in = new TilePainter.Input();
             TilePainter.Painted p = new TilePainter.Painted();
@@ -4273,6 +4308,8 @@ public class MapCheck {
                         owned[g] = in.owned[k];
                         sea[g] = World.salt(in.terrain[k]);
                         wet[g] = sea[g] || in.terrain[k] == World.FRESH;
+                        bridgeable[g] = World.bridgeable(in.terrain[k]);
+                        buildable[g] = World.buildable(in.terrain[k], in.relief[k]);
                         bridge[g] = p.bridge[k];
                         beneath[g] = p.beneath[k];
                         run[g] = p.run[k];
@@ -4353,12 +4390,10 @@ public class MapCheck {
         /**
          * The road's pieces and those the city's own ground joins to the
          * largest: {pieces, plots of the largest, pieces the ground joins to
-         * it} - from the largest piece, four ways over owned ground that is not
-         * the sea or a mine's site, fresh water as far as an arterial's bridge
-         * (ARTERIAL_BRIDGE) spans it along the way, a building's plots among
-         * the ground (a piece buildings wall in is the plans' to join, as
-         * PlanCheck's rule has it): another piece reached is one the ground
-         * does not part.
+         * it}. Walk buildable owned ground off mine sites. Cross bridgeable
+         * water straight from bank to bank, at street width or at arterial
+         * width on its lattice. Building footprints are included, so a piece
+         * cut off only by buildings is still the plans' to join.
          */
         int[] network() {
             int[] piece = pieces(this::isRoad);
@@ -4379,23 +4414,32 @@ public class MapCheck {
                     int ax = ux + TilePainter.DX[d], ay = uy + TilePainter.DY[d];
                     if (ax < 0 || ay < 0 || ax >= w || ay >= h) continue;
                     int v = ay * w + ax;
+                    if (bridgeable[v] && piece[v + 1] == 0) {
+                        v = bridgeEnd(u, ax, ay, d);
+                        if (v < 0) continue;
+                    }
                     if (seen[v]) continue;
                     if (piece[v + 1] != 0 && piece[v + 1] != main) { reached.add(piece[v + 1]); seen[v] = true; continue; }
-                    if (!owned[v] || sea[v] || mined[v]) continue;
-                    if (wet[v]) {
-                        int run = 1;
-                        for (int k = 1; k <= DistrictPlan.ARTERIAL_BRIDGE; k++) {
-                            int bx = ax + TilePainter.DX[d] * k, by = ay + TilePainter.DY[d] * k;
-                            if (bx < 0 || by < 0 || bx >= w || by >= h || !wet[by * w + bx]) break;
-                            run++;
-                        }
-                        if (run > DistrictPlan.ARTERIAL_BRIDGE) continue;
-                    }
+                    if (!owned[v] || !buildable[v] || mined[v]) continue;
                     seen[v] = true;
                     q[qt++] = v;
                 }
             }
             return new int[] { n, size[main], reached.size() };
+        }
+
+        /** The landing of a possible straight bridge from a bank, or -1. */
+        private int bridgeEnd(int from, int x, int y, int direction) {
+            if (!owned[from] || !buildable[from] || mined[from]) return -1;
+            int dx = TilePainter.DX[direction], dy = TilePainter.DY[direction];
+            long axis = dx == 0 ? px0 + x : py0 + y;
+            int limit = axis % DistrictPlan.CELL == 0 ? DistrictPlan.ARTERIAL_BRIDGE : DistrictPlan.STREET_BRIDGE;
+            for (int length = 0; length <= limit && x >= 0 && y >= 0 && x < w && y < h; length++, x += dx, y += dy) {
+                int p = y * w + x;
+                if (!owned[p] || mined[p]) return -1;
+                if (!bridgeable[p]) return buildable[p] ? p : -1;
+            }
+            return -1;
         }
 
         long count(java.util.function.IntPredicate is) {
@@ -4593,8 +4637,8 @@ public class MapCheck {
                 packed, pk[1], pk[2], pk[3], sf, drawnN, modelN);
         if (!crosses) out.printf("      (%s: %,d + junctions - its cells opened while its road was short, so its junctions are T's: the + rule bites on Jerus's city x 1)%n", what, cr[0]);
         check(what + ": fixture: the city has streets" + (crosses ? " and + junctions" : ""), roadPlots > 0 && (cr[0] > 0 || !crosses));
-        check("...its streets one network: every other piece one the city's own ground does not join to it (the sea, water wider than an"
-                + " arterial's bridge, ground it does not own)", net[2] == 0);
+        check("...its streets one network: every other piece one the city's own ground does not join to it (unowned or unbuildable ground,"
+                + " or water without a crossing the street or arterial can span)", net[2] == 0);
         check("...no plot of road alone, no stray road", alone == 0);
         check("...no two + junctions of drawn street nearer than JUNCTION_APART plots, either way: about eight houses' length apart", cr[1] == 0);
         check("...every building within REACH plots of a street, but those packed at the city's edge and the mines on their sites", far == 0);
@@ -4803,6 +4847,7 @@ public class MapCheck {
         out.println("\n--- 8. the network on the drawn raster: one network, no road alone, + junctions apart, every building near a street, the surface,"
                 + " one for one; highways, rail, the river ---");
         CityMap m = sq.maps[0];
+        networkBridgeWidths(m);
         networkOn(m, m.totals(), "Jerus's city x 1");
         networkOn(city.getCityMap(), city.getMapCounts(), "the played city", false);
         mineOnStreets(city);
@@ -4831,6 +4876,37 @@ public class MapCheck {
         riverCrossed(sq);
         interchangesAndAccess(sq);
         sidingsDealt(sq);
+    }
+
+    /** Two road pieces with one possible crossing, off or on an arterial line. */
+    static void networkBridgeWidths(CityMap map) {
+        long[] corner = tilesOf(map);
+        Raster r = new Raster(map, corner[0], corner[1], 1, 1);
+        int water = DistrictPlan.STREET_BRIDGE + 1;
+        check("fixture: an ordinary street's bridge is shorter than this crossing, and an arterial's can span it",
+                water <= DistrictPlan.ARTERIAL_BRIDGE);
+        check("the road watch sees ground divided by water wider than an ordinary street bridge",
+                Arrays.equals(bridgeGap(r, 5, water), new int[] { 2, 2, 0 }));
+        check("the same crossing on an arterial line is a joinable gap",
+                Arrays.equals(bridgeGap(r, 0, water), new int[] { 2, 2, 1 }));
+        check("an ordinary street can join both pieces across water within its span",
+                Arrays.equals(bridgeGap(r, 5, DistrictPlan.STREET_BRIDGE), new int[] { 2, 2, 1 }));
+    }
+
+    private static int[] bridgeGap(Raster r, int y, int water) {
+        Arrays.fill(r.use, (byte) 0);
+        Arrays.fill(r.owned, false);
+        Arrays.fill(r.mined, false);
+        Arrays.fill(r.bridgeable, false);
+        Arrays.fill(r.buildable, false);
+        int start = y * r.w;
+        Arrays.fill(r.owned, start, start + water + 4, true);
+        Arrays.fill(r.buildable, start, start + 2, true);
+        Arrays.fill(r.buildable, start + 2 + water, start + 4 + water, true);
+        Arrays.fill(r.bridgeable, start + 2, start + 2 + water, true);
+        Arrays.fill(r.use, start, start + 2, TilePainter.ROAD);
+        Arrays.fill(r.use, start + 2 + water, start + 4 + water, TilePainter.ROAD);
+        return r.network();
     }
 
     /* =====================================================================
