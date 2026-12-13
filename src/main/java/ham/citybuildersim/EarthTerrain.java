@@ -690,6 +690,7 @@ public final class EarthTerrain {
         final double[] rel = new double[AREA], relF = new double[LATTICE * LATTICE], relS = new double[LATTICE * LATTICE], relV = new double[LATTICE * LATTICE];
         final double[] sh = new double[3];
         final boolean[] sea = new boolean[RING_AREA];
+        final byte[] sample = new byte[1];
         final double[] ll = new double[2], cv = new double[3];
         /** The chart camera this thread is drawing (farTerrain(Camera)), or null: every noise read goes through the sphere at its aimed pixel while it is set (noise()). */
         Chart chart;
@@ -994,6 +995,19 @@ public final class EarthTerrain {
         if (x < 0 || y < 0 || x >= World.SIDE || y >= World.SIDE) return World.SALT;
         byte[] t = keptTile(Math.floorDiv(x, World.TILE), Math.floorDiv(y, World.TILE));
         return t[(int) (Math.floorMod(y, World.TILE) * World.TILE + Math.floorMod(x, World.TILE))];
+    }
+
+    /** One scattered plot's ground: its kept tile's byte, or just that plot drawn by the tile rule. */
+    byte sampleTerrain(long x, long y) {
+        if (x < 0 || y < 0 || x >= World.SIDE || y >= World.SIDE) return World.SALT;
+        int n = World.TILE;
+        long tx = x / n, ty = y / n;
+        int ox = (int) (x % n), oy = (int) (y % n);
+        byte[] tile = tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+        if (tile != null) return tile[oy * n + ox];
+        byte[] sample = scratch().sample;
+        draw(tx, ty, ox, oy, 1, 1, sample);
+        return sample[0];
     }
 
     /** One row (or, `column`, one column) of a tile's ground, its `at`-th: the tile's, byte for byte (World.lineTerrain()'s contract) - from the tile if it is kept, else the line drawn alone (draw()). */

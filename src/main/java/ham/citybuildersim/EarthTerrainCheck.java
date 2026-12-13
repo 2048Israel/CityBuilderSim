@@ -45,7 +45,8 @@ import java.util.Random;
  *      forest are printed against the data's.
  *   3. THE SAME KEY, THE SAME GROUND: two worlds made from one key draw every
  *      sampled tile byte for byte, and a plot, a line and a region at a
- *      stride of one are their tile's.
+ *      stride of one are their tile's. The map's four samples also match
+ *      their tile cold and kept, and give sea off the world.
  *   4. ANOTHER SEED MOVES THE DETAIL, NOT THE DATA: a second seed changes at
  *      least SEED_CHANGES of a window's plots (the study 15.7 to 28.6%) and
  *      its water - sea and fresh - within SEED_WATER_POINTS (the study 0.1).
@@ -504,6 +505,7 @@ public class EarthTerrainCheck {
         byte[] a = new byte[World.TILE * World.TILE], b = new byte[World.TILE * World.TILE], line = new byte[World.TILE];
         int tiles = WINDOW / World.TILE;
         boolean same = true, plots = true, lines = true, fromWindow = true;
+        boolean cold = true, warm = true, dry = false, wet = false, asymmetric = false;
         long sampled = 0;
         for (int j = 0; j < tiles; j += 4) {
             for (int i = 0; i < tiles; i += 4) {
@@ -520,6 +522,18 @@ public class EarthTerrainCheck {
                     plots &= two.terrainAt(x, y) == a[p];
                     fromWindow &= w.at((int) (x - w.x0), (int) (y - w.y0)) == a[p];
                 }
+                // tileTerrain() leaves one's tiles cold; terrainAt() has kept this tile in two.
+                for (int q = 0; q < 4; q++) {
+                    int ox = CityMap.PIECE_SAMPLE_AT + CityMap.PIECE_SAMPLE_EVERY * (q & 1);
+                    int oy = CityMap.PIECE_SAMPLE_AT + CityMap.PIECE_SAMPLE_EVERY * (q >> 1);
+                    long x = tx * World.TILE + ox, y = ty * World.TILE + oy;
+                    byte cover = a[oy * World.TILE + ox];
+                    cold &= one.sampleTerrain(x, y) == cover;
+                    warm &= two.sampleTerrain(x, y) == cover;
+                    dry |= World.dry(cover);
+                    wet |= World.salt(cover) || cover == World.FRESH;
+                    asymmetric |= cover != a[ox * World.TILE + oy];
+                }
                 sampled++;
             }
         }
@@ -531,6 +545,12 @@ public class EarthTerrainCheck {
         check("two worlds made from one key draw " + sampled + " tiles of the window byte for byte, as the first world drew them", same && fromWindow);
         check("...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte", plots && lines);
         check("...and a region at a stride of one is every plot's own (96 x 96 plots)", reg);
+        check("the map's quarter-tile samples include dry ground, water and a differing transposed byte", dry && wet && asymmetric);
+        check("the four map samples match each tile when cold", cold);
+        check("the four map samples match each tile warmed by terrainAt()", warm);
+        check("the map samples give sea off all four sides of the world",
+                one.sampleTerrain(-1, w.y0) == World.SALT && one.sampleTerrain(World.SIDE, w.y0) == World.SALT
+                && one.sampleTerrain(w.x0, -1) == World.SALT && one.sampleTerrain(w.x0, World.SIDE) == World.SALT);
     }
 
     /* =====================================================================
