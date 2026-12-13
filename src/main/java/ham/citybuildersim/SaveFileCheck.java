@@ -4469,6 +4469,7 @@ public class SaveFileCheck {
                     "householdBalance.foodAssistance");
             named("the month the land office lists in, set as it lists", "landManager.market.month");
             named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
+            named("the purchase harness counts hydro-site recounts, and the load recounts the restored land in one pass", "landManager.hydro.recounts");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
         }
 
