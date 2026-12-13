@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Keep the SPD1 row at merge. Mark AP4 shipped, leaving AP14, MSC1, HA1-CLOCK and MKT1. -->
 ## changelog
 ### {next} — AP4, faster island links on the map — 2026-12-13, ready, see docs/queue/AP4-notes.md
