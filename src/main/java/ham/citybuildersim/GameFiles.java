@@ -1,15 +1,20 @@
 package ham.citybuildersim;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Where the game keeps its files, and how it writes them.
@@ -83,6 +88,9 @@ public final class GameFiles {
     private final Path directory;
     private final Path legacyDirectory;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Acquire this before opening a lock channel: closing another channel can release a process's OS lock. */
+    private static final ConcurrentMap<Path, ReentrantLock> WRITE_LOCKS = new ConcurrentHashMap<>();
 
     /** An accepted conversion binds each existing source to its exact format and digest. */
     record ConversionOriginal(Path file, int format, String hash) {
@@ -372,9 +380,12 @@ public final class GameFiles {
 
     /** An immutable original, identified by its source format and bytes, survives every later rolling .bak. */
     static Path conversionOriginal(Path file, int format, byte[] bytes) {
+        return conversionOriginal(file, format, byteHash(bytes));
+    }
+
+    private static String byteHash(byte[] bytes) {
         try {
-            String hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
-            return conversionOriginal(file, format, hash);
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
         } catch (java.security.NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         }
@@ -399,7 +410,10 @@ public final class GameFiles {
 
     /** Preserve precisely the input already parsed, refusing a changed or unreadable source. */
     void preserveConversionOriginal(Path file, int format, String hash) throws IOException {
-        preserveFileOriginal(file, conversionOriginal(file, format, hash), hash);
+        underWriteLock(file, () -> {
+            preserveFileOriginal(file, conversionOriginal(file, format, hash), hash);
+            return null;
+        });
     }
 
     private void preserveFileOriginal(Path file, Path original, String hash) throws IOException {
@@ -407,10 +421,11 @@ public final class GameFiles {
             if (!hash.equals(fileHash(original))) throw new IOException("The save original is damaged: " + original);
             return;
         }
-        Path tmp = original.resolveSibling(original.getFileName() + ".tmp");
+        Path tmp = Files.createTempFile(original.toAbsolutePath().getParent(), ".save-original-", ".tmp");
         try {
             Files.copy(file, tmp, StandardCopyOption.REPLACE_EXISTING);
             if (!hash.equals(fileHash(tmp))) throw new IOException("The save input changed before preserving " + file);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
                 if (!hash.equals(fileHash(original))) throw raced;
@@ -472,9 +487,10 @@ public final class GameFiles {
             Path map = mapFile(slot).toAbsolutePath().normalize();
             if (!target.equals(city) && !target.equals(history) && !target.equals(map)) continue;
             LoadProtection previous = loadProtections.get(city);
-            // An accepted or already discovered conversion keeps its first generation, even after sidecar-first writes.
-            if (previous != null && previous.conversion() != null) return;
+            ConversionProtection prior = previous == null ? null : previous.conversion();
             int format = rawSourceFormat(city);
+            // An accepted conversion still owes its exact input; rediscovery cannot excuse a changed source.
+            if (prior != null && !prior.kept) return;
             if (format <= 0 || format == SaveConversions.currentFormat()) return;
             List<ConversionOriginal> originals = new ArrayList<>();
             originals.add(new ConversionOriginal(city, format, fileHash(city)));
@@ -482,6 +498,10 @@ public final class GameFiles {
                 if (!Files.notExists(sidecar)) originals.add(new ConversionOriginal(sidecar, format, fileHash(sidecar)));
             if (rawSourceFormat(city) != format)
                 throw new IOException("The save format changed before preserving " + city);
+            if (prior != null) {
+                if (prior.originals.equals(originals)) return;
+                preserveConversionOriginals(prior);
+            }
             ConversionProtection conversion = new ConversionProtection(List.of(city, history, map), originals);
             loadProtections.put(city, new LoadProtection(conversion, previous == null ? null : previous.history()));
             return;
@@ -544,23 +564,29 @@ public final class GameFiles {
 
     /** Complete a permanent backup before a converted city can reach any of the writer entry points. */
     void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException {
-        Path original = conversionOriginal(file, format, bytes);
-        if (Files.exists(original)) {
-            if (!java.util.Arrays.equals(bytes, Files.readAllBytes(original)))
-                throw new IOException("The conversion original is damaged: " + original);
-            return;
-        }
-        Path tmp = original.resolveSibling(original.getFileName() + ".tmp");
-        try {
-            Files.write(tmp, bytes);
-            try {
-                Files.move(tmp, original);
-            } catch (java.nio.file.FileAlreadyExistsException raced) {
-                if (!java.util.Arrays.equals(bytes, Files.readAllBytes(original))) throw raced;
+        underWriteLock(file, () -> {
+            String hash = byteHash(bytes);
+            Path original = conversionOriginal(file, format, hash);
+            if (Files.exists(original)) {
+                if (!hash.equals(fileHash(original)))
+                    throw new IOException("The conversion original is damaged: " + original);
+                return null;
             }
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+            Path tmp = Files.createTempFile(original.toAbsolutePath().getParent(), ".save-original-", ".tmp");
+            try {
+                Files.write(tmp, bytes);
+                if (!hash.equals(fileHash(tmp))) throw new IOException("The conversion original changed before preserving " + file);
+                try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+                try {
+                    Files.move(tmp, original);
+                } catch (java.nio.file.FileAlreadyExistsException raced) {
+                    if (!hash.equals(fileHash(original))) throw raced;
+                }
+            } finally {
+                Files.deleteIfExists(tmp);
+            }
+            return null;
+        });
     }
 
     /* ------------------------------- writing ------------------------------- */
@@ -630,44 +656,79 @@ public final class GameFiles {
         }
     }
 
+    /** A slot's three files share one persistent lock; unrelated files have a sibling lock of their own. */
+    private Path writeLockFile(Path file) {
+        Path target = file.toAbsolutePath().normalize();
+        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+            if (target.equals(saveFile(slot).toAbsolutePath().normalize())
+                    || target.equals(historyFile(slot).toAbsolutePath().normalize())
+                    || target.equals(mapFile(slot).toAbsolutePath().normalize()))
+                return savesDirectory().resolve(stem(slot) + ".write.lock").toAbsolutePath().normalize();
+        }
+        return target.resolveSibling(target.getFileName() + ".write.lock");
+    }
+
+    @FunctionalInterface
+    private interface LockedAction<T> {
+        T run() throws IOException;
+    }
+
+    /** The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. */
+    private <T> T underWriteLock(Path file, LockedAction<T> action) throws IOException {
+        Path lockFile = writeLockFile(file);
+        ReentrantLock mutex = WRITE_LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
+        mutex.lock();
+        try {
+            if (mutex.getHoldCount() > 1) return action.run();
+            Files.createDirectories(lockFile.getParent());
+            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                    var held = channel.lock()) {
+                return action.run();
+            }
+        } finally {
+            mutex.unlock();
+        }
+    }
+
+    /** A whole save job holds this boundary through its city, map and history writes. */
+    Result withWriteLock(Path file, java.util.function.Supplier<Result> action) {
+        try { return underWriteLock(file, action::get); }
+        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
+    }
+
+    @FunctionalInterface
+    private interface TemporaryBody {
+        void writeTo(Path tmp) throws IOException;
+    }
+
+    /** Discovery, preservation, the temporary body and the final backup/swap all share the same lock. */
+    private Result writeTemporary(Path file, TemporaryBody body) {
+        return withWriteLock(file, () -> {
+            try { preserveBeforeWrite(file); }
+            catch (IOException | RuntimeException e) { return Result.failed(file, e); }
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            try {
+                body.writeTo(tmp);
+                return swapIn(file, tmp);
+            } catch (IOException | RuntimeException e) {
+                deleteQuietly(tmp);
+                return Result.failed(file, e);
+            }
+        });
+    }
+
     public Result write(Path file, String contents) {
         return write(file, contents.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     /** The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. */
     public Result write(Path file, byte[] contents) {
-        try { preserveBeforeWrite(file); }
-        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-
-        try {
-            Files.createDirectories(file.getParent());
-
-            // Everything lands in the temporary file first. If this is the call
-            // that runs out of disk, the existing save has not been touched.
-            Files.write(tmp, contents);
-
-            return swapIn(file, tmp);
-
-        } catch (IOException | RuntimeException e) {
-            deleteQuietly(tmp);
-            return Result.failed(file, e);
-        }
+        return writeTemporary(file, tmp -> Files.write(tmp, contents));
     }
 
     /** Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. */
     public Result copy(Path file, Path source) {
-        try { preserveBeforeWrite(file); }
-        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        try {
-            Files.createDirectories(file.getParent());
-            Files.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING);
-            return swapIn(file, tmp);
-        } catch (IOException | RuntimeException e) {
-            deleteQuietly(tmp);
-            return Result.failed(file, e);
-        }
+        return writeTemporary(file, tmp -> Files.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING));
     }
 
     /** What a streamed write puts in the file, written to {@code out} (which the caller closes). */
@@ -686,24 +747,12 @@ public final class GameFiles {
      * .tmp and the old file untouched (an Error is not caught).
      */
     public Result write(Path file, Body body) {
-        try { preserveBeforeWrite(file); }
-        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-
-        try {
-            Files.createDirectories(file.getParent());
-
+        return writeTemporary(file, tmp -> {
             try (java.io.Writer out = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
                     Files.newOutputStream(tmp), java.nio.charset.StandardCharsets.UTF_8))) {
                 body.writeTo(out);
             }
-
-            return swapIn(file, tmp);
-
-        } catch (IOException | RuntimeException e) {
-            deleteQuietly(tmp);
-            return Result.failed(file, e);
-        }
+        });
     }
 
     /** Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). */

@@ -1330,11 +1330,16 @@ public final class SaveCompatibilityCheck {
         });
         List<Path> after;
         try (var paths = Files.list(files.savesDirectory())) { after = paths.sorted().toList(); }
-        check("unlocking native history proves all four refused writes left every source byte and directory entry unchanged",
+        Path slotLock = files.savesDirectory().resolve("slot-10.write.lock");
+        List<Path> expectedEntries = new ArrayList<>(entries);
+        if (!expectedEntries.contains(slotLock)) expectedEntries.add(slotLock);
+        expectedEntries.sort(Path::compareTo);
+        check("unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added",
                 Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
                         && Arrays.equals(history, Files.readAllBytes(locked))
                         && (map == null || Arrays.equals(map, Files.readAllBytes(files.mapFile(10))))
-                        && entries.equals(after) && originalCount(files) == 0);
+                        && expectedEntries.equals(after) && Files.isRegularFile(slotLock) && Files.size(slotLock) == 0
+                        && originalCount(files) == 0);
     }
 
     /** A backup repaired before the first write must supersede the damaged history's old protection digest. */

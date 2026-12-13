@@ -116,25 +116,26 @@ public final class SaveWriter {
 
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
+            return files.withWriteLock(target(), () -> {
+                GameFiles.Result result = data.saveGame(files, slot);
 
-            GameFiles.Result result = data.saveGame(files, slot);
+                if (map != null && result.ok) {
+                    GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
+                    if (!mapResult.ok) System.out.println(mapResult.message());
+                }
 
-            if (map != null && result.ok) {
-                GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
-                if (!mapResult.ok) System.out.println(mapResult.message());
-            }
+                // The history is written even when the save failed, on purpose: the two
+                // files are independent, and one of them landing is strictly better
+                // than neither. The outcome is the save's with the history's beside it
+                // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
+                // game must not say "Saved" alone when it does.
+                GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
+                if (!historyResult.ok) {
+                    System.out.println(historyResult.message());
+                }
 
-            // The history is written even when the save failed, on purpose: the two
-            // files are independent, and one of them landing is strictly better
-            // than neither. The outcome is the save's with the history's beside it
-            // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
-            // game must not say "Saved" alone when it does.
-            GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
-            if (!historyResult.ok) {
-                System.out.println(historyResult.message());
-            }
-
-            return result.withHistory(historyResult);
+                return result.withHistory(historyResult);
+            });
         }
     }
 
