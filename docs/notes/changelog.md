@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.330 — AP4, faster island links on the map — 2026-12-13, ready, see docs/queue/AP4-notes.md
+When an island gains or loses a link, the map checks which owned plots change status and
+remeasures the affected districts. On an archived city of 17.3 million, three changes of
+the linked islands took 34 district measurements instead of 463. Updating the map's
+island picture took 500, 73 and 258 ms, down from 4,515, 5,462 and 3,636 ms.
+District totals, sites, routes and the saved map matched. The eight default playtest
+files were byte-identical. No change to the game rules or save format.
+Cost at the gate: on box: month 13.45 yardsticks (main 12.99, +3.5%), +4.7% at matched load (main scaled to 12.85, the yardstick 5.89 ms against 6.10), 79.2 ms (main 79.2, +0.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 27.7, +0.8%), 8614 s summed, 2462 s wall. LandmassCheck uses its existing island, terminal and purchase fixtures. It reads a twin from each map's own sidecar to compare against the full pass. There are no additional played months or new harnesses.
+
 ### 0.9.329 — KAN1, A kept page holds the words in view — 2026-12-13, ready, see docs/queue/KAN1-notes.md
 Kept pages hold a surviving unique word when rows above the window change,
 including at the foot; repeated words within its band are skipped. The top stays
