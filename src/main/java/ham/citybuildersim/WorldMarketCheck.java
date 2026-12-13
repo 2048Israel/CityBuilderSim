@@ -1143,10 +1143,10 @@ public class WorldMarketCheck {
                 assertTrue("actual NEXT eligibility uses the exact public monthly comparison @"+share+" / "+q,
                         WorldMarket.hasRoom(q,cap,t.unitsPerTonne)==(q*t.unitsPerTonne/12<cap*t.unitsPerTonne/12));
             WorldMarket.Resolved r=m.resolve(gi,x);double[] quotes=referenceQuotes(sc,m,g,e,r.phat());
-            double[] demand=receivedTonnes(sc.data,t,r.phat(),e.growth());double marginal=Double.NEGATIVE_INFINITY;int next=-1;
+            double[] demand=r.demand(),referenceQ=r.tonnes();double marginal=Double.NEGATIVE_INFINITY;int next=-1;
             for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
                 int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*demand[j],net=quotes[j]-phi*legs.fc()[j];
-                if(e.tonnes()[j]*t.unitsPerTonne/12<available*t.unitsPerTonne/12&&net>marginal){marginal=net;next=j;}
+                if(referenceQ[j]*t.unitsPerTonne/12<available*t.unitsPerTonne/12&&net>marginal){marginal=net;next=j;}
             }
             assertTrue("independent reference exposes its eligible marginal separately @"+share,
                     r.nextBuyer()==next&&near(r.marginal(),marginal,ARITHMETIC));
@@ -1360,11 +1360,11 @@ public class WorldMarketCheck {
         WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);
         try {
             WorldMarket.Resolved r=m.resolve(gi,x);double[] ph=r.phat();
-            double[] raw=rawPhysical(sc,e.traded(),ph,e.growth(),e.supplyGrowth(),e.lambda(),e.tonnes());
-            double[] actual=receivedTonnes(sc.data,e.traded(),ph,e.growth());
+            double[] referenceQ=r.tonnes(),actual=r.demand();
+            double[] raw=rawPhysical(sc,e.traded(),ph,e.growth(),e.supplyGrowth(),e.lambda(),referenceQ);
             boolean caps=true;
-            for(int j:e.traded().users)caps&=e.tonnes()[j]>=0&&e.tonnes()[j]<=actual[j]
-                    &&e.tonnes()[j]*e.traded().unitsPerTonne/12<=actual[j]*e.traded().unitsPerTonne/12;
+            for(int j:e.traded().users){double available=(1-WorldMarket.RESOLVE_FLOOR)*actual[j];caps&=referenceQ[j]>=0&&referenceQ[j]<=available
+                    &&referenceQ[j]*e.traded().unitsPerTonne/12<=available*e.traded().unitsPerTonne/12;}
             assertTrue("Random 9 annual 2200 thermal reference satisfies independent source maker/country/current-demand laws",
                     raw[0]<=WorldMarket.RESOLVE_TOL&&raw[1]<=ARITHMETIC&&raw[2]<=WorldMarket.RESOLVE_TOL&&caps);
             double saved=ph[0];ph[0]=Double.NaN;
@@ -1439,7 +1439,8 @@ public class WorldMarketCheck {
     /** The actual production core, its package-private mutation factories and independent raw physical balance. */
     static void boundedForecast(Scope sc,WorldMarket m) {
         Tally decomposition=new Tally(),anchors=new Tally(),physical=new Tally(),reference=new Tally(),average=new Tally(),tail=new Tally(),quantity=new Tally(),next=new Tally(),imports=new Tally();
-        int removed=0,straight=0,scaled=0;double maxPhysical=0,maxMass=0;
+        Tally referencePhysical=new Tally(),referenceCaps=new Tally(),referenceNext=new Tally();
+        int removed=0,straight=0,scaled=0,fixedRejected=0;double maxPhysical=0,maxMass=0;
         WorldMarket.Legs legs=m.legsForCheck();
         for(Good g:sc.base.goods())if(g.exportable()&&sc.base.sigma(g)>0) {
             int gi=m.indexOf(g);double use=m.worldUse(gi),reach=WorldMarket.SALE_REACH*use;
@@ -1475,7 +1476,34 @@ public class WorldMarketCheck {
                         ()->g+"@"+share+": NEXT "+actualBuyer+" vs "+expectedBuyer+" / "+expected+"; model "+m.model(gi,x,0)[0]
                                 +"; actual bid "+chosen);
                 WorldMarket.Resolved fresh=m.resolve(gi,x);
+                double[] referenceQ=fresh.tonnes(),referenceDemand=fresh.demand(),referencePh=fresh.phat();
+                double[] referenceRaw=rawPhysical(sc,e.traded(),referencePh,e.growth(),e.supplyGrowth(),e.lambda(),referenceQ);
+                double[] sourceDemand=receivedTonnes(sc.data,e.traded(),referencePh,e.growth());
+                referencePhysical.see(referenceRaw[0]<=WorldMarket.RESOLVE_TOL&&referenceRaw[1]<=ARITHMETIC&&referenceRaw[2]<=WorldMarket.RESOLVE_TOL,
+                        ()->g+"@"+share+": independent reference source physical balance "+Arrays.toString(referenceRaw));
+                referenceCaps.see(Math.abs(WorldMarket.StaticFill.accurateSum(referenceQ)/x-1)<=WorldMarket.SALE_MASS_TOL,
+                        ()->g+"@"+share+": independent reference full mass");
+                for(int j:e.traded().users){
+                    int nation=j;double available=(1-WorldMarket.RESOLVE_FLOOR)*referenceDemand[j];
+                    referencePhysical.see(near(referenceDemand[j],sourceDemand[j],ARITHMETIC),
+                            ()->g+"@"+share+": independent reference demand differs from raw-file receipts at "+m.iso3(nation+1));
+                    referenceCaps.see(referenceQ[j]>=0&&referenceQ[j]<=available
+                            &&referenceQ[j]*e.traded().unitsPerTonne/12<=available*e.traded().unitsPerTonne/12,
+                            ()->g+"@"+share+": independent reference exact available capacity at "+m.iso3(nation+1));
+                }
+                double[] quotes=referenceQuotes(sc,m,g,e,referencePh);double marginal=Double.NEGATIVE_INFINITY,selectedBid=Double.NaN;boolean selectedEligible=false;
+                for(WorldMarket.Curve.Sink sink:curve.sinks()){
+                    int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*referenceDemand[j],bid=quotes[j]-sc.base.phi(g)*legs.fc()[j];
+                    if(referenceQ[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12){
+                        if(bid>marginal)marginal=bid;
+                        if(j==fresh.nextBuyer()){selectedEligible=true;selectedBid=bid;}
+                    }
+                }
+                double expectedMarginal=marginal,chosenReference=selectedBid;
+                referenceNext.see(selectedEligible&&near(chosenReference,expectedMarginal,ARITHMETIC)&&near(fresh.marginal(),expectedMarginal,ARITHMETIC),
+                        ()->g+"@"+share+": independent reference NEXT "+fresh.nextBuyer()+" bid "+chosenReference+" vs maximum "+expectedMarginal);
                 reference.see(Math.abs(fresh.step()-Math.max(0,fresh.marginal()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh native marginal mismatch");
+                if(share==WorldMarket.SALE_REACH&&fixedQuantityReferenceFails(sc,m,gi,e))fixedRejected++;
                 if(share==.001) {
                     average.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,
                             ()->g+"@"+share+": original weighted-average mismatch "+fresh.step()+" vs "+fresh.realised()+" / "+fresh.price());
@@ -1513,6 +1541,9 @@ public class WorldMarketCheck {
         tally("zero sale preserves original January maker anchors and the live/Curve body",anchors);
         tally("every native-prefix quote satisfies the independent raw-file physical <=1e-7 guard (max "+maxPhysical+", mass "+maxMass+")",physical);
         tally("fresh native marginal quotes agree under the three-share accuracy bar",reference);
+        tally("every independent reference retains the raw-file physical laws",referencePhysical);
+        tally("independent reference full mass and exact available capacities hold without cap tolerances",referenceCaps);
+        tally("independent reference NEXT uses its own quantities, exact caps and all-maker minima",referenceNext);
         tally("original .001Q weighted-average realised references retain the all-goods accuracy bar",average);
         tally("all-maker minima and all exactly-uncapped buyers determine native NEXT, including unserved users",next);
         tally("the one-percent reach is continuous and its tail keeps the original binding world increment",tail);
@@ -1521,9 +1552,31 @@ public class WorldMarketCheck {
         tally("original imports add only m/W to the export floor",imports);
         out.println("production forecast mutations rejected: no native response "+removed+", old straight step "+straight+", factor12 response "+scaled);
         if(sc.name.equals("full"))assertTrue("original accuracy and ordinary bars reject all three actual production-core mutations",removed>0&&straight>0&&scaled>0);
+        if(sc.name.equals("full"))assertTrue("exact reference capacity certificates reject the former cold fixed-quantity oracle ("+fixedRejected+" goods)",fixedRejected>0);
         staticSaleEvents();
         compensatedMass(sc);
         responseSnapshots(sc,m);
+    }
+
+    /** A cold maker-converged fixed delivery is insufficient when its own native capacity moves. */
+    static boolean fixedQuantityReferenceFails(Scope sc,WorldMarket m,int gi,WorldMarket.SaleEvidence e){
+        WorldMarket.Traded t=e.traded();double[] ph=m.phat(gi),q=e.tonnes(),carve=new double[t.n];
+        for(int j:t.users)carve[j]=q[j]/t.d0[j];
+        WorldMarket.Work work=new WorldMarket.Work(t.n);
+        int passes=WorldMarket.solve(t,e.growth(),e.supplyGrowth(),carve,false,1,WorldMarket.RESOLVE_TOL,ph,new double[]{e.lambda()},0,work);
+        if(passes>=WorldMarket.SOLVE_MAX_PASSES||work.worst>WorldMarket.RESOLVE_TOL)return false;
+        // Match the canonical receipt arithmetic, rather than let raw-file summation ULPs cause this mutation failure.
+        double[] power=new double[t.n];for(int i:t.makers)power[i]=StrictMath.pow(ph[i],-t.eps);
+        for(int j:t.users){
+            double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
+            double before=e.growth()[j]*StrictMath.pow(ces,-(t.eps+1-WorldMarket.DEMAND_ELASTICITY)/t.eps);
+            double available=(1-WorldMarket.RESOLVE_FLOOR)*(t.received(j,power,ph,0)*before);
+            if(q[j]>available||q[j]*t.unitsPerTonne/12>available*t.unitsPerTonne/12){
+                out.printf(Locale.ROOT,"fixed-q mutation rejected: %s %s q %.17g > available %.17g, native residual %.17g%n",t.good,m.iso3(j+1),q[j],available,work.worst);
+                return true;
+            }
+        }
+        return false;
     }
 
     static void responseSnapshots(Scope sc, WorldMarket m) {

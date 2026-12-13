@@ -2282,19 +2282,18 @@ public final class WorldMarket {
                 double kap=(t.eps+1-DEMAND_ELASTICITY)/t.eps,error=0;
                 for(int j:t.users){
                     double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
-                    double before=growth[j]*StrictMath.exp(-kap*StrictMath.log(ces)),R=t.received(j,power,ph,0),floor=RESOLVE_FLOOR*before;
-                    double a=actualOrders[j]/t.d0[j],p=potentialOrders[j]/t.d0[j];
-                    double ah=a>0?Math.max(before-a*t.d0[j]/R,floor):before;
-                    double pp=p>0?Math.max(before-p*t.d0[j]/R,floor):before;
+                    double before=growth[j]*StrictMath.pow(ces,-kap),D=t.received(j,power,ph,0)*before;
+                    double ah=before*Math.max(1-actualOrders[j]/D,RESOLVE_FLOOR);
+                    double pp=before*Math.max(1-potentialOrders[j]/D,RESOLVE_FLOOR);
                     error=Math.max(error,Math.abs(ah-pp)/Math.max(Double.MIN_NORMAL,ah));
                 }
                 return error;
             }
             double seedNativeResidual(double[] q,double[] ph,boolean roundTrip){
                 double[] a=new double[t.n],prices=ph.clone(),h=new double[t.n],u=new double[t.n];
-                for(int i:t.makers){u[i]=StrictMath.log(ph[i]);a[i]=StrictMath.exp(-t.eps*u[i]);if(roundTrip)prices[i]=StrictMath.exp(u[i]);}
+                for(int i:t.makers){u[i]=StrictMath.log(ph[i]);if(roundTrip)prices[i]=StrictMath.exp(u[i]);a[i]=StrictMath.pow(prices[i],-t.eps);}
                 double kap=(t.eps+1-DEMAND_ELASTICITY)/t.eps;
-                for(int j:t.users){double ces=t.ownPi[j]*a[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*a[t.bMaker[z]];double before=growth[j]*StrictMath.exp(-kap*StrictMath.log(ces)),carve=q[j]/t.d0[j],R=t.received(j,a,prices,0);h[j]=carve>0?Math.max(before-carve*t.d0[j]/R,RESOLVE_FLOOR*before):before;}
+                for(int j:t.users){double ces=t.ownPi[j]*a[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*a[t.bMaker[z]];double before=growth[j]*StrictMath.pow(ces,-kap),D=t.received(j,a,prices,0)*before;h[j]=q[j]==availableCapacity(D)?RESOLVE_FLOOR*before:before*Math.max(1-q[j]/D,RESOLVE_FLOOR);}
                 double max=Double.NEGATIVE_INFINITY,min=Double.POSITIVE_INFINITY;
                 for(int i:t.makers){double rr=0;for(int z=t.sStart[i];z<t.sStart[i+1];z++)rr+=t.sX[z]*h[t.sBuyer[z]];double tot=rr+t.ownX[i]*h[i];double f=StrictMath.log(tot)-StrictMath.log(t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i]))-StrictMath.log(lambda)-(t.eps+1+SUPPLY_ELASTICITY)*u[i];max=Math.max(max,f);min=Math.min(min,f);}
                 return Math.max(Math.expm1(max),-Math.expm1(min));
@@ -2312,18 +2311,16 @@ public final class WorldMarket {
                     mask[j]=q[j]==0?0:q[j]==caps[k]?2:1;
                     if(mask[j]==1)sumMu+=mu[k];
                 }
-                double[] carve=new double[t.n];for(int j:t.users)carve[j]=q[j]/t.d0[j];
-                NativeRepair nativeModel=new NativeRepair(t,growth,supplyGrowth,lambda,ph);
-                NativeRepair.Equations equations=nativeModel.equations(carve,u,false);
                 if(sumMu==0)return null; // No interior defines a full-request Newton coordinate.
                 double E=t.eps+1,K=E-DEMAND_ELASTICITY;
                 double[] power=new double[t.n],B=new double[t.n],R=new double[t.n],H=new double[t.n];
                 double[][] money=new double[t.n][nk],physicalShares=new double[t.n][nk],dLogD=new double[t.n][nk],dq=new double[t.n][nk],dh=new double[t.n][nk];
-                for(int c=0;c<nk;c++)power[t.makers[c]]=exp(-t.eps*u[c]);
+                for(int c=0;c<nk;c++)power[t.makers[c]]=StrictMath.pow(ph[t.makers[c]],-t.eps);
                 for(int j:t.users){
                     double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
-                    B[j]=growth[j]*exp(-K/t.eps*log(ces));R[j]=t.received(j,power,ph,0);
-                    double removed=carve[j]>0?carve[j]*t.d0[j]/R[j]:0;H[j]=carve[j]>0?Math.max(B[j]-removed,RESOLVE_FLOOR*B[j]):B[j];
+                    B[j]=growth[j]*StrictMath.pow(ces,-K/t.eps);R[j]=t.received(j,power,ph,0);
+                    // F and J share the exact active cap and the same B, R, D arithmetic.
+                    H[j]=mask[j]==2?RESOLVE_FLOOR*B[j]:B[j]*(1-q[j]/actual[j]);
                     for(int c=0;c<nk;c++){
                         int i=t.makers[c];money[j][c]=pair[j][c]/t.use[j]*power[i]/ces;
                         physicalShares[j][c]=pair[j][c]*power[i]*1000/(t.v[i]*ph[i])/R[j];
@@ -2335,17 +2332,17 @@ public final class WorldMarket {
                 if(sumMu>0)for(int c=0;c<nk;c++)dLevel[c]/=sumMu;
                 for(int k=0;k<buyers.length;k++)if(mask[buyers[k]]==1)for(int c=0;c<nk;c++)dq[buyers[k]][c]=-mu[k]*dLevel[c];
                 for(int j:t.users){
-                    double removed=carve[j]>0?carve[j]*t.d0[j]/R[j]:0;
-                    boolean floor=carve[j]>0&&B[j]-removed<=RESOLVE_FLOOR*B[j];
-                    for(int c=0;c<nk;c++)dh[j][c]=mask[j]==2||floor?RESOLVE_FLOOR*K*money[j][c]*B[j]:K*money[j][c]*B[j]-E*physicalShares[j][c]*removed-dq[j][c]/R[j];
+                    double removed=B[j]*q[j]/actual[j];
+                    for(int c=0;c<nk;c++)dh[j][c]=mask[j]==2?RESOLVE_FLOOR*K*money[j][c]*B[j]:K*money[j][c]*B[j]-E*physicalShares[j][c]*removed-dq[j][c]/R[j];
                 }
-                double[][] matrix=new double[nk][nk];
+                double[] residual=new double[nk];double[][] matrix=new double[nk][nk];
                 for(int r=0;r<nk;r++){
                     int i=t.makers[r];double foreign=0;for(int z=t.sStart[i];z<t.sStart[i+1];z++)foreign+=t.sX[z]*H[t.sBuyer[z]];
                     double total=foreign+t.ownX[i]*H[i];
+                    residual[r]=log(total)-log(t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i]))-log(lambda)-(E+SUPPLY_ELASTICITY)*u[r];
                     for(int c=0;c<nk;c++){double v=0;for(int j:t.users)v+=pair[j][r]*dh[j][c];matrix[r][c]=v/total-(r==c?E+SUPPLY_ELASTICITY:0);}
                 }
-                return new FullData(equations.f(),matrix,q,potential);
+                return new FullData(residual,matrix,q,potential);
             }
             private record Certificate(double[] ph,double[] q,double[] potential,double h,
                                double residual,double replay,
@@ -2400,6 +2397,13 @@ public final class WorldMarket {
                 current=certificate(fullPrices(u),x,true);
                 if(current==null||!current.geometry()||!Double.isFinite(current.merit()))return null;
                 if(current.complete())return certified(current,x);
+                return refine(current,u,x);
+            }
+            /** Fresh January/zero continuation: no production response, fixed delivery or query memory enters its seed. */
+            Eval reference(double x){
+                return responsive(x);
+            }
+            Eval refine(Certificate current,double[] u,double x){
                 for(;;){
                     FullData system=fullSystem(x,u);if(system==null||system.jacobian()==null)return null;
                     need(Arrays.equals(system.q(),current.q())&&Arrays.equals(system.potential(),current.potential()),"Newton coordinate DD plan mismatch");
@@ -2671,10 +2675,12 @@ public final class WorldMarket {
         }
     }
 
-    /** Native delivered-tonne-weighted netback and January gross price; marginal and nextBuyer separately identify the cap-feasible next quote. */
-    record Resolved(double step,double realised,double price,int served,int passes,double marginal,int nextBuyer,int firstBuyerSupplier,double[] phat) {
-        Resolved { phat=phat.clone(); }
+    /** Actual-tonne-weighted native netback and January gross price; the independent plan supplies its own cap-feasible marginal. */
+    record Resolved(double step,double realised,double price,int served,int passes,double marginal,int nextBuyer,int firstBuyerSupplier,double[] phat,double[] tonnes,double[] demand) {
+        Resolved { phat=phat.clone();tonnes=tonnes.clone();demand=demand.clone(); }
         @Override public double[] phat(){return phat.clone();}
+        @Override public double[] tonnes(){return tonnes.clone();}
+        @Override public double[] demand(){return demand.clone();}
     }
     record SaleEvidence(Traded traded,double[] growth,double[] supplyGrowth,double lambda,double[] tonnes,double[] phat,
                         double[] maker,double[] januaryMaker,double[] numericalZero,double[] buyer,int[] supplier,double[] demand,int next,double residual,boolean tail) { }
@@ -3642,10 +3648,11 @@ public final class WorldMarket {
     }
 
     /**
-     * The check's re-solve of the month's step: the fill at x tonnes a year sold, then the nations' solve again with the tonnes the fill delivers
-     * taken out of their buyers' demand (their spending on the nations' goods P-hat (gHat P-hat^-ED - q / D0), floored above 0), the supply scale
-     * held and the level free (the world's answer), and the city's realised netback, the buyers' new landed prices less the city's freight to them,
-     * weighted by the tonnes. step is the model's floor for x, the band's (the fill less x over the world's slope, clamped at 0).
+     * The check's native re-solve with supply scale held and price level free. In the native prefix a fresh January-seeded plan reselects the
+     * single-buyer policy or jointly solves native prices, current physical caps and the full request, with its own KKT and physical certificate.
+     * Its quantities and demand determine its marginal/NEXT. realised remains the new native netback weighted by the actual delivered tonnes,
+     * and price remains those same actual tonnes' January gross price. Outside the prefix the original fixed-delivery diagnostic is retained.
+     * step is the actual model's floor for x, clamped at zero.
      */
     Resolved resolve(int gi, double x) {
         refill();
@@ -3669,8 +3676,26 @@ public final class WorldMarket {
                 growth[i] = supply[gi][i] * t.v[i] * ph / 1000 / (t.make[i] * exp((1 + SUPPLY_ELASTICITY) * log(ph)));
             }
         }
-        Work w = new Work(n);
-        int sweeps = solve(t, gHat, growth, carve, false, 1, RESOLVE_TOL, start, lam1, 0, w);
+        double[] referenceQ=q;
+        int sweeps;
+        boolean coupled=f.kernel!=null&&x>0&&x<=SALE_REACH*f.kernel.world;
+        if(coupled){
+            // Re-select the original single-buyer policy from January and solve it cold.
+            // Otherwise a new Plan couples its own exact caps, full mass and native prices.
+            SaleReply single=f.kernel.singleBuyer(f,x);
+            if(single!=null){start=single.phat;referenceQ=single.tonnes;sweeps=single.passes;}
+            else{
+                SaleKernel.Plan plan=f.kernel.new Plan(f);
+                SaleKernel.Plan.Eval independent=plan.reference(x);
+                if(independent==null)throw new IllegalStateException("physical reference unavailable: "+t.good+" full-request native solve");
+                start=independent.state.ph();referenceQ=independent.state.q();sweeps=plan.attempts;
+            }
+        }else{
+            Work w = new Work(n);
+            sweeps = solve(t, gHat, growth, carve, false, 1, RESOLVE_TOL, start, lam1, 0, w);
+            if(sweeps>=SOLVE_MAX_PASSES||!(w.worst<=RESOLVE_TOL*1.0001))
+                throw new IllegalStateException("native reference failed: "+t.good);
+        }
         double[] p = new double[n];
         for (int i = 0; i < n; i++) p[i] = f.kernel==null?t.v[i]*start[i]:Math.max(0,f.kernel.pJan[i]+(t.v[i]*start[i]-f.kernel.p0[i]));
         double[] fc = legs.fc(), fp = legs.fp();
@@ -3683,8 +3708,6 @@ public final class WorldMarket {
                 if (c < b[j]) { b[j] = c; supplier[j] = k + 1; }
             }
         }
-        if(sweeps>=SOLVE_MAX_PASSES||!(w.worst<=RESOLVE_TOL*1.0001))
-            throw new IllegalStateException("native reference failed: "+t.good);
         double[] currentDemand;
         if(f.kernel!=null)currentDemand=f.kernel.actualDemand(start);
         else {
@@ -3699,11 +3722,13 @@ public final class WorldMarket {
         double country=0;int rawOver=0,gameOver=0;
         for(int j:t.users){
             double d=currentDemand[j];
-            if(!(d>0)||!Double.isFinite(d)||!(q[j]>=0)||!Double.isFinite(q[j]))
+            if(!(d>0)||!Double.isFinite(d)||!(referenceQ[j]>=0)||!Double.isFinite(referenceQ[j]))
                 throw new IllegalStateException("physical reference unavailable: "+t.good+" invalid current demand or delivery");
-            country=Math.max(country,Math.max(0,q[j]/d-(1-RESOLVE_FLOOR)));
-            if(q[j]>d)rawOver++;
-            if(q[j]*t.unitsPerTonne/12>d*t.unitsPerTonne/12)gameOver++;
+            country=Math.max(country,Math.max(0,referenceQ[j]/d-(1-RESOLVE_FLOOR)));
+            if(coupled&&(referenceQ[j]>availableCapacity(d)||monthly(referenceQ[j],t.unitsPerTonne)>monthly(availableCapacity(d),t.unitsPerTonne)))
+                throw new IllegalStateException("physical reference unavailable: "+t.good+" exact available capacity");
+            if(referenceQ[j]>d)rawOver++;
+            if(referenceQ[j]*t.unitsPerTonne/12>d*t.unitsPerTonne/12)gameOver++;
         }
         if(!(country<=RESOLVE_TOL)||rawOver>0||gameOver>0)
             throw new IllegalStateException("physical reference unavailable: "+t.good+" country="+country+" rawOver="+rawOver+" gameOver="+gameOver);
@@ -3713,9 +3738,9 @@ public final class WorldMarket {
         for(int k=0;k<f.ns;k++) {
             int j=f.sBuyer[k];
             double cap=f.kernel==null?f.sell.cap[k]:availableCapacity(currentDemand[j]);
-            if(hasRoom(q[j],cap,t.unitsPerTonne)&&b[j]-phi*fc[j]>marginal){marginal=b[j]-phi*fc[j];next=j;}
+            if(hasRoom(referenceQ[j],cap,t.unitsPerTonne)&&b[j]-phi*fc[j]>marginal){marginal=b[j]-phi*fc[j];next=j;}
         }
-        return new Resolved(step,den>0?num/den:Double.NaN,priceDen>0?priceNum/priceDen:servedPrice(gi,0),(int)served,sweeps,marginal,next,next<0?0:supplier[next],start);
+        return new Resolved(step,den>0?num/den:Double.NaN,priceDen>0?priceNum/priceDen:servedPrice(gi,0),(int)served,sweeps,marginal,next,next<0?0:supplier[next],start,referenceQ,currentDemand);
     }
 
     /* =====================================================================
