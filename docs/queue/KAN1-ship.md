@@ -8,7 +8,9 @@ opens at its heading through repeated draws before layout and yields to player i
 Changing log ages and debt countdowns keep their entry; a dock redraw keeps sibling
 logs held. Anchors require positive common area through the viewport and every clip:
 partial words count, while tangencies and hidden words do not. Earlier photographs retain their
-source pins; final photographs and box verification follow review approval.
+source pins; final photographs and box verification follow review approval. Tall wrapped
+words retain their own position, and graphic words are read without caption skin duplicates.
+Only input asking this pane to scroll takes an arrival; fitting presses leave its heading open.
 ## cost
 model: untouched
 No new harness or extended played-city fixture. The new controls use model-free layout,
