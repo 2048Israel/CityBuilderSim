@@ -62,6 +62,14 @@ left just seven of 16 mainland tile verdicts correct after the picture changed.
 The restored candidate passed. The four negative runs and clean builds are
 under %TEMP%/spd1l-scratchpad/ap14-earth-proof-YphSPlLB/logs.
 
+Review also asked whether comparing bytes alone would catch a return to
+drawing whole tiles. The plot and line readers now share a lookup that
+can tell the check whether the tile is present. After sampling, all 256
+cold tiles were still absent and all 256 warm tiles present. Forcing
+World.sampleTerrain through terrainAt passed both byte checks and failed
+the new assertion alone. The restored EarthTerrainCheck passed with full
+data. See %TEMP%/spd1l-scratchpad/ap14-earth-cache-proof-sQmGaQeO.
+
 ## Slot 6, before and after
 
 The archived JSON has MD5 712490ca0b94e4ca936469a8d3d3680c. We used it with
