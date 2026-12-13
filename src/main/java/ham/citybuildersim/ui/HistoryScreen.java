@@ -2685,8 +2685,28 @@ final class HistoryScreen implements TimeChart.Source {
                 return out;
             }
 
+            /*
+             * THE DOLLAR'S UNIT (CUR1). HistorySave keeps the in-game dollar's figures in its founding unit for ever;
+             * a reform drops its zeros, and the whole chart is redrawn in today's: a figure in dollars is divided by
+             * the unit, the city's money to the dollar is multiplied by it (MoneyReform.usdUnit(); 1 until the first
+             * reform, when the series is returned as it is). foreignDebtLocal above multiplies two founding series
+             * into the city's money and is left as it was.
+             */
+            case "reservesUsd": case "foreignDebtUsd": case "landPrice": case "usPrices":
+                return scaled(h.aligned(key), 1 / ui.game.getMoneyReform().usdUnit());
+            case "fxRate": case "fxParity":
+                return scaled(h.aligned(key), ui.game.getMoneyReform().usdUnit());
+
             default:                return h.aligned(key);
         }
+    }
+
+    /** A history series of founding units, in today's: every point times `factor` (the series itself is kept as it was; NaN stays NaN). */
+    private static double[] scaled(double[] series, double factor) {
+        if (factor == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * factor;
+        return out;
     }
 
     double[] minus(double[] a, double[] b) {

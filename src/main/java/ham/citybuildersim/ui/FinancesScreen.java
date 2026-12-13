@@ -1117,6 +1117,9 @@ final class FinancesScreen {
     /** An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). */
     String perUsd(double rate) { return perMoney(Currency.FOREIGN_CODE, rate); }
 
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and a screen shows and reads them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
     /* ----- the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in ----- */
 
     /** The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.markOf()). The US$'s for null and for a code that is none of them. */
@@ -3066,7 +3069,7 @@ final class FinancesScreen {
         for (int k = 1; k < WorldMoneys.EIGHT.size(); k++) others |= ledger.hasForeignDebtIn(WorldMoneys.EIGHT.get(k));
         VBox card = card(positionCaption(Icons.GLOBE, others ? "THE DEBT ABROAD" : "THE DOLLAR DEBT", null, others ? abroadInfo() : DOLLAR_INFO, door("The currency", Palette.ACCENT,
                 () -> openTrade("The currency", TradeScreen.TRADE_MONEY_PAGES[0]))));
-        card.getChildren().add(figure(usd(ledger.getForeignPrincipalUsd()) + " × " + perUsd(ledger.getExchangeRate())
+        card.getChildren().add(figure(usd(mr().shownUsd(ledger.getForeignPrincipalUsd())) + " × " + perUsd(mr().shownLocalPerUsd(ledger.getExchangeRate()))
                 + " = " + d(ledger.getForeignPrincipal()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD));
         // CD9 (CD8-R, 2026-11-08): the booked line, in the budget's own sign and words (UX11): the Government statement books
         // getDebtExchangeGain() as it is, a gain positive, so the chip shows that figure and says whether it is a gain or a loss.
@@ -4532,7 +4535,7 @@ final class FinancesScreen {
             body.getChildren().add(Kept.scope("exchange", () -> gainLine("The " + Money.ours() + "'s move since it was sold · on what is carried",
                     gainOf(l.exchangeSinceSold(), l.exchangeShare()), exchangeInfo())));
             if (debt.soldAtRate() > 0) {
-                body.getChildren().add(Kept.scope("sold at", () -> cardLine("Sold with the " + Money.ours() + " at", perMoney(debt.getMoney(), debt.soldAtRate()) + ", now " + perMoney(debt.getMoney(), debt.getExchangeRate()), null)));
+                body.getChildren().add(Kept.scope("sold at", () -> cardLine("Sold with the " + Money.ours() + " at", perMoney(debt.getMoney(), mr().shownLocalPer(debt.getMoney(), debt.soldAtRate())) + ", now " + perMoney(debt.getMoney(), mr().shownLocalPer(debt.getMoney(), debt.getExchangeRate())), null)));
             }
         }
         if (taken) {
@@ -4900,7 +4903,7 @@ final class FinancesScreen {
         VBox card = card(caption("WHO HOLDS IT", null), holdersBar(debt));
         // Kept (KP5): a line a holder is a scope of its own, keyed by the holder, since a holder of nothing is no line.
         if (debt.isForeign()) {
-            card.getChildren().add(Kept.scope("world", () -> holderLine("the world", Palette.BUILDING_DARK, inPiece(debt, debt.principalInCurrency()) + " · all of it")));
+            card.getChildren().add(Kept.scope("world", () -> holderLine("the world", Palette.BUILDING_DARK, inPiece(debt, mr().shownIn(debt.getMoney(), debt.principalInCurrency())) + " · all of it")));
             card.getChildren().add(Kept.scope("nobody", () -> muted(upFirst(paperWord(debt.getMoney())) + ": nobody at home holds it.")));
             return card;
         }
@@ -4943,8 +4946,8 @@ final class FinancesScreen {
         for (int i = 0; i < sales.size(); i++) {
             Debt.Sale s = sales.get(i);
             card.getChildren().add(Kept.scope("sale " + i, () -> {
-                String face = dollars ? inPiece(debt, s.getFace()) : d(s.getFace());
-                String raised = dollars ? inPiece(debt, s.getProceeds()) : d(s.getProceeds());
+                String face = dollars ? inPiece(debt, mr().shownIn(debt.getMoney(), s.getFace())) : d(s.getFace());
+                String raised = dollars ? inPiece(debt, mr().shownIn(debt.getMoney(), s.getProceeds())) : d(s.getProceeds());
                 return Kept.column(1,
                         words(CityCalendar.formatShort(s.getMonth()) + " · " + s.getHow() + (dollars ? " · in " + moneyWords(debt.getMoney()) : ""),
                                 Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
@@ -6846,7 +6849,7 @@ final class FinancesScreen {
             VBox p = widePage();
             VBox wipes = card(caption("WHAT IT WIPES", null),
                     cardLine("Written off", d(market.getForeignPrincipal()), null),
-                    line(usd(market.getForeignPrincipalUsd()) + " of paper, at " + perUsd(market.getExchangeRate())),
+                    line(usd(mr().shownUsd(market.getForeignPrincipalUsd())) + " of paper, at " + perUsd(mr().shownLocalPerUsd(market.getExchangeRate()))),
                     cardLine("A year of payments, gone", d(market.nextYearService()), null));
             VBox costs = card(caption("WHAT IT COSTS", null),
                     line("No lender abroad will take this city's paper for five years,"),
@@ -7364,7 +7367,7 @@ final class FinancesScreen {
                 p.getChildren().add(Kept.scope("nothing", () -> card(caption("NOTHING WAS ISSUED", null),
                         line(summary == null ? "Nothing issued." : summary.trim()))));
             } else {
-                java.util.function.DoubleFunction<String> w = foreign ? figuresIn(money) : this::d;
+                java.util.function.DoubleFunction<String> w = foreign ? (v -> inMoney(money, mr().shownIn(money, v))) : this::d;
                 int month = g.getMonth();
                 Auction.Result sale = quote.auction();
                 // A reopened line falls due on the line's date: the auction's months are the line's left.
@@ -7382,7 +7385,7 @@ final class FinancesScreen {
                             : "Linked".equals(quote.instrument())
                             ? cardLine("Falls due, the indexed principal", CityCalendar.format(month + months) + " · never under the face", null)
                             : cardLine("Falls due, the whole face", CityCalendar.format(month + months), null));
-                    Label inMoney = Kept.scope("money", () -> foreign ? line(upFirst("in " + moneyWords(money)) + ", at " + perMoney(money, ledger.rateOf(money)) + ".") : null);
+                    Label inMoney = Kept.scope("money", () -> foreign ? line(upFirst("in " + moneyWords(money)) + ", at " + perMoney(money, mr().shownLocalPer(money, ledger.rateOf(money))) + ".") : null);
                     // A press a month turned under is booked at that month's quote (UX15): it says so first.
                     Label turned = Kept.scope("moved", () -> moved == null ? null : line(moved));
                     return card(caption(first.isEmpty() ? "ISSUED" : first.toUpperCase(), null),

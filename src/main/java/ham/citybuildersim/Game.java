@@ -3388,7 +3388,7 @@ public class Game {
         if (paidFromVault <= 0) {
             lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
                     + " to the dollar.", area, usdPaid(usd), localPaid(convertedLocal),
-                    getCurrency().write(Formats.INSTANCE.rate(rate)));
+                    getCurrency().write(Formats.INSTANCE.rate(moneyReform.shownLocalPerUsd(rate))));
         } else if (converted <= 0) {
             lastLandReceipt = String.format("Bought %s for %s out of the vault, which holds"
                     + " %s now. No cash moved.", area, usdPaid(usd), usdWords(foreign.getReservesUsd()));
@@ -3593,14 +3593,15 @@ public class Game {
         if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdPaid(s.usd());
         int k = ForeignAccounts.moneyIndex(code);
         String mark = k >= 0 ? ForeignAccounts.markOf(k, getCurrency()) : code + " ";
-        return getCurrency().markedIn(mark, localPaid(s.usd() * rate));
+        return getCurrency().markedIn(mark, localPaid(moneyReform.shownIn(code, s.usd() * rate)));
     }
 
     /** Thousands of US dollars as the screens of this city write them, for what it keeps: "US$102M". */
-    private String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands, getCurrency()); }
+    // CUR1: a sentence the city keeps is written in its day's units, so the founding dollar the model keeps is said in today's (MoneyReform).
+    private String usdWords(double thousands) { return Formats.INSTANCE.usd(moneyReform.shownUsd(thousands), getCurrency()); }
 
     /** ...what one plot was paid for with, a price (Formats.usdPrice()): "US$948,454". */
-    private String usdPaid(double thousands) { return Formats.INSTANCE.usdPrice(thousands, getCurrency()); }
+    private String usdPaid(double thousands) { return Formats.INSTANCE.usdPrice(moneyReform.shownUsd(thousands), getCurrency()); }
 
     /** ...and what went for it in thousands of its own money, a price too: "$72.0M", "$948,454". */
     private String localPaid(double thousands) { return Formats.INSTANCE.amount(thousands, getCurrency()); }
@@ -6762,9 +6763,12 @@ public class Game {
         foreign.repeg(rate);
         if (DecisionLog.moved(was, foreign.getPegPerAnchor())) {
             decisions.record(DecisionLog.CURRENCY, String.format("%s the peg to %.4f %s per %s",
-                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", pegShown(), getCurrency().symbol(), anchorMark()));
         }
     }
+
+    /** The peg in its anchor's money as a decision's line says it: in today's unit of that money (CUR1; an ounce has none). */
+    private double pegShown() { return moneyReform.shownLocalPer(ForeignAccounts.codeOf(foreign.getPegAnchor()), foreign.getPegPerAnchor()); }
 
     /** The mark the peg's anchor is written with in a decision's line: "US$" for the US$, the money's own mark ("€") for another (WN4b). */
     private String anchorMark() {
@@ -6785,7 +6789,7 @@ public class Game {
             k = foreign.getPegAnchor();
             if (foreign.getRegime() == ForeignAccounts.Regime.PEG) {
                 decisions.record(DecisionLog.CURRENCY, String.format("Re-pegged the %s to %s at %.4f %s per %s",
-                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], pegShown(), getCurrency().symbol(), anchorMark()));
             } else {
                 decisions.record(DecisionLog.CURRENCY, "The peg's anchor to " + ForeignAccounts.MONEY_NAME[k]);
             }
@@ -6799,7 +6803,7 @@ public class Game {
         if (DecisionLog.moved(c, foreign.getBandCentre()) || DecisionLog.moved(s, foreign.getBandSlope())
                 || DecisionLog.moved(w, foreign.getBandWidth())) {
             decisions.record(DecisionLog.CURRENCY, String.format("Band to %.4f %s per US$, %s either side, crawling %s a year",
-                    foreign.getBandCentre(), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
+                    moneyReform.shownLocalPerUsd(foreign.getBandCentre()), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
         }
     }
 
@@ -20054,8 +20058,8 @@ public class Game {
      */
     public GameFiles.Result[][] writeBooks() {
         HistorySave history = getHistorySave();
-        YearBook.Book year   = YearBook.yearBook(history, getCurrency());
-        YearBook.Book decade = YearBook.decadeBook(history, getCurrency());
+        YearBook.Book year   = YearBook.yearBook(history, getCurrency(), moneyReform);
+        YearBook.Book decade = YearBook.decadeBook(history, getCurrency(), moneyReform);
         return new GameFiles.Result[][] {
             {
                 gameFiles.write(gameFiles.yearBookFile(),      year.text()),

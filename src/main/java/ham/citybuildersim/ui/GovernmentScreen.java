@@ -2389,6 +2389,7 @@ final class GovernmentScreen {
      */
     VBox landSpendDetail(double total, String colour) {
         ForeignAccounts fx = ui.game.getForeignAccounts();
+        MoneyReform mr = ui.game.getMoneyReform();
         double abroad = fx.getLandLocalThisMonth();
         double fromVault = fx.getLandLocalFromVaultThisMonth();
         return payers("three ways", String.format(
@@ -2396,10 +2397,10 @@ final class GovernmentScreen {
                 + "each plot was bought. Out of the vault, no cash moved - the vault's dollars "
                 + "went instead, and the bridge on Overview carries that part back. Plots "
                 + "bought back from businesses that scrapped what stood on them are paid in "
-                + "local money, as they always were.", usdFull(fx.getLandUsdThisMonth())),
+                + "local money, as they always were.", usdFull(mr.shownUsd(fx.getLandUsdThisMonth()))),
                 List.of(new Payer("Abroad, cash converted", abroad - fromVault,
-                                usd(fx.getLandUsdThisMonth() - fx.getLandUsdFromVaultThisMonth())),
-                        new Payer("Abroad, out of the vault", fromVault, usd(fx.getLandUsdFromVaultThisMonth())),
+                                usd(mr.shownUsd(fx.getLandUsdThisMonth() - fx.getLandUsdFromVaultThisMonth()))),
+                        new Payer("Abroad, out of the vault", fromVault, usd(mr.shownUsd(fx.getLandUsdFromVaultThisMonth()))),
                         new Payer("Bought back from businesses", Math.max(0, total - abroad), null)),
                 total, colour);
     }
@@ -2464,7 +2465,7 @@ final class GovernmentScreen {
         return Kept.scope("claims", () -> details("claims", "gains tax and unclaimed property: owed and held, not revenue", open, ui::redraw, () -> {
             VBox rows = column(noteLine("what the city is owed or holds", CLAIMS_INFO, statementWide() - 22));
             for (Claim c : claims) if (Money.something(c.amount())) rows.getChildren().add(cardLine(c.words(), m(c.amount()), null));
-            if (held[4] != 0) rows.getChildren().add(cardLine("Foreign money held", "US$" + people(Math.round(held[4])), null));
+            if (held[4] != 0) rows.getChildren().add(cardLine("Foreign money held", "US$" + people(Math.round(ui.game.getMoneyReform().shownUsd(held[4]))), null));
             if (held[5] != 0) rows.getChildren().add(cardLine("Cars standing idle", people(Math.round(held[5])), null));
             return rows;
         }));

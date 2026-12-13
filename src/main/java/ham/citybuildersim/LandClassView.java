@@ -47,18 +47,19 @@ public final class LandClassView {
         List<String> lines = new ArrayList<>();
         if (!foothill && !steep) return lines;
         String mark = g.getCurrency().symbol();
+        MoneyReform mr = g.getMoneyReform();
         double going = lm.getPricePerSqFt(), prep = lm.getPreparationPerSqFt(), base = m.getBasePricePerSqFt();
-        lines.add("Flat: " + local(mark, going) + " a m² to a business · the office asks " + usd(m.getFlatUsdPerSqFt()) + " a m²");
+        lines.add("Flat: " + local(mark, going) + " a m² to a business · the office asks " + usd(mr.shownUsd(m.getFlatUsdPerSqFt())) + " a m²");
         if (foothill) {
             double price = lm.getFoothillPricePerSqFt();
             String how = price >= going ? "the flat price: flat ground is worth no more than the base price"
                     : going - prep > base ? "flat less its preparation, " + local(mark, prep) + " a m²"
                     : "the base price: flat less its preparation, " + local(mark, prep) + " a m², would be under it";
-            lines.add("Foothill: " + local(mark, price) + " a m² (" + how + ") · " + usd(m.getFoothillUsdPerSqFt()) + " a m²");
+            lines.add("Foothill: " + local(mark, price) + " a m² (" + how + ") · " + usd(mr.shownUsd(m.getFoothillUsdPerSqFt())) + " a m²");
         }
         if (steep) {
             lines.add("Steep (only mines, quarries and wells): " + local(mark, lm.getSteepPricePerSqFt()) + " a m² · "
-                    + usd(m.getSteepUsdPerSqFt()) + " a m²");
+                    + usd(mr.shownUsd(m.getSteepUsdPerSqFt())) + " a m²");
         }
         return lines;
     }
@@ -72,7 +73,10 @@ public final class LandClassView {
      * LandMarket.priceWithPrepUsd(), the foothill's preparation added, and only said where there is foothill). The
      * steep and the very steep ground are one "steep", which only works use. Empty for an offer all flat, or none.
      */
-    public static String offerLine(LandParcel p, LandMarket m) {
+    public static String offerLine(LandParcel p, LandMarket m) { return offerLine(p, m, null); }
+
+    /** ...with its price in today's dollars (CUR1): the units the money reform left (MoneyReform), or the founding's where there is none to hand (null). */
+    public static String offerLine(LandParcel p, LandMarket m, MoneyReform mr) {
         if (p == null) return "";
         double flat = p.getReliefKm2(CityLand.RELIEF_FLAT), foothill = p.getReliefKm2(CityLand.RELIEF_FOOTHILL),
                 steep = p.getReliefKm2(CityLand.RELIEF_STEEP) + p.getReliefKm2(CityLand.RELIEF_VERY_STEEP);
@@ -94,7 +98,7 @@ public final class LandClassView {
         }
         double buildable = LandMarket.buildableSqFt(p);
         w.append(" · ").append(buildable > 0 ? "buildable " + LandManager.partFigure(buildable, whole) + " " + unit : "nothing a building can stand on");
-        if (foothill > 0 && m != null) w.append(", ").append(usd0(m.priceWithPrepUsd(p))).append(" with its foothill prepared");
+        if (foothill > 0 && m != null) w.append(", ").append(usd0(mr == null ? m.priceWithPrepUsd(p) : mr.shownUsd(m.priceWithPrepUsd(p)))).append(" with its foothill prepared");
         return w.toString();
     }
 

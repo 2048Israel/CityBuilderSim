@@ -26,7 +26,10 @@ import java.util.TreeMap;
  *   5. on the real world (Historical, and Random's seeds), counted: how many
  *      moneys each date reforms and which reform early, and after a date
  *      every money stands under DATE_AT times its founding;
- *   6. the save carries the switch and the zeros.
+ *   6. the save carries the switch and the zeros;
+ *   7. a page says today's units: the vault's page after the dollar's reform
+ *      shows the model's US$ over the unit and the city's money untouched,
+ *      while the model's own figures do not move.
  */
 public class MoneyReformCheck {
 
@@ -150,6 +153,9 @@ public class MoneyReformCheck {
         back.restore(true, bad);
         assertTrue("...and a zero or a negative count is no unit", back.zeros().isEmpty());
 
+        /* ----- 7. a page says today's units ----- */
+        pageInTodaysUnits();
+
         out.println();
         if (fails == 0) {
             out.println("MoneyReformCheck: all checks passed.");
@@ -157,6 +163,41 @@ public class MoneyReformCheck {
             out.println("MoneyReformCheck: " + fails + " FAIL(s)");
             System.exit(1);
         }
+    }
+
+    /**
+     * A founded city's vault page (VaultView, the table the trade page draws) before and after the dollar drops two zeros: every US$ figure is the
+     * model's over a hundred, the city's money a US$ a hundred times more, the vault in the city's money and its shares untouched, and the page's own
+     * D$ = US$ x rate still holds. The model's figures do not move: the reform is the page's unit, not the vault.
+     */
+    static void pageInTodaysUnits() {
+        out.println("\n--- a page says today's units: the vault's page after the dollar drops two zeros ---");
+        Game g = new Game(GameFiles.scratch("money-reform-page"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+        } finally {
+            System.setOut(was);
+        }
+        ForeignAccounts fx = g.getForeignAccounts();
+        double reservesBefore = fx.getReservesUsd();
+        VaultView before = VaultView.of(g);
+        assertTrue("fixture: the founded city has a vault in US$ and a rate", before.worthUsd() > 0 && before.dollarsAUsd() > 0);
+        MoneyReform.Reform done = g.getMoneyReform().step(g.getMonth() + 1, true, 0, Map.of(Nations.DOLLAR, 100.0));
+        assertTrue("fixture: the dollar dropped two zeros", done != null && g.getMoneyReform().zerosOf(Nations.DOLLAR) == 2);
+        VaultView after = VaultView.of(g);
+        close("the vault in US$ is the model's over a hundred", after.worthUsd(), before.worthUsd() / 100, 1e-12);
+        close("...the city's money a US$ a hundred times more", after.dollarsAUsd(), before.dollarsAUsd() * 100, 1e-12);
+        close("...the vault in the city's money as it was", after.worthD(), before.worthD(), 1e-12);
+        close("...and on the page, the city's money is still US$ times the rate", after.worthUsd() * after.dollarsAUsd(), after.worthD(), 1e-9);
+        close("the model's vault did not move", fx.getReservesUsd(), reservesBefore, 0);
+        boolean rows = before.rows().size() == after.rows().size();
+        for (int i = 0; rows && i < after.rows().size(); i++) {
+            VaultView.Row a = after.rows().get(i), b = before.rows().get(i);
+            rows = Math.abs(a.worthUsd() - b.worthUsd() / 100) <= 1e-12 * Math.max(1, Math.abs(b.worthUsd())) && a.worthD() == b.worthD();
+        }
+        assertTrue("...and every row's US$ is the model's over a hundred, its city money as it was", rows);
     }
 
     /** Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. */

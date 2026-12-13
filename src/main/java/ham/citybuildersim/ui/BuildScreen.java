@@ -49,6 +49,9 @@ public final class BuildScreen {
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
 
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit and a screen shows and reads them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
     BuildScreen(UserInterface ui) {
         this.ui = ui;
         this.panel = new BuildPanel(ui, this);
@@ -590,8 +593,8 @@ public final class BuildScreen {
     }
 
     /** The shortcut's words: "Buy the best: North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
-    static String bestLandWords(LandParcel p) {
-        return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
+    String bestLandWords(LandParcel p) {
+        return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(mr().shownUsd(p.getPriceUsd())) + " ›";
     }
 
     /** ...and its tooltip: which offer, why it is the best, and what a short city's click opens. */
@@ -4525,7 +4528,7 @@ public final class BuildScreen {
             build.show(orderPress(v, n, template));
             List<javafx.scene.Node> kids = new ArrayList<>(List.of(count, build));
             LandParcel best = v.kind() == BuildCard.VerdictKind.NO_LAND ? ui.game.bestOffer(Game.LandNeed.room()) : null;
-            if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(best.getPriceUsd()), this::again));
+            if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(mr().shownUsd(best.getPriceUsd())), this::again));
             if (!row.getChildren().equals(kids)) row.getChildren().setAll(kids);
             String[] said = quoteVerdict(v, template);
             // The city's rebate is the tax coming home (revised 0.7.19; EconomyManager, THE REBATES ON A NEW HOME, AND THE CITY'S): the
@@ -5742,12 +5745,12 @@ public final class BuildScreen {
     }
 
     /** The no-deposit page's Buy: "Buy the cheapest: East 7 · 1 iron site, 12.8 Mt for US$6.16M" (or oil sites, 0.7.62) - its sites and, since 0.7.64, its tonnes: the whole of every field centred in it; "the cheapest" since 0.7.64 ("the best" was the most sites a dollar). */
-    static String noDepositWords(LandParcel p, Resource site) {
+    String noDepositWords(LandParcel p, Resource site) {
         Resource r = site == null ? Resource.IRON : site;
         int sites = p.getSites(r);
         String word = BuildCard.depositWord(r);
         return "Buy the cheapest: " + p.where() + " · " + sites + " " + word + (sites == 1 ? " site, " : " sites, ")
-                + LandMap.tonnes(p.getAmount(r)) + " for " + usdPrice(p.getPriceUsd());
+                + LandMap.tonnes(p.getAmount(r)) + " for " + usdPrice(mr().shownUsd(p.getPriceUsd()));
     }
 
     /**
@@ -5791,7 +5794,7 @@ public final class BuildScreen {
                     ? "No offer standing reaches the sea."
                     : String.format("Cheapest with sea: %s, %s of sea for %s",
                             coast.where(), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA))),
-                            usdPrice(coast.getPriceUsd())));
+                            usdPrice(mr().shownUsd(coast.getPriceUsd()))));
             cheapest.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-padding: 6 0 0 0;");
 
             HBox toLand = doorPill("Go to the Land Office", Icons.LAND, Palette.BUILDING, () -> ui.landScreen.showLandMenu());
@@ -5812,7 +5815,7 @@ public final class BuildScreen {
             // The Build shortcut (0.7.61, star 14): the cheapest offer with sea, then back to the order.
             if (coast != null) {
                 shown.add(Kept.scope("buy", () -> bestLandButton(coast, "Buy the cheapest with sea: " + coast.where() + " for "
-                                + usdPrice(coast.getPriceUsd()), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
+                                + usdPrice(mr().shownUsd(coast.getPriceUsd())), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
                                 + (port ? " of sea for the quay" : " of sea for the plant to draw"),
                         () -> handleAllBuildingMenus(menuTitle, categories))));
             }
@@ -6105,8 +6108,8 @@ public final class BuildScreen {
     }
 
     /** The no-land page's Buy: "Buy the best: 3.4 km² for US$12.1M" (spec-land 2.8). */
-    static String noLandWords(LandParcel p) {
-        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usdPrice(p.getPriceUsd());
+    String noLandWords(LandParcel p) {
+        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usdPrice(mr().shownUsd(p.getPriceUsd()));
     }
 
     /** ...and what it is: bare ground that covers the shortfall, the ore left to the deposit's own page (batch J1c) - or, with no bare offer big enough, the best value, and buy again. */

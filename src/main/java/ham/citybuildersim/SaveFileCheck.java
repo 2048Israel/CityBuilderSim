@@ -418,6 +418,10 @@ public class SaveFileCheck {
                 .withPath(OTHER_PATH, 2_026_102_8L);
         data.setFounding(arden);
 
+        // ...and the moneys' own reform (CUR1): its switch, off, and the zeros each money has dropped.
+        data.setMoneysReform(false);
+        data.setMoneyZeros(java.util.Map.of("USD", 1, "ZWN", 17));
+
         GameFiles.Result wrote = data.saveGame(trip, 1);
         assertTrue("DataSave wrote itself", wrote.ok);
 
@@ -431,6 +435,8 @@ public class SaveFileCheck {
         assertEquals("household savings survived", read.getHouseholdSavings(), -2200.5);
         assertEquals("land survived", read.getLandOwned(), 4000000.0);
         assertEquals("tax rates survived", read.getPropertyTaxRate(), .015);
+        assertEquals("the moneys' reform switch survived, off", read.getMoneysReform(), Boolean.FALSE);
+        assertEquals("...and the zeros each money dropped", read.getMoneyZeros(), java.util.Map.of("USD", 1, "ZWN", 17));
         Founding readBack = read.getFounding(.02);
         assertEquals("the city's name survived", readBack.getCityName(), "Arden");
         assertEquals("...its money, all five of its names", readBack.getCurrency(), arden.getCurrency());

@@ -340,7 +340,7 @@ final class CentralDials {
                         unitPrice(Game.afterReform(labour.cashMinimumWage(), factor)))),
                 Kept.scope("cash", () -> PolicyScreen.priceTag("The city's cash", money(g.getCash()), money(Game.afterReform(g.getCash(), factor)))),
                 // A RATE, NOT A SUM: local money per US dollar, so the reform divides it, as a price is.
-                Kept.scope("dollar", () -> PolicyScreen.priceTag("US$1 costs", fxRate(fx.getRate()), fxRate(Game.afterReform(fx.getRate(), factor)))));
+                Kept.scope("dollar", () -> PolicyScreen.priceTag("US$1 costs", fxRate(g.getMoneyReform().shownLocalPerUsd(fx.getRate())), fxRate(g.getMoneyReform().shownLocalPerUsd(Game.afterReform(fx.getRate(), factor))))));
         int across = ui.narrowNow() ? 2 : 3;
         GridPane grid = equalColumns(across, 8);
         for (int i = 0; i < tags.size(); i++) grid.add(tags.get(i), i % across, i / across);

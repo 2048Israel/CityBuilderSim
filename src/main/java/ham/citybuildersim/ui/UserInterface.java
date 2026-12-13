@@ -2453,7 +2453,7 @@ public class UserInterface extends Application {
         /* --------------- RATE and the currency: the price of money --------------- */
         DebtManager market = game.getDebtManager();
         ForeignAccounts fx = game.getForeignAccounts();
-        double rate = fx.getRate();
+        double rate = game.getMoneyReform().shownLocalPerUsd(fx.getRate());
         String here = game.getCurrency().symbol();
         String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
         out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
@@ -2630,8 +2630,8 @@ public class UserInterface extends Application {
         boolean noBank = lender.getBranches() <= 0;
         boolean unopened = noBank && game.getBankBranchesStanding() > 0; // PT1: standing, not yet opened by a month
         boolean bankFailed = !noBank && lender.isInsolvent();
-        double oneLocal = fx.toUsd(1);
-        double rate = fx.getRate();
+        double oneLocal = game.getMoneyReform().shownUsd(fx.toUsd(1));
+        double rate = game.getMoneyReform().shownLocalPerUsd(fx.getRate());
         return String.format(
                 "Central bank %s - the policy rate: your dial, and the floor under every rate in the city.%n"
                 + "Bank %s - its prime, what it lends a business at before that business's own spread.%n"
@@ -2654,7 +2654,7 @@ public class UserInterface extends Application {
                         : oneLocal * 100 >= .01
                         ? city.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
                         : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.write(String.format("%,.0f", 1 / (oneLocal * 100))),
-                city.write(String.format("%.2f", fx.getParity())),
+                city.write(String.format("%.2f", game.getMoneyReform().shownLocalPerUsd(fx.getParity()))),
                 Math.abs(fx.deviationFromParity()) * 100 < .5 ? "at parity"
                         : String.format("%.0f%% %s than it", Math.abs(fx.deviationFromParity()) * 100,
                                 fx.deviationFromParity() > 0 ? "weaker" : "stronger"));

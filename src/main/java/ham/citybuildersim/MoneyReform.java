@@ -105,7 +105,7 @@ public final class MoneyReform {
 
     /** The zeros a foreign money has dropped since the founding. */
     public int zerosOf(String code) {
-        Integer z = zeros.get(code);
+        Integer z = code == null ? null : zeros.get(code);   // no money (a code not known, ounces): no unit to drop
         return z == null ? 0 : z;
     }
 

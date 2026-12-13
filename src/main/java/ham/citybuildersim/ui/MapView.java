@@ -3719,7 +3719,7 @@ final class MapView {
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
             LandReads.Point point = point(land, x, y);
-            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS);
+            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS, ui.game.getMoneyReform());
         } else {
             double[] ll = globe.latLonAt(sx, sy);
             if (ll == null) {
@@ -4168,7 +4168,7 @@ final class MapView {
         // where it is by the nearest place and its geology, the fields - with at L0 the building or road first.
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
-        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
+        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS, ui.game.getMoneyReform()));
         // (UX5) ...and over a building on the plain ground, what a click does.
         if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
         // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
