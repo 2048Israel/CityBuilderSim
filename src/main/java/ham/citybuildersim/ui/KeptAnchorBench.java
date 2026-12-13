@@ -26,12 +26,15 @@ public final class KeptAnchorBench {
         fixture(results, 0, false, false, true);
         duplicateArrives(results);
         duplicateChanges(results);
+        viewportDuplicate(results);
         clearanceDuringMonth(results);
         firstOverflow(results, true);
         firstOverflow(results, false);
         descendantReorder(results);
         pulseOwnership(results);
-        clippedWord(results);
+        overflowingWord(results);
+        clippedWord(results, true);
+        clippedWord(results, false);
         lateLayout(results);
         Kept.Places.letGo();
         return results;
@@ -121,6 +124,54 @@ public final class KeptAnchorBench {
         results.add(new Result("a changed 40% alert skips its old duplicate above the window", Math.abs(px(pane) - before) < .5));
         results.add(new Result("the independent reading skips that same old duplicate", Math.abs(reading.expected(pane) - before) < .5));
         Kept.Places.letGo();
+    }
+
+    /** A narrower final window can make a formerly ambiguous visible word the unique anchor. */
+    private static void viewportDuplicate(List<Result> results) throws Exception {
+        Label duplicate = row("Reading beside a changing viewport"), word = row(duplicate.getText());
+        duplicate.setManaged(false); duplicate.resizeRelocate(16, 100, 320, ROW);
+        word.setManaged(false); word.resizeRelocate(16, 420, 320, ROW);
+        var content = new javafx.scene.layout.Pane(duplicate, word);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true);
+        pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 160);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            double before = viewport.sceneToLocal(word.localToScene(word.getLayoutBounds())).getMinY();
+            boolean premise = pane.getViewportBounds().getHeight() == 160 && content.getHeight() == 1200
+                    && duplicate.getLayoutY() == 100 && word.getLayoutY() == 420
+                    && Math.abs(px(pane) - 400) < .5 && Math.abs(before - 20) < .5;
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            word.setLayoutY(420 + ROW); // Space grows between the duplicate and the word on show.
+            content.setMinHeight(1200 + ROW); content.setPrefHeight(1200 + ROW); content.setMaxHeight(1200 + ROW);
+            pane.setMinHeight(80); pane.setPrefHeight(80); pane.setMaxHeight(80);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            double after = viewport.sceneToLocal(word.localToScene(word.getLayoutBounds())).getMinY();
+            boolean changed = pane.getViewportBounds().getHeight() == 80 && content.getHeight() == 1200 + ROW
+                    && duplicate.getLayoutY() == 100 && word.getLayoutY() == 420 + ROW;
+            results.add(new Result("160 -> 80 px viewport: the duplicate at 100 leaves the final band at 128; words at 420 -> 452 stay 20 px down",
+                    premise && changed && accepted && Math.abs(px(pane) - 400 - ROW) < .5 && Math.abs(after - before) < .5));
+            results.add(new Result("the independent reading uses the final viewport's unique word for its 32 px compensation",
+                    premise && changed && Math.abs(reading.expected(pane) - 400 - ROW) < .5
+                    && reading.witness(pane) != null && reading.lost(pane, .5) == null));
+            Kept.Places.letGo();
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result("the independent reading rejects leaving that word 32 px lower after the viewport change",
+                    premise && changed && Math.abs(px(pane) - 400) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
     }
 
     /** The verdict is taken after the Scene's post-layout correction, including a later layout. */
@@ -232,16 +283,67 @@ public final class KeptAnchorBench {
         }
     }
 
-    /** A clipped descendant must not become the reading anchor while its Region is above the window. */
-    private static void clippedWord(List<Result> results) throws Exception {
+    /** A Pane outside an ancestor's clip may have a child overflowing back into the visible clip. */
+    private static void overflowingWord(List<Result> results) throws Exception {
+        Label word = row("Unique overflowing clipped word");
+        word.setManaged(false); word.resizeRelocate(16, -140, 320, ROW);
+        var middle = new javafx.scene.layout.Pane(word);
+        middle.setManaged(false); middle.resizeRelocate(0, 160, 360, 40);
+        var clipped = new javafx.scene.layout.Pane(middle);
+        clipped.setManaged(false); clipped.resizeRelocate(0, 400, 380, 120);
+        clipped.setClip(new javafx.scene.shape.Rectangle(380, 120));
+        var content = new javafx.scene.layout.Pane(clipped);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true);
+        pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 160);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var clip = clipped.localToScene(clipped.getClip().getBoundsInParent());
+            var bounds = word.localToScene(word.getLayoutBounds());
+            double before = bounds.getMinY() - window.getMinY();
+            boolean premise = middle.getClip() == null && !clip.intersects(middle.localToScene(middle.getLayoutBounds()))
+                    && clip.contains(bounds) && window.contains(bounds) && Math.abs(px(pane) - 400) < .5
+                    && Math.abs(before - 20) < .5;
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            word.setLayoutY(-140 + ROW);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            var afterWord = word.localToScene(word.getLayoutBounds());
+            var afterClip = clipped.localToScene(clipped.getClip().getBoundsInParent());
+            double after = afterWord.getMinY() - afterWindow.getMinY();
+            results.add(new Result("a visible word overflowing through a Pane outside its ancestor's clip stays 20 px down",
+                    premise && accepted && afterClip.contains(afterWord) && afterWindow.contains(afterWord)
+                    && Math.abs(after - before) < .5 && Math.abs(px(pane) - 400 - ROW) < .5));
+            results.add(new Result("the independent reading clips the overflowing word itself, preserving its 32 px movement",
+                    premise && reading.witness(pane) != null && Math.abs(reading.expected(pane) - 400 - ROW) < .5
+                    && reading.lost(pane, .5) == null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** An invisible clipped descendant must not anchor, with its parent's bounds overlapping or wholly above the window. */
+    private static void clippedWord(List<Result> results, boolean overlapping) throws Exception {
         Label ghost = row("clipped offscreen ghost"), word = row("unique actual visible word");
         ghost.setManaged(false);
-        ghost.resizeRelocate(16, 100, 320, ROW);
+        double ghostTop = overlapping ? 100 : 200;
+        ghost.resizeRelocate(16, ghostTop, 320, ROW);
         word.setManaged(false);
         word.resizeRelocate(16, 780, 320, ROW);
         var clipped = new javafx.scene.layout.Pane(ghost);
         clipped.setManaged(false);
-        clipped.resizeRelocate(0, 600, 380, 50);
+        clipped.resizeRelocate(0, overlapping ? 600 : 500, 380, 50);
         clipped.setClip(new javafx.scene.shape.Rectangle(380, 50));
         var content = new javafx.scene.layout.Pane(clipped, word);
         content.setMinHeight(1800); content.setPrefHeight(1800); content.setMaxHeight(1800);
@@ -262,11 +364,12 @@ public final class KeptAnchorBench {
             double height = content.getHeight(), windowHeight = pane.getViewportBounds().getHeight();
             double before = wordBefore.getMinY() - window.getMinY();
             boolean premise = ghost.isVisible() && word.isVisible() && clipped.getHeight() == 50
-                    && clipped.localToScene(clipped.getLayoutBounds()).intersects(window)
+                    && clipped.localToScene(clipped.getLayoutBounds()).intersects(window) == overlapping
                     && window.contains(ghostBefore) && !clipBefore.intersects(ghostBefore)
                     && window.contains(wordBefore) && Math.abs(px(pane) - 625) < .5;
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
             Kept.Places hold = Kept.Places.of(pane, null);
-            ghost.setLayoutY(130); // Only an invisible child moves; its clipped parent overlaps the window.
+            ghost.setLayoutY(ghostTop + 30); // Only the clipped child's geometric bounds move inside the window.
             boolean accepted = hold.hold(scene);
             benchmarkPasses(root);
             var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
@@ -274,12 +377,17 @@ public final class KeptAnchorBench {
             var ghostAfter = ghost.localToScene(ghost.getLayoutBounds());
             var clipAfter = clipped.localToScene(clipped.getClip().getBoundsInParent());
             double after = wordAfter.getMinY() - afterWindow.getMinY();
-            results.add(new Result("moving only a clipped ghost 30 px keeps the actual unique visible word (premise=" + premise
+            results.add(new Result("moving only a clipped ghost 30 px in a " + (overlapping ? "window-overlapping" : "wholly offscreen")
+                    + " parent keeps the actual unique visible word (premise=" + premise
                     + ", screen=" + before + "->" + after + ", scroll=" + px(pane) + ")",
                     premise && accepted && content.getHeight() == height && clipped.getHeight() == 50
-                    && pane.getViewportBounds().getHeight() == windowHeight && ghost.getLayoutY() == 130
+                    && pane.getViewportBounds().getHeight() == windowHeight && ghost.getLayoutY() == ghostTop + 30
                     && word.getLayoutY() == 780 && word.isVisible() && afterWindow.contains(wordAfter)
                     && !clipAfter.intersects(ghostAfter) && Math.abs(after - before) < .5));
+            String witness = reading.witness(pane);
+            results.add(new Result("the independent reading skips the ghost in the " + (overlapping ? "overlapping" : "offscreen")
+                    + " clipped parent: " + witness,
+                    premise && witness != null && witness.contains("'unique actual visible word'") && reading.lost(pane, .5) == null));
         } finally {
             Kept.Places.letGo();
         }

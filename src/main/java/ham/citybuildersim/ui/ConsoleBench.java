@@ -598,6 +598,7 @@ public final class ConsoleBench {
             Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
+        debtFoot(game, bench, checks);
         bench.read(() -> { console(bench).open(null); return null; });
         bench.size(1920, 1080);
         bench.rail("people");
@@ -606,6 +607,14 @@ public final class ConsoleBench {
         List<BuildLog.Entry> built = bench.read(() -> game.getBuildLog().all());
         List<DemolitionLog.Entry> lost = bench.read(() -> game.getDemolitionLog().all());
         try {
+            bench.read(() -> { bench.ui().constructionScreen.showTab(ConstructionScreen.PULL_DOWN); return null; });
+            settle(bench);
+            PageDock dock = bench.read(() -> bench.ui().frame.dock);
+            String dockKey = bench.read(dock::page);
+            checks.that("the construction log redraw has a real attached Pull down dock", bench.read(() ->
+                    ConstructionScreen.SCREEN.equals(bench.ui().currentScreen) && bench.ui().constructionScreen.docked()
+                    && dock.showing() && dock.scroller.getScene() != null && PagePictures.shown(dock.scroller)
+                    && (ConstructionScreen.PULL_DOCK.equals(dockKey) || ConstructionScreen.STAGED_DOCK.equals(dockKey))));
             bench.read(() -> {
                 game.getBuildLog().clear(); game.getDemolitionLog().clear();
                 for (int i = 0; i < 40; i++) logEntry(game, i);
@@ -621,9 +630,13 @@ public final class ConsoleBench {
             bench.read(() -> { for (ScrollPane log : logs) log.setVvalue(.43); return null; });
             settle(bench);
             LogPlace[] before = bench.read(() -> new LogPlace[]{logPlace(logs[0], game.getBuildLog().size()), logPlace(logs[1], game.getDemolitionLog().size())});
+            long dockDraws = bench.read(() -> dock.pool.totalDraws());
             bench.read(() -> { logEntry(game, 40); return null; });
             bench.redraw();
             settle(bench);
+            checks.that("the capped prepend actually redraws the attached dock under the same page key", bench.read(() ->
+                    dock.pool.totalDraws() > dockDraws && Objects.equals(dockKey, dock.page())
+                    && dock.showing() && PagePictures.shown(dock.scroller)));
             for (int i = 0; i < logs.length; i++) {
                 final int at = i;
                 String name = i == 0 ? "built" : "demolished";
@@ -649,6 +662,8 @@ public final class ConsoleBench {
                 for (ScrollPane log : logs) if (Frame.run(log) <= 10 || Math.abs(Frame.scrollPx(log) - Frame.run(log)) > .5) return false;
                 return true;
             }));
+            firstOverflowLogs(game, bench, checks, logs);
+            quietLogAge(game, bench, checks);
         } finally {
             bench.read(() -> { game.getBuildLog().restore(built); game.getDemolitionLog().restore(lost); return null; });
             bench.redraw();
@@ -656,6 +671,147 @@ public final class ConsoleBench {
             settle(bench);
         }
     }
+
+    /** The same debt card gains a longer real rollover plan beneath a reader already at its foot. */
+    private static void debtFoot(Game game, FrameBench bench, Checks checks) throws Exception {
+        List<Debt> debts = bench.read(() -> game.getDebtManager().getDebt());
+        Rollover.Mode mode = bench.read(game::getRolloverMode);
+        try {
+            bench.read(() -> {
+                double face = 4 * Math.max(game.minimumIssueSize(), Math.max(game.getCash(), game.operatingSurplusOverLastYear()));
+                List<Debt> fixture = new ArrayList<>(debts);
+                fixture.add(new ShortTermTBill(face, 1, game.getMonth()));
+                game.getDebtManager().setDebt(fixture);
+                game.setRolloverMode(Rollover.Mode.MANUAL);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            checks.that("the debt-foot fixture has a real positive next-month maturity", bench.read(() -> game.rolloverPlan().due() > 0));
+            double before = bench.read(() -> {
+                ScrollPane pane = console(bench).scroll;
+                pane.setVvalue(pane.getVmax());
+                return Frame.run(pane);
+            });
+            settle(bench);
+            bench.read(() -> { game.setRolloverMode(Rollover.Mode.SAME_STRUCTURE); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("changing rollover mode really adds a longer plan to the same overflowing debt card", bench.read(() ->
+                    !game.rolloverPlan().issues().isEmpty() && before > 10 && Frame.run(console(bench).scroll) > before + .5));
+            checks.that("the same debt card follows its foot after that rollover plan grows", bench.read(() ->
+                    Math.abs(Frame.scrollPx(console(bench).scroll) - Frame.run(console(bench).scroll)) <= .5));
+        } finally {
+            bench.read(() -> { game.getDebtManager().setDebt(debts); game.setRolloverMode(mode); return null; });
+            bench.redraw();
+            settle(bench);
+        }
+    }
+
+    /** Cross from fitting to overflowing content, where an unchanged capped run cannot conceal a lost hold. */
+    private static void firstOverflowLogs(Game game, FrameBench bench, Checks checks, ScrollPane[] capped) throws Exception {
+        double[] room = bench.read(() -> new double[]{capped[0].getViewportBounds().getHeight(), capped[1].getViewportBounds().getHeight()});
+        bench.read(() -> {
+            game.getBuildLog().clear(); game.getDemolitionLog().clear();
+            logEntry(game, 0); logEntry(game, 1);
+            return null;
+        });
+        bench.redraw();
+        settle(bench);
+        ScrollPane[] logs = bench.read(() -> new ScrollPane[]{constructionLog(bench, "KAN1 Built"), constructionLog(bench, "KAN1 Lost")});
+        double[] before = bench.read(() -> {
+            // A fitting log's top and foot coincide; zero prevents a stale End fraction proving nothing.
+            for (ScrollPane pane : logs) pane.setVvalue(pane.getVmin());
+            return new double[]{Frame.run(logs[0]), Frame.run(logs[1])};
+        });
+        int additions = bench.read(() -> {
+            int enough = 0;
+            for (int i = 0; i < logs.length; i++) {
+                ScrollPane pane = logs[i];
+                String prefix = i == 0 ? "KAN1 Built " : "KAN1 Lost ";
+                Node a = logWord(pane, prefix + "00"), b = logWord(pane, prefix + "01");
+                double step = Math.abs(wordTop(a) - wordTop(b));
+                if (!(step > 0)) throw new IllegalStateException("the fitting log has two distinct rows");
+                enough = Math.max(enough, 2 + (int) Math.ceil((room[i] + 10 - pane.getContent().getLayoutBounds().getHeight()) / step));
+            }
+            return enough;
+        });
+        settle(bench);
+        bench.read(() -> { for (int i = 2; i < 2 + additions; i++) logEntry(game, i); return null; });
+        bench.redraw();
+        settle(bench);
+        for (int i = 0; i < logs.length; i++) {
+            final int at = i;
+            String name = i == 0 ? "built" : "demolished";
+            checks.that("the " + name + " log first crosses from fitting to real overflow", bench.read(() ->
+                    before[at] <= .5 && Frame.run(logs[at]) > 10));
+            checks.that("the newly overflowing " + name + " log follows its foot through the real redraw", bench.read(() ->
+                    Math.abs(Frame.scrollPx(logs[at]) - Frame.run(logs[at])) <= .5));
+        }
+    }
+
+    /** A unique relative age can become another entry's words without any row being inserted or removed. */
+    private static void quietLogAge(Game game, FrameBench bench, Checks checks) throws Exception {
+        // Isolate aging from the dock's independent hold-cancellation defect: this route must arm the log hold.
+        bench.read(() -> { bench.ui().peopleScreen.showPopulationInfoMenu(); return null; });
+        settle(bench);
+        checks.that("quiet log aging redraws the real undocked People page", bench.read(() ->
+                "showPopulationInfoMenu".equals(bench.ui().currentScreen) && !bench.ui().frame.dock.showing()));
+        Field month = Game.class.getDeclaredField("month");
+        month.setAccessible(true);
+        int beforeMonth = bench.read(game::getMonth);
+        try {
+            bench.read(() -> {
+                game.getBuildLog().clear(); game.getDemolitionLog().clear();
+                for (int age = 14; age >= 1; age--)
+                    game.getDemolitionLog().record(String.format(Locale.ROOT, "KAN1 Quiet %02d", age), 1, "City", beforeMonth - age, 0);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            ScrollPane pane = bench.read(() -> constructionLog(bench, "KAN1 Quiet"));
+            Node[] words = bench.read(() -> {
+                Node age = nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null
+                        && "City, 4 months ago".equals(l.getText().strip())).findFirst().orElseThrow();
+                return new Node[]{age, logWord(pane, "KAN1 Quiet 04"), logWord(pane, "KAN1 Quiet 05")};
+            });
+            bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                double px = Frame.scrollPx(pane) + wordTop(words[0]) - edge - 2;
+                pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
+                return null;
+            });
+            settle(bench);
+            double[] before = bench.read(() -> new double[]{wordTop(words[0]), wordTop(words[1]), Frame.run(pane), pane.getContent().getLayoutBounds().getHeight()});
+            checks.that("the unique four-month age is the first visible word with a stable later title available", bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                Node first = nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()
+                        && wordTop(n) >= edge && wordTop(n) <= edge + pane.getViewportBounds().getHeight())
+                        .min(java.util.Comparator.comparingDouble(ConsoleBench::wordTop)).orElse(null);
+                double logicalTop = pane.getContent().sceneToLocal(words[0].localToScene(words[0].getLayoutBounds())).getMinY();
+                return Frame.run(pane) > 10 && first == words[0] && Math.abs(wordTop(words[0]) - edge - 2) <= .5
+                        && logicalTop >= Frame.scrollPx(pane) + pane.getContent().getLayoutBounds().getMinY() && inside(pane, words[2]);
+            }));
+            bench.read(() -> { month.setInt(game, beforeMonth + 1); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("the quiet month changes ages without changing log rows, height or travel", bench.read(() ->
+                    game.getDemolitionLog().size() == 14 && "City, 5 months ago".equals(((Labeled) words[0]).getText().strip())
+                    && Math.abs(Frame.run(pane) - before[2]) <= .5
+                    && Math.abs(pane.getContent().getLayoutBounds().getHeight() - before[3]) <= .5));
+            checks.that("the same demolition entry stays at its pixel when its unique relative age changes", bench.read(() ->
+                    logWord(pane, "KAN1 Quiet 04") == words[1] && Math.abs(wordTop(words[1]) - before[1]) <= .5
+                    && Math.abs(wordTop(words[0]) - before[0]) <= .5));
+        } finally {
+            bench.read(() -> { month.setInt(game, beforeMonth); return null; });
+        }
+    }
+
+    private static Node logWord(ScrollPane pane, String text) {
+        return nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null && l.getText().contains(text)).findFirst().orElseThrow();
+    }
+
+    private static double wordTop(Node word) { return word.localToScene(word.getLayoutBounds()).getMinY(); }
 
     private record LogPlace(ScrollPane pane, Node content, KeptScrollReading reading, int count, double height, double run) { }
 

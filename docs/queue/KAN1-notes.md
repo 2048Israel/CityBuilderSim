@@ -3409,6 +3409,100 @@ This evidence establishes the native pictures, not a new full Kept or timing
 verdict. A fresh box slot was requested for those after the review changes;
 no box run starts until the orchestrator's go.
 
+## Second review delta: the row, the dock and the same card, 13 December
+
+REV-KAN1's seven findings on73eb7a568 are mended at their respective causes.
+The orchestrator's02:01 HOLD superseded the box go. The background status
+watch never reserved the box or started a JVM there; its recorded controller
+and writer generations are absent, with the cancellation/closure record in
+`target/KAN1-box-wait190-20261213-014541`. C190's prepared payload is stale
+and remains unlaunched. Full final Kept and hard box timing wait for a delta
+that says SHIP, as the02:21 instruction requires. The73eb native photographs
+and the10f6 box measurements remain evidence of those exact older programs.
+
+★ A changing log caption needs the identity of its entry. The unique words
+“City, 4 months ago” migrate to the next entry during a quiet month; text
+uniqueness alone cannot tell that row from the one being read. `Kept.anchor`
+gives each log's age caption its entry key, while ordinary words retain the
+text matching law. A handed-back node loses its previous key before drawing,
+so ordinal node reuse cannot lend another row its identity. Both construction
+logs assign the key from their actual saved entry object; no model or save
+field changes. The age fixture advances and restores only its private clock,
+and measures the same entry's title and age geometry independently.
+
+★ `PageDock.show` now uses the scroller's `across` hold, preserving the
+construction sibling holds already armed by `clearMenu`. A dock redraw no
+longer invokes the main page's global `letGo`. The capped-log fixture opens
+the actual attached Pull down dock and proves its pool draws again under the
+same key before judging either reader. Both first-overflow fixtures start
+with fitting logs at numeric zero, then cause real travel; unchanged height
+at the40-entry cap is retained as a separate control, not bottom-follow proof.
+
+★ Console cards follow their foot while the same card grows. An actual card
+change releases only that scroller's old hold and arrives at zero. The card
+last drawn identifies an arrival: pool invalidation alone does not, since a
+fresh reconstruction of the same card must retain its reader. The first full
+UiSteady run exposed that distinction (857 OK/1 FAIL,025106: the comparator
+forgot the pool and the first implementation reset its80.496 px reading).
+The final implementation keeps that original comparison and passes it. The
+new debt fixture causes an actual longer rollover plan below Borrow using a
+temporary bill and mode change, restoring both without playing extra months.
+
+★ Mark candidates remain available until the redraw's final matching band
+is known. The old viewport's band cannot reject a candidate before a shorter
+window makes it unique. Both the production collector and independent
+reading choose the first surviving unique candidate in the final before/after
+band; ambiguous candidates cannot exhaust an eight-candidate allowance.
+Production counts each band once with maps, keeping matching linear in its
+words. The oracle checks clipping on each word, allowing an intermediate
+unclipped Pane to overflow back into an ancestor clip. Both the overlapping
+50 px clipped parent and wholly offscreen parent cases remain in the fixture.
+No numerical tolerance, conservation law, save check or watchdog is loosened.
+
+The fixture-only baseline is detached73eb7a568 at
+`target/KAN1-delta-red194/clone`. Its Kept, UserInterface, BottomConsole,
+PageDock and independent reading remain byte-identical to that commit;
+`hash-manifest.tsv` records the original two copied fixtures. Later age-route
+fixture copies are retained separately in its run directories. Baseline
+Kept `target/KAN1-final-kept--20261213-024433-131` is77 OK/4 FAIL: three
+viewport160 to80/duplicate100/word420 to452 assertions and the overflowing
+Pane oracle. The physical overflow-word control already passed on baseline.
+Final baseline console `target/KAN1-final-named-UiSteadyCheck-20261213-033454-454`
+is31 OK/6 FAIL: debt foot, both capped dock readers, both first-overflow feet,
+and the quiet-aging entry. All fitting, growth, same-key, count, height,
+travel and unique-first-caption premises pass. The capped built reader moves
+16.5 to54.9 px; demolished52.1 to106.5 px.
+
+The age fixture initially stayed green because a rail action left Construction
+as the real redraw route, so the separate dock defect canceled its hold.
+`target/KAN1-age-trace197` records the diagnostic-only clone and run032400:
+the four-month caption was correctly selected at logical top180 over edge178,
+its hold accepted, then `PageDock.show` called global `letGo`; matching never
+ran. The final fixture explicitly shows People and asserts the undocked route
+before aging. The earlier green age runs are not claimed as baseline-red
+evidence. Its2 px inset also asserts logical selection and retains the0.5 px
+geometry tolerance, avoiding physical/logical pixel snapping at the edge.
+
+The restored offscreen case is already green on73eb: it restores coverage,
+not another production fix. Its negative control is
+`target/KAN1-clip-mutation196/clone`, exact73eb plus the fixture and only
+`false &&` on the collector's actual-clip condition. Run031845 is73 OK/8 FAIL:
+the original four reds plus both physical and both oracle clip cases. Both
+ghost geometries prove their premises and move the real word155 to125 px at
+scroll655 when clips are ignored. The mutation patch and seven-file hashes
+are preserved; the mutation is absent from this branch.
+
+Final production Kept SHA256 is
+`18c17af06e2af0c49e558e85272262a8aea28e5a82a3ad7c1e2e5e38998382b7`.
+The final focused console run033931 passes all37 assertions, including the
+caused quiet-age case. Final focused Kept034415 passes81, including every
+GSS1/MA2, route, duplicate, clip and post-layout control. Full UiSteady030347
+passes858 assertions on that same production source; the subsequent fixture
+route correction is covered by033931. Full Frame032836 passes210 assertions.
+Every listed run's driver/model and controller identities have independent
+closed-generation receipts; no owned JVM remains. These selector results do
+not replace the withheld full final Kept or hard box measurement.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

@@ -417,6 +417,7 @@ public final class Kept {
     /** A node handed back: optional state is settled after the drawing code has had its turn. */
     private static void handBack(Draw d, Node n) {
         d.handedBack.add(n);
+        if (n.hasProperties()) n.getProperties().remove("kept.anchor");
         if (stock(n)) loosen(d, (Region) n);
     }
 
@@ -1127,6 +1128,14 @@ public final class Kept {
     /** Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). */
     static void followEnd(ScrollPane log) { log.getProperties().put("kept.followEnd", Boolean.TRUE); }
 
+    /** A changing caption's stable row key: its words may move to another row as the clock ages the log. */
+    static <T extends Node> T anchor(T word, Object row) {
+        word.getProperties().put("kept.anchor", new Anchor(row));
+        return word;
+    }
+
+    private record Anchor(Object row) {}
+
     /**
      * The words in view before a kept draw, held as the draw's new content is laid out.
      *
@@ -1208,14 +1217,11 @@ public final class Kept {
             sp.addEventFilter(MouseEvent.MOUSE_PRESSED, GRIP);
         }
 
-        /** The most unique words a page marks its window's top by: the words shown nearest that top, the first found again telling. */
-        static final int MARKS = 8;
-
         /**
          * The words shown on the nodes reaching into [lo, hi] of a scroller's content, at and under `n` (whose origin lies `origin` px
          * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
          */
-        private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops) {
+        private static void words(Node n, double origin, double lo, double hi, List<Object> words, List<Double> tops) {
             List<Node> nodes = new ArrayList<>();
             List<Integer> parents = new ArrayList<>();
             wordsBranch(n, -1, nodes, parents);
@@ -1250,7 +1256,7 @@ public final class Kept {
                     javafx.geometry.Bounds seen = left[i] == Double.NEGATIVE_INFINITY && right[i] == Double.POSITIVE_INFINITY
                             ? null : n.sceneToLocal(at.localToScene(b));
                     if (top >= low[i] && top <= high[i] && (seen == null || seen.getMaxX() >= left[i] && seen.getMinX() <= right[i])) {
-                        words.add(w);
+                        words.add(at.hasProperties() ? at.getProperties().getOrDefault("kept.anchor", w) : w);
                         tops.add(top);
                     }
                 }
@@ -1281,7 +1287,7 @@ public final class Kept {
          * row's after the draw, where its words are where that row went (the Revenue page's rows, GSS1).
          */
         private static void mark(Place p) {
-            List<String> w = new ArrayList<>();
+            List<Object> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
             javafx.geometry.Bounds b = p.content.getLayoutBounds();
             double edge = b.getMinY() + p.px;
@@ -1291,13 +1297,12 @@ public final class Kept {
             Integer[] order = new Integer[w.size()];
             for (int i = 0; i < order.length; i++) order[i] = i;
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
-            Map<String, Integer> counts = new HashMap<>();
-            for (int i = 0; i < w.size(); i++) if (t.get(i) >= edge - 2 * p.window && t.get(i) <= edge + 3 * p.window)
-                counts.merge(w.get(i), 1, Integer::sum);
-            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) <= edge + p.window
-                    && counts.get(w.get(i)) == 1).toArray(Integer[]::new);
-            int n = Math.min(MARKS, order.length);
-            p.marks = new String[n];
+            // The redraw's final viewport determines the matching band. A prefilter based on the old
+            // viewport can discard its only unique mark; ambiguous candidates must not crowd it out either.
+            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) <= edge + p.window)
+                    .toArray(Integer[]::new);
+            int n = order.length;
+            p.marks = new Object[n];
             p.under = new double[n];
             for (int i = 0; i < n; i++) {
                 p.marks[i] = w.get(order[i]);
@@ -1316,26 +1321,23 @@ public final class Kept {
             if (p.marks == null || p.marks.length == 0) return Double.NaN;
             double foot = p.content.getLayoutBounds().getMaxY();
             double reach = Math.abs(foot - p.foot) + p.markWindow + p.at.getViewportBounds().getHeight();
-            List<String> w = new ArrayList<>();
+            List<Object> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
             words(p.content, 0, p.px - reach, p.px + p.markWindow + reach, w, t);
+            Map<Object, Integer> before = new HashMap<>(), matches = new HashMap<>();
+            Map<Object, Double> afterTop = new HashMap<>();
+            for (int j = 0; j < p.beforeWords.size(); j++) {
+                double top = p.beforeTops.get(j);
+                if (top >= p.px - reach && top <= p.px + p.markWindow + reach)
+                    before.merge(p.beforeWords.get(j), 1, Integer::sum);
+            }
+            for (int j = 0; j < w.size(); j++) {
+                matches.merge(w.get(j), 1, Integer::sum);
+                afterTop.put(w.get(j), t.get(j));
+            }
             for (int i = 0; i < p.marks.length; i++) {
-                int before = 0;
-                for (int j = 0; j < p.beforeWords.size(); j++) {
-                    double top = p.beforeTops.get(j);
-                    if (top >= p.px - reach && top <= p.px + p.markWindow + reach
-                            && p.beforeWords.get(j).equals(p.marks[i])) before++;
-                }
-                if (before != 1) continue;
-                double grown = Double.NaN;
-                int matches = 0;
-                for (int j = 0; j < w.size(); j++) {
-                    if (!w.get(j).equals(p.marks[i])) continue;
-                    double g = foot - t.get(j) - p.under[i];
-                    grown = g;
-                    matches++;
-                }
-                if (matches == 1) return grown;
+                if (before.getOrDefault(p.marks[i], 0) == 1 && matches.getOrDefault(p.marks[i], 0) == 1)
+                    return foot - afterTop.get(p.marks[i]) - p.under[i];
             }
             return Double.NaN;
         }
@@ -1368,9 +1370,9 @@ public final class Kept {
             /** -2: initially fitting top, -1: top, 0: middle, 1: foot. */
             final int end;
             double tall, window;
-            /** Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. */
-            String[] marks;
-            List<String> beforeWords;
+            /** Visible word/row candidates nearest the window's top, checked for uniqueness in the final matching band. */
+            Object[] marks;
+            List<Object> beforeWords;
             List<Double> beforeTops;
             double[] under;
             double foot;
@@ -1399,6 +1401,11 @@ public final class Kept {
         /** The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. */
         static void letGo() {
             for (Places p : new ArrayList<>(PENDING)) p.close();
+        }
+
+        /** An explicit arrival owns this scroller's zero; sibling pages retain their pending places. */
+        static void release(ScrollPane page) {
+            for (Places p : new ArrayList<>(PENDING)) p.taken(page);
         }
 
         /**

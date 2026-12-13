@@ -1,4 +1,4 @@
-# KeptScrollReading.java - 116 lines · 10 methods · 0 constants · model
+# KeptScrollReading.java - 120 lines · 10 methods · 0 constants · model
 
 `ham/citybuildersim/KeptScrollReading.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -21,17 +21,17 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 103 | **type** `public final class KeptScrollReading` | The words a player was reading, measured independently of Kept's scroll hold (KAN1). |
+| 14 | 107 | **type** `public final class KeptScrollReading` | The words a player was reading, measured independently of Kept's scroll hold (KAN1). |
 | 15 | 1 | **type** `private record Word(String text, double y)` |  |
 | 16 | 1 | **type** `private record Anchor(Word before, Word after)` |  |
-| 23 | 14 | `private KeptScrollReading(ScrollPane pane)` |  |
-| 38 | 1 | `public static KeptScrollReading take(ScrollPane pane)` |  |
-| 41 | 7 | `public double expected(ScrollPane now)` | Expected scroll from an independently measured surviving word, clamped to available travel. |
-| 50 | 6 | `public String witness(ScrollPane now)` | A surviving unique word and its measured screen coordinates; null when the pixel fallback is all we have. |
-| 57 | 15 | `private Anchor anchor(ScrollPane now)` |  |
-| 73 | 8 | `public String lost(ScrollPane now, double tolerance)` |  |
-| 82 | 4 | `public static double offset(ScrollPane pane)` |  |
-| 87 | 4 | `private static double travel(ScrollPane pane)` |  |
-| 92 | 5 | `private static List<Word> words(Node content)` |  |
-| 98 | 18 | `private static void collect(Node content, Node node, List<Word> result)` |  |
+| 23 | 12 | `private KeptScrollReading(ScrollPane pane)` |  |
+| 36 | 1 | `public static KeptScrollReading take(ScrollPane pane)` |  |
+| 39 | 7 | `public double expected(ScrollPane now)` | Expected scroll from an independently measured surviving word, clamped to available travel. |
+| 48 | 6 | `public String witness(ScrollPane now)` | A surviving unique word and its measured screen coordinates; null when the pixel fallback is all we have. |
+| 55 | 15 | `private Anchor anchor(ScrollPane now)` |  |
+| 71 | 8 | `public String lost(ScrollPane now, double tolerance)` |  |
+| 80 | 4 | `public static double offset(ScrollPane pane)` |  |
+| 85 | 4 | `private static double travel(ScrollPane pane)` |  |
+| 90 | 5 | `private static List<Word> words(Node content)` |  |
+| 96 | 24 | `private static void collect(Node content, Node node, List<Word> result)` |  |
 

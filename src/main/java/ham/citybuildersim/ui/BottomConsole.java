@@ -125,6 +125,8 @@ final class BottomConsole {
     private boolean on, panel;
     private double available, lastWidth = -1, lastLeftWidth = -1, lastRightWidth = -1, lastScale = -1;
     private String surface;
+    /** The card actually drawn last: rebuilding its pool is not a new card's arrival. */
+    private String cardSurface;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
     private double adviceInvoice;
@@ -184,6 +186,7 @@ final class BottomConsole {
         card.setMinSize(0, 0);
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
+        Kept.followEnd(scroll);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
         // The card is unmanaged: a body grown after the card opens (its words' CSS lands a pulse later) asks lay() again, else the
@@ -324,12 +327,14 @@ final class BottomConsole {
         pool.forget();
         cardPool.forget();
         rollover.leaveCity();
-        if (!keep) surface = null;
+        if (!keep) { surface = null; cardSurface = null; }
     }
 
     void open(String next) {
         if (next != null) frame.ticket.close();
-        if (!Objects.equals(surface, next)) { cardPool.forget(); scroll.setVvalue(0); }
+        if (!Objects.equals(surface, next)) {
+            cardPool.forget(); Kept.Places.release(scroll); scroll.setVvalue(0);
+        }
         surface = next;
         if (next != null && next.equals("buyback")) {
             Debt d = ui.financesScreen.soonest();
@@ -364,7 +369,16 @@ final class BottomConsole {
             if (!foldIcons.getChildren().equals(icons)) foldIcons.getChildren().setAll(icons);
         });
         card.setVisible(surface != null);
-        if (surface != null) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+        if (surface != null) {
+            if (Objects.equals(cardSurface, surface)) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+            else {
+                // A different card arrives at its heading even if the old fitting card was at its foot.
+                Kept.Places.release(scroll);
+                Kept.draw(cardPool, this::drawCard);
+                scroll.setVvalue(0);
+            }
+        }
+        cardSurface = surface;
     }
 
     /* ----- the wings ----- */

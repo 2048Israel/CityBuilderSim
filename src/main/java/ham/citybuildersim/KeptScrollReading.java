@@ -28,11 +28,9 @@ public final class KeptScrollReading {
         window = pane == null ? 0 : pane.getViewportBounds().getHeight();
         List<Word> all = words(content);
         beforeWords = all;
-        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
-        for (Word word : all) if (word.y >= px - 2 * window && word.y <= px + 3 * window) counts.merge(word.text, 1, Integer::sum);
+        // Uniqueness depends on the final viewport's band, which is not known yet.
         marks = all.stream().filter(w -> w.y >= px && w.y <= px + window)
-                .filter(w -> counts.get(w.text) == 1)
-                .sorted(Comparator.comparingDouble(Word::y)).limit(8).toList();
+                .sorted(Comparator.comparingDouble(Word::y)).toList();
     }
 
     public static KeptScrollReading take(ScrollPane pane) { return new KeptScrollReading(pane); }
@@ -97,17 +95,23 @@ public final class KeptScrollReading {
 
     private static void collect(Node content, Node node, List<Word> result) {
         if (!node.isVisible() || node instanceof ScrollPane && node != content) return;
-        javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
-        for (Node ancestor = node; ancestor != null; ancestor = ancestor.getParent()) {
-            if (ancestor.getClip() != null && !ancestor.localToScene(ancestor.getClip().getBoundsInParent()).intersects(bounds)) return;
-            if (ancestor == content) break;
-        }
         String text = node instanceof Labeled l ? l.getText()
                 : node instanceof Text t ? t.getText() : null;
         if (text != null && !text.isBlank()) {
-            double y = content.sceneToLocal(node.localToScene(node.getLayoutBounds())).getMinY()
-                    - content.getLayoutBounds().getMinY();
-            result.add(new Word(text, y));
+            // A parent's own bounds do not clip children overflowing back into an ancestor's clip.
+            javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
+            boolean visible = true;
+            for (Node ancestor = node; ancestor != null; ancestor = ancestor.getParent()) {
+                if (ancestor.getClip() != null && !ancestor.localToScene(ancestor.getClip().getBoundsInParent()).intersects(bounds)) {
+                    visible = false;
+                    break;
+                }
+                if (ancestor == content) break;
+            }
+            if (visible) {
+                double y = content.sceneToLocal(bounds).getMinY() - content.getLayoutBounds().getMinY();
+                result.add(new Word(text, y));
+            }
         }
         if (node instanceof Labeled) return; // its skin's Text repeats the label
         if (node instanceof Parent parent)
