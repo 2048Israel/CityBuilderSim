@@ -4,7 +4,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 845 files, 904,017 lines, 42,118 methods, 9,251 constants. `GameVersion.VERSION` is "0.9.324", `SAVE_FORMAT` 68.
+**The tree:** 845 files, 904,217 lines, 42,123 methods, 9,252 constants. `GameVersion.VERSION` is "0.9.324", `SAVE_FORMAT` 68.
 
 ## model (339 files)
 
@@ -92,7 +92,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Deposit.java](Deposit.md) | 280 | 14 | One field of a resource in the world's ground: which resource, the world cell it is listed in and its place in that cell's list, its centre as a pl... | 64 |
 | [DepositMarks.java](DepositMarks.md) | 421 | 40 | The deposits the land office's map marks when it is zoomed far out: which to find for a view, which of them to draw, and the mark each is drawn wit... | 5 |
 | [DistrictPicture.java](DistrictPicture.md) | 309 | 17 | A district's picture for the far views: 32 x 32 pixels, a pixel for 8 x 8 plots (240 m), each the colour of one of its 64 plots - the plot a fixed ... | 6 |
-| [DistrictPlan.java](DistrictPlan.md) | 7,970 | 294 | One district's street plan: from its ground, the buildings and road plots the city map gives it and the city's highway and railway plots through it... | 22 |
+| [DistrictPlan.java](DistrictPlan.md) | 7,970 | 294 | One district's street plan: from its ground, the buildings and road plots the city map gives it and the city's highway and railway plots through it... | 23 |
 | [EarthData.java](EarthData.md) | 1,375 | 121 | The reader of earth-2.bin (and of earth-1.bin, whose layers it holds), the real Earth's ground as data: its layers' 1-degree tiles inflated into an... | 46 |
 | [EarthMemory.java](EarthMemory.md) | 95 | 8 | A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past them - an... | 7 |
 | [EarthProj.java](EarthProj.md) | 446 | 34 | The real Earth flattened round a city's spot: Lambert's azimuthal equal-area projection on a sphere, forward and inverse, the world's plots in metr... | 26 |
@@ -122,15 +122,15 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ForeignAccounts.java](ForeignAccounts.md) | 4,058 | 269 | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. | 88 |
 | [ForeignCouponView.java](ForeignCouponView.md) | 50 | 3 | What the Government screen says of the coupons the city pays abroad: the note on its "...of which paid abroad" row, from the moneys the city's fore... | 2 |
 | [Formats.java](Formats.md) | 420 | 42 | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. | 104 |
-| [Founding.java](Founding.md) | 706 | 65 | How a city was founded: its name, its money's name, and the treasury and the vault the founders left it. | 188 |
+| [Founding.java](Founding.md) | 706 | 65 | How a city was founded: its name, its money's name, and the treasury and the vault the founders left it. | 189 |
 | [FoundingName.java](FoundingName.md) | 73 | 6 | The city's name as the Found-a-city page holds it: blank to begin with, filled by a place searched, and the player's own once they have typed one (... | 3 |
 | [FoundingSchools.java](FoundingSchools.md) | 64 | 4 | The schools and the faculty a city is founded with (EDU2): which set of them, by the way it was founded. | 16 |
 | [FreightView.java](FreightView.md) | 569 | 35 | The Freight sector's divisions as the screens draw them (batch FR4; docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this mon... | 13 |
 | [FuelSplit.java](FuelSplit.md) | 229 | 8 | FUEL, split into the PETROL and DIESEL it became: a save written before 0.7.76 converted once, on its load, before anything is restored (batch O1; ... | 2 |
 | [FundLedger.java](FundLedger.md) | 810 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 18 |
 | [FundView.java](FundView.md) | 1,015 | 46 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 14 |
-| [Game.java](Game.md) | 25,414 | 1169 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 455 |
-| [GameFiles.java](GameFiles.md) | 755 | 61 | Where the game keeps its files, and how it writes them. | 281 |
+| [Game.java](Game.md) | 25,437 | 1170 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 455 |
+| [GameFiles.java](GameFiles.md) | 797 | 63 | Where the game keeps its files, and how it writes them. | 281 |
 | [GameLog.java](GameLog.md) | 640 | 32 | Everything the game prints, written somewhere a player can find it. | 14 |
 | [GamePrefs.java](GamePrefs.md) | 371 | 50 | How the player likes the window, kept between runs. | 35 |
 | [GameVersion.java](GameVersion.md) | 8,453 | 6 | What build this is, and what shape its saves are. | 36 |
@@ -192,7 +192,7 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LandManager.java](LandManager.md) | 3,281 | 293 | The city's land: what it owns, what is built on, and what it sells. | 124 |
 | [LandMap.java](LandMap.md) | 2,753 | 168 | The city's land as the map view sees it: the outlines it draws - the centre's blocks, the city's edge as runs along block lines, an offer's rectang... | 30 |
 | [LandMarket.java](LandMarket.md) | 1,871 | 115 | The land office's window: twenty-four offers standing, six on each side of the city - in each place a rectangle of whole blocks against the city's ... | 41 |
-| [LandParcel.java](LandParcel.md) | 517 | 66 | One offer on the market, as the land office lists it: a rectangle of whole blocks against one side of the city, in one of that side's six places, w... | 63 |
+| [LandParcel.java](LandParcel.md) | 517 | 66 | One offer on the market, as the land office lists it: a rectangle of whole blocks against one side of the city, in one of that side's six places, w... | 64 |
 | [LandReads.java](LandReads.md) | 122 | 10 | The Earth's answers for a pointer, an offer card and the island hatch, read away from the screen (MWT2). | 3 |
 | [LandSellers.java](LandSellers.md) | 513 | 35 | The nation that sells each plot of a real-Earth world's ground, and an offer's unowned ground split by its sellers. | 7 |
 | [LandSellersView.java](LandSellersView.md) | 117 | 5 | What the land office says of who sells an offer's ground: a pure function of the offer's sellers (LandParcel.getSellers()) and the nations' names (... | 3 |
@@ -274,10 +274,10 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SalesTaxLedger.java](SalesTaxLedger.md) | 248 | 24 | The month's sales tax, as tax payable less input tax credits. | 6 |
 | [Sankey.java](Sankey.md) | 546 | 47 | A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in columns, the links between them each a figure th... | 34 |
 | [SankeyPaneSections.java](SankeyPaneSections.md) | 337 | 15 | SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera. | 1 |
-| [SaveConversions.java](SaveConversions.md) | 332 | 32 | The ordered, one-format steps that bring a saved city and its history to this build. | 4 |
+| [SaveConversions.java](SaveConversions.md) | 333 | 33 | The ordered, one-format steps that bring a saved city and its history to this build. | 4 |
 | [SaveCopy.java](SaveCopy.md) | 54 | 5 | The small copies a save's snapshot is made of: a list or map copied, with each element copied too where the elements can change. | 9 |
 | [SaveHeader.java](SaveHeader.md) | 156 | 23 | Just enough of a save to label it on the slot list. | 14 |
-| [SaveWriter.java](SaveWriter.md) | 311 | 23 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 11 |
+| [SaveWriter.java](SaveWriter.md) | 294 | 20 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 11 |
 | [SavedCities.java](SavedCities.md) | 327 | 24 | The player's other saved cities as the Rankings board reads them (spec-leaderboards 5, LB3): slots 1 to GameFiles.SLOT_COUNT of a GameFiles, read o... | 6 |
 | [SchoolAttendance.java](SchoolAttendance.md) | 143 | 5 | Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way. | 3 |
 | [SchoolingLadder.java](SchoolingLadder.md) | 173 | 15 | What each qualification pays after its course's cost, as a level monthly wage. | 8 |
@@ -794,8 +794,8 @@ Generated 2026-12-12 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [RobustnessCheck.java](RobustnessCheck.md) | 688 | 6 | What the game does when something is already broken. | 0 |
 | [RunWorksCheck.java](RunWorksCheck.md) | 1,310 | 40 | Highways and rail on the slopes (ET4, slices A and B; docs/studies/spec-earth2-terrain.md 4.3, decision D10): a highway's or a railway line's groun... | 2 |
 | [SankeyCheck.java](SankeyCheck.md) | 975 | 31 | The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flo... | 1 |
-| [SaveCompatibilityCheck.java](SaveCompatibilityCheck.md) | 1,313 | 50 | Native cities carried across save formats, and failures that must leave a running city alone. | 0 |
-| [SaveFileCheck.java](SaveFileCheck.md) | 7,096 | 107 | Verifies where saves go and how they are written. | 19 |
+| [SaveCompatibilityCheck.java](SaveCompatibilityCheck.md) | 1,411 | 51 | Native cities carried across save formats, and failures that must leave a running city alone. | 0 |
+| [SaveFileCheck.java](SaveFileCheck.md) | 7,149 | 110 | Verifies where saves go and how they are written. | 20 |
 | [SaveSlotCheck.java](SaveSlotCheck.md) | 2,011 | 53 | Verifies the slot system: ten saves plus an autosave, the version stamp, and the labels the menu is drawn from. | 1 |
 | [ScaleCheck.java](ScaleCheck.md) | 2,536 | 70 | A city past 2^31 people (0.7.53): its counts read back whole, its posts, doors and household places add up to the last one, and a save gives them a... | 3 |
 | [SchoolAttendanceCheck.java](SchoolAttendanceCheck.md) | 369 | 15 | Verifies who goes to school by year (EDU3, 2026-12-02; SchoolAttendance): a basic stage teaches the year's share of its age in a city founded the 1... | 0 |

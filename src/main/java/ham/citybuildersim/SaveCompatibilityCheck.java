@@ -282,7 +282,7 @@ public final class SaveCompatibilityCheck {
                     GameFiles destination = GameFiles.scratch("SAVE1-converted-save-as");
                     SaveWriter.Job snapshot = loaded.prepareSaveForChecks(10, "converted Save As");
                     snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
-                    savedElsewhere = quiet(() -> new SaveWriter.Job(destination, 0, snapshot.data(), snapshot.history(), snapshot.map(), snapshot.mapSource()).write().whole());
+                    savedElsewhere = quiet(() -> new SaveWriter.Job(destination, 0, snapshot.data(), snapshot.history(), snapshot.map()).write().whole());
                     Game copied = new Game(destination);
                     quiet(() -> { copied.loadGameSave(0); return null; });
                     savedElsewhere &= copied.getLoadFailure() == null && figures(expected).equals(figures(copied))
@@ -1242,6 +1242,21 @@ public final class SaveCompatibilityCheck {
         } finally {
             allocations.setThreadAllocatedMemoryEnabled(wasEnabled);
         }
+
+        try (var oversized = FileChannel.open(files.mapFile(10), StandardOpenOption.WRITE,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+            oversized.position(Game.MAX_PENDING_MAP_BYTES);
+            oversized.write(java.nio.ByteBuffer.wrap(new byte[] { 0 }));
+        }
+        String oversizedHash = fileHash(files.mapFile(10));
+        Game bounded = new Game(files);
+        quiet(() -> { bounded.loadGameSave(10); return null; });
+        SaveWriter.Job boundedSave = quiet(() -> bounded.prepareSaveForChecks(0, "refused oversized map"));
+        check("a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As",
+                bounded.getLoadFailure() == null && figures(bounded).equals(expected) && !bounded.hasCityMap()
+                        && boundedSave.map() == null && boundedSave.data().getMapStamp() == null
+                        && Files.size(files.mapFile(10)) == (long) Game.MAX_PENDING_MAP_BYTES + 1
+                        && oversizedHash.equals(fileHash(files.mapFile(10))) && originalCount(files) == 0);
 
         Files.write(files.mapFile(10), nativeMap);
         Game healthy = new Game(files);

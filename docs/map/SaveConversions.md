@@ -1,4 +1,4 @@
-# SaveConversions.java - 332 lines · 32 methods · 1 constants · model
+# SaveConversions.java - 333 lines · 33 methods · 1 constants · model
 
 `ham/citybuildersim/SaveConversions.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -22,21 +22,21 @@
 |---:|---|---|
 | 54 | `private static volatile Registry testing` |  |
 | 55 | `private static volatile Runnable testingHistoryRead` |  |
-| 111 | `final int format` |  |
-| 284 | `private final DataSave data` |  |
-| 285 | `private DataSave validation` |  |
-| 286 | `private final HistorySave history` |  |
-| 287 | `private final boolean historyPresent` |  |
-| 288 | `private final Exception historyProblem` |  |
-| 289 | `private final int from, to` |  |
-| 290 | `private final List<String> steps` |  |
-| 291 | `private final Source source, historySource, map` |  |
+| 112 | `final int format` |  |
+| 285 | `private final DataSave data` |  |
+| 286 | `private DataSave validation` |  |
+| 287 | `private final HistorySave history` |  |
+| 288 | `private final boolean historyPresent` |  |
+| 289 | `private final Exception historyProblem` |  |
+| 290 | `private final int from, to` |  |
+| 291 | `private final List<String> steps` |  |
+| 292 | `private final Source source, historySource, map` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 309 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
+| 24 | 310 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
 | 25 | 1 | `private SaveConversions()` |  |
 | 29 | 3 | **type** `interface Step` | One explicit n to n+1 step; a missing history is null, and must stay optional. |
 | 30 | 1 | `void convert(JsonObject save, JsonObject history)` _(in SaveConversions.Step)_ |  |
@@ -49,35 +49,36 @@
 | 64 | 5 | `private static Registry registry()` |  |
 | 70 | 1 | `static boolean isFromNewerBuild(int format)` |  |
 | 71 | 1 | `static boolean isNoLongerReadable(int format)` |  |
-| 74 | 6 | `public static boolean canRead(int format)` | The menu and the loader agree: every intervening step must exist. |
-| 82 | 8 | `static void checkRegistry()` | A bump without its converter, or moving the pinned launch floor, is a red check. |
-| 92 | 5 | `static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps)` | A scoped registry for real load-path checks; never changes the published format constants. |
-| 99 | 9 | `static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps, Map<Integer, HeaderStep> headers)` | Header-changing fixtures declare the same paired migration contract as a published format. |
-| 110 | 4 | **type** `static final class Refused extends IllegalArgumentException` | A supported refusal retains the player's existing explanation rather than calling an old save corrupt. |
-| 112 | 1 | `Refused(int format, String message)` _(in SaveConversions.Refused)_ |  |
-| 115 | 2 | **type** `private record Converted(JsonObject save, JsonObject history, int from, int to, List<String> steps, Source ...` |  |
-| 119 | 22 | `static SaveHeader readHeader(GameFiles files, int slot) throws IOException` | Every header streams metadata once, then runs only the declared metadata transformations. |
-| 142 | 13 | `private static JsonObject safeMetadata(JsonObject raw, int from)` |  |
-| 156 | 3 | `private static int format(JsonObject save)` |  |
-| 161 | 11 | `private static int route(JsonObject save, Registry r)` | Establish every step before running any conversion code. |
-| 173 | 18 | `private static Converted convert(GameFiles files, int slot, Source source, Registry r) throws IOException` |  |
-| 192 | 4 | `private static void historyReadSeam()` |  |
-| 198 | 38 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | Parse both saved DTOs and one shared history before validation or any change to the active city. |
-| 238 | 5 | `static OutOfMemoryError resourceFailure(Throwable failure)` | Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. |
-| 244 | 4 | `static void rethrowResourceFailure(Throwable failure)` |  |
-| 249 | 5 | `private static JsonObject object(java.io.Reader reader, String kind)` |  |
-| 255 | 1 | **type** `private interface Read<T>` |  |
-| 255 | 1 | `T read(java.io.Reader reader) throws IOException` _(in SaveConversions.Read)_ |  |
-| 258 | 23 | **type** `private record Source(Path path, String hash)` | Hashes bind each read and each enduring original to the same input without retaining its bytes. |
-| 259 | 1 | `static Source capture(Path path) throws IOException` _(in SaveConversions.Source)_ |  |
-| 261 | 15 | `<T> T read(Read<T> action) throws IOException` _(in SaveConversions.Source)_ |  |
-| 277 | 3 | `void verify() throws IOException` _(in SaveConversions.Source)_ |  |
-| 283 | 49 | **type** `static final class Prepared` | Prepared typed records own the active and validation DTOs; the source history is read only. |
-| 293 | 6 | `private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem, int...` _(in SaveConversions.Prepared)_ |  |
-| 299 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
-| 300 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
-| 301 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
-| 302 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
-| 305 | 7 | `Prepared validationCopy()` _(in SaveConversions.Prepared)_ | Consume the independent DTO once; both restores copy the same immutable source history. |
-| 314 | 17 | `void acceptProtection(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Accept only verified inputs; saving back later must protect the whole original bundle first. |
+| 72 | 1 | `static int currentFormat()` |  |
+| 75 | 6 | `public static boolean canRead(int format)` | The menu and the loader agree: every intervening step must exist. |
+| 83 | 8 | `static void checkRegistry()` | A bump without its converter, or moving the pinned launch floor, is a red check. |
+| 93 | 5 | `static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps)` | A scoped registry for real load-path checks; never changes the published format constants. |
+| 100 | 9 | `static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps, Map<Integer, HeaderStep> headers)` | Header-changing fixtures declare the same paired migration contract as a published format. |
+| 111 | 4 | **type** `static final class Refused extends IllegalArgumentException` | A supported refusal retains the player's existing explanation rather than calling an old save corrupt. |
+| 113 | 1 | `Refused(int format, String message)` _(in SaveConversions.Refused)_ |  |
+| 116 | 2 | **type** `private record Converted(JsonObject save, JsonObject history, int from, int to, List<String> steps, Source ...` |  |
+| 120 | 22 | `static SaveHeader readHeader(GameFiles files, int slot) throws IOException` | Every header streams metadata once, then runs only the declared metadata transformations. |
+| 143 | 13 | `private static JsonObject safeMetadata(JsonObject raw, int from)` |  |
+| 157 | 3 | `private static int format(JsonObject save)` |  |
+| 162 | 11 | `private static int route(JsonObject save, Registry r)` | Establish every step before running any conversion code. |
+| 174 | 18 | `private static Converted convert(GameFiles files, int slot, Source source, Registry r) throws IOException` |  |
+| 193 | 4 | `private static void historyReadSeam()` |  |
+| 199 | 38 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | Parse both saved DTOs and one shared history before validation or any change to the active city. |
+| 239 | 5 | `static OutOfMemoryError resourceFailure(Throwable failure)` | Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. |
+| 245 | 4 | `static void rethrowResourceFailure(Throwable failure)` |  |
+| 250 | 5 | `private static JsonObject object(java.io.Reader reader, String kind)` |  |
+| 256 | 1 | **type** `private interface Read<T>` |  |
+| 256 | 1 | `T read(java.io.Reader reader) throws IOException` _(in SaveConversions.Read)_ |  |
+| 259 | 23 | **type** `private record Source(Path path, String hash)` | Hashes bind each read and each enduring original to the same input without retaining its bytes. |
+| 260 | 1 | `static Source capture(Path path) throws IOException` _(in SaveConversions.Source)_ |  |
+| 262 | 15 | `<T> T read(Read<T> action) throws IOException` _(in SaveConversions.Source)_ |  |
+| 278 | 3 | `void verify() throws IOException` _(in SaveConversions.Source)_ |  |
+| 284 | 49 | **type** `static final class Prepared` | Prepared typed records own the active and validation DTOs; the source history is read only. |
+| 294 | 6 | `private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem, int...` _(in SaveConversions.Prepared)_ |  |
+| 300 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
+| 301 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
+| 302 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
+| 303 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
+| 306 | 7 | `Prepared validationCopy()` _(in SaveConversions.Prepared)_ | Consume the independent DTO once; both restores copy the same immutable source history. |
+| 315 | 17 | `void acceptProtection(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Accept only verified inputs; saving back later must protect the whole original bundle first. |
 

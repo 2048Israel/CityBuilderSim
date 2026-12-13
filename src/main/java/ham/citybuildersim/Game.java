@@ -2730,8 +2730,8 @@ public class Game {
        (reconcileMap(), after the month's construction and demolitions), so
        nothing placed moves. A save carries it beside itself as a sidecar
        (GameFiles.mapFile()) and its stamp in the save (DataSave.mapStamp); a
-       load remembers its source without reading it. The first map request
-       or later monthly map operation reads it back when the stamp matches;
+       load pins its compressed bytes without decoding them. The first map request
+       or later monthly map operation decodes them when the stamp matches;
        an explicit request draws a missing or stale sidecar again. A city
        founded without a map pays nothing for it until asked - most harness cities, and ScaleCheck's copies of
        a city K times over; the playtest asks at its founding (LongPlaytest,
@@ -2741,15 +2741,19 @@ public class Game {
     /** The city map, or null until it is asked for. */
     private CityMap cityMap;
 
-    /** A loaded map's compressed source, untouched until a map operation needs it. */
+    /** Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. */
+    static final int MAX_PENDING_MAP_BYTES = 16 * 1024 * 1024;
+
+    /** A loaded map's compressed snapshot, untouched until a map operation needs it. */
     private PendingMap pendingCityMap;
 
-    private record PendingMap(Path source, long stamp, int month) {
+    private record PendingMap(byte[] bytes, long stamp, int month) {
+        PendingMap { bytes = bytes.clone(); }
+        @Override public byte[] bytes() { return bytes.clone(); }
         CityMap read(CityLand land, java.util.function.Function<Resource, double[]> remaining,
                 BuildingVisual.Type[] types, Landmasses.Picture landmasses, java.util.List<CityMap.BridgeRun> bridges)
                 throws IOException {
-            return Files.isRegularFile(source) ? CityMap.readSidecar(Files.readAllBytes(source), land,
-                    remaining, types, month, stamp, landmasses, bridges) : null;
+            return CityMap.readSidecar(bytes, land, remaining, types, month, stamp, landmasses, bridges);
         }
     }
 
@@ -3402,6 +3406,7 @@ public class Game {
         double rate = foreign.getRate();
         double usd = parcel.getPriceUsd();
         double fromVault = landPaidFromVault ? Math.min(usd, foreign.getReservesUsd()) : 0;
+        restorePendingMap();
         double cost = landManager.buyParcel(parcelId, landPayable(parcel),
                 populationManager.getPopulation());
         if (cost <= 0) {
@@ -19281,9 +19286,8 @@ public class Game {
         // A snapshot of the save is taken here, on the FX thread, because this is the only place the model is safe to read.
         // The history's is owed (GT1): the writer makes the copy as its first act, and the history makes it itself
         // before its next change if the writer has not got there (HistorySave.snapshotLater()).
-        Path mapSource = pendingCityMap != null ? pendingCityMap.source() : null;
-        if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes, mapSource);
-        return new SaveWriter.Job(gameFiles, slot, dataSave.snapshot(), historySave.snapshotLater(), mapBytes, mapSource);
+        if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes);
+        return new SaveWriter.Job(gameFiles, slot, dataSave.snapshot(), historySave.snapshotLater(), mapBytes);
     }
 
     /**
@@ -19732,8 +19736,12 @@ public class Game {
                 System.out.println("The city map could not be written: " + e);
             }
         }
-        dataSave.setMapStamp(mapBytes != null ? Long.valueOf(cityMap.lastStamp())
-                : pendingCityMap != null ? Long.valueOf(pendingCityMap.stamp()) : null);
+        Long mapStamp = mapBytes != null ? Long.valueOf(cityMap.lastStamp()) : null;
+        if (cityMap == null && pendingCityMap != null) {
+            mapBytes = pendingCityMap.bytes();
+            mapStamp = pendingCityMap.stamp();
+        }
+        dataSave.setMapStamp(mapStamp);
         dataSave.stamp(GameVersion.VERSION, GameVersion.SAVE_FORMAT,
                 System.currentTimeMillis());
         return mapBytes;
@@ -23357,18 +23365,33 @@ public class Game {
     }
 
     /*
-     * THE CITY MAP, READ BACK (0.7.60): the load remembers the sidecar's
-     * source, stamp and saved month only. Optional sidecar
-     * reads, inflation and drawing belong to a later map request or monthly
+     * THE CITY MAP, READ BACK (0.7.60): the load pins the sidecar's compressed
+     * bytes, stamp and saved month. Optional sidecar
+     * inflation and drawing belong to a later map request or monthly
      * map operation, after the city has finished restoring.
      */
     private void readTheMap(int slot, Long stamp) {
-        // The native map is optional and does not validate model restoration. Neither staging nor live restoration reads it.
+        // The native map is optional and does not validate model restoration; staging never reads or decodes it.
         if (validatingSave) return;
         cityMap = null;
         mapGeneration++;
         mapAtSeaStale = true;
-        pendingCityMap = stamp != null ? new PendingMap(gameFiles.mapFile(slot), stamp, month) : null;
+        pendingCityMap = null;
+        if (stamp == null) return;
+        Path source = gameFiles.mapFile(slot);
+        try {
+            long size = Files.size(source);
+            if (size > MAX_PENDING_MAP_BYTES) throw new IOException("The compressed city map exceeds " + MAX_PENDING_MAP_BYTES + " bytes");
+            byte[] bytes;
+            try (var input = Files.newInputStream(source)) {
+                bytes = input.readNBytes(MAX_PENDING_MAP_BYTES + 1);
+            }
+            if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || Files.size(source) != size)
+                throw new IOException("The compressed city map changed size while being read: " + source);
+            pendingCityMap = new PendingMap(bytes, stamp, month);
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
+        }
     }
 
     /**

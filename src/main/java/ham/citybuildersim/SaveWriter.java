@@ -67,22 +67,15 @@ public final class SaveWriter {
         private final HistorySave history;
         private final HistorySave.Later laterHistory;
         private final byte[] map;
-        private final Path mapSource;
 
         /** {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
-            this(files, slot, data, history, map, null);
-        }
-
-        /** A deferred map stays compressed on disk until the writer copies it, without asking the city to draw it. */
-        public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map, Path mapSource) {
             this.files = files;
             this.slot = slot;
             this.data = data;
             this.history = history;
             this.laterHistory = null;
             this.map = map;
-            this.mapSource = mapSource;
         }
 
         /**
@@ -90,18 +83,12 @@ public final class SaveWriter {
          * the history's next change to ask for it - see HistorySave.snapshotLater().
          */
         public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map) {
-            this(files, slot, data, history, map, null);
-        }
-
-        /** The autosave's owed history with the same deferred compressed map source. */
-        public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map, Path mapSource) {
             this.files = files;
             this.slot = slot;
             this.data = data;
             this.history = null;
             this.laterHistory = history;
             this.map = map;
-            this.mapSource = mapSource;
         }
 
         /** For SaveSlotCheck: the save this job writes. */
@@ -112,9 +99,6 @@ public final class SaveWriter {
 
         /** For SaveSlotCheck: the map's bytes, or null when the city has none. */
         byte[] map() { return map; }
-
-        /** The unchanged compressed map to copy, or null when its bytes are held by this job. */
-        Path mapSource() { return mapSource; }
 
         /** The file this job is for: the save's; two jobs with the same target never run beside each other. */
         @Override
@@ -135,9 +119,8 @@ public final class SaveWriter {
 
             GameFiles.Result result = data.saveGame(files, slot);
 
-            if ((map != null || mapSource != null) && result.ok) {
-                GameFiles.Result mapResult = map != null ? files.write(files.mapFile(slot), map)
-                        : files.copy(files.mapFile(slot), mapSource);
+            if (map != null && result.ok) {
+                GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
                 if (!mapResult.ok) System.out.println(mapResult.message());
             }
 

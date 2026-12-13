@@ -69,6 +69,7 @@ public final class SaveConversions {
 
     static boolean isFromNewerBuild(int format) { return format > registry().current(); }
     static boolean isNoLongerReadable(int format) { return format < registry().floor(); }
+    static int currentFormat() { return registry().current(); }
 
     /** The menu and the loader agree: every intervening step must exist. */
     public static boolean canRead(int format) {

@@ -450,9 +450,10 @@ public final class GameFiles {
         });
     }
 
-    /** Every writer completes its accepted source obligations before touching a target or invoking its body. */
-    private void preserveBeforeWrite(Path file) throws IOException {
+    /** Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. */
+    private synchronized void preserveBeforeWrite(Path file) throws IOException {
         Path target = file.toAbsolutePath().normalize();
+        discoverConversionProtection(target);
         for (var entry : loadProtections.entrySet()) {
             LoadProtection protection = entry.getValue();
             ConversionProtection conversion = protection.conversion();
@@ -460,6 +461,47 @@ public final class GameFiles {
             HistoryProtection history = protection.history();
             if (history != null && (entry.getKey().equals(target) || history.file.equals(target)))
                 preserveUnreadableHistory(history);
+        }
+    }
+
+    /** A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. */
+    private void discoverConversionProtection(Path target) throws IOException {
+        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+            Path city = saveFile(slot).toAbsolutePath().normalize();
+            Path history = historyFile(slot).toAbsolutePath().normalize();
+            Path map = mapFile(slot).toAbsolutePath().normalize();
+            if (!target.equals(city) && !target.equals(history) && !target.equals(map)) continue;
+            LoadProtection previous = loadProtections.get(city);
+            // An accepted or already discovered conversion keeps its first generation, even after sidecar-first writes.
+            if (previous != null && previous.conversion() != null) return;
+            int format = rawSourceFormat(city);
+            if (format <= 0 || format == SaveConversions.currentFormat()) return;
+            List<ConversionOriginal> originals = new ArrayList<>();
+            originals.add(new ConversionOriginal(city, format, fileHash(city)));
+            for (Path sidecar : List.of(history, map))
+                if (!Files.notExists(sidecar)) originals.add(new ConversionOriginal(sidecar, format, fileHash(sidecar)));
+            if (rawSourceFormat(city) != format)
+                throw new IOException("The save format changed before preserving " + city);
+            ConversionProtection conversion = new ConversionProtection(List.of(city, history, map), originals);
+            loadProtections.put(city, new LoadProtection(conversion, previous == null ? null : previous.history()));
+            return;
+        }
+    }
+
+    /** Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. */
+    private static int rawSourceFormat(Path city) throws IOException {
+        if (Files.notExists(city)) return 0;
+        try (var input = Files.newBufferedReader(city);
+                var json = new com.google.gson.stream.JsonReader(input)) {
+            json.beginObject();
+            while (json.hasNext()) {
+                if (json.nextName().equals("saveFormat")) return json.nextInt();
+                json.skipValue();
+            }
+            return 0;
+        } catch (com.google.gson.stream.MalformedJsonException | java.io.EOFException
+                | IllegalStateException | NumberFormatException malformed) {
+            return 0;
         }
     }
 
