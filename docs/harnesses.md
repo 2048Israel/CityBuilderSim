@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,701 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,726 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -48,7 +48,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
 | [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, SankeyCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, FirstHourCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
@@ -60,7 +60,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
 | [BuildingLook](map/BuildingLook.md) | BuildCardCheck, BuildingDataCheck, MapHooksCheck |
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCostCheck, ChainViewCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PackageCheck, PanelPagesCheck, PlantFreightCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorsViewCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
+| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, FirstHourCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -94,7 +94,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBalance](map/CityBalance.md) | FinancesPanelCheck |
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
-| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
+| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, FirstHourCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
 | [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
@@ -164,7 +164,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancesPanel](map/FinancesPanel.md) | **none** |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
-| [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, NeedsBarCheck |
+| [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, FirstHourCheck, NeedsBarCheck |
 | [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
 | [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
@@ -14549,7 +14549,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L134 ...the bar between empty and full, the city's people over the region's
   - L138 ...the hover names the region, its nation, the figure's year, the city's people and what is left
   - L142 a founded city of no one names the smallest region,
-  - L145 ...and the tour's line says it
+  - L145 ...and the tour's line says it (TOUR2's words)
 - **L153 3. it moves on when the city passes it**
   - L157 at
   - L159 ...one person past it, the next one up,
@@ -14565,11 +14565,11 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 87 labelled assertions
+## FirstHourCheck.java - 112 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
-> opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its stops
-> on the real controls and what it leaves behind (FirstHour is the one source of their words).
+> opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
+> cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
 > 
 > What it has to prove:
 >   1. The quick start: a fresh profile's New city opens the founding screen with a spot chosen on the real Earth and
@@ -14581,100 +14581,125 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   2. The defaults button: on a first city (no saved city in any slot nor the autosave of the window's save folder) the
 > ...
 
-- **L120 1. the quick start: a fresh profile founds a city in one click**
-  - L182 Random spot: the quick start's spot is there and measured before it is pressed
-  - L187 Random spot: pressed again it picks another place (
-  - L188 Random spot: the city is named for the new place while nobody typed a name
-  - L194 Random spot: once a name is typed, another spot picked leaves it alone
-  - L197 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
-  - L199 the generated world: its chip opens the seed's page, as it did
-  - L200 ...and Found the city is lit at once with the typed name, no spot asked for
-  - L202 ...one press founds Ashford on a generated world, not on the Earth
-  - L215 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
-  - L217 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
-- **L224 2. the defaults button: a first city starts on the form's defaults in one click**
-  - L265 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
-  - L266 the button's city and \"Start the city\" with nothing staged
-  - L267 the button's city and \"Start as it stands\"
-  - L268 the button's city and the city newGame() founds, no window at all
-  - L269 the button's city and \"Start the city\" with nothing staged are the same save
-  - L270 the button's city and \"Start as it stands\" are the same save
-  - L277 the twin started by \"
-  - L279 ...its city opens on its map
-  - L290 Enter on a first city's popup, nothing staged, opens the city as it was founded
-  - L297 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
-  - L300 ...and Enter starts the city with the dial staged, as it always did: food assistance is
-  - L308 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
-  - L322 fixture: the scratch folder holds a saved city in
-- **L367 3. the advice box always names a next step, the game's own action**
-  - L405 fixture: the city founded stands at its founding month with nothing on its row
-  - L407 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
-  - L409 ...whatever the player has seen: PLAY is the first thing a founded city asks
-  - L411 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
-  - L414 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
-  - L419 past the founding month,
-  - L421 ...Build seen: Borrow is suggested only if a project needs funding,
-  - L424 ...Build and Borrow seen: POLICIES,
-  - L426 ...Build, Borrow and Policy seen, the clock paused: PLAY again
-  - L428 ...Build, Borrow and Policy seen, the clock running: QUIET
-  - L433 automatic building on stands for Build seen: DEBT with nothing seen
-  - L435 ...and Borrow seen after it: POLICIES
-  - L439 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
-  - L441 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
-  - L449 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
-  - L451 ...owing stands for Borrow seen: with Build seen, POLICIES
-  - L457 fixture: a real policy setter logged a decision (a standing subsidy for
-  - L458 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
-  - L460 ...and QUIET with the clock running
-  - L475 never none:
-  - L528 fixture: the played city's row carried several kinds (
-  - L530 fixture: months with a warning on the row were played (
-  - L531 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
-  - L533 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
-  - L535 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
-  - L539 the box names only pages the Alerts model gives:
-- **L745 4. the tutorial is offered when a city is founded, and only then**
-  - L795 asked at every founding: a second city founded in the same window is offered the tutorial again
-  - L798 ...and its Skip leaves it on its map with no tour up
-  - L807 Enter takes the offer: the tour is on its first stop (
-  - L809 ...and Esc at a stop is Skip tour: nothing is up, the map is back, and Esc opened no menu
-  - L816 fixture: the offer is up before Esc
-  - L818 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
-  - L831 fixture: the scratch folder holds the city in slot 10 and in the autosave
-  - L836 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
-  - L845 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
-- **L874 5. every stop stands on a real control, on show**
-  - L881 the stops are in Jerus's order: build, auto, debt, policies, the rail entry by entry, play (
-  - L882 ...each stop has its own id, its words and its control
-  - L885 the final stop tells the player to click Done before Space, and says how to change speed
-  - L887 ...build points at the city's categories, auto at the automatic building card, debt at the console's Borrow (no page of its own), policies at the rail's Poli...
-  - L896 ...every rail entry's stop opens its own page, points at its own button and says its own line
-  - L917 a stop whose control the window cannot show (
-  - L920 ...with its buttons, so the player is not stuck:
-  - L923 ...and Next goes on: the third stop is up, with its own control ringed and whole
-  - L928 ...and with the console folded under it, the debt stop's card points at its fallback
-  - L1043 a press on the highlighted control (
-  - L1045 ...and a press on the last stop's control,
-- **L1058 6. skipping or finishing leaves the city untouched and the clock as it was**
-  - L1102 fixture: Policy is on show
-  - L1106 fixture: started over Policy, six stops on, the tour is up on another page (the rail stops opened theirs)
-  - L1108 ...and Skip tour puts back the page that was on show: Policy again
-  - L1121 fixture (
-  - L1125 (
-  - L1128 (
-  - L1131 (
-  - L1137 (
-  - L1148 with no city open the main menu has no
-  - L1212 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1218 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1224 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1226 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1227 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1232 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1236 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1243 7. the first hour's labels say it plainly, found by their ids**
-  - L1295 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1296 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L129 1. the quick start: a fresh profile founds a city in one click**
+  - L191 Random spot: the quick start's spot is there and measured before it is pressed
+  - L196 Random spot: pressed again it picks another place (
+  - L197 Random spot: the city is named for the new place while nobody typed a name
+  - L203 Random spot: once a name is typed, another spot picked leaves it alone
+  - L206 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
+  - L208 the generated world: its chip opens the seed's page, as it did
+  - L209 ...and Found the city is lit at once with the typed name, no spot asked for
+  - L211 ...one press founds Ashford on a generated world, not on the Earth
+  - L224 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
+  - L226 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
+- **L233 2. the defaults button: a first city starts on the form's defaults in one click**
+  - L274 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
+  - L275 the button's city and \"Start the city\" with nothing staged
+  - L276 the button's city and \"Start as it stands\"
+  - L277 the button's city and the city newGame() founds, no window at all
+  - L278 the button's city and \"Start the city\" with nothing staged are the same save
+  - L279 the button's city and \"Start as it stands\" are the same save
+  - L286 the twin started by \"
+  - L288 ...its city opens on its map
+  - L299 Enter on a first city's popup, nothing staged, opens the city as it was founded
+  - L306 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
+  - L309 ...and Enter starts the city with the dial staged, as it always did: food assistance is
+  - L317 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
+  - L331 fixture: the scratch folder holds a saved city in
+- **L376 3. the advice box always names a next step, the game's own action**
+  - L414 fixture: the city founded stands at its founding month with nothing on its row
+  - L416 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
+  - L418 ...whatever the player has seen: PLAY is the first thing a founded city asks
+  - L420 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
+  - L423 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
+  - L428 past the founding month,
+  - L430 ...Build seen: Borrow is suggested only if a project needs funding,
+  - L433 ...Build and Borrow seen: POLICIES,
+  - L435 ...Build, Borrow and Policy seen, the clock paused: PLAY again
+  - L437 ...Build, Borrow and Policy seen, the clock running: QUIET
+  - L442 automatic building on stands for Build seen: DEBT with nothing seen
+  - L444 ...and Borrow seen after it: POLICIES
+  - L448 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
+  - L450 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
+  - L458 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
+  - L460 ...owing stands for Borrow seen: with Build seen, POLICIES
+  - L466 fixture: a real policy setter logged a decision (a standing subsidy for
+  - L467 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
+  - L469 ...and QUIET with the clock running
+  - L484 never none:
+  - L537 fixture: the played city's row carried several kinds (
+  - L539 fixture: months with a warning on the row were played (
+  - L540 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
+  - L542 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
+  - L544 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
+  - L548 the box names only pages the Alerts model gives:
+- **L754 4. the tutorial is offered when a city is founded, and only then**
+  - L805 asked at every founding: a second city founded in the same window is offered the tutorial again
+  - L808 ...and its Skip leaves it on its map with no tour up
+  - L817 Enter takes the offer: the tour is on its first card (
+  - L819 ...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu
+  - L827 fixture: the offer is up before Esc
+  - L829 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
+  - L842 fixture: the scratch folder holds the city in slot 10 and in the autosave
+  - L847 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
+  - L856 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
+- **L910 5. eight cards, each on its own control where it has one**
+  - L914 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
+  - L921 ...each has a title and its words,
+  - L925 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
+  - L932 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
+  - L943 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
+  - L945 ...and automatic building's words name the same six
+  - L951 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
+  - L960 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
+  - L961 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
+  - L966 the rail card's entries are the rail less
+  - L969 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
+  - L972 the warnings card shows none of the city's own where its row is empty (the examples instead)
+  - L976 ...and where it has some, its first
+  - L981 the last card's words are the city's goal, FirstGoal's, and where its card stands:
+  - L982 ...its title is the city's own year (
+  - L1008 a card whose control the window cannot show (
+  - L1012 ...with its buttons, so the player is not stuck:
+  - L1015 ...and
+  - L1022 ...and with the goal card off show, the last card points at its fallback
+  - L1153 fixture: the city played month by month in the window until its alert row has alerts (month
+  - L1164 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
+  - L1166 ...and the ring goes round the row's chips, not the strip the row may fill
+  - L1201 a press on the highlighted control (
+  - L1204 ...and a press on the last card's control (
+  - L1231 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1239 ...and nothing else of the city changes: the same month, money and buildings
+  - L1241 ...and it stays on once the tour is skipped
+  - L1264 Enter at the automatic building card is its main button,
+  - L1275 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1281 ...and pressed again turns it off, a second decision, the card as it was
+  - L1295 a city with automatic building on already is told so:
+  - L1298 ...and its Enter moves on and leaves it on, no decision made
+  - L1308 fixture: the automatic building card is up
+- **L1314 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1368 fixture: Policy is on show
+  - L1374 fixture: started over Policy, three cards on, the tour is up on another page (the borrow card opened Finances)
+  - L1376 ...and Skip tour puts back the page that was on show: Policy again
+  - L1389 fixture (
+  - L1393 (
+  - L1399 (
+  - L1402 (
+  - L1407 (
+  - L1417 fixture: the city is a month past its founding
+  - L1426 a city past its founding month: the last card's button is
+  - L1429 ...and
+  - L1438 with no city open the main menu has no
+  - L1502 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1508 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1514 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1516 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1517 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1522 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1526 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1533 7. the first hour's labels say it plainly, found by their ids**
+  - L1585 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1586 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -34446,39 +34471,39 @@ _(no printed sections or labelled assertions found)_
   - L661 cinematic mode takes it away
   - L664 the game menu has none of it
   - L666 ...and the map has it again
-  - L669 the tour's last stop ends with the same goal: \"
-- **L696 6. a click opens the need's page**
-  - L697 on the map no circle is lit
-  - L710 ...closed onto the map, where none is
-  - L714 Services ›
-  - L717 Government lights none
-  - L721 over the land office's map it stands under the head, on the pane
-  - L726 ...the buying card is clear of it
-  - L730 from the land office's map a circle opens its page, and the map's head goes
-- **L738 7. one reading: the sidebar, Build's rings and Services'**
-  - L766 month
-  - L770 Services'
-  - L772 Services' death care
-  - L777 Services'
-  - L786 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L798 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L805 9. who the city does not reach**
-  - L828 care half its people cannot pay for is served as the month applies it
-  - L831 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
-  - L832 
-  - L836 ...and the sidebar's Health is no better
-  - L837 ...while the list is read on the places, as it was: the fee is the lever
-  - L840 fixture: a kind of care had places to spare past those who could pay
-  - L851 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
-  - L852 
-  - L868 fixture: the cemetery is full and the dead wait, both red
-  - L872 ...Build's ring and Services' card are the plots', as the one that speaks for them
-  - L873 
-  - L874 ...the advice's order is the dead's first, as it was
-  - L880 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
-- **L892 8. a redraw and a month move no circle**
-  - L901 an unchanged redraw on
-  - L903 a month on
+  - L670 the tour's last card names the same goal: \"
+- **L697 6. a click opens the need's page**
+  - L698 on the map no circle is lit
+  - L711 ...closed onto the map, where none is
+  - L715 Services ›
+  - L718 Government lights none
+  - L722 over the land office's map it stands under the head, on the pane
+  - L727 ...the buying card is clear of it
+  - L731 from the land office's map a circle opens its page, and the map's head goes
+- **L739 7. one reading: the sidebar, Build's rings and Services'**
+  - L767 month
+  - L771 Services'
+  - L773 Services' death care
+  - L778 Services'
+  - L787 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L799 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L806 9. who the city does not reach**
+  - L829 care half its people cannot pay for is served as the month applies it
+  - L832 ...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out
+  - L833 
+  - L837 ...and the sidebar's Health is no better
+  - L838 ...while the list is read on the places, as it was: the fee is the lever
+  - L841 fixture: a kind of care had places to spare past those who could pay
+  - L852 the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent
+  - L853 
+  - L869 fixture: the cemetery is full and the dead wait, both red
+  - L873 ...Build's ring and Services' card are the plots', as the one that speaks for them
+  - L874 
+  - L875 ...the advice's order is the dead's first, as it was
+  - L881 ...and the sidebar's Health, Build's tile and the ring a click opens are one need
+- **L893 8. a redraw and a month move no circle**
+  - L902 an unchanged redraw on
+  - L904 a month on
 
 ## NewGameCheck.java - 184 labelled assertions
 

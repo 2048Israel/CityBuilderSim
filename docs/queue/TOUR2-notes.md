@@ -130,7 +130,17 @@ against off: more people at one year in 16 of 16, at thirty years in 11 of
     the advice box says, now asserted on the cards.
 - NeedsBarCheck 10 asserts the last card's words (the goal, then where
   its card stands). FirstGoalCheck asserts the new `tourLine`.
-FINAL_PLACEHOLDER
+- `./batch-check.sh --pick` ran on the laptop, because KAN1's gate took
+  the box. It picked 15 harnesses: AlertsCheck, BondPremiumCheck,
+  BuildMenuCheck, ClockCheck, FirstGoalCheck, FirstHourCheck, LandCheck,
+  LaunchNoteCheck, MapCheck, MapHooksCheck, MoneyWordsCheck, NeedsBarCheck,
+  NewGameCheck, TimingCheck and ZoningViewCheck. 17 ran, and all passed in
+  3,011 s. MapCheck's 12 timing assertions were soft, as always on the
+  laptop. Stale then found two orphaned javadocs left by this batch's own
+  edits. Both are fixed, and `--fast` again shows 0 firm.
+- The scope is `simulation`, so the gate runs the whole suite. FirstHour
+  and FirstGoal sit in the model package, though nothing in the month
+  reads them.
 
 ## The suite's budget
 

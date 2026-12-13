@@ -909,7 +909,6 @@ final class Tour {
         return visibleBounds(n) != null;
     }
 
-    /** A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. */
     /**
      * What the ring goes round: the control as the window shows it, or, for a row that takes the pointer on its children alone
      * (a Region whose pickOnBounds is off: the alert row, laid as wide as the strip it may fill), the children it shows.
@@ -929,6 +928,7 @@ final class Tour {
         return maxX <= minX ? all : new BoundingBox(minX, minY, maxX - minX, maxY - minY);
     }
 
+    /** A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. */
     static Bounds visibleBounds(Node n) {
         Bounds b = n.localToScene(n.getLayoutBounds());
         double minX = b.getMinX(), minY = b.getMinY(), maxX = b.getMaxX(), maxY = b.getMaxY();
