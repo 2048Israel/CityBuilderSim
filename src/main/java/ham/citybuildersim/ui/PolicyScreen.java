@@ -842,10 +842,10 @@ final class PolicyScreen {
     }
 
     /** An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". */
-    static String ownRateTitle(String name) {
-        String n = name.toUpperCase();
-        return n + (n.endsWith("S") ? "'" : "'S") + " OWN RATE";
-    }
+    static String ownRateTitle(String name) { return possessive(name).toUpperCase() + " OWN RATE"; }
+
+    /** A name's possessive: "Construction's", "Utilities'" (the tray's chip names a sector's own rate so, "Construction's sales tax"). */
+    static String possessive(String name) { return name + (name.endsWith("s") || name.endsWith("S") ? "'" : "'s"); }
 
     /* ----------------------- the staged set, through a copy ----------------------- */
 
@@ -3059,7 +3059,7 @@ final class PolicyScreen {
                 double payroll = em.payrollIn(band);
                 double paid = now.wage(band);
                 String key = "wage:" + band.name();
-                Lever lever = new Lever(key, band.label() + ", wage", live.getWageOffset(band),
+                Lever lever = new Lever(key, band.label() + " wage tax", live.getWageOffset(band),
                         -TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setWageOffset(band, v));
                 out.add(new Payer(key, lever, Icons.ofTax("wage"), band.label(), paid,
                         payroll > 0 ? "on " + money(payroll) + " of payroll" : "nobody holds these jobs",
@@ -3075,7 +3075,7 @@ final class PolicyScreen {
                     SectorBooks.SectorMonth m = ui.game.getSectorBooks().get(s);
                     double bearing = Math.max(0, m.preTaxIncome());
                     String key = "profit:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", profit", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
+                    Lever lever = new Lever(key, possessive(s.label()) + " profit tax", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
                             TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setProfitOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), m.tax(),
                             bearing > 0 ? "on " + money(bearing) : "made nothing to be taxed on",
@@ -3087,7 +3087,7 @@ final class PolicyScreen {
                     double net = vat.getNet(sk);
                     boolean refund = vat.isInRefund(sk);
                     String key = "sales:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", sales", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
+                    Lever lever = new Lever(key, possessive(s.label()) + " sales tax", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
                             TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setSalesOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), net,
                             refund ? money(vat.getCredit(sk)) + " credit · " + money(vat.getPayable(sk)) + " owed"
@@ -3098,7 +3098,7 @@ final class PolicyScreen {
                 default -> {
                     double assessed = em.getAssessedValue(s);
                     String key = "prop:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", property", live.getPropertyOffset(s),
+                    Lever lever = new Lever(key, possessive(s.label()) + " property tax", live.getPropertyOffset(s),
                             -TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, o -> offsetReads(key, o),
                             v -> live.setPropertyOffset(s, v));
                     double paid = em.getPropertyTaxCharged(sk);
@@ -3410,8 +3410,9 @@ final class PolicyScreen {
         String status = againstCity(at, cityRate(which, after), offsetRate(after, lever.key()));
         List<Node> back = Math.abs(at) < 1e-12 ? null
                 : List.of(Kept.scope("back", () -> link("Back to the city's rate", () -> propose(lever, 0))));
-        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, ownRateTitle(p.name()), OFFSET_INFO, null, status, back, ladder, at,
-                effects, CAVEAT_LINE, ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
+        // The way back stands at the card's foot, under what it would do, as Jerus's picture has it.
+        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, ownRateTitle(p.name()), OFFSET_INFO, null, status, null, ladder, at,
+                effects, CAVEAT_LINE, ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, back));
         Pieces.vMargin(c, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return c;
     }
