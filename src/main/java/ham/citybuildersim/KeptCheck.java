@@ -10725,7 +10725,7 @@ public class KeptCheck {
         holdDial(g, bench, what, area, page, new String[0], pick, key, trayShows, cardEffects, atOnce, says);
     }
 
-    /** ...on a page opened with the lines `open` open (Taxes' UNLINKED: a dial a tax, not the one). */
+    /** ...on a page opened with the lines `open` open (Taxes' TOGETHER: the together row's card open under it). */
     static void holdDial(Game g, KeptBench bench, String what, String area, String page, String[] open,
                          java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
                          String key, boolean trayShows, boolean cardEffects, AtOnce atOnce,
