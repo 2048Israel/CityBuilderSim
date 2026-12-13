@@ -21,6 +21,9 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -193,6 +196,8 @@ public final class SaveCompatibilityCheck {
                 && Arrays.equals(legacyHistory, Files.readAllBytes(files.historyFile(10)))
                 && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0);
         conversionOverwriteChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
+        replacementGenerationChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
+        writerBoundaryChecks(legacySave, legacyHistory, map, restore, from);
         order.clear();
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore), Map.of(from, restoreHeader))) {
             check("the menu admits a complete conversion chain", files.slotIsLoadable(10));
@@ -376,6 +381,190 @@ public final class SaveCompatibilityCheck {
         }
     }
 
+    /** Keeping one converted city never grants permission to overwrite another old city arriving in that slot. */
+    private static void replacementGenerationChecks(byte[] save, byte[] history, byte[] map,
+            SaveConversions.Step restore, int from, Game firstCity) throws Exception {
+        GameFiles otherFiles = GameFiles.scratch("SAVE1-other-old-city");
+        SaveWriter.Job seed = firstCity.prepareSaveForChecks(10, "second old city's seed");
+        check("second old city starts from a genuine native save", quiet(() ->
+                new SaveWriter.Job(otherFiles, 10, seed.data(), seed.history(), seed.map()).write().whole()));
+        Game other = new Game(otherFiles);
+        quiet(() -> { other.loadGameSave(10); other.simulateMonths(1); return null; });
+        other.setCashForTest(firstCity.getCash() + 12345);
+        check("second old city writes a distinct real month and history", quiet(() ->
+                other.prepareSaveForChecks(10, "different old city").write().whole()));
+        byte[] nativeReplacement = Files.readAllBytes(otherFiles.saveFile(10));
+        JsonObject otherSave = object(nativeReplacement), otherHistory = object(Files.readAllBytes(otherFiles.historyFile(10)));
+        otherSave.add("legacyCash", otherSave.remove("cash"));
+        otherHistory.add("legacyPopulation", otherHistory.remove("population"));
+        byte[] secondSave = bytes(otherSave), secondHistory = bytes(otherHistory), secondMap = Files.readAllBytes(otherFiles.mapFile(10));
+        check("second old bundle differs in city and actual recorded history", !Arrays.equals(save, secondSave)
+                && !Arrays.equals(history, secondHistory) && other.getMonth() != firstCity.getMonth());
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            GameFiles verify = conversionSource("SAVE1-verify-second-old", secondSave, secondHistory, secondMap);
+            Game restored = new Game(verify);
+            quiet(() -> { restored.loadGameSave(10); return null; });
+            check("the distinct incoming bundle is a loadable old city with its own figures and history",
+                    restored.getLoadFailure() == null && figures(other).equals(figures(restored))
+                            && historyDigest(other.getHistorySave()).equals(historyDigest(restored.getHistorySave())));
+            for (boolean historyOnly : List.of(false, true)) {
+                byte[] incomingSave = historyOnly ? save : secondSave, incomingMap = historyOnly ? map : secondMap;
+                for (boolean blocked : List.of(false, true)) {
+                    for (int writer = 0; writer < 3; writer++) {
+                        for (int kind = 0; kind < (writer == 2 ? 1 : 3); kind++) {
+                            String label = List.of("byte", "Body", "copy").get(writer) + " "
+                                    + (writer == 2 ? "map" : List.of("city", "history", "map").get(kind))
+                                    + " after " + (historyOnly ? "history-only" : "different old city") + " arrival";
+                            GameFiles files = conversionSource("SAVE1-arrival-" + writer + "-" + kind, save, history, map);
+                            check(label + " first keeps the original city bundle", files.write(files.saveFile(10), nativeReplacement).ok
+                                    && conversionOriginalsMatch(files, from, save, history, map));
+                            Files.write(files.saveFile(10), incomingSave);
+                            Files.write(files.historyFile(10), secondHistory);
+                            Files.write(files.mapFile(10), incomingMap);
+                            Path blocker = GameFiles.conversionOriginal(historyOnly ? files.historyFile(10) : files.saveFile(10),
+                                    from, historyOnly ? secondHistory : incomingSave);
+                            if (blocked) Files.createDirectory(blocker);
+                            Path replacement = files.getDirectory().resolve("copy-arrival.bin");
+                            Files.writeString(replacement, "SAVE1 replacement after arrival");
+                            Path target = writer == 2 ? files.mapFile(10)
+                                    : List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)).get(kind);
+                            boolean[] entered = { false }, protectedAtBody = { false };
+                            try {
+                                GameFiles.Result result = writer == 0 ? files.write(target, "SAVE1 arrived replacement")
+                                        : writer == 2 ? files.copy(target, replacement) : files.write(target, out -> {
+                                            entered[0] = true;
+                                            protectedAtBody[0] = conversionOriginalsMatch(files, from, incomingSave, secondHistory, incomingMap);
+                                            out.write("SAVE1 arrived replacement");
+                                        });
+                                boolean unchanged = sameSourceBytes(files, incomingSave, secondHistory, incomingMap);
+                                check(label + (blocked ? " refuses a blocked new original before touching the bundle or Body"
+                                                : " protects the exact second bundle or refuses with every source unchanged"),
+                                        conversionOriginalsMatch(files, from, save, history, map)
+                                                && (blocked ? !result.ok && !entered[0] && unchanged
+                                                : result.ok ? conversionOriginalsMatch(files, from, incomingSave, secondHistory, incomingMap)
+                                                        && (writer != 1 || entered[0] && protectedAtBody[0]) : !entered[0] && unchanged));
+                            } finally { if (blocked) Files.delete(blocker); }
+                        }
+                    }
+                }
+            }
+            GameFiles accepted = conversionSource("SAVE1-accepted-unkept-arrival", save, history, map);
+            SaveConversions.prepare(accepted, 10).acceptProtection(accepted, 10);
+            Files.write(accepted.saveFile(10), secondSave);
+            Files.write(accepted.historyFile(10), secondHistory);
+            Files.write(accepted.mapFile(10), secondMap);
+            boolean[] entered = { false };
+            GameFiles.Result refused = accepted.write(accepted.saveFile(10), out -> { entered[0] = true; out.write("changed input"); });
+            check("accepted but unkept conversion refuses a changed source rather than rediscovering it",
+                    !refused.ok && !entered[0] && sameSourceBytes(accepted, secondSave, secondHistory, secondMap)
+                            && originalCount(accepted) == 0);
+        }
+    }
+
+    /** Every instance and process shares the same slot boundary through preservation, Body and final replacement. */
+    private static void writerBoundaryChecks(byte[] save, byte[] history, byte[] map,
+            SaveConversions.Step restore, int from) throws Exception {
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            GameFiles privateTemp = conversionSource("SAVE1-private-original-temp", save, history, map);
+            Path decoy = GameFiles.conversionOriginal(privateTemp.saveFile(10), from, save);
+            decoy = decoy.resolveSibling(decoy.getFileName() + ".tmp");
+            byte[] partial = "a different preservation attempt's partial original".getBytes(StandardCharsets.UTF_8);
+            Files.write(decoy, partial);
+            check("preservation uses a private temporary file and leaves an existing shared-name partial untouched",
+                    privateTemp.write(privateTemp.saveFile(10), "replacement").ok
+                            && conversionOriginalsMatch(privateTemp, from, save, history, map)
+                            && Files.isRegularFile(decoy) && Arrays.equals(partial, Files.readAllBytes(decoy)));
+
+            GameFiles first = conversionSource("SAVE1-slot-write-boundary", save, history, map);
+            GameFiles second = new GameFiles(first.getDirectory(), first.getDirectory().resolve("no-legacy"));
+            Path lockPath = first.savesDirectory().resolve("slot-10.write.lock");
+            JsonObject replacement = object(save);
+            restore.convert(replacement, object(history));
+            replacement.addProperty("saveFormat", from + 1);
+            byte[] firstBytes = bytes(replacement);
+            CountDownLatch firstBody = new CountDownLatch(1), releaseFirst = new CountDownLatch(1);
+            CountDownLatch secondStarted = new CountDownLatch(1), secondBody = new CountDownLatch(1);
+            AtomicReference<GameFiles.Result> firstResult = new AtomicReference<>(), secondResult = new AtomicReference<>();
+            boolean[] sawFirstReplacement = { false };
+            Thread one = new Thread(() -> firstResult.set(first.write(first.saveFile(10), out -> {
+                firstBody.countDown();
+                awaitWriterLatch(releaseFirst);
+                out.write(new String(firstBytes, StandardCharsets.UTF_8));
+            })), "SAVE1-first-slot-writer");
+            Thread two = new Thread(() -> {
+                secondStarted.countDown();
+                secondResult.set(second.write(second.historyFile(10), out -> {
+                    sawFirstReplacement[0] = Arrays.equals(firstBytes, Files.readAllBytes(first.saveFile(10)));
+                    secondBody.countDown();
+                    out.write("second history");
+                }));
+            }, "SAVE1-second-slot-writer");
+            // Open before the writer and close after it: another descriptor's close can release a process's lock on POSIX.
+            try (FileChannel probe = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+                one.start();
+                try {
+                    check("first writer reaches its held Body only after keeping every original", firstBody.await(10, TimeUnit.SECONDS)
+                            && conversionOriginalsMatch(first, from, save, history, map));
+                    boolean locked;
+                    try (var acquired = probe.tryLock()) { locked = acquired == null; }
+                    catch (java.nio.channels.OverlappingFileLockException held) { locked = true; }
+                    check("the held Body owns the stable slot OS file lock through its future replacement", locked);
+                    two.start();
+                    check("a fresh GameFiles cannot enter another target's Body while the first slot writer is held",
+                            secondStarted.await(10, TimeUnit.SECONDS) && !secondBody.await(250, TimeUnit.MILLISECONDS));
+                    releaseFirst.countDown();
+                    joinWriter(one); joinWriter(two);
+                } finally {
+                    releaseFirst.countDown();
+                    joinWriter(one);
+                    if (two.getState() != Thread.State.NEW) joinWriter(two);
+                }
+            }
+            check("the second writer enters only after the first city replacement completes and both writes land",
+                    firstResult.get() != null && firstResult.get().ok && secondResult.get() != null && secondResult.get().ok
+                            && sawFirstReplacement[0] && Arrays.equals(firstBytes, Files.readAllBytes(first.saveFile(10))));
+
+            GameFiles external = GameFiles.scratch("SAVE1-external-slot-lock");
+            Files.createDirectories(external.savesDirectory());
+            Path externalLock = external.savesDirectory().resolve("slot-10.write.lock");
+            CountDownLatch started = new CountDownLatch(1), entered = new CountDownLatch(1);
+            AtomicReference<GameFiles.Result> result = new AtomicReference<>();
+            Thread writer = new Thread(() -> {
+                started.countDown();
+                result.set(external.write(external.mapFile(10), out -> { entered.countDown(); out.write("after external release"); }));
+            }, "SAVE1-externally-locked-writer");
+            try (FileChannel channel = FileChannel.open(externalLock, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+                try (var held = channel.lock()) {
+                    writer.start();
+                    check("an independently held OS slot lock stops a writer before its Body",
+                            started.await(10, TimeUnit.SECONDS) && !entered.await(250, TimeUnit.MILLISECONDS)
+                                    && (result.get() == null || !result.get().ok) && !Files.exists(external.mapFile(10)));
+                }
+                joinWriter(writer);
+            } finally { if (writer.getState() != Thread.State.NEW) joinWriter(writer); }
+            if (result.get() != null && !result.get().ok)
+                result.set(external.write(external.mapFile(10), out -> { entered.countDown(); out.write("after external release"); }));
+            check("releasing the independent OS slot lock lets the waiting writer or its refused attempt's retry complete",
+                    result.get() != null && result.get().ok && entered.getCount() == 0
+                            && Files.readString(external.mapFile(10)).equals("after external release"));
+        }
+    }
+
+    private static void awaitWriterLatch(CountDownLatch latch) throws IOException {
+        try {
+            if (!latch.await(10, TimeUnit.SECONDS)) throw new IOException("SAVE1 writer fixture timed out waiting for release");
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException(e); }
+    }
+
+    private static void joinWriter(Thread thread) throws InterruptedException {
+        thread.join(15000);
+        if (thread.isAlive()) {
+            thread.interrupt();
+            thread.join();
+            throw new IllegalStateException("SAVE1 writer fixture did not finish: " + thread.getName());
+        }
+    }
+
     /** A loaded sidecar belongs to the captured generation, even when land or its source slot changes first. */
     private static void deferredMapGenerationChecks() throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-pinned-map-generation");
@@ -397,12 +586,21 @@ public final class SaveCompatibilityCheck {
         boolean bought = quiet(() -> original.buyLandParcel(offer.getId()) && purchase.buyLandParcel(offer.getId()));
         CityMap expected = quiet(() -> original.getCityMap());
         CityMap actual = quiet(() -> purchase.getCityMap());
-        expected.reconcile(original.getMapCounts(), original.getMonth());
-        actual.reconcile(purchase.getMapCounts(), purchase.getMonth());
         check("manual parcel purchase before first map request retains the saved dated journal alongside the new holding",
                 purchase.getLoadFailure() == null && bought && original.getCityLand().purchases().size() == holdings + 1
                         && purchase.getCityLand().same(original.getCityLand()) && actual.sameSources(expected)
                         && actual.districts().stream().anyMatch(d -> d.journalSize() >= 2));
+        check("manual parcel purchase saves immediately without a month or a manual reconcile",
+                quiet(() -> purchase.prepareSaveForChecks(0, "purchased before next month").write().whole()));
+        byte[] purchasedMap = Files.readAllBytes(files.mapFile(0));
+        Game reopenedPurchase = new Game(files);
+        quiet(() -> { reopenedPurchase.loadGameSave(0); return null; });
+        check("immediate purchase save has the current purchase count and a sidecar accepted by the real reader",
+                SaveFileCheck.readMapSidecar(purchase, purchasedMap) != null && !Arrays.equals(oldMap, purchasedMap));
+        check("immediate purchase save reopens with the exact dated journal and all current holdings",
+                reopenedPurchase.getLoadFailure() == null && reopenedPurchase.getCityLand().same(purchase.getCityLand())
+                        && reopenedPurchase.getCityLand().purchases().size() == holdings + 1
+                        && quiet(() -> reopenedPurchase.getCityMap()).sameSources(expected));
 
         Game loadedA = new Game(files);
         quiet(() -> { loadedA.loadGameSave(10); return null; });
