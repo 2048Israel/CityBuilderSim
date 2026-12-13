@@ -5606,8 +5606,14 @@ final class MapView {
         // WN4: the money's rate this month where the city has the world's moneys, else the file's year.
         // XR4: ...and the policy rate of its central bank where the money is one of the eight and the city has the policy rates (a row, else none).
         WorldMoneys moneys = g.getWorldMoneys();
-        NationsMap.Card c = nm.card(ns, nationShown, Nations.yearOf(g.getMonth()), globe.cityLat(), globe.cityLon(), g.getForeignAccounts().getRate(),
-                tradeFeed().yearToDate(nationShown), moneys == null ? Double.NaN : moneys.rateOfNation(nationShown), g.getPolicyRates());
+        // CUR1: the model keeps these in the moneys' founding units; the card says them in today's (MoneyReform), the file's year rate as the month's is.
+        MoneyReform mr = g.getMoneyReform();
+        int year = Nations.yearOf(g.getMonth());
+        Nations.Year inYear = ns.year(nationShown, year);
+        double monthRate = moneys == null ? Double.NaN : moneys.rateOfNation(nationShown);
+        double unitsPerUsd = mr.shownRate(inYear.money() == null ? "" : inYear.money(), monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : inYear.rateToUsd());
+        NationsMap.Card c = nm.card(ns, nationShown, year, globe.cityLat(), globe.cityLon(), mr.shownLocalPerUsd(g.getForeignAccounts().getRate()),
+                tradeFeed().yearToDate(nationShown), unitsPerUsd, g.getPolicyRates());
         nationKey = nationCardKey();
         Label name = new Label(c.name());
         name.setStyle(Palette.strong(15, Palette.TEXT));

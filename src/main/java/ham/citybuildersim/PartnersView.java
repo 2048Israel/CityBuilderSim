@@ -16,7 +16,8 @@ import java.util.List;
  * <p>
  * UNITS. Money in the trade is thousands of the city's money (the model counts money in thousands); tonnes are tonnes; distances kilometres along the
  * great circle from the city's site to the nation's node; a rate is the nation's money a US$ (units a US$) and D$ a unit is the D$ a US$ over it; a policy
- * rate is a fraction a year; land is square kilometres and US$ (the tally keeps thousands; the page whole US$). Nations are numbered from 1.
+ * rate is a fraction a year; land is square kilometres and US$ (the tally keeps thousands; the page whole US$). Nations are numbered from 1. A figure in a foreign
+ * money or in US$ (the rates, the land's US$, the vault's and the debt's figures on a page) is in today's units as MoneyReform (CUR1) shows them: the model's own until a money reforms.
  */
 public final class PartnersView {
 
@@ -97,7 +98,9 @@ public final class PartnersView {
         final Nations nations;
         final WorldMarket market;
         final int year;
+        /** dollarsAUsd is the city's money for one of today's US dollars (CUR1: MoneyReform shows the model's founding dollar in today's). */
         final double dollarsAUsd, siteLat, siteLon;
+        final MoneyReform mr;
         final WorldMoneys moneys;
         final PolicyRates policy;
         final LandFactors land;
@@ -107,7 +110,8 @@ public final class PartnersView {
             this.nations = nations;
             this.market = market;
             this.year = Nations.yearOf(g.getMonth());
-            this.dollarsAUsd = g.getForeignAccounts().getRate();
+            this.mr = g.getMoneyReform();
+            this.dollarsAUsd = mr.shownLocalPerUsd(g.getForeignAccounts().getRate());
             this.moneys = g.getWorldMoneys();
             this.policy = g.getPolicyRates();
             LandSellers sellers = g.getLandSellers();
@@ -126,10 +130,10 @@ public final class PartnersView {
             this.siteLon = lon;
         }
 
-        /** The nation's money a US$ this month: the moneys' rate where it is a number above 0, else the file's for the year (the map card's rule). */
+        /** The nation's money a US$ this month: the moneys' rate where it is a number above 0, else the file's for the year (the map card's rule), in today's units (CUR1). */
         double unitsPerUsd(Nations.Year y, int nation) {
             double rate = moneys == null ? Double.NaN : moneys.rateOfNation(nation);
-            return rate > 0 && !Double.isInfinite(rate) ? rate : y.rateToUsd();
+            return mr.shownRate(y.money() == null ? "" : y.money(), rate > 0 && !Double.isInfinite(rate) ? rate : y.rateToUsd());
         }
 
         double policyRate(Nations.Year y) {
@@ -154,7 +158,7 @@ public final class PartnersView {
         return new Row(rank, nation, c.nations.name(nation), c.nations.iso3(nation), sold, bought, tonnesOut, tonnesIn, y.money(), markOf(y.money()),
                 units > 0 ? units : Double.NaN, perUnit, c.policyRate(y), c.distanceKm(nation),
                 c.land == null ? Double.NaN : c.land.factorAt(nation, c.g.getMonth()), c.land == null ? WorldData.MARK_NONE : c.land.mark(nation),
-                c.g.getLandBoughtKm2(nation), c.g.getLandBoughtUsd(nation) * 1000);
+                c.g.getLandBoughtKm2(nation), c.mr.shownUsd(c.g.getLandBoughtUsd(nation) * 1000));
     }
 
     /* ------------------------------------------------------------------
@@ -281,7 +285,7 @@ public final class PartnersView {
         Nations.Year y = nations.year(nation, year);
         NationsMap.YearFigures ranks = new NationsMap.YearFigures(nations, year);
         double units = c.unitsPerUsd(y, nation);
-        List<NationsMap.Row> rows = NationsMap.figureRows(nations, nation, year, c.dollarsAUsd, c.moneys == null ? Double.NaN : c.moneys.rateOfNation(nation),
+        List<NationsMap.Row> rows = NationsMap.figureRows(nations, nation, year, c.dollarsAUsd, c.moneys == null ? Double.NaN : units,
                 c.policy, ranks.rankOutput[i], ranks.rankPeople[i], ranks.rankHead[i]);
         List<PartnerTrade.Cell> goods = new ArrayList<>();
         for (PartnerTrade.Cell cell : snap.yearCells()) if (cell.nation() == nation) goods.add(cell);
@@ -300,6 +304,7 @@ public final class PartnersView {
         ForeignAccounts fx = g.getForeignAccounts();
         double owedOwn = k >= 0 ? g.getDebtManager().getForeignPrincipalIn(y.money()) : Double.NaN;
         double usdPer = k >= 0 ? fx.getMoneyUsd(k) : Double.NaN;
+        MoneyReform mr = c.mr;
         double cityGdp = g.realGdp2015UsdYear();
         return new Page(nation, nations.name(nation), nations.iso3(nation), year, nations.count(), List.copyOf(rows),
                 y.output(), y.outputMark(), y.people(), y.peopleMark(), y.outputPerHead(), ranks.rankOutput[i], ranks.rankPeople[i], ranks.rankHead[i],
@@ -307,9 +312,10 @@ public final class PartnersView {
                 units > 0 && c.dollarsAUsd > 0 ? c.dollarsAUsd / units : Double.NaN, c.policyRate(y), c.distanceKm(nation),
                 snap.exportValue()[i], snap.importValue()[i], snap.yearExportValue()[i], snap.yearImportValue()[i], snap.yearExportTonnes()[i], snap.yearImportTonnes()[i],
                 List.copyOf(goods), List.copyOf(years),
-                g.getLandBoughtKm2(nation), g.getLandBoughtUsd(nation) * 1000, c.land == null ? Double.NaN : c.land.factorAt(nation, g.getMonth()),
+                g.getLandBoughtKm2(nation), mr.shownUsd(g.getLandBoughtUsd(nation) * 1000), c.land == null ? Double.NaN : c.land.factorAt(nation, g.getMonth()),
                 c.land == null ? WorldData.MARK_NONE : c.land.mark(nation), c.land == null ? Double.NaN : c.land.usdPerHectare(nation),
-                k, k >= 0 ? fx.getHolding(k) : Double.NaN, k >= 0 ? fx.getHoldingUsd(k) : Double.NaN, owedOwn, k >= 0 ? owedOwn * usdPer : Double.NaN,
+                k, k >= 0 ? mr.shownIn(y.money(), fx.getHolding(k)) : Double.NaN, k >= 0 ? mr.shownUsd(fx.getHoldingUsd(k)) : Double.NaN,
+                k >= 0 ? mr.shownIn(y.money(), owedOwn) : Double.NaN, k >= 0 ? mr.shownUsd(owedOwn * usdPer) : Double.NaN,
                 cityGdp, y.output() > 0 ? cityGdp / y.output() : Double.NaN);
     }
 }
