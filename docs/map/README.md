@@ -4,7 +4,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 843 files, 904,661 lines, 42,149 methods, 9,283 constants. `GameVersion.VERSION` is "0.9.326", `SAVE_FORMAT` 68.
+**The tree:** 843 files, 905,066 lines, 42,164 methods, 9,285 constants. `GameVersion.VERSION` is "0.9.327", `SAVE_FORMAT` 68.
 
 ## model (338 files)
 
@@ -65,10 +65,10 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [CityBasket.java](CityBasket.md) | 122 | 2 | What the city eats: the basket per head, struck from the households' own statements, and the file's reference basket for a city that has none yet. | 1 |
 | [CityCalendar.java](CityCalendar.md) | 150 | 13 | Turns the month counter into a date a person can hold in their head. | 103 |
 | [CityLand.java](CityLand.md) | 1,438 | 104 | The city's land on the world: whole blocks of a grid lined up with the world - the centre it was founded or converted with, and every purchase sinc... | 74 |
-| [CityMap.java](CityMap.md) | 12,205 | 616 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
+| [CityMap.java](CityMap.md) | 12,243 | 618 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
 | [CityMeasures.java](CityMeasures.md) | 468 | 23 | The city's figure for each of the Rankings' 70 measures (spec-leaderboards 6, "Where the game's side comes from"), worked out of its HistorySave an... | 4 |
 | [CityNeeds.java](CityNeeds.md) | 1,670 | 85 | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, t... | 68 |
-| [CityRuns.java](CityRuns.md) | 5,512 | 276 | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with ... | 21 |
+| [CityRuns.java](CityRuns.md) | 5,608 | 279 | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with ... | 21 |
 | [CityShore.java](CityShore.md) | 655 | 42 | The city's works on its shore as the map draws them: each sea terminal's box on owned dry ground at the water with its quay run straight out over o... | 20 |
 | [ClockPace.java](ClockPace.md) | 311 | 19 | The clock's pace (UP2): how much of each frame the months may take, how often the screen is redrawn and what the redraw cost, and what speed the ci... | 5 |
 | [ConstructionControl.java](ConstructionControl.md) | 1,057 | 77 | The player's hand on the construction queue (0.7.22): the order the city's own sites are served in, the sites it has put on overtime, the orders it... | 42 |
@@ -92,7 +92,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Deposit.java](Deposit.md) | 280 | 14 | One field of a resource in the world's ground: which resource, the world cell it is listed in and its place in that cell's list, its centre as a pl... | 64 |
 | [DepositMarks.java](DepositMarks.md) | 421 | 40 | The deposits the land office's map marks when it is zoomed far out: which to find for a view, which of them to draw, and the mark each is drawn wit... | 5 |
 | [DistrictPicture.java](DistrictPicture.md) | 309 | 17 | A district's picture for the far views: 32 x 32 pixels, a pixel for 8 x 8 plots (240 m), each the colour of one of its 64 plots - the plot a fixed ... | 6 |
-| [DistrictPlan.java](DistrictPlan.md) | 7,970 | 294 | One district's street plan: from its ground, the buildings and road plots the city map gives it and the city's highway and railway plots through it... | 22 |
+| [DistrictPlan.java](DistrictPlan.md) | 7,994 | 294 | One district's street plan: from its ground, the buildings and road plots the city map gives it and the city's highway and railway plots through it... | 22 |
 | [EarthData.java](EarthData.md) | 1,465 | 133 | The reader of earth-2.bin (and of earth-1.bin, whose layers it holds), the real Earth's ground as data: its layers' 1-degree tiles inflated into an... | 47 |
 | [EarthMemory.java](EarthMemory.md) | 95 | 8 | A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past them - an... | 7 |
 | [EarthProj.java](EarthProj.md) | 446 | 34 | The real Earth flattened round a city's spot: Lambert's azimuthal equal-area projection on a sphere, forward and inverse, the world's plots in metr... | 27 |
@@ -307,8 +307,8 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SupplierCredit.java](SupplierCredit.md) | 255 | 21 | What a buyer owes its suppliers for stock they let it have on credit (0.7.44): the grocers' trade credit, struck and repaid a month at a time. | 9 |
 | [TaxPolicy.java](TaxPolicy.md) | 1,855 | 118 | The city's tax rates - the revenue half of what the player actually decides. | 88 |
 | [TempDirs.java](TempDirs.md) | 141 | 7 | The one place a harness, or a scratch city, gets a temporary folder from: one folder per JVM under the system temp folder, deleted when that JVM ex... | 114 |
-| [TilePainter.java](TilePainter.md) | 950 | 45 | Paints one tile of the city map: from the tile's ground, what the city owns of it, its district's street plan through it - each street's kind, widt... | 28 |
-| [TileRaster.java](TileRaster.md) | 4,563 | 167 | A painted tile as pixels: an int[] of 0xAARRGGBB, a row at a time, at a whole number of pixels a plot - what the map view hands PixelWriter.setPixe... | 31 |
+| [TilePainter.java](TilePainter.md) | 952 | 45 | Paints one tile of the city map: from the tile's ground, what the city owns of it, its district's street plan through it - each street's kind, widt... | 28 |
+| [TileRaster.java](TileRaster.md) | 4,565 | 168 | A painted tile as pixels: an int[] of 0xAARRGGBB, a row at a time, at a whole number of pixels a plot - what the map view hands PixelWriter.setPixe... | 31 |
 | [TimeSkipReport.java](TimeSkipReport.md) | 682 | 68 | What happened while you were not watching. | 8 |
 | [Timing.java](Timing.md) | 208 | 16 | The suite's clock verdicts and the soft skip for work whose only verdict is time. | 24 |
 | [TrackCurves.java](TrackCurves.md) | 377 | 27 | The railway's curves as one geometry, for the drawing and for the trains' routes alike (FX5, 0.8.18): a polyline's corners rounded with arcs of a r... | 9 |
@@ -687,7 +687,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [InvestCheck.java](InvestCheck.md) | 2,452 | 24 | Verifies the private investment engine: forecasting, the demand tests, and the brake. | 0 |
 | [IslandLinkCheck.java](IslandLinkCheck.md) | 815 | 26 | The island link checked (AL1, 2026-11-09; docs/queue/AL1.md): the rule that says what the city should order to link an island it owns ground on, th... | 0 |
 | [IslandNetCheck.java](IslandNetCheck.md) | 834 | 32 | A highway net never stops while the city has ground, and a net is laid on every piece of ground the water parts (CL5). | 3 |
-| [IslandRailCheck.java](IslandRailCheck.md) | 1,017 | 47 | The railway has a piece of its own on each piece of the city's ground the water parts, its track dealt by built weight and its yards on the islands... | 1 |
+| [IslandRailCheck.java](IslandRailCheck.md) | 1,042 | 48 | The railway has a piece of its own on each piece of the city's ground the water parts, its track dealt by built weight and its yards on the islands... | 1 |
 | [IssueCapCheck.java](IssueCapCheck.md) | 956 | 32 | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; ... | 0 |
 | [JunctionCheck.java](JunctionCheck.md) | 2,549 | 98 | Proves that the junctions and interchanges of spec-freight 4.6 are drawn by rule from what crosses what, not as buildings (0.8.1, batch FR0; D19). | 5 |
 | [KeptCheck.java](KeptCheck.md) | 15,013 | 410 | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exact... | 14 |
@@ -704,11 +704,11 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LargeExposureCheck.java](LargeExposureCheck.md) | 751 | 25 | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. | 0 |
 | [LaunchNoteCheck.java](LaunchNoteCheck.md) | 649 | 28 | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. | 0 |
 | [LicenceFeesCheck.java](LicenceFeesCheck.md) | 550 | 15 | Licence fees leave a running firm's money and enter this month's current account. | 4 |
-| [LongPlaytest.java](LongPlaytest.md) | 11,636 | 269 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
+| [LongPlaytest.java](LongPlaytest.md) | 11,666 | 269 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
 | [LuxuryRetailCheck.java](LuxuryRetailCheck.md) | 323 | 11 | What a luxury shop's post sells: its payroll over its margin at BEA's mark (LX1, 2026-11-17). | 0 |
-| [MainLineCheck.java](MainLineCheck.md) | 2,032 | 67 | The main line is the railway's run from its gateway to the freight station, the yard nearest the gate arm's end, and it is drawn double where the c... | 2 |
+| [MainLineCheck.java](MainLineCheck.md) | 2,085 | 69 | The main line is the railway's run from its gateway to the freight station, the yard nearest the gate arm's end, and it is drawn double where the c... | 2 |
 | [ManufacturingCheck.java](ManufacturingCheck.md) | 903 | 13 | The ninth sector: what the city makes out of its own steel, and ships. | 1 |
-| [MapCheck.java](MapCheck.md) | 17,129 | 468 | The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's... | 15 |
+| [MapCheck.java](MapCheck.md) | 17,205 | 473 | The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's... | 15 |
 | [MapHooksCheck.java](MapHooksCheck.md) | 2,412 | 60 | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildi... | 1 |
 | [MapWaitCheck.java](MapWaitCheck.md) | 2,069 | 77 | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is r... | 0 |
 | [MarketCheck.java](MarketCheck.md) | 684 | 22 | Verifies the efficient market (EM1, 2026-10-29): one value for a share, every holder reading it, and a price that follows it - each claim on a fixt... | 1 |
@@ -746,7 +746,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PartnersCheck.java](PartnersCheck.md) | 1,040 | 25 | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md... | 2 |
 | [PassThroughCheck.java](PassThroughCheck.md) | 940 | 23 | Proves the city's goods are struck at a D$ that follows the D$ slowly (AN1, 2026-10-22): each month the goods' D$ closes EconomyManager.PASS_THROUG... | 0 |
 | [PegAnchorCheck.java](PegAnchorCheck.md) | 686 | 22 | The peg's anchor (batch WN4b; ForeignAccounts, THE REGIMES, THE PEG'S ANCHOR): the D$ can be pegged to any of the eight moneys, not only the US$. | 2 |
-| [PlanCheck.java](PlanCheck.md) | 5,825 | 193 | The district plan: one street network, + junctions no nearer than eight plots, every building within reach and none on a street or beside a highway... | 5 |
+| [PlanCheck.java](PlanCheck.md) | 5,869 | 194 | The district plan: one street network, + junctions no nearer than eight plots, every building within reach and none on a street or beside a highway... | 5 |
 | [PlantFreightCheck.java](PlantFreightCheck.md) | 608 | 24 | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the ma... | 0 |
 | [PlaytestFixCheck.java](PlaytestFixCheck.md) | 233 | 9 | Verifies the small fixes of a played city (PT1): words and the log, nothing the month does. | 0 |
 | [PolicyCheck.java](PolicyCheck.md) | 479 | 5 | The Policy tab: banded wage tax, per-sector offsets, the VAT, and subsidies. | 0 |
@@ -774,7 +774,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [RES5Check.java](RES5Check.md) | 1,700 | 64 | Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing, and an unsold row's ask... | 1 |
 | [RailCheck.java](RailCheck.md) | 822 | 9 | The railway: what it charges, who pays it, and what it does to the band. | 2 |
 | [RailDepotCheck.java](RailDepotCheck.md) | 734 | 16 | The railway's stations: the Rail Depot, and the rules that put a station first and track only where it is needed (FR7, 2026-10-18; docs/queue/FR7.m... | 2 |
-| [RailDrawCheck.java](RailDrawCheck.md) | 1,983 | 82 | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). | 0 |
+| [RailDrawCheck.java](RailDrawCheck.md) | 1,998 | 82 | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). | 0 |
 | [RankingsCheck.java](RankingsCheck.md) | 2,105 | 61 | The Rankings board held to what it promises (batch LB2; the project's spec-leaderboards.md 3, 4, 6 and 9): Rankings' pivot and display, its two boa... | 0 |
 | [RateRuleCheck.java](RateRuleCheck.md) | 1,375 | 53 | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). | 0 |
 | [ReadPathCheck.java](ReadPathCheck.md) | 2,592 | 19 | Reading the city must not change the city. | 4 |

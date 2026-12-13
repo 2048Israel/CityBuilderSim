@@ -759,10 +759,12 @@ public final class TilePainter {
             p.run[i] = f;
             if (f == RAIL || f == RAIL_OVER) p.railLaid++;
             if (f != RAIL) p.highwayPlots++;
-            if (p.use[i] == BUILDING) continue;
+            if (p.use[i] == BUILDING && f != RAIL) continue;
             boolean wet = World.bridgeable(in.terrain[i]);
             if (f == RAIL) {
+                // A mine keeps its box, with the main line visible across the site.
                 p.use[i] = RAIL;
+                p.bld[i] = 0;
             } else {
                 p.use[i] = ROAD;
                 p.road[i] = (byte) BuildingVisual.HIGHWAY;
