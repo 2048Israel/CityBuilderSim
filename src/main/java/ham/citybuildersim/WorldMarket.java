@@ -338,8 +338,6 @@ public final class WorldMarket {
         final double[] lat, lon, baseOutput;
         final boolean[] landlocked;
         final int baseYear;
-        /** The years the reader made before the file's first (WorldData.standInYears()): 100 for the full file. */
-        final int standInYears;
         final double radius, seaUsd, landUsd, handlingUsd, landDetour, seaDetour;
         /** US$ a tonne between nations, row-major (from * n + to), 0 on the diagonal. */
         final double[] freight;
@@ -403,7 +401,6 @@ public final class WorldMarket {
             landlocked = new boolean[n];
             baseOutput = new double[n];
             baseYear = data.tradeBaseYear();
-            standInYears = data.standInYears();
             radius = dial(data, "EARTH_RADIUS_KM", 6371);
             seaUsd = dial(data, "SEA_USD_TKM", .003);
             landUsd = dial(data, "LAND_USD_TKM", .05);
@@ -873,7 +870,7 @@ public final class WorldMarket {
             double part = g == Good.COPPER_CONC ? 1 : g == Good.ANODE ? REFINING_PART : 0;
             if (part == 0) return 0;
             if (calibrating) return part * CHARGE_LITERAL * refCopper;
-            int from = nations.path() == Nations.Path.HISTORICAL ? baseYear : baseYear - standInYears;
+            int from = nations.path() == Nations.Path.HISTORICAL ? baseYear : baseYear - WorldData.RANDOM_LEAD_YEARS;
             if (nations.copperChargeRecorded(year)) return part * nations.copperChargeRecord(year) * levelOf(nations, Good.COPPER, year, from);
             return part * nations.copperChargeSwing(year) * levelOf(nations, Good.MACHINERY, year, from) / refMuv * refCopper;
         }
@@ -1852,14 +1849,14 @@ public final class WorldMarket {
     public boolean berth() { return berth; }
 
     /**
-     * The year growth() and level() read as the base (EP1): the trade table's year (Base.baseYear, 2019) on Historical, whose stand-in century holds the
-     * file's first year's world, so its founding ratio is what it was; on a path that is not Historical, that year less the stand-in's years (Base.standInYears,
-     * from the data: 1919). WHY: Random's path begins from the file's first year's world in the calendar's first year, 1900, not 2000, so the base year
-     * has to sit as far into the path as it did before EP1 (19 years on) or a founding city meets a world 119 years of drawn growth away from the
-     * table its flows are scaled from.
+     * The year growth() and level() read as the base (EP1): the trade table's year (Base.baseYear, 2019) on Historical, which reads the file's years as
+     * they are, so its founding ratio is what it was; on a path that is not Historical, that year less WorldData.RANDOM_LEAD_YEARS (1919). WHY: Random's
+     * path begins from the year 2000's world in the calendar's first year, 1900 (WorldData.standInView()), so the base year has to sit as far into the
+     * path as it did before EP1 (19 years on) or a founding city meets a world 119 years of drawn growth away from the table its flows are scaled from.
+     * It was the file's standInYears() until EP1b (the trap from EP1's gate review): 0 on the file from 1900, which put Random's base at 2019.
      */
     int baseYearRead() {
-        return nations.path() == Nations.Path.HISTORICAL ? base.baseYear : base.baseYear - base.standInYears;
+        return nations.path() == Nations.Path.HISTORICAL ? base.baseYear : base.baseYear - WorldData.RANDOM_LEAD_YEARS;
     }
 
     /* ----- the January solve ----- */

@@ -89,6 +89,13 @@ public final class PolicyRates {
     static final int TABLE_FIRST_MONTH = (TABLE_FIRST_YEAR - Nations.FIRST_YEAR) * 12;
 
     /**
+     * The table's month a Random world's banks open at: January of WorldData.RANDOM_WORLD_YEAR (1,200), the year whose world Random opens in
+     * (WorldData.standInView()). WHY (EP1b): the table reaches 1900 now, and its January 1900 (the Fed's predecessors' 5.71%, Canada and China on the
+     * US's gap) is not the world Random's moneys and prices stand in; main's Random opened at January 2000's rates, and still does.
+     */
+    static final int RANDOM_OPENING_MONTH = WorldData.RANDOM_LEAD_YEARS * 12;
+
+    /**
      * The bank whose rate a bank takes before its own first line, in WorldMoneys.EIGHT's order, null for a bank that holds its first line instead (the
      * 1900 study's call 8, est.): the Bank of Canada opened in March 1935, and before it Canada's banks kept their call money in New York, so the US$'s;
      * the Reserve Bank's cash rate begins in April 1976, and Australia's money was tied to the pound until December 1971, so the pound's; the People's
@@ -245,7 +252,8 @@ public final class PolicyRates {
     private final double[] rate = new double[MONEYS], shadow = new double[MONEYS], target = new double[MONEYS], inflation = new double[MONEYS];
 
     /**
-     * The banks of the moneys' world, standing in January of Nations.FIRST_YEAR (month() is 0): each bank's rate and shadow the table's of that month. The moneys give
+     * The banks of the moneys' world, standing in January of Nations.FIRST_YEAR (month() is 0): each bank's rate and shadow the table's of that month on
+     * Historical, of RANDOM_OPENING_MONTH (January 2000) on Random. The moneys give
      * the path (the rule's first month) and the nations' price levels; step() reads them, so they are the moneys the city steps.
      */
     public PolicyRates(WorldMoneys moneys) {
@@ -254,7 +262,7 @@ public final class PolicyRates {
         for (int k = 0; k < MONEYS; k++) {
             String code = WorldMoneys.EIGHT.get(k);
             anchor[k] = k == 0 ? moneys.usNation() : moneys.anchorOf(code);
-            rate[k] = shadow[k] = historical(k, 0);
+            rate[k] = shadow[k] = historical(k, replays(1) ? 0 : RANDOM_OPENING_MONTH);   // Historical replays from month 1; Random rules from it
             target[k] = inflation[k] = Double.NaN;
         }
         month = 0;

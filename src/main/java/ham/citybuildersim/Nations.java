@@ -253,7 +253,7 @@ public final class Nations {
     private double[] perHead, priceLevel, inflationState, own, crisisAmount, longRun;
     private int[] crisisLeft;
 
-    /** The nations on this path and seed, from the file. */
+    /** The nations on this path and seed, from the file: on a path that is not Historical its stand-in view (WorldData.standInView(), the year 2000's world moved to FIRST_YEAR). */
     public Nations(WorldData file, Path path, long seed) {
         this(file, path, seed, null, null);
     }
@@ -267,6 +267,7 @@ public final class Nations {
         this.path = Objects.requireNonNull(path, "path");
         this.seed = seed;
         this.historical = path == Path.HISTORICAL;
+        if (!historical) file = file.standInView();   // EP1b: Random opens in the year 2000's world, as on the file that began in it
         Absent gone = absent == null ? (series, code, year) -> false : absent;
         if (file.pathFirstYear() != FIRST_YEAR || file.pathYears() != PEOPLE_LAST_YEAR - FIRST_YEAR + 1)
             throw new IllegalArgumentException("nations: the file's paths run " + file.pathFirstYear() + " for " + file.pathYears() + " years, and this reads " + FIRST_YEAR + " to " + PEOPLE_LAST_YEAR);

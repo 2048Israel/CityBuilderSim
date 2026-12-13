@@ -180,12 +180,14 @@ public final class WorldMoneys {
     /**
      * The moneys of a world on a path and seed, standing in January of Nations.FIRST_YEAR (month() is 0): the file's rates of that month, and on Random the state
      * opened from their gaps from parity. commodityShare is each nation's share of exports in commodities, index nation - 1 (WorldMarket.Base's
-     * commodityShare), null for none; the file is the nations' own. Keeps no reference to the file.
+     * commodityShare), null for none; the file is the nations' own, read as they read it (on Random its stand-in view, WorldData.standInView()). Keeps no
+     * reference to the file.
      */
     public WorldMoneys(WorldData file, Nations nations, double[] commodityShare) {
         Objects.requireNonNull(file, "file");
         this.nations = Objects.requireNonNull(nations, "nations");
         nationCount = nations.count();
+        if (nations.path() != Nations.Path.HISTORICAL) file = file.standInView();
         if (file.nationCount() != nationCount) throw new IllegalArgumentException("world moneys: the file has " + file.nationCount() + " nations and the path " + nationCount);
         if (file.firstMonth() != 0) throw new IllegalArgumentException("world moneys: the file's rates begin in month " + file.firstMonth() + ", not January " + Nations.FIRST_YEAR);
         if (commodityShare != null && commodityShare.length != nationCount)
@@ -315,9 +317,12 @@ public final class WorldMoneys {
         }
     }
 
+    /** The first year a money's parity constant averages (parityConstant()): 2000, the year the file began until EP1b; the years were kept when the file reached 1900. */
+    static final int PARITY_FIRST_YEAR = WorldData.RANDOM_WORLD_YEAR;
+
     /**
      * The constant that anchors a money's parity on its real rate over the file's years: the mean of ln(file rate) - ln(cpi of the anchor over the
-     * US's) over the file's own years, WorldData.FILE_FIRST_YEAR to 2025 (the stand-in century before them is flat and no evidence of parity), the
+     * US's) over PARITY_FIRST_YEAR to 2025, the floating era (on the file from 1900 too: a century of pegs, gold and wars is no evidence of today's parity), the
      * anchor was on the money and the file has all three. So the strong dollar of 2000-2001 is a gap the swings close, not parity. A money with no
      * such year takes its first figure's month (the first month's if it has one), its gap there 0.
      */
@@ -326,7 +331,7 @@ public final class WorldMoneys {
         if (k == dollar || a < 1) return 0;
         double sum = 0;
         int count = 0;
-        for (int y = WorldData.FILE_FIRST_YEAR; y <= Nations.HISTORY_LAST_YEAR; y++) {
+        for (int y = PARITY_FIRST_YEAR; y <= Nations.HISTORY_LAST_YEAR; y++) {
             if (!code[k].equals(file.moneyAt(a, WorldData.monthNumber(y, 12)))) continue;
             double r = file.pathValue("rate", a, y), pa = file.pathValue("cpi", a, y), pu = file.pathValue("cpi", usa, y);
             if (!(r > 0 && pa > 0 && pu > 0) || !Double.isFinite(r) || !Double.isFinite(pa) || !Double.isFinite(pu)) continue;

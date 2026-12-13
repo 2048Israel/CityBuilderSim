@@ -115,11 +115,17 @@ public final class WorldData implements AutoCloseable {
     /** The year month 0 is in, as this reads the file: the calendar's first year (EP1; it was 2000, the file's own first); months are numbered from January of it. */
     public static final int FIRST_YEAR = CityCalendar.EPOCH_YEAR;
 
-    /** The year the file's own figures begin in: its paths and prices run from it, and FORMAT.txt numbers its months from January of it (world-1.bin; EP1b rebuilds the file from 1900). */
+    /** The year FORMAT.txt numbers the moneys layer's months from (January of it is the layer's month 0) and a money history's first entry may stand for the years before: world-1.bin's own figures began in it until EP1b's file, which begins in 1900 (the layer's month -1,200). */
     public static final int FILE_FIRST_YEAR = 2000;
 
     /** The file's month 0, 2000-01, in the numbers this reads: the months the stand-in century has before it. */
     private static final int FILE_MONTH_ZERO = (FILE_FIRST_YEAR - FIRST_YEAR) * 12;
+
+    /** The year whose world a Random path opens in (EP1b): standInView() moves the file's figures from this year on back to FIRST_YEAR, as the reader's stand-in did for the file that began in it. */
+    public static final int RANDOM_WORLD_YEAR = 2000;
+
+    /** How many years Random's world is moved back (100): a Random path's year y begins from the file's world of y plus this. */
+    public static final int RANDOM_LEAD_YEARS = RANDOM_WORLD_YEAR - FIRST_YEAR;
 
     /** The paths' series that are nominal money, which the stand-in carries back on the US price level; every other series is real and is held. */
     private static final List<String> NOMINAL_SERIES = List.of("cpi", "gdp_usd");
@@ -315,6 +321,8 @@ public final class WorldData implements AutoCloseable {
     private final LinkedHashMap<Integer, byte[]> cache = new LinkedHashMap<>(64, 0.75f, true);
     private int inflations;
     private String identity;
+    /** The file a stand-in view was made from (standInView()), null for the file itself; and the view, once made. */
+    private WorldData parent, randomView;
 
     private List<String[]> metaRows;
     private List<Nation> nations;
@@ -515,6 +523,7 @@ public final class WorldData implements AutoCloseable {
 
     /** The file's name (fileName()), a colon and the file's SHA-256 in hex. Read once, then kept. */
     public synchronized String identity() {
+        if (parent != null) return parent.identity();
         if (identity == null) {
             try {
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -535,9 +544,10 @@ public final class WorldData implements AutoCloseable {
         return identity;
     }
 
+    /** Closes the file; a stand-in view closes nothing, the file it was made from owning the source. */
     @Override
     public void close() throws IOException {
-        source.close();
+        if (parent == null) source.close();
     }
 
     /** A whole layer's bytes, inflated. */
@@ -652,7 +662,7 @@ public final class WorldData implements AutoCloseable {
                 double v = Double.NaN;
                 if (first >= 0) {
                     v = in[r * count + first];
-                    if (nominal) v *= PriceLevel.usCpi(fileFirstYear - lead + i) / PriceLevel.usCpi(fileFirstYear + first);
+                    if (nominal) v *= usLevel(fileFirstYear - lead + i) / usLevel(fileFirstYear + first);
                 }
                 out[r * width + i] = v;
                 outMarks[r * width + i] = (byte) (Double.isNaN(v) ? MARK_NONE : MARK_ESTIMATE);
@@ -660,6 +670,123 @@ public final class WorldData implements AutoCloseable {
             System.arraycopy(in, r * count, out, r * width + lead, count);
             System.arraycopy(inMarks, r * count, outMarks, r * width + lead, count);
         }
+    }
+
+    /**
+     * The US price level the stand-in carries a nominal figure on: PriceLevel.usCpi(year), the year held inside the series' own years
+     * (PriceLevel.FIRST_YEAR to LAST_YEAR). WHY (EP1b, the trap from EP1's gate review): usCpi refuses a year outside them, and a nominal row whose
+     * first figure comes after 2025 (a series that starts where its source does) refused the whole file, so the city played on with no nations;
+     * past 2025 the level is 2025's, as nothing in the game projects the US's prices.
+     */
+    static double usLevel(int year) {
+        return PriceLevel.usCpi(Math.max(PriceLevel.FIRST_YEAR, Math.min(PriceLevel.LAST_YEAR, year)));
+    }
+
+    /* ----- Random's world (EP1b, 2026-12-13) -----
+       The file begins in 1900 since EP1b: Historical reads it as it is, each
+       nation's own prices and money and the banks' rates from 1900. A Random
+       path keeps the world it opened in on main, the year 2000's moved to
+       January 1900: standInView() is the file seen as if it began in
+       RANDOM_WORLD_YEAR, its figures from that year on with the stand-in century
+       above (pad()) in front of them, the money histories cut at 2000-01 (the
+       money a nation had then covers from month 0). Nations and WorldMoneys read
+       it on Random; nothing else differs (the ground, the nations' rows, the
+       trade table, the freight and the borders are the file's).
+       WHY: on the file from 1900 a Random world would open at 1900's moneys in
+       today's units (the mark line 2e-12 euro a US$) and walk from there for the
+       whole game, and its people and output (EP1b-B) are Historical's to replay. */
+
+    /** The file as a Random path reads it: the file itself where it begins in RANDOM_WORLD_YEAR or later (world-1.bin before EP1b), else a view of it made once (the banner above). */
+    public synchronized WorldData standInView() {
+        if (parent != null) return this;
+        boolean early = pathFirstYear + standInYears < RANDOM_WORLD_YEAR || firstMonth + standInMonths < RANDOM_LEAD_YEARS * 12
+                || priceValues != null && priceFirstYear + priceStandInYears < RANDOM_WORLD_YEAR;
+        if (!early) return this;
+        if (randomView == null) randomView = new WorldData(this);
+        return randomView;
+    }
+
+    /** Whether this is a stand-in view (standInView()) and not the file. */
+    public boolean isStandInView() { return parent != null; }
+
+    /** The stand-in view of a file (standInView()): the file's layers, meta, nations' rows, moneys' list, trade, freight and borders, its own paths, rates, prices and money histories. */
+    private WorldData(WorldData of) {
+        source = of.source;
+        cacheTiles = of.cacheTiles;
+        version = of.version;
+        layers = of.layers;
+        byName.putAll(of.byName);
+        parent = of;
+        metaRows = of.metaRows;
+        numberOfIso3 = of.numberOfIso3;
+        nationCount = of.nationCount;
+        moneys = of.moneys;
+        numberOfMoney = of.numberOfMoney;
+        goods = of.goods;
+        numberOfGood = of.numberOfGood;
+        tradeBaseYear = of.tradeBaseYear;
+        trades = of.trades;
+        freight = of.freight;
+        borders = of.borders;
+        int leadMonths = RANDOM_LEAD_YEARS * 12;
+        List<Nation> cut = new ArrayList<>();
+        for (Nation n : of.nations) {
+            List<Integer> months = new ArrayList<>();
+            List<String> codes = new ArrayList<>();
+            String then = null;
+            for (int i = 0; i < n.moneyMonths().length; i++) {
+                if (n.moneyMonths()[i] <= leadMonths) then = n.moneyCodes()[i];
+                else { months.add(n.moneyMonths()[i]); codes.add(n.moneyCodes()[i]); }
+            }
+            if (then != null) { months.add(0, 0); codes.add(0, then); }
+            cut.add(new Nation(n.number(), n.iso3(), n.name(), n.kind(), n.seller(), n.money(), months.stream().mapToInt(Integer::intValue).toArray(),
+                    codes.toArray(new String[0]), n.regime(), n.nodeName(), n.nodeLat(), n.nodeLon(), n.labelLat(), n.labelLon(), n.landlocked(), n.region()));
+        }
+        nations = Collections.unmodifiableList(cut);
+        int m = moneys.size(), monthsFrom = leadMonths - of.firstMonth, monthsKept = of.months - monthsFrom;
+        standInMonths = leadMonths;
+        firstMonth = 0;
+        months = monthsKept + leadMonths;
+        rates = new double[m * months];
+        rateMarks = new byte[m * months];
+        pad(slice(of.rates, m, of.months, monthsFrom, monthsKept), slice(of.rateMarks, m, of.months, monthsFrom, monthsKept), m, monthsKept, leadMonths, 0, false, rates, rateMarks);
+        pathNations = of.pathNations;
+        pathSeries = of.pathSeries;
+        pathUnits = of.pathUnits;
+        int yearsFrom = RANDOM_WORLD_YEAR - of.pathFirstYear, yearsKept = of.pathYears - yearsFrom;
+        standInYears = RANDOM_LEAD_YEARS;
+        pathFirstYear = FIRST_YEAR;
+        pathYears = yearsKept + RANDOM_LEAD_YEARS;
+        pathValues = new double[pathSeries.size()][pathNations * pathYears];
+        pathMarks = new byte[pathSeries.size()][pathNations * pathYears];
+        for (int k = 0; k < pathSeries.size(); k++)
+            pad(slice(of.pathValues[k], pathNations, of.pathYears, yearsFrom, yearsKept), slice(of.pathMarks[k], pathNations, of.pathYears, yearsFrom, yearsKept),
+                    pathNations, yearsKept, RANDOM_LEAD_YEARS, RANDOM_WORLD_YEAR, NOMINAL_SERIES.contains(pathSeries.get(k)), pathValues[k], pathMarks[k]);
+        priceSeries = of.priceSeries;
+        if (of.priceValues == null) return;
+        int pricesFrom = RANDOM_WORLD_YEAR - of.priceFirstYear, pricesKept = of.priceYears - pricesFrom;
+        priceStandInYears = RANDOM_LEAD_YEARS;
+        priceFirstYear = FIRST_YEAR;
+        priceYears = pricesKept + RANDOM_LEAD_YEARS;
+        priceValues = new double[of.priceValues.length][priceYears];
+        priceMarks = new byte[of.priceValues.length][priceYears];
+        for (int i = 0; i < priceValues.length; i++)
+            pad(slice(of.priceValues[i], 1, of.priceYears, pricesFrom, pricesKept), slice(of.priceMarks[i], 1, of.priceYears, pricesFrom, pricesKept),
+                    1, pricesKept, RANDOM_LEAD_YEARS, RANDOM_WORLD_YEAR, false, priceValues[i], priceMarks[i]);
+    }
+
+    /** Each of rows rows of width figures, from its from-th on for count. */
+    private static double[] slice(double[] in, int rows, int width, int from, int count) {
+        double[] out = new double[rows * count];
+        for (int r = 0; r < rows; r++) System.arraycopy(in, r * width + from, out, r * count, count);
+        return out;
+    }
+
+    /** The same for marks. */
+    private static byte[] slice(byte[] in, int rows, int width, int from, int count) {
+        byte[] out = new byte[rows * count];
+        for (int r = 0; r < rows; r++) System.arraycopy(in, r * width + from, out, r * count, count);
+        return out;
     }
 
     /** A text layer's lines, the first (the column names) apart: header, rows. */

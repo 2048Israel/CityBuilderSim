@@ -1,0 +1,360 @@
+"""Writes the century into a world file (EP1b-A, 2026-12-13): a world-1.bin whose figures begin in 2000 becomes one
+that begins in 1900, every other layer kept byte for byte.
+
+    python -I extend.py --world IN.bin --out OUT.bin [--cpi cpi-1900.tsv] [--moneys moneys-1900.tsv] [--name NAME]
+
+WHY. The game starts in January 1900 and the file began in 2000; until EP1b the reader (WorldData's stand-in
+century) held every figure flat before 2000 and moved each nation's prices with the US's. EP1b replays each
+nation's own prices and money from 1900 on the Historical path. The world's makers (tools/world, rebaked by WD1)
+stay as they are; this runs on their output, so the century is one step after the bake and the bake owes it
+nothing. The years 2000 on are not touched: every figure the file had reads the same at the same calendar year.
+
+What it writes, 1900-01 to 1999-12 (marks: 3 a source's figure, 1 an estimate, 0 none):
+  - moneys: each money's monthly rate (units of today's money a US$, chained through its reforms) from
+    --moneys, joined at the money's first month in the file (the factor that makes the two agree there is
+    printed, and one far from 1 is a units fault); the euro founders' own moneys added as new moneys (LEGACY),
+    in their own units, to December 1998. A money --moneys lacks holds its first figure (the stand-in's rule).
+  - paths: cpi from --cpi's index, joined at the nation's first cpi year in the file; rate the year's average
+    of the monthly rates of the money the nation used that year; gdp_usd its first figure moved with the
+    nation's own prices and money; people, gdp_2015usd and gdp_ppp held at their first figure (EP1b-B replays
+    them). A nation --cpi lacks moves with the US's prices (PriceLevel's US series, read from its source), the
+    stand-in's rule. The first year becomes 1900.
+  - nations: each money history's first entry, CODE:2000-01, begins in 1900-01; a euro founder's becomes its
+    own money from 1900-01 and EUR from 1999-01.
+"""
+import argparse
+import csv
+import math
+import os
+import re
+import struct
+import sys
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(REPO, 'tools', 'world'))
+import common      # noqa: E402  (tools/world, read only)
+import worldread   # noqa: E402
+
+FIRST_YEAR = 1900
+FILE_FIRST_YEAR = 2000
+LEAD_YEARS = FILE_FIRST_YEAR - FIRST_YEAR
+LEAD_MONTHS = 12 * LEAD_YEARS
+MARK_NONE, MARK_ESTIMATE, MARK_PUBLISHED = 0, 1, 3
+NAN = float('nan')
+
+# The euro founders' own moneys before 1999 (the study's call 6 (a)): iso3 -> (code, name, units a euro at the
+# conversion of 31 December 1998, Council Regulation (EC) No 2866/98). Germany stays on EUR, which before 1999 is
+# the mark line divided by 1.95583 (the study's 3.5). Greece's drachma is in the file already (to 2000-12).
+LEGACY = {
+    'AUT': ('ATS', 'Austrian schilling', 13.7603),
+    'BEL': ('BEF', 'Belgian franc', 40.3399),
+    'FIN': ('FIM', 'Finnish markka', 5.94573),
+    'FRA': ('FRF', 'French franc', 6.55957),
+    'IRL': ('IEP', 'Irish pound', 0.787564),
+    'ITA': ('ITL', 'Italian lira', 1936.27),
+    'LUX': ('LUF', 'Luxembourg franc', 40.3399),
+    'NLD': ('NLG', 'Dutch guilder', 2.20371),
+    'PRT': ('PTE', 'Portuguese escudo', 200.482),
+    'ESP': ('ESP', 'Spanish peseta', 166.386),
+}
+# The small states that used a founder's money until the euro: they use it before 1999 too.
+LEGACY_USERS = {'MCO': 'FRA', 'SMR': 'ITA', 'VAT': 'ITA', 'AND': 'FRA'}
+EURO_FROM = (1999, 1)
+HELD = ('people', 'gdp_2015usd', 'gdp_ppp')
+NOMINAL = ('gdp_usd',)
+UNITS_TOLERANCE = 0.05     # |log10(join factor)| above this: the maker's units differ from the file's (12%)
+
+
+def nan(v):
+    return v != v
+
+
+def month_index(label):
+    """'yyyy-mm' -> months from 1900-01."""
+    return (int(label[:4]) - FIRST_YEAR) * 12 + int(label[5:7]) - 1
+
+
+def us_cpi_series():
+    """PriceLevel.US_CPI, 1900 on, read from the Java source: the game's US price level and the file's US path are one series."""
+    src = open(os.path.join(REPO, 'src', 'main', 'java', 'ham', 'citybuildersim', 'PriceLevel.java'), encoding='utf-8').read()
+    body = src[src.index('US_CPI = {') + len('US_CPI = {'):]
+    body = body[:body.index('};')]
+    body = re.sub(r'//[^\n]*', '', body)
+    return [float(x) for x in body.replace('\n', ' ').split(',') if x.strip()]
+
+
+US = us_cpi_series()
+
+
+def us_level(year):
+    """WorldData.usLevel: the US series, the year held inside its own years."""
+    return US[max(0, min(len(US) - 1, year - FIRST_YEAR))]
+
+
+def read_maker(path, key_col, time_col, value_col, time_of):
+    """{key: {time: (value, mark, how)}} from a maker's TSV (lines starting with # are notes)."""
+    out = {}
+    if not path:
+        return out
+    with open(path, encoding='utf-8') as f:
+        rows = csv.reader((ln for ln in f if not ln.startswith('#')), delimiter='\t')
+        head = next(rows)
+        c = {h: i for i, h in enumerate(head)}
+        for r in rows:
+            if not r or not r[c[value_col]]:
+                continue
+            v = float(r[c[value_col]])
+            if not (v > 0 and math.isfinite(v)):
+                raise SystemExit('extend: %s: %s %s is %s, not a positive figure' % (path, r[c[key_col]], r[c[time_col]], v))
+            out.setdefault(r[c[key_col]], {})[time_of(r[c[time_col]])] = (v, int(r[c['mark']]), r[c['how']] if 'how' in c else '')
+    return out
+
+
+def stored_layers(wf):
+    """[(name, kind, cpd, index bytes, data bytes)] as the file stores them."""
+    out = []
+    for name in wf.order:
+        L = wf.layers[name]
+        idx = wf.data[L['index_off']:L['index_off'] + L['index_len']]
+        data = wf.data[L['data_off']:L['data_off'] + L['data_len']]
+        out.append([name, L['kind'], L['cpd'], idx, data])
+    return out
+
+
+def write(path, layers, version):
+    """common.write_container's layout, from stored bytes (a changed layer's payload deflated as the makers do)."""
+    def header(offsets):
+        h = [common.MAGIC, struct.pack('>ii', version, len(layers))]
+        for name, kind, cpd, idx, data in layers:
+            io_, il, do, dl = offsets.get(name, (0, 0, 0, 0))
+            h.append(common.utf(name) + struct.pack('>biqiqq', kind, cpd, io_, il, do, dl))
+        return b''.join(h)
+    pos = len(header({}))
+    offsets = {}
+    for name, kind, cpd, idx, data in layers:
+        offsets[name] = (pos, len(idx), pos + len(idx), len(data))
+        pos += len(idx) + len(data)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(header(offsets))
+        for name, kind, cpd, idx, data in layers:
+            f.write(idx)
+            f.write(data)
+    return common.sha256_file(path)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    p.add_argument('--world', required=True)
+    p.add_argument('--out', required=True)
+    p.add_argument('--cpi', help='cpi-1900.tsv: iso3, year, index, mark, how')
+    p.add_argument('--moneys', help='moneys-1900.tsv: code, month, rate, mark, how')
+    p.add_argument('--name', help="the meta's name row (the file's identity's prefix)")
+    a = p.parse_args()
+    wf = worldread.WorldFile(a.world)
+    layers = stored_layers(wf)
+    cpi_src = read_maker(a.cpi, 'iso3', 'year', 'index', int)
+    money_src = read_maker(a.moneys, 'code', 'month', 'rate', month_index)
+
+    # ----- nations: the money histories
+    head, rows = worldread.parse_table(wf.payload('nations'))
+    ci = {h: i for i, h in enumerate(head)}
+    isos = [r[ci['iso3']] for r in rows]
+    present = set(isos)
+    # The founders' own moneys come with their figures: with no --moneys the file keeps EUR back to 1900 (the stand-in's world).
+    legacy_of = {iso: LEGACY[iso] for iso in LEGACY if iso in present} if money_src else {}
+    for user, founder in LEGACY_USERS.items():
+        if money_src and user in present and founder in LEGACY:
+            legacy_of[user] = LEGACY[founder]
+    euro_month = (EURO_FROM[0] - FIRST_YEAR) * 12 + EURO_FROM[1] - 1
+    history = {}     # iso3 -> [(month from 1900-01, code)]
+    for r in rows:
+        if r[ci['money_history']] == '-':      # an area's: none (WorldData.text)
+            history[r[ci['iso3']]] = []
+            continue
+        entries = [e for e in r[ci['money_history']].split(',') if e]
+        h = [(month_index(e[e.rindex(':') + 1:]), e[:e.rindex(':')]) for e in entries]
+        if h and h[0][0] == LEAD_MONTHS:
+            h[0] = (0, h[0][1])
+            if r[ci['iso3']] in legacy_of and h[0][1] == 'EUR':
+                h = [(0, legacy_of[r[ci['iso3']]][0]), (euro_month, 'EUR')] + h[1:]
+        history[r[ci['iso3']]] = h
+        r[ci['money_history']] = ','.join('%s:%04d-%02d' % (c, FIRST_YEAR + t // 12, t % 12 + 1) for t, c in h)
+
+    # ----- moneys
+    mo = worldread.parse_moneys(wf.payload('moneys'))
+    if mo['first_month'] != 0:
+        raise SystemExit('extend: the moneys begin at the file month %d, not 2000-01: is the century in already?' % mo['first_month'])
+    file_months = mo['months']
+    codes, names = list(mo['codes']), list(mo['names'])
+    conversion = {}
+    for code, name, units in legacy_of.values():
+        conversion[code] = units
+        if code not in codes:
+            codes.append(code)
+            names.append(name)
+    rates, marks, said = [], [], []
+    for k, code in enumerate(codes):
+        own = k < len(mo['codes'])
+        fr = mo['rate'][k] if own else [NAN] * file_months
+        fm = mo['mark'][k] if own else [MARK_NONE] * file_months
+        lead, lead_marks = [NAN] * LEAD_MONTHS, [MARK_NONE] * LEAD_MONTHS
+        first = next((i for i, v in enumerate(fr) if not nan(v)), None)
+        src = money_src.get(code, {})
+        if code in conversion:
+            factor = 1.0      # a founder's own money: the maker's figures as they are, in its own units
+        elif src and first is not None and (first + LEAD_MONTHS) in src:
+            factor = fr[first] / src[first + LEAD_MONTHS][0]
+            if abs(math.log10(factor)) > UNITS_TOLERANCE:
+                said.append('%s joins at factor %.6g (the maker %.6g, the file %.6g at file month %d): units?' % (code, factor, src[first + LEAD_MONTHS][0], fr[first], first))
+        elif src:
+            raise SystemExit('extend: --moneys has %s but not at its first month in the file (%s)' % (code, 'none' if first is None else first))
+        else:
+            factor = None
+        filled = 0
+        for t in range(LEAD_MONTHS):
+            if code in conversion and t >= euro_month:
+                continue
+            if factor is not None and t in src:
+                lead[t], lead_marks[t] = src[t][0] * factor, src[t][1]
+                filled += 1
+            elif first is not None and code not in conversion:
+                lead[t], lead_marks[t] = fr[first], MARK_ESTIMATE      # the stand-in's rule: the first figure held
+        if src and filled < (euro_month if code in conversion else LEAD_MONTHS):
+            said.append('%s: --moneys gives %d of the century\'s months; the rest hold the first figure' % (code, filled))
+        rates.append(lead + list(fr))
+        marks.append(lead_marks + list(fm))
+    mo2 = dict(codes=codes, names=names, first_month=-LEAD_MONTHS, months=file_months + LEAD_MONTHS, rate=rates, mark=marks)
+    code_row = {c: i for i, c in enumerate(codes)}
+
+    def money_in(iso, t):
+        found = None
+        for start, c in history.get(iso, []):
+            if start <= t:
+                found = c
+        return found
+
+    def year_rate(iso, year):
+        """(the year's average rate of the money the nation used, in that money's units; mark; the money)."""
+        t0 = (year - FIRST_YEAR) * 12
+        c = money_in(iso, t0 + 11)
+        if c is None or c not in code_row or c not in money_src:
+            return NAN, MARK_NONE, c      # a money --moneys lacks: the path's own figure held, as the stand-in held it
+        vals = [rates[code_row[c]][t] for t in range(t0, t0 + 12)]
+        ms = [marks[code_row[c]][t] for t in range(t0, t0 + 12)]
+        if any(money_in(iso, t) != c for t in range(t0, t0 + 12)):
+            raise SystemExit('extend: %s changes money inside %d; a path rate is a year of one money' % (iso, year))
+        if any(nan(v) for v in vals):
+            return NAN, MARK_NONE, c
+        return sum(vals) / 12, (MARK_PUBLISHED if all(m == MARK_PUBLISHED for m in ms) else MARK_ESTIMATE), c
+
+    # ----- paths
+    pa = worldread.parse_paths(wf.payload('paths'))
+    if pa['first_year'] != FILE_FIRST_YEAR:
+        raise SystemExit('extend: the paths begin in %d, not %d' % (pa['first_year'], FILE_FIRST_YEAR))
+    n, years = pa['n'], pa['years']
+    width = years + LEAD_YEARS
+    names_s = [s for s, _ in pa['series']]
+    sk = {s: i for i, s in enumerate(names_s)}
+    new_value = [[NAN] * (n * width) for _ in names_s]
+    new_mark = [[MARK_NONE] * (n * width) for _ in names_s]
+    lead_cpi = {}
+    stand_in_cpi = []
+    for i in range(n):
+        iso = isos[i]
+        row = {s: pa['value'][sk[s]][i * years:(i + 1) * years] for s in names_s}
+        rmk = {s: pa['mark'][sk[s]][i * years:(i + 1) * years] for s in names_s}
+        lead = {s: [NAN] * LEAD_YEARS for s in names_s}
+        lmk = {s: [MARK_NONE] * LEAD_YEARS for s in names_s}
+        first = {s: next((y for y, v in enumerate(row[s]) if not nan(v)), None) for s in names_s}
+        for s in HELD:
+            if s in sk and first[s] is not None:
+                lead[s] = [row[s][first[s]]] * LEAD_YEARS
+                lmk[s] = [MARK_ESTIMATE] * LEAD_YEARS
+        # cpi
+        j = first.get('cpi')
+        src = cpi_src.get(iso, {})
+        if j is not None:
+            jy = FILE_FIRST_YEAR + j
+            if src and jy in src:
+                for y in range(LEAD_YEARS):
+                    if FIRST_YEAR + y in src:
+                        v, m, _ = src[FIRST_YEAR + y]
+                        lead['cpi'][y], lmk['cpi'][y] = row['cpi'][j] * v / src[jy][0], m
+                missing = [FIRST_YEAR + y for y in range(LEAD_YEARS) if nan(lead['cpi'][y])]
+                if missing:
+                    raise SystemExit('extend: --cpi has %s without %s' % (iso, missing[:5]))
+            else:
+                if src:
+                    raise SystemExit('extend: --cpi has %s but not its first year in the file, %d' % (iso, jy))
+                stand_in_cpi.append(iso)
+                for y in range(LEAD_YEARS):
+                    lead['cpi'][y] = row['cpi'][j] * (us_level(FIRST_YEAR + y) / us_level(jy))   # WorldData.pad's order, to the bit
+                    lmk['cpi'][y] = MARK_ESTIMATE
+        lead_cpi[iso] = lead['cpi']
+        # rate: the year's average of the money in use
+        fr = first.get('rate')
+        for y in range(LEAD_YEARS):
+            v, m, _ = year_rate(iso, FIRST_YEAR + y)
+            if nan(v) and fr is not None:
+                v, m = row['rate'][fr], MARK_ESTIMATE
+            lead['rate'][y], lmk['rate'][y] = v, (m if not nan(v) else MARK_NONE)
+        # gdp_usd: its first figure, moved with the nation's own prices and money (in the first year's money's units)
+        g = first.get('gdp_usd')
+        if 'gdp_usd' in sk and g is not None:
+            gy = FILE_FIRST_YEAR + g
+            cg = row['cpi'][g] if 'cpi' in sk else NAN
+            rg = row['rate'][g] if 'rate' in sk else NAN
+            money_g = money_in(iso, (gy - FIRST_YEAR) * 12 + 11)
+            for y in range(LEAD_YEARS):
+                cy, ry = lead['cpi'][y], lead['rate'][y]
+                money_y = money_in(iso, y * 12 + 11)
+                if money_y in conversion and money_g == 'EUR':
+                    ry = ry / conversion[money_y]
+                if not (nan(cg) or nan(rg) or nan(cy) or nan(ry)) and ry > 0:
+                    v = row['gdp_usd'][g] * (cy / cg) * (rg / ry)
+                else:
+                    v = row['gdp_usd'][g] * (us_level(FIRST_YEAR + y) / us_level(gy))
+                lead['gdp_usd'][y], lmk['gdp_usd'][y] = v, MARK_ESTIMATE
+        for s in names_s:
+            k = sk[s]
+            new_value[k][i * width:(i + 1) * width] = lead[s] + list(row[s])
+            new_mark[k][i * width:(i + 1) * width] = lmk[s] + list(rmk[s])
+    pa2 = dict(n=n, first_year=FIRST_YEAR, years=width, series=pa['series'], value=new_value, mark=new_mark)
+
+    # ----- meta: the name, if asked
+    changed = {
+        'nations': worldread.encode_table(head, rows),
+        'moneys': worldread.encode_moneys(mo2),
+        'paths': worldread.encode_paths(pa2),
+    }
+    if a.name:
+        meta = worldread.parse_meta(wf.payload('meta'))
+        had = False
+        for r in meta:
+            if r[0] == 'name':
+                r[1:] = [a.name]
+                had = True
+        if not had:
+            meta.insert(0, ['name', a.name])
+        changed['meta'] = ('key\tvalue\n' + ''.join('\t'.join(r) + '\n' for r in meta)).encode('utf-8') \
+            if wf.payload('meta').decode('utf-8').startswith('key') else (''.join('\t'.join(r) + '\n' for r in meta)).encode('utf-8')
+    for L in layers:
+        if L[0] in changed:
+            assert L[1] == 2, L[0]
+            L[3], L[4] = b'', zlib.compress(changed[L[0]], common.ZLIB_LEVEL)
+    sha = write(a.out, layers, wf.version)
+    print('extend: %s -> %s, sha256 %s' % (a.world, a.out, sha))
+    print('extend: moneys %d (%d added: %s), months %d from 1900-01; paths %d nations, %d years from 1900'
+          % (len(codes), len(codes) - len(mo['codes']), ' '.join(codes[len(mo['codes']):]), file_months + LEAD_MONTHS, n, width))
+    print('extend: cpi from --cpi for %d nations; on the US price level (no --cpi row) for %d%s'
+          % (n - len(stand_in_cpi), len(stand_in_cpi), (': ' + ' '.join(stand_in_cpi[:12]) + (' ...' if len(stand_in_cpi) > 12 else '')) if stand_in_cpi and cpi_src else ''))
+    print('extend: moneys from --moneys: %d of %d' % (sum(1 for c in codes if c in money_src), len(codes)))
+    for s in said:
+        print('extend: ' + s)
+
+
+if __name__ == '__main__':
+    main()

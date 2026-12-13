@@ -486,15 +486,21 @@ public class InterestAbroadCheck {
         WorldMoneys w = world.moneys(Nations.Path.RANDOM, SEED);
         PolicyRates r = new PolicyRates(w);
         boolean januaryTable = true;
-        for (String code : WorldMoneys.EIGHT) januaryTable &= same(r.rate(code), PolicyRates.historical(code, 0)) && same(r.shadow(code), PolicyRates.historical(code, 0));
-        assertTrue("month 0 is the table's first month, January " + Nations.FIRST_YEAR + "'s, not yet ruling, and the rule's first month is February (" + r.ruleStart() + ")",
+        int open = PolicyRates.RANDOM_OPENING_MONTH;
+        boolean notThe1900s = false;
+        for (String code : WorldMoneys.EIGHT) {
+            januaryTable &= same(r.rate(code), PolicyRates.historical(code, open)) && same(r.shadow(code), PolicyRates.historical(code, open));
+            notThe1900s |= !same(PolicyRates.historical(code, open), PolicyRates.historical(code, 0));
+        }
+        assertTrue("fixture: the table's January " + Nations.FIRST_YEAR + " differs from its January " + WorldData.RANDOM_WORLD_YEAR + " (so the opening read is caused)", notThe1900s);
+        assertTrue("month 0 stands at the table's January " + WorldData.RANDOM_WORLD_YEAR + " (the year whose world Random opens in), not yet ruling, and the rule's first month is February (" + r.ruleStart() + ")",
                 r.month() == 0 && !r.ruling() && januaryTable && r.ruleStart() == 1 && r.ruleStart() == w.ruleStart());
         w.step(1, null);
         r.step(1);
         assertTrue("month 1 is ruled: every bank has read an inflation and has a target", r.ruling()
                 && WorldMoneys.EIGHT.stream().allMatch(c -> Double.isFinite(r.target(c)) && Double.isFinite(r.inflation(c))));
-        assertTrue(String.format("the Fed stood at the table's %.2f%% in the first January and a quarter-point rule has it there or one step either side in February (%s)", 100 * PolicyRates.historical("USD", 0), r.usRate()),
-                Math.abs(r.usRate() - PolicyRates.historical("USD", 0)) <= PolicyRates.STEP + EXACT);
+        assertTrue(String.format("the Fed stood at the table's %.2f%% in the first January and a quarter-point rule has it there or one step either side in February (%s)", 100 * PolicyRates.historical("USD", open), r.usRate()),
+                Math.abs(r.usRate() - PolicyRates.historical("USD", open)) <= PolicyRates.STEP + EXACT);
         assertTrue("a step out of turn is refused (the month after 1 is 2) and changes nothing", refusedStep(r, 5, ratesOf(r)));
 
         // One seed, one path: two builds on one seed give identical rates, month by month, for 600 months; another seed differs.
