@@ -1,0 +1,252 @@
+# GM1 - gold's money: M0 never under zero, and the mint in the equity identity (2026-12-13)
+
+The brief: QUEUE.md's GM1 row, the first two findings of `docs/queue/FB14-notes.md`
+section 5 (section 8 says how REV-FB14 found them). The third (a vault's dollars
+backing the gold) and the fourth (Finances' "spent defending the currency") are not
+this batch's and are untouched.
+
+## 0. In short
+
+- **The brief's red city is gone on main.** The three presets founded with the box
+  never take M0 under nothing in 480 months now (section 1). The cause the brief
+  named is still there, so a city of its own was found that reaches it.
+- **The cause.** A treasury payment to the central bank (its overdraft repaid, the
+  overdraft's interest, a coupon or principal on paper it holds, a buyback) retired
+  in full even when the gold's sales had already taken home most of what the bank
+  made. So M0 went under nothing.
+- **The mend.** The bank takes back no more than it made (section 2).
+  - The overdraft's repayment stops at the reserves; the rest stays owed.
+  - Any other payment past the reserves is lent back on the overdraft (printed),
+    on a journal line of its own.
+  - An open-market sale fetches no more than the reserves it is paid in.
+  - Every dollar sits on a line: the audit is unbroken and the bank keeps nothing.
+- **The mint** is a term of `vaultInNewMoney()`. GoldMiningCheck plays a month
+  under Gold with a mine, red without the term (section 3).
+- **The trace** off the box, the 1900 way and today's city, is byte-identical to
+  main's, so no ensemble (section 5).
+- **Five ★ calls** (section 6). No saved field, no Bank.java edit, no format bump.
+
+## 1. Checking reality first: the brief's red is gone, its cause is not
+
+The brief's fixtures were the three presets founded with the box, red on main at
+months 161 and 163 (FB14 notes, section 5). A scratch probe replayed them on main
+(2fa38540e, 0.9.327) for 480 months:
+
+| founding, box on | lowest M0 | month |
+|---|---|---|
+| Lean | D$0.00 | 110 |
+| Standard | D$0.00 | 109 |
+| Wealthy | D$0.00 | 109 |
+
+None goes under nothing. They also stay at or above it with RES3's and CBK3's caps
+reverted. The cities have changed since 0.9.163, and the gold's sales now take them
+to exactly 0 at months 109-112. The cover reads Infinity there, which is honest:
+nothing is owed in local money.
+
+The cause REV-FB14 named was still in the code. `takeCoupon`, `takePrincipal`,
+`chargeAdvances`, `settleRedemptions`, `repayFromTreasury` and `sellPaper` retired
+uncapped (`chargeWindow` was capped by CBK3 meanwhile). So I looked for a city
+that reaches it:
+
+- **The probe's city:** a custom founding of D$156k on the box (vault D$63k), with
+  no taxes for its first 60 months (the probe's dial).
+- **On main**, M0 first goes under nothing in month 134 (D$-19.90k), lowest
+  D$-56.59k in month 135. By then the gold's sales had drained M0 to D$0.32k
+  and the city had left Gold for the float.
+- **The mechanism:** the treasury repaid D$20.57k of an overdraft (D$36.73k left
+  owed) whose money the gold's sales had already retired, and paid its interest
+  besides.
+- **The cover read Infinity** at that M0 of D$-19.90k: the dishonest cover the
+  brief names. With M0 at nothing or above, Infinity means only that nothing is
+  owed in local money.
+- **A 240-month holiday** gives month 156, lowest D$-59.82k.
+- **Off the box**, the presets never reach it (FB14 measured their lowest at
+  D$2.07k in 240 months).
+
+**Off the box, in the suite.** CentralBankCheck 6 reaches the same fault with its
+set cash:
+
+- the city owes D$49,088k, and the bank has made D$48,901k (M0);
+- the month's interest retires D$123k more, remitted only at the month's close;
+- the repayment took M0 to D$-65.16k on main.
+
+## 2. The mend (CentralBank.java, Game.java)
+
+**The law.** CentralBank's sub-banner `NO MORE THAN IT MADE (GM1)` under
+`THE TREASURY`: a central bank takes back only its own money.
+
+- `takable(x)` is the part of a payment the reserves can pay.
+- `takeFromTreasury(x)` takes that part in money. It lends the rest back on the
+  treasury's overdraft (`advancesToTreasury`, `advancedToTreasury`,
+  `printedLifetime`, issued) and retires the whole payment. The bank is paid in
+  full, and M0 moves by exactly the money made less the money retired.
+  - `chargeAdvances`, `takeCoupon`, `takePrincipal` and `settleRedemptions` all go
+    through it, and return what the bank took in money.
+- `repayFromTreasury` pays no more than the reserves; the rest stays owed (RES3's
+  rule for the bank's own window).
+- `saleRoom()` is the reserves. Once `Game.holdingsPlan()` has priced a sale's
+  pieces, it checks their summed price against the reserves. If the price passes
+  them, it cuts every piece's face and price by the same share, a billionth
+  under (a piece's price is its face's share of its market value). A sale within
+  the reserves is main's to the bit, with no second pricing pass.
+  `sellPaper`'s only caller is the month's plan (Game.java, the holdings step).
+  - A first version priced the pieces again before the plan did, a second
+    pricing pass in every sale month. The cap now reads the plan's own prices.
+
+**Game.java's side.**
+
+- The four callers hand back the part the bank lent: `centralBankLentBack(x)` puts
+  it in the treasury's cash on the journal line "Advanced by the central bank to
+  pay it (printed)".
+  - the redemptions at the top of the month;
+  - `payDomesticCoupon`, `payDomesticPrincipal` and `settleTreasury`'s interest.
+- The treasury pays the whole payment on its own line, so its cash moves by
+  exactly the bank's lines to it (GoldStandardCheck 16 asserts it).
+
+**Every other `retire(`** in CentralBank was already bounded:
+
+- `repayFromBank` by RES3;
+- `chargeWindow` by CBK3 (the refinanced part is issued first);
+- `settleGoldRedeemed` by FB14.
+
+**The red city after the mend** (the same probe):
+
+- lowest M0 is D$0.00;
+- no month breaks the audit, the bank keeps nothing, and M0's move is the money
+  made less retired every month;
+- the overdraft carries what the bank could not take (the run's largest overdraft
+  is D$605k on both trees), and the run ends on the float on both.
+- The months in which a payment asked more than the reserves: 24 on main, 89
+  mended. The runs part at the first of them.
+
+## 3. The mint (CentralBank.vaultInNewMoney)
+
+`vaultInNewMoney()` is now `dollarsBoughtLifetime + goldMintedLifetime -
+goldRedeemedLifetime`. `goldMintedLifetime` was already saved, reset and
+redenominated, so it needs no saved field.
+
+GoldMiningCheck 5 now asserts that the bank keeps nothing after the mint paid
+(`CurrencyRegimeCheck.kept`), and that the term is the mint's lifetime payments.
+Section 7 counts the months that keep nothing: all 24.
+
+## 4. Checks
+
+- **GoldStandardCheck 16 (new, unit, no city).** A bank that made D$100k for the
+  overdraft and D$100k for paper, with the gold's sales having retired nine tenths.
+  - It runs five payments: the repayment, the interest, a coupon, the principal,
+    and a buyback settled at the top.
+  - For each, on that bank and on a deep one, it asserts:
+    - M0 is not under nothing;
+    - the bank took back the reserves, and no more;
+    - the rest is lent back, or still owed;
+    - M0 moved by issued less retired;
+    - the treasury's cash moved by the bank's lines;
+    - the bank kept nothing after the close.
+  - `saleRoom()` is the reserves, and nothing once they are gone.
+- **CentralBankCheck 15b (new, no month played).** It plans a sale with the dial
+  at 0 and takes the reserves to a fifth of its price. It asserts the cut sale's
+  price is within `saleRoom()` and its face below what the dial asked.
+- **CentralBankCheck 6, restated** (check reality, section 1): "repaid in full, or
+  to the last of the money it made, the rest still owed", and "...M0 is not under
+  nothing".
+- **GoldMiningCheck 5 and 7**, section 3.
+- **Red before, by mutation, on the box.** The new methods do not compile on main,
+  so red-before is shown by mutation:
+  - **A:** `takable` uncapped and the plan's first cap off. GoldStandardCheck 16
+    is red on 20 lines (M0 D$-80k, D$-10k). CentralBankCheck is red on 4:
+    section 6's M0 line, and 15b's three (a sale of 0.007091 against a room of
+    0.001418, M0 -0.005840 in its month, which 15b then played).
+  - **B:** the mint's term dropped. GoldMiningCheck 5 is red (kept D$-24.21k
+    after the mint's month), and 7 too (0 of 24). CurrencyRegimeCheck stays green
+    under it: the gap the brief named.
+  - **C:** the cap as it ships (after the plan's pricing) off. CentralBankCheck
+    15b's two lines are red (0.007091 of 0.001418).
+- **Green on the box, on the merge with main 0.9.328 (df5f1e0da):**
+  GoldStandardCheck, GoldMiningCheck, CentralBankCheck, AshbourneMendsCheck,
+  AutoBuildCheck, BankRulesCheck, CentralBankCostCheck, CurrencyCheck,
+  CurrencyRegimeCheck, GovernmentViewCheck, HoldersCheck, SaveFileCheck and
+  TreasuryCheck: the harnesses that call a changed method. `--fast` is green.
+- **The pick is ALL** (Game.java), so the gate runs the whole suite.
+
+## 5. The trace
+
+The default playtest ran traced (`-Dplaytest.trace`, the Earth and world files
+named), off the box, both ways: the 1900 way (the default) and today's city
+(`-Dplaytest.founded=today`).
+
+- **The two trees:** main's classes (06b7a4ac1, 0.9.328) against this branch on
+  its merge with that main (df5f1e0da, the cap as it ships).
+- **The eight trace files are byte-identical**, both ways (`t-month.csv` md5
+  4b535880... the 1900 way, ce4e5854... today's).
+- **The reports** differ in run-time lines and in one residual in the press
+  audit:
+  - the run's seconds, the clock stamps, the layout window's seconds, and the
+    month's cost;
+  - the press audit's households' residual, 1.236e-12 on main and 4.988e-12
+    here (both OK). That audit plays a city of its own, not the traced one: a
+    founding city on set cash (`MoneyFixtures.causedMonths`). At its third press
+    ("the dial put back") the bank sells paper priced D$839.82k on reserves of
+    D$804.25k: it bought the paper for D$801.72k, and the paper rose while held.
+    On main that sale took M0 to D$-35.56k. Here it stops at the reserves, and
+    the next coupon (D$0.41k) is lent back. An instrumented scratch run showed
+    exactly those two caps binding there and no other; the fixture's 64 lines
+    are OK, and neither report has a FAIL.
+- **The month's cost on the laptop** (16.69 against 17.53 yardsticks the 1900
+  way, 14.65 against 15.01 today's) is the laptop's load: four playtests and
+  other batches ran at once, and the traced city's month runs main's arithmetic
+  to the bit. The gate measures it on the box.
+
+**No ensemble** (contract, section 4): the trace has not moved beyond runtime.
+
+## 6. Calls taken
+
+- **★1 A payment past the reserves is lent back on the treasury's overdraft**
+  (Recommended, taken).
+  - Reality: a treasury short of its central bank's money carries the rest on its
+    overdraft, as the Bank of England's Ways and Means advances do. Maturing
+    holdings roll, as the Fed's add-ons at auction do.
+  - The bank is paid in full, the debt is visible as advances, and the treasury's
+    cash moves on a line.
+  - The alternatives:
+    - book it as the bank's equity spent, as FB14's `dollarsSold` does. That
+      forgives the treasury a debt;
+    - leave it in arrears, which would put a central bank's claim among the
+      builders' and the shops'.
+- **★2 The overdraft's repayment stops at the reserves**, the rest still owed
+  (Recommended, taken). This is RES3's rule for the bank's window, and the
+  repayment's natural cap: a treasury cannot pay back money that no longer exists.
+  Lending it back to repay itself would be a no-op on the overdraft.
+- **★3 The sale's cap lives in `Game.holdingsPlan()`, beyond the brief's file
+  list** (Recommended, taken).
+  - The plan sizes the face before the paper's ledger and the bank are moved.
+  - A cap inside `CentralBank.sellPaper` would leave the ledger selling the plan's
+    face for less money.
+  - Reality: an open-market sale is paid in reserves, so it drains no more than
+    exist.
+  - Game.java's other edits are the four callers' lend-back.
+- **★4 The played red city stays out of the suite** (Recommended, taken).
+  - It costs about 30 s of a 480-month city against the suite's 60-minute budget.
+  - The unit fixtures above and section 6's set cash stand in, red by mutation.
+  - The probe's run is recorded here (section 1).
+- **★5 CentralBankCheck 15b plays no month** (Recommended, taken). This keeps the
+  suite's seconds where they were (the budget, 2026-12-11). Its month was red under
+  mutation A too, but the plan's two lines already are.
+- **No saved field.** Every figure the mend moves (advances, printed, the mint's
+  lifetime) was already saved. `SAVE_FORMAT` stands.
+- **Bank.java untouched** (SCH1, BNK1).
+
+## For the manual
+
+Not this batch's edition. For the next one:
+
+- *The central bank and the treasury, on Gold:* when the gold's sales have taken
+  most of the city's money home, the central bank cannot take back more money than
+  it has made.
+  - A payment the treasury owes it past that (a coupon, interest, paper falling
+    due) is lent back on the treasury's overdraft, and shows there.
+  - The overdraft's repayment stops where the money runs out, and the rest stays
+    owed.
+  - An open-market sale fetches no more than the money there is to pay for it.
+- *The mint:* a city's gold mine selling to the central bank under Gold is paid in
+  new money. The bank's books carry it as part of what its vault was bought with,
+  so its equity still squares.
