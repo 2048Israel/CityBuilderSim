@@ -115,6 +115,35 @@ city. The gate measures the standard LongPlaytest yardstick separately.
 The instrumented sources, JVM PIDs, and paired logs remain in target/wrs2/.
 Neither run used a player save.
 
+## Paired sweep of the reviewed pricing rule
+
+After review, the laptop replayed the same fixture back to back on 97870b40e
+and cf319079b through month 2,734. Both used the same advisor and model
+classes outside HomeMarket, with main's HomeMarket classes overlaid in the
+first JVM. Each time is the mean over the interval ending at the checkpoint.
+
+| Month | People main / WRS2 | Rows main / WRS2 | Sellers main / WRS2 | CPU ms main / WRS2 | Wall ms main / WRS2 |
+|---|---:|---:|---:|---:|---:|
+| 129 | 1,722 / 1,722 | 135 / 135 | 135 / 135 | 139 / 137 | 173 / 165 |
+| 229 | 2,542 / 2,542 | 167 / 167 | 167 / 167 | 107 / 110 | 119 / 123 |
+| 429 | 5,691 / 5,691 | 187 / 187 | 186 / 186 | 103 / 102 | 114 / 116 |
+| 629 | 9,762 / 9,762 | 230 / 230 | 226 / 226 | 107 / 111 | 143 / 124 |
+| 729 | 12,406 / 12,406 | 184 / 184 | 181 / 181 | 103 / 105 | 117 / 112 |
+| 929 | 10,403 / 10,403 | 815 / 815 | 746 / 746 | 146 / 145 | 179 / 164 |
+| 1,129 | 6,132 / 6,130 | 705 / 707 | 637 / 639 | 164 / 159 | 186 / 194 |
+| 1,229 | 6,206 / 6,208 | 472 / 472 | 404 / 404 | 193 / 196 | 231 / 225 |
+| 1,234 | 6,193 / 6,195 | 472 / 472 | 404 / 404 | 197 / 203 | 207 / 220 |
+| 1,734 | 7,710 / 6,876 | 8,135 / 14,948 | 941 / 878 | 193 / 215 | 226 / 248 |
+| 2,233 | 6,388 / 6,423 | 20,941 / 19,060 | 932 / 789 | 190 / 196 | 220 / 249 |
+| 2,234 | 6,385 / 6,420 | 20,866 / 19,113 | 932 / 787 | 203 / 94 | 202 / 215 |
+| 2,734 | 6,542 / 5,859 | 32,901 / 12,239 | 1,035 / 726 | 199 / 151 | 232 / 195 |
+
+Across months 1,735–2,734, mean simulation CPU fell from 195 to 174 ms
+(11%). The interval ending at 2,734 used 24% less CPU with 10% fewer people
+and 63% fewer rows. Earlier in that replay the changed city held more rows
+and ran slower. The logs are target/wrs2/paired-sct-main.out and
+target/wrs2/paired-sct-wrs2.out. Later checkpoints have prototype figures only.
+
 ## Checks
 
 - HomeRowsCheck's new fixture was red against the original market, on the
@@ -193,6 +222,41 @@ month 758, matching the baseline median.
 The baseline is [docs/ensemble/WRS2.md](../ensemble/WRS2.md). The full run
 and score are in target/ensemble/WRS2-r3, with the box log in
 target/WRS2-r3-80.txt. The same class snapshot resumed after SCW1's dry run.
+
+## The first whole-suite dry run
+
+The box ran c0d7af849 with main 97870b40e in
+`/home/jerus/cbs/runs/cbs-gate-WRS2-FNrBjn85`. The suite finished 309
+harnesses. HomeMarketCheck, HomeRowsCheck and RES5Check passed. In
+SectorPictureCheck 9, the m29 steel town's kept redraw matched a freshly
+built page exactly. Its earlier snapshot differed by 33 pixels. The two
+red judges disagreed because a concurrent `memory:` line split the known
+SectorStatementCheck failure header from its CKP2 assertion. The saved
+log parser lost the association and counted that exit as new. No gate
+rules or known reds were changed.
+
+Two local replays ran Section 9 in the full harness order with Monocle
+and software rendering. Main passed. WRS2 reproduced all 33 differing
+pixels at m29, even between two paints with no redraw. A SHA-256 of the
+ordered chain records, including its 94 ribbons' inputs, matched for
+the steel town on both trees. The earlier m2427 city drew 143 ribbons
+on main and 132 on WRS2. Holding one scene across snapshots gave the
+same 33-pixel failure, and five paints of the unchanged scene never
+yielded two adjacent identical snapshots. Moving steel first made steel
+pass and shifted the discrepancy to three pixels in the young town.
+
+★ Use the same two-paint capture on the initial pane, the kept redraw
+and the fresh build. The old fixture already painted the initial pane
+and the fresh build twice, but painted the redraw once. Every pair is
+still compared pixel for pixel. The full named SectorPictureCheck on the
+laptop passed with zero differing pixels in all three cities. The probes
+and harness logs are in target/wrs2/ under paint-* and dry-paint-*.
+
+The dry's LongPlaytest recorded 145.6 ms CPU per month and 17.67 yardsticks
+over months 2,000–2,400 with three suites sharing the box. With SCT1's
+load adjustment that is 10.0% above its main baseline. The dry stopped
+before the gate judged the cost. The standard yardstick is due again
+when the whole suite retries.
 
 ## For the manual
 
