@@ -55,7 +55,7 @@
 
 **Uses:** [LongPlaytest](LongPlaytest.md) (42), [Game](Game.md) (38), [BuildingsTemplate](BuildingsTemplate.md) (15), [Mortgage](Mortgage.md) (14), [BusinessInvestment](BusinessInvestment.md) (10), [Equity](Equity.md) (7), [EconomyManager](EconomyManager.md) (5), [BusinessDebtManager](BusinessDebtManager.md) (5), [GameFiles](GameFiles.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [Household](Household.md) (3), [GoodsMarket](GoodsMarket.md) (2), [Good](Good.md) (2), [SubstationCheck](SubstationCheck.md) (2), [DebtManager](DebtManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [SectorBooks](SectorBooks.md) (1), [Investor](Investor.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Founding](Founding.md) (1), [LandParcel](LandParcel.md) (1)
 
-**Used by (3):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CreditCheck](CreditCheck.md), [InvestCheck](InvestCheck.md)
+**Used by (4):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CreditCheck](CreditCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InvestCheck](InvestCheck.md)
 
 ## Sections
 

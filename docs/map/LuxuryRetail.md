@@ -1,4 +1,4 @@
-# LuxuryRetail.java - 592 lines · 24 methods · 6 constants · sectors
+# LuxuryRetail.java - 593 lines · 24 methods · 6 constants · sectors
 
 `ham/citybuildersim/sectors/LuxuryRetail.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -70,8 +70,8 @@
 | 158 | WHAT A PIECE COSTS THE SHOP - AND THE SWING THAT READING THE WRONG |
 | 226 | THE SALE |
 | 409 | PLANNING - the queue at a door that is not there |
-| 525 | THE SCREEN |
-| 567 | SAVE, RESET (0.7.43) |
+| 526 | THE SCREEN |
+| 568 | SAVE, RESET (0.7.43) |
 
 ## Constants
 
@@ -96,7 +96,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 520 | **type** `public class LuxuryRetail extends Sector` | The luxury shops. |
+| 73 | 521 | **type** `public class LuxuryRetail extends Sector` | The luxury shops. |
 
 ### THE MARGIN, AND WHY IT IS A MULTIPLE RATHER THAN AN AMOUNT (lines 75-118)
 
@@ -128,26 +128,26 @@
 | 386 | 1 | `public double onShelf()` | What the shops hold, in pieces. |
 | 404 | 4 | `protected double recentUse(Good g)` | What to restock against, the month-one fallback included. |
 
-### PLANNING - the queue at a door that is not there (lines 409-524)
+### PLANNING - the queue at a door that is not there (lines 409-525)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 437 | 57 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Builds against the customers who came AT ITS PRICE, not against a sales record (0.7.19: the buyers at the margin it struck - see strikeMargin() - where it read the queue at the floor price until then). |
-| 513 | 11 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more counter would earn a month. |
+| 437 | 58 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Builds against the customers who came AT ITS PRICE, not against a sales record (0.7.19: the buyers at the margin it struck - see strikeMargin() - where it read the queue at the floor price until then). |
+| 514 | 11 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more counter would earn a month. |
 
-### THE SCREEN (lines 525-566)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 531 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin. |
-| 534 | 1 | `public boolean hasPlantBlock()` |  |
-| 537 | 30 | `public List<Line> ownLines(Game game)` |  |
-
-### SAVE, RESET (0.7.43) (lines 567-592)
+### THE SCREEN (lines 526-567)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 573 | 4 | `protected void saveExtras(java.util.Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
-| 580 | 6 | `protected void restoreExtras(java.util.Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its fixed point. |
-| 588 | 4 | `protected void resetExtras()` |  |
+| 532 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin. |
+| 535 | 1 | `public boolean hasPlantBlock()` |  |
+| 538 | 30 | `public List<Line> ownLines(Game game)` |  |
+
+### SAVE, RESET (0.7.43) (lines 568-593)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 574 | 4 | `protected void saveExtras(java.util.Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
+| 581 | 6 | `protected void restoreExtras(java.util.Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its fixed point. |
+| 589 | 4 | `protected void resetExtras()` |  |
 

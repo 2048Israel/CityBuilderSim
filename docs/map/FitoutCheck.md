@@ -1,4 +1,4 @@
-# FitoutCheck.java - 757 lines · 32 methods · 3 constants · harnesses
+# FitoutCheck.java - 774 lines · 32 methods · 3 constants · harnesses
 
 `ham/citybuildersim/FitoutCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 >   8. R1d's rules kept: the builders are credited what the treasury paid for an order, and a building delivered without a
 >      piece, given a fitting job and then scrapped, refunds nothing while an unfitted building is left for the job.
 
-**Uses:** [Game](Game.md) (37), [Fitout](Fitout.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (16), [BuildingsStacks](BuildingsStacks.md) (16), [BuildingManager](BuildingManager.md) (12), [Equipment](Equipment.md) (9), [Good](Good.md) (9), [RecipeCheck](RecipeCheck.md) (6), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (4), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (4), [Founding](Founding.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [Construction](Construction.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BuildersShort](BuildersShort.md) (2), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [EquipmentFit](EquipmentFit.md) (1), [ResearchCatalog](ResearchCatalog.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [Sector](Sector.md) (1)
+**Uses:** [Game](Game.md) (37), [Fitout](Fitout.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (16), [BuildingsStacks](BuildingsStacks.md) (16), [BuildingManager](BuildingManager.md) (12), [Equipment](Equipment.md) (10), [Good](Good.md) (9), [RecipeCheck](RecipeCheck.md) (6), [EquipmentFit](EquipmentFit.md) (5), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (4), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (4), [Founding](Founding.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [JobType](JobType.md) (2), [Construction](Construction.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BuildersShort](BuildersShort.md) (2), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [EconomyManager](EconomyManager.md) (1), [Sector](Sector.md) (1)
 
 ## Sections
 
@@ -53,11 +53,11 @@
 | 359 | · 2 |
 | 396 | · 3 |
 | 469 | · 4 |
-| 530 | · 5 |
-| 588 | · 6 |
-| 630 | · 7 |
-| 672 | · 8 |
-| 700 | · 9 |
+| 541 | · 5 |
+| 599 | · 6 |
+| 641 | · 7 |
+| 683 | · 8 |
+| 711 | · 9 |
 
 ## Constants
 
@@ -85,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 694 | **type** `public final class FitoutCheck` | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' lots, Game.fitWhatFinished(). |
+| 64 | 711 | **type** `public final class FitoutCheck` | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' lots, Game.fitWhatFinished(). |
 | 73 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 80 | 1 | `static void section(String title)` |  |
 | 82 | 1 | `static boolean near(double a, double b)` |  |
@@ -139,40 +139,40 @@
 |---:|---:|---|---|
 | 398 | 70 | `static void twoOrders() throws Exception` |  |
 
-### 4 (lines 469-529)
+### 4 (lines 469-540)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 471 | 58 | `static void discoveryOnSite() throws Exception` |  |
+| 471 | 69 | `static void discoveryOnSite() throws Exception` |  |
 
-### 5 (lines 530-587)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 532 | 55 | `static void saveMidBuild() throws Exception` |  |
-
-### 6 (lines 588-629)
+### 5 (lines 541-598)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 590 | 39 | `static void receipts() throws Exception` |  |
+| 543 | 55 | `static void saveMidBuild() throws Exception` |  |
 
-### 7 (lines 630-671)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 632 | 39 | `static void shell() throws Exception` |  |
-
-### 8 (lines 672-699)
+### 6 (lines 599-640)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 674 | 25 | `static void r1dKept() throws Exception` |  |
+| 601 | 39 | `static void receipts() throws Exception` |  |
 
-### 9 (lines 700-757)
+### 7 (lines 641-682)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 702 | 30 | `static void runInvoice() throws Exception` |  |
-| 733 | 24 | `public static void main(String[] args) throws Exception` |  |
+| 643 | 39 | `static void shell() throws Exception` |  |
+
+### 8 (lines 683-710)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 685 | 25 | `static void r1dKept() throws Exception` |  |
+
+### 9 (lines 711-774)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 713 | 36 | `static void runInvoice() throws Exception` |  |
+| 750 | 24 | `public static void main(String[] args) throws Exception` |  |
 

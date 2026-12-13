@@ -32,7 +32,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (8), [Equipment](Equipment.md) (5), [Game](Game.md) (1), [NewUnit](NewUnit.md) (1), [LicenceFees](LicenceFees.md) (1), [EquipmentFit](EquipmentFit.md) (1), [Good](Good.md) (1)
 
-**Used by (11):** [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [ConstructionControlCheck](ConstructionControlCheck.md), [FitoutCheck](FitoutCheck.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [NewUnitCheck](NewUnitCheck.md), [WaterFirstCheck](WaterFirstCheck.md)
+**Used by (12):** [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [ConstructionControlCheck](ConstructionControlCheck.md), [FitoutCheck](FitoutCheck.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [NewUnitCheck](NewUnitCheck.md), [WaterFirstCheck](WaterFirstCheck.md)
 
 ## Fields (state)
 

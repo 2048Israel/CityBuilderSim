@@ -16,6 +16,8 @@
 
 **Uses:** [Good](Good.md) (85), [EquipmentFit](EquipmentFit.md) (51), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (46), [LicenceFees](LicenceFees.md) (37), [Game](Game.md) (36), [JobType](JobType.md) (35), [BuildingsTemplate](BuildingsTemplate.md) (32), [Recipes](Recipes.md) (31), [ResearchCatalog](ResearchCatalog.md) (24), [BuildingsStacks](BuildingsStacks.md) (19), [Equipment](Equipment.md) (13), [RecipeCheck](RecipeCheck.md) (12), [RecipeChange](RecipeChange.md) (12), [Recipe](Recipe.md) (5), [RecipeChanges](RecipeChanges.md) (5), [DataSave](DataSave.md) (4), [FittingCheck](FittingCheck.md) (4), [Sector](Sector.md) (4), [JobQualifications](JobQualifications.md) (3), [MaterialsCheck](MaterialsCheck.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [PolicyDates](PolicyDates.md) (2), [RefineryFlow](RefineryFlow.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1)
 
+**Used by (1):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md)
+
 ## Constants
 
 | line | constant | value | says |

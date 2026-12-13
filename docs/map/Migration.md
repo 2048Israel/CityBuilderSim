@@ -1,4 +1,4 @@
-# Migration.java - 1,654 lines · 69 methods · 20 constants · model
+# Migration.java - 1,659 lines · 70 methods · 20 constants · model
 
 `ham/citybuildersim/Migration.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -63,7 +63,7 @@
 > age band at the city's shape). So the jobless excess itself falls by about that
 > rate times the adult share of those who go, while arrivals have slowed to meet it.
 
-**Uses:** [WageBand](WageBand.md) (37), [PayTier](PayTier.md) (8), [FamilyModel](FamilyModel.md) (7), [LabourMarket](LabourMarket.md) (4), [JobType](JobType.md) (4), [ArrivalMix](ArrivalMix.md) (4), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [RealEstate](RealEstate.md) (2), [PopulationCohorts](PopulationCohorts.md) (1), [AgeBand](AgeBand.md) (1)
+**Uses:** [WageBand](WageBand.md) (37), [PayTier](PayTier.md) (8), [FamilyModel](FamilyModel.md) (7), [LabourMarket](LabourMarket.md) (4), [JobType](JobType.md) (4), [PopulationManager](PopulationManager.md) (4), [ArrivalMix](ArrivalMix.md) (4), [EducationType](EducationType.md) (4), [RealEstate](RealEstate.md) (2), [PopulationCohorts](PopulationCohorts.md) (1), [AgeBand](AgeBand.md) (1)
 
 **Used by (24):** [Alerts](Alerts.md), [ArrivalMixCheck](ArrivalMixCheck.md), [BuildScreen](BuildScreen.md), [CityNeeds](CityNeeds.md), [CrimeCheck](CrimeCheck.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [Inbox](Inbox.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PopulationCheck](PopulationCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [ServicesScreen](ServicesScreen.md), [StaffingDrawCheck](StaffingDrawCheck.md), [UserInterface](UserInterface.md), [Village1900Check](Village1900Check.md), [WantedPostsCheck](WantedPostsCheck.md)
 
@@ -84,7 +84,7 @@
 | 697 | · recording |
 | 709 | IN REAL TERMS, OR EVERY DEFLATION IS AN EXODUS |
 | 839 | · deciding |
-| 1521 | · saving |
+| 1526 | · saving |
 
 ## Constants
 
@@ -107,9 +107,9 @@
 | 460 | `Migration.ARRIVALS_STOP_OUT_OF_WORK` | `.12` | The out-of-work share past which nobody moves here for work: twice the healthy rate, where the People screen's verdict turns red. |
 | 463 | `Migration.BRAKE_FROM_MONTH` | `240` | The city's age in months (this Migration's months recorded) before which arrivals are not braked and the jobless are not sent away, because a young city's out-of-work share swings with every works that opens. |
 | 500 | `Migration.TIERS` | `PayTier.values().length` |  |
-| 1551 | `Migration.HISTORY_SLOTS` | `TIERS * DECLINE_MONTHS + TIERS + 1` | The wage history, its streaks and the months recorded: the array before 0.7.27. |
-| 1554 | `Migration.LAST_SCALARS` | `17` | The month's scalars that follow it, in toSaveArray()'s order; the last of them is lastRoom (GW1), and a save from before it has one fewer. |
-| 1562 | `Migration.BRAKE_SLOTS` | `1` | The slots after the licences: lastBrake (WG2-R), which a save from before it does not have. |
+| 1556 | `Migration.HISTORY_SLOTS` | `TIERS * DECLINE_MONTHS + TIERS + 1` | The wage history, its streaks and the months recorded: the array before 0.7.27. |
+| 1559 | `Migration.LAST_SCALARS` | `17` | The month's scalars that follow it, in toSaveArray()'s order; the last of them is lastRoom (GW1), and a save from before it has one fewer. |
+| 1567 | `Migration.BRAKE_SLOTS` | `1` | The slots after the licences: lastBrake (WG2-R), which a save from before it does not have. |
 
 ## Fields (state)
 
@@ -151,7 +151,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1590 | **type** `public class Migration` | Why people move to this city, and the much narrower question of why they leave. |
+| 65 | 1595 | **type** `public class Migration` | Why people move to this city, and the much narrower question of why they leave. |
 
 ### the dials (lines 67-68)
 
@@ -254,7 +254,7 @@
 | 808 | 7 | `public double severity(PayTier tier)` | How far a tier has fallen over the year, 0 to 1. |
 | 825 | 13 | `public double decliningPressure()` | The share of the city's payroll that has actually been destroyed, as opposed to merely sitting in a tier that qualifies. |
 
-### deciding (lines 839-1520)
+### deciding (lines 839-1525)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -272,14 +272,15 @@
 | 1277 | 1 | `public void setYearMix(ArrivalMix.Point mix)` | Game, each month of a city founded the 1900 way: the mix of skills the month's arrivals are drawn from (ArrivalMix.at()); null for any other city. |
 | 1280 | 1 | `public ArrivalMix.Point getYearMix()` | The year's skill mix set for this month, or null where the arrivals are drawn from today's ceilings alone. |
 | 1295 | 132 | `private void composeArrivals(LabourMarket market, PopulationManager people)` | Splits this month's arrivals across the skill bands. |
-| 1472 | 48 | `public double[] drawFor(double[] wanted, LabourMarket market, PopulationManager people, int window, ArrivalMix.Point mix)` | The workers per wage band migration would bring for an order's posts within {@code window} months of its opening, for the staffing gate (Sector.staffing(), GW1). |
+| 1472 | 37 | `public double[] drawFor(double[] wanted, LabourMarket market, PopulationManager people, int window, ArrivalMix.Point mix)` | The workers per wage band migration would bring for an order's posts within {@code window} months of its opening, for the staffing gate (Sector.staffing(), GW1). |
+| 1511 | 14 | `double workersDrawn(double posts, PopulationManager people, int window)` | Before sharing arrivals across the bands, the draw increases with posts up to the room. |
 
-### saving (lines 1521-1654)
+### saving (lines 1526-1659)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1557 | 3 | `private static int lastSlots()` | ...then the arrival mix and the departure mix by band, and the licences by job. |
-| 1564 | 21 | `public double[] toSaveArray()` |  |
-| 1586 | 39 | `public void restore(double[] saved)` |  |
-| 1626 | 28 | `public void reset()` |  |
+| 1562 | 3 | `private static int lastSlots()` | ...then the arrival mix and the departure mix by band, and the licences by job. |
+| 1569 | 21 | `public double[] toSaveArray()` |  |
+| 1591 | 39 | `public void restore(double[] saved)` |  |
+| 1631 | 28 | `public void reset()` |  |
 
