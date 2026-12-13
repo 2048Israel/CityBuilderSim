@@ -79,7 +79,7 @@ KeptCheck reached the same 9,266 people at 605 and the same 29,959 owners in 65,
 including matching debt books and home sales. Both runs failed the two Lending scroll checks (KAN1) and
 the Services movement check. All 16 Services labels and dots agreed but none moved on either build.
 PTW1 named that red and SCT1 subsequently changed that fixture. Windows also had two of UIW1's
-SHADE_LEVELS failures. No land assertion failed. The 80-city comparison follows review.
+SHADE_LEVELS failures. No land assertion failed.
 
 ## What the search keeps
 
@@ -264,6 +264,33 @@ f3248fb019b1ea6c1baf0d8b66380035 *spd-borrow.csv
 4b5358808cdce58312b0c6ba5153f750 *spd-month.csv
 e0fc68b1800d516ef5940060572bf1a6 *spd-pop.csv
 ```
+
+REV-SPD1-L confirmed all four fixes and returned SHIP on 9d8e9bd76. The orchestrator confirmed that
+the unchanged playtest trace meant no 80-city run. There are no new ensemble medians for this batch.
+
+## First dry run and the save comparison
+
+The orchestrator ran 9d8e9bd76 on 97870b40e at /home/jerus/cbs/runs/cbs-gate-SPD1-L-R5QaPPMj.
+The retained copy is C:/Users/Jerus/AppData/Local/Temp/cbs-kept-SPD1-L/cbs-gate-SPD1-L-R5QaPPMj.
+The run exited 1 on SaveFileCheck's founding comparison. SectorStatementCheck's red was already on main.
+
+★ The two purchase counters measure work performed in one process. Only LandCheck and LandmassCheck
+read them. No player decision, price or simulation step reads either count. WholeState walks every
+instance field, including transient fields, and uses its named exceptions for such diagnostics.
+We named only the two exact paths, each with its own reason. All actual site figures, save bytes,
+money pools, load rules and per-instance purchase count assertions remain checked.
+
+- Loading installs the ground, then restores the links. Both refresh unlinked sites. The founding
+  comparison saw landManager.unlinkedSiteRefreshes at two on reload and one in the live city.
+- After naming that field, five comparisons still failed. Each had exactly one difference.
+  A city that bought a plot counted water sites at founding and again on purchase. The load counted
+  all restored ground in one pass, leaving landManager.hydro.recounts at one against two.
+- The reviewer also identified a possible wait after a failed office test. Two early exits release
+  the gate after the failing assertion and before querying the blocked screen for its ticket.
+  MapWaitCheck, LandCheck and LandmassCheck passed in the first named run. With both diagnostics
+  named, SaveFileCheck alone passed, including all 25 before-press field comparisons. The final
+  --fast reported zero firm findings and 261 soft. See target/spd/save-first-checks,
+  target/spd/save2-fast.log and target/spd/save2-named.log. No model source changed after SHIP.
 
 ## For the manual
 
