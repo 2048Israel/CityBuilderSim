@@ -6232,6 +6232,52 @@ public class UserInterface extends Application {
     }
 
     /**
+     * Every selection resetSection forgets, and Build's category, which the rail keeps, as they stand now: run, it puts them back
+     * (TOUR2, REV-TOUR2 1 and 8). The tour opens its pages at their homes; a player who began it on Finances > Borrow, Policy > Taxes
+     * or Build > Education is back there when it ends. The same fields as resetSection's, one for one.
+     */
+    Runnable sectionsAgain() {
+        Sector openSector = sectorScreen.openSector;
+        String sectorPage = sectorScreen.sectorPage, topPage = sectorScreen.topPage;
+        boolean economy = sectorScreen.economy;
+        String financeArea = financesScreen.financeArea, financePage = financesScreen.financePage;
+        String bankArea = bankScreen.bankArea, bankPage = bankScreen.bankPage, side = bankScreen.side, central = bankScreen.central.page;
+        String tradeArea = tradeScreen.tradeArea, tradePage = tradeScreen.tradePage;
+        String policyArea = policyScreen.policyArea, policyPage = policyScreen.policyPage;
+        String serviceArea = servicesScreen.serviceArea, servicePage = servicesScreen.servicePage;
+        boolean zoningTab = landScreen.zoningTab;
+        String zoningPage = landScreen.zoningPage;
+        String buildCategory = buildScreen.buildCategory;
+        return () -> {
+            sectorScreen.openSector = openSector;
+            sectorScreen.sectorPage = sectorPage;
+            sectorScreen.topPage = topPage;
+            sectorScreen.economy = economy;
+            financesScreen.financeArea = financeArea;
+            financesScreen.financePage = financePage;
+            bankScreen.bankArea = bankArea;
+            bankScreen.bankPage = bankPage;
+            bankScreen.side = side;
+            bankScreen.central.page = central;
+            tradeScreen.tradeArea = tradeArea;
+            tradeScreen.tradePage = tradePage;
+            policyScreen.policyArea = policyArea;
+            policyScreen.policyPage = policyPage;
+            servicesScreen.serviceArea = serviceArea;
+            servicesScreen.servicePage = servicePage;
+            landScreen.zoningTab = zoningTab;
+            landScreen.zoningPage = zoningPage;
+            buildScreen.buildCategory = buildCategory;
+        };
+    }
+
+    /** A rail page opened at its home, Build on its Overview though the rail keeps Build's category: the tour's cards (TOUR2, REV-TOUR2 1). */
+    void openHome(String key) {
+        if ("build".equals(key)) buildScreen.buildCategory = BuildScreen.BUILD_HOME;
+        openRail(key);
+    }
+
+    /**
      * Set for exactly one clearMenu, by goHome().
      *
      * The scroll-keeping rule is "the same screen redrawn keeps its position",

@@ -18,6 +18,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.FlowPane;
@@ -50,7 +51,8 @@ import java.util.function.Consumer;
  * row of chips with their icons (or the card's own piece: automatic building's switch, the rating's letters, the city's warnings, the
  * rail's entries, the clock's keys), the dots for how far along, and its buttons. The × in the corner and Esc are the quiet way out.
  *
- * AT A CARD. The card's page is opened as the rail opens it (UserInterface.openRail) unless the tour opened that page at the card before;
+ * AT A CARD. The card's page is opened at its home, as the rail opens it, Build on its Overview though the rail keeps Build's category
+ * (UserInterface.openHome), unless the tour opened that page at the card before; a control below the page's view is found and scrolled to;
  * the page is laid out and scrolled so the control stands whole; the card goes beside it - below, right, above, left, the first that fits
  * the window and covers none of the control - and is placed again whenever the window or the control moves (a resize, a page laid late).
  * A card with no control (the investors'; the warnings' where the row has none) stands in the middle. A control the card names but the
@@ -62,15 +64,17 @@ import java.util.function.Consumer;
  * still: the card recommends it, the player turns it on.
  *
  * THE LAYER TAKES EVERYTHING. Every press, scroll and context click lands on it, so nothing beneath can be ordered or changed while it is
- * up; a press on the highlighted control does what the card's main button does, and the control is not pressed. Keys: Enter is the card's
- * main button, Right is Next (on the last card, its main button), Esc is Skip tour, every other key is swallowed (UserInterface's key
- * filter hands them here first: Space runs no clock), typed characters and releases with them. F11 stays the window's own.
+ * up; a press of the pointer's main button on the highlighted control does what the card's main button does, and the control is not
+ * pressed (a right-click does nothing, as Build takes none). Keys: Enter is the card's main button, Right is Next (on the last card, its
+ * main button), Esc is Skip tour, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
+ * typed characters and releases with them; a key held down acts once, until it is let go. F11 stays the window's own.
  *
  * THE CLOCK AND THE SCREEN. Paused while the offer or the tour is up. Skipped, the clock is put back as it was (running at the speed it
  * had, or paused); finished, the last card's button starts it at the speed it had. The first hour's seen steps are put back too, so a tour
  * changes nothing of what the advice box has in hand; and when a card has opened a page, the screen on show when it began is drawn again
- * (the way Continue goes back). The offer's "I'll find my way", that has opened nothing, leaves the screen alone. Nothing here is saved,
- * but the switch the player turns.
+ * (the way Continue goes back), with the selections its pages had (UserInterface.sectionsAgain). The screen comes back before the clock
+ * starts, so a demo at its cap stands its closing screen over it. The offer's "I'll find my way", that has opened nothing, leaves the
+ * screen alone. Nothing here is saved, but the switch the player turns.
  */
 final class Tour {
 
@@ -142,6 +146,15 @@ final class Tour {
 
     /** Where the card was last placed for: the window's size and the control's box, so a pulse places it again only when one moved. */
     private double[] placedFor;
+
+    /** The keys pressed and not yet let go while the tour is up: a key held down acts once, its repeats nothing (REV-TOUR2 4). */
+    private final EnumSet<KeyCode> held = EnumSet.noneOf(KeyCode.class);
+
+    /** The selections the window's pages had when the tour began, to put back with its screen (REV-TOUR2 8). */
+    private Runnable sectionsBack;
+
+    /** Whether the offer is drawn stacked, its buttons under its words: a window too narrow for its one row (REV-TOUR2 6). */
+    private boolean offerStacked;
 
     private EventHandler<KeyEvent> keyGate;
     private Runnable pulse;
@@ -231,8 +244,13 @@ final class Tour {
         if (up()) end(false);
     }
 
-    /** A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). */
+    /**
+     * A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed
+     * (the caller consumes it). A key already down acts no more until it is let go: Enter held on Show me is one press, not a run
+     * through the cards that turns automatic building on and starts the clock.
+     */
     void key(KeyCode code) {
+        if (!held.add(code)) return;
         switch (code) {
             case ENTER -> press();
             case RIGHT -> { if (mode == Mode.STOP) next(); }
@@ -260,6 +278,9 @@ final class Tour {
         startedRunning = false;
         seenBefore.clear();
         again = null;
+        sectionsBack = null;
+        held.clear();
+        offerStacked = false;
         placedFor = null;
         scene = null;
     }
@@ -298,6 +319,9 @@ final class Tour {
         seenBefore.clear();
         seenBefore.addAll(ui.seenSteps);
         again = ui.screenAgain();
+        sectionsBack = ui.sectionsAgain();
+        held.clear();
+        offerStacked = false;
         opened = null;
         control = null;
         ringBox = null;
@@ -327,7 +351,8 @@ final class Tour {
         layer.addEventFilter(MouseEvent.ANY, e -> {
             if (inCard(e.getTarget())) return;
             e.consume();
-            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && mode == Mode.STOP && ringBox != null && ringBox.contains(e.getSceneX(), e.getSceneY())) press();
+            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && e.getButton() == MouseButton.PRIMARY && mode == Mode.STOP && ringBox != null
+                    && ringBox.contains(e.getSceneX(), e.getSceneY())) press();
         });
         layer.addEventFilter(ScrollEvent.ANY, e -> e.consume());
         layer.addEventFilter(ContextMenuEvent.ANY, e -> e.consume());
@@ -336,7 +361,10 @@ final class Tour {
         scene = ui.windowStack.getScene();
         if (scene != null) {
             // The keys' other halves: UserInterface's filter has the presses; what is typed and let go must reach no field and no shortcut either.
-            keyGate = e -> { if (topmost() && e.getCode() != KeyCode.F11) e.consume(); };
+            keyGate = e -> {
+                if (e.getEventType() == KeyEvent.KEY_RELEASED) held.remove(e.getCode());
+                if (topmost() && e.getCode() != KeyCode.F11) e.consume();
+            };
             scene.addEventFilter(KeyEvent.ANY, keyGate);
             pulse = this::follow;
             scene.addPostLayoutPulseListener(pulse);
@@ -349,7 +377,7 @@ final class Tour {
         index = at;
         FirstHour.Card c = cards.get(at);
         if (c.page() != null && !c.page().equals(opened)) {
-            ui.openRail(c.page());
+            ui.openHome(c.page());
             opened = c.page();
         }
         // Over every layer the page's own draw may have laid since: the tour is the last of them.
@@ -371,10 +399,16 @@ final class Tour {
         takeDown();
         ui.seenSteps.clear();
         ui.seenSteps.addAll(seenBefore);
-        // The clock first, so the screen drawn again has the header's button right (pause, where the clock runs).
-        if (running) ui.setClockRunning(true);
-        if (openedAPage) again.run();
-        else if (running) ui.redraw();
+        // The screen first, with its pages' selections; then the clock, so a demo at its cap stands its closing screen over the screen
+        // the tour began on, and Read the city goes back to it (REV-TOUR2 9); drawn again where the clock runs, the header's button says pause.
+        if (openedAPage) {
+            sectionsBack.run();
+            again.run();
+        }
+        if (running) {
+            ui.setClockRunning(true);
+            if (ui.clockRunning) ui.redraw();
+        }
         if (scene != null) scene.getRoot().requestFocus();
     }
 
@@ -516,9 +550,19 @@ final class Tour {
         primary = button(FirstHour.TAKE, true);
         quiet.setOnAction(e -> skip());
         primary.setOnAction(e -> press());
-        HBox row = new HBox(14, square(Icons.COMPASS, Palette.ACCENT), lines, quiet, primary);
-        row.setAlignment(Pos.CENTER_LEFT);
-        card = cardOf(OFFER_WIDTH, row);
+        HBox head = new HBox(14, square(Icons.COMPASS, Palette.ACCENT), lines);
+        head.setAlignment(Pos.CENTER_LEFT);
+        if (!offerStacked) {
+            head.getChildren().addAll(quiet, primary);
+            card = cardOf(OFFER_WIDTH, head);
+            return;
+        }
+        // A window narrower than the offer's row: its buttons go under its words, at the card's right (REV-TOUR2 6).
+        Region push = new Region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox foot = new HBox(10, push, quiet, primary);
+        foot.setAlignment(Pos.CENTER_LEFT);
+        card = cardOf(OFFER_WIDTH, head, foot);
     }
 
     /** The width a card is first tried at. */
@@ -579,7 +623,7 @@ final class Tour {
         toggle.setId(SWITCH_ID);
         toggle.setAccessibleText(FirstHour.AUTO_SWITCH + (on ? ": on" : ": off"));
         toggle.setStyle("-fx-cursor: hand;");
-        toggle.setOnMouseClicked(e -> flip());
+        toggle.setOnMouseClicked(e -> { if (e.getButton() == MouseButton.PRIMARY) flip(); });     // the main button alone, as Build's switch (REV-TOUR2 3)
 
         Label name = label(FirstHour.AUTO_SWITCH, Palette.strong(14, Palette.TEXT_HEAD), false);
         Label where = label(FirstHour.AUTO_WHERE, Palette.words(12, Palette.TEXT_MUTED), false);
@@ -814,19 +858,19 @@ final class Tour {
             ring.setArcHeight(2 * RING_RADIUS);
         }
 
+        // The room inside the window's margins: a card in the middle is never wider than it, the offer stacked where its row would not fit.
+        double room = Math.max(0, w - 2 * MARGIN);
+        if (mode == Mode.OFFER && offerStacked != room < OFFER_WIDTH) {
+            offerStacked = room < OFFER_WIDTH;
+            buildOffer();
+        }
         double first = mode == Mode.OFFER ? OFFER_WIDTH : widthOf(cards.get(index));
-        double[] at = null;
-        double wide = first;
-        for (double tryWidth : new double[] {first, Math.max(CARD_NARROWEST, first - NARROWER), Math.max(CARD_NARROWEST, first - 2 * NARROWER)}) {
-            wide = tryWidth;
+        double[] at = ringBox == null ? null : beside(w, h, ringBox, first);
+        if (at == null) {
+            // No control, or nothing stands clear of this one in this window (FirstHourCheck says which): the middle, as wide as the room lets it.
+            double wide = Math.min(first, room);
             card.setPrefWidth(wide);
             card.applyCss();
-            double tall = card.prefHeight(wide);
-            at = ringBox == null ? new double[] {(w - wide) / 2, (h - tall) / 2, wide, tall} : beside(w, h, ringBox, wide, tall);
-            if (at != null) break;
-        }
-        if (at == null) {
-            // Nothing stands clear of this control in this window: the card stands in the middle, and FirstHourCheck says so.
             double tall = card.prefHeight(wide);
             at = new double[] {(w - wide) / 2, (h - tall) / 2, wide, tall};
         }
@@ -834,6 +878,17 @@ final class Tour {
         card.resizeRelocate(at[0], at[1], at[2], at[3]);
         card.layout();
         placedFor = keyNow();
+    }
+
+    /** The card beside the ring at its first width, or narrower by NARROWER twice down to CARD_NARROWEST; null where none stands clear. */
+    private double[] beside(double w, double h, Bounds ring, double first) {
+        for (double wide : new double[] {first, Math.max(CARD_NARROWEST, first - NARROWER), Math.max(CARD_NARROWEST, first - 2 * NARROWER)}) {
+            card.setPrefWidth(wide);
+            card.applyCss();
+            double[] at = beside(w, h, ring, wide, card.prefHeight(wide));
+            if (at != null) return at;
+        }
+        return null;
     }
 
     /**
@@ -880,21 +935,39 @@ final class Tour {
 
     /* ----- finding the control, and bringing it into view ----- */
 
-    /** The control the card names, where the window shows it: the one held while it is still on show, else the first on show with the id, else with its fallback's; null for a card with none. */
+    /**
+     * The control the card names, where the window lays it: its own, the one held while it is still laid, else the first laid with the
+     * id; only where it has none, its fallback's (the goal card back on show takes the ring back from the clock's play, REV-TOUR2 7);
+     * null for a card with none.
+     */
     private Node current() {
-        if (control != null && shown(control)) return control;
         FirstHour.Card c = cards.get(index);
-        Node own = c.control() == null ? null : find(c.control());
-        return own == null && c.fallback() != null ? find(c.fallback()) : own;
+        if (c.control() != null) {
+            Node own = control != null && c.control().equals(control.getId()) && laid(control) ? control : find(c.control());
+            if (own != null) return own;
+        }
+        if (c.fallback() == null) return null;
+        return control != null && c.fallback().equals(control.getId()) && laid(control) ? control : find(c.fallback());
     }
 
-    /** The first node under the window's own layers (not this one) with this id that is on show, or null. */
+    /**
+     * The first node under the window's own layers (not this one) with this id that is laid, or null: below the page's view too, so
+     * place() can scroll it in (a short window, or a long list above automatic building's card, REV-TOUR2 2).
+     */
     private Node find(String id) {
         List<Node> layers = ui.windowStack.getChildren();
         if (layers.isEmpty()) return null;
         Node[] hit = {null};
-        walk(layers.get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && shown(n)) hit[0] = n; });
+        walk(layers.get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && laid(n)) hit[0] = n; });
         return hit[0];
+    }
+
+    /** Whether a node is laid in the window: in the scene, it and every ancestor visible, with a size. Shown or scrolled out of view alike. */
+    static boolean laid(Node n) {
+        if (n.getScene() == null) return false;
+        for (Node p = n; p != null; p = p.getParent()) if (!p.isVisible()) return false;
+        Bounds b = n.getLayoutBounds();
+        return b.getWidth() >= .5 && b.getHeight() >= .5;
     }
 
     private static void walk(Node n, Consumer<Node> each) {

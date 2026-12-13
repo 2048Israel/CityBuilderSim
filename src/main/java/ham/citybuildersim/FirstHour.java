@@ -203,8 +203,11 @@ public final class FirstHour {
     /** A warning drawn as an example where the city's row has none: its kind (its icon), red or amber, and its words. */
     public record Example(Alerts.Kind kind, boolean red, String words) {}
 
-    /** The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's. */
-    public static final List<Example> EXAMPLES = List.of(new Example(Alerts.Kind.FOOD, true, "6% hungry"),
+    /**
+     * The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's, each in the tone the game would give it: hunger red from
+     * CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TOUR2 5), out of work amber past JOBLESS_HIGH.
+     */
+    public static final List<Example> EXAMPLES = List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"),
             new Example(Alerts.Kind.OUT_OF_WORK, false, "11% idle"), new Example(Alerts.Kind.GENERAL_CARE, false, "care is short"));
     public static final String FOR_EXAMPLE = "For example";
 
