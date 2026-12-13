@@ -80,7 +80,19 @@ CHANGES = [
     ('ERI', 1941, 'GBR', 'ITA', 'British military administration from the 1941 campaign (federated with Ethiopia 1952)'),
     ('SOM', 1941, 'GBR', 'ITA', 'British military administration from 1941 (Italian trusteeship 1950-1960)'),
     ('PNG', 1906, 'AUS', 'GBR', 'British New Guinea became the Australian Territory of Papua (Papua Act 1905, in force 1906)'),
+    ('LUX', 1921, 'BEL', 'DEU', 'the Belgium-Luxembourg Economic Union (treaty of 1921): the Luxembourg franc at par with the Belgian'),
+    ('LIE', 1920, 'CHE', 'AUT', 'the Swiss franc replaced the Austrian krone in 1920 (customs treaty with Switzerland 1923)'),
 ]
+
+# Self-ruled in 1900 but inside another state's money and customs: the first period anchors on that state instead of the United
+# States (a later CHANGES row may move it). Their own prices are their neighbour's; their money is its money or at par with it.
+UNIONS_1900 = {
+    'LUX': ('DEU', 'in the German customs union (Zollverein) on the mark in 1900'),
+    'LIE': ('AUT', 'in the Austrian customs area on the krone in 1900'),
+    'MCO': ('FRA', 'on the French franc, inside the French customs area'),
+    'SMR': ('ITA', 'on the Italian lira, inside the Italian customs area'),
+    'AND': ('FRA', 'on the French franc and the Spanish peseta; France, the first-named co-prince'),
+}
 FIRST_YEAR, LAST_YEAR = 1900, 2025
 
 
@@ -135,6 +147,8 @@ def anchors(repo=REPO, log=None):
         stand = stands_for(ruler, nations)
         if iso3 == 'USA':
             out[iso3] = [(FIRST_YEAR, None, 'the United States: the one price level, US_CPI, has no anchor')]
+        elif (stand == '' or stand == iso3) and iso3 in UNIONS_1900:
+            out[iso3] = [(FIRST_YEAR, UNIONS_1900[iso3][0], 'ruled itself in 1900 (%s) but %s' % (kind, UNIONS_1900[iso3][1]))]
         elif stand == '' or stand == iso3:
             out[iso3] = [(FIRST_YEAR, 'USA', 'ruled itself in 1900 (%s; ruler_1900 %r): follows the United States' % (kind, ruler))]
             if stand == iso3:
