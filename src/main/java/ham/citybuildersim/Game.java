@@ -4206,8 +4206,8 @@ public class Game {
          * in Sectors.KEYS.
          */
         refreshLand();
-        consider(businessInvestment.planBank(),
-                sectorInvestor(getSectors().retail().key()), "Bank");
+        BusinessInvestment.Decision branch = NewUnit.heldWhile(this, businessInvestment::planBank);
+        consider(branch, sectorInvestor(getSectors().retail().key()), "Bank");
 
         for (Sector sector : getSectors().all()) {
             // Held only by a harness measuring something else; see
@@ -4215,8 +4215,12 @@ public class Game {
             if (businessInvestment.isHeld(sector.key())) continue;
             refreshLand();
             // ...weighed against its best fitting, one order at a time (R1b; EquipmentFit.choose()): the plan's own decision, unchanged, in a city with nothing unfitted.
-            BusinessInvestment.Decision plan = sector.plan(businessInvestment, this);
-            BusinessInvestment.Decision month = EquipmentFit.choose(this, sector, plan);
+            BusinessInvestment.Decision plan, month;
+            // Each question holds its own fits (AP9). The staffing and ground notes, and consider()'s order, can change the city.
+            try (var held = NewUnit.hold(this)) {
+                plan = sector.plan(businessInvestment, this);
+                month = EquipmentFit.choose(this, sector, plan);
+            }
             // ...and a plan that held, put aside for a fitting, still says what held it (R1b's review): the posts it wanted priced (LD1) and the
             // ground it wanted heard by the land office, as consider() says them for a plan that holds, so a fitting never hides a sector's want.
             if (month != plan && plan != null && !plan.build) {
@@ -4233,8 +4237,8 @@ public class Game {
              */
             if (sector == getSectors().retail()) {
                 refreshLand();
-                consider(getSectors().retail().planStations(businessInvestment, this),
-                        sectorInvestor(sector.key()), STATIONS_SLOT);
+                BusinessInvestment.Decision stations = NewUnit.heldWhile(this, () -> getSectors().retail().planStations(businessInvestment, this));
+                consider(stations, sectorInvestor(sector.key()), STATIONS_SLOT);
             }
             /*
              * ...AND THE RESEARCH LABS, right after Business Services' own (R4): the same sector's money and investor, its own question as the
