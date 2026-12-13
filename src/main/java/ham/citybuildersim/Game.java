@@ -22802,6 +22802,8 @@ public class Game {
        // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
        if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
+       // ...and the network's copy of the fare dial, the founding's until the first press tells it, divided as the reform divided the live city's (CUR1).
+       if (denomination.getUnit() != 1) getInfrastructureManager().redenominateFare(1.0 / denomination.getUnit());
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
        // ...the save's month of fuel, which at a founding is none.
