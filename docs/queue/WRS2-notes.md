@@ -321,6 +321,66 @@ under `target/wrs2/`. The latter trial used main's RES5Check fixture,
 which still asserts the pre-WRS2 rule. The reviewed RES5Check passed in
 the full suite.
 
+## Buyer search follow-up
+
+The changed city opened 25.8 affordability checks per shopper instead
+of main's 22.9, with 93.4 listings a month instead of 74.1. More cells
+shopped too, taking the window from 355,966 shoppers to 438,247. Across
+the window, the pre-optimization WRS2 search made 11,299,688 affordability
+checks and kept 2,907,692 offers. Main made 8,155,114 checks and kept
+2,009,932. The larger kept sets and higher number of purchase asks
+remain part of the changed city's market.
+
+★ Index vacant offers by door and by price once. Each shopper checks
+suitability once per door and reads its prices until four pass or the
+smallest down payment exceeds its savings cutoff. The cutoff uses the
+upper edge of the existing percentile test. Every price in that edge
+still uses the existing closed form. A buyer that fails income at one
+price still checks the next. The four-price cap includes shadows in
+their original order. Tenants keep the original own-offer rule, and the
+global score, price, occupancy and listing-order comparator still
+decides the final choices. On WRS2 the index cuts affordability checks
+to 10,508,995 (24.0 per shopper) and keeps the same 2,907,692 offers.
+
+★ Reuse the shared boundary of adjacent mortgage regions when both
+regions use the same probability tail. Screen an offer's affordable
+tiers before allocating its full set of income cuts. Reuse mortgage
+terms at equal prices and premiums at the month's amortization. Store a
+request's tier shares together and allocate its tenant shares only when
+it has a tenant-only offer. Keep split purchases by listing and tier in
+their existing first-sale order. Ration the release of mortgages in
+listing order before applying each listing's scale in one pass. No
+floating-point sum was reordered.
+
+The default traced LongPlaytest on `612fac60a` matched `0865a61dc` in
+all eight trace CSVs by MD5. A scratch probe also hashed the ordered
+purchase sequence, including the cell, trade, tier, listing index and
+raw double quantity, at every month's search. Both runs gave
+`253b24b8d646750105641a11b7b245ad`. HomeMarketCheck (1,723 checks),
+HomeRowsCheck (159), RES5Check (144), PackageCheck and LongPlaytest
+passed on the box. The trace runs were `check-check.Toh7oz` and
+`check-check.EyqsXe`, copied under `target/wrs2/r4-exact-*`.
+
+★ Verify the wall-plan lead in the timed call before keeping it.
+`ec412120e` shared the ranked-building scan across pieces of one join,
+and `c53999500` removed it from the batch. The counter measured zero
+wall routes and zero rank builds inside the timed months on both trees.
+The JFR stacks put those samples under LongPlaytest's layout snapshots
+and ring report outside `simulateMonths(1)`. The plan replay repeats
+work there, but the cache cannot pay down the month-cost gate.
+
+The last uninstrumented pair on the box used default LongPlaytest and
+the same data and seed. The run logs are `check-check.hVRLcD` on main
+and `check-check.lrD1jj` on WRS2, copied under
+`target/wrs2/r4-final-*`. Both passed. Main f60888074 used 78.3 ms per
+month and 13.69 yardsticks. WRS2 612fac60a used 82.0 ms and 15.26
+yardsticks. Sticks of 5.72 and 5.37 ms scale main to 13.42, so the rise
+is 1.84 yardsticks at matched load. The sales content estimate remains
+0.51 yardsticks. The pair is 0.66 yardsticks over content plus the 5%
+margin. Another timed stack lead is `HouseholdBalance.cellByKey`
+under HashMap's tree bins, with 56 WRS2 samples and one main sample
+in the first pair. Much of that work is outside HomeMarket.
+
 ## For the manual
 
 Estates, departing households, lenders and households selling an extra or
