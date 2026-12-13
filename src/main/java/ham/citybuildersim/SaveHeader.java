@@ -11,8 +11,8 @@ package ham.citybuildersim;
  * which is the one thing a save menu must never do.
  *
  * A native save streams only these fields, which match DataSave; its history
- * is never needed for a label. An older supported format goes through the
- * loader's converter chain before its header fields are interpreted. The
+ * is never needed for a label. An older supported format goes through its
+ * metadata converter chain before its header fields are interpreted. The
  * original format determines eligibility; migrated fields supply its figures.
  *
  * The menu reads the file itself rather than trusting separate metadata that
@@ -22,6 +22,12 @@ public class SaveHeader {
 
     /** Keep only this small schema while skipping the city's large arrays and objects in the reader. */
     static com.google.gson.JsonObject metadata(java.io.Reader input) throws java.io.IOException {
+        return metadata(input, java.util.Set.of());
+    }
+
+    /** Legacy metadata inputs are explicit, so a menu never needs the full city or its history. */
+    static com.google.gson.JsonObject metadata(java.io.Reader input, java.util.Set<String> extraInputFields)
+            throws java.io.IOException {
         var reader = new com.google.gson.stream.JsonReader(input);
         if (reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT) return null;
         if (reader.peek() == com.google.gson.stream.JsonToken.NULL) { reader.nextNull(); return null; }
@@ -30,6 +36,7 @@ public class SaveHeader {
         var names = new java.util.HashSet<String>();
         for (var field : SaveHeader.class.getDeclaredFields())
             if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) names.add(field.getName());
+        names.addAll(extraInputFields);
         var metadata = new com.google.gson.JsonObject();
         reader.beginObject();
         while (reader.hasNext()) {

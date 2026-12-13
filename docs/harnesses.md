@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,585 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,587 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -43348,7 +43348,7 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 78 labelled assertions
+## SaveCompatibilityCheck.java - 80 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
@@ -43358,81 +43358,83 @@ _(no printed sections or labelled assertions found)_
   - L61 every loadable format has its complete converter chain
   - L67 compatibility checks completed
   - L75 native source city writes through the real writer
-  - L101 a gap disables the menu and is found before any converter executes
-  - L103 a format bump without its converter is red
-  - L107 steps run oldest first on raw keys, including the history
-  - L114 the converted legacyCash header displays its real cash and original format
-  - L130 an object-to-number header conversion enables Load with exact figures
-  - L134 menu conversion preserves source bytes and creates no original
-  - L143 a throwing converter leaves the active managers, date, cash and history alone
-  - L151 malformed transformed history is refused before rebuilding the active city
-  - L177 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
-  - L182 an unrestorable save reports one clear failure without announcing a successful load
-  - L187 failed conversions preserve all source files and create no original
-  - L193 the menu admits a complete conversion chain
-  - L202 actual native load recovers a raw key today's DataSave would discard
-  - L204 conversion log names source, target and steps
-  - L207 initialized direct load uses the same prepared converter exactly once
-  - L209 successful conversion loads leave all three source files untouched without creating originals
-  - L221 queued converted overwrite
-  - L224 permanent save, history and map originals survive queued and direct repeated writes
-  - L229 the temporary test registry is restored
-  - L241 a supported old menu header projects legacy cash without running the full city converter
-  - L249 a supported old menu header keeps exact figures when optional history reading would throw
-  - L273 a readable converted city in an OS read-only source directory loads its exact city and history
-  - L285 the read-only converted city can Save As into another scratch directory and reload exactly
-  - L288 conversion load and Save As perform no source writes or original creation
-  - L421 native released-format fixtures are present
-  - L427 fixture directory matches its native format
-  - L432 native
-  - L435 native
-  - L443 native map bytes match their manifest
-  - L447 prelaunch format below the current floor is refused intact
-  - L453 native
-  - L475 newest
-  - L497 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
-  - L505 initialized direct native load
-  - L512 unit reset fixture starts in native unit one and really reforms the city's money
-  - L519 real reform moves the capital-flow floor below the native half-floor probe
-  - L523 direct native unit-one load restores the capital-flow floor in the existing managers
-  - L560 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
-  - L586 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
-  - L592 active catalogue refusal preserves every source byte and creates neither originals nor a success log
-  - L598 active catalogue refusal reports one clear preparation failure
-  - L652 direct native load with
-  - L664 public loadHistory with
-  - L759 native no-temp fixture really refuses creation of a new TempDirs directory
-  - L763 healthy native load needs no writable validation temp, new files or conversion originals
-  - L780 damaged-history recovery opens the native city with empty graphs
-  - L789 two saves after damaged-history recovery retain the exact unreadable original permanently
-  - L803 post-fold native save and history archives match their frozen provenance
-  - L808 post-fold native source bytes match the uncompressed hashes and sizes
-  - L816 post-fold historical format outside the readable floor is refused with every source byte intact
-  - L829 post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years
-  - L830 post-fold load preserves the frozen native source bytes
-  - L834 post-fold native continuation reaches month 6026 with its money audit
-  - L841 post-fold continuation saves its model and history twice through the real writer
-  - L843 post-fold save and reload preserve every graph, debt survey and exact city figure
-  - L848 post-fold continuation never changes the frozen source archives
-  - L867 post-fold native header displays the exact streamed month, population, cash and source format
-  - L879 post-fold supported old header has a metadata-only route before reading the large native payload
-  - L885 post-fold header pair has an exact current-thread allocation counter
-  - L906 post-fold supported old header projects exact native figures without its full converter or history
-  - L909 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
-  - L951 native optional map is still a regular file but the OS refuses its bytes
-  - L955 current native young save loads exact figures while its optional map remains unreadable
-  - L965 conversion refuses an unreadable native map original before changing the active city
-  - L973 unreadable optional map loads and refused conversion keep every native source byte and create no originals
-  - L991 native young history is still a regular file but the OS refuses its bytes
-  - L997 OS-unreadable native history recovers the exact city with empty graphs and its source intact
-  - L1004 byte writer refuses
-  - L1012 streamed writer refuses
-  - L1019 unlocking native history proves all four refused writes left every source byte and directory entry unchanged
-  - L1092 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
-  - L1099 native-map resource fixture has an exact current-thread allocation counter
-  - L1134 healthy native map remains deferred until requested without losing the saved city's figures
-  - L1138 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
-  - L1145 first map request after saving and reopening a deferred native map restores the exact native sidecar
+  - L103 a gap disables the menu and is found before any converter executes
+  - L105 a format bump without its converter is red
+  - L109 steps run oldest first on raw keys, including the history
+  - L116 the converted legacyCash header displays its real cash and original format
+  - L134 an object-to-number header conversion enables Load with exact figures
+  - L138 menu conversion preserves source bytes and creates no original
+  - L147 a throwing converter leaves the active managers, date, cash and history alone
+  - L155 malformed transformed history is refused before rebuilding the active city
+  - L181 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
+  - L186 an unrestorable save reports one clear failure without announcing a successful load
+  - L191 failed conversions preserve all source files and create no original
+  - L197 the menu admits a complete conversion chain
+  - L206 actual native load recovers a raw key today's DataSave would discard
+  - L208 conversion log names source, target and steps
+  - L211 initialized direct load uses the same prepared converter exactly once
+  - L213 successful conversion loads leave all three source files untouched without creating originals
+  - L225 queued converted overwrite
+  - L228 permanent save, history and map originals survive queued and direct repeated writes
+  - L233 the temporary test registry is restored
+  - L246 a supported old menu header projects legacy cash without running the full city converter
+  - L254 a supported old menu header keeps exact figures when optional history reading would throw
+  - L278 a readable converted city in an OS read-only source directory loads its exact city and history
+  - L290 the read-only converted city can Save As into another scratch directory and reload exactly
+  - L293 conversion load and Save As perform no source writes or original creation
+  - L348 copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes
+  - L353 copy map first overwrite preserves all three exact originals before replacing the map
+  - L453 native released-format fixtures are present
+  - L459 fixture directory matches its native format
+  - L464 native
+  - L467 native
+  - L475 native map bytes match their manifest
+  - L479 prelaunch format below the current floor is refused intact
+  - L485 native
+  - L507 newest
+  - L529 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
+  - L537 initialized direct native load
+  - L544 unit reset fixture starts in native unit one and really reforms the city's money
+  - L551 real reform moves the capital-flow floor below the native half-floor probe
+  - L555 direct native unit-one load restores the capital-flow floor in the existing managers
+  - L592 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
+  - L618 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
+  - L624 active catalogue refusal preserves every source byte and creates neither originals nor a success log
+  - L630 active catalogue refusal reports one clear preparation failure
+  - L684 direct native load with
+  - L696 public loadHistory with
+  - L791 native no-temp fixture really refuses creation of a new TempDirs directory
+  - L795 healthy native load needs no writable validation temp, new files or conversion originals
+  - L812 damaged-history recovery opens the native city with empty graphs
+  - L821 two saves after damaged-history recovery retain the exact unreadable original permanently
+  - L835 post-fold native save and history archives match their frozen provenance
+  - L840 post-fold native source bytes match the uncompressed hashes and sizes
+  - L848 post-fold historical format outside the readable floor is refused with every source byte intact
+  - L861 post-fold native month 6025 loads its exact population, cash, 6003 rows and two folded years
+  - L862 post-fold load preserves the frozen native source bytes
+  - L866 post-fold native continuation reaches month 6026 with its money audit
+  - L873 post-fold continuation saves its model and history twice through the real writer
+  - L875 post-fold save and reload preserve every graph, debt survey and exact city figure
+  - L880 post-fold continuation never changes the frozen source archives
+  - L899 post-fold native header displays the exact streamed month, population, cash and source format
+  - L911 post-fold supported old header has a metadata-only route before reading the large native payload
+  - L917 post-fold header pair has an exact current-thread allocation counter
+  - L939 post-fold supported old header projects exact native figures without its full converter or history
+  - L942 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
+  - L984 native optional map is still a regular file but the OS refuses its bytes
+  - L988 current native young save loads exact figures while its optional map remains unreadable
+  - L998 conversion refuses an unreadable native map original before changing the active city
+  - L1006 unreadable optional map loads and refused conversion keep every native source byte and create no originals
+  - L1024 native young history is still a regular file but the OS refuses its bytes
+  - L1030 OS-unreadable native history recovers the exact city with empty graphs and its source intact
+  - L1037 byte writer refuses
+  - L1045 streamed writer refuses
+  - L1052 unlocking native history proves all four refused writes left every source byte and directory entry unchanged
+  - L1125 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
+  - L1132 native-map resource fixture has an exact current-thread allocation counter
+  - L1167 healthy native map remains deferred until requested without losing the saved city's figures
+  - L1171 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
+  - L1178 first map request after saving and reopening a deferred native map restores the exact native sidecar
 
 ## SaveFileCheck.java - 1076 labelled assertions
 

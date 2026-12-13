@@ -586,6 +586,7 @@ public class Game {
         servicesManager.setOwnerSource(key -> economyManager.getSectors().byKey(key));
         // ...and the city map waits to be asked for (0.7.60): THE CITY MAP.
         mapGeneration++;
+        pendingCityMap = null;
         demolitionLog = new DemolitionLog();
         buildLog = new BuildLog();
         cohorts = new PopulationCohorts();
@@ -2729,10 +2730,10 @@ public class Game {
        (reconcileMap(), after the month's construction and demolitions), so
        nothing placed moves. A save carries it beside itself as a sidecar
        (GameFiles.mapFile()) and its stamp in the save (DataSave.mapStamp); a
-       load reads it back when the stamp matches, draws it again canonically
-       when the save had a map and its sidecar is missing or stale, and
-       otherwise leaves it to be asked for. A city never asked for its map
-       pays nothing for it - most harness cities, and ScaleCheck's copies of
+       load remembers its source without reading it. The first map request
+       or later monthly map operation reads it back when the stamp matches;
+       an explicit request draws a missing or stale sidecar again. A city
+       founded without a map pays nothing for it until asked - most harness cities, and ScaleCheck's copies of
        a city K times over; the playtest asks at its founding (LongPlaytest,
        THE CITY MAP, WATCHED).
        ===================================================================== */
@@ -2740,12 +2741,47 @@ public class Game {
     /** The city map, or null until it is asked for. */
     private CityMap cityMap;
 
+    /** A loaded map's compressed source, untouched until a map operation needs it. */
+    private PendingMap pendingCityMap;
+
+    private record PendingMap(Path source, long stamp, int month) {
+        CityMap read(CityLand land, java.util.function.Function<Resource, double[]> remaining,
+                BuildingVisual.Type[] types, Landmasses.Picture landmasses, java.util.List<CityMap.BridgeRun> bridges)
+                throws IOException {
+            return Files.isRegularFile(source) ? CityMap.readSidecar(Files.readAllBytes(source), land,
+                    remaining, types, month, stamp, landmasses, bridges) : null;
+        }
+    }
+
+    /** Consumes the optional source once; failure leaves drawing to an explicit map request. */
+    private boolean restorePendingMap() {
+        PendingMap pending = pendingCityMap;
+        if (pending == null) return false;
+        pendingCityMap = null;
+        try {
+            cityMap = pending.read(landManager.getCityLand(), landManager::remainingByHolding,
+                    getMapTypes(), getLandmassPicture(), getBridgePicture());
+            if (cityMap != null && pending.month() != month) reconcileMap();
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            cityMap = null;
+            System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
+        }
+        mapAtSeaStale = true;
+        return true;
+    }
+
     /** How many months the map failed to keep up and was dropped (each one logged): what a harness asserts is none. */
     private int mapFailures;
 
     /** The city map: drawn canonically the first time it is asked for, then kept up month by month. */
     public CityMap getCityMap() {
-        if (cityMap == null) cityMap = drawMap();
+        boolean restored = restorePendingMap();
+        if (cityMap == null) {
+            long t0 = System.nanoTime();
+            cityMap = drawMap();
+            if (restored) System.out.printf("The city map's sidecar was missing or not this save's: drawn again in %.0f ms"
+                    + " (the picture shifts once).%n", (System.nanoTime() - t0) / 1e6);
+        }
         if (mapAtSeaStale) {
             // The oil at sea handed over once the city it is read from is whole (0.7.97): after a draw or a load; the railway's picture with it (0.8.1).
             mapAtSeaStale = false;
@@ -2886,6 +2922,7 @@ public class Game {
         private final Landmasses.Picture landmasses;
         /** The long bridges standing when it was copied (ET6), null for none. */
         private final java.util.List<CityMap.BridgeRun> bridges;
+        private final PendingMap pending;
         private volatile CityMap map;
 
         private MapDraft(Game game) {
@@ -2898,11 +2935,22 @@ public class Game {
             this.counts = game.getMapCounts();
             this.landmasses = game.getLandmassPicture();
             this.bridges = game.getBridgePicture();
+            this.pending = game.pendingCityMap;
         }
 
         /** Draws the map on the copy: any thread, once. */
         public void draw() {
-            if (map == null) map = CityMap.canonical(land, r -> remaining.get(r), types, counts, month, landmasses, bridges);
+            if (map != null) return;
+            if (pending != null) {
+                try {
+                    map = pending.read(land, remaining::get, types, landmasses, bridges);
+                    if (map != null && pending.month() != month && !map.reconcile(counts, month)) map = null;
+                } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                    map = null;
+                    System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
+                }
+            }
+            if (map == null) map = CityMap.canonical(land, remaining::get, types, counts, month, landmasses, bridges);
         }
 
         /** Whether it has been drawn. */
@@ -2947,6 +2995,7 @@ public class Game {
             return false;
         }
         cityMap = map;
+        pendingCityMap = null;
         mapAtSeaStale = true;
         return true;
     }
@@ -2980,6 +3029,7 @@ public class Game {
      * next asked for.
      */
     private void reconcileMap() {
+        restorePendingMap();
         if (cityMap == null) return;
         try {
             // The oil at sea as it stands this month (0.7.97): none, read without touching the ground, in a city with none; then the railway's picture (0.8.1).
@@ -15001,6 +15051,8 @@ public class Game {
     
     
     private void nextMonth() {
+        // Restore the optional saved picture before this month's purchases or construction can change its land stamp.
+        restorePendingMap();
         /*
          * AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it
          * on: between the presses, where the player's own Build lands, on the
@@ -19229,8 +19281,9 @@ public class Game {
         // A snapshot of the save is taken here, on the FX thread, because this is the only place the model is safe to read.
         // The history's is owed (GT1): the writer makes the copy as its first act, and the history makes it itself
         // before its next change if the writer has not got there (HistorySave.snapshotLater()).
-        if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes);
-        return new SaveWriter.Job(gameFiles, slot, dataSave.snapshot(), historySave.snapshotLater(), mapBytes);
+        Path mapSource = pendingCityMap != null ? pendingCityMap.source() : null;
+        if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes, mapSource);
+        return new SaveWriter.Job(gameFiles, slot, dataSave.snapshot(), historySave.snapshotLater(), mapBytes, mapSource);
     }
 
     /**
@@ -19679,7 +19732,8 @@ public class Game {
                 System.out.println("The city map could not be written: " + e);
             }
         }
-        dataSave.setMapStamp(mapBytes != null ? cityMap.lastStamp() : null);
+        dataSave.setMapStamp(mapBytes != null ? Long.valueOf(cityMap.lastStamp())
+                : pendingCityMap != null ? Long.valueOf(pendingCityMap.stamp()) : null);
         dataSave.stamp(GameVersion.VERSION, GameVersion.SAVE_FORMAT,
                 System.currentTimeMillis());
         return mapBytes;
@@ -19921,6 +19975,7 @@ public class Game {
                 month, CityMap.stampIn(sidecar), getLandmassPicture(), getBridgePicture());
         if (m == null) return false;
         cityMap = m;
+        pendingCityMap = null;
         mapGeneration++;
         mapAtSeaStale = true;
         return true;
@@ -19946,6 +20001,7 @@ public class Game {
     public boolean replayMap(ReplayMap prepared) {
         if (!replayCopy || prepared == null || prepared.owner != this) return false;
         cityMap = prepared.map;
+        pendingCityMap = null;
         mapGeneration++;
         mapAtSeaStale = false;
         return true;
@@ -23231,7 +23287,7 @@ public class Game {
             loadFailure = refusal(slot, prepared.data());
             if (loadFailure != null) return null;
             validatePrepared(prepared, reuseManagers);
-            prepared.preserveOriginals(gameFiles, slot);
+            prepared.acceptProtection(gameFiles, slot);
             return prepared;
         } catch (SaveConversions.Refused e) {
             loadFailure = e.getMessage();
@@ -23301,35 +23357,18 @@ public class Game {
     }
 
     /*
-     * THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the
-     * save's stamp is its stamp and it was drawn on this land in this month
-     * (CityMap.readSidecar()); a save that had a map whose sidecar is missing
-     * or stale has it drawn again canonically, once, and the picture shifts;
-     * a save with no stamp had no map, and the city waits to be asked for one.
+     * THE CITY MAP, READ BACK (0.7.60): the load remembers the sidecar's
+     * source, stamp and saved month only. Optional sidecar
+     * reads, inflation and drawing belong to a later map request or monthly
+     * map operation, after the city has finished restoring.
      */
     private void readTheMap(int slot, Long stamp) {
-        // The native map is optional and does not validate model restoration. Staging performs no map I/O or redraw.
+        // The native map is optional and does not validate model restoration. Neither staging nor live restoration reads it.
         if (validatingSave) return;
         cityMap = null;
         mapGeneration++;
         mapAtSeaStale = true;
-        if (stamp == null) return;
-        try {
-            Path file = gameFiles.mapFile(slot);
-            if (Files.isRegularFile(file)) {
-                cityMap = CityMap.readSidecar(Files.readAllBytes(file), landManager.getCityLand(),
-                        landManager::remainingByHolding, getMapTypes(), month, stamp, getLandmassPicture(), getBridgePicture());
-            }
-            if (cityMap == null) {
-                long t0 = System.nanoTime();
-                cityMap = drawMap();
-                if (!validatingSave) System.out.printf("The city map's sidecar was missing or not this save's: drawn again in %.0f ms"
-                        + " (the picture shifts once).%n", (System.nanoTime() - t0) / 1e6);
-            }
-        } catch (IOException | RuntimeException e) {
-            cityMap = null;
-            if (!validatingSave) System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
-        }
+        pendingCityMap = stamp != null ? new PendingMap(gameFiles.mapFile(slot), stamp, month) : null;
     }
 
     /**
@@ -24999,6 +25038,7 @@ public class Game {
         try {
             if (!Files.exists(path)) {
                 clearLoadedHistory();
+                gameFiles.clearUnreadableHistory(slot);
                 System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
                 return;
             }
@@ -25021,6 +25061,7 @@ public class Game {
             // ...and the years of trade by partner behind the city (WN3) go back to the record that tallies the next.
             PartnerTrade backTo = partnerTrade;
             if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
+            gameFiles.clearUnreadableHistory(slot);
 
             
 

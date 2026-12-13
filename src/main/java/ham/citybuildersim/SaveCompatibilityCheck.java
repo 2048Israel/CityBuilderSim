@@ -97,6 +97,8 @@ public final class SaveCompatibilityCheck {
             s.add("cash", s.remove("legacyCash"));
             if (h != null) h.add("population", h.remove("legacyPopulation"));
         };
+        SaveConversions.HeaderStep restoreHeader = new SaveConversions.HeaderStep(Set.of("legacyCash"),
+                metadata -> metadata.add("cash", metadata.remove("legacyCash")));
         try (var ignored = SaveConversions.testing(from, from + 2, Map.of(from, restore))) {
             check("a gap disables the menu and is found before any converter executes", !files.slotIsLoadable(10)
                     && rejects(() -> SaveConversions.prepare(files, 10)) && order.isEmpty());
@@ -109,13 +111,13 @@ public final class SaveCompatibilityCheck {
                     && prepared.history().getPopulation().equals(nativeCity.getHistorySave().getPopulation()));
         }
         order.clear();
-        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore), Map.of(from, restoreHeader))) {
             SaveHeader header = files.readHeader(10);
             check("the converted legacyCash header displays its real cash and original format", header != null
                     && Double.compare(header.getCash(), cash) == 0 && header.getMonth() == month
                     && header.getSaveFormat() == from && files.slotIsLoadable(10));
         }
-        oldHeadersAvoidFullConversion = convertedHeaderChecks(files, restore, from, month, cash,
+        oldHeadersAvoidFullConversion = convertedHeaderChecks(files, restore, restoreHeader, from, month, cash,
                 nativeCity.getPopulationManager().getPopulation());
         JsonObject oldHeaderType = object(nativeSave);
         JsonObject amount = new JsonObject();
@@ -123,7 +125,9 @@ public final class SaveCompatibilityCheck {
         oldHeaderType.add("cash", amount);
         byte[] objectCashSave = bytes(oldHeaderType);
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) ->
-                s.add("cash", s.getAsJsonObject("cash").get("amount"))))) {
+                s.add("cash", s.getAsJsonObject("cash").get("amount"))), Map.of(from,
+                        new SaveConversions.HeaderStep(Set.of(), metadata ->
+                                metadata.add("cash", metadata.getAsJsonObject("cash").get("amount")))))) {
             Files.write(files.saveFile(10), objectCashSave);
             Files.write(files.historyFile(10), nativeHistory);
             SaveHeader header = files.readHeader(10);
@@ -189,7 +193,7 @@ public final class SaveCompatibilityCheck {
                 && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0);
         conversionOverwriteChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
         order.clear();
-        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore), Map.of(from, restoreHeader))) {
             check("the menu admits a complete conversion chain", files.slotIsLoadable(10));
             order.clear(); // A menu lookup converts its own header; the following actual load still runs its route once.
             ByteArrayOutputStream log = new ByteArrayOutputStream();
@@ -231,11 +235,12 @@ public final class SaveCompatibilityCheck {
     }
 
     /** Menu projection must neither run a full converter nor open optional history. */
-    private static boolean convertedHeaderChecks(GameFiles files, SaveConversions.Step restore, int from,
+    private static boolean convertedHeaderChecks(GameFiles files, SaveConversions.Step restore,
+            SaveConversions.HeaderStep restoreHeader, int from,
             int month, double cash, long population) throws Exception {
         int[] fullConversions = { 0 }, historyReads = { 0 };
         SaveConversions.Step full = (s, h) -> { fullConversions[0]++; restore.convert(s, h); };
-        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, full))) {
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, full), Map.of(from, restoreHeader))) {
             SaveHeader readable = quiet(() -> files.readHeader(10));
             boolean metadataOnly = projectedHeader(readable, from, month, cash, population) && fullConversions[0] == 0;
             check("a supported old menu header projects legacy cash without running the full city converter", metadataOnly);
@@ -276,7 +281,7 @@ public final class SaveCompatibilityCheck {
                     GameFiles destination = GameFiles.scratch("SAVE1-converted-save-as");
                     SaveWriter.Job snapshot = loaded.prepareSaveForChecks(10, "converted Save As");
                     snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
-                    savedElsewhere = quiet(() -> new SaveWriter.Job(destination, 0, snapshot.data(), snapshot.history(), snapshot.map()).write().whole());
+                    savedElsewhere = quiet(() -> new SaveWriter.Job(destination, 0, snapshot.data(), snapshot.history(), snapshot.map(), snapshot.mapSource()).write().whole());
                     Game copied = new Game(destination);
                     quiet(() -> { copied.loadGameSave(0); return null; });
                     savedElsewhere &= copied.getLoadFailure() == null && figures(expected).equals(figures(copied))
@@ -323,6 +328,33 @@ public final class SaveCompatibilityCheck {
                     } finally { if (blocked) Files.delete(blocker); }
                 }
             }
+        }
+
+        for (boolean blocked : List.of(true, false)) {
+            GameFiles files = conversionSource("SAVE1-copy-map-" + blocked, save, history, map);
+            Path blocker = GameFiles.conversionOriginal(files.saveFile(10), from, save);
+            Path replacement = files.getDirectory().resolve("replacement-map.bin");
+            byte[] replacementBytes = "SAVE1 copied map replacement".getBytes(StandardCharsets.UTF_8);
+            Files.write(replacement, replacementBytes);
+            if (blocked) Files.createDirectory(blocker);
+            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+                Game loaded = new Game(files);
+                quiet(() -> { loaded.loadGameSave(10); return null; });
+                boolean readable = loaded.getLoadFailure() == null && figures(expected).equals(figures(loaded))
+                        && sameSourceBytes(files, save, history, map);
+                Path target = files.mapFile(10);
+                GameFiles.Result result = quiet(() -> files.copy(target, replacement));
+                if (blocked) {
+                    check("copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes",
+                            readable && !result.ok && sameSourceBytes(files, save, history, map)
+                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".tmp"))
+                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".bak")));
+                } else {
+                    check("copy map first overwrite preserves all three exact originals before replacing the map",
+                            readable && result.ok && conversionOriginalsMatch(files, from, save, history, map)
+                                    && Arrays.equals(replacementBytes, Files.readAllBytes(target)));
+                }
+            } finally { if (blocked) Files.delete(blocker); }
         }
     }
 
@@ -894,7 +926,8 @@ public final class SaveCompatibilityCheck {
             long nativeBytes = allocations.getThreadAllocatedBytes(thread) - start;
             int from = baseline.getSaveFormat();
             int[] fullConversions = { 0 }, historyReads = { 0 };
-            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> fullConversions[0]++));
+            try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> fullConversions[0]++),
+                    Map.of(from, new SaveConversions.HeaderStep(Set.of(), metadata -> { })));
                  var history = SaveConversions.testingHistoryRead(() -> {
                      historyReads[0]++;
                      throw new IllegalStateException("SAVE1 large menu header must not read optional history");

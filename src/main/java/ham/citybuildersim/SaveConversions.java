@@ -12,6 +12,9 @@ import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * The ordered, one-format steps that bring a saved city and its history to this build.
@@ -27,11 +30,27 @@ public final class SaveConversions {
         void convert(JsonObject save, JsonObject history);
     }
 
+    /** A menu conversion declares only the legacy metadata it needs from the one streaming scan. */
+    record HeaderStep(Set<String> inputFields, Consumer<JsonObject> transform) {
+        HeaderStep {
+            inputFields = Set.copyOf(inputFields);
+            Objects.requireNonNull(transform);
+        }
+    }
+
+    /** Every published migration supplies both its full schema step and its small metadata step. */
+    private record Conversion(Step full, HeaderStep header) {
+        Conversion {
+            Objects.requireNonNull(full);
+            Objects.requireNonNull(header);
+        }
+    }
+
     // Prelaunch floor changes owe no converters. Public formats from the launch floor
     // onward add their actual schema changes here; SAVE1 invents no format change.
-    private static final Map<Integer, Step> STEPS = Map.of();
+    private static final Map<Integer, Conversion> STEPS = Map.of();
 
-    private record Registry(int floor, int current, Map<Integer, Step> steps) { }
+    private record Registry(int floor, int current, Map<Integer, Conversion> steps) { }
     private static volatile Registry testing;
     private static volatile Runnable testingHistoryRead;
 
@@ -71,8 +90,19 @@ public final class SaveConversions {
 
     /** A scoped registry for real load-path checks; never changes the published format constants. */
     static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps) {
+        var headers = new java.util.HashMap<Integer, HeaderStep>();
+        steps.forEach((format, step) -> headers.put(format, new HeaderStep(Set.of(), metadata -> { })));
+        return testing(floor, current, steps, headers);
+    }
+
+    /** Header-changing fixtures declare the same paired migration contract as a published format. */
+    static AutoCloseable testing(int floor, int current, Map<Integer, Step> steps, Map<Integer, HeaderStep> headers) {
+        if (!steps.keySet().equals(headers.keySet()))
+            throw new IllegalArgumentException("Full and header converters must cover the same save formats.");
+        var conversions = new java.util.HashMap<Integer, Conversion>();
+        steps.forEach((format, step) -> conversions.put(format, new Conversion(step, headers.get(format))));
         Registry previous = testing;
-        testing = new Registry(floor, current, Map.copyOf(steps));
+        testing = new Registry(floor, current, Map.copyOf(conversions));
         return () -> testing = previous;
     }
 
@@ -85,24 +115,28 @@ public final class SaveConversions {
     private record Converted(JsonObject save, JsonObject history, int from, int to, List<String> steps,
                              Source source, Source historySource) { }
 
-    /** Native and unsupported headers skip the city and never read its history. Only actual migrations need trees. */
+    /** Every header streams metadata once, then runs only the declared metadata transformations. */
     static SaveHeader readHeader(GameFiles files, int slot) throws IOException {
         Path path = files.saveFile(slot);
         if (!Files.isRegularFile(path)) return null;
+        Registry r = registry();
+        var inputs = new java.util.HashSet<String>();
+        // The source format may be the last key, so collect inputs before opening the reader.
+        for (Conversion step : r.steps().values()) inputs.addAll(step.header().inputFields());
         JsonObject metadata;
-        try (var reader = Files.newBufferedReader(path)) { metadata = SaveHeader.metadata(reader); }
+        try (var reader = Files.newBufferedReader(path)) { metadata = SaveHeader.metadata(reader, inputs); }
         if (metadata == null) return null;
         int from = format(metadata);
-        Registry r = registry();
         try {
             route(metadata, r);
         } catch (Refused refused) {
             return SaveHeader.converted(safeMetadata(metadata, from), from);
         }
-        if (from == r.current()) return SaveHeader.converted(metadata, from);
-        Source source = Source.capture(path);
-        Converted converted = convert(files, slot, source, r);
-        return SaveHeader.converted(converted.save(), converted.from());
+        for (int n = from; n < r.current(); n++) {
+            r.steps().get(n).header().transform().accept(metadata);
+            metadata.addProperty("saveFormat", n + 1);
+        }
+        return SaveHeader.converted(metadata, from);
     }
 
     private static JsonObject safeMetadata(JsonObject raw, int from) {
@@ -148,7 +182,7 @@ public final class SaveConversions {
         }
         List<String> ran = new ArrayList<>();
         for (int n = from; n < r.current(); n++) {
-            r.steps().get(n).convert(save, history);
+            r.steps().get(n).full().convert(save, history);
             save.addProperty("saveFormat", n + 1);
             ran.add(n + "->" + (n + 1));
         }
@@ -276,18 +310,23 @@ public final class SaveConversions {
             return copy;
         }
 
-        /** Eager originals make later direct and queued writes equally safe, including history-first writes. */
-        void preserveOriginals(GameFiles files, int slot) throws IOException {
+        /** Accept only verified inputs; saving back later must protect the whole original bundle first. */
+        void acceptProtection(GameFiles files, int slot) throws IOException {
             source.verify();
             if (historySource != null) historySource.verify();
-            if (historyProblem != null) files.protectUnreadableHistory(slot,
+            if (map != null) map.verify();
+            List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
+            if (from != to) {
+                originals.add(new GameFiles.ConversionOriginal(source.path(), from, source.hash()));
+                if (historySource != null)
+                    originals.add(new GameFiles.ConversionOriginal(historySource.path(), from, historySource.hash()));
+                if (map != null) originals.add(new GameFiles.ConversionOriginal(map.path(), from, map.hash()));
+            }
+            files.acceptLoadProtection(slot, originals, historyProblem != null,
                     historySource == null ? null : historySource.hash());
             if (from == to) return;
-            files.preserveConversionOriginal(source.path(), from, source.hash());
-            if (historySource != null) files.preserveConversionOriginal(historySource.path(), from, historySource.hash());
-            if (map != null) files.preserveConversionOriginal(map.path(), from, map.hash());
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from
-                    + " to " + to + "; steps: " + String.join(", ", steps) + ". Originals kept.");
+                    + " to " + to + "; steps: " + String.join(", ", steps) + ". Originals protected before overwrite.");
         }
     }
 }

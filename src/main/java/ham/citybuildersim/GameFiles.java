@@ -82,13 +82,34 @@ public final class GameFiles {
 
     private final Path directory;
     private final Path legacyDirectory;
-    private final java.util.concurrent.ConcurrentMap<Path, HistoryProtection> unreadableHistories = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** An accepted conversion binds each existing source to its exact format and digest. */
+    record ConversionOriginal(Path file, int format, String hash) {
+        ConversionOriginal {
+            file = file.toAbsolutePath().normalize();
+            java.util.Objects.requireNonNull(hash);
+        }
+    }
+
+    private static final class ConversionProtection {
+        final List<Path> targets;
+        final List<ConversionOriginal> originals;
+        boolean kept;
+        ConversionProtection(List<Path> targets, List<ConversionOriginal> originals) {
+            this.targets = List.copyOf(targets);
+            this.originals = List.copyOf(originals);
+        }
+    }
+
+    private record LoadProtection(ConversionProtection conversion, HistoryProtection history) { }
 
     private static final class HistoryProtection {
         final String hash;
-        final Path city;
+        final Path file;
         Path original;
-        HistoryProtection(String hash, Path city) { this.hash = hash; this.city = city; }
+        String originalHash;
+        HistoryProtection(String hash, Path file) { this.hash = hash; this.file = file; }
     }
 
     public GameFiles() {
@@ -399,38 +420,83 @@ public final class GameFiles {
         }
     }
 
-    /** Register a successful graph-recovery load without requiring its source folder to be writable. */
-    void protectUnreadableHistory(int slot, String hash) {
-        Path key = historyFile(slot).toAbsolutePath().normalize();
+    /** Replace a slot's protection only after full validation and read-only source verification. */
+    void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash) {
         Path city = saveFile(slot).toAbsolutePath().normalize();
-        unreadableHistories.compute(key, (ignored, previous) -> previous != null
-                && java.util.Objects.equals(previous.hash, hash) ? previous : new HistoryProtection(hash, city));
+        Path history = historyFile(slot).toAbsolutePath().normalize();
+        ConversionProtection conversion = originals.isEmpty() ? null : new ConversionProtection(
+                List.of(city, history, mapFile(slot).toAbsolutePath().normalize()), originals);
+        HistoryProtection damaged = unreadableHistory ? new HistoryProtection(historyHash, history) : null;
+        LoadProtection accepted = new LoadProtection(conversion, damaged);
+        // One map replacement commits both protections together; failed preparation leaves the old one intact.
+        if (conversion == null && damaged == null) loadProtections.remove(city);
+        else loadProtections.put(city, accepted);
     }
 
-    /** Every writer, including direct history writes, preserves recovered bytes before touching the target. */
-    private void preserveUnreadableHistory(Path file) throws IOException {
+    /** A successful public history reload also supersedes earlier graph-recovery protection. */
+    void clearUnreadableHistory(int slot) {
+        loadProtections.computeIfPresent(saveFile(slot).toAbsolutePath().normalize(), (city, previous) ->
+                previous.conversion() == null ? null : new LoadProtection(previous.conversion(), null));
+    }
+
+    /** Register a successful graph-recovery load without requiring its source folder to be writable. */
+    void protectUnreadableHistory(int slot, String hash) {
+        Path history = historyFile(slot).toAbsolutePath().normalize();
+        loadProtections.compute(saveFile(slot).toAbsolutePath().normalize(), (city, previous) -> {
+            HistoryProtection damaged = previous == null ? null : previous.history();
+            if (damaged == null || !java.util.Objects.equals(damaged.hash, hash))
+                damaged = new HistoryProtection(hash, history);
+            return new LoadProtection(previous == null ? null : previous.conversion(), damaged);
+        });
+    }
+
+    /** Every writer completes its accepted source obligations before touching a target or invoking its body. */
+    private void preserveBeforeWrite(Path file) throws IOException {
         Path target = file.toAbsolutePath().normalize();
-        HistoryProtection protection = unreadableHistories.get(target);
-        if (protection == null) {
-            for (var entry : unreadableHistories.entrySet()) if (entry.getValue().city.equals(target)) {
-                preserveUnreadableHistory(entry.getKey());
-                break;
-            }
-            return;
+        for (var entry : loadProtections.entrySet()) {
+            LoadProtection protection = entry.getValue();
+            ConversionProtection conversion = protection.conversion();
+            if (conversion != null && conversion.targets.contains(target)) preserveConversionOriginals(conversion);
+            HistoryProtection history = protection.history();
+            if (history != null && (entry.getKey().equals(target) || history.file.equals(target)))
+                preserveUnreadableHistory(history);
         }
+    }
+
+    private void preserveConversionOriginals(ConversionProtection protection) throws IOException {
+        synchronized (protection) {
+            if (!protection.kept) {
+                for (ConversionOriginal input : protection.originals)
+                    if (!input.hash().equals(fileHash(input.file())))
+                        throw new IOException("The save input changed before preserving " + input.file());
+                for (ConversionOriginal input : protection.originals)
+                    preserveConversionOriginal(input.file(), input.format(), input.hash());
+                protection.kept = true;
+            } else {
+                // Live files now contain new saves; verify only the enduring originals on later writes.
+                for (ConversionOriginal input : protection.originals) {
+                    Path original = conversionOriginal(input.file(), input.format(), input.hash());
+                    if (!input.hash().equals(fileHash(original)))
+                        throw new IOException("The save original is damaged: " + original);
+                }
+            }
+        }
+    }
+
+    /** Graph recovery must keep its damaged input before any city or history overwrite. */
+    private void preserveUnreadableHistory(HistoryProtection protection) throws IOException {
         synchronized (protection) {
             if (protection.original != null) {
-                if (!protection.hash.equals(fileHash(protection.original)))
+                if (!protection.originalHash.equals(fileHash(protection.original)))
                     throw new IOException("The unreadable history original is damaged: " + protection.original);
                 return;
             }
+            Path file = protection.file;
             String hash = protection.hash == null ? fileHash(file) : protection.hash;
             Path original = file.resolveSibling(file.getFileName() + ".unreadable-history." + hash + ".original");
             preserveFileOriginal(file, original, hash);
-            // Keep a verified digest even when the original input could not be read during loading.
-            HistoryProtection kept = new HistoryProtection(hash, protection.city);
-            kept.original = original;
-            unreadableHistories.replace(file.toAbsolutePath().normalize(), protection, kept);
+            protection.originalHash = hash;
+            protection.original = original;
         }
     }
 
@@ -528,11 +594,11 @@ public final class GameFiles {
 
     /** The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. */
     public Result write(Path file, byte[] contents) {
-
+        try { preserveBeforeWrite(file); }
+        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
 
         try {
-            preserveUnreadableHistory(file);
             Files.createDirectories(file.getParent());
 
             // Everything lands in the temporary file first. If this is the call
@@ -541,6 +607,21 @@ public final class GameFiles {
 
             return swapIn(file, tmp);
 
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(tmp);
+            return Result.failed(file, e);
+        }
+    }
+
+    /** Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. */
+    public Result copy(Path file, Path source) {
+        try { preserveBeforeWrite(file); }
+        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.createDirectories(file.getParent());
+            Files.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING);
+            return swapIn(file, tmp);
         } catch (IOException | RuntimeException e) {
             deleteQuietly(tmp);
             return Result.failed(file, e);
@@ -563,11 +644,11 @@ public final class GameFiles {
      * .tmp and the old file untouched (an Error is not caught).
      */
     public Result write(Path file, Body body) {
-
+        try { preserveBeforeWrite(file); }
+        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
 
         try {
-            preserveUnreadableHistory(file);
             Files.createDirectories(file.getParent());
 
             try (java.io.Writer out = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
