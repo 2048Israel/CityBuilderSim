@@ -1,4 +1,4 @@
-# MapWaitCheck.java - 2,028 lines · 76 methods · 3 constants · harnesses
+# MapWaitCheck.java - 2,056 lines · 77 methods · 3 constants · harnesses
 
 `ham/citybuildersim/MapWaitCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -32,7 +32,7 @@
 >  11. The land office's rows take the worker's type counts on every redraw a player reaches: a real click in the panel's form and in the wide form, and a real purchase;
 >      the screen's thread reads nothing of the file there, the rows say they read until the answer comes, and the office draws itself again with it.
 
-**Uses:** [LandmassCheck](LandmassCheck.md) (112), [World](World.md) (87), [EarthData](EarthData.md) (65), [MapWaitBench](MapWaitBench.md) (55), [GlobePicture](GlobePicture.md) (47), [LandMap](LandMap.md) (40), [LandParcel](LandParcel.md) (34), [EarthTerrain](EarthTerrain.md) (25), [DepositMarks](DepositMarks.md) (22), [CityLand](CityLand.md) (18), [Deposit](Deposit.md) (17), [Resource](Resource.md) (16), [LandReads](LandReads.md) (15), [MapFrame](MapFrame.md) (14), [LandMarket](LandMarket.md) (13), [MapTiles](MapTiles.md) (10), [Geology](Geology.md) (7), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthCheck](EarthCheck.md) (2), [Recording](Recording.md) (2)
+**Uses:** [LandmassCheck](LandmassCheck.md) (113), [World](World.md) (87), [EarthData](EarthData.md) (65), [MapWaitBench](MapWaitBench.md) (57), [GlobePicture](GlobePicture.md) (47), [LandMap](LandMap.md) (40), [LandParcel](LandParcel.md) (35), [EarthTerrain](EarthTerrain.md) (25), [DepositMarks](DepositMarks.md) (22), [CityLand](CityLand.md) (18), [Deposit](Deposit.md) (17), [Resource](Resource.md) (16), [LandReads](LandReads.md) (15), [MapFrame](MapFrame.md) (14), [LandMarket](LandMarket.md) (13), [MapTiles](MapTiles.md) (10), [Geology](Geology.md) (7), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthCheck](EarthCheck.md) (2), [Recording](Recording.md) (2)
 
 ## Sections
 
@@ -81,7 +81,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 1968 | **type** `public final class MapWaitCheck` | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is read, while a third is in its read; the planet's picture is made when t... |
+| 61 | 1996 | **type** `public final class MapWaitCheck` | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is read, while a third is in its read; the planet's picture is made when t... |
 | 69 | 4 | `static void check(String label, boolean ok)` |  |
 | 74 | 10 | `public static void main(String[] args)` |  |
 | 85 | 18 | `private static void sections() throws Exception` |  |
@@ -197,7 +197,7 @@
 | 1644 | 12 | `static LandParcel listedField(LandmassCheck.City c, Deposit f)` | Real owned ground north of a field causes GridOffers' normal frontier listing to include that field. |
 | 1658 | 63 | `static void listedCard(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Deposit field) throws Exception` | A positive single offer also takes the office's row path, and Enter uses exactly the card's complete answer. |
 
-### 11. The land office's rows through a real click, both forms of the office and a real purchase (MWT2c2) (lines 1722-2028)
+### 11. The land office's rows through a real click, both forms of the office and a real purchase (MWT2c2) (lines 1722-2056)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -212,10 +212,11 @@
 | 1792 | 16 | `static LandParcel clickable(MapWaitBench b, CityLand land, LandMarket market, LandParcel prefer, boolean typed) throws Exception` | An offer a real click can take on the map as it stands, with a typed deposit somewhere on its side where `typed`: the preferred one, else the first listed. |
 | 1810 | 21 | `static void officeBounds(MapWaitBench b, CityLand land, LandMarket market) throws Exception` | Real offers panned to both sides of the panel: a screen coordinate cannot remove the panel from the wrong edge. |
 | 1833 | 11 | `static void showOffer(MapWaitBench b, CityLand land, LandMarket market, boolean typed) throws Exception` | Cause section 11's real-click premise through the map's own camera, clear of the panel and sidebar. |
-| 1845 | 41 | `static void officeRows(byte[] fixture) throws Exception` |  |
-| 1888 | 34 | `static void clickRows(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel clicked, boolean panel, Gate[] held) thr...` | A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. |
-| 1924 | 9 | `static long fxReadsSince(Gate gate, int mark)` | The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. |
-| 1935 | 49 | `static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception` | A real purchase through a row's Buy pill with the worker's read held: it is made, and the office after it waits for the answer without reading the file. |
-| 1986 | 27 | `static void generatedOfficeRows() throws Exception` | A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. |
-| 2014 | 13 | `static Deposit freeField(CityLand land)` |  |
+| 1845 | 40 | `static void officeRows(byte[] fixture) throws Exception` |  |
+| 1887 | 25 | `static void firstOfficeBuy(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception` | Open the real office before any rows or card have warmed the shelf. |
+| 1914 | 36 | `static void clickRows(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel clicked, boolean panel, Gate[] held) thr...` | A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. |
+| 1952 | 9 | `static long fxReadsSince(Gate gate, int mark)` | The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. |
+| 1963 | 49 | `static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception` | A real purchase through a row's Buy pill with the worker's read held: it is made, and the office after it waits for the answer without reading the file. |
+| 2014 | 27 | `static void generatedOfficeRows() throws Exception` | A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. |
+| 2042 | 13 | `static Deposit freeField(CityLand land)` |  |
 

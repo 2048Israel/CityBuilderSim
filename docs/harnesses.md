@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,589 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,596 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -31919,7 +31919,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2400 ...each gesture's view comes in its turn
   - L2402 ...and the sitting ends in the view its last gesture left
 
-## MapWaitCheck.java - 277 labelled assertions
+## MapWaitCheck.java - 284 labelled assertions
 
 > Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
@@ -32186,43 +32186,50 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1859 fixture: the office-rows window settles
   - L1861 fixture: the normal market lists a positive-id offer containing the real field
   - L1865 fixture: the city pays its land in cash, and has the cash to buy
-  - L1866 fixture: the office is drawn in the panel beside the plain ground map
-  - L1871 fixture: an offer whose side holds a typed deposit is on the panel's map
-  - L1873 fixture: the office's map takes its land tools, as Expand does, and can pick
-  - L1876 fixture: an offer whose side holds a typed deposit is on the expanded map
-  - L1895 fixture: the
-  - L1897 fixture: the
-  - L1898 fixture: the
-  - L1905 the
-  - L1906 the
-  - L1907 the
-  - L1910 the
-  - L1911 the
-  - L1913 the
-  - L1916 the
-  - L1917 the
-  - L1918 the
-  - L1919 the
-  - L1938 fixture: the office is drawn in the panel again for the purchase
-  - L1946 fixture: an affordable offer beside a typed deposit's offer is on the office's side
-  - L1952 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
-  - L1958 the row's real Buy returns while the office's rows are held in the worker
-  - L1960 the purchase completed: the cash fell by its price and the blocks purchased rose
-  - L1962 the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread
-  - L1966 fixture: the purchase's own office still has typed deposits on its side (
-  - L1967 the office after the purchase: each typed deposit of the side's rows says
-  - L1968 the office after the purchase: no row keeps a complete count from before it
-  - L1971 the purchase's input finishes after the read is let go
-  - L1975 the office after the purchase draws itself again with the worker's complete answer and no further event
-  - L1976 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
-  - L1977 the office after the purchase: no row says
-  - L1978 the office's answered draw after the purchase read nothing on the screen's thread either
-  - L1980 the whole purchase input and its answered redraw read nothing on the screen's thread
-  - L1991 fixture: the generated world's city is no Earth's, and lists offers
-  - L1994 fixture: the generated world's window settles, its office drawn in the panel
-  - L1998 fixture: a listed offer is on the generated world's map
-  - L2004 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
-  - L2006 a generated world's real click draws every row of the clicked side, each tooltip with its listing
+  - L1870 fixture: an offer whose side holds a typed deposit is on the panel's map
+  - L1872 fixture: the office's map takes its land tools, as Expand does, and can pick
+  - L1875 fixture: an offer whose side holds a typed deposit is on the expanded map
+  - L1889 fixture: the best offer and the initial Best N both pay out of cash
+  - L1895 fixture: the office is drawn in the panel beside the plain ground map
+  - L1897 the first office draw returns while the worker is still warming its shelf
+  - L1902 on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing
+  - L1906 the office opens without waiting for the warm to finish
+  - L1908 the worker's answer enables the Buy pills and Best N without another input
+  - L1910 the first office draw and its answered redraw read nothing of the Earth's file on the screen's thread
+  - L1921 fixture: the
+  - L1923 fixture: the
+  - L1924 fixture: the
+  - L1931 the
+  - L1932 the
+  - L1933 the
+  - L1935 the
+  - L1938 the
+  - L1939 the
+  - L1941 the
+  - L1944 the
+  - L1945 the
+  - L1946 the
+  - L1947 the
+  - L1966 fixture: the office is drawn in the panel again for the purchase
+  - L1974 fixture: an affordable offer beside a typed deposit's offer is on the office's side
+  - L1980 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
+  - L1986 the row's real Buy returns while the office's rows are held in the worker
+  - L1988 the purchase completed: the cash fell by its price and the blocks purchased rose
+  - L1990 the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread
+  - L1994 fixture: the purchase's own office still has typed deposits on its side (
+  - L1995 the office after the purchase: each typed deposit of the side's rows says
+  - L1996 the office after the purchase: no row keeps a complete count from before it
+  - L1999 the purchase's input finishes after the read is let go
+  - L2003 the office after the purchase draws itself again with the worker's complete answer and no further event
+  - L2004 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
+  - L2005 the office after the purchase: no row says
+  - L2006 the office's answered draw after the purchase read nothing on the screen's thread either
+  - L2008 the whole purchase input and its answered redraw read nothing on the screen's thread
+  - L2019 fixture: the generated world's city is no Earth's, and lists offers
+  - L2022 fixture: the generated world's window settles, its office drawn in the panel
+  - L2026 fixture: a listed offer is on the generated world's map
+  - L2032 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
+  - L2034 a generated world's real click draws every row of the clicked side, each tooltip with its listing
 
 ## MarketCheck.java - 117 labelled assertions
 
