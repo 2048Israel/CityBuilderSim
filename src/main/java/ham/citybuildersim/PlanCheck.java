@@ -406,6 +406,7 @@ public class PlanCheck {
         fieldWall(types);
         fieldWallArrivals(types);
         datedWallEvents(types);
+        homesOnEstateFrontage(types);
         firstExclusion(types);
         wallPurchaseMonth(types);
         mineGroundLeftOnce(types);
@@ -2565,6 +2566,28 @@ public class PlanCheck {
         System.arraycopy(list, 0, r, 0, 2 * k);
         System.arraycopy(list, 2 * k + 2, r, 2 * k, list.length - 2 * k - 2);
         return r;
+    }
+
+    /** Small homes have a street beside an urban workshop in the district's only cell. */
+    static void homesOnEstateFrontage(BuildingVisual.Type[] types) {
+        int works = MapCheck.idNamed("Construction Depot"), house = MapCheck.idNamed("House");
+        int start = DistrictPlan.CELL * (DistrictPlan.CELLS_A_SIDE / 2), end = start + DistrictPlan.CELL;
+        Log open = new Log().add(1, works, 1).batch();
+        DistrictPlan.Input onlyWorks = flat(types), withHomes = flat(types);
+        for (int y = 0; y < DistrictPlan.FRAME; y++) {
+            for (int x = 0; x < DistrictPlan.FRAME; x++) {
+                boolean owned = x >= start && x <= end && y >= start && y <= end;
+                onlyWorks.owned[y * DistrictPlan.FRAME + x] = owned;
+                withHomes.owned[y * DistrictPlan.FRAME + x] = owned;
+            }
+        }
+        DistrictPlan before = plan(open.into(onlyWorks));
+        DistrictPlan after = plan(open.copy().add(2, house, 2).into(withHomes));
+        check("fixture: a depot and its street stand in the only cell, an urban estate",
+                before.buildings == 1 && boxesOfType(before, works) == 1 && cellsOpened(before) == 1);
+        check("two small homes use the estate's spare frontage and leave its depot where it stands",
+                after.buildings == 3 && boxesOfType(after, house) == 2 && missing(before, after) == 0
+                        && after.overflowCount() == 0 && cellsOpened(after) == 1);
     }
 
     /** How many of a plan's boxes are of type t. */

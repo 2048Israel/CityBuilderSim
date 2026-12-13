@@ -3739,6 +3739,19 @@ public final class DistrictPlan {
                 best = tryPlace(c, w, h, true);
                 if (best >= 0) { cellAt = c; out.onFields++; }
             }
+            // Small homes can infill spare urban estate frontage after the homes band is full.
+            // Only an existing street estate in the inner industry band can share its ground.
+            if (best < 0 && ev && bShare && g == 0 && w == 1 && h == 1 && !moveOffField) {
+                BuildingVisual.Type type = in.types[bandType[g][i]];
+                if (type.cls() == BuildingVisual.HOME && type.plots() < 1) {
+                    for (int m = 0; m < nB[1] && best < 0; m++) {
+                        int c = mineB[1][m];
+                        if (out.cellStreets[c] == 0 || nearMine(c)) continue;
+                        best = tryPlace(c, w, h, false);
+                        if (best >= 0) cellAt = c;
+                    }
+                }
+            }
             if (best < 0) {
                 bUnplaced.add(new int[] { g, i });
                 return bUnplaced.size() > bLimit;
