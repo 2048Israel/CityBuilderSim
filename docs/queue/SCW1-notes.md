@@ -177,6 +177,44 @@ FRP1 check as section 10 in SectorPictureCheck. Both passed on the box.
 `target/scw1-merged-suite.txt` records only the two existing KAN1 Lending
 foot-scroll reds, with the same assertions as SCT1's gate on main.
 
+### Delta review
+
+- Deposit interest still reaches the till and the books in full. The portion
+  earned by the invoice residue stays with that residue. The mortgage fixture
+  credits interest through the month's allocation step. Before the mend the
+  company paid 4.44089209850063 × 10⁻¹⁹ thousand and its holders received
+  it. Afterward the company pays zero, every class of holder receives zero,
+  and the till retains the credited interest. The equal-sized genuine
+  recall still pays out in full.
+- The expanded Order book reads the company's gross dividend from the same
+  closed books as the per-share figure. The fixture opens the fold and
+  distinguishes what the company paid from the part households and foreign
+  holders received.
+- The influenza alert's detail names 8.8% of the workforce off sick with the
+  wave and 33.0% off sick from all causes. Its 30.0% and 50.0% thresholds, trend
+  and dismissal read the all-cause series.
+- The tutorial says Done resumes a city that was running. A city that was
+  paused still gets the Space instruction. The clock check reads both final
+  cards and checks the clock after Done.
+
+The failures are in `target/scw1-delta-red-{BooksPanelCheck,FirstHourCheck,AlertsCheck}.log`.
+The corresponding `scw1-delta-green-*.log` files are green, as are NeedsBarCheck
+and `target/scw1-delta-fast.txt`. The expanded dividend cases took 0.525 s
+in the full named run. Allow three more seconds for the alert detail and
+two tutorial card reads.
+
+The merged box ensemble at `e1e82f2c7` against the published 0.9.324 baseline
+completed 80/80. Across five policies M1 is zero failed money months and zero
+unread, and F1 is zero findings. AUTO2 medians match the baseline at 6,397,245
+final people, 2.58% annual inflation, and month 758 to 40,000. The box returned
+its logs and score to `target/ensemble/SCW1`.
+
+After the delta mends, the default LongPlaytest at `013aa453a` matches main
+`97870b40e` apart from timings and console timestamps. Both passed and ended
+at month 2,405 with 3,805,288 people, $3.8T cash, $256.9B monthly GDP, and
+1,495,568 jobs. See `target/scw1-trace-013aa453a.log` and
+`target/scw1-trace-97870b40e.log`. The merged 80 remains the batch baseline.
+
 ## Pictures
 
 The 20 window PNGs are under `Documents/Civic Ledger/trailer-pictures/SCW1`,
