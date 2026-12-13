@@ -918,6 +918,7 @@ public final class SaveCompatibilityCheck {
         reopenMixedAutosave("city-only failure", files,
                 object(Files.readAllBytes(files.saveFile(0))).get("month").getAsInt(),
                 lastHistoryMonth(object(Files.readAllBytes(files.historyFile(0)))));
+        futureHistoryContinuationChecks(original.get(0), Files.readAllBytes(files.historyFile(0)), original.get(2));
         refusedAfterPartialAutosave(city, files, "city-only", "different months");
         String beforeSaveAs = liveAutosaveWords(city);
         GameFiles.Result numbered = quiet(() -> city.saveGame(10, "SAVE1 numbered copy while autosave is mismatched"));
@@ -928,8 +929,159 @@ public final class SaveCompatibilityCheck {
                 && numberedCity.getLoadFailure() == null && liveAutosaveWords(numberedCity).equals(beforeSaveAs));
         numberedPairReopenChecks(numberedCity, files, beforeSaveAs);
         wholeAutosaveReopenChecks(city, files);
+        sameMonthDifferentCityChecks(city, snapshot);
         interruptedAutosaveChecks(city, original.get(0), original.get(1), original.get(2));
         firstAbsentHistoryChecks(city);
+    }
+
+    /** Continuing a city behind its graphs must never append a smaller month after their future. */
+    private static void futureHistoryContinuationChecks(byte[] save, byte[] history, byte[] map) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-future-history-continuation");
+        Files.createDirectories(files.savesDirectory());
+        List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> source = List.of(save, history, map);
+        for (int i = 0; i < bundle.size(); i++) Files.write(bundle.get(i), source.get(i));
+        int savedMonth = object(save).get("month").getAsInt();
+        int futureMonth = lastHistoryMonth(object(history));
+        check("future continuation fixture uses actual city month " + savedMonth + " and strictly ordered history month " + futureMonth,
+                futureMonth > savedMonth + 1 && strictlyOrdered(object(history)));
+        Game resumed = new Game(files);
+        quiet(() -> { resumed.loadGameSave(0); return null; });
+        boolean untouched = true;
+        for (int i = 0; i < bundle.size(); i++) untouched &= Arrays.equals(source.get(i), Files.readAllBytes(bundle.get(i)));
+        check("future continuation load keeps every source byte and restores the saved city's real figures", untouched
+                && resumed.getLoadFailure() == null && resumed.getMonth() == savedMonth
+                && Double.compare(resumed.getCash(), object(save).get("cash").getAsDouble()) == 0);
+        check("future continuation warns whenever the loaded history retains future months",
+                !hasFutureHistory(resumed) || autosaveWarning(resumed));
+        String loadedHistory = historyDigest(resumed.getHistorySave());
+        quiet(() -> { ReplayCheck.clockMonth(resumed); return null; });
+        check("a real resumed month behind future history conserves money and advances exactly once",
+                resumed.getMonth() == savedMonth + 1 && audited(resumed));
+        check("a real resumed month never appends behind future history", strictlyOrdered(resumed.getHistorySave())
+                && (!hasFutureHistory(resumed) || loadedHistory.equals(historyDigest(resumed.getHistorySave()))));
+        check("a real resumed month retains its warning while future history remains",
+                !hasFutureHistory(resumed) || autosaveWarning(resumed));
+        JsonObject continuedFigures = figures(resumed);
+        String continuedHistory = historyDigest(resumed.getHistorySave());
+        quiet(() -> { resumed.saveForQuit(); return null; });
+        check("Quit cannot settle a future-history warning merely because both file writes succeed",
+                !hasFutureHistory(resumed) || autosaveWarning(resumed));
+        byte[] quitSave = Files.readAllBytes(files.saveFile(0)), quitHistory = Files.readAllBytes(files.historyFile(0));
+        Path historyBackup = backupOf(files.historyFile(0));
+        boolean historyPreserved = Files.isRegularFile(historyBackup)
+                ? Arrays.equals(history, Files.readAllBytes(historyBackup))
+                : Files.notExists(historyBackup) && Arrays.equals(history, quitHistory);
+        check("Quit retains strictly ordered history and the exact prior city, history and map backups",
+                strictlyOrdered(object(quitHistory)) && Arrays.equals(save, Files.readAllBytes(backupOf(files.saveFile(0))))
+                        && historyPreserved
+                        && Arrays.equals(map, Files.readAllBytes(backupOf(files.mapFile(0)))));
+        Game reopened = new Game(files);
+        quiet(() -> { reopened.loadGameSave(0); return null; });
+        check("future continuation Quit and reopen keep every city figure and their actual history without rewriting inputs",
+                reopened.getLoadFailure() == null && continuedFigures.equals(figures(reopened))
+                        && continuedHistory.equals(historyDigest(reopened.getHistorySave()))
+                        && Arrays.equals(quitSave, Files.readAllBytes(files.saveFile(0)))
+                        && Arrays.equals(quitHistory, Files.readAllBytes(files.historyFile(0))));
+        check("future continuation reopen cannot clear a warning from a smaller last entry hiding retained future months",
+                strictlyOrdered(reopened.getHistorySave()) && (!hasFutureHistory(reopened) || autosaveWarning(reopened)));
+    }
+
+    /** Equal dates cannot prove that two independently played cities own one another's graphs. */
+    private static void sameMonthDifferentCityChecks(Game laterCity, SaveWriter.Job earlierCity) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-same-month-different-city");
+        SaveWriter.Job later = laterCity.prepareSaveForChecks(10, "SAVE1 city A");
+        check("same-month city A seed writes its real played snapshot", quiet(() ->
+                new SaveWriter.Job(files, 10, later.data(), later.history(), later.map()).write().whole()));
+        Game cityA = new Game(files);
+        quiet(() -> { cityA.loadGameSave(10); cityA.autosave("SAVE1 city A owns the autosave"); cityA.awaitSaves(); return null; });
+        byte[] saveA = Files.readAllBytes(files.saveFile(0)), historyA = Files.readAllBytes(files.historyFile(0));
+        String historyADigest = historyDigest(cityA.getHistorySave());
+        check("same-month city B seed writes its independent earlier played state", quiet(() ->
+                new SaveWriter.Job(files, 10, earlierCity.data(), earlierCity.history(), earlierCity.map()).write().whole()));
+        Game cityB = new Game(files);
+        quiet(() -> { cityB.loadGameSave(10); return null; });
+        boolean conserved = cityA.getLoadFailure() == null && cityB.getLoadFailure() == null && cityA.getLastSaveResult().whole();
+        while (cityB.getMonth() < cityA.getMonth()) {
+            quiet(() -> { ReplayCheck.clockMonth(cityB); return null; });
+            conserved &= audited(cityB);
+        }
+        var cashA = object(historyA).getAsJsonArray("cash");
+        var cashB = new GsonBuilder().create().toJsonTree(cityB.getHistorySave()).getAsJsonObject().getAsJsonArray("cash");
+        check("different cities really reach the same month with different city cash and different recorded cash", conserved
+                && cityA.getMonth() == cityB.getMonth() && cityB.getMonth() <= 22
+                && Double.compare(cityA.getCash(), cityB.getCash()) != 0
+                && !cashA.get(cashA.size() - 1).equals(cashB.get(cashB.size() - 1)));
+        JsonObject expected = figures(cityB);
+        String historyBDigest = historyDigest(cityB.getHistorySave());
+        Path tmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
+        Files.createDirectory(tmp);
+        Path blocker = tmp.resolve("SAVE1-write-obstacle");
+        Files.writeString(blocker, "city B's history cannot replace city A's actual same-month history");
+        byte[] firstSaveB;
+        try {
+            quiet(() -> { cityB.autosave("SAVE1 city B history fails at the same month"); cityB.awaitSaves(); return null; });
+            firstSaveB = Files.readAllBytes(files.saveFile(0));
+            check("actual same-month autosave writes city B alone and backs up city A exactly", cityB.getLastSaveResult() != null
+                    && cityB.getLastSaveResult().ok && cityB.getLastSaveResult().historyError != null
+                    && !cityB.getLastSaveResult().whole() && autosaveWarning(cityB)
+                    && Arrays.equals(saveA, Files.readAllBytes(backupOf(files.saveFile(0))))
+                    && Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0)))
+                    && Double.compare(object(firstSaveB).get("cash").getAsDouble(), cityB.getCash()) == 0);
+            quiet(() -> { cityB.saveForQuit(); return null; });
+            check("Quit really fails history again at the same month and preserves every live city figure", cityB.getLastSaveResult() != null
+                    && cityB.getLastSaveResult().ok && cityB.getLastSaveResult().historyError != null
+                    && !cityB.getLastSaveResult().whole() && autosaveWarning(cityB) && expected.equals(figures(cityB))
+                    && Arrays.equals(firstSaveB, Files.readAllBytes(backupOf(files.saveFile(0))))
+                    && Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0))));
+        } finally { Files.deleteIfExists(blocker); Files.deleteIfExists(tmp); }
+        byte[] quitSaveB = Files.readAllBytes(files.saveFile(0));
+        Game mixed = new Game(files);
+        quiet(() -> { mixed.loadGameSave(0); return null; });
+        check("same-month reopen restores city B's figures beside city A's demonstrably different graphs without changing bytes",
+                mixed.getLoadFailure() == null && expected.equals(figures(mixed))
+                        && historyADigest.equals(historyDigest(mixed.getHistorySave()))
+                        && !historyBDigest.equals(historyDigest(mixed.getHistorySave()))
+                        && Arrays.equals(quitSaveB, Files.readAllBytes(files.saveFile(0)))
+                        && Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0)))
+                        && Arrays.equals(firstSaveB, Files.readAllBytes(backupOf(files.saveFile(0)))));
+        check("same-month reopen retains the actual failed pair's warning and AUTOSAVE standing", autosaveWarning(mixed));
+        quiet(() -> { cityB.autosave("SAVE1 matching city B retry"); cityB.awaitSaves(); return null; });
+        check("a genuinely matching same-month retry writes city B's own graphs and settles the live warning",
+                cityB.getLastSaveResult() != null && cityB.getLastSaveResult().whole() && liveAutosaveWords(cityB).isEmpty()
+                        && historyBDigest.equals(historyDigest(cityB.getHistorySave()))
+                        && !Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0)))
+                        && Arrays.equals(historyA, Files.readAllBytes(backupOf(files.historyFile(0))))
+                        && Arrays.equals(quitSaveB, Files.readAllBytes(backupOf(files.saveFile(0)))));
+        Game repaired = new Game(files);
+        quiet(() -> { repaired.loadGameSave(0); return null; });
+        check("matching same-month retry reopens city B's exact figures and graphs with its warning resolved",
+                repaired.getLoadFailure() == null && expected.equals(figures(repaired))
+                        && historyBDigest.equals(historyDigest(repaired.getHistorySave())) && liveAutosaveWords(repaired).isEmpty());
+    }
+
+    private static Path backupOf(Path path) { return path.resolveSibling(path.getFileName() + ".bak"); }
+
+    private static boolean hasFutureHistory(Game city) {
+        return city.getHistorySave().getMonth().stream().anyMatch(m -> m > city.getMonth());
+    }
+
+    private static boolean strictlyOrdered(HistorySave history) {
+        List<Integer> months = history.getMonth();
+        for (int i = 1; i < months.size(); i++) if (months.get(i) <= months.get(i - 1)) return false;
+        return true;
+    }
+
+    private static boolean strictlyOrdered(JsonObject history) {
+        var months = history.getAsJsonArray("month");
+        if (months == null) return false;
+        for (int i = 1; i < months.size(); i++) if (months.get(i).getAsInt() <= months.get(i - 1).getAsInt()) return false;
+        return true;
+    }
+
+    private static boolean autosaveWarning(Game city) {
+        Alerts.Reading alert = Alerts.measure(city).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+        return !liveAutosaveWords(city).isEmpty() && alert != null && alert.holds() && alert.bad();
     }
 
     /** A numbered pair's own mismatch must coexist with the autosave warnings carried in its saved city. */
