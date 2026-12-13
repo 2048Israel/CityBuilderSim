@@ -1,6 +1,6 @@
-# LandGrid.java - 410 lines · 32 methods · 12 constants · model
+# LandGrid.java - 439 lines · 35 methods · 12 constants · model
 
-`ham/citybuildersim/LandGrid.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandGrid.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The ground a city owns, as a region quadtree over the world's plots: which holding owns each plot, and how much of any block or rectangle of plots is owned.
 > 
@@ -38,17 +38,17 @@
 
 **Uses:** [World](World.md) (12)
 
-**Used by (22):** [BridgeGround](BridgeGround.md), [CityLand](CityLand.md), [CityMap](CityMap.md), [EarthTerrainCheck](EarthTerrainCheck.md), [GlobeFrame](GlobeFrame.md), [GridCheck](GridCheck.md), [GridOffers](GridOffers.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [LandCheck](LandCheck.md), [LandDrawing](LandDrawing.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandScreen](LandScreen.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MiniMapFrame](MiniMapFrame.md)
+**Used by (24):** [BridgeGround](BridgeGround.md), [CityLand](CityLand.md), [CityMap](CityMap.md), [EarthTerrainCheck](EarthTerrainCheck.md), [GatewayCheck](GatewayCheck.md), [GlobeFrame](GlobeFrame.md), [GridCheck](GridCheck.md), [GridOffers](GridOffers.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [LandCheck](LandCheck.md), [LandDrawing](LandDrawing.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MiniMapFrame](MiniMapFrame.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 79 | THE STATE |
-| 138 | OWNING |
-| 199 | WHAT IS OWNED |
-| 349 | THE CITY'S LEVEL (spec-grid star 2) |
-| 369 | THE TREE ITSELF: what GridCheck reads |
+| 146 | OWNING |
+| 209 | WHAT IS OWNED |
+| 359 | THE CITY'S LEVEL (spec-grid star 2) |
+| 379 | THE TREE ITSELF: what GridCheck reads |
 
 ## Constants
 
@@ -79,69 +79,74 @@
 | 97 | `private int freeCount` |  |
 | 100 | `private long ownedPlots` | Plots owned, by every holding. |
 | 103 | `private long minX` | The owned ground's bounding box, in plots, half-open; empty while nothing is owned. |
+| 110 | `private long[][] fillLog` | (SPD1-L) Each fill that claimed plots, as {x0, y0, x1, y1} clamped to the world and half-open, in the order made (transient: replay() makes it again): fill() is the grid's one writer, so a reader that keeps what it re... |
+| 111 | `private int fillCount` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 370 | **type** `public final class LandGrid` | The ground a city owns, as a region quadtree over the world's plots: which holding owns each plot, and how much of any block or rectangle of plots is owned. |
+| 41 | 399 | **type** `public final class LandGrid` | The ground a city owns, as a region quadtree over the world's plots: which holding owns each plot, and how much of any block or rectangle of plots is owned. |
 
-### THE STATE (lines 79-137)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 106 | 1 | **type** `public record Fill(long x0, long y0, long x1, long y1, int holding)` | A rectangle of plots, half-open, filled for a holding: what replay() rebuilds the tree from. |
-| 109 | 3 | `public LandGrid()` | An empty grid: nothing owned. |
-| 114 | 5 | `public static LandGrid replay(List<Fill> fills)` | The grid the fills make, in their order: the centre's rectangles, then each purchase's (spec-grid star 7). |
-| 120 | 12 | `private int alloc4()` |  |
-| 133 | 4 | `private void release4(int first)` |  |
-
-### OWNING (lines 138-198)
+### THE STATE (lines 79-145)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 147 | 16 | `public long fill(long x0, long y0, long x1, long y1, int h)` | Claims every plot of [x0, x1) x [y0, y1) that no holding owns yet, and only those, for holding h (0 or more); plots off the world are left out. |
-| 164 | 32 | `private long fillRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1, int h)` |  |
-| 197 | 1 | `private static boolean whole(byte s)` |  |
+| 114 | 1 | **type** `public record Fill(long x0, long y0, long x1, long y1, int holding)` | A rectangle of plots, half-open, filled for a holding: what replay() rebuilds the tree from. |
+| 117 | 3 | `public LandGrid()` | An empty grid: nothing owned. |
+| 122 | 5 | `public static LandGrid replay(List<Fill> fills)` | The grid the fills make, in their order: the centre's rectangles, then each purchase's (spec-grid star 7). |
+| 128 | 12 | `private int alloc4()` |  |
+| 141 | 4 | `private void release4(int first)` |  |
 
-### WHAT IS OWNED (lines 199-348)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 204 | 12 | `public int owner(long x, long y)` | The holding owning plot (x, y), or -1 when none does. |
-| 218 | 14 | `public int cover(int level, long bx, long by)` | NONE, SOME or ALL of the aligned block (bx, by) of `level` (2^level plots a side) is owned. |
-| 234 | 3 | `public long unowned(long x0, long y0, long x1, long y1)` | The plots of [x0, x1) x [y0, y1) no holding owns. |
-| 239 | 3 | `public long owned(long x0, long y0, long x1, long y1)` | The plots of [x0, x1) x [y0, y1) some holding owns. |
-| 243 | 12 | `private long ownedRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1)` |  |
-| 257 | 4 | `public void tileFlags(long tx, long ty, boolean[] out)` | Fills a tile's (a level-5 block's) World.TILE x World.TILE ownership flags, row by row, from the leaves under it: a FULL leaf sets its square at once. |
-| 262 | 16 | `private void flagsRec(int node, int level, long bx, long by, long x0, long y0, boolean[] out)` |  |
-| 280 | 4 | `public void tileHoldings(long tx, long ty, int[] out)` | Fills a tile's World.TILE x World.TILE holding per plot, row by row, -1 where none owns it: tileFlags()'s twin, a FULL leaf filling its square with its holding. |
-| 285 | 16 | `private void holdingsRec(int node, int level, long bx, long by, long x0, long y0, int[] out)` |  |
-| 303 | 4 | `public int firstHolding(long x0, long y0, long x1, long y1)` | The smallest holding owning a plot of the half-open rectangle [x0,x1) x [y0,y1), or -1 when it owns none (MB1: a district's rank). |
-| 308 | 11 | `private int firstHoldingRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1, int best)` |  |
-| 321 | 1 | **type** `public interface Leaf` | Called back for every FULL leaf: its level, its first plot and its holding. |
-| 321 | 1 | `void at(int level, long x, long y, int holding)` _(in LandGrid.Leaf)_ |  |
-| 324 | 1 | `public void leaves(Leaf f)` | Calls f back for every FULL leaf, north-west quarter first, down the tree. |
-| 326 | 7 | `private void leavesRec(int node, int level, long bx, long by, Leaf f)` |  |
-| 335 | 1 | `public long ownedPlots()` | Plots owned, by every holding. |
-| 338 | 1 | `public long minX()` | The owned ground's bounding box, in plots, half-open: its west edge... |
-| 341 | 1 | `public long minY()` | ...its north edge... |
-| 344 | 1 | `public long maxX()` | ...one past its east edge... |
-| 347 | 1 | `public long maxY()` | ...and one past its south edge. |
-
-### THE CITY'S LEVEL (spec-grid star 2) (lines 349-368)
+### OWNING (lines 146-208)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 359 | 6 | `public static int levelFor(double plots)` | The block level of a city owning `plots` plots of every kind: the largest k at which FACE_BLOCKS blocks fit across a square of that area (2^k at most sqrt(plots) / FACE_BLOCKS), never under MIN_LEVEL or over MAX_LEVEL. |
-| 367 | 1 | `public int level()` | This grid's level: levelFor() of the plots it owns. |
+| 155 | 18 | `public long fill(long x0, long y0, long x1, long y1, int h)` | Claims every plot of [x0, x1) x [y0, y1) that no holding owns yet, and only those, for holding h (0 or more); plots off the world are left out. |
+| 174 | 32 | `private long fillRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1, int h)` |  |
+| 207 | 1 | `private static boolean whole(byte s)` |  |
 
-### THE TREE ITSELF: what GridCheck reads (lines 369-410)
+### WHAT IS OWNED (lines 209-358)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 378 | 5 | `public long[] census()` | A walk of the tree: {live nodes, FULL leaves, OWNED nodes, nodes whose four children are FULL by one holding} - the last is what a merge leaves none of. |
-| 384 | 11 | `private void censusRec(int node, long[] c)` |  |
-| 397 | 3 | `public boolean sameAs(LandGrid o)` | Whether another grid is this one node for node: the same state everywhere, the same holding in every FULL leaf, the same plots owned. |
-| 401 | 9 | `private boolean sameRec(int node, LandGrid o, int other)` |  |
+| 214 | 12 | `public int owner(long x, long y)` | The holding owning plot (x, y), or -1 when none does. |
+| 228 | 14 | `public int cover(int level, long bx, long by)` | NONE, SOME or ALL of the aligned block (bx, by) of `level` (2^level plots a side) is owned. |
+| 244 | 3 | `public long unowned(long x0, long y0, long x1, long y1)` | The plots of [x0, x1) x [y0, y1) no holding owns. |
+| 249 | 3 | `public long owned(long x0, long y0, long x1, long y1)` | The plots of [x0, x1) x [y0, y1) some holding owns. |
+| 253 | 12 | `private long ownedRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1)` |  |
+| 267 | 4 | `public void tileFlags(long tx, long ty, boolean[] out)` | Fills a tile's (a level-5 block's) World.TILE x World.TILE ownership flags, row by row, from the leaves under it: a FULL leaf sets its square at once. |
+| 272 | 16 | `private void flagsRec(int node, int level, long bx, long by, long x0, long y0, boolean[] out)` |  |
+| 290 | 4 | `public void tileHoldings(long tx, long ty, int[] out)` | Fills a tile's World.TILE x World.TILE holding per plot, row by row, -1 where none owns it: tileFlags()'s twin, a FULL leaf filling its square with its holding. |
+| 295 | 16 | `private void holdingsRec(int node, int level, long bx, long by, long x0, long y0, int[] out)` |  |
+| 313 | 4 | `public int firstHolding(long x0, long y0, long x1, long y1)` | The smallest holding owning a plot of the half-open rectangle [x0,x1) x [y0,y1), or -1 when it owns none (MB1: a district's rank). |
+| 318 | 11 | `private int firstHoldingRec(int node, int level, long bx, long by, long x0, long y0, long x1, long y1, int best)` |  |
+| 331 | 1 | **type** `public interface Leaf` | Called back for every FULL leaf: its level, its first plot and its holding. |
+| 331 | 1 | `void at(int level, long x, long y, int holding)` _(in LandGrid.Leaf)_ |  |
+| 334 | 1 | `public void leaves(Leaf f)` | Calls f back for every FULL leaf, north-west quarter first, down the tree. |
+| 336 | 7 | `private void leavesRec(int node, int level, long bx, long by, Leaf f)` |  |
+| 345 | 1 | `public long ownedPlots()` | Plots owned, by every holding. |
+| 348 | 1 | `public long minX()` | The owned ground's bounding box, in plots, half-open: its west edge... |
+| 351 | 1 | `public long minY()` | ...its north edge... |
+| 354 | 1 | `public long maxX()` | ...one past its east edge... |
+| 357 | 1 | `public long maxY()` | ...and one past its south edge. |
+
+### THE CITY'S LEVEL (spec-grid star 2) (lines 359-378)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 369 | 6 | `public static int levelFor(double plots)` | The block level of a city owning `plots` plots of every kind: the largest k at which FACE_BLOCKS blocks fit across a square of that area (2^k at most sqrt(plots) / FACE_BLOCKS), never under MIN_LEVEL or over MAX_LEVEL. |
+| 377 | 1 | `public int level()` | This grid's level: levelFor() of the plots it owns. |
+
+### THE TREE ITSELF: what GridCheck reads (lines 379-439)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 388 | 5 | `public long[] census()` | A walk of the tree: {live nodes, FULL leaves, OWNED nodes, nodes whose four children are FULL by one holding} - the last is what a merge leaves none of. |
+| 394 | 11 | `private void censusRec(int node, long[] c)` |  |
+| 407 | 1 | `public int fills()` | (SPD1-L) The fills that have claimed plots so far: a reader's mark, to ask filledWithin() later where the grid moved since. |
+| 410 | 1 | `public long[] fillRect(int k)` | (SPD1-L) The k-th fill that claimed plots (0 to fills() - 1), as {x0, y0, x1, y1}, half-open: a copy. |
+| 416 | 8 | `public boolean filledWithin(int since, long x0, long y0, long x1, long y1)` | (SPD1-L) Whether a fill made since mark `since` (fills() then) claimed plots in a rectangle meeting the plots [x0, x1] x [y0, y1], inclusive: false means no plot of that box has changed owner since. |
+| 426 | 3 | `public boolean sameAs(LandGrid o)` | Whether another grid is this one node for node: the same state everywhere, the same holding in every FULL leaf, the same plots owned. |
+| 430 | 9 | `private boolean sameRec(int node, LandGrid o, int other)` |  |
 

@@ -1841,6 +1841,9 @@ public class LandCheck {
                 assertTrue("fixture: the treasury covers the five", !atOnce.landNeedsFunding(ids));
             }
 
+            LandManager batchLand = atOnce.getLandManager(), singleLand = oneByOne.getLandManager();
+            long batchHydro = batchLand.getHydroSites().recounts(), singleHydro = singleLand.getHydroSites().recounts();
+            long batchFields = batchLand.unlinkedSiteRefreshes(), singleFields = singleLand.unlinkedSiteRefreshes();
             int bought = atOnce.buyLandParcels(ids);
             java.util.Map<Integer, Double> before = new java.util.HashMap<>();
             for (int id : ids) before.put(id, oneByOne.getLandManager().getMarket().find(id).getPriceUsd());
@@ -1854,6 +1857,10 @@ public class LandCheck {
             }
             assertTrue("all five were bought at once", bought == 5);
             assertTrue("each purchase left the plots still to come at their listed price", stood);
+            assertTrue("one batch recounts hydro sites and field sites once each", batchLand.getHydroSites().recounts() == batchHydro + 1
+                    && batchLand.unlinkedSiteRefreshes() == batchFields + 1);
+            assertTrue("five single purchases recount both site summaries five times", singleLand.getHydroSites().recounts() == singleHydro + ids.size()
+                    && singleLand.unlinkedSiteRefreshes() == singleFields + ids.size());
             check("the same cash, " + way, atOnce.getCash(), oneByOne.getCash());
             check("...the same vault", atOnce.getForeignAccounts().getReservesUsd(),
                     oneByOne.getForeignAccounts().getReservesUsd());
@@ -1864,13 +1871,13 @@ public class LandCheck {
                     oneByOne.getLandManager().getLandPurchasesThisMonth());
             check("...the same deposits", atOnce.getLandManager().getIronDeposits(),
                     oneByOne.getLandManager().getIronDeposits());
-            boolean sameShelf = atOnce.landShelf().size() == oneByOne.landShelf().size();
-            for (int i = 0; sameShelf && i < atOnce.landShelf().size(); i++) {
-                sameShelf = atOnce.landShelf().get(i).getId() == oneByOne.landShelf().get(i).getId()
-                        && atOnce.landShelf().get(i).getPriceUsd() == oneByOne.landShelf().get(i).getPriceUsd();
-            }
-            assertTrue("...and the same plots on offer after, at the same prices", sameShelf);
+            assertTrue("cash, reserves and the month's land purchases agree to the bit",
+                    Double.doubleToLongBits(atOnce.getCash()) == Double.doubleToLongBits(oneByOne.getCash())
+                    && Double.doubleToLongBits(atOnce.getForeignAccounts().getReservesUsd()) == Double.doubleToLongBits(oneByOne.getForeignAccounts().getReservesUsd())
+                    && Double.doubleToLongBits(batchLand.getLandPurchasesThisMonth()) == Double.doubleToLongBits(singleLand.getLandPurchasesThisMonth()));
+            assertTrue("...and the same plots on offer after, at the same prices", listingsAlike(atOnce.landShelf(), oneByOne.landShelf()));
             assertTrue("the receipt names the five", atOnce.getLastLandReceipt().startsWith("Bought 5 plots"));
+            assertTrue("...and ends with the same last receipt", atOnce.getLastLandReceipt().endsWith("The last: " + oneByOne.getLastLandReceipt()));
             quietly(atOnce::toggleNextMonth);
             quietly(oneByOne::toggleNextMonth);
             assertTrue("the month after closes its audit, at once", Math.abs(atOnce.getLastMoneyAudit().relative()) < 1e-9);
@@ -1895,6 +1902,12 @@ public class LandCheck {
         double rate = g.getForeignAccounts().getRate();
         LandParcel firstPlot = g.getLandManager().getMarket().find(ids.get(0));
         LandParcel second = g.getLandManager().getMarket().find(ids.get(1));
+        LandManager land = g.getLandManager();
+        long hydroBefore = land.getHydroSites().recounts(), fieldsBefore = land.unlinkedSiteRefreshes();
+        g.setCashForTest(0);
+        assertTrue("the batch stops at an unaffordable first offer without doing a site recount",
+                g.buyLandParcels(ids) == 0 && g.nextLandParcels(5).equals(ids) && g.getLastLandReceipt().isEmpty()
+                        && land.getHydroSites().recounts() == hydroBefore && land.unlinkedSiteRefreshes() == fieldsBefore);
         g.setCashForTest(firstPlot.localPrice(rate) + second.localPrice(rate) / 2);   // one and a half plots
         assertTrue("fixture: the first plot alone is covered", !g.landNeedsFunding(ids.subList(0, 1)));
         assertTrue("the five are not, and open the funding page", g.landNeedsFunding(ids));

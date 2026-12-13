@@ -667,7 +667,7 @@ public class NeedsBarCheck {
 
         String tour = OnFx.lastStop(g);
         check("the tour's last stop ends with the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\"",
-                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.endsWith(FirstHour.PLAY_MORE)
+                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.endsWith(FirstHour.TOUR_PLAY)
                         : tour.endsWith(" " + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g)))), tour);
     }
 

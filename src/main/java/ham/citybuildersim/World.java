@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -708,7 +709,7 @@ public final class World {
     EarthTerrain earthTerrain() { return earth; }
 
     /** The sea pass, the site and the river, once - on Earth (0.7.115) the cells pass and the snap, and no river. */
-    private void build() {
+    void build() {
         if (built) return;
         int was = EarthMemory.ceiling();        // another thread may wait for it (EarthMemory)
         try {
@@ -2118,16 +2119,10 @@ public final class World {
 
     private List<Deposit> fieldsOf(int cell, Resource r) {
         if (!r.inFields() || cell < 0 || cell >= CELLS * CELLS) return List.of();
-        int b = poolCells(r), last = poolsOnSide(r) - 1;
-        long x0 = (long) (cell % CELLS) * CELL, y0 = (long) (cell / CELLS) * CELL;
-        long reach = (long) Math.ceil(clusterKm(r) * 1000 / PLOT_M) + 1;
-        int px0 = (int) Math.max(0, Math.floorDiv(Math.floorDiv(x0 - reach, CELL), b));
-        int px1 = (int) Math.min(last, Math.floorDiv(Math.floorDiv(x0 + CELL - 1 + reach, CELL), b));
-        int py0 = (int) Math.max(0, Math.floorDiv(Math.floorDiv(y0 - reach, CELL), b));
-        int py1 = (int) Math.min(last, Math.floorDiv(Math.floorDiv(y0 + CELL - 1 + reach, CELL), b));
+        PoolRange range = neighboringPools(cell, r);
         List<Deposit> out = new ArrayList<>();
-        for (int py = py0; py <= py1; py++) {
-            for (int px = px0; px <= px1; px++) {
+        for (int py = range.y0; py <= range.y1; py++) {
+            for (int px = range.x0; px <= range.x1; px++) {
                 Pool p = pool(r, px, py);
                 for (int i = 0; i < p.xs.length; i++) {
                     if (cellOf(p.xs[i], p.ys[i]) != cell) continue;
@@ -2136,6 +2131,43 @@ public final class World {
             }
         }
         return out;
+    }
+
+    private record PoolRange(int x0, int y0, int x1, int y1) { }
+
+    private static PoolRange neighboringPools(int cell, Resource r) {
+        long side = (long) poolCells(r) * CELL;
+        int last = poolsOnSide(r) - 1;
+        long x0 = (long) (cell % CELLS) * CELL, y0 = (long) (cell / CELLS) * CELL;
+        long reach = (long) Math.ceil(clusterKm(r) * 1000 / PLOT_M) + 1;
+        return new PoolRange((int) Math.max(0, Math.floorDiv(x0 - reach, side)),
+                (int) Math.max(0, Math.floorDiv(y0 - reach, side)),
+                (int) Math.min(last, Math.floorDiv(x0 + CELL - 1 + reach, side)),
+                (int) Math.min(last, Math.floorDiv(y0 + CELL - 1 + reach, side)));
+    }
+
+    /** On the private map world, visit the draws themselves so their sea reads can be collected, even for already drawn pools. */
+    void warmPurchasePools(BitSet cells) {
+        earth.clearSeaReader();
+        int remaining = POOLS_KEPT;
+        for (Resource r : Resource.values()) {
+            if (!r.inFields()) continue;
+            int side = poolsOnSide(r);
+            BitSet seen = new BitSet(side * side);
+            for (int cell = cells.nextSetBit(0); cell >= 0; cell = cells.nextSetBit(cell + 1)) {
+                PoolRange range = neighboringPools(cell, r);
+                for (int py = range.y0; py <= range.y1; py++) {
+                    for (int px = range.x0; px <= range.x1; px++) {
+                        int at = py * side + px;
+                        if (seen.get(at)) continue;
+                        seen.set(at);
+                        long key = (((long) py * CELLS + px) << 8) | r.ordinal();
+                        pools.put(key, drawPool(r, px, py));
+                        if (--remaining == 0) return;
+                    }
+                }
+            }
+        }
     }
 
     /** The totals once computed (0.7.57): what every city founded on this world stores. */

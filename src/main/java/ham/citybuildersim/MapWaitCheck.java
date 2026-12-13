@@ -1863,8 +1863,7 @@ public final class MapWaitCheck {
             CityLand land = c.g.getCityLand();
             LandMarket market = c.lm.getMarket();
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
-            check("fixture: the office is drawn in the panel beside the plain ground map", b.panelOffice());
-            b.settle(false);
+            firstOfficeBuy(fixture, c, b, gate);
             officeBounds(b, land, market);
             showOffer(b, land, market, true);
             LandParcel panelClick = clickable(b, land, market, listed, true);
@@ -1882,6 +1881,46 @@ public final class MapWaitCheck {
             b.settle(false);
         }
         generatedOfficeRows();
+    }
+
+    /** Open the real office before any rows or card have warmed the shelf. */
+    static void firstOfficeBuy(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
+        LandParcel best = c.g.landShelf().get(0);
+        check("fixture: the best offer and the initial Best N both pay out of cash",
+                !c.g.landNeedsFunding(List.of(best.getId())) && !c.g.landNeedsFunding(c.g.nextLandParcels(1)));
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        AtomicBoolean failed = new AtomicBoolean();
+        gate.fail = () -> Thread.currentThread().getName().equals("city-map") && failed.compareAndSet(false, true)
+                ? new Broken() : null;
+        Run<Boolean> open = Run.start("first office draw", b::panelOffice);
+        boolean returned = inputReturns(open, gate);
+        check("fixture: the office is drawn in the panel beside the plain ground map", returned && Boolean.TRUE.equals(open.got));
+        if (!returned) { gate.letGo(); return; }
+        boolean pending = returned && gate.stuck(1) && b.rowsPending();
+        check("the first office draw returns while the worker is still warming its shelf", pending);
+        if (pending) {
+            MapWaitBench.PurchaseState before = b.purchaseState();
+            Run<Boolean> press = Run.start("cold office Buy and Best N", () -> b.officeBuys(best, true));
+            boolean pressed = inputReturns(press, gate);
+            check("on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing",
+                    pressed && Boolean.TRUE.equals(press.got) && before.equals(b.purchaseState()));
+            if (!pressed) { gate.letGo(); return; }
+        }
+        MapWaitBench.RowsRead first = b.rowsRead();
+        gate.letGo();
+        check("the office opens without waiting for the warm to finish", open.ends() && open.threw == null);
+        check("the failed first office read leaves the Buy pills and Best N disabled without an automatic retry",
+                b.settle(false) && failed.get() && !b.rowsPending() && first.equals(b.rowsRead()) && b.officeBuys(best, true));
+        check("fixture: the office is closed back to the ground map", b.leaveOffice());
+        check("fixture: the office reopens in the panel", b.panelOffice());
+        boolean settled = b.settle(false);
+        MapWaitBench.RowsRead retried = b.rowsRead();
+        check("reopening the office retries the failed read with the same key",
+                first.key() != null && first.key().equals(retried.key()) && first.ticket() != retried.ticket());
+        check("the retried answer enables the Buy pills and Best N without another input",
+                settled && !b.rowsPending() && b.officeBuys(best, false));
+        check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
     }
 
     /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
@@ -1906,6 +1945,8 @@ public final class MapWaitCheck {
         check("the " + form + " office: the click read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
         check("the " + form + " office: the click picked the offer's side and place, and the office stays in the same form",
                 returned && b.officeSide() == clicked.getSide() && b.officePlace() == clicked.getPlace() && b.narrow() == panel);
+        check("the " + form + " office: the warm shelf's Buy pills and Best N stay enabled while the rows read",
+                returned && b.officeBuys(c.g.landShelf().get(0), false));
         List<String> unread = returned ? b.tooltips() : List.of();      // a screen's thread held in a read answers nothing
         check("the " + form + " office: each typed deposit of the clicked side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
         check("the " + form + " office: no row says a count of types it has not read", returned && !anyRowSays(unread, complete));
@@ -1918,23 +1959,6 @@ public final class MapWaitCheck {
         check("the " + form + " office: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
         check("the " + form + " office: the whole click and its answer read nothing on the screen's thread", fxReads(gate) == 0);
         out.printf("MWT2 office rows: %s click id=%d side=%d typedDeposits=%d%n", form, clicked.getId(), clicked.getSide(), complete.size());
-    }
-
-    /** Whether the thread is inside the model's purchase, Game.buyLandParcels(): the ground it takes is counted by landmass and by water there, on the screen's thread where a purchase is made. */
-    static boolean buyingLand(Thread t) {
-        for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().equals("ham.citybuildersim.Game") && e.getMethodName().equals("buyLandParcels")) return true;
-        return false;
-    }
-
-    /** Whether the screen's thread is held in a read: one the purchase's model work does not make, or the redraw after it does. */
-    static boolean fxStuck(Gate gate) { return gate.stuckThreads().stream().anyMatch(t -> t.getName().equals(FX)); }
-
-    /** inputReturns() for a purchase, whose own model reads on the screen's thread go through (buyingLand()): ended with the screen's thread held in no read. */
-    static boolean purchaseReturns(Run<?> input, Gate gate) throws Exception {
-        until(() -> !input.isAlive() || fxStuck(gate));
-        boolean stuck = fxStuck(gate);
-        if (stuck) fxReads(gate);
-        return !input.isAlive() && input.threw == null && !stuck;
     }
 
     /** The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. */
@@ -1969,18 +1993,14 @@ public final class MapWaitCheck {
         check("fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())) && b.buyPillCount(buying) == 1);
         Gate gate = coldInputs(fixture, b);
         held[0] = gate;
-        // The purchase itself counts the ground by landmass and by water on the screen's thread (Game.buyLandParcels() > LandManager.landChanged()), the model's
-        // own and not the office's: those reads go through, and every other read of the screen's thread - the redraw after the purchase - is held as ever.
-        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals(FX) && !buyingLand(t));
         b.coldRows();
         Run<Boolean> buy = Run.start("real Buy on a row", () -> b.pressBuy(buying));
-        boolean returned = purchaseReturns(buy, gate);
+        boolean returned = inputReturns(buy, gate);
         check("the row's real Buy returns while the office's rows are held in the worker", returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.rowsPending());
         MapWaitBench.PurchaseState now = returned ? b.purchaseState() : was;
         check("the purchase completed: the cash fell by its price and the blocks purchased rose", returned && was.cash() - now.cash() > 0
                 && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price && now.purchased() > was.purchased());
-        int own = gate.reads().size();
-        check("the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground", returned && !fxStuck(gate));
+        check("the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread", returned && fxReads(gate) == 0);
         List<LandParcel> after = sideOffers(market, side);
         List<Typed> reading = typedOf(after, null);
         List<String> unread = returned ? b.tooltips() : List.of();
@@ -1997,9 +2017,10 @@ public final class MapWaitCheck {
         check("the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
         check("the office after the purchase: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
         check("the office's answered draw after the purchase read nothing on the screen's thread either", fxReadsSince(gate, lastHeld) == 0);
-        out.printf("MWT2 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; reads of the screen's thread in the purchase's own model work: %d%n",
-                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(),
-                gate.reads().subList(0, own).stream().filter(r -> r.thread().equals(FX)).count());
+        long total = fxReads(gate);
+        check("the whole purchase input and its answered redraw read nothing on the screen's thread", total == 0);
+        out.printf("MWT3 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; screen reads: %d%n",
+                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(), total);
     }
 
     /** A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. */

@@ -189,9 +189,10 @@ public final class Landmasses {
         linkedSet.add(0);
     }
 
-    /** Owner-thread snapshot for a draft worker's offerSplit: private caches, no live books, ports, joins or stock (WN5c). */
+    /** Owner-thread snapshot for splits on a draft worker's or rehearsal's copy of the land: no live books, ports, joins or stock (WN5c, SPD1-L). */
     Landmasses forOffers() {
         Landmasses copy = new Landmasses();
+        copy.keepsSplits = false;
         copy.home = home;
         copy.active = active;
         copy.version = version;
@@ -215,6 +216,7 @@ public final class Landmasses {
         shoreSettled.clear();
         shoreFor = null;
         shoreKey = null;
+        forgetKept();
         unlinkedIds.clear();
         unlinkedDry = 0;
         unlinkedForest = 0;
@@ -259,6 +261,36 @@ public final class Landmasses {
         homeBooks.forest = Math.max(0, plots(land.totalKm2(CityLand.FOREST)) - otherForest);
         homeBooks.firstHolding = 0;
         nameThem(world);
+        if (verifyKept && keepsSplits) {
+            // ...a harness's: the same count by a bare one, which keeps nothing yet, and every figure compared.
+            Landmasses bare = new Landmasses();
+            bare.keepsSplits = false;
+            bare.recount(world, land);
+            RECOUNTS_VERIFIED.incrementAndGet();
+            if (!booksPrint().equals(bare.booksPrint())) KEPT_ASTRAY.incrementAndGet();
+        }
+    }
+
+    /** (SPD1-L) A harness's switch, -Dcbs.verifyKept: each recount() is done again by a bare Landmasses, and each offer split kept is worked out again, and every difference counted (KEPT_ASTRAY); false in play. */
+    static volatile boolean verifyKept = Boolean.getBoolean("cbs.verifyKept");
+    /** (SPD1-L) With verifyKept: the recounts done again... */
+    static final java.util.concurrent.atomic.AtomicLong RECOUNTS_VERIFIED = new java.util.concurrent.atomic.AtomicLong();
+    /** ...the offer splits kept that held... */
+    static final java.util.concurrent.atomic.AtomicLong SPLITS_HELD = new java.util.concurrent.atomic.AtomicLong();
+    /** ...and the recounts and splits whose kept answer differed from the bare one: none. */
+    static final java.util.concurrent.atomic.AtomicLong KEPT_ASTRAY = new java.util.concurrent.atomic.AtomicLong();
+
+    /** (SPD1-L) Every figure recount() sets, home's and each landmass's, in their raw bits: what verifyKept compares. */
+    String booksPrint() {
+        StringBuilder b = new StringBuilder().append(active).append(' ').append(home).append('\n');
+        List<Books> all = new ArrayList<>();
+        all.add(homeBooks);
+        all.addAll(books.values());
+        for (Books k : all) {
+            b.append(k.id).append(' ').append(java.util.Arrays.toString(k.relief)).append(' ').append(k.forest).append(' ').append(k.shore)
+                    .append(' ').append(k.firstHolding).append(' ').append(k.dataName).append('\n');
+        }
+        return b.append(names).toString();
     }
 
     /** A land area in square kilometres as a whole number of plots. */
@@ -382,16 +414,25 @@ public final class Landmasses {
      */
     private void readOwned(World world, CityLand land, LandGrid grid) {
         long[] tiles = ownedTiles(grid);
+        // (SPD1-L) What was counted before and still holds: each tile's flags, and its share where the grid has not moved near it.
+        byte[] flags = keepFor(world, land, grid, tiles);
         int n = World.TILE * World.TILE;
         byte[] cover = new byte[n], rel = new byte[n];
         int[] ids = new int[n], held = new int[n];
         boolean[] read = new boolean[tiles.length];
         for (int k = 0; k < tiles.length; k++) {
             long tx = tileX(tiles[k]), ty = tileY(tiles[k]);
-            if (homeOnly(near(world, tx, ty))) continue;
+            if ((flags[k] & T_NEAR) == 0) flags[k] |= (byte) (T_NEAR | (homeOnly(near(world, tx, ty)) ? 0 : T_READ));
+            if ((flags[k] & T_READ) == 0) continue;
             read[k] = true;
-            load(world, grid, tx, ty, cover, rel, ids, held);
-            tally(grid, world, tx, ty, cover, rel, ids, held, true);
+            Share share = keptShares.get(tiles[k]);
+            if (share == null) {
+                share = new Share();
+                load(world, grid, tx, ty, cover, rel, ids, held);
+                tally(grid, world, tx, ty, cover, rel, ids, held, true, share);
+                keptShares.put(tiles[k], share);
+            }
+            share.addTo(books, homeBooks);
         }
         if (books.isEmpty()) {
             // Nothing owned off home: one landmass, whose coast test stays the old one; the shore of the tiles read is not kept.
@@ -409,36 +450,166 @@ public final class Landmasses {
             shoreKey = world.key();
         }
         boolean[] salty = new boolean[tiles.length];
-        long[][] counts = new long[tiles.length][];
         for (int k = 0; k < tiles.length; k++) {
-            counts[k] = CityLand.tileCounts(world, tileX(tiles[k]), tileY(tiles[k]));
-            salty[k] = counts[k][World.SALT] + counts[k][World.SHALLOW] > 0;
+            if ((flags[k] & T_COUNTS) == 0) {
+                long[] counts = CityLand.tileCounts(world, tileX(tiles[k]), tileY(tiles[k]));
+                flags[k] |= (byte) (T_COUNTS | (counts[World.SALT] + counts[World.SHALLOW] > 0 ? T_SALTY : 0)
+                        | (counts[World.CLASSES + CityLand.RELIEF_STEEP] + counts[World.CLASSES + CityLand.RELIEF_VERY_STEEP] > 0 ? T_STEEP : 0));
+            }
+            salty[k] = (flags[k] & T_SALTY) != 0;
         }
         java.util.Arrays.fill(ids, 0);
         for (int k = 0; k < tiles.length; k++) {
             if (read[k]) continue;
             long tx = tileX(tiles[k]), ty = tileY(tiles[k]);
             if (!(salty[k] || saltyBeside(tiles, salty, tx, ty))) continue;
+            // (SPD1-L) ...a tile's shore kept from a recount before, where the grid has not moved near it since.
+            if (keptShore[k] >= 0) {
+                homeBooks.shore += keptShore[k];
+                continue;
+            }
+            long shoreBefore = homeBooks.shore;
             boolean settled = grid.cover(5, tx, ty) == LandGrid.ALL && grid.cover(5, tx - 1, ty) == LandGrid.ALL && grid.cover(5, tx + 1, ty) == LandGrid.ALL
                     && grid.cover(5, tx, ty - 1) == LandGrid.ALL && grid.cover(5, tx, ty + 1) == LandGrid.ALL;
             Long kept = settled ? shoreSettled.get(tiles[k]) : null;
             if (kept != null) {
                 homeBooks.shore += kept;
+                keptShore[k] = kept;
                 continue;
             }
             long before = homeBooks.shore;
             world.tileTerrain(tx, ty, cover);
-            if (counts[k][World.CLASSES + CityLand.RELIEF_STEEP] + counts[k][World.CLASSES + CityLand.RELIEF_VERY_STEEP] > 0) world.tileRelief(tx, ty, rel);
+            if ((flags[k] & T_STEEP) != 0) world.tileRelief(tx, ty, rel);
             else java.util.Arrays.fill(rel, (byte) 0);
             grid.tileHoldings(tx, ty, held);
             plotsRead += World.TILE * World.TILE;
-            tally(grid, world, tx, ty, cover, rel, ids, held, false);
+            Share share = new Share();
+            tally(grid, world, tx, ty, cover, rel, ids, held, false, share);
+            share.addTo(books, homeBooks);
             if (settled) {
                 if (shoreSettled.size() >= NEAR_KEPT) shoreSettled.clear();
                 shoreSettled.put(tiles[k], homeBooks.shore - before);
             }
+            keptShore[k] = homeBooks.shore - shoreBefore;
         }
     }
+
+    /* ----- (SPD1-L) each owned tile's share of the books, kept between recounts ----- */
+
+    /** A kept tile's flag: whether its window of cells has been read (near())... */
+    private static final byte T_NEAR = 1;
+    /** ...and holds a landmass but home's, so the first pass reads it plot by plot... */
+    private static final byte T_READ = 2;
+    /** ...whether its counts by class have been read (CityLand.tileCounts())... */
+    private static final byte T_COUNTS = 4;
+    /** ...and it holds salt or shallow water... */
+    private static final byte T_SALTY = 8;
+    /** ...and steep or very steep ground. The five are the frozen data's answers for the world and home they were read on. */
+    private static final byte T_STEEP = 16;
+
+    /** The owned tiles at the last readOwned(), sorted as ownedTiles() gives them: the tiles keptFlags and keptShore are aligned with. */
+    private long[] keptTiles = new long[0];
+    /** Each kept tile's T_ flags. */
+    private byte[] keptFlags = new byte[0];
+    /** Each kept tile's shore as the second pass counts it, -1 where it has not been counted since the grid last moved near it. */
+    private long[] keptShore = new long[0];
+    /** The first pass's share of each tile it reads, by tile key, dropped when the grid moves near it. */
+    private final java.util.HashMap<Long, Share> keptShares = new java.util.HashMap<>();
+    /** What the kept shares and shores were counted on: the land, its grid and that grid's fills then (LandGrid.fills()), the world and home. */
+    private CityLand keptLand;
+    private LandGrid keptGrid;
+    private int keptFills = -1;
+    private World.Key keptKey;
+    private int keptHome;
+
+    /**
+     * One tile's share of the books (SPD1-L): what tally() counts in it, the landmasses off home by id and home's shore. A sum of
+     * counts, so the books are the same whichever order the tiles' shares are added in.
+     */
+    private static final class Share {
+        final TreeMap<Integer, Books> books = new TreeMap<>();
+        long homeShore;
+
+        void addTo(TreeMap<Integer, Books> to, Books home) {
+            for (Books b : books.values()) {
+                Books t = to.computeIfAbsent(b.id, Books::new);
+                for (int r = 0; r < World.RELIEFS; r++) t.relief[r] += b.relief[r];
+                t.forest += b.forest;
+                t.shore += b.shore;
+                if (b.firstHolding < t.firstHolding) t.firstHolding = b.firstHolding;
+            }
+            home.shore += homeShore;
+        }
+    }
+
+    /**
+     * The tiles' kept answers aligned with `tiles`, the owned tiles now (SPD1-L): their flags, kept while the world and home are
+     * the same, and their shares and shores, kept while the land and its grid are the same object, less every tile a fill
+     * since the last count could have changed. WHY: on Jerus's slot 6 (19.2 million people, 133 million plots in about
+     * 130,000 tiles) every purchase recounted every tile, and the tiles' counts by class, kept 65,536 at most
+     * (CityLand.TILE_COUNTS_KEPT), were drawn again each time: 42 s a plot bought. A tile's share reads its own plots and the
+     * plots one across its edges (saltAcrossEdge(), edgeSalt()), so a fill drops the tiles its rectangle meets grown by one
+     * plot; ownership only grows on one grid, and the grid's one writer logs every fill (LandGrid.filledWithin()).
+     */
+    private byte[] keepFor(World world, CityLand land, LandGrid grid, long[] tiles) {
+        boolean sameWorld = world.key().equals(keptKey) && home == keptHome;
+        boolean same = sameWorld && land == keptLand && grid == keptGrid && keptFills >= 0 && keptFills <= grid.fills();
+        byte[] flags = new byte[tiles.length];
+        long[] shore = new long[tiles.length];
+        java.util.Arrays.fill(shore, -1);
+        for (int k = 0, j = 0; k < tiles.length; k++) {
+            while (j < keptTiles.length && keptTiles[j] < tiles[k]) j++;
+            if (j < keptTiles.length && keptTiles[j] == tiles[k]) {
+                if (sameWorld) flags[k] = keptFlags[j];
+                if (same) shore[k] = keptShore[j];
+            }
+        }
+        if (!same) keptShares.clear();
+        for (int f = same ? keptFills : grid.fills(); f < grid.fills(); f++) {
+            long[] r = grid.fillRect(f);
+            long tx0 = Math.floorDiv(r[0] - 1, World.TILE), tx1 = Math.floorDiv(r[2], World.TILE);
+            long ty0 = Math.floorDiv(r[1] - 1, World.TILE), ty1 = Math.floorDiv(r[3], World.TILE);
+            if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > tiles.length) {
+                java.util.Arrays.fill(shore, -1);
+                keptShares.clear();
+                break;
+            }
+            for (long ty = ty0; ty <= ty1; ty++) {
+                for (long tx = tx0; tx <= tx1; tx++) {
+                    long key = (tx << 32) ^ (ty & 0xffffffffL);
+                    int at = java.util.Arrays.binarySearch(tiles, key);
+                    if (at >= 0) shore[at] = -1;
+                    keptShares.remove(key);
+                }
+            }
+        }
+        keptTiles = tiles;
+        keptFlags = flags;
+        keptShore = shore;
+        keptLand = land;
+        keptGrid = grid;
+        keptFills = grid.fills();
+        keptKey = world.key();
+        keptHome = home;
+        return flags;
+    }
+
+    /** (SPD1-L) Forgets every kept share and flag: the next recount reads every tile, as one always did. A harness's, to compare. */
+    void forgetKept() {
+        keptTiles = new long[0];
+        keptFlags = new byte[0];
+        keptShore = new long[0];
+        keptShares.clear();
+        keptLand = null;
+        keptGrid = null;
+        keptFills = -1;
+        keptKey = null;
+        splits.clear();
+        shoreSettled.clear();
+    }
+
+    /** (SPD1-L) The tiles whose first-pass share is kept: a harness's. */
+    int sharesKept() { return keptShares.size(); }
 
     /** Whether one of the four tiles round (tx, ty) is among the owned tiles and has salt water in it. */
     private static boolean saltyBeside(long[] tiles, boolean[] salty, long tx, long ty) {
@@ -463,7 +634,8 @@ public final class Landmasses {
      * Adds a tile's owned ground to the books: the dry plots of each landmass off home (when `dry`: the tile may lie across
      * landmasses) and the shore plots of every landmass. A plot's 0 is home's.
      */
-    private void tally(LandGrid grid, World world, long tx, long ty, byte[] cover, byte[] rel, int[] ids, int[] held, boolean dry) {
+    private void tally(LandGrid grid, World world, long tx, long ty, byte[] cover, byte[] rel, int[] ids, int[] held, boolean dry, Share into) {
+        TreeMap<Integer, Books> books = into.books;
         int t = World.TILE;
         for (int i = 0; i < t * t; i++) {
             if (held[i] < 0 || !World.dry(cover[i])) continue;
@@ -491,7 +663,7 @@ public final class Landmasses {
                         || (py < t - 1 ? ownedSalt(held[i + t], cover[i + t]) : edgeSalt(grid, world, tx * t + px, ty * t + py + 1));
                 if (!beside) continue;
                 int id = ids[i] == 0 ? home : ids[i];
-                if (id == home) homeBooks.shore++;
+                if (id == home) into.homeShore++;
                 else books.computeIfAbsent(id, Books::new).shore++;
             }
         }
@@ -536,6 +708,19 @@ public final class Landmasses {
         long x0 = Math.max(0, p.getX0()), y0 = Math.max(0, p.getY0()), x1 = Math.min(World.SIDE, p.getX1()), y1 = Math.min(World.SIDE, p.getY1());
         if (x0 >= x1 || y0 >= y1 || onlyHome(world, x0, y0, x1, y1)) return;
         LandGrid grid = land.grid();
+        boolean flat = LandMarket.allFlat(p);
+        // (SPD1-L) The split worked out before for the same rectangle, where nothing it read has moved since.
+        SplitKey key = new SplitKey(x0, y0, x1, y1, flat);
+        Split kept = keepsSplits ? splits.get(key) : null;
+        boolean holds = kept != null && kept.land() == land && kept.grid() == grid && kept.home() == home && kept.key().equals(world.key())
+                && kept.linked().equals(linkedSet) && !grid.filledWithin(kept.fills(), x0, y0, x1 - 1, y1 - 1);
+        if (holds) {
+            SPLITS_HELD.incrementAndGet();
+            if (!verifyKept) {
+                p.setUnlinked(kept.dry() * World.KM2_PER_PLOT, kept.buildable() * World.KM2_PER_PLOT, kept.forest() * World.KM2_PER_PLOT, kept.largest());
+                return;
+            }
+        }
         int t = World.TILE, n = t * t;
         byte[] cover = new byte[n], rel = new byte[n];
         int[] ids = new int[n];
@@ -568,7 +753,6 @@ public final class Landmasses {
         }
         long dry = 0, buildable = 0, most = 0;
         int largest = 0;
-        boolean flat = LandMarket.allFlat(p);
         for (Map.Entry<Integer, long[]> e : counts.entrySet()) {
             long d = 0;
             for (long r : e.getValue()) d += r;
@@ -579,9 +763,33 @@ public final class Landmasses {
                 largest = e.getKey();
             }
         }
+        if (holds && (kept.dry() != dry || kept.buildable() != buildable || kept.forest() != forest || kept.largest() != largest)) KEPT_ASTRAY.incrementAndGet();
+        if (keepsSplits) {
+            if (splits.size() >= SPLITS_KEPT) splits.clear();
+            splits.put(key, new Split(land, grid, grid.fills(), world.key(), home, new TreeSet<>(linkedSet), dry, buildable, forest, largest));
+        }
         p.setUnlinked(dry * World.KM2_PER_PLOT, buildable * World.KM2_PER_PLOT,
                 forest * World.KM2_PER_PLOT, largest);
     }
+
+    /** (SPD1-L) The offers' splits kept before the memory is cleared: 4,096 rectangles (a market lists a few dozen). */
+    static final int SPLITS_KEPT = 4096;
+
+    /** (SPD1-L) A rectangle offerSplit() has worked out, and whether its offer reads as flat ground. */
+    private record SplitKey(long x0, long y0, long x1, long y1, boolean flat) { }
+
+    /** (SPD1-L) Its split, and what the split read: the land, its grid and that grid's fills then, the world, home and the linked set. */
+    private record Split(CityLand land, LandGrid grid, int fills, World.Key key, int home, SortedSet<Integer> linked,
+                         long dry, long buildable, long forest, int largest) { }
+
+    /**
+     * (SPD1-L) The offers' splits by rectangle, kept while nothing they read moves: restateOffers() splits every offer listed
+     * again after each purchase, which read every tile of each from the Earth again (slot 6: 5.1 s a purchase); a purchase
+     * elsewhere moves none of them. Off for drafts and rehearsals on copied land (forOffers()), so they cannot displace
+     * live splits or keep their simulated grids in memory.
+     */
+    private final java.util.HashMap<SplitKey, Split> splits = new java.util.HashMap<>();
+    private boolean keepsSplits = true;
 
     /* =====================================================================
        REFRESH - the linked set and the unlinked sums
