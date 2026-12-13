@@ -102,7 +102,8 @@ public final class SaveWriter {
         synchronized HistorySave history() {
             if (preparedHistory == null) {
                 preparedHistory = laterHistory != null ? laterHistory.get().snapshot() : history;
-                if (preparedHistory.writeProblem(data.getMonth()) == null) preparedHistory.setSavePairToken(pairToken);
+                if (preparedHistory.writeProblem(data.getMonth()) == null && preparedHistory.endsAt(data.getMonth()))
+                    preparedHistory.setSavePairToken(pairToken);
             }
             return preparedHistory;
         }

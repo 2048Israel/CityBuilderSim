@@ -785,10 +785,19 @@ public class HistorySave {
         settle();
         if (untrusted) return;
         int incoming = game.getMonth();
-        if (month == null || (!month.isEmpty() && (month.get(month.size() - 1) == null
-                || month.get(month.size() - 1) >= incoming))) {
+        if (month == null || (!month.isEmpty() && month.get(month.size() - 1) == null)) {
             untrusted = true;
             return;
+        }
+        if (!month.isEmpty()) {
+            int last = month.get(month.size() - 1);
+            if (last > incoming) return;
+            if (last == incoming) {
+                // Refresh this month's figures without duplicating its axis point or dropping finished partner years.
+                List<PartnerTrade.Table> years = tradeByPartner;
+                restoreFrom(cutAt(incoming - 1));
+                tradeByPartner = years;
+            }
         }
         EconomyManager economy = game.getEconomyManager();
         NationalAccounts accounts = economy.getNationalAccounts();
@@ -1723,7 +1732,8 @@ public class HistorySave {
     String writeProblem(int cityMonth) {
         if (untrusted) return "The loaded history could not be confirmed as this city's history; its existing entries were left unchanged.";
         if (!orderedAxis()) return "The history's recorded months are not in increasing order.";
-        if (!endsAt(cityMonth)) return "The history does not end at the saved city's month " + cityMonth + ".";
+        if (month.isEmpty() && cityMonth != Game.FOUNDING_MONTH)
+            return "The history has no recorded months for the saved city's month " + cityMonth + ".";
         return null;
     }
 
