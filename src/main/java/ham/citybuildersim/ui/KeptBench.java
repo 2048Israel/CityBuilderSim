@@ -5625,10 +5625,10 @@ public final class KeptBench {
         return policy(name, area, page, new String[0]);
     }
 
-    /** The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. */
-    public static final String TAXES_UNLINKED = PolicyScreen.UNLINKED;
+    /** The line Taxes keeps open while the together row's card is open under it (PolicyScreen.TOGETHER; the name is from the Unlink door it replaced, and KeptCheck's next restatement renames it): policy(...)'s `open`. */
+    public static final String TAXES_UNLINKED = PolicyScreen.TOGETHER;
 
-    /** ...with the lines `open` opened after it (a fold, or Taxes' "taxes:unlinked", which draws a dial each for the three income rates). */
+    /** ...with the lines `open` opened after it (a fold, or Taxes' "taxes:together", which draws the together card under its row). */
     public Page policy(String name, String area, String page, String[] open) {
         PolicyScreen s = ui.policyScreen;
         return new Page(name, "showPolicyMenu", () -> s.pool, pool -> timed(pool, s::drawPage), () -> {

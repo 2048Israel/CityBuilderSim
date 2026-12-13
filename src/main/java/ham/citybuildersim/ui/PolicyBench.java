@@ -648,9 +648,81 @@ public final class PolicyBench {
     /** The tax Who pays shows. */
     public String whoTax() throws Exception { return FollowBench.fx(() -> frame.ui.policyScreen.whoTax); }
 
-    /** Whether the three income rates are shown a dial each. */
+    /** Whether the three income rates have parted (there is no Unlink door now: the together row reads "three rates" while they stand apart). */
     public boolean unlinked() throws Exception {
-        return FollowBench.fx(() -> frame.ui.policyScreen.openLines.contains(PolicyScreen.UNLINKED) || frame.ui.policyScreen.policy().incomeRatesSplit());
+        return FollowBench.fx(() -> frame.ui.policyScreen.policy().incomeRatesSplit());
+    }
+
+    /* ----- YOUR TAXES (TXS1): a row each for the four taxes, and the three together, as the page draws them ----- */
+
+    /** One row of YOUR TAXES: its tax ("together" for the last), the words under its name, the rate it reads, whether it is marked open, and whether its − and its + are on. */
+    public record TaxRowView(String tax, String words, String reading, boolean open, boolean downOn, boolean upOn) { }
+
+    /** The rows of YOUR TAXES as drawn, top to bottom: Profit, Sales, Wage, Property, then the three together. */
+    public List<TaxRowView> yourTaxes() throws Exception {
+        return FollowBench.fx(() -> {
+            List<TaxRowView> out = new ArrayList<>();
+            walkPage(n -> {
+                if (!(n instanceof HBox row) || !(row.getProperties().get(PolicyScreen.TAX_ROW_OF) instanceof String tax) || !PagePictures.shown(row)) return;
+                String[] said = {"", ""};
+                boolean[] on = {false, false};
+                FrameBench.walk(row, m -> {
+                    if (m instanceof Labeled l && PagePictures.shown(m)) {
+                        if (Boolean.TRUE.equals(l.getProperties().get(PolicyScreen.TAX_ROW_WORDS))) said[0] = l.getText();
+                        if (Boolean.TRUE.equals(l.getProperties().get(PolicyScreen.TAX_ROW_READING))) said[1] = l.getText();
+                    }
+                    if (m instanceof javafx.scene.control.Button b && b.getProperties().get(PolicyScreen.TAX_ROW_STEP) instanceof Integer sign) on[sign < 0 ? 0 : 1] = !b.isDisabled();
+                });
+                out.add(new TaxRowView(tax, said[0], said[1], Boolean.TRUE.equals(row.getProperties().get(PolicyScreen.TAX_ROW_OPEN)), on[0], on[1]));
+            });
+            return out;
+        });
+    }
+
+    /** The row of this tax ("together" for the last) on the page, or null. */
+    private Node taxRowNode(String tax) {
+        Node[] at = {null};
+        walkPage(n -> {
+            if (at[0] == null && n instanceof HBox row && tax.equals(row.getProperties().get(PolicyScreen.TAX_ROW_OF)) && PagePictures.shown(row)) at[0] = row;
+        });
+        return at[0];
+    }
+
+    /** The − (sign below nought) or the + of a tax's row pressed as its button is, and the page drawn again; a button that is off does nothing, as it would for a hand. */
+    public void pressTaxStep(String tax, int sign) throws Exception {
+        act(() -> {
+            Node row = taxRowNode(tax);
+            if (row == null) throw new IllegalArgumentException("no row " + tax + " on the page");
+            javafx.scene.control.Button[] at = {null};
+            FrameBench.walk(row, m -> {
+                if (m instanceof javafx.scene.control.Button b && Integer.valueOf(sign < 0 ? -1 : 1).equals(b.getProperties().get(PolicyScreen.TAX_ROW_STEP))) at[0] = b;
+            });
+            if (at[0] == null) throw new IllegalArgumentException("no " + (sign < 0 ? "−" : "+") + " on the " + tax + " row");
+            at[0].fire();
+        });
+    }
+
+    /** A tax's row pressed anywhere but on its buttons, as a player's hand presses it (the together row opens or shuts its card). */
+    public void openTaxRow(String tax) throws Exception {
+        act(() -> {
+            Node row = taxRowNode(tax);
+            if (row == null) throw new IllegalArgumentException("no row " + tax + " on the page");
+            FrameBench.click(row);
+        });
+    }
+
+    /** The "By sector ›" ("By pay band ›") button of a tax's row pressed. */
+    public void pressBySector(String tax) throws Exception {
+        act(() -> {
+            Node row = taxRowNode(tax);
+            if (row == null) throw new IllegalArgumentException("no row " + tax + " on the page");
+            javafx.scene.control.Button[] at = {null};
+            FrameBench.walk(row, m -> {
+                if (m instanceof javafx.scene.control.Button b && Boolean.TRUE.equals(b.getProperties().get(PolicyScreen.TAX_ROW_BY))) at[0] = b;
+            });
+            if (at[0] == null) throw new IllegalArgumentException("no door to who pays on the " + tax + " row");
+            at[0].fire();
+        });
     }
 
     /** Who pays' rows, top to bottom: the payers, then the refunds (the rows whose chip says "refund"). */
