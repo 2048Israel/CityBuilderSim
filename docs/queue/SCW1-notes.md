@@ -215,6 +215,30 @@ at month 2,405 with 3,805,288 people, $3.8T cash, $256.9B monthly GDP, and
 1,495,568 jobs. See `target/scw1-trace-013aa453a.log` and
 `target/scw1-trace-97870b40e.log`. The merged 80 remains the batch baseline.
 
+### Dry run and ReloadCheck
+
+The December 13 dry run of branch `ffedf21e8` on main `97870b40e` stopped
+on ReloadCheck 3d. Its kept log is in
+`C:/Users/Jerus/AppData/Local/Temp/cbs-kept-SCW1/cbs-gate-SCW1-AEQEuwDt`.
+The two fixture assertions found zero of the planted share records. All 194
+live and loaded share fields at the caused checkpoint already agreed.
+
+The fixture gave the share arrays two synthetic dividends while leaving the
+closed accounts at their played amounts. SCW1's restore reads the company's
+gross payout from the matching closed accounts, so it replaced the dividend
+slot in the fixture's live setup before the save. Every ownership quantity
+survived. The fixture now supplies distinct gross amounts in those two
+accounts, with the corresponding opening cash, and supplies smaller,
+distinct holder amounts in the legacy share-array slot. This exercises the
+gross amount taken from the books and all seven saved share figures. The
+other books and every reload and money assertion run as before.
+
+ReloadCheck passed by name. Both fixture assertions found one planted record
+in each month, and all 194 share fields at the caused point matched again.
+`target/scw1-reload-green.log` holds the results. The fast check has zero firm
+Stale findings. This amend changes only the test and its documentation.
+The LongPlaytest trace and ensemble recorded above still apply.
+
 ## Pictures
 
 The 20 window PNGs are under `Documents/Civic Ledger/trailer-pictures/SCW1`,
