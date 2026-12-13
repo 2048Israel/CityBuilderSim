@@ -937,8 +937,7 @@ final class PolicyScreen {
             PolicyPreview.Budget b = stagedBudget();
             budget = Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false)).info(BUDGET_INFO);
         }
-        // Stacked in the panel (TXS1-T): its row needs 592 px and the panel is 560.
-        return stagedTray(chips, budget, apply, discard, researchGrants ? ResearchScreen.TRAY_INFO : TRAY_INFO, ui.narrowNow());
+        return stagedTray(chips, budget, apply, discard, researchGrants ? ResearchScreen.TRAY_INFO : TRAY_INFO);
     }
 
     /** One staged change as the tray lists it: its key, and "The wage rate 15.00% → 16.00%". */
