@@ -153,6 +153,13 @@ two sizes: 36 stands and 36 nothing-beneath presses. It now walks 8 cards:
 16 and 16. That saving pays for the switch's five windows, the played
 city's walk and the later city's last button. No harness was added.
 
+After the start screen (delta 2), on main f53e0174f: the laptop gave
+302 s on main and 314 s here (twice), within its load noise, so both trees
+ran on the gate box, one after the other: main 196.0 s, this batch 187.3 s.
+theMenu's three folders share one cold window; the in-city menu check at
+1920 x 1080 went to pay for them (1536 x 864 and 1280 x 720 are the harder
+fits, and section 1 checks the start screen's order at both sizes).
+
 ## Pictures
 
 Outside the repository, both on main 89589fa9c (after KAN1 and AP4 were
@@ -166,6 +173,14 @@ the before from a spare worktree at origin/main; both runs were all OK.
   warning on the alert row). Retaken after the REV-TOUR2 mends, on the
   same main: the warnings card's example is "24% hungry" in red now, its
   third chip on a second row; the rest as before.
+- The start screen (delta 2's addition), both on main f53e0174f (after AP14):
+  start-screen-new and start-screen-saves at 1536 x 864, city-menu at
+  1280 x 720, in both folders. The before by a probe on main's bench
+  (main's FirstHourCheck has no such section): on an empty folder main
+  draws a dead blue Continue, "nothing to continue yet", and no Tutorial;
+  the after opens on "Start with the tutorial", New city under it. With an
+  autosave, Tutorial sits under New city; in a city at 1280 x 720 the
+  column with Tutorial, Record and Replay fits above the version.
 
 ## Left as it was
 
