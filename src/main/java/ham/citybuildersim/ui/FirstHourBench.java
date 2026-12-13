@@ -557,7 +557,8 @@ public final class FirstHourBench {
     /**
      * The card on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
      * own layers, whether it is on show and whole, the ring, the card, the card's words, its counter and buttons, and what is wrong with the card.
-     * A card with no control (FirstHour's investors card) stands on nothing: no carriers, no ring.
+     * A card with no control (FirstHour's investors card) stands on nothing: no carriers, no ring. The control's box is what it shows:
+     * for a row that takes the pointer on its children alone, its children's.
      */
     public Stand stand() throws Exception {
         return read(() -> {
@@ -580,6 +581,19 @@ public final class FirstHourBench {
             if (on != null) {
                 Bounds full = on.localToScene(on.getLayoutBounds()), seen = Tour.visibleBounds(on);
                 box = box(full);
+                // A row that takes the pointer on its children alone (the alert row, laid as wide as the strip): what it shows is its children.
+                if (on instanceof javafx.scene.layout.Region r && !r.isPickOnBounds()) {
+                    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+                    for (Node k : r.getChildrenUnmodifiable()) {
+                        if (!k.isVisible()) continue;
+                        Bounds kb = k.localToScene(k.getLayoutBounds());
+                        x0 = Math.min(x0, kb.getMinX());
+                        y0 = Math.min(y0, kb.getMinY());
+                        x1 = Math.max(x1, kb.getMaxX());
+                        y1 = Math.max(y1, kb.getMaxY());
+                    }
+                    if (x1 > x0) box = new double[] {x0, y0, x1 - x0, y1 - y0};
+                }
                 whole = seen != null && Math.abs(seen.getWidth() - full.getWidth()) < 1 && Math.abs(seen.getHeight() - full.getHeight()) < 1
                         && full.getMinX() >= -1 && full.getMinY() >= -1 && full.getMaxX() <= w + 1 && full.getMaxY() <= h + 1;
             }

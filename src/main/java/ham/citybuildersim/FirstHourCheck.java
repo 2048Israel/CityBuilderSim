@@ -1163,6 +1163,8 @@ public class FirstHourCheck {
         FirstHourBench.Stand st = cardStands("a played city", b, played, 5, cards.size(), cards.get(5), page);
         check("...the warnings card stands on the alert row, and its chips are the city's own, not the examples: " + st.body(),
                 FirstHour.ALERTS_CONTROL.equals(st.control()) && st.ring() != null && !st.body().contains(FirstHour.FOR_EXAMPLE) && !st.body().isEmpty(), st.control() + " / " + st.body());
+        check("...and the ring goes round the row's chips, not the strip the row may fill", st.ring() != null && st.controlBox() != null
+                && st.ring()[2] <= st.controlBox()[2] + 2 * FirstHourBench.ringPad() + 1, "ring " + java.util.Arrays.toString(st.ring()) + ", chips " + java.util.Arrays.toString(st.controlBox()));
         picture(b, "card-6-warnings-played", WINDOWS[0]);
         b.close();
     }

@@ -784,7 +784,7 @@ final class Tour {
             control = current();
             if (control != null) {
                 if (scrollInto(control)) settle();
-                target = visibleBounds(control);
+                target = ringed(control);
             }
         }
         ringBox = target == null ? null
@@ -872,7 +872,7 @@ final class Tour {
         Bounds b = null;
         if (mode == Mode.STOP) {
             Node c = current();
-            b = c == null ? null : visibleBounds(c);
+            b = c == null ? null : ringed(c);
         }
         return b == null ? new double[] {w, h, Double.NaN, Double.NaN, Double.NaN, Double.NaN}
                 : new double[] {w, h, b.getMinX(), b.getMinY(), b.getMaxX(), b.getMaxY()};
@@ -910,6 +910,25 @@ final class Tour {
     }
 
     /** A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. */
+    /**
+     * What the ring goes round: the control as the window shows it, or, for a row that takes the pointer on its children alone
+     * (a Region whose pickOnBounds is off: the alert row, laid as wide as the strip it may fill), the children it shows.
+     */
+    static Bounds ringed(Node n) {
+        Bounds all = visibleBounds(n);
+        if (all == null || !(n instanceof Region r) || r.isPickOnBounds()) return all;
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (Node k : r.getChildrenUnmodifiable()) {
+            Bounds b = k.isVisible() ? visibleBounds(k) : null;
+            if (b == null) continue;
+            minX = Math.min(minX, b.getMinX());
+            minY = Math.min(minY, b.getMinY());
+            maxX = Math.max(maxX, b.getMaxX());
+            maxY = Math.max(maxY, b.getMaxY());
+        }
+        return maxX <= minX ? all : new BoundingBox(minX, minY, maxX - minX, maxY - minY);
+    }
+
     static Bounds visibleBounds(Node n) {
         Bounds b = n.localToScene(n.getLayoutBounds());
         double minX = b.getMinX(), minY = b.getMinY(), maxX = b.getMaxX(), maxY = b.getMaxY();

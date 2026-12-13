@@ -1,0 +1,172 @@
+# TOUR2 - the tutorial in eight cards (notes)
+
+Brief: `docs/queue/TOUR2.md` and its QUEUE row; Jerus's picture
+`C:\Users\Jerus\cbs\studies\2026-12-13\tutorial-new.png` (outside the
+repository, never committed), replaced at that path after his correction of
+the borrow card and the rail list. His rule for it: "Basically let the batch
+builder go off of yours but obviously do whats correct". Display only: no
+rule, figure, saved field or save format changed. Automatic building stays
+off by default.
+
+## What was built
+
+The tour's 18 stops (build, auto, debt, policies, 13 rail entries, play)
+are eight cards: build, investors, automatic building, borrow, rules,
+warnings, the rest of the rail, go. Each card has an icon in a tinted
+square, a short title, its words (one or two sentences), a body, dots for
+progress and its buttons. The card stands beside its control, with the
+control ringed and the rest shaded, as TOUR1's did.
+
+- `FirstHour` keeps every word: the offer, the eight cards
+  (`cards(Game)`, records `Card` and `Chip`), and the advice box's words.
+  The old `Stop`, `stops()` and the stop words (`AUTO`, `DEBT`, `DONE`,
+  `TOUR_PLAY`, `TOUR_SPEED`, `PLAY_MORE`) are gone.
+- `ui/Tour` draws the cards. Bodies by card: chips (build, investors,
+  rules), the real switch row (automatic building), the rating's letters
+  (borrow), the warnings (the city's own or examples), the rail in two
+  columns with the rail's own icons, and key caps (go).
+- `FirstGoal.tourLine` is the go card's goal line: "First town to beat:
+  Hobart, with 60,001 people." It is live, FirstGoal's.
+- Ids for the controls the cards point at: the rail whole
+  (`FirstHour.RAIL_CONTROL`, `UserInterface.railBox`), the alert row
+  (`ALERTS_CONTROL`, `AlertRow`), the goal card (`GOAL_CONTROL`,
+  `GoalCard`). `UserInterface.railIcon/railLabel` give the rail card the
+  rail's own icons and names.
+
+## Changes from the picture (★ design calls; each is in the ship file)
+
+1. ★ The rules card says "Lending rules", not "Interest rate". The policy
+   rate is set on Bank › The dials since UX22. Policy holds the bank rules
+   (Policy › Credit). The advice box's POLICIES words dropped "the rate"
+   for the same reason.
+2. ★ Automatic building's words name police too: AutoBuilder builds all
+   six of the city's categories, safety among them. The build card's six
+   chips are held equal to BuildAdvice's city categories.
+3. ★ The switch on the card is drawn as it stands: off for a new city (the
+   picture drew it on). "Turn it on" turns it on through
+   `AutoBuilder.setOn` with its decision. The switch itself also turns it,
+   either way. A city with it on already reads "It is on: ...", with Next
+   alone.
+4. ★ Every card has a × in its corner (Skip tour; Esc too). The picture had
+   no way out by mouse after the offer.
+5. ★ The rating ladder shows AAA, BBB and CCC with the city's own letter
+   among them, filled in its tone with "yours" under it
+   (`Game.getCreditRating()`).
+6. ★ The warnings card shows the city's own first three alerts, as the
+   alert row words them, where the row has any. Otherwise it shows the
+   picture's three examples after "For example".
+7. ★ The go card's title is the city's own year ("It's 1900. Go"). Its
+   button is "Start the city" at the founding month and "Run the city"
+   later. Both start the clock at the speed it had.
+8. The speed keys read "← →": the arrow keys step the speed. The picture
+   drew ‹ ›.
+9. ★ The investors card points at nothing and stands in the middle. The
+   market's row of categories exists only in Build's wide overview, so a
+   ring on it would be missing at most sizes.
+10. ★ The go card points at the goal card ("Your score sits under Needs, on
+    the right"). Where the goal card is off show, it points at the clock's
+    play.
+11. The rail card rings the whole rail. The borrow card points at the
+    rail's Finances and opens Finances ("You borrow in Finances"), not at
+    the console's Borrow.
+12. ★ Enter is the card's main button (on the automatic building card it
+    turns the switch on and moves on). Right is Next, which on that card
+    moves on and leaves the switch off. A press inside the ring does the
+    main button's action.
+13. The warnings words are two sentences ("Red can't wait; yellow can, a
+    little. Press one to see what fixes it."). The picture had three, and
+    the brief says one or two.
+14. The advice box's BUILD words now recommend automatic building: "Open
+    Build: order what the town needs, or turn on automatic building
+    (recommended)."
+15. The switch's line reads "On Build, any time", not "Build › Overview,
+    any time": Build shows no Overview. Its page heads the switch's section
+    AUTOMATIC BUILDING.
+16. ★ The warnings card's ring goes round the alert row's chips, not round
+    the strip the row is laid across (`Tour.ringed`: a Region that takes
+    the pointer on its children alone is ringed by its children).
+
+## The evidence for "Most towns grow faster with it on"
+
+`C:\Users\Jerus\cbs\studies\2026-12-13\auto-on-off.tsv`, 16 seeds, on
+against off: more people at one year in 16 of 16, at thirty years in 11 of
+16; more GDP at thirty years in 15 of 16; median debt 0 with it on.
+
+## The checks
+
+- `./batch-check.sh --fast`: compile OK, maps regenerated, Stale 0 firm.
+  The one new soft finding was this batch's comment (a record component
+  Stale cannot see) and is reworded.
+- Named harnesses ran on the laptop, because the gate box held KAN1's dry
+  run. NewGameCheck, NeedsBarCheck, LaunchNoteCheck and FirstGoalCheck
+  passed. FirstHourCheck's first run had two reds, both the harness's own:
+  - The check expected the page under the last card back after "Start the
+    city". The tour rightly puts back the screen from before it began, the
+    map.
+  - A fixture founded its city outside the window, and the window does not
+    open such a city: no Tutorial in the menu, no alert row.
+  Both fixed; then green.
+- FirstHourCheck restated (sections 4 to 6 and the header's items):
+  - The cards' order and ids.
+  - The build chips equal BuildAdvice's city categories.
+  - The ladder is every letter `Game.ratingOf` gives, with the city's own
+    marked.
+  - The rail card is the rail's own keys and names less Build and Policy,
+    in order, Finances among them.
+  - The warnings card shows the city's first three, or the examples.
+  - The go card's goal line is `FirstGoal.tourLine`, live.
+  - The window walk at both sizes covers each card's page, control, ring,
+    title, words, chips, dots and buttons, the investors card centred, and
+    nothing changing beneath.
+  - The warnings card on a city played in the window until its row has
+    alerts: on the row, the ring round its chips.
+  - The resize and the press in the ring.
+  - A missing control and the go card's fallback.
+  - The switch: Turn it on, Enter, I'll build it myself, Right, the switch
+    both ways, already on, decisions and books.
+  - The clock: skip leaves it as it was; the last button starts it, as
+    Start the city at the founding and Run the city later.
+  - Kept from TOUR1: every assertion on what the tour points at and what
+    the advice box says, now asserted on the cards.
+- NeedsBarCheck 10 asserts the last card's words (the goal, then where
+  its card stands). FirstGoalCheck asserts the new `tourLine`.
+FINAL_PLACEHOLDER
+
+## The suite's budget
+
+FirstHourCheck was run directly on the laptop, back to back, both trees on
+the same main (2722db74b): main 291 s, this batch 274 s (17 s less), and
+247 s after the last change. Section 5 used to walk 18 stops at
+two sizes: 36 stands and 36 nothing-beneath presses. It now walks 8 cards:
+16 and 16. That saving pays for the switch's five windows, the played
+city's walk and the later city's last button. No harness was added.
+
+## Pictures
+
+Outside the repository, both on main 2722db74b. Each was taken by
+FirstHourCheck with `-Dcbs.tour.pictures`, the before from a spare worktree
+at origin/main.
+
+- Before: `C:/Users/Jerus/cbs/scratch/tour2-pictures/before`: the offer and
+  stop-01 to stop-18, at 1536 x 864 and 1920 x 1080.
+- After: `C:/Users/Jerus/cbs/scratch/tour2-pictures/after`: the offer, card-1
+  to card-8 at both sizes, and card-6-warnings-played (the city's own
+  warning on the alert row).
+
+## Left as it was
+
+- `FirstHour.DEBT_CONTROL` stays: `ui/BottomConsole` gives it to the
+  console's Borrow (KAN1's file). No card points at it now. Its comment
+  there still says the tour points at it; KAN1's to change or a later
+  batch's.
+- The trace: display only, so the month and the ensemble's trace are
+  unchanged; no ensemble run.
+
+## For the manual
+
+The tutorial is eight cards now: the offer ("Your town is waiting, Mayor.
+Want the one-minute tour?"), then build, investors, automatic building,
+borrow, rules, warnings, the rest of the rail, and go. Automatic building's
+card has the real switch and recommends it. The last card's "Start the
+city" (or "Run the city" later) starts the clock. The × or Esc ends it at
+any card. The menu's Tutorial opens it again.

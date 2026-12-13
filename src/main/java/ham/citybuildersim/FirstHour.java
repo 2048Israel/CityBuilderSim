@@ -154,7 +154,7 @@ public final class FirstHour {
     public static final String AUTO_ON = "It is on: power, water, roads, care, schools and police get built for you, with the city's money.";
 
     /** The switch's row on the card: its name, where it is in the game, and the recommendation. */
-    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "Build › Overview, any time", RECOMMENDED = "RECOMMENDED";
+    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "On Build, any time", RECOMMENDED = "RECOMMENDED";
 
     /** The card's words for the switch as it stands. */
     public static String autoWords(boolean on) { return on ? AUTO_ON : AUTO_OFF; }
