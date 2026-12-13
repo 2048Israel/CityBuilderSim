@@ -4,10 +4,10 @@
 Kept pages hold a surviving unique word in place when rows above the window change,
 including at the foot; repeated words cannot choose an anchor. A page at the top
 stays there, and logs and the same console card follow their end; a different card
-opens at its heading through repeated draws before layout. Changing log ages and
-debt countdowns keep their entry, and a dock redraw keeps the sibling logs held.
-The scroll checks state this content law, including the unseen word at the foot
-and words hidden by intersecting clips. Earlier native photographs retain their
+opens at its heading through repeated draws before layout and yields to player input.
+Changing log ages and debt countdowns keep their entry; a dock redraw keeps sibling
+logs held. Anchors require positive common area through the viewport and every clip:
+partial words count, while tangencies and hidden words do not. Earlier photographs retain their
 source pins; final photographs and box verification follow review approval.
 ## cost
 model: untouched
