@@ -20067,9 +20067,10 @@ public class Game {
     }
 
     /** Replay's history: a parsed history put in place of the copy's, as loadHistory() does with the file's, and the partner trade's years with it. A game that is not a replay copy keeps its own. */
-    public void replayHistory(HistorySave h) {
+    public void replayHistory(HistorySave h, int shownMonth) {
         if (!replayCopy || h == null) return;
-        if (restoreOwnedHistory(h)) historySave.recordMonth(this);
+        // A quick replay moves the shown month without simulating or changing the loaded model month.
+        restoreOwnedHistory(h, shownMonth);
     }
 
     /**
@@ -25118,6 +25119,10 @@ public class Game {
 
     /** Only observations proven to belong to this city reach model readers or the partner record. */
     private boolean restoreOwnedHistory(HistorySave loaded) {
+        return restoreOwnedHistory(loaded, month);
+    }
+
+    private boolean restoreOwnedHistory(HistorySave loaded, int throughMonth) {
         boolean owned = loaded != null && SavedHistory.owned(dataSave, loaded)
                 && loaded.orderedAxis() && !loaded.isUntrusted();
         if (dataSave.getCityId() == null) dataSave.setCityId(owned && loaded.getCityId() != null
@@ -25126,11 +25131,11 @@ public class Game {
             clearLoadedHistory();
             return true;
         }
-        historySave.restoreFrom(SavedHistory.aheadOf(month, loaded) ? loaded.cutAt(month) : loaded);
+        historySave.restoreFrom(SavedHistory.aheadOf(throughMonth, loaded) ? loaded.cutAt(throughMonth) : loaded);
         historySave.setCityId(dataSave.getCityId());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
-        return !historySave.endsAt(month);
+        return !historySave.endsAt(throughMonth);
     }
 
     public void loadHistory(int slot) {
