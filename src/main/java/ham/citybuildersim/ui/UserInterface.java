@@ -230,6 +230,8 @@ public class UserInterface extends Application {
     StackPane windowStack;
     /** The dialog that is up - Quit's, or since 0.7.22 a confirmation (confirm()) - or null. */
     private StackPane quitDialog;
+    private List<Button> dialogButtons = List.of();
+    private javafx.scene.Node focusBeforeDialog;
     /**
      * Whether a city has been founded or loaded this session (0.7.20;
      * anotherCity()). Not Game.isRunning(): the world the game builds at
@@ -1004,6 +1006,16 @@ public class UserInterface extends Application {
                 if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
                     closeQuitDialog();
                     e.consume();
+                } else {
+                    int focused = scene.getFocusOwner() instanceof Button b ? dialogButtons.indexOf(b) : -1;
+                    if (e.getCode() == javafx.scene.input.KeyCode.TAB) {
+                        int next = focused < 0 ? 0 : Math.floorMod(focused + (e.isShiftDown() ? -1 : 1), dialogButtons.size());
+                        dialogButtons.get(next).requestFocus();
+                        e.consume();
+                    } else if (focused < 0) {
+                        dialogButtons.getFirst().requestFocus();
+                        e.consume();
+                    }
                 }
                 return;
             }
@@ -3437,7 +3449,7 @@ public class UserInterface extends Application {
         javafx.scene.layout.Pane name = Branding.title(GameVersion.NAME, 54);
         Label line = new Label("A city, its money, and everyone in it.");
         line.setStyle("-fx-font-size: 17px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, 30, 0));
+        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT, 0));
 
         /* =================================================================
            WHAT "CONTINUE" MEANS DEPENDS ON WHETHER THERE IS ANYTHING TO CONTINUE
@@ -3510,7 +3522,7 @@ public class UserInterface extends Application {
         // Asks first (0.7.20); see showQuitDialog.
         Kept.give(quit.onActionProperty(), e -> showQuitDialog());
 
-        VBox column = new VBox(12, name, line, resume);
+        VBox column = new VBox(MENU_GAP, name, line, resume);
         // A city in play still needs saving to a slot: Save keeps its place,
         // under Continue, and is not there when there is nothing to save.
         if (cityOpen) {
@@ -3531,20 +3543,19 @@ public class UserInterface extends Application {
                 ? "Logging is not running."
                 : "Its log: " + GameLog.file())));
         StackPane.setAlignment(version, Pos.BOTTOM_LEFT);
-        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
+        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT, MENU_LEFT));
 
         /*
          * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
          * go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not in the column, nor at its foot: in a city the
-         * column is Continue, Save, Record and Replay over the five, and at 864 high it already reaches
-         * the version line; the top right has nothing in it at any size.
+         * column is Continue, Save, Record and Replay over the five. The top right has room for both shortcuts.
          */
         Button feedback = FeedbackScreen.quietButton("Send feedback");
         Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
         /*
          * THE TUTORIAL (TOUR1), beside Send feedback and in its style: with a city open, a button that closes the menu and starts the
          * tour at its first stop (the clock is as it was before the menu was opened; the tour pauses it and puts it back). Not with no
-         * city open, nor in a replay. Beside the feedback button, not in the column: the column already reaches the version line at 864.
+         * city open, nor in a replay. Beside the feedback button, above the city cards.
          */
         javafx.scene.Node corner = feedback;
         if (cityOpen && !replayOn()) {
@@ -3563,12 +3574,28 @@ public class UserInterface extends Application {
 
         layer.getChildren().addAll(column, version, corner);
 
-        // The column's distance from the top: the mockups' 110 on a tall
-        // window, less on a short one, so the last button clears the foot.
+        // Keep the version under the column when there is room. If the column reaches it,
+        // put the version in the left margin (MFT1). Fit the buttons to the window alone.
         Runnable place = () -> {
             column.applyCss();      // its sizes are the stylesheet's, before the first layout
+            version.applyCss();
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
-            double top = Math.max(24, Math.min(110, (tall - column.prefHeight(-1)) / 2.4));
+            double bottom = tall - MENU_EDGE;
+            tightenMenu(column, line, 0, 0);
+            double h = column.prefHeight(-1);
+            double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
+            top = Math.max(MENU_TOP_LEAST, Math.min(top, bottom - h));
+            double need = top + h - bottom;
+            if (need > 0) {
+                tightenMenu(column, line, 1, 0);
+                double closed = h - column.prefHeight(-1);
+                if (need <= closed) tightenMenu(column, line, need / closed, 0);
+                else tightenMenu(column, line, 1, 1);
+            }
+            double versionTop = tall - MENU_FOOT - version.prefHeight(-1);
+            double versionLeft = top + column.prefHeight(-1) + MENU_CLEAR <= versionTop
+                    ? MENU_LEFT : Math.max(MENU_EDGE, MENU_LEFT - MENU_CLEAR - version.prefWidth(-1));
+            StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT, versionLeft));
             StackPane.setMargin(column, new javafx.geometry.Insets(top, 0, 0, MENU_LEFT));
         };
         place.run();
@@ -3586,6 +3613,55 @@ public class UserInterface extends Application {
     /** How far in from the window's left the menu's column and version sit. */
     static final double MENU_LEFT = 96;
 
+    /** How far above the window's foot the menu's version line sits. */
+    static final double MENU_FOOT = 36;
+
+    /** The least inset of the column or version from the nearest window edge on a short window. */
+    static final double MENU_EDGE = 8;
+
+    /** The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). */
+    static final double MENU_CLEAR = 12;
+
+    /** The least distance from the window's top to the menu's column, on a short window. */
+    static final double MENU_TOP_LEAST = 24;
+
+    /** The gap between the menu column's rows where the window has room: the mockups' 12. */
+    static final double MENU_GAP = 12;
+
+    /** The least that gap closes to on a short window, so the column clears the version line (SCW1, MFT1). */
+    static final double MENU_GAP_LEAST = 4;
+
+    /** The room under the strapline, over Continue, where the window has room: the mockups' 30. */
+    static final double MENU_HEAD_FOOT = 30;
+
+    /** The least that room closes to on a short window (SCW1, MFT1). */
+    static final double MENU_HEAD_FOOT_LEAST = 8;
+
+    /** A menu button's least height where the window has room, the mockups' 56. */
+    static final double MENU_FACE = 56;
+
+    /** The vertical padding on a menu button where the window has room. */
+    static final double MENU_BUTTON_PAD = 12;
+
+    /** The least vertical padding on the button when the column needs to shrink (SCW1, MFT1). */
+    static final double MENU_BUTTON_PAD_LEAST = 7;
+
+    /**
+     * The menu's column at two shares of closed, each from 0 (the mockups') to 1 (the least): its gaps and the
+     * strapline's foot, then its buttons' height and padding (SCW1, MFT1). Each placing starts from 0, 0.
+     */
+    static void tightenMenu(VBox column, Label line, double gaps, double faces) {
+        column.setSpacing(MENU_GAP - (MENU_GAP - MENU_GAP_LEAST) * gaps);
+        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT - (MENU_HEAD_FOOT - MENU_HEAD_FOOT_LEAST) * gaps, 0));
+        double padding = MENU_BUTTON_PAD - (MENU_BUTTON_PAD - MENU_BUTTON_PAD_LEAST) * faces;
+        for (javafx.scene.Node n : column.getChildren()) {
+            if (n instanceof MenuButton b) {
+                b.setMinHeight(MENU_FACE * (1 - faces));
+                b.setVerticalPadding(padding);
+            }
+        }
+    }
+
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
 
@@ -3602,20 +3678,41 @@ public class UserInterface extends Application {
             Kept.give(sub.opacityProperty(), primary ? .8 : 1);
             face.getChildren().add(sub);
         }
-        Button button = new Button();
+        Button button = new MenuButton(primary);
         button.setGraphic(face);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
-        button.setMinHeight(56);
-        String ground = primary ? Palette.MONEY : Palette.RAISED;
-        String lit = primary ? Palette.ACCENT_LIGHT : Palette.PINNED;
-        String rest = "-fx-padding: 12 20 12 20; -fx-background-radius: 10; -fx-border-radius: 10;"
-                + " -fx-cursor: hand; -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";";
-        button.setStyle(rest + " -fx-background-color: " + ground + ";");
-        Kept.give(button.onMouseEnteredProperty(), e -> button.setStyle(rest + " -fx-background-color: " + lit + ";"));
-        Kept.give(button.onMouseExitedProperty(), e -> button.setStyle(rest + " -fx-background-color: " + ground + ";"));
+        button.setMinHeight(MENU_FACE);
         return button;
+    }
+
+    /** The menu's face keeps its fitted padding when the pointer changes its colour. */
+    private static final class MenuButton extends Button {
+        private final boolean primary;
+        private double padding = MENU_BUTTON_PAD;
+
+        MenuButton(boolean primary) {
+            this.primary = primary;
+            paint();
+            hoverProperty().addListener((o, was, now) -> paint());
+        }
+
+        void setVerticalPadding(double value) {
+            if (padding == value) return;
+            padding = value;
+            paint();
+            applyCss();
+        }
+
+        private void paint() {
+            String background = isHover() ? (primary ? Palette.ACCENT_LIGHT : Palette.PINNED)
+                    : (primary ? Palette.MONEY : Palette.RAISED);
+            setStyle("-fx-padding: " + padding + "px 20px " + padding + "px 20px;"
+                    + " -fx-background-radius: 10; -fx-border-radius: 10; -fx-cursor: hand;"
+                    + " -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";"
+                    + " -fx-background-color: " + background + ";");
+        }
     }
 
     /**
@@ -4270,10 +4367,16 @@ public class UserInterface extends Application {
         layer.setStyle("-fx-background-color: rgba(5, 10, 15, 0.62);");
         // The layer swallows a click anywhere outside the card; Cancel is the way out.
         Kept.give(layer.onMouseClickedProperty(), javafx.scene.input.MouseEvent::consume);
+        openDialog(layer, List.of(no, yes));
+    }
+
+    /** Both confirmations start on their safe button and take over keyboard focus until closed. */
+    private void openDialog(StackPane layer, List<Button> buttons) {
+        focusBeforeDialog = windowStack.getScene().getFocusOwner();
+        dialogButtons = buttons;
         quitDialog = layer;
         windowStack.getChildren().add(layer);
-        // Cancel holds the focus, so Space or Enter on it is the safe answer.
-        no.requestFocus();
+        dialogButtons.getFirst().requestFocus();
     }
 
     /** Close the dialog that is up, Quit's or a confirmation: Cancel, or Esc. */
@@ -4281,6 +4384,9 @@ public class UserInterface extends Application {
         if (quitDialog == null) return;
         windowStack.getChildren().remove(quitDialog);
         quitDialog = null;
+        dialogButtons = List.of();
+        if (focusBeforeDialog != null && focusBeforeDialog.getScene() == windowStack.getScene()) focusBeforeDialog.requestFocus();
+        focusBeforeDialog = null;
     }
 
     /* =====================================================================
@@ -4326,6 +4432,7 @@ public class UserInterface extends Application {
         Button no = new Button(yes == null ? "Close" : "Cancel");
         Kept.give(no.onActionProperty(), e -> closeQuitDialog());
         HBox buttons = new HBox(Palette.GAP, no);
+        List<Button> actions = new ArrayList<>(List.of(no));
         buttons.setAlignment(Pos.CENTER_RIGHT);
         if (yes != null) {
             Button go = new Button(yesText);
@@ -4336,6 +4443,7 @@ public class UserInterface extends Application {
                 yes.run();
             });
             buttons.getChildren().add(go);
+            actions.add(go);
         }
 
         VBox card = new VBox(Palette.GAP, question, what);
@@ -4348,9 +4456,7 @@ public class UserInterface extends Application {
         StackPane layer = new StackPane(card);
         layer.setStyle("-fx-background-color: rgba(5, 10, 15, 0.62);");
         Kept.give(layer.onMouseClickedProperty(), javafx.scene.input.MouseEvent::consume);
-        quitDialog = layer;
-        windowStack.getChildren().add(layer);
-        no.requestFocus();
+        openDialog(layer, actions);
     }
 
     /* =====================================================================
@@ -6398,10 +6504,11 @@ public class UserInterface extends Application {
 
             // A settled notice gets no button. There is nothing to deal with, and
             // an enabled button that fixes something already fixed is a lie.
-            if (!done) {
+            String actionLabel = done ? null : dealLabel(notice.getKey());
+            if (actionLabel != null) {
                 body.getChildren().add(Kept.scope("act", () -> {
                     Button act = Kept.of(Button.class, Button::new);
-                    act.setText(dealLabel(notice.getKey()));
+                    act.setText(actionLabel);
                     act.setStyle("-fx-font-size: 11px; -fx-background-color: " + Palette.CONFIRM + ";"
                             + " -fx-text-fill: white;");
                     Kept.give(act.onActionProperty(), e -> deal(notice));
@@ -6428,11 +6535,12 @@ public class UserInterface extends Application {
             case "resolved":   return "See the bank's rescue →";
             case "defaults":   return "See who owes the bank →";
             case "healthcare": return "Go and build healthcare →";
+            case "influenza":  return "Services: Health →";
             case "overtime":   return "Go to the construction page →";
             case "demolished": return "See the construction page →";
             case "autobuild":  return "See automatic building →";
             case "autobuild-land": return "See the land office →";
-            default:           return "Deal with this →";
+            default:           return null;
         }
     }
 
@@ -6481,6 +6589,9 @@ public class UserInterface extends Application {
             case "healthcare":
                 buildScreen.openCategory(BuildAdvice.HEALTHCARE);
                 break;
+            case "influenza":
+                servicesScreen.open("Health", null);
+                break;
             // The player's hand on the queue (0.7.22): the rushed site's row
             // has Stop rush on it; the finished demolition is off the list.
             case "overtime":
@@ -6495,8 +6606,6 @@ public class UserInterface extends Application {
             case "autobuild-land":
                 landScreen.showLandMenu();
                 break;
-            default:
-                refreshInbox();
         }
     }
 

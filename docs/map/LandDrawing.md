@@ -1,6 +1,6 @@
 # LandDrawing.java - 308 lines · 29 methods · 5 constants · model
 
-`ham/citybuildersim/LandDrawing.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandDrawing.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > Counts plotted ground and redraws a city's centre to a requested area.
 > 
@@ -9,7 +9,7 @@
 
 **Uses:** [World](World.md) (59), [CityLand](CityLand.md) (16), [Resource](Resource.md) (12), [LandGrid](LandGrid.md) (8), [LandManager](LandManager.md) (3), [Deposit](Deposit.md) (2)
 
-**Used by (10):** [CityLand](CityLand.md), [EarthTerrainCheck](EarthTerrainCheck.md), [Game](Game.md), [LandCheck](LandCheck.md), [LandManager](LandManager.md), [LandSellers](LandSellers.md), [MiningCheck](MiningCheck.md), [OilCheck](OilCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md)
+**Used by (12):** [CityLand](CityLand.md), [EarthTerrainCheck](EarthTerrainCheck.md), [Game](Game.md), [GatewayCheck](GatewayCheck.md), [LandCheck](LandCheck.md), [LandManager](LandManager.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [MiningCheck](MiningCheck.md), [OilCheck](OilCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 

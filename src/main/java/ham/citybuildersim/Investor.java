@@ -18,6 +18,11 @@ public interface Investor {
     /** Take the money. Cash may go negative; credit picks it up the same month. */
     void spend(double amount);
 
+    /** Pay an invoice just funded by borrowing precisely its shortfall. */
+    default void spendAfterFundingShortfall(double amount) {
+        spend(amount);
+    }
+
     /**
      * Whether this investor can raise `amount` beyond its cash.
      *

@@ -1,6 +1,6 @@
 # GameLog.java - 640 lines · 32 methods · 11 constants · model
 
-`ham/citybuildersim/GameLog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameLog.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > Everything the game prints, written somewhere a player can find it.
 > 

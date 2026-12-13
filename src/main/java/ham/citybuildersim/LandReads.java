@@ -1,9 +1,15 @@
 package ham.citybuildersim;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * The Earth's answers for a pointer, an offer card and the island hatch, read away from the screen (MWT2).
@@ -22,6 +28,149 @@ public final class LandReads {
     private World world() {
         if (world == null) world = key.earth() ? new World(key) : World.of(key);
         return world;
+    }
+
+    /** The worker's last purchase footprint. The bytes it publishes can outlive a particular map reader. */
+    public static final class Purchase {
+        /** At most this much inflated Earth data stays pinned for a purchase. */
+        private static final long KEEP_BYTES = 16L << 20;
+        /** A separate bound for the world summaries and other reads the worker already makes for the counts. */
+        private static final long CAPTURE_BYTES = 4L << 20;
+        /** A separate bound for the sea tiles used in drawing the purchase's field pools. */
+        private static final long FIELD_SEA_BYTES = 4L << 20;
+        /** The most degree tiles considered for a single purchase area. */
+        private static final int KEEP_TILES = 96;
+        private static final List<String> TILED = List.of("sea", "lake", "landcover", "shallow", "depth",
+                EarthData.SLOPE, EarthData.LANDMASS, "rivers", "lakes.small");
+        private static final List<String> WHOLE = List.of("geology", "provinces", "landmasses", "slope.est");
+
+        private record Warm(World.Key world, Ground area, BitSet cells, Map<Long, byte[]> terrain,
+                            Map<Long, byte[]> sea, EarthData.PurchaseBlobs data) { }
+        private volatile Warm ready;
+        private EarthData.PurchaseCapture capture;
+
+        /** Half-open bounds copied from the city or an offer on the screen's thread. */
+        public record Ground(long x0, long y0, long x1, long y1) {
+            public Ground(LandParcel p) { this(p.getX0(), p.getY0(), p.getX1(), p.getY1()); }
+
+            Ground union(Ground b) {
+                return new Ground(Math.min(x0, b.x0), Math.min(y0, b.y0), Math.max(x1, b.x1), Math.max(y1, b.y1));
+            }
+
+            boolean covers(Ground b) { return x0 <= b.x0 && y0 <= b.y0 && x1 >= b.x1 && y1 >= b.y1; }
+        }
+
+        /** Applies the last ready bytes during the synchronous purchase, even if a newer read is still running. */
+        public int buy(World.Key world, IntSupplier action) {
+            Warm warm = ready;
+            return EarthData.withPurchaseBlobs(warm != null && warm.data.identity().equals(world.data()) ? warm.data : null, action);
+        }
+
+        private static Map<Long, byte[]> terrain(EarthTerrain earth, Ground area, Map<Long, byte[]> old) {
+            EarthData data = earth.data();
+            Set<Integer> tiles = new LinkedHashSet<>();
+            EarthProj proj = earth.projection();
+            // Use the hydro recount's projection and pad, sampling in boxes a world cell wide.
+            // The extra plot margin covers bank and replacement-offer reads beyond the holdings.
+            for (long y = area.y0; y < area.y1 && tiles.size() < KEEP_TILES; y += World.CELL) {
+                for (long x = area.x0; x < area.x1 && tiles.size() < KEEP_TILES; x += World.CELL) {
+                    HydroSites.tilesOfBox(proj, x, y, Math.min(World.CELL, area.x1 - x),
+                            Math.min(World.CELL, area.y1 - y), tiles);
+                }
+            }
+            Set<Integer> nearby = new LinkedHashSet<>(tiles);
+            for (int tile : tiles) {
+                if (nearby.size() >= KEEP_TILES) break;
+                int lat = EarthData.tileLat0(tile), lon = EarthData.tileLon0(tile);
+                for (int y = Math.max(-90, lat - 1); y <= Math.min(89, lat + 1); y++) {
+                    for (int x = lon - 1; x <= lon + 1; x++) nearby.add(EarthData.tile(y, Math.floorMod(x + 180, 360) - 180));
+                }
+            }
+            Map<Long, byte[]> bytes = new HashMap<>();
+            long kept = 0;
+            for (String layer : WHOLE) kept += pin(data, layer, 0, old, bytes, KEEP_BYTES - kept);
+            int read = 0;
+            for (int tile : nearby) {
+                if (read++ >= KEEP_TILES || kept >= KEEP_BYTES) break;
+                for (String layer : TILED) kept += pin(data, layer, tile, old, bytes, KEEP_BYTES - kept);
+            }
+            return bytes;
+        }
+
+        private <T> T warm(World world, Ground area, BitSet cells, Supplier<T> counts) {
+            EarthTerrain earth = world.earthTerrain();
+            String identity = earth.data().identity();
+            Warm before = ready;
+            if (capture == null || !capture.identity.equals(identity)) {
+                capture = new EarthData.PurchaseCapture(identity, CAPTURE_BYTES);
+            }
+            EarthData.PurchaseBlobs prior = before != null && before.data.identity().equals(identity) ? before.data : null;
+            boolean sameWorld = prior != null && before.world.equals(world.key());
+            boolean sameTerrain = sameWorld && before.area.covers(area);
+            boolean sameFields = sameWorld && before.cells.equals(cells);
+            int n = capture.bytes.size();
+            EarthData.capturePurchaseBlobs(capture, () -> { world.build(); return null; });
+            Map<Long, byte[]> terrain = sameTerrain ? before.terrain
+                    : terrain(earth, area, prior == null ? Map.of() : prior.bytes());
+            Map<Long, byte[]> sea = sameFields ? before.sea : fields(world, cells, prior, terrain);
+            T answer = EarthData.capturePurchaseBlobs(capture, counts);
+            if (!sameTerrain || !sameFields || capture.bytes.size() != n) {
+                publish(world, sameTerrain ? before.area : area, cells, terrain, sea);
+            }
+            return answer;
+        }
+
+        private static Map<Long, byte[]> fields(World world, BitSet cells, EarthData.PurchaseBlobs prior,
+                                                 Map<Long, byte[]> terrain) {
+            String identity = world.earthTerrain().data().identity();
+            Map<Long, byte[]> bytes = new HashMap<>(terrain);
+            if (prior != null) prior.bytes().forEach(bytes::putIfAbsent);
+            EarthData.PurchaseCapture sea = new EarthData.PurchaseCapture(identity, FIELD_SEA_BYTES, true);
+            EarthData.capturePurchaseBlobs(new EarthData.PurchaseBlobs(identity, bytes), sea, () -> {
+                world.warmPurchasePools(cells);
+                return null;
+            });
+            return sea.bytes;
+        }
+
+        private void publish(World world, Ground area, BitSet cells, Map<Long, byte[]> terrain, Map<Long, byte[]> sea) {
+            Map<Long, byte[]> bytes = new HashMap<>(terrain);
+            sea.forEach(bytes::putIfAbsent);
+            capture.bytes.forEach(bytes::putIfAbsent);
+            EarthData.PurchaseBlobs blobs = new EarthData.PurchaseBlobs(capture.identity, bytes);
+            ready = new Warm(world.key(), area, cells, terrain, sea, blobs);
+        }
+
+        private static int pin(EarthData data, String layer, int index, Map<Long, byte[]> old, Map<Long, byte[]> bytes, long left) {
+            if (!data.has(layer) || left <= 0) return 0;
+            EarthData.Layer l = data.layer(layer);
+            long key = EarthData.blobKey(l, index);
+            byte[] held = old.get(key);
+            if (held == null) held = data.rawForPurchase(l, index);
+            if (held == null || held.length > left) return 0;
+            bytes.put(key, held);
+            return held.length;
+        }
+    }
+
+    /** Prepares the city's recount and offer refill before the worker publishes the rows or card. */
+    public <T> T preparePurchase(CityLand land, List<Purchase.Ground> offers, Purchase purchase, Supplier<T> counts) {
+        LandGrid grid = land.grid();
+        Purchase.Ground area = new Purchase.Ground(grid.minX(), grid.minY(), grid.maxX(), grid.maxY());
+        BitSet cells = new BitSet(World.CELLS * World.CELLS);
+        for (LandGrid.Fill f : land.centreRects()) addCells(cells, new Purchase.Ground(f.x0(), f.y0(), f.x1(), f.y1()));
+        for (CityLand.Purchase p : land.purchases()) addCells(cells, new Purchase.Ground(p.offer()));
+        for (CityLand.PartField f : land.partFields()) if (f.cell() >= 0) cells.set(f.cell());
+        for (Purchase.Ground offer : offers) {
+            area = area.union(offer);
+            addCells(cells, offer);
+        }
+        long pad = Math.max(World.CELL, 2L << land.level());
+        return purchase.warm(world(), new Purchase.Ground(area.x0 - pad, area.y0 - pad, area.x1 + pad, area.y1 + pad), cells, counts);
+    }
+
+    private static void addCells(BitSet cells, Purchase.Ground box) {
+        for (int cell : CityLand.cellsUnder(box.x0, box.y0, box.x1 - 1, box.y1 - 1)) cells.set(cell);
     }
 
     /** A plot's ground, its place, the sites beneath it and its landmass, all from one completed read. */

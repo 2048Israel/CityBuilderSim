@@ -121,6 +121,7 @@ public class BooksPanelCheck {
             itFits();
             wide();
             aDraw();
+            dividendFromTheTill();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -139,6 +140,122 @@ public class BooksPanelCheck {
     static boolean runs(int section) {
         String only = System.getProperty("panel.only", "");
         return only.isBlank() || List.of(only.split(",")).contains(String.valueOf(section));
+    }
+
+    /** The Investors dividend strip on the stocked city's books. Run last because it spends the fixture's till. */
+    static void dividendFromTheTill() throws Exception {
+        if (!runs(5)) return;
+        long start = System.nanoTime();
+        out.println("--- 5. Investors: the dividend a share when the till was spent down ---");
+        String key = Sectors.REAL_ESTATE;
+        EconomyManager economy = g.getEconomyManager();
+        Equity equity = g.getEquity();
+        int company = Equity.indexOf(key);
+        double shares = equity.getShares(company);
+        double floor = equity.noValue() * shares;
+        double due = g.dividendDueFor(key);
+        check("fixture: Real Estate has shares and a dividend due above its share floor", shares > 0 && due > floor,
+                "due " + due + ", floor " + floor);
+        if (!(shares > 0 && due > floor)) return;
+
+        var payDividends = Game.class.getDeclaredMethod("payDividends");
+        payDividends.setAccessible(true);
+        var creditDepositInterest = Game.class.getDeclaredMethod("creditSectorDepositInterest", double.class);
+        creditDepositInterest.setAccessible(true);
+        var mortgageInvestor = Game.class.getDeclaredMethod("mortgageInvestor", String.class, String[].class);
+        mortgageInvestor.setAccessible(true);
+        Investor payer = (Investor) mortgageInvestor.invoke(g, key, new String[1]);
+        OutwardInvestment abroad = g.getOutwardInvestment();
+        double scale = Math.scalb(1.0, Math.getExponent(due) + 6);
+        double bill = .02 * scale;
+        double roundoff = quietly(() -> FollowBench.fx(() -> {
+            abroad.recall(key, Double.MAX_VALUE, economy);
+            equity.startMonth();
+            economy.clearEquityFlows();
+            economy.setSectorCash(key, .01 * scale);
+            payer.borrow(bill - payer.getCash(), g.getMonth());
+            payer.spendAfterFundingShortfall(bill);
+            return economy.getSectorCash(key);
+        }));
+        check("fixture: a mortgage for an invoice's shortfall leaves a positive rounding residue and nothing to recall",
+                roundoff > 0 && roundoff < floor && abroad.localValue(key) == 0 && abroad.paperOf(key) == 0, "residue " + roundoff);
+        double afterInterest = quietly(() -> FollowBench.fx(() -> {
+            creditDepositInterest.invoke(g, g.getSectorDeposits() * .002);
+            return economy.getSectorCash(key);
+        }));
+        double interest = economy.getDepositInterestPaid(key);
+        check("fixture: the deposit interest step credits positive interest to the residue", interest > 0
+                && afterInterest > roundoff && afterInterest == roundoff + interest,
+                "residue " + roundoff + ", interest " + interest + ", till " + afterInterest);
+        quietly(() -> FollowBench.fx(() -> {
+            payDividends.invoke(g);
+            g.getSectorBooks().takeMonth(g);
+            return null;
+        }));
+        b.sector(key, "Investors", false);
+        String strip = b.at("sector.shares.figures");
+        check("the dividend leaves the residue and its interest in the till and pays nothing", economy.getDividendsPaid(key) == 0
+                && economy.getSectorCash(key) == afterInterest, "paid " + economy.getDividendsPaid(key) + ", till " + economy.getSectorCash(key));
+        check("no household, foreign holder, bank desk or city fund received a dividend from this company",
+                equity.getDividendThisMonth(company) == 0 && equity.getDividendDeskThisMonth(company) == 0
+                        && equity.getDividendCityThisMonth(company) == 0,
+                "households and abroad " + equity.getDividendThisMonth(company) + ", desk " + equity.getDividendDeskThisMonth(company)
+                        + ", city " + equity.getDividendCityThisMonth(company));
+        check("the dividend a share says $0 after the till was spent down", strip != null && strip.contains("DIVIDEND A SHARE | $0 |"), strip);
+
+        quietly(() -> FollowBench.fx(() -> {
+            equity.startMonth();
+            economy.clearEquityFlows();
+            economy.setSectorCash(key, bill);
+            payer.spendAfterFundingShortfall(bill);
+            double[] pocket = abroad.toSaveArray();
+            pocket[0] = 1;  // Local money at parity so the receipt equals the earlier residue exactly.
+            pocket[7 + 3 * List.of(Sectors.KEYS).indexOf(key)] = roundoff;
+            abroad.restore(pocket);
+            payDividends.invoke(g);
+            g.getSectorBooks().takeMonth(g);
+            return null;
+        }));
+        b.sector(key, "Investors", false);
+        strip = b.at("sector.shares.figures");
+        String words = BooksBench.shareWords(roundoff / shares, "$");
+        check("an equal genuine receipt recalled into an exactly emptied till pays out in full",
+                roundoff > 0 && economy.getDividendsPaid(key) == roundoff && economy.getSectorCash(key) == 0,
+                "receipt " + roundoff + ", paid " + economy.getDividendsPaid(key));
+        check("that small dividend a share is visible in Investors", !words.equals("$0")
+                && strip != null && strip.contains("DIVIDEND A SHARE | " + words + " |"), strip);
+
+        quietly(() -> FollowBench.fx(() -> {
+            equity.startMonth();
+            economy.clearEquityFlows();
+            double transfer = Math.min(shares / 5, equity.getForeignShares(company));
+            equity.moveForeign(company, -transfer);
+            equity.moveCity(company, transfer);
+            economy.setSectorCash(key, due / 2);
+            payDividends.invoke(g);
+            g.getSectorBooks().takeMonth(g);
+            return null;
+        }));
+        b.sector(key, "Investors", false);
+        strip = b.at("sector.shares.figures");
+        double paid = economy.getDividendsPaid(key);
+        check("fixture: both the city fund and other holders earn a dividend", equity.getDividendCityThisMonth(company) > 0
+                && equity.getDividendThisMonth(company) > 0, "city " + equity.getDividendCityThisMonth(company));
+        check("the dividend a share includes the fund's part of what the company paid", paid > 0
+                && g.getSectorBooks().shares(key).dividend() == paid && strip != null
+                && strip.contains("DIVIDEND A SHARE | " + BooksBench.shareWords(paid / shares, "$") + " |"), strip);
+        if (b.words().contains("Order book ▾")) b.press("Order book ▾");
+        boolean opened = b.press("Order book ▸");
+        List<String> bookWords = b.words();
+        int dividend = bookWords.indexOf("DIVIDEND");
+        String gross = BooksBench.sectorMoney(paid);
+        String homeAndForeign = BooksBench.sectorMoney(equity.getDividendThisMonth(company));
+        check("fixture: the company's gross dividend and the household and foreign shares look different in the order book",
+                !gross.equals(homeAndForeign), gross + " gross, " + homeAndForeign + " household and foreign");
+        check("the expanded order book shows the entire dividend the company paid this month", opened && dividend >= 0
+                && dividend + 2 < bookWords.size() && bookWords.get(dividend + 1).equals(gross) && bookWords.get(dividend + 2).equals("this month"),
+                dividend < 0 ? "opened " + opened + ", no dividend figure" : bookWords.subList(dividend, Math.min(dividend + 3, bookWords.size())).toString());
+        out.printf("   The three dividend cases took %.3f s%n", (System.nanoTime() - start) / 1e9);
     }
 
     /** 11: the ladder redrawn with marks gone off the book against the ladder drawn new with those marks; no city needed. */
@@ -769,12 +886,54 @@ public class BooksPanelCheck {
         check("THE DEBT on Spending is OWED", debt != null && (BooksBench.nothing(principal) ? debt.contains("The city owes nothing.") : debt.contains(owed)), debt);
 
         revenueRows();
+        levyRates();
         spendingRows();
         debtSays();
         theEconomy();
     }
 
     /* ----- UX20: what Government's new pages and Sectors' The economy say, against the model ----- */
+
+    /** TXR1: put collections on all four lines so the check reads their rendered rate cells. */
+    static void levyRates() throws Exception {
+        long start = System.nanoTime();
+        TaxPolicy policy = g.getEconomyManager().getTaxPolicy();
+        NationalAccounts accounts = na();
+        double duty = policy.getFuelDuty(), level = policy.getExpectedLevel();
+        double collectedDuty = accounts.getFuelDuty(), port = accounts.getPortDues();
+        double gains = accounts.getCapitalGainsTax(), dividends = accounts.getDividendTax();
+        Currency writing = Currency.writing();
+        Currency cad = new Currency("Canadian dollar", "Canadian dollars", "CAD", "CAD", "CAD");
+        try {
+            accounts.setFuelDuty(4);
+            accounts.setPortDues(5);
+            accounts.setInvestmentTaxes(6, 7);
+            policy.setFuelDuty(.000026);
+            policy.setExpectedLevel(1);
+            Currency.use(cad);
+            String litre = BooksBench.unitPrice(policy.chargedFuelDuty()) + "/L";
+            b.government("Revenue");
+            for (var levy : Map.of("Fuel duty", litre, "Port dues", BooksBench.times(policy.getPortDues()),
+                    "Capital gains tax", BooksBench.pct0(policy.getCapitalGainsInclusion()) + " incl.",
+                    "Dividend tax", "per holder").entrySet()) {
+                String row = b.at("gov.row." + levy.getKey());
+                check(levy.getKey() + " is collected this month and its Revenue row shows " + levy.getValue(),
+                        row != null && List.of(row.split(" \\| ")).contains(levy.getValue()), row);
+            }
+            b.wide();
+            check("Wide Revenue fits the entire duty per litre with a three-letter currency sign",
+                    litre.contains("CAD") && b.wideRevenueRateFits("Fuel duty", litre), litre);
+        } finally {
+            Currency.use(writing);
+            policy.setExpectedLevel(level);
+            policy.setFuelDuty(duty);
+            accounts.setFuelDuty(collectedDuty);
+            accounts.setPortDues(port);
+            accounts.setInvestmentTaxes(gains, dividends);
+            b.panel();
+        }
+        out.printf("   The four posted levy rows took %.3f s%n", (System.nanoTime() - start) / 1e9);
+    }
 
     /** A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. */
     static final Pattern RATE = Pattern.compile("[0-9]+\\.[0-9]{2}%");
