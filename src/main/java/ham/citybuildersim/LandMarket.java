@@ -1583,7 +1583,7 @@ public class LandMarket {
         LandMarket r = new LandMarket();
         r.land = copy;
         r.sellers = sellers;
-        r.landmasses = landmasses;
+        r.landmasses = landmasses == null ? null : landmasses.forOffers();
         r.month = month;
         r.basePricePerSqFt = basePricePerSqFt;
         r.restorePriceState(getPriceState());

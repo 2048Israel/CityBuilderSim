@@ -1142,6 +1142,9 @@ public final class EarthTerrain {
         return sea(sea, noiseAt(os[COAST], x, y, 1));
     }
 
+    /** The purchase worker collects its pool tiles through EarthData, including the sea reader's previous four. */
+    void clearSeaReader() { scratch().seaR.bind(data, "sea"); }
+
     /* =====================================================================
        THE RELIEF: a second plane beside the cover (ET1, spec-earth2-terrain 3.1)
 
