@@ -4468,6 +4468,7 @@ public class SaveFileCheck {
             named("the food assistance dial as the households were last told it: the load tells them as it strikes the month again, the next month before they plan on it (FO2)",
                     "householdBalance.foodAssistance");
             named("the month the land office lists in, set as it lists", "landManager.market.month");
+            named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
         }
 
