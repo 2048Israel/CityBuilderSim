@@ -1,4 +1,4 @@
-# TXS1-T - the staged tray stacked in the panel
+# TXS1-T - the staged tray fits the panel
 
 The first of TXS1's two ships (docs/queue/TXS1.md, part 1), alone because it is
 a bug a player hits: Jerus's shot of 2026-12-13
@@ -24,45 +24,90 @@ panel: "past the side by 34: VBox/Column", "past the side by 16: Row/Flow
 
 ## What changed
 
-- `ui/Pieces.stagedTray(chips, budget, apply, discard, info, stacked)`, beside
-  the old five-argument form (which still gives the row): stacked, the caption
-  and the changes wrap in one flow, THE BUDGET runs across the panel's width
-  (`beforeAfter` at no fixed width), and Apply and Discard sit side by side,
-  each half (`TRAY_STACK_GAP` 10 between them and between the layers). The row
-  is the wide sheet's, unchanged but for two things it shares with the stacked
-  form: the caption (STAGED, never shrunk) and the ground. Each form is a Kept
-  scope of its own ("stacked", "row"), so a page laid wide and back keeps each
-  form's nodes; the buttons' preferred and largest widths are set in both forms
-  (Kept's rule, a value set under a condition is set on both sides).
-- `ui/PolicyScreen.tray()` and `ui/ZoningScreen.tray()` pass `ui.narrowNow()`:
-  the four pages' one switch, the same the dial cards use.
-- `ui/PolicyBench.trayFaults()`, `trayStacked()`, `zonePage()`: the tray found
-  by its caption, the highest box above it with no scroller beside it; what of
-  it or of its page column (the head's tabs, the page's scroller) reaches past
-  the sheet's side (`Frame.PANEL_WIDTH` in the panel), which of its words are cut
-  short, which of its parts (words, chips, buttons) lie over another.
-- `PolicyPagesCheck` 10, "the staged tray in the panel": one change staged on
-  Taxes, Promises > Schools and a zone's page (a 2% Retail zone made where the
-  town has none), in the panel at the laptop's window, and Taxes laid wide; and
-  on Research at section 8's end, where the 1900 town has a grant open (the young
-  town's Research has no dial to stage). Each: the tray lists the change, it is
-  stacked in the panel and its row wide, and trayFaults is empty.
-- `PolicyPagesCheck` 7 sweeps Promises' list page and its flow, no longer the
-  six sub-pages: section 9 sweeps those, docked, at the same windows in the same
-  towns (the suite's seconds, below).
+- `ui/Pieces.stagedTray(chips, budget, apply, discard, info)` returns a
+  `TrayPane`, a Region that lays the tray's four parts by the width it is given
+  (content bias horizontal, so the form is settled in the layout pass, with no
+  redraw). Where the widest change, THE BUDGET at its narrowest
+  (`TRAY_BUDGET_MIN` 300) and the buttons' column (`TRAY_BUTTONS` 220), with
+  their gaps, fit, it is the wide sheet's row: the changes, THE BUDGET, Apply
+  over Discard. Where they do not, it stacks: the changes, THE BUDGET across,
+  then Apply and Discard side by side, each half (`TRAY_STACK_GAP` 10). The same
+  nodes serve both forms (Kept); `stackedAt(width)` says which.
+- The caption, STAGED and its (i), is the first thing in the changes' flow in
+  both forms, never shrunk.
+- Past `Pieces.TRAY_CHIPS_SHOWN` (6) changes the newest six show, and the
+  earlier ones are one chip, "+N earlier", first, whose tooltip reads "Also
+  staged:" and each one's words. Each still shows staged on its own dial.
+- The tray's parts carry `Pieces.TRAY_PART` (changes, budget) so the bench finds
+  them without guessing at the layout.
+- `ui/PolicyScreen.tray()` and `ui/ZoningScreen.tray()` call the one form; the
+  mode switch (`ui.narrowNow()`) is gone from both.
+- `ui/PolicyBench`:
+  - `trayFaults()`: what of the tray or its page column (the head's tabs, the
+    page's scroller) reaches past either side of the sheet (`Frame.PANEL_WIDTH`
+    in the panel); which of its words are cut short; which of its parts lie over
+    another, the parts being each chip, bar and button whole, and each word,
+    (i) and icon outside them.
+  - `trayOrder()`: the changes, THE BUDGET, Apply and Discard each there; what
+    THE BUDGET draws (its words, bars and (i)) between the changes and the
+    buttons, below and above stacked or right and left in the row; both buttons
+    above the window's foot, never pushed into the outer scroll.
+  - `trayChips()`, `trayWidths()`, `trayGiven(width)`, `stageAll(map)`.
+- `PolicyPagesCheck` 10, "the staged tray in the panel":
+  - one change staged on Taxes, Promises > Schools and a zone's page (a 2%
+    Retail zone made where the town has none), in the panel at the laptop's
+    window, and Taxes laid wide too;
+  - Taxes laid wide with the tray given 800 px, the review's case;
+  - every sector's property rate staged a step on Who pays > Property (25), in
+    the panel: six chips and "+19 earlier";
+  - Research at section 8's end, where the 1900 town has a grant open.
+  - Each: the tray lists what is staged, trayFaults and trayOrder are empty, and
+    it is stacked or its row as its width says.
+- `PolicyPagesCheck` 7 sweeps Promises' six sub-pages in the city of millions
+  only (`fitsPromises(city, subPages)`); in the young town, its list and flow.
 - `ui/PagePictures`: two pages, `policy-taxes-staged` and `-staged-wide`, Taxes
-  with its first dial a step up, never applied (the before and after below).
+  with its first dial a step up, never applied.
+
+## The review (REV-TXS1-T, gpt-6.3-astra, on e74e260fa: FIX, 2 P1 + 2)
+
+1. P1, the chips grew without limit: 25 rates staged on Who pays > Property made
+   13 rows and put Apply under an 864 px window. Mended by the six-chip cap and
+   "+N earlier"; asserted by `trayOfMany` and trayOrder's foot.
+2. The form switched on the panel alone, so a wide sheet of 800 px kept the row.
+   Mended by `TrayPane`, which lays by width; asserted by `trayNarrowWide`, the
+   tray given 800 px (`trayGiven`), since no window narrows the wide sheet that
+   far today (the stage holds the content to about 1,380 px; a 900 x 720 window
+   still gave the tray 1,254).
+3. P1, the bench read the right edge only and left bars and (i)s out. Mended by
+   both edges, the bars and the (i)s in trayFaults, and trayOrder. Each new
+   assertion red by mutation of `Pieces` (section 10 alone, the reds of 29
+   assertions; Pieces restored and recompiled after each):
+   - every part 40 px left: 5 red, "past the left side";
+   - THE BUDGET boxed 10 px tall, its bars spilling onto the buttons: 10 red,
+     "over each other: SegmentBar and ActionButton" and "THE BUDGET not between";
+   - the caption's (i) moved 60 px onto the chip: 6 red, "over each other";
+   - no budget: 11 red, "no budget";
+   - no cap on the chips: 2 red, the chip list and "a button under the window's
+     foot by 250";
+   - the row whatever the width: 15 red, the form and the overlaps.
+4. Section 7's two-window fit of Promises' sub-pages in the grown city was gone.
+   Put back on section 7's own city of millions (no new town grown); the young
+   town's sweep stays out, as section 9 sweeps it docked in the same town.
 
 ## Calls
 
-- ★ Stacked by the page's form (`ui.narrowNow()`), not by a width read in
-  layout: the panel is one fixed width, the callers already know which form
-  they draw, and a tray that changed form inside a layout pass would change its
-  own height while the scroller's height is bound to it.
+- ★ The form is the width's (REV finding 2), decided in `TrayPane`'s layout.
+  The first mend chose it by the panel, to keep a layout pass from changing the
+  tray's height; a Region with a horizontal content bias reports its height for
+  the width it is offered, so the scroller's height still follows it.
+- ★ Six chips, the newest, and "+N earlier" first, rather than a scroll inside
+  the tray: a scroller inside the stage's foot under the page's scroller is two
+  wheels in one place, and the earlier changes still show staged on their dials.
 - ★ The caption stays STAGED, not the mockup's "1 CHANGE WAITING": the brief
   asks for the layout, and every word that stands stays unless a row replaces it.
-- The caption and the changes share one flow, as in the mockup, so the tray is
-  one line shorter in the panel, where height is short.
+- The caption and the changes share one flow, as in the mockup, in both forms,
+  so the tray is one line shorter in the panel, where height is short. In the
+  wide row STAGED now sits beside the first change rather than above it.
 - The page's own measure (MoneyBench.faults) is not asserted with a tray up: it
   sweeps the window's scroller, which holds the tray, and takes page words that
   the page's scroller clips under the tray for words over words (seen on main's
@@ -71,51 +116,49 @@ panel: "past the side by 34: VBox/Column", "past the side by 16: Row/Flow
 
 ## Checks
 
-- PolicyPagesCheck 10 alone, the mend: all OK (21 assertions, before the
-  trim to one wide pass).
+- PolicyPagesCheck 10 alone: all OK (29 assertions). Sections 7, 8 and 10:
+  all OK.
+- Red on main, before the first mend: 6 FAILED of 21 (above).
 - `--pick` (11 harnesses: BondPremiumCheck GatewayCheck HouseholdFlowCheck
   HungerCheck IslandNetCheck IslandRailCheck KeptCheck PanelPagesCheck
-  PolicyPagesCheck ResearchViewCheck TimingCheck), on the laptop: exit 3, known
-  reds only. Ten green; KeptCheck's four reds are known-reds rows 96-99, main's
-  (UIW1's Sankey picture on Sectors' chain and Household money, KAN1's Lending
-  scroll twice). Then the two trims below, each run again alone:
-  PolicyPagesCheck sections 7, 8 and 10 all OK (183 and 278 assertions).
-- After the trims, `./batch-check.sh --fast`: compile OK, maps, Stale 0 firm.
+  PolicyPagesCheck ResearchViewCheck TimingCheck), on the laptop (the box on
+  AP4's dry run): PICK_RESULT.
 - The pick's scope: leaves the simulation alone, so the pick at the gate; no
   dry run owed. Review line: not needed (no money, saves or threading); the
-  brief asks a stranger's review (UI-wide).
+  brief asks a stranger's review (UI-wide), and REV-TXS1-T is it.
 
 ## Suite seconds
 
-Added: section 10, 2.6 s on the laptop (13 assertions: Taxes in the panel and
-laid wide, Promises > Schools, a zone's page with the zone it makes), and
-Research's case at section 8's end on the town that section already grew (one
-page, one change: about one sweep, 1 s). The first form laid every page wide as
-well; the wide pass is now Taxes' alone, since the row is the wide sheet's one
-form and unchanged.
+Added: section 10, 27 assertions in 5.4 s on the laptop (the first mend's was
+2.6 s; the narrow wide sheet and the 25 rates are the rest), and Research's
+case at section 8's end on the town that section already grew (one page, one
+change: about 1 s).
 
 Replaced: section 7 swept Promises' six sub-pages in the panel at both windows
-in both towns, and section 9 sweeps the same six, docked in the panel, at both
-windows in both towns with the dock's key asserted too (`promiseDocked`). The
-first sweep went: 24 assertions, 12.6 s on the laptop (6.5 s the young town,
-6.1 s the city of millions, timed in place). Section 7 still sweeps the list's
-own page and the flow. Net about 9 s less.
+in both towns, and section 9 sweeps the same six, docked, at both windows in the
+young town with the dock's key asserted too (`promiseDocked`). Section 7's
+young-town sweep went: 12 assertions, 6.5 s on the laptop, timed in place. Its
+sweep in the city of millions (6.1 s) stays, the review's finding 4: no other
+section has that city. Net about 0.1 s less.
 
 ## Pictures
 
-Before and after on the same main (06b7a4ac1; the before from main's
-Pieces, PolicyScreen and ZoningScreen compiled over this branch's classes, the
-same PagePictures), the playtest city at month 183 (1 March 1915), 1920 x 1080,
-in `C:\Users\Jerus\cbs\studies\2026-12-13\txs1\` (never committed):
-`T-before-107-policy-taxes-staged.png` (Jerus's fault, reproduced: STAGED as
-"...", THE BUDGET over the chip, the tabs cut at Promises) and
-`T-after-107-policy-taxes-staged.png` (stacked, inside the panel); the wide
-pair `*-108-policy-taxes-staged-wide.png` (the same row); the Taxes page with
-nothing staged, `*-089-policy-taxes-taxes.png` and `*-171-...-wide.png`, the
-same before and after.
+Before and after on the same main (6c29d0619; the before from main's Pieces,
+PolicyScreen and ZoningScreen compiled over this branch's classes, the same
+PagePictures), the playtest city at month 185, 1920 x 1080, in
+`C:\Users\Jerus\cbs\studies\2026-12-13\txs1\` (never committed):
+
+- `T-before-107-policy-taxes-staged.png`: Jerus's fault, reproduced (STAGED as
+  "...", THE BUDGET over the chip, the tabs cut at Promises);
+  `T-after-107-policy-taxes-staged.png`: stacked, inside the panel.
+- `*-108-policy-taxes-staged-wide.png`: the row, STAGED now beside the chip.
+- `*-089-policy-taxes-taxes.png` and `*-171-policy-taxes-taxes-wide.png`: the
+  Taxes page with nothing staged, the same before and after.
 
 ## For the manual
 
-Policy > Taxes, Promises > Schools, Research and Zoning: in the narrow panel the
-tray of changes waiting stacks - the changes, then the budget before and
-after, then Apply and Discard side by side. The wide sheet keeps it in one row.
+Policy > Taxes, Promises > Schools, Research and Zoning: when the tray of
+changes waiting has too little room for one row, as in the narrow panel, it
+stacks - the changes, then the budget before and after, then Apply and Discard
+side by side. With room it keeps one row. Past six changes the newest six show,
+and the rest are one chip, "+N earlier", whose tip lists them.
