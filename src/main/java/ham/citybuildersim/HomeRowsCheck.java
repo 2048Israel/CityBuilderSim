@@ -65,7 +65,8 @@ import java.util.Set;
  * 11. two of one seller's asks survive a rising market, then meet within a discount band after a quote cycle; the price, age, homes and claims
  *     of the meeting hold through a save and the next sale, while another cell, insurance or an owner's debt keeps its own row.
  * 12. a row with a discount already taken stays within the same allowance through a second possible meeting, including after reload;
- * 13. fresh homes keep a quote cycle of their own schedule, even after joining an older row whose average age already exceeds that cycle.
+ * 13. fresh homes keep a quote cycle of their own schedule, even after joining an older row whose average age already exceeds that cycle;
+ * 14. a trade arriving after listing finishes a quote cycle of actual listings before the row it joined can meet a lower ask.
  *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
@@ -133,6 +134,8 @@ public class HomeRowsCheck {
         cumulativeDiscount();
         section("13. intake keeps its own quote cycle even when it joins an older row at the same price");
         freshInAnOldRow();
+        section("14. a trade joining a row after listing begins its quote cycle at the next listing");
+        tradeAfterListing();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -1040,10 +1043,10 @@ public class HomeRowsCheck {
                 && c.lateLoan > 0 && c.lateRate > 0 && c.lateInterest > 0;
     }
 
-    static void putEstate(Book b, int point) {
+    static void putHalfHome(Book b, Kind kind, int point) {
         double ask = b.hm.askAt(point);
         quote(b, ask);
-        takeIn(b, Row.plain(Kind.ESTATE, 0, 0, .5), ask);
+        takeIn(b, Row.plain(kind, 0, 0, .5), ask);
     }
 
     static void listAt(Book b, int quotePoint, int months) {
@@ -1062,11 +1065,11 @@ public class HomeRowsCheck {
         int cycle = HomeMarket.DISCOUNT_WAIT, width = HomeMarket.DISCOUNT_BAND_STEPS, limit = HomeMarket.JOINED_MARKDOWN_LIMIT;
         int band = b.n0 / width * width, held = band + 4 * width;
         int middle = band + 1, highest = middle + limit, lowest = middle - limit;
-        putEstate(b, lowest + cycle + 1);
+        putHalfHome(b, Kind.ESTATE, lowest + cycle + 1);
         listAt(b, held, 1);
-        putEstate(b, middle + cycle);
+        putHalfHome(b, Kind.ESTATE, middle + cycle);
         listAt(b, held, 1);
-        putEstate(b, highest + cycle - 1);
+        putHalfHome(b, Kind.ESTATE, highest + cycle - 1);
         listAt(b, held, cycle - 1);
         check("fixture: three unsold opening asks in two neighbouring bands",
                 offers(b, lowest, .5) && offers(b, middle, .5) && offers(b, highest, .5));
@@ -1086,12 +1089,12 @@ public class HomeRowsCheck {
         int cycle = HomeMarket.DISCOUNT_WAIT, width = HomeMarket.DISCOUNT_BAND_STEPS;
         int band = b.n0 / width * width, held = band + 4 * width;
         int lower = band + 1, higher = lower + HomeMarket.JOINED_MARKDOWN_LIMIT;
-        putEstate(b, higher + 2 * cycle);
+        putHalfHome(b, Kind.ESTATE, higher + 2 * cycle);
         listAt(b, held, cycle + 1);
-        putEstate(b, lower + cycle - 1);
+        putHalfHome(b, Kind.ESTATE, lower + cycle - 1);
         listAt(b, held, cycle - 1);
         check("fixture: the opening book holds two separate half homes", offers(b, higher, .5) && offers(b, lower, .5));
-        putEstate(b, higher);
+        putHalfHome(b, Kind.ESTATE, higher);
         check("fixture: fresh intake joined the higher ask to the bit and the row already averages a quote cycle in age",
                 offers(b, higher, 1) && b.hm.cohorts().stream().anyMatch(c -> bits(c.homes, 1) && c.age == cycle));
         Game reload = HomeMarketCheck.reloaded(b.g, "wrs2 fresh joined to old row");
@@ -1106,5 +1109,36 @@ public class HomeRowsCheck {
                 offers(back, higher - cycle + 1, 1) && offers(back, lower - cycle + 1, .5));
         back.hm.month(back.g);
         check("the same two prices can meet as soon as the newest homes finish the quote cycle", offers(back, lower - cycle, 1.5));
+    }
+
+    static void tradeAfterListing() {
+        Book b = book("wrs2-trade-after-listing", false, 1);
+        if (b == null) return;
+        int cycle = HomeMarket.DISCOUNT_WAIT, width = HomeMarket.DISCOUNT_BAND_STEPS;
+        int band = b.n0 / width * width, held = band + 4 * width;
+        int lower = band + 1, higher = lower + HomeMarket.JOINED_MARKDOWN_LIMIT;
+        putHalfHome(b, Kind.TRADE, higher + 2 * cycle);
+        listAt(b, held, cycle + 1);
+        putHalfHome(b, Kind.TRADE, lower + cycle - 1);
+        listAt(b, held, cycle - 1);
+        double entry = b.hm.askAt(higher);
+        quote(b, entry);
+        List<Listing> listings = b.hm.list(b.g, b.hm.infos(b.g));
+        check("fixture: the trader's two prices were listed, with a half home at each",
+                listings.stream().anyMatch(l -> l.kind == Kind.TRADE && l.key.equals(b.key) && bits(l.price, entry) && bits(l.left, .5))
+                && listings.stream().anyMatch(l -> l.kind == Kind.TRADE && l.key.equals(b.key) && bits(l.price, b.hm.askAt(lower)) && bits(l.left, .5)));
+        // The closing enters traders' old homes through takeIn, after the book has listed its existing rows.
+        takeIn(b, Row.plain(Kind.TRADE, 0, 0, .5), entry);
+        check("fixture: the late trade joined the higher row at the listed price", offers(b, higher, 1) && offers(b, lower, .5));
+        b.hm.markAsksDown();
+        check("both asks take their ordinary markdown in the month the trade arrives", offers(b, higher - 1, 1) && offers(b, lower - 1, .5));
+        Book back = new Book(HomeMarketCheck.reloaded(b.g, "wrs2 late trade after closing"), b.key);
+        check("the closing month round-trips with both trade rows intact", HomeMarketCheck.identical(b.hm.snapshot(), back.hm.snapshot()));
+        listAt(back, held, cycle - 1);
+        check("after eleven actual listings the late trade still holds its own scheduled ask",
+                offers(back, higher - cycle, 1) && offers(back, lower - cycle, .5));
+        Book last = new Book(HomeMarketCheck.reloaded(back.g, "wrs2 late trade after eleven listings"), b.key);
+        last.hm.month(last.g);
+        check("on its twelfth actual listing the late trade meets the lower ask with all its homes", offers(last, lower - cycle - 1, 1.5));
     }
 }

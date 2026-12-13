@@ -192,6 +192,8 @@ public final class HomeMarket {
         private transient Posting settled;
         /** Whether this month's listing offered it (markdown() cuts only what was offered and stayed unsold). */
         private transient boolean offered;
+        /** Whether this month's listing included the row's newest homes. */
+        private transient boolean offeredNewest;
         Key key() { return key == null ? key = new Key(recipe, dwelling) : key; }
         Owner owner() { return kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND; }
         Cohort copy() {
@@ -1220,6 +1222,7 @@ public final class HomeMarket {
             // homes' mean, the fresh ones none (monthsOf), not the oldest's.
             c.age = monthsOf(c.homes, c.age, homes, 0);
             c.youngestListing = 0;
+            c.offeredNewest = false;                                         // trades can enter after the old homes were listed
             c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
             add(COHORT_HOMES_IN, homes); add(COHORT_VALUE_IN, homes * c.ask);    // what came in at its ask, apart from the markdown (0 not struck: the listing books it)
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
@@ -1345,7 +1348,7 @@ public final class HomeMarket {
         for (Cohort c : cohorts.values()) {
             if (c.offered && c.homes > 0) {
                 c.age++;                                                     // a month listed, as an exit's
-                if (c.youngestListing < DISCOUNT_WAIT) c.youngestListing++;
+                if (c.offeredNewest && c.youngestListing < DISCOUNT_WAIT) c.youngestListing++;
                 if (c.ask > tick) {
                     double was = c.ask;
                     c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
@@ -1360,6 +1363,7 @@ public final class HomeMarket {
                 }
             }
             c.offered = false;
+            c.offeredNewest = false;
         }
         meetDiscounted(seasoned, cheapest);
         for (Exit e : exits.values()) {
@@ -2658,6 +2662,7 @@ public final class HomeMarket {
             if (i == null || !(c.homes > 0)) continue;
             ClassRow r = row(i);
             c.offered = true;
+            c.offeredNewest = true;
             lots.computeIfAbsent(new LotKey(c.key(), c.kind, c.ask), k -> new ArrayList<>()).add(c);
             r.offered += c.homes;
         }
