@@ -95,9 +95,7 @@ Standing readers now take their staffing weights from the same crew the city hir
 
 ★ A change to stack size expires its old fleet average. The readers and hiring count use the same per-unit figures until the usual monthly recipe pass reads the new counts. The closure check exercises both the interval after demolition and the following recipe pass. Proposed units use their own whole crew. The reader audit covered construction advice and cards, sector and city payroll, plant dispatch, research staffing and the map's offered jobs. Catalogue snapshots and individual proposed buildings still describe a whole unit. Citywide and sector-wide readers already receive aggregate job arrays.
 
-Five checks of these paths failed on bff2dcb38 (target/SCH1-readers-demolition-red.log). On the corrected model the catalogue check also applies a different wage to each band, and compares per-band totals, standing averages and costs across mixed fleets and whole proposed buildings. A separate untimed count at 2497 verified all 36 additional requests. On SCH1, 31 had earnings per building that varied with the quantity. The complete month made 526 exact candidate checks on main and 3,879 on SCH1. Bond desk quotes fell from 237 to zero and calls to finance a project from 260 to 16. Both arms refused the 500-store order when its financing need exceeded the scratch lender's cap. Neither resized that order. The successful smaller purchase is exercised separately by InvestCheck. See target/SCH1-D4-cost/wires-verified-evidence-{main,candidate}.out.
-
-The final fast check compiled, regenerated the maps and found zero firm Stale findings. The final named run exercised 21 harnesses. Twenty passed. KeptCheck reported four lines already recorded on main, two kept-picture differences and the panel and wide Lending scroll checks (target/SCH1-R3-named.log and target/checks/suite.txt). The Services movement fixture passed in both layouts, showing “2 unheld” and then “in hand”. The box accepted the next ensemble on 9188b9b61. The builder stopped it at review's request while it was waiting for a slot, before it played any seeds.
+Five checks of these paths failed on bff2dcb38 (target/SCH1-readers-demolition-red.log). On the corrected model the catalogue check also applies a different wage to each band, and compares per-band totals, standing averages and costs across mixed fleets and whole proposed buildings. The final fast check compiled, regenerated the maps and found zero firm Stale findings. The final named run exercised 21 harnesses. Twenty passed. KeptCheck reported four lines already recorded on main, two kept-picture differences and the panel and wide Lending scroll checks (target/SCH1-R3-named.log and target/checks/suite.txt). The Services movement fixture passed in both layouts, showing “2 unheld” and then “in hand”. The box accepted the next ensemble on 9188b9b61. The builder stopped it at review's request while it was waiting for a slot, before it played any seeds.
 
 ## Orders, fittings and demolition
 
@@ -277,3 +275,17 @@ At matched load the mean cost fell **30.22%**, from 1,827.71 main yardsticks to 
 A separate untimed count at 2497 verified all 36 additional requests. On SCH1, 31 had earnings per building that varied with the quantity. The complete month made 526 exact candidate checks on main and 3,879 on SCH1. Bond desk quotes fell from 237 to zero and calls to finance a project from 260 to 16. Both arms refused the 500-store order when its financing need exceeded the scratch lender's cap. Neither resized that order. The successful smaller purchase is exercised separately by InvestCheck. See target/SCH1-D4-cost/wires-verified-evidence-{main,candidate}.out.
 
 The final fast check compiled, regenerated the maps and reported zero firm Stale findings. The pick covers the whole simulation, 324 harnesses. The provisional review includes the money path through BondMarket.java. See target/SCH1-D4-final-fast.log and target/SCH1-D4-pick.txt.
+
+## Delta 5
+
+Three independent purchase decisions failed on 4c5761846.
+
+| Decision | Actual result on the reviewed head | Independently measured result |
+| --- | --- | --- |
+| Add a second fitted caster with E9 payable | Financing and the opening quote charged 18.106910. | The first fitted fleet's bill subtracted from the second's accrued bill was 17.960887 at a 0.584094 run rate. |
+| Fit a cash machine in a tenth branch beside nine fitted branches | The fitter valued the machine at +20 and ordered it. | The ten branches changed from 23 ordinary and 87 diploma posts to 20 and 90. At wages of 10 and 20 this costs 30 more. |
+| Buy two farms on zoned land | Ten farms were wanted, 2.50 plots were zoned, and no order reached the site. | At the export floor, each farm earned 0.591009. Together they covered the two-farm interest hurdle of 0.788013. |
+
+The fixtures are checkpointed at 94e57d86a. The individual logs are target/SCH1-D5-red-{HistoricalLicenceCheck,FitoutCheck,AgricultureCheck}.log.
+
+★ Keep the largest passing order. BA1 lets the price and interest ration the queue, and ScaleCheck requires a million-unit gap to produce a million-unit request when the city has the land. The orchestrator confirmed this on December 13 at 18:39. A range can be skipped when the actual city rules it out. Where a smaller count can fail and a larger count can pass, record the exact candidates that must still be checked. The timing comparison uses actual sector planners, their staffing decisions and their chosen equipment.
