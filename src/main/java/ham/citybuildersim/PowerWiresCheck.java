@@ -2308,6 +2308,45 @@ public final class PowerWiresCheck {
         check("reading the prepared quote changes no real cash, principal, physical progress or pending count",
                 g.getCash() == cash && g.getDebtManager().getAllPrincipal() == principal
                 && stack.getConstructionProgress() == progress && stack.getUnderConstruction() == 1);
+        baselineAcrossDates(g, card);
+    }
+
+    /** Cross the old 128-date cache with a real pending unit, then quote it again after its site gains work. */
+    static void baselineAcrossDates(Game g, BuildAdvice.Suggestion card) {
+        BuildingsTemplate plant = card.template();
+        Frontier before = new Frontier(g, card, true, false);
+        double lead = before.prefix(0, plant, 1);
+        if (!Double.isFinite(lead)) {
+            check("dated baseline fixture has a finite existing opening", false);
+            return;
+        }
+        int opening = (int) Math.ceil(lead), first = Math.max(0, opening - 1), last = first + 159;
+        try {
+            Class<?> type = java.util.Arrays.stream(AutoBuilder.class.getDeclaredClasses())
+                    .filter(c -> c.getSimpleName().equals("Wires")).findFirst().orElseThrow();
+            var constructor = type.getDeclaredConstructor(AutoBuilder.class, Game.class, BuildAdvice.Suggestion.class);
+            constructor.setAccessible(true);
+            var baseline = type.getDeclaredMethod("baseline", double.class);
+            baseline.setAccessible(true);
+            Object firstRead = constructor.newInstance(g.getAutoBuilder(), g, card);
+            int mismatches = 0;
+            for (int month = first; month <= last; month++)
+                if (!baseline.invoke(firstRead, (double) month).equals(before.plantsAt(month))) mismatches++;
+            boolean reread = baseline.invoke(firstRead, (double) opening).equals(before.plantsAt(opening));
+            check("the held baseline agrees with the separate queue across 160 dates and on revisiting the opening", mismatches == 0 && reread);
+
+            g.getBuildingManager().addPreparation(plant, 2.0 * plant.getConstructionPoints());
+            Frontier after = new Frontier(g, card, true, false);
+            double delayed = after.prefix(0, plant, 1);
+            check("dated baseline fixture moves the native opening past its former month (" + opening + " to " + delayed + ")",
+                    Double.isFinite(delayed) && delayed > opening && delayed <= last
+                    && !before.plantsAt(opening).equals(after.plantsAt(opening)));
+            Object secondRead = constructor.newInstance(g.getAutoBuilder(), g, card);
+            mismatches = 0;
+            for (int month = last; month >= first; month--)
+                if (!baseline.invoke(secondRead, (double) month).equals(after.plantsAt(month))) mismatches++;
+            check("the next wire reading uses the changed site and agrees with its separate queue on every date", mismatches == 0);
+        } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
     }
 
     public static void main(String[] args) {

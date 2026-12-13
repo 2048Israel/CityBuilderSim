@@ -1573,16 +1573,20 @@ public final class AutoBuilder {
         private final Map<ReadAt, Map<BuildingsTemplate, Long>> plantsAt = memo();
         private final Map<Long, Iterable<Double>> dates = memo();
         private final Map<Long, Batch> batches = memo();
-        private final Map<Double, BuildAdvice.Ahead> powerAt = memo();
-        private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt = memo();
-        private final Map<Double, Boolean> exemptAt = memo();
+        // The unchanged queue is read at the same dates for different counts. Keep a longer window than a batch's quotes.
+        private final Map<Double, BuildAdvice.Ahead> powerAt = memo(CARRY_HORIZON);
+        private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt = memo(CARRY_HORIZON);
+        private final Map<Double, Boolean> exemptAt = memo(CARRY_HORIZON);
+        private WorksValue.PowerDates baselineSchedule;
 
         private record ReadAt(long count, double month) { }
 
         /** Bounded memoization only: an evicted date, count or prefix is read again, never omitted. */
-        private <K, V> Map<K, V> memo() {
+        private <K, V> Map<K, V> memo() { return memo(128); }
+
+        private <K, V> Map<K, V> memo(int limit) {
             return new LinkedHashMap<K, V>(128, .75f, true) {
-                @Override protected boolean removeEldestEntry(Map.Entry<K, V> entry) { return size() > 128; }
+                @Override protected boolean removeEldestEntry(Map.Entry<K, V> entry) { return size() > limit; }
             };
         }
 
@@ -1694,7 +1698,8 @@ public final class AutoBuilder {
         }
 
         Map<BuildingsTemplate, Long> baseline(double d) {
-            return baselineAt.computeIfAbsent(d, month -> WorksValue.openBy(game, plants, month));
+            if (baselineSchedule == null) baselineSchedule = new WorksValue.PowerDates(game, plants);
+            return baselineAt.computeIfAbsent(d, baselineSchedule::openBy);
         }
 
         Map<BuildingsTemplate, Long> capacity(long n, double d) {
@@ -1763,8 +1768,11 @@ public final class AutoBuilder {
         }
 
         long allowedAtMost(long count) {
-            while (count > 0 && !allows(count)) count--;
-            return count;
+            // This countdown quotes one unchanged city. The grid order, if any, was placed before this Wires was made.
+            try (var fitted = NewUnit.hold(game)) {
+                while (count > 0 && !allows(count)) count--;
+                return count;
+            }
         }
 
         /**
