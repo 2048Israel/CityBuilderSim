@@ -1090,6 +1090,204 @@ public final class SaveCompatibilityCheck {
         check("matching same-month retry reopens city B's exact figures and graphs with its warning resolved",
                 repaired.getLoadFailure() == null && expected.equals(figures(repaired))
                         && historyBDigest.equals(historyDigest(repaired.getHistorySave())) && liveAutosaveWords(repaired).isEmpty());
+        foreignHistoryEconomyChecks();
+        sameOwnerFutureYearChecks(cityA);
+        directHistoryAfterPartialChecks(cityB);
+    }
+
+    /** Foreign graphs must never become the running city's permanent economic memory. */
+    private static void foreignHistoryEconomyChecks() throws Exception {
+        GameFiles aFiles = GameFiles.scratch("SAVE1-independent-A-surplus");
+        Game a = quiet(() -> LongPlaytest.probeCity(aFiles, null));
+        a.getAutoBuilder().setOn(false, a.getDecisions());
+        a.getEconomyManager().getTaxPolicy().setIncomeTaxRate(TaxPolicy.MAX_INCOME_TAX);
+        a.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        a.setFundDial(0);
+        boolean setupAudited = true;
+        while (a.getMonth() < 22) {
+            quiet(() -> { ReplayCheck.clockMonth(a); a.awaitSaves(); return null; });
+            setupAudited &= audited(a);
+        }
+        SaveWriter.Job snapshotA = a.prepareSaveForChecks(10, "SAVE1 independently founded A month 22");
+        check("independently founded A writes its genuine month 22 pair", setupAudited && quiet(() -> snapshotA.write().whole()));
+        byte[] saveA = Files.readAllBytes(aFiles.saveFile(10)), historyA = Files.readAllBytes(aFiles.historyFile(10));
+        byte[] mapA = Files.readAllBytes(aFiles.mapFile(10));
+        Game measuredA = new Game(aFiles);
+        withReadOnlySource(aFiles, () -> { quiet(() -> { measuredA.loadGameSave(10); return null; }); });
+        double foreignSurplus = measuredA.operatingSurplusOverLastYear();
+        double foreignBudget = measuredA.surplusOverLastYear();
+        check("matching read-only A pair has a real positive operating year before any foreign load", foreignSurplus > 0
+                && measuredA.getMonth() == 22 && sameSourceBytes(aFiles, saveA, historyA, mapA));
+
+        GameFiles bFiles = GameFiles.scratch("SAVE1-independent-B-deficit");
+        Game b = quiet(() -> LongPlaytest.probeCity(bFiles, null));
+        TaxPolicy taxes = b.getEconomyManager().getTaxPolicy();
+        taxes.setIncomeTaxRate(0); taxes.setPropertyTaxRate(0); taxes.setContributionRate(0);
+        taxes.setEiPremiumRate(0); taxes.setHealthPremiumRate(0); taxes.setTuitionScale(0);
+        taxes.setHealthFeeScale(0); taxes.setTransitFare(0); taxes.setFuelDuty(0);
+        taxes.setEiBenefitRate(TaxPolicy.MAX_EI_BENEFIT); taxes.setPensionReplacement(TaxPolicy.MAX_REPLACEMENT);
+        b.setFundDial(TreasuryFund.MAX_DIAL);
+        while (b.getMonth() < 22) {
+            quiet(() -> { ReplayCheck.clockMonth(b); b.awaitSaves(); return null; });
+            setupAudited &= audited(b);
+        }
+        double borrowedBefore = b.getDebtManager().getAllPrincipal();
+        quiet(() -> b.handleLongBondLogic(Math.max(100 * foreignSurplus, 20 * Game.FOUNDING_CASH), 30,
+                Game.BUILD_BOND_GRANULE, Auction.Cap.FILL));
+        check("independent B sells a real long bond whose recurring interest causes its deficit year",
+                b.getDebtManager().getAllPrincipal() > borrowedBefore);
+        JsonObject expectedB = figures(b);
+        check("independently founded B reaches actual month 22 audited before A occupies its autosave", setupAudited && b.getMonth() == 22);
+        check("actual A pair is written into B's autosave before the failed B history write", quiet(() ->
+                new SaveWriter.Job(bFiles, 0, snapshotA.data(), snapshotA.history(), snapshotA.map()).write().whole()));
+        byte[] autosaveA = Files.readAllBytes(bFiles.saveFile(0)), autosaveHistoryA = Files.readAllBytes(bFiles.historyFile(0));
+        Path tmp = bFiles.historyFile(0).resolveSibling(bFiles.historyFile(0).getFileName() + ".tmp");
+        Files.createDirectory(tmp);
+        Path blocker = tmp.resolve("SAVE1-independent-B-history-must-fail");
+        Files.writeString(blocker, "Independently founded A's real history remains beside B's real city");
+        try {
+            quiet(() -> { b.autosave("SAVE1 independent B city alone"); b.awaitSaves(); return null; });
+        } finally { Files.deleteIfExists(blocker); Files.deleteIfExists(tmp); }
+        byte[] saveB = Files.readAllBytes(bFiles.saveFile(0)), map = Files.readAllBytes(bFiles.mapFile(0));
+        check("independent B history really fails over A at the same month and keeps exact A backup bytes", b.getLastSaveResult() != null
+                && b.getLastSaveResult().ok && b.getLastSaveResult().historyError != null && !b.getLastSaveResult().whole()
+                && Arrays.equals(autosaveA, Files.readAllBytes(backupOf(bFiles.saveFile(0))))
+                && Arrays.equals(autosaveHistoryA, Files.readAllBytes(bFiles.historyFile(0)))
+                && independentCityIds(object(saveA), object(saveB)));
+        historyA = autosaveHistoryA;
+        GameFiles files = conversionSource("SAVE1-foreign-history-economy", saveB, historyA, map);
+        Game city = new Game(files);
+        withReadOnlySource(files, () -> { quiet(() -> { city.loadGameSave(10); return null; }); });
+        int loadedMonth = city.getMonth();
+        check("foreign economy loads actual independently founded B month 22 figures without changing source hashes",
+                city.getLoadFailure() == null && loadedMonth == 22 && expectedB.equals(figures(city))
+                        && sameSourceBytes(files, saveB, historyA, map));
+        HistorySave ownMonths = new HistorySave();
+        boolean conserved = true, deficits = true, recorded = true;
+        while (city.getMonth() < loadedMonth + Rollover.NETTING_MONTHS) {
+            quiet(() -> { ReplayCheck.clockMonth(city); city.awaitSaves(); return null; });
+            conserved &= audited(city);
+            NationalAccounts accounts = city.getEconomyManager().getNationalAccounts();
+            deficits &= accounts.getBalance() + accounts.getCapitalSpending() - accounts.getDebtExchangeGain() < 0;
+            System.out.printf("SAVE1 B live deficit evidence: month %d, audited %s, operating %.9g, actual interest %.9g%n", city.getMonth(), audited(city),
+                    accounts.getBalance() + accounts.getCapitalSpending() - accounts.getDebtExchangeGain(), accounts.getInterestExpense());
+            ownMonths.recordMonth(city);
+            recorded &= recordsOwnMonth(city, ownMonths);
+        }
+        check("foreign economy causes " + Rollover.NETTING_MONTHS + " real B operating deficits through month " + city.getMonth(),
+                conserved && deficits && city.getMonth() == loadedMonth + Rollover.NETTING_MONTHS);
+        check("every newly played B month has its own actual cash, surplus and GDP in live history", recorded);
+        city.setCashForTest(Math.max(city.getCash(), 2 * foreignSurplus));
+        double noteCash = Math.max(2 * foreignSurplus, 10 * city.fundingLot("Note"));
+        quiet(() -> { city.handleTBillLogic(noteCash, 1, Game.BUILD_NOTE_GRANULE); return null; });
+        Rollover.Plan plan = city.rolloverPlan();
+        check("foreign economy fixture sells actual paper due after B's full deficit year", plan.due() > 0);
+        quiet(() -> { ReplayCheck.clockMonth(city); city.awaitSaves(); return null; });
+        double actualNetted = city.getRollover().getLastNetted();
+        check("actual debt rollover uses B's deficit year and nets none of A's foreign surplus", audited(city)
+                && city.getRollover().getLastMonth() == city.getMonth() && city.getRollover().getLastDue() > 0
+                && plan.surplus() < 0 && city.getRollover().getLastNetted() == 0);
+        System.out.printf("SAVE1 foreign economy evidence: B %d->%d, A budget %.9g operating %.9g, due %.9g, plan year %.9g, netted %.9g%n",
+                loadedMonth, city.getMonth(), foreignBudget, foreignSurplus, plan.due(), plan.surplus(), actualNetted);
+        check("foreign economy leaves all original numbered source hashes exact", sameSourceBytes(files, saveB, historyA, map));
+    }
+
+    /** Legacy bytes lack cityId; new native foundings must mint different stable identities without fixture stamping. */
+    private static boolean independentCityIds(JsonObject a, JsonObject b) {
+        var first = a.get("cityId");
+        var second = b.get("cityId");
+        if (first == null && second == null) return true;
+        return first != null && second != null && !first.isJsonNull() && !second.isJsonNull()
+                && !first.getAsString().isBlank() && !second.getAsString().isBlank() && !first.equals(second);
+    }
+
+    /** A native recorder supplies the game's own rounding; the fixture never reconstructs a history formula. */
+    private static boolean recordsOwnMonth(Game city, HistorySave own) {
+        int at = city.getHistorySave().getMonth().indexOf(city.getMonth());
+        if (at < 0) return false;
+        for (String name : List.of("cash", "surplus", "gdp")) {
+            double[] actual = city.getHistorySave().aligned(name), expected = own.aligned(name);
+            if (at >= actual.length || expected.length == 0
+                    || Double.compare(actual[at], expected[expected.length - 1]) != 0) return false;
+        }
+        return true;
+    }
+
+    /** Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. */
+    private static void sameOwnerFutureYearChecks(Game owner) throws Exception {
+        boolean conserved = true;
+        while (owner.getMonth() < 24) {
+            quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
+            conserved &= audited(owner);
+        }
+        GameFiles source = GameFiles.scratch("SAVE1-same-owner-December");
+        SaveWriter.Job december = owner.prepareSaveForChecks(10, "SAVE1 same owner December");
+        check("same owner December snapshot writes its actual month 24", owner.getMonth() == 24 && quiet(() ->
+                new SaveWriter.Job(source, 10, december.data(), december.history(), december.map()).write().whole()));
+        byte[] city24 = Files.readAllBytes(source.saveFile(10)), map24 = Files.readAllBytes(source.mapFile(10));
+        quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
+        SaveWriter.Job january = owner.prepareSaveForChecks(10, "SAVE1 same owner January");
+        GameFiles later = GameFiles.scratch("SAVE1-same-owner-January");
+        check("same owner January snapshot writes its actual month 25 and finished partner year", conserved && audited(owner)
+                && owner.getMonth() == 25 && quiet(() ->
+                new SaveWriter.Job(later, 10, january.data(), january.history(), january.map()).write().whole())
+                && january.history().getTradeByPartner().stream().anyMatch(t -> t.year() == CityCalendar.yearOf(24)));
+        byte[] history25 = Files.readAllBytes(later.historyFile(10));
+        Files.write(source.historyFile(10), history25);
+        Game resumed = new Game(source);
+        withReadOnlySource(source, () -> { quiet(() -> { resumed.loadGameSave(10); return null; }); });
+        check("same-owner future fixture reads exact native city 24/history 25 under OS read-only protection",
+                resumed.getLoadFailure() == null && resumed.getMonth() == 24
+                        && sameSourceBytes(source, city24, history25, map24));
+        resumed.getEconomyManager().getTaxPolicy().setIncomeTaxRate(0);
+        resumed.getEconomyManager().getTaxPolicy().setPropertyTaxRate(0);
+        quiet(() -> { ReplayCheck.clockMonth(resumed); resumed.awaitSaves(); return null; });
+        HistorySave ownJanuary = new HistorySave();
+        ownJanuary.recordMonth(resumed);
+        List<PartnerTrade.Table> years = resumed.getHistorySave().getTradeByPartner();
+        check("same-owner January continuation has one finished partner row per year and no future year", audited(resumed)
+                && resumed.getMonth() == 25 && years.stream().map(PartnerTrade.Table::year).distinct().count() == years.size()
+                && years.stream().allMatch(t -> t.year() < CityCalendar.yearOf(resumed.getMonth())));
+        check("same-owner January continuation records only its own newly played monthly figures", recordsOwnMonth(resumed, ownJanuary));
+        System.out.println("SAVE1 same owner evidence: native city 24/history 25, resumed " + resumed.getMonth()
+                + ", finished partner years " + years.stream().map(PartnerTrade.Table::year).toList());
+        check("same-owner continuation leaves original source hashes exact", sameSourceBytes(source, city24, history25, map24));
+    }
+
+    /** Reloading a history alone cannot certify the city bytes left by a later partial write. */
+    private static void directHistoryAfterPartialChecks(Game seed) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-direct-history-after-partial");
+        SaveWriter.Job pair = seed.prepareSaveForChecks(0, "SAVE1 direct history pair T");
+        check("direct history fixture writes actual matching pair T", quiet(() ->
+                new SaveWriter.Job(files, 0, pair.data(), pair.history(), pair.map()).write().whole()));
+        byte[] saveT = Files.readAllBytes(files.saveFile(0)), historyT = Files.readAllBytes(files.historyFile(0));
+        byte[] mapT = Files.readAllBytes(files.mapFile(0));
+        Game city = new Game(files);
+        withReadOnlySource(files, 0, () -> { quiet(() -> { city.loadGameSave(0); return null; }); });
+        check("direct history pair T reads under OS protection without touching exact source hashes", city.getLoadFailure() == null
+                && hash(saveT).equals(fileHash(files.saveFile(0))) && hash(historyT).equals(fileHash(files.historyFile(0)))
+                && hash(mapT).equals(fileHash(files.mapFile(0))) && liveAutosaveWords(city).isEmpty());
+        city.setCashForTest(city.getCash() + Game.FOUNDING_CASH);
+        Path tmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
+        Files.createDirectory(tmp);
+        Path blocker = tmp.resolve("SAVE1-history-write-must-fail");
+        Files.writeString(blocker, "Leave pair T's history behind city U");
+        try {
+            quiet(() -> { city.autosave("SAVE1 actual same-month city U alone"); city.awaitSaves(); return null; });
+        } finally { Files.deleteIfExists(blocker); Files.deleteIfExists(tmp); }
+        byte[] saveU = Files.readAllBytes(files.saveFile(0));
+        check("direct history fixture really writes same-month city U while history T fails", city.getLastSaveResult() != null
+                && city.getLastSaveResult().ok && city.getLastSaveResult().historyError != null
+                && !city.getLastSaveResult().whole() && autosaveWarning(city)
+                && object(saveU).get("month").equals(object(saveT).get("month"))
+                && !object(saveU).get("savePairToken").equals(object(historyT).get("savePairToken"))
+                && !Arrays.equals(saveT, saveU) && Arrays.equals(historyT, Files.readAllBytes(files.historyFile(0))));
+        withReadOnlySource(files, 0, () -> { quiet(() -> { city.loadHistory(0); return null; }); });
+        check("direct loadHistory cannot clear the warning or AUTOSAVE alert while actual disk pair remains U/T", autosaveWarning(city)
+                && hash(saveU).equals(fileHash(files.saveFile(0))) && hash(historyT).equals(fileHash(files.historyFile(0)))
+                && hash(mapT).equals(fileHash(files.mapFile(0))));
+        System.out.println("SAVE1 direct history evidence: same-month " + city.getMonth() + " disk U/T, warning="
+                + autosaveWarning(city) + ", city=" + hash(saveU) + ", history=" + hash(historyT));
     }
 
     private static Path backupOf(Path path) { return path.resolveSibling(path.getFileName() + ".bak"); }
@@ -1841,7 +2039,11 @@ public final class SaveCompatibilityCheck {
 
     /** Deny actual OS writes only inside this fixture's scratch source, and restore every permission in finally. */
     private static void withReadOnlySource(GameFiles files, Run action) throws Exception {
-        List<Path> paths = List.of(files.savesDirectory(), files.saveFile(10), files.historyFile(10), files.mapFile(10));
+        withReadOnlySource(files, 10, action);
+    }
+
+    private static void withReadOnlySource(GameFiles files, int slot, Run action) throws Exception {
+        List<Path> paths = List.of(files.savesDirectory(), files.saveFile(slot), files.historyFile(slot), files.mapFile(slot));
         Path probe = files.savesDirectory().resolve("SAVE1-create-must-fail");
         List<Set<PosixFilePermission>> modes = new ArrayList<>();
         List<List<java.nio.file.attribute.AclEntry>> acls = new ArrayList<>();
