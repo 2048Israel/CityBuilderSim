@@ -171,6 +171,28 @@ Neither run used a player save.
   HomeRowsCheck passed 159 checks and RES5Check passed 144. The ten-harness
   pick on 97870b40e again returned 3 for BTL1 alone. Fast returned 0 with
   zero firm Stale findings.
+- REV-WRS2 gave the late trade mend at cf319079b a SHIP verdict.
+
+## The 80
+
+The final model at cf319079b finished all 80 runs on the gate box against
+0.9.324. M1 passed with zero failed or unread money audits, and F1 passed
+with zero LongPlaytest findings, across all five policies. The full score
+passed 23 of 25 criteria, including all ten hard criteria. No criterion
+changed verdict. All 16 AUTO2 cities reached 40,000 people at a median
+month 758, matching the baseline median.
+
+| Policy | Baseline median final population | WRS2 median final population |
+|---|---:|---:|
+| AUTO2 | 6,397,245 | 6,475,821 |
+| ZERO_SLACK | 3,554,898 | 3,607,626 |
+| ZERO_HOT | 4,784 | 4,784 |
+| SHOCK | 59,608 | 59,608 |
+| HIGH | 27,553 | 28,136 |
+
+The baseline is [docs/ensemble/WRS2.md](../ensemble/WRS2.md). The full run
+and score are in target/ensemble/WRS2-r3, with the box log in
+target/WRS2-r3-80.txt. The same class snapshot resumed after SCW1's dry run.
 
 ## For the manual
 
