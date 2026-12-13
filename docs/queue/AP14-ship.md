@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Keep the SPD1 row at merge. Mark AP14 shipped, leaving MSC1, HA1-CLOCK and MKT1. -->
 ## changelog
 ### {next} — AP14, a faster first month after loading a large city — 2026-12-13, ready, see docs/queue/AP14-notes.md
