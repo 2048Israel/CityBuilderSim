@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Keep SPD1 at merge. Mark AP9 shipped, leaving AP4, AP14, MSC1, HA1-CLOCK and MKT1. -->
 ## changelog
 ### {next} — AP9, faster months in a large city — 2026-12-13, ready, see docs/queue/AP9-notes.md
