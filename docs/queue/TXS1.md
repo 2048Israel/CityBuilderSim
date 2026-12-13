@@ -13,6 +13,12 @@ screen; the fonts and colours are the game's, the letter icons placeholders)
 and `taxes-broken-tray.png` beside it (his broken shot). If he changes the
 picture, the orchestrator mails the lane.
 
+His rule for every screen drawn for him (12-13): "Basically let the batch
+builder go off of yours but obviously do whats correct". The picture is the
+starting point, not law. Where the game says otherwise, check the source, do
+what is correct, and list each change in the ship file. What he asked for
+himself stays: a plain way to each tax.
+
 ## Two ships
 
 **TXS1-T first, alone** (it is a bug: ship it as soon as it is green), then
