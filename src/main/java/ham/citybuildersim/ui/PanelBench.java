@@ -950,6 +950,45 @@ public final class PanelBench {
         });
     }
 
+    /**
+     * The topmost words wholly in the panel scroller's window that its page says once (HHS1): what the eye holds while the list stays where it
+     * was (KAN1's law, Kept); null where the page is not in the panel or no such words are in view.
+     */
+    public String wordInView() throws Exception {
+        return frame.read(() -> {
+            ScrollPane sc = frame.ui.peopleScreen.scroller();
+            if (sc == null || sc.getContent() == null || sc == frame.ui.menuScroller) return null;
+            javafx.geometry.Bounds window = sc.localToScene(sc.getBoundsInLocal());
+            java.util.Map<String, Integer> times = new java.util.HashMap<>();
+            List<Labeled> inView = new ArrayList<>();
+            FrameBench.walk(sc.getContent(), n -> {
+                if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank() || !PagePictures.shown(n)) return;
+                times.merge(l.getText(), 1, Integer::sum);
+                javafx.geometry.Bounds at = l.localToScene(l.getBoundsInLocal());
+                if (at.getMinY() >= window.getMinY() && at.getMaxY() <= window.getMaxY()) inView.add(l);
+            });
+            Labeled top = null;
+            for (Labeled l : inView) {
+                if (times.get(l.getText()) != 1) continue;
+                if (top == null || l.localToScene(l.getBoundsInLocal()).getMinY() < top.localToScene(top.getBoundsInLocal()).getMinY()) top = l;
+            }
+            return top == null ? null : top.getText();
+        });
+    }
+
+    /** Where the panel's words `text` stand on screen now (their top, scene px), or NaN where the panel shows no such words. */
+    public double wordY(String text) throws Exception {
+        return frame.read(() -> {
+            ScrollPane sc = frame.ui.peopleScreen.scroller();
+            if (text == null || sc == null || sc.getContent() == null || sc == frame.ui.menuScroller) return Double.NaN;
+            double[] y = {Double.NaN};
+            FrameBench.walk(sc.getContent(), n -> {
+                if (Double.isNaN(y[0]) && n instanceof Labeled l && text.equals(l.getText()) && PagePictures.shown(n)) y[0] = l.localToScene(l.getBoundsInLocal()).getMinY();
+            });
+            return y[0];
+        });
+    }
+
     /** The panel's scroller set to `pixel` from its top, and laid out. */
     public void scrollPanel(double pixel) throws Exception {
         frame.act(() -> {
