@@ -249,8 +249,10 @@ pass and shifted the discrepancy to three pixels in the young town.
 and the fresh build. The old fixture already painted the initial pane
 and the fresh build twice, but painted the redraw once. Every pair is
 still compared pixel for pixel. The full named SectorPictureCheck on the
-laptop passed with zero differing pixels in all three cities. The probes
-and harness logs are in target/wrs2/ under paint-* and dry-paint-*.
+laptop passed with zero differing pixels in all three cities, again after
+merging SCW1 (f643b8b17). Fast also passed after the merge, with zero firm
+Stale findings. The probes and harness logs are in target/wrs2/ under
+paint-* and dry-paint-*.
 
 The dry's LongPlaytest recorded 145.6 ms CPU per month and 17.67 yardsticks
 over months 2,000–2,400 with three suites sharing the box. With SCT1's
