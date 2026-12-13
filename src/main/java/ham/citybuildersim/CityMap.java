@@ -10775,7 +10775,7 @@ public final class CityMap {
     }
 
     /** Keeps the mined boxes needed for compact histories for one sidecar pass. */
-    private final class SidecarMasks implements MapSiteHistory.MaskReader {
+    final class SidecarMasks implements MapSiteHistory.MaskReader {
         private final Map<District, List<DrawnSite>> minedBySource = new HashMap<>();
         private byte[] scratch;
 
