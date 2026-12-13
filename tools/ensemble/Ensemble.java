@@ -68,6 +68,9 @@ public class Ensemble {
     /** ★ A city has taken off once its population has reached this (LongPlaytest has no takeoff test of its own). */
     static final int TAKEOFF_POP = Integer.getInteger("ensemble.takeoffPop", 40_000);
 
+    /** -Densemble.moneyReform=off plays every city with the moneys' own reform switched off (CUR1's pairs by seed, on against off). */
+    static final boolean MONEY_REFORM = !"off".equals(System.getProperty("ensemble.moneyReform"));
+
     /** The month a policy's run ends. */
     static int end(Policy p) {
         return switch (p) {
@@ -611,6 +614,7 @@ public class Ensemble {
             g.setRolloverMode(LongPlaytest.ROLLOVER);
             g.setRescueMode(LongPlaytest.RESCUE_AUTO ? TreasuryFund.RescueMode.AUTOMATIC : TreasuryFund.RescueMode.BUTTON);
             g.setFundDial(LongPlaytest.FUND_DIAL);
+            g.getMoneyReform().setOn(MONEY_REFORM);
 
             // ...and the D$'s market of the seed's own (XR1), as LongPlaytest.main reads its seed.
             LongPlaytest.seedMarket(g, seed);
