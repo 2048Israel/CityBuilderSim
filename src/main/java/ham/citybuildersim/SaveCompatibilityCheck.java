@@ -389,7 +389,7 @@ public final class SaveCompatibilityCheck {
         }
     }
 
-    /** History-first autosave may retain its known intermediate history, never an unknown old-format original. */
+    /** Converted autosave preserves the accepted bundle without creating an intermediate original generation. */
     private static void convertedAutosaveOriginalChecks(byte[] save, byte[] history, byte[] map, int from, Game converted) throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-converted-autosave-originals");
         Files.createDirectories(files.savesDirectory());
@@ -407,13 +407,11 @@ public final class SaveCompatibilityCheck {
         snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
         HistorySave writtenHistory = snapshot.history();
         byte[] historyBytes = new com.google.gson.Gson().toJson(writtenHistory).getBytes(StandardCharsets.UTF_8);
-        Map<Path, byte[]> known = new java.util.LinkedHashMap<>(accepted);
-        known.put(GameFiles.conversionOriginal(files.historyFile(0), from, historyBytes), historyBytes);
         GameFiles.Result result = quiet(() -> new SaveWriter.Job(files, 0, snapshot.data(), writtenHistory, snapshot.map()).write());
         boolean originalsExact = true;
         for (var original : accepted.entrySet()) originalsExact &= Files.isRegularFile(original.getKey())
                 && Arrays.equals(original.getValue(), Files.readAllBytes(original.getKey()));
-        check("history-first converted autosave lands whole and keeps every accepted original exactly", result.whole()
+        check("city-first converted autosave lands whole and keeps every accepted original exactly", result.whole()
                 && originalsExact && Arrays.equals(historyBytes, Files.readAllBytes(files.historyFile(0))));
         boolean backupsExact = true;
         for (int i = 0; i < sources.size(); i++) if (i < 2 || snapshot.map() != null) {
@@ -425,12 +423,11 @@ public final class SaveCompatibilityCheck {
         try (var paths = Files.list(files.savesDirectory())) {
             originals = paths.filter(path -> path.getFileName().toString().endsWith(".original")).toList();
         }
-        boolean inventoryExact = originals.size() >= accepted.size() && originals.size() <= known.size();
-        for (Path original : originals) inventoryExact &= known.containsKey(original) && Files.isRegularFile(original)
-                && Arrays.equals(known.get(original), Files.readAllBytes(original));
-        long intermediate = originals.stream().filter(path -> !accepted.containsKey(path)).count();
-        check("converted autosave original inventory contains only accepted bytes and this write's known history ("
-                + originals.size() + " originals, " + intermediate + " intermediate)", inventoryExact);
+        boolean inventoryExact = originals.size() == accepted.size();
+        for (Path original : originals) inventoryExact &= accepted.containsKey(original) && Files.isRegularFile(original)
+                && Arrays.equals(accepted.get(original), Files.readAllBytes(original));
+        check("converted autosave original inventory contains exactly its accepted byte images ("
+                + originals.size() + " originals)", inventoryExact);
     }
 
     /** Keeping one converted city never grants permission to overwrite another old city arriving in that slot. */

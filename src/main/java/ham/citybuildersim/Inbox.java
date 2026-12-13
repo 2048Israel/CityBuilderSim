@@ -448,7 +448,7 @@ public class Inbox {
             List<Integer> months = history.getMonth();
             // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
             if (months != null && !months.isEmpty()) historyMonth = months.get(months.size() - 1);
-            else if (months != null && cityMonth == 0) historyMonth = 0;
+            else if (months != null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
         }
         boolean matched = historyMonth != null && historyMonth == cityMonth;
         String label = GameFiles.slotLabel(slot);
