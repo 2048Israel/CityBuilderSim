@@ -13,7 +13,9 @@ exactly. The save format stays the same.
 
 ## cost
 The existing land and map checks reuse their cities. GatewayCheck trims the search area around
-one hub to pay for the extra cases. Its focused run fell from 2.774 to 2.483 seconds.
+one hub to pay for the extra cases. The focused run fell from 2.774 to 2.483 seconds.
+The two additional review cases reused the same pieces and took 2.506 seconds for the section
+against 2.524 seconds in the paired run. The cold office check reuses its first draw for recovery.
 
 ## pending
 
