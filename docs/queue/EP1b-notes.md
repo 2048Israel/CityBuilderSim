@@ -189,3 +189,30 @@ copy of the world file: `anchors.py` (each nation's anchor by period),
   WorldMarketCheck's base year (Random's is the table's less
   `RANDOM_LEAD_YEARS`; the file itself has no stand-in, so the old rule would
   read 2024).
+- **The US's prices 1900-1912 against HSUS E 135** (EP1-H): page 211 of
+  chapter E (1975), rendered and read: 25, 25, 26, 27, 27, 27, 27, 28, 27, 27,
+  28, 28, 29 (1967 = 100), PriceLevel's 8.333 ... 9.667 exactly (each a third,
+  the join at 1913's 9.9 over 29.7). Nothing to change.
+- **A Historical city through 1923**: LongPlaytest founded in Berlin
+  (`-Dplaytest.world=historical -Dplaytest.earth=52.52,13.40`, 372 months, on
+  the century file): every month's audit closed, every reload matched, no NaN or
+  infinity; NationsCheck's every-nation finiteness to 2300 is green on it too.
+- **The picked harnesses on the century file** (`--here`, 2026-12-13): green
+  but CopperRefiningCheck and DenominationCheck, main's known reds (FS8; the
+  decade-on drift in `gate.txt`).
+- **Not in EP1b-A**: the goods' real prices (the file's prices layer) still
+  begin in 2000 and hold their 2000 ratios before it (the stand-in's rule);
+  `LandFactors.fileMove` reads people and gdp_2015usd, held at 2000's in A, so
+  its factor is main's; when EP1b-B replays them from 1900 it must read the
+  path's file (the view on Random).
+
+## 6. The re-bake (after WD1 ships)
+
+The brief's call 9: a new file name and release asset, the release Jerus's. The
+century file becomes `world-2` (an itch.io build fetches the release `world-1`
+against its own sha, so replacing that asset would break every build out
+there): `extend.py --name world-2` on WD1's file, the fixture cut from it as
+`world-2-fixture`, `WorldData.DATA_FILE` and `FIXTURE`, `tools/world/
+world-2.sha256`, `get-earth.bat` and `Build EXE.bat`. Gate with `-Dcbs.world=`
+the file; Jerus publishes the release (`gh release create world-2 ...
+--latest=false`, as LC3's); the orchestrator copies it beside the game.
