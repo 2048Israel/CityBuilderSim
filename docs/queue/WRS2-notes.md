@@ -378,8 +378,41 @@ yardsticks. Sticks of 5.72 and 5.37 ms scale main to 13.42, so the rise
 is 1.84 yardsticks at matched load. The sales content estimate remains
 0.51 yardsticks. The pair is 0.66 yardsticks over content plus the 5%
 margin. Another timed stack lead is `HouseholdBalance.cellByKey`
-under HashMap's tree bins, with 56 WRS2 samples and one main sample
-in the first pair. Much of that work is outside HomeMarket.
+under HashMap's tree bins in the first pair.
+
+## Household lookup follow-up
+
+The first profiling pair has 56 WRS2 and two main timed samples with
+`HashMap.TreeNode.find` below `HouseholdBalance.cellByKey`. Of those,
+43 WRS2 and one main sample came from `BondMarket.cellOf` through
+`OrderBook.submit` and the bond desk's capacity or settlement. The
+other WRS2 samples came from HomeMarket's netting and trade passes
+(seven), Exchange (three), and one each from `homeCell`,
+`housingCensusCells` and `tradeHomes`. The bond desk was active in
+46 WRS2 samples and 39 main samples when counting every stack with
+both `cellOf` and `cellByKey`.
+
+★ Test the bond lookup on both sides of the cost pair. AP9's
+`10b2c541b` keeps the household's full participant name and uses
+`bondCellIndex` for that lookup. The scratch merge `c1c7e97a0`
+combines WRS2 `0e41257a8` and AP9 `59997b648`. The comparison
+base is `59997b648`, which contains `f60888074`.
+
+The 141 cell keys use settlement shape and income tier, with a
+suffix for young cells, a separate retired tier form, and nine fixed
+keys. All 141 have distinct Java string hashes. The original
+HashMap insertion order puts at most four keys in any bucket,
+including while it grows. Rebuilding the map in the fixture on the
+laptop gave zero tree entries for both the bare keys and the full
+bond names. A separate scratch probe read the actual `cellIndex`
+in WRS2's unmodified simulation, after the clock at month 2,001
+and every 20 months through 2,400. The same 141-entry map had zero
+tree entries at all 21 observations. The laptop replay had a
+different endpoint from the box profile. The sampled frames identify
+the callers on the box, while the replay and key histogram leave
+the appearance of the tree-bin frames unresolved. Logs for the
+two probes are `target/wrs2/ap9-key-histogram.log` and
+`target/wrs2/ap9-live-index.log`.
 
 ## For the manual
 
