@@ -1,4 +1,4 @@
-# NationsCheck.java - 680 lines · 23 methods · 10 constants · harnesses
+# NationsCheck.java - 699 lines · 23 methods · 10 constants · harnesses
 
 `ham/citybuildersim/NationsCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 >      asked in order; another seed differs; Historical on two seeds agrees to
 >      2025 and differs after.
 >   2. HISTORICAL EQUALS THE FILE TO 2025: output, people, price level, rate and
->      each good's price, with their marks; Random starts from the file's first January (the calendar's, 1900: the stand-in century's);
+>      each good's price, with their marks; Random starts from the view's first January (WorldData.standInView(): the year 2000's world, in the calendar's 1900);
 >      people are the file's to 2100 on both paths.
 >   3. RANDOM'S SWINGS MATCH ITS DIALS over seeded years: the world factor, a
 >      region's, the own shock's persistence, the frontier's swing, a poorer
@@ -49,7 +49,7 @@
 > the statistics are counted over enough seeded years that a wrong dial would
 > show.
 
-**Uses:** [Nations](Nations.md) (172), [WorldData](WorldData.md) (31), [WorldDataCheck](WorldDataCheck.md) (3), [PriceLevel](PriceLevel.md) (2)
+**Uses:** [Nations](Nations.md) (179), [WorldData](WorldData.md) (36), [WorldDataCheck](WorldDataCheck.md) (3), [PriceLevel](PriceLevel.md) (2)
 
 ## Sections
 
@@ -57,13 +57,13 @@
 |---:|---|
 | 206 | 1. ONE SEED, ONE PATH |
 | 237 | 2. HISTORICAL EQUALS THE FILE TO 2025 |
-| 310 | 3. RANDOM'S SWINGS MATCH ITS DIALS |
-| 402 | 3b. GOODS |
-| 443 | 4. HISTORICAL'S FUTURE SWINGS ARE THE SMALLER |
-| 479 | 5. PEGS HOLD |
-| 532 | 6. OUTPUT NEVER NEGATIVE |
-| 562 | 7. AFTER 2100 |
-| 595 | 8. MISSING FIGURES |
+| 323 | 3. RANDOM'S SWINGS MATCH ITS DIALS |
+| 415 | 3b. GOODS |
+| 456 | 4. HISTORICAL'S FUTURE SWINGS ARE THE SMALLER |
+| 492 | 5. PEGS HOLD |
+| 545 | 6. OUTPUT NEVER NEGATIVE |
+| 575 | 7. AFTER 2100 |
+| 608 | 8. MISSING FIGURES |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 621 | **type** `public class NationsCheck` | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the rate of the nation's money - as a pure function of (path, seed, year), ... |
+| 60 | 640 | **type** `public class NationsCheck` | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the rate of the nation's money - as a pure function of (path, seed, year), ... |
 | 93 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
 | 103 | 7 | `void see(boolean ok, Supplier<String> what)` _(in NationsCheck.Tally)_ |  |
@@ -114,55 +114,55 @@
 |---:|---:|---|---|
 | 210 | 26 | `static void theSeed(String scope, WorldData data)` |  |
 
-### 2. HISTORICAL EQUALS THE FILE TO 2025 (lines 237-309)
+### 2. HISTORICAL EQUALS THE FILE TO 2025 (lines 237-322)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 246 | 22 | `static void theStandInCentury(String scope, WorldData data)` | EP1: the world file begins in 2000 and the nations in FIRST_YEAR, so a Historical world stands the stand-in century (WorldData's) before the file's years: every nation's prices rise as the US's do, its people, output ... |
-| 269 | 40 | `static void theFile(String scope, WorldData data)` |  |
+| 247 | 33 | `static void theStandInCentury(String scope, WorldData data)` | EP1b: Random's world is the file's view (WorldData.standInView(): the year 2000's world with the stand-in century before it), and the century reaches the nations the way it reads: read as a Historical world over that ... |
+| 281 | 41 | `static void theFile(String scope, WorldData data)` |  |
 
-### 3. RANDOM'S SWINGS MATCH ITS DIALS (lines 310-401)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 314 | 87 | `static void theSwings(WorldData data)` |  |
-
-### 3b. GOODS (lines 402-442)
+### 3. RANDOM'S SWINGS MATCH ITS DIALS (lines 323-414)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 406 | 36 | `static void theGoods(WorldData data)` |  |
+| 327 | 87 | `static void theSwings(WorldData data)` |  |
 
-### 4. HISTORICAL'S FUTURE SWINGS ARE THE SMALLER (lines 443-478)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 447 | 31 | `static void theHistoricalFuture(WorldData data)` |  |
-
-### 5. PEGS HOLD (lines 479-531)
+### 3b. GOODS (lines 415-455)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 483 | 34 | `static void thePegs(WorldData data)` |  |
-| 518 | 13 | `static void theFullPegs(WorldData full)` |  |
+| 419 | 36 | `static void theGoods(WorldData data)` |  |
 
-### 6. OUTPUT NEVER NEGATIVE (lines 532-561)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 536 | 23 | `static void theNeverNegative(String scope, WorldData data, int seeds)` |  |
-| 560 | 1 | `static boolean ok(double x)` |  |
-
-### 7. AFTER 2100 (lines 562-594)
+### 4. HISTORICAL'S FUTURE SWINGS ARE THE SMALLER (lines 456-491)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 566 | 28 | `static void theAfter2100(WorldData data)` |  |
+| 460 | 31 | `static void theHistoricalFuture(WorldData data)` |  |
 
-### 8. MISSING FIGURES (lines 595-680)
+### 5. PEGS HOLD (lines 492-544)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 599 | 62 | `static void theMissingFigures(WorldData data)` |  |
-| 663 | 17 | `static void theFullCounts(WorldData full)` | What Random counts across all the nations, against the spec's one country-year in twenty that grew less than -5% (over the 100 years after the first, as the WDI's 2000-2024 gave it) and Barro's crises: printed, for th... |
+| 496 | 34 | `static void thePegs(WorldData data)` |  |
+| 531 | 13 | `static void theFullPegs(WorldData full)` |  |
+
+### 6. OUTPUT NEVER NEGATIVE (lines 545-574)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 549 | 23 | `static void theNeverNegative(String scope, WorldData data, int seeds)` |  |
+| 573 | 1 | `static boolean ok(double x)` |  |
+
+### 7. AFTER 2100 (lines 575-607)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 579 | 28 | `static void theAfter2100(WorldData data)` |  |
+
+### 8. MISSING FIGURES (lines 608-699)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 612 | 68 | `static void theMissingFigures(WorldData data)` |  |
+| 682 | 17 | `static void theFullCounts(WorldData full)` | What Random counts across all the nations, against the spec's one country-year in twenty that grew less than -5% (over the 100 years after the first, as the WDI's 2000-2024 gave it) and Barro's crises: printed, for th... |
 

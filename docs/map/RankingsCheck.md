@@ -1,4 +1,4 @@
-# RankingsCheck.java - 2,105 lines · 61 methods · 12 constants · harnesses
+# RankingsCheck.java - 2,137 lines · 61 methods · 13 constants · harnesses
 
 `ham/citybuildersim/RankingsCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,8 @@
 >      level are the same US$ of 2015 under Constant, and not under this month's rate.
 >   4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH: people, output, inflation, growth, area and
 >      density of every nation, on both paths at two years; Historical's equal the world file to 2025; a region is
->      its nation's times its share; the board ranks exactly the ten measures D15 names.
+>      its nation's times its share; the board ranks exactly the ten measures D15 names; a change of money moves no
+>      nation's output at this month's rate (its rates chained into one money, RealDollar.moneyChain).
 >   5. LOWER IS BETTER RANKS ASCENDING: a DOWN measure's first row has the least value, an UP's and a NONE's the most.
 >   6. TIES SHARE A RANK: equal values share one, the next rank skips, the tie is by name.
 >   7. A PLACE WITH NO FIGURE IS OFF, NEVER 0: and a measure nothing real publishes has the city alone.
@@ -61,262 +62,262 @@
 >      does not touch it.
 >  18. CITYMEASURES.AT: at the last month it is of(); at the first month it was asked it is what of() said then, however far the
 >      city has played since; a month the history never reached or no longer holds as a month has no figures; Extras.UNKNOWN
->      leaves out exactly what needs the land and the bands.
-> ... (35 more lines in the source)
+> ... (36 more lines in the source)
 
-**Uses:** [Rankings](Rankings.md) (258), [SavedCities](SavedCities.md) (114), [CityMeasures](CityMeasures.md) (108), [WorldMeasures](WorldMeasures.md) (72), [Money](Money.md) (67), [Settings](Settings.md) (44), [Nations](Nations.md) (37), [HistorySave](HistorySave.md) (35), [GameFiles](GameFiles.md) (31), [Game](Game.md) (11), [AgeBand](AgeBand.md) (11), [WorldData](WorldData.md) (9), [RealDollar](RealDollar.md) (9), [CityCalendar](CityCalendar.md) (8), [LongPlaytest](LongPlaytest.md) (7), [WorldMeasuresCheck](WorldMeasuresCheck.md) (6), [RankingsBench](RankingsBench.md) (5), [GameVersion](GameVersion.md) (4), [WorldDataCheck](WorldDataCheck.md) (3), [RendererBench](RendererBench.md) (3), [YearBook](YearBook.md) (2), [LandManager](LandManager.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [FrameBench](FrameBench.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1)
+**Uses:** [Rankings](Rankings.md) (261), [SavedCities](SavedCities.md) (114), [CityMeasures](CityMeasures.md) (108), [WorldMeasures](WorldMeasures.md) (72), [Money](Money.md) (69), [Settings](Settings.md) (44), [Nations](Nations.md) (40), [HistorySave](HistorySave.md) (35), [GameFiles](GameFiles.md) (31), [Game](Game.md) (11), [RealDollar](RealDollar.md) (11), [AgeBand](AgeBand.md) (11), [WorldData](WorldData.md) (9), [CityCalendar](CityCalendar.md) (8), [LongPlaytest](LongPlaytest.md) (7), [WorldMeasuresCheck](WorldMeasuresCheck.md) (6), [RankingsBench](RankingsBench.md) (5), [GameVersion](GameVersion.md) (4), [WorldDataCheck](WorldDataCheck.md) (3), [RendererBench](RendererBench.md) (3), [YearBook](YearBook.md) (2), [LandManager](LandManager.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [FrameBench](FrameBench.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 307 | 1. THE PIVOT'S IDENTITIES |
-| 359 | 2. AT FOUNDING A GAME US$ IS THE BRIDGE'S WORTH OF REAL US$ (D1, EP1) |
-| 403 | 3. CONSTANT HOLDS A STEADY REAL FIGURE WHILE ITS RATE MOVES |
-| 427 | 4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH |
-| 536 | 5. LOWER IS BETTER RANKS ASCENDING |
-| 568 | 6. TIES SHARE A RANK |
-| 607 | 7. A PLACE WITH NO FIGURE IS OFF, NEVER 0 |
-| 680 | 8. THE REAL ROWS' PIVOT |
-| 746 | 9. AROUND YOU AND YOUR SIZE |
-| 795 | 10. THE CITY'S MEASURES FROM HISTORY |
-| 888 | 11. THE LOCK AND THE SENTENCE |
-| 930 | LB3: YOUR SAVED CITIES. THE FIXTURE AND ITS HELPERS |
-| 1043 | 12. READING THE SLOTS |
-| 1109 | 13. PRICES MOVES ONLY SAVED ROWS, NEVER UNDER REAL US$ |
-| 1235 | 14. A REFORM LEAVES EVERY RANK |
-| 1283 | 15. AT YOUR AGE EQUALS THE HISTORY FILE'S MONTH |
-| 1332 | 16. THE RANK LINE |
-| 1414 | 17. THE SLIM HISTORY EQUALS THE FULL ONE |
-| 1477 | 18. CITYMEASURES.AT |
-| 1519 | 19. THE CITY IN PLAY, AS SAVED (LB4) |
-| 1581 | 20. THE PACKED READ OF A SAVED HISTORY (LB4) |
-| 1652 | 21. THE STAMP FOLLOWS EACH FILE OF A SLOT (LB5) |
-| 1747 | 22. A SLOT WHOSE HEADER AND HISTORY SAY TWO MONTHS KEEPS ITS LAST WHOLE CITY (LB5-B) |
-| 1825 | 23. THE PANEL (UX23, mockup 9) |
+| 312 | 1. THE PIVOT'S IDENTITIES |
+| 364 | 2. AT FOUNDING A GAME US$ IS THE BRIDGE'S WORTH OF REAL US$ (D1, EP1) |
+| 408 | 3. CONSTANT HOLDS A STEADY REAL FIGURE WHILE ITS RATE MOVES |
+| 432 | 4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH |
+| 568 | 5. LOWER IS BETTER RANKS ASCENDING |
+| 600 | 6. TIES SHARE A RANK |
+| 639 | 7. A PLACE WITH NO FIGURE IS OFF, NEVER 0 |
+| 712 | 8. THE REAL ROWS' PIVOT |
+| 778 | 9. AROUND YOU AND YOUR SIZE |
+| 827 | 10. THE CITY'S MEASURES FROM HISTORY |
+| 920 | 11. THE LOCK AND THE SENTENCE |
+| 962 | LB3: YOUR SAVED CITIES. THE FIXTURE AND ITS HELPERS |
+| 1075 | 12. READING THE SLOTS |
+| 1141 | 13. PRICES MOVES ONLY SAVED ROWS, NEVER UNDER REAL US$ |
+| 1267 | 14. A REFORM LEAVES EVERY RANK |
+| 1315 | 15. AT YOUR AGE EQUALS THE HISTORY FILE'S MONTH |
+| 1364 | 16. THE RANK LINE |
+| 1446 | 17. THE SLIM HISTORY EQUALS THE FULL ONE |
+| 1509 | 18. CITYMEASURES.AT |
+| 1551 | 19. THE CITY IN PLAY, AS SAVED (LB4) |
+| 1613 | 20. THE PACKED READ OF A SAVED HISTORY (LB4) |
+| 1684 | 21. THE STAMP FOLLOWS EACH FILE OF A SLOT (LB5) |
+| 1779 | 22. A SLOT WHOSE HEADER AND HISTORY SAY TWO MONTHS KEEPS ITS LAST WHOLE CITY (LB5-B) |
+| 1857 | 23. THE PANEL (UX23, mockup 9) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 143 | `RankingsCheck.out` | `System.out` | Where the harness prints: the console. |
-| 146 | `RankingsCheck.SEED` | `7_001` | The seed of the nations' paths. |
-| 149 | `RankingsCheck.LIVE_MONTH` | `40` | The month the live city is played to: over the two years real growth needs. |
-| 152 | `RankingsCheck.TOLERANCE` | `1e-9` | How near two figures that should be one are: relative to the larger, with 1e-9 a floor. |
-| 155 | `RankingsCheck.YEAR_HISTORY` | `2012, YEAR_RULE = 2050` | The years Your world is read at: one inside the world file's history, one the game's rule makes. |
-| 158 | `RankingsCheck.MONEY` | `List.of("gdp", "gdp_pp", "hh_spend_pp", "avg_wage", "min_wage")` | The money measures of the file, and the ones Your world ranks of them. |
-| 161 | `RankingsCheck.ABSENT` | `Set.of("participation", "tertiary", "yield_10y", "debt_foreign", "interest_re...` | The measures the brief leaves absent from the city, each for a reason CityMeasures' javadoc gives. |
-| 165 | `RankingsCheck.CORE` | `List.of("gdp", "gdp_pp", "growth_real", "hh_spend_pp", "investment", "gov_spe...` | What a city of a few years has: every one of these is in its figures. |
-| 951 | `RankingsCheck.LB3_FACTOR` | `100` |  |
-| 1836 | `RankingsCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
-| 1839 | `RankingsCheck.PANEL_MONTHS` | `14, PANEL_MOST = 60` | How many months the young town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). |
-| 1842 | `RankingsCheck.FAULTS_SHOWN` | `4` | How many of a page's faults a failing line prints. |
+| 145 | `RankingsCheck.out` | `System.out` | Where the harness prints: the console. |
+| 148 | `RankingsCheck.SEED` | `7_001` | The seed of the nations' paths. |
+| 151 | `RankingsCheck.LIVE_MONTH` | `40` | The month the live city is played to: over the two years real growth needs. |
+| 154 | `RankingsCheck.TOLERANCE` | `1e-9` | How near two figures that should be one are: relative to the larger, with 1e-9 a floor. |
+| 157 | `RankingsCheck.YEAR_HISTORY` | `2012, YEAR_RULE = 2050` | The years Your world is read at: one inside the world file's history, one the game's rule makes. |
+| 160 | `RankingsCheck.MONEY_CHANGE_STEP` | `3.0` | The most a nation's output at this month's rate may move in the year it changes money: a year's prices, output and rate, never a new money's units per old (the lira's 1,936.27 a euro; the guilder's 2.2 passes, eight o... |
+| 163 | `RankingsCheck.MONEY` | `List.of("gdp", "gdp_pp", "hh_spend_pp", "avg_wage", "min_wage")` | The money measures of the file, and the ones Your world ranks of them. |
+| 166 | `RankingsCheck.ABSENT` | `Set.of("participation", "tertiary", "yield_10y", "debt_foreign", "interest_re...` | The measures the brief leaves absent from the city, each for a reason CityMeasures' javadoc gives. |
+| 170 | `RankingsCheck.CORE` | `List.of("gdp", "gdp_pp", "growth_real", "hh_spend_pp", "investment", "gov_spe...` | What a city of a few years has: every one of these is in its figures. |
+| 983 | `RankingsCheck.LB3_FACTOR` | `100` |  |
+| 1868 | `RankingsCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
+| 1871 | `RankingsCheck.PANEL_MONTHS` | `14, PANEL_MOST = 60` | How many months the young town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). |
+| 1874 | `RankingsCheck.FAULTS_SHOWN` | `4` | How many of a page's faults a failing line prints. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 141 | `static int fails` |  |
-| 179 | `int n, bad` |  |
-| 180 | `String first` |  |
-| 941 | `Game game` |  |
-| 942 | `GameFiles files` |  |
-| 943 | `boolean reformed` |  |
-| 944 | `int youngLast, oldLast` |  |
-| 945 | `Rankings.City before, after` |  |
-| 946 | `CityMeasures.Extras youngExtras` |  |
-| 947 | `Map<String, CityMeasures.Figure> youngReplayed` |  |
-| 948 | `SavedCities snapshot` |  |
-| 1844 | `static RankingsBench bench` |  |
-| 1845 | `static Game panelGame` |  |
+| 143 | `static int fails` |  |
+| 184 | `int n, bad` |  |
+| 185 | `String first` |  |
+| 973 | `Game game` |  |
+| 974 | `GameFiles files` |  |
+| 975 | `boolean reformed` |  |
+| 976 | `int youngLast, oldLast` |  |
+| 977 | `Rankings.City before, after` |  |
+| 978 | `CityMeasures.Extras youngExtras` |  |
+| 979 | `Map<String, CityMeasures.Figure> youngReplayed` |  |
+| 980 | `SavedCities snapshot` |  |
+| 1876 | `static RankingsBench bench` |  |
+| 1877 | `static Game panelGame` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 139 | 1967 | **type** `public class RankingsCheck` | The Rankings board held to what it promises (batch LB2; the project's spec-leaderboards.md 3, 4, 6 and 9): Rankings' pivot and display, its two boards, its ranking, its sentence and lock, and CityMeasures' reading of ... |
-| 172 | 4 | `static void check(String label, boolean ok)` | Prints a label and OK or FAIL; the exit code is the count of FAILs. |
-| 178 | 12 | **type** `static final class Tally` | A check over many things, that says how many there were and the first that was wrong. |
-| 182 | 7 | `void see(boolean ok, Supplier<String> what)` _(in RankingsCheck.Tally)_ |  |
-| 191 | 6 | `static void tally(String label, Tally t)` |  |
-| 198 | 3 | `static boolean near(double a, double b)` |  |
-| 202 | 3 | `static Settings set(Board board, Money money, Convert convert)` |  |
-| 207 | 3 | `static Row cityRow(Table t)` | The city's row of a table, null when it is off. |
-| 212 | 3 | `static Rankings.City at(Rankings.City c, int year)` | The city at a year of its calendar, everything else as it is. |
-| 217 | 3 | `static Rankings.City moved(Rankings.City c, double fx, double parity, double usPrices)` | The city with another rate, parity and price level, and its figures as they were. |
-| 222 | 3 | `static Rankings.City with(Rankings.City c, Map<String, CityMeasures.Figure> figures)` | The city with other figures. |
-| 226 | 3 | `static List<String> ids(Table t)` |  |
-| 230 | 5 | `static Map<String, Row> byId(Table t)` |  |
-| 236 | 3 | `static PrintStream nothing()` |  |
-| 240 | 66 | `public static void main(String[] args) throws Exception` |  |
+| 141 | 1997 | **type** `public class RankingsCheck` | The Rankings board held to what it promises (batch LB2; the project's spec-leaderboards.md 3, 4, 6 and 9): Rankings' pivot and display, its two boards, its ranking, its sentence and lock, and CityMeasures' reading of ... |
+| 177 | 4 | `static void check(String label, boolean ok)` | Prints a label and OK or FAIL; the exit code is the count of FAILs. |
+| 183 | 12 | **type** `static final class Tally` | A check over many things, that says how many there were and the first that was wrong. |
+| 187 | 7 | `void see(boolean ok, Supplier<String> what)` _(in RankingsCheck.Tally)_ |  |
+| 196 | 6 | `static void tally(String label, Tally t)` |  |
+| 203 | 3 | `static boolean near(double a, double b)` |  |
+| 207 | 3 | `static Settings set(Board board, Money money, Convert convert)` |  |
+| 212 | 3 | `static Row cityRow(Table t)` | The city's row of a table, null when it is off. |
+| 217 | 3 | `static Rankings.City at(Rankings.City c, int year)` | The city at a year of its calendar, everything else as it is. |
+| 222 | 3 | `static Rankings.City moved(Rankings.City c, double fx, double parity, double usPrices)` | The city with another rate, parity and price level, and its figures as they were. |
+| 227 | 3 | `static Rankings.City with(Rankings.City c, Map<String, CityMeasures.Figure> figures)` | The city with other figures. |
+| 231 | 3 | `static List<String> ids(Table t)` |  |
+| 235 | 5 | `static Map<String, Row> byId(Table t)` |  |
+| 241 | 3 | `static PrintStream nothing()` |  |
+| 245 | 66 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. THE PIVOT'S IDENTITIES (lines 307-358)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 311 | 47 | `static void thePivot(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
-
-### 2. AT FOUNDING A GAME US$ IS THE BRIDGE'S WORTH OF REAL US$ (D1, EP1) (lines 359-402)
+### 1. THE PIVOT'S IDENTITIES (lines 312-363)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 363 | 29 | `static void atFounding(WorldMeasures wm, Nations nations, Rankings.City live, Rankings.City founded)` |  |
-| 394 | 8 | `static void sameRows(Tally t, Table a, Table b, String what)` | Whether two tables of one measure have the same rows and each row's shown figure the same, to the digit. |
+| 316 | 47 | `static void thePivot(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 3. CONSTANT HOLDS A STEADY REAL FIGURE WHILE ITS RATE MOVES (lines 403-426)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 407 | 19 | `static void theConstant(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
-
-### 4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH (lines 427-535)
+### 2. AT FOUNDING A GAME US$ IS THE BRIDGE'S WORTH OF REAL US$ (D1, EP1) (lines 364-407)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 431 | 104 | `static void yourWorld(WorldMeasures wm, WorldData data, Nations historical, Nations random, Rankings.City live)` |  |
+| 368 | 29 | `static void atFounding(WorldMeasures wm, Nations nations, Rankings.City live, Rankings.City founded)` |  |
+| 399 | 8 | `static void sameRows(Tally t, Table a, Table b, String what)` | Whether two tables of one measure have the same rows and each row's shown figure the same, to the digit. |
 
-### 5. LOWER IS BETTER RANKS ASCENDING (lines 536-567)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 540 | 27 | `static void theOrder(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
-
-### 6. TIES SHARE A RANK (lines 568-606)
+### 3. CONSTANT HOLDS A STEADY REAL FIGURE WHILE ITS RATE MOVES (lines 408-431)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 572 | 34 | `static void theTies(WorldMeasures wm, Nations nations, Rankings.City live) throws IOException` |  |
+| 412 | 19 | `static void theConstant(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 7. A PLACE WITH NO FIGURE IS OFF, NEVER 0 (lines 607-679)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 611 | 68 | `static void theMissing(WorldMeasures wm, Nations nations, Rankings.City live) throws IOException` |  |
-
-### 8. THE REAL ROWS' PIVOT (lines 680-745)
+### 4. YOUR WORLD'S ROWS EQUAL NATIONS' FIGURES FOR THE MONTH (lines 432-567)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 684 | 61 | `static void theRealPivot(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
+| 436 | 131 | `static void yourWorld(WorldMeasures wm, WorldData data, Nations historical, Nations random, Rankings.City live)` |  |
 
-### 9. AROUND YOU AND YOUR SIZE (lines 746-794)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 750 | 44 | `static void theWindows(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
-
-### 10. THE CITY'S MEASURES FROM HISTORY (lines 795-887)
+### 5. LOWER IS BETTER RANKS ASCENDING (lines 568-599)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 799 | 77 | `static void theCity(WorldMeasures wm, Game g, Rankings.City live)` |  |
-| 878 | 9 | `static double constantSeries(String name)` | A history by hand: every series the same every month, but the price index (1), the people and the bands' deaths (so that a life table has them). |
+| 572 | 27 | `static void theOrder(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 11. THE LOCK AND THE SENTENCE (lines 888-929)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 892 | 37 | `static void theLockAndSentence(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
-
-### LB3: YOUR SAVED CITIES. THE FIXTURE AND ITS HELPERS (lines 930-1042)
+### 6. TIES SHARE A RANK (lines 600-638)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 940 | 10 | **type** `static final class Saves` | The live city saved three times to its own scratch folder: slot 1 at its month, slot 2 a year on, slot 3 the same month as slot 2 after a reform by 100. |
-| 953 | 18 | `static Saves makeSaves(Game g, Rankings.City live)` |  |
-| 972 | 9 | `static void quietly(Runnable work)` |  |
-| 982 | 3 | `static int lastMonth(HistorySave h)` |  |
-| 987 | 5 | `static CityMeasures.Extras liveExtras(Game g)` | What Rankings.City.of(Game) gives CityMeasures for the live city: its land, its bands and the wage floor in today's money. |
-| 994 | 5 | `static List<Rankings.Saved> only(List<Rankings.Saved> all, int...slots)` | The saved cities of these slots, in the order the slots are named. |
-| 1001 | 7 | `static HistorySave fullHistory(GameFiles files, int slot) throws IOException` | A slot's history file read whole, as Game.loadHistory reads it. |
-| 1010 | 3 | `static boolean same(Map<String, CityMeasures.Figure> a, Map<String, CityMeasures.Figure> b)` | Whether two sets of figures are the same, measure for measure in the same order, each figure to the digit. |
-| 1015 | 3 | `static boolean relative(double a, double b)` | Two figures equal to a relative 1e-9, with no floor: a small figure is held as tightly as a large one. |
-| 1020 | 11 | `static void copySlot(GameFiles from, int fromSlot, GameFiles to, int toSlot, int format, boolean history) throws IOException` | Copies slot `from` of one folder to slot `to` of another: the save with its format set to `format` unless that is 0, and the history file if asked. |
-| 1033 | 9 | `static Map<Path, String> fingerprint(GameFiles files) throws IOException` | Every file under a folder: its size, modified time and a hash of its bytes. |
+| 604 | 34 | `static void theTies(WorldMeasures wm, Nations nations, Rankings.City live) throws IOException` |  |
 
-### 12. READING THE SLOTS (lines 1043-1108)
+### 7. A PLACE WITH NO FIGURE IS OFF, NEVER 0 (lines 639-711)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1047 | 55 | `static void theSlots(WorldMeasures wm, Nations nations, Saves f) throws IOException` |  |
-| 1103 | 5 | `static boolean delete(GameFiles files, int slot) throws IOException` |  |
+| 643 | 68 | `static void theMissing(WorldMeasures wm, Nations nations, Rankings.City live) throws IOException` |  |
 
-### 13. PRICES MOVES ONLY SAVED ROWS, NEVER UNDER REAL US$ (lines 1109-1234)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1113 | 121 | `static void thePrices(WorldMeasures wm, Nations nations, Saves f)` |  |
-
-### 14. A REFORM LEAVES EVERY RANK (lines 1235-1282)
+### 8. THE REAL ROWS' PIVOT (lines 712-777)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1239 | 43 | `static void theReform(WorldMeasures wm, Nations nations, Saves f)` |  |
+| 716 | 61 | `static void theRealPivot(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 15. AT YOUR AGE EQUALS THE HISTORY FILE'S MONTH (lines 1283-1331)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1287 | 44 | `static void theAge(WorldMeasures wm, Nations nations, Saves f) throws IOException` |  |
-
-### 16. THE RANK LINE (lines 1332-1413)
+### 9. AROUND YOU AND YOUR SIZE (lines 778-826)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1336 | 77 | `static void theRankLine(WorldMeasures wm, Nations nations, Saves f)` |  |
+| 782 | 44 | `static void theWindows(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 17. THE SLIM HISTORY EQUALS THE FULL ONE (lines 1414-1476)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1418 | 58 | `static void theSlimHistory(Saves f) throws IOException` |  |
-
-### 18. CITYMEASURES.AT (lines 1477-1518)
+### 10. THE CITY'S MEASURES FROM HISTORY (lines 827-919)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1481 | 37 | `static void theMonth(Rankings.City live, Saves f)` |  |
+| 831 | 77 | `static void theCity(WorldMeasures wm, Game g, Rankings.City live)` |  |
+| 910 | 9 | `static double constantSeries(String name)` | A history by hand: every series the same every month, but the price index (1), the people and the bands' deaths (so that a life table has them). |
 
-### 19. THE CITY IN PLAY, AS SAVED (LB4) (lines 1519-1580)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1524 | 6 | `static void editedCopy(GameFiles from, int fromSlot, GameFiles to, int toSlot, Consumer<JsonObject> edit) throws IOException` | Copies a slot to another folder and edits its parsed save before it is written back: one key changed or removed, to cause one condition. |
-| 1531 | 49 | `static void theCityInPlay(Saves f) throws IOException` |  |
-
-### 20. THE PACKED READ OF A SAVED HISTORY (LB4) (lines 1581-1651)
+### 11. THE LOCK AND THE SENTENCE (lines 920-961)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1586 | 15 | `static String seriesOf(Collection<String> names, String type, String...not) throws NoSuchFieldException` | The first series name, in name order, of those given that HistorySave keeps in a field of that name typed List of `type` (Double or Long), not one of `not`. |
-| 1603 | 48 | `static void thePackedRead() throws NoSuchFieldException` |  |
+| 924 | 37 | `static void theLockAndSentence(WorldMeasures wm, Nations nations, Rankings.City live)` |  |
 
-### 21. THE STAMP FOLLOWS EACH FILE OF A SLOT (LB5) (lines 1652-1746)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1657 | 6 | `static void rewriteSave(Path save, Consumer<JsonObject> edit, FileTime time) throws IOException` | Rewrites a slot's save file alone, one key changed (the history beside it is not touched), and puts its modified time at `time`. |
-| 1664 | 82 | `static void theStamp(Saves f) throws IOException` |  |
-
-### 22. A SLOT WHOSE HEADER AND HISTORY SAY TWO MONTHS KEEPS ITS LAST WHOLE CITY (LB5-B) (lines 1747-1824)
+### LB3: YOUR SAVED CITIES. THE FIXTURE AND ITS HELPERS (lines 962-1074)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1751 | 73 | `static void theHeldCity(Saves f) throws IOException` |  |
+| 972 | 10 | **type** `static final class Saves` | The live city saved three times to its own scratch folder: slot 1 at its month, slot 2 a year on, slot 3 the same month as slot 2 after a reform by 100. |
+| 985 | 18 | `static Saves makeSaves(Game g, Rankings.City live)` |  |
+| 1004 | 9 | `static void quietly(Runnable work)` |  |
+| 1014 | 3 | `static int lastMonth(HistorySave h)` |  |
+| 1019 | 5 | `static CityMeasures.Extras liveExtras(Game g)` | What Rankings.City.of(Game) gives CityMeasures for the live city: its land, its bands and the wage floor in today's money. |
+| 1026 | 5 | `static List<Rankings.Saved> only(List<Rankings.Saved> all, int...slots)` | The saved cities of these slots, in the order the slots are named. |
+| 1033 | 7 | `static HistorySave fullHistory(GameFiles files, int slot) throws IOException` | A slot's history file read whole, as Game.loadHistory reads it. |
+| 1042 | 3 | `static boolean same(Map<String, CityMeasures.Figure> a, Map<String, CityMeasures.Figure> b)` | Whether two sets of figures are the same, measure for measure in the same order, each figure to the digit. |
+| 1047 | 3 | `static boolean relative(double a, double b)` | Two figures equal to a relative 1e-9, with no floor: a small figure is held as tightly as a large one. |
+| 1052 | 11 | `static void copySlot(GameFiles from, int fromSlot, GameFiles to, int toSlot, int format, boolean history) throws IOException` | Copies slot `from` of one folder to slot `to` of another: the save with its format set to `format` unless that is 0, and the history file if asked. |
+| 1065 | 9 | `static Map<Path, String> fingerprint(GameFiles files) throws IOException` | Every file under a folder: its size, modified time and a hash of its bytes. |
 
-### 23. THE PANEL (UX23, mockup 9) (lines 1825-2105)
+### 12. READING THE SLOTS (lines 1075-1140)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1847 | 1 | **type** `interface Work` |  |
-| 1847 | 1 | `void run() throws Exception` _(in RankingsCheck.Work)_ |  |
-| 1850 | 9 | `static void windowQuietly(Work work) throws Exception` | What the model prints while a month is played is kept out of the check's. |
-| 1861 | 4 | `static void panelCheck(String label, boolean ok, String found)` | A check that says what it found where it is red. |
-| 1866 | 29 | `static void thePanel(WorldMeasures wm) throws Exception` |  |
-| 1897 | 16 | `static void panelFound() throws Exception` | The playtest's young town, in a window of its own. |
-| 1915 | 3 | `static Table modelTable(WorldMeasures wm, Board board, String key)` | The model's board of a measure for the city in the window now, in the opening's money and rate: what the page is held to. |
-| 1920 | 8 | `static Row[] sidesOf(Table t)` | The places beside the city in the model's table: the last row of a better rank and the first of a worse one (a tie shares a rank and is neither). |
-| 1929 | 4 | `static TileView tileOf(List<TileView> tiles, String key)` |  |
-| 1934 | 143 | `static void panelIn(String city, WorldMeasures wm, boolean young) throws Exception` |  |
-| 2079 | 26 | `static void panelDoors(WorldMeasures wm) throws Exception` | The old doors: the whole list, the rail, the nation's card on the map and Compare. |
+| 1079 | 55 | `static void theSlots(WorldMeasures wm, Nations nations, Saves f) throws IOException` |  |
+| 1135 | 5 | `static boolean delete(GameFiles files, int slot) throws IOException` |  |
+
+### 13. PRICES MOVES ONLY SAVED ROWS, NEVER UNDER REAL US$ (lines 1141-1266)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1145 | 121 | `static void thePrices(WorldMeasures wm, Nations nations, Saves f)` |  |
+
+### 14. A REFORM LEAVES EVERY RANK (lines 1267-1314)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1271 | 43 | `static void theReform(WorldMeasures wm, Nations nations, Saves f)` |  |
+
+### 15. AT YOUR AGE EQUALS THE HISTORY FILE'S MONTH (lines 1315-1363)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1319 | 44 | `static void theAge(WorldMeasures wm, Nations nations, Saves f) throws IOException` |  |
+
+### 16. THE RANK LINE (lines 1364-1445)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1368 | 77 | `static void theRankLine(WorldMeasures wm, Nations nations, Saves f)` |  |
+
+### 17. THE SLIM HISTORY EQUALS THE FULL ONE (lines 1446-1508)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1450 | 58 | `static void theSlimHistory(Saves f) throws IOException` |  |
+
+### 18. CITYMEASURES.AT (lines 1509-1550)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1513 | 37 | `static void theMonth(Rankings.City live, Saves f)` |  |
+
+### 19. THE CITY IN PLAY, AS SAVED (LB4) (lines 1551-1612)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1556 | 6 | `static void editedCopy(GameFiles from, int fromSlot, GameFiles to, int toSlot, Consumer<JsonObject> edit) throws IOException` | Copies a slot to another folder and edits its parsed save before it is written back: one key changed or removed, to cause one condition. |
+| 1563 | 49 | `static void theCityInPlay(Saves f) throws IOException` |  |
+
+### 20. THE PACKED READ OF A SAVED HISTORY (LB4) (lines 1613-1683)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1618 | 15 | `static String seriesOf(Collection<String> names, String type, String...not) throws NoSuchFieldException` | The first series name, in name order, of those given that HistorySave keeps in a field of that name typed List of `type` (Double or Long), not one of `not`. |
+| 1635 | 48 | `static void thePackedRead() throws NoSuchFieldException` |  |
+
+### 21. THE STAMP FOLLOWS EACH FILE OF A SLOT (LB5) (lines 1684-1778)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1689 | 6 | `static void rewriteSave(Path save, Consumer<JsonObject> edit, FileTime time) throws IOException` | Rewrites a slot's save file alone, one key changed (the history beside it is not touched), and puts its modified time at `time`. |
+| 1696 | 82 | `static void theStamp(Saves f) throws IOException` |  |
+
+### 22. A SLOT WHOSE HEADER AND HISTORY SAY TWO MONTHS KEEPS ITS LAST WHOLE CITY (LB5-B) (lines 1779-1856)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1783 | 73 | `static void theHeldCity(Saves f) throws IOException` |  |
+
+### 23. THE PANEL (UX23, mockup 9) (lines 1857-2137)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1879 | 1 | **type** `interface Work` |  |
+| 1879 | 1 | `void run() throws Exception` _(in RankingsCheck.Work)_ |  |
+| 1882 | 9 | `static void windowQuietly(Work work) throws Exception` | What the model prints while a month is played is kept out of the check's. |
+| 1893 | 4 | `static void panelCheck(String label, boolean ok, String found)` | A check that says what it found where it is red. |
+| 1898 | 29 | `static void thePanel(WorldMeasures wm) throws Exception` |  |
+| 1929 | 16 | `static void panelFound() throws Exception` | The playtest's young town, in a window of its own. |
+| 1947 | 3 | `static Table modelTable(WorldMeasures wm, Board board, String key)` | The model's board of a measure for the city in the window now, in the opening's money and rate: what the page is held to. |
+| 1952 | 8 | `static Row[] sidesOf(Table t)` | The places beside the city in the model's table: the last row of a better rank and the first of a worse one (a tie shares a rank and is neither). |
+| 1961 | 4 | `static TileView tileOf(List<TileView> tiles, String key)` |  |
+| 1966 | 143 | `static void panelIn(String city, WorldMeasures wm, boolean young) throws Exception` |  |
+| 2111 | 26 | `static void panelDoors(WorldMeasures wm) throws Exception` | The old doors: the whole list, the rail, the nation's card on the map and Compare. |
 

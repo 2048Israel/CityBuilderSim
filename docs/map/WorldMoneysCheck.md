@@ -1,4 +1,4 @@
-# WorldMoneysCheck.java - 1,282 lines · 49 methods · 15 constants · harnesses
+# WorldMoneysCheck.java - 1,287 lines · 49 methods · 15 constants · harnesses
 
 `ham/citybuildersim/WorldMoneysCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -20,11 +20,11 @@
 > What this has to prove:
 >   0. THE MONEYS: every money a nation's year names on the path is carried, each with an anchor nation, and a nation's rate is a number.
 >   1. ONE SEED, ONE PATH: two WorldMoneys of one path and seed step identically for 30 years (Historical: the whole replay of the file, the
->      stand-in century's 1,200 months included, and 48 months of the rule), bit for bit; another seed differs; a save at month 150 (and, a
+>      file's own 1,200 months before 2000 included, and 48 months of the rule), bit for bit; another seed differs; a save at month 150 (and, a
 >      few months into the rule, at 320 on Random and 8 months after the table's end on Historical) restored into a fresh one steps on bit for
 >      bit, on both paths; a save of another file is refused.
 >   2. HISTORICAL IS THE FILE to December 2025: every money with a figure of the file equals it, exactly, in every month; both paths
->      begin from the file's first January (the calendar's, 1900: the file's own 2000 held through the stand-in century).
+>      begin from their first January (the calendar's, 1900): Historical at the file's own, Random at the view's (the year 2000's world, WorldData.standInView()).
 >   3. THE SWINGS ARE THE DIALS' (Random, seeded paths, the terms of trade null): the dollar cycle's innovation sd and persistence, and each
 >      major's and an emerging float's own swing's, within 5% of CYCLE_SIGMA / CYCLE_HALF_LIFE and the money's sigma / OWN_HALF_LIFE; printed:
 >      each one's volatility a year and the half-life an economist would fit, beside the study's table.
@@ -46,7 +46,7 @@
 > Every fixture causes its condition: a quiet WorldMoneys has no term but the one the section adds, a peg is given by a regime, a risk-off is
 > forced, and the statistics are counted over enough seeded paths that a wrong dial would show.
 
-**Uses:** [WorldMoneys](WorldMoneys.md) (78), [Nations](Nations.md) (69), [WorldData](WorldData.md) (23), [Game](Game.md) (10), [ForeignCheck](ForeignCheck.md) (7), [WorldMarket](WorldMarket.md) (5), [ForeignAccounts](ForeignAccounts.md) (5), [Good](Good.md) (4), [PartnerTrade](PartnerTrade.md) (4), [HistorySave](HistorySave.md) (4), [Founding](Founding.md) (2), [WorldDataCheck](WorldDataCheck.md) (1), [GameFiles](GameFiles.md) (1), [YearBook](YearBook.md) (1), [CityCalendar](CityCalendar.md) (1)
+**Uses:** [WorldMoneys](WorldMoneys.md) (78), [Nations](Nations.md) (69), [WorldData](WorldData.md) (25), [Game](Game.md) (10), [ForeignCheck](ForeignCheck.md) (7), [WorldMarket](WorldMarket.md) (5), [ForeignAccounts](ForeignAccounts.md) (5), [Good](Good.md) (4), [PartnerTrade](PartnerTrade.md) (4), [HistorySave](HistorySave.md) (4), [Founding](Founding.md) (2), [WorldDataCheck](WorldDataCheck.md) (1), [GameFiles](GameFiles.md) (1), [YearBook](YearBook.md) (1), [CityCalendar](CityCalendar.md) (1)
 
 **Used by (1):** [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -58,16 +58,16 @@
 | 291 | 0. THE MONEYS |
 | 324 | 1. ONE SEED, ONE PATH |
 | 398 | 2. HISTORICAL IS THE FILE |
-| 443 | THE PASS - seeded paths, counted once, read by sections 3, 4 and 5 |
-| 664 | 3. THE SWINGS ARE THE DIALS' |
-| 692 | 4. PEGS HOLD AND BREAK BY THE RULE |
-| 751 | 5. A RISK-OFF |
-| 808 | 6. THE TERMS OF TRADE |
-| 985 | 7. CROSS RATES |
-| 1013 | 8. PARITY |
-| 1077 | 9. WHAT IT COSTS |
-| 1099 | THE FULL FILE'S OWN FINDINGS |
-| 1123 | 10. IN A CITY - the moneys in the month, the D$ and the save (Game's THE WORLD'S MONEYS IN THE MONTH) |
+| 448 | THE PASS - seeded paths, counted once, read by sections 3, 4 and 5 |
+| 669 | 3. THE SWINGS ARE THE DIALS' |
+| 697 | 4. PEGS HOLD AND BREAK BY THE RULE |
+| 756 | 5. A RISK-OFF |
+| 813 | 6. THE TERMS OF TRADE |
+| 990 | 7. CROSS RATES |
+| 1018 | 8. PARITY |
+| 1082 | 9. WHAT IT COSTS |
+| 1104 | THE FULL FILE'S OWN FINDINGS |
+| 1128 | 10. IN A CITY - the moneys in the month, the D$ and the save (Game's THE WORLD'S MONEYS IN THE MONTH) |
 
 ## Constants
 
@@ -87,7 +87,7 @@
 | 99 | `WorldMoneysCheck.STUDY_CODES` | `{ "EUR", "JPY", "GBP", "CHF", "CAD", "AUD" }` | The study's table (spec-exchange-rates 3.7), for the findings: volatility a year model and real, the half-life an economist measures, the worst month. |
 | 100 | `WorldMoneysCheck.STUDY` | `{ { 8.9, 9.3, 4.7, 8.3 }, { 9.9, 9.4, 4.4, 10.9 }, { 8.6, 8.5, 4.5, 8.8 }, { ...` |  |
 | 101 | `WorldMoneysCheck.STUDY_EMERGING` | `{ 16.6, 14, 3.5, 26.5 }` |  |
-| 1128 | `WorldMoneysCheck.quiet` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | The game's narration sent nowhere. |
+| 1133 | `WorldMoneysCheck.quiet` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | The game's narration sent nowhere. |
 
 ## Fields (state)
 
@@ -100,37 +100,37 @@
 | 146 | `final WorldData data` |  |
 | 147 | `final WorldMarket.Base base` |  |
 | 148 | `final double[] shares` |  |
-| 449 | `double xy, xx, yy` |  |
-| 450 | `long n` |  |
-| 476 | `final Acc cycle` |  |
-| 477 | `final Acc[] own` |  |
-| 478 | `final double[] sum12, sumSq12, halfLife, worst` |  |
-| 479 | `final long[] n12` |  |
-| 480 | `long riskStarts, ratioChecked, ratioBad, boardMonths, boardBreaks, strongBreaks, weakBreaks` |  |
-| 481 | `final long[] breaks` |  |
-| 482 | `final double[] hazard` |  |
-| 483 | `final long[] faced` |  |
-| 501 | `final Scope sc` |  |
-| 502 | `final int seeds` |  |
-| 503 | `final Map<String, String> regimes` |  |
-| 504 | `final String[] watch` |  |
-| 505 | `final String[] pegs, pegTarget` |  |
-| 506 | `final boolean[] board` |  |
-| 507 | `final Acc cycle` |  |
-| 508 | `final Acc[] own` |  |
-| 509 | `final double[] sum12, sumSq12` |  |
-| 510 | `final long[] n12` |  |
-| 511 | `final List<List<Double>> halfLives` |  |
-| 512 | `long riskStarts, ratioChecked, ratioBad, boardMonths, boardBreaks, strongBreaks, weakBreaks` |  |
-| 513 | `final long[] breaks, faced` |  |
-| 514 | `final double[] hazard` |  |
-| 515 | `final double millis` |  |
+| 454 | `double xy, xx, yy` |  |
+| 455 | `long n` |  |
+| 481 | `final Acc cycle` |  |
+| 482 | `final Acc[] own` |  |
+| 483 | `final double[] sum12, sumSq12, halfLife, worst` |  |
+| 484 | `final long[] n12` |  |
+| 485 | `long riskStarts, ratioChecked, ratioBad, boardMonths, boardBreaks, strongBreaks, weakBreaks` |  |
+| 486 | `final long[] breaks` |  |
+| 487 | `final double[] hazard` |  |
+| 488 | `final long[] faced` |  |
+| 506 | `final Scope sc` |  |
+| 507 | `final int seeds` |  |
+| 508 | `final Map<String, String> regimes` |  |
+| 509 | `final String[] watch` |  |
+| 510 | `final String[] pegs, pegTarget` |  |
+| 511 | `final boolean[] board` |  |
+| 512 | `final Acc cycle` |  |
+| 513 | `final Acc[] own` |  |
+| 514 | `final double[] sum12, sumSq12` |  |
+| 515 | `final long[] n12` |  |
+| 516 | `final List<List<Double>> halfLives` |  |
+| 517 | `long riskStarts, ratioChecked, ratioBad, boardMonths, boardBreaks, strongBreaks, weakBreaks` |  |
+| 518 | `final long[] breaks, faced` |  |
+| 519 | `final double[] hazard` |  |
+| 520 | `final double millis` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1225 | **type** `public class WorldMoneysCheck` | The world's moneys (batch WN4; spec-exchange-rates 3.7, spec-nations 5.1): WorldMoneys' monthly rate of each money to the US dollar - its parity path, the dollar cycle, the risk-off, the terms of trade and its own swi... |
+| 58 | 1230 | **type** `public class WorldMoneysCheck` | The world's moneys (batch WN4; spec-exchange-rates 3.7, spec-nations 5.1): WorldMoneys' monthly rate of each money to the US dollar - its parity path, the dollar cycle, the risk-off, the terms of trade and its own swi... |
 | 80 | 3 | `static int longMonths(Nations.Path path)` | The last month the identity and restore sections step a path to: Random's thirty years; Historical's whole replay and RULED_MONTHS of the rule. |
 | 103 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 109 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -171,88 +171,88 @@
 | 328 | 59 | `static void theSeed(Scope sc, Map<String, String> regimes)` |  |
 | 389 | 8 | `static boolean refused(WorldMoneys w, double[] saved, String word)` | Whether restoring that save throws an IllegalArgumentException whose message holds the word. |
 
-### 2. HISTORICAL IS THE FILE (lines 398-442)
+### 2. HISTORICAL IS THE FILE (lines 398-447)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 402 | 40 | `static void theFile(Scope sc)` |  |
+| 402 | 45 | `static void theFile(Scope sc)` |  |
 
-### THE PASS - seeded paths, counted once, read by sections 3, 4 and 5 (lines 443-663)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 448 | 25 | **type** `static final class Acc` | A lag-1 regression's sums: the persistence and the innovation sd. |
-| 452 | 6 | `void add(double prev, double now)` _(in WorldMoneysCheck.Acc)_ |  |
-| 459 | 6 | `void merge(Acc o)` _(in WorldMoneysCheck.Acc)_ |  |
-| 466 | 1 | `double phi()` _(in WorldMoneysCheck.Acc)_ |  |
-| 468 | 4 | `double innovationSd()` _(in WorldMoneysCheck.Acc)_ |  |
-| 475 | 23 | **type** `static final class Part` | One seeded path's counts. |
-| 485 | 12 | `Part(int watch, int pegs)` _(in WorldMoneysCheck.Part)_ |  |
-| 500 | 163 | **type** `static final class Pass` | The paths of one scope: Random, seeds seeds, PATH_MONTHS months each, merged in seed order so that the figures do not depend on the threads. |
-| 517 | 61 | `Pass(Scope sc, int seeds, Map<String, String> regimes)` _(in WorldMoneysCheck.Pass)_ |  |
-| 579 | 65 | `private Part runSeed(long seed)` _(in WorldMoneysCheck.Pass)_ |  |
-| 646 | 4 | `double volatility(int j)` _(in WorldMoneysCheck.Pass)_ | The sd of the 12-month log changes of a watched money, pooled over the paths. |
-| 651 | 5 | `double mean(List<Double> list)` _(in WorldMoneysCheck.Pass)_ |  |
-| 657 | 5 | `double median(List<Double> list)` _(in WorldMoneysCheck.Pass)_ |  |
-
-### 3. THE SWINGS ARE THE DIALS' (lines 664-691)
+### THE PASS - seeded paths, counted once, read by sections 3, 4 and 5 (lines 448-668)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 668 | 23 | `static void theSwings(Scope sc, Pass pass)` |  |
+| 453 | 25 | **type** `static final class Acc` | A lag-1 regression's sums: the persistence and the innovation sd. |
+| 457 | 6 | `void add(double prev, double now)` _(in WorldMoneysCheck.Acc)_ |  |
+| 464 | 6 | `void merge(Acc o)` _(in WorldMoneysCheck.Acc)_ |  |
+| 471 | 1 | `double phi()` _(in WorldMoneysCheck.Acc)_ |  |
+| 473 | 4 | `double innovationSd()` _(in WorldMoneysCheck.Acc)_ |  |
+| 480 | 23 | **type** `static final class Part` | One seeded path's counts. |
+| 490 | 12 | `Part(int watch, int pegs)` _(in WorldMoneysCheck.Part)_ |  |
+| 505 | 163 | **type** `static final class Pass` | The paths of one scope: Random, seeds seeds, PATH_MONTHS months each, merged in seed order so that the figures do not depend on the threads. |
+| 522 | 61 | `Pass(Scope sc, int seeds, Map<String, String> regimes)` _(in WorldMoneysCheck.Pass)_ |  |
+| 584 | 65 | `private Part runSeed(long seed)` _(in WorldMoneysCheck.Pass)_ |  |
+| 651 | 4 | `double volatility(int j)` _(in WorldMoneysCheck.Pass)_ | The sd of the 12-month log changes of a watched money, pooled over the paths. |
+| 656 | 5 | `double mean(List<Double> list)` _(in WorldMoneysCheck.Pass)_ |  |
+| 662 | 5 | `double median(List<Double> list)` _(in WorldMoneysCheck.Pass)_ |  |
 
-### 4. PEGS HOLD AND BREAK BY THE RULE (lines 692-750)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 696 | 54 | `static void thePegs(Scope sc, Pass pass, boolean given)` |  |
-
-### 5. A RISK-OFF (lines 751-807)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 755 | 52 | `static void theRiskOff(Scope sc, Pass pass)` |  |
-
-### 6. THE TERMS OF TRADE (lines 808-984)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 813 | 8 | `static int findExporter(Scope sc, WorldMoneys w, Nations n)` | The nation of the most commodity-heavy exports that is the anchor of its money and floats: Canada on the full file, whatever the fixture has. |
-| 822 | 56 | `static void theTermsOfTrade(Scope sc)` |  |
-| 880 | 104 | `static void theMarketReads(Scope sc)` | The market's two reads held to the file's pairs: the share of exports in bulk goods and the ln terms of trade, recomputed from the flows. |
-
-### 7. CROSS RATES (lines 985-1012)
+### 3. THE SWINGS ARE THE DIALS' (lines 669-696)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 989 | 23 | `static void theCross(Scope sc)` |  |
+| 673 | 23 | `static void theSwings(Scope sc, Pass pass)` |  |
 
-### 8. PARITY (lines 1013-1076)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1018 | 7 | `static double lnRelative(Nations n, int anchor, int usa, int t)` | ln(P_a / P_US) in a month, log-linear between Januaries, from Nations itself. |
-| 1026 | 50 | `static void theParity(Scope sc)` |  |
-
-### 9. WHAT IT COSTS (lines 1077-1098)
+### 4. PEGS HOLD AND BREAK BY THE RULE (lines 697-755)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1081 | 17 | `static void theCost(Scope sc)` |  |
+| 701 | 54 | `static void thePegs(Scope sc, Pass pass, boolean given)` |  |
 
-### THE FULL FILE'S OWN FINDINGS (lines 1099-1122)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1103 | 19 | `static void theFullOnly(Scope all, Pass pass)` |  |
-
-### 10. IN A CITY - the moneys in the month, the D$ and the save (Game's THE WORLD'S MONEYS IN THE MONTH) (lines 1123-1282)
+### 5. A RISK-OFF (lines 756-812)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1131 | 5 | `static void quietly(Runnable work)` | Runs a piece of work with the game's narration sent nowhere. |
-| 1138 | 1 | `static void play(Game city)` | One month of a city, the narration sent nowhere. |
-| 1141 | 16 | `static Game town(String label)` | A trading town on the default founding, as ExchangeRateCheck builds it (its own copy: that one is tied to its harness's streams), on a scratch folder. |
-| 1159 | 1 | `static boolean sameArray(double[] a, double[] b)` | Two arrays the same to the bit. |
-| 1161 | 121 | `static void theCity()` |  |
+| 760 | 52 | `static void theRiskOff(Scope sc, Pass pass)` |  |
+
+### 6. THE TERMS OF TRADE (lines 813-989)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 818 | 8 | `static int findExporter(Scope sc, WorldMoneys w, Nations n)` | The nation of the most commodity-heavy exports that is the anchor of its money and floats: Canada on the full file, whatever the fixture has. |
+| 827 | 56 | `static void theTermsOfTrade(Scope sc)` |  |
+| 885 | 104 | `static void theMarketReads(Scope sc)` | The market's two reads held to the file's pairs: the share of exports in bulk goods and the ln terms of trade, recomputed from the flows. |
+
+### 7. CROSS RATES (lines 990-1017)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 994 | 23 | `static void theCross(Scope sc)` |  |
+
+### 8. PARITY (lines 1018-1081)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1023 | 7 | `static double lnRelative(Nations n, int anchor, int usa, int t)` | ln(P_a / P_US) in a month, log-linear between Januaries, from Nations itself. |
+| 1031 | 50 | `static void theParity(Scope sc)` |  |
+
+### 9. WHAT IT COSTS (lines 1082-1103)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1086 | 17 | `static void theCost(Scope sc)` |  |
+
+### THE FULL FILE'S OWN FINDINGS (lines 1104-1127)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1108 | 19 | `static void theFullOnly(Scope all, Pass pass)` |  |
+
+### 10. IN A CITY - the moneys in the month, the D$ and the save (Game's THE WORLD'S MONEYS IN THE MONTH) (lines 1128-1287)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1136 | 5 | `static void quietly(Runnable work)` | Runs a piece of work with the game's narration sent nowhere. |
+| 1143 | 1 | `static void play(Game city)` | One month of a city, the narration sent nowhere. |
+| 1146 | 16 | `static Game town(String label)` | A trading town on the default founding, as ExchangeRateCheck builds it (its own copy: that one is tied to its harness's streams), on a scratch folder. |
+| 1164 | 1 | `static boolean sameArray(double[] a, double[] b)` | Two arrays the same to the bit. |
+| 1166 | 121 | `static void theCity()` |  |
 
