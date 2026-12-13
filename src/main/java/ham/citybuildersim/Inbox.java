@@ -414,7 +414,11 @@ public class Inbox {
     public void autosaveWritten(int month, GameFiles.Result result) {
         String title;
         List<String> body;
-        if (!result.ok) {
+        if (!result.ok && result.unchanged) {
+            title = "The autosave could not be written";
+            body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
+                    + ". This attempt left the previous autosave intact. The next autosave tries again.", BODY_COLUMNS);
+        } else if (!result.ok) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". The save and its history may be from different months: the history is written even if the save fails. "

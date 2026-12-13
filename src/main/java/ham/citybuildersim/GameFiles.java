@@ -95,7 +95,7 @@ public final class GameFiles {
     /** Acquire this before opening a lock channel: closing another channel can release a process's OS lock. */
     private static final ConcurrentMap<Path, ReentrantLock> WRITE_LOCKS = new ConcurrentHashMap<>();
 
-    /** A slot writer waits at most this many milliseconds across its JVM and operating-system locks. */
+    /** Maximum shared wait for contended JVM and OS locks, in milliseconds; free locks are always tried. */
     static final long WRITE_LOCK_WAIT_MILLIS = 1_000;
 
     /** An accepted conversion binds each existing source to its exact format and digest. */
@@ -621,11 +621,19 @@ public final class GameFiles {
          */
         public final String historyError;
 
+        /** This attempt was refused before its write action began; it changed no save files. */
+        public final boolean unchanged;
+
         private Result(boolean ok, Path file, String error, String historyError) {
+            this(ok, file, error, historyError, false);
+        }
+
+        private Result(boolean ok, Path file, String error, String historyError, boolean unchanged) {
             this.ok = ok;
             this.file = file;
             this.error = error;
             this.historyError = historyError;
+            this.unchanged = unchanged;
         }
 
         static Result succeeded(Path file) { return new Result(true, file, null, null); }
@@ -642,10 +650,10 @@ public final class GameFiles {
             return new Result(false, file, detail, null);
         }
 
-        /** This save's result with its history's beside it (UP6): this one when the history landed or none was written. */
+        /** This save's result with its history's beside it (UP6); an attempted history can change the bundle. */
         Result withHistory(Result history) {
-            if (history == null || history.ok) return this;
-            return new Result(ok, file, error, history.error);
+            if (history == null || (history.ok && !unchanged)) return this;
+            return new Result(ok, file, error, history.ok ? historyError : history.error, false);
         }
 
         /** The save landed, and so did its history (or none was written). */
@@ -696,27 +704,29 @@ public final class GameFiles {
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(WRITE_LOCK_WAIT_MILLIS);
         String lockName = lockFile.getFileName().toString();
         int slot = lockName.startsWith("slot-") ? Integer.parseInt(lockName.substring(5, 7)) : AUTOSAVE_SLOT;
-        String busy = "Slot " + slot + " is busy; try again";
+        String busy = slotLabel(slot) + " is busy; try again";
         ReentrantLock mutex = WRITE_LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
         try {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0 || !mutex.tryLock(remaining, TimeUnit.NANOSECONDS)) throw new IOException(busy);
+            if (!mutex.tryLock()) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0 || !mutex.tryLock(remaining, TimeUnit.NANOSECONDS)) throw new IOException(busy);
+            }
             try {
                 if (mutex.getHoldCount() > 1) return action.run();
                 Files.createDirectories(lockFile.getParent());
                 try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-                    while (true) {
-                        if (deadline - System.nanoTime() <= 0) throw new IOException(busy);
+                    do {
                         java.nio.channels.FileLock held;
                         try { held = channel.tryLock(); }
                         catch (OverlappingFileLockException overlap) { throw new IOException(busy, overlap); }
                         if (held != null) {
                             try (held) { return action.run(); }
                         }
-                        remaining = deadline - System.nanoTime();
+                        long remaining = deadline - System.nanoTime();
                         if (remaining <= 0) throw new IOException(busy);
                         TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(10)));
-                    }
+                    } while (deadline - System.nanoTime() > 0);
+                    throw new IOException(busy);
                 }
             } finally {
                 mutex.unlock();
@@ -729,8 +739,16 @@ public final class GameFiles {
 
     /** A whole save job holds this boundary through its city, map and history writes. */
     Result withWriteLock(Path file, java.util.function.Supplier<Result> action) {
-        try { return underWriteLock(file, action::get); }
-        catch (IOException | RuntimeException e) { return Result.failed(file, e); }
+        boolean[] started = { false };
+        try {
+            return underWriteLock(file, () -> {
+                started[0] = true;
+                return action.get();
+            });
+        } catch (IOException | RuntimeException e) {
+            Result failure = Result.failed(file, e);
+            return new Result(false, file, failure.error, null, !started[0]);
+        }
     }
 
     @FunctionalInterface
