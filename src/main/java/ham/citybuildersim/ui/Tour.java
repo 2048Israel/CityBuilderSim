@@ -1,10 +1,13 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Alerts;
+import ham.citybuildersim.AutoBuilder;
 import ham.citybuildersim.FirstHour;
 
 import javafx.event.EventHandler;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -17,55 +20,79 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The tutorial over the real window (TOUR1, Jerus 2026-12-10/11): a layer above everything the window draws - the header, the
- * rail, the console, the toasts - that shades the window, cuts a hole at one control, rings it and stands a small card beside it.
- * FirstHour is the one source of its stops and its words; this class only shows them.
+ * The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the
+ * window draws - the header, the rail, the console, the toasts - that shades the window, cuts a hole at one control, rings it and stands
+ * a card beside it. FirstHour is the one source of its cards and their words; this class only draws them, and holds the icons.
  *
- * AT A STOP. The stop's page is opened as the rail opens it (UserInterface.openRail) unless the tour opened that page at the stop
- * before; the page is laid out and scrolled so the control stands whole; the card goes beside it - below, right, above, left, the
- * first that fits the window and covers none of the control - and is placed again whenever the window or the control moves (a
- * resize, a page laid late). A control the stop names but the window cannot show (an id nobody sets, a folded console) leaves the
- * card standing in the middle with its words, so a player is never stuck: FirstHourCheck is what goes red.
+ * WHY THE CARDS LOOK AS THEY DO. TOUR1's card was a counter, a sentence and two buttons, eighteen times. Jerus, 2026-12-13: "the tutorial
+ * is worded in a way that makes the player not want to read it, fix it, perhaps adding icons reducing repitition so much or being more
+ * creative". Each card is now drawn as his approved picture draws it: an icon in a tinted square and a short title, a sentence or two, a
+ * row of chips with their icons (or the card's own piece: automatic building's switch, the rating's letters, the city's warnings, the
+ * rail's entries, the clock's keys), the dots for how far along, and its buttons. The × in the corner and Esc are the quiet way out.
  *
- * THE LAYER TAKES EVERYTHING. Every press, scroll and context click lands on it, so nothing beneath can be ordered or changed while
- * it is up; a press on the highlighted control moves on as Next does and the control is not pressed. Keys: Enter or Right is Next,
- * Esc is Skip tour, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock), typed
- * characters and releases with them. F11 stays the window's own.
+ * AT A CARD. The card's page is opened as the rail opens it (UserInterface.openRail) unless the tour opened that page at the card before;
+ * the page is laid out and scrolled so the control stands whole; the card goes beside it - below, right, above, left, the first that fits
+ * the window and covers none of the control - and is placed again whenever the window or the control moves (a resize, a page laid late).
+ * A card with no control (the investors'; the warnings' where the row has none) stands in the middle. A control the card names but the
+ * window cannot show (an id nobody sets) leaves the card standing in the middle with its words, so a player is never stuck:
+ * FirstHourCheck is what goes red.
  *
- * THE CLOCK AND THE SCREEN. Paused while the offer or the tour is up and put back as it was (running at the speed it had, or
- * paused); the first hour's seen steps are put back too, so a tour changes nothing of what the advice box has in hand; and when a
- * stop has opened a page, the screen on show when it began is drawn again (the way Continue goes back). The offer's Skip, that has
- * opened nothing, leaves the screen alone. Nothing here is saved.
+ * AUTOMATIC BUILDING'S SWITCH is the real one: the card's switch and its "Turn it on" go through AutoBuilder.setOn with the decision log,
+ * as Build's own switch does (BuildScreen.autoStatusCard), and the page beneath is drawn again so its switch says so. Off by default
+ * still: the card recommends it, the player turns it on.
+ *
+ * THE LAYER TAKES EVERYTHING. Every press, scroll and context click lands on it, so nothing beneath can be ordered or changed while it is
+ * up; a press on the highlighted control does what the card's main button does, and the control is not pressed. Keys: Enter is the card's
+ * main button, Right is Next (on the last card, its main button), Esc is Skip tour, every other key is swallowed (UserInterface's key
+ * filter hands them here first: Space runs no clock), typed characters and releases with them. F11 stays the window's own.
+ *
+ * THE CLOCK AND THE SCREEN. Paused while the offer or the tour is up. Skipped, the clock is put back as it was (running at the speed it
+ * had, or paused); finished, the last card's button starts it at the speed it had. The first hour's seen steps are put back too, so a tour
+ * changes nothing of what the advice box has in hand; and when a card has opened a page, the screen on show when it began is drawn again
+ * (the way Continue goes back). The offer's "I'll find my way", that has opened nothing, leaves the screen alone. Nothing here is saved,
+ * but the switch the player turns.
  */
 final class Tour {
 
     /** The ids of the tour's own nodes, for FirstHourCheck. */
     static final String LAYER_ID = "tour-layer", CARD_ID = "tour-card", RING_ID = "tour-ring", WORDS_ID = "tour-words", COUNT_ID = "tour-count",
-            PRIMARY_ID = "tour-primary", QUIET_ID = "tour-quiet";
+            PRIMARY_ID = "tour-primary", QUIET_ID = "tour-quiet", SKIP_ID = "tour-skip", TITLE_ID = "tour-title", CHIPS_ID = "tour-chips",
+            SWITCH_ID = "tour-switch";
 
-    /** How wide a stop's card stands (px): three lines for a rail entry's line, and room beside them for its two buttons. */
-    static final double CARD_WIDTH = 320;
+    /** How wide a card stands (px): its title on a line, its chips two rows at most. */
+    static final double CARD_WIDTH = 400;
 
-    /** How wide the offer's card stands (px): its sentence is a line longer than a stop's. */
-    static final double OFFER_WIDTH = 380;
+    /** How wide the rail's card stands (px): its eleven entries in two columns, each name with its few words on one line. */
+    static final double RAIL_WIDTH = 500;
 
-    /** The narrowest the card is let be, beside a control that leaves too little room at the full width (px). */
-    static final double CARD_NARROWEST = 240;
+    /** How wide the offer's card stands (px): its icon, its two lines and its two buttons on one row. */
+    static final double OFFER_WIDTH = 640;
+
+    /** The narrowest a card is let be, beside a control that leaves too little room at its full width (px): the switch's row whole. */
+    static final double CARD_NARROWEST = 340;
+
+    /** How much narrower each try is than the last, beside a control (px). */
+    static final double NARROWER = 40;
 
     /** The least distance from the card to the window's edge (px). */
     static final double MARGIN = 12;
@@ -79,6 +106,12 @@ final class Tour {
     /** How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). */
     static final double SHADE = .66;
 
+    /** The card's icon square and its icon, a chip's icon, and a rail entry's (px). */
+    static final double ICON_BOX = 42, ICON = 22, CHIP_ICON = 16, RAIL_ICON = 16;
+
+    /** A rating letter's chip height: the line between two letters stands at its middle (px). */
+    static final double LETTER_HEIGHT = 30;
+
     private enum Mode { DOWN, OFFER, STOP }
 
     private final UserInterface ui;
@@ -89,16 +122,16 @@ final class Tour {
     private Shape shade;
     private Rectangle ring;
     private VBox card;
-    private Label words, count;
+    private Label words;
     private Button primary, quiet;
 
-    private List<FirstHour.Stop> stops = List.of();
+    private List<FirstHour.Card> cards = List.of();
     private int index;
 
-    /** The rail page the tour opened last: a stop for the same page leaves it as it stands (the scroll the last stop gave it). */
+    /** The rail page the tour opened last: a card for the same page leaves it as it stands (the scroll the last card gave it). */
     private String opened;
 
-    /** The control the stop points at, and the hole's and the ring's box in the scene (null: none found, the card stands in the middle). */
+    /** The control the card points at, and the hole's and the ring's box in the scene (null: none found, the card stands in the middle). */
     private Node control;
     private Bounds ringBox;
 
@@ -118,7 +151,7 @@ final class Tour {
 
     /* ----- what the window and the harness ask ----- */
 
-    /** Whether the offer or a stop is up: the window's keys are the tour's. */
+    /** Whether the offer or a card is up: the window's keys are the tour's. */
     boolean up() { return layer != null; }
 
     /** Whether the offer is what is up. */
@@ -127,21 +160,21 @@ final class Tour {
     /** The layer, null while the tour is down. */
     Pane layer() { return layer; }
 
-    /** The card on show, null while the tour is down. */
+    /** The card drawn, null while the tour is down. */
     VBox card() { return card; }
 
     /** The ring on show (not visible where no control is found), null while the tour is down. */
     Rectangle ring() { return ring; }
 
-    /** The control the stop points at, null where none is found. */
+    /** The control the card points at, null where none is found. */
     Node control() { return control; }
 
-    /** The stop on show (0 for the first), and how many there are. */
+    /** The card on show (0 for the first), and how many there are. */
     int index() { return index; }
-    int count() { return stops.size(); }
+    int count() { return cards.size(); }
 
-    /** The stop on show, null for the offer and while the tour is down. */
-    FirstHour.Stop stop() { return mode == Mode.STOP ? stops.get(index) : null; }
+    /** The card on show, null for the offer and while the tour is down. */
+    FirstHour.Card onShow() { return mode == Mode.STOP ? cards.get(index) : null; }
 
     /** Whether the layer is the last of the window's layers: nothing is drawn over it. */
     boolean topmost() { return layer != null && !ui.windowStack.getChildren().isEmpty() && ui.windowStack.getChildren().get(ui.windowStack.getChildren().size() - 1) == layer; }
@@ -157,38 +190,51 @@ final class Tour {
         place();
     }
 
-    /** The tour from its first stop: the menu's Tutorial, and the offer's. */
+    /** The tour from its first card: the menu's Tutorial, and the offer's. */
     void start() {
         if (up() && mode == Mode.STOP) return;
         if (!up()) begin();
         take();
     }
 
-    /** The offer's Tutorial: the first stop. */
+    /** The offer's Show me: the first card. */
     private void take() {
-        stops = FirstHour.stops(ui.game, startedRunning);
+        cards = FirstHour.cards(ui.game);
         mode = Mode.STOP;
         show(0);
     }
 
-    /** Next: the offer's Tutorial, a stop's Next, the last stop's Done. */
+    /** Next: the offer's Show me, a card's Next (automatic building's "I'll build it myself" with it), and past the last card its button. */
     void next() {
         switch (mode) {
             case OFFER -> take();
-            case STOP -> { if (index + 1 < stops.size()) show(index + 1); else end(); }
+            case STOP -> { if (index + 1 < cards.size()) show(index + 1); else finish(); }
             default -> { }
         }
     }
 
-    /** Skip, one press: the offer's, or a stop's Skip tour. */
-    void skip() {
-        if (up()) end();
+    /** The main button of what is up: Show me, Next, Turn it on, or the last card's Start the city. */
+    void press() {
+        switch (mode) {
+            case OFFER -> take();
+            case STOP -> {
+                FirstHour.Card c = cards.get(index);
+                if (FirstHour.AUTO_CARD.equals(c.id()) && !ui.game.getAutoBuilder().isOn()) turnOn();
+                next();
+            }
+            default -> { }
+        }
     }
 
-    /** A key pressed while the tour is up: Enter, or Right at a stop, is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). */
+    /** Skip, one press: the offer's "I'll find my way", or a card's × (Skip tour). */
+    void skip() {
+        if (up()) end(false);
+    }
+
+    /** A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). */
     void key(KeyCode code) {
         switch (code) {
-            case ENTER -> next();
+            case ENTER -> press();
             case RIGHT -> { if (mode == Mode.STOP) next(); }
             case ESCAPE -> skip();
             default -> { }
@@ -197,17 +243,16 @@ final class Tour {
 
     /**
      * The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the
-     * screen are its own. A tour that has ended left its last stop, page and clock in the fields too; none of it is the new city's, so
+     * screen are its own. A tour that has ended left its last card, page and clock in the fields too; none of it is the new city's, so
      * every field is a fresh window's (NewGameCheck 19), the layer taken down first where one is up.
      */
     void drop() {
         if (layer != null) takeDown();
         mode = Mode.DOWN;
         words = null;
-        count = null;
         primary = null;
         quiet = null;
-        stops = List.of();
+        cards = List.of();
         index = 0;
         opened = null;
         control = null;
@@ -219,7 +264,29 @@ final class Tour {
         scene = null;
     }
 
-    /* ----- begin, a stop, end ----- */
+    /* ----- the switch ----- */
+
+    /** Automatic building on, as Build's switch turns it (AutoBuilder.setOn with the decision log). */
+    private void turnOn() {
+        AutoBuilder ab = ui.game.getAutoBuilder();
+        if (!ab.isOn()) ab.setOn(true, ui.game.getDecisions());
+    }
+
+    /** The card's switch pressed: automatic building the other way, as Build's switch turns it, the page beneath and the card drawn again for it. */
+    private void flip() {
+        AutoBuilder ab = ui.game.getAutoBuilder();
+        ab.setOn(!ab.isOn(), ui.game.getDecisions());
+        ui.redraw();
+        cards = FirstHour.cards(ui.game);
+        layer.toFront();
+        settle();
+        control = null;
+        buildCard(cards.get(index));
+        placedFor = null;
+        place();
+    }
+
+    /* ----- begin, a card, end ----- */
 
     private void begin() {
         UserInterface.hideTooltips();
@@ -235,7 +302,7 @@ final class Tour {
         control = null;
         ringBox = null;
         placedFor = null;
-        stops = List.of();
+        cards = List.of();
         index = 0;
 
         layer = new Pane();
@@ -256,11 +323,11 @@ final class Tour {
         card.setManaged(false);
         layer.getChildren().addAll(shade, ring, card);
 
-        // Everything lands on the layer: the card's own buttons are the only nodes that are let have a press, a scroll goes nowhere.
+        // Everything lands on the layer: the card's own buttons and switch are the only nodes that are let have a press, a scroll goes nowhere.
         layer.addEventFilter(MouseEvent.ANY, e -> {
             if (inCard(e.getTarget())) return;
             e.consume();
-            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && mode == Mode.STOP && ringBox != null && ringBox.contains(e.getSceneX(), e.getSceneY())) next();
+            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && mode == Mode.STOP && ringBox != null && ringBox.contains(e.getSceneX(), e.getSceneY())) press();
         });
         layer.addEventFilter(ScrollEvent.ANY, e -> e.consume());
         layer.addEventFilter(ContextMenuEvent.ANY, e -> e.consume());
@@ -277,33 +344,37 @@ final class Tour {
         layer.requestFocus();
     }
 
-    /** One stop: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. */
+    /** One card: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. */
     private void show(int at) {
         index = at;
-        FirstHour.Stop s = stops.get(at);
-        if (s.page() != null && !s.page().equals(opened)) {
-            ui.openRail(s.page());
-            opened = s.page();
+        FirstHour.Card c = cards.get(at);
+        if (c.page() != null && !c.page().equals(opened)) {
+            ui.openRail(c.page());
+            opened = c.page();
         }
         // Over every layer the page's own draw may have laid since: the tour is the last of them.
         layer.toFront();
         settle();
         control = null;
-        buildStop(s);
+        buildCard(c);
         placedFor = null;
         place();
     }
 
-    /** The tour over: the layer gone, the first hour's steps, the screen and the clock as they were when it began. */
-    private void end() {
+    /** The last card's button: the tour over, and the clock started at the speed it had. */
+    private void finish() { end(true); }
+
+    /** The tour over: the layer gone, the first hour's steps and the screen as they were when it began, the clock as it was or started. */
+    private void end(boolean run) {
         boolean openedAPage = opened != null;
+        boolean running = run || startedRunning;
         takeDown();
         ui.seenSteps.clear();
         ui.seenSteps.addAll(seenBefore);
-        // The clock first, so the screen drawn again has the header's button right (pause, where the clock runs again).
-        if (startedRunning) ui.setClockRunning(true);
+        // The clock first, so the screen drawn again has the header's button right (pause, where the clock runs).
+        if (running) ui.setClockRunning(true);
         if (openedAPage) again.run();
-        else if (startedRunning) ui.redraw();
+        else if (running) ui.redraw();
         if (scene != null) scene.getRoot().requestFocus();
     }
 
@@ -333,35 +404,341 @@ final class Tour {
 
     /* ----- the cards ----- */
 
-    private void buildStop(FirstHour.Stop s) {
-        count = label((index + 1) + " of " + stops.size(), Palette.words(11, Palette.TEXT_MUTED));
-        count.setId(COUNT_ID);
-        words = label(s.words(), Palette.words(13, Palette.TEXT_HEAD));
+    /** A card's icon and its tint, by its id (Jerus's picture: the building, the shop, the bolt, the coin, the scales, the warning, the list, the flag). */
+    static String iconOf(String card) {
+        return switch (card) {
+            case FirstHour.BUILD_CARD -> Icons.BUILD;
+            case FirstHour.INVESTORS_CARD -> Icons.SHOPS;
+            case FirstHour.AUTO_CARD -> Icons.UTILITIES;
+            case FirstHour.BORROW_CARD -> Icons.FINANCES;
+            case FirstHour.RULES_CARD -> Icons.SCALES;
+            case FirstHour.WARNINGS_CARD -> Icons.ALERT;
+            case FirstHour.RAIL_CARD -> Icons.MENU;
+            default -> Icons.FLAG;
+        };
+    }
+
+    static String tintOf(String card) {
+        return switch (card) {
+            case FirstHour.BUILD_CARD -> Palette.BUILDING;
+            case FirstHour.INVESTORS_CARD -> Palette.PEOPLE;
+            case FirstHour.AUTO_CARD, FirstHour.GO_CARD -> Palette.GOOD;
+            case FirstHour.BORROW_CARD -> Palette.MONEY;
+            case FirstHour.RULES_CARD -> Palette.WARN;
+            case FirstHour.WARNINGS_CARD -> Palette.BAD;
+            default -> Palette.TEXT_LABEL;
+        };
+    }
+
+    /** A chip's icon and its colour, by its key (FirstHour's chips: the city's five, the market's four, Policy's four). */
+    static String chipIcon(String key) {
+        return switch (key) {
+            case "power" -> Icons.UTILITIES;
+            case "water" -> Icons.DROP;
+            case "roads" -> Icons.ROADS;
+            case "schools" -> Icons.EDUCATION;
+            case "care" -> Icons.HEALTH;
+            case "police" -> Icons.SAFETY;
+            case "homes" -> Icons.HOMES;
+            case "shops" -> Icons.SHOPS;
+            case "farms" -> Icons.FARMS;
+            case "factories" -> Icons.INDUSTRY;
+            case "taxes" -> Icons.PERCENT;
+            case "wage" -> Icons.BANKNOTE;
+            case "lending" -> Icons.SAFE;
+            case "promises" -> Icons.LIFEBUOY;
+            default -> null;
+        };
+    }
+
+    static String chipColour(String key) {
+        return switch (key) {
+            case "power", "factories", "lending" -> Palette.WARN;
+            case "water", "homes", "taxes" -> Palette.MONEY;
+            case "schools", "farms", "wage" -> Palette.GOOD;
+            case "care" -> Palette.BAD;
+            case "police", "promises" -> Palette.PEOPLE;
+            case "shops" -> Palette.BUILDING;
+            default -> Palette.TEXT_LABEL;
+        };
+    }
+
+    /** A rating letter's tone: the A's green, the B's that are still near investment grade amber, the rest red (Game.getCreditOutlook()'s words). */
+    static String letterTone(String letter) {
+        int at = FirstHour.LADDER.indexOf(letter);
+        return at < 0 ? Palette.TEXT_LABEL : at <= 2 ? Palette.GOOD : at <= 4 ? Palette.WARN : Palette.BAD;
+    }
+
+    private void buildCard(FirstHour.Card c) {
+        boolean last = index + 1 >= cards.size();
+        boolean autoOff = FirstHour.AUTO_CARD.equals(c.id()) && !ui.game.getAutoBuilder().isOn();
+
+        Label title = label(c.title(), Palette.strong(17, Palette.TEXT_HEAD));
+        title.setId(TITLE_ID);
+        Button close = closeButton();
+        Region push = new Region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox head = new HBox(12, square(iconOf(c.id()), tintOf(c.id())), title, push, close);
+        head.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(title, Priority.SOMETIMES);
+
+        words = label(c.words(), Palette.words(14, Palette.TEXT_LABEL));
         words.setId(WORDS_ID);
-        quiet = button(FirstHour.SKIP_TOUR, false);
-        primary = button(index + 1 < stops.size() ? FirstHour.NEXT : FirstHour.DONE, true);
-        quiet.setOnAction(e -> skip());
-        primary.setOnAction(e -> next());
-        card = cardOf(CARD_WIDTH, count, words, buttons(quiet, primary));
+
+        List<Node> parts = new ArrayList<>(List.of(head, words));
+        Node body = switch (c.id()) {
+            case FirstHour.AUTO_CARD -> switchRow(ui.game.getAutoBuilder().isOn());
+            case FirstHour.BORROW_CARD -> letters(c.chips());
+            case FirstHour.WARNINGS_CARD -> warnings();
+            case FirstHour.RAIL_CARD -> railList(c.chips());
+            case FirstHour.GO_CARD -> keys(c.chips());
+            default -> chips(c.chips());
+        };
+        if (body != null) parts.add(body);
+
+        String main = last ? FirstHour.lastButton(ui.game) : autoOff ? FirstHour.TURN_ON : FirstHour.NEXT;
+        primary = button(main, true);
+        primary.setOnAction(e -> press());
+        quiet = autoOff ? button(FirstHour.MYSELF, false) : null;
+        if (quiet != null) quiet.setOnAction(e -> next());
+        parts.add(foot(dots(index, cards.size()), quiet, primary));
+        card = cardOf(widthOf(c), parts.toArray(Node[]::new));
     }
 
     private void buildOffer() {
-        count = null;
-        words = label(FirstHour.OFFER, Palette.words(15, Palette.TEXT_HEAD));
+        Label title = label(FirstHour.OFFER_TITLE, Palette.strong(17, Palette.TEXT_HEAD));
+        title.setId(TITLE_ID);
+        words = label(FirstHour.OFFER, Palette.words(14, Palette.TEXT_LABEL));
         words.setId(WORDS_ID);
+        VBox lines = new VBox(3, title, words);
+        HBox.setHgrow(lines, Priority.ALWAYS);
         quiet = button(FirstHour.SKIP, false);
         primary = button(FirstHour.TAKE, true);
         quiet.setOnAction(e -> skip());
-        primary.setOnAction(e -> next());
-        card = cardOf(OFFER_WIDTH, words, buttons(quiet, primary));
+        primary.setOnAction(e -> press());
+        HBox row = new HBox(14, square(Icons.COMPASS, Palette.ACCENT), lines, quiet, primary);
+        row.setAlignment(Pos.CENTER_LEFT);
+        card = cardOf(OFFER_WIDTH, row);
+    }
+
+    /** The width a card is first tried at. */
+    private double widthOf(FirstHour.Card c) { return FirstHour.RAIL_CARD.equals(c.id()) ? RAIL_WIDTH : CARD_WIDTH; }
+
+    /** The card's icon in its tinted square. */
+    private static Region square(String svg, String tint) {
+        Region icon = Pieces.makeIcon(svg, tint, ICON, false);
+        StackPane sq = new StackPane(icon);
+        sq.setMinSize(ICON_BOX, ICON_BOX);
+        sq.setPrefSize(ICON_BOX, ICON_BOX);
+        sq.setMaxSize(ICON_BOX, ICON_BOX);
+        sq.setStyle("-fx-background-color: " + tint + "26; -fx-background-radius: 10;");
+        return sq;
+    }
+
+    /** The card's × in its corner: the quiet way out, Skip tour by its name. */
+    private Button closeButton() {
+        Button b = new Button();
+        b.setGraphic(Pieces.makeIcon(Icons.CLOSE, Palette.TEXT_MUTED, 14, false));
+        b.setId(SKIP_ID);
+        b.setAccessibleText(FirstHour.SKIP_TOUR);
+        b.setFocusTraversable(false);
+        b.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        b.setStyle("-fx-background-color: transparent; -fx-padding: 4; -fx-cursor: hand;");
+        b.setOnAction(e -> skip());
+        return b;
+    }
+
+    /** A row of chips, each its icon and its name, wrapping at the card's width. */
+    private static FlowPane chips(List<FirstHour.Chip> list) {
+        FlowPane flow = new FlowPane(8, 8);
+        flow.setId(CHIPS_ID);
+        for (FirstHour.Chip ch : list) {
+            String svg = chipIcon(ch.key());
+            HBox chip = new HBox(7);
+            if (svg != null) chip.getChildren().add(Pieces.makeIcon(svg, chipColour(ch.key()), CHIP_ICON, false));
+            chip.getChildren().add(label(ch.name(), Palette.words(13, Palette.TEXT_HEAD), false));
+            chip.setAlignment(Pos.CENTER_LEFT);
+            chip.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8; -fx-padding: 6 12 6 10;");
+            flow.getChildren().add(chip);
+        }
+        return flow;
+    }
+
+    /** Automatic building's row: the switch as it stands (it switches, for real), its name, where it is in the game, and RECOMMENDED. */
+    private HBox switchRow(boolean on) {
+        Rectangle track = new Rectangle(44, 24);
+        track.setArcWidth(24);
+        track.setArcHeight(24);
+        track.setFill(Color.web(on ? Palette.GOOD : Palette.CONTROL_EDGE));
+        Circle knob = new Circle(9, Color.web(Palette.TEXT));
+        StackPane toggle = new StackPane(track, knob);
+        StackPane.setAlignment(knob, on ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        StackPane.setMargin(knob, new Insets(0, 3, 0, 3));
+        toggle.setMinSize(44, 24);
+        toggle.setMaxSize(44, 24);
+        toggle.setId(SWITCH_ID);
+        toggle.setAccessibleText(FirstHour.AUTO_SWITCH + (on ? ": on" : ": off"));
+        toggle.setStyle("-fx-cursor: hand;");
+        toggle.setOnMouseClicked(e -> flip());
+
+        Label name = label(FirstHour.AUTO_SWITCH, Palette.strong(14, Palette.TEXT_HEAD), false);
+        Label where = label(FirstHour.AUTO_WHERE, Palette.words(12, Palette.TEXT_MUTED), false);
+        VBox lines = new VBox(2, name, where);
+        Region push = new Region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        Label badge = label(FirstHour.RECOMMENDED, Palette.strong(11, Palette.GOOD), false);
+        badge.setStyle(badge.getStyle() + " -fx-border-color: " + Palette.GOOD + "; -fx-border-radius: 10; -fx-padding: 2 8 2 8;");
+        HBox row = new HBox(12, toggle, lines, push, badge);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 10; -fx-padding: 12 14 12 14;");
+        return row;
+    }
+
+    /** The rating's letters with a line between each, the city's own filled in its tone and "yours" under it. */
+    private static HBox letters(List<FirstHour.Chip> list) {
+        HBox row = new HBox(0);
+        row.setId(CHIPS_ID);
+        row.setAlignment(Pos.TOP_LEFT);
+        for (int i = 0; i < list.size(); i++) {
+            FirstHour.Chip ch = list.get(i);
+            if (i > 0) {
+                Region line = new Region();
+                line.setMinSize(22, 2);
+                line.setMaxSize(22, 2);
+                line.setStyle("-fx-background-color: " + Palette.CONTROL_EDGE + ";");
+                StackPane between = new StackPane(line);
+                between.setMinHeight(LETTER_HEIGHT);
+                between.setMaxHeight(LETTER_HEIGHT);
+                between.setPadding(new Insets(0, 6, 0, 6));
+                row.getChildren().add(between);
+            }
+            boolean mine = ch.words() != null;
+            String tone = letterTone(ch.name());
+            Label letter = label(ch.name(), Palette.strong(14, mine ? Palette.ON_FILL : tone), false);
+            letter.setAlignment(Pos.CENTER);
+            letter.setMinHeight(LETTER_HEIGHT);
+            letter.setPrefHeight(LETTER_HEIGHT);
+            letter.setStyle(letter.getStyle() + " -fx-background-color: " + (mine ? tone : Palette.RAISED) + "; -fx-background-radius: 7; -fx-padding: 0 14 0 14;");
+            VBox cell = new VBox(3, letter);
+            cell.setAlignment(Pos.TOP_CENTER);
+            if (mine) cell.getChildren().add(label(ch.words(), Palette.words(11, Palette.TEXT_MUTED), false));
+            row.getChildren().add(cell);
+        }
+        return row;
+    }
+
+    /** The warnings: the city's own, the row's first (its icon, its figure and its chip's name, red or amber), or the examples, said to be. */
+    private FlowPane warnings() {
+        FlowPane flow = new FlowPane(8, 8);
+        flow.setId(CHIPS_ID);
+        flow.setAlignment(Pos.CENTER_LEFT);
+        List<Alerts.Alert> own = FirstHour.warningsShown(ui.frame.alerts.view());
+        if (own.isEmpty()) {
+            flow.getChildren().add(label(FirstHour.FOR_EXAMPLE, Palette.words(12, Palette.TEXT_MUTED), false));
+            for (FirstHour.Example x : FirstHour.EXAMPLES) flow.getChildren().add(warning(x.kind(), x.red(), x.words()));
+        } else {
+            for (Alerts.Alert a : own) flow.getChildren().add(warning(a.kind(), a.isBad(), warningWords(a)));
+        }
+        return flow;
+    }
+
+    /** A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. */
+    static String warningWords(Alerts.Alert a) {
+        String figure = a.reading().figure();
+        return (figure == null || figure.isBlank() ? "" : figure + " ") + AlertRow.shortName(a);
+    }
+
+    private static HBox warning(Alerts.Kind kind, boolean red, String text) {
+        String tone = red ? Palette.BAD : Palette.WARN;
+        HBox chip = new HBox(7, Pieces.makeIcon(AlertRow.icon(kind), tone, CHIP_ICON, false), label(text, Palette.words(13, tone), false));
+        chip.setAlignment(Pos.CENTER_LEFT);
+        chip.setStyle("-fx-background-color: " + tone + "14; -fx-background-radius: 8; -fx-border-color: " + tone + "; -fx-border-radius: 8;"
+                + " -fx-border-width: 1.2; -fx-padding: 5 11 5 9;");
+        return chip;
+    }
+
+    /** The rail's other entries in two columns, the rail's order across: each its icon on the rail, its name and a few words. */
+    private GridPane railList(List<FirstHour.Chip> list) {
+        GridPane grid = new GridPane();
+        grid.setId(CHIPS_ID);
+        grid.setHgap(14);
+        grid.setVgap(8);
+        // Each column as wide as its widest entry, so no entry's words reach into the next column.
+        for (int i = 0; i < list.size(); i++) {
+            FirstHour.Chip ch = list.get(i);
+            String svg = ui.railIcon(ch.key());
+            HBox entry = new HBox(7);
+            if (svg != null) entry.getChildren().add(Pieces.makeIcon(svg, Palette.TEXT_LABEL, RAIL_ICON, false));
+            entry.getChildren().addAll(label(ch.name(), Palette.strong(13, Palette.TEXT_HEAD), false),
+                    label(ch.words(), Palette.words(12, Palette.TEXT_MUTED), false));
+            entry.setAlignment(Pos.CENTER_LEFT);
+            grid.add(entry, i % 2, i / 2);
+        }
+        return grid;
+    }
+
+    /** The clock's keys: each key as a key cap, and what it does. */
+    private static HBox keys(List<FirstHour.Chip> list) {
+        HBox row = new HBox(8);
+        row.setId(CHIPS_ID);
+        row.setAlignment(Pos.CENTER_LEFT);
+        for (int i = 0; i < list.size(); i++) {
+            FirstHour.Chip ch = list.get(i);
+            if (i > 0) {
+                Region gap = new Region();
+                gap.setMinWidth(10);
+                row.getChildren().add(gap);
+            }
+            for (String cap : ch.name().split(" ")) {
+                Label k = label(cap, Palette.strong(13, Palette.TEXT_HEAD), false);
+                k.setStyle(k.getStyle() + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6; -fx-border-color: " + Palette.CONTROL_EDGE
+                        + "; -fx-border-radius: 6; -fx-padding: 3 10 3 10;");
+                row.getChildren().add(k);
+            }
+            row.getChildren().add(label(ch.words(), Palette.words(13, Palette.TEXT_MUTED), false));
+        }
+        return row;
+    }
+
+    /** How far along: a dot a card, the one on show drawn long in the accent; its words for a reader, "3 of 8". */
+    private static HBox dots(int at, int of) {
+        HBox row = new HBox(5);
+        row.setId(COUNT_ID);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setAccessibleText((at + 1) + " of " + of);
+        for (int i = 0; i < of; i++) {
+            Region d = new Region();
+            double w = i == at ? 18 : 6;
+            d.setMinSize(w, 6);
+            d.setPrefSize(w, 6);
+            d.setMaxSize(w, 6);
+            d.setStyle("-fx-background-radius: 3; -fx-background-color: " + (i == at ? Palette.ACCENT : Palette.CONTROL_EDGE) + ";");
+            row.getChildren().add(d);
+        }
+        return row;
+    }
+
+    /** The card's foot: the dots at its left, its buttons at its right (the quiet one first, where it has one). */
+    private static HBox foot(Node dots, Button quietOne, Button main) {
+        Region push = new Region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox row = new HBox(10, dots, push);
+        if (quietOne != null) row.getChildren().add(quietOne);
+        row.getChildren().add(main);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** The words as a label that wraps and is never cut short. */
-    private static Label label(String text, String style) {
+    private static Label label(String text, String style) { return label(text, style, true); }
+
+    /** ...or one on a line of its own, never cut short. */
+    private static Label label(String text, String style, boolean wrap) {
         Label l = new Label(text);
-        l.setWrapText(true);
+        l.setWrapText(wrap);
         l.setStyle(style);
-        l.setMaxWidth(Double.MAX_VALUE);
+        if (wrap) l.setMaxWidth(Double.MAX_VALUE);
+        else l.setMinWidth(Region.USE_PREF_SIZE);
         l.setMinHeight(Region.USE_PREF_SIZE);
         return l;
     }
@@ -372,31 +749,24 @@ final class Tour {
         b.setMinWidth(Region.USE_PREF_SIZE);
         b.setId(main ? PRIMARY_ID : QUIET_ID);
         b.setStyle(main
-                ? "-fx-font-size: 13px; -fx-text-fill: " + Palette.ON_FILL + "; -fx-background-color: " + Palette.ACCENT + "; -fx-background-radius: 8;"
-                        + " -fx-padding: 8 18 8 18; -fx-cursor: hand;"
-                : "-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_LABEL + "; -fx-background-color: transparent; -fx-background-radius: 8;"
-                        + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 8 14 8 14; -fx-cursor: hand;");
+                ? "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Palette.ON_FILL + "; -fx-background-color: " + Palette.ACCENT + ";"
+                        + " -fx-background-radius: 8; -fx-padding: 8 20 8 20; -fx-cursor: hand;"
+                : "-fx-font-size: 14px; -fx-text-fill: " + Palette.TEXT_LABEL + "; -fx-background-color: transparent; -fx-background-radius: 8;"
+                        + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 8 16 8 16; -fx-cursor: hand;");
         return b;
     }
 
-    private static HBox buttons(Button left, Button right) {
-        Region push = new Region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        HBox row = new HBox(10, left, push, right);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
-
-    /** The card: its parts in a column at this width, on the panel's ground and the accent's edge. */
+    /** The card: its parts in a column at this width, on the panel's ground and a quiet edge. */
     private VBox cardOf(double width, Node... parts) {
-        VBox c = new VBox(10, parts);
+        VBox c = new VBox(14, parts);
         c.setId(CARD_ID);
         c.setManaged(false);
         c.setPrefWidth(width);
         c.setMinWidth(Region.USE_PREF_SIZE);
         c.setMaxWidth(Region.USE_PREF_SIZE);
-        c.setStyle("-fx-padding: 16; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12;"
-                + " -fx-border-color: " + Palette.ACCENT + "; -fx-border-radius: 12; -fx-border-width: 1.5;");
+        c.setStyle("-fx-padding: 18 20 18 20; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 14;"
+                + " -fx-border-color: " + Palette.CONTROL_EDGE + "; -fx-border-radius: 14; -fx-border-width: 1.2;"
+                + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 18, 0, 0, 4);");
         layer.getChildren().set(2, c);
         return c;
     }
@@ -444,10 +814,10 @@ final class Tour {
             ring.setArcHeight(2 * RING_RADIUS);
         }
 
-        double first = mode == Mode.OFFER ? OFFER_WIDTH : CARD_WIDTH;
+        double first = mode == Mode.OFFER ? OFFER_WIDTH : widthOf(cards.get(index));
         double[] at = null;
         double wide = first;
-        for (double tryWidth : new double[] {first, Math.max(CARD_NARROWEST, first - 40), CARD_NARROWEST}) {
+        for (double tryWidth : new double[] {first, Math.max(CARD_NARROWEST, first - NARROWER), Math.max(CARD_NARROWEST, first - 2 * NARROWER)}) {
             wide = tryWidth;
             card.setPrefWidth(wide);
             card.applyCss();
@@ -510,12 +880,12 @@ final class Tour {
 
     /* ----- finding the control, and bringing it into view ----- */
 
-    /** The control the stop names, where the window shows it: the one held while it is still on show, else the first on show with the id, else with its fallback's. */
+    /** The control the card names, where the window shows it: the one held while it is still on show, else the first on show with the id, else with its fallback's; null for a card with none. */
     private Node current() {
         if (control != null && shown(control)) return control;
-        FirstHour.Stop s = stops.get(index);
-        Node own = find(s.control());
-        return own == null && s.fallback() != null ? find(s.fallback()) : own;
+        FirstHour.Card c = cards.get(index);
+        Node own = c.control() == null ? null : find(c.control());
+        return own == null && c.fallback() != null ? find(c.fallback()) : own;
     }
 
     /** The first node under the window's own layers (not this one) with this id that is on show, or null. */

@@ -2152,6 +2152,7 @@ public class UserInterface extends Application {
         box.setStyle(
                 "-fx-padding: 6 0 0 0; -fx-background-color: " + Palette.PANEL + ";"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 1 0 0;");
+        box.setId(FirstHour.RAIL_CONTROL);      // the rail whole: what the tour's rail card points at (TOUR2)
         return box;
     }
 
@@ -7586,6 +7587,10 @@ public class UserInterface extends Application {
         for (Tab t : tabs()) keys.add(t.key());
         return keys;
     }
+
+    /** A rail entry's icon and its name on the rail, by its key (null for no such entry): the tour's rail card draws the rail's own (TOUR2). */
+    String railIcon(String key) { for (Tab t : tabs()) if (t.key().equals(key)) return t.svg(); return null; }
+    String railLabel(String key) { for (Tab t : tabs()) if (t.key().equals(key)) return t.label(); return null; }
 
     /**
      * A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head

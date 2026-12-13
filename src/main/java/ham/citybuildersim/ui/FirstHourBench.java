@@ -466,13 +466,15 @@ public final class FirstHourBench {
         return hit[0];
     }
 
-    /* ----- the tutorial: the offer, the stops and the menu's button (TOUR1) ----- */
+    /* ----- the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) ----- */
 
     /** The tour's own dials, for the harness to assert against: the ring's padding, the card's margin from the window and its gap from the ring, and its width. */
     public static double ringPad() { return Tour.RING_PAD; }
     public static double cardMargin() { return Tour.MARGIN; }
     public static double cardGap() { return Tour.GAP; }
     public static double cardWidth() { return Tour.CARD_WIDTH; }
+    public static double railCardWidth() { return Tour.RAIL_WIDTH; }
+    public static double cardNarrowest() { return Tour.CARD_NARROWEST; }
 
     /** The ids of the tour's own layer, card and ring. */
     public static String layerId() { return Tour.LAYER_ID; }
@@ -480,24 +482,27 @@ public final class FirstHourBench {
     /** The speed step the clock starts a city at (1x): a clock run at the slowest step, 0, lands no month while a check is made. */
     public static int normalSpeed() { return UserInterface.NORMAL_SPEED; }
 
-    /** The offer or a stop is up. */
+    /** The offer or a card is up. */
     public boolean tourUp() throws Exception { return read(() -> ui.tour.up()); }
 
     /** The offer is what is up. */
     public boolean offerUp() throws Exception { return read(() -> ui.tour.offering()); }
 
-    /** The stop on show (0 for the first) and how many stops there are. */
+    /** The card on show (0 for the first) and how many cards there are. */
     public int tourIndex() throws Exception { return read(() -> ui.tour.index()); }
     public int tourCount() throws Exception { return read(() -> ui.tour.count()); }
 
     /** The window's size, as the scene has it. */
     public double[] windowSize() throws Exception { return read(() -> new double[] {ui.windowStack.getWidth(), ui.windowStack.getHeight()}); }
 
-    /** The rail page the screen on show belongs to ("" for none): what a stop's page is held against. */
+    /** The rail page the screen on show belongs to ("" for none): what a card's page is held against. */
     public String railPage() throws Exception { return read(() -> ui.tabFor(ui.currentScreen)); }
 
     /** The rail's own keys, top to foot (UserInterface.railKeys(), from the tabs the rail is drawn from). */
     public List<String> railKeys() throws Exception { return read(() -> ui.railKeys()); }
+
+    /** The rail's own names, top to foot, as its buttons say them (UserInterface.railLabel()). */
+    public List<String> railLabels() throws Exception { return read(() -> ui.railKeys().stream().map(ui::railLabel).toList()); }
 
     /** The ids on the rail's buttons as the window drew them, top to foot (null for a button with none). */
     public List<String> railIds() throws Exception {
@@ -540,21 +545,27 @@ public final class FirstHourBench {
         });
     }
 
-    /** What a stop stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none). */
+    /**
+     * What a card stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none): its title, words, the words of
+     * its body (chips, letters, warnings, the rail's entries, the keys, the switch's row) one to a label, its counter ("3 of 8", the dots'
+     * words) and its buttons by their words (the × by its name, Skip tour).
+     */
     public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, boolean whole, double[] controlBox, double[] ring,
-                        double[] card, String words, String counter, List<String> buttons, boolean topmost, boolean covers, List<String> faults) {}
+                        double[] card, String title, String words, List<String> body, String counter, List<String> buttons, boolean topmost, boolean covers,
+                        List<String> faults) {}
 
     /**
-     * The stop on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
+     * The card on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
      * own layers, whether it is on show and whole, the ring, the card, the card's words, its counter and buttons, and what is wrong with the card.
+     * A card with no control (FirstHour's investors card) stands on nothing: no carriers, no ring.
      */
     public Stand stand() throws Exception {
         return read(() -> {
             Tour t = ui.tour;
-            FirstHour.Stop s = t.stop();
+            FirstHour.Card s = t.onShow();
             double w = ui.windowStack.getWidth(), h = ui.windowStack.getHeight();
             List<Node> carriers = new ArrayList<>();
-            if (s != null) walk(ui.windowStack.getChildren().get(0), n -> { if (s.control().equals(n.getId())) carriers.add(n); });
+            if (s != null && s.control() != null) walk(ui.windowStack.getChildren().get(0), n -> { if (s.control().equals(n.getId())) carriers.add(n); });
             Node on = carriers.stream().filter(Tour::shown).findFirst().orElse(null);
             String id = s == null ? null : s.control();
             // Its own control not on show, the stop points at its fallback: read that one, by its id, as the tour finds it.
@@ -576,31 +587,86 @@ public final class FirstHourBench {
             double[] ring = r != null && r.isVisible() ? new double[] {r.getX(), r.getY(), r.getWidth(), r.getHeight()} : null;
             VBox c = t.card();
             double[] card = c == null ? null : box(c.localToScene(c.getLayoutBounds()));
-            String words = null, counter = null;
-            List<String> buttons = new ArrayList<>();
+            String title = null, words = null, counter = null;
+            List<String> buttons = new ArrayList<>(), body = new ArrayList<>();
             if (c != null) {
+                if (c.lookup("#" + Tour.TITLE_ID) instanceof Labeled l) title = l.getText();
                 if (c.lookup("#" + Tour.WORDS_ID) instanceof Labeled l) words = l.getText();
-                if (c.lookup("#" + Tour.COUNT_ID) instanceof Labeled l) counter = l.getText();
-                walk(c, n -> { if (n instanceof Button b) buttons.add(b.getText()); });
+                Node dots = c.lookup("#" + Tour.COUNT_ID);
+                if (dots != null) counter = dots.getAccessibleText();
+                walk(c, n -> { if (n instanceof Button b) buttons.add(nameOf(b)); });
+                Node chips = c.lookup("#" + Tour.CHIPS_ID);
+                if (chips == null && c.lookup("#" + Tour.SWITCH_ID) instanceof Node sw) chips = sw.getParent();
+                if (chips != null) walk(chips, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) body.add(l.getText()); });
             }
             javafx.scene.layout.Pane layer = t.layer();
             boolean covers = layer != null && layer.getWidth() >= w - .5 && layer.getHeight() >= h - .5 && layer.localToScene(layer.getLayoutBounds()).getMinX() < .5
                     && layer.localToScene(layer.getLayoutBounds()).getMinY() < .5;
             return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), id, carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
-                    card, words, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
+                    card, title, words, body, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
         });
     }
 
     private static double[] box(Bounds b) { return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()}; }
 
-    /** The tour card's button with these words pressed (Next, Skip tour, Done, Tutorial, Skip). */
+    /** A button by its words, or by its name where it shows none (the card's ×, Skip tour). */
+    private static String nameOf(Button b) {
+        return b.getText() != null && !b.getText().isEmpty() ? b.getText() : b.getAccessibleText();
+    }
+
+    /** The tour card's button with these words pressed (Next, Turn it on, Start the city, Show me, Skip, the × by its name Skip tour). */
     public void tourPress(String words) throws Exception {
         act(() -> {
             Button[] hit = {null};
-            walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(b.getText())) hit[0] = b; });
+            walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(nameOf(b))) hit[0] = b; });
             if (hit[0] == null) throw new IllegalStateException("no tour button \"" + words + "\"");
             hit[0].fire();
         });
+    }
+
+    /** Automatic building's switch on its card, clicked as a pointer clicks it; false where the card on show has none. */
+    public boolean tourSwitch() throws Exception {
+        boolean[] hit = {false};
+        act(() -> {
+            Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
+            if (sw == null) return;
+            javafx.geometry.Point2D at = sw.localToScene(sw.getLayoutBounds().getCenterX(), sw.getLayoutBounds().getCenterY());
+            Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), javafx.scene.input.MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            hit[0] = true;
+        });
+        return hit[0];
+    }
+
+    /** The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. */
+    public String tourSwitchWords() throws Exception {
+        return read(() -> {
+            Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
+            return sw == null ? null : sw.getAccessibleText();
+        });
+    }
+
+    /**
+     * The warnings card's words as the alert row stands now: its first FirstHour.WARNINGS_SHOWN alerts, each its figure and the chip's
+     * short name (AlertRow.shortName), where the row has any; else "For example" and FirstHour.EXAMPLES' words.
+     */
+    public List<String> warningsExpected() throws Exception {
+        return read(() -> {
+            List<ham.citybuildersim.Alerts.Alert> own = FirstHour.warningsShown(ui.frame.alerts.view());
+            List<String> out = new ArrayList<>();
+            if (own.isEmpty()) {
+                out.add(FirstHour.FOR_EXAMPLE);
+                for (FirstHour.Example x : FirstHour.EXAMPLES) out.add(x.words());
+            } else {
+                for (ham.citybuildersim.Alerts.Alert a : own) out.add(Tour.warningWords(a));
+            }
+            return out;
+        });
+    }
+
+    /** How many alerts the window's alert row carries now. */
+    public int alertCount() throws Exception {
+        return read(() -> ui.frame.alerts.view() == null ? 0 : ui.frame.alerts.view().row().size());
     }
 
     /** The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. */
@@ -677,7 +743,7 @@ public final class FirstHourBench {
         });
     }
 
-    /** The window as it stands, as a PNG named for the stop, into this folder (the notes' pictures). */
+    /** The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). */
     public void tourPicture(File folder, String name) throws Exception {
         folder.mkdirs();
         picture(new File(folder, name + ".png"));
