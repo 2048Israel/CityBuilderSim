@@ -3574,10 +3574,10 @@ same-FX-turn double draw and real panel-to-ground arrival, and the debt
 countdown's retained pixels. Every premise passes, including the actual
 route and unchanged travel. Candidate045418 is47 OK/0 FAIL.
 
-The final Kept baseline run051022 is84 OK/6 FAIL: the invisible ninth
+The final Kept baseline run051022 is83 OK/6 FAIL: the invisible ninth
 defeats Kept, the reading and the Frame band; the disjoint clips defeat the
 reading's witness and forced-slide rejection. Both geometry premises pass.
-Candidate050540 is90 OK/0 FAIL. The earlier baseline044931 had the same
+Candidate050540 is89 OK/0 FAIL. The earlier baseline044931 had the same
 causes but no separate bottom premise or Frame assertion; it is superseded.
 `target/KAN1-delta3-red202/final-manifest-proof204.json` pins both identical
 fixture files and proves the baseline keeps the reviewed keeper, console
@@ -3585,13 +3585,32 @@ and reading. Restoring just two private modifiers recovers the reviewed
 FrameBench blob exactly; its inclusive body was left unchanged.
 
 Fast044127 exits0, Stale0 firm/262 soft. The complete console portion of
-UiSteady051355 passes222 assertions; Frame051702 passes210. All named
+UiSteady051355 passes221 assertions; Frame051702 passes209. Counts here
+exclude the harness's summary line, which earlier raw OK-line counts included.
+All named
 archives use the `target/KAN1-final-` prefix and retain root-start,
 root-exit and independently checked closed-generation receipts. Every
 candidate and baseline JVM is closed. These short laptop checks do not
 replace final full Kept and hard timing on the quiet box, or refreshed
 native pictures. The earlier photographs and box measurements remain
 historical, with their original source pins.
+
+Merged SPD1-L main0.9.326, f60888074c1848c8bebfb3f2e9b038220926fd52,
+in b1e555f55 after code commit cae9b3ed6. None of the six changed source
+files overlaps SPD1-L. Its MapView/worker changes are exercised by the
+combined Frame check. Three generated-index conflicts were regenerated
+from the combined source, preserving both batches. Merged Fast052307 exits0
+with Stale0 firm/262 soft. Final full UiSteady052610 is869 OK/0 FAIL;
+Frame053237 is209 OK/0 FAIL; focused Kept053627 is89 OK/0 FAIL.
+Each native run is independently whole-closed. Final production Kept SHA256
+is200327eb9a2bebf497e534fc6210fa61e53b706deec4f68ead7bc4903b9f8bef.
+Static pick053906 is46 of324, not ALL. It requests threading review for
+BottomConsole/ConsoleBench's post-layout lifecycle as well as the earlier
+bench futures and UI-wide changes. The gate's conservative scope remains
+simulation because the independent reading lives outside ui. No ensemble,
+dry run, box reservation or box watch was started under the explicit HOLD.
+The existing unexempted native Sankey result above is unchanged evidence on
+its pinned main, not a claim to have retested the new main or a new waiver.
 
 ## For the manual
 
