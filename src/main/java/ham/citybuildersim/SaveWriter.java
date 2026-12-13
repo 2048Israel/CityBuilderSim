@@ -56,9 +56,8 @@ public final class SaveWriter {
 
     /**
      * One city to put on disk: the three things a save is, already taken off
-     * the live model on the FX thread. Numbered saves write the city, map and
-     * history. Autosave writes history first so its city can carry the known
-     * history outcome instead of warnings that a successful retry repaired.
+     * the live model on the FX thread. Each job writes the city, its map if
+     * the city landed, then its history even if the city failed.
      */
     public static final class Job implements Task {
 
@@ -118,13 +117,7 @@ public final class SaveWriter {
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
             return files.withWriteLock(target(), () -> {
-                GameFiles.Result historyResult = null;
-                DataSave city = data;
-                if (slot == GameFiles.AUTOSAVE_SLOT) {
-                    historyResult = toWrite.saveHistory(files, slot);
-                    city = data.afterAutosaveHistory(files, historyResult);
-                }
-                GameFiles.Result result = city.saveGame(files, slot);
+                GameFiles.Result result = data.saveGame(files, slot);
 
                 if (map != null && result.ok) {
                     GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
@@ -136,7 +129,7 @@ public final class SaveWriter {
                 // than neither. The outcome is the save's with the history's beside it
                 // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
                 // game must not say "Saved" alone when it does.
-                if (historyResult == null) historyResult = toWrite.saveHistory(files, slot);
+                GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
                 if (!historyResult.ok) {
                     System.out.println(historyResult.message());
                 }

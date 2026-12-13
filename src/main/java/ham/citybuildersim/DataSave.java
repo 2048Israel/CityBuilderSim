@@ -1081,19 +1081,6 @@ public class DataSave implements Cloneable {
         this.notices = SaveCopy.list(notices, Notice::copy);
     }
 
-    /** The city image to publish after autosave's history result is known; the submitted snapshot stays untouched. */
-    DataSave afterAutosaveHistory(GameFiles files, GameFiles.Result historyResult) {
-        if (historyResult.ok && (notices == null || notices.stream().noneMatch(notice -> notice != null
-                && !notice.isResolved() && ("autosave".equals(notice.getKey()) || "autosave-attempt".equals(notice.getKey())))))
-            return this;
-        Inbox written = new Inbox();
-        written.restoreFrom(SaveCopy.list(notices, Notice::copy));
-        written.autosaveWritten(month, GameFiles.Result.succeeded(files.saveFile(GameFiles.AUTOSAVE_SLOT)).withHistory(historyResult));
-        DataSave copy = snapshot();
-        copy.setNotices(written.all());
-        return copy;
-    }
-
     /** The alert row's standings and the month they were taken (UX3): copies, as the notices are, since a dismissal changes a live one. */
     public void setAlerts(java.util.List<Alerts.Standing> alerts, int taken){
         this.alerts = SaveCopy.list(alerts, Alerts.Standing::copy);

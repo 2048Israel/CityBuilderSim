@@ -24432,6 +24432,8 @@ public class Game {
             economyManager.getBusinessDebtManager().restoreBondWrittenOff(loaded.getBondWrittenOff());
 
             loadHistory(slot, prepared);
+            inbox.savedPairLoaded(slot, month, historySave,
+                    prepared.historyPresent() && prepared.historyProblem() == null);
 
             if (!validatingSave) System.out.println("Game loaded successfully.");
 

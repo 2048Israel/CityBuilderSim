@@ -408,7 +408,7 @@ public class Inbox {
 
     /**
      * An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed
-     * beside a history that could not be written (the slot then holds the new save and an older history). A whole result settles
+     * beside a history that could not be written (an older history may remain, or there may be none). A whole result settles
      * the one standing. A refused attempt which changed no files is a separate condition, so it cannot erase an older partial
      * warning. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
      */
@@ -432,14 +432,41 @@ public class Inbox {
         } else if (result.historyError != null) {
             title = "The autosave's history could not be written";
             body = wrapped("Month " + month + "'s autosave was written, but its history could not be: " + result.historyError
-                    + ". The autosave holds this month beside an older history; the save that history belongs to is kept beside it as "
-                    + result.file.getFileName() + ".bak. The next autosave tries again.",
+                    + ". An older history may still be present, or no history may be available. "
+                    + "The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
         } else {
             title = "";
             body = new ArrayList<>();
         }
         take(null, month, "autosave", !result.whole(), title, body);
+    }
+
+    /** Reconcile notices with the pair just restored, without reading or changing its files. */
+    void savedPairLoaded(int slot, int cityMonth, HistorySave history, boolean historyAvailable) {
+        Integer historyMonth = null;
+        if (historyAvailable && history != null) {
+            List<Integer> months = history.getMonth();
+            // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
+            if (months != null && !months.isEmpty()) historyMonth = months.get(months.size() - 1);
+            else if (months != null && cityMonth == 0) historyMonth = 0;
+        }
+        boolean matched = historyMonth != null && historyMonth == cityMonth;
+        String label = GameFiles.slotLabel(slot);
+        String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
+        List<String> body = wrapped(label + ": city month " + cityMonth
+                + (historyMonth == null ? "; no history available. The saved history is missing, unreadable, or has no recorded months."
+                        : ", history month " + historyMonth + ". The saved city and history are from different months."),
+                BODY_COLUMNS);
+        if (slot == GameFiles.AUTOSAVE_SLOT) {
+            // Slot 0's actual files replace an obsolete attempt or partial-write report; pause is independent.
+            take(null, cityMonth, "autosave-attempt", false, "", List.of());
+            take(null, cityMonth, "autosave", !matched, title, body);
+            take(null, cityMonth, "saved-history", false, "", List.of());
+        } else {
+            // Autosave notices refer to slot 0, even when carried by a numbered Save As.
+            take(null, cityMonth, "saved-history", !matched, title, body);
+        }
     }
 
     /**
