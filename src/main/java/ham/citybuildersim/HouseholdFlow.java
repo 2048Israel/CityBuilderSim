@@ -33,8 +33,18 @@ public final class HouseholdFlow {
     public static final List<String> FEE_PARTS = List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING, POWER);
     /** The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). */
     public static final String TAX_DOOR = "Taxes", HOMES_DOOR = "Homes";
-    /** The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). */
-    static final String SHORT_WORDS = "Short: savings or loans";
+    /**
+     * The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). What the
+     * band is and no more: the month's costs past what came in (REV-HHS1 3). It said "savings or loans", which the statement cannot know: it is
+     * derived from the tier's totals, its shopping a head's share of the city's, and what funded a household is its ledger's, not this band's.
+     */
+    static final String SHORT_WORDS = "Cost more than came in";
+
+    /**
+     * The take-home node's words when the month cost more than came in: it then carries the short band as well as the take-home, so its figure
+     * is the month's cost, and "Take-home" over it said a take-home the household did not have (REV-HHS1 3: the after pictures' $235 in the flow beside a $173 take-home on the tile).
+     */
+    static final String COST_WORDS = "What the month cost";
     /** The heads over its four columns. */
     public static final List<String> HEADS = List.of("COMES IN", "", "GOES OUT", "THE FEES");
 
@@ -59,6 +69,7 @@ public final class HouseholdFlow {
         b.close(TAKE_HOME,
                 new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
+        named(b);
         parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking(), f.power());
         return b.build();
     }
@@ -90,9 +101,15 @@ public final class HouseholdFlow {
         b.close(TAKE_HOME,
                 new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
+        named(b);
         parts(b, hh.getRowFuel(row), hh.getRowFares(row), care, hh.getRowAccountFees(row), hh.getRowInterest(row),
                 hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row));
         return b.build();
+    }
+
+    /** The take-home renamed for what it carries where the closing band came in short (COST_WORDS): its figure is then the month's cost. */
+    private static void named(Sankey.Builder b) {
+        if (b.out(SHORT) > 0) b.relabel(TAKE_HOME, COST_WORDS, "the take-home and the short band: what the month cost");
     }
 
     /** The take-home's three uses. */

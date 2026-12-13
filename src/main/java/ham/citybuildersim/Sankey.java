@@ -227,6 +227,16 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
             return node(new Node(key, label, column, tone, icon, door, closing, note));
         }
 
+        /**
+         * A node given before, its words changed and nothing else (its place among the nodes, its column, tone, icon and door kept): for a
+         * node whose name depends on how it closed (HouseholdFlow's take-home, which carries the closing band when the month cost more than
+         * came in, REV-HHS1 3). Nothing where no node has the key.
+         */
+        public Builder relabel(String key, String label, String note) {
+            nodes.computeIfPresent(key, (k, n) -> new Node(n.key(), label, n.column(), n.tone(), n.icon(), n.door(), n.closing(), note));
+            return this;
+        }
+
         public Builder style(Style s) {
             style = s;
             return this;
