@@ -4,6 +4,9 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.LongToDoubleFunction;
 
@@ -19,9 +22,9 @@ import java.util.function.LongToDoubleFunction;
  * 14.8 s at worst (the project's spec-scale.md, section 4). Each is a search
  * now. The size and the mortgage halve, because their tests are proved to
  * hold on a run from one (BusinessInvestment, THE WAIT GROWS WITH THE ORDER;
- * Mortgage, THE LANDLORD'S ORDER IS A RUN FROM ONE). The trim's test is not,
- * so it asks the countdown's own first Game.COUNTDOWN_SLICES slices, then
- * doubles down and halves (Game, THE LARGEST SLICE, WITHOUT COUNTING TO IT).
+ * Mortgage, THE LANDLORD'S ORDER IS A RUN FROM ONE). The trim can pass in
+ * separate windows. It searches from the largest, bounding a range only
+ * where even its highest earnings cannot pay its lowest interest (Game, THE LARGEST SLICE).
  * Since BA1 the size is not a search at all: orderSize() is the gap and the
  * plots, with no wait to read (section 6), and the other two tests are asked
  * on the cost grown over the order's wait (THE INTEREST ON THE WAIT), a
@@ -176,6 +179,7 @@ public class OrderSearchCheck {
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         Path root = TempDirs.create("ordersearchcheck");
         try {
+            retailBounds();
             run(root);
             search();
             grid();
@@ -185,6 +189,59 @@ public class OrderSearchCheck {
         }
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** The native search and a countdown over every prefix of a rounded Retail earnings window. */
+    static void retailBounds() throws Exception {
+        out.println("\n--- a grocery's payroll changes with its order (SCH1) ---");
+        Game game = InvestCheck.groceryOrderCity();
+        BusinessInvestment plans = game.getBusinessInvestment();
+        var retail = game.getSectors().retail();
+        BuildingManager buildings = game.getBuildingManager();
+        BuildingsTemplate shop = buildings.getTemplateByName("Small Grocery Store");
+        EconomyManager economy = game.getEconomyManager();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        int largest = 48;
+        double[] wages = economy.getWageRates();
+        Arrays.fill(wages, .50);
+        wages[JobType.DIPLOMA.ordinal()] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        credit.setPrimeRate(.05);
+        plans.setOrderWaitOutput(null);
+        buildings.setConstructionMaterials(largest * shop.getConstructionMaterials());
+        double cost = plans.getCostOf(shop, 1);
+        double cash = plans.getCostOf(shop, largest) + cost;
+        double coverage = retail.unitsOf(shop);
+        double interest = plans.interestHurdle(cost, credit.projectRate(retail.key(), 0));
+        double ordinary = wages[JobType.NO_DIPLOMA.ordinal()];
+        double hands = Arrays.stream(StackCrew.opening(game, plans.newUnit(shop), 1)).sum() * ordinary;
+        retail.setStoreSellPrice(retail.getFoodPrice() + (interest + hands + .52 * (12 - ordinary)) / coverage);
+
+        List<Long> passing = new ArrayList<>();
+        boolean agrees = true;
+        for (long cap = 1; cap <= largest; cap++) {
+            var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "grocery payroll window", true);
+            Game.Afford expected = investedByCount(game, order, cash, plans.orderEarnings(game, order));
+            Game.SliceWork actual = game.sliceFor(order, cash);
+            if (expected.quantity() == cap) passing.add(cap);
+            agrees &= actual.result().equals(expected);
+        }
+        assertTrue("the whole native Retail verdict matches the countdown at every cap", agrees);
+        out.printf("  passing retail sizes %s%n", passing);
+        assertTrue("fixture: the countdown passes exactly 2, 4 and 6", passing.equals(List.of(2L, 4L, 6L)));
+
+        // A negligible shelf margin, a real opening payroll and interest independent of construction wait.
+        retail.setStoreSellPrice(Math.max(retail.getFoodPrice(), .01 / coverage));
+        long requested = Integer.MAX_VALUE;
+        var order = new BusinessInvestment.Decision(retail.key(), shop, requested, "grocery payroll loss", true);
+        double earnings = plans.orderEarnings(game, order).applyAsDouble(requested);
+        long start = System.nanoTime();
+        Game.SliceWork loss = game.sliceFor(order, 0);
+        double ms = (System.nanoTime() - start) / 1e6;
+        out.printf("  %,d stores, %,d exact tests in %.3f ms, %s%n", requested, loss.candidates(), ms, loss.result());
+        assertTrue("rejects an int-limit wage-sensitive order within 512 exact candidate tests",
+                earnings < 0 && loss.result().quantity() == 0 && !loss.result().atPrime()
+                        && loss.result().deskCalls() == 0 && loss.candidates() <= 512);
     }
 
     static void run(Path root) throws Exception {

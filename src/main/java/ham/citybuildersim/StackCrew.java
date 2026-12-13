@@ -3,7 +3,6 @@ package ham.citybuildersim;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.LongFunction;
 
 /**
  * The whole crew of a projected stack and the signed change between two states.
@@ -42,11 +41,6 @@ final class StackCrew {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         long pending = pending(game, t, stack);
         return change(game, t, stack, unit, pending, Math.addExact(pending, count));
-    }
-
-    /** A sequence of fresh quotes against the same standing and committed fleet. */
-    static LongFunction<long[]> openingProjection(Game game, NewUnit unit) {
-        return new Opening(game, unit)::at;
     }
 
     /** Fixed inputs of a batch of quotes, with bounds from the same saved equipment and recipes. */

@@ -924,8 +924,13 @@ public final class Retail extends Sector {
     public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
         BuildingsTemplate t = u == null ? null : u.template();
         double staff = plans == null ? 0 : plans.wageBillFor(u);
-        if (isStation(t)) return stationEarns(t, plans) - staff;
-        return t.getCoverage() * handOverRate() * (storeSellPrice - getFoodPrice()) - staff;
+        return grossMargin(t, plans) - staff;
+    }
+
+    /** The margin per store or station before its opening payroll, independent of the count ordered. */
+    public double grossMargin(BuildingsTemplate t, BusinessInvestment plans) {
+        if (isStation(t)) return stationEarns(t, plans);
+        return t.getCoverage() * handOverRate() * (storeSellPrice - getFoodPrice());
     }
 
     /** A Filling Station is not sold by the shops' rules (0.7.83, star O6): it serves the drivers' litres, not the baskets they measure. */

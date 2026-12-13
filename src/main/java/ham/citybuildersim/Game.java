@@ -8064,6 +8064,15 @@ public class Game {
         return largestSliceThatCarries(decision, cash, n -> perUnitProfit * n);
     }
 
+    /** Harnesses only: the native estimate and the number of exact candidate tests. */
+    SliceWork sliceFor(BusinessInvestment.Decision decision, double cash) {
+        Slices test = new Slices(decision, cash, businessInvestment.orderEarnings(this, decision));
+        long quantity = test.largestAtMost(decision.quantity);
+        return new SliceWork(test.result(quantity), test.candidates);
+    }
+
+    record SliceWork(Afford result, long candidates) {}
+
     private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash,
                                            java.util.function.LongToDoubleFunction earns) {
         Slices test = new Slices(decision, cash, earns);
@@ -8103,6 +8112,7 @@ public class Game {
         boolean unstaffedAtPrime;
         double firstRate = Double.NaN;
         int deskCalls;
+        long candidates;
         boolean unstaffed;
         BondMarket.Bidders bidders;
 
@@ -8126,40 +8136,68 @@ public class Game {
             }
             if (quantity == 0 || passesAll(quantity)) return quantity;
             quantity--;
-            if (quantity > COUNTDOWN_SLICES && earns instanceof BusinessInvestment.OrderEarnings forecast) {
+            boolean wholeCost = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
+            boolean borrowing = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_BORROWING;
+            if (quantity > COUNTDOWN_SLICES && (wholeCost || borrowing)
+                    && earns instanceof BusinessInvestment.OrderEarnings forecast) {
                 double fixedProfit = forecast.fixedProfitPerUnit();
-                if (Double.isFinite(fixedProfit)) quantity = maybeCarriesAtOrBelow(quantity, fixedProfit);
+                if (Double.isFinite(fixedProfit)) {
+                    SliceFloor floor = new SliceFloor(wholeCost);
+                    quantity = largestMonotoneSlice(1, quantity, n -> !(floor.interestPerUnit(n) > fixedProfit));
+                } else {
+                    BusinessInvestment.RetailEarningsRange retail = forecast.retailRange();
+                    if (retail != null) return largestRetailSlice(1, quantity, retail, new SliceFloor(wholeCost));
+                }
             }
             return largestSlice(quantity, this::passesAll);
         }
 
-        /** A suffix with too little fixed income even at the cheapest possible rate. */
-        private long maybeCarriesAtOrBelow(long quantity, double fixedProfit) {
-            boolean wholeCost = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
-            boolean borrowing = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_BORROWING;
-            if (!wholeCost && !borrowing) return quantity;
-            // The expected-loss spread is nonnegative. Concentration is signed.
-            double record = credit.getRecordSurcharge(decision.sector);
-            double concentration = credit.getConcentrationCharge(decision.sector);
-            double bankFloor = credit.getPrimeRate() + (record + concentration);
-            // Keep candidates that could change the refusal's at-prime reading.
-            double loanFloor = Math.min(bankFloor, prime);
-            double bondFloor = banned ? loanFloor : Math.min(loanFloor, bondMarket.projectCouponFloor(decision.sector));
-            return largestMonotoneSlice(1, quantity, n -> {
-                double unitCost = businessInvestment.orderCostPerUnitFloor(decision.template, n);
-                double on = wholeCost ? unitCost : unitCost - Math.max(0, cash) / n;
-                if (!(on > 0)) return true;
-                double minimumLoan = Math.nextDown(unitCost * n * (1 - 1e-12)) - cash;
-                double floor = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : loanFloor;
-                if (!(businessInvestment.realTestRate(floor) > 0)) return true;
-                // Round outward for the arithmetic in the per-order cost and the mixed rate.
-                double carry = costs.waitCarryFloor(n, floor);
-                double hurdle = businessInvestment.interestHurdle(on * carry, floor);
-                return !(Math.nextDown(hurdle * (1 - 1e-12)) > fixedProfit);
-            });
+        private long largestRetailSlice(long lo, long hi, BusinessInvestment.RetailEarningsRange earnings, SliceFloor floor) {
+            if (hi - lo < COUNTDOWN_SLICES) {
+                for (long n = hi; n >= lo; n--) if (passesAll(n)) return n;
+                return 0;
+            }
+            // The cost, wait and rate floors apply at lo and farther up. The crew's own payroll may go either way.
+            if (floor.interestPerUnit(lo) > earnings.upperPerUnit(lo, hi)) return 0;
+            long middle = lo + (hi - lo) / 2;
+            long upper = largestRetailSlice(middle + 1, hi, earnings, floor);
+            return upper > 0 ? upper : largestRetailSlice(lo, middle, earnings, floor);
+        }
+
+        /** Interest per opening at or above a count, including the prime comparison on a refusal. */
+        private final class SliceFloor {
+            final boolean wholeCost;
+            final double loanFloor;
+            final double bondFloor;
+
+            SliceFloor(boolean wholeCost) {
+                this.wholeCost = wholeCost;
+                // Expected loss only raises the rate. Concentration is signed.
+                double record = credit.getRecordSurcharge(decision.sector);
+                double concentration = credit.getConcentrationCharge(decision.sector);
+                double bankFloor = credit.getPrimeRate() + (record + concentration);
+                loanFloor = Math.min(bankFloor, prime);
+                bondFloor = banned ? loanFloor : Math.min(loanFloor, bondMarket.projectCouponFloor(decision.sector));
+            }
+
+            double interestPerUnit(long n) {
+                // Bound the cost before subtracting the till, which can be close to the cost of the order.
+                double unitCost = Math.nextDown(businessInvestment.orderCostPerUnitFloor(decision.template, n) * (1 - 1e-12));
+                double on = wholeCost ? unitCost : Math.nextDown(unitCost - Math.nextUp(Math.max(0, cash) / n));
+                if (!(on > 0)) return Double.NEGATIVE_INFINITY;
+                double minimumLoan = Math.nextDown(Math.nextDown(unitCost * n) - cash);
+                double rate = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : loanFloor;
+                // The actual blended rate can round below the smaller of its two component rates.
+                rate -= 4 * Math.ulp(rate);
+                if (!(businessInvestment.realTestRate(rate) > 0)) return Double.NEGATIVE_INFINITY;
+                double carry = costs.waitCarryFloor(n, rate);
+                double hurdle = businessInvestment.interestHurdle(on * carry, rate);
+                return Math.nextDown(hurdle * (1 - 1e-12));
+            }
         }
 
         boolean passesAll(long n) {
+            candidates++;
             BusinessInvestment.SliceCost quote = costs.quote(n);
             double cost = quote.total();
             double borrowed = Math.max(cost - cash, 0);

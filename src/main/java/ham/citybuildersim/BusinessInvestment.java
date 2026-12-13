@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.LongFunction;
 
 /**
  * Capacity planning for the private sector.
@@ -1863,6 +1862,12 @@ public class BusinessInvestment {
 
         double fixedProfitPerUnit() { return fixed ? profitPerUnit : Double.NaN; }
 
+        RetailEarningsRange retailRange() {
+            if (crew == null || !(owner instanceof ham.citybuildersim.sectors.Retail retail)) return null;
+            return new RetailEarningsRange(retail.grossMargin(priced.template(), BusinessInvestment.this),
+                    economyManager.getWageRates(), crew.projection());
+        }
+
         @Override public double applyAsDouble(long n) {
             if (n <= 0) return 0;
             if (!fixed) {
@@ -1876,6 +1881,21 @@ public class BusinessInvestment {
         }
     }
 
+    /** The upper earnings per opening while the shop's margin and the wage rates stand. */
+    record RetailEarningsRange(double margin, double[] wages, StackCrew.Opening crew) {
+        double upperPerUnit(long lo, long hi) {
+            if (wages == null || hi > crew.room()) return Double.NaN;
+            RecipeChanges.CrewRange[] posts = crew.range(lo, hi);
+            RecipeChanges.CrewRange payroll = RecipeChanges.CrewRange.point(0);
+            // Releases are signed, just as in the order's actual wage bill.
+            for (int j = 0; j < Math.min(posts.length, wages.length); j++) {
+                payroll = payroll.plus(posts[j].times(wages[j]));
+            }
+            return RecipeChanges.CrewRange.point(margin)
+                    .minus(payroll.over(new RecipeChanges.CrewRange(lo, hi))).high();
+        }
+    }
+
     private final class OpeningCrew implements NewUnit.OpeningQuote {
         private final Game game;
         private final NewUnit unit;
@@ -1883,7 +1903,7 @@ public class BusinessInvestment {
         private boolean countRead;
         private long[] posts;
         private double perUnit;
-        private LongFunction<long[]> projection;
+        private StackCrew.Opening projection;
 
         OpeningCrew(Game game, NewUnit unit) {
             this.game = game;
@@ -1892,11 +1912,15 @@ public class BusinessInvestment {
 
         @Override public long[] crew() {
             if (posts == null) {
-                if (count > 1 && projection == null) projection = StackCrew.openingProjection(game, unit);
-                posts = projection == null ? StackCrew.opening(game, unit, count) : projection.apply(count);
+                posts = count == 1 && projection == null ? StackCrew.opening(game, unit, count) : projection().at(count);
                 perUnit = wageBill(posts) / count;
             }
             return posts;
+        }
+
+        private StackCrew.Opening projection() {
+            if (projection == null) projection = new StackCrew.Opening(game, unit);
+            return projection;
         }
 
         @Override public double payrollPerUnit() {
