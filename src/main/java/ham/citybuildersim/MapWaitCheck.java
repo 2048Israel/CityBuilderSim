@@ -1896,6 +1896,7 @@ public final class MapWaitCheck {
         Run<Boolean> open = Run.start("first office draw", b::panelOffice);
         boolean returned = inputReturns(open, gate);
         check("fixture: the office is drawn in the panel beside the plain ground map", returned && Boolean.TRUE.equals(open.got));
+        if (!returned) { gate.letGo(); return; }
         boolean pending = returned && gate.stuck(1) && b.rowsPending();
         check("the first office draw returns while the worker is still warming its shelf", pending);
         if (pending) {
@@ -1904,6 +1905,7 @@ public final class MapWaitCheck {
             boolean pressed = inputReturns(press, gate);
             check("on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing",
                     pressed && Boolean.TRUE.equals(press.got) && before.equals(b.purchaseState()));
+            if (!pressed) { gate.letGo(); return; }
         }
         MapWaitBench.RowsRead first = b.rowsRead();
         gate.letGo();
