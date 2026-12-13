@@ -185,3 +185,13 @@ The old sixteen pictures remain. Wrapper1 preserves its stale606-name error; act
 | lending-middle-2-month-23.png | 4783b19c2aa88c86cb785700d1978f614852f4fb4b9b70448246ece668b7030c |
 | lending-foot-1-month-23.png | f84c2e82fd4986ed5178812b18194213015e5f7364dab0ffbcca017c0d24eb18 |
 | lending-foot-2-month-24.png | b88ce8d1badfa349ba4e6b7d0ce51215d6f987fdd5ba94d74543ddc9f2b04965 |
+
+## Current main181 original Sankey assertion
+
+Unchanged main97870b40e, native D3D, existing -Dsankey.only=5, independently
+finishes35 OK/1 FAIL in target/KAN1-sankey-main181/run-20261212-231132-581.
+The same exact transition-picture body fails as on the current candidate;
+condition, samePane, signatures and all graphic/detachment counts pass.
+Original main KeptBench is unmodified. Root closes all nine known generations.
+This supports the single SCW1/UIW1 named assertion, with all five laws kept.
+It establishes neither current raw cross-arm identity nor the raster mechanism.

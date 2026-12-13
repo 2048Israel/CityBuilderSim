@@ -10,9 +10,10 @@ KeptCheck finishes normally: 8,768 OK, zero FAIL, 624.5 seconds. All34 hard
 KeptTiming budgets pass on the quiet reserved box. Eight final native D3D
 monthly pictures were captured in one laptop JVM, each original inspected,
 and copied with verified hashes to the trailer folder. Current FrameCheck
-passes202 assertions. SankeyCheck's single native transition-picture red
-still needs its isolated current-main control; the five ownership laws and
-all tolerances remain. This is not yet a ready or mends claim.
+passes202 assertions. SankeyCheck's single native transition-picture red independently reproduces
+on untouched current main, with ownership and signatures passing. Its exact
+assertion is assigned to existing SCW1/UIW1; all five laws and tolerances
+remain. The records below preserve each run's source and backend.
 
 ### Earlier comparator evidence (superseded)
 
@@ -3228,6 +3229,58 @@ Its source/renderers match current main, but the changed full-scene pulse
 in KeptBench executes on this path. Therefore historical main witnesses
 alone are insufficient to label the current red inherited. An isolated
 unchanged current-main section5 control is the next required proof.
+
+## Current-main Sankey control and final disposition
+
+The exact unchanged detached main97870b40ea3d6e3131ccc0551130ce55c63d84da
+was compiled and checked natively in target/KAN1-sankey-main181/clone:
+ ./batch-check.sh --here SankeyCheck, existing -Dsankey.only=5.
+No overlay, source export, pulse substitution or fixture change was used.
+The closed run target/KAN1-sankey-main181/run-20261212-231132-581 records
+35 OK/1 FAIL, batch4/model1. The sole body is exactly the current candidate's:
+ ...kept and fresh pixels are identical after each transition.
+Both print condition=true, samePane=true, signatures=true, pixels=false;
+graphics [4,4,4] and detached [0,0,0] pass. Main uses its original KeptBench
+cbc03dff355c64063ef074c0863d2c4650b830f9c00eaaec937b3f3c89f1e14a,
+without KAN1's Toolkit pulse. Both initialize Intel D3D/driver32.0.101.6790;
+main forces d3d while the candidate's d3d/sw choice actually selected d3d.
+All five original ownership laws and the model-free1456x450 fixture remain.
+The root closes nine recorded main-control generations after actual exits;
+source-program evidence is clean before/after, at the exact current main.
+
+This independently demonstrates main's original pixel assertion is already
+red; the change to KeptBench.passes is not required for this failure. It
+does not prove cross-arm raw equality, current differing-pixel counts or an
+inner raster cause. Surrounding camera operands in full/narrow runs differ.
+The historical257-pixel images are not substituted for current operands.
+The exact single assertion is carried under existing SCW1 (UIW1/SRP1),
+which already owns this player-visible picture fault. No queue/Pending row,
+condition removal, shade tolerance change, exit/footer exemption or new
+harness is added. The separate pane/ownership/signature laws still execute.
+
+The final static pick is46 of324, not ALL. Its review line names the shared
+UI and threading helpers; scope conservatively says simulation because the
+independent KeptScrollReading oracle lives outside ui. KAN1 changes no
+numeric simulation or save path. Main97870b40e remains origin/main at the
+final fetch. Tests retain their actual provenance: the earlier complete
+native picked cohort's outstanding Kept/DrawnEdge/Sankey cases are resolved
+by the full green box Kept, unchanged576-assertion native DrawnEdge pass,
+and the precise independently main-proven Sankey body; the new SCT1 overlap
+has full Kept and202-assertion Frame coverage. There is no claim that all46
+were rerun as a fresh post-SCT1 native cohort. No ALL dry run is owed; the
+gate's conservative whole-suite scope is reported for the stranger.
+
+Final named-red adjudication copies only the closed Sankey suite to a new
+root-owned directory. With the validated provisional ship's one exact SCW1
+body, the common KnownReds judge in explicit rejudge mode exits3: known red
+only, one harness, NEW0. Evidence: target/KAN1-ship182-20261212-231956/rejudge.
+The first no-rejudge attempt exits1 because the saved suite retained its old
+NEW tag; that receipt is preserved separately under judge. No harness was
+rerun or old verdict rewritten. Both short policy JVMs have retained native
+PID/birth/actual exits, fresh committed-memory samples below80%, and ended.
+The provisional ship has no queued or pending rows. It records model:
+untouched and no added harness/longer played fixture. The final source diff
+from measured10f6c12db remains empty; only notes/ship records followed it.
 
 ## For the manual
 
