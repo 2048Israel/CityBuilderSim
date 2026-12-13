@@ -3739,6 +3739,19 @@ public final class DistrictPlan {
                 best = tryPlace(c, w, h, true);
                 if (best >= 0) { cellAt = c; out.onFields++; }
             }
+            // Small homes can infill spare urban estate frontage after the homes band is full.
+            // Only an existing street estate in the inner industry band can share its ground.
+            if (best < 0 && ev && bShare && g == 0 && w == 1 && h == 1 && !moveOffField) {
+                BuildingVisual.Type type = in.types[bandType[g][i]];
+                if (type.cls() == BuildingVisual.HOME && type.plots() < 1) {
+                    for (int m = 0; m < nB[1] && best < 0; m++) {
+                        int c = mineB[1][m];
+                        if (out.cellStreets[c] == 0 || nearMine(c)) continue;
+                        best = tryPlace(c, w, h, false);
+                        if (best >= 0) cellAt = c;
+                    }
+                }
+            }
             if (best < 0) {
                 bUnplaced.add(new int[] { g, i });
                 return bUnplaced.size() > bLimit;
@@ -4987,10 +5000,10 @@ public final class DistrictPlan {
             cvPending.clear();
         }
 
-        /** Whether plot p of the cell whose interior starts at (x0, y0) is open dry ground a curve's band may keep free: in the interior, no street, dry land (owned or not yet). */
+        /** Whether plot p is buildable ground in the curve's cell, owned or not yet. */
         boolean cvKeepable(int p, int x0, int y0) {
             int x = p % FRAME - x0, y = p / FRAME - y0;
-            return x >= 0 && y >= 0 && x < INTERIOR && y < INTERIOR && !str[p] && !under[p] && World.buildable(in.terrain[p], in.relief[p]);
+            return x >= 0 && y >= 0 && x < INTERIOR && y < INTERIOR && World.buildable(in.terrain[p], in.relief[p]);
         }
 
         /** The crescent's arc recorded, if all its plots are streets still, and its band's ground kept free. */
@@ -5003,7 +5016,7 @@ public final class DistrictPlan {
             for (int i = 0; i < arc.keepU.length; i++) {
                 int u = arc.keepU[i], v = arc.keepV[i];
                 int p = across ? (y0 + v) * FRAME + x0 + u : (y0 + u) * FRAME + x0 + v;
-                if (cvKeepable(p, x0, y0) && cvKeepPlot(p)) changed[nChanged++] = p;
+                if (!str[p] && !under[p] && cvKeepable(p, x0, y0) && cvKeepPlot(p)) changed[nChanged++] = p;
             }
             // The circle in the frame: the centre, the angle to the arc's start and the signed sweep (as TrackCurves.Bend has them).
             double cx = across ? x0 + arc.cu : x0 + arc.cv, cy = across ? y0 + arc.cv : y0 + arc.cu;
@@ -5027,7 +5040,10 @@ public final class DistrictPlan {
             int n = 0;
             for (int q : reached) if (Arrays.binarySearch(own, q) < 0) band[n++] = q;
             band = Arrays.copyOf(band, n);
-            for (int q : band) if (cvKeepable(q, x0, y0) && cvKeepPlot(q)) changed[nChanged++] = q;
+            // An incidental street plot in the band can be taken up by a later block merge.
+            for (int q : band) {
+                if (cvKeepable(q, x0, y0) && cvKeepPlot(q) && !str[q] && !under[q]) changed[nChanged++] = q;
+            }
             double[] geom = new double[2 * fit[0].length];
             for (int i = 0; i < fit[0].length; i++) {
                 geom[2 * i] = fit[0][i];
@@ -7569,8 +7585,16 @@ public final class DistrictPlan {
             probingWall = true;
             try {
                 join();
-                if (release) for (int p = 0; p < AREA; p++) {
-                    if (keepClear[p] && !str[p] && !under[p]) wallRecord(p, false, month);
+                if (release) {
+                    // The ground change can cure ways from an earlier month. Ways kept
+                    // by this same change already record the result of that decision.
+                    java.util.BitSet keptNow = new java.util.BitSet();
+                    for (int k = wNext - 1; k >= 0 && wMonth[k] == month; k--) {
+                        if ((wRec[k] & 1) != 0) keptNow.set(wRec[k] >>> 1);
+                    }
+                    for (int p = 0; p < AREA; p++) {
+                        if (keepClear[p] && !str[p] && !under[p] && !keptNow.get(p)) wallRecord(p, false, month);
+                    }
                 }
                 if (keep) for (int k = 0; k < nWallPend; k++) {
                     int p = wallPend[k];

@@ -406,6 +406,7 @@ public class PlanCheck {
         fieldWall(types);
         fieldWallArrivals(types);
         datedWallEvents(types);
+        homesOnEstateFrontage(types);
         firstExclusion(types);
         wallPurchaseMonth(types);
         mineGroundLeftOnce(types);
@@ -2567,6 +2568,28 @@ public class PlanCheck {
         return r;
     }
 
+    /** Small homes have a street beside an urban workshop in the district's only cell. */
+    static void homesOnEstateFrontage(BuildingVisual.Type[] types) {
+        int works = MapCheck.idNamed("Construction Depot"), house = MapCheck.idNamed("House");
+        int start = DistrictPlan.CELL * (DistrictPlan.CELLS_A_SIDE / 2), end = start + DistrictPlan.CELL;
+        Log open = new Log().add(1, works, 1).batch();
+        DistrictPlan.Input onlyWorks = flat(types), withHomes = flat(types);
+        for (int y = 0; y < DistrictPlan.FRAME; y++) {
+            for (int x = 0; x < DistrictPlan.FRAME; x++) {
+                boolean owned = x >= start && x <= end && y >= start && y <= end;
+                onlyWorks.owned[y * DistrictPlan.FRAME + x] = owned;
+                withHomes.owned[y * DistrictPlan.FRAME + x] = owned;
+            }
+        }
+        DistrictPlan before = plan(open.into(onlyWorks));
+        DistrictPlan after = plan(open.copy().add(2, house, 2).into(withHomes));
+        check("fixture: a depot and its street stand in the only cell, an urban estate",
+                before.buildings == 1 && boxesOfType(before, works) == 1 && cellsOpened(before) == 1);
+        check("two small homes use the estate's spare frontage and leave its depot where it stands",
+                after.buildings == 3 && boxesOfType(after, house) == 2 && missing(before, after) == 0
+                        && after.overflowCount() == 0 && cellsOpened(after) == 1);
+    }
+
     /** How many of a plan's boxes are of type t. */
     static int boxesOfType(DistrictPlan p, int t) {
         int n = 0;
@@ -2698,9 +2721,11 @@ public class PlanCheck {
         final int bought = 5, first = 0;
         // The log: a first batch in month 0, then every month to the fifth fills the old ground; the purchase comes after the
         // fifth month's arrivals (bought between months), and the sixth month's arrivals come after it.
+        // Even if all the old plots could hold one house, the district would run out before the purchase.
+        int homesEachMonth = Math.ceilDiv(countOwned(oldGround), bought);
         Log log = new Log();
         log.add(first, house, 150).add(first, shop, 20).add(first, works, 2).add(first, paved, 3).batch();
-        for (int m = 1; m <= bought; m++) log.add(m, house, HOUSES_A_MONTH).add(m, shop, 15).add(m, works, 1 + m % 2).add(m, paved, 2).add(m, farm, 1);
+        for (int m = 1; m <= bought; m++) log.add(m, house, homesEachMonth).add(m, shop, 15).add(m, works, 1 + m % 2).add(m, paved, 2).add(m, farm, 1);
         log.add(bought + 1, house, 120).add(bought + 1, shop, 15).add(bought + 1, works, 2).add(bought + 1, paved, 2);
         Log until = log.until(bought);
         DistrictPlan before = DistrictPlan.make(until.into(cellsOwned(types, 0, 3, 3, 4)));
@@ -5153,6 +5178,25 @@ public class PlanCheck {
         boolean used = MapCheck.boxesOf(arrived).stream().anyMatch(b -> MapCheck.anyPlot(b, 0, q -> q == plot));
         check("a later arrival can use the released plot without moving another box", used && arrived.buildings == released.buildings + 1
                 && MapCheck.movedOf(MapCheck.boxesOf(released), MapCheck.boxesOf(arrived)) == 0);
+
+        DistrictPlan.Input bought = new Log().add(1, house, 50).into(flat(types));
+        bought.month = 2;
+        bought.boughtAt = new int[DistrictPlan.AREA];
+        int corner = (DistrictPlan.FRAME - 2) * DistrictPlan.FRAME + DistrictPlan.FRAME - 2;
+        bought.boughtAt[corner] = 2;
+        bought.wallMonth = new int[] { 2 };
+        bought.wallChange = new int[] { plot << 1 | 1 };
+        DistrictPlan first = DistrictPlan.make(bought);
+        check("reading a retained wall at the purchase that first kept it leaves the journal and its displacement intact",
+                Arrays.equals(first.wallMonth, bought.wallMonth) && Arrays.equals(first.wallChange, bought.wallChange)
+                        && MapCheck.movedOf(MapCheck.boxesOf(kept), MapCheck.boxesOf(first)) == 0);
+        bought.wallMonth = first.wallMonth;
+        bought.wallChange = first.wallChange;
+        bought.month = 3;
+        DistrictPlan again = DistrictPlan.make(bought);
+        check("the next plan replays the same wall and keeps every standing box",
+                Arrays.equals(first.wallChange, again.wallChange)
+                        && MapCheck.movedOf(MapCheck.boxesOf(first), MapCheck.boxesOf(again)) == 0);
     }
 
     /** A first site or shore adjustment changes today's units without reordering or netting the district's earlier raw history. */
