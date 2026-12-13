@@ -4780,6 +4780,49 @@ public class SaveFileCheck {
         assertTrue("...and every id's count is the one saved", all);
     }
 
+    /** A highway was laid and removed on otherwise empty ground: valid dated history absent from a canonical redraw. */
+    static byte[] datedMapSidecar(Game city) {
+        CityMap map = city.getCityMap();
+        byte[] canonical = map.writeSidecar(city.getMonth());
+        if (city.getMonth() < 2) throw new IllegalArgumentException("dated map fixture needs two months");
+        for (CityMap.District district : map.districts()) {
+            if (district.journalSize() != 0) continue;
+            byte[] kinds = map.kindsOf(district, false);
+            for (int plot = 0; plot < kinds.length; plot++) {
+                if (kinds[plot] != 0) continue;
+                district.jAppend(1, plot, 0, DistrictPlan.FIXED_HIGHWAY);
+                district.jAppend(city.getMonth(), plot, DistrictPlan.FIXED_HIGHWAY, 0);
+                byte[] dated = map.writeSidecar(city.getMonth());
+                if (java.util.Arrays.equals(canonical, dated)) throw new IllegalStateException("journal did not change map bytes");
+                return dated;
+            }
+        }
+        throw new IllegalStateException("dated map fixture has no empty ground without an existing journal");
+    }
+
+    /** Validate fixture bytes through the production reader with the city's actual world, land and stamps. */
+    static CityMap readMapSidecar(Game city, byte[] bytes) {
+        return CityMap.readSidecar(bytes, city.getCityLand(), city.getLandManager()::remainingByHolding,
+                city.getMapTypes(), city.getMonth(), CityMap.stampIn(bytes), city.getLandmassPicture(), city.getBridgePicture());
+    }
+
+    /** Prove these fixtures reject losing the pending sidecar, even though a canonical map still draws successfully. */
+    static boolean droppedPendingMapDiffers(GameFiles files, int slot, byte[] dated) throws IOException {
+        Game mutant = new Game(files);
+        quietly(() -> mutant.loadGameSave(slot));
+        try {
+            java.lang.reflect.Field pending = Game.class.getDeclaredField("pendingCityMap");
+            pending.setAccessible(true);
+            if (pending.get(mutant) == null) return false;
+            pending.set(mutant, null);
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("cannot inject dropped pending map", e);
+        }
+        byte[] canonical = quietlyGet(() -> mutant.getCityMap().writeSidecar(mutant.getMonth()));
+        return mutant.getLoadFailure() == null && !java.util.Arrays.equals(dated, canonical)
+                && java.util.Arrays.equals(dated, Files.readAllBytes(files.mapFile(slot)));
+    }
+
     /*
      * A CITY ON THE REAL EARTH (0.7.121, batch E4; spec-earth 6). The save
      * gains four fields on a city founded on the Earth - worldKind, earthLat,
@@ -4825,6 +4868,9 @@ public class SaveFileCheck {
             plain.simulateMonths(3);
             plain.getCityMap();
         });
+        byte[] datedPlainMap = quietlyGet(() -> datedMapSidecar(plain));
+        assertTrue("fixture: generated map has a valid noncanonical dated run journal",
+                readMapSidecar(plain, datedPlainMap) != null && plain.getCityMap().districts().stream().anyMatch(d -> d.journalSize() >= 2));
         assertTrue("fixture: a generated city saved", quietlyGet(() -> plain.saveGame(1, "plain")).ok);
         com.google.gson.JsonObject plainJson = com.google.gson.JsonParser.parseString(Files.readString(plainFiles.saveFile(1))).getAsJsonObject();
         boolean none = true;
@@ -4845,10 +4891,12 @@ public class SaveFileCheck {
                 older.getLoadFailure() == null && !older.getFounding().isOnEarth()
                         && older.getFounding().getWorldKey().equals(World.Key.generated(seed)) && older.getWorld() == World.of(seed)
                         && older.getCityLand().key().equals(World.Key.generated(seed)) && older.getMonth() == plain.getMonth());
-        assertTrue("the generated city's load leaves its map deferred until requested", !older.hasCityMap());
         older.getCityMap();
         assertTrue("...its land and map the city's that wrote it", older.getCityLand().same(plain.getCityLand())
-                && older.hasCityMap() && older.getCityMap().same(plain.getCityMap()));
+                && older.hasCityMap() && older.getCityMap().same(plain.getCityMap())
+                && java.util.Arrays.equals(datedPlainMap, older.getCityMap().writeSidecar(older.getMonth())));
+        assertTrue("fixture: dropping the generated city's pending map draws different bytes without changing the source",
+                droppedPendingMapDiffers(plainFiles, 2, datedPlainMap));
         assertTrue("saved again", quietlyGet(() -> older.saveGame(3, "plain")).ok);
         com.google.gson.JsonObject again = com.google.gson.JsonParser.parseString(Files.readString(plainFiles.saveFile(3))).getAsJsonObject();
         java.util.List<String> moved = jsonDiff(format37, again, java.util.Set.of("saveFormat", "gameVersion", "savedAt"));
@@ -4880,6 +4928,9 @@ public class SaveFileCheck {
         });
         assertTrue("fixture: a city founded on the real Earth, played four months", city.getWorld().isEarth()
                 && city.getFounding().getWorldKey().equals(key) && city.getMonth() == 5);
+        byte[] datedEarthMap = quietlyGet(() -> datedMapSidecar(city));
+        assertTrue("fixture: Earth map has a valid noncanonical dated run journal",
+                readMapSidecar(city, datedEarthMap) != null && city.getCityMap().districts().stream().anyMatch(d -> d.journalSize() >= 2));
         assertTrue("saved", quietlyGet(() -> city.saveGame(1, "on Earth")).ok);
         com.google.gson.JsonObject earthJson = com.google.gson.JsonParser.parseString(Files.readString(earthFiles.saveFile(1))).getAsJsonObject();
         assertTrue("the save carries its kind, its spot and its data, and its seed (0.7.121)",
@@ -4891,11 +4942,13 @@ public class SaveFileCheck {
                 && read.getEarthLat() == lat && read.getEarthLon() == lon && id.equals(read.getEarthData()) && read.earthProblem() == null);
         Game back = new Game(earthFiles);
         quietly(() -> back.loadGameSave(1));
-        assertTrue("the Earth city's load leaves its map deferred until requested", !back.hasCityMap());
         back.getCityMap();
         assertTrue("an Earth city reloaded stands on the same Earth world, its land the same, its map read back",
                 back.getLoadFailure() == null && back.getFounding().getWorldKey().equals(key) && back.getWorld() == World.of(key)
-                        && back.getCityLand().same(city.getCityLand()) && back.hasCityMap() && back.getCityMap().same(city.getCityMap()));
+                        && back.getCityLand().same(city.getCityLand()) && back.hasCityMap() && back.getCityMap().same(city.getCityMap())
+                        && java.util.Arrays.equals(datedEarthMap, back.getCityMap().writeSidecar(back.getMonth())));
+        assertTrue("fixture: dropping the Earth city's pending map draws different bytes without changing the source",
+                droppedPendingMapDiffers(earthFiles, 1, datedEarthMap));
         assertTrue("saved again", quietlyGet(() -> back.saveGame(2, "on Earth")).ok);
         com.google.gson.JsonObject earthAgain = com.google.gson.JsonParser.parseString(Files.readString(earthFiles.saveFile(2))).getAsJsonObject();
         java.util.List<String> earthMoved = jsonDiff(earthJson, earthAgain, java.util.Set.of("savedAt"));

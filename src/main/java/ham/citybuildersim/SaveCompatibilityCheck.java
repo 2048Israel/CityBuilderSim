@@ -61,6 +61,7 @@ public final class SaveCompatibilityCheck {
             check("every loadable format has its complete converter chain", true);
             rawChainChecks();
             nativeFixtures();
+            deferredMapGenerationChecks();
             oldTownRegression(); // Last: genuine heap exhaustion must not hide the smaller refusal regressions.
         } catch (Exception e) {
             e.printStackTrace();
@@ -295,37 +296,54 @@ public final class SaveCompatibilityCheck {
             });
         }
 
-        for (boolean blocked : List.of(true, false)) {
-            for (boolean body : List.of(false, true)) {
-                for (int kind = 0; kind < 3; kind++) {
-                    String label = (body ? "Body " : "byte ") + List.of("city", "history", "map").get(kind) + " first overwrite";
-                    GameFiles files = conversionSource("SAVE1-" + (blocked ? "blocked-" : "preserved-") + kind + "-" + body, save, history, map);
-                    Path blocker = GameFiles.conversionOriginal(files.saveFile(10), from, save);
-                    if (blocked) Files.createDirectory(blocker);
-                    try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
-                        Game loaded = new Game(files);
-                        quiet(() -> { loaded.loadGameSave(10); return null; });
-                        check(label + " can load before originals are writable", loaded.getLoadFailure() == null
-                                && figures(expected).equals(figures(loaded)) && sameSourceBytes(files, save, history, map));
-                        Path target = List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)).get(kind);
-                        boolean[] entered = { false }, safeAtBody = { false };
-                        GameFiles.Result result = body ? quiet(() -> files.write(target, out -> {
-                            entered[0] = true;
-                            safeAtBody[0] = conversionOriginalsMatch(files, from, save, history, map)
-                                    && sameSourceBytes(files, save, history, map);
-                            out.write("SAVE1 replacement");
-                        })) : quiet(() -> files.write(target, "SAVE1 replacement".getBytes(StandardCharsets.UTF_8)));
-                        if (blocked) {
-                            check(label + " refuses before its Body, target, temporary or backup can change", !result.ok && !entered[0]
-                                    && sameSourceBytes(files, save, history, map)
-                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".tmp"))
-                                    && !Files.exists(target.resolveSibling(target.getFileName() + ".bak")));
-                        } else {
-                            check(label + " preserves all three exact originals before writing", result.ok
-                                    && conversionOriginalsMatch(files, from, save, history, map)
-                                    && (!body || entered[0] && safeAtBody[0]));
-                        }
-                    } finally { if (blocked) Files.delete(blocker); }
+        for (boolean reopenedSaveAs : List.of(false, true)) {
+            for (boolean blocked : List.of(true, false)) {
+                for (boolean body : List.of(false, true)) {
+                    for (int kind = 0; kind < 3; kind++) {
+                        String label = (body ? "Body " : "byte ") + List.of("city", "history", "map").get(kind) + " first overwrite"
+                                + (reopenedSaveAs ? " after reopened Save As" : "");
+                        GameFiles files = conversionSource("SAVE1-" + (blocked ? "blocked-" : "preserved-") + kind + "-" + body, save, history, map);
+                        Path blocker = GameFiles.conversionOriginal(files.saveFile(10), from, save);
+                        if (blocked) Files.createDirectory(blocker);
+                        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+                            Game loaded = new Game(files);
+                            quiet(() -> { loaded.loadGameSave(10); return null; });
+                            check(label + " can load before originals are writable", loaded.getLoadFailure() == null
+                                    && figures(expected).equals(figures(loaded)) && sameSourceBytes(files, save, history, map));
+                            GameFiles writeFiles;
+                            if (reopenedSaveAs) {
+                                SaveWriter.Job saveAs = loaded.prepareSaveForChecks(0, "converted Save As before restart");
+                                saveAs.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
+                                check(label + " saves natively elsewhere without preserving or touching slot A",
+                                        quiet(() -> saveAs.write().whole()) && sameSourceBytes(files, save, history, map)
+                                                && originalCount(files) == (blocked ? 1 : 0));
+                                writeFiles = new GameFiles(files.getDirectory(), files.getDirectory().resolve("no-legacy"));
+                                Game reopened = new Game(writeFiles);
+                                quiet(() -> { reopened.loadGameSave(0); return null; });
+                                check(label + " reopens the native Save As through fresh GameFiles",
+                                        reopened.getLoadFailure() == null && figures(expected).equals(figures(reopened))
+                                                && historyDigest(expected.getHistorySave()).equals(historyDigest(reopened.getHistorySave())));
+                            } else writeFiles = files;
+                            Path target = List.of(writeFiles.saveFile(10), writeFiles.historyFile(10), writeFiles.mapFile(10)).get(kind);
+                            boolean[] entered = { false }, safeAtBody = { false };
+                            GameFiles.Result result = body ? quiet(() -> writeFiles.write(target, out -> {
+                                entered[0] = true;
+                                safeAtBody[0] = conversionOriginalsMatch(writeFiles, from, save, history, map)
+                                        && sameSourceBytes(writeFiles, save, history, map);
+                                out.write("SAVE1 replacement");
+                            })) : quiet(() -> writeFiles.write(target, "SAVE1 replacement".getBytes(StandardCharsets.UTF_8)));
+                            if (blocked) {
+                                check(label + " refuses before its Body, target, temporary or backup can change", !result.ok && !entered[0]
+                                        && sameSourceBytes(files, save, history, map)
+                                        && !Files.exists(target.resolveSibling(target.getFileName() + ".tmp"))
+                                        && !Files.exists(target.resolveSibling(target.getFileName() + ".bak")));
+                            } else {
+                                check(label + " preserves all three exact originals before writing", result.ok
+                                        && conversionOriginalsMatch(files, from, save, history, map)
+                                        && (!body || entered[0] && safeAtBody[0]));
+                            }
+                        } finally { if (blocked) Files.delete(blocker); }
+                    }
                 }
             }
         }
@@ -356,6 +374,71 @@ public final class SaveCompatibilityCheck {
                 }
             } finally { if (blocked) Files.delete(blocker); }
         }
+    }
+
+    /** A loaded sidecar belongs to the captured generation, even when land or its source slot changes first. */
+    private static void deferredMapGenerationChecks() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-pinned-map-generation");
+        Game original = quiet(() -> LongPlaytest.probeCity(files, null));
+        original.setCashForTest(Founding.WEALTHY_CASH);
+        byte[] oldMap = quiet(() -> SaveFileCheck.datedMapSidecar(original));
+        CityMap oldRead = SaveFileCheck.readMapSidecar(original, oldMap);
+        check("generation fixture has a valid dated journal that a canonical redraw cannot reconstruct",
+                oldRead != null && oldRead.same(original.getCityMap())
+                        && oldRead.districts().stream().anyMatch(d -> d.journalSize() >= 2));
+        check("generation fixture saves slot A with its exact dated sidecar", quiet(() -> original.prepareSaveForChecks(10, "dated map A").write().whole())
+                && Arrays.equals(oldMap, Files.readAllBytes(files.mapFile(10))));
+
+        Game purchase = new Game(files);
+        quiet(() -> { purchase.loadGameSave(10); return null; });
+        LandParcel offer = original.getLandManager().getMarket().getListing().stream()
+                .filter(original::canAffordParcel).findFirst().orElseThrow();
+        int holdings = original.getCityLand().purchases().size();
+        boolean bought = quiet(() -> original.buyLandParcel(offer.getId()) && purchase.buyLandParcel(offer.getId()));
+        CityMap expected = quiet(() -> original.getCityMap());
+        CityMap actual = quiet(() -> purchase.getCityMap());
+        expected.reconcile(original.getMapCounts(), original.getMonth());
+        actual.reconcile(purchase.getMapCounts(), purchase.getMonth());
+        check("manual parcel purchase before first map request retains the saved dated journal alongside the new holding",
+                purchase.getLoadFailure() == null && bought && original.getCityLand().purchases().size() == holdings + 1
+                        && purchase.getCityLand().same(original.getCityLand()) && actual.sameSources(expected)
+                        && actual.districts().stream().anyMatch(d -> d.journalSize() >= 2));
+
+        Game loadedA = new Game(files);
+        quiet(() -> { loadedA.loadGameSave(10); return null; });
+        SaveWriter writer = new SaveWriter();
+        List<Integer> completed = new ArrayList<>();
+        List<GameFiles.Result> results = new ArrayList<>();
+        writer.hold();
+        SaveWriter.Job saveAs;
+        String oldHistory;
+        long capturedStamp;
+        try {
+            writer.submit(loadedA.prepareSaveForChecks(10, "older autosave A"), r -> completed.add(-10));
+            saveAs = loadedA.prepareSaveForChecks(0, "captured Save As B");
+            oldHistory = historyDigest(saveAs.history());
+            capturedStamp = saveAs.data().getMapStamp();
+            writer.submit(saveAs, r -> { completed.add(0); results.add(r); });
+            quiet(() -> { loadedA.simulateMonths(1); return null; });
+            writer.submit(loadedA.prepareSaveForChecks(10, "newer autosave A"), r -> { completed.add(10); results.add(r); });
+        } finally {
+            writer.release();
+            writer.awaitIdle();
+        }
+        check("held writer coalesces newer A in front of the already captured Save As B",
+                completed.equals(List.of(10, 0)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
+                        && !Arrays.equals(oldMap, Files.readAllBytes(files.mapFile(10))));
+        byte[] writtenB = Files.readAllBytes(files.mapFile(0));
+        check("Save As B writes its captured map bytes and stamp after newer A replaces their source slot",
+                capturedStamp == CityMap.stampIn(oldMap) && capturedStamp == CityMap.stampIn(writtenB)
+                        && Arrays.equals(oldMap, writtenB)
+                        && object(Files.readAllBytes(files.saveFile(0))).get("mapStamp").getAsLong() == capturedStamp);
+        Game reopenedB = new Game(files);
+        quiet(() -> { reopenedB.loadGameSave(0); return null; });
+        byte[] restoredB = quiet(() -> reopenedB.getCityMap().writeSidecar(reopenedB.getMonth()));
+        check("Save As B reopens with its captured old dated journal and history after coalesced A writes first",
+                reopenedB.getLoadFailure() == null && historyDigest(reopenedB.getHistorySave()).equals(oldHistory)
+                        && Arrays.equals(oldMap, restoredB));
     }
 
     private static GameFiles conversionSource(String label, byte[] save, byte[] history, byte[] map) throws IOException {
