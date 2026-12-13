@@ -248,6 +248,23 @@ passed GatewayCheck, LandmassCheck, LandCheck, MapWaitCheck and AutoBuildCheck. 
 target/spd/review-fast.log and target/spd/review-named.log. The trace hashes above are from the first
 review submission. The change since then that touches the month is the private rehearsal snapshot.
 
+### Paired traces after review
+
+LongPlaytest passed on 97870b40e and a78a3a646 on the same Windows laptop. Both reached month 2405
+with 3,805,288 people. The eight raw CSV files have the following matching md5s. Both scratch worktrees
+were clean. See target/spd/review-trace/retry/summary.txt.
+
+```
+4ac380e2307d84ffb4bda2c80353822e *spd-bank.csv
+47ab72c755016fd5fe04a33582421263 *spd-bonds.csv
+f3248fb019b1ea6c1baf0d8b66380035 *spd-borrow.csv
+16450fa5738ce765c98d75ecbfddb19c *spd-build.csv
+3e7713cedd7e86f0064208610af1899b *spd-house.csv
+6d57c4911192c7d4f96df0d9eabc65e6 *spd-labour.csv
+4b5358808cdce58312b0c6ba5153f750 *spd-month.csv
+e0fc68b1800d516ef5940060572bf1a6 *spd-pop.csv
+```
+
 ## For the manual
 
 Buying land in a large city can take much less time. Buy still takes the plots in order at the prices it shows.
