@@ -126,6 +126,8 @@ PanelPagesCheck with SAVE1's two checks running; that is not compared with a gat
   KeptCheck only its known red (CKP1, Services in the panel, General care: 24 of 25 nodes kept). Section 114's new
   lines: the household's books dock under their key, a month keeps 369 of 369 dock nodes, the scroll stays at its
   pixel (177 before, 178 of a run of 353 after), and the same cell stays open. UX20's panel case (restated) is OK.
+- The pick after merging main 89589fa9c (AP4, 0.9.330), on the box: 30 harnesses, 29 passed, and KeptCheck had only
+  the same known red; batch-check exit 3. `--fast`: compile OK, Stale 0 firm, maps regenerated and committed.
 - On the laptop, before the restatements: MoneyPagesCheck, FinancesPanelCheck, ConstructionPageCheck,
   PolicyPagesCheck and DrawnEdgeCheck OK. They share PageDock and PanelBench; since then PanelBench has only gained
   methods, and PageDock is unchanged. KeptCheck's laptop run also had 83's picture line and 108's chain picture red,
