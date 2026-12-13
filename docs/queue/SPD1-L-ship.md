@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- At merge keep the existing SPD1 row. Mark the land part (AP3 and MWT3) shipped in SPD1-L, leaving AP9, AP4, AP14, MSC1, HA1-CLOCK and finally MKT1. -->
 ## changelog
 ### {next} — SPD1-L, faster land purchases in large cities — 2026-12-13, ready, see docs/queue/SPD1-L-notes.md
