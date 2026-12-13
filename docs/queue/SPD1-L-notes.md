@@ -9,7 +9,7 @@ This part of [SPD1](SPD1.md) covers [AP3](AP3.md) and [MWT3](MWT3.md).
 copy of slot 6, a larger played city in format 68, for today's purchase. We also grew a LongPlaytest city for
 comparison and used AP2's archived slot 9 with its own reader for the highway measurement below.
 
-We ran main aeb8ee2a7 and the final model at 02a642888 back to back on the loaded laptop. On each copy we
+We ran main aeb8ee2a7 and the purchase model at 02a642888 back to back on the loaded laptop. On each copy we
 loaded month 2494, played one month and bought plot 561, then the next ten together. These are single trials of
 Game.buyLandParcels, before map reconciliation. No extra landChanged call primed the first purchase. The
 second purchase already had the first one's tile counts. These times do not predict how long ten cold plots take.
@@ -55,7 +55,7 @@ is the map measuring its districts.
   run with `-Dcbs.verifyKept=true` redid 93 recounts bare and found 0 astray. That city held no split and ran no link search, so
   it exercises neither.
 
-LongPlaytest and KeptCheck ran on main dceca0dc5 and the branch at 9010f4343, after the final model changes.
+LongPlaytest and KeptCheck ran on main dceca0dc5 and the branch at 9010f4343, before the review below.
 In scratch trees the trace path defaulted to target/checks/spd so the box could return the files. Both Windows
 LongPlaytest runs passed with 2,404 monthly records through month 2405. They reached 6,289,853 people,
 $5.8T cash and $485.1B monthly GDP. These are the raw md5s in both Windows runs.
@@ -209,11 +209,44 @@ screen alone to avoid starting a private Earth build for cities just opening Bui
 - At d10e08acd LongPlaytest passed again, reaching the [PTW1](PTW1-notes.md) result of 3,805,288 at
   month 2405. That merge changed the port decision since the paired traces. KeptCheck still matched at
   months 605 and 7378. Only the two registered Lending scroll reds and two registered SHADE_LEVELS reds
-  remained, so the combined call exited 3. See target/spd/latest-played.log and target/checks.
+  remained, so the combined call exited 3. See target/spd/latest-played.log and target/spd/played-pre-review.
 - The pick is ALL. The full suite runs at the gate. The simulation cost has no claim for added content.
 
 Scratch evidence is under C:/Users/Jerus/AppData/Local/Temp/spd1l-scratchpad and target/spd in this worktree.
 The original drivers were SpdProbe, SpdBreak, SpdExact and SpdVerify. The file tap is in SpdReads.
+
+## Review of 6f3748f31
+
+REV-SPD1-L found two faults and two gaps in the proof. We reproduced both faults with the new fixtures
+on the reviewed code. For the proof gaps we removed each guard separately in scratch against that code.
+
+1. **Office recovery, 10d5f9a74.** A failed first read left a ticket with no pending job and no answer.
+   The next draw kept taking this for the same job. ★ Retry a failed read on the next office draw and redraw
+   on success alone. That avoids a loop on repeated failure and leaves pending, pinned and completed reads
+   alone. In MapWaitCheck 11 the first Earth worker read throws once. On 6f3748f31 reopening the paused
+   office failed both the new-ticket and the enabled-controls checks. Now the failed request stays idle until
+   reopening. The same key gets a fresh ticket, both Buy and Best N recover, and the screen reads no Earth
+   data from the file. See target/spd/retry-office/{red,green}.log.
+2. **Replacement grid, b5c540289.** The Rotterdam case redraws the same CityLand, widening the last fill
+   by one dry plot in a tile it already owns. The new grid has the same fill count, home and linked set.
+   Removing only the recount's grid guard left stale counts against 7,168 plots read bare. Removing only
+   the split's grid guard left 3.6846 km² instead of 3.6837. Both fresh comparisons pass with the guards.
+3. **Rehearsals, b5c540289.** Restoring a simulated offer could displace the live split and retain the
+   simulated grid. Both the live plot counter and a repeat split failed the new isolation checks. ★ Give
+   each rehearsal a private forOffers snapshot before restoring its listing. Review found that pricing
+   reads only the link version and the split from those books. The copy preserves both, holds no simulated
+   splits and leaves the live hit intact. The fixture compares the restored offer row and all four split
+   fields. The four runs for these two findings are in target/spd/review-land.
+4. **Highway guards, b5d4c3a7c.** GatewayCheck 24 grows one stretch from six to seven steps inside
+   the search box without changing either bucket entry. It also moves a piece's hub one cell north with
+   x unchanged. Both searches rerun and agree with bare answers. Omitting segSteps or hubY failed only
+   its respective rerun assertion. These use two existing pieces. The focused section took 2.524 s before
+   and 2.506 s after on the same laptop. See target/spd/cover-review.
+
+On main 97870b40e plus these changes, --fast found zero firm Stale findings and 261 soft. The gate box
+passed GatewayCheck, LandmassCheck, LandCheck, MapWaitCheck and AutoBuildCheck. See
+target/spd/review-fast.log and target/spd/review-named.log. The trace hashes above are from the first
+review submission. The change since then that touches the month is the private rehearsal snapshot.
 
 ## For the manual
 
