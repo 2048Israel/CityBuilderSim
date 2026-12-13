@@ -153,7 +153,7 @@
 | 4604 | 5 | `private static java.util.List<Object> inOrder(java.util.Map<?, ?> m)` _(in SaveFileCheck.WholeState)_ |  |
 | 4611 | 3 | `static String firstOff(java.util.List<String> off)` |  |
 | 4615 | 5 | `static com.google.gson.JsonElement handSave(Game g) throws IOException` |  |
-| 4622 | 13 | `static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off)` | Every leaf of two saves that is not the same, but for when each was written. |
+| 4622 | 13 | `static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off)` | Every leaf of two saves that is not the same, apart from their write time and unique pair token. |
 | 4637 | 90 | `static void constructionContinuesAfterALoad(Path root)` | AW2: cause automatic land buying and private orders, then play live and ordinary-loaded twins together. |
 | 4728 | 4 | `private static long standingAndOnSite(Game game, BuildingsTemplate template)` |  |
 | 4743 | 41 | `static void everyIdCrossesASave(Path root)` | EVERY ID CROSSES A SAVE, THE HIGHEST PAST A GAP TOO (FR3, 2026-10-19). |

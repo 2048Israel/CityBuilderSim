@@ -1,4 +1,4 @@
-# Recording.java - 402 lines · 23 methods · 12 constants · model
+# Recording.java - 404 lines · 23 methods · 12 constants · model
 
 `ham/citybuildersim/Recording.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -19,7 +19,7 @@
 > written every month (his is 6 to 27 MB): it goes at the autosave's pace and when recording stops, and the replay cuts it at
 > the month on screen (HistorySave.cutAt).
 
-**Uses:** [GameFiles](GameFiles.md) (11), [SaveWriter](SaveWriter.md) (4), [HistorySave](HistorySave.md) (3), [DataSave](DataSave.md) (2)
+**Uses:** [GameFiles](GameFiles.md) (12), [SaveWriter](SaveWriter.md) (4), [HistorySave](HistorySave.md) (3), [DataSave](DataSave.md) (2)
 
 **Used by (14):** [FollowBench](FollowBench.md), [Game](Game.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [UiProbe](UiProbe.md)
 
@@ -59,7 +59,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 357 | **type** `public final class Recording` | One recorded city on disk (TR1, 2026-10-31): the folder {@code recordings/<id>/} that "Record this city" keeps, and the one place that knows its files. |
+| 46 | 359 | **type** `public final class Recording` | One recorded city on disk (TR1, 2026-10-31): the folder {@code recordings/<id>/} that "Record this city" keeps, and the one place that knows its files. |
 | 79 | 1 | **type** `public record Meta(String id, String cityName, String version, int saveFormat, long startedAt, boolean earth)` | Who a recording is of: kept in recording.json when the first month is written. |
 | 86 | 4 | `private Recording(Path folder, Meta meta)` |  |
 
@@ -90,14 +90,14 @@
 | 258 | 7 | `private static int readHead(DataInputStream in, int month) throws IOException` | Reads a month file's head: the map's length (-1: none), or -2 when it is not this recording's format or this month's. |
 | 267 | 9 | `public HistorySave history()` | The history, parsed, or null when there is none yet or it will not read. |
 
-### writing (lines 277-402)
+### writing (lines 277-404)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 288 | 36 | `public static SaveWriter.Task monthTask(GameFiles files, Path folder, Meta meta, int month, DataSave snapshot, byte[] map, bool...` | A month to write: built on the FX thread from a snapshot, run on the save writer's thread. |
 | 326 | 14 | `static byte[] monthBytes(DataSave snapshot, byte[] map, int month, int level) throws IOException` | A month file's bytes: the head, the map, then the save's compact JSON gzipped at {@code level}. |
-| 342 | 24 | `public static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot)` | The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. |
-| 372 | 22 | `private static boolean dropMonthsFrom(Path folder, int month)` | Deletes the month files numbered {@code month} or above (and a .bak or .tmp of one): the timeline last played is the one kept, and the month about to be written is the new timeline's, so the old one's goes too. |
-| 396 | 6 | **type** `private static final class Gz extends GZIPOutputStream` | A gzip stream at a chosen deflate level (GZIPOutputStream has no constructor for one). |
-| 397 | 4 | `Gz(OutputStream out, int level) throws IOException` _(in Recording.Gz)_ |  |
+| 342 | 26 | `public static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot)` | The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. |
+| 374 | 22 | `private static boolean dropMonthsFrom(Path folder, int month)` | Deletes the month files numbered {@code month} or above (and a .bak or .tmp of one): the timeline last played is the one kept, and the month about to be written is the new timeline's, so the old one's goes too. |
+| 398 | 6 | **type** `private static final class Gz extends GZIPOutputStream` | A gzip stream at a chosen deflate level (GZIPOutputStream has no constructor for one). |
+| 399 | 4 | `Gz(OutputStream out, int level) throws IOException` _(in Recording.Gz)_ |  |
 

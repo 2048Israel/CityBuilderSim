@@ -1,4 +1,4 @@
-# HistorySave.java - 2,595 lines · 96 methods · 6 constants · model
+# HistorySave.java - 2,663 lines · 103 methods · 6 constants · model
 
 `ham/citybuildersim/HistorySave.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -54,7 +54,7 @@
 > needs the sum itself (total(), runningTotal(), recentTotal(), worstYear())
 > reads the stored figures, and monthsIn() says what each entry weighs.
 
-**Uses:** [YearBook](YearBook.md) (8), [AgeBand](AgeBand.md) (7), [PriceIndex](PriceIndex.md) (6), [DebtStatistics](DebtStatistics.md) (5), [PartnerTrade](PartnerTrade.md) (5), [Crime](Crime.md) (4), [PriceLevel](PriceLevel.md) (4), [FamilyStructure](FamilyStructure.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [WorldMoneys](WorldMoneys.md) (3), [Equity](Equity.md) (3), [CityCalendar](CityCalendar.md) (3), [Game](Game.md) (2), [PowerView](PowerView.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (2), [EconomyManager](EconomyManager.md) (1), [NationalAccounts](NationalAccounts.md) (1), [PopulationManager](PopulationManager.md) (1), [PopulationCohorts](PopulationCohorts.md) (1), [Migration](Migration.md) (1), [LabourMarket](LabourMarket.md) (1), [JobType](JobType.md) (1), [WageBand](WageBand.md) (1), [Education](Education.md) (1), [Good](Good.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [Nations](Nations.md) (1), [PolicyRates](PolicyRates.md) (1), [Bank](Bank.md) (1)... and 10 more
+**Uses:** [YearBook](YearBook.md) (8), [AgeBand](AgeBand.md) (7), [PartnerTrade](PartnerTrade.md) (6), [PriceIndex](PriceIndex.md) (6), [DebtStatistics](DebtStatistics.md) (5), [Crime](Crime.md) (4), [Game](Game.md) (4), [PriceLevel](PriceLevel.md) (4), [FamilyStructure](FamilyStructure.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [WorldMoneys](WorldMoneys.md) (3), [Equity](Equity.md) (3), [CityCalendar](CityCalendar.md) (3), [PowerView](PowerView.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (2), [EconomyManager](EconomyManager.md) (1), [NationalAccounts](NationalAccounts.md) (1), [PopulationManager](PopulationManager.md) (1), [PopulationCohorts](PopulationCohorts.md) (1), [Migration](Migration.md) (1), [LabourMarket](LabourMarket.md) (1), [JobType](JobType.md) (1), [WageBand](WageBand.md) (1), [Education](Education.md) (1), [Good](Good.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [Nations](Nations.md) (1), [PolicyRates](PolicyRates.md) (1), [Bank](Bank.md) (1)... and 10 more
 
 **Used by (70):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [BankScreen](BankScreen.md), [BooksPanelCheck](BooksPanelCheck.md), [BuildAdvice](BuildAdvice.md), [BuybackCheck](BuybackCheck.md), [CentralBankScreen](CentralBankScreen.md), [ChartCheck](ChartCheck.md), [ChartModel](ChartModel.md), [ChildcareCheck](ChildcareCheck.md), [CityMeasures](CityMeasures.md), [ClockCheck](ClockCheck.md), [CpiCoverageFinding](CpiCoverageFinding.md), [DeathRecordCheck](DeathRecordCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DemoCap](DemoCap.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [EconomyPage](EconomyPage.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandScreen](LandScreen.md), [LicenceFeesCheck](LicenceFeesCheck.md), [PartnersCheck](PartnersCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyScreen](PolicyScreen.md), [PowerViewCheck](PowerViewCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayGraphs](ReplayGraphs.md), [ResearchViewCheck](ResearchViewCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SaveWriter](SaveWriter.md), [SavedCities](SavedCities.md), [ScaleCheck](ScaleCheck.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [TradeScreen](TradeScreen.md), [UiProbe](UiProbe.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBook](YearBook.md), [YearBookCheck](YearBookCheck.md)
 
@@ -63,471 +63,480 @@
 | line | section |
 |---:|---|
 | 89 | · THE AXIS |
-| 112 | · money |
-| 132 | · people |
-| 173 | · what throttles |
-| 190 | · prices |
-| 201 | · the edge |
-| 264 | · money and credit |
-| 309 | · what the bank could carry, and how hard |
-| 348 | · the price of money (0.7.7) |
-| 363 | · the bank's capital (0.7.8) |
-| 392 | · the budget |
-| 408 | · housing |
-| 418 | · school and care |
-| 424 | · outside the families |
-| 453 | · THE CENTRAL BANK, 0.7.0. The Money page's year and the year book's: |
-| 467 | · THE LONG SICK, 2026-09-11. How many have been sick more than two |
-| 475 | · THE HOUSEHOLDS, BY SHAPE, 2026-09-11. Jerus: a record of how many |
-| 485 | · WHO DIED, 2026-09-11. The month's dead by age band, and how many of |
-| 501 | · CRIME, THE POLICE AND THE PRISONS, 2026-09-11 (night). The rate a |
-| 525 | · what runs out |
-| 529 | · the market |
-| 553 | · the sectors (0.7.4) |
-| 573 | · the world's moneys (WN4, 2026-10-30) |
-| 597 | · the research (R5, 2026-11-06) |
-| 644 | · the trade by partner (WN3, 2026-10-28) |
-| 663 | · GDP in layers (0.7.6) |
-| 680 | · the city's fund (0.7.39) |
-| 696 | · the new price model, read (0.7.45) |
-| 762 | RECORDING |
-| 842 | · · the edge |
-| 874 | · · money and credit |
-| 939 | · · the budget |
-| 949 | · · housing |
-| 955 | · · school and care |
-| 962 | · · outside the families |
-| 1010 | · · what runs out |
-| 1014 | · · the market |
-| 1027 | · · the sectors |
-| 1035 | · · the new price model, read (0.7.45) |
-| 1058 | · · the research (R5) |
-| 1074 | · · the city's fund (0.7.39) |
-| 1086 | THE FOLD (0.7.55) |
-| 1660 | READING |
-| 1788 | · a series' record, counted (0.7.9) |
+| 118 | · money |
+| 138 | · people |
+| 179 | · what throttles |
+| 196 | · prices |
+| 207 | · the edge |
+| 270 | · money and credit |
+| 315 | · what the bank could carry, and how hard |
+| 354 | · the price of money (0.7.7) |
+| 369 | · the bank's capital (0.7.8) |
+| 398 | · the budget |
+| 414 | · housing |
+| 424 | · school and care |
+| 430 | · outside the families |
+| 459 | · THE CENTRAL BANK, 0.7.0. The Money page's year and the year book's: |
+| 473 | · THE LONG SICK, 2026-09-11. How many have been sick more than two |
+| 481 | · THE HOUSEHOLDS, BY SHAPE, 2026-09-11. Jerus: a record of how many |
+| 491 | · WHO DIED, 2026-09-11. The month's dead by age band, and how many of |
+| 507 | · CRIME, THE POLICE AND THE PRISONS, 2026-09-11 (night). The rate a |
+| 531 | · what runs out |
+| 535 | · the market |
+| 559 | · the sectors (0.7.4) |
+| 579 | · the world's moneys (WN4, 2026-10-30) |
+| 603 | · the research (R5, 2026-11-06) |
+| 650 | · the trade by partner (WN3, 2026-10-28) |
+| 669 | · GDP in layers (0.7.6) |
+| 686 | · the city's fund (0.7.39) |
+| 702 | · the new price model, read (0.7.45) |
+| 768 | RECORDING |
+| 864 | · · the edge |
+| 896 | · · money and credit |
+| 961 | · · the budget |
+| 971 | · · housing |
+| 977 | · · school and care |
+| 984 | · · outside the families |
+| 1032 | · · what runs out |
+| 1036 | · · the market |
+| 1049 | · · the sectors |
+| 1057 | · · the new price model, read (0.7.45) |
+| 1080 | · · the research (R5) |
+| 1096 | · · the city's fund (0.7.39) |
+| 1108 | THE FOLD (0.7.55) |
+| 1685 | READING |
+| 1854 | · a series' record, counted (0.7.9) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 110 | `HistorySave.MONTHLY_KEPT` | `6_000` | Months kept a month to an entry, the newest: five hundred years (0.7.55). |
-| 595 | `HistorySave.WORLD_CYCLE` | `"worldCycle", WORLD_RISK_OFF = "worldRiskOff"` | The dollar cycle's series and the risk-off's. |
-| 639 | `HistorySave.RESEARCH_SPEND` | `"researchSpend"` | The month's research bill and prizes paid, the city's money. |
-| 642 | `HistorySave.EQUIPMENT_FITTED` | `"equipmentFitted"` | The share of the equipment standing that is fitted, 0 to 1; begins when there is equipment to count. |
-| 1201 | `HistorySave.LONG_SERIES` | `java.util.Set.of("jobs", "workforce", "outOfWork", "population", "births", "d...` | The series kept as whole numbers, a List<Long> each: what appendMonth() adds as longs to an empty one. |
-| 1223 | `HistorySave.SHARE_PRICE_DIGITS` | `6` | Share prices are recorded to six significant figures: a consolidated company's price per founding share is far under a ten-thousandth (C5); and, since EP1, so are the wage, the rent and the prices of food, materials, ... |
+| 116 | `HistorySave.MONTHLY_KEPT` | `6_000` | Months kept a month to an entry, the newest: five hundred years (0.7.55). |
+| 601 | `HistorySave.WORLD_CYCLE` | `"worldCycle", WORLD_RISK_OFF = "worldRiskOff"` | The dollar cycle's series and the risk-off's. |
+| 645 | `HistorySave.RESEARCH_SPEND` | `"researchSpend"` | The month's research bill and prizes paid, the city's money. |
+| 648 | `HistorySave.EQUIPMENT_FITTED` | `"equipmentFitted"` | The share of the equipment standing that is fitted, 0 to 1; begins when there is equipment to count. |
+| 1224 | `HistorySave.LONG_SERIES` | `java.util.Set.of("jobs", "workforce", "outOfWork", "population", "births", "d...` | The series kept as whole numbers, a List<Long> each: what appendMonth() adds as longs to an empty one. |
+| 1246 | `HistorySave.SHARE_PRICE_DIGITS` | `6` | Share prices are recorded to six significant figures: a consolidated company's price per founding share is far under a ten-thousandth (C5); and, since EP1, so are the wage, the rent and the prices of food, materials, ... |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 96 | `private List<Integer> month` |  |
-| 107 | `private List<Integer> foldedMonths` | How many months each folded year holds, oldest first (0.7.55): the first foldedMonths.size() entries of the axis, and of every series lined up with it, are years - see PAST FIVE HUNDRED YEARS above. |
-| 113 | `private List<Double> cash` |  |
-| 114 | `private List<Double> gdp` |  |
-| 115 | `private List<Double> debt` |  |
-| 116 | `private List<Double> interestRate` |  |
-| 119 | `private List<Double> revenue` | Government revenue and what it kept, both monthly. |
-| 120 | `private List<Double> surplus` |  |
-| 123 | `private List<Double> retiredGain` | The gain (loss) on debt retired, monthly (CD4, CD3's ★5): the surplus carries it and spending does not, so a year's spending is revenue less the surplus PLUS this - without it the year netted a buyback's gain into spe... |
-| 126 | `private List<Double> debtExchange` | The exchange gain (loss) on the city's foreign-currency debt, monthly (CD7): the surplus carries it and spending does not, and no cash moved on it, so the rollover's netting and the fund's pay-in read the surplus LESS... |
-| 130 | `private List<Double> cityCapital` | The city's capital spending, monthly (ASH3, Ashbourne finding 10): what it paid for buildings and works (NationalAccounts.getCapitalSpending()). |
-| 133 | `private List<Long> jobs` |  |
-| 134 | `private List<Long> workforce` |  |
-| 143 | `private List<Long> outOfWork` | The people out of work - the labour force less the posts FILLED, the People screen's figure (PopulationManager.getUnemployed()). |
-| 144 | `private List<Long> population` |  |
-| 147 | `private List<Long> births` | The four flows that move the population, and only these four move it. |
-| 148 | `private List<Long> deaths` |  |
-| 149 | `private List<Long> arrivals` |  |
-| 150 | `private List<Long> departures` |  |
-| 153 | `private List<Double> totalWage` | The wage BILL, not the average - the average needs the workforce too. |
-| 156 | `private List<Double> minimumWage` | The dial the player sets, and what the labour market did with it. |
-| 166 | `private List<Double> unskilledPremium` | What an unskilled hour costs relative to its base, and how much of the workforce has any training at all. |
-| 167 | `private List<Double> skilledShare` |  |
-| 170 | `private List<Double> schoolCoverage` | The schools: how much of the basic ladder is covered, and what it costs. |
-| 171 | `private List<Double> schoolBill` |  |
-| 174 | `private List<Double> energyRatio` |  |
-| 175 | `private List<Double> waterRatio` |  |
-| 176 | `private List<Double> roadRatio` |  |
-| 177 | `private List<Double> sickRate` |  |
-| 178 | `private List<Double> careCoverage` |  |
-| 188 | `private List<Double> outbreak` | The outbreak running, as extra absence on top of what the city's care explains (Health.getOutbreakSeverity()); 0 between outbreaks. |
-| 196 | `private List<Double> landPrice` | What the world asks the city for a square foot of ground, in thousands of US DOLLARS since 0.7.6 (LandManager.getGroundUsdPerSqFt()); the months an older save recorded are local money, and stay as recorded. |
-| 197 | `private List<Double> foodPrice` |  |
-| 198 | `private List<Double> materialsPrice` |  |
-| 199 | `private List<Double> orePrice` |  |
-| 214 | `private List<Double> fxRate` |  |
-| 221 | `private List<Double> fxParity` | Parity beside the rate (0.7.35): where a basket costs the same here and abroad, in the rate's own units (ForeignAccounts.getParity()), so the Trade tab can draw the two on one chart. |
-| 229 | `private List<Double> fxFair` | The fundamentals' level beside the rate (XR1, 2026-10-21): where parity's trend and the real gap, the balance and the cover put the D$ before the market and the interventions (ForeignAccounts.getFairLevel()), in the r... |
-| 235 | `private List<Double> fxMarket` | ...and how far the rate sat from that level, a fraction, positive weaker (ForeignAccounts.deviationFromFair()): the market's swing and the interventions, a ratio and not money. |
-| 243 | `private List<Double> fxShadow` | The shadow rate (XR2, 2026-10-22): where the float's rule put the D$ at the month's reprice, in the rate's own units (ForeignAccounts .getShadowRate()) - the rate itself under Lean and Float, the rate the hold is set ... |
-| 249 | `private List<Double> fxCover` | ...and the vault's cover, in months of imports (ForeignAccounts .importCover(), at most 99): the hold's reserve, beside the shadow. |
-| 250 | `private List<Double> reservesUsd` |  |
-| 251 | `private List<Double> foreignDebtUsd` |  |
-| 252 | `private List<Double> currentAccount` |  |
-| 253 | `private List<Double> exportsAbroad` |  |
-| 254 | `private List<Double> importsAbroad` |  |
-| 256 | `private List<Double> ipCharges` | Imported patent services, local money, already inside importsAbroad (R2c). |
-| 258 | `private List<Double> ipAccrued` | Production's accrued IP bill, paid at the following strike (R2c). |
-| 260 | `private List<Double> publicIpCharges` | The licence the city's own patented works paid abroad at the strike, local money, inside importsAbroad (R2c-P). |
-| 262 | `private List<Double> publicIpAccrued` | The public works' bill the month accrued, paid at the following strike (R2c-P). |
-| 270 | `private List<Double> priceIndex` |  |
-| 281 | `private List<Double> usPrices` | The game dollar's price level since founding (LB3, 2026-10-31): the US prices (WorldEconomy.getPriceLevel()), 1 at founding, the "P" the Rankings board divides a city's money by to reach a dollar of 2015. |
-| 288 | `private List<Double> expectedInflation` | THE ANCHOR (0.7.42): what the city expected inflation to be, a fraction a year, and how far it believed the bank (Expectations) - both ratios, so a reform leaves them alone. |
-| 289 | `private List<Double> credibility` |  |
-| 290 | `private List<Double> businessDebt` |  |
-| 297 | `private List<Double> businessBonds` | The face of every business bond outstanding, in money (HD1, 2026-10-29): businessDebt is the loans and mortgages only, so the fade of the bonds (the companies that borrow in the bond market, the funds that hold them) ... |
-| 304 | `private List<Double> bankDeposits` | bankPremium WAS HERE until 0.7.7: the points the strained bank added to every rate in the city. |
-| 305 | `private List<Double> bankLent` |  |
-| 306 | `private List<Double> bankEquity` |  |
-| 307 | `private List<Double> bankWriteOffs` |  |
-| 324 | `private List<Double> bankCapacity` |  |
-| 325 | `private List<Double> bankStrain` |  |
-| 326 | `private List<Double> bankProfit` |  |
-| 327 | `private List<Double> bankBranches` |  |
-| 328 | `private List<Double> householdSavings` |  |
-| 329 | `private List<Double> capitalGainsTax` |  |
-| 330 | `private List<Double> unclaimedReceipts` |  |
-| 331 | `private List<Double> custodyNoncash` |  |
-| 332 | `private List<Double> custodyLoss` |  |
-| 333 | `private List<Double> custodyDebtGain` |  |
-| 334 | `private List<Double> custodyPaperRetired` |  |
-| 335 | `private List<Double> custodyBook` |  |
-| 336 | `private List<Double> custodyPaper` |  |
-| 337 | `private List<Double> custodyPaperFinding` |  |
-| 338 | `private List<Double> custodyUsd` |  |
-| 339 | `private List<Double> custodyCars` |  |
-| 340 | `private List<Double> custodyLossCarry` |  |
-| 341 | `private List<Double> custodyCouponDue` |  |
-| 342 | `private List<Double> dividendTax` |  |
-| 343 | `private List<Double> capitalTaxConsolidated` |  |
-| 344 | `private List<Double> capitalTaxWrittenOff` |  |
-| 345 | `private List<Double> capitalTaxOutstanding` |  |
-| 346 | `private List<Double> capitalTaxAssessed` |  |
-| 358 | `private List<Double> policyRate` |  |
-| 359 | `private List<Double> bankPrime` |  |
-| 360 | `private List<Double> bankDepositRate` |  |
-| 361 | `private List<Double> bankFees` |  |
-| 373 | `private List<Double> bankCapitalRatio` |  |
-| 374 | `private List<Double> bankCapitalTarget` |  |
-| 375 | `private List<Double> bankAllowance` |  |
-| 376 | `private List<Double> bankProvisions` |  |
-| 377 | `private List<Double> bankDividends` |  |
-| 378 | `private List<Double> bankReturnOnEquity` |  |
-| 389 | `private List<Double> bankLeverageRatio` | ...AND THE OTHER MEASURE (A7, 0.7.46; the Bank spec's D11): its equity over everything on its sheet (Bank.leverageRatio()) and the target it holds on that measure (leverageTarget()). |
-| 390 | `private List<Double> bankLeverageTarget` |  |
-| 399 | `private List<Double> taxWage` |  |
-| 400 | `private List<Double> taxProperty` |  |
-| 401 | `private List<Double> taxSales` |  |
-| 402 | `private List<Double> taxBusiness` |  |
-| 403 | `private List<Double> taxIndustrial` |  |
-| 404 | `private List<Double> contributions` |  |
-| 405 | `private List<Double> pensionBill` |  |
-| 406 | `private List<Double> healthBill` |  |
-| 414 | `private List<Double> rentPrice` |  |
-| 415 | `private List<Long> homes` |  |
-| 416 | `private List<Double> households` |  |
-| 419 | `private List<Double> students` |  |
-| 420 | `private List<Double> graduates` |  |
-| 421 | `private List<Double> licences` |  |
-| 422 | `private List<Double> unburied` |  |
-| 431 | `private List<Double> outOfWorkOnEi` |  |
-| 432 | `private List<Double> outOfWorkOffEi` |  |
-| 433 | `private List<Double> unhoused` |  |
-| 434 | `private List<Double> orphans` |  |
-| 435 | `private List<Double> evicted` |  |
-| 436 | `private List<Double> eiPaid` |  |
-| 437 | `private List<Double> eiPremiums` |  |
-| 439 | `private List<Double> healthPremiums` | The health premium collected, a month at a time - the EI premium's shape (2026-09-19). |
-| 440 | `private List<Double> studentGrants` |  |
-| 447 | `private List<Double> foodAssistance` | FOOD ASSISTANCE (0.7.43): what the treasury paid toward the households' groceries a month, and the baskets that bought at the price charged. |
-| 448 | `private List<Double> fedByAssistance` |  |
-| 449 | `private List<Double> studentLoansOwed` |  |
-| 451 | `private List<Double> studentLoanInterest` | Interest the graduates paid on their student loans, a month at a time - the premiums' shape (2026-09-21). |
-| 461 | `private List<Double> m0` |  |
-| 462 | `private List<Double> m2` |  |
-| 463 | `private List<Double> advancesToTreasury` |  |
-| 464 | `private List<Double> reserves` |  |
-| 465 | `private List<Double> remittance` |  |
-| 471 | `private List<Double> sickPastTwoMonths` |  |
-| 472 | `private List<Double> diedOfIllness` |  |
-| 473 | `private List<Double> sickRecovery` |  |
-| 483 | `private Map<String, List<Double>> householdsByShape` |  |
-| 491 | `private List<Double> deathsBabies` |  |
-| 492 | `private List<Double> deathsChildren` |  |
-| 493 | `private List<Double> deathsTeens` |  |
-| 494 | `private List<Double> deathsAdults` |  |
-| 495 | `private List<Double> deathsSeniors` |  |
-| 497 | `private List<Double> deathsElders` | The over-85s, since the band was split on 2026-09-15. |
-| 498 | `private List<Double> deathsOrphans` |  |
-| 499 | `private List<Double> deathsUnhoused` |  |
-| 508 | `private List<Double> crimeRate` |  |
-| 509 | `private List<Double> policeCoverage` |  |
-| 510 | `private List<Double> prisoners` |  |
-| 512 | `private List<Double> owners` | The owner families' adults, off the labour force (PopulationManager.getOwners()): YearBook.labourForce() takes them off as the model does (BO1-S). |
-| 513 | `private List<Double> caughtNotHeld` |  |
-| 514 | `private List<Double> stolen` |  |
-| 515 | `private List<Double> deathsKilled` |  |
-| 516 | `private List<Double> safetyBill` |  |
-| 517 | `private Map<String, List<Double>> crimeByCause` |  |
-| 526 | `private List<Long> constructionCapacity` |  |
-| 527 | `private List<Double> landUse` |  |
-| 546 | `private Map<String, List<Double>> sharePrice` |  |
-| 547 | `private Map<String, List<Double>> shareValue` |  |
-| 570 | `private Map<String, List<Double>> sectorNetIncome` |  |
-| 571 | `private Map<String, List<Double>> sectorWorkers` |  |
-| 586 | `private Map<String, List<Double>> worldMoney` |  |
-| 616 | `private Map<String, List<Double>> researchSeries` |  |
-| 619 | `private Map<String, List<Double>> powerSeries` | Struck power observations, at the strike month; source dispatch and paid dispatch months are separate series. |
-| 621 | `private List<DebtStatistics.Survey> debtSurveys` | Annual household debt surveys (HC2), on their own year axis. |
-| 656 | `private List<PartnerTrade.Table> tradeByPartner` |  |
-| 675 | `private List<Double> consumption` |  |
-| 676 | `private List<Double> investment` |  |
-| 677 | `private List<Double> government` |  |
-| 678 | `private List<Double> netExports` |  |
-| 692 | `private List<Double> fundValue` |  |
-| 693 | `private List<Double> fundPutIn` |  |
-| 694 | `private List<Double> fundTakenOut` |  |
-| 712 | `private List<Double> expectedLevel` |  |
-| 713 | `private List<Double> indexGroceries` |  |
-| 714 | `private List<Double> indexRent` |  |
-| 715 | `private List<Double> indexMeals` |  |
-| 716 | `private List<Double> indexLuxury` |  |
-| 717 | `private List<Double> indexServices` |  |
-| 718 | `private List<Double> indexNewCars` |  |
-| 719 | `private List<Double> indexPetrol` |  |
-| 720 | `private List<Double> indexLampOil` |  |
-| 721 | `private List<Double> indexHomeCoal` |  |
-| 722 | `private List<Double> weightGroceries` |  |
-| 723 | `private List<Double> weightRent` |  |
-| 724 | `private List<Double> weightMeals` |  |
-| 725 | `private List<Double> weightLuxury` |  |
-| 726 | `private List<Double> weightServices` |  |
-| 727 | `private List<Double> weightNewCars` |  |
-| 728 | `private List<Double> weightPetrol` |  |
-| 729 | `private List<Double> weightLampOil` |  |
-| 730 | `private List<Double> weightHomeCoal` |  |
-| 731 | `private List<Double> basketLinkedAt` |  |
-| 732 | `private List<Double> shelfPrice` |  |
-| 733 | `private List<Double> shelfFloor` |  |
-| 734 | `private List<Double> basketsAsked` |  |
-| 735 | `private List<Double> basketsHanded` |  |
-| 736 | `private List<Double> hunger` |  |
-| 737 | `private List<Double> hungerPricedOut` |  |
-| 738 | `private List<Double> householdsAssisted` |  |
-| 739 | `private List<Double> mealMargin` |  |
-| 740 | `private List<Double> mealTargetMargin` |  |
-| 741 | `private List<Double> luxuryMargin` |  |
-| 742 | `private List<Double> luxuryTargetMargin` |  |
-| 1565 | `private transient List<Later> owed` | The snapshots taken with snapshotLater() and not yet copied; guarded by this object's monitor. |
-| 1568 | `private transient volatile boolean anyOwed` | True while {@link #owed} holds a snapshot: read by every mutator without the lock, so a city that is not being saved pays a field read. |
-| 1592 | `private HistorySave copy` |  |
-| 2551 | `private final double[] values` |  |
-| 2552 | `private final BitSet nulls` |  |
-| 2574 | `private final long[] values` |  |
-| 2575 | `private final BitSet nulls` |  |
+| 99 | `private String savePairToken` | The city/history write this snapshot belongs to (SAVE1); absent in legacy files. |
+| 102 | `private transient boolean untrusted` | A restored history whose ownership or ordering failed validation; catching up cannot repair it. |
+| 113 | `private List<Integer> foldedMonths` | How many months each folded year holds, oldest first (0.7.55): the first foldedMonths.size() entries of the axis, and of every series lined up with it, are years - see PAST FIVE HUNDRED YEARS above. |
+| 119 | `private List<Double> cash` |  |
+| 120 | `private List<Double> gdp` |  |
+| 121 | `private List<Double> debt` |  |
+| 122 | `private List<Double> interestRate` |  |
+| 125 | `private List<Double> revenue` | Government revenue and what it kept, both monthly. |
+| 126 | `private List<Double> surplus` |  |
+| 129 | `private List<Double> retiredGain` | The gain (loss) on debt retired, monthly (CD4, CD3's ★5): the surplus carries it and spending does not, so a year's spending is revenue less the surplus PLUS this - without it the year netted a buyback's gain into spe... |
+| 132 | `private List<Double> debtExchange` | The exchange gain (loss) on the city's foreign-currency debt, monthly (CD7): the surplus carries it and spending does not, and no cash moved on it, so the rollover's netting and the fund's pay-in read the surplus LESS... |
+| 136 | `private List<Double> cityCapital` | The city's capital spending, monthly (ASH3, Ashbourne finding 10): what it paid for buildings and works (NationalAccounts.getCapitalSpending()). |
+| 139 | `private List<Long> jobs` |  |
+| 140 | `private List<Long> workforce` |  |
+| 149 | `private List<Long> outOfWork` | The people out of work - the labour force less the posts FILLED, the People screen's figure (PopulationManager.getUnemployed()). |
+| 150 | `private List<Long> population` |  |
+| 153 | `private List<Long> births` | The four flows that move the population, and only these four move it. |
+| 154 | `private List<Long> deaths` |  |
+| 155 | `private List<Long> arrivals` |  |
+| 156 | `private List<Long> departures` |  |
+| 159 | `private List<Double> totalWage` | The wage BILL, not the average - the average needs the workforce too. |
+| 162 | `private List<Double> minimumWage` | The dial the player sets, and what the labour market did with it. |
+| 172 | `private List<Double> unskilledPremium` | What an unskilled hour costs relative to its base, and how much of the workforce has any training at all. |
+| 173 | `private List<Double> skilledShare` |  |
+| 176 | `private List<Double> schoolCoverage` | The schools: how much of the basic ladder is covered, and what it costs. |
+| 177 | `private List<Double> schoolBill` |  |
+| 180 | `private List<Double> energyRatio` |  |
+| 181 | `private List<Double> waterRatio` |  |
+| 182 | `private List<Double> roadRatio` |  |
+| 183 | `private List<Double> sickRate` |  |
+| 184 | `private List<Double> careCoverage` |  |
+| 194 | `private List<Double> outbreak` | The outbreak running, as extra absence on top of what the city's care explains (Health.getOutbreakSeverity()); 0 between outbreaks. |
+| 202 | `private List<Double> landPrice` | What the world asks the city for a square foot of ground, in thousands of US DOLLARS since 0.7.6 (LandManager.getGroundUsdPerSqFt()); the months an older save recorded are local money, and stay as recorded. |
+| 203 | `private List<Double> foodPrice` |  |
+| 204 | `private List<Double> materialsPrice` |  |
+| 205 | `private List<Double> orePrice` |  |
+| 220 | `private List<Double> fxRate` |  |
+| 227 | `private List<Double> fxParity` | Parity beside the rate (0.7.35): where a basket costs the same here and abroad, in the rate's own units (ForeignAccounts.getParity()), so the Trade tab can draw the two on one chart. |
+| 235 | `private List<Double> fxFair` | The fundamentals' level beside the rate (XR1, 2026-10-21): where parity's trend and the real gap, the balance and the cover put the D$ before the market and the interventions (ForeignAccounts.getFairLevel()), in the r... |
+| 241 | `private List<Double> fxMarket` | ...and how far the rate sat from that level, a fraction, positive weaker (ForeignAccounts.deviationFromFair()): the market's swing and the interventions, a ratio and not money. |
+| 249 | `private List<Double> fxShadow` | The shadow rate (XR2, 2026-10-22): where the float's rule put the D$ at the month's reprice, in the rate's own units (ForeignAccounts .getShadowRate()) - the rate itself under Lean and Float, the rate the hold is set ... |
+| 255 | `private List<Double> fxCover` | ...and the vault's cover, in months of imports (ForeignAccounts .importCover(), at most 99): the hold's reserve, beside the shadow. |
+| 256 | `private List<Double> reservesUsd` |  |
+| 257 | `private List<Double> foreignDebtUsd` |  |
+| 258 | `private List<Double> currentAccount` |  |
+| 259 | `private List<Double> exportsAbroad` |  |
+| 260 | `private List<Double> importsAbroad` |  |
+| 262 | `private List<Double> ipCharges` | Imported patent services, local money, already inside importsAbroad (R2c). |
+| 264 | `private List<Double> ipAccrued` | Production's accrued IP bill, paid at the following strike (R2c). |
+| 266 | `private List<Double> publicIpCharges` | The licence the city's own patented works paid abroad at the strike, local money, inside importsAbroad (R2c-P). |
+| 268 | `private List<Double> publicIpAccrued` | The public works' bill the month accrued, paid at the following strike (R2c-P). |
+| 276 | `private List<Double> priceIndex` |  |
+| 287 | `private List<Double> usPrices` | The game dollar's price level since founding (LB3, 2026-10-31): the US prices (WorldEconomy.getPriceLevel()), 1 at founding, the "P" the Rankings board divides a city's money by to reach a dollar of 2015. |
+| 294 | `private List<Double> expectedInflation` | THE ANCHOR (0.7.42): what the city expected inflation to be, a fraction a year, and how far it believed the bank (Expectations) - both ratios, so a reform leaves them alone. |
+| 295 | `private List<Double> credibility` |  |
+| 296 | `private List<Double> businessDebt` |  |
+| 303 | `private List<Double> businessBonds` | The face of every business bond outstanding, in money (HD1, 2026-10-29): businessDebt is the loans and mortgages only, so the fade of the bonds (the companies that borrow in the bond market, the funds that hold them) ... |
+| 310 | `private List<Double> bankDeposits` | bankPremium WAS HERE until 0.7.7: the points the strained bank added to every rate in the city. |
+| 311 | `private List<Double> bankLent` |  |
+| 312 | `private List<Double> bankEquity` |  |
+| 313 | `private List<Double> bankWriteOffs` |  |
+| 330 | `private List<Double> bankCapacity` |  |
+| 331 | `private List<Double> bankStrain` |  |
+| 332 | `private List<Double> bankProfit` |  |
+| 333 | `private List<Double> bankBranches` |  |
+| 334 | `private List<Double> householdSavings` |  |
+| 335 | `private List<Double> capitalGainsTax` |  |
+| 336 | `private List<Double> unclaimedReceipts` |  |
+| 337 | `private List<Double> custodyNoncash` |  |
+| 338 | `private List<Double> custodyLoss` |  |
+| 339 | `private List<Double> custodyDebtGain` |  |
+| 340 | `private List<Double> custodyPaperRetired` |  |
+| 341 | `private List<Double> custodyBook` |  |
+| 342 | `private List<Double> custodyPaper` |  |
+| 343 | `private List<Double> custodyPaperFinding` |  |
+| 344 | `private List<Double> custodyUsd` |  |
+| 345 | `private List<Double> custodyCars` |  |
+| 346 | `private List<Double> custodyLossCarry` |  |
+| 347 | `private List<Double> custodyCouponDue` |  |
+| 348 | `private List<Double> dividendTax` |  |
+| 349 | `private List<Double> capitalTaxConsolidated` |  |
+| 350 | `private List<Double> capitalTaxWrittenOff` |  |
+| 351 | `private List<Double> capitalTaxOutstanding` |  |
+| 352 | `private List<Double> capitalTaxAssessed` |  |
+| 364 | `private List<Double> policyRate` |  |
+| 365 | `private List<Double> bankPrime` |  |
+| 366 | `private List<Double> bankDepositRate` |  |
+| 367 | `private List<Double> bankFees` |  |
+| 379 | `private List<Double> bankCapitalRatio` |  |
+| 380 | `private List<Double> bankCapitalTarget` |  |
+| 381 | `private List<Double> bankAllowance` |  |
+| 382 | `private List<Double> bankProvisions` |  |
+| 383 | `private List<Double> bankDividends` |  |
+| 384 | `private List<Double> bankReturnOnEquity` |  |
+| 395 | `private List<Double> bankLeverageRatio` | ...AND THE OTHER MEASURE (A7, 0.7.46; the Bank spec's D11): its equity over everything on its sheet (Bank.leverageRatio()) and the target it holds on that measure (leverageTarget()). |
+| 396 | `private List<Double> bankLeverageTarget` |  |
+| 405 | `private List<Double> taxWage` |  |
+| 406 | `private List<Double> taxProperty` |  |
+| 407 | `private List<Double> taxSales` |  |
+| 408 | `private List<Double> taxBusiness` |  |
+| 409 | `private List<Double> taxIndustrial` |  |
+| 410 | `private List<Double> contributions` |  |
+| 411 | `private List<Double> pensionBill` |  |
+| 412 | `private List<Double> healthBill` |  |
+| 420 | `private List<Double> rentPrice` |  |
+| 421 | `private List<Long> homes` |  |
+| 422 | `private List<Double> households` |  |
+| 425 | `private List<Double> students` |  |
+| 426 | `private List<Double> graduates` |  |
+| 427 | `private List<Double> licences` |  |
+| 428 | `private List<Double> unburied` |  |
+| 437 | `private List<Double> outOfWorkOnEi` |  |
+| 438 | `private List<Double> outOfWorkOffEi` |  |
+| 439 | `private List<Double> unhoused` |  |
+| 440 | `private List<Double> orphans` |  |
+| 441 | `private List<Double> evicted` |  |
+| 442 | `private List<Double> eiPaid` |  |
+| 443 | `private List<Double> eiPremiums` |  |
+| 445 | `private List<Double> healthPremiums` | The health premium collected, a month at a time - the EI premium's shape (2026-09-19). |
+| 446 | `private List<Double> studentGrants` |  |
+| 453 | `private List<Double> foodAssistance` | FOOD ASSISTANCE (0.7.43): what the treasury paid toward the households' groceries a month, and the baskets that bought at the price charged. |
+| 454 | `private List<Double> fedByAssistance` |  |
+| 455 | `private List<Double> studentLoansOwed` |  |
+| 457 | `private List<Double> studentLoanInterest` | Interest the graduates paid on their student loans, a month at a time - the premiums' shape (2026-09-21). |
+| 467 | `private List<Double> m0` |  |
+| 468 | `private List<Double> m2` |  |
+| 469 | `private List<Double> advancesToTreasury` |  |
+| 470 | `private List<Double> reserves` |  |
+| 471 | `private List<Double> remittance` |  |
+| 477 | `private List<Double> sickPastTwoMonths` |  |
+| 478 | `private List<Double> diedOfIllness` |  |
+| 479 | `private List<Double> sickRecovery` |  |
+| 489 | `private Map<String, List<Double>> householdsByShape` |  |
+| 497 | `private List<Double> deathsBabies` |  |
+| 498 | `private List<Double> deathsChildren` |  |
+| 499 | `private List<Double> deathsTeens` |  |
+| 500 | `private List<Double> deathsAdults` |  |
+| 501 | `private List<Double> deathsSeniors` |  |
+| 503 | `private List<Double> deathsElders` | The over-85s, since the band was split on 2026-09-15. |
+| 504 | `private List<Double> deathsOrphans` |  |
+| 505 | `private List<Double> deathsUnhoused` |  |
+| 514 | `private List<Double> crimeRate` |  |
+| 515 | `private List<Double> policeCoverage` |  |
+| 516 | `private List<Double> prisoners` |  |
+| 518 | `private List<Double> owners` | The owner families' adults, off the labour force (PopulationManager.getOwners()): YearBook.labourForce() takes them off as the model does (BO1-S). |
+| 519 | `private List<Double> caughtNotHeld` |  |
+| 520 | `private List<Double> stolen` |  |
+| 521 | `private List<Double> deathsKilled` |  |
+| 522 | `private List<Double> safetyBill` |  |
+| 523 | `private Map<String, List<Double>> crimeByCause` |  |
+| 532 | `private List<Long> constructionCapacity` |  |
+| 533 | `private List<Double> landUse` |  |
+| 552 | `private Map<String, List<Double>> sharePrice` |  |
+| 553 | `private Map<String, List<Double>> shareValue` |  |
+| 576 | `private Map<String, List<Double>> sectorNetIncome` |  |
+| 577 | `private Map<String, List<Double>> sectorWorkers` |  |
+| 592 | `private Map<String, List<Double>> worldMoney` |  |
+| 622 | `private Map<String, List<Double>> researchSeries` |  |
+| 625 | `private Map<String, List<Double>> powerSeries` | Struck power observations, at the strike month; source dispatch and paid dispatch months are separate series. |
+| 627 | `private List<DebtStatistics.Survey> debtSurveys` | Annual household debt surveys (HC2), on their own year axis. |
+| 662 | `private List<PartnerTrade.Table> tradeByPartner` |  |
+| 681 | `private List<Double> consumption` |  |
+| 682 | `private List<Double> investment` |  |
+| 683 | `private List<Double> government` |  |
+| 684 | `private List<Double> netExports` |  |
+| 698 | `private List<Double> fundValue` |  |
+| 699 | `private List<Double> fundPutIn` |  |
+| 700 | `private List<Double> fundTakenOut` |  |
+| 718 | `private List<Double> expectedLevel` |  |
+| 719 | `private List<Double> indexGroceries` |  |
+| 720 | `private List<Double> indexRent` |  |
+| 721 | `private List<Double> indexMeals` |  |
+| 722 | `private List<Double> indexLuxury` |  |
+| 723 | `private List<Double> indexServices` |  |
+| 724 | `private List<Double> indexNewCars` |  |
+| 725 | `private List<Double> indexPetrol` |  |
+| 726 | `private List<Double> indexLampOil` |  |
+| 727 | `private List<Double> indexHomeCoal` |  |
+| 728 | `private List<Double> weightGroceries` |  |
+| 729 | `private List<Double> weightRent` |  |
+| 730 | `private List<Double> weightMeals` |  |
+| 731 | `private List<Double> weightLuxury` |  |
+| 732 | `private List<Double> weightServices` |  |
+| 733 | `private List<Double> weightNewCars` |  |
+| 734 | `private List<Double> weightPetrol` |  |
+| 735 | `private List<Double> weightLampOil` |  |
+| 736 | `private List<Double> weightHomeCoal` |  |
+| 737 | `private List<Double> basketLinkedAt` |  |
+| 738 | `private List<Double> shelfPrice` |  |
+| 739 | `private List<Double> shelfFloor` |  |
+| 740 | `private List<Double> basketsAsked` |  |
+| 741 | `private List<Double> basketsHanded` |  |
+| 742 | `private List<Double> hunger` |  |
+| 743 | `private List<Double> hungerPricedOut` |  |
+| 744 | `private List<Double> householdsAssisted` |  |
+| 745 | `private List<Double> mealMargin` |  |
+| 746 | `private List<Double> mealTargetMargin` |  |
+| 747 | `private List<Double> luxuryMargin` |  |
+| 748 | `private List<Double> luxuryTargetMargin` |  |
+| 1590 | `private transient List<Later> owed` | The snapshots taken with snapshotLater() and not yet copied; guarded by this object's monitor. |
+| 1593 | `private transient volatile boolean anyOwed` | True while {@link #owed} holds a snapshot: read by every mutator without the lock, so a city that is not being saved pays a field read. |
+| 1617 | `private HistorySave copy` |  |
+| 2619 | `private final double[] values` |  |
+| 2620 | `private final BitSet nulls` |  |
+| 2642 | `private final long[] values` |  |
+| 2643 | `private final BitSet nulls` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 87 | 2509 | **type** `public class HistorySave` | Every month the city has ever lived, one number at a time. |
+| 87 | 2577 | **type** `public class HistorySave` | Every month the city has ever lived, one number at a time. |
 
-### THE AXIS (lines 89-111)
+### THE AXIS (lines 89-117)
 
-### money (lines 112-131)
+### money (lines 118-137)
 
-### people (lines 132-172)
+### people (lines 138-178)
 
-### what throttles (lines 173-189)
+### what throttles (lines 179-195)
 
-### prices (lines 190-200)
+### prices (lines 196-206)
 
-### the edge (lines 201-263)
+### the edge (lines 207-269)
 
-### money and credit (lines 264-308)
+### money and credit (lines 270-314)
 
-### what the bank could carry, and how hard (lines 309-347)
+### what the bank could carry, and how hard (lines 315-353)
 
-### the price of money (0.7.7) (lines 348-362)
+### the price of money (0.7.7) (lines 354-368)
 
-### the bank's capital (0.7.8) (lines 363-391)
+### the bank's capital (0.7.8) (lines 369-397)
 
-### the budget (lines 392-407)
+### the budget (lines 398-413)
 
-### housing (lines 408-417)
+### housing (lines 414-423)
 
-### school and care (lines 418-423)
+### school and care (lines 424-429)
 
-### outside the families (lines 424-452)
+### outside the families (lines 430-458)
 
-### THE CENTRAL BANK, 0.7.0. The Money page's year and the year book's: (lines 453-466)
+### THE CENTRAL BANK, 0.7.0. The Money page's year and the year book's: (lines 459-472)
 
-### THE LONG SICK, 2026-09-11. How many have been sick more than two (lines 467-474)
+### THE LONG SICK, 2026-09-11. How many have been sick more than two (lines 473-480)
 
-### THE HOUSEHOLDS, BY SHAPE, 2026-09-11. Jerus: a record of how many (lines 475-484)
+### THE HOUSEHOLDS, BY SHAPE, 2026-09-11. Jerus: a record of how many (lines 481-490)
 
-### WHO DIED, 2026-09-11. The month's dead by age band, and how many of (lines 485-500)
+### WHO DIED, 2026-09-11. The month's dead by age band, and how many of (lines 491-506)
 
-### CRIME, THE POLICE AND THE PRISONS, 2026-09-11 (night). The rate a (lines 501-524)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 520 | 1 | `public static String crimeKey(Crime.Cause cause)` | The series name the screens ask for, per reason for crime. |
-| 523 | 1 | `public static String householdKey(FamilyStructure shape)` | The series name the screens ask for, per household shape. |
-
-### what runs out (lines 525-528)
-
-### the market (lines 529-552)
+### CRIME, THE POLICE AND THE PRISONS, 2026-09-11 (night). The rate a (lines 507-530)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 550 | 1 | `public static String priceKey(String company)` | The series name the screens ask for, per company. |
-| 551 | 1 | `public static String valueKey(String company)` |  |
+| 526 | 1 | `public static String crimeKey(Crime.Cause cause)` | The series name the screens ask for, per reason for crime. |
+| 529 | 1 | `public static String householdKey(FamilyStructure shape)` | The series name the screens ask for, per household shape. |
 
-### the sectors (0.7.4) (lines 553-572)
+### what runs out (lines 531-534)
 
-### the world's moneys (WN4, 2026-10-30) (lines 573-596)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 589 | 1 | `public static String worldRateKey(String code)` | The series of a major's units to the US dollar: "fxEUR". |
-| 592 | 1 | `public static String policyRateKey(String code)` | The series of a central bank's policy rate, a fraction a year (XR4): "policyUSD", for each of the eight, the dollar's too. |
-
-### the research (R5, 2026-11-06) (lines 597-643)
+### the market (lines 535-558)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 623 | 1 | `public List<DebtStatistics.Survey> getDebtSurveys()` |  |
-| 625 | 7 | `private void recordPower(Game game)` |  |
-| 634 | 3 | `public static String researchersKey(ResearchCatalog.Field field)` | The series of a field's researchers (the city's and the labs'): "researchersEngineering", "researchersMedicine", "researchersBusiness", "researchersLaw". |
+| 556 | 1 | `public static String priceKey(String company)` | The series name the screens ask for, per company. |
+| 557 | 1 | `public static String valueKey(String company)` |  |
 
-### the trade by partner (WN3, 2026-10-28) (lines 644-662)
+### the sectors (0.7.4) (lines 559-578)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 659 | 1 | `public static String netIncomeKey(String sector)` | The series name the screens ask for, per sector: the month's net income after tax. |
-| 661 | 1 | `public static String workersKey(String sector)` | ...and its posts filled. |
-
-### GDP in layers (0.7.6) (lines 663-679)
-
-### the city's fund (0.7.39) (lines 680-695)
-
-### the new price model, read (0.7.45) (lines 696-761)
+### the world's moneys (WN4, 2026-10-30) (lines 579-602)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 745 | 1 | `public static String indexKey(int component)` | The name each component's chained level is kept under (PriceIndex.COMPONENTS order): "indexGroceries" and so on. |
-| 748 | 1 | `public static String weightKey(int component)` | ...and its weight in the basket in force: "weightGroceries" and so on. |
-| 750 | 7 | `private static String capitalised(String s)` |  |
-| 759 | 1 | `private List<List<Double>> indexLists()` | The component lists in COMPONENTS order, for the recording and the reform. |
-| 760 | 1 | `private List<List<Double>> weightLists()` |  |
+| 595 | 1 | `public static String worldRateKey(String code)` | The series of a major's units to the US dollar: "fxEUR". |
+| 598 | 1 | `public static String policyRateKey(String code)` | The series of a central bank's policy rate, a fraction a year (XR4): "policyUSD", for each of the eight, the dollar's too. |
 
-### RECORDING (lines 762-1085)
+### the research (R5, 2026-11-06) (lines 603-649)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 777 | 308 | `public void recordMonth(Game game)` | One month, read off the city itself. |
+| 629 | 1 | `public List<DebtStatistics.Survey> getDebtSurveys()` |  |
+| 631 | 7 | `private void recordPower(Game game)` |  |
+| 640 | 3 | `public static String researchersKey(ResearchCatalog.Field field)` | The series of a field's researchers (the city's and the labs'): "researchersEngineering", "researchersMedicine", "researchersBusiness", "researchersLaw". |
 
-### THE FOLD (0.7.55) (lines 1086-1659)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1103 | 13 | `public void foldOldYears()` | Folds every calendar year whose months are all older than the newest MONTHLY_KEPT, oldest first; nothing in a history of MONTHLY_KEPT months or fewer. |
-| 1118 | 10 | `private void foldYear(int from, int to)` | Axis entries [from, to) - one calendar year's months - into one entry at the year's last month, every series by its rule. |
-| 1138 | 36 | `private static void foldSeries(String name, List<? extends Number> raw, int axis, int from, int to)` | One series' months for axis entries [from, to), folded in place by its rule (YearBook.kindOf()): FLOW added, RATE averaged, LEVEL - and a series nobody has given a rule, as the year book folds it - the last. |
-| 1184 | 15 | `void appendMonth(int m, java.util.function.ToDoubleFunction<String> value)` | Harnesses only (0.7.55): one more month on every series this history has, each value asked of `value` by the series' name, then the fold recordMonth() ends with - so a history can be grown past MONTHLY_KEPT without a ... |
-| 1212 | 6 | `private static double sum(double[] values)` | A whole array in one figure. |
-| 1219 | 1 | `private static double round2(double v)` |  |
-| 1220 | 1 | `private static double round4(double v)` |  |
-| 1226 | 5 | `static double roundSig(double v)` | A price per founding share to SHARE_PRICE_DIGITS significant figures; 0 stays 0, and a figure that is not a number is kept as 0, as finite() keeps the rest (JSON holds no NaN). |
-| 1233 | 4 | `static double atTodaysPrices(double d)` | The value at today's prices to SHARE_PRICE_DIGITS significant figures, before roundSig scales it back by FACTOR; a zero (and a negative one) stays itself. |
-| 1239 | 3 | `static boolean onTodaysGrid(double d)` | True if d is a figure roundSig could have recorded: its six figures at today's prices, times FACTOR, give these very bits back; a figure that is not finite, or that a reform or a fold moved off the grid, is not. |
-| 1243 | 1 | `private static double round6(double v)` | Six places, for a price in thousands that four would round to a dime - and to nothing after a reform (0.7.45: the shelf). |
-| 1245 | 1 | `private static double finite(double v)` | A reading the file can hold: JSON has no NaN, so a figure not struck yet is kept as 0 (0.7.45's series). |
-| 1258 | 225 | `public void restoreFrom(HistorySave loaded)` | Takes over another history wholesale - the load path. |
-| 1485 | 1 | `public List<PartnerTrade.Table> getTradeByPartner()` | The finished years of the city's trade by partner (WN3), oldest first; empty on a city with no world market or a history from before it. |
-| 1488 | 1 | `public int tradeYears()` | How many finished years of trade by partner the history holds. |
-| 1491 | 4 | `public void setTradeByPartner(List<PartnerTrade.Table> years)` | Sets the finished years (Game, when a year finishes): a copy of the list; the tables are immutable. |
-| 1497 | 6 | `private static Map<String, List<Double>> copyMap(Map<String, List<Double>> from)` | A map of series, copied list by list, and never null - see copy(). |
-| 1514 | 3 | `private static<T> List<T> copy(List<T> from)` | A copy, and never null. |
-| 1528 | 12 | `public GameFiles.Result saveHistory(GameFiles files, int slot)` | The graph history. |
-| 1547 | 5 | `public HistorySave snapshot()` | A copy of this history for the writer thread (UP1, 2026-10-22): every series copied into new lists, whose entries are immutable numbers, by restoreFrom() - the one place every series is listed, so a series added later... |
-| 1571 | 9 | `public Later snapshotLater()` | A snapshot of this history that is copied by whoever asks for it first (the save writer), or by the next change of the history. |
-| 1582 | 6 | `private void settle()` | Makes every copy still owed, before the series change. |
-| 1590 | 20 | **type** `public final class Later` | One snapshotLater(): the copy, made once, on the first get(). |
-| 1594 | 1 | `private Later()` _(in HistorySave.Later)_ |  |
-| 1597 | 12 | `public HistorySave get()` _(in HistorySave.Later)_ | The snapshot: this history as it stood when it was asked for, copied now if nobody has yet. |
-| 1620 | 34 | `public HistorySave cutAt(int lastMonth)` | A copy of this history as it stood at {@code lastMonth} (TR1, 2026-10-31): only the axis entries whose month is at most it, and what every series held for them. |
-| 1656 | 3 | `private static void dropEmpty(Map<String, List<Double>> series)` | The series of a keyed map that a cut left with no point, gone with their names (cutAt()). |
-
-### READING (lines 1660-1787)
+### the trade by partner (WN3, 2026-10-28) (lines 650-668)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1669 | 1 | `public int months()` | How many entries the axis has - a month each, and since 0.7.55 a year each for the oldest yearlyPoints() of a history past MONTHLY_KEPT. |
-| 1672 | 1 | `public List<Integer> getMonth()` | The axis: each entry's month, and a folded year's last month (0.7.55). |
-| 1675 | 1 | `public int yearlyPoints()` | How many of the axis's entries, from the first, are folded years (0.7.55); 0 in a history of MONTHLY_KEPT months or fewer. |
-| 1678 | 3 | `public int monthsIn(int i)` | The months axis entry i holds: 1 for a month, and a folded year's months (0.7.55). |
-| 1683 | 3 | `public int firstMonthOf(int i)` | The first month axis entry i holds: its own month for a month, a folded year's first (0.7.55). |
-| 1688 | 5 | `public int monthsLived()` | How many months the city has lived: every entry's months together (0.7.55) - months() until a year folds. |
-| 1702 | 9 | `public int back(int i, int months)` | The entry `months` months before entry i (0.7.55): the month that far back, or the folded year that holds it - so "a year before" a folded year is the year before it, and before a month in the first year after the fol... |
-| 1731 | 8 | `public double[] aligned(String name)` | A series as doubles, padded at the FRONT to the full month axis. |
-| 1750 | 21 | `public double[] alignedTail(String name, int n)` | The last {@code n} entries of aligned(name), and no more of it (UP2): the same figures as aligned(name)'s tail, value for value - the front padding as NaN, a folded year's flow as its monthly average where the tail re... |
-| 1773 | 14 | `public double[] raw(String name)` | A series as it is stored, padded at the front as aligned() is: a folded year's flow is the year's sum (0.7.55). |
+| 665 | 1 | `public static String netIncomeKey(String sector)` | The series name the screens ask for, per sector: the month's net income after tax. |
+| 667 | 1 | `public static String workersKey(String sector)` | ...and its posts filled. |
 
-### a series' record, counted (0.7.9) (lines 1788-2595)
+### GDP in layers (0.7.6) (lines 669-685)
+
+### the city's fund (0.7.39) (lines 686-701)
+
+### the new price model, read (0.7.45) (lines 702-767)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1801 | 8 | `public int monthsUnder(String series, String line)` | Months in which both series were recorded and the first stood under the second: the bank's months under its capital target (bankCapitalRatio against bankCapitalTarget). |
-| 1811 | 6 | `public int monthsUnder(String series, double level)` | ...and under a fixed level: its months under the city's minimum. |
-| 1819 | 6 | `public int monthsRecorded(String series)` | Months a series was recorded in - a folded year's months each (0.7.55). |
-| 1827 | 5 | `public double total(String series)` | A flow added up over the months it was recorded: the stored figures, so a folded year adds its sum (0.7.55). |
-| 1840 | 7 | `public double changeOver(String series, int months)` | How far a series has moved over the last `months` months, as a share of where it stood then: the last recorded value over the one `months` entries before it, less one (0.7.35: the Trade tab's rate this month and over ... |
-| 1853 | 12 | `public double recentTotal(String series, int months)` | A flow added up over the last `months` months only, those recorded among them (0.7.35: the Trade tab's year of exports and imports). |
-| 1871 | 16 | `public double worstYear(String series)` | A flow's worst year: the largest sum of any twelve months in a row since it was first recorded - over fewer than twelve, what there is. |
-| 1889 | 13 | `private static double worstYear(double[] a)` | worstYear()'s twelve months in a row, over a run of months. |
-| 1909 | 15 | `public static double[] runningTotal(double[] monthly)` | A monthly series summed from its first recorded month, for the running totals of the dead. |
-| 1930 | 3 | `public double[] runningTotal(String series)` | ...and a series of this history summed from its first recorded entry (0.7.55): off the stored figures, so a folded year adds its sum - what City History's running totals read. |
-| 1935 | 211 | `public Map<String, List<? extends Number>> seriesByName()` | Every stored series, by the name the screen asks for. |
-| 2148 | 1 | `public List<Double> getCash()` | The originals, still here because other code and the harnesses read them. |
-| 2149 | 1 | `public List<Double> getGdp()` |  |
-| 2150 | 1 | `public List<Double> getDebt()` |  |
-| 2151 | 1 | `public List<Double> getInterestRate()` |  |
-| 2152 | 1 | `public List<Long> getJobs()` |  |
-| 2153 | 1 | `public List<Long> getWorkforce()` |  |
-| 2154 | 1 | `public List<Long> getOutOfWork()` |  |
-| 2155 | 1 | `public List<Long> getPopulation()` |  |
-| 2168 | 61 | `public void redenominate(double scale)` | Redraws the city's whole history in the new unit. |
-| 2231 | 9 | `private static void scaleAll(double scale, List<Double>...series)` |  |
-| 2247 | 12 | `public HistorySave slim(java.util.Set<String> keep)` | A history with this one's axis and only the named series (LB3): every other series empty, so it reads as not recorded, a name this history has no series of ignored. |
-| 2261 | 3 | `private void trimFoldedMonths()` | foldedMonths cut to the axis's length: a history can never hold more folded years than it has months (slim and readKept). |
-| 2272 | 31 | `static HistorySave readKept(Reader in, Set<String> keep)` | What slim(keep) gives on the history in `in`, without the whole parse (LB4): every series but the kept ones is skipped as the JSON is read (Gson skips the key of a field the exclusion strategy drops, building nothing ... |
-| 2305 | 16 | `private static List<Double> packed(List<Double> list)` | A series as a PackedDoubles, null entries kept; a null series is an empty one. |
-| 2323 | 21 | `private static Set<String> keptFields(Set<String> keep)` | The names of the fields readKept reads: the axis and foldedMonths (all slim copies besides the series) and the field behind each kept series, found as slim finds it, through seriesByName(). |
-| 2346 | 40 | **type** `private static final class PackedDoublesAdapter extends TypeAdapter<List<Double>>` | The Gson adapter of a kept List<Double> series: a PackedDoubles, null entries kept, a null list read as an empty one. |
-| 2348 | 23 | `public List<Double> read(JsonReader in) throws IOException` _(in HistorySave.PackedDoublesAdapter)_ |  |
-| 2373 | 12 | `public void write(JsonWriter out, List<Double> list) throws IOException` _(in HistorySave.PackedDoublesAdapter)_ |  |
-| 2394 | 11 | **type** `private static final class TodaysSeries extends TypeAdapter<List<Double>>` | CU2 (REV-CU2-1): the file's form of the eight prices roundSig records (the wage, the rent, food, materials, ore, ground and each company's two share prices): six figures at today's prices write short, {"todays":[1.234... |
-| 2396 | 3 | `public List<Double> read(JsonReader in) throws IOException` _(in HistorySave.TodaysSeries)_ |  |
-| 2401 | 3 | `public void write(JsonWriter out, List<Double> list) throws IOException` _(in HistorySave.TodaysSeries)_ |  |
-| 2407 | 31 | **type** `private static final class TodaysSeriesByCompany extends TypeAdapter<Map<String, List<Double>>>` | CU2 (REV-CU2-1): the same form for a company's series, an object of company to series, in the map's order, each series by the rule of TodaysSeries. |
-| 2409 | 14 | `public Map<String, List<Double>> read(JsonReader in) throws IOException` _(in HistorySave.TodaysSeriesByCompany)_ |  |
-| 2425 | 12 | `public void write(JsonWriter out, Map<String, List<Double>> byCompany) throws IOException` _(in HistorySave.TodaysSeriesByCompany)_ |  |
-| 2440 | 27 | `private static void writeTodaysSeries(JsonWriter out, List<Double> list) throws IOException` | A series as {"todays":[...]} if it has a value and every value is on roundSig's grid, else as the plain array Gson writes a List<Double>; null stays null. |
-| 2469 | 18 | `private static List<Double> readTodaysSeries(JsonReader in) throws IOException` | A series from either form: the plain array as written, or "todays" times FACTOR (the product roundSig makes); null entries stay where they were, a null series is null. |
-| 2489 | 13 | `private static void readDoublesInto(JsonReader in, List<Double> into, boolean todays) throws IOException` | The array at the reader as boxed doubles, nulls kept; the entries of a "todays" array are multiplied by FACTOR, as roundSig multiplies, the others are the file's own doubles. |
-| 2504 | 44 | **type** `private static final class PackedLongsAdapter extends TypeAdapter<List<Long>>` | The Gson adapter of a kept List<Long> series: a PackedLongs, null entries kept, a null list read as an empty one. |
-| 2506 | 27 | `public List<Long> read(JsonReader in) throws IOException` _(in HistorySave.PackedLongsAdapter)_ |  |
-| 2535 | 12 | `public void write(JsonWriter out, List<Long> list) throws IOException` _(in HistorySave.PackedLongsAdapter)_ |  |
-| 2550 | 21 | **type** `static final class PackedDoubles extends AbstractList<Double> implements RandomAccess` | A kept List<Double> series as a double[] (LB4): read only, a null entry (a BitSet, allocated only when one is met) reads back as null, so equals and hashCode are the boxed list's. |
-| 2554 | 4 | `PackedDoubles(double[] values, BitSet nulls)` _(in HistorySave.PackedDoubles)_ |  |
-| 2560 | 3 | `public int size()` _(in HistorySave.PackedDoubles)_ |  |
-| 2565 | 5 | `public Double get(int index)` _(in HistorySave.PackedDoubles)_ |  |
-| 2573 | 21 | **type** `static final class PackedLongs extends AbstractList<Long> implements RandomAccess` | A kept List<Long> series as a long[] (LB4): read only, a null entry reads back as null, as PackedDoubles. |
-| 2577 | 4 | `PackedLongs(long[] values, BitSet nulls)` _(in HistorySave.PackedLongs)_ |  |
-| 2583 | 3 | `public int size()` _(in HistorySave.PackedLongs)_ |  |
-| 2588 | 5 | `public Long get(int index)` _(in HistorySave.PackedLongs)_ |  |
+| 751 | 1 | `public static String indexKey(int component)` | The name each component's chained level is kept under (PriceIndex.COMPONENTS order): "indexGroceries" and so on. |
+| 754 | 1 | `public static String weightKey(int component)` | ...and its weight in the basket in force: "weightGroceries" and so on. |
+| 756 | 7 | `private static String capitalised(String s)` |  |
+| 765 | 1 | `private List<List<Double>> indexLists()` | The component lists in COMPONENTS order, for the recording and the reform. |
+| 766 | 1 | `private List<List<Double>> weightLists()` |  |
+
+### RECORDING (lines 768-1107)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 783 | 324 | `public void recordMonth(Game game)` | One month, read off the city itself. |
+
+### THE FOLD (0.7.55) (lines 1108-1684)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1125 | 14 | `public void foldOldYears()` | Folds every calendar year whose months are all older than the newest MONTHLY_KEPT, oldest first; nothing in a history of MONTHLY_KEPT months or fewer. |
+| 1141 | 10 | `private void foldYear(int from, int to)` | Axis entries [from, to) - one calendar year's months - into one entry at the year's last month, every series by its rule. |
+| 1161 | 36 | `private static void foldSeries(String name, List<? extends Number> raw, int axis, int from, int to)` | One series' months for axis entries [from, to), folded in place by its rule (YearBook.kindOf()): FLOW added, RATE averaged, LEVEL - and a series nobody has given a rule, as the year book folds it - the last. |
+| 1207 | 15 | `void appendMonth(int m, java.util.function.ToDoubleFunction<String> value)` | Harnesses only (0.7.55): one more month on every series this history has, each value asked of `value` by the series' name, then the fold recordMonth() ends with - so a history can be grown past MONTHLY_KEPT without a ... |
+| 1235 | 6 | `private static double sum(double[] values)` | A whole array in one figure. |
+| 1242 | 1 | `private static double round2(double v)` |  |
+| 1243 | 1 | `private static double round4(double v)` |  |
+| 1249 | 5 | `static double roundSig(double v)` | A price per founding share to SHARE_PRICE_DIGITS significant figures; 0 stays 0, and a figure that is not a number is kept as 0, as finite() keeps the rest (JSON holds no NaN). |
+| 1256 | 4 | `static double atTodaysPrices(double d)` | The value at today's prices to SHARE_PRICE_DIGITS significant figures, before roundSig scales it back by FACTOR; a zero (and a negative one) stays itself. |
+| 1262 | 3 | `static boolean onTodaysGrid(double d)` | True if d is a figure roundSig could have recorded: its six figures at today's prices, times FACTOR, give these very bits back; a figure that is not finite, or that a reform or a fold moved off the grid, is not. |
+| 1266 | 1 | `private static double round6(double v)` | Six places, for a price in thousands that four would round to a dime - and to nothing after a reform (0.7.45: the shelf). |
+| 1268 | 1 | `private static double finite(double v)` | A reading the file can hold: JSON has no NaN, so a figure not struck yet is kept as 0 (0.7.45's series). |
+| 1281 | 227 | `public void restoreFrom(HistorySave loaded)` | Takes over another history wholesale - the load path. |
+| 1510 | 1 | `public List<PartnerTrade.Table> getTradeByPartner()` | The finished years of the city's trade by partner (WN3), oldest first; empty on a city with no world market or a history from before it. |
+| 1513 | 1 | `public int tradeYears()` | How many finished years of trade by partner the history holds. |
+| 1516 | 4 | `public void setTradeByPartner(List<PartnerTrade.Table> years)` | Sets the finished years (Game, when a year finishes): a copy of the list; the tables are immutable. |
+| 1522 | 6 | `private static Map<String, List<Double>> copyMap(Map<String, List<Double>> from)` | A map of series, copied list by list, and never null - see copy(). |
+| 1539 | 3 | `private static<T> List<T> copy(List<T> from)` | A copy, and never null. |
+| 1553 | 12 | `public GameFiles.Result saveHistory(GameFiles files, int slot)` | The graph history. |
+| 1572 | 5 | `public HistorySave snapshot()` | A copy of this history for the writer thread (UP1, 2026-10-22): every series copied into new lists, whose entries are immutable numbers, by restoreFrom() - the one place every series is listed, so a series added later... |
+| 1596 | 9 | `public Later snapshotLater()` | A snapshot of this history that is copied by whoever asks for it first (the save writer), or by the next change of the history. |
+| 1607 | 6 | `private void settle()` | Makes every copy still owed, before the series change. |
+| 1615 | 20 | **type** `public final class Later` | One snapshotLater(): the copy, made once, on the first get(). |
+| 1619 | 1 | `private Later()` _(in HistorySave.Later)_ |  |
+| 1622 | 12 | `public HistorySave get()` _(in HistorySave.Later)_ | The snapshot: this history as it stood when it was asked for, copied now if nobody has yet. |
+| 1645 | 34 | `public HistorySave cutAt(int lastMonth)` | A copy of this history as it stood at {@code lastMonth} (TR1, 2026-10-31): only the axis entries whose month is at most it, and what every series held for them. |
+| 1681 | 3 | `private static void dropEmpty(Map<String, List<Double>> series)` | The series of a keyed map that a cut left with no point, gone with their names (cutAt()). |
+
+### READING (lines 1685-1853)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1694 | 1 | `public int months()` | How many entries the axis has - a month each, and since 0.7.55 a year each for the oldest yearlyPoints() of a history past MONTHLY_KEPT. |
+| 1697 | 1 | `public List<Integer> getMonth()` | The axis: each entry's month, and a folded year's last month (0.7.55). |
+| 1699 | 1 | `String getSavePairToken()` |  |
+| 1702 | 4 | `void setSavePairToken(String token)` | Metadata changes settle older lazy snapshots before touching their source. |
+| 1708 | 4 | `void trustLoadedPair(boolean trusted)` | Only a newly accepted load may restore trust; a later city month or successful city write proves nothing. |
+| 1713 | 1 | `boolean isUntrusted()` |  |
+| 1716 | 9 | `boolean orderedAxis()` | Folded years still occupy strictly increasing positions on the same axis. |
+| 1726 | 4 | `boolean endsAt(int cityMonth)` |  |
+| 1732 | 7 | `String writeProblem(int cityMonth)` | A refused history write remains a partial result even when the city itself lands. |
+| 1741 | 1 | `public int yearlyPoints()` | How many of the axis's entries, from the first, are folded years (0.7.55); 0 in a history of MONTHLY_KEPT months or fewer. |
+| 1744 | 3 | `public int monthsIn(int i)` | The months axis entry i holds: 1 for a month, and a folded year's months (0.7.55). |
+| 1749 | 3 | `public int firstMonthOf(int i)` | The first month axis entry i holds: its own month for a month, a folded year's first (0.7.55). |
+| 1754 | 5 | `public int monthsLived()` | How many months the city has lived: every entry's months together (0.7.55) - months() until a year folds. |
+| 1768 | 9 | `public int back(int i, int months)` | The entry `months` months before entry i (0.7.55): the month that far back, or the folded year that holds it - so "a year before" a folded year is the year before it, and before a month in the first year after the fol... |
+| 1797 | 8 | `public double[] aligned(String name)` | A series as doubles, padded at the FRONT to the full month axis. |
+| 1816 | 21 | `public double[] alignedTail(String name, int n)` | The last {@code n} entries of aligned(name), and no more of it (UP2): the same figures as aligned(name)'s tail, value for value - the front padding as NaN, a folded year's flow as its monthly average where the tail re... |
+| 1839 | 14 | `public double[] raw(String name)` | A series as it is stored, padded at the front as aligned() is: a folded year's flow is the year's sum (0.7.55). |
+
+### a series' record, counted (0.7.9) (lines 1854-2663)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1867 | 8 | `public int monthsUnder(String series, String line)` | Months in which both series were recorded and the first stood under the second: the bank's months under its capital target (bankCapitalRatio against bankCapitalTarget). |
+| 1877 | 6 | `public int monthsUnder(String series, double level)` | ...and under a fixed level: its months under the city's minimum. |
+| 1885 | 6 | `public int monthsRecorded(String series)` | Months a series was recorded in - a folded year's months each (0.7.55). |
+| 1893 | 5 | `public double total(String series)` | A flow added up over the months it was recorded: the stored figures, so a folded year adds its sum (0.7.55). |
+| 1906 | 7 | `public double changeOver(String series, int months)` | How far a series has moved over the last `months` months, as a share of where it stood then: the last recorded value over the one `months` entries before it, less one (0.7.35: the Trade tab's rate this month and over ... |
+| 1919 | 12 | `public double recentTotal(String series, int months)` | A flow added up over the last `months` months only, those recorded among them (0.7.35: the Trade tab's year of exports and imports). |
+| 1937 | 16 | `public double worstYear(String series)` | A flow's worst year: the largest sum of any twelve months in a row since it was first recorded - over fewer than twelve, what there is. |
+| 1955 | 13 | `private static double worstYear(double[] a)` | worstYear()'s twelve months in a row, over a run of months. |
+| 1975 | 15 | `public static double[] runningTotal(double[] monthly)` | A monthly series summed from its first recorded month, for the running totals of the dead. |
+| 1996 | 3 | `public double[] runningTotal(String series)` | ...and a series of this history summed from its first recorded entry (0.7.55): off the stored figures, so a folded year adds its sum - what City History's running totals read. |
+| 2001 | 211 | `public Map<String, List<? extends Number>> seriesByName()` | Every stored series, by the name the screen asks for. |
+| 2214 | 1 | `public List<Double> getCash()` | The originals, still here because other code and the harnesses read them. |
+| 2215 | 1 | `public List<Double> getGdp()` |  |
+| 2216 | 1 | `public List<Double> getDebt()` |  |
+| 2217 | 1 | `public List<Double> getInterestRate()` |  |
+| 2218 | 1 | `public List<Long> getJobs()` |  |
+| 2219 | 1 | `public List<Long> getWorkforce()` |  |
+| 2220 | 1 | `public List<Long> getOutOfWork()` |  |
+| 2221 | 1 | `public List<Long> getPopulation()` |  |
+| 2234 | 61 | `public void redenominate(double scale)` | Redraws the city's whole history in the new unit. |
+| 2297 | 9 | `private static void scaleAll(double scale, List<Double>...series)` |  |
+| 2313 | 14 | `public HistorySave slim(java.util.Set<String> keep)` | A history with this one's axis and only the named series (LB3): every other series empty, so it reads as not recorded, a name this history has no series of ignored. |
+| 2329 | 3 | `private void trimFoldedMonths()` | foldedMonths cut to the axis's length: a history can never hold more folded years than it has months (slim and readKept). |
+| 2340 | 31 | `static HistorySave readKept(Reader in, Set<String> keep)` | What slim(keep) gives on the history in `in`, without the whole parse (LB4): every series but the kept ones is skipped as the JSON is read (Gson skips the key of a field the exclusion strategy drops, building nothing ... |
+| 2373 | 16 | `private static List<Double> packed(List<Double> list)` | A series as a PackedDoubles, null entries kept; a null series is an empty one. |
+| 2391 | 21 | `private static Set<String> keptFields(Set<String> keep)` | The names of the fields readKept reads: the axis and foldedMonths (all slim copies besides the series) and the field behind each kept series, found as slim finds it, through seriesByName(). |
+| 2414 | 40 | **type** `private static final class PackedDoublesAdapter extends TypeAdapter<List<Double>>` | The Gson adapter of a kept List<Double> series: a PackedDoubles, null entries kept, a null list read as an empty one. |
+| 2416 | 23 | `public List<Double> read(JsonReader in) throws IOException` _(in HistorySave.PackedDoublesAdapter)_ |  |
+| 2441 | 12 | `public void write(JsonWriter out, List<Double> list) throws IOException` _(in HistorySave.PackedDoublesAdapter)_ |  |
+| 2462 | 11 | **type** `private static final class TodaysSeries extends TypeAdapter<List<Double>>` | CU2 (REV-CU2-1): the file's form of the eight prices roundSig records (the wage, the rent, food, materials, ore, ground and each company's two share prices): six figures at today's prices write short, {"todays":[1.234... |
+| 2464 | 3 | `public List<Double> read(JsonReader in) throws IOException` _(in HistorySave.TodaysSeries)_ |  |
+| 2469 | 3 | `public void write(JsonWriter out, List<Double> list) throws IOException` _(in HistorySave.TodaysSeries)_ |  |
+| 2475 | 31 | **type** `private static final class TodaysSeriesByCompany extends TypeAdapter<Map<String, List<Double>>>` | CU2 (REV-CU2-1): the same form for a company's series, an object of company to series, in the map's order, each series by the rule of TodaysSeries. |
+| 2477 | 14 | `public Map<String, List<Double>> read(JsonReader in) throws IOException` _(in HistorySave.TodaysSeriesByCompany)_ |  |
+| 2493 | 12 | `public void write(JsonWriter out, Map<String, List<Double>> byCompany) throws IOException` _(in HistorySave.TodaysSeriesByCompany)_ |  |
+| 2508 | 27 | `private static void writeTodaysSeries(JsonWriter out, List<Double> list) throws IOException` | A series as {"todays":[...]} if it has a value and every value is on roundSig's grid, else as the plain array Gson writes a List<Double>; null stays null. |
+| 2537 | 18 | `private static List<Double> readTodaysSeries(JsonReader in) throws IOException` | A series from either form: the plain array as written, or "todays" times FACTOR (the product roundSig makes); null entries stay where they were, a null series is null. |
+| 2557 | 13 | `private static void readDoublesInto(JsonReader in, List<Double> into, boolean todays) throws IOException` | The array at the reader as boxed doubles, nulls kept; the entries of a "todays" array are multiplied by FACTOR, as roundSig multiplies, the others are the file's own doubles. |
+| 2572 | 44 | **type** `private static final class PackedLongsAdapter extends TypeAdapter<List<Long>>` | The Gson adapter of a kept List<Long> series: a PackedLongs, null entries kept, a null list read as an empty one. |
+| 2574 | 27 | `public List<Long> read(JsonReader in) throws IOException` _(in HistorySave.PackedLongsAdapter)_ |  |
+| 2603 | 12 | `public void write(JsonWriter out, List<Long> list) throws IOException` _(in HistorySave.PackedLongsAdapter)_ |  |
+| 2618 | 21 | **type** `static final class PackedDoubles extends AbstractList<Double> implements RandomAccess` | A kept List<Double> series as a double[] (LB4): read only, a null entry (a BitSet, allocated only when one is met) reads back as null, so equals and hashCode are the boxed list's. |
+| 2622 | 4 | `PackedDoubles(double[] values, BitSet nulls)` _(in HistorySave.PackedDoubles)_ |  |
+| 2628 | 3 | `public int size()` _(in HistorySave.PackedDoubles)_ |  |
+| 2633 | 5 | `public Double get(int index)` _(in HistorySave.PackedDoubles)_ |  |
+| 2641 | 21 | **type** `static final class PackedLongs extends AbstractList<Long> implements RandomAccess` | A kept List<Long> series as a long[] (LB4): read only, a null entry reads back as null, as PackedDoubles. |
+| 2645 | 4 | `PackedLongs(long[] values, BitSet nulls)` _(in HistorySave.PackedLongs)_ |  |
+| 2651 | 3 | `public int size()` _(in HistorySave.PackedLongs)_ |  |
+| 2656 | 5 | `public Long get(int index)` _(in HistorySave.PackedLongs)_ |  |
 
