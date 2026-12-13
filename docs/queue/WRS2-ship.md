@@ -10,4 +10,6 @@ The reviewed rule's paired KeptCheck replay averaged 195 → 174 ms CPU per mont
 
 The second whole-suite dry measured 16.47 yardsticks against main's matched 13.92 and stopped at cost. The subsequent search index cuts affordability checks by 7.0% against the reviewed WRS2 city. Its ordered purchases and all eight LongPlaytest trace MD5s match that city. The second meeting pass took 0.0015–0.0022 ms per month in the paired probes.
 
-The last uninstrumented pair measured `rise: 1.84 yardsticks` after matching load, from 13.42 on f60888074 to 15.26 on 612fac60a. The city closed 23.8% more homes, equivalent to `content: 0.51 yardsticks` at main's matched search and closing cost per sale. The rise exceeds content plus the 5% margin by 0.66 yardsticks. The batch remains blocked at cost. See WRS2-notes.md for the phase costs and run records.
+Before AP9, the uninstrumented pair measured a rise of 1.84 yardsticks at matched load, from 13.42 on f60888074 to 15.26 on 612fac60a. The city closed 23.8% more homes, equivalent to 0.51 yardsticks at main's matched search and closing cost per sale.
+
+After AP9 in both scratch trees, the same-seed box pair measured `rise: 1.82 yardsticks` at matched load, from 12.72 on 59997b648 to 14.54 on c1c7e97a0. Both LongPlaytest runs passed. Using the measured sale-volume estimate of `content: 0.51 yardsticks`, the rise exceeds content plus the 5% margin by 0.67 yardsticks. The batch remains blocked at cost. See WRS2-notes.md for the phase costs and run records.

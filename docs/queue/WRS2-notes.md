@@ -414,6 +414,19 @@ the appearance of the tree-bin frames unresolved. Logs for the
 two probes are `target/wrs2/ap9-key-histogram.log` and
 `target/wrs2/ap9-live-index.log`.
 
+Both uninstrumented LongPlaytest runs used the default seed and the same
+box reservation for months 2,000 through 2,400. Main with AP9
+(`59997b648`, `check-WRS2.Q3Jo2C`) passed at 68.4 ms per month,
+12.73 yardsticks and a 5.38 ms yardstick. WRS2 with the same AP9
+(`c1c7e97a0`, `check-WRS2.vsOevQ`) passed at 78.0 ms per month,
+14.54 yardsticks and a 5.36 ms yardstick. Main scales to 12.72
+yardsticks at the WRS2 load. The rise of 1.82 exceeds the previous
+sales content estimate of 0.51 and the 5% margin of 0.64 combined
+by 0.67 yardsticks. AP9 leaves the cost stop in place. Both AP9
+trees were scratch checkouts and the reservation was released at
+the end of the pair. Local logs are in `target/wrs2/ap9-box-main`
+and `target/wrs2/ap9-box-wrs2`.
+
 ## For the manual
 
 Estates, departing households, lenders and households selling an extra or
