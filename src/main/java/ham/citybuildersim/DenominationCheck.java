@@ -598,6 +598,36 @@ public class DenominationCheck {
                 lopped.getPriceIndex().getIndex());
         sameCity("a decade on", plain, lopped, factor, 1e-9);
 
+        /* ============ 3b. THE MONEYS' OWN REFORM IS THE SAME REFORM (CUR1) ============
+
+           Jerus, 2026-12-13: the moneys reform themselves at a shared date
+           every 150 years. The city's half goes through reformCurrency() at
+           the start of the month (Game.reformTheMoneys()), not between presses
+           from a dialog, and in one step of any power of ten: four zeros here,
+           past the button's widest. The date and the count are
+           MoneyReformCheck's, held still on MoneyReform; this is the twin law
+           across it, the reformed copy now ten thousand times further on.
+           Off, the same call does nothing.
+           ================================================================= */
+        out.println("\n--- ...and the moneys' own reform, at a month's start, is the same city too ---");
+        int autoZeros = 4;
+        double autoFactor = factor * Math.pow(10, autoZeros), unitBefore = lopped.getDenomination().getUnit();
+        lopped.getMoneyReform().setOn(false);
+        lopped.reformTheMoneysNextMonthForTest(autoZeros);
+        stepBoth(plain, lopped, 1);
+        close("off, the date drops nothing", lopped.getDenomination().getUnit(), unitBefore, 1e-12);
+        sameCity("the month the switch was off", plain, lopped, factor, 1e-9);
+        lopped.getMoneyReform().setOn(true);
+        lopped.reformTheMoneysNextMonthForTest(autoZeros);
+        stepBoth(plain, lopped, 1);
+        close("on, the unit moves by ten to the zeros, in one step", lopped.getDenomination().getUnit(), unitBefore * Math.pow(10, autoZeros), 1e-9);
+        Notice told = lopped.getInbox().latest("moneys-reformed");
+        assertTrue("...and the inbox says so, once, with nothing to choose",
+                told != null && told.getRaised() == lopped.getMonth() && plain.getInbox().latest("moneys-reformed") == null);
+        sameCity("the month of the moneys' own reform", plain, lopped, autoFactor, 1e-9);
+        stepBoth(plain, lopped, 11);
+        sameCity("a year after the moneys' own reform", plain, lopped, autoFactor, 1e-9);
+
         /* ============ 3a. POSITIONS HAVE FINANCIAL OWNERS ============
 
            Every strictly positive fractional household owns its claims. The

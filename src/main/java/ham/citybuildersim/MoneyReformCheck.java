@@ -1,0 +1,219 @@
+package ham.citybuildersim;
+
+import java.io.PrintStream;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
+ * how often it fires on the real world, without a city. The city's half, that
+ * the automatic reform is a change of units and nothing else, is
+ * DenominationCheck's twin (its section 3b).
+ *
+ * WHY THIS EXISTS. Jerus, 2026-12-13: "every 150 years or something, if one
+ * keeps it enabled in settings, all the currencies including yours adjust".
+ * What this has to prove:
+ *   1. the shared dates fall every 150 years from the founding's month 1,
+ *      January 2050 for the 1900 city, and nowhere else;
+ *   2. a money drops the whole powers of ten in its prices against the
+ *      founding, at DATE_AT and past it at a date, at EARLY_AT between them;
+ *      under them it keeps its unit, and nothing is ever multiplied up;
+ *   3. off, nothing happens;
+ *   4. a figure shown and a figure typed are the same value: every pair of a
+ *      rate and an amount reads the same in the city's money after a reform;
+ *   5. on the real world (Historical, and Random's seeds), counted: how many
+ *      moneys each date reforms and which reform early, and after a date
+ *      every money stands under DATE_AT times its founding;
+ *   6. the save carries the switch and the zeros.
+ */
+public class MoneyReformCheck {
+
+    static int fails = 0;
+    static PrintStream out;
+
+    static void assertTrue(String label, boolean ok) {
+        if (!ok) fails++;
+        out.printf("%-72s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void close(String label, double actual, double expected, double tol) {
+        boolean ok = Math.abs(actual - expected) <= Math.max(tol, Math.abs(expected) * tol);
+        if (!ok) fails++;
+        out.printf("%-72s %s  %.6g against %.6g%n", label, ok ? "OK" : "FAIL", actual, expected);
+    }
+
+    public static void main(String[] args) throws Exception {
+        out = System.out;
+
+        /* ----- 1. the dates ----- */
+        out.println("--- the shared dates fall every 150 years from the founding ---");
+        int first = 1 + MoneyReform.EVERY_MONTHS;
+        assertTrue("the first date is January, 150 years after the founding's",
+                MoneyReform.isDate(first) && CityCalendar.monthOfYear(first) == 1
+                        && CityCalendar.yearOf(first) == CityCalendar.yearOf(1) + MoneyReform.EVERY_YEARS);
+        assertTrue("...for the 1900 city, January 2050", CityCalendar.yearOf(first) == 2050 || CityCalendar.EPOCH_YEAR != 1900);
+        assertTrue("the month before it and the month after are not dates",
+                !MoneyReform.isDate(first - 1) && !MoneyReform.isDate(first + 1));
+        assertTrue("the founding itself is not a date", !MoneyReform.isDate(1) && !MoneyReform.isDate(0));
+        assertTrue("the second date is 300 years on", MoneyReform.isDate(first + MoneyReform.EVERY_MONTHS));
+        int dates = 0;
+        for (int m = 1; m <= 4 * MoneyReform.EVERY_MONTHS + 1; m++) if (MoneyReform.isDate(m)) dates++;
+        assertTrue("four dates in 600 years", dates == 4);
+        assertTrue("the next date after the founding is the first", MoneyReform.nextDate(1) == first);
+        assertTrue("...after the month before it, the first; after it, the second",
+                MoneyReform.nextDate(first - 1) == first && MoneyReform.nextDate(first) == first + MoneyReform.EVERY_MONTHS);
+
+        /* ----- 2. the count ----- */
+        out.println("\n--- a money drops the whole powers of ten in its rise, and only past the threshold ---");
+        double at = MoneyReform.DATE_AT, early = MoneyReform.EARLY_AT;
+        assertTrue("just under the date's threshold, nothing", MoneyReform.zerosIn(Math.nextDown(at), at) == 0);
+        assertTrue("at it, one zero", MoneyReform.zerosIn(at, at) == 1);
+        assertTrue("fifty times (the default city's prices at year 150), one", MoneyReform.zerosIn(50, at) == 1);
+        assertTrue("a hundred times, two", MoneyReform.zerosIn(100, at) == 2);
+        assertTrue("27,300 times (Random's worst at 150 years), four", MoneyReform.zerosIn(27_300, at) == 4);
+        assertTrue("a figure that is not one, nothing",
+                MoneyReform.zerosIn(Double.NaN, at) == 0 && MoneyReform.zerosIn(Double.POSITIVE_INFINITY, at) == 0);
+        assertTrue("prices that fell, nothing: a unit is never multiplied up", MoneyReform.zerosIn(.05, at) == 0);
+        assertTrue("between the dates, just under the early threshold, nothing", MoneyReform.zerosIn(Math.nextDown(early), early) == 0);
+        assertTrue("...and at it, all three zeros", MoneyReform.zerosIn(early, early) == 3);
+
+        MoneyReform r = new MoneyReform();
+        Map<String, Double> levels = new LinkedHashMap<>();
+        levels.put(Nations.DOLLAR, 50.0);
+        levels.put("JPY", 9.0);
+        levels.put("ZWN", 27_300.0);
+        MoneyReform.Reform done = r.step(first, true, 1, levels);
+        assertTrue("at a date, the dollar up fifty times drops one zero", r.zerosOf(Nations.DOLLAR) == 1 && r.usdUnit() == 10);
+        assertTrue("...a money up nine times keeps its unit", r.zerosOf("JPY") == 0 && r.unit("JPY") == 1);
+        assertTrue("...a money up 27,300 times drops four in one step", r.zerosOf("ZWN") == 4 && r.unit("ZWN") == 1e4);
+        assertTrue("...and the record names the city's zeros and each money's", done != null && done.date()
+                && done.cityZeros() == 1 && done.zeros().equals(Map.of(Nations.DOLLAR, 1, "ZWN", 4)));
+        boolean between = true;
+        for (Map.Entry<String, Double> e : levels.entrySet()) {
+            double shown = e.getValue() / r.unit(e.getKey());
+            between &= shown < at && (shown >= 1 || r.zerosOf(e.getKey()) == 0);
+        }
+        assertTrue("after it every money stands between one and ten times its founding", between);
+        Map<String, Double> later = new LinkedHashMap<>();
+        later.put(Nations.DOLLAR, 50.0 * 90);
+        later.put("ZWN", 27_300.0 * 2_000);
+        MoneyReform.Reform mid = r.step(first + 7, false, 0, later);
+        assertTrue("between dates, the dollar at 450 in its new unit waits", r.zerosOf(Nations.DOLLAR) == 1);
+        assertTrue("...and the money past a thousand in its new unit drops early: 5,460 times, three more",
+                r.zerosOf("ZWN") == 7 && mid != null && !mid.date() && mid.zeros().equals(Map.of("ZWN", 3)));
+        assertTrue("a month where nothing drops leaves no record", r.step(first + 8, false, 0, Map.of("JPY", 9.0)) == null
+                && r.getLast() == mid);
+
+        /* ----- 3. off ----- */
+        out.println("\n--- off, nothing happens by itself ---");
+        MoneyReform off = new MoneyReform();
+        assertTrue("a new city has it on", off.isOn());
+        off.setOn(false);
+        assertTrue("off, a date drops nothing and records nothing",
+                off.step(first, true, 1, levels) == null && off.zeros().isEmpty() && off.getLast() == null);
+
+        /* ----- 4. shown and typed ----- */
+        out.println("\n--- a figure shown and a figure typed are the same value ---");
+        double usdPerYen = 1 / 150.0, localPerUsd = 2.5, yen = 1e9, usd = 4e6;
+        MoneyReform u = new MoneyReform();
+        u.step(first, true, 0, Map.of(Nations.DOLLAR, 50.0, "JPY", 700.0));
+        close("the dollar's rate to itself stays one", u.shownRate(Nations.DOLLAR, 1), 1, 1e-12);
+        close("a yen holding reads the same in US dollars", u.shownIn("JPY", yen) * u.shownUsdPer("JPY", usdPerYen),
+                u.shownUsd(yen * usdPerYen), 1e-12);
+        close("...and in the city's money", u.shownIn("JPY", yen) * u.shownLocalPer("JPY", usdPerYen * localPerUsd),
+                yen * usdPerYen * localPerUsd, 1e-12);
+        close("a dollar holding reads the same in the city's money", u.shownUsd(usd) * u.shownLocalPerUsd(localPerUsd),
+                usd * localPerUsd, 1e-12);
+        close("a rate to the dollar and the dollars a unit are inverses", u.shownRate("JPY", 1 / usdPerYen) * u.shownUsdPer("JPY", usdPerYen), 1, 1e-12);
+        close("the yen's rate moves by the dollar's unit over its own", u.shownRate("JPY", 150), 150 * 10 / 100.0, 1e-12);
+        close("a typed dollar figure is the shown one undone", u.typedUsd(u.shownUsd(usd)), usd, 1e-12);
+        close("...a typed yen figure", u.typedIn("JPY", u.shownIn("JPY", yen)), yen, 1e-12);
+        close("...a typed rate in the city's money a dollar", u.typedLocalPerUsd(u.shownLocalPerUsd(localPerUsd)), localPerUsd, 1e-12);
+        close("...and a typed rate in the city's money a yen", u.typedLocalPer("JPY", u.shownLocalPer("JPY", .02)), .02, 1e-12);
+
+        /* ----- 5. the real world ----- */
+        realWorld();
+
+        /* ----- 6. the save ----- */
+        out.println("\n--- the save carries the switch and the zeros ---");
+        MoneyReform back = new MoneyReform();
+        back.restore(false, r.toSave());
+        assertTrue("the zeros come back", back.zeros().equals(r.zeros()) && back.unit("ZWN") == r.unit("ZWN"));
+        assertTrue("...and the switch", !back.isOn());
+        back.restore(null, null);
+        assertTrue("a save from before it: on, every money in founding units", back.isOn() && back.zeros().isEmpty());
+        Map<String, Integer> bad = new TreeMap<>();
+        bad.put("EUR", 0);
+        bad.put("GBP", -2);
+        back.restore(true, bad);
+        assertTrue("...and a zero or a negative count is no unit", back.zeros().isEmpty());
+
+        out.println();
+        if (fails == 0) {
+            out.println("MoneyReformCheck: all checks passed.");
+        } else {
+            out.println("MoneyReformCheck: " + fails + " FAIL(s)");
+            System.exit(1);
+        }
+    }
+
+    /** Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. */
+    static void realWorld() throws Exception {
+        out.println("\n--- on the real world: how often, and every money under ten times its founding after a date ---");
+        Path file = WorldData.locate();
+        if (file == null) {
+            out.println("world-1.bin not named (-D" + WorldData.PROPERTY + "=<path>): the real world did not run");
+            return;
+        }
+        int months = 2 * MoneyReform.EVERY_MONTHS + 1;
+        for (Nations.Path path : Nations.Path.values()) {
+            for (long seed : path == Nations.Path.RANDOM ? new long[] { 48213, 7, 99 } : new long[] { 48213 }) {
+                WorldMoneys m;
+                try (WorldData d = WorldData.open(file)) { m = new WorldMoneys(d, new Nations(d, path, seed), null); }
+                MoneyReform r = new MoneyReform();
+                Map<Integer, Integer> atDate = new TreeMap<>();
+                Map<String, Integer> earlyBy = new TreeMap<>();
+                boolean under = true, neverDown = true;
+                String worst = "";
+                int worstZeros = 0, firstEarly = 0;
+                Map<String, Integer> before = new TreeMap<>();
+                for (int t = 1; t < months; t++) {
+                    m.step(t, null);
+                    int coming = t + 2;      // the game's month t + 1 has ended; the next one starts
+                    boolean date = MoneyReform.isDate(coming);
+                    double us = m.usPriceLevel(t);
+                    Map<String, Double> levels = new LinkedHashMap<>();
+                    for (String c : m.codes()) {
+                        double rate = m.rate(c), start = m.rateAtStart(c);
+                        if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(c, rate / start * us);
+                    }
+                    before.clear();
+                    before.putAll(r.zeros());
+                    MoneyReform.Reform done = r.step(coming, date, 0, levels);
+                    for (String c : before.keySet()) neverDown &= r.zerosOf(c) >= before.get(c);
+                    if (done == null) continue;
+                    if (date) {
+                        atDate.put(CityCalendar.yearOf(coming), done.zeros().size());
+                        for (Map.Entry<String, Double> e : levels.entrySet()) under &= e.getValue() / r.unit(e.getKey()) < MoneyReform.DATE_AT;
+                    } else {
+                        if (firstEarly == 0) firstEarly = CityCalendar.yearOf(coming);
+                        done.zeros().forEach((c, z) -> earlyBy.merge(c, z, Integer::sum));
+                    }
+                    for (Map.Entry<String, Integer> e : done.zeros().entrySet())
+                        if (e.getValue() > worstZeros) { worstZeros = e.getValue(); worst = e.getKey() + " " + CityCalendar.yearOf(coming); }
+                }
+                out.printf("   %s seed %d: %d moneys; reformed at the dates %s; early, %d moneys %s (first %s); the most zeros at once %d (%s)%n",
+                        path, seed, m.codes().size(), atDate, earlyBy.size(), earlyBy, firstEarly == 0 ? "none" : firstEarly, worstZeros, worst);
+                String which = path + (path == Nations.Path.RANDOM ? " seed " + seed : "");
+                assertTrue(which + ": both dates came, and each reformed some money", atDate.size() == 2 && atDate.values().stream().allMatch(n -> n > 0));
+                assertTrue(which + ": after each date every money stands under ten times its founding", under);
+                assertTrue(which + ": no money's unit ever went back", neverDown);
+                if (path == Nations.Path.HISTORICAL && m.codes().contains("ZWN"))
+                    assertTrue("Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)",
+                            earlyBy.getOrDefault("ZWN", 0) >= 3);
+            }
+        }
+    }
+}
