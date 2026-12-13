@@ -90,8 +90,21 @@ public final class FirstHour {
     /** Automatic building's card's two buttons while it is off: on, through the switch's own path; and on, leaving it off. */
     public static final String TURN_ON = "Turn it on", MYSELF = "I’ll build it myself";
 
-    /** The menu's button that opens the tour again, in a city. */
+    /** The menu's row that opens the tour: on the start screen (a new town founded for it) and in a city (that city). */
     public static final String MENU = "Tutorial";
+
+    /**
+     * The start screen's first button for a new player, with no save file in the folder (TOUR2, Jerus 2026-12-13: "if it sees there
+     * are no saves, the tutorial button is really visible"), and the words under it: the cards' number from the cards themselves.
+     */
+    public static final String MENU_FIRST = "Start with the tutorial";
+    public static final String MENU_FIRST_UNDER = "New here? Your first city, in " + cardIds().size() + " short steps.";
+
+    /** New city's words under it on that screen. */
+    public static final String MENU_OWN_UNDER = "Skip the tutorial and found your own.";
+
+    /** The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. */
+    public static final String MENU_NEW_UNDER = "a new town, with a guide";
 
     /** The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. */
     public static final String DEFAULTS = "Use the defaults (change later in Policy > Promises)";
@@ -113,6 +126,11 @@ public final class FirstHour {
     /** The cards' ids, in their order. */
     public static final String BUILD_CARD = "build", INVESTORS_CARD = "investors", AUTO_CARD = "auto", BORROW_CARD = "borrow",
             RULES_CARD = "rules", WARNINGS_CARD = "warnings", RAIL_CARD = "rail", GO_CARD = "go";
+
+    /** The cards' ids, in their order: what cards() lays, and how many steps the start screen promises a new player. */
+    public static List<String> cardIds() {
+        return List.of(BUILD_CARD, INVESTORS_CARD, AUTO_CARD, BORROW_CARD, RULES_CARD, WARNINGS_CARD, RAIL_CARD, GO_CARD);
+    }
 
     /** The control id of a rail entry's button. */
     public static String railControl(String key) { return "tour-rail-" + key; }

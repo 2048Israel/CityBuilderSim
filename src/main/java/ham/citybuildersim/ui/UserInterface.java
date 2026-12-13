@@ -3442,6 +3442,7 @@ public class UserInterface extends Application {
                 && !isGameMenu(currentScreen)) {
             resumeTo = redrawScreen;
         }
+        tourAfterFounding = false;      // (TOUR2) the menu drawn again: the founding the start screen's Tutorial opened was left
         if (replayMenu()) return;       // (TR1) in a replay the menu is the replay's own
         clearMenu("showMainMenu", () -> showMainMenu());
         StackPane layer = titleContent();
@@ -3491,6 +3492,15 @@ public class UserInterface extends Application {
                 : "nothing to continue yet";
         Button resume = menuButton("Continue", where, true);
         Kept.give(resume.disableProperty(), !cityOpen && !autosaveWaiting);
+        /*
+         * A NEW PLAYER'S START SCREEN (TOUR2, Jerus 2026-12-13: "in the start screen is where the tutorial option appears, not in an
+         * obscure corner on the menu, also have it so the game, if it sees there are no saves, the tutorial button is really visible").
+         * With no city open and no save file in the folder at all - the autosave included, readable or not, so a save too old to load
+         * still means a player who has been here - the first button is the tutorial's, big and blue with the focus, and Continue, with
+         * nothing to continue, is not drawn. With saves but nothing to continue it is not drawn either: New city takes its blue place.
+         */
+        boolean newPlayer = !cityOpen && !anySaveFile();
+        boolean continued = cityOpen || autosaveWaiting;
         Kept.give(resume.onActionProperty(), e -> {
             if (cityOpen) {
                 game.resumeGame();
@@ -3511,8 +3521,26 @@ public class UserInterface extends Application {
          * newGame(); it is one of the founding's choices now, applied inside
          * it (Game.buildWorld()).
          */
-        Button found = menuButton("New city", null, false);
+        Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
         Kept.give(found.onActionProperty(), e -> foundingScreen.show());
+        /*
+         * THE TUTORIAL, a row of the column (TOUR2; TOUR1 had it at the top right beside Send feedback, in a city only): with no city
+         * open it opens the founding page as New city does, and the city founded there opens with the tour on its first card - no
+         * offer, the opening policies at their defaults with no popup (foundCity()); in a city it starts the tour there, the clock as
+         * it was before the menu (the tour pauses it and puts it back).
+         */
+        Button tutorial = newPlayer ? menuButton(FirstHour.MENU_FIRST, FirstHour.MENU_FIRST_UNDER, true, true)
+                : menuButton(FirstHour.MENU, cityOpen ? null : FirstHour.MENU_NEW_UNDER, false);
+        Kept.give(tutorial.onActionProperty(), e -> {
+            if (cityOpen) {
+                game.resumeGame();
+                if (resumeTo != null) resumeTo.run(); else openCity();
+                tour.start();
+            } else {
+                foundingScreen.show();
+                tourAfterFounding = true;
+            }
+        });
         Button load = menuButton("Load a city", null, false);
         Kept.give(load.onActionProperty(), e -> showLoadMenu());
         Button settings = menuButton("Settings", null, false);
@@ -3523,15 +3551,21 @@ public class UserInterface extends Application {
         // Asks first (0.7.20); see showQuitDialog.
         Kept.give(quit.onActionProperty(), e -> showQuitDialog());
 
-        VBox column = new VBox(MENU_GAP, name, line, resume);
-        // A city in play still needs saving to a slot: Save keeps its place,
-        // under Continue, and is not there when there is nothing to save.
-        if (cityOpen) {
-            Button save = menuButton("Save", null, false);
-            Kept.give(save.onActionProperty(), e -> showSavingMenu());
-            column.getChildren().add(save);
+        VBox column = new VBox(MENU_GAP, name, line);
+        if (newPlayer) column.getChildren().addAll(tutorial, found);
+        else {
+            if (continued) column.getChildren().add(resume);
+            // A city in play still needs saving to a slot: Save keeps its place,
+            // under Continue, and is not there when there is nothing to save.
+            if (cityOpen) {
+                Button save = menuButton("Save", null, false);
+                Kept.give(save.onActionProperty(), e -> showSavingMenu());
+                column.getChildren().add(save);
+            }
+            column.getChildren().add(found);
+            if (!replayOn()) column.getChildren().add(tutorial);
         }
-        column.getChildren().addAll(found, load, settings, credits, quit);
+        column.getChildren().addAll(load, settings, credits, quit);
         addReplayEntries(column);       // (TR1) "Record this city" and "Replay a recording", above Quit
         column.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(column, Pos.TOP_LEFT);
@@ -3549,27 +3583,12 @@ public class UserInterface extends Application {
         /*
          * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
          * go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not in the column, nor at its foot: in a city the
-         * column is Continue, Save, Record and Replay over the five. The top right has room for both shortcuts.
+         * column is Continue, Save, the tutorial, Record and Replay over the five. Alone there since
+         * TOUR2: the tutorial is a row of the column.
          */
         Button feedback = FeedbackScreen.quietButton("Send feedback");
         Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        /*
-         * THE TUTORIAL (TOUR1), beside Send feedback and in its style: with a city open, a button that closes the menu and starts the
-         * tour at its first stop (the clock is as it was before the menu was opened; the tour pauses it and puts it back). Not with no
-         * city open, nor in a replay. Beside the feedback button, above the city cards.
-         */
         javafx.scene.Node corner = feedback;
-        if (cityOpen && !replayOn()) {
-            Button tutorial = FeedbackScreen.quietButton(FirstHour.MENU);
-            Kept.give(tutorial.onActionProperty(), e -> {
-                game.resumeGame();
-                if (resumeTo != null) resumeTo.run(); else openCity();
-                tour.start();
-            });
-            HBox pair = new HBox(10, tutorial, feedback);
-            pair.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-            corner = pair;
-        }
         StackPane.setAlignment(corner, Pos.TOP_RIGHT);
         StackPane.setMargin(corner, new javafx.geometry.Insets(32, 40, 0, 0));
 
@@ -3582,6 +3601,7 @@ public class UserInterface extends Application {
             version.applyCss();
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
             double bottom = tall - MENU_EDGE;
+            bareMenu(column, false);
             tightenMenu(column, line, 0, 0);
             double h = column.prefHeight(-1);
             double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
@@ -3592,6 +3612,9 @@ public class UserInterface extends Application {
                 double closed = h - column.prefHeight(-1);
                 if (need <= closed) tightenMenu(column, line, need / closed, 0);
                 else tightenMenu(column, line, 1, 1);
+                // (TOUR2) Past the foot still, every face at its least (a city's column, a row longer for the tutorial, on a short
+                // window): the words under the buttons go, so Quit stays in the window.
+                if (top + column.prefHeight(-1) > bottom) bareMenu(column, true);
             }
             double versionTop = tall - MENU_FOOT - version.prefHeight(-1);
             double versionLeft = top + column.prefHeight(-1) + MENU_CLEAR <= versionTop
@@ -3608,7 +3631,20 @@ public class UserInterface extends Application {
             StackPane.setMargin(cities, new javafx.geometry.Insets(0, 56, 40, 0));
             layer.getChildren().add(cities);
         }
-        resume.requestFocus();
+        (newPlayer ? tutorial : continued ? resume : found).requestFocus();
+    }
+
+    /**
+     * Set by the start screen's Tutorial with no city open (TOUR2): the city the founding page founds next opens as founded, its
+     * opening policies at their defaults with no popup, and the tour starts on it with no offer first. The menu drawn again clears it.
+     */
+    private boolean tourAfterFounding;
+
+    /** Whether the save folder holds a save file in any slot, the autosave included, readable here or not (TOUR2): a player with one, even one too old to load, is not new. */
+    boolean anySaveFile() {
+        for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++)
+            if (java.nio.file.Files.isRegularFile(game.getGameFiles().saveFile(slot))) return true;
+        return false;
     }
 
     /** How far in from the window's left the menu's column and version sit. */
@@ -3657,34 +3693,45 @@ public class UserInterface extends Application {
         double padding = MENU_BUTTON_PAD - (MENU_BUTTON_PAD - MENU_BUTTON_PAD_LEAST) * faces;
         for (javafx.scene.Node n : column.getChildren()) {
             if (n instanceof MenuButton b) {
-                b.setMinHeight(MENU_FACE * (1 - faces));
+                b.setMinHeight(b.face * (1 - faces));
                 b.setVerticalPadding(padding);
             }
         }
     }
 
+    /** The menu's buttons with the words under them, or bare, the word alone: the last room a short window's column gives (TOUR2). */
+    static void bareMenu(VBox column, boolean bare) {
+        for (javafx.scene.Node n : column.getChildren()) if (n instanceof MenuButton b) b.bare(bare);
+    }
+
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
 
+    /** A new player's first button (TOUR2): its least height where the window has room, and its words' size and the line's under them. */
+    static final double MENU_FACE_BIG = 88, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13;
+
     /** One of the menu's buttons: a word, and under the primary one what it goes back to. */
-    private Button menuButton(String text, String under, boolean primary) {
+    private Button menuButton(String text, String under, boolean primary) { return menuButton(text, under, primary, false); }
+
+    /** ...or, big, a new player's first button: the tutorial's, really visible (TOUR2). */
+    private Button menuButton(String text, String under, boolean primary, boolean big) {
         Label word = new Label(text);
-        word.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 17px; -fx-text-fill: "
+        word.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + (big ? MENU_WORD_BIG : 17) + "px; -fx-text-fill: "
                 + (primary ? Palette.ON_FILL : Palette.TEXT_HEAD) + ";");
-        VBox face = new VBox(2, word);
+        VBox face = new VBox(big ? 4 : 2, word);
         if (under != null) {
             Label sub = new Label(under);
-            sub.setStyle(Fonts.sansMedium() + " -fx-font-size: 12px; -fx-text-fill: "
+            sub.setStyle(Fonts.sansMedium() + " -fx-font-size: " + (big ? MENU_UNDER_BIG : 12) + "px; -fx-text-fill: "
                     + (primary ? Palette.ON_FILL : Palette.TEXT_MUTED) + ";");
             Kept.give(sub.opacityProperty(), primary ? .8 : 1);
             face.getChildren().add(sub);
         }
-        Button button = new MenuButton(primary);
+        MenuButton button = new MenuButton(primary, big ? MENU_FACE_BIG : MENU_FACE);
         button.setGraphic(face);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
-        button.setMinHeight(MENU_FACE);
+        button.setMinHeight(button.face);
         return button;
     }
 
@@ -3693,10 +3740,23 @@ public class UserInterface extends Application {
         private final boolean primary;
         private double padding = MENU_BUTTON_PAD;
 
-        MenuButton(boolean primary) {
+        /** Its least height where the window has room: MENU_FACE, or MENU_FACE_BIG for a new player's first button. */
+        final double face;
+
+        MenuButton(boolean primary, double face) {
             this.primary = primary;
+            this.face = face;
             paint();
             hoverProperty().addListener((o, was, now) -> paint());
+        }
+
+        /** The words under its word shown, or not (bareMenu). */
+        void bare(boolean bare) {
+            if (getGraphic() instanceof VBox face && face.getChildren().size() > 1) {
+                javafx.scene.Node under = face.getChildren().get(1);
+                Kept.give(under.managedProperty(), !bare);
+                Kept.give(under.visibleProperty(), !bare);
+            }
         }
 
         void setVerticalPadding(double value) {
@@ -4167,6 +4227,15 @@ public class UserInterface extends Application {
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
         leaveTheLastCity();
         anotherCity();
+        if (tourAfterFounding) {
+            // (TOUR2) The start screen's Tutorial opened the founding: the city opens as founded - the opening policies at their
+            // defaults, no popup, as their "Use the defaults" leaves them - and the tour starts on it, with no offer first.
+            tourAfterFounding = false;
+            policyScreen.dropProposal();
+            openCity();
+            tour.start();
+            return;
+        }
         openingPolicies.show();
     }
 
