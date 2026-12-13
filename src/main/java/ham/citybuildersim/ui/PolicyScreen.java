@@ -842,10 +842,7 @@ final class PolicyScreen {
     }
 
     /** An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". */
-    static String ownRateTitle(String name) { return possessive(name).toUpperCase() + " OWN RATE"; }
-
-    /** A name's possessive: "Construction's", "Utilities'" (the tray's chip names a sector's own rate so, "Construction's sales tax"). */
-    static String possessive(String name) { return name + (name.endsWith("s") || name.endsWith("S") ? "'" : "'s"); }
+    static String ownRateTitle(String name) { return ZoningScreen.possessive(name).toUpperCase() + " OWN RATE"; }
 
     /* ----------------------- the staged set, through a copy ----------------------- */
 
@@ -3083,7 +3080,7 @@ final class PolicyScreen {
                     SectorBooks.SectorMonth m = ui.game.getSectorBooks().get(s);
                     double bearing = Math.max(0, m.preTaxIncome());
                     String key = "profit:" + sk;
-                    Lever lever = new Lever(key, possessive(s.label()) + " profit tax", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
+                    Lever lever = new Lever(key, ZoningScreen.possessive(s.label()) + " profit tax", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
                             TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setProfitOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), m.tax(),
                             bearing > 0 ? "on " + money(bearing) : "made nothing to be taxed on",
@@ -3095,7 +3092,7 @@ final class PolicyScreen {
                     double net = vat.getNet(sk);
                     boolean refund = vat.isInRefund(sk);
                     String key = "sales:" + sk;
-                    Lever lever = new Lever(key, possessive(s.label()) + " sales tax", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
+                    Lever lever = new Lever(key, ZoningScreen.possessive(s.label()) + " sales tax", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
                             TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setSalesOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), net,
                             refund ? money(vat.getCredit(sk)) + " credit · " + money(vat.getPayable(sk)) + " owed"
@@ -3106,7 +3103,7 @@ final class PolicyScreen {
                 default -> {
                     double assessed = em.getAssessedValue(s);
                     String key = "prop:" + sk;
-                    Lever lever = new Lever(key, possessive(s.label()) + " property tax", live.getPropertyOffset(s),
+                    Lever lever = new Lever(key, ZoningScreen.possessive(s.label()) + " property tax", live.getPropertyOffset(s),
                             -TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, o -> offsetReads(key, o),
                             v -> live.setPropertyOffset(s, v));
                     double paid = em.getPropertyTaxCharged(sk);
@@ -3445,7 +3442,7 @@ final class PolicyScreen {
                 default -> { b = now.property(sk); a = then.property(sk); }
             }
             List<Effect> out = new ArrayList<>();
-            out.add(Effect.of(p.name() + "'s " + which.toLowerCase() + " tax, a month", b, a, PolicyScreen::amount).delta(PolicyScreen::moneyMove));
+            out.add(Effect.of(ZoningScreen.possessive(p.name()) + " " + which.toLowerCase() + " tax, a month", b, a, PolicyScreen::amount).delta(PolicyScreen::moneyMove));
             if ("Profit".equals(which) && Sectors.RETAIL.equals(sk)) {
                 out.add(Effect.of("The bank, at Retail's rate, next month", now.bank(), then.bank(), PolicyScreen::amount)
                         .delta(PolicyScreen::moneyMove).info(BANK_INFO));
