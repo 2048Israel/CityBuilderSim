@@ -1,13 +1,13 @@
-# BuildingsStacks.java - 1,002 lines · 92 methods · 0 constants · model
+# BuildingsStacks.java - 1,018 lines · 94 methods · 0 constants · model
 
-`ham/citybuildersim/BuildingsStacks.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingsStacks.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > One building type in the city: how many stand, how many are on site, and
 > the progress, material and contract its sites carry.
 
 **Uses:** [Fitout](Fitout.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [BuildingManager](BuildingManager.md) (4), [JobType](JobType.md) (1)
 
-**Used by (108):** [AdviceValueOracle](AdviceValueOracle.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuilder](AutoBuilder.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessInvestment](BusinessInvestment.md), [ChainViewCheck](ChainViewCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [ConstructionControl](ConstructionControl.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [ConstructionScreen](ConstructionScreen.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EquipmentForms](EquipmentForms.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingInventory](HousingInventory.md), [HungerCheck](HungerCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [InvestCheck](InvestCheck.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFees](LicenceFees.md), [LongPlaytest](LongPlaytest.md), [MapBuildings](MapBuildings.md), [MapHooksCheck](MapHooksCheck.md), [MedicineCheck](MedicineCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [OilView](OilView.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ParkingCheck](ParkingCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [Ports](Ports.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RankingsCheck](RankingsCheck.md), [RealEstate](RealEstate.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [SectorsViewCheck](SectorsViewCheck.md), [ServicesScreen](ServicesScreen.md), [SlopeCheck](SlopeCheck.md), [SubstationCheck](SubstationCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [Village1900Check](Village1900Check.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WellCheck](WellCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (107):** [AdviceValueOracle](AdviceValueOracle.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuilder](AutoBuilder.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessInvestment](BusinessInvestment.md), [ChainViewCheck](ChainViewCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [ConstructionControl](ConstructionControl.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [ConstructionScreen](ConstructionScreen.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EquipmentForms](EquipmentForms.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingInventory](HousingInventory.md), [HungerCheck](HungerCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [InvestCheck](InvestCheck.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFees](LicenceFees.md), [LongPlaytest](LongPlaytest.md), [MapBuildings](MapBuildings.md), [MapHooksCheck](MapHooksCheck.md), [MedicineCheck](MedicineCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [OilView](OilView.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ParkingCheck](ParkingCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [Ports](Ports.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RankingsCheck](RankingsCheck.md), [RealEstate](RealEstate.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [SectorsViewCheck](SectorsViewCheck.md), [ServicesScreen](ServicesScreen.md), [SlopeCheck](SlopeCheck.md), [SubstationCheck](SubstationCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [Village1900Check](Village1900Check.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WellCheck](WellCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Fields (state)
 
@@ -41,21 +41,21 @@
 | 419 | `private double lastHomeAllowance` | ...and of it the material allowance the home contracts priced in, for the material the month's work drew (R1g). |
 | 474 | `private final java.util.TreeMap<String, Long> unfitted` | ===== THE UNFITTED (R1, 2026-11-05; Equipment, EquipmentForms, docs/queue/R1-notes.md call 4) ===== |
 | 500 | `private java.util.function.Consumer<BuildingsStacks> onScrap` |  |
-| 535 | `public long buildings` | How many of the order's buildings are still on site. |
-| 537 | `public java.util.List<String> without` | The pieces they come without, by id; empty for every piece. |
-| 539 | `private transient Fitout fit` | The fitout these read as on this stack's template; not saved (Gson skips a transient field), read again from the ids. |
-| 565 | `private final java.util.ArrayList<Lot> lots` |  |
-| 568 | `private long lastFinishedLoose` | Finished in the most recent advanceConstruction() call with no lot: loose, theirs to be decided at the finish. |
-| 570 | `private final java.util.TreeMap<String, Long> lastFinishedWithout` | ...and of those that finished in lots, how many came without each piece, by id. |
-| 648 | `private double abroadClaim` | This site's claim on the foreign crews' book (REV-FC2, the second review; BuildingManager.noteAbroad(), abroadOwedOf()): the work its orders handed him, in a unit only the claims of the sites with points owed share - ... |
-| 700 | `private java.util.function.LongPredicate mayRemove` | for immediate add |
-| 701 | `private java.util.function.Consumer<BuildingsStacks> physicalChanged` |  |
+| 551 | `public long buildings` | How many of the order's buildings are still on site. |
+| 553 | `public java.util.List<String> without` | The pieces they come without, by id; empty for every piece. |
+| 555 | `private transient Fitout fit` | The fitout these read as on this stack's template; not saved (Gson skips a transient field), read again from the ids. |
+| 581 | `private final java.util.ArrayList<Lot> lots` |  |
+| 584 | `private long lastFinishedLoose` | Finished in the most recent advanceConstruction() call with no lot: loose, theirs to be decided at the finish. |
+| 586 | `private final java.util.TreeMap<String, Long> lastFinishedWithout` | ...and of those that finished in lots, how many came without each piece, by id. |
+| 664 | `private double abroadClaim` | This site's claim on the foreign crews' book (REV-FC2, the second review; BuildingManager.noteAbroad(), abroadOwedOf()): the work its orders handed him, in a unit only the claims of the sites with points owed share - ... |
+| 716 | `private java.util.function.LongPredicate mayRemove` | for immediate add |
+| 717 | `private java.util.function.Consumer<BuildingsStacks> physicalChanged` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 994 | **type** `public class BuildingsStacks` | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. |
+| 9 | 1010 | **type** `public class BuildingsStacks` | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. |
 | 84 | 22 | **type** `public static final class Contract` | WHO PAID FOR THE CONTRACT, AND FOR THE MATERIAL IN IT (0.7.19). |
 | 94 | 1 | `Contract(String payer, boolean creditable)` _(in BuildingsStacks.Contract)_ |  |
 | 95 | 5 | `Contract(String payer, double recovered)` _(in BuildingsStacks.Contract)_ |  |
@@ -101,54 +101,56 @@
 | 491 | 3 | `public java.util.Map<String, Long> getUnfittedView()` | Every piece some of this stack's buildings lack, with how many, in the pieces' id order; unmodifiable, and empty for a stack that is fully fitted. |
 | 496 | 3 | `public boolean hasUnfitted()` | Whether any of this stack's buildings lacks any piece. |
 | 503 | 1 | `void setOnScrap(java.util.function.Consumer<BuildingsStacks> listener)` | The city's fitting queue hears every removal, retirement and a harness's immediate removal included, after the counts are lowered (R1d). |
-| 506 | 12 | `private void lowerUnfitted(long before)` | After the quantity fell from `before`: the buildings scrapped were the unfitted ones first (the older plants), and no count stays above what stands. |
-| 533 | 31 | **type** `public static final class Lot` | One order's buildings on site and the pieces they come without (R1e): plain fields, so the save and a shell carry it. |
-| 541 | 1 | `public Lot()` _(in BuildingsStacks.Lot)_ |  |
-| 543 | 5 | `Lot(long buildings, Fitout fit)` _(in BuildingsStacks.Lot)_ |  |
-| 550 | 4 | `public Fitout fitOf(BuildingsTemplate t)` _(in BuildingsStacks.Lot)_ | Its fitout on `t`: the ids it was saved with, those the template no longer carries dropped (Fitout.without()). |
-| 556 | 7 | `public Lot copy()` _(in BuildingsStacks.Lot)_ | A copy that shares nothing with this one: a shell's, the save's. |
-| 573 | 5 | `private void addLot(long n, Fitout fit)` | A lot of n behind the others; one with the same set as the last joins it, which finishes the same buildings in the same order. |
-| 580 | 10 | `private void trimLots()` | No lot holds more buildings than are on site: the newest give way first (a site cut by hand, a save's count). |
-| 591 | 5 | `private long lotted()` |  |
-| 598 | 3 | `public long getLooseOnSite()` | The buildings on site with no lot, the front of the site: every building on site where there is no lot. |
-| 603 | 5 | `public java.util.List<Lot> getLots()` | The lots on site, front first: copies, for the save and a shell. |
-| 610 | 5 | `public void restoreLots(java.util.List<Lot> saved)` | Puts a save's lots back, front first, after the site's count (BuildingManager.restoreLots()): none, or empty, restores none. |
-| 620 | 5 | `public double pointsOnSite()` | The points every building on site takes, before any progress: the loose at the template's points, each lot at its fitout's. |
-| 627 | 13 | `public double pointsOfFirst(long k)` | ...and the first k of them, front first: what the site owes before its k-th building finishes, progress aside. |
-| 650 | 1 | `public double getAbroadClaim()` |  |
-| 651 | 1 | `public void setAbroadClaim(double claim)` |  |
-| 660 | 1 | `private void claimAfresh()` | New work on a site that owed nothing starts with no claim on his book (REV-FC2, the third review): what its orders before claimed was the work of a site that has finished, or stopped, and a load reads none for it (Bui... |
-| 663 | 3 | `public double owedPoints()` | Points still owed on site: every building's points less the progress made (a foothill's preparation owed reads as more). |
-| 668 | 4 | `private double nextPoints()` | The points the building at the front of the site takes: a loose one's the template's, else the first lot's. |
-| 674 | 14 | `private void finishFront(long k)` | Takes k finished buildings off the front, the loose first, and counts what they come without. |
-| 690 | 3 | `public long getLastFinishedLoose()` | Of the buildings the most recent advanceConstruction() call finished, those with no lot: their pieces are decided at the finish. |
-| 695 | 3 | `public java.util.Map<String, Long> getLastFinishedWithout()` | ...and of those it finished in lots, how many came without each piece, by id: unmodifiable, empty when every one came with all. |
-| 704 | 4 | `void bindHousing(java.util.function.LongPredicate guard, java.util.function.Consumer<BuildingsStacks> changed)` | Inventory hooks protect conveyed titles; stacks remain physical authority. |
-| 709 | 9 | `public void addQuantity(long n)` |  |
-| 719 | 3 | `public void advanceConstruction(double constructionOutput)` |  |
-| 733 | 124 | `public void advanceConstruction(double homeOutput, double abroadOutput, double abroadOwed, double abroadMaterials)` | The month's work on a site with part of it handed to the foreign crews (FC2b): {@code homeOutput} is what the city's crews' rule gives it, {@code abroadOutput} what the foreign crews build on it, {@code abroadOwed} th... |
-| 867 | 3 | `public long getLastFinished()` | How many finished in the most recent advanceConstruction() call. |
-| 872 | 3 | `public double getLastApplied()` | Points the most recent advanceConstruction() call put into buildings. |
-| 877 | 3 | `public double getLastAbroadApplied()` | ...of which the foreign crews' part on a site handed them (FC2b), per the last advanceConstruction() call. |
-| 882 | 3 | `public double getLastAbroadMaterials()` | The units the abroad part drew (FC2b), per the last advanceConstruction() call: part of getMaterialsDue(). |
-| 892 | 7 | `public double clearBankedProgress()` | Drops progress past what the stack owes - all of it with nothing on site - and returns how many points that was. |
-| 901 | 3 | `public long getTotalJobs(JobType type)` | getters |
-| 905 | 3 | `public long getQuantity()` |  |
-| 910 | 10 | `public void removeQuantity(long amount)` | Scraps finished buildings. |
-| 921 | 3 | `public long getUnderConstruction()` |  |
-| 925 | 3 | `public String getName()` |  |
-| 929 | 3 | `public double getConstructionProgress()` |  |
-| 933 | 7 | `public void increaseQuantity(long amount)` |  |
-| 941 | 3 | `public BuildingsTemplate getBuilding()` |  |
-| 945 | 6 | `public boolean getIfUnderConstruction()` |  |
-| 953 | 3 | `public double getMaterialsOwed()` | Units the sites still have to draw. |
-| 958 | 3 | `public double getMaterialsDue()` | Units this month's work drew on, per the last advanceConstruction() call. |
-| 963 | 3 | `public double getContractValue()` | The builders' contract still on site. |
-| 968 | 3 | `public double getRevenueDue()` | What this month's work earned of it, per the last advanceConstruction() call. |
-| 972 | 3 | `public void setContractValue(double amount)` |  |
-| 977 | 5 | `public void redenominate(double scale)` | A reform: the contract is money. |
-| 984 | 3 | `public void setConstructionProgress(double progress)` | setters |
-| 988 | 4 | `public void setUnderConstruction(long quantity)` |  |
-| 993 | 3 | `public void setMaterialsOwed(double units)` |  |
-| 998 | 3 | `public void deliverMaterials(double units)` | Material that reached the sites without a purchase - the city's yard, on the order day. |
+| 506 | 9 | `java.util.Map<String, Long> unfittedAfterScrapping(long removed, long remaining)` | The fitting counts that would remain after scrapping buildings, without moving the stack or the fitting queue. |
+| 517 | 3 | `private static long remainingUnfitted(long missing, long removed, long remaining)` | Scrapping takes the unfitted buildings first (the older plants), bounded by the stock that remains. |
+| 522 | 12 | `private void lowerUnfitted(long before)` | Updates the fitting counts and queue after the quantity fell from `before`. |
+| 549 | 31 | **type** `public static final class Lot` | One order's buildings on site and the pieces they come without (R1e): plain fields, so the save and a shell carry it. |
+| 557 | 1 | `public Lot()` _(in BuildingsStacks.Lot)_ |  |
+| 559 | 5 | `Lot(long buildings, Fitout fit)` _(in BuildingsStacks.Lot)_ |  |
+| 566 | 4 | `public Fitout fitOf(BuildingsTemplate t)` _(in BuildingsStacks.Lot)_ | Its fitout on `t`: the ids it was saved with, those the template no longer carries dropped (Fitout.without()). |
+| 572 | 7 | `public Lot copy()` _(in BuildingsStacks.Lot)_ | A copy that shares nothing with this one: a shell's, the save's. |
+| 589 | 5 | `private void addLot(long n, Fitout fit)` | A lot of n behind the others; one with the same set as the last joins it, which finishes the same buildings in the same order. |
+| 596 | 10 | `private void trimLots()` | No lot holds more buildings than are on site: the newest give way first (a site cut by hand, a save's count). |
+| 607 | 5 | `private long lotted()` |  |
+| 614 | 3 | `public long getLooseOnSite()` | The buildings on site with no lot, the front of the site: every building on site where there is no lot. |
+| 619 | 5 | `public java.util.List<Lot> getLots()` | The lots on site, front first: copies, for the save and a shell. |
+| 626 | 5 | `public void restoreLots(java.util.List<Lot> saved)` | Puts a save's lots back, front first, after the site's count (BuildingManager.restoreLots()): none, or empty, restores none. |
+| 636 | 5 | `public double pointsOnSite()` | The points every building on site takes, before any progress: the loose at the template's points, each lot at its fitout's. |
+| 643 | 13 | `public double pointsOfFirst(long k)` | ...and the first k of them, front first: what the site owes before its k-th building finishes, progress aside. |
+| 666 | 1 | `public double getAbroadClaim()` |  |
+| 667 | 1 | `public void setAbroadClaim(double claim)` |  |
+| 676 | 1 | `private void claimAfresh()` | New work on a site that owed nothing starts with no claim on his book (REV-FC2, the third review): what its orders before claimed was the work of a site that has finished, or stopped, and a load reads none for it (Bui... |
+| 679 | 3 | `public double owedPoints()` | Points still owed on site: every building's points less the progress made (a foothill's preparation owed reads as more). |
+| 684 | 4 | `private double nextPoints()` | The points the building at the front of the site takes: a loose one's the template's, else the first lot's. |
+| 690 | 14 | `private void finishFront(long k)` | Takes k finished buildings off the front, the loose first, and counts what they come without. |
+| 706 | 3 | `public long getLastFinishedLoose()` | Of the buildings the most recent advanceConstruction() call finished, those with no lot: their pieces are decided at the finish. |
+| 711 | 3 | `public java.util.Map<String, Long> getLastFinishedWithout()` | ...and of those it finished in lots, how many came without each piece, by id: unmodifiable, empty when every one came with all. |
+| 720 | 4 | `void bindHousing(java.util.function.LongPredicate guard, java.util.function.Consumer<BuildingsStacks> changed)` | Inventory hooks protect conveyed titles; stacks remain physical authority. |
+| 725 | 9 | `public void addQuantity(long n)` |  |
+| 735 | 3 | `public void advanceConstruction(double constructionOutput)` |  |
+| 749 | 124 | `public void advanceConstruction(double homeOutput, double abroadOutput, double abroadOwed, double abroadMaterials)` | The month's work on a site with part of it handed to the foreign crews (FC2b): {@code homeOutput} is what the city's crews' rule gives it, {@code abroadOutput} what the foreign crews build on it, {@code abroadOwed} th... |
+| 883 | 3 | `public long getLastFinished()` | How many finished in the most recent advanceConstruction() call. |
+| 888 | 3 | `public double getLastApplied()` | Points the most recent advanceConstruction() call put into buildings. |
+| 893 | 3 | `public double getLastAbroadApplied()` | ...of which the foreign crews' part on a site handed them (FC2b), per the last advanceConstruction() call. |
+| 898 | 3 | `public double getLastAbroadMaterials()` | The units the abroad part drew (FC2b), per the last advanceConstruction() call: part of getMaterialsDue(). |
+| 908 | 7 | `public double clearBankedProgress()` | Drops progress past what the stack owes - all of it with nothing on site - and returns how many points that was. |
+| 917 | 3 | `public long getTotalJobs(JobType type)` | getters |
+| 921 | 3 | `public long getQuantity()` |  |
+| 926 | 10 | `public void removeQuantity(long amount)` | Scraps finished buildings. |
+| 937 | 3 | `public long getUnderConstruction()` |  |
+| 941 | 3 | `public String getName()` |  |
+| 945 | 3 | `public double getConstructionProgress()` |  |
+| 949 | 7 | `public void increaseQuantity(long amount)` |  |
+| 957 | 3 | `public BuildingsTemplate getBuilding()` |  |
+| 961 | 6 | `public boolean getIfUnderConstruction()` |  |
+| 969 | 3 | `public double getMaterialsOwed()` | Units the sites still have to draw. |
+| 974 | 3 | `public double getMaterialsDue()` | Units this month's work drew on, per the last advanceConstruction() call. |
+| 979 | 3 | `public double getContractValue()` | The builders' contract still on site. |
+| 984 | 3 | `public double getRevenueDue()` | What this month's work earned of it, per the last advanceConstruction() call. |
+| 988 | 3 | `public void setContractValue(double amount)` |  |
+| 993 | 5 | `public void redenominate(double scale)` | A reform: the contract is money. |
+| 1000 | 3 | `public void setConstructionProgress(double progress)` | setters |
+| 1004 | 4 | `public void setUnderConstruction(long quantity)` |  |
+| 1009 | 3 | `public void setMaterialsOwed(double units)` |  |
+| 1014 | 3 | `public void deliverMaterials(double units)` | Material that reached the sites without a purchase - the city's yard, on the order day. |
 

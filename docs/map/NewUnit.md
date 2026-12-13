@@ -1,6 +1,6 @@
-# NewUnit.java - 276 lines · 38 methods · 2 constants · model
+# NewUnit.java - 287 lines · 40 methods · 2 constants · model
 
-`ham/citybuildersim/NewUnit.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewUnit.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building
 > ordered now - the pieces it would be fitted with (EquipmentFit.fittedForNew()) on the process the month's production
@@ -20,7 +20,7 @@
 > A city founded the default way fits every piece to every building and runs no recipe choice, so there the unit is the
 > template's own figures, read live (standing()): the same numbers, in the same arithmetic, as before.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (10), [Good](Good.md) (8), [Game](Game.md) (7), [JobType](JobType.md) (6), [Recipe](Recipe.md) (5), [PowerDraw](PowerDraw.md) (5), [JobQualifications](JobQualifications.md) (2), [LicenceFees](LicenceFees.md) (1), [RecipeChanges](RecipeChanges.md) (1), [EquipmentFit](EquipmentFit.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (10), [Good](Good.md) (8), [JobType](JobType.md) (8), [Game](Game.md) (7), [Recipe](Recipe.md) (5), [PowerDraw](PowerDraw.md) (5), [JobQualifications](JobQualifications.md) (3), [LicenceFees](LicenceFees.md) (1), [RecipeChanges](RecipeChanges.md) (1), [EquipmentFit](EquipmentFit.md) (1)
 
 **Used by (48):** [AdviceValueOracle](AdviceValueOracle.md), [Agriculture](Agriculture.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BusinessInvestment](BusinessInvestment.md), [CarCheck](CarCheck.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [Fitout](Fitout.md), [FoodProcessing](FoodProcessing.md), [Forestry](Forestry.md), [Freight](Freight.md), [Game](Game.md), [GapOrderCheck](GapOrderCheck.md), [GoldMining](GoldMining.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [InvestCheck](InvestCheck.md), [LicenceFees](LicenceFees.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [MapHooksCheck](MapHooksCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [PowerPlanCheck](PowerPlanCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [RealEstate](RealEstate.md), [RecipeChanges](RecipeChanges.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md), [StaffingDrawCheck](StaffingDrawCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksValue](WorksValue.md), [YoungBankCheck](YoungBankCheck.md)
 
@@ -53,7 +53,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 250 | **type** `public final class NewUnit` | One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building ordered now - the pieces it would be fitted with (EquipmentFit.fittedForNew()) on the process the ... |
+| 27 | 261 | **type** `public final class NewUnit` | One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building ordered now - the pieces it would be fitted with (EquipmentFit.fittedForNew()) on the process the ... |
 | 40 | 22 | `private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, double diplomaShare, boolean extras, double prod...` |  |
 | 64 | 3 | `public static NewUnit standing(BuildingsTemplate t)` | The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. |
 | 69 | 3 | `static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, double diplomaShare)` | A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. |
@@ -61,7 +61,7 @@
 | 89 | 13 | `public static NewUnit of(Game game, BuildingsTemplate t)` | One new building of `t` in this city now, evaluated afresh from this call's inputs: the template as it stands in a city founded the default way, for a building with one way to run, for no game, and inside another pric... |
 | 104 | 3 | `private static NewUnit fitted(Game game, BuildingsTemplate t)` | The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). |
 
-### held while one piece of advice reads the city (R1g) (lines 108-276)
+### held while one piece of advice reads the city (R1g) (lines 108-287)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -75,27 +75,29 @@
 | 164 | 1 | `public Set<String> fitted()` | The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). |
 | 166 | 3 | `public int getJobs(JobType type)` |  |
 | 170 | 3 | `double averageJobs(JobType type)` |  |
-| 175 | 6 | `public int getTotalJobs()` | The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. |
-| 183 | 4 | `public int getLicensedPosts()` | Its posts that need the template's licence (BuildingsTemplate.getLicensedPosts()). |
-| 188 | 1 | `public int getElectricityConsumption()` |  |
-| 197 | 3 | `public double drawIn(Game game, double months)` | PW8: the kW this unit will draw when it stands `months` from now: its draw, a home's at the year's (RealEstate.drawScaleAt() at standsIn()), the draw it is billed when it stands. |
-| 202 | 4 | `public static double drawScaleIn(Game game, BuildingsTemplate t, double months)` | ...the share of its draw a building of `t` draws when it stands `months` from now (RealEstate.drawScaleAt()): 1 where no game holds the year. |
-| 208 | 3 | `public static int standsIn(Game game, double months)` | The game month a unit `months` from now stands in: this month at no lead, else the month its last part reaches (the forecasts' completedAt() counts it by then). |
-| 212 | 1 | `public double getWaterConsumption()` |  |
-| 214 | 1 | `public double getGen()` |  |
-| 216 | 1 | `public double getConsumables()` |  |
-| 219 | 6 | `public double powerBought()` | kW it buys from the grid, as BuildingsTemplate.powerBought() reads it. |
-| 227 | 5 | `public double powerSold()` | kW it sells the grid, as BuildingsTemplate.powerSold() reads it. |
-| 234 | 1 | `private double drawAt(double activity)` | kW it draws at an activity (PL1), as BuildingsTemplate.drawAt() reads it: its template's standing share of its own draw. |
-| 237 | 6 | `public double powerBought(double activity)` | kW it buys from the grid at an activity, as BuildingsTemplate.powerBought(activity) reads it. |
-| 245 | 6 | `public double powerSold(double activity)` | kW it sells the grid at an activity, as BuildingsTemplate.powerSold(activity) reads it. |
-| 252 | 1 | `public Map<Good, Double> goodsMade()` |  |
-| 254 | 1 | `public Map<Good, Double> goodsUsed()` |  |
-| 256 | 1 | `public double makes(Good good)` |  |
-| 258 | 1 | `public double uses(Good good)` |  |
-| 260 | 1 | `public double getProduction1()` |  |
-| 262 | 1 | `public double steamRailShare()` |  |
-| 264 | 1 | `public double crackerPetrol()` |  |
-| 267 | 4 | `public double dig()` | The dig of the site it stands on (BuildingsTemplate.Site.dig()); 0 for a building on no resource's sites. |
-| 273 | 3 | `public String toString()` |  |
+| 175 | 4 | `public double jobs(JobType type, long count)` | Posts for a cohort opening together, or the requested share of a standing crew. |
+| 181 | 3 | `boolean roundsOpeningCrew()` | Whether counting the whole opening can differ from scaling its rounded one-building crew. |
+| 186 | 6 | `public int getTotalJobs()` | The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. |
+| 194 | 4 | `public int getLicensedPosts()` | Its posts that need the template's licence (BuildingsTemplate.getLicensedPosts()). |
+| 199 | 1 | `public int getElectricityConsumption()` |  |
+| 208 | 3 | `public double drawIn(Game game, double months)` | PW8: the kW this unit will draw when it stands `months` from now: its draw, a home's at the year's (RealEstate.drawScaleAt() at standsIn()), the draw it is billed when it stands. |
+| 213 | 4 | `public static double drawScaleIn(Game game, BuildingsTemplate t, double months)` | ...the share of its draw a building of `t` draws when it stands `months` from now (RealEstate.drawScaleAt()): 1 where no game holds the year. |
+| 219 | 3 | `public static int standsIn(Game game, double months)` | The game month a unit `months` from now stands in: this month at no lead, else the month its last part reaches (the forecasts' completedAt() counts it by then). |
+| 223 | 1 | `public double getWaterConsumption()` |  |
+| 225 | 1 | `public double getGen()` |  |
+| 227 | 1 | `public double getConsumables()` |  |
+| 230 | 6 | `public double powerBought()` | kW it buys from the grid, as BuildingsTemplate.powerBought() reads it. |
+| 238 | 5 | `public double powerSold()` | kW it sells the grid, as BuildingsTemplate.powerSold() reads it. |
+| 245 | 1 | `private double drawAt(double activity)` | kW it draws at an activity (PL1), as BuildingsTemplate.drawAt() reads it: its template's standing share of its own draw. |
+| 248 | 6 | `public double powerBought(double activity)` | kW it buys from the grid at an activity, as BuildingsTemplate.powerBought(activity) reads it. |
+| 256 | 6 | `public double powerSold(double activity)` | kW it sells the grid at an activity, as BuildingsTemplate.powerSold(activity) reads it. |
+| 263 | 1 | `public Map<Good, Double> goodsMade()` |  |
+| 265 | 1 | `public Map<Good, Double> goodsUsed()` |  |
+| 267 | 1 | `public double makes(Good good)` |  |
+| 269 | 1 | `public double uses(Good good)` |  |
+| 271 | 1 | `public double getProduction1()` |  |
+| 273 | 1 | `public double steamRailShare()` |  |
+| 275 | 1 | `public double crackerPetrol()` |  |
+| 278 | 4 | `public double dig()` | The dig of the site it stands on (BuildingsTemplate.Site.dig()); 0 for a building on no resource's sites. |
+| 284 | 3 | `public String toString()` |  |
 

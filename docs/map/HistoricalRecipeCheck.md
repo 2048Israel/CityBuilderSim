@@ -1,6 +1,6 @@
-# HistoricalRecipeCheck.java - 961 lines · 36 methods · 2 constants · harnesses
+# HistoricalRecipeCheck.java - 982 lines · 36 methods · 2 constants · harnesses
 
-`ham/citybuildersim/HistoricalRecipeCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistoricalRecipeCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > Each sourced 1900 undo runs before its entry, knowledge alone does not fit
 > equipment, independent pieces compose, and the default city stays modern.
@@ -9,7 +9,7 @@
 > known and pieces fitted, and crosses this entry's actual month. This harness
 > also compiles against pre-R2d code, so its before failures are model failures.
 
-**Uses:** [Good](Good.md) (78), [JobType](JobType.md) (73), [RecipeCheck](RecipeCheck.md) (32), [Game](Game.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (27), [Recipes](Recipes.md) (17), [Refining](Refining.md) (15), [RefineryFlow](RefineryFlow.md) (15), [ResearchCatalog](ResearchCatalog.md) (14), [BuildingsStacks](BuildingsStacks.md) (13), [EquipmentCheck](EquipmentCheck.md) (11), [PolicyDates](PolicyDates.md) (10), [Recipe](Recipe.md) (8), [Resource](Resource.md) (8), [RecipeChanges](RecipeChanges.md) (6), [Trade](Trade.md) (6), [NewUnit](NewUnit.md) (5), [JobQualifications](JobQualifications.md) (4), [FittingCheck](FittingCheck.md) (4), [DataSave](DataSave.md) (4), [Deposit](Deposit.md) (4), [BuildCard](BuildCard.md) (4), [Equipment](Equipment.md) (3), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (3), [EquipmentFit](EquipmentFit.md) (3), [Traffic](Traffic.md) (3), [RefineryView](RefineryView.md) (3), [OilView](OilView.md) (3), [ResearchView](ResearchView.md) (3), [Sector](Sector.md) (2)... and 10 more
+**Uses:** [JobType](JobType.md) (79), [Good](Good.md) (78), [RecipeCheck](RecipeCheck.md) (33), [Game](Game.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (28), [Recipes](Recipes.md) (17), [Refining](Refining.md) (15), [RefineryFlow](RefineryFlow.md) (15), [ResearchCatalog](ResearchCatalog.md) (14), [BuildingsStacks](BuildingsStacks.md) (14), [EquipmentCheck](EquipmentCheck.md) (11), [PolicyDates](PolicyDates.md) (10), [Recipe](Recipe.md) (8), [RecipeChanges](RecipeChanges.md) (8), [Resource](Resource.md) (8), [Trade](Trade.md) (6), [NewUnit](NewUnit.md) (5), [JobQualifications](JobQualifications.md) (4), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (4), [FittingCheck](FittingCheck.md) (4), [DataSave](DataSave.md) (4), [Deposit](Deposit.md) (4), [BuildCard](BuildCard.md) (4), [Equipment](Equipment.md) (3), [EquipmentFit](EquipmentFit.md) (3), [Traffic](Traffic.md) (3), [RefineryView](RefineryView.md) (3), [OilView](OilView.md) (3), [ResearchView](ResearchView.md) (3), [Sector](Sector.md) (2)... and 10 more
 
 **Used by (7):** [FitoutCheck](FitoutCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
@@ -31,7 +31,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 937 | **type** `public final class HistoricalRecipeCheck` | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. |
+| 25 | 958 | **type** `public final class HistoricalRecipeCheck` | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. |
 | 30 | 6 | `static { ... }` |  |
 | 37 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 43 | 5 | `static void silent(Runnable action)` |  |
@@ -57,16 +57,16 @@
 | 491 | 61 | `static void completedPiece() throws Exception` |  |
 | 554 | 29 | `static void savedPriceChoice() throws Exception` |  |
 | 585 | 27 | `static void utilityUnits(JsonObject data) throws Exception` |  |
-| 614 | 40 | `static void oneRounding() throws Exception` |  |
-| 655 | 15 | `private static void coalCrew(Game game, BuildingsStacks mines, int quantity, int cutters, int loaders, int physical, int diplomas)` |  |
-| 671 | 26 | `private static void checkFleetCrew(Game game, BuildingsStacks stack, Recipe recipe, String label, int physical, int diplomas)` |  |
-| 698 | 36 | `static void recoveryDepletion() throws Exception` |  |
-| 735 | 26 | `static void boundedCrackingMean() throws Exception` |  |
-| 762 | 44 | `static void thermalAppraisal() throws Exception` |  |
-| 809 | 12 | `static Map<Good, Double> thermalProducts(double litres)` | Expected thermal yields: the study's 0.24 petrol, leaving the modern difference as fuel oil. |
-| 822 | 6 | `static double thermalSpread(double[] values)` |  |
-| 829 | 4 | `static void priceForBothReaders(Game g, Good good, double price)` |  |
-| 834 | 67 | `static void thermalReaders() throws Exception` |  |
-| 903 | 30 | `static void compositeResearchReader() throws Exception` |  |
-| 934 | 27 | `public static void main(String[] args) throws Exception` |  |
+| 614 | 61 | `static void oneRounding() throws Exception` |  |
+| 676 | 15 | `private static void coalCrew(Game game, BuildingsStacks mines, int quantity, int cutters, int loaders, int physical, int diplomas)` |  |
+| 692 | 26 | `private static void checkFleetCrew(Game game, BuildingsStacks stack, Recipe recipe, String label, int physical, int diplomas)` |  |
+| 719 | 36 | `static void recoveryDepletion() throws Exception` |  |
+| 756 | 26 | `static void boundedCrackingMean() throws Exception` |  |
+| 783 | 44 | `static void thermalAppraisal() throws Exception` |  |
+| 830 | 12 | `static Map<Good, Double> thermalProducts(double litres)` | Expected thermal yields: the study's 0.24 petrol, leaving the modern difference as fuel oil. |
+| 843 | 6 | `static double thermalSpread(double[] values)` |  |
+| 850 | 4 | `static void priceForBothReaders(Game g, Good good, double price)` |  |
+| 855 | 67 | `static void thermalReaders() throws Exception` |  |
+| 924 | 30 | `static void compositeResearchReader() throws Exception` |  |
+| 955 | 27 | `public static void main(String[] args) throws Exception` |  |
 

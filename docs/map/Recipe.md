@@ -1,6 +1,6 @@
-# Recipe.java - 238 lines · 31 methods · 2 constants · model
+# Recipe.java - 259 lines · 33 methods · 2 constants · model
 
-`ham/citybuildersim/Recipe.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Recipe.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > A way a building runs: what it uses, what it makes, who it needs and what it draws, and when it is known and what piece of equipment it needs.
 > Immutable; read from buildings.json's "recipes" (BuildingCatalog.readRecipes()) and held by the template (BuildingsTemplate.getRecipes()).
@@ -22,9 +22,9 @@
 > catalogue never. needsEquipment is the id of a piece of equipment on the SAME template, or null for none;
 > which part of a stack of buildings may run the recipe (the fitted or the unfitted) follows from it (Recipes).
 
-**Uses:** [Good](Good.md) (17), [JobType](JobType.md) (9), [Equipment](Equipment.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [Research](Research.md) (1), [JobQualifications](JobQualifications.md) (1)
+**Uses:** [Good](Good.md) (17), [JobType](JobType.md) (13), [Equipment](Equipment.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [Research](Research.md) (1), [JobQualifications](JobQualifications.md) (1)
 
-**Used by (23):** [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [ChainView](ChainView.md), [DiscoveryCheck](DiscoveryCheck.md), [EquipmentFit](EquipmentFit.md), [FreightView](FreightView.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LabourCheck](LabourCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Sector](Sector.md), [WaterPowerCheck](WaterPowerCheck.md)
+**Used by (24):** [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [ChainView](ChainView.md), [DiscoveryCheck](DiscoveryCheck.md), [EquipmentFit](EquipmentFit.md), [FreightView](FreightView.md), [Game](Game.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LabourCheck](LabourCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Sector](Sector.md), [WaterPowerCheck](WaterPowerCheck.md)
 
 ## Constants
 
@@ -50,45 +50,48 @@
 | 46 | `private final int diplomaTransfer` |  |
 | 47 | `private final long[] fleetJobs` |  |
 | 48 | `private final long fleetSize` |  |
-| 49 | `private final int electricity` |  |
-| 50 | `private final double gen` |  |
-| 51 | `private final double water` |  |
-| 52 | `private final double consumables` |  |
+| 50 | `private final double diplomaPosts` | A homogeneous opening crew retains its diploma requirement before whole-post rounding. |
+| 51 | `private final int electricity` |  |
+| 52 | `private final double gen` |  |
+| 53 | `private final double water` |  |
+| 54 | `private final double consumables` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 211 | **type** `public final class Recipe` | A way a building runs: what it uses, what it makes, who it needs and what it draws, and when it is known and what piece of equipment it needs. |
-| 69 | 4 | `public Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good...` |  |
-| 74 | 4 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
-| 79 | 4 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
-| 84 | 32 | `private Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Goo...` |  |
-| 117 | 13 | `private static Map<Good, Double> copyOf(String id, String what, Map<Good, Double> units)` |  |
-| 135 | 3 | `public static Recipe topLevelOf(BuildingsTemplate t)` | A template's top level as a recipe: id {@link #DEFAULT_ID}, since {@link #DEFAULT_SINCE}, needing nothing, every figure the template's own now. |
-| 140 | 6 | `public static Recipe topLevelOf(BuildingsTemplate t, String id, String name, String since, String needsEquipment)` | A template's top level as a recipe of this id, name, since and needsEquipment, flagged as the default. |
-| 148 | 4 | `Recipe withConsumablesTimes(double factor)` | The same recipe with its consumables times a factor: BuildingsTemplate.pricedAtFoundingLevel() prices a recipe's as it prices the top level's. |
-| 154 | 4 | `Recipe withName(String label)` | The same immutable figures with a human name for a composed historical way. |
-| 160 | 1 | `public String getId()` | The recipe's permanent key on its template. |
-| 163 | 1 | `public String getName()` | What the screens call it. |
-| 166 | 1 | `public String getSince()` | The year it is known from, as text, or the catalogue code that says (research.json). |
-| 169 | 1 | `public boolean isYear()` | Whether "since" is a year (it parses as a whole number) and not a catalogue code. |
-| 172 | 1 | `public int knownFrom()` | The game month it is known from: a year's January, a code's entry's month (ResearchCatalog.knownFrom()); Integer.MAX_VALUE for a code not in the catalogue. |
-| 175 | 3 | `public boolean knownAt(int gameMonth)` | Whether it is known at a game month (month 1 = January 1900): from the month it is known from on. |
-| 184 | 3 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found it first (R3): from history's month, or from the month the city found its code, whichever is first (Research.foundMonth()). |
-| 189 | 3 | `public boolean knownIn(int calendarYear)` | Whether it is known by a calendar year's January: knownAt() of that month (Equipment.januaryOf()), so that a screen that asks by the year agrees with the model that asks by the month. |
-| 194 | 1 | `public String getNeedsEquipment()` | The id of the piece of equipment on the template it needs, or null for a recipe that needs none. |
-| 197 | 1 | `public boolean isDefault()` | Whether this is the template's top level: today's way, which the figures of the template's buildings are when nothing else is chosen. |
-| 200 | 1 | `public Map<Good, Double> makes()` | Units of each good it makes a month at nameplate; unmodifiable, only the goods it makes. |
-| 203 | 1 | `public Map<Good, Double> uses()` | Units of each good it uses a month at nameplate; unmodifiable, only the goods it uses. |
-| 206 | 1 | `public int getJobs(JobType type)` | Posts of a job type. |
-| 209 | 1 | `int physicalJobs(JobType type)` | The process crew used for physical rounding, before changing qualifications. |
-| 212 | 1 | `boolean hasFleetJobs()` | A mixed fleet retains its whole crew alongside the rounded one-building figures. |
-| 214 | 3 | `long fleetJobs(JobType type, long quantity)` |  |
-| 218 | 3 | `double averageJobs(JobType type)` |  |
-| 223 | 1 | `public int getElectricity()` | kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. |
-| 226 | 1 | `public double getGen()` | kW it makes itself. |
-| 229 | 1 | `public double getWater()` | Water units it draws. |
-| 232 | 1 | `public double getConsumables()` | Its consumables a month at nameplate, thousands of the world's money. |
-| 235 | 3 | `public String toString()` |  |
+| 28 | 232 | **type** `public final class Recipe` | A way a building runs: what it uses, what it makes, who it needs and what it draws, and when it is known and what piece of equipment it needs. |
+| 71 | 4 | `public Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good...` |  |
+| 76 | 5 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
+| 82 | 6 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
+| 89 | 34 | `private Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Goo...` |  |
+| 124 | 13 | `private static Map<Good, Double> copyOf(String id, String what, Map<Good, Double> units)` |  |
+| 142 | 3 | `public static Recipe topLevelOf(BuildingsTemplate t)` | A template's top level as a recipe: id {@link #DEFAULT_ID}, since {@link #DEFAULT_SINCE}, needing nothing, every figure the template's own now. |
+| 147 | 6 | `public static Recipe topLevelOf(BuildingsTemplate t, String id, String name, String since, String needsEquipment)` | A template's top level as a recipe of this id, name, since and needsEquipment, flagged as the default. |
+| 155 | 4 | `Recipe withConsumablesTimes(double factor)` | The same recipe with its consumables times a factor: BuildingsTemplate.pricedAtFoundingLevel() prices a recipe's as it prices the top level's. |
+| 161 | 4 | `Recipe withName(String label)` | The same immutable figures with a human name for a composed historical way. |
+| 167 | 1 | `public String getId()` | The recipe's permanent key on its template. |
+| 170 | 1 | `public String getName()` | What the screens call it. |
+| 173 | 1 | `public String getSince()` | The year it is known from, as text, or the catalogue code that says (research.json). |
+| 176 | 1 | `public boolean isYear()` | Whether "since" is a year (it parses as a whole number) and not a catalogue code. |
+| 179 | 1 | `public int knownFrom()` | The game month it is known from: a year's January, a code's entry's month (ResearchCatalog.knownFrom()); Integer.MAX_VALUE for a code not in the catalogue. |
+| 182 | 3 | `public boolean knownAt(int gameMonth)` | Whether it is known at a game month (month 1 = January 1900): from the month it is known from on. |
+| 191 | 3 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found it first (R3): from history's month, or from the month the city found its code, whichever is first (Research.foundMonth()). |
+| 196 | 3 | `public boolean knownIn(int calendarYear)` | Whether it is known by a calendar year's January: knownAt() of that month (Equipment.januaryOf()), so that a screen that asks by the year agrees with the model that asks by the month. |
+| 201 | 1 | `public String getNeedsEquipment()` | The id of the piece of equipment on the template it needs, or null for a recipe that needs none. |
+| 204 | 1 | `public boolean isDefault()` | Whether this is the template's top level: today's way, which the figures of the template's buildings are when nothing else is chosen. |
+| 207 | 1 | `public Map<Good, Double> makes()` | Units of each good it makes a month at nameplate; unmodifiable, only the goods it makes. |
+| 210 | 1 | `public Map<Good, Double> uses()` | Units of each good it uses a month at nameplate; unmodifiable, only the goods it uses. |
+| 213 | 1 | `public int getJobs(JobType type)` | Posts of a job type. |
+| 216 | 1 | `int physicalJobs(JobType type)` | The process crew used for physical rounding, before changing qualifications. |
+| 218 | 3 | `double unroundedDiplomaPosts()` |  |
+| 223 | 8 | `long openingJobs(JobType type, long count)` | The total for identical new units of this recipe, preserving their physical crew and higher bands. |
+| 233 | 1 | `boolean hasFleetJobs()` | A mixed fleet retains its whole crew alongside the rounded one-building figures. |
+| 235 | 3 | `long fleetJobs(JobType type, long quantity)` |  |
+| 239 | 3 | `double averageJobs(JobType type)` |  |
+| 244 | 1 | `public int getElectricity()` | kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. |
+| 247 | 1 | `public double getGen()` | kW it makes itself. |
+| 250 | 1 | `public double getWater()` | Water units it draws. |
+| 253 | 1 | `public double getConsumables()` | Its consumables a month at nameplate, thousands of the world's money. |
+| 256 | 3 | `public String toString()` |  |
 

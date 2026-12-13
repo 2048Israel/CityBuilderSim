@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,546 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,562 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -444,7 +444,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SectorView](map/SectorView.md) | KeptCheck, SectorPictureCheck |
 | [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, ChainViewCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PlantFreightCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, PromisesFlowCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [SectorsView](map/SectorsView.md) | BooksPanelCheck, ChainViewCheck, MapHooksCheck, PanelPagesCheck, SectorsViewCheck |
-| [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, PanelPagesCheck, ReadPathCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck |
+| [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, NewUnitCheck, PanelPagesCheck, ReadPathCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [Settings](map/Settings.md) | RankingsCheck |
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
@@ -20020,7 +20020,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L484 the partial line's saved bill divides its fitted capacity share across the whole stack
   - L496 the actual rail pending bill and standing memo survive the normal sector and DataSave JSON fields
 
-## HistoricalRecipeCheck.java - 69 labelled assertions
+## HistoricalRecipeCheck.java - 71 labelled assertions
 
 > Each sourced 1900 undo runs before its entry, knowledge alone does not fit
 > equipment, independent pieces compose, and the default city stays modern.
@@ -20087,35 +20087,37 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L615 11. process and equipment contributions round together once**
   - L640 fixture: all nine branches have computers, one still lacks a cash machine
   - L651 the last cash machine's refit quote includes its actual twelve fewer ordinary posts and three more diploma posts
-  - L662 fixture:
-- **L699 12. gravity recovery changes output, with the same actual ore depletion**
-  - L712 fixture: a standing sulphide mill has ample actual copper-in-ground for both extractions
-  - L721 the gravity recipe really recovers three quarters of modern concentrate from the field
-  - L723 its lower recovery still takes the same ore feed from the actual field
-  - L730 flotation restores exactly modern output and dig, while depleting that same ore feed
-- **L736 13. mixed sizes on the modern process keep an exact bounded yield**
-  - L754 fixture: one small and five large cracking units all run the modern recipe
-  - L758 their feed-weighted modern yield is exactly 0.55 and the actual flow solver accepts it
-- **L763 14. thermal-cracker export discounts use its actual petrol yield**
-  - L800 fixture: positive thermal feed and an export discount leave a profitable candidate
-  - L802 its appraisal discounts 0.24 L petrol per litre, preserving that profitable order
-- **L835 15. a thermal cracker's card, margins and ribbons read the solved process**
-  - L849 fixture: before PE24 a real standing unit's solved thermal process has positive feed
-  - L856 the build card lists the actual thermal products
-  - L861 the build card values exactly those thermal products
-  - L868 both view models use the solved thermal yields for their city-valued margins
-  - L873 the oil table's yield words show thermal petrol 24, rather than the modern 55
-  - L879 the actual petrol ribbon is 0.24 times the feed that really ran
-  - L881 all fuel-oil ribbons foot to the actual solved fuel oil, including the unconverted petrol
-  - L887 fixture: these prices idle the thermal process while the modern definition has a positive spread
-  - L893 both city-margin readers retain the actual negative thermal margin
-  - L896 the oil planner's spare-feed read preserves gas oil left by that idle thermal unit
-- **L904 16. the research model reads saved composite choices and independent known pieces**
-  - L911 fixture: standing horse farms have a saved independent pre-hybrid choice
-  - L916 the research recipe row resolves the saved choice, its figures and all running farms
-  - L920 the composed way has the discovery's human name
-  - L926 the composite row still counts only the unfitted part after one tractor is fitted
-  - L929 the known 1900 binder is shown beside the unknown tractor and combine, which remain hidden
+  - L660 55 unfitted casters in a fleet of 100 round 622.5 diploma posts up to 623
+  - L672 the caster refit quote uses the change in the actual crew's payroll
+  - L683 fixture:
+- **L720 12. gravity recovery changes output, with the same actual ore depletion**
+  - L733 fixture: a standing sulphide mill has ample actual copper-in-ground for both extractions
+  - L742 the gravity recipe really recovers three quarters of modern concentrate from the field
+  - L744 its lower recovery still takes the same ore feed from the actual field
+  - L751 flotation restores exactly modern output and dig, while depleting that same ore feed
+- **L757 13. mixed sizes on the modern process keep an exact bounded yield**
+  - L775 fixture: one small and five large cracking units all run the modern recipe
+  - L779 their feed-weighted modern yield is exactly 0.55 and the actual flow solver accepts it
+- **L784 14. thermal-cracker export discounts use its actual petrol yield**
+  - L821 fixture: positive thermal feed and an export discount leave a profitable candidate
+  - L823 its appraisal discounts 0.24 L petrol per litre, preserving that profitable order
+- **L856 15. a thermal cracker's card, margins and ribbons read the solved process**
+  - L870 fixture: before PE24 a real standing unit's solved thermal process has positive feed
+  - L877 the build card lists the actual thermal products
+  - L882 the build card values exactly those thermal products
+  - L889 both view models use the solved thermal yields for their city-valued margins
+  - L894 the oil table's yield words show thermal petrol 24, rather than the modern 55
+  - L900 the actual petrol ribbon is 0.24 times the feed that really ran
+  - L902 all fuel-oil ribbons foot to the actual solved fuel oil, including the unconverted petrol
+  - L908 fixture: these prices idle the thermal process while the modern definition has a positive spread
+  - L914 both city-margin readers retain the actual negative thermal margin
+  - L917 the oil planner's spare-feed read preserves gas oil left by that idle thermal unit
+- **L925 16. the research model reads saved composite choices and independent known pieces**
+  - L932 fixture: standing horse farms have a saved independent pre-hybrid choice
+  - L937 the research recipe row resolves the saved choice, its figures and all running farms
+  - L941 the composed way has the discovery's human name
+  - L947 the composite row still counts only the unfitted part after one tractor is fitted
+  - L950 the known 1900 binder is shown beside the unknown tractor and combine, which remain hidden
 
 ## HistoryCheck.java - 155 labelled assertions
 
@@ -34554,7 +34556,7 @@ _(no printed sections or labelled assertions found)_
   - L1847 the business open is the new city's, of the same trade
   - L1849 the clock is paused, on the city's first day
 
-## NewUnitCheck.java - 103 labelled assertions
+## NewUnitCheck.java - 117 labelled assertions
 
 > A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every
 > future-building figure.
@@ -34590,89 +34592,103 @@ _(no printed sections or labelled assertions found)_
   - L351 the card's running bill is the actual new plant's, not the fleet's
   - L354 the investors' own gate is STAFFING (the fitted crew would pass it)
   - L360 the order bar counts two proposed crews and the old overload counts two fitted crews
-  - L368 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
-  - L381 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
-  - L385 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
-  - L394 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
-  - L410 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
-  - L416 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
-  - L433 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
-  - L435 just above, the gate lets the branch open; just below, it does not
-  - L437 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
-  - L463 fixture: one missing computer makes the bank hire 14 ordinary and 22 diploma staff, at different wages
-  - L469 the branch quote replaces the actual standing payroll with the proposed branch's payroll
-  - L476 6. with the robot accepted again, the new unit's figures are the template's
-  - L482 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
-  - L485 its figures equal the template's and its template is the same object
-  - L489 the card and the investors' estimate then agree with the fleet's own figures
-  - L515 7. identities: through a month, a changed fitting input and an order on site
-  - L525 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
-  - L543 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
-  - L553 a month on, a fresh card is of the same template with the current unit
-  - L563 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
-  - L572 fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew
-  - L579 fixture: nothing else on site and nothing pending
-  - L602 the kept count reprices the order bar for three proposed crews and then two
-  - L621 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
-  - L624 ...and still read the new plant's crew and two units on site
-  - L631 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
-  - L636 8. what is on site: the actual new plants' posts, and the power ahead from their completion
-  - L637 the posts and total jobs under construction are the actual new plants', not the fleet's
-  - L648 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
-  - L650 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
-  - L687 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
-  - L709 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
-  - L716 fixture: nothing on site and nothing pending
-  - L727 fixture: two queued on the plant's own stack, the first finishing before the last
-  - L732 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
-  - L734 ...and not the fleet's draw
-  - L772 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
-  - L781 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
-  - L798 inside a scope the power ahead at each of
-  - L800 one schedule is built for the scope's
-  - L806 premise: outside a scope each reading builds its own schedule
-  - L819 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
-  - L833 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
-  - L848 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
-  - L866 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
-  - L883 premise: a third plant ordered moves the power ahead
-  - L885 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
-  - L899 premise: the city's site is rushed, and the rush moves the power ahead
-  - L901 a rush inside a scope: the readings after it are the bare ones to the bit
-  - L918 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
-  - L921 a priority inside a scope: the readings after it are the bare ones to the bit
-  - L936 premise: the kilns' work half done moves the power ahead
-  - L938 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
-  - L951 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
-  - L961 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
-  - L980 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
-  - L983 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
-  - L990 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
-  - L1007 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
-  - L1017 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
-  - L1023 fixture: two queued on the centre's own stack
-  - L1026 the colleges' places grow by the queued centres' own college posts, not the fleet's
-  - L1030 the landlords' head shortage counts the queued centres' own posts, not the fleet's
-  - L1044 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
-  - L1059 fixture: the fleet generates more with its turbine and pulverised coal; the new crew has fewer diplomas at the same headcount and draw
-  - L1069 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
-  - L1097 fixture: the utilities have posts and a fill, and a base to supply from
-  - L1099 premise: the fleet's generation would read a different figure than the actual new plant's
-  - L1101 the power measure reads the actual new plant's generation (and its draw)
-  - L1113 fixture: two coal plants with one turbine missing hire 97 ordinary and 23 diploma staff
-  - L1119 Build advice weights staffing and vacancies by the standing plants' actual posts
-  - L1125 merit dispatch offers the actual staffed coal capacity
-  - L1134 a one-plant demolition quote prices its share of the standing payroll and reports whole posts
-  - L1140 after a plant closes, the standing per-building crew and hiring use the same snapshot before recipes run
-  - L1145 the next recipe apply reads the remaining fitted plant's crew
-  - L1154 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
-  - L1172 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
-  - L1178 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
-  - L1189 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
-  - L1216 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
-  - L1228 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
-  - L1241 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
-  - L1258 the camp's card says it makes the actual new camp's cut a month, not the fleet's
+  - L366 two unfitted furnaces open with one crew for the order
+  - L377 fixture: no standing furnaces, and the one-unit bar still says 37 ordinary and 2 diploma posts
+  - L408 fixture: both furnaces go through the build queue
+  - L419 two furnaces actually finish without casters and hire 75 ordinary and 3 diploma posts
+  - L422 the order bar uses the crew of the actual openings
+  - L424 the staffing gate and the posts on site use the crew of the actual openings
+  - L440 the staffing gate counts the two on-site furnaces once
+  - L444 the order's monthly operating cost includes the exact opened crew's payroll
+  - L451 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
+  - L464 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
+  - L468 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
+  - L477 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
+  - L493 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
+  - L499 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
+  - L516 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
+  - L518 just above, the gate lets the branch open; just below, it does not
+  - L520 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
+  - L546 fixture: one missing computer makes the bank hire 14 ordinary and 22 diploma staff, at different wages
+  - L552 the branch quote replaces the actual standing payroll with the proposed branch's payroll
+  - L559 6. with the robot accepted again, the new unit's figures are the template's
+  - L565 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
+  - L568 its figures equal the template's and its template is the same object
+  - L572 the card and the investors' estimate then agree with the fleet's own figures
+  - L598 7. identities: through a month, a changed fitting input and an order on site
+  - L608 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
+  - L626 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
+  - L636 a month on, a fresh card is of the same template with the current unit
+  - L646 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
+  - L655 fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew
+  - L662 fixture: nothing else on site and nothing pending
+  - L685 the kept count reprices the order bar for three proposed crews and then two
+  - L704 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
+  - L707 ...and still read the new plant's crew and two units on site
+  - L714 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
+  - L719 8. what is on site: the actual new plants' posts, and the power ahead from their completion
+  - L720 the posts and total jobs under construction are the actual new plants', not the fleet's
+  - L731 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
+  - L733 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
+  - L770 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
+  - L792 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
+  - L799 fixture: nothing on site and nothing pending
+  - L810 fixture: two queued on the plant's own stack, the first finishing before the last
+  - L815 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
+  - L817 ...and not the fleet's draw
+  - L855 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
+  - L864 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
+  - L881 inside a scope the power ahead at each of
+  - L883 one schedule is built for the scope's
+  - L889 premise: outside a scope each reading builds its own schedule
+  - L902 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
+  - L916 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
+  - L931 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
+  - L949 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
+  - L966 premise: a third plant ordered moves the power ahead
+  - L968 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
+  - L982 premise: the city's site is rushed, and the rush moves the power ahead
+  - L984 a rush inside a scope: the readings after it are the bare ones to the bit
+  - L1001 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
+  - L1004 a priority inside a scope: the readings after it are the bare ones to the bit
+  - L1019 premise: the kilns' work half done moves the power ahead
+  - L1021 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
+  - L1034 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
+  - L1044 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
+  - L1063 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
+  - L1066 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
+  - L1073 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
+  - L1090 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
+  - L1100 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
+  - L1106 fixture: two queued on the centre's own stack
+  - L1109 the colleges' places grow by the queued centres' own college posts, not the fleet's
+  - L1113 the landlords' head shortage counts the queued centres' own posts, not the fleet's
+  - L1127 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
+  - L1142 fixture: the fleet generates more with its turbine and pulverised coal; the new crew has fewer diplomas at the same headcount and draw
+  - L1152 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
+  - L1180 fixture: the utilities have posts and a fill, and a base to supply from
+  - L1182 premise: the fleet's generation would read a different figure than the actual new plant's
+  - L1184 the power measure reads the actual new plant's generation (and its draw)
+  - L1196 fixture: two coal plants with one turbine missing hire 97 ordinary and 23 diploma staff
+  - L1202 Build advice weights staffing and vacancies by the standing plants' actual posts
+  - L1208 merit dispatch offers the actual staffed coal capacity
+  - L1255 fixture: actual
+  - L1261 a one-plant demolition removes 68 posts and prices the older crew at
+  - L1267 at zero fill, removing the whole fleet (or asking for more) saves only the standing plants' upkeep
+  - L1272 quoting the plant's demolition leaves its fleet and fitting counts intact
+  - L1276 the city can retire one of the two plants
+  - L1277 after a plant closes, the standing per-building crew and hiring use the same snapshot before recipes run
+  - L1282 demolition takes the older plant first and the next recipe apply reads the fitted plant's crew
+  - L1288 the quote's wage saving equals the actual electricity payroll decrease at
+  - L1293 an empty stack quotes the request's price with no crew or upkeep saved, and zero is refused
+  - L1312 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
+  - L1329 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
+  - L1335 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
+  - L1346 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
+  - L1373 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
+  - L1385 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
+  - L1398 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
+  - L1415 the camp's card says it makes the actual new camp's cut a month, not the fleet's
 
 ## ObservationCheck.java - 5 labelled assertions
 

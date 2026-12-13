@@ -1,6 +1,6 @@
 # JobQualifications.java - 50 lines · 4 methods · 3 constants · model
 
-`ham/citybuildersim/JobQualifications.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/JobQualifications.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The share of modern diploma posts a historical crew requires when no equipment sets its qualifications.
 > 
@@ -9,7 +9,7 @@
 
 **Uses:** [JobType](JobType.md) (3), [CityCalendar](CityCalendar.md) (2)
 
-**Used by (8):** [BuildingsTemplate](BuildingsTemplate.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [NewUnit](NewUnit.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [Recipe](Recipe.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md)
+**Used by (9):** [BuildingsTemplate](BuildingsTemplate.md), [Game](Game.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [NewUnit](NewUnit.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [Recipe](Recipe.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md)
 
 ## Constants
 

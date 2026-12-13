@@ -1,6 +1,6 @@
-# NewUnitCheck.java - 1,292 lines · 35 methods · 3 constants · harnesses
+# NewUnitCheck.java - 1,449 lines · 38 methods · 3 constants · harnesses
 
-`ham/citybuildersim/NewUnitCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewUnitCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every
 > future-building figure.
@@ -59,7 +59,7 @@
 > are said to be skipped, section 7 orders through buildStack() and says so, and the rest runs: the harness exits 0
 > without them, as KeptCheck does.
 
-**Uses:** [JobType](JobType.md) (73), [WorksValue](WorksValue.md) (58), [Game](Game.md) (47), [BuildCard](BuildCard.md) (46), [Good](Good.md) (41), [BuildingsTemplate](BuildingsTemplate.md) (32), [NewUnit](NewUnit.md) (21), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (20), [BuildAdvice](BuildAdvice.md) (20), [KeptCheck](KeptCheck.md) (14), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (13), [BuildingsStacks](BuildingsStacks.md) (12), [ResearchCatalog](ResearchCatalog.md) (10), [BuildingManager](BuildingManager.md) (10), [WageBand](WageBand.md) (9), [KeptBench](KeptBench.md) (8), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (5), [Sector](Sector.md) (5), [Recipe](Recipe.md) (5), [Recipes](Recipes.md) (4), [RecipeCheck](RecipeCheck.md) (4), [RecipeChange](RecipeChange.md) (3), [Bank](Bank.md) (3), [BuildingType](BuildingType.md) (3), [PopulationManager](PopulationManager.md) (2), [ConstructionControl](ConstructionControl.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [CityNeeds](CityNeeds.md) (2), [EducationType](EducationType.md) (2)... and 12 more
+**Uses:** [JobType](JobType.md) (90), [WorksValue](WorksValue.md) (58), [Game](Game.md) (57), [BuildCard](BuildCard.md) (46), [Good](Good.md) (41), [BuildingsTemplate](BuildingsTemplate.md) (35), [BuildAdvice](BuildAdvice.md) (28), [NewUnit](NewUnit.md) (21), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (20), [WageBand](WageBand.md) (16), [KeptCheck](KeptCheck.md) (15), [BuildingsStacks](BuildingsStacks.md) (14), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (13), [BuildingManager](BuildingManager.md) (12), [ResearchCatalog](ResearchCatalog.md) (11), [KeptBench](KeptBench.md) (11), [Sector](Sector.md) (9), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (5), [Recipe](Recipe.md) (5), [Recipes](Recipes.md) (4), [PopulationManager](PopulationManager.md) (4), [RecipeCheck](RecipeCheck.md) (4), [RecipeChange](RecipeChange.md) (3), [Bank](Bank.md) (3), [BuildingType](BuildingType.md) (3), [ConstructionControl](ConstructionControl.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [CityNeeds](CityNeeds.md) (2), [EducationType](EducationType.md) (2)... and 13 more
 
 ## Sections
 
@@ -69,15 +69,15 @@
 | 219 | · 1 |
 | 260 | · 2 |
 | 307 | · 3 |
-| 365 | · 4 |
-| 391 | · 5 |
-| 473 | · 6 |
-| 495 | · 7 and 8 |
-| 684 | · 9 |
-| 739 | · 13 |
-| 987 | · 10 |
-| 1041 | · 11 |
-| 1151 | · 12 |
+| 448 | · 4 |
+| 474 | · 5 |
+| 556 | · 6 |
+| 578 | · 7 and 8 |
+| 767 | · 9 |
+| 822 | · 13 |
+| 1070 | · 10 |
+| 1124 | · 11 |
+| 1307 | · 12 |
 
 ## Constants
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 84 | 1209 | **type** `public final class NewUnitCheck` | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. |
+| 84 | 1366 | **type** `public final class NewUnitCheck` | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. |
 | 91 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 98 | 1 | `static void section(String title)` |  |
 | 100 | 1 | `static boolean near(double a, double b)` |  |
@@ -142,74 +142,77 @@
 |---:|---:|---|---|
 | 262 | 44 | `static void rejectedRobot(Cars c) throws Exception` |  |
 
-### 3 (lines 307-364)
+### 3 (lines 307-447)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 309 | 55 | `static void staffingBoundary(Cars c) throws Exception` |  |
+| 365 | 82 | `static void furnaceOrder(Game g) throws Exception` |  |
 
-### 4 (lines 365-390)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 367 | 23 | `static void pulpChoice() throws Exception` |  |
-
-### 5 (lines 391-472)
+### 4 (lines 448-473)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 393 | 79 | `static void bankClerks() throws Exception` |  |
+| 450 | 23 | `static void pulpChoice() throws Exception` |  |
 
-### 6 (lines 473-494)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 475 | 19 | `static void matching(Cars c) throws Exception` |  |
-
-### 7 and 8 (lines 495-683)
+### 5 (lines 474-555)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 498 | 15 | `static List<Object> siteSnapshot(Game g, BuildingsTemplate w)` | An order on site as the Build card's reads must leave it: the stack, its sites and their contracts. |
-| 514 | 139 | `static void identitiesAndSite() throws Exception` |  |
-| 655 | 1 | `static String unskilled(long posts)` | The order bar's words for this many unskilled posts (BuildScreen.refreshOrderBar(), jobPlural()). |
-| 662 | 6 | `static double latentWith(Game g, double coming)` | The landlords' head shortage with `coming` posts on site, from its parts (RealEstate.latentHeadShortfall()'s arithmetic, no home on site): every post standing, the builders' laid-off crews included, and the coming one... |
-| 670 | 13 | `static double[] loadsAhead(Game g, BuildingsTemplate t, StringBuilder said, int[] done)` | The power ahead of a queue on a stack: the readings at half the first completion, just before it, at it and past the last. |
+| 476 | 79 | `static void bankClerks() throws Exception` |  |
 
-### 9 (lines 684-738)
+### 6 (lines 556-577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 686 | 52 | `static Queued changedDraw() throws Exception` |  |
+| 558 | 19 | `static void matching(Cars c) throws Exception` |  |
 
-### 13 (lines 739-986)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 742 | 1 | **type** `record Queued(Game g, BuildingsTemplate kiln)` | Section 9's city after it: two Cement Plants queued on the plant's own stack, their new units' draw not the fleet's. |
-| 745 | 5 | `static boolean sameBits(double[] a, double[] b)` | Every reading equal to the other to the bit (Double.doubleToLongBits). |
-| 751 | 1 | `static boolean sameBits(double a, double b)` |  |
-| 754 | 5 | `static double[] loads(Game g, double[] horizons)` | The power ahead at each horizon, read as the caller's scope (or none) has it. |
-| 761 | 9 | `static double[] horizons(Game g, BuildingsTemplate kiln, int steps)` | Horizons from now to a month past the last unit on the kilns' site, by its own quotes: every completion inside them. |
-| 771 | 215 | `static void heldForAPass(Queued q) throws Exception` |  |
-
-### 10 (lines 987-1040)
+### 7 and 8 (lines 578-766)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 989 | 44 | `static void crewDemand() throws Exception` |  |
-| 1035 | 5 | `static double college(Ran r)` | A building's posts in the college band (COLLEGE_HEALTH, _BUSINESS, _ENGINEERING), the band a college teaches. |
+| 581 | 15 | `static List<Object> siteSnapshot(Game g, BuildingsTemplate w)` | An order on site as the Build card's reads must leave it: the stack, its sites and their contracts. |
+| 597 | 139 | `static void identitiesAndSite() throws Exception` |  |
+| 738 | 1 | `static String unskilled(long posts)` | The order bar's words for this many unskilled posts (BuildScreen.refreshOrderBar(), jobPlural()). |
+| 745 | 6 | `static double latentWith(Game g, double coming)` | The landlords' head shortage with `coming` posts on site, from its parts (RealEstate.latentHeadShortfall()'s arithmetic, no home on site): every post standing, the builders' laid-off crews included, and the coming one... |
+| 753 | 13 | `static double[] loadsAhead(Game g, BuildingsTemplate t, StringBuilder said, int[] done)` | The power ahead of a queue on a stack: the readings at half the first completion, just before it, at it and past the last. |
 
-### 11 (lines 1041-1150)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1043 | 107 | `static void powerAhead() throws Exception` |  |
-
-### 12 (lines 1151-1292)
+### 9 (lines 767-821)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1153 | 108 | `static void cardGoods() throws Exception` |  |
-| 1262 | 30 | `public static void main(String[] args) throws Exception` |  |
+| 769 | 52 | `static Queued changedDraw() throws Exception` |  |
+
+### 13 (lines 822-1069)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 825 | 1 | **type** `record Queued(Game g, BuildingsTemplate kiln)` | Section 9's city after it: two Cement Plants queued on the plant's own stack, their new units' draw not the fleet's. |
+| 828 | 5 | `static boolean sameBits(double[] a, double[] b)` | Every reading equal to the other to the bit (Double.doubleToLongBits). |
+| 834 | 1 | `static boolean sameBits(double a, double b)` |  |
+| 837 | 5 | `static double[] loads(Game g, double[] horizons)` | The power ahead at each horizon, read as the caller's scope (or none) has it. |
+| 844 | 9 | `static double[] horizons(Game g, BuildingsTemplate kiln, int steps)` | Horizons from now to a month past the last unit on the kilns' site, by its own quotes: every completion inside them. |
+| 854 | 215 | `static void heldForAPass(Queued q) throws Exception` |  |
+
+### 10 (lines 1070-1123)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1072 | 44 | `static void crewDemand() throws Exception` |  |
+| 1118 | 5 | `static double college(Ran r)` | A building's posts in the college band (COLLEGE_HEALTH, _BUSINESS, _ENGINEERING), the band a college teaches. |
+
+### 11 (lines 1124-1306)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1126 | 88 | `static void powerAhead() throws Exception` |  |
+| 1215 | 82 | `static void demolitionPayroll(Game g, BuildingsTemplate coal, BuildingsStacks stack)` |  |
+| 1299 | 7 | `static double electricityPayroll(Game g, double[] wages, double[] fill)` | The utilities' actual wage bill, holding the labour market fixed across the removal. |
+
+### 12 (lines 1307-1449)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1309 | 109 | `static void cardGoods() throws Exception` |  |
+| 1419 | 30 | `public static void main(String[] args) throws Exception` |  |
 
