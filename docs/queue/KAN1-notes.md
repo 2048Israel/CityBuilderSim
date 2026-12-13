@@ -3748,6 +3748,24 @@ HOLD until review says SHIP; no box reservation, watch, timing, ensemble or
 dry run was started. The earlier native Sankey evidence stays pinned and
 unexempted as recorded above.
 
+The code and controls landed in743db6d2a. Main c22a6f614 was merged in
+aa71c5ebf; none of its source paths overlaps these six mended files. The
+three shared index conflicts were regenerated from the combined source.
+Merged Fast091952 exits0 with Stale0 firm/262 soft. The final merged runs
+are focused Kept092339,187 OK; full UiSteady092600,909 OK; and Frame093224,
+209 OK:1,305 assertions with zero FAIL, excluding footers. Each run has
+`root-independent-closure.json` with wholeClosed true in its named
+`target/KAN1-final-*` archive, actual batch exit0, and unchanged source.
+The production Kept SHA256 is
+6ba9ae8e37af596a027b1495c7dbdc4d30a2f0cc15b0ec46f93f0d17a3dc1e85.
+The final fetch still sees c22a6f614. Static pick220 is46 of324, not ALL;
+its review line requests threading review for BottomConsole/ConsoleBench's
+post-layout lifecycle and bench futures, plus the earlier UI-wide changes.
+The gate's conservative scope remains simulation because the independent
+reading lives outside ui. No new queue, pending or known-red row was added.
+No helper or owned job remains. Detailed paired proof is retained at
+`target/KAN1-proof216/proof.json`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
