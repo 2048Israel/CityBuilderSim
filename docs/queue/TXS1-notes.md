@@ -86,7 +86,9 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
   its rate alone, the together move parted by one row, and "three rates" once
   parted; the fit sweeps the together card open in place of the three dials.
 - PolicyPagesCheck 4, `ownRate` (the young town): a row and "By pay band ›"
-  open Who pays and mark their row; the city's rate on top; a sector's dial
+  open Who pays and mark their row; the city's rate on top, and with the three
+  together staged its thumb and reading stand at the together rate, as the
+  row's do (`baseAt`; red before, the thumb at the live rate); a sector's dial
   reads the rate now and at its ends; its card's name and "At the city's";
   two steps down staged, the tray's chip and the row's say the rate, the card
   says the points and offers the way back; the way back unstages; applied,
