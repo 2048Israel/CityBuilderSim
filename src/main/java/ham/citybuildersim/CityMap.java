@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -11944,6 +11946,9 @@ public final class CityMap {
             out.writeInt(purchasesSeen);
             out.writeInt(types.length);
             out.writeInt(districts.size());
+            // Reuse one big-endian block for the building counts in every district.
+            byte[] countBytes = new byte[types.length * Integer.BYTES];
+            IntBuffer counts = ByteBuffer.wrap(countBytes).asIntBuffer();
             for (District d : districts) {
                 out.writeShort(d.dx);
                 out.writeShort(d.dy);
@@ -11953,7 +11958,8 @@ public final class CityMap {
                 // ...its sites by slot (FORMAT 7, 0.8.0), or as an older sidecar wrote them, iron's and oil's.
                 if (format >= 7) for (int k = 0; k < SLOTS; k++) out.writeInt(d.sites[k]);
                 else { out.writeInt(d.sites(Resource.IRON)); out.writeInt(d.sites(Resource.OIL)); }
-                for (int t = 0; t < types.length; t++) out.writeInt(d.counts[t]);
+                counts.put(0, d.counts, 0, types.length);
+                out.write(countBytes);
             }
             // The runs (FORMAT 5): their count - 0 for none - and since 0.7.89 (batch RD3) the highways' and the railway's.
             if (format >= 5) {
@@ -12160,7 +12166,8 @@ public final class CityMap {
             long landStamp = in.readLong();
             int bought = in.readInt();
             if (sx != land.siteX() || sy != land.siteY() || bought != land.purchases().size() || landStamp != landStampOf(land, bought, landmasses, CityRuns.stampOf(bridges))) return null;
-            int nTypes = in.readInt(), n = in.readInt();
+            // A negative saved type count has always consumed zero counts.
+            int nTypes = Math.max(0, in.readInt()), n = in.readInt();
             if (nTypes > types.length || n < 0) return null;
             CityMap m = new CityMap(land.key(), sx, sy, types);
             m.month = savedMonth;
@@ -12169,6 +12176,8 @@ public final class CityMap {
             m.landmasses = landmasses;
             m.mask.reset(landmasses);
             m.bridgePicture(bridges);
+            byte[] countBytes = new byte[types.length * Integer.BYTES];
+            IntBuffer counts = ByteBuffer.wrap(countBytes).asIntBuffer();
             for (int i = 0; i < n; i++) {
                 int dx = in.readShort(), dy = in.readShort();
                 District d = m.newDistrict(dx, dy);
@@ -12177,10 +12186,9 @@ public final class CityMap {
                 double used = in.readDouble();
                 d.tileFree = null;
                 for (int k = 0; k < SLOTS; k++) d.sites[k] = in.readInt();
-                for (int t = 0; t < nTypes; t++) {
-                    d.counts[t] = in.readInt();
-                    m.have[t] += d.counts[t];
-                }
+                in.readFully(countBytes, 0, nTypes * Integer.BYTES);
+                counts.get(0, d.counts, 0, nTypes);
+                for (int t = 0; t < nTypes; t++) m.have[t] += d.counts[t];
                 d.usedHalf = m.usedOf(d);
                 d.usedCells = m.cellsOf(d);
                 d.usedRoad = m.roadOf(d);

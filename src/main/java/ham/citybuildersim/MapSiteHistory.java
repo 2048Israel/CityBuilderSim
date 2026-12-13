@@ -327,7 +327,8 @@ final class MapSiteHistory {
             byte[] mask = reader.mined(entry.getKey());
             checkMask(mask);
             MinedBirth birth = entry.getValue();
-            Journal j = new Journal(Math.min(birth.count, CityMap.DISTRICT));
+            // The reader already bounded this count, so the journal can start at its full size.
+            Journal j = new Journal(birth.count);
             for (int p = 0; p < mask.length; p++) if (mask[p] == DistrictPlan.SITE_MINED) {
                 if (j.n >= birth.count) return false;
                 j.append(birth.month, p << 4 | DistrictPlan.SITE_FIELD << 2 | DistrictPlan.SITE_MINED);
