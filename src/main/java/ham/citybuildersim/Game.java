@@ -25340,6 +25340,8 @@ public class Game {
          */
         economyManager.getTaxPolicy().setMoneyUnit(denomination.getUnit());
         getInfrastructureManager().setFareUnit(denomination.getUnit());
+        // ...and the network's copy of the dial, money until the month re-tells it (CUR1; InfrastructureManager.redenominateFare()).
+        getInfrastructureManager().redenominateFare(scale);
         /*
          * ...AND THE FUEL (0.7.49), which IS a figure: the journey's price the
          * month struck and the month's bill are money, divided where they sit,
