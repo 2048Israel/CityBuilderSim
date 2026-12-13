@@ -1,6 +1,6 @@
 # SoundBench.java - 394 lines · 64 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/SoundBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SoundBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > A Sound with an ear for a speaker (SND1): SoundCheck's way into ui.Sound, which plays nothing outside a player's game. The ear writes
 > down every effect and track it is asked for, the gain and the thread that asked, and fails as a missing device or a bad file would;

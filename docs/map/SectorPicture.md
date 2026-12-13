@@ -1,6 +1,6 @@
-# SectorPicture.java - 1,555 lines · 78 methods · 15 constants · model
+# SectorPicture.java - 1,567 lines · 78 methods · 15 constants · model
 
-`ham/citybuildersim/SectorPicture.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorPicture.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > Every other sector's month laid out as a picture, to scale (UX25): what it bought and from whom at the left, one block for
 > each kind of its works with its run and the gate one more would fail, the tank of what it made under its sector's roof, and who
@@ -27,7 +27,7 @@
 > 
 > Pure: it reads a View (and the Game for the parties' names) and builds nothing in the city.
 
-**Uses:** [IndustryPicture](IndustryPicture.md) (86), [RefineryView](RefineryView.md) (51), [IndustryView](IndustryView.md) (47), [Good](Good.md) (26), [SectorView](SectorView.md) (18), [Game](Game.md) (7), [Sankey](Sankey.md) (5), [Sectors](Sectors.md) (4), [Trade](Trade.md) (4), [SectorFlow](SectorFlow.md) (4), [BuildCard](BuildCard.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (1), [Currency](Currency.md) (1)
+**Uses:** [IndustryPicture](IndustryPicture.md) (86), [RefineryView](RefineryView.md) (51), [IndustryView](IndustryView.md) (48), [Good](Good.md) (26), [SectorView](SectorView.md) (18), [Game](Game.md) (7), [Sankey](Sankey.md) (5), [Sectors](Sectors.md) (4), [Trade](Trade.md) (4), [SectorFlow](SectorFlow.md) (4), [BuildCard](BuildCard.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (1), [Currency](Currency.md) (1)
 
 **Used by (2):** [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
@@ -50,9 +50,9 @@
 | 743 | · · the takers: their labels spread apart |
 | 781 | · the ribbons' edges |
 | 827 | THE WORDS |
-| 1242 | · the ribbons' tips |
-| 1271 | · the foot |
-| 1371 | THE STRIP: A CELL FOR EACH KIND OF WORKS, THE FEEDS, WHAT WAS SOLD, THE POWER, THE TANK, THE ADDED VALUE |
+| 1254 | · the ribbons' tips |
+| 1283 | · the foot |
+| 1383 | THE STRIP: A CELL FOR EACH KIND OF WORKS, THE FEEDS, WHAT WAS SOLD, THE POWER, THE TANK, THE ADDED VALUE |
 
 ## Enum constants
 
@@ -81,8 +81,8 @@
 | 102 | `SectorPicture.OUTLINE_OPACITY` | `.14, DASH_OPACITY =.3` | The opacity of an outlined ribbon (a closing band) and of a dashed one (no party recorded). |
 | 105 | `SectorPicture.DASHES` | `24` | The pieces a dashed ribbon's edge is cut into: every other one is drawn. |
 | 108 | `SectorPicture.NEUTRAL` | `RefineryView.TEXT_3` | A service or a work row's colour: the picture's quiet text. |
-| 1376 | `SectorPicture.ROW_COLOURS` | `{ "#4cc2b4", "#6fa8dc", "#c9b68f", "#e08a4a", "#a58fd9", "#d9af37", "#8fb3e0"...` | The colours of the added value's rows, in turn. |
-| 1379 | `SectorPicture.ROWS_MOST` | `5` | The most rows an added-value cell holds; the smallest past it are one row, "n more rows". |
+| 1388 | `SectorPicture.ROW_COLOURS` | `{ "#4cc2b4", "#6fa8dc", "#c9b68f", "#e08a4a", "#a58fd9", "#d9af37", "#8fb3e0"...` | The colours of the added value's rows, in turn. |
+| 1391 | `SectorPicture.ROWS_MOST` | `5` | The most rows an added-value cell holds; the smallest past it are one row, "n more rows". |
 
 ## Fields (state)
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 1493 | **type** `public final class SectorPicture` | Every other sector's month laid out as a picture, to scale (UX25): what it bought and from whom at the left, one block for each kind of its works with its run and the gate one more would fail, the tank of what it made... |
+| 63 | 1505 | **type** `public final class SectorPicture` | Every other sector's month laid out as a picture, to scale (UX25): what it bought and from whom at the left, one block for each kind of its works with its run and the gate one more would fail, the tank of what it made... |
 | 65 | 1 | `private SectorPicture()` |  |
 
 ### THE KEYS AND THE DIALS (lines 67-109)
@@ -157,7 +157,7 @@
 | 808 | 4 | `private static String partyKey(String who)` | A party's key for an icon: the sector's key, null for any other. |
 | 814 | 12 | `private static Icon icon(String who, boolean source)` | A node's icon: a sector's, the households', the city's, the world's (a ship in, a globe out), the store's. |
 
-### THE WORDS (lines 827-1241)
+### THE WORDS (lines 827-1253)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -165,58 +165,58 @@
 | 843 | 4 | `static String fitOne(double slot, Face face, double size, String...candidates)` | The first of the candidates that fits its slot, else the last one cut to it. |
 | 849 | 13 | `public static String headWords(View v)` | The card's heading, by the roof over the tank (the mockups'): "THE PLANTS THIS MONTH", "THE KITCHENS THIS MONTH". |
 | 864 | 3 | `public static String subWords(View v)` | ...and its line: where the picture runs from and its scale's measure. |
-| 869 | 8 | `public static String emptyWords(View v)` | What the card says when there is no month to draw: nothing standing, or in goods a month not yet run since the city was loaded. |
-| 879 | 13 | `static String worksHead(View v)` | The works' heading: the roof's word. |
-| 894 | 4 | `static String party(Game game, String who)` | A party in the city by name, its first letter a capital: a sector's label, "The households", "The city". |
-| 900 | 7 | `static String qty(Good g, double units)` | A good's quantity in its own unit, whole from a hundred to a million: "12.0 t", "0.12 t", "148 cars", "78,000 kg", "2,406 t". |
-| 909 | 4 | `static String qtyTonnes(Good g, double units)` | A good's quantity in its own unit and, where that is not tonnes, the tonnes the picture draws it in: "78,000 kg = 78.0 t", "0.14 vans = 0.41 t", "2,406 t". |
-| 915 | 12 | `public static String scaleWords(IndustryPicture.Picture p)` | The picture's scale in words, three significant figures: "10 px of ribbon = 3.04 t", "= 0.312 t", "= $303", "= $1.01k"; "" where nothing is drawn. |
-| 929 | 6 | `private static String threeWords(double x)` | A positive number to three significant figures: "3.04", "0.312", "30.4", "303"; whole and grouped from a thousand ("2,406"). |
-| 936 | 3 | `private static double threeFigures(double x)` |  |
-| 941 | 6 | `static String tonnesWords(double t)` | A quantity of tonnes, three figures: "0.84 t", "15.3 t", "2,406 t". |
-| 949 | 3 | `static String measure(View v, double drawn)` | A quantity in the picture's measure: tonnes in goods, money in money. |
-| 954 | 11 | `static String gateKind(BuildCard.GateKind k)` | The first gate a kind fails, in a word. |
-| 967 | 4 | `public static String oneMoreWords(BuildCard.Investors i)` | One more of a kind in a word: the gate it fails first, or that it passes every gate; "" for a block with no template. |
-| 973 | 13 | `static String gateSentence(BuildCard.Investors i)` | One more of a kind in a sentence, for the pointer: the gate and why, the investors' word, their estimate. |
-| 988 | 5 | `static String blockName(View v, Block b)` | A block's name over its box: "Meat Works ×4"; a kind only on site its name alone; the block of the rest "+3 more kinds"; a sector's own block the sector's name. |
-| 995 | 8 | `static String runWords(Block b)` | ...its run: "runs 55%", "idle", "2 on site", with those on site beside it and the gate that binds. |
-| 1005 | 47 | `static String nodeName(Game game, View v, String key)` | A node's name: a party's, "Bought abroad", the closing bands', a kind's, a band's. |
-| 1054 | 5 | `static String gainName(View v)` | What the gain node is called: the recipes' own gain ("Gained in the recipe", "From the ground"), else what was made past the recipe. |
-| 1061 | 3 | `private static boolean closingNode(String key)` | Whether a node is a closing band's, with no good and no party (the gain, the added value, the inputs past the sales, the loss). |
-| 1066 | 12 | `private static List<Object[]> items(List<Flow> side)` | A side of a node, its ribbons' goods grouped: what each is, its units, its drawn and its money, the largest first. |
-| 1083 | 12 | `static List<String> itemParts(View v, N n, boolean leaving, boolean figured)` | The goods a node passed, the largest first, each with its own unit in goods: "crops 12.0 t", "drinks 78,000 kg" (a closing band's: its figure). |
-| 1097 | 3 | `static String itemsWords(View v, N n, boolean leaving)` | ...as one line, beside its tonnes: "crops 12.0 t, meat 0.12 t". |
-| 1102 | 7 | `static String fitList(List<String> parts, Face face, double size, double slot)` | A list as long as its slot allows: the first n items and "+k" for the rest, as many as fit, else the first cut to the slot. |
-| 1111 | 6 | `static String nodeMoney(View v, N n, boolean leaving)` | A node's money, what its ribbons carried; "" for none, or for a closing band's (its figure is its list). |
-| 1119 | 3 | `static String nodeFigure(View v, N n)` | A taker's figure: all it took in the picture's measure, in goods the tonnes (its own units are in its line under the name). |
-| 1124 | 8 | `static String[] bandNames(String key, String name)` | The words a band may be written in, longest first: the loss in the recipe "Lost in recipe" and "Lost" where its name will not fit; the rest their own. |
-| 1134 | 6 | `static String kindName(View v, String key)` | A kind's name with no count, for the foot ("Wire & Cable Works"); any other node its name. |
-| 1142 | 3 | `static String bandFigure(View v, N n)` | A band's figure in the tank: what it drew in the picture's measure, in goods the tonnes (its own unit is in its tip). |
-| 1147 | 5 | `static String smallLine(View v, N n)` | A small node's line: what it holds. |
-| 1154 | 16 | `static String tipItems(View v, List<Flow> side)` | Each good a side of a node carried, for the pointer: "crops 12.0 t ($3.84M), meat 0.12 t". |
-| 1172 | 11 | `static String nodeTip(Game game, View v, N n, boolean leaving)` | Under the pointer, a source or a taker: its name and each good it carried. |
-| 1185 | 5 | `static String recipeWords(Map<Good, Double> recipe)` | What a recipe's goods come to, at the run: "12.0 t crops, 4.00 t water". |
-| 1192 | 21 | `static String worksTip(Game game, View v, Block b)` | Under the pointer, a block of works: each kind's recipe at its run and its gate. |
-| 1215 | 26 | `static String bandTip(Game game, View v, N n, Product p)` | Under the pointer, a band in the tank: what was made, what came out of the store, what went into it, who took it. |
+| 874 | 15 | `public static String emptyWords(View v)` | What the card says when there is no month to draw: nothing standing, or in goods a month not yet run since the city was loaded. |
+| 891 | 13 | `static String worksHead(View v)` | The works' heading: the roof's word. |
+| 906 | 4 | `static String party(Game game, String who)` | A party in the city by name, its first letter a capital: a sector's label, "The households", "The city". |
+| 912 | 7 | `static String qty(Good g, double units)` | A good's quantity in its own unit, whole from a hundred to a million: "12.0 t", "0.12 t", "148 cars", "78,000 kg", "2,406 t". |
+| 921 | 4 | `static String qtyTonnes(Good g, double units)` | A good's quantity in its own unit and, where that is not tonnes, the tonnes the picture draws it in: "78,000 kg = 78.0 t", "0.14 vans = 0.41 t", "2,406 t". |
+| 927 | 12 | `public static String scaleWords(IndustryPicture.Picture p)` | The picture's scale in words, three significant figures: "10 px of ribbon = 3.04 t", "= 0.312 t", "= $303", "= $1.01k"; "" where nothing is drawn. |
+| 941 | 6 | `private static String threeWords(double x)` | A positive number to three significant figures: "3.04", "0.312", "30.4", "303"; whole and grouped from a thousand ("2,406"). |
+| 948 | 3 | `private static double threeFigures(double x)` |  |
+| 953 | 6 | `static String tonnesWords(double t)` | A quantity of tonnes, three figures: "0.84 t", "15.3 t", "2,406 t". |
+| 961 | 3 | `static String measure(View v, double drawn)` | A quantity in the picture's measure: tonnes in goods, money in money. |
+| 966 | 11 | `static String gateKind(BuildCard.GateKind k)` | The first gate a kind fails, in a word. |
+| 979 | 4 | `public static String oneMoreWords(BuildCard.Investors i)` | One more of a kind in a word: the gate it fails first, or that it passes every gate; "" for a block with no template. |
+| 985 | 13 | `static String gateSentence(BuildCard.Investors i)` | One more of a kind in a sentence, for the pointer: the gate and why, the investors' word, their estimate. |
+| 1000 | 5 | `static String blockName(View v, Block b)` | A block's name over its box: "Meat Works ×4"; a kind only on site its name alone; the block of the rest "+3 more kinds"; a sector's own block the sector's name. |
+| 1007 | 8 | `static String runWords(Block b)` | ...its run: "runs 55%", "idle", "2 on site", with those on site beside it and the gate that binds. |
+| 1017 | 47 | `static String nodeName(Game game, View v, String key)` | A node's name: a party's, "Bought abroad", the closing bands', a kind's, a band's. |
+| 1066 | 5 | `static String gainName(View v)` | What the gain node is called: the recipes' own gain ("Gained in the recipe", "From the ground"), else what was made past the recipe. |
+| 1073 | 3 | `private static boolean closingNode(String key)` | Whether a node is a closing band's, with no good and no party (the gain, the added value, the inputs past the sales, the loss). |
+| 1078 | 12 | `private static List<Object[]> items(List<Flow> side)` | A side of a node, its ribbons' goods grouped: what each is, its units, its drawn and its money, the largest first. |
+| 1095 | 12 | `static List<String> itemParts(View v, N n, boolean leaving, boolean figured)` | The goods a node passed, the largest first, each with its own unit in goods: "crops 12.0 t", "drinks 78,000 kg" (a closing band's: its figure). |
+| 1109 | 3 | `static String itemsWords(View v, N n, boolean leaving)` | ...as one line, beside its tonnes: "crops 12.0 t, meat 0.12 t". |
+| 1114 | 7 | `static String fitList(List<String> parts, Face face, double size, double slot)` | A list as long as its slot allows: the first n items and "+k" for the rest, as many as fit, else the first cut to the slot. |
+| 1123 | 6 | `static String nodeMoney(View v, N n, boolean leaving)` | A node's money, what its ribbons carried; "" for none, or for a closing band's (its figure is its list). |
+| 1131 | 3 | `static String nodeFigure(View v, N n)` | A taker's figure: all it took in the picture's measure, in goods the tonnes (its own units are in its line under the name). |
+| 1136 | 8 | `static String[] bandNames(String key, String name)` | The words a band may be written in, longest first: the loss in the recipe "Lost in recipe" and "Lost" where its name will not fit; the rest their own. |
+| 1146 | 6 | `static String kindName(View v, String key)` | A kind's name with no count, for the foot ("Wire & Cable Works"); any other node its name. |
+| 1154 | 3 | `static String bandFigure(View v, N n)` | A band's figure in the tank: what it drew in the picture's measure, in goods the tonnes (its own unit is in its tip). |
+| 1159 | 5 | `static String smallLine(View v, N n)` | A small node's line: what it holds. |
+| 1166 | 16 | `static String tipItems(View v, List<Flow> side)` | Each good a side of a node carried, for the pointer: "crops 12.0 t ($3.84M), meat 0.12 t". |
+| 1184 | 11 | `static String nodeTip(Game game, View v, N n, boolean leaving)` | Under the pointer, a source or a taker: its name and each good it carried. |
+| 1197 | 5 | `static String recipeWords(Map<Good, Double> recipe)` | What a recipe's goods come to, at the run: "12.0 t crops, 4.00 t water". |
+| 1204 | 21 | `static String worksTip(Game game, View v, Block b)` | Under the pointer, a block of works: each kind's recipe at its run and its gate. |
+| 1227 | 26 | `static String bandTip(Game game, View v, N n, Product p)` | Under the pointer, a band in the tank: what was made, what came out of the store, what went into it, who took it. |
 
-### the ribbons' tips (lines 1242-1270)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1245 | 25 | `public static List<String> ribbonTips(Game game, View v, Picture p)` | One tip for each ribbon of `p`, in its order: "Agriculture → Meat Works: crops 12.0 t, $3.84M, 31% of its crops" (in the good's own unit and in tonnes where they differ, the money, its share of the node it leaves). |
-
-### the foot (lines 1271-1370)
+### the ribbons' tips (lines 1254-1282)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1274 | 1 | **type** `public record Hairline(String name, String figure, double amount)` | A band drawn at Sankey.MIN_PX: its words, its figure, what it is. |
-| 1277 | 3 | `private static String poss(String name)` | A possessive: "Agriculture's", "the households'". |
-| 1282 | 31 | `public static List<Hairline> hairlines(View v, Picture p)` | The bands drawn at Sankey.MIN_PX at the picture's scale, the largest first, each with its figure (the sums are untouched); one for each ribbon. |
-| 1315 | 55 | `public static List<String> footWords(View v, Picture p)` | The lines under the picture: the bands drawn at the least width, the books' gap, and the month's notice. |
+| 1257 | 25 | `public static List<String> ribbonTips(Game game, View v, Picture p)` | One tip for each ribbon of `p`, in its order: "Agriculture → Meat Works: crops 12.0 t, $3.84M, 31% of its crops" (in the good's own unit and in tonnes where they differ, the money, its share of the node it leaves). |
 
-### THE STRIP: A CELL FOR EACH KIND OF WORKS, THE FEEDS, WHAT WAS SOLD, THE POWER, THE TANK, THE ADDED VALUE (lines 1371-1555)
+### the foot (lines 1283-1382)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1382 | 173 | `public static List<Cell> strip(View v)` | The strip's cells (pure), at most IndustryPicture.STRIP_MOST, in a fixed order: each kind of works, the feeds, what was sold, the power and fleet, the tank, the added value; where there are too many the least needed g... |
+| 1286 | 1 | **type** `public record Hairline(String name, String figure, double amount)` | A band drawn at Sankey.MIN_PX: its words, its figure, what it is. |
+| 1289 | 3 | `private static String poss(String name)` | A possessive: "Agriculture's", "the households'". |
+| 1294 | 31 | `public static List<Hairline> hairlines(View v, Picture p)` | The bands drawn at Sankey.MIN_PX at the picture's scale, the largest first, each with its figure (the sums are untouched); one for each ribbon. |
+| 1327 | 55 | `public static List<String> footWords(View v, Picture p)` | The lines under the picture: the bands drawn at the least width, the books' gap, and the month's notice. |
+
+### THE STRIP: A CELL FOR EACH KIND OF WORKS, THE FEEDS, WHAT WAS SOLD, THE POWER, THE TANK, THE ADDED VALUE (lines 1383-1567)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1394 | 173 | `public static List<Cell> strip(View v)` | The strip's cells (pure), at most IndustryPicture.STRIP_MOST, in a fixed order: each kind of works, the feeds, what was sold, the power and fleet, the tank, the added value; where there are too many the least needed g... |
 

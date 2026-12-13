@@ -327,6 +327,31 @@ public final class BooksBench {
     /** A share's price as the ladder and the report write it. */
     public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
 
+    /** A dial's share as Policy writes it, a whole percent (SCW1, TXR1: Revenue's capital gains inclusion). */
+    public static String pct0(double share) { return PolicyScreen.pct0(share); }
+
+    /** A multiple as Policy writes it, "x1.00" (SCW1, TXR1: Revenue's port dues). */
+    public static String times(double scale) { return PolicyScreen.times(scale); }
+
+    /** Whether the words are drawn in a Wide Revenue row with enough laid-out room. */
+    public boolean wideRevenueRateFits(String line, String words) throws Exception {
+        return FollowBench.fx(() -> {
+            String key = GovernmentScreen.lineKey("Revenue", line);
+            boolean[] fits = {false};
+            every(sheet(), row -> {
+                if (!key.equals(row.getProperties().get(Pieces.RANK_KEY))) return;
+                every(row, n -> {
+                    if (!(n instanceof Label rate) || !words.equals(rate.getText())) return;
+                    Text measure = new Text(words);
+                    measure.setFont(rate.getFont());
+                    fits[0] = rate.getWidth() - rate.getInsets().getLeft() - rate.getInsets().getRight()
+                            >= Math.ceil(measure.getLayoutBounds().getWidth());
+                });
+            });
+            return fits[0];
+        });
+    }
+
     /** The words under the ladder: what the share returns, yields and had bought back. */
     public static String returnsWords(double expectedReturn, double yield, double boughtBack) { return SectorScreen.returnsWords(expectedReturn, yield, boughtBack); }
 

@@ -273,14 +273,18 @@ public class Inbox {
     /** The influenza's notice (R0b): its dead last month and in the last twelve, and the share of the workforce off sick with it. */
     private static List<String> influenzaBody(Game game) {
         CausesOfDeath book = game.getCausesOfDeath();
-        return wrapped(String.format("The 1918 influenza killed %s last month and %s in the last twelve months; %.1f%% of the workforce is off sick with it.",
-                people(book.getLastDeaths(CausesOfDeath.Cause.INFLUENZA)),
+        double last = book.getLastDeaths(CausesOfDeath.Cause.INFLUENZA);
+        String month = last > 0 && last < .5 ? "Fewer than one modeled death this month."
+                : "The 1918 influenza killed " + people(last) + " this month.";
+        return wrapped(String.format("%s The 1918 influenza killed %s in the last twelve months. %.1f%% of the workforce is off sick with it."
+                        + " The wave follows the historical calendar.", month,
                 people(book.getYearDeaths(CausesOfDeath.Cause.INFLUENZA)),
                 game.getHealth().getInfluenzaRate() * 100), BODY_COLUMNS);
     }
 
     /** "1 person", "41 people": a count of the dead, rounded to a whole one. */
     private static String people(double count) {
+        if (count > 0 && count < .5) return "fewer than one person";
         long n = Math.round(count);
         return n == 1 ? "1 person" : String.format("%,d people", n);
     }

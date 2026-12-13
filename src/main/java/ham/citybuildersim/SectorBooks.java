@@ -667,7 +667,7 @@ public final class SectorBooks {
             lastCash.put(sector.key(), month.cash());
             Debt debt = readDebt(game, sector.key());
             if (debt != null) debtNow.put(sector.key(), debt);
-            Shares share = readShares(game, sector.key());
+            Shares share = readShares(game, sector.key(), month.dividendsPaid());
             if (share != null) sharesNow.put(sector.key(), share);
         }
     }
@@ -696,13 +696,13 @@ public final class SectorBooks {
     }
 
     /** A company's share as the month closes (0.7.74): null for one that is not listed or has no shares. */
-    private static Shares readShares(Game game, String key) {
+    private static Shares readShares(Game game, String key, double paid) {
         Equity register = game.getEquity();
         Exchange market = game.getExchange();
         int c = Equity.indexOf(key);
         if (register == null || market == null || c < 0 || !(register.getShares(c) > 0)) return null;
         return new Shares(register.getShares(c), register.getOutstanding(c), market.price(c), market.fair(c),
-                market.hasTraded(c), register.getDividendThisMonth(c), register.dividendPerShareAnnual(c));
+                market.hasTraded(c), paid, register.dividendPerShareAnnual(c));
     }
 
     /**
@@ -949,13 +949,20 @@ public final class SectorBooks {
     public void restoreShares(Map<String, double[]> saved, Map<String, double[]> savedBefore) {
         sharesNow.clear();
         sharesBefore.clear();
-        if (saved != null) saved.forEach((k, v) -> { Shares s = sharesOf(v); if (k != null && s != null) sharesNow.put(k, s); });
-        if (savedBefore != null) savedBefore.forEach((k, v) -> { Shares s = sharesOf(v); if (k != null && s != null) sharesBefore.put(k, s); });
+        if (saved != null) saved.forEach((k, v) -> {
+            Shares s = sharesOf(v, now.get(k));
+            if (k != null && s != null) sharesNow.put(k, s);
+        });
+        if (savedBefore != null) savedBefore.forEach((k, v) -> {
+            Shares s = sharesOf(v, before.get(k));
+            if (k != null && s != null) sharesBefore.put(k, s);
+        });
     }
 
-    private static Shares sharesOf(double[] a) {
+    private static Shares sharesOf(double[] a, SectorMonth month) {
         if (a == null || a.length != SHARES_SLOTS) return null;
-        return new Shares(a[0], a[1], a[2], a[3], a[4] != 0, a[5], a[6]);
+        double paid = month == null ? a[5] : month.dividendsPaid();
+        return new Shares(a[0], a[1], a[2], a[3], a[4] != 0, paid, a[6]);
     }
 
     /**
