@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -197,7 +198,9 @@ public final class SaveCompatibilityCheck {
                 && Arrays.equals(map, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0);
         conversionOverwriteChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
         replacementGenerationChecks(legacySave, legacyHistory, map, restore, from, nativeCity);
+        absentSidecarArrivalChecks(legacySave, legacyHistory, map, restore, from);
         writerBoundaryChecks(legacySave, legacyHistory, map, restore, from);
+        stalledWriterChecks();
         order.clear();
         try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore), Map.of(from, restoreHeader))) {
             check("the menu admits a complete conversion chain", files.slotIsLoadable(10));
@@ -238,6 +241,7 @@ public final class SaveCompatibilityCheck {
         }
         check("the temporary test registry is restored", SaveConversions.canRead(GameVersion.SAVE_FORMAT)
                 && SaveConversions.isFromNewerBuild(GameVersion.SAVE_FORMAT + 1));
+        recordingLockChecks(nativeSave, nativeHistory, map);
     }
 
     /** Menu projection must neither run a full converter nor open optional history. */
@@ -461,6 +465,61 @@ public final class SaveCompatibilityCheck {
         }
     }
 
+    /** A missing sidecar is part of the accepted generation: a late file cannot silently become disposable. */
+    private static void absentSidecarArrivalChecks(byte[] save, byte[] history, byte[] map,
+            SaveConversions.Step restore, int from) throws Exception {
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            for (boolean missingHistory : List.of(true, false)) {
+                String sidecar = missingHistory ? "history" : "map";
+                for (int writer = 0; writer < 3; writer++) {
+                    for (int kind = 0; kind < 3; kind++) {
+                        GameFiles files = conversionSource("SAVE1-late-" + sidecar + "-" + writer + "-" + kind, save, history, map);
+                        Path absent = missingHistory ? files.historyFile(10) : files.mapFile(10);
+                        Files.delete(absent);
+                        Game loaded = new Game(files);
+                        quiet(() -> { loaded.loadGameSave(10); return null; });
+                        String label = List.of("byte", "Body", "copy").get(writer) + " "
+                                + List.of("city", "history", "map").get(kind) + " after missing-at-load " + sidecar + " arrives";
+                        check(label + " starts with a successful old city load and no originals",
+                                loaded.getLoadFailure() == null && Files.notExists(absent) && originalCount(files) == 0);
+                        Files.write(absent, missingHistory ? history : map);
+                        Path target = List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)).get(kind);
+                        Path replacement = files.getDirectory().resolve("late-sidecar-copy.bin");
+                        byte[] copyBytes = "SAVE1 replacement after absent sidecar arrives".getBytes(StandardCharsets.UTF_8);
+                        Files.write(replacement, copyBytes);
+                        boolean[] entered = { false };
+                        GameFiles.Result result = writer == 0 ? files.write(target, copyBytes)
+                                : writer == 2 ? files.copy(target, replacement) : files.write(target, out -> {
+                                    entered[0] = true; out.write("SAVE1 late sidecar replacement");
+                                });
+                        check(label + " refuses the changed bundle before Body, originals, temporary, backup or source changes",
+                                !result.ok && !entered[0] && sameSourceBytes(files, save, history, map)
+                                        && originalCount(files) == 0 && noBundleWriteArtifacts(files)
+                                        && Arrays.equals(copyBytes, Files.readAllBytes(replacement)));
+                    }
+                }
+                GameFiles files = conversionSource("SAVE1-before-accept-late-" + sidecar, save, history, map);
+                Path absent = missingHistory ? files.historyFile(10) : files.mapFile(10);
+                Files.delete(absent);
+                SaveConversions.Prepared prepared = SaveConversions.prepare(files, 10);
+                Files.write(absent, missingHistory ? history : map);
+                boolean refused = false;
+                try { prepared.acceptProtection(files, 10); }
+                catch (IOException expected) { refused = true; }
+                check("missing-at-preparation " + sidecar + " arriving before acceptance refuses the changed input without writes",
+                        refused && sameSourceBytes(files, save, history, map)
+                                && originalCount(files) == 0 && noBundleWriteArtifacts(files));
+            }
+        }
+    }
+
+    private static boolean noBundleWriteArtifacts(GameFiles files) {
+        for (Path target : List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)))
+            for (String suffix : List.of(".tmp", ".bak"))
+                if (Files.exists(target.resolveSibling(target.getFileName() + suffix))) return false;
+        return true;
+    }
+
     /** Every instance and process shares the same slot boundary through preservation, Body and final replacement. */
     private static void writerBoundaryChecks(byte[] save, byte[] history, byte[] map,
             SaveConversions.Step restore, int from) throws Exception {
@@ -565,6 +624,177 @@ public final class SaveCompatibilityCheck {
         }
     }
 
+    /** A stopped writer must return a busy result promptly even if its slot's owner never makes progress. */
+    private static void stalledWriterChecks() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-stalled-JVM-slot-owner");
+        Files.createDirectories(files.savesDirectory());
+        byte[] original = "SAVE1 existing city".getBytes(StandardCharsets.UTF_8);
+        Files.write(files.saveFile(10), original);
+        CountDownLatch held = new CountDownLatch(1), release = new CountDownLatch(1), finished = new CountDownLatch(1);
+        AtomicReference<GameFiles.Result> ownerResult = new AtomicReference<>(), result = new AtomicReference<>();
+        AtomicLong elapsed = new AtomicLong();
+        boolean[] entered = { false };
+        Thread owner = new Thread(() -> ownerResult.set(files.write(files.mapFile(10), out -> {
+            held.countDown(); awaitWriterLatch(release); out.write("owner's map");
+        })), "SAVE1-stalled-JVM-owner");
+        GameFiles fresh = new GameFiles(files.getDirectory(), files.getDirectory().resolve("no-legacy"));
+        Thread contender = new Thread(() -> {
+            long began = System.nanoTime();
+            try { result.set(fresh.write(fresh.saveFile(10), out -> { entered[0] = true; out.write("contender city"); })); }
+            finally { elapsed.set(System.nanoTime() - began); finished.countDown(); }
+        }, "SAVE1-stalled-JVM-contender");
+        owner.start();
+        try {
+            check("stalled JVM owner fixture reaches the map Body", held.await(10, TimeUnit.SECONDS));
+            contender.start();
+            boolean timely = finished.await(1900, TimeUnit.MILLISECONDS);
+            check("stalled same-JVM slot owner returns a clear busy refusal in under two seconds before Body or city changes",
+                    timely && busyWithinTwoSeconds(result.get(), elapsed.get()) && !entered[0]
+                            && Arrays.equals(original, Files.readAllBytes(files.saveFile(10)))
+                            && !Files.exists(files.saveFile(10).resolveSibling("slot-10.json.tmp"))
+                            && !Files.exists(files.saveFile(10).resolveSibling("slot-10.json.bak")));
+        } finally {
+            release.countDown(); joinWriter(owner);
+            if (contender.getState() != Thread.State.NEW) joinWriter(contender);
+        }
+        check("a slot becomes writable again after the stalled JVM owner releases it", ownerResult.get() != null
+                && ownerResult.get().ok && files.write(files.saveFile(10), "retry after JVM owner release").ok);
+        stalledOsWriterCheck();
+    }
+
+    private static boolean busyWithinTwoSeconds(GameFiles.Result result, long elapsed) {
+        return result != null && !result.ok && result.error != null
+                && result.error.toLowerCase(java.util.Locale.ROOT).contains("busy")
+                && elapsed < TimeUnit.SECONDS.toNanos(2);
+    }
+
+    /** A non-JVM holder reaches the blocking OS-lock path that OverlappingFileLockException cannot exercise. */
+    private static void stalledOsWriterCheck() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-stalled-external-slot-owner");
+        Files.createDirectories(files.savesDirectory());
+        Path lock = files.savesDirectory().resolve("slot-10.write.lock");
+        boolean windows = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win");
+        String powershell = "$f = [IO.File]::Open($env:CBS_SAVE1_LOCK, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite); "
+                + "try { $f.Lock(0, [long]::MaxValue); [Console]::WriteLine('LOCKED'); [Console]::Out.Flush(); "
+                + "$null = [Console]::In.ReadLine(); $f.Unlock(0, [long]::MaxValue) } finally { $f.Dispose() }";
+        String python = "import os,fcntl,sys\nf=open(os.environ['CBS_SAVE1_LOCK'],'a+b')\nfcntl.lockf(f,fcntl.LOCK_EX)\nprint('LOCKED',flush=True)\nsys.stdin.readline()";
+        ProcessBuilder builder = windows
+                ? new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", powershell)
+                : new ProcessBuilder("python3", "-c", python);
+        builder.environment().put("CBS_SAVE1_LOCK", lock.toAbsolutePath().toString());
+        Process holder = builder.redirectErrorStream(true).start();
+        long holderPid = holder.pid();
+        System.out.println("SAVE1 external OS-lock holder PID " + holderPid);
+        CountDownLatch ready = new CountDownLatch(1), finished = new CountDownLatch(1);
+        AtomicReference<String> greeting = new AtomicReference<>();
+        Thread reader = new Thread(() -> {
+            try { greeting.set(new java.io.BufferedReader(new java.io.InputStreamReader(holder.getInputStream(), StandardCharsets.UTF_8)).readLine()); }
+            catch (IOException e) { greeting.set(e.toString()); }
+            finally { ready.countDown(); }
+        }, "SAVE1-external-lock-ready");
+        AtomicReference<GameFiles.Result> result = new AtomicReference<>();
+        AtomicLong elapsed = new AtomicLong();
+        boolean[] entered = { false };
+        Thread writer = new Thread(() -> {
+            long began = System.nanoTime();
+            try { result.set(files.write(files.mapFile(10), out -> { entered[0] = true; out.write("external contender map"); })); }
+            finally { elapsed.set(System.nanoTime() - began); finished.countDown(); }
+        }, "SAVE1-external-lock-contender");
+        reader.start();
+        try {
+            boolean locked = ready.await(10, TimeUnit.SECONDS) && "LOCKED".equals(greeting.get()) && holder.isAlive();
+            check("non-JVM process holds the OS slot lock before the bounded-wait fixture", locked);
+            if (locked) {
+                writer.start();
+                boolean timely = finished.await(1900, TimeUnit.MILLISECONDS);
+                check("stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes",
+                        timely && busyWithinTwoSeconds(result.get(), elapsed.get()) && !entered[0]
+                                && holder.isAlive() && Files.notExists(files.saveFile(10)) && Files.notExists(files.historyFile(10))
+                                && Files.notExists(files.mapFile(10)) && noBundleWriteArtifacts(files) && originalCount(files) == 0);
+            }
+        } finally {
+            try { holder.getOutputStream().write('\n'); holder.getOutputStream().flush(); }
+            catch (IOException ignored) { }
+            if (!holder.waitFor(5, TimeUnit.SECONDS)) {
+                holder.destroy();
+                if (!holder.waitFor(5, TimeUnit.SECONDS)) holder.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
+            }
+            reader.join(5000);
+            if (writer.getState() != Thread.State.NEW) joinWriter(writer);
+            if (holder.isAlive() || reader.isAlive()) throw new IllegalStateException("SAVE1 fixture could not stop its OS-lock holder PID " + holderPid);
+        }
+        check("the slot is writable after its non-JVM OS lock holder exits", files.write(files.mapFile(10), "retry after external release").ok);
+    }
+
+    /** Recording's real begin/tick/rewind path must not leave a lock file and permanent mutex for every month. */
+    private static void recordingLockChecks(byte[] save, byte[] history, byte[] map) throws Exception {
+        GameFiles files = conversionSource("SAVE1-recording-lock-scope", save, history, map);
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(10); return null; });
+        quiet(city::getCityMap);
+        check("recording lock-scope fixture loads a native city with a real map", city.getLoadFailure() == null && city.hasCityMap());
+        int start = city.getMonth();
+        city.setRecording(true);
+        Path folder = city.recordingFolder();
+        if (folder == null) throw new IllegalStateException("SAVE1 recording fixture could not begin recording");
+        long locksBefore = cachedWriteLocksUnder(folder);
+        ReplayCheck.clockMonth(city); city.awaitSaves();
+        check("recording lock-scope checkpoint writes through the real save writer", quiet(() ->
+                city.prepareSaveForChecks(10, "SAVE1 recorded checkpoint").write().whole()));
+        ReplayCheck.clockMonth(city); city.awaitSaves();
+        ReplayCheck.clockMonth(city); city.awaitSaves();
+        Recording recording = Recording.at(folder);
+        Map<Integer, byte[]> before = ReplayCheck.monthBytes(recording);
+        check("beginning a recording and three real ticks writes all three replayable month files",
+                city.getMonth() == start + 3 && before.keySet().equals(Set.of(start + 1, start + 2, start + 3))
+                        && recording.saveJsonOf(start + 1) != null && recording.history() != null
+                        && recording.mapOf(start + 1) != null && CityMap.stampIn(recording.mapOf(start + 1)) != 0);
+        check("recording ticks create no permanent per-file lock metadata or cached mutex entries",
+                permanentWriteLockFiles(folder) == 0 && locksBefore == 0 && cachedWriteLocksUnder(folder) == locksBefore);
+        quiet(() -> { city.loadGameSave(10); return null; });
+        check("the recording checkpoint restores its original month and active recording id", city.getLoadFailure() == null
+                && city.getMonth() == start + 1 && city.isRecording() && folder.equals(city.recordingFolder()));
+        double changedRate = city.getEconomyManager().getTaxPolicy().getPropertyTaxRate() + 0.0123;
+        city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(changedRate);
+        ReplayCheck.clockMonth(city); city.awaitSaves();
+        JsonObject expected = figures(city);
+        city.setRecording(false); city.awaitSaves();
+        Map<Integer, byte[]> after = ReplayCheck.monthBytes(recording);
+        check("recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month",
+                after.keySet().equals(Set.of(start + 1, start + 2))
+                        && Arrays.equals(before.get(start + 1), after.get(start + 1))
+                        && !Arrays.equals(before.get(start + 2), after.get(start + 2))
+                        && recording.saveJsonOf(start + 3) == null);
+        check("recording rewind and stop create no permanent per-file locks or cached recording mutex entries",
+                permanentWriteLockFiles(folder) == 0 && cachedWriteLocksUnder(folder) == locksBefore);
+        ReplayCity replay = new ReplayCity(recording);
+        boolean prefix = quiet(() -> replay.loadWhole(start + 1)) == null && replay.game().getMonth() == start + 1;
+        boolean rewritten = quiet(() -> replay.loadWhole(start + 2)) == null && figures(replay.game()).equals(expected)
+                && Double.compare(replay.game().getEconomyManager().getTaxPolicy().getPropertyTaxRate(), changedRate) == 0;
+        check("the existing recording prefix and rewritten month both replay their original city state", prefix && rewritten);
+        long genericBefore = cachedWriteLocksUnder(files.getDirectory());
+        check("generic yearbook files write without permanent lock metadata or additional cached mutex entries",
+                files.write(files.yearBookFile(), "SAVE1 scratch yearbook").ok
+                        && files.write(files.decadeBookFile(), "SAVE1 scratch decadebook").ok
+                        && Files.notExists(files.yearBookFile().resolveSibling(files.yearBookFile().getFileName() + ".write.lock"))
+                        && Files.notExists(files.decadeBookFile().resolveSibling(files.decadeBookFile().getFileName() + ".write.lock"))
+                        && cachedWriteLocksUnder(files.getDirectory()) == genericBefore);
+    }
+
+    private static long cachedWriteLocksUnder(Path folder) throws Exception {
+        var field = GameFiles.class.getDeclaredField("WRITE_LOCKS");
+        field.setAccessible(true);
+        Map<?, ?> locks = (Map<?, ?>) field.get(null);
+        Path root = folder.toAbsolutePath().normalize();
+        return locks.keySet().stream().filter(key -> key instanceof Path path && path.startsWith(root)).count();
+    }
+
+    private static long permanentWriteLockFiles(Path folder) throws IOException {
+        try (var paths = Files.walk(folder)) {
+            return paths.filter(path -> path.getFileName().toString().endsWith(".write.lock")).count();
+        }
+    }
+
     /** A loaded sidecar belongs to the captured generation, even when land or its source slot changes first. */
     private static void deferredMapGenerationChecks() throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-pinned-map-generation");
@@ -583,7 +813,16 @@ public final class SaveCompatibilityCheck {
         LandParcel offer = original.getLandManager().getMarket().getListing().stream()
                 .filter(original::canAffordParcel).findFirst().orElseThrow();
         int holdings = original.getCityLand().purchases().size();
-        boolean bought = quiet(() -> original.buyLandParcel(offer.getId()) && purchase.buyLandParcel(offer.getId()));
+        long[] purchaseNanos = new long[2];
+        boolean bought = quiet(() -> {
+            long began = System.nanoTime();
+            boolean first = original.buyLandParcel(offer.getId());
+            purchaseNanos[0] = System.nanoTime() - began;
+            began = System.nanoTime();
+            boolean second = purchase.buyLandParcel(offer.getId());
+            purchaseNanos[1] = System.nanoTime() - began;
+            return first && second;
+        });
         CityMap expected = quiet(() -> original.getCityMap());
         CityMap actual = quiet(() -> purchase.getCityMap());
         check("manual parcel purchase before first map request retains the saved dated journal alongside the new holding",
@@ -601,6 +840,22 @@ public final class SaveCompatibilityCheck {
                 reopenedPurchase.getLoadFailure() == null && reopenedPurchase.getCityLand().same(purchase.getCityLand())
                         && reopenedPurchase.getCityLand().purchases().size() == holdings + 1
                         && quiet(() -> reopenedPurchase.getCityMap()).sameSources(expected));
+
+        // Measure only after the immediate-save assertions: a harness reconcile must not repair their premise.
+        var reconcile = Game.class.getDeclaredMethod("reconcileMap");
+        reconcile.setAccessible(true);
+        for (int i = 0; i < 5; i++) reconcile.invoke(purchase);
+        long[] reconcileNanos = new long[21];
+        for (int i = 0; i < reconcileNanos.length; i++) {
+            long began = System.nanoTime();
+            reconcile.invoke(purchase);
+            reconcileNanos[i] = System.nanoTime() - began;
+        }
+        Arrays.sort(reconcileNanos);
+        System.out.printf(java.util.Locale.ROOT,
+                "SAVE1 measured drawn purchase fixture: %d districts, %d holdings; reconcileMap median %.3f ms p95 %.3f ms; actual buyLandParcel drawn %.3f ms restored %.3f ms (one fixture; full gate judges default yardstick)%n",
+                actual.districts().size(), purchase.getCityLand().purchases().size(),
+                reconcileNanos[10] / 1e6, reconcileNanos[19] / 1e6, purchaseNanos[0] / 1e6, purchaseNanos[1] / 1e6);
 
         Game loadedA = new Game(files);
         quiet(() -> { loadedA.loadGameSave(10); return null; });
