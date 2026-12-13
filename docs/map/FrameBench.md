@@ -1,4 +1,4 @@
-# FrameBench.java - 1,440 lines · 149 methods · 2 constants · interface
+# FrameBench.java - 1,460 lines · 150 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [FollowBench](FollowBench.md) (39), [Frame](Frame.md) (13), [PagePictures](PagePictures.md) (12), [AlertRow](AlertRow.md) (8), [UserInterface](UserInterface.md) (7), [KeptScrollReading](KeptScrollReading.md) (6), [Kept](Kept.md) (6), [Alerts](Alerts.md) (6), [MapView](MapView.md) (4), [HeadlineTile](HeadlineTile.md) (3), [Arrival](Arrival.md) (3), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [KeptAnchorBench](KeptAnchorBench.md) (1), [Notice](Notice.md) (1), [RendererBench](RendererBench.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (40), [Frame](Frame.md) (13), [PagePictures](PagePictures.md) (12), [UserInterface](UserInterface.md) (9), [AlertRow](AlertRow.md) (8), [Arrival](Arrival.md) (7), [KeptScrollReading](KeptScrollReading.md) (6), [Kept](Kept.md) (6), [Alerts](Alerts.md) (6), [MapView](MapView.md) (4), [HeadlineTile](HeadlineTile.md) (3), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [KeptAnchorBench](KeptAnchorBench.md) (1), [Notice](Notice.md) (1), [RendererBench](RendererBench.md) (1)
 
 **Used by (32):** [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionBench](ConstructionBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FirstHourBench](FirstHourBench.md), [FrameCheck](FrameCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RendererBench](RendererBench.md), [SingleEdgesBench](SingleEdgesBench.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md)
 
@@ -21,7 +21,7 @@
 | 70 | · the frame's dials, for the harness to assert against |
 | 80 | · readings |
 | 641 | · presses |
-| 1230 | · the alert row (UX3) |
+| 1250 | · the alert row (UX3) |
 
 ## Enum constants
 
@@ -31,9 +31,9 @@
 | 967 | `FrameBench.Press.SECONDARY` |  |
 | 967 | `FrameBench.Press.FLAG` |  |
 | 967 | `FrameBench.Press.CLICK` |  |
-| 1041 | `FrameBench.Taken.BEFORE` |  |
-| 1041 | `FrameBench.Taken.AFTER` |  |
-| 1041 | `FrameBench.Taken.REDRAW` |  |
+| 1061 | `FrameBench.Taken.BEFORE` |  |
+| 1061 | `FrameBench.Taken.AFTER` |  |
+| 1061 | `FrameBench.Taken.REDRAW` |  |
 
 ## Constants
 
@@ -55,7 +55,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 1407 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 34 | 1427 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 44 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 66 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -136,7 +136,7 @@
 | 636 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
 | 639 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 641-1229)
+### presses (lines 641-1249)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -179,57 +179,58 @@
 | 967 | 1 | **type** `public enum Press` | How the bench takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), the flag with no press heard, or a press let go at once. |
 | 977 | 22 | `public double[] redrawPressedLate(double px, Press how) throws Exception` | The page drawn again in place, no month played; once the first frame after the draw has been laid out, the page scroller's thumb pressed where it stands, then the path line made this many pixels taller, the pointer ne... |
 | 1005 | 19 | `public double[][] toastComesAndGoes(double down) throws Exception` | A toast raised at this place on the page, then its timer run to its end: never the clock's wait (FrameCheck 13, F3's residue). |
-| 1026 | 10 | `private static boolean take(ScrollPane sp, Press how)` | The thumb taken hold of: whether it heard the press (or stands pressed, where no press is heard). |
-| 1041 | 1 | **type** `public enum Taken` | When toastLeavesTaken() has the player take the place: before the toast's timer ends, in its foot's first frame (the toast's own hold waits), or in the first frame of a redraw whose hold still waits, the timer ending ... |
-| 1051 | 58 | `public double[] toastLeavesTaken(double down, double px, Press how, Taken when) throws Exception` | A toast up, a part of the way down the page; its timer ends and the player takes the place, the thumb taken hold of and never moved or, with no way to take it named, scrolled 40 px on; and once the foot the toast gave... |
-| 1116 | 27 | `public double[][] monthAfterLostPress(double px) throws Exception` | The thumb pressed with the second button, its release lost as the window loses its focus, then a month played by the keyboard alone: Space starts the clock, its redraw finding the path line this many pixels taller, an... |
-| 1145 | 7 | `void focus(boolean on)` | The window given the focus, or its focus taken, as its peer tells it. |
-| 1154 | 10 | `private Label raise() throws Exception` | A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. |
-| 1166 | 12 | `private void pulses(java.util.function.BooleanSupplier step)` | A step in each of the scene's post-layout pulses until it says it is done. |
-| 1180 | 6 | `private static Node thumb(ScrollPane sp)` | A scroller's vertical thumb. |
-| 1188 | 18 | `private static void press(Node thumb, Press how, boolean down)` | The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. |
-| 1208 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
-| 1216 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
-| 1228 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
+| 1030 | 14 | `public long[] toastMoving(int mostMs) throws Exception` | A toast's timer as Arrival reads it (SCT1): the animations playing with one toast raised, in its hold; those Arrival counts as moving the page then; once the toast is off the stack (pushed off by a newer one, or clear... |
+| 1046 | 10 | `private static boolean take(ScrollPane sp, Press how)` | The thumb taken hold of: whether it heard the press (or stands pressed, where no press is heard). |
+| 1061 | 1 | **type** `public enum Taken` | When toastLeavesTaken() has the player take the place: before the toast's timer ends, in its foot's first frame (the toast's own hold waits), or in the first frame of a redraw whose hold still waits, the timer ending ... |
+| 1071 | 58 | `public double[] toastLeavesTaken(double down, double px, Press how, Taken when) throws Exception` | A toast up, a part of the way down the page; its timer ends and the player takes the place, the thumb taken hold of and never moved or, with no way to take it named, scrolled 40 px on; and once the foot the toast gave... |
+| 1136 | 27 | `public double[][] monthAfterLostPress(double px) throws Exception` | The thumb pressed with the second button, its release lost as the window loses its focus, then a month played by the keyboard alone: Space starts the clock, its redraw finding the path line this many pixels taller, an... |
+| 1165 | 7 | `void focus(boolean on)` | The window given the focus, or its focus taken, as its peer tells it. |
+| 1174 | 10 | `private Label raise() throws Exception` | A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. |
+| 1186 | 12 | `private void pulses(java.util.function.BooleanSupplier step)` | A step in each of the scene's post-layout pulses until it says it is done. |
+| 1200 | 6 | `private static Node thumb(ScrollPane sp)` | A scroller's vertical thumb. |
+| 1208 | 18 | `private static void press(Node thumb, Press how, boolean down)` | The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. |
+| 1228 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
+| 1236 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
+| 1248 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
 
-### the alert row (UX3) (lines 1230-1440)
+### the alert row (UX3) (lines 1250-1460)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1233 | 1 | `public static double markSide()` | The row's dials, for the harness to assert against: a mark's height (the row's band), its least width, its height in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. |
-| 1234 | 1 | `public static double markWidth()` |  |
-| 1235 | 1 | `public static double wideMarkSide()` |  |
-| 1236 | 1 | `public static double compactMarkSide()` |  |
-| 1237 | 1 | `public static double rowTop()` |  |
-| 1238 | 1 | `public static double rowLeft()` |  |
-| 1239 | 1 | `public static double groupGap()` |  |
-| 1240 | 1 | `public static double rowGap()` |  |
-| 1243 | 1 | `public List<Node> marks() throws Exception` | The row's marks, first to last, the chip of ambers last where there is one: the same objects from one draw to the next. |
-| 1246 | 7 | `public List<double[]> markBoxes() throws Exception` | Each mark's box in the window, or null for one that is not shown. |
-| 1255 | 7 | `public List<String> marksSay() throws Exception` | What the marks stand for, first to last: the kind, whether it is red, how many it counts (the chip of ambers is not in it). |
-| 1264 | 7 | `public List<String> chipSays() throws Exception` | The alerts the chip stands for, by kind and tone, in the row's order. |
-| 1273 | 1 | `public List<String> chipNames() throws Exception` | The names the chip lists, as it lists them. |
-| 1276 | 1 | `public int openAlerts() throws Exception` | How many alerts are open and not put away. |
-| 1279 | 8 | `public List<String> markLook() throws Exception` | The marks' look, a line a node: what a draw that changes nothing leaves as it was. |
-| 1289 | 5 | `private Node markOf(Alerts.Kind kind)` | The mark of a kind, by its place in the row. |
-| 1296 | 1 | `public void mark(Alerts.Kind kind, boolean left) throws Exception` | A kind's mark clicked: its card opens (left) or it is put away (right). |
-| 1299 | 1 | `public Alerts.Kind cardKind() throws Exception` | The kind whose card is open, or null. |
-| 1302 | 3 | `public void chipMark() throws Exception` | The chip of ambers clicked. |
-| 1307 | 6 | `public void pressMap() throws Exception` | A press on the map, where no mark and no card is: the card goes. |
-| 1315 | 1 | `public List<String> tipWords() throws Exception` | The card a mark opened: its words in order, or null while none is out. |
-| 1318 | 1 | `public double[] tipBox() throws Exception` | The card's box, or null while none is out. |
-| 1321 | 10 | `public boolean pressCard(String starts) throws Exception` | A label of the card, pressed itself (its title, a button): false with none that starts so. |
-| 1334 | 1 | `public List<String> pageWords() throws Exception` | The page's words, in order. |
-| 1337 | 6 | `public void raiseToast(Notice notice) throws Exception` | A real toast posted without navigating or advancing this fresh window's city. |
-| 1345 | 7 | `public List<List<String>> toasts() throws Exception` | The toasts up, each its words in order. |
-| 1354 | 8 | `public void undoToast() throws Exception` | The last toast's Undo clicked. |
-| 1364 | 10 | `public void pageButton(String says) throws Exception` | The page's button that says this, clicked: the nearest node at or above the words with a click of its own. |
-| 1376 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
-| 1378 | 5 | `private static List<String> words(Node n)` |  |
-| 1384 | 9 | `private static void click(Node n, boolean left)` |  |
-| 1395 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 1402 | 5 | `static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 1408 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 1414 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 1429 | 11 | `public void shut() throws Exception` | Dispose this bench's scene: its nodes leave the scene, and the window's pumps let go. |
+| 1253 | 1 | `public static double markSide()` | The row's dials, for the harness to assert against: a mark's height (the row's band), its least width, its height in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. |
+| 1254 | 1 | `public static double markWidth()` |  |
+| 1255 | 1 | `public static double wideMarkSide()` |  |
+| 1256 | 1 | `public static double compactMarkSide()` |  |
+| 1257 | 1 | `public static double rowTop()` |  |
+| 1258 | 1 | `public static double rowLeft()` |  |
+| 1259 | 1 | `public static double groupGap()` |  |
+| 1260 | 1 | `public static double rowGap()` |  |
+| 1263 | 1 | `public List<Node> marks() throws Exception` | The row's marks, first to last, the chip of ambers last where there is one: the same objects from one draw to the next. |
+| 1266 | 7 | `public List<double[]> markBoxes() throws Exception` | Each mark's box in the window, or null for one that is not shown. |
+| 1275 | 7 | `public List<String> marksSay() throws Exception` | What the marks stand for, first to last: the kind, whether it is red, how many it counts (the chip of ambers is not in it). |
+| 1284 | 7 | `public List<String> chipSays() throws Exception` | The alerts the chip stands for, by kind and tone, in the row's order. |
+| 1293 | 1 | `public List<String> chipNames() throws Exception` | The names the chip lists, as it lists them. |
+| 1296 | 1 | `public int openAlerts() throws Exception` | How many alerts are open and not put away. |
+| 1299 | 8 | `public List<String> markLook() throws Exception` | The marks' look, a line a node: what a draw that changes nothing leaves as it was. |
+| 1309 | 5 | `private Node markOf(Alerts.Kind kind)` | The mark of a kind, by its place in the row. |
+| 1316 | 1 | `public void mark(Alerts.Kind kind, boolean left) throws Exception` | A kind's mark clicked: its card opens (left) or it is put away (right). |
+| 1319 | 1 | `public Alerts.Kind cardKind() throws Exception` | The kind whose card is open, or null. |
+| 1322 | 3 | `public void chipMark() throws Exception` | The chip of ambers clicked. |
+| 1327 | 6 | `public void pressMap() throws Exception` | A press on the map, where no mark and no card is: the card goes. |
+| 1335 | 1 | `public List<String> tipWords() throws Exception` | The card a mark opened: its words in order, or null while none is out. |
+| 1338 | 1 | `public double[] tipBox() throws Exception` | The card's box, or null while none is out. |
+| 1341 | 10 | `public boolean pressCard(String starts) throws Exception` | A label of the card, pressed itself (its title, a button): false with none that starts so. |
+| 1354 | 1 | `public List<String> pageWords() throws Exception` | The page's words, in order. |
+| 1357 | 6 | `public void raiseToast(Notice notice) throws Exception` | A real toast posted without navigating or advancing this fresh window's city. |
+| 1365 | 7 | `public List<List<String>> toasts() throws Exception` | The toasts up, each its words in order. |
+| 1374 | 8 | `public void undoToast() throws Exception` | The last toast's Undo clicked. |
+| 1384 | 10 | `public void pageButton(String says) throws Exception` | The page's button that says this, clicked: the nearest node at or above the words with a click of its own. |
+| 1396 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
+| 1398 | 5 | `private static List<String> words(Node n)` |  |
+| 1404 | 9 | `private static void click(Node n, boolean left)` |  |
+| 1415 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 1422 | 5 | `static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 1428 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 1434 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
+| 1449 | 11 | `public void shut() throws Exception` | Dispose this bench's scene: its nodes leave the scene, and the window's pumps let go. |
 
