@@ -1,10 +1,10 @@
-# gate of Merge batch/AP4: faster island links on the map, 0.9.330
+# gate of Merge batch/AP14: a faster first month after loading a large city, 0.9.331
 # date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java
+# selection: the whole suite - the simulation: CityMap.java, EarthTerrain.java, World.java
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 317 harnesses run in 2462s: 305 passed, 12 failed
-# cost: on box: month 13.45 yardsticks (main 12.99, +3.5%), +4.7% at matched load (main scaled to 12.85, the yardstick 5.89 ms against 6.10), 79.2 ms (main 79.2, +0.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 27.7, +0.8%), 8614 s summed, 2462 s wall
+# suite: 317 harnesses run in 2167s: 306 passed, 11 failed
+# cost: on box: month 12.97 yardsticks (main 13.45, -3.6%), -4.8% at matched load (main scaled to 13.62, the yardstick 6.12 ms against 5.89), 79.4 ms (main 79.2, +0.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.4 s a harness (main 27.9, +1.9%), 8774 s summed, 2167 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -36,9 +36,6 @@ SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -48,3 +45,6 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 159
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED

@@ -690,6 +690,7 @@ public final class EarthTerrain {
         final double[] rel = new double[AREA], relF = new double[LATTICE * LATTICE], relS = new double[LATTICE * LATTICE], relV = new double[LATTICE * LATTICE];
         final double[] sh = new double[3];
         final boolean[] sea = new boolean[RING_AREA];
+        final byte[] sample = new byte[1];
         final double[] ll = new double[2], cv = new double[3];
         /** The chart camera this thread is drawing (farTerrain(Camera)), or null: every noise read goes through the sphere at its aimed pixel while it is set (noise()). */
         Chart chart;
@@ -978,6 +979,11 @@ public final class EarthTerrain {
 
     private final EarthMemory<Long, byte[]> tiles = new EarthMemory<>(256, TILES_KEPT);
 
+    /** A tile's cached cover array, or null, without drawing. The array is shared and read-only to callers. */
+    byte[] cachedTile(long tx, long ty) {
+        return tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+    }
+
     /** A tile's ground, kept (TILES_KEPT): shared, do not write into it. */
     byte[] keptTile(long tx, long ty) {
         long k = (tx << 32) ^ (ty & 0xffffffffL);
@@ -996,6 +1002,19 @@ public final class EarthTerrain {
         return t[(int) (Math.floorMod(y, World.TILE) * World.TILE + Math.floorMod(x, World.TILE))];
     }
 
+    /** One scattered plot's ground: its kept tile's byte, or just that plot drawn by the tile rule. */
+    byte sampleTerrain(long x, long y) {
+        if (x < 0 || y < 0 || x >= World.SIDE || y >= World.SIDE) return World.SALT;
+        int n = World.TILE;
+        long tx = x / n, ty = y / n;
+        int ox = (int) (x % n), oy = (int) (y % n);
+        byte[] tile = cachedTile(tx, ty);
+        if (tile != null) return tile[oy * n + ox];
+        byte[] sample = scratch().sample;
+        draw(tx, ty, ox, oy, 1, 1, sample);
+        return sample[0];
+    }
+
     /** One row (or, `column`, one column) of a tile's ground, its `at`-th: the tile's, byte for byte (World.lineTerrain()'s contract) - from the tile if it is kept, else the line drawn alone (draw()). */
     public void lineTerrain(long tx, long ty, boolean column, int at, byte[] out) {
         int n = World.TILE;
@@ -1003,7 +1022,7 @@ public final class EarthTerrain {
             Arrays.fill(out, 0, n, World.SALT);
             return;
         }
-        byte[] t = tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+        byte[] t = cachedTile(tx, ty);
         if (t != null) {
             for (int i = 0; i < n; i++) out[i] = column ? t[i * n + at] : t[at * n + i];
             return;
