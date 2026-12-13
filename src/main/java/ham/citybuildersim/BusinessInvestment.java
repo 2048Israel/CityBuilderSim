@@ -589,6 +589,10 @@ public class BusinessInvestment {
     public interface OrderWatch {
         /** Game.consider(): the order, the till it was judged on, one building's profit, and what was found. */
         default void invested(Decision decision, double cash, double perUnitProfit, Game.Afford found) { }
+        /** ...with the earnings the buyer reads for each candidate count. */
+        default void invested(Decision decision, double cash, java.util.function.LongToDoubleFunction earns, Game.Afford found) {
+            invested(decision, cash, earns.applyAsDouble(1), found);
+        }
         /** Game.considerOnMortgage(): what Mortgage.decide() was asked, and its answer. */
         default void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash,
                                double noiPerUnit, double annualRate, Mortgage.Decision found) { }
@@ -1198,7 +1202,7 @@ public class BusinessInvestment {
                 continue;
             }
 
-            double monthlyIncome = sector.estimatedMonthlyProfit(unit, this);
+            double monthlyIncome = estimatedMonthlyProfit(sector, unit);
             double cost = getCostOf(t, 1);
             if (cost <= 0 || monthlyIncome <= 0) continue;
 
@@ -1719,6 +1723,7 @@ public class BusinessInvestment {
 
     /** ...for one new building already resolved (QN1). */
     public double wageBillFor(NewUnit t) {
+        if (t.quotedWages() != null) return t.quotedWages().getAsDouble();
         double bill = 0;
         double[] wages = economyManager.getWageRates();
         if (wages == null) return 0;
@@ -1736,19 +1741,94 @@ public class BusinessInvestment {
      * other building is priced by its sector.
      */
     public double estimatedMonthlyProfit(String sector, BuildingsTemplate t) {
+        return estimatedMonthlyProfit(economyManager.getSectors().byKey(sector), newUnit(t));
+    }
 
-        if (bank != null && t != null && "Commercial Bank".equals(t.getName())) {
+    /** A one-building opening forecast with the physical proposal already resolved. */
+    public double estimatedMonthlyProfit(Sector owner, NewUnit unit) {
+        return profitAsGiven(owner, openingUnit(owner == null ? null : owner.game, unit));
+    }
+
+    /** A planner's one-building proposal and the wages it adds when it opens. */
+    public NewUnit openingUnit(Game game, NewUnit unit) {
+        if (game == null || unit == null || !unit.proposed() || unit.quotedWages() != null) return unit;
+        return new NewUnit(unit, new OpeningWages(game, unit));
+    }
+
+    /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
+    java.util.function.LongToDoubleFunction orderEarnings(Game game, Decision decision) {
+        Sector owner = economyManager.getSectors().byKey(decision.sector);
+        NewUnit unit = newUnit(decision.template);
+        if (unit != null && unit.proposed()) return new OrderEarnings(game, owner, unit);
+        double each = profitAsGiven(owner, unit);
+        return n -> n > 0 ? each * n : 0;
+    }
+
+    private double profitAsGiven(Sector owner, NewUnit unit) {
+        if (unit == null) return 0;
+        BuildingsTemplate t = unit.template();
+        if (bank != null && "Commercial Bank".equals(t.getName())) {
             // ...at what a branch past the charter carries, its operating cost
             // with it (revised 0.7.19: the charter is exempt from that).
-            NewUnit branch = newUnit(t);
             double cost = bank.laterBranchCost();
-            if (cost <= 0) cost = wageBillFor(branch) + t.getUpkeep();
-            else if (branch.proposed()) cost += newBranchExtra(branch);   // ...the new branch's own crew (QN1): C_new, once
+            if (cost <= 0) cost = wageBillFor(unit) + t.getUpkeep();
+            else if (unit.proposed()) cost += newBranchExtra(unit);   // ...the new branch's own crew (QN1): C_new, once
             return bank.feesPerBranchWithAnother(buildingManager.countByName("Commercial Bank")) - cost;
         }
+        return owner == null ? 0 : owner.estimatedMonthlyProfit(unit, this);
+    }
 
-        Sector s = economyManager.getSectors().byKey(sector);
-        return s == null || t == null ? 0 : s.estimatedMonthlyProfit(newUnit(t), this);
+    /** The sector's estimate calls for payroll only where its own formula pays it. */
+    private final class OrderEarnings implements java.util.function.LongToDoubleFunction {
+        private final Sector owner;
+        private final NewUnit priced;
+        private final OpeningWages wages;
+        private boolean fixed;
+        private double profitPerUnit;
+
+        OrderEarnings(Game game, Sector owner, NewUnit unit) {
+            this.owner = owner;
+            wages = new OpeningWages(game, unit);
+            priced = new NewUnit(unit, wages);
+        }
+
+        @Override public double applyAsDouble(long n) {
+            if (n <= 0) return 0;
+            if (!fixed) {
+                wages.count = n;
+                wages.read = false;
+                profitPerUnit = profitAsGiven(owner, priced);
+                fixed = !wages.read;
+            }
+            return profitPerUnit * n;
+        }
+    }
+
+    private final class OpeningWages implements java.util.function.DoubleSupplier {
+        private final Game game;
+        private final NewUnit unit;
+        private long count = 1;
+        private boolean read;
+        private double perUnit;
+
+        OpeningWages(Game game, NewUnit unit) {
+            this.game = game;
+            this.unit = unit;
+        }
+
+        @Override public double getAsDouble() {
+            if (!read) {
+                double[] rates = economyManager.getWageRates();
+                double total = 0;
+                if (rates != null && rates.length > 0) {
+                    long[] posts = StackCrew.opening(game, unit, count);
+                    for (int i = 0; i < Math.min(posts.length, rates.length); i++) total += posts[i] * rates[i];
+                }
+                perUnit = total / count;
+                read = true;
+            }
+            return perUnit;
+        }
     }
 
     /**
@@ -1793,12 +1873,7 @@ public class BusinessInvestment {
     }
 
     private double runningCostOf(NewUnit t, double fee) {
-        double[] rates = economyManager.getWageRates();
-        double payroll = 0;
-        for (JobType type : JobType.values()) {
-            int slot = type.ordinal();
-            if (slot < rates.length) payroll += t.averageJobs(type) * rates[slot];
-        }
+        double payroll = wageBillFor(t);
         if (fee != 0) payroll += fee;
         return payroll
                 + t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template())

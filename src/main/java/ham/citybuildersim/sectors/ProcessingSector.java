@@ -472,7 +472,7 @@ public abstract class ProcessingSector extends Sector {
 
     /** One building of its weighed now. */
     public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans) {
-        return appraise(plans != null ? plans.newUnit(t) : newUnit(t), plans);
+        return appraise(plans != null ? plans.openingUnit(game, plans.newUnit(t)) : newUnit(t), plans);
     }
 
     /** ...for one new building already resolved (QN1). */

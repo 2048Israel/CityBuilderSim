@@ -741,6 +741,11 @@ public class OrderSearchCheck {
 
         @Override
         public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found) {
+            invested(d, cash, n -> perUnitProfit * n, found);
+        }
+
+        @Override
+        public void invested(BusinessInvestment.Decision d, double cash, LongToDoubleFunction earns, Game.Afford found) {
             invested++;
             largestInvested = Math.max(largestInvested, d.quantity);
             BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
@@ -748,7 +753,7 @@ public class OrderSearchCheck {
                     credit.getPrimeRate() + credit.getRecordSurcharge(d.sector));
             if (carry > 1) carried++;
             if (carry > mostCarry && carry < Double.POSITIVE_INFINITY) mostCarry = carry;
-            Game.Afford byCount = investedByCount(g, d, cash, perUnitProfit);
+            Game.Afford byCount = investedByCount(g, d, cash, earns);
             if (byCount.quantity() > 0 && byCount.quantity() < d.quantity) {
                 trimmed++;
                 deepest = Math.max(deepest, d.quantity - byCount.quantity());
@@ -894,6 +899,10 @@ public class OrderSearchCheck {
      * countdown asks the game's question; only the way down is 0.7.53's.
      */
     static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
+        return investedByCount(g, decision, cash, n -> perUnitProfit * n);
+    }
+
+    private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns) {
         BusinessInvestment plans = g.getBusinessInvestment();
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         boolean banned = credit.isBorrowingBlocked(decision.sector);
@@ -916,13 +925,14 @@ public class OrderSearchCheck {
             double on = g.orderGate().testedOn(cost, cash);
             // ...grown over the order's wait since BA1 (BusinessInvestment.carryOf(), at the rate it is tested at; a till that pays is not grown).
             double carry = plans.carryOf(decision.template, n, tested);
-            if (plans.servicesItsOwnDebt(perUnitProfit * n, on > 0 ? on * carry : on, tested)) {
+            double profit = earns.applyAsDouble(n);
+            if (plans.servicesItsOwnDebt(profit, on > 0 ? on * carry : on, tested)) {
                 affordable = n;
                 break;
             }
             double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
             double carryAtPrime = plans.carryOf(decision.template, n, prime);
-            if (plans.servicesItsOwnDebt(perUnitProfit * n, on > 0 ? on * carryAtPrime : on, prime)) {
+            if (plans.servicesItsOwnDebt(profit, on > 0 ? on * carryAtPrime : on, prime)) {
                 atPrime = true;
             }
         }

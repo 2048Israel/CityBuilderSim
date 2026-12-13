@@ -292,14 +292,20 @@ public final class NewUnitCheck {
                 "unit " + unit.getJobs(JobType.NO_DIPLOMA) + "/" + unit.getTotalJobs() + " against " + c.actual.jobs[NO] + "/" + c.actual.total);
         check("premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails",
                 apart(fleetQuote, c.actual.estimate), "fleet quote " + fleetQuote + ", actual new " + c.actual.estimate);
+        long[] opening = vehicleOpening(c, 1);
+        double[] quotedWages = g.getEconomyManager().getWageRates();
+        double wageDifference = 0;
+        for (int i = 0; i < opening.length; i++) wageDifference += (opening[i] - c.actual.jobs[i]) * quotedWages[i];
+        double openingProfit = c.actual.estimate - wageDifference;
         double investors = g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w);
-        check("the investors' estimate is the actual new plant's",
-                near(investors, c.actual.estimate), investors + " against " + c.actual.estimate);
+        check("the investors price the new plant at the crew it adds beside the fitted plant",
+                apart(openingProfit, c.actual.estimate) && near(investors, openingProfit),
+                investors + " against " + openingProfit + " (separate crew " + c.actual.estimate + ")");
         BuildCard.Appraisal appraisal = BuildCard.appraise(g, w);
         BuildCard.Investors summary = BuildCard.investors(g, w);
-        check("the appraisal's and the investors' summary's estimates are the actual new plant's",
-                near(appraisal.estimate(), c.actual.estimate) && near(summary.estimate(), c.actual.estimate),
-                appraisal.estimate() + ", " + summary.estimate() + " against " + c.actual.estimate);
+        check("the appraisal and investors' summary price the same added crew",
+                near(appraisal.estimate(), openingProfit) && near(summary.estimate(), openingProfit),
+                appraisal.estimate() + ", " + summary.estimate() + " against " + openingProfit);
         check("none of them quotes the fleet's", apart(appraisal.estimate(), fleetQuote) && apart(summary.estimate(), fleetQuote)
                 && apart(investors, fleetQuote), "fleet " + fleetQuote);
     }

@@ -437,7 +437,7 @@ public abstract class ExtractionSector extends Sector {
             // ...of one new mine as it would open (QN1, NewUnit): its own vans and its own earnings.
             NewUnit unit = plans.newUnit(t);
             cost += fleetCapital(unit);
-            double earns = estimatedMonthlyProfit(unit, plans);
+            double earns = plans.estimatedMonthlyProfit(this, unit);
             // ...and one that would carry the interest on its whole cost (0.7.120, batch I3; spec-materials 2.6b).
             if (!planner.passesMoney(this, plans, game, t, 1, earns, cost)) {
                 if (moneyHold == null || earns / cost > moneyEarns / moneyCost) {
@@ -709,7 +709,7 @@ public abstract class ExtractionSector extends Sector {
         if (t == null || plans == null || game == null || buildings == null || markets == null || !isWeighed(t)) return null;
         NewUnit unit = plans.newUnit(t);
         double cost = plans.getCostOf(t, 1) + fleetCapital(unit);
-        return SpreadPlanner.judge(t, estimatedMonthlyProfit(unit, plans), cost, groundRefusal(unit), planner.city(this, plans, game), null);
+        return SpreadPlanner.judge(t, plans.estimatedMonthlyProfit(this, unit), cost, groundRefusal(unit), planner.city(this, plans, game), null);
     }
 
     /** Whether a building of its stands over ground with nothing left of its type (workedOut()): a mine that lifts nothing; false with no city. */

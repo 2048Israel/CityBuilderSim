@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 
 /**
  * One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building
@@ -37,6 +38,7 @@ public final class NewUnit {
     /** RecipeChanges' extras (apply()'s runRecipeExtras()), only for a template whose changes carry them. */
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
+    private final DoubleSupplier quotedWages;
 
     private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, double diplomaShare, boolean extras,
                     double production, double steamRail, double petrol, double dig) {
@@ -60,7 +62,27 @@ public final class NewUnit {
         this.steamRail = steamRail;
         this.petrol = petrol;
         this.dig = dig;
+        quotedWages = null;
     }
+
+    /** Quote a representative unit with the order's marginal payroll per unit. All physical figures stay as resolved. */
+    NewUnit(NewUnit unit, DoubleSupplier quotedWages) {
+        template = unit.template;
+        recipe = unit.recipe;
+        recipeIds = unit.recipeIds;
+        calendarDiplomaTransfer = unit.calendarDiplomaTransfer;
+        fitted = unit.fitted;
+        made = unit.made;
+        used = unit.used;
+        extras = unit.extras;
+        production = unit.production;
+        steamRail = unit.steamRail;
+        petrol = unit.petrol;
+        dig = unit.dig;
+        this.quotedWages = quotedWages;
+    }
+
+    DoubleSupplier quotedWages() { return quotedWages; }
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {

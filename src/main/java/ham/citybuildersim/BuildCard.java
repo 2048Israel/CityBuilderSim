@@ -1449,10 +1449,10 @@ public final class BuildCard {
     }
 
     /** What investors reckon one would make its owner a month: a landlord's home's on the forecast in hand, when there is one. */
-    private static double estimate(Game game, BuildingsTemplate t, NewUnit nu, Sector owner, HousingMarket.Forecast homes) {
+    private static double estimate(Game game, NewUnit nu, Sector owner, HousingMarket.Forecast homes) {
         return homes != null && owner == game.getSectors().realEstate()
                 ? game.getSectors().realEstate().estimatedMonthlyProfit(nu, game.getBusinessInvestment(), homes)
-                : game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
+                : game.getBusinessInvestment().estimatedMonthlyProfit(owner, nu);
     }
 
     public static Investors investors(Game game, BuildingsTemplate t) {
@@ -1468,7 +1468,7 @@ public final class BuildCard {
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
         Site site = site(game, t);
         String word = Formats.INSTANCE.read(game.getLastInvestment(slot));
-        double estimate = estimate(game, t, nu, owner, homes);
+        double estimate = estimate(game, nu, owner, homes);
         return new Investors(t.getName(), slot, owner, site.theirs(), site.yoursToo(), site.onSite(),
                 site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate, homes), estimate,
                 weighed(game, nu));
@@ -1577,7 +1577,7 @@ public final class BuildCard {
         NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1), read at every gate
         Sector owner = ownerOf(game, t);
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
-        double estimate = estimate(game, t, nu, owner, homes);
+        double estimate = estimate(game, nu, owner, homes);
         LandManager ground = game.getLandManager();
         List<GateMark> gates = new ArrayList<>();
         // The ore: a mine's own resource's sites.
@@ -1805,7 +1805,7 @@ public final class BuildCard {
         double vans = ham.citybuildersim.sectors.ProcessingSector.vansFor(nu);
         if (owner instanceof ham.citybuildersim.sectors.ProcessingSector p) {
             if (nu.goodsMade().isEmpty() || game.getMarkets() == null) return null;
-            ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(nu, plans);
+            ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(plans.openingUnit(game, nu), plans);
             double fleet = ham.citybuildersim.sectors.ProcessingSector.fleetCapital(nu,
                     ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets()));
             return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), Formats.INSTANCE.read(c.why()));
@@ -1825,7 +1825,7 @@ public final class BuildCard {
         }
         double fleet = e.fleetCapital(nu);
         double cost = plans.getCostOf(t, 1) + fleet;
-        double earns = e.estimatedMonthlyProfit(nu, plans);
+        double earns = plans.estimatedMonthlyProfit(e, nu);
         ham.citybuildersim.sectors.SpreadPlanner.Candidate c = ham.citybuildersim.sectors.SpreadPlanner.judge(t, earns, cost,
                 feed, e.planner().city(e, plans, game), null);
         return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), Formats.INSTANCE.read(c.why()));

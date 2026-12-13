@@ -483,6 +483,7 @@ public class InvestCheck {
 
         /* ==================== 6b. ON ITS WHOLE COST (0.7.113) ==================== */
         wholeCost(root);
+        groceryOrderDebt();
 
         /* ==================== 7. costing matches the build path ==================== */
         System.out.println("\n--- quoted cost matches what the build charges ---");
@@ -1748,6 +1749,94 @@ public class InvestCheck {
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    static void groceryOrderDebt() throws Exception {
+        out.println("\n--- the debt test prices the crew of the grocery order (SCH1) ---");
+        Game g = new Game(GameFiles.scratch("invest-grocery-crew"));
+        HistoricalRecipeCheck.silent(() -> g.newGame(Founding.defaults().withUnfitted(true)));
+        g.getLandManager().setOwnedSqFt(50_000_000);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        MaterialsCheck.handWorkers(g);
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        if (buildings.getStack(grocery) == null) buildings.addStack(grocery, 1, true);
+        BuildingsStacks stack = buildings.getStack(grocery);
+        stack.removeQuantity(stack.getQuantity());
+        HistoricalRecipeCheck.allExcept(g, "B5");
+        HistoricalRecipeCheck.at(g, ResearchCatalog.knownFrom("B5") - 1);
+        HistoricalRecipeCheck.run(g);
+
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        credit.setPrimeRate(.05);
+        double[] wages = economy.getWageRates();
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        wages[ordinary] = .50;
+        wages[diploma] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        double eachWage = plans.wageBillFor(grocery);
+        double oneMoreOrdinary = wages[diploma] - wages[ordinary];
+        double payrollBetween = 2 * eachWage - oneMoreOrdinary / 2;
+        buildings.setConstructionMaterials(10 * grocery.getConstructionMaterials());
+        plans.setOrderWaitOutput(null);
+        double cost = plans.getCostOf(grocery, 2);
+        economy.setSectorCash(retail.key(), 10 * cost);
+        double normal = credit.projectRate(retail.key(), 0);
+        double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
+        double primeBar = plans.interestHurdle(cost, prime);
+        double normalBar = plans.interestHurdle(cost, normal);
+        double coverage = retail.unitsOf(grocery);
+        NewUnit unit = plans.newUnit(grocery);
+        assertTrue("fixture: only scanners are absent, and a lone store asks for 26 ordinary and one diploma post",
+                stack.getQuantity() == 0 && stack.getUnderConstruction() == 0 && unit.proposed() && unit.fitted().isEmpty()
+                        && unit.averageJobs(JobType.NO_DIPLOMA) == 26 && unit.averageJobs(JobType.DIPLOMA) == 1);
+        assertTrue("fixture: the till pays the entire order, and its rate gives a higher bar than prime",
+                cost > 0 && primeBar > 0 && normalBar > primeBar + oneMoreOrdinary / 2);
+        out.printf("  two stores cost %.3f, estimated separate crews %.3f, prime bar %.3f, till bar %.3f%n",
+                cost, 2 * eachWage, primeBar, normalBar);
+
+        BusinessInvestment.Decision decision = new BusinessInvestment.Decision(retail.key(), grocery, 2, "grocery crew", true);
+        Game.Afford[] quote = new Game.Afford[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                quote[0] = found;
+            }
+        });
+        retail.setStoreSellPrice(retail.getFoodPrice() + (primeBar + payrollBetween) / (2 * coverage));
+        double primeMargin = 2 * coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+        assertTrue("fixture: the quoted prime price leaves the isolated stores short at both counts",
+                !plans.servicesItsOwnDebt(primeMargin / 2 - eachWage, plans.getCostOf(grocery, 1), prime)
+                        && !plans.servicesItsOwnDebt(primeMargin - 2 * eachWage, cost, prime));
+        OrderDoorCheck.consider(g, decision);
+        assertTrue("the native refusal says the two stores would have carried their crew at prime",
+                quote[0] != null && quote[0].quantity() == 0 && quote[0].atPrime());
+
+        retail.setStoreSellPrice(retail.getFoodPrice() + (normalBar + payrollBetween) / (2 * coverage));
+        double normalMargin = 2 * coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+        OrderDoorCheck.consider(g, decision);
+        long bought = stack.getUnderConstruction();
+        assertTrue("the native debt search and build recheck both pass the two stores at the till's rate",
+                quote[0] != null && quote[0].quantity() == 2 && bought == 2);
+
+        // Complete an actual order even if the debt gate refused it, to measure the crew independently of its quote.
+        if (bought < 2) g.buildStack(grocery, 2 - bought, false);
+        for (int month = 0; month < 24 && stack.getUnderConstruction() > 0; month++)
+            HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        HistoricalRecipeCheck.run(g);
+        long hands = stack.getTotalJobs(JobType.NO_DIPLOMA), graduates = stack.getTotalJobs(JobType.DIPLOMA);
+        double payroll = 0;
+        for (JobType job : JobType.values()) payroll += wages[job.ordinal()] * stack.getTotalJobs(job);
+        assertTrue("two actual openings without scanners hire 53 ordinary and one diploma post",
+                stack.getQuantity() == 2 && stack.getUnfitted("barcode-scanner") == 2 && hands == 53 && graduates == 1);
+        check("the actual opening payroll replaces one diploma wage with one ordinary wage",
+                payroll, 2 * eachWage - oneMoreOrdinary, 1e-9);
+        assertTrue("the actual payroll clears both bars where two isolated crews fail",
+                plans.servicesItsOwnDebt(primeMargin - payroll, cost, prime)
+                        && plans.servicesItsOwnDebt(normalMargin - payroll, cost, normal)
+                        && !plans.servicesItsOwnDebt(normalMargin - 2 * eachWage, cost, normal));
     }
 
     /*

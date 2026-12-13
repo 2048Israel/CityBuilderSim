@@ -7607,9 +7607,9 @@ public class Game {
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
 
         // ...none for a landlord's home on the typed market (KT3): its lender reads the order's own rent roll, at the order (lenderReads(), RES3c).
-        boolean onItsRoll = buysOnMortgage(decision) && getSectors().realEstate().housingMarket().active();
-        double perUnitProfit = onItsRoll ? Double.NaN : businessInvestment.estimatedMonthlyProfit(
-                decision.sector, decision.template);
+        boolean onMortgage = buysOnMortgage(decision);
+        double rent = onMortgage && !getSectors().realEstate().housingMarket().active()
+                ? businessInvestment.estimatedMonthlyProfit(decision.sector, decision.template) : Double.NaN;
 
         /*
          * THE OWNERS FIRST, since 2026-09-10 (evening). Before a sector reads
@@ -7714,16 +7714,17 @@ public class Game {
 
         // A landlord's home is bought on an insured mortgage (0.7.11): its own
         // down payment, and the lender's test - see THE LANDLORDS' MORTGAGES.
-        if (buysOnMortgage(decision)) {
-            considerOnMortgage(decision, slot, cash, perUnitProfit);
+        if (onMortgage) {
+            considerOnMortgage(decision, slot, cash, rent);
             return;
         }
 
         // The largest slice that carries the interest on its whole cost (0.7.113):
         // the countdown's own first slices, then a search (0.7.54) - see THE
         // LARGEST SLICE, WITHOUT COUNTING TO IT, below.
-        Afford afford = largestSliceThatCarries(decision, cash, perUnitProfit);
-        if (orderWatch != null) orderWatch.invested(decision, cash, perUnitProfit, afford);
+        java.util.function.LongToDoubleFunction earns = businessInvestment.orderEarnings(this, decision);
+        Afford afford = largestSliceThatCarries(decision, cash, earns);
+        if (orderWatch != null) orderWatch.invested(decision, cash, earns, afford);
         long affordable = afford.quantity();
         boolean atPrime = afford.atPrime();
         double firstRate = afford.firstRate();
@@ -7791,7 +7792,7 @@ public class Game {
                 limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
         long tried = quantity;
         // ...each count asked every gate once more just before it is bought, so no trim can skip one (passesItsGates()).
-        boolean unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
+        boolean unchecked = !passesItsGates(decision, cash, earns, quantity);
         boolean built = !unchecked && buildFor(asking, decision.template, quantity);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
         // ...each half the largest count at or under it that passes every gate, each count asked as the slice above was
@@ -7799,7 +7800,7 @@ public class Game {
         // it - the order is held, not halved into a count that fails one.
         Slices halves = null;
         while (!built && !unchecked && quantity > 1 && halfMayPass(no)) {
-            Slices gates = halves = new Slices(decision, cash, perUnitProfit);
+            Slices gates = halves = new Slices(decision, cash, earns);
             long under = quantity / 2;
             long half = largestSlice(under, gates::passesAll, () -> gates.firstThatBorrows(under));
             if (half <= 0) break;
@@ -7807,7 +7808,7 @@ public class Game {
             halves = null;
             door[0] = false;
             projectFinancing.remove(decision.sector);
-            unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
+            unchecked = !passesItsGates(decision, cash, earns, quantity);
             built = !unchecked && buildFor(asking, decision.template, quantity);
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
@@ -8059,7 +8060,7 @@ public class Game {
 
     /** Harnesses only (InvestCheck, 0.7.113; BuildCardCheck 11, 0.7.122): consider()'s answer to an order with `cash` in the till and `perUnitProfit` a building - the largest slice that carries the interest on its whole cost. Books nothing. */
     Afford sliceFor(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
-        return largestSliceThatCarries(decision, cash, perUnitProfit);
+        return largestSliceThatCarries(decision, cash, n -> perUnitProfit * n);
     }
 
     /**
@@ -8068,13 +8069,15 @@ public class Game {
      * their whole cost and the money gate, and the planner's staffing gate (Slices.passesAll()). Every count handed in was
      * found by asking the same; this is what keeps a later trim or re-size from skipping one.
      */
-    private boolean passesItsGates(BusinessInvestment.Decision decision, double cash, double perUnitProfit, long n) {
-        return n >= 1 && n <= decision.quantity && new Slices(decision, cash, perUnitProfit).passesAll(n);
+    private boolean passesItsGates(BusinessInvestment.Decision decision, double cash,
+                                   java.util.function.LongToDoubleFunction earns, long n) {
+        return n >= 1 && n <= decision.quantity && new Slices(decision, cash, earns).passesAll(n);
     }
 
     /** The largest slice of the order that carries its interest, and that the planner's staffing gate passes (REV-ASH3's third look) - see THE LARGEST SLICE, WITHOUT COUNTING TO IT. */
-    private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
-        Slices test = new Slices(decision, cash, perUnitProfit);
+    private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash,
+                                           java.util.function.LongToDoubleFunction earns) {
+        Slices test = new Slices(decision, cash, earns);
         long pass = largestSlice(decision.quantity, test::passesAll, () -> test.firstThatBorrows(decision.quantity));
         if (pass == 0) test.askPrimeOfTheRest(decision.quantity);
         return test.result(pass);
@@ -8148,7 +8151,8 @@ public class Game {
     /** One order's slices, each asked as the countdown asked it (until 0.7.54, consider()'s loop). */
     private final class Slices {
         final BusinessInvestment.Decision decision;
-        final double cash, perUnitProfit;
+        final double cash;
+        final java.util.function.LongToDoubleFunction earns;
         final BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         final boolean banned;
         boolean atPrime;
@@ -8156,10 +8160,10 @@ public class Game {
         int deskCalls;
         boolean unstaffed;   // a count carried its interest and the planner's staffing gate refused it (REV-ASH3's third look)
 
-        Slices(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
+        Slices(BusinessInvestment.Decision decision, double cash, java.util.function.LongToDoubleFunction earns) {
             this.decision = decision;
             this.cash = cash;
-            this.perUnitProfit = perUnitProfit;
+            this.earns = earns;
             this.banned = credit.isBorrowingBlocked(decision.sector);
         }
 
@@ -8182,8 +8186,9 @@ public class Game {
             // ...grown over the order's wait (BA1; AND THE WAIT, below): the cost is paid now and the slice opens when the builders reach it.
             double on = orderGate.testedOn(cost, cash);
             double carry = businessInvestment.carryOf(decision.template, n, at.tested());
-            if (businessInvestment.servicesItsOwnDebt(perUnitProfit * n, grownOver(on, carry), at.tested())) return true;
-            if (carriesAtPrime(n, on)) atPrime = true;
+            double profit = earns.applyAsDouble(n);
+            if (businessInvestment.servicesItsOwnDebt(profit, grownOver(on, carry), at.tested())) return true;
+            if (carriesAtPrime(n, on, profit)) atPrime = true;
             return false;
         }
 
@@ -8202,9 +8207,9 @@ public class Game {
         }
 
         /** Whether n of them would carry the interest on `on` at prime and the sector's record - their whole cost since 0.7.113 (orderGate()), grown over the wait at that rate since BA1. */
-        boolean carriesAtPrime(long n, double on) {
+        boolean carriesAtPrime(long n, double on, double profit) {
             double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
-            return businessInvestment.servicesItsOwnDebt(perUnitProfit * n,
+            return businessInvestment.servicesItsOwnDebt(profit,
                     grownOver(on, businessInvestment.carryOf(decision.template, n, prime)), prime);
         }
 
@@ -8226,7 +8231,7 @@ public class Game {
         void askPrime(long n) {
             double cost = businessInvestment.getCostOf(decision.template, n);
             if (banned && cost > cash) return;
-            if (carriesAtPrime(n, orderGate.testedOn(cost, cash))) atPrime = true;
+            if (carriesAtPrime(n, orderGate.testedOn(cost, cash), earns.applyAsDouble(n))) atPrime = true;
         }
 
         Afford result(long quantity) { return new Afford(quantity, atPrime, firstRate, deskCalls, unstaffed); }
