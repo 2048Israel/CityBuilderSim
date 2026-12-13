@@ -1126,6 +1126,13 @@ public class FirstHourCheck {
             int n = b.tourCount();
             for (int i = 0; i < (finish ? n - 1 : 3); i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
             check("(" + was + "): the clock still stands at the last stop too (" + (b.tourIndex() + 1) + " of " + n + ")", !b.running());
+            if (finish) {
+                String play = b.stand().words();
+                check("(" + was + "): the final stop says what Done does and how to set the speed",
+                        (running ? play.startsWith("Click Done to resume the city.") && !play.contains("press Space")
+                                : play.startsWith("Click Done, then press Space to start the city."))
+                                && play.contains("speed arrows") && play.contains("5×"), play);
+            }
             quietly(() -> { b.tourPress(finish ? FirstHour.DONE : FirstHour.SKIP_TOUR); return null; });
             check("(" + was + "): after the tour the clock is " + (running ? "running again at the same speed" : "paused") + ", at month " + g.getMonth(),
                     !b.tourUp() && b.running() == running && b.speed() == speed && g.getMonth() == Game.FOUNDING_MONTH, "running " + b.running() + ", speed " + b.speed() + ", month " + g.getMonth());

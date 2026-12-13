@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,538 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,545 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -600,7 +600,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
 
-## AlertsCheck.java - 187 labelled assertions
+## AlertsCheck.java - 189 labelled assertions
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
@@ -692,133 +692,135 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L585 its steps worsen one after the other, and the figure is past the first
   - L589 the city's marks and its circles are one verdict
   - L592 every kind was caused
-  - L601 the calendar wave names the workforce share off sick with influenza and opens Services: Health
-  - L604 the influenza notice says fewer than one modeled death when the positive count is below half
-  - L608 a coincident ordinary outbreak still offers Build: healthcare
-  - L621 every row the list shows in a town of homes alone is an alert
-  - L629 money leaving and hot money barely backed are one mark, counted two
-  - L635 a letter is in the envelope and on no row
-  - L638 a condition's notice is on the row and not in the envelope
-  - L640 it stops the clock until it is seen
-  - L642 and not after its mark was opened
-- **L693 10. a currency reform divides its figures in money, and only those**
-  - L695 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
-  - L698 the treasury's months are in the new money, the dismissal and its step where they were
-  - L703 its last month is the figure the reading gives now, at the same step against the reading's own lines
-  - L705 a reform brings no dismissed alert back and tells no story
-  - L713 a treasury with no tax behind it stands at the same step before a reform and after
-  - L721 the kinds it divides are the ones whose figure is in money
-- **L746 11. a month with no figure is a gap in its line**
-  - L756 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
-  - L759 a month taken twice, figure or not, stays one point
-  - L761 ...and the second with none takes the point back
-  - L765 months it was not told of are gaps too
-  - L768 a kind that has never had a figure keeps no months
-  - L772 a line is never longer than two years
-- **L793 12. what to do is Build's suggestion for the same measure, not one like it**
-  - L810 fixture: three kinds of care and at least two schools share a kind
-  - L827 a reading with no need, or with one the city builds nothing for, has none
-- **L921 13. one verdict: the mark, the circle and the row**
-  - L946 fixture: the
-  - L947 at every share the mark is red exactly while the circle and the row are
-  - L948 ...and turning red is a step of its figure
-  - L950 ...that step is crossed under 100% and not at it, where the circle is still tight
-  - L957 streets at
-  - L971 streets put away at 108% are out at 101% and back at 99%, red
-  - L1006 ...put away with it on site, it stays away when it has opened and the figure is what it was
-  - L1016 96% of the month's load delivered, 300% at the peak hour: a red mark and a red circle, both at 96%
-  - L1030 fixture: general care is off the list and serves 40%, the rest priced out
-  - L1032 ...its circle is red, and so is its mark
-  - L1038 out of work past
-  - L1046 a first bank on site: the mark still says there is none, and not that it has lent all it can
-- **L1252 14. the figure that heads an alert is the one its line is about**
-  - L1258 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
-  - L1260 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
-  - L1265 PENSIONS: the figure is what is short a month, in money, the words its line opens with
-  - L1271 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
-  - L1276 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
-  - L1287 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
-  - L1289 the backing it was is still its value, and its steps, red and standing are as they were
-  - L1294 stopped by anything else it has no fall to name, and prints the backing as before
-  - L1298 every other kind prints its value in its unit
-- **L1306 15. the open alerts by the page that answers them, by age and worst first**
-  - L1319 there are alerts of more than one colour and group to put in order
-  - L1331 every alert of the row is in a group once, the group its kind is in
-  - L1332 the groups are in the needs' order, people, services, the ground, the money, the business, the game
-  - L1333 within a group the alerts keep the row's order: red before amber, the newest first
-  - L1334 a group's red and amber are counted by the model
-  - L1339 by age: every alert once, the oldest first
-  - L1347 worst: red before amber, then by how many steps past
-  - L1349 the oldest is the one that opened first, and the reds and ambers are the row's
-  - L1354 every group has a kind, and a page to link to
-- **L1362 16. the record of alerts: counts the inbox gives**
-  - L1364 an empty record has none, and no first month
-  - L1370 three in the record, two still open, the first opened in month 10
-  - L1372 a story's opened and settled months are its first line's and its last
-  - L1373 settled since a month counts those whose settling is at or after it
-  - L1374 open before a month counts the open ones that opened before it, never the settled
-  - L1469 the page is Alerts on its Open tab, with alerts to show
-  - L1491 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
-  - L1494 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
-  - L1505 TO ACT ON pressed filters the list to the reds, and pressed again to all
-  - L1510 TO WATCH pressed filters it to the ambers
-  - L1516 openWatch opens the page on the Open tab filtered to the ambers
-  - L1537 the order
-  - L1542 the order chosen is kept for the session
-  - L1545 a row pressed opens in place, with its page and Dismiss
-  - L1548 a second press closes it
-  - L1550 the row's title opens the alert's own view
-  - L1554 the cross puts the alert away: off the row, dismissed, off the page
-  - L1563 fit at
-  - L1586 a month passing keeps each row that is still open: the same node, drawn again
-  - L1589 ...and where the page was scrolled to (
-  - L1603 the mail chip counts the letters not yet read
-  - L1609 the chip opens Alerts on Letters: the letters and only the letters, each once
-  - L1613 a letter opened is read, its body shown, and the chip counts one fewer
-  - L1620 the head: in the record, still open with its reds and ambers, settled this year
-  - L1640 History from
-  - L1644 one sentence the record earns, from the inbox's counts
-  - L1652 a bar pressed opens its card under the line: title, opened, settled and how long it ran
-  - L1654 ...and pressed again closes it
-  - L1659 fit at
-  - L1730 fixture: the city has red alerts and ambers to show
-  - L1731 every red alert is a mark, once, in the needs' order, the newest first inside a group
-  - L1737 ...which is the groups' order, then newest first (
-  - L1750 each mark carries its figure() under its icon
-  - L1758 ...a small gap between the marks of a group and a larger one between groups
-  - L1759 no \"+N\": nothing on the row says one
-  - L1768 the ambers are one chip after the reds that names every amber and only the ambers
-  - L1770 ...over their short names, one each
-  - L1773 ...and it opens Alerts on its watch list, the ambers only
-  - L1784 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
-  - L1788 a second click closes it
-  - L1794 Esc closes it, and so does a click on the map
-  - L1797 the card's title opens the one-alert view on Alerts, and the card goes
-  - L1803 the page button lands on the alert's page, and the card goes
-  - L1840 the marks fit the room at
-  - L1842 ...the marks are
-  - L1843 ...no mark cut, no words over words, the chip's names given way first, whole names only (
-  - L1845 fixture: the 1536x864 city of millions has compact marks beside the panel
-  - L1850 unchanged compact redraw
-  - L1863 a label whose top is
-  - L1868 no place label of the map (
-  - L1872 a right click puts the alert away by the model's rule, and its mark goes
-  - L1879 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
-  - L1895 the strip has its six figures in order
-  - L1905 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
-  - L1910 population says \"N this month\" from the migration's and the cohorts' getters (
-  - L1913 GDP says \"a year\", and \"N% real\" once two years are recorded
-  - L1919 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
-  - L1922 CHECK 5(a): the strip's trust and the alert's figure are the same string (
-  - L1924 ...and it is the floored whole per cent, not words()'s rounding, where they differ
-  - L1927 out of work says the number out of work, \"N people\", in place of \"high\"
-  - L1929 the policy rate has the currency's price beside it
-  - L1934 the strip's one static map (kind to tile) is the one this check holds,
-  - L1949 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
-  - L1950 fixture: a tile with an alert and one without
-  - L1954 the mail chip is the letters not yet read (
-  - L1960 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
-  - L1962 fixture: orders put on site gave the chip a queue to say
+  - L604 the calendar wave names the workforce share off sick with influenza and opens Services: Health
+  - L607 the sickness trend records all causes and its thresholds use that same share
+  - L610 the influenza notice says fewer than one modeled death when the positive count is below half
+  - L614 a coincident ordinary outbreak still offers Build: healthcare
+  - L627 every row the list shows in a town of homes alone is an alert
+  - L635 money leaving and hot money barely backed are one mark, counted two
+  - L641 a letter is in the envelope and on no row
+  - L644 a condition's notice is on the row and not in the envelope
+  - L646 it stops the clock until it is seen
+  - L648 and not after its mark was opened
+- **L700 10. a currency reform divides its figures in money, and only those**
+  - L702 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
+  - L705 the treasury's months are in the new money, the dismissal and its step where they were
+  - L710 its last month is the figure the reading gives now, at the same step against the reading's own lines
+  - L712 a reform brings no dismissed alert back and tells no story
+  - L720 a treasury with no tax behind it stands at the same step before a reform and after
+  - L728 the kinds it divides are the ones whose figure is in money
+- **L753 11. a month with no figure is a gap in its line**
+  - L763 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
+  - L766 a month taken twice, figure or not, stays one point
+  - L768 ...and the second with none takes the point back
+  - L772 months it was not told of are gaps too
+  - L775 a kind that has never had a figure keeps no months
+  - L779 a line is never longer than two years
+- **L800 12. what to do is Build's suggestion for the same measure, not one like it**
+  - L817 fixture: three kinds of care and at least two schools share a kind
+  - L834 a reading with no need, or with one the city builds nothing for, has none
+- **L928 13. one verdict: the mark, the circle and the row**
+  - L953 fixture: the
+  - L954 at every share the mark is red exactly while the circle and the row are
+  - L955 ...and turning red is a step of its figure
+  - L957 ...that step is crossed under 100% and not at it, where the circle is still tight
+  - L964 streets at
+  - L978 streets put away at 108% are out at 101% and back at 99%, red
+  - L1013 ...put away with it on site, it stays away when it has opened and the figure is what it was
+  - L1023 96% of the month's load delivered, 300% at the peak hour: a red mark and a red circle, both at 96%
+  - L1037 fixture: general care is off the list and serves 40%, the rest priced out
+  - L1039 ...its circle is red, and so is its mark
+  - L1045 out of work past
+  - L1053 a first bank on site: the mark still says there is none, and not that it has lent all it can
+- **L1259 14. the figure that heads an alert is the one its line is about**
+  - L1265 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
+  - L1267 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
+  - L1272 PENSIONS: the figure is what is short a month, in money, the words its line opens with
+  - L1278 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
+  - L1283 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
+  - L1294 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
+  - L1296 the backing it was is still its value, and its steps, red and standing are as they were
+  - L1301 stopped by anything else it has no fall to name, and prints the backing as before
+  - L1305 every other kind prints its value in its unit
+- **L1313 15. the open alerts by the page that answers them, by age and worst first**
+  - L1326 there are alerts of more than one colour and group to put in order
+  - L1338 every alert of the row is in a group once, the group its kind is in
+  - L1339 the groups are in the needs' order, people, services, the ground, the money, the business, the game
+  - L1340 within a group the alerts keep the row's order: red before amber, the newest first
+  - L1341 a group's red and amber are counted by the model
+  - L1346 by age: every alert once, the oldest first
+  - L1354 worst: red before amber, then by how many steps past
+  - L1356 the oldest is the one that opened first, and the reds and ambers are the row's
+  - L1361 every group has a kind, and a page to link to
+- **L1369 16. the record of alerts: counts the inbox gives**
+  - L1371 an empty record has none, and no first month
+  - L1377 three in the record, two still open, the first opened in month 10
+  - L1379 a story's opened and settled months are its first line's and its last
+  - L1380 settled since a month counts those whose settling is at or after it
+  - L1381 open before a month counts the open ones that opened before it, never the settled
+  - L1482 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
+  - L1496 the page is Alerts on its Open tab, with alerts to show
+  - L1518 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
+  - L1521 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
+  - L1532 TO ACT ON pressed filters the list to the reds, and pressed again to all
+  - L1537 TO WATCH pressed filters it to the ambers
+  - L1543 openWatch opens the page on the Open tab filtered to the ambers
+  - L1564 the order
+  - L1569 the order chosen is kept for the session
+  - L1572 a row pressed opens in place, with its page and Dismiss
+  - L1575 a second press closes it
+  - L1577 the row's title opens the alert's own view
+  - L1581 the cross puts the alert away: off the row, dismissed, off the page
+  - L1590 fit at
+  - L1613 a month passing keeps each row that is still open: the same node, drawn again
+  - L1616 ...and where the page was scrolled to (
+  - L1630 the mail chip counts the letters not yet read
+  - L1636 the chip opens Alerts on Letters: the letters and only the letters, each once
+  - L1640 a letter opened is read, its body shown, and the chip counts one fewer
+  - L1647 the head: in the record, still open with its reds and ambers, settled this year
+  - L1667 History from
+  - L1671 one sentence the record earns, from the inbox's counts
+  - L1679 a bar pressed opens its card under the line: title, opened, settled and how long it ran
+  - L1681 ...and pressed again closes it
+  - L1686 fit at
+  - L1757 fixture: the city has red alerts and ambers to show
+  - L1758 every red alert is a mark, once, in the needs' order, the newest first inside a group
+  - L1764 ...which is the groups' order, then newest first (
+  - L1777 each mark carries its figure() under its icon
+  - L1785 ...a small gap between the marks of a group and a larger one between groups
+  - L1786 no \"+N\": nothing on the row says one
+  - L1795 the ambers are one chip after the reds that names every amber and only the ambers
+  - L1797 ...over their short names, one each
+  - L1800 ...and it opens Alerts on its watch list, the ambers only
+  - L1811 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
+  - L1815 a second click closes it
+  - L1821 Esc closes it, and so does a click on the map
+  - L1824 the card's title opens the one-alert view on Alerts, and the card goes
+  - L1830 the page button lands on the alert's page, and the card goes
+  - L1867 the marks fit the room at
+  - L1869 ...the marks are
+  - L1870 ...no mark cut, no words over words, the chip's names given way first, whole names only (
+  - L1872 fixture: the 1536x864 city of millions has compact marks beside the panel
+  - L1877 unchanged compact redraw
+  - L1890 a label whose top is
+  - L1895 no place label of the map (
+  - L1899 a right click puts the alert away by the model's rule, and its mark goes
+  - L1906 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
+  - L1922 the strip has its six figures in order
+  - L1932 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
+  - L1937 population says \"N this month\" from the migration's and the cohorts' getters (
+  - L1940 GDP says \"a year\", and \"N% real\" once two years are recorded
+  - L1946 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
+  - L1949 CHECK 5(a): the strip's trust and the alert's figure are the same string (
+  - L1951 ...and it is the floored whole per cent, not words()'s rounding, where they differ
+  - L1954 out of work says the number out of work, \"N people\", in place of \"high\"
+  - L1956 the policy rate has the currency's price beside it
+  - L1961 the strip's one static map (kind to tile) is the one this check holds,
+  - L1976 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
+  - L1977 fixture: a tile with an alert and one without
+  - L1981 the mail chip is the letters not yet read (
+  - L1987 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
+  - L1989 fixture: orders put on site gave the chip a queue to say
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -3437,7 +3439,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L291 ...nor expensed again the month after
   - L294 ...and the reloaded one expenses the same next month
 
-## BooksPanelCheck.java - 146 labelled assertions
+## BooksPanelCheck.java - 150 labelled assertions
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.
@@ -3455,162 +3457,166 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 
 - **L149 5. Investors: the dividend a share when the till was spent down**
   - L157 fixture: Real Estate has shares and a dividend due above its share floor
-  - L178 fixture: a mortgage for an invoice's shortfall leaves a positive rounding residue and nothing to recall
-  - L187 the dividend leaves the residue in the till and pays nothing
-  - L189 the dividend a share says $0 after the till was spent down
-  - L207 an equal genuine receipt recalled into an exactly emptied till pays out in full
-  - L210 that small dividend a share is visible in Investors
-  - L227 fixture: both the city fund and other holders earn a dividend
-  - L229 the dividend a share includes the fund's part of what the company paid
-- **L238 11. the ladder redrawn the month a mark went off the book is the ladder built new: a hidden tick, label or band holds no bounds**
-  - L240 the bid gone off the book: the ladder redrawn is the ladder built new, part for part, shown or hidden, at the same bounds
-  - L242 ...and with the ask and the last gone off it
-  - L244 ...and with every mark still on the book (the bench's own control)
-- **L285 1, the same town stocked: every business with a building has a row**
-  - L290 fixture: over both cities, a break that is all abroad and one that is only part of it (
-- **L299 1. the list: three tabs, the gate and the shared word said once, a row a business with something standing, the rest folded by why**
-  - L301 the list opens in the panel on The list
-  - L311 wide: the same rows, and the three tabs over them
-  - L496 the three tabs are chips at the head of the list
-  - L497 The chain opens By stage by its chip, the three tabs still over it
-  - L500 ...and The list is back under its tab
-  - L501 The economy opens its page, the three tabs over it, and The list is back under its tab
-  - L512 The chain's first tab press opens Picture in Wide
-  - L551 back to the chain:
-  - L553 back to the chain:
-  - L721 empty books: By stage opens by its chip
-  - L722 empty books: the books are empty
-  - L723 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
-  - L730 the books are back, and the chain's rows with them
-- **L778 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
-  - L779 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
-  - L791 the balance is what came in less what was paid out and the gains the books carry
-  - L793 ...a gain on a line of its own under the bars
-  - L794 ...and the one on its own paper come to it
-  - L796 the strip's verdict is the balance's, figure and word
-  - L797 ...and the block's
-  - L800 what the two bars leave is their difference
-  - L803 the walk passes
-  - L807 EARNED and its steps come to the balance
-  - L809 the balance and its steps come to BANKED
-  - L813 ...the gain on its own paper a step of it, in the bridge's fold
-  - L818 ...and a line of the treasury's month
-  - L820 EARNED is the header's figure, BANKED the cash's
-  - L826 Spending's gains stand under its total, the exchange's and its own paper's
-  - L837 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
-  - L841 ...which is AGAINST THE ECONOMY's Paid out
-  - L847 TAX TAKE is the last twelve months' take over the year's output
-  - L849 ...which is AGAINST THE ECONOMY's Taken in
-  - L851 OWED is every piece of paper's principal
-  - L855 ...and Revenue's line for the year says it
-  - L860 THE DEBT on Spending is OWED
-  - L898 Wide Revenue fits the entire duty per litre with a three-letter currency sign
-  - L923 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
-  - L928 the flow card's head is the same two figures
-  - L933 fixture: a month that kept money, with gains the balance carries and no cash paid
-  - L935 the flow closes on the balance:
-  - L936 ...the gains join it, each by its name and figure
-  - L941 the walk's EARNED is the header's income
-  - L942 ...its budget tile is the balance
-  - L943 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
-  - L974 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
-  - L975 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
-  - L976 the taxes stand first and what is not a tax apart, after them
-  - L978 the taxes and what is not a tax are what was taken in
-  - L980 the taxes' head says what the taxes took in
-  - L982 ...and what is not a tax has a head of its own with its figure
-  - L991 Spending's lines are BudgetLines' (its names and its figures, in its order)
-  - L999 every line of BudgetLines with something in it is a row with its figure (
-  - L1001 ...and those with nothing in them are one line that names them (
-  - L1003 Infrastructure's cost is a line, EconomyManager's own figure
-  - L1011 THE DEBT says what is owed, the face of all of it
-  - L1012 ...its cost's first line is the coupons paid in cash
-  - L1015 ...the discount or premium wearing off is a line only when it is something, with its figure
-  - L1017 ...and its last line is the budget's interest on the city's paper
-  - L1018 ...which the cash coupons and the wearing off come to
-  - L1058 The economy's
-  - L1060 the four parts are GDP
-  - L1061 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
-  - L1066 the page's figure is GDP: this month's, in the year's line and the figures
-  - L1068 ...and the year it makes is a year of output
-  - L1077 the bar's key has the four parts
-  - L1093 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
-  - L1094 ...the biggest first
-  - L1095 ...and the head says what the three come to
-  - L1145 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
-  - L1146 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
-- **L1211 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
-  - L1225 of
-  - L1239 fixture: the city runs a deficit
-  - L1242 DEFICIT is drawn, and not in green
-  - L1243 ...and the strip over the pages says DEFICIT
-  - L1244 ...and Overview with it still fits
-- **L1251 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
-  - L1254 a click on the top strip's GDP opens Sectors' The economy
-  - L1255 ...beside the map
-  - L1257 ...which says the month's GDP
-  - L1262 ...and from Government's own Overview
-  - L1265 ...and Government's AGAINST THE ECONOMY has its door to it
-  - L1269 ...and so has Finances' debt against a year of output, wide
-- **L1281 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
-  - L1283 a business has three pages: The month, The books and Investors
-  - L1284 ...and The books has the three old names for doors to their statement
-  - L1322 each tab opens its page (
-  - L1323 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
-  - L1325 the investors' status line is drawn once, on Investors, and on no other page (
-  - L1326 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
-  - L1327 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
-  - L1328 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
-  - L1329 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
-  - L1343 ...and on the statements, in the panel and wide (
-  - L1348 Retail's bank branches are said on both of Investors' views, or on neither
-  - L1363 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
-  - L1364 Investors is reached by its tab, and by no second door
-  - L1365 no pill holds a dash and nothing else
-  - L1366 what a business owns, line by line, is its total assets
-  - L1367 fixture: a business with a plant and a building to draw the month on (
-  - L1377 a figure is a door: KEPT opens The books at Income
-  - L1379 ...CASH at Cash & debt
-  - L1381 fixture: a plant whose other five gates are all open enough to let the road be the least (
-  - L1392 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
-  - L1393 ...and the line under the tiles says it and its door
-  - L1402 ...the month's flow, then what holds the plant, then its buildings
-  - L1403 ...and the Roads door opens Infrastructure's Roads
-  - L1409 a row of ITS BUILDINGS opens Build
-- **L1422 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
-  - L1572 fixture: businesses with a month on their books (
-  - L1573 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
-  - L1575 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
-  - L1576 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
-  - L1577 a row for each building the investors weigh (
-  - L1578 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
-  - L1579 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
-  - L1580 who holds it is one key of three parts that comes to the whole
-  - L1581 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
-  - L1582 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
-  - L1598 Order book opens the strip of figures, the order book and the history in place, and closes again (
-  - L1600 the Construction door opens Build's construction page
-  - L1761 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
-  - L1856 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
-- **L1868 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
-  - L1869 the pages walked are the tab's own three (Output left for Sectors' The economy)
-  - L1872 Government's
-  - L1874 Government's
-  - L1877 Sectors' The economy
-  - L1879 Sectors' The economy with its
-  - L1882 Sectors' The economy fits wide: no words over others, none cut, none past a card
-  - L1885 the list
-  - L1888 the list, sorted
-  - L1892 chain fit: By stage opens by its chip
-  - L1894 the chain, By stage
-  - L1917 Freight's
-- **L1941 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
-  - L1968 fixture: pages with a piece to fit and its pill drawn (
-  - L1969 no words over others, none cut and none past a card, on either page of any business, wide
-  - L1976 ...nor in the panel with the pieces to fit
-- **L1989 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
-  - L1995 ...and the fold says
-  - L1996 ...and fits
+  - L180 fixture: a mortgage for an invoice's shortfall leaves a positive rounding residue and nothing to recall
+  - L187 fixture: the deposit interest step credits positive interest to the residue
+  - L197 the dividend leaves the residue and its interest in the till and pays nothing
+  - L199 no household, foreign holder, bank desk or city fund received a dividend from this company
+  - L204 the dividend a share says $0 after the till was spent down
+  - L222 an equal genuine receipt recalled into an exactly emptied till pays out in full
+  - L225 that small dividend a share is visible in Investors
+  - L242 fixture: both the city fund and other holders earn a dividend
+  - L244 the dividend a share includes the fund's part of what the company paid
+  - L253 fixture: the company's gross dividend and the household and foreign shares look different in the order book
+  - L255 the expanded order book shows the entire dividend the company paid this month
+- **L264 11. the ladder redrawn the month a mark went off the book is the ladder built new: a hidden tick, label or band holds no bounds**
+  - L266 the bid gone off the book: the ladder redrawn is the ladder built new, part for part, shown or hidden, at the same bounds
+  - L268 ...and with the ask and the last gone off it
+  - L270 ...and with every mark still on the book (the bench's own control)
+- **L311 1, the same town stocked: every business with a building has a row**
+  - L316 fixture: over both cities, a break that is all abroad and one that is only part of it (
+- **L325 1. the list: three tabs, the gate and the shared word said once, a row a business with something standing, the rest folded by why**
+  - L327 the list opens in the panel on The list
+  - L337 wide: the same rows, and the three tabs over them
+  - L522 the three tabs are chips at the head of the list
+  - L523 The chain opens By stage by its chip, the three tabs still over it
+  - L526 ...and The list is back under its tab
+  - L527 The economy opens its page, the three tabs over it, and The list is back under its tab
+  - L538 The chain's first tab press opens Picture in Wide
+  - L577 back to the chain:
+  - L579 back to the chain:
+  - L747 empty books: By stage opens by its chip
+  - L748 empty books: the books are empty
+  - L749 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
+  - L756 the books are back, and the chain's rows with them
+- **L804 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
+  - L805 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
+  - L817 the balance is what came in less what was paid out and the gains the books carry
+  - L819 ...a gain on a line of its own under the bars
+  - L820 ...and the one on its own paper come to it
+  - L822 the strip's verdict is the balance's, figure and word
+  - L823 ...and the block's
+  - L826 what the two bars leave is their difference
+  - L829 the walk passes
+  - L833 EARNED and its steps come to the balance
+  - L835 the balance and its steps come to BANKED
+  - L839 ...the gain on its own paper a step of it, in the bridge's fold
+  - L844 ...and a line of the treasury's month
+  - L846 EARNED is the header's figure, BANKED the cash's
+  - L852 Spending's gains stand under its total, the exchange's and its own paper's
+  - L863 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
+  - L867 ...which is AGAINST THE ECONOMY's Paid out
+  - L873 TAX TAKE is the last twelve months' take over the year's output
+  - L875 ...which is AGAINST THE ECONOMY's Taken in
+  - L877 OWED is every piece of paper's principal
+  - L881 ...and Revenue's line for the year says it
+  - L886 THE DEBT on Spending is OWED
+  - L924 Wide Revenue fits the entire duty per litre with a three-letter currency sign
+  - L949 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
+  - L954 the flow card's head is the same two figures
+  - L959 fixture: a month that kept money, with gains the balance carries and no cash paid
+  - L961 the flow closes on the balance:
+  - L962 ...the gains join it, each by its name and figure
+  - L967 the walk's EARNED is the header's income
+  - L968 ...its budget tile is the balance
+  - L969 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
+  - L1000 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
+  - L1001 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
+  - L1002 the taxes stand first and what is not a tax apart, after them
+  - L1004 the taxes and what is not a tax are what was taken in
+  - L1006 the taxes' head says what the taxes took in
+  - L1008 ...and what is not a tax has a head of its own with its figure
+  - L1017 Spending's lines are BudgetLines' (its names and its figures, in its order)
+  - L1025 every line of BudgetLines with something in it is a row with its figure (
+  - L1027 ...and those with nothing in them are one line that names them (
+  - L1029 Infrastructure's cost is a line, EconomyManager's own figure
+  - L1037 THE DEBT says what is owed, the face of all of it
+  - L1038 ...its cost's first line is the coupons paid in cash
+  - L1041 ...the discount or premium wearing off is a line only when it is something, with its figure
+  - L1043 ...and its last line is the budget's interest on the city's paper
+  - L1044 ...which the cash coupons and the wearing off come to
+  - L1084 The economy's
+  - L1086 the four parts are GDP
+  - L1087 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
+  - L1092 the page's figure is GDP: this month's, in the year's line and the figures
+  - L1094 ...and the year it makes is a year of output
+  - L1103 the bar's key has the four parts
+  - L1119 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
+  - L1120 ...the biggest first
+  - L1121 ...and the head says what the three come to
+  - L1171 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
+  - L1172 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
+- **L1237 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
+  - L1251 of
+  - L1265 fixture: the city runs a deficit
+  - L1268 DEFICIT is drawn, and not in green
+  - L1269 ...and the strip over the pages says DEFICIT
+  - L1270 ...and Overview with it still fits
+- **L1277 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
+  - L1280 a click on the top strip's GDP opens Sectors' The economy
+  - L1281 ...beside the map
+  - L1283 ...which says the month's GDP
+  - L1288 ...and from Government's own Overview
+  - L1291 ...and Government's AGAINST THE ECONOMY has its door to it
+  - L1295 ...and so has Finances' debt against a year of output, wide
+- **L1307 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
+  - L1309 a business has three pages: The month, The books and Investors
+  - L1310 ...and The books has the three old names for doors to their statement
+  - L1348 each tab opens its page (
+  - L1349 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
+  - L1351 the investors' status line is drawn once, on Investors, and on no other page (
+  - L1352 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
+  - L1353 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
+  - L1354 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
+  - L1355 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
+  - L1369 ...and on the statements, in the panel and wide (
+  - L1374 Retail's bank branches are said on both of Investors' views, or on neither
+  - L1389 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
+  - L1390 Investors is reached by its tab, and by no second door
+  - L1391 no pill holds a dash and nothing else
+  - L1392 what a business owns, line by line, is its total assets
+  - L1393 fixture: a business with a plant and a building to draw the month on (
+  - L1403 a figure is a door: KEPT opens The books at Income
+  - L1405 ...CASH at Cash & debt
+  - L1407 fixture: a plant whose other five gates are all open enough to let the road be the least (
+  - L1418 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
+  - L1419 ...and the line under the tiles says it and its door
+  - L1428 ...the month's flow, then what holds the plant, then its buildings
+  - L1429 ...and the Roads door opens Infrastructure's Roads
+  - L1435 a row of ITS BUILDINGS opens Build
+- **L1448 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
+  - L1598 fixture: businesses with a month on their books (
+  - L1599 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
+  - L1601 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
+  - L1602 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
+  - L1603 a row for each building the investors weigh (
+  - L1604 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
+  - L1605 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
+  - L1606 who holds it is one key of three parts that comes to the whole
+  - L1607 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
+  - L1608 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
+  - L1624 Order book opens the strip of figures, the order book and the history in place, and closes again (
+  - L1626 the Construction door opens Build's construction page
+  - L1787 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
+  - L1882 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
+- **L1894 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
+  - L1895 the pages walked are the tab's own three (Output left for Sectors' The economy)
+  - L1898 Government's
+  - L1900 Government's
+  - L1903 Sectors' The economy
+  - L1905 Sectors' The economy with its
+  - L1908 Sectors' The economy fits wide: no words over others, none cut, none past a card
+  - L1911 the list
+  - L1914 the list, sorted
+  - L1918 chain fit: By stage opens by its chip
+  - L1920 the chain, By stage
+  - L1943 Freight's
+- **L1967 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
+  - L1994 fixture: pages with a piece to fit and its pill drawn (
+  - L1995 no words over others, none cut and none past a card, on either page of any business, wide
+  - L2002 ...nor in the panel with the pieces to fit
+- **L2015 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
+  - L2021 ...and the fold says
+  - L2022 ...and fits
 
 ## BorrowCheck.java - 71 labelled assertions
 
@@ -14550,7 +14556,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 86 labelled assertions
+## FirstHourCheck.java - 87 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its stops
@@ -14647,18 +14653,19 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1121 fixture (
   - L1125 (
   - L1128 (
-  - L1130 (
-  - L1141 with no city open the main menu has no
-  - L1205 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1211 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1217 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1219 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1220 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1225 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1229 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1236 7. the first hour's labels say it plainly, found by their ids**
-  - L1288 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1289 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+  - L1131 (
+  - L1137 (
+  - L1148 with no city open the main menu has no
+  - L1212 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1218 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1224 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1226 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1227 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1232 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1236 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1243 7. the first hour's labels say it plainly, found by their ids**
+  - L1295 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1296 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
 ## FitoutCheck.java - 75 labelled assertions
 

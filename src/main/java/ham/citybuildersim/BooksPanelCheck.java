@@ -160,6 +160,8 @@ public class BooksPanelCheck {
 
         var payDividends = Game.class.getDeclaredMethod("payDividends");
         payDividends.setAccessible(true);
+        var creditDepositInterest = Game.class.getDeclaredMethod("creditSectorDepositInterest", double.class);
+        creditDepositInterest.setAccessible(true);
         var mortgageInvestor = Game.class.getDeclaredMethod("mortgageInvestor", String.class, String[].class);
         mortgageInvestor.setAccessible(true);
         Investor payer = (Investor) mortgageInvestor.invoke(g, key, new String[1]);
@@ -177,6 +179,14 @@ public class BooksPanelCheck {
         }));
         check("fixture: a mortgage for an invoice's shortfall leaves a positive rounding residue and nothing to recall",
                 roundoff > 0 && roundoff < floor && abroad.localValue(key) == 0 && abroad.paperOf(key) == 0, "residue " + roundoff);
+        double afterInterest = quietly(() -> FollowBench.fx(() -> {
+            creditDepositInterest.invoke(g, g.getSectorDeposits() * .002);
+            return economy.getSectorCash(key);
+        }));
+        double interest = economy.getDepositInterestPaid(key);
+        check("fixture: the deposit interest step credits positive interest to the residue", interest > 0
+                && afterInterest > roundoff && afterInterest == roundoff + interest,
+                "residue " + roundoff + ", interest " + interest + ", till " + afterInterest);
         quietly(() -> FollowBench.fx(() -> {
             payDividends.invoke(g);
             g.getSectorBooks().takeMonth(g);
@@ -184,8 +194,13 @@ public class BooksPanelCheck {
         }));
         b.sector(key, "Investors", false);
         String strip = b.at("sector.shares.figures");
-        check("the dividend leaves the residue in the till and pays nothing", economy.getDividendsPaid(key) == 0
-                && economy.getSectorCash(key) == roundoff, "paid " + economy.getDividendsPaid(key) + ", till " + economy.getSectorCash(key));
+        check("the dividend leaves the residue and its interest in the till and pays nothing", economy.getDividendsPaid(key) == 0
+                && economy.getSectorCash(key) == afterInterest, "paid " + economy.getDividendsPaid(key) + ", till " + economy.getSectorCash(key));
+        check("no household, foreign holder, bank desk or city fund received a dividend from this company",
+                equity.getDividendThisMonth(company) == 0 && equity.getDividendDeskThisMonth(company) == 0
+                        && equity.getDividendCityThisMonth(company) == 0,
+                "households and abroad " + equity.getDividendThisMonth(company) + ", desk " + equity.getDividendDeskThisMonth(company)
+                        + ", city " + equity.getDividendCityThisMonth(company));
         check("the dividend a share says $0 after the till was spent down", strip != null && strip.contains("DIVIDEND A SHARE | $0 |"), strip);
 
         quietly(() -> FollowBench.fx(() -> {
@@ -229,6 +244,17 @@ public class BooksPanelCheck {
         check("the dividend a share includes the fund's part of what the company paid", paid > 0
                 && g.getSectorBooks().shares(key).dividend() == paid && strip != null
                 && strip.contains("DIVIDEND A SHARE | " + BooksBench.shareWords(paid / shares, "$") + " |"), strip);
+        if (b.words().contains("Order book ▾")) b.press("Order book ▾");
+        boolean opened = b.press("Order book ▸");
+        List<String> bookWords = b.words();
+        int dividend = bookWords.indexOf("DIVIDEND");
+        String gross = BooksBench.sectorMoney(paid);
+        String homeAndForeign = BooksBench.sectorMoney(equity.getDividendThisMonth(company));
+        check("fixture: the company's gross dividend and the household and foreign shares look different in the order book",
+                !gross.equals(homeAndForeign), gross + " gross, " + homeAndForeign + " household and foreign");
+        check("the expanded order book shows the entire dividend the company paid this month", opened && dividend >= 0
+                && dividend + 2 < bookWords.size() && bookWords.get(dividend + 1).equals(gross) && bookWords.get(dividend + 2).equals("this month"),
+                dividend < 0 ? "opened " + opened + ", no dividend figure" : bookWords.subList(dividend, Math.min(dividend + 3, bookWords.size())).toString());
         out.printf("   The three dividend cases took %.3f s%n", (System.nanoTime() - start) / 1e9);
     }
 

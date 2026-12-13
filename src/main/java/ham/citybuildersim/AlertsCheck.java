@@ -134,7 +134,7 @@ public class AlertsCheck {
         aYearOn();
         clears();
         saved();
-        everyWarning();
+        Game influenza = everyWarning();
         aReform();
         gaps();
         theAdviceIsTheNeeds();
@@ -142,7 +142,7 @@ public class AlertsCheck {
         figures();
         groups();
         recordCounts();
-        drawn();
+        drawn(influenza);
 
         out.println(fails == 0 ? "\nOK" : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -538,7 +538,7 @@ public class AlertsCheck {
     static final List<String> LETTERS = List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-ask",
             "gold:" + ForeignAccounts.GoldEvent.values()[1], "found:x", Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND);
 
-    static void everyWarning() {
+    static Game everyWarning() {
         out.println("\n--- 9. every one of today's warnings has its kind ---");
 
         for (CityNeeds.Kind k : CityNeeds.Kind.values()) {
@@ -593,14 +593,20 @@ public class AlertsCheck {
 
         Game wave = founded("flu-words");
         set(wave.getHealth(), "influenzaRate", .088);
-        set(wave.getHealth(), "sickRate", .33);
+        set(wave.getHealth(), "sickRate", .31);
         double[] lastDeaths = (double[]) get(wave.getCausesOfDeath(), "lastDeaths");
         lastDeaths[CausesOfDeath.Cause.INFLUENZA.ordinal()] = .25;
         wave.getInbox().takeMonth(wave);
+        wave.getAlerts().take(List.of(of(wave, Alerts.Kind.DISEASE)), wave.getMonth() - 1, wave.getInbox());
+        set(wave.getHealth(), "sickRate", .33);
+        wave.getAlerts().takeMonth(wave);
         Alerts.Reading flu = of(wave, Alerts.Kind.DISEASE);
         assertTrue("the calendar wave names the workforce share off sick with influenza and opens Services: Health",
-                flu.holds() && flu.figure().equals("8.8%") && flu.line().contains("of the workforce off sick from this wave")
+                flu.holds() && flu.figure().equals("8.8%") && flu.line().contains("of the workforce off sick with influenza")
                         && flu.line().contains("historical calendar") && flu.pages().equals(List.of(Alerts.Page.HEALTH)));
+        assertTrue("the sickness trend records all causes and its thresholds use that same share",
+                Arrays.equals(standing(wave, Alerts.Kind.DISEASE).trend(), new double[] {.31, .33})
+                        && flu.crossedWords().equals("30.0%") && flu.nextWords().equals("50.0%"));
         assertTrue("the influenza notice says fewer than one modeled death when the positive count is below half",
                 String.join(" ", wave.getInbox().live("influenza").getBody()).contains("Fewer than one modeled death this month."));
         set(wave.getHealth(), "outbreakSeverity", .1);
@@ -640,6 +646,7 @@ public class AlertsCheck {
         assertTrue("it stops the clock until it is seen", mail.getInbox().urgent() != null);
         mail.getAlerts().seen(mail, Alerts.Kind.OVERTIME);
         assertTrue("and not after its mark was opened", mail.getInbox().urgent() == null || !"overtime".equals(mail.getInbox().urgent().getKey()));
+        return wave;
     }
 
     /* =====================================================================
@@ -1444,12 +1451,13 @@ public class AlertsCheck {
 
     static long times(List<String> words, String exact) { return words.stream().filter(exact::equals).count(); }
 
-    static void drawn() throws Exception {
+    static void drawn(Game influenza) throws Exception {
         String cannot = FrameBench.startJavaFx();
         if (cannot != null) {
             out.println("\nAlertsCheck: the drawn sections skipped, JavaFX cannot start here (" + cannot + ")");
             return;
         }
+        influenzaDetail(influenza);
         for (boolean grown : new boolean[] {false, true}) {
             String label = grown ? "a city of millions" : "the young town";
             foundCity(14, grown);
@@ -1459,6 +1467,25 @@ public class AlertsCheck {
             cityStrip(label);
         }
         if (bench != null) bench.frame.shut();
+    }
+
+    static void influenzaDetail(Game wave) throws Exception {
+        AlertsBench panel = new AlertsBench(wave);
+        try {
+            panel.open(AlertsBench.OPEN);
+            Alerts.Alert flu = wave.getAlerts().view(wave).of(Alerts.Kind.DISEASE);
+            boolean opened = panel.pressWords(titleOf(flu));
+            List<String> words = panel.words();
+            int now = at(words, "OFF SICK (ALL CAUSES)");
+            boolean measures = now >= 0 && now + 5 < words.size()
+                    && words.subList(now, now + 6).equals(List.of("OFF SICK (ALL CAUSES)", "33.0%", "PAST", "30.0%", "WORSE AT", "50.0%"));
+            report("the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend",
+                    opened && "DISEASE".equals(panel.kind()) && measures
+                            && words.stream().anyMatch(t -> t.startsWith("8.8% of the workforce off sick with influenza"))
+                            && words.stream().anyMatch(t -> t.startsWith("Off sick (all causes). The dashed lines")), words.toString());
+        } finally {
+            panel.frame.shut();
+        }
     }
 
     static void openList(String label) throws Exception {

@@ -326,7 +326,11 @@ public final class Alerts {
 
         /** The figure in words, or "" where there is none. */
         public String figure() {
-            if (!headline.isEmpty()) return headline;
+            return headline.isEmpty() ? valueWords() : headline;
+        }
+
+        /** The reading, in the same units as its trend and thresholds. */
+        public String valueWords() {
             return !hasFigure() || Double.isNaN(value) ? "" : words(unit, value);
         }
 
@@ -518,7 +522,7 @@ public final class Alerts {
             boolean outbreak = health.isOutbreak(), flu = stands("influenza");
             int running = Math.max(1, game.getMonth() - health.getOutbreakStarted() + 1);
             String fluShare = words(Unit.FINE_SHARE, health.getInfluenzaRate());
-            String illness = flu ? fluShare + " of the workforce off sick from this wave."
+            String illness = flu ? fluShare + " of the workforce off sick with influenza."
                     + " The wave follows the historical calendar."
                     : words(Unit.FINE_SHARE, health.getSickRate()) + " of the workforce off sick";
             if (outbreak) illness += flu ? " An ordinary outbreak is also running." : " · month " + running + " of the outbreak";

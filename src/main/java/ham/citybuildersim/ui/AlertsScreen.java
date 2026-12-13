@@ -281,7 +281,10 @@ final class AlertsScreen {
         body.getChildren().add(Kept.scope("happening head", () -> sectionHead("WHAT IS HAPPENING", null)));
         body.getChildren().add(Kept.scope("happening", () -> happening(r)));
         if (r.hasFigure()) {
-            body.getChildren().add(Kept.scope("trend head", () -> sectionHead("THE LAST TWO YEARS", hint("the dashed lines are the steps it worsens by"))));
+            String guide = r.kind() == Alerts.Kind.DISEASE
+                    ? "Off sick (all causes). The dashed lines show the thresholds."
+                    : "the dashed lines are the steps it worsens by";
+            body.getChildren().add(Kept.scope("trend head", () -> sectionHead("THE LAST TWO YEARS", hint(guide))));
             body.getChildren().add(Kept.scope("trend", () -> trend(r, a.standing())));
         }
         body.getChildren().add(Kept.scope("do head", () -> sectionHead("WHAT TO DO", null)));
@@ -316,7 +319,9 @@ final class AlertsScreen {
         Alerts.Reading r = a.reading();
         GridPane grid = Pieces.equalColumns(4, 8);
         String tone = a.isBad() ? Palette.BAD : Palette.WARN;
-        grid.add(Kept.scope("now", () -> tile("NOW", r.figure().isEmpty() ? "—" : r.figure(), tone)), 0, 0);
+        boolean sickness = r.kind() == Alerts.Kind.DISEASE;
+        String now = sickness ? r.valueWords() : r.figure();
+        grid.add(Kept.scope("now", () -> tile(sickness ? "OFF SICK (ALL CAUSES)" : "NOW", now.isEmpty() ? "—" : now, tone)), 0, 0);
         grid.add(Kept.scope("past", () -> tile("PAST", r.crossedWords().isEmpty() ? "—" : r.crossedWords(), Palette.TEXT_HEAD)), 1, 0);
         grid.add(Kept.scope("worse", () -> tile("WORSE AT", r.nextWords().isEmpty() ? "—" : r.nextWords(), Palette.TEXT_HEAD)), 2, 0);
         int months = Math.max(0, ui.game.getMonth() - a.opened());
@@ -371,7 +376,8 @@ final class AlertsScreen {
         Alerts.Unit unit = r.unit();
         java.util.function.DoubleFunction<String> reads = v -> Alerts.words(unit, v);
         List<TimeChart.Line> lines = new ArrayList<>();
-        lines.add(new TimeChart.Line("value", r.kind().label(), r.bad() ? Palette.BAD : Palette.WARN, 0, values, v -> v, reads, ""));
+        String measure = r.kind() == Alerts.Kind.DISEASE ? "Off sick (all causes)" : r.kind().label();
+        lines.add(new TimeChart.Line("value", measure, r.bad() ? Palette.BAD : Palette.WARN, 0, values, v -> v, reads, ""));
         int crossed = r.crossed();
         for (int i = Math.max(0, crossed - 1); i < Math.min(r.steps().length, crossed + 1); i++) {
             double[] flat = new double[values.length];
@@ -453,6 +459,7 @@ final class AlertsScreen {
         Alerts.Standing s = a.standing();
         boolean away = s != null && s.isDismissed();
         String at = a.reading().pastWords(away ? s.dismissedStep() : a.reading().step());
+        if (!at.isEmpty() && a.kind() == Alerts.Kind.DISEASE) at += " of the workforce off sick from all causes";
         boolean turns = away ? !s.dismissedBad() : !a.reading().bad();
         return "It comes back " + (at.isEmpty() ? "" : "at " + at + ", ") + (turns ? "if it turns bad, " : "")
                 + (at.isEmpty() && !turns ? "" : "or ") + "in " + CityCalendar.format(away ? s.returnMonth() : now + Alerts.RETURN_MONTHS)

@@ -41,7 +41,8 @@ public final class FirstHour {
 
     /** ...and the tour's last stop says how fast, past the shared line. */
     public static final String PLAY_MORE = "At 1× a month takes five seconds; the arrows beside it change the speed.";
-    static final String TOUR_PLAY = "Click Done, then press Space to start the city. Use the speed arrows to choose 5× for about one month a second.";
+    private static final String TOUR_SPEED = "Use the speed arrows to choose 5× for about one month a second.";
+    static final String TOUR_PLAY = "Click Done, then press Space to start the city. " + TOUR_SPEED;
 
     /** Where the city builds: the five categories the city builds (BuildAdvice.Category.cityBuilds()), and how an order finds its ground. */
     public static final String BUILD = "Build is where the city orders its works: power, water, roads, care, schools and police. "
@@ -129,6 +130,11 @@ public final class FirstHour {
      * goalLine() has one.
      */
     public static List<Stop> stops(Game g) {
+        return stops(g, false);
+    }
+
+    /** The last stop says what Done does for the clock state the tour started in. */
+    public static List<Stop> stops(Game g, boolean startedRunning) {
         List<Stop> out = new ArrayList<>();
         out.add(new Stop("build", BUILD_CONTROL, "build", BUILD));
         out.add(new Stop("auto", AUTO_CONTROL, "build", AUTO));
@@ -137,7 +143,8 @@ public final class FirstHour {
         out.add(new Stop("policies", railControl("policy"), "policy", POLICIES));
         for (RailLine r : RAIL) out.add(new Stop("rail-" + r.key(), railControl(r.key()), r.key(), r.words()));
         String goal = goalLine(g);
-        out.add(new Stop("play", PLAY_CONTROL, null, TOUR_PLAY + (goal == null ? "" : " " + goal)));
+        String play = startedRunning ? "Click Done to resume the city. " + TOUR_SPEED : TOUR_PLAY;
+        out.add(new Stop("play", PLAY_CONTROL, null, play + (goal == null ? "" : " " + goal)));
         return out;
     }
 

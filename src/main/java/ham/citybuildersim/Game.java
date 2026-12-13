@@ -5282,6 +5282,43 @@ public class Game {
         return economyManager.readPurchaseBudget(s, dividendDueFor(s.key()), month);
     }
 
+    /** Credit the sectors' and trust accounts' shares of the interest the bank paid. */
+    private void creditSectorDepositInterest(double sectorInterest) {
+        /*
+         * Cleared before it is handed out, not after, so a month in which the
+         * bank pays nothing leaves zeroes behind rather than last month's
+         * figures. SectorBooks reads these later in the same
+         * month - see EconomyManager.recordDepositInterest().
+         */
+        economyManager.clearDepositInterest();
+        /*
+         * The parking pools' trust accounts are depositors too (REV-RES4 4),
+         * on the same base the bank charged this on (getSectorDeposits()):
+         * their share goes to the accounts pro rata to their cash and is
+         * recorded per pool, never to Real Estate's till. creditInterest() runs
+         * every month, with 0 when the bank paid nothing, so no month keeps
+         * the last one's figure.
+         */
+        Parking trust = getSectors().realEstate().parking();
+        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
+        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
+        for (String s : Sectors.KEYS) {
+            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
+        }
+        double depositBase = totalSectorCash + trustCash + homeAccountCash;
+        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
+        if (sectorInterest > 0 && totalSectorCash > 0) {
+            for (String s : Sectors.KEYS) {
+                double held = Math.max(0, economyManager.getSectorCash(s));
+                if (held <= 0) continue;
+                double share = sectorInterest * held / depositBase;
+                getSectors().byKey(s).creditDepositInterest(share);
+                economyManager.recordDepositInterest(s, share);
+            }
+        }
+    }
+
     /**
      * Pays every company's owners on its last closed month.
      *
@@ -15575,40 +15612,7 @@ public class Game {
          * to what they had banked.
          */
         householdBalance.creditDepositInterest(bank.getDepositInterestToHouseholds());
-        double sectorInterest = bank.getDepositInterestToSectors();
-        /*
-         * Cleared before it is handed out, not after, so a month in which the
-         * bank pays nothing leaves zeroes behind rather than last month's
-         * figures. SectorBooks reads these a few lines below, in the same
-         * month - see EconomyManager.recordDepositInterest().
-         */
-        economyManager.clearDepositInterest();
-        /*
-         * The parking pools' trust accounts are depositors too (REV-RES4 4),
-         * on the same base the bank charged this on (getSectorDeposits()):
-         * their share goes to the accounts pro rata to their cash and is
-         * recorded per pool, never to Real Estate's till. creditInterest() runs
-         * every month, with 0 when the bank paid nothing, so no month keeps
-         * the last one's figure.
-         */
-        Parking trust = getSectors().realEstate().parking();
-        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
-        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
-        for (String s : Sectors.KEYS) {
-            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
-        }
-        double depositBase = totalSectorCash + trustCash + homeAccountCash;
-        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
-        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
-        if (sectorInterest > 0 && totalSectorCash > 0) {
-            for (String s : Sectors.KEYS) {
-                double held = Math.max(0, economyManager.getSectorCash(s));
-                if (held <= 0) continue;
-                double share = sectorInterest * held / depositBase;
-                getSectors().byKey(s).addCash(share);
-                economyManager.recordDepositInterest(s, share);
-            }
-        }
+        creditSectorDepositInterest(bank.getDepositInterestToSectors());
 
         /*
          * ...AND THE SECTORS DECIDE WHERE TO KEEP THEIR MONEY.

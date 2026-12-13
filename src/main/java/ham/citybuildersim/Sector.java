@@ -1950,6 +1950,13 @@ public abstract class Sector implements Shipper {
     }
     public final void addCash(double amount) { this.cash += amount; }
 
+    /** The residue's share of interest stays with it. The till receives the full credit. */
+    final void creditDepositInterest(double amount) {
+        double residue = spendingResidue();
+        if (residue > 0) spendingResidue = residue + amount * (residue / cash);
+        addCash(amount);
+    }
+
     final void spendAfterFundingShortfall(double amount) {
         setCash(cash - amount);
         if (cash > 0 && cash <= 8 * Math.ulp(amount)) spendingResidue = cash;
