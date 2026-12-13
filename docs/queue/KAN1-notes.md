@@ -3820,11 +3820,27 @@ whole-closure receipts. Detailed figures are retained at
 `target/KAN1-delta6-proof225/paired-main223-control224.md`.
 
 Before the final main merge, root Fast100213 exits0 and full UiSteady101408
-passes913 assertions, zero FAIL, excluding its footer. The new native key
+passes912 assertions, zero FAIL, excluding its footer. The new native key
 premise and heading outcome both pass:65.52→65.52 during dispatch, then
 65.52→0px at arrival. Both runs are independently whole-closed. The box
 remains on explicit HOLD until SHIP; no timing, reservation, watch,
 ensemble or dry run was started.
+
+Code and its retained fixture landed in95f5aaadf. AP9 main0.9.328,
+24b995bce, was then merged in e095e17e6. Its participant lookup and model
+hotspot changes have no KAN1 source-path overlap. The two shared generated
+index conflicts were regenerated from the combined source. Final merged
+Fast102259 exits0 with Stale0 firm/262 soft; full UiSteady102451 passes912
+assertions, zero FAIL, excluding the footer. The modified-key native and
+heading outcomes both pass. Both runs have independent wholeClosed true
+receipts and actual batch exit0. Kept's production source remains SHA256
+6ba9ae8e37af596a027b1495c7dbdc4d30a2f0cc15b0ec46f93f0d17a3dc1e85;
+the focused Kept and Frame results from the preceding delta remain pinned
+to their recorded main, rather than being claimed as fresh AP9 results.
+The final fetch still sees24b995bce. Static pick229 remains46 of324, not
+ALL, with the same threading/UI-wide review line and conservative whole
+simulation gate scope. No new exemption or queue row was added, and no
+helper or owned job remains.
 
 ## For the manual
 
