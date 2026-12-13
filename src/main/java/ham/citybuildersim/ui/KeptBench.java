@@ -2952,6 +2952,14 @@ public final class KeptBench {
         return find(column, Label.class, x -> x.getText() != null && x.getText().contains(part)) != null;
     }
 
+    /** The value next to the named stat in the open Build card. */
+    public String buildStatValue(String name) {
+        HBox row = find(column, HBox.class, box -> box.getChildren().size() == 3
+                && box.getChildren().getFirst() instanceof Label title && name.equals(title.getText())
+                && box.getChildren().getLast() instanceof Label);
+        return row == null ? null : ((Label) row.getChildren().getLast()).getText();
+    }
+
     /** What is dialled up of a building now (BuildScreen.orderQty). */
     public long buildDialled(String building) {
         return ui.buildScreen.orderQty.getOrDefault(building, 0L);

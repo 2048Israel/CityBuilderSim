@@ -427,18 +427,6 @@ public final class NewUnitCheck {
         } finally {
             System.arraycopy(wages, 0, wageRates, 0, wages.length);
         }
-        String down = toolkit();
-        boolean shown = down != null || KeptCheck.fx(() -> {
-            KeptBench bench = new KeptBench(g);
-            KeptBench.Page page = bench.build("Build, two furnaces", BuildAdvice.categoryOf(furnace).name(), Map.of(furnace.getName(), 2L));
-            bench.home(page);
-            bench.buildPick(furnace.getName());
-            bench.drawKept(page);
-            bench.passes();
-            return bench.buildBarSays(unskilled(75)) && !bench.buildBarSays(unskilled(74));
-        });
-        if (down != null) out.println("  (no order bar display: the JavaFX toolkit cannot start here - " + down + ")");
-
         Game.BuildResult[] placed = new Game.BuildResult[1];
         silent(() -> placed[0] = g.buildStack(furnace, 2, false));
         BuildingsStacks stack = bm.getStack(furnace);
@@ -456,8 +444,8 @@ public final class NewUnitCheck {
         check("two furnaces actually finish without casters and hire 75 ordinary and 3 diploma posts",
                 stack.getQuantity() == 2 && stack.getUnderConstruction() == 0 && stack.getUnfitted("continuous-caster") == 2
                         && hands == 75 && diplomas == 3, hands + "/" + diplomas);
-        check("the order bar uses the crew of the actual openings", bar[NO] == hands && bar[diploma] == diplomas && shown,
-                bar[NO] + "/" + bar[diploma] + ", shown " + shown);
+        check("the order bar uses the crew of the actual openings", bar[NO] == hands && bar[diploma] == diplomas,
+                bar[NO] + "/" + bar[diploma]);
         check("the staffing gate and the posts on site use the crew of the actual openings",
                 empty.wanted()[handsBand] == hands && empty.wanted()[diplomaBand] == diplomas
                         && siteHands == hands && siteDiplomas == diplomas,
@@ -497,6 +485,8 @@ public final class NewUnitCheck {
                 near(BuildCard.runningCost(g, furnace) - furnace.getUpkeep(),
                         38 * wages[NO] * fill[NO] + wages[diploma] * fill[diploma] + payrollForOtherBands(stack, wages, fill)),
                 "running " + BuildCard.runningCost(g, furnace));
+        furnaceCard(g, furnace, after, bm.getJobArrayBySector(owner.key()));
+        furnacePressure(g, furnace, owner, stack);
 
         stack.removeQuantity(1);
         run(g);
@@ -572,6 +562,146 @@ public final class NewUnitCheck {
             if (job != JobType.NO_DIPLOMA && job != JobType.DIPLOMA)
                 payroll += stack.getBuilding().getJobs(job) * wages[job.ordinal()] * fill[job.ordinal()];
         return payroll;
+    }
+
+    /** The same card gives the per-order crew in its short line and in its open details. */
+    private static void furnaceCard(Game g, BuildingsTemplate furnace, long[] pair, long[] first) throws Exception {
+        String down = toolkit();
+        if (down != null) {
+            out.println("  (no furnace card display: the JavaFX toolkit cannot start here - " + down + ")");
+            return;
+        }
+        int diploma = JobType.DIPLOMA.ordinal();
+        long ordinary = pair[NO] - first[NO], qualified = pair[diploma] - first[diploma];
+        PopulationManager people = g.getPopulationManager();
+        long workforce = people.getWorkforce();
+        double[] heads = people.getSkilledHeads().clone();
+        double[] wages = people.getWagesPerType(), original = wages.clone();
+        people.restoreWorkforce(100_000);
+        people.restoreSkilledHeads(new double[] {0, 20_000, 20_000, 10_000});
+        Arrays.fill(wages, 0);
+        wages[NO] = 3;
+        wages[diploma] = 17;
+        double expected = ordinary * wages[NO] + qualified * wages[diploma];
+        String expectedMoney = ham.citybuildersim.ui.Money.money(expected) + "/mo";
+        try {
+            KeptCheck.fx(() -> {
+                KeptBench bench = new KeptBench(g);
+                String name = furnace.getName();
+                KeptBench.Page page = bench.build("Build, second furnace", BuildAdvice.categoryOf(furnace).name(),
+                        Map.of(name, 2L), Set.of(name));
+                bench.home(page);
+                bench.drawKept(page);
+                bench.passes();
+                boolean summary = bench.buildBarSays(unskilled(ordinary) + ", ");
+                boolean details = bench.buildBarSays(unskilled(ordinary) + " · " + qualified + " diploma");
+                check("the second furnace's card shows the exact crew in its summary and details",
+                        ordinary == 38 && qualified == 1 && summary && details,
+                        ordinary + "/" + qualified + ", summary " + summary + ", details " + details);
+                check("the two-furnace rendered order bar shows all the incremental posts",
+                        bench.buildBarSays(unskilled(75) + " · 3 diploma holders"), unskilled(75) + " and 3 diploma holders");
+                String shown = bench.buildStatValue("Wages");
+                check("the second furnace's card prints the monthly wages of the actual crew",
+                        expectedMoney.equals(shown), shown + " against " + expectedMoney);
+                return null;
+            });
+        } finally {
+            System.arraycopy(original, 0, wages, 0, wages.length);
+            people.restoreWorkforce(workforce);
+            people.restoreSkilledHeads(heads);
+        }
+    }
+
+    /** Measure the whole crews before pricing what a hold can bid for its diploma posts. */
+    private static void furnacePressure(Game g, BuildingsTemplate furnace, Sector owner, BuildingsStacks stack) {
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        PopulationManager people = g.getPopulationManager();
+        GoodsMarket steel = g.getMarkets().get(Good.STEEL);
+        double steelPrice = steel.getLocalPrice(), importPrice = steel.getWorldImportSet(), exportPrice = steel.getWorldExportSet();
+        long workforce = people.getWorkforce();
+        long[] standing = people.getJobs();
+        double[] heads = people.getSkilledHeads().clone(), original = economy.getWageRates();
+        long[] next = hiringWhenAdded(g, stack, 1), pair = hiringWhenAdded(g, stack, 2);
+        int diploma = JobType.DIPLOMA.ordinal();
+        int band = WageBand.DIPLOMA.ordinal();
+        double[] wages = original.clone();
+        wages[NO] = 3;
+        wages[diploma] = 17;
+        plans.setOrderWaitOutput(null);
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        double originalPrime = credit.getPrimeRate();
+        try {
+            HistoricalRecipeCheck.priceForBothReaders(g, Good.STEEL, 10);
+            long[] occupied = new long[standing.length];
+            occupied[diploma] = 100;
+            people.restoreWorkforce(1_000);
+            people.restoreSkilledHeads(new double[] {0, 0, 9, 0});
+            people.updateJobs(occupied);
+            long[] bank = g.getBuildingManager().getJobArrayByName("Commercial Bank");
+            economy.updateWages(wages, bank);
+            double single = owner.staffed(() -> plans.estimatedMonthlyProfit(owner.key(), furnace));
+            double record = credit.getRecordSurcharge(owner.key());
+            double prime = WantedPostsCheck.primeFor(g, furnace, single - 2 * wages[diploma]);
+            credit.setPrimeRate(prime - record);
+            out.println("  With only the diploma band short, the native gate would allow the order. The test passes that crew to a controlled refusal.");
+            for (int count = 1; count <= 2; count++) {
+                long[] opened = count == 1 ? next : pair;
+                Sector.Staffing natural = owner.staffingWithCrewsSpare(furnace, count);
+                double[] wanted = natural.wanted(), spare = natural.spare();
+                boolean onlyDiplomaShort = true;
+                for (int b = 0; b < wanted.length; b++) {
+                    onlyDiplomaShort &= (wanted[b] > Math.max(0, spare[b])) == (b == band);
+                }
+                double payrollChange = payroll(opened, wages) - count * payroll(next, wages);
+                double margin = count * single - payrollChange
+                        - plans.interestHurdle(plans.getCostOf(furnace, count), prime);
+                check("fixture: only diploma holders are short for a paying order of " + count + " furnaces",
+                        natural.passes() && onlyDiplomaShort && opened[diploma] == (count == 1 ? 1 : 3)
+                                && wanted[band] == opened[diploma] && margin > 0,
+                        "wanted/spare " + Arrays.toString(wanted) + "/" + Arrays.toString(spare) + ", margin " + margin);
+
+                // Ordinary staffing allows this small shortfall. Supply a refusal to exercise the native bid on exactly those bands.
+                Sector held = new Sector(owner.key(), furnace.getName(), BuildingType.HEAVY_INDUSTRY) {
+                    @Override protected NewUnit newUnit(BuildingsTemplate t) { return owner.newUnit(t); }
+                    @Override public double staffed(java.util.function.DoubleSupplier read) { return owner.staffed(read); }
+                    @Override public double estimatedMonthlyProfit(NewUnit unit, BusinessInvestment investment) {
+                        return owner.estimatedMonthlyProfit(unit, investment);
+                    }
+                    @Override public Staffing staffingWithCrewsSpare(BuildingsTemplate t, long n) {
+                        return new Staffing(natural.share, natural.shareNow, wanted, spare, new double[wanted.length],
+                                new boolean[wanted.length], natural.drawn(), this, t, n);
+                    }
+                };
+                WantedPosts requests = g.getWantedPosts();
+                requests.beginMonth();
+                g.noteStaffingHold(held.staffingWithCrewsSpare(furnace, count));
+                WantedPosts.Ask ask = requests.asks().isEmpty() ? null : requests.asks().getFirst();
+                double expected = 1 + margin / (opened[diploma] * wages[diploma]);
+                check("a hold for " + count + " furnaces bids its exact earnings margin over its diploma payroll",
+                        ask != null && ask.posts()[band] == opened[diploma] && near(ask.payFactor(), expected),
+                        (ask == null ? "no bid" : Double.toString(ask.payFactor())) + " against " + expected
+                                + " (margin " + margin + ", diploma bill " + opened[diploma] * wages[diploma] + ")");
+            }
+            people.restoreWorkforce(0);
+            people.restoreSkilledHeads(new double[heads.length]);
+            Sector.Staffing refused = owner.staffing(furnace, 2);
+            g.getWantedPosts().beginMonth();
+            g.noteStaffingHold(refused);
+            check("the same order reaches WantedPosts through a real staffing refusal when the city runs out of workers",
+                    !refused.passes() && g.getWantedPosts().getAsked() == 1,
+                    "staffable share " + refused.share + ", asks " + g.getWantedPosts().getAsked());
+        } finally {
+            credit.setPrimeRate(originalPrime);
+            steel.setWorldPrices(importPrice, exportPrice);
+            steel.setLocalPrice(steelPrice);
+            economy.updateWages(original, g.getBuildingManager().getJobArrayByName("Commercial Bank"));
+            people.restoreWorkforce(workforce);
+            people.restoreSkilledHeads(heads);
+            people.updateJobs(standing);
+            plans.setOrderWaitOutput(g::orderWaitOutput);
+            g.getWantedPosts().beginMonth();
+        }
     }
 
     /* ---------------- 4 ---------------- */
@@ -704,12 +834,65 @@ public final class NewUnitCheck {
         quote = plans.estimatedMonthlyProfit(branch.getSector(), branch);
         expected = bank.feesPerBranchWithAnother(3) - addedPayroll;
         check("the investors' fourth-branch estimate prices the same payroll once", near(quote, expected), quote + " against " + expected);
+        bankCollegeDemand(g, branch, stack);
         stack.removeQuantity(3);
         long[] inIsolation = hiringWhenAdded(g, stack, 1);
         check("the standalone branch hires 18 ordinary, one diploma and 17 college business workers",
                 inIsolation[NO] == 18 && inIsolation[diploma] == 1 && inIsolation[college] == 17
                         && near(threshold - standaloneThreshold, addedPayroll - payroll(inIsolation, wages)),
                 inIsolation[NO] + "/" + inIsolation[diploma] + "/" + inIsolation[college]);
+    }
+
+    /** Native college places before and after a site with two saved fittings, compared with each field hired. */
+    private static void bankCollegeDemand(Game g, BuildingsTemplate branch, BuildingsStacks stack) {
+        BuildingManager bm = g.getBuildingManager();
+        PopulationManager people = g.getPopulationManager();
+        double[] original = people.getSkilledHeads().clone(), heads = original.clone();
+        heads[WageBand.COLLEGE.ordinal()] = 0;
+        people.restoreSkilledHeads(heads);
+        try {
+            double before = CityNeeds.hires(g, EducationType.COLLEGE, 1);
+            int business = JobType.COLLEGE_BUSINESS.ordinal();
+            long[] standing = bm.getJobArrayByName(branch.getName());
+            Fitout manual = Fitout.of(g, branch);
+            Fitout fitted = Fitout.without(branch, List.of());
+            stack.startConstruction(1, manual);
+            double firstPlaces = CityNeeds.hires(g, EducationType.COLLEGE, 1) - before;
+            stack.startConstruction(1, fitted);
+            DataSave data = new DataSave();
+            data.setLotsById(bm.getLotsById());
+            var gson = new com.google.gson.Gson();
+            stack.restoreLots(List.of());
+            bm.restoreLots(gson.fromJson(gson.toJson(data), DataSave.class).getLotsById());
+            List<BuildingsStacks.Lot> lots = stack.getLots();
+            check("fixture: three branches, one missing its computer, and two distinct saved lots on one site",
+                    stack.getQuantity() == 3 && stack.getUnfitted("business-computer") == 1
+                            && stack.getUnderConstruction() == 2 && lots.size() == 2
+                            && lots.getFirst().fitOf(branch).without().containsAll(List.of("business-computer", "cash-machine"))
+                            && lots.getLast().fitOf(branch).without().isEmpty(), lots.size() + " lots");
+            double allPlaces = CityNeeds.hires(g, EducationType.COLLEGE, 1) - before;
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction((int) manual.points())));
+            long[] first = bm.getJobArrayByName(branch.getName());
+            check("the fourth branch's queued college demand matches its 18 actual business posts",
+                    stack.getQuantity() == 4 && first[business] - standing[business] == 18
+                            && near(firstPlaces, first[business] - standing[business]),
+                    firstPlaces + " places against " + (first[business] - standing[business]) + " hires");
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+            long[] opened = bm.getJobArrayByName(branch.getName());
+            long businessHires = opened[business] - standing[business];
+            long engineeringHires = opened[JobType.COLLEGE_ENGINEERING.ordinal()] - standing[JobType.COLLEGE_ENGINEERING.ordinal()];
+            long healthHires = opened[JobType.COLLEGE_HEALTH.ordinal()] - standing[JobType.COLLEGE_HEALTH.ordinal()];
+            check("the two saved lots' college demand matches hiring in business, engineering and health",
+                    stack.getQuantity() == 5 && stack.getUnderConstruction() == 0 && businessHires == 33
+                            && engineeringHires == 0 && healthHires == 0 && near(allPlaces, businessHires + engineeringHires + healthHires),
+                    allPlaces + " places against " + businessHires + "/" + engineeringHires + "/" + healthHires + " hires");
+            stack.removeQuantity(2);
+            stack.setUnfitted("business-computer", 1);
+            stack.setUnfitted("cash-machine", 0);
+            run(g);
+        } finally {
+            people.restoreSkilledHeads(original);
+        }
     }
 
     private static double payroll(long[] crew, double[] wages) {
