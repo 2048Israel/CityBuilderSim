@@ -739,6 +739,14 @@ public class DenominationCheck {
         assertTrue("...and the fare dial's cap is the founding cap in the new unit",
                 reformed.getEconomyManager().getTaxPolicy().maxTransitFare() == TaxPolicy.MAX_TRANSIT_FARE / reformed.getDenomination().getUnit()
                         && reformed.getInfrastructureManager().getFareUnit() == reformed.getDenomination().getUnit());
+        // ...and the riders counted before the month tells the network the dial again (CUR1). The network's copy of the
+        // dial (InfrastructureManager.fareDial) stayed in the old unit and was read at the new one, so until step 6d a
+        // reform month counted the car owners at a thousand times the fare: the big city of 2050 parted by 0.4% of its
+        // output in that month, the button by 16 as far as the moneys' own reform by 10,000.
+        double toldPlain = buses.getInfrastructureManager().getFareDial() * buses.getInfrastructureManager().getFareUnit();
+        double toldReformed = reformed.getInfrastructureManager().getFareDial() * reformed.getInfrastructureManager().getFareUnit();
+        assertTrue("...and the dial the network was told is the same real fare in founding money, before the month tells it again",
+                toldPlain > 0 && Math.abs(toldReformed - toldPlain) <= 1e-12 * toldPlain);
 
         stepBoth(buses, reformed, 1);
         double ridersPlain = buses.getInfrastructureManager().getTransitRiders();

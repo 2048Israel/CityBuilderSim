@@ -630,6 +630,9 @@ public class InfrastructureManager {
      */
     public void redenominateFare(double scale) { fareDial *= scale; }
 
+    /** The dial as the month was told it, in today's unit: times getFareUnit() it is founding money, the same real fare across a reform (DenominationCheck). */
+    double getFareDial() { return fareDial; }
+
     /**
      * The share of a cell that chooses transit, driving at one cost and
      * riding at the other: 1/2 at equal costs, 1 at a ride of half the drive
