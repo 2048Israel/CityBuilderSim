@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,253 constants in 845 files.**
+**9,254 constants in 845 files.**
 
-## model (3638 constants)
+## model (3639 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -2034,18 +2034,19 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 61 | `GameFiles.APP_NAME` | `"CityBuilderSim"` |  |
-| 63 | `GameFiles.SAVE_FILE` | `"save.json"` |  |
-| 64 | `GameFiles.HISTORY_FILE` | `"history.json"` |  |
-| 78 | `GameFiles.SLOT_COUNT` | `10` |  |
-| 79 | `GameFiles.AUTOSAVE_SLOT` | `0` |  |
-| 80 | `GameFiles.SAVES_FOLDER` | `"saves"` |  |
-| 83 | `GameFiles.RECORDINGS_FOLDER` | `"recordings"` | The folder, beside saves/, that holds one folder per recorded city (TR1): a recording's file can never be a slot's. |
-| 86 | `GameFiles.LEGACY_FOLDER` | `"YourGame"` | The folder the game used before this class existed. |
-| 93 | `GameFiles.WRITE_LOCKS` | `new ConcurrentHashMap<>()` | Acquire this before opening a lock channel: closing another channel can release a process's OS lock. |
-| 759 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
-| 762 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
-| 765 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
+| 64 | `GameFiles.APP_NAME` | `"CityBuilderSim"` |  |
+| 66 | `GameFiles.SAVE_FILE` | `"save.json"` |  |
+| 67 | `GameFiles.HISTORY_FILE` | `"history.json"` |  |
+| 81 | `GameFiles.SLOT_COUNT` | `10` |  |
+| 82 | `GameFiles.AUTOSAVE_SLOT` | `0` |  |
+| 83 | `GameFiles.SAVES_FOLDER` | `"saves"` |  |
+| 86 | `GameFiles.RECORDINGS_FOLDER` | `"recordings"` | The folder, beside saves/, that holds one folder per recorded city (TR1): a recording's file can never be a slot's. |
+| 89 | `GameFiles.LEGACY_FOLDER` | `"YourGame"` | The folder the game used before this class existed. |
+| 96 | `GameFiles.WRITE_LOCKS` | `new ConcurrentHashMap<>()` | Acquire this before opening a lock channel: closing another channel can release a process's OS lock. |
+| 99 | `GameFiles.WRITE_LOCK_WAIT_MILLIS` | `1_000` | A slot writer waits at most this many milliseconds across its JVM and operating-system locks. |
+| 796 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
+| 799 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
+| 802 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
 
 ### GameLog.java ([map](map/GameLog.md))
 
@@ -11972,8 +11973,8 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 39 | `SaveCompatibilityCheck.CONTINUATION_MONTHS` | `3` | Only the newest readable pair runs months; older pairs keep a constant-cost load check. |
-| 41 | `SaveCompatibilityCheck.GROWN_MONTH` | `120` | A grown native fixture has ten years of real monthly history, without a long-playtest-sized payload. |
+| 40 | `SaveCompatibilityCheck.CONTINUATION_MONTHS` | `3` | Only the newest readable pair runs months; older pairs keep a constant-cost load check. |
+| 42 | `SaveCompatibilityCheck.GROWN_MONTH` | `120` | A grown native fixture has ten years of real monthly history, without a long-playtest-sized payload. |
 
 ### SaveFileCheck.java ([map](map/SaveFileCheck.md))
 

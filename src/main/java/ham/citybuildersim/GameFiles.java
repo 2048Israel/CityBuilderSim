@@ -2,10 +2,12 @@ package ham.citybuildersim;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -92,6 +95,9 @@ public final class GameFiles {
     /** Acquire this before opening a lock channel: closing another channel can release a process's OS lock. */
     private static final ConcurrentMap<Path, ReentrantLock> WRITE_LOCKS = new ConcurrentHashMap<>();
 
+    /** A slot writer waits at most this many milliseconds across its JVM and operating-system locks. */
+    static final long WRITE_LOCK_WAIT_MILLIS = 1_000;
+
     /** An accepted conversion binds each existing source to its exact format and digest. */
     record ConversionOriginal(Path file, int format, String hash) {
         ConversionOriginal {
@@ -103,10 +109,13 @@ public final class GameFiles {
     private static final class ConversionProtection {
         final List<Path> targets;
         final List<ConversionOriginal> originals;
+        final List<Path> missing;
         boolean kept;
         ConversionProtection(List<Path> targets, List<ConversionOriginal> originals) {
             this.targets = List.copyOf(targets);
             this.originals = List.copyOf(originals);
+            this.missing = targets.stream().filter(target -> originals.stream()
+                    .noneMatch(original -> original.file().equals(target))).toList();
         }
     }
 
@@ -528,6 +537,9 @@ public final class GameFiles {
     private void preserveConversionOriginals(ConversionProtection protection) throws IOException {
         synchronized (protection) {
             if (!protection.kept) {
+                for (Path missing : protection.missing)
+                    if (!Files.notExists(missing, LinkOption.NOFOLLOW_LINKS))
+                        throw new IOException("The save input changed before preserving " + missing);
                 for (ConversionOriginal input : protection.originals)
                     if (!input.hash().equals(fileHash(input.file())))
                         throw new IOException("The save input changed before preserving " + input.file());
@@ -656,16 +668,17 @@ public final class GameFiles {
         }
     }
 
-    /** A slot's three files share one persistent lock; unrelated files have a sibling lock of their own. */
+    /** Only a numbered slot's three files share a persistent lock. */
     private Path writeLockFile(Path file) {
         Path target = file.toAbsolutePath().normalize();
+        if (!savesDirectory().toAbsolutePath().normalize().equals(target.getParent())) return null;
         for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
             if (target.equals(saveFile(slot).toAbsolutePath().normalize())
                     || target.equals(historyFile(slot).toAbsolutePath().normalize())
                     || target.equals(mapFile(slot).toAbsolutePath().normalize()))
                 return savesDirectory().resolve(stem(slot) + ".write.lock").toAbsolutePath().normalize();
         }
-        return target.resolveSibling(target.getFileName() + ".write.lock");
+        return null;
     }
 
     @FunctionalInterface
@@ -676,17 +689,41 @@ public final class GameFiles {
     /** The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. */
     private <T> T underWriteLock(Path file, LockedAction<T> action) throws IOException {
         Path lockFile = writeLockFile(file);
+        if (lockFile == null) {
+            Files.createDirectories(file.toAbsolutePath().normalize().getParent());
+            return action.run();
+        }
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(WRITE_LOCK_WAIT_MILLIS);
+        String lockName = lockFile.getFileName().toString();
+        int slot = lockName.startsWith("slot-") ? Integer.parseInt(lockName.substring(5, 7)) : AUTOSAVE_SLOT;
+        String busy = "Slot " + slot + " is busy; try again";
         ReentrantLock mutex = WRITE_LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
-        mutex.lock();
         try {
-            if (mutex.getHoldCount() > 1) return action.run();
-            Files.createDirectories(lockFile.getParent());
-            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-                    var held = channel.lock()) {
-                return action.run();
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0 || !mutex.tryLock(remaining, TimeUnit.NANOSECONDS)) throw new IOException(busy);
+            try {
+                if (mutex.getHoldCount() > 1) return action.run();
+                Files.createDirectories(lockFile.getParent());
+                try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+                    while (true) {
+                        if (deadline - System.nanoTime() <= 0) throw new IOException(busy);
+                        java.nio.channels.FileLock held;
+                        try { held = channel.tryLock(); }
+                        catch (OverlappingFileLockException overlap) { throw new IOException(busy, overlap); }
+                        if (held != null) {
+                            try (held) { return action.run(); }
+                        }
+                        remaining = deadline - System.nanoTime();
+                        if (remaining <= 0) throw new IOException(busy);
+                        TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(10)));
+                    }
+                }
+            } finally {
+                mutex.unlock();
             }
-        } finally {
-            mutex.unlock();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while waiting to write " + file, interrupted);
         }
     }
 

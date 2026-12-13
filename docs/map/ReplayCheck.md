@@ -1,6 +1,6 @@
 # ReplayCheck.java - 1,874 lines · 38 methods · 2 constants · harnesses
 
-`ham/citybuildersim/ReplayCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReplayCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs;
 > and Follow (batch TR2, 2026-11-09): the timeline of the input logs and the player that plays it, with TR1's four review fixes.
@@ -66,7 +66,7 @@
 
 **Uses:** [InputLog](InputLog.md) (201), [CameraPath](CameraPath.md) (106), [Recording](Recording.md) (71), [InputTimeline](InputTimeline.md) (50), [FollowRules](FollowRules.md) (49), [GameFiles](GameFiles.md) (31), [FollowPlayer](FollowPlayer.md) (26), [Game](Game.md) (23), [ReplayCity](ReplayCity.md) (16), [HistorySave](HistorySave.md) (12), [CityMap](CityMap.md) (11), [DataSave](DataSave.md) (11), [ReplayGraphs](ReplayGraphs.md) (11), [SaveWriter](SaveWriter.md) (10), [FollowBench](FollowBench.md) (10), [ReplayMoveProbe](ReplayMoveProbe.md) (8), [MapTiles](MapTiles.md) (7), [MapFrame](MapFrame.md) (7), [GamePrefs](GamePrefs.md) (7), [World](World.md) (4), [TilePainter](TilePainter.md) (4), [PartnerTrade](PartnerTrade.md) (4), [TempDirs](TempDirs.md) (4), [Timing](Timing.md) (3), [SaveSlotCheck](SaveSlotCheck.md) (3), [GameVersion](GameVersion.md) (2), [LongPlaytest](LongPlaytest.md) (2), [CityCalendar](CityCalendar.md) (1), [TaxPolicy](TaxPolicy.md) (1), [CityLand](CityLand.md) (1)... and 2 more
 
-**Used by (1):** [FollowBench](FollowBench.md)
+**Used by (2):** [FollowBench](FollowBench.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 
 ## Sections
 

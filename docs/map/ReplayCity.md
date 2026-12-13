@@ -1,6 +1,6 @@
 # ReplayCity.java - 192 lines · 20 methods · 1 constants · model
 
-`ham/citybuildersim/ReplayCity.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReplayCity.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads
 > any recorded month and is marked a replay copy (Game.markReplayCopy) so that it never records, and the recording and the
@@ -19,7 +19,7 @@
 
 **Uses:** [Game](Game.md) (5), [HistorySave](HistorySave.md) (5), [GameFiles](GameFiles.md) (4), [Recording](Recording.md) (3)
 
-**Used by (6):** [MapView](MapView.md), [ReplayCamera](ReplayCamera.md), [ReplayCheck](ReplayCheck.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md)
+**Used by (7):** [MapView](MapView.md), [ReplayCamera](ReplayCamera.md), [ReplayCheck](ReplayCheck.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 
 ## Constants
 

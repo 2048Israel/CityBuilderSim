@@ -318,6 +318,10 @@ public final class SaveConversions {
             if (map != null) map.verify();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
             if (from != to) {
+                if (historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    throw new IOException("The save input changed while reading " + files.historyFile(slot));
+                if (map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    throw new IOException("The save input changed while reading " + files.mapFile(slot));
                 originals.add(new GameFiles.ConversionOriginal(source.path(), from, source.hash()));
                 if (historySource != null)
                     originals.add(new GameFiles.ConversionOriginal(historySource.path(), from, historySource.hash()));
