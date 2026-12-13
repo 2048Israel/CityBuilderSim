@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.325 — SCW1, what a player sees wrong on a screen — 2026-12-12, ready, see docs/queue/SCW1-notes.md
+An investment refused under a borrowing ban now names the rate the business's till would pay.
+Revenue shows the fuel duty per litre, the port dues multiplier, the capital gains inclusion and
+dividend tax per holder. When spending leaves only a rounding residue in a business's till,
+Investors shows a zero dividend. Its expanded Order book shows the full dividend the company
+paid. The orphans' row keeps the leading zero in a share of a basket
+and says when they got none or almost none. A sector with workers and takings but no building
+of its own gives both figures on its Industry card. The main menu's version clears Quit at
+1536 × 864. The tutorial follows the clock's state at entry. The influenza warning opens
+Health and names the wave and the all-cause sickness figures. Confirmation dialogs keep
+keyboard focus. A letter offers a button only when it has a destination.
+Cost at the gate: on box: month 15.26 yardsticks (main 14.51, +5.2%), -1.3% at matched load (main scaled to 15.46, the yardstick 7.30 ms against 5.99), 111.4 ms (main 86.9, +28.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 26.0 s a harness (main 27.5, -5.5%), 8023 s summed, 2229 s wall. rise: 0 yardsticks content: 0 yardsticks The payout keeps an invoice's funding residue and the interest it earned in the till. A refused order under a borrowing ban reads the sector's rate with zero new debt. suite: about +4.5 s measured on the laptop, menu sizes (1.60 s), confirmations and letters (1.76 s), four levy rows (0.40 s), dividends (0.53 s), and one Freight month (0.16 s). Allow a further 3 s for one alert detail draw and two tutorial card reads.
+
 ### SCT1 — the suite cut to its budget — 2026-12-12, ready, see docs/queue/SCT1-notes.md
 The suite's time taken from how its checks run, no check lost (Jerus's point 4
 and his correction of 12-12). A bench's wait for the page to settle no longer

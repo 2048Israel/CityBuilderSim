@@ -1,6 +1,6 @@
-# LaunchNoteCheck.java - 612 lines · 28 methods · 7 constants · harnesses
+# LaunchNoteCheck.java - 649 lines · 28 methods · 7 constants · harnesses
 
-`ham/citybuildersim/LaunchNoteCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LaunchNoteCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the
 > site faked by a loopback server.
@@ -30,7 +30,7 @@
 > 
 > WHY THIS EXISTS. LN1 (Jerus, 2026-12-10): a note at every launch, and feedback that reaches him.
 
-**Uses:** [Feedback](Feedback.md) (48), [LaunchNote](LaunchNote.md) (34), [LaunchNoteBench](LaunchNoteBench.md) (18), [GameVersion](GameVersion.md) (4), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [FirstHour](FirstHour.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Feedback](Feedback.md) (48), [LaunchNote](LaunchNote.md) (34), [LaunchNoteBench](LaunchNoteBench.md) (20), [GameVersion](GameVersion.md) (4), [Notice](Notice.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [FirstHour](FirstHour.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
@@ -45,8 +45,8 @@
 | 388 | · 7 |
 | 427 | · 8 |
 | 444 | · 9 |
-| 469 | · 10 |
-| 490 | · the fixtures |
+| 506 | · 10 |
+| 527 | · the fixtures |
 
 ## Constants
 
@@ -58,28 +58,28 @@
 | 78 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
 | 81 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
 | 88 | `LaunchNoteCheck.NOWHERE` | `URI.create("http://feedback.invalid/api/feedback")` | Where 4's and 7's proofs of the machine rule aim: off this machine, and a name that never resolves (RFC 2606), so a broken rule fails there on DNS and nothing leaves (REV-LN1 r2: aimed at the live address, a broken ru... |
-| 472 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
+| 509 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 67 | `static int fails` |  |
-| 492 | `static int used` |  |
-| 526 | `final HttpServer server` |  |
-| 527 | `final List<Request> got` |  |
-| 528 | `final AtomicInteger elsewhereHits` |  |
-| 529 | `volatile int code` |  |
-| 530 | `volatile String answer` |  |
-| 531 | `volatile long holdMs` |  |
-| 533 | `volatile long trickleMs` | When over 0, the answer is written a byte at a time across so many ms after the hold, each byte flushed. |
-| 534 | `volatile URI location` |  |
+| 529 | `static int used` |  |
+| 563 | `final HttpServer server` |  |
+| 564 | `final List<Request> got` |  |
+| 565 | `final AtomicInteger elsewhereHits` |  |
+| 566 | `volatile int code` |  |
+| 567 | `volatile String answer` |  |
+| 568 | `volatile long holdMs` |  |
+| 570 | `volatile long trickleMs` | When over 0, the answer is written a byte at a time across so many ms after the hold, each byte flushed. |
+| 571 | `volatile URI location` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 548 | **type** `public class LaunchNoteCheck` | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. |
+| 65 | 585 | **type** `public class LaunchNoteCheck` | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. |
 | 90 | 39 | `public static void main(String[] args) throws Exception` |  |
 
 ### 1 (lines 130-142)
@@ -134,36 +134,36 @@
 |---:|---:|---|---|
 | 429 | 14 | `static void exeRuntime() throws Exception` |  |
 
-### 9 (lines 444-468)
+### 9 (lines 444-505)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 446 | 22 | `static void inACity() throws Exception` |  |
+| 446 | 59 | `static void inACity() throws Exception` |  |
 
-### 10 (lines 469-489)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 474 | 15 | `static void inputLog(LaunchNoteBench b) throws Exception` |  |
-
-### the fixtures (lines 490-612)
+### 10 (lines 506-526)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 494 | 8 | `static LaunchNoteBench bench(String label, boolean launched, double[] size) throws Exception` |  |
-| 504 | 5 | `static URI closedPort() throws IOException` | A loopback port nothing listens on. |
-| 510 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
-| 517 | 88 | **type** `static final class Fake implements AutoCloseable` | The site, faked on a loopback port: answers as told, after a hold, and keeps every post it had. |
-| 519 | 6 | **type** `record Request(String method, String path, Map<String, List<String>> headers, String body)` _(in LaunchNoteCheck.Fake)_ |  |
-| 520 | 4 | `String header(String name)` _(in LaunchNoteCheck.Fake.Request)_ |  |
-| 536 | 14 | `Fake() throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
-| 551 | 1 | `URI uri()` _(in LaunchNoteCheck.Fake)_ |  |
-| 553 | 1 | `URI elsewhere()` _(in LaunchNoteCheck.Fake)_ |  |
-| 555 | 5 | `void answer(int code, String answer, long holdMs)` _(in LaunchNoteCheck.Fake)_ |  |
-| 561 | 16 | `private void feedback(HttpExchange ex) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
-| 578 | 17 | `private static void trickled(HttpExchange ex, int code, String answer, long overMs) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
-| 596 | 6 | `private static void reply(HttpExchange ex, int code, String answer) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
-| 603 | 1 | `public void close()` _(in LaunchNoteCheck.Fake)_ |  |
-| 606 | 1 | `static void check(String label, boolean ok)` |  |
-| 608 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 511 | 15 | `static void inputLog(LaunchNoteBench b) throws Exception` |  |
+
+### the fixtures (lines 527-649)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 531 | 8 | `static LaunchNoteBench bench(String label, boolean launched, double[] size) throws Exception` |  |
+| 541 | 5 | `static URI closedPort() throws IOException` | A loopback port nothing listens on. |
+| 547 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
+| 554 | 88 | **type** `static final class Fake implements AutoCloseable` | The site, faked on a loopback port: answers as told, after a hold, and keeps every post it had. |
+| 556 | 6 | **type** `record Request(String method, String path, Map<String, List<String>> headers, String body)` _(in LaunchNoteCheck.Fake)_ |  |
+| 557 | 4 | `String header(String name)` _(in LaunchNoteCheck.Fake.Request)_ |  |
+| 573 | 14 | `Fake() throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
+| 588 | 1 | `URI uri()` _(in LaunchNoteCheck.Fake)_ |  |
+| 590 | 1 | `URI elsewhere()` _(in LaunchNoteCheck.Fake)_ |  |
+| 592 | 5 | `void answer(int code, String answer, long holdMs)` _(in LaunchNoteCheck.Fake)_ |  |
+| 598 | 16 | `private void feedback(HttpExchange ex) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
+| 615 | 17 | `private static void trickled(HttpExchange ex, int code, String answer, long overMs) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
+| 633 | 6 | `private static void reply(HttpExchange ex, int code, String answer) throws IOException` _(in LaunchNoteCheck.Fake)_ |  |
+| 640 | 1 | `public void close()` _(in LaunchNoteCheck.Fake)_ |  |
+| 643 | 1 | `static void check(String label, boolean ok)` |  |
+| 645 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

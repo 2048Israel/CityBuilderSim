@@ -1,6 +1,6 @@
 # HomeRowsCheck.java - 1,144 lines · 53 methods · 13 constants · harnesses
 
-`ham/citybuildersim/HomeRowsCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeRowsCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the
 > order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many

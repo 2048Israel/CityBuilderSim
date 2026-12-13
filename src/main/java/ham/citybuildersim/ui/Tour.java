@@ -166,7 +166,7 @@ final class Tour {
 
     /** The offer's Tutorial: the first stop. */
     private void take() {
-        stops = FirstHour.stops(ui.game);
+        stops = FirstHour.stops(ui.game, startedRunning);
         mode = Mode.STOP;
         show(0);
     }
