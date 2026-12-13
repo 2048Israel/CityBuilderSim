@@ -556,61 +556,24 @@ public class DenominationCheck {
         stepBoth(plain, lopped, 11);
         sameCity("a year on", plain, lopped, factor, 1e-9);
 
-        out.println("\n--- ...and the same city a decade later ---");
-        /*
-         * -Ddenom.trace=true: month by month, with the sectors' state at the
-         * first month the two banks part. The instrument that found the
-         * resolution floor read in the founding unit (Bank.resolutionExitEquity).
-         */
-        if (Boolean.getBoolean("denom.trace")) {
-            for (int m = 0; m < 88; m++) {
-                stepBoth(plain, lopped, 1);
-                double a = plain.getBank().equity(), b = lopped.getBank().equity() * factor;
-                double ca = plain.getCash(), cb = lopped.getCash() * factor;
-                long pa = plain.getPopulationManager().getPopulation(), pb = lopped.getPopulationManager().getPopulation();
-                out.printf("   m%d bank %.6f vs %.6f | cash %.6f vs %.6f | pop %d vs %d | matOwed %.3f vs %.3f | bankCash %.6f vs %.6f%n", plain.getMonth(), a, b, ca, cb, pa, pb,
-                        plain.getBuildingManager().getMaterialsOwed(), lopped.getBuildingManager().getMaterialsOwed(),
-                        plain.getBank().getCash(), lopped.getBank().getCash() * factor);
-                if (Math.abs(a - b) > 1e-3 * Math.max(1, Math.abs(a))) {
-                    for (String s : Sectors.KEYS) {
-                        out.printf("      %s debt %.3f vs %.3f cash %.3f vs %.3f | %s || %s%n", s,
-                                plain.getEconomyManager().getBusinessDebtManager().getPrincipal(s), lopped.getEconomyManager().getBusinessDebtManager().getPrincipal(s) * factor,
-                                plain.getEconomyManager().getSectorCash(s), lopped.getEconomyManager().getSectorCash(s) * factor,
-                                plain.getLastInvestment(s), lopped.getLastInvestment(s));
-                    }
-                    out.printf("      bank branches %.0f vs %.0f | city debt %.3f vs %.3f | bank book %.3f vs %.3f | securities %.3f vs %.3f%n",
-                            plain.getBank().getBranches(), lopped.getBank().getBranches(), plain.getDebtManager().getAllPrincipal(), lopped.getDebtManager().getAllPrincipal() * factor,
-                            plain.getBank().getBook(), lopped.getBank().getBook() * factor, plain.getBank().getSecurities(), lopped.getBank().getSecurities() * factor);
-                    break;
-                }
-            }
-        } else {
-            stepBoth(plain, lopped, 88);
-        }
-
-        out.printf("   plain  pop %,d  GDP %,.2f  rent %.6f  index %.4f%n",
-                plain.getPopulationManager().getPopulation(),
-                plain.getEconomyManager().getMonthGdp(), rent(plain),
-                plain.getPriceIndex().getIndex());
-        out.printf("   lopped pop %,d  GDP %,.2f  rent %.6f  index %.4f%n",
-                lopped.getPopulationManager().getPopulation(),
-                lopped.getEconomyManager().getMonthGdp(), rent(lopped),
-                lopped.getPriceIndex().getIndex());
-        sameCity("a decade on", plain, lopped, factor, 1e-9);
-
         /* ============ 3b. THE MONEYS' OWN REFORM IS THE SAME REFORM (CUR1) ============
 
            Jerus, 2026-12-13: the moneys reform themselves at a shared date
            every 150 years. The city's half goes through reformCurrency() at
            the start of the month (Game.reformTheMoneys()), not between presses
-           from a dialog, and in one step of any power of ten: four zeros here,
-           past the button's widest. The date and the count are
+           from a dialog, in one step of ten to the zeros the city's prices
+           gained. The zeros here are the one a city drops when its prices
+           have gone up tenfold: a real date leaves the figures between one
+           and ten times the founding's, never smaller (MoneyReform's rule),
+           and any count takes the same one call. The date and the count are
            MoneyReformCheck's, held still on MoneyReform; this is the twin law
-           across it, the reformed copy now ten thousand times further on.
-           Off, the same call does nothing.
+           across it, on the pair while it is still exact (the year on, before
+           the decade's inherited drift, HCT2), the reformed copy now ten times
+           further on. Off, the same call does nothing. The decade below then
+           falls in the same month as before, across both reforms.
            ================================================================= */
         out.println("\n--- ...and the moneys' own reform, at a month's start, is the same city too ---");
-        int autoZeros = 4;
+        int autoZeros = 1;
         double autoFactor = factor * Math.pow(10, autoZeros), autoUnitBefore = lopped.getDenomination().getUnit();
         lopped.getMoneyReform().setOn(false);
         lopped.reformTheMoneysNextMonthForTest(autoZeros);
@@ -627,6 +590,50 @@ public class DenominationCheck {
         sameCity("the month of the moneys' own reform", plain, lopped, autoFactor, 1e-9);
         stepBoth(plain, lopped, 11);
         sameCity("a year after the moneys' own reform", plain, lopped, autoFactor, 1e-9);
+        // 3b's thirteen months come out of the decade's 88, so it still falls a hundred months after the button's reform.
+        int toDecade = 88 - 13;
+
+        out.println("\n--- ...and the same city a decade later ---");
+        /*
+         * -Ddenom.trace=true: month by month, with the sectors' state at the
+         * first month the two banks part. The instrument that found the
+         * resolution floor read in the founding unit (Bank.resolutionExitEquity).
+         */
+        if (Boolean.getBoolean("denom.trace")) {
+            for (int m = 0; m < toDecade; m++) {
+                stepBoth(plain, lopped, 1);
+                double a = plain.getBank().equity(), b = lopped.getBank().equity() * autoFactor;
+                double ca = plain.getCash(), cb = lopped.getCash() * autoFactor;
+                long pa = plain.getPopulationManager().getPopulation(), pb = lopped.getPopulationManager().getPopulation();
+                out.printf("   m%d bank %.6f vs %.6f | cash %.6f vs %.6f | pop %d vs %d | matOwed %.3f vs %.3f | bankCash %.6f vs %.6f%n", plain.getMonth(), a, b, ca, cb, pa, pb,
+                        plain.getBuildingManager().getMaterialsOwed(), lopped.getBuildingManager().getMaterialsOwed(),
+                        plain.getBank().getCash(), lopped.getBank().getCash() * autoFactor);
+                if (Math.abs(a - b) > 1e-3 * Math.max(1, Math.abs(a))) {
+                    for (String s : Sectors.KEYS) {
+                        out.printf("      %s debt %.3f vs %.3f cash %.3f vs %.3f | %s || %s%n", s,
+                                plain.getEconomyManager().getBusinessDebtManager().getPrincipal(s), lopped.getEconomyManager().getBusinessDebtManager().getPrincipal(s) * autoFactor,
+                                plain.getEconomyManager().getSectorCash(s), lopped.getEconomyManager().getSectorCash(s) * autoFactor,
+                                plain.getLastInvestment(s), lopped.getLastInvestment(s));
+                    }
+                    out.printf("      bank branches %.0f vs %.0f | city debt %.3f vs %.3f | bank book %.3f vs %.3f | securities %.3f vs %.3f%n",
+                            plain.getBank().getBranches(), lopped.getBank().getBranches(), plain.getDebtManager().getAllPrincipal(), lopped.getDebtManager().getAllPrincipal() * autoFactor,
+                            plain.getBank().getBook(), lopped.getBank().getBook() * autoFactor, plain.getBank().getSecurities(), lopped.getBank().getSecurities() * autoFactor);
+                    break;
+                }
+            }
+        } else {
+            stepBoth(plain, lopped, toDecade);
+        }
+
+        out.printf("   plain  pop %,d  GDP %,.2f  rent %.6f  index %.4f%n",
+                plain.getPopulationManager().getPopulation(),
+                plain.getEconomyManager().getMonthGdp(), rent(plain),
+                plain.getPriceIndex().getIndex());
+        out.printf("   lopped pop %,d  GDP %,.2f  rent %.6f  index %.4f%n",
+                lopped.getPopulationManager().getPopulation(),
+                lopped.getEconomyManager().getMonthGdp(), rent(lopped),
+                lopped.getPriceIndex().getIndex());
+        sameCity("a decade on", plain, lopped, autoFactor, 1e-9);
 
         /* ============ 3a. POSITIONS HAVE FINANCIAL OWNERS ============
 

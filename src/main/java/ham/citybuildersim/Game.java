@@ -25406,7 +25406,9 @@ public class Game {
             double rate = moneys.rate(code), start = moneys.rateAtStart(code);
             if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
         }
-        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex(), MoneyReform.DATE_AT) : 0;
+        // The city's prices in today's unit: its index is the basket against the founding's in founding money, which no
+        // reform divides (PriceIndex.redenominate), so today's unit is taken out here, the player's own reforms with it.
+        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.getUnit(), MoneyReform.DATE_AT) : 0;
         // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
         MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
