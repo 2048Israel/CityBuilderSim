@@ -122,7 +122,7 @@ panel: "past the side by 34: VBox/Column", "past the side by 16: Row/Flow
 - `--pick` (11 harnesses: BondPremiumCheck GatewayCheck HouseholdFlowCheck
   HungerCheck IslandNetCheck IslandRailCheck KeptCheck PanelPagesCheck
   PolicyPagesCheck ResearchViewCheck TimingCheck), on the laptop (the box on
-  AP4's dry run): PICK_RESULT.
+  AP4's dry run): exit 3, known red only: KeptCheck alone, its two lines the known "same picture at 3 months, to SHADE_LEVELS" (Household money and Sectors, The chain; docs/notes/known-reds.txt, UIW1), neither a page this batch draws; the other ten all OK.
 - The pick's scope: leaves the simulation alone, so the pick at the gate; no
   dry run owed. Review line: not needed (no money, saves or threading); the
   brief asks a stranger's review (UI-wide), and REV-TXS1-T is it.
