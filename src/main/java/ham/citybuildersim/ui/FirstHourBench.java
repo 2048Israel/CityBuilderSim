@@ -140,6 +140,12 @@ public final class FirstHourBench {
         act(() -> keyEvent(KeyEvent.KEY_RELEASED, code));
     }
 
+    /** A key held down: pressed this many times without a release between (the keyboard's repeat), then let go. */
+    public void keyHeld(KeyCode code, int presses) throws Exception {
+        for (int i = 0; i < presses; i++) act(() -> keyEvent(KeyEvent.KEY_PRESSED, code));
+        act(() -> keyEvent(KeyEvent.KEY_RELEASED, code));
+    }
+
     private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code) {
         Scene sc = stage.getScene();
         Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
@@ -548,11 +554,12 @@ public final class FirstHourBench {
     /**
      * What a card stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none): its title, words, the words of
      * its body (chips, letters, warnings, the rail's entries, the keys, the switch's row) one to a label, its counter ("3 of 8", the dots'
-     * words) and its buttons by their words (the × by its name, Skip tour).
+     * words) and its buttons by their words (the × by its name, Skip tour); holed: the shade leaves the ring's middle clear and covers the
+     * window's corner farthest from it (REV-TOUR2 10: a ring with no hole under it is a ring over the shade).
      */
     public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, boolean whole, double[] controlBox, double[] ring,
                         double[] card, String title, String words, List<String> body, String counter, List<String> buttons, boolean topmost, boolean covers,
-                        List<String> faults) {}
+                        List<String> faults, boolean holed) {}
 
     /**
      * The card on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's
@@ -616,8 +623,14 @@ public final class FirstHourBench {
             javafx.scene.layout.Pane layer = t.layer();
             boolean covers = layer != null && layer.getWidth() >= w - .5 && layer.getHeight() >= h - .5 && layer.localToScene(layer.getLayoutBounds()).getMinX() < .5
                     && layer.localToScene(layer.getLayoutBounds()).getMinY() < .5;
+            boolean holed = false;
+            if (layer != null && ring != null && !layer.getChildren().isEmpty() && layer.getChildren().get(0) instanceof javafx.scene.shape.Shape shade) {
+                double mx = ring[0] + ring[2] / 2, my = ring[1] + ring[3] / 2;
+                double fx = mx < w / 2 ? w - 2 : 2, fy = my < h / 2 ? h - 2 : 2;
+                holed = !shade.contains(shade.sceneToLocal(mx, my)) && shade.contains(shade.sceneToLocal(fx, fy));
+            }
             return new Stand(s == null ? null : s.id(), ui.tabFor(ui.currentScreen), id, carriers.size(), on != null, on != null && t.control() == on, whole, box, ring,
-                    card, title, words, body, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c));
+                    card, title, words, body, counter, buttons, t.topmost(), covers, c == null ? List.of() : faultsOn(c), holed);
         });
     }
 
@@ -639,13 +652,16 @@ public final class FirstHourBench {
     }
 
     /** Automatic building's switch on its card, clicked as a pointer clicks it; false where the card on show has none. */
-    public boolean tourSwitch() throws Exception {
+    public boolean tourSwitch() throws Exception { return tourSwitch(javafx.scene.input.MouseButton.PRIMARY); }
+
+    /** ...clicked with this button of the pointer (a right-click: SECONDARY). */
+    public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception {
         boolean[] hit = {false};
         act(() -> {
             Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
             if (sw == null) return;
             javafx.geometry.Point2D at = sw.localToScene(sw.getLayoutBounds().getCenterX(), sw.getLayoutBounds().getCenterY());
-            Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), javafx.scene.input.MouseButton.PRIMARY, 1,
+            Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), button, 1,
                     false, false, false, false, false, false, false, true, false, true, null));
             hit[0] = true;
         });
@@ -661,8 +677,9 @@ public final class FirstHourBench {
     }
 
     /**
-     * The warnings card's words as the alert row stands now: its first FirstHour.WARNINGS_SHOWN alerts, each its figure and the chip's
-     * short name (AlertRow.shortName), where the row has any; else "For example" and FirstHour.EXAMPLES' words.
+     * The warnings card's words as the alert row stands now, from the alerts' own readings and not the card's formatter (REV-TOUR2 11):
+     * the row's first FirstHour.WARNINGS_SHOWN, each its reading's figure where it has one and the chip's short name (AlertRow.shortName);
+     * else "For example" and FirstHour.EXAMPLES' words.
      */
     public List<String> warningsExpected() throws Exception {
         return read(() -> {
@@ -672,7 +689,39 @@ public final class FirstHourBench {
                 out.add(FirstHour.FOR_EXAMPLE);
                 for (FirstHour.Example x : FirstHour.EXAMPLES) out.add(x.words());
             } else {
-                for (ham.citybuildersim.Alerts.Alert a : own) out.add(Tour.warningWords(a));
+                for (ham.citybuildersim.Alerts.Alert a : own) {
+                    String figure = a.reading().figure();
+                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a) : figure + " " + AlertRow.shortName(a));
+                }
+            }
+            return out;
+        });
+    }
+
+    /** The tone each warning should be drawn in, by the alert row (an alert's isBad) or the example's own: "red" or "amber", in order. */
+    public List<String> warningTonesExpected() throws Exception {
+        return read(() -> {
+            List<ham.citybuildersim.Alerts.Alert> own = FirstHour.warningsShown(ui.frame.alerts.view());
+            List<String> out = new ArrayList<>();
+            if (own.isEmpty()) for (FirstHour.Example x : FirstHour.EXAMPLES) out.add(x.red() ? "red" : "amber");
+            else for (ham.citybuildersim.Alerts.Alert a : own) out.add(a.isBad() ? "red" : "amber");
+            return out;
+        });
+    }
+
+    /** The tone each warning on the card is drawn in, by its words' colour: "red" (Palette.BAD), "amber" (Palette.WARN) or another colour's name, in order. */
+    public List<String> warningTones() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            Node flow = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.CHIPS_ID);
+            if (!(flow instanceof javafx.scene.Parent p)) return out;
+            for (Node k : p.getChildrenUnmodifiable()) {
+                if (!(k instanceof HBox chip)) continue;
+                for (Node n : chip.getChildrenUnmodifiable()) {
+                    if (!(n instanceof Labeled l)) continue;
+                    javafx.scene.paint.Paint fill = l.getTextFill();
+                    out.add(javafx.scene.paint.Color.web(Palette.BAD).equals(fill) ? "red" : javafx.scene.paint.Color.web(Palette.WARN).equals(fill) ? "amber" : String.valueOf(fill));
+                }
             }
             return out;
         });
@@ -696,13 +745,18 @@ public final class FirstHourBench {
     }
 
     /** A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. */
-    public void pressAt(double x, double y) throws Exception {
+    public void pressAt(double x, double y) throws Exception { pressAt(x, y, javafx.scene.input.MouseButton.PRIMARY); }
+
+    /** ...with this button of the pointer (a right-click: SECONDARY). */
+    public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception {
+        boolean main = button == javafx.scene.input.MouseButton.PRIMARY, right = button == javafx.scene.input.MouseButton.SECONDARY;
         act(() -> {
             Node target = topAt(x, y);
             if (target == null) return;
             for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
-                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false,
-                        type == MouseEvent.MOUSE_PRESSED, false, false, true, false, true, null));
+                boolean down = type == MouseEvent.MOUSE_PRESSED;
+                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, button, 1, false, false, false, false,
+                        down && main, false, down && right, true, false, true, null));
             }
         });
     }
@@ -736,12 +790,58 @@ public final class FirstHourBench {
         });
     }
 
-    /** The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. */
+    /** The console folded, as its own button folds it. */
     public void foldConsole() throws Exception { act(() -> ui.frame.console.fold()); }
 
+    /** The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. */
     public void dropId(String id) throws Exception {
         act(() -> walk(ui.windowStack.getChildren().get(0), n -> { if (id.equals(n.getId())) n.setId(null); }));
     }
+
+    /** Whether the first laid node with this id lies wholly below the view of the scroller it stands in: automatic building's card under a short window's fold (REV-TOUR2 2). */
+    public boolean belowView(String id) throws Exception {
+        double[] v = inView(id);
+        return v != null && v[0] >= v[3] - .5;
+    }
+
+    /** The first laid node with this id, its top and foot in the scene, and the top and foot of the scroller's view it stands in; null where it has none. */
+    public double[] inView(String id) throws Exception {
+        return read(() -> {
+            Node[] hit = {null};
+            walk(ui.windowStack.getChildren().get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && laid(n)) hit[0] = n; });
+            if (hit[0] == null) return null;
+            for (Node p = hit[0].getParent(); p != null; p = p.getParent())
+                if (p instanceof ScrollPane sp) {
+                    Bounds c = hit[0].localToScene(hit[0].getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
+                    return new double[] {c.getMinY(), c.getMaxY(), v.getMinY(), v.getMaxY()};
+                }
+            return null;
+        });
+    }
+
+    /** Whether a node is laid in the window, read here and not through the tour: in the scene, it and every ancestor visible, with a size. */
+    private static boolean laid(Node n) {
+        if (n.getScene() == null) return false;
+        for (Node p = n; p != null; p = p.getParent()) if (!p.isVisible()) return false;
+        return n.getLayoutBounds().getWidth() >= .5 && n.getLayoutBounds().getHeight() >= .5;
+    }
+
+    /** The map's key put out or folded by its button beside the zoom, a click on it as the mouse makes one (FrameBench.zoomButton(2), NeedsBarCheck 10). */
+    public void mapKey() throws Exception { act(() -> FrameBench.click(ui.frame.zoom.getChildren().get(2))); }
+
+    /** Whether the goal card stands aside because the map's key, out, covers its place (GoalCard.covered(), REV-TOUR2 7). */
+    public boolean goalAside() throws Exception { return read(() -> ui.frame.goal.covered()); }
+
+    /** Build opened on this category, as its strip opens it; and the category Build keeps, which the rail opens it on. */
+    public void openBuild(String category) throws Exception { act(() -> { ui.openRail("build"); ui.buildScreen.openCategory(category); }); }
+    public String buildCategory() throws Exception { return read(() -> ui.buildScreen.buildCategory); }
+
+    /** Finances opened on this area (Borrow), as its hub's door opens it (financeArea() reads it back). */
+    public void openFinances(String area) throws Exception { act(() -> { ui.openRail("finances"); ui.financesScreen.open(area, null, null); }); }
+
+    /** Policy opened on this area (Taxes), as its hub's door opens it; and the area open (null: the hub). */
+    public void openPolicy(String area) throws Exception { act(() -> { ui.openRail("policy"); ui.policyScreen.openArea(area); }); }
+    public String policyArea() throws Exception { return read(() -> ui.policyScreen.policyArea); }
 
     /** How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). */
     public int layerCount() throws Exception { return read(() -> ui.windowStack.getChildren().size()); }

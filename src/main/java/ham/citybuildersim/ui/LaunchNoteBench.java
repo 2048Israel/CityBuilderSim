@@ -130,6 +130,17 @@ public final class LaunchNoteBench {
         return handed;
     }
 
+    /**
+     * The tutorial begun as the menu's Tutorial begins it, walked by Next to its last card and its button pressed (Run the city, past the
+     * founding): the screen on show after (DemoCapCheck 6, REV-TOUR2 9).
+     */
+    public String tourToItsEnd() throws Exception {
+        act(() -> ui.tour.start());
+        while (read(() -> ui.tour.up() && ui.tour.index() + 1 < ui.tour.count())) act(() -> ui.tour.next());
+        act(() -> ui.tour.press());
+        return screen();
+    }
+
     /** The game's own city opened in the window as it stands, as a load opens it (FrameBench's way in). */
     public void openPlayed() throws Exception {
         act(() -> {
