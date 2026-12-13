@@ -2021,12 +2021,19 @@ public class LandmassCheck {
             City t = portCity(f, "landmass-third", true);
             t.buy(third);
             Landmasses lt = t.books();
+            Landmasses.Picture unlinked = t.g.getLandmassPicture();
+            long[] counts = t.g.getMapCounts();
             report("premise: the city owns a third landmass, with shore on it; none is linked and no terminal stands", lt.rows().size() == 3 && lt.shorePlots(third.id()) > 0 && !lt.linked(third.id()) && !lt.linked(648),
                     "landmass " + third.id() + ": " + describe(lt.rows()));
             check("a terminal on the island and one at home link the island", orderOn(t, gc, 1, true, 648) == Game.BuildResult.SUCCESS && order(t, gc, 1, true, Landmasses.RULE) == Game.BuildResult.SUCCESS
                     && lt.linked(648) && !lt.linked(third.id()));
             check("...and one terminal on the third landmass links it (a linked landmass has a port standing): the closure is home, the island and the third",
                     orderOn(t, gc, 1, true, third.id()) == Game.BuildResult.SUCCESS && lt.linked(third.id()) && lt.linked(648) && !lt.anyUnlinked());
+            int month = t.g.getMonth();
+            CityMap both = CityMap.canonical(t.lm.getCityLand(), t.lm::remainingByHolding, t.g.getMapTypes(), counts, month, unlinked);
+            CityMap bothFull = measurementTwin(t, both);
+            comparePicture("linking both islands together", both, bothFull, t.g.getLandmassPicture(), false);
+            reconcilePicture("linking both islands together", both, bothFull, counts, month);
         }
 
         // The order that waits for money still lands on the island.
@@ -2606,6 +2613,137 @@ public class LandmassCheck {
         return new Landmasses.Picture(p.home(), ids, p.portsByTypeAndLandmass(), p.stamp() * 31 + id);
     }
 
+    /** Give the retained map and its sidecar twin real rail and highway geometry to carry through the link. */
+    private static long[] countsWithRuns(City c, CityMap map) {
+        long[] counts = c.g.getMapCounts();
+        counts[tpl(c, "Elevated Highway").getId()] += 24;
+        counts[tpl(c, "Freight Line").getId()] += 24;
+        check("AP4 premise: the real map has laid runs before the picture changes",
+                map.reconcile(counts, c.g.getMonth()) && hasRuns(map));
+        return counts;
+    }
+
+    private static boolean hasRuns(CityMap map) {
+        return map.runs().rail().plots() > 0 && map.runs().highways().plots() > 0;
+    }
+
+    private static CityMap measurementTwin(City c, CityMap map) {
+        int month = c.g.getMonth();
+        byte[] sidecar = map.writeSidecar(month);
+        CityMap full = CityMap.readSidecar(sidecar, map.land(), c.lm::remainingByHolding,
+                map.types(), month, CityMap.stampIn(sidecar), map.landmassPicture(), map.bridgePicture());
+        check("AP4 premise: the map and its full-measure twin start with the same districts, runs and sidecar",
+                full != null && map.same(full) && Arrays.equals(sidecar, full.writeSidecar(month)));
+        if (full != null) {
+            for (CityMap m : List.of(map, full)) {
+                m.siteIndex();
+                for (CityMap.District district : m.districts()) m.tileFree(district);
+            }
+            check("AP4 premise: the two maps start with the same warm ground and site index",
+                    sameMeasurements(map, full) && sameSiteIndex(map, full));
+        }
+        return full;
+    }
+
+    private static boolean sameMeasurements(CityMap a, CityMap b) {
+        if (a.districts().size() != b.districts().size()) return false;
+        for (int i = 0; i < a.districts().size(); i++) {
+            CityMap.District x = a.districts().get(i), y = b.districts().get(i);
+            if (x.key != y.key || x.owned != y.owned || x.inner != y.inner || x.usedHalf != y.usedHalf
+                    || x.usedCells != y.usedCells || x.usedRoad != y.usedRoad || x.siteFirst != y.siteFirst
+                    || !Arrays.equals(x.counts, y.counts) || !Arrays.equals(x.sites, y.sites)
+                    || !Arrays.equals(x.tileFree, y.tileFree) || !Arrays.equals(x.tileInner, y.tileInner)
+                    || !Arrays.deepEquals(x.tileSiteKey, y.tileSiteKey) || !Arrays.deepEquals(x.tileSiteFree, y.tileSiteFree)
+                    || !Arrays.deepEquals(x.tileSiteInner, y.tileSiteInner) || !Arrays.deepEquals(x.siteRuns, y.siteRuns)) return false;
+        }
+        return true;
+    }
+
+    private static boolean sameSiteIndex(CityMap a, CityMap b) {
+        CityMap.SiteIndex x = a.siteIndex(), y = b.siteIndex();
+        if (!Arrays.deepEquals(x.how, y.how) || x.tally.size() != y.tally.size()) return false;
+        for (int k = 0; k < x.tally.size(); k++) {
+            if (x.tally.get(k).size() != y.tally.get(k).size()) return false;
+            for (int h = 0; h < x.tally.get(k).size(); h++) {
+                Map<CityMap.District, int[]> xt = x.tally.get(k).get(h), yt = y.tally.get(k).get(h);
+                if (xt.size() != yt.size() || x.where[k][h].length != y.where[k][h].length) return false;
+                for (int i = 0; i < x.where[k][h].length; i++) {
+                    if (x.where[k][h][i].key != y.where[k][h][i].key) return false;
+                }
+                for (var entry : xt.entrySet()) {
+                    CityMap.District d = entry.getKey();
+                    if (!Arrays.equals(entry.getValue(), yt.get(b.district(d.dx, d.dy)))) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Compare immediately after the picture, before a reconcile can repair a missed measurement. */
+    private static void comparePicture(String label, CityMap map, CityMap full, Landmasses.Picture p, boolean homePurchase) {
+        if (full == null) { map.landmassPicture(p); return; }
+        Map<CityMap.District, short[]> before = new java.util.IdentityHashMap<>();
+        for (CityMap.District d : map.districts()) before.put(d, map.tileFree(d));
+        for (CityMap.District d : full.districts()) full.tileFree(d);
+        CityMap.District home = map.district(0, 0);
+        int homeOwned = home.owned;
+        map.landmassPicture(p);
+        full.landmassPicture(p, true);
+        int changed = 0, remeasured = 0;
+        for (var entry : before.entrySet()) {
+            CityMap.District d = entry.getKey(), f = full.district(d.dx, d.dy);
+            if (!Arrays.equals(entry.getValue(), f.tileFree)) {
+                changed++;
+                if (d.tileFree != entry.getValue()) remeasured++;
+            }
+        }
+        report("AP4 " + label + " remeasures the changed districts", changed > 0 && remeasured == changed,
+                remeasured + " of " + changed + " districts whose free tiles changed");
+        if (homePurchase) {
+            check("AP4 the pending home purchase is measured before reconcile",
+                    full.district(0, 0).owned > homeOwned && home.owned == full.district(0, 0).owned && home.tileFree != before.get(home));
+        } else {
+            check("AP4 " + label + " keeps the warm measurement of the unaffected founding district",
+                    homeOwned > 0 && home.tileFree == before.get(home) && Arrays.equals(home.tileFree, full.district(0, 0).tileFree));
+        }
+        check("AP4 " + label + " before reconcile matches the full district measurements and laid runs",
+                sameMeasurements(map, full) && map.runs().same(full.runs()));
+        if (!homePurchase) check("AP4 " + label + " before reconcile matches the full site index", sameSiteIndex(map, full));
+    }
+
+    private static void compareReconciled(String label, CityMap map, CityMap full, int month) {
+        if (full == null) return;
+        check("AP4 " + label + " after reconcile matches the full site index, districts, runs and sidecar",
+                sameSiteIndex(map, full) && sameMeasurements(map, full) && map.same(full)
+                        && Arrays.equals(map.writeSidecar(month), full.writeSidecar(month)));
+    }
+
+    private static void reconcilePicture(String label, CityMap map, CityMap full, long[] counts, int month) {
+        boolean hadRuns = hasRuns(map);
+        boolean kept = map.reconcile(counts, month);
+        if (full == null) return;
+        boolean keptFull = full.reconcile(counts, month);
+        check("AP4 " + label + " reconciles both retained maps and keeps the laid rail and highway",
+                kept && keptFull && (!hadRuns || hasRuns(map) && hasRuns(full)));
+        compareReconciled(label, map, full, month);
+    }
+
+    /** One newly owned buildable home plot inside an already measured district. */
+    private static void buyInFoundingDistrict(City c, CityMap map, int home) {
+        long x0 = map.baseDX() * CityMap.DISTRICT, y0 = map.baseDY() * CityMap.DISTRICT;
+        for (long y = y0; y < y0 + CityMap.DISTRICT; y++) {
+            for (long x = x0; x < x0 + CityMap.DISTRICT; x++) {
+                if (map.land().ownsPlot(x, y) || c.w.landmassAt(x, y) != home
+                        || !World.buildable(c.w.terrainAt(x, y), c.w.reliefAt(x, y))) continue;
+                final long px = x, py = y;
+                quietly(() -> c.lm.buyRectForTest(px, py, px + 1, py + 1, c.g.getMonth()));
+                check("AP4 premise: a pending purchase adds a buildable plot inside the warm founding district", map.land().ownsPlot(x, y));
+                return;
+            }
+        }
+        check("AP4 premise: a pending purchase adds a buildable plot inside the warm founding district", false);
+    }
+
     static void theMap(Fixtures f) throws Exception {
         out.println("\n--- 10. the map: a real CityMap of the two-landmass city draws nothing on ground no port links, and measures it again when it is linked ---");
         if (!f.ok) { check("fixtures were found", false); return; }
@@ -2818,6 +2956,9 @@ public class LandmassCheck {
             report("control: the iron mine ordered stands on the island's own field - the first works is drawn on the sites the model allows, though the field across the water was bought before it", mined == Game.BuildResult.SUCCESS && mineSites[1] > 0,
                     mined + "; " + mineSites[0] + " sites listed on the island's field, " + mineSites[1] + " with a works");
         } else out.println("  no field of iron on the island's own landmass within reach of the island city: the control was not run");
+        int dMonth = d.g.getMonth();
+        long[] dCounts = countsWithRuns(d, dm);
+        CityMap dFull = measurementTwin(d, dm);
         long ownedBefore = dm.ownedSites(r), districtsBefore = districtsFree(dm);
         Landmasses.Picture p0 = dm.landmassPicture(), p1 = linkedWith(p0, ic.away.landmass());
         CityMap.SiteIndex ix0 = dm.siteIndex();
@@ -2825,7 +2966,7 @@ public class LandmassCheck {
         long atx = Math.floorDiv(ic.away.field().x() - SQUARE / 2, World.TILE) - 1, aty = Math.floorDiv(ic.away.field().y() - SQUARE / 2, World.TILE) - 1;
         int piecedBefore = 0;
         for (long ty = aty; ty < aty + 4; ty++) for (long tx = atx; tx < atx + 4; tx++) if (dm.pieces().pieceOf(tx * World.TILE + 8, ty * World.TILE + 8) >= 0) piecedBefore++;
-        dm.landmassPicture(p1);
+        comparePicture("link", dm, dFull, p1, false);
         int wantLand = 0, sameLand = 0;
         for (long ty = aty; ty < aty + 4; ty++) {
             for (long tx = atx; tx < atx + 4; tx++) {
@@ -2843,8 +2984,14 @@ public class LandmassCheck {
         report("...and the map counts the sites across the water, holds the mainland square's buildable ground, and its site index is built again",
                 dm.ownedSites(r) == ownedBefore + sitesAcross && dm.siteIndex() != ix0 && districtsFree(dm) > districtsBefore,
                 String.format("%s sites %d -> %d; free plots %,d -> %,d", r, ownedBefore, dm.ownedSites(r), districtsBefore, districtsFree(dm)));
-        dm.landmassPicture(p0);
+        reconcilePicture("link", dm, dFull, dCounts, dMonth);
+        comparePicture("unlink", dm, dFull, p0, false);
         check("...and handed the first picture back it is as it was", dm.ownedSites(r) == ownedBefore && districtsFree(dm) == districtsBefore);
+        reconcilePicture("unlink", dm, dFull, dCounts, dMonth);
+        comparePicture("clearing the picture", dm, dFull, null, false);
+        reconcilePicture("clearing the picture", dm, dFull, dCounts, dMonth);
+        comparePicture("restoring the picture", dm, dFull, p0, false);
+        reconcilePicture("restoring the picture", dm, dFull, dCounts, dMonth);
 
         // The link and a purchase in one month, in the order Game.reconcileMap() hands them over (the picture first, then reconcile() catches the land up): a purchase the map has not seen yet is counted once.
         IslandCity jc = onTheIsland(f.key.data());
@@ -2854,16 +3001,23 @@ public class LandmassCheck {
             City j = new City("landmass-map-pending", jc.city.key, 40);
             buyAround(j, jc.away.field().x(), jc.away.field().y());
             CityMap jm = j.g.getCityMap();
+            long[] jCounts = j.g.getMapCounts();
+            CityMap jFull = measurementTwin(j, jm);
             Landmasses.Picture j0 = jm.landmassPicture(), j1 = j0 == null ? null : linkedWith(j0, jc.away.landmass());
+            if (j0 != null) buyInFoundingDistrict(j, jm, j0.home());
             LandParcel jNear = buyAround(j, jc.home.field().x(), jc.home.field().y());
             Resource jr = jc.away.resource();
             long jSeen = jm.ownedSites(jr);
             report("premise: a field of the island's own landmass is bought after the map was drawn and not yet given to it, and the picture that links the mainland is ready to be handed over before it",
                     jNear != null && jNear.getSites(jr) > 0 && j1 != null && j1.stamp() != j0.stamp() && jSeen < j.lm.getSites(jr),
                     String.format("the map holds %d %s sites, the model %d; the purchase %d", jSeen, jr, j.lm.getSites(jr), jNear == null ? 0 : jNear.getSites(jr)));
-            jm.landmassPicture(j1);
-            boolean kept = jm.reconcile(j.g.getMapCounts(), j.g.getMonth());
-            CityMap jTruth = CityMap.canonical(j.lm.getCityLand(), j.lm::remainingByHolding, j.g.getMapTypes(), j.g.getMapCounts(), j.g.getMonth(), j1);
+            comparePicture("link with pending purchases", jm, jFull, j1, true);
+            boolean kept = jm.reconcile(jCounts, j.g.getMonth());
+            if (jFull != null) {
+                check("AP4 the full-measure twin reconciles the pending purchases", jFull.reconcile(jCounts, j.g.getMonth()));
+                compareReconciled("link with pending purchases", jm, jFull, j.g.getMonth());
+            }
+            CityMap jTruth = CityMap.canonical(j.lm.getCityLand(), j.lm::remainingByHolding, j.g.getMapTypes(), jCounts, j.g.getMonth(), j1);
             boolean once = true;
             StringBuilder dis = new StringBuilder();
             for (Resource s : CityMap.SITED) {
