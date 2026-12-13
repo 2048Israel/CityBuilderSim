@@ -3060,7 +3060,7 @@ final class SectorScreen {
 
         // The market, in a strip of small figures.
         OrderBook shareBook = market.bookOf(company);
-        javafx.scene.layout.FlowPane strip = marketStrip(company, bookEquity);
+        javafx.scene.layout.FlowPane strip = marketStrip(company, bookEquity, register.getDividendThisMonth(company));
 
         VBox left = Kept.column(Palette.GAP_LOOSE, heldBar, key(heldKey), strip);
         // Kept (KP4): a note that comes and goes is a scope of its own, so it shifts no other note's node.
@@ -3104,9 +3104,9 @@ final class SectorScreen {
     /**
      * The market in a strip of small figures (the owners card's, and the Investors page's share card behind its "Order book"): the quote, the
      * bid and the ask, the last trade, fair value, the return, the yield, the market cap, the short where there is one, the month's volume
-     * and dividend, the book and what was bought back - every one the register's or the exchange's.
+     * and dividend, the book and what was bought back. The caller supplies the dividend from its books.
      */
-    javafx.scene.layout.FlowPane marketStrip(int company, double bookEquity) {
+    javafx.scene.layout.FlowPane marketStrip(int company, double bookEquity, double paid) {
         Equity register = ui.game.getEquity();
         Exchange market = ui.game.getExchange();
         double price = market.price(company), fairValue = market.fair(company);
@@ -3162,7 +3162,6 @@ final class SectorScreen {
         }
         strip.getChildren().add(miniFigure("TRADED", market.getVolume(company) > 0
                 ? String.format("%,.0f", market.getVolume(company)) : "none", "shares this month", Palette.TEXT_HEAD, null));
-        double paid = register.getDividendThisMonth(company);
         strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid)), "this month", Palette.TEXT_HEAD, null));
         strip.getChildren().add(miniFigure("BOOK", unitPrice(register.bookPerShare(company, bookEquity)),
                 "a share is worth on the books", Palette.TEXT_HEAD, null));
@@ -4635,7 +4634,7 @@ final class SectorScreen {
         // The fold: every figure of the owners card, the order book and the share's history, in place.
         if (opened) {
             card.getChildren().add(Kept.scope("fold", () -> {
-                VBox inside = Kept.column(Palette.GAP_LOOSE, marketStrip(company, now.equity()), orderBook(market.bookOf(company)));
+                VBox inside = Kept.column(Palette.GAP_LOOSE, marketStrip(company, now.equity(), now.dividendsPaid()), orderBook(market.bookOf(company)));
                 Node chart = Kept.scope("chart", () -> sharePriceChart(company));
                 if (chart != null) inside.getChildren().add(chart);
                 return inside;

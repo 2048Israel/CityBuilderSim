@@ -1,6 +1,6 @@
-# PolicyScreen.java - 7,441 lines · 413 methods · 148 constants · interface
+# PolicyScreen.java - 7,447 lines · 413 methods · 148 constants · interface
 
-`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The Policy tab: every number the city sets for itself - the taxes, the
 > wage floor, the price of money and the promises - each a dial with what
@@ -51,7 +51,7 @@
 
 **Uses:** [Palette](Palette.md) (614), [Kept](Kept.md) (387), [ForeignAccounts](ForeignAccounts.md) (220), [TaxPolicy](TaxPolicy.md) (158), [Icons](Icons.md) (156), [PolicyPreview](PolicyPreview.md) (93), [DebtManager](DebtManager.md) (67), [PromisesFlow](PromisesFlow.md) (46), [Money](Money.md) (45), [FloorView](FloorView.md) (42), [Ladder](Ladder.md) (35), [CityNeeds](CityNeeds.md) (31), [LabourMarket](LabourMarket.md) (29), [BankRules](BankRules.md) (27), [Currency](Currency.md) (26), [Education](Education.md) (25), [EducationType](EducationType.md) (24), [Sector](Sector.md) (23), [EconomyManager](EconomyManager.md) (19), [ZoningScreen](ZoningScreen.md) (14), [Pieces](Pieces.md) (13), [HouseholdBalance](HouseholdBalance.md) (13), [WageBand](WageBand.md) (12), [CreditRules](CreditRules.md) (12), [TimeChart](TimeChart.md) (12), [ResearchScreen](ResearchScreen.md) (11), [DecisionLog](DecisionLog.md) (11), [CareType](CareType.md) (10), [Formats](Formats.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (9)... and 40 more
 
-**Used by (27):** [AlertsScreen](AlertsScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [ResearchScreen](ResearchScreen.md), [SchoolingProbe](SchoolingProbe.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [ZoningScreen](ZoningScreen.md)
+**Used by (28):** [AlertsScreen](AlertsScreen.md), [BooksBench](BooksBench.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [ResearchScreen](ResearchScreen.md), [SchoolingProbe](SchoolingProbe.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -121,9 +121,9 @@
 | 6102 | PROMISES - the pension |
 | 6309 | PROMISES - the out of work and the students (2026-09-11) |
 | 6363 | PROMISES - food (0.7.45; the UI spec's 2.3 and D6) |
-| 6576 | PROMISES - the clinic's price, and a premium (2026-09-19) |
-| 6774 | PROMISES - the schools: the price of a place, who pays it, and the |
-| 7314 | PROMISES - the standing subsidies |
+| 6582 | PROMISES - the clinic's price, and a premium (2026-09-19) |
+| 6780 | PROMISES - the schools: the price of a place, who pays it, and the |
+| 7320 | PROMISES - the standing subsidies |
 
 ## Constants
 
@@ -267,16 +267,16 @@
 | 6125 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " +...` | P41 and P47. |
 | 6212 | `PolicyScreen.NO_PAYROLL` | `"No wage is paid here yet, so there is no payroll to count these on."` | payrollBasis() with no wage paid. |
 | 6326 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than "...` | P57. |
-| 6561 | `PolicyScreen.EI_NOW_INFO` | `"That is today's claimants at today's cheque, what the treasury pays at the t...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 6819 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 6822 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 6862 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "m...` | P48. |
-| 6869 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is...` | P49. |
-| 6875 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." +...` | P50. |
-| 6883 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "pr...` | P51/P52: the schools' preview caveat. |
-| 7278 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " ...` | P55. |
-| 7284 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + ...` | P56. |
-| 7329 | `PolicyScreen.SUBSIDY_INFO` | `"A protected sector is topped up to break-even every month it loses money, " ...` | P69. |
+| 6567 | `PolicyScreen.EI_NOW_INFO` | `"That is today's claimants at today's cheque, what the treasury pays at the t...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 6825 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 6828 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 6868 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "m...` | P48. |
+| 6875 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is...` | P49. |
+| 6881 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." +...` | P50. |
+| 6889 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "pr...` | P51/P52: the schools' preview caveat. |
+| 7284 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " ...` | P55. |
+| 7290 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + ...` | P56. |
+| 7335 | `PolicyScreen.SUBSIDY_INFO` | `"A protected sector is topped up to break-even every month it loses money, " ...` | P69. |
 
 ## Fields (state)
 
@@ -309,7 +309,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 7360 | **type** `final class PolicyScreen` | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it would do beside it, on a hub of four area cards and the levers that are... |
+| 82 | 7366 | **type** `final class PolicyScreen` | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it would do beside it, on a hub of four area cards and the levers that are... |
 | 93 | 5 | `PolicyScreen(UserInterface ui)` |  |
 | 103 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 | 108 | 3 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): nothing is staged. |
@@ -881,7 +881,7 @@
 | 6332 | 3 | `static String cost(double v)` | Money a line takes out of the treasury, a surplus with a true minus: "$2.5M", "−$1.0M". |
 | 6336 | 26 | `void outOfWorkPage(VBox page)` |  |
 
-### PROMISES - food (0.7.45; the UI spec's 2.3 and D6) (lines 6363-6575)
+### PROMISES - food (0.7.45; the UI spec's 2.3 and D6) (lines 6363-6581)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -893,69 +893,69 @@
 | 6453 | 11 | `DoubleFunction<List<Effect>> foodEffects(TaxPolicy policy)` | The food assistance dial's effects at any value of its thumb (pure: the probe reads them). |
 | 6466 | 1 | **type** `record AidRow(int row, String name, double got, String gotWords, String figures)` | One row of WHO WOULD GET IT, worked out without drawing it (pure: the probe reads them). |
 | 6469 | 18 | `List<AidRow> aidRows()` | WHO WOULD GET IT's rows: every household row a voucher would reach or did, most eligible first. |
-| 6489 | 4 | `static String basketShare(double share)` | Baskets got per basket needed, as a row says it: "got .58 of a basket", "got every basket". |
-| 6495 | 18 | `VBox whoWouldGetIt()` | WHO WOULD GET IT (the UI spec's 2.3 item 3): a row a household kind, its baskets got per basket needed, who a voucher reaches. |
-| 6515 | 11 | `VBox eiPremiumCard(EconomyManager em, TaxPolicy policy)` | What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. |
-| 6528 | 8 | `DoubleFunction<List<Effect>> eiPremiumEffects(TaxPolicy policy)` | The EI premium's effects at any value of its thumb (pure: the probe reads them). |
-| 6538 | 15 | `VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u)` | What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). |
-| 6555 | 4 | `String eiNow(Unemployment u, double benefit)` | What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. |
-| 6565 | 10 | `DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy)` | The EI benefit's effects at any value of its thumb (pure: the probe reads them). |
+| 6493 | 6 | `static String basketShare(double share)` | Baskets got per basket needed, as a row says it: "got 0.58 of a basket", "got every basket", "got no basket" for nothing, and a share too small for two places in words ("got almost no basket"). |
+| 6501 | 18 | `VBox whoWouldGetIt()` | WHO WOULD GET IT (the UI spec's 2.3 item 3): a row a household kind, its baskets got per basket needed, who a voucher reaches. |
+| 6521 | 11 | `VBox eiPremiumCard(EconomyManager em, TaxPolicy policy)` | What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. |
+| 6534 | 8 | `DoubleFunction<List<Effect>> eiPremiumEffects(TaxPolicy policy)` | The EI premium's effects at any value of its thumb (pure: the probe reads them). |
+| 6544 | 15 | `VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u)` | What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). |
+| 6561 | 4 | `String eiNow(Unemployment u, double benefit)` | What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. |
+| 6571 | 10 | `DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy)` | The EI benefit's effects at any value of its thumb (pure: the probe reads them). |
 
-### PROMISES - the clinic's price, and a premium (2026-09-19) (lines 6576-6773)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6601 | 1 | **type** `record Corner(String word, String says)` | The corner the city is in (P62): its chip's word, and its sentence. |
-| 6603 | 23 | `Corner corner()` |  |
-| 6628 | 8 | `String coverWords()` | P63's line: what the fees and the premium cover - or that the service cost nothing (B19: it read "Fees cover 0% of the cost" in a city with fees and no cost). |
-| 6637 | 41 | `void healthPage(VBox page)` |  |
-| 6680 | 16 | `String turnedAwayInfo()` | P64, both layers. |
-| 6698 | 26 | `VBox feeCard(Healthcare care, TaxPolicy policy)` | WHAT A PATIENT PAYS (S-4), its own Apply: the break-even marked on the dial, the three fees, the fees at full and the treasury's share - at full service both sides (B13). |
-| 6726 | 18 | `DoubleFunction<List<Effect>> feeEffects(TaxPolicy policy)` | The care fee's effects at any value of its thumb (pure: the probe reads them). |
-| 6746 | 17 | `VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy)` | WHAT EVERY WAGE PAYS (S-5), its own Apply: raised, and the treasury's share. |
-| 6765 | 8 | `DoubleFunction<List<Effect>> healthPremiumEffects(TaxPolicy policy)` | The health premium's effects at any value of its thumb (pure: the probe reads them). |
-
-### PROMISES - the schools: the price of a place, who pays it, and the (lines 6774-7313)
+### PROMISES - the clinic's price, and a premium (2026-09-19) (lines 6582-6779)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6825 | 1 | `static String schoolKey(EducationType kind)` | The staged key of one school kind's own price (0.7.6): "tuitionScale:UNIVERSITY". |
-| 6828 | 1 | `static String scaleWords(double scale)` | A tuition scale as the page writes it: "x1.00". |
-| 6831 | 13 | `static String grantWords(TaxPolicy.GrantBasis basis, double amount, double level)` | The grant in words, for a line that names it: "15% of an unskilled wage a month". |
-| 6846 | 8 | `static String basisName(TaxPolicy.GrantBasis basis)` | What a basis is called on its chip. |
-| 6856 | 4 | `static String amountWords(TaxPolicy.GrantBasis basis, double amount, double level)` | How a basis's amount reads on its dial: dollars, or a percentage of the thing it is a share of. |
-| 6889 | 3 | `double stagedScaleOf(TaxPolicy policy, EducationType kind)` | The scale a preview prices one kind of school at: its own lever if staged, else every school at once if that is, else what it is (0.7.6). |
-| 6893 | 48 | `void schoolsPage(VBox page)` |  |
-| 6943 | 5 | `static List<EducationType> schoolKinds()` | The nine kinds a school can be, in EducationType order: everything bar NONE (TaxPolicy's own list, which it keeps to itself). |
-| 6950 | 4 | `Lever register(Lever lever)` | A dial on this page, registered so the tray can name and apply it. |
-| 6956 | 4 | `Lever kindLever(EducationType kind, TaxPolicy policy)` | One kind's own price, as a lever. |
-| 6962 | 2 | **type** `record Course(EducationType kind, double now, double then, boolean standing, double places, double students...` | One course's row, worked out without drawing it: its burden now and staged, whether a school of it stands, and its four figures. |
-| 6966 | 11 | `List<Course> courses(Education schools, TaxPolicy policy, double[] places)` | The nine courses (pure: the probe reads them): what a place costs a family as a share of a month's wage, at the city's price and share and at the staged ones (PolicyPreview.schoolBurden()). |
-| 6979 | 18 | `VBox burdenRows(Education schools, TaxPolicy policy, double[] places)` | WHO CAN AFFORD A PLACE: the nine as bars on 0 to 100% of a month's wage with a tick at MAX_BURDEN, red past it; each opens into its own price. |
-| 6999 | 66 | `HBox courseRow(Course c, double scale, boolean shown, Runnable toggle)` | One course: its name ("▸ its price"), its bar - red past the line where nobody enrols - with the staged burden a ghost, its figure, and "no school" when none stands. |
-| 7073 | 28 | `VBox kindCard(Course c, TaxPolicy policy)` | One kind's own price, opened in place (K-3): its dial - greyed with nothing standing, since a price for a school the city does not have moves nothing today, though every school at once still sets it - its places, stud... |
-| 7103 | 16 | `DoubleFunction<List<Effect>> kindEffects(Course c, TaxPolicy policy)` | A kind's own price's effects at any value of its thumb (pure: the probe reads them). |
-| 7121 | 7 | `VBox shareCard(Lever lever, Education schools, TaxPolicy policy)` | The city's share of tuition (K-1, registered): what households pay and what the city waives before and after, and THE BUDGET. |
-| 7130 | 14 | `DoubleFunction<List<Effect>> shareEffects(TaxPolicy policy)` | The city's share's effects at any value of its thumb (pure: the probe reads them). |
-| 7146 | 11 | `VBox schoolsMonthCard(Education schools)` | THE SCHOOLS THIS MONTH (K-2), footing: staff and buildings, less what households paid, is the net cost; the tuition waived beside it in grey, outside the sum (B17, D13). |
-| 7159 | 14 | `VBox everySchoolCard(Lever lever, TaxPolicy policy)` | Every school at once (K-3, registered): its dial ("a price per school" until moved, once the nine have parted), what the courses are billed and households pay, and THE BUDGET. |
-| 7175 | 13 | `DoubleFunction<List<Effect>> everySchoolEffects(TaxPolicy policy)` | Every school's price's effects at any value of its thumb (pure: the probe reads them). |
-| 7190 | 20 | `String grantInfo(TaxPolicy policy)` | P53, with its figures. |
-| 7218 | 41 | `VBox grantCard(TaxPolicy policy)` | What a student is granted (K-5, registered): the basis as chips - a chip stages the basis AND today's grant re-expressed in its unit, so the switch alone changes nothing until the amount moves - and the amount's dial ... |
-| 7261 | 15 | `DoubleFunction<List<Effect>> grantEffects(TaxPolicy policy)` | The grant's amount's effects at any value of its thumb (pure: the probe reads them). |
-| 7289 | 14 | `VBox loanCard(Lever lever, TaxPolicy policy)` | What the loan costs them afterwards (K-6, registered): what is owed and repaid, and a month's interest and THE BUDGET before and after (HouseholdBalance.studentInterestAt()). |
-| 7305 | 8 | `DoubleFunction<List<Effect>> loanEffects(TaxPolicy policy)` | The loan rate's effects at any value of its thumb (pure: the probe reads them). |
+| 6607 | 1 | **type** `record Corner(String word, String says)` | The corner the city is in (P62): its chip's word, and its sentence. |
+| 6609 | 23 | `Corner corner()` |  |
+| 6634 | 8 | `String coverWords()` | P63's line: what the fees and the premium cover - or that the service cost nothing (B19: it read "Fees cover 0% of the cost" in a city with fees and no cost). |
+| 6643 | 41 | `void healthPage(VBox page)` |  |
+| 6686 | 16 | `String turnedAwayInfo()` | P64, both layers. |
+| 6704 | 26 | `VBox feeCard(Healthcare care, TaxPolicy policy)` | WHAT A PATIENT PAYS (S-4), its own Apply: the break-even marked on the dial, the three fees, the fees at full and the treasury's share - at full service both sides (B13). |
+| 6732 | 18 | `DoubleFunction<List<Effect>> feeEffects(TaxPolicy policy)` | The care fee's effects at any value of its thumb (pure: the probe reads them). |
+| 6752 | 17 | `VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy)` | WHAT EVERY WAGE PAYS (S-5), its own Apply: raised, and the treasury's share. |
+| 6771 | 8 | `DoubleFunction<List<Effect>> healthPremiumEffects(TaxPolicy policy)` | The health premium's effects at any value of its thumb (pure: the probe reads them). |
 
-### PROMISES - the standing subsidies (lines 7314-7441)
+### PROMISES - the schools: the price of a place, who pays it, and the (lines 6780-7319)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7336 | 22 | `void subsidyPage(VBox page)` |  |
-| 7360 | 5 | `String subsidyStatus(Sector sector)` | What a sector's subsidy says of it: protected or not, and what it was paid last month. |
-| 7367 | 4 | `void toggleSubsidy(Sector sector)` | A sector's toggle, which applies at once. |
-| 7373 | 14 | `HBox subsidyOutcome(BusinessDebtManager credit)` | The subsidies' outcome: how many of the sectors are protected, what the treasury paid last month, and how many cannot borrow. |
-| 7389 | 14 | `HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked)` | A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. |
-| 7405 | 9 | `GridPane openingSubsidies(int across)` | The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. |
-| 7416 | 15 | `private GridPane sectorGrid(int across, java.util.function.Function<Sector, VBox> draw)` | A card a sector, `across` of them side by side. |
-| 7433 | 8 | `private VBox subsidyCard(Sector sector, boolean on, String status, boolean blocked, Runnable toggle)` | A sector's card: protected or not in words, the lockout's tag, and its toggle. |
+| 6831 | 1 | `static String schoolKey(EducationType kind)` | The staged key of one school kind's own price (0.7.6): "tuitionScale:UNIVERSITY". |
+| 6834 | 1 | `static String scaleWords(double scale)` | A tuition scale as the page writes it: "x1.00". |
+| 6837 | 13 | `static String grantWords(TaxPolicy.GrantBasis basis, double amount, double level)` | The grant in words, for a line that names it: "15% of an unskilled wage a month". |
+| 6852 | 8 | `static String basisName(TaxPolicy.GrantBasis basis)` | What a basis is called on its chip. |
+| 6862 | 4 | `static String amountWords(TaxPolicy.GrantBasis basis, double amount, double level)` | How a basis's amount reads on its dial: dollars, or a percentage of the thing it is a share of. |
+| 6895 | 3 | `double stagedScaleOf(TaxPolicy policy, EducationType kind)` | The scale a preview prices one kind of school at: its own lever if staged, else every school at once if that is, else what it is (0.7.6). |
+| 6899 | 48 | `void schoolsPage(VBox page)` |  |
+| 6949 | 5 | `static List<EducationType> schoolKinds()` | The nine kinds a school can be, in EducationType order: everything bar NONE (TaxPolicy's own list, which it keeps to itself). |
+| 6956 | 4 | `Lever register(Lever lever)` | A dial on this page, registered so the tray can name and apply it. |
+| 6962 | 4 | `Lever kindLever(EducationType kind, TaxPolicy policy)` | One kind's own price, as a lever. |
+| 6968 | 2 | **type** `record Course(EducationType kind, double now, double then, boolean standing, double places, double students...` | One course's row, worked out without drawing it: its burden now and staged, whether a school of it stands, and its four figures. |
+| 6972 | 11 | `List<Course> courses(Education schools, TaxPolicy policy, double[] places)` | The nine courses (pure: the probe reads them): what a place costs a family as a share of a month's wage, at the city's price and share and at the staged ones (PolicyPreview.schoolBurden()). |
+| 6985 | 18 | `VBox burdenRows(Education schools, TaxPolicy policy, double[] places)` | WHO CAN AFFORD A PLACE: the nine as bars on 0 to 100% of a month's wage with a tick at MAX_BURDEN, red past it; each opens into its own price. |
+| 7005 | 66 | `HBox courseRow(Course c, double scale, boolean shown, Runnable toggle)` | One course: its name ("▸ its price"), its bar - red past the line where nobody enrols - with the staged burden a ghost, its figure, and "no school" when none stands. |
+| 7079 | 28 | `VBox kindCard(Course c, TaxPolicy policy)` | One kind's own price, opened in place (K-3): its dial - greyed with nothing standing, since a price for a school the city does not have moves nothing today, though every school at once still sets it - its places, stud... |
+| 7109 | 16 | `DoubleFunction<List<Effect>> kindEffects(Course c, TaxPolicy policy)` | A kind's own price's effects at any value of its thumb (pure: the probe reads them). |
+| 7127 | 7 | `VBox shareCard(Lever lever, Education schools, TaxPolicy policy)` | The city's share of tuition (K-1, registered): what households pay and what the city waives before and after, and THE BUDGET. |
+| 7136 | 14 | `DoubleFunction<List<Effect>> shareEffects(TaxPolicy policy)` | The city's share's effects at any value of its thumb (pure: the probe reads them). |
+| 7152 | 11 | `VBox schoolsMonthCard(Education schools)` | THE SCHOOLS THIS MONTH (K-2), footing: staff and buildings, less what households paid, is the net cost; the tuition waived beside it in grey, outside the sum (B17, D13). |
+| 7165 | 14 | `VBox everySchoolCard(Lever lever, TaxPolicy policy)` | Every school at once (K-3, registered): its dial ("a price per school" until moved, once the nine have parted), what the courses are billed and households pay, and THE BUDGET. |
+| 7181 | 13 | `DoubleFunction<List<Effect>> everySchoolEffects(TaxPolicy policy)` | Every school's price's effects at any value of its thumb (pure: the probe reads them). |
+| 7196 | 20 | `String grantInfo(TaxPolicy policy)` | P53, with its figures. |
+| 7224 | 41 | `VBox grantCard(TaxPolicy policy)` | What a student is granted (K-5, registered): the basis as chips - a chip stages the basis AND today's grant re-expressed in its unit, so the switch alone changes nothing until the amount moves - and the amount's dial ... |
+| 7267 | 15 | `DoubleFunction<List<Effect>> grantEffects(TaxPolicy policy)` | The grant's amount's effects at any value of its thumb (pure: the probe reads them). |
+| 7295 | 14 | `VBox loanCard(Lever lever, TaxPolicy policy)` | What the loan costs them afterwards (K-6, registered): what is owed and repaid, and a month's interest and THE BUDGET before and after (HouseholdBalance.studentInterestAt()). |
+| 7311 | 8 | `DoubleFunction<List<Effect>> loanEffects(TaxPolicy policy)` | The loan rate's effects at any value of its thumb (pure: the probe reads them). |
+
+### PROMISES - the standing subsidies (lines 7320-7447)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7342 | 22 | `void subsidyPage(VBox page)` |  |
+| 7366 | 5 | `String subsidyStatus(Sector sector)` | What a sector's subsidy says of it: protected or not, and what it was paid last month. |
+| 7373 | 4 | `void toggleSubsidy(Sector sector)` | A sector's toggle, which applies at once. |
+| 7379 | 14 | `HBox subsidyOutcome(BusinessDebtManager credit)` | The subsidies' outcome: how many of the sectors are protected, what the treasury paid last month, and how many cannot borrow. |
+| 7395 | 14 | `HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked)` | A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. |
+| 7411 | 9 | `GridPane openingSubsidies(int across)` | The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. |
+| 7422 | 15 | `private GridPane sectorGrid(int across, java.util.function.Function<Sector, VBox> draw)` | A card a sector, `across` of them side by side. |
+| 7439 | 8 | `private VBox subsidyCard(Sector sector, boolean on, String status, boolean blocked, Runnable toggle)` | A sector's card: protected or not in words, the lockout's tag, and its toggle. |
 

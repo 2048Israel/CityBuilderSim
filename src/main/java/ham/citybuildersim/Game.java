@@ -1681,13 +1681,15 @@ public class Game {
         }
         double total = (goods + work) / (1 - buildersSalesRate());
         double over = total - payer.getCash();
-        if (over > SHORTFALL_DUST * Math.max(1, total)) payer.borrow(over, month);
+        boolean fundsShortfall = over > SHORTFALL_DUST * Math.max(1, total);
+        if (fundsShortfall) payer.borrow(over, month);
         if (payer == government) {
             // The city's own money goes out through its journal, as the player's buildings do (processBuildOrder()): a capital line.
             total = treasuryPays(TreasuryLine.BUILDINGS, total);
             cityCapitalSpending += total;
         } else {
-            payer.spend(total);
+            if (fundsShortfall) payer.spendAfterFundingShortfall(total);
+            else payer.spend(total);
             // ...and the share of the builders' tax on it the owner gets back, by the build orders' own rule (buildFor(): a business's credit,
             // a landlord's rebate), so the credit is struck on that share and no more (R1d).
             Sector owner = getSectors().byKey(payer.getName());
@@ -5280,6 +5282,43 @@ public class Game {
         return economyManager.readPurchaseBudget(s, dividendDueFor(s.key()), month);
     }
 
+    /** Credit the sectors' and trust accounts' shares of the interest the bank paid. */
+    private void creditSectorDepositInterest(double sectorInterest) {
+        /*
+         * Cleared before it is handed out, not after, so a month in which the
+         * bank pays nothing leaves zeroes behind rather than last month's
+         * figures. SectorBooks reads these later in the same
+         * month - see EconomyManager.recordDepositInterest().
+         */
+        economyManager.clearDepositInterest();
+        /*
+         * The parking pools' trust accounts are depositors too (REV-RES4 4),
+         * on the same base the bank charged this on (getSectorDeposits()):
+         * their share goes to the accounts pro rata to their cash and is
+         * recorded per pool, never to Real Estate's till. creditInterest() runs
+         * every month, with 0 when the bank paid nothing, so no month keeps
+         * the last one's figure.
+         */
+        Parking trust = getSectors().realEstate().parking();
+        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
+        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
+        for (String s : Sectors.KEYS) {
+            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
+        }
+        double depositBase = totalSectorCash + trustCash + homeAccountCash;
+        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
+        if (sectorInterest > 0 && totalSectorCash > 0) {
+            for (String s : Sectors.KEYS) {
+                double held = Math.max(0, economyManager.getSectorCash(s));
+                if (held <= 0) continue;
+                double share = sectorInterest * held / depositBase;
+                getSectors().byKey(s).creditDepositInterest(share);
+                economyManager.recordDepositInterest(s, share);
+            }
+        }
+    }
+
     /**
      * Pays every company's owners on its last closed month.
      *
@@ -5342,9 +5381,17 @@ public class Game {
                 String sector = Equity.COMPANIES[c];
                 double due = dividendDue(c);
                 if (due <= 0) continue;
-                double till = economyManager.getSectorCash(sector);
-                if (till < due) till += outward.recall(sector, due - till, economyManager);
-                paid = Math.min(due, Math.max(0, till));
+                Sector company = getSectors().byKey(sector);
+                double till = company.getCash();
+                // Borrowing the invoice's exact shortfall can leave a rounding residue after paying it.
+                // Keep that cash in the till (NZF1). A genuine recall still funds the dividend in full.
+                double available = till - company.spendingResidue();
+                if (available < due) {
+                    double recalled = outward.recall(sector, due - available, economyManager);
+                    available += recalled;
+                    till += recalled;
+                }
+                paid = Math.min(due, Math.max(0, available));
                 if (paid > 0) {
                     economyManager.setSectorCash(sector, till - paid);
                     economyManager.recordDividendPaid(sector, paid);
@@ -7742,8 +7789,10 @@ public class Game {
         }
         if (affordable <= 0) {
             if (atPrime) refusedOnPrice.add(decision.sector);
-            // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays.
-            boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash;
+            // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays
+            // - and under a ban, where it may not borrow, the till's (SCW1, FC2-N; Slices.passes()).
+            boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash
+                    && !economyManager.getBusinessDebtManager().isBorrowingBlocked(decision.sector);
             lastInvestment.put(slot, atPrime
                     ? String.format("Declined %s - not even one would cover its interest on its whole cost at %.2f%%,"
                             + " the rate its own risk costs%s",
@@ -8177,8 +8226,13 @@ public class Game {
         boolean passes(long n) {
             double cost = businessInvestment.getCostOf(decision.template, n);
             double borrowed = Math.max(cost - cash, 0);
-            // Under a ban the largest slice is the one its own cash pays for.
-            if (banned && borrowed > 0) return false;
+            // Under a ban the largest slice is the one its own cash pays for...
+            if (banned && borrowed > 0) {
+                // ...so the refusal's rate is the first slice the countdown asks, one its till pays for, at the rate its own
+                // risk costs it with no new debt (SCW1, FC2-N: until then firstRate stayed NaN, "at NaN%" in the refusal).
+                if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
+                return false;
+            }
             Judged at = judged(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = at.rate();
             if (at.askedDesk()) deskCalls++;
@@ -8720,6 +8774,7 @@ public class Game {
             @Override public String getName() { return payer.getName(); }
             @Override public double getCash() { return payer.getCash(); }
             @Override public void spend(double amount) { payer.spend(amount); }
+            @Override public void spendAfterFundingShortfall(double amount) { payer.spendAfterFundingShortfall(amount); }
             @Override public void receive(double amount) { payer.receive(amount); }
             @Override public boolean canBorrow(double amount) {
                 boolean yes = payer.canBorrow(amount);
@@ -8791,6 +8846,7 @@ public class Game {
             @Override public String getName() { return own.getName(); }
             @Override public double getCash() { return own.getCash(); }
             @Override public void spend(double amount) { own.spend(amount); }
+            @Override public void spendAfterFundingShortfall(double amount) { own.spendAfterFundingShortfall(amount); }
             @Override public boolean canBorrow(double amount) {
                 boolean yes = credit.canFundMortgage(sector, amount, amount + own.getCash());
                 if (!yes) refusal[0] = credit.getMortgageRefusal();
@@ -8963,8 +9019,16 @@ public class Game {
             }
 
             @Override public void spend(double amount) {
-                economyManager.setSectorCash(sector,
-                        economyManager.getSectorCash(sector) - amount);
+                economyManager.setSectorCash(sector, economyManager.getSectorCash(sector) - amount);
+                recordSpending(amount);
+            }
+
+            @Override public void spendAfterFundingShortfall(double amount) {
+                getSectors().byKey(sector).spendAfterFundingShortfall(amount);
+                recordSpending(amount);
+            }
+
+            private void recordSpending(double amount) {
                 /*
                  * RECORDED, because this is the fourth way a sector's cash
                  * moves and it was the one nothing wrote down. Businesses buy
@@ -12693,9 +12757,10 @@ public class Game {
                 return false;
             }
             payer.borrow(shortfall, month);
+            payer.spendAfterFundingShortfall(totalCost);
+        } else {
+            payer.spend(totalCost);
         }
-
-        payer.spend(totalCost);
 
         // The land money goes to the city; the rest goes to construction below.
         landManager.allocate(landNeeded, zoned, works);
@@ -15149,6 +15214,7 @@ public class Game {
         cityInterestPaid = 0;
         economyManager.getBusinessDebtManager().startAuditMonth();
         sectorInvested.clear();
+        for (Sector sector : getSectors().all()) sector.clearSpendingResidue();
         salvageThisMonth.clear();
         salvageBySector.clear();
         salvageUsedThisMonth = 0;
@@ -15560,40 +15626,7 @@ public class Game {
          * to what they had banked.
          */
         householdBalance.creditDepositInterest(bank.getDepositInterestToHouseholds());
-        double sectorInterest = bank.getDepositInterestToSectors();
-        /*
-         * Cleared before it is handed out, not after, so a month in which the
-         * bank pays nothing leaves zeroes behind rather than last month's
-         * figures. SectorBooks reads these a few lines below, in the same
-         * month - see EconomyManager.recordDepositInterest().
-         */
-        economyManager.clearDepositInterest();
-        /*
-         * The parking pools' trust accounts are depositors too (REV-RES4 4),
-         * on the same base the bank charged this on (getSectorDeposits()):
-         * their share goes to the accounts pro rata to their cash and is
-         * recorded per pool, never to Real Estate's till. creditInterest() runs
-         * every month, with 0 when the bank paid nothing, so no month keeps
-         * the last one's figure.
-         */
-        Parking trust = getSectors().realEstate().parking();
-        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
-        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
-        for (String s : Sectors.KEYS) {
-            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
-        }
-        double depositBase = totalSectorCash + trustCash + homeAccountCash;
-        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
-        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
-        if (sectorInterest > 0 && totalSectorCash > 0) {
-            for (String s : Sectors.KEYS) {
-                double held = Math.max(0, economyManager.getSectorCash(s));
-                if (held <= 0) continue;
-                double share = sectorInterest * held / depositBase;
-                economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
-                economyManager.recordDepositInterest(s, share);
-            }
-        }
+        creditSectorDepositInterest(bank.getDepositInterestToSectors());
 
         /*
          * ...AND THE SECTORS DECIDE WHERE TO KEEP THEIR MONEY.

@@ -418,7 +418,9 @@ public class FirstHourCheck {
             String clock = running ? "running" : "paused";
             check("past the founding month, " + clock + ", nothing seen and no alert: BUILD", names(next(g, NO_ALERT, running), FirstHour.Step.BUILD, FirstHour.BUILD),
                     String.valueOf(next(g, NO_ALERT, running)));
-            check("...Build seen: DEBT, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT, FirstHour.DEBT));
+            check("...Build seen: Borrow is suggested only if a project needs funding, " + clock,
+                    names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT,
+                            "If a project needs funding, open Borrow to see what it would cost."));
             check("...Build and Borrow seen: POLICIES, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
         }
         check("...Build, Borrow and Policy seen, the clock paused: PLAY again", names(next(g, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
@@ -428,7 +430,7 @@ public class FirstHourCheck {
 
         Game auto = founded("next-auto", 1);
         auto.getAutoBuilder().setOn(true, null);
-        check("automatic building on stands for Build seen: DEBT with nothing seen", auto.getAutoBuilder().isOn() && names(next(auto, NO_ALERT, false), FirstHour.Step.DEBT, FirstHour.DEBT),
+        check("automatic building on stands for Build seen: DEBT with nothing seen", auto.getAutoBuilder().isOn() && names(next(auto, NO_ALERT, false), FirstHour.Step.DEBT, FirstHour.TRY_BORROW),
                 String.valueOf(next(auto, NO_ALERT, false)));
         check("...and Borrow seen after it: POLICIES", names(next(auto, NO_ALERT, false, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
 
@@ -616,7 +618,7 @@ public class FirstHourCheck {
         quietly(() -> { b.clickAdvice(); return null; });
         check(at + ": a click on BUILD opens Build's screen, and Build is seen", b.screen().equals(FirstHourBench.buildScreen()) && b.seen().contains(FirstHour.Step.BUILD), b.screen() + " " + b.seen());
         b.toGround();
-        check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.DEBT + " ›").equals(b.adviceWords()), b.adviceWords());
+        check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.TRY_BORROW + " ›").equals(b.adviceWords()), b.adviceWords());
         adviceNow(b, t, "debt");
         quietly(() -> { b.clickAdvice(); return null; });
         check(at + ": a click on DEBT opens the Finances tab's Borrow page, and Borrow is seen", b.screen().equals(FirstHourBench.financesScreen()) && "Borrow".equals(b.financeArea())
@@ -879,6 +881,9 @@ public class FirstHourCheck {
         check("the stops are in Jerus's order: build, auto, debt, policies, the rail entry by entry, play (" + stops.size() + " stops)", ids.equals(want), ids.toString());
         check("...each stop has its own id, its words and its control", new java.util.HashSet<>(ids).size() == ids.size()
                 && stops.stream().allMatch(s -> s.words() != null && !s.words().isBlank() && s.control() != null && !s.control().isBlank()));
+        String play = stops.getLast().words();
+        check("the final stop tells the player to click Done before Space, and says how to change speed",
+                play.startsWith("Click Done, then press Space") && play.contains("speed arrows") && play.contains("5×"), play);
         check("...build points at the city's categories, auto at the automatic building card, debt at the console's Borrow (no page of its own), policies at the rail's Policy, play at the clock's button",
                 stops.get(0).control().equals(FirstHour.BUILD_CONTROL) && stops.get(0).page().equals("build") && stops.get(1).control().equals(FirstHour.AUTO_CONTROL) && stops.get(1).page().equals("build")
                         && stops.get(2).control().equals(FirstHour.DEBT_CONTROL) && stops.get(2).page() == null && stops.get(3).control().equals(FirstHour.railControl("policy"))
@@ -1121,6 +1126,13 @@ public class FirstHourCheck {
             int n = b.tourCount();
             for (int i = 0; i < (finish ? n - 1 : 3); i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
             check("(" + was + "): the clock still stands at the last stop too (" + (b.tourIndex() + 1) + " of " + n + ")", !b.running());
+            if (finish) {
+                String play = b.stand().words();
+                check("(" + was + "): the final stop says what Done does and how to set the speed",
+                        (running ? play.startsWith("Click Done to resume the city.") && !play.contains("press Space")
+                                : play.startsWith("Click Done, then press Space to start the city."))
+                                && play.contains("speed arrows") && play.contains("5×"), play);
+            }
             quietly(() -> { b.tourPress(finish ? FirstHour.DONE : FirstHour.SKIP_TOUR); return null; });
             check("(" + was + "): after the tour the clock is " + (running ? "running again at the same speed" : "paused") + ", at month " + g.getMonth(),
                     !b.tourUp() && b.running() == running && b.speed() == speed && g.getMonth() == Game.FOUNDING_MONTH, "running " + b.running() + ", speed " + b.speed() + ", month " + g.getMonth());

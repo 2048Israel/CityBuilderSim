@@ -912,7 +912,11 @@ public class OrderSearchCheck {
         for (long n = decision.quantity; n >= 1; n--) {
             double cost = plans.getCostOf(decision.template, n);
             double borrowed = Math.max(cost - cash, 0);
-            if (banned && borrowed > 0) continue;
+            if (banned && borrowed > 0) {
+                // ...the refusal's rate under a ban is the till's, no new debt (SCW1, FC2-N: the game's Slices.passes()).
+                if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
+                continue;
+            }
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             BusinessDebtManager.Plan plan = null;

@@ -1,4 +1,4 @@
-# Recipe.java - 259 lines · 33 methods · 2 constants · model
+# Recipe.java - 249 lines · 32 methods · 2 constants · model
 
 `ham/citybuildersim/Recipe.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -22,9 +22,9 @@
 > catalogue never. needsEquipment is the id of a piece of equipment on the SAME template, or null for none;
 > which part of a stack of buildings may run the recipe (the fitted or the unfitted) follows from it (Recipes).
 
-**Uses:** [Good](Good.md) (17), [JobType](JobType.md) (13), [Equipment](Equipment.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [Research](Research.md) (1), [JobQualifications](JobQualifications.md) (1)
+**Uses:** [Good](Good.md) (17), [JobType](JobType.md) (10), [Equipment](Equipment.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [Research](Research.md) (1), [JobQualifications](JobQualifications.md) (1)
 
-**Used by (24):** [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [ChainView](ChainView.md), [DiscoveryCheck](DiscoveryCheck.md), [EquipmentFit](EquipmentFit.md), [FreightView](FreightView.md), [Game](Game.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LabourCheck](LabourCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Sector](Sector.md), [WaterPowerCheck](WaterPowerCheck.md)
+**Used by (23):** [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [ChainView](ChainView.md), [DiscoveryCheck](DiscoveryCheck.md), [EquipmentFit](EquipmentFit.md), [FreightView](FreightView.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LabourCheck](LabourCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Sector](Sector.md), [WaterPowerCheck](WaterPowerCheck.md)
 
 ## Constants
 
@@ -60,7 +60,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 232 | **type** `public final class Recipe` | A way a building runs: what it uses, what it makes, who it needs and what it draws, and when it is known and what piece of equipment it needs. |
+| 28 | 222 | **type** `public final class Recipe` | A way a building runs: what it uses, what it makes, who it needs and what it draws, and when it is known and what piece of equipment it needs. |
 | 71 | 4 | `public Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good...` |  |
 | 76 | 5 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
 | 82 | 6 | `Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Doubl...` |  |
@@ -85,13 +85,12 @@
 | 213 | 1 | `public int getJobs(JobType type)` | Posts of a job type. |
 | 216 | 1 | `int physicalJobs(JobType type)` | The process crew used for physical rounding, before changing qualifications. |
 | 218 | 3 | `double unroundedDiplomaPosts()` |  |
-| 223 | 8 | `long openingJobs(JobType type, long count)` | The total for identical new units of this recipe, preserving their physical crew and higher bands. |
-| 233 | 1 | `boolean hasFleetJobs()` | A mixed fleet retains its whole crew alongside the rounded one-building figures. |
-| 235 | 3 | `long fleetJobs(JobType type, long quantity)` |  |
-| 239 | 3 | `double averageJobs(JobType type)` |  |
-| 244 | 1 | `public int getElectricity()` | kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. |
-| 247 | 1 | `public double getGen()` | kW it makes itself. |
-| 250 | 1 | `public double getWater()` | Water units it draws. |
-| 253 | 1 | `public double getConsumables()` | Its consumables a month at nameplate, thousands of the world's money. |
-| 256 | 3 | `public String toString()` |  |
+| 223 | 1 | `boolean hasFleetJobs()` | A mixed fleet retains its whole crew alongside the rounded one-building figures. |
+| 225 | 3 | `long fleetJobs(JobType type, long quantity)` |  |
+| 229 | 3 | `double averageJobs(JobType type)` |  |
+| 234 | 1 | `public int getElectricity()` | kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. |
+| 237 | 1 | `public double getGen()` | kW it makes itself. |
+| 240 | 1 | `public double getWater()` | Water units it draws. |
+| 243 | 1 | `public double getConsumables()` | Its consumables a month at nameplate, thousands of the world's money. |
+| 246 | 3 | `public String toString()` |  |
 

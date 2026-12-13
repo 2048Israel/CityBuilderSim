@@ -1,6 +1,6 @@
 # HeadlineRow.java - 138 lines · 8 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/HeadlineRow.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HeadlineRow.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The tiles, side by side: equal shares of the row, except that a tile
 > never gets less than its least width - its figure until 0.7.24, the

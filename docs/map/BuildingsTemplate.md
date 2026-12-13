@@ -1,6 +1,6 @@
-# BuildingsTemplate.java - 1,788 lines · 203 methods · 2 constants · model
+# BuildingsTemplate.java - 1,818 lines · 206 methods · 2 constants · model
 
-`ham/citybuildersim/BuildingsTemplate.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingsTemplate.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > One kind of building, and what it costs to put up.
 > 
@@ -22,9 +22,9 @@
 > claude/reading-the-numbers.md carries every building's price in real dollars
 > next to what the real thing costs, which is the table to balance against.
 
-**Uses:** [Good](Good.md) (24), [Recipe](Recipe.md) (21), [JobType](JobType.md) (16), [BuildingType](BuildingType.md) (12), [Equipment](Equipment.md) (7), [ResearchCatalog](ResearchCatalog.md) (6), [Ports](Ports.md) (6), [PowerDraw](PowerDraw.md) (6), [CareType](CareType.md) (5), [EducationType](EducationType.md) (5), [SafetyType](SafetyType.md) (5), [PriceLevel](PriceLevel.md) (5), [BuildingManager](BuildingManager.md) (4), [RecipeChange](RecipeChange.md) (4), [HousingRecipe](HousingRecipe.md) (4), [PowerDispatch](PowerDispatch.md) (4), [Traffic](Traffic.md) (4), [JobQualifications](JobQualifications.md) (4), [RefineryFlow](RefineryFlow.md) (3), [Deposit](Deposit.md) (3), [BridgeWorks](BridgeWorks.md) (3), [Resource](Resource.md) (2), [RecipeChanges](RecipeChanges.md) (2), [Sectors](Sectors.md) (1), [RealEstate](RealEstate.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [ConstructionControl](ConstructionControl.md) (1), [CityCalendar](CityCalendar.md) (1), [Research](Research.md) (1)
+**Uses:** [Good](Good.md) (24), [Recipe](Recipe.md) (21), [JobType](JobType.md) (16), [BuildingType](BuildingType.md) (12), [Equipment](Equipment.md) (7), [ResearchCatalog](ResearchCatalog.md) (6), [Ports](Ports.md) (6), [PowerDraw](PowerDraw.md) (6), [CareType](CareType.md) (5), [EducationType](EducationType.md) (5), [SafetyType](SafetyType.md) (5), [PriceLevel](PriceLevel.md) (5), [BuildingManager](BuildingManager.md) (4), [RecipeChange](RecipeChange.md) (4), [BuildingsStacks](BuildingsStacks.md) (4), [HousingRecipe](HousingRecipe.md) (4), [PowerDispatch](PowerDispatch.md) (4), [Traffic](Traffic.md) (4), [JobQualifications](JobQualifications.md) (4), [RefineryFlow](RefineryFlow.md) (3), [Deposit](Deposit.md) (3), [RecipeChanges](RecipeChanges.md) (3), [BridgeWorks](BridgeWorks.md) (3), [Resource](Resource.md) (2), [Game](Game.md) (2), [Sectors](Sectors.md) (1), [RealEstate](RealEstate.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [ConstructionControl](ConstructionControl.md) (1), [CityCalendar](CityCalendar.md) (1)... and 1 more
 
-**Used by (311):** [AdviceValueOracle](AdviceValueOracle.md), [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BooksCheck](BooksCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingInstance](BuildingInstance.md), [BuildingLook](BuildingLook.md), [BuildingManager](BuildingManager.md), [BuildingStackCheck](BuildingStackCheck.md), [BuildingVisual](BuildingVisual.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [BusinessServicesCheck](BusinessServicesCheck.md), [BuybackCheck](BuybackCheck.md), [CalendarCheck](CalendarCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CentralBankCheck](CentralBankCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [ChartCheck](ChartCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [ConsoleBench](ConsoleBench.md), [Construction](Construction.md), [ConstructionControl](ConstructionControl.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [ConstructionScreen](ConstructionScreen.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [CopperBufferCheck](CopperBufferCheck.md), [CopperMining](CopperMining.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefining](CopperRefining.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CrimeCheck](CrimeCheck.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DeathRecordCheck](DeathRecordCheck.md), [DenominationCheck](DenominationCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [ER1Check](ER1Check.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EconomyManager](EconomyManager.md), [EdgeBench](EdgeBench.md), [EducationCheck](EducationCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EquipmentForms](EquipmentForms.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ExtractionSector](ExtractionSector.md), [FB13Check](FB13Check.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [Fitout](Fitout.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [FoodIndustry](FoodIndustry.md), [FoodIndustryCheck](FoodIndustryCheck.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Forestry](Forestry.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [Founding](Founding.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [FoundingYardCheck](FoundingYardCheck.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [GapFundingCheck](GapFundingCheck.md), [GapOrderCheck](GapOrderCheck.md), [GatewayCheck](GatewayCheck.md), [GdpCheck](GdpCheck.md), [GoldMining](GoldMining.md), [GoldMiningCheck](GoldMiningCheck.md), [GroundInputCheck](GroundInputCheck.md), [HarbourRenders](HarbourRenders.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HeavyIndustry](HeavyIndustry.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HoldersCheck](HoldersCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePower](HomePower.md), [HomePowerCheck](HomePowerCheck.md), [HomeRailCheck](HomeRailCheck.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingForms](HousingForms.md), [HousingInventory](HousingInventory.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingRecipe](HousingRecipe.md), [HousingViewCheck](HousingViewCheck.md), [HungerCheck](HungerCheck.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureCheck](InfrastructureCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandManager](LandManager.md), [LandScreen](LandScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LandmassCheck](LandmassCheck.md), [LandmassView](LandmassView.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetail](LuxuryRetail.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [Manufacturing](Manufacturing.md), [ManufacturingCheck](ManufacturingCheck.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md), [MaterialsCheck](MaterialsCheck.md), [MedicineCheck](MedicineCheck.md), [MiningCheck](MiningCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MonetaryCheck](MonetaryCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [OldMetal](OldMetal.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [OutsideCheck](OutsideCheck.md), [PackageCheck](PackageCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PassThroughCheck](PassThroughCheck.md), [PlanCheck](PlanCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyCheck](PolicyCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PopulationCheck](PopulationCheck.md), [PortCheck](PortCheck.md), [Ports](Ports.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerDraw](PowerDraw.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PrizeCheck](PrizeCheck.md), [ProcessingSector](ProcessingSector.md), [PromisesFlowCheck](PromisesFlowCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RES5Check](RES5Check.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [Recipe](Recipe.md), [RecipeChange](RecipeChange.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Refining](Refining.md), [ReloadCheck](ReloadCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Restaurants](Restaurants.md), [RestaurantsCheck](RestaurantsCheck.md), [Retail](Retail.md), [RoadCheck](RoadCheck.md), [RobustnessCheck](RobustnessCheck.md), [RunWorksCheck](RunWorksCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [ScaleCheck](ScaleCheck.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [Sector](Sector.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorView](SectorView.md), [Sectors](Sectors.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [ServicesManager](ServicesManager.md), [ServicesScreen](ServicesScreen.md), [ShortSellingCheck](ShortSellingCheck.md), [SlopeCheck](SlopeCheck.md), [SoundCheck](SoundCheck.md), [SpreadPlanner](SpreadPlanner.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StaffingTieCheck](StaffingTieCheck.md), [StrategicReserve](StrategicReserve.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [SulphideLeachCheck](SulphideLeachCheck.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [TradeCostCheck](TradeCostCheck.md), [TreasuryCheck](TreasuryCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [Village1900Check](Village1900Check.md), [WantedPostsCheck](WantedPostsCheck.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WellCheck](WellCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [WorldMarketCheck](WorldMarketCheck.md), [YearBookCheck](YearBookCheck.md), [YoungBankCheck](YoungBankCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (312):** [AdviceValueOracle](AdviceValueOracle.md), [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BooksCheck](BooksCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingInstance](BuildingInstance.md), [BuildingLook](BuildingLook.md), [BuildingManager](BuildingManager.md), [BuildingStackCheck](BuildingStackCheck.md), [BuildingVisual](BuildingVisual.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [BusinessServicesCheck](BusinessServicesCheck.md), [BuybackCheck](BuybackCheck.md), [CalendarCheck](CalendarCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CentralBankCheck](CentralBankCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [ChartCheck](ChartCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [ConsoleBench](ConsoleBench.md), [Construction](Construction.md), [ConstructionControl](ConstructionControl.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [ConstructionScreen](ConstructionScreen.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [CopperBufferCheck](CopperBufferCheck.md), [CopperMining](CopperMining.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefining](CopperRefining.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CrimeCheck](CrimeCheck.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DeathRecordCheck](DeathRecordCheck.md), [DenominationCheck](DenominationCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [ER1Check](ER1Check.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EconomyManager](EconomyManager.md), [EdgeBench](EdgeBench.md), [EducationCheck](EducationCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EquipmentForms](EquipmentForms.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ExtractionSector](ExtractionSector.md), [FB13Check](FB13Check.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [Fitout](Fitout.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [FoodIndustry](FoodIndustry.md), [FoodIndustryCheck](FoodIndustryCheck.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Forestry](Forestry.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [Founding](Founding.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [FoundingYardCheck](FoundingYardCheck.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [GapFundingCheck](GapFundingCheck.md), [GapOrderCheck](GapOrderCheck.md), [GatewayCheck](GatewayCheck.md), [GdpCheck](GdpCheck.md), [GoldMining](GoldMining.md), [GoldMiningCheck](GoldMiningCheck.md), [GroundInputCheck](GroundInputCheck.md), [HarbourRenders](HarbourRenders.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HeavyIndustry](HeavyIndustry.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HoldersCheck](HoldersCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePower](HomePower.md), [HomePowerCheck](HomePowerCheck.md), [HomeRailCheck](HomeRailCheck.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingForms](HousingForms.md), [HousingInventory](HousingInventory.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingRecipe](HousingRecipe.md), [HousingViewCheck](HousingViewCheck.md), [HungerCheck](HungerCheck.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureCheck](InfrastructureCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandManager](LandManager.md), [LandScreen](LandScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LandmassCheck](LandmassCheck.md), [LandmassView](LandmassView.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetail](LuxuryRetail.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [Manufacturing](Manufacturing.md), [ManufacturingCheck](ManufacturingCheck.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md), [MaterialsCheck](MaterialsCheck.md), [MedicineCheck](MedicineCheck.md), [MiningCheck](MiningCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MonetaryCheck](MonetaryCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [OldMetal](OldMetal.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [OutsideCheck](OutsideCheck.md), [PackageCheck](PackageCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PassThroughCheck](PassThroughCheck.md), [PlanCheck](PlanCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyCheck](PolicyCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PopulationCheck](PopulationCheck.md), [PortCheck](PortCheck.md), [Ports](Ports.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerDraw](PowerDraw.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PrizeCheck](PrizeCheck.md), [ProcessingSector](ProcessingSector.md), [PromisesFlowCheck](PromisesFlowCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RES5Check](RES5Check.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [Recipe](Recipe.md), [RecipeChange](RecipeChange.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Refining](Refining.md), [ReloadCheck](ReloadCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [Restaurants](Restaurants.md), [RestaurantsCheck](RestaurantsCheck.md), [Retail](Retail.md), [RoadCheck](RoadCheck.md), [RobustnessCheck](RobustnessCheck.md), [RunWorksCheck](RunWorksCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [ScaleCheck](ScaleCheck.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [Sector](Sector.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorView](SectorView.md), [Sectors](Sectors.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [ServicesManager](ServicesManager.md), [ServicesScreen](ServicesScreen.md), [ShortSellingCheck](ShortSellingCheck.md), [SlopeCheck](SlopeCheck.md), [SoundCheck](SoundCheck.md), [SpreadPlanner](SpreadPlanner.md), [StackCrew](StackCrew.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StaffingTieCheck](StaffingTieCheck.md), [StrategicReserve](StrategicReserve.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [SulphideLeachCheck](SulphideLeachCheck.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [TradeCostCheck](TradeCostCheck.md), [TreasuryCheck](TreasuryCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [Village1900Check](Village1900Check.md), [WantedPostsCheck](WantedPostsCheck.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WellCheck](WellCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [WorldMarketCheck](WorldMarketCheck.md), [YearBookCheck](YearBookCheck.md), [YoungBankCheck](YoungBankCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
@@ -45,12 +45,12 @@
 | 582 | · THE OLD METAL A YARD TAKES (0.7.123, batch I4; docs/studies/spec-materials.md 2.5, 2.9) |
 | 606 | · THE EQUIPMENT IT CAN BE FITTED WITH (R1, 2026-11-05; research-design.md 2.1-2.2) |
 | 630 | · THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) |
-| 823 | · WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) |
-| 896 | · THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) |
-| 1256 | WHAT A MODE IS GOOD AT (2026-09-16) |
-| 1383 | THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) |
-| 1438 | · THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) |
-| 1506 | WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) |
+| 829 | · WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) |
+| 902 | · THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) |
+| 1262 | WHAT A MODE IS GOOD AT (2026-09-16) |
+| 1389 | THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) |
+| 1444 | · THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) |
+| 1512 | WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) |
 
 ## Enum constants
 
@@ -66,8 +66,8 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1547 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
-| 1550 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
+| 1553 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
+| 1556 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
 
 ## Fields (state)
 
@@ -120,43 +120,47 @@
 | 648 | `private String recipePieceId` |  |
 | 649 | `private java.util.List<RecipeChange> recipeChanges` |  |
 | 650 | `private Recipe runningFleet` |  |
-| 651 | `private double recipeProduction, recipeLand` |  |
-| 652 | `private Site recipeSite` |  |
-| 653 | `private double steamRailShare` |  |
-| 654 | `private double crackerPetrol` |  |
-| 698 | `private volatile String runsFitted, runsUnfitted` |  |
-| 840 | `private int since` |  |
-| 841 | `private String sinceText` |  |
-| 843 | `private int until` | PW9, REV-PW9 P1-b: an obsolete station remains in service, but the catalogue stops taking new orders. |
-| 907 | `private double wash` |  |
-| 921 | `int[] jobsByEducation` | enums |
-| 922 | `private int calendarDiplomaTransfer` |  |
-| 923 | `private BuildingType category` |  |
-| 1168 | `private HousingRecipe housingRecipe` |  |
-| 1265 | `private double freightGrade` |  |
-| 1266 | `private double transitCapacity` |  |
-| 1312 | `private double railCapacity` |  |
-| 1329 | `private double stationTonnes` |  |
-| 1353 | `private boolean siding` |  |
-| 1368 | `private boolean hydro` |  |
-| 1386 | `private double nameplate` | A power station's nameplate, kW: what it can put out in an hour, past its average (production1). |
-| 1389 | `private String fuel` | The good a fuelled station burns, by its Good name ("THERMAL_COAL"); blank for one that burns none (buildings.json "fuel"). |
-| 1392 | `private double heatRate` | A fuelled station's heat rate, Btu of fuel a kWh, as the sources state it (buildings.json "heatRate"). |
-| 1395 | `private double variableUpkeep` | A station's variable upkeep, US$ a MWh at today's level (buildings.json "variableUpkeep"). |
-| 1398 | `private String variable` | What kind of weather-bound output a station makes: "wind" for the Wind Farm, blank for the rest (buildings.json "variable"). |
-| 1451 | `private boolean cooling` | Whether it is cooled by water the city owns (buildings.json "cooling": true). |
-| 1454 | `private int buildMonths` | The fewest months it is built in, whatever the crews; 0 for no floor (buildings.json "buildMonths"). |
-| 1473 | `private BridgeWorks.Kind bridge` |  |
-| 1493 | `private double truckRoom` |  |
-| 1745 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
-| 1746 | `private double foundingUpkeep` |  |
-| 1762 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
+| 651 | `private Game crewGame` |  |
+| 652 | `private BuildingsStacks crewStack` |  |
+| 653 | `private boolean crewChanged` |  |
+| 654 | `private long[] changedCrew` |  |
+| 655 | `private double recipeProduction, recipeLand` |  |
+| 656 | `private Site recipeSite` |  |
+| 657 | `private double steamRailShare` |  |
+| 658 | `private double crackerPetrol` |  |
+| 702 | `private volatile String runsFitted, runsUnfitted` |  |
+| 846 | `private int since` |  |
+| 847 | `private String sinceText` |  |
+| 849 | `private int until` | PW9, REV-PW9 P1-b: an obsolete station remains in service, but the catalogue stops taking new orders. |
+| 913 | `private double wash` |  |
+| 927 | `int[] jobsByEducation` | enums |
+| 928 | `private int calendarDiplomaTransfer` |  |
+| 929 | `private BuildingType category` |  |
+| 1174 | `private HousingRecipe housingRecipe` |  |
+| 1271 | `private double freightGrade` |  |
+| 1272 | `private double transitCapacity` |  |
+| 1318 | `private double railCapacity` |  |
+| 1335 | `private double stationTonnes` |  |
+| 1359 | `private boolean siding` |  |
+| 1374 | `private boolean hydro` |  |
+| 1392 | `private double nameplate` | A power station's nameplate, kW: what it can put out in an hour, past its average (production1). |
+| 1395 | `private String fuel` | The good a fuelled station burns, by its Good name ("THERMAL_COAL"); blank for one that burns none (buildings.json "fuel"). |
+| 1398 | `private double heatRate` | A fuelled station's heat rate, Btu of fuel a kWh, as the sources state it (buildings.json "heatRate"). |
+| 1401 | `private double variableUpkeep` | A station's variable upkeep, US$ a MWh at today's level (buildings.json "variableUpkeep"). |
+| 1404 | `private String variable` | What kind of weather-bound output a station makes: "wind" for the Wind Farm, blank for the rest (buildings.json "variable"). |
+| 1457 | `private boolean cooling` | Whether it is cooled by water the city owns (buildings.json "cooling": true). |
+| 1460 | `private int buildMonths` | The fewest months it is built in, whatever the crews; 0 for no floor (buildings.json "buildMonths"). |
+| 1479 | `private BridgeWorks.Kind bridge` |  |
+| 1499 | `private double truckRoom` |  |
+| 1775 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
+| 1776 | `private double foundingUpkeep` |  |
+| 1792 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 1762 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
+| 27 | 1792 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
 
 ### WHERE A WATER WORKS DRAWS FROM (0.7.59, batch J2; spec-land 2.3) (lines 111-129)
 
@@ -289,180 +293,183 @@
 | 622 | 1 | `public java.util.List<Equipment> getEquipment()` | The pieces of equipment it can be fitted with, in the file's order; unmodifiable, empty for most buildings. |
 | 625 | 4 | `public Equipment getEquipment(String id)` | The piece of this id, or null if the building carries none of it. |
 
-### THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) (lines 630-822)
+### THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) (lines 630-828)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 657 | 1 | `public java.util.List<RecipeChange> getRecipeChanges()` | Independent discovery undos, in code order, anchored to the immutable default. |
-| 660 | 8 | `public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes)` | Installs independent changes before the template first runs. |
-| 670 | 3 | `public boolean changeNeeds(String piece)` | Whether an independent recipe change needs this piece. |
-| 675 | 1 | `double recipeProduction()` | Utility output before any undo. |
-| 678 | 1 | `double recipeLand()` | Ground before any undo. |
-| 681 | 1 | `Site recipeSite()` | The immutable modern extraction coefficient and site identity. |
-| 684 | 1 | `public double steamRailShare()` | Share of rail engines on steam, for the actual fuel invoice. |
-| 687 | 1 | `public double crackerPetrol()` | Petrol per litre fed to this cracking unit after the chosen process. |
-| 690 | 7 | `void runRecipeExtras(double production, double land, double steamRail, double petrol, double dig)` | Sets the non-goods figures of the independent changes. |
-| 708 | 26 | `public BuildingsTemplate setRecipes(java.util.List<Recipe> list)` | Gives this building its recipes, in the order given; a copy, and null or empty is none (the one implicit default, its top level). |
-| 736 | 3 | `boolean qualificationsByYear()` | The calendar applies where there is no equipment path. |
-| 741 | 3 | `public java.util.List<Recipe> getRecipes()` | Its recipes in the file's order; unmodifiable. |
-| 746 | 6 | `public Recipe getRecipe(String id)` | The recipe of this id, or null if the building knows none of it. |
-| 754 | 4 | `public Recipe defaultRecipe()` | The default recipe: its top level, today's way (the one entry of a list that states no figure). |
-| 760 | 1 | `public boolean hasRecipeChoice()` | Whether it has a choice of ways to run: an independent change or a list with more than the default in it. |
-| 763 | 1 | `public String recipePieceId()` | The id of the piece of equipment its recipes need (at most one per template), or null where none does. |
-| 766 | 1 | `public Equipment recipePiece()` | The piece of equipment its recipes need, the template's "recipe piece": the buildings that have it run the recipes that need it, those that have not the ones that need nothing; null where no recipe needs one. |
-| 773 | 18 | `public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings)` | Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none... |
-| 793 | 14 | `private void setFigures(Recipe r)` | Sets the live figures to one recipe's, to the bit. |
-| 809 | 4 | `void setRunningRecipeIds(String[] ids)` | Retains the saved process decisions when independent equipment changes live figures. |
-| 815 | 4 | `public String[] runningRecipeIds()` | The ids of the recipes the fitted part and the unfitted part last ran (runRecipes()), in that order; the default's where it has run none. |
-| 821 | 1 | `boolean hasRunningRecipes()` | Whether this recipe list has reached production since it was installed. |
+| 661 | 1 | `public java.util.List<RecipeChange> getRecipeChanges()` | Independent discovery undos, in code order, anchored to the immutable default. |
+| 664 | 8 | `public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes)` | Installs independent changes before the template first runs. |
+| 674 | 3 | `public boolean changeNeeds(String piece)` | Whether an independent recipe change needs this piece. |
+| 679 | 1 | `double recipeProduction()` | Utility output before any undo. |
+| 682 | 1 | `double recipeLand()` | Ground before any undo. |
+| 685 | 1 | `Site recipeSite()` | The immutable modern extraction coefficient and site identity. |
+| 688 | 1 | `public double steamRailShare()` | Share of rail engines on steam, for the actual fuel invoice. |
+| 691 | 1 | `public double crackerPetrol()` | Petrol per litre fed to this cracking unit after the chosen process. |
+| 694 | 7 | `void runRecipeExtras(double production, double land, double steamRail, double petrol, double dig)` | Sets the non-goods figures of the independent changes. |
+| 712 | 26 | `public BuildingsTemplate setRecipes(java.util.List<Recipe> list)` | Gives this building its recipes, in the order given; a copy, and null or empty is none (the one implicit default, its top level). |
+| 740 | 3 | `boolean qualificationsByYear()` | The calendar applies where there is no equipment path. |
+| 745 | 3 | `public java.util.List<Recipe> getRecipes()` | Its recipes in the file's order; unmodifiable. |
+| 750 | 6 | `public Recipe getRecipe(String id)` | The recipe of this id, or null if the building knows none of it. |
+| 758 | 4 | `public Recipe defaultRecipe()` | The default recipe: its top level, today's way (the one entry of a list that states no figure). |
+| 764 | 1 | `public boolean hasRecipeChoice()` | Whether it has a choice of ways to run: an independent change or a list with more than the default in it. |
+| 767 | 1 | `public String recipePieceId()` | The id of the piece of equipment its recipes need (at most one per template), or null where none does. |
+| 770 | 1 | `public Equipment recipePiece()` | The piece of equipment its recipes need, the template's "recipe piece": the buildings that have it run the recipes that need it, those that have not the ones that need nothing; null where no recipe needs one. |
+| 777 | 18 | `public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings)` | Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none... |
+| 797 | 16 | `private void setFigures(Recipe r)` | Sets the live figures to one recipe's, to the bit. |
+| 815 | 4 | `void setRunningRecipeIds(String[] ids)` | Retains the saved process decisions when independent equipment changes live figures. |
+| 821 | 4 | `public String[] runningRecipeIds()` | The ids of the recipes the fitted part and the unfitted part last ran (runRecipes()), in that order; the default's where it has run none. |
+| 827 | 1 | `boolean hasRunningRecipes()` | Whether this recipe list has reached production since it was installed. |
 
-### WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) (lines 823-895)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 846 | 1 | `public BuildingsTemplate setUntil(int year)` | Last calendar year for new orders, inclusive; zero means no end. |
-| 848 | 1 | `public int getUntil()` |  |
-| 851 | 1 | `public boolean offeredAt(int gameMonth)` | Whether new orders remain available at this date, independent of when the technology was discovered. |
-| 854 | 3 | `public BuildingsTemplate setSince(int year)` | Dates this building by a year: the year it first existed, the start year (1900) for one that stood before it; 0 or less is undated. |
-| 862 | 13 | `public BuildingsTemplate setSince(String text)` | Dates this building by a year ("1902") or a research catalogue code ("PE4"): blank, null or a year of 0 or less is undated. |
-| 877 | 1 | `public int getSince()` | The year it first existed (a code's entry's year; 0 for a code that is not in the catalogue), or 0 for a row not yet dated. |
-| 880 | 1 | `public String getSinceText()` | What the row says, as written: "" undated, "1902" a year, "PE4" a catalogue code. |
-| 883 | 3 | `public boolean knownAt(int gameMonth)` | Whether the catalogue offers it at a game month (month 1 = January 1900): from its year/code's month through its last order year, if any. |
-| 891 | 4 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found its code first (R3): knownAt(int), or from the month the city found the code (Research.knownFrom()), while it remains offered. |
-
-### THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) (lines 896-1255)
+### WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) (lines 829-901)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 910 | 4 | `public BuildingsTemplate setWash(double tonnesAMonth)` | Makes this a preparation plant washing `tonnesAMonth` of raw coal a month at nameplate; 0 or less is none. |
-| 916 | 1 | `public double getWash()` | Tonnes of raw coal it washes a month at nameplate; 0 for every building but the Coal Preparation Plant (0.7.126). |
-| 926 | 4 | `public BuildingsTemplate(String name, BuildingType category)` | barebones constructor |
-| 974 | 7 | `public BuildingsTemplate setJobs(JobType type, int number)` | setters (method chaining) |
-| 982 | 7 | `public BuildingsTemplate setCashCost(double cashCost)` |  |
-| 998 | 13 | `BuildingsTemplate pricedAtFoundingLevel()` | THE FUNNEL FOR THE BUILDINGS' MONEY (EP1, Jerus 2026-10-30: "1900 price level"). |
-| 1012 | 4 | `public BuildingsTemplate setConstructionPoints(int constructionPoints)` |  |
-| 1017 | 4 | `public BuildingsTemplate setCapacity(int capacity)` |  |
-| 1022 | 6 | `public BuildingsTemplate setUpkeep(double upkeep)` |  |
-| 1034 | 8 | `public BuildingsTemplate setFoundingCosts(double cash, double upkeep)` | Sets the cash cost and the upkeep from figures in founding money (R1g's dated home, Recipes.dateHomes()): the founding figures exactly these, today's struck from them at the unit the template was last struck at, as se... |
-| 1043 | 4 | `public BuildingsTemplate setConstructionMaterials(int constructionMaterials)` |  |
-| 1048 | 4 | `public BuildingsTemplate setElectricityConsumption(int electricityConsumption)` |  |
-| 1053 | 4 | `public BuildingsTemplate setWaterConsumption(double waterConsumption)` |  |
-| 1058 | 4 | `public BuildingsTemplate setLandSqFt(double landSqFt)` |  |
-| 1063 | 4 | `public BuildingsTemplate setRoadLoad(double roadLoad)` |  |
-| 1068 | 4 | `public BuildingsTemplate setCoverage(int coverage)` |  |
-| 1073 | 4 | `public BuildingsTemplate setProduction1(double production1)` |  |
-| 1078 | 4 | `public BuildingsTemplate setProduction2(double production2)` |  |
-| 1083 | 4 | `public BuildingsTemplate setProductionModifier1(double productionModifier1)` |  |
-| 1088 | 4 | `public BuildingsTemplate setProductionModifier2(double productionModifier2)` |  |
-| 1093 | 4 | `public BuildingsTemplate setNationalized(boolean nationalized)` |  |
-| 1098 | 4 | `public BuildingsTemplate setId(int id)` |  |
-| 1103 | 4 | `public BuildingsTemplate setCare(CareType care)` |  |
-| 1108 | 4 | `public BuildingsTemplate setSafety(SafetyType safety)` |  |
-| 1113 | 4 | `public BuildingsTemplate setTeaches(EducationType teaches)` |  |
-| 1119 | 4 | `public BuildingsTemplate setResearches(ResearchCatalog.Field field)` | The field this Research Lab researches (R4); null clears it. |
-| 1124 | 4 | `public BuildingsTemplate setSource(Source source)` |  |
-| 1130 | 3 | `public Source getSource()` | What it draws from: FRESH for every building but a desalination plant (see the field's note). |
-| 1135 | 3 | `public boolean isSeaWater()` | A water works that draws the sea: a Desalination Plant (0.7.59). |
-| 1140 | 3 | `public boolean isFreshWater()` | A water works that draws fresh water, held to the city's limit: a Water Treatment Plant. |
-| 1145 | 3 | `public double getCashCost()` | getters |
-| 1155 | 3 | `public double getFoundingCashCost()` | The cash cost as the catalogue states it (ET2): buildings.json's figure, in thousands of founding dollars, before the unit and the expected price level it is struck at (seedConstants()) - which the price level and a c... |
-| 1160 | 3 | `public double getFoundingUpkeep()` | The upkeep as the catalogue states it, in founding money, as getFoundingCashCost() states the cash cost; the upkeep itself where none was struck. |
-| 1164 | 3 | `public int getConstructionPoints()` |  |
-| 1171 | 4 | `public HousingRecipe getHousingRecipe()` | Fixed dwelling/rights metadata, separate from the structure's physical recipe. |
-| 1176 | 7 | `public BuildingsTemplate setHousingRecipe(HousingRecipe recipe)` |  |
-| 1184 | 3 | `public int getDwellings()` |  |
-| 1188 | 4 | `public BuildingsTemplate setDwellings(int dwellings)` |  |
-| 1209 | 5 | `public int homeSize()` | How big a household one of these units takes, in people. |
-| 1223 | 4 | `public boolean adultsOnly()` | True for a flat too small to put a child in. |
-| 1228 | 3 | `public int getCapacity()` |  |
-| 1232 | 3 | `public double getUpkeep()` |  |
-| 1236 | 3 | `public int getConstructionMaterials()` |  |
-| 1240 | 3 | `public int getElectricityConsumption()` |  |
-| 1244 | 3 | `public double getWaterConsumption()` |  |
-| 1248 | 3 | `public double getLandSqFt()` |  |
-| 1252 | 3 | `public double getRoadLoad()` |  |
+| 852 | 1 | `public BuildingsTemplate setUntil(int year)` | Last calendar year for new orders, inclusive; zero means no end. |
+| 854 | 1 | `public int getUntil()` |  |
+| 857 | 1 | `public boolean offeredAt(int gameMonth)` | Whether new orders remain available at this date, independent of when the technology was discovered. |
+| 860 | 3 | `public BuildingsTemplate setSince(int year)` | Dates this building by a year: the year it first existed, the start year (1900) for one that stood before it; 0 or less is undated. |
+| 868 | 13 | `public BuildingsTemplate setSince(String text)` | Dates this building by a year ("1902") or a research catalogue code ("PE4"): blank, null or a year of 0 or less is undated. |
+| 883 | 1 | `public int getSince()` | The year it first existed (a code's entry's year; 0 for a code that is not in the catalogue), or 0 for a row not yet dated. |
+| 886 | 1 | `public String getSinceText()` | What the row says, as written: "" undated, "1902" a year, "PE4" a catalogue code. |
+| 889 | 3 | `public boolean knownAt(int gameMonth)` | Whether the catalogue offers it at a game month (month 1 = January 1900): from its year/code's month through its last order year, if any. |
+| 897 | 4 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found its code first (R3): knownAt(int), or from the month the city found the code (Research.knownFrom()), while it remains offered. |
 
-### WHAT A MODE IS GOOD AT (2026-09-16) (lines 1256-1382)
+### THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) (lines 902-1261)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1278 | 4 | `public BuildingsTemplate setFreightGrade(double grade)` | How much of this road is built for lorries, 0 to 1. |
-| 1283 | 1 | `public double getFreightGrade()` |  |
-| 1292 | 1 | `public boolean isHighway()` | Whether this is a highway (FR7, 2026-10-18): a road that is fully grade-separated, a freight grade of 1. |
-| 1302 | 4 | `public BuildingsTemplate setTransitCapacity(double riders)` | Commuter journeys a month this carries OFF the road, if it is transit. |
-| 1307 | 1 | `public double getTransitCapacity()` |  |
-| 1310 | 1 | `public boolean isTransit()` | True for a building whose whole purpose is carrying people. |
-| 1322 | 4 | `public BuildingsTemplate setRailCapacity(double tonnes)` | Tonnes a month this can haul across the city boundary, if it is rail. |
-| 1327 | 1 | `public double getRailCapacity()` |  |
-| 1343 | 4 | `public BuildingsTemplate setStationTonnes(double tonnes)` | Tonnes a month a station sorts (FR7, 2026-10-18): the Rail Depot's 50,000 and the Rail Terminal's 500,000; none for every other building. |
-| 1348 | 1 | `public double getStationTonnes()` |  |
-| 1351 | 1 | `public boolean isStation()` | True for a building that is a station: it sorts tonnes (getStationTonnes() &gt; 0). |
-| 1361 | 4 | `public BuildingsTemplate setSiding(boolean siding)` | Whether this track is a siding into one works (FR7): the Rail Spur, and no other. |
-| 1366 | 1 | `public boolean isSiding()` |  |
-| 1376 | 4 | `public BuildingsTemplate setHydro(boolean hydro)` | Whether this power station needs a river with a drop on the ground the city owns (HY1): the Hydro Station, and no other. |
-| 1381 | 1 | `public boolean isHydro()` |  |
+| 916 | 4 | `public BuildingsTemplate setWash(double tonnesAMonth)` | Makes this a preparation plant washing `tonnesAMonth` of raw coal a month at nameplate; 0 or less is none. |
+| 922 | 1 | `public double getWash()` | Tonnes of raw coal it washes a month at nameplate; 0 for every building but the Coal Preparation Plant (0.7.126). |
+| 932 | 4 | `public BuildingsTemplate(String name, BuildingType category)` | barebones constructor |
+| 980 | 7 | `public BuildingsTemplate setJobs(JobType type, int number)` | setters (method chaining) |
+| 988 | 7 | `public BuildingsTemplate setCashCost(double cashCost)` |  |
+| 1004 | 13 | `BuildingsTemplate pricedAtFoundingLevel()` | THE FUNNEL FOR THE BUILDINGS' MONEY (EP1, Jerus 2026-10-30: "1900 price level"). |
+| 1018 | 4 | `public BuildingsTemplate setConstructionPoints(int constructionPoints)` |  |
+| 1023 | 4 | `public BuildingsTemplate setCapacity(int capacity)` |  |
+| 1028 | 6 | `public BuildingsTemplate setUpkeep(double upkeep)` |  |
+| 1040 | 8 | `public BuildingsTemplate setFoundingCosts(double cash, double upkeep)` | Sets the cash cost and the upkeep from figures in founding money (R1g's dated home, Recipes.dateHomes()): the founding figures exactly these, today's struck from them at the unit the template was last struck at, as se... |
+| 1049 | 4 | `public BuildingsTemplate setConstructionMaterials(int constructionMaterials)` |  |
+| 1054 | 4 | `public BuildingsTemplate setElectricityConsumption(int electricityConsumption)` |  |
+| 1059 | 4 | `public BuildingsTemplate setWaterConsumption(double waterConsumption)` |  |
+| 1064 | 4 | `public BuildingsTemplate setLandSqFt(double landSqFt)` |  |
+| 1069 | 4 | `public BuildingsTemplate setRoadLoad(double roadLoad)` |  |
+| 1074 | 4 | `public BuildingsTemplate setCoverage(int coverage)` |  |
+| 1079 | 4 | `public BuildingsTemplate setProduction1(double production1)` |  |
+| 1084 | 4 | `public BuildingsTemplate setProduction2(double production2)` |  |
+| 1089 | 4 | `public BuildingsTemplate setProductionModifier1(double productionModifier1)` |  |
+| 1094 | 4 | `public BuildingsTemplate setProductionModifier2(double productionModifier2)` |  |
+| 1099 | 4 | `public BuildingsTemplate setNationalized(boolean nationalized)` |  |
+| 1104 | 4 | `public BuildingsTemplate setId(int id)` |  |
+| 1109 | 4 | `public BuildingsTemplate setCare(CareType care)` |  |
+| 1114 | 4 | `public BuildingsTemplate setSafety(SafetyType safety)` |  |
+| 1119 | 4 | `public BuildingsTemplate setTeaches(EducationType teaches)` |  |
+| 1125 | 4 | `public BuildingsTemplate setResearches(ResearchCatalog.Field field)` | The field this Research Lab researches (R4); null clears it. |
+| 1130 | 4 | `public BuildingsTemplate setSource(Source source)` |  |
+| 1136 | 3 | `public Source getSource()` | What it draws from: FRESH for every building but a desalination plant (see the field's note). |
+| 1141 | 3 | `public boolean isSeaWater()` | A water works that draws the sea: a Desalination Plant (0.7.59). |
+| 1146 | 3 | `public boolean isFreshWater()` | A water works that draws fresh water, held to the city's limit: a Water Treatment Plant. |
+| 1151 | 3 | `public double getCashCost()` | getters |
+| 1161 | 3 | `public double getFoundingCashCost()` | The cash cost as the catalogue states it (ET2): buildings.json's figure, in thousands of founding dollars, before the unit and the expected price level it is struck at (seedConstants()) - which the price level and a c... |
+| 1166 | 3 | `public double getFoundingUpkeep()` | The upkeep as the catalogue states it, in founding money, as getFoundingCashCost() states the cash cost; the upkeep itself where none was struck. |
+| 1170 | 3 | `public int getConstructionPoints()` |  |
+| 1177 | 4 | `public HousingRecipe getHousingRecipe()` | Fixed dwelling/rights metadata, separate from the structure's physical recipe. |
+| 1182 | 7 | `public BuildingsTemplate setHousingRecipe(HousingRecipe recipe)` |  |
+| 1190 | 3 | `public int getDwellings()` |  |
+| 1194 | 4 | `public BuildingsTemplate setDwellings(int dwellings)` |  |
+| 1215 | 5 | `public int homeSize()` | How big a household one of these units takes, in people. |
+| 1229 | 4 | `public boolean adultsOnly()` | True for a flat too small to put a child in. |
+| 1234 | 3 | `public int getCapacity()` |  |
+| 1238 | 3 | `public double getUpkeep()` |  |
+| 1242 | 3 | `public int getConstructionMaterials()` |  |
+| 1246 | 3 | `public int getElectricityConsumption()` |  |
+| 1250 | 3 | `public double getWaterConsumption()` |  |
+| 1254 | 3 | `public double getLandSqFt()` |  |
+| 1258 | 3 | `public double getRoadLoad()` |  |
 
-### THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) (lines 1383-1437)
+### WHAT A MODE IS GOOD AT (2026-09-16) (lines 1262-1388)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1400 | 1 | `public BuildingsTemplate setNameplate(double kw)` |  |
-| 1401 | 1 | `public BuildingsTemplate setFuel(String good)` |  |
-| 1402 | 1 | `public BuildingsTemplate setHeatRate(double btuPerKwh)` |  |
-| 1403 | 1 | `public BuildingsTemplate setVariableUpkeep(double usdPerMwh)` |  |
-| 1404 | 1 | `public BuildingsTemplate setVariable(String kind)` |  |
-| 1407 | 1 | `public double getNameplate()` | The station's nameplate, kW: the row's, or with none its production1. |
-| 1410 | 8 | `public Good getFuel()` | The good the station burns; null when it burns none or names one the game does not have. |
-| 1419 | 1 | `public double getHeatRate()` |  |
-| 1421 | 1 | `public double getVariableUpkeep()` |  |
-| 1424 | 1 | `public boolean isWind()` | Whether this station's output is the wind's, shaped by the weather (PowerDispatch.windAt()). |
-| 1427 | 1 | `public boolean isSolar()` | Whether this station's output is the sun's, shaped by the day and the weather (PowerDispatch.solarAt(); PW2): buildings.json "variable": "solar". |
-| 1434 | 3 | `public double credit()` | The share of its average a station counts as firm alone (PW3): a wind farm's and a solar farm's output in the year's peak hours over its average with no other variable row standing, at the US fleet's place on a tracke... |
+| 1284 | 4 | `public BuildingsTemplate setFreightGrade(double grade)` | How much of this road is built for lorries, 0 to 1. |
+| 1289 | 1 | `public double getFreightGrade()` |  |
+| 1298 | 1 | `public boolean isHighway()` | Whether this is a highway (FR7, 2026-10-18): a road that is fully grade-separated, a freight grade of 1. |
+| 1308 | 4 | `public BuildingsTemplate setTransitCapacity(double riders)` | Commuter journeys a month this carries OFF the road, if it is transit. |
+| 1313 | 1 | `public double getTransitCapacity()` |  |
+| 1316 | 1 | `public boolean isTransit()` | True for a building whose whole purpose is carrying people. |
+| 1328 | 4 | `public BuildingsTemplate setRailCapacity(double tonnes)` | Tonnes a month this can haul across the city boundary, if it is rail. |
+| 1333 | 1 | `public double getRailCapacity()` |  |
+| 1349 | 4 | `public BuildingsTemplate setStationTonnes(double tonnes)` | Tonnes a month a station sorts (FR7, 2026-10-18): the Rail Depot's 50,000 and the Rail Terminal's 500,000; none for every other building. |
+| 1354 | 1 | `public double getStationTonnes()` |  |
+| 1357 | 1 | `public boolean isStation()` | True for a building that is a station: it sorts tonnes (getStationTonnes() &gt; 0). |
+| 1367 | 4 | `public BuildingsTemplate setSiding(boolean siding)` | Whether this track is a siding into one works (FR7): the Rail Spur, and no other. |
+| 1372 | 1 | `public boolean isSiding()` |  |
+| 1382 | 4 | `public BuildingsTemplate setHydro(boolean hydro)` | Whether this power station needs a river with a drop on the ground the city owns (HY1): the Hydro Station, and no other. |
+| 1387 | 1 | `public boolean isHydro()` |  |
 
-### THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) (lines 1438-1505)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1456 | 1 | `public BuildingsTemplate setCooling(boolean cooling)` |  |
-| 1458 | 1 | `public BuildingsTemplate setBuildMonths(int months)` |  |
-| 1461 | 1 | `public boolean cooling()` | Whether it needs owned sea, lake or river to cool it (PW2): the steam rows. |
-| 1464 | 1 | `public int buildMonths()` | The fewest months it is built in, whatever the crews; 0 for none (PW2). |
-| 1467 | 5 | `public double fuelPerKwh()` | Units of fuel the station burns a kWh: its heat rate over the fuel's heat content; 0 with no fuel, no heat rate or no heat content. |
-| 1482 | 4 | `public BuildingsTemplate setBridge(BridgeWorks.Kind kind)` | Which long bridge this is (ET6): the Highway Bridge, the Rail Bridge and the Road Bridge, and no other building. |
-| 1488 | 1 | `public BridgeWorks.Kind bridgeKind()` | The kind of long bridge this is, or null for every other building. |
-| 1491 | 1 | `public boolean isBridge()` | Whether this is a long bridge (ET6). |
-| 1499 | 4 | `public BuildingsTemplate setTruckRoom(double trucks)` | Trucks a Truck Depot keeps (FR2): Freight's Haulage division's room; none for every other building. |
-| 1504 | 1 | `public double getTruckRoom()` |  |
-
-### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1506-1788)
+### THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) (lines 1389-1443)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1560 | 45 | `public double loadOf(Traffic stream)` | This building's road load, split by what is actually moving. |
-| 1606 | 3 | `public int getCoverage()` |  |
-| 1610 | 3 | `public double getProduction1()` |  |
-| 1614 | 3 | `public double getProduction2()` |  |
-| 1618 | 3 | `public double getProductionModifier1()` |  |
-| 1622 | 3 | `public double getProductionModifier2()` |  |
-| 1626 | 3 | `public boolean getNationalized()` |  |
-| 1629 | 3 | `public int getJobs(JobType type)` |  |
-| 1634 | 4 | `long standingJobs(JobType type, long quantity)` | Standing labour demand uses the fleet's own crew, including individual reclassifications. |
-| 1640 | 4 | `double averageJobs(JobType type)` | One standing unit's payroll share when the fleet has an unequal crew mix. |
-| 1646 | 1 | `void clearFleetJobs()` | Until recipes run again, a resized stack and its per-building readers use the same crew. |
-| 1649 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
-| 1654 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
-| 1661 | 3 | `public String getName()` |  |
-| 1665 | 3 | `public BuildingType getCategory()` |  |
-| 1669 | 3 | `public int getId()` |  |
-| 1673 | 3 | `public CareType getCare()` |  |
-| 1678 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
-| 1684 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
-| 1687 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
-| 1691 | 3 | `public SafetyType getSafety()` |  |
-| 1695 | 3 | `public EducationType getTeaches()` |  |
-| 1700 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
-| 1708 | 5 | `public int getTotalJobs()` | sum of all jobs |
-| 1727 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
-| 1765 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
-| 1781 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
+| 1406 | 1 | `public BuildingsTemplate setNameplate(double kw)` |  |
+| 1407 | 1 | `public BuildingsTemplate setFuel(String good)` |  |
+| 1408 | 1 | `public BuildingsTemplate setHeatRate(double btuPerKwh)` |  |
+| 1409 | 1 | `public BuildingsTemplate setVariableUpkeep(double usdPerMwh)` |  |
+| 1410 | 1 | `public BuildingsTemplate setVariable(String kind)` |  |
+| 1413 | 1 | `public double getNameplate()` | The station's nameplate, kW: the row's, or with none its production1. |
+| 1416 | 8 | `public Good getFuel()` | The good the station burns; null when it burns none or names one the game does not have. |
+| 1425 | 1 | `public double getHeatRate()` |  |
+| 1427 | 1 | `public double getVariableUpkeep()` |  |
+| 1430 | 1 | `public boolean isWind()` | Whether this station's output is the wind's, shaped by the weather (PowerDispatch.windAt()). |
+| 1433 | 1 | `public boolean isSolar()` | Whether this station's output is the sun's, shaped by the day and the weather (PowerDispatch.solarAt(); PW2): buildings.json "variable": "solar". |
+| 1440 | 3 | `public double credit()` | The share of its average a station counts as firm alone (PW3): a wind farm's and a solar farm's output in the year's peak hours over its average with no other variable row standing, at the US fleet's place on a tracke... |
+
+### THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) (lines 1444-1511)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1462 | 1 | `public BuildingsTemplate setCooling(boolean cooling)` |  |
+| 1464 | 1 | `public BuildingsTemplate setBuildMonths(int months)` |  |
+| 1467 | 1 | `public boolean cooling()` | Whether it needs owned sea, lake or river to cool it (PW2): the steam rows. |
+| 1470 | 1 | `public int buildMonths()` | The fewest months it is built in, whatever the crews; 0 for none (PW2). |
+| 1473 | 5 | `public double fuelPerKwh()` | Units of fuel the station burns a kWh: its heat rate over the fuel's heat content; 0 with no fuel, no heat rate or no heat content. |
+| 1488 | 4 | `public BuildingsTemplate setBridge(BridgeWorks.Kind kind)` | Which long bridge this is (ET6): the Highway Bridge, the Rail Bridge and the Road Bridge, and no other building. |
+| 1494 | 1 | `public BridgeWorks.Kind bridgeKind()` | The kind of long bridge this is, or null for every other building. |
+| 1497 | 1 | `public boolean isBridge()` | Whether this is a long bridge (ET6). |
+| 1505 | 4 | `public BuildingsTemplate setTruckRoom(double trucks)` | Trucks a Truck Depot keeps (FR2): Freight's Haulage division's room; none for every other building. |
+| 1510 | 1 | `public double getTruckRoom()` |  |
+
+### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1512-1818)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1566 | 45 | `public double loadOf(Traffic stream)` | This building's road load, split by what is actually moving. |
+| 1612 | 3 | `public int getCoverage()` |  |
+| 1616 | 3 | `public double getProduction1()` |  |
+| 1620 | 3 | `public double getProduction2()` |  |
+| 1624 | 3 | `public double getProductionModifier1()` |  |
+| 1628 | 3 | `public double getProductionModifier2()` |  |
+| 1632 | 3 | `public boolean getNationalized()` |  |
+| 1635 | 3 | `public int getJobs(JobType type)` |  |
+| 1640 | 5 | `long standingJobs(JobType type, long quantity)` | Standing labour demand uses the fleet's own crew, including individual reclassifications. |
+| 1647 | 5 | `double averageJobs(JobType type)` | One standing unit's payroll share when the fleet has an unequal crew mix. |
+| 1654 | 4 | `void bindCrew(Game game, BuildingsStacks stack)` | The live stack whose crew the recipe pass supplied. |
+| 1660 | 3 | `void attachCrewStack(BuildingsStacks stack)` | A template may first reach the recipe pass before it has any stack. |
+| 1665 | 6 | `void clearFleetJobs(BuildingsStacks stack)` | A physical edit invalidates the whole crew even when the recipe selection stays the same. |
+| 1672 | 5 | `private long[] changedCrew()` |  |
+| 1679 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
+| 1684 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
+| 1691 | 3 | `public String getName()` |  |
+| 1695 | 3 | `public BuildingType getCategory()` |  |
+| 1699 | 3 | `public int getId()` |  |
+| 1703 | 3 | `public CareType getCare()` |  |
+| 1708 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
+| 1714 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
+| 1717 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
+| 1721 | 3 | `public SafetyType getSafety()` |  |
+| 1725 | 3 | `public EducationType getTeaches()` |  |
+| 1730 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
+| 1738 | 5 | `public int getTotalJobs()` | sum of all jobs |
+| 1757 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
+| 1795 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
+| 1811 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
 
