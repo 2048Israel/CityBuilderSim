@@ -56,8 +56,9 @@ public final class SaveWriter {
 
     /**
      * One city to put on disk: the three things a save is, already taken off
-     * the live model on the FX thread. It writes in the order Game.save()
-     * always has: the save, its map, then the history.
+     * the live model on the FX thread. Numbered saves write the city, map and
+     * history. Autosave writes history first so its city can carry the known
+     * history outcome instead of warnings that a successful retry repaired.
      */
     public static final class Job implements Task {
 
@@ -117,19 +118,25 @@ public final class SaveWriter {
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
             return files.withWriteLock(target(), () -> {
-                GameFiles.Result result = data.saveGame(files, slot);
+                GameFiles.Result historyResult = null;
+                DataSave city = data;
+                if (slot == GameFiles.AUTOSAVE_SLOT) {
+                    historyResult = toWrite.saveHistory(files, slot);
+                    city = data.afterAutosaveHistory(files, historyResult);
+                }
+                GameFiles.Result result = city.saveGame(files, slot);
 
                 if (map != null && result.ok) {
                     GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
                     if (!mapResult.ok) System.out.println(mapResult.message());
                 }
 
-                // The history is written even when the save failed, on purpose: the two
+                // The history is written even when the city fails, on purpose: the two
                 // files are independent, and one of them landing is strictly better
                 // than neither. The outcome is the save's with the history's beside it
                 // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
                 // game must not say "Saved" alone when it does.
-                GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
+                if (historyResult == null) historyResult = toWrite.saveHistory(files, slot);
                 if (!historyResult.ok) {
                     System.out.println(historyResult.message());
                 }

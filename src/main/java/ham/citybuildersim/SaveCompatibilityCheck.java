@@ -240,6 +240,7 @@ public final class SaveCompatibilityCheck {
                     && Arrays.equals(legacySave, Files.readAllBytes(saveOriginal))
                     && Arrays.equals(legacyHistory, Files.readAllBytes(historyOriginal))
                     && Arrays.equals(map, Files.readAllBytes(mapOriginal)));
+            convertedAutosaveOriginalChecks(legacySave, legacyHistory, map, from, converted);
         }
         check("the temporary test registry is restored", SaveConversions.canRead(GameVersion.SAVE_FORMAT)
                 && SaveConversions.isFromNewerBuild(GameVersion.SAVE_FORMAT + 1));
@@ -386,6 +387,50 @@ public final class SaveCompatibilityCheck {
                 }
             } finally { if (blocked) Files.delete(blocker); }
         }
+    }
+
+    /** History-first autosave may retain its known intermediate history, never an unknown old-format original. */
+    private static void convertedAutosaveOriginalChecks(byte[] save, byte[] history, byte[] map, int from, Game converted) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-converted-autosave-originals");
+        Files.createDirectories(files.savesDirectory());
+        List<Path> sources = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> sourceBytes = List.of(save, history, map);
+        Map<Path, byte[]> accepted = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < sources.size(); i++) {
+            Files.write(sources.get(i), sourceBytes.get(i));
+            accepted.put(GameFiles.conversionOriginal(sources.get(i), from, sourceBytes.get(i)), sourceBytes.get(i));
+        }
+        SaveConversions.Prepared prepared = SaveConversions.prepare(files, 0);
+        prepared.acceptProtection(files, 0);
+        check("converted autosave accepts its exact old source before any original is written", originalCount(files) == 0);
+        SaveWriter.Job snapshot = converted.prepareSaveForChecks(0, "SAVE1 converted autosave");
+        snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
+        HistorySave writtenHistory = snapshot.history();
+        byte[] historyBytes = new com.google.gson.Gson().toJson(writtenHistory).getBytes(StandardCharsets.UTF_8);
+        Map<Path, byte[]> known = new java.util.LinkedHashMap<>(accepted);
+        known.put(GameFiles.conversionOriginal(files.historyFile(0), from, historyBytes), historyBytes);
+        GameFiles.Result result = quiet(() -> new SaveWriter.Job(files, 0, snapshot.data(), writtenHistory, snapshot.map()).write());
+        boolean originalsExact = true;
+        for (var original : accepted.entrySet()) originalsExact &= Files.isRegularFile(original.getKey())
+                && Arrays.equals(original.getValue(), Files.readAllBytes(original.getKey()));
+        check("history-first converted autosave lands whole and keeps every accepted original exactly", result.whole()
+                && originalsExact && Arrays.equals(historyBytes, Files.readAllBytes(files.historyFile(0))));
+        boolean backupsExact = true;
+        for (int i = 0; i < sources.size(); i++) if (i < 2 || snapshot.map() != null) {
+            Path backup = sources.get(i).resolveSibling(sources.get(i).getFileName() + ".bak");
+            backupsExact &= Files.isRegularFile(backup) && Arrays.equals(sourceBytes.get(i), Files.readAllBytes(backup));
+        }
+        check("converted autosave rolling backups keep the exact overwritten old source files", backupsExact);
+        List<Path> originals;
+        try (var paths = Files.list(files.savesDirectory())) {
+            originals = paths.filter(path -> path.getFileName().toString().endsWith(".original")).toList();
+        }
+        boolean inventoryExact = originals.size() >= accepted.size() && originals.size() <= known.size();
+        for (Path original : originals) inventoryExact &= known.containsKey(original) && Files.isRegularFile(original)
+                && Arrays.equals(known.get(original), Files.readAllBytes(original));
+        long intermediate = originals.stream().filter(path -> !accepted.containsKey(path)).count();
+        check("converted autosave original inventory contains only accepted bytes and this write's known history ("
+                + originals.size() + " originals, " + intermediate + " intermediate)", inventoryExact);
     }
 
     /** Keeping one converted city never grants permission to overwrite another old city arriving in that slot. */
