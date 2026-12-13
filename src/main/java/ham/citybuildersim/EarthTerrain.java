@@ -979,6 +979,11 @@ public final class EarthTerrain {
 
     private final EarthMemory<Long, byte[]> tiles = new EarthMemory<>(256, TILES_KEPT);
 
+    /** A tile's cached cover array, or null, without drawing. The array is shared and read-only to callers. */
+    byte[] cachedTile(long tx, long ty) {
+        return tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+    }
+
     /** A tile's ground, kept (TILES_KEPT): shared, do not write into it. */
     byte[] keptTile(long tx, long ty) {
         long k = (tx << 32) ^ (ty & 0xffffffffL);
@@ -1003,7 +1008,7 @@ public final class EarthTerrain {
         int n = World.TILE;
         long tx = x / n, ty = y / n;
         int ox = (int) (x % n), oy = (int) (y % n);
-        byte[] tile = tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+        byte[] tile = cachedTile(tx, ty);
         if (tile != null) return tile[oy * n + ox];
         byte[] sample = scratch().sample;
         draw(tx, ty, ox, oy, 1, 1, sample);
@@ -1017,7 +1022,7 @@ public final class EarthTerrain {
             Arrays.fill(out, 0, n, World.SALT);
             return;
         }
-        byte[] t = tiles.get((tx << 32) ^ (ty & 0xffffffffL));
+        byte[] t = cachedTile(tx, ty);
         if (t != null) {
             for (int i = 0; i < n; i++) out[i] = column ? t[i * n + at] : t[at * n + i];
             return;

@@ -46,7 +46,8 @@ import java.util.Random;
  *   3. THE SAME KEY, THE SAME GROUND: two worlds made from one key draw every
  *      sampled tile byte for byte, and a plot, a line and a region at a
  *      stride of one are their tile's. The map's four samples also match
- *      their tile cold and kept, and give sea off the world.
+ *      their tile cold and kept, leave both cache states as they were, and
+ *      give sea off the world.
  *   4. ANOTHER SEED MOVES THE DETAIL, NOT THE DATA: a second seed changes at
  *      least SEED_CHANGES of a window's plots (the study 15.7 to 28.6%) and
  *      its water - sea and fresh - within SEED_WATER_POINTS (the study 0.1).
@@ -505,7 +506,7 @@ public class EarthTerrainCheck {
         byte[] a = new byte[World.TILE * World.TILE], b = new byte[World.TILE * World.TILE], line = new byte[World.TILE];
         int tiles = WINDOW / World.TILE;
         boolean same = true, plots = true, lines = true, fromWindow = true;
-        boolean cold = true, warm = true, dry = false, wet = false, asymmetric = false;
+        boolean cold = true, warm = true, cacheStates = true, dry = false, wet = false, asymmetric = false;
         long sampled = 0;
         for (int j = 0; j < tiles; j += 4) {
             for (int i = 0; i < tiles; i += 4) {
@@ -534,6 +535,8 @@ public class EarthTerrainCheck {
                     wet |= World.salt(cover) || cover == World.FRESH;
                     asymmetric |= cover != a[ox * World.TILE + oy];
                 }
+                cacheStates &= one.earthTerrain().cachedTile(tx, ty) == null;
+                cacheStates &= two.earthTerrain().cachedTile(tx, ty) != null;
                 sampled++;
             }
         }
@@ -548,6 +551,7 @@ public class EarthTerrainCheck {
         check("the map's quarter-tile samples include dry ground, water and a differing transposed byte", dry && wet && asymmetric);
         check("the four map samples match each tile when cold", cold);
         check("the four map samples match each tile warmed by terrainAt()", warm);
+        check("the four map samples leave cold tiles uncached and warm tiles cached", cacheStates);
         check("the map samples give sea off all four sides of the world",
                 one.sampleTerrain(-1, w.y0) == World.SALT && one.sampleTerrain(World.SIDE, w.y0) == World.SALT
                 && one.sampleTerrain(w.x0, -1) == World.SALT && one.sampleTerrain(w.x0, World.SIDE) == World.SALT);
