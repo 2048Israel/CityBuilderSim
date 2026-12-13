@@ -892,11 +892,16 @@ public final class SaveCompatibilityCheck {
                     && partial.ok && !partial.whole() && partial.historyError != null
                     && Arrays.equals(beforeHistoryRetry, Files.readAllBytes(files.historyFile(0)))
                     && !Arrays.equals(beforeCityRetry, Files.readAllBytes(files.saveFile(0))));
-            check("city saved beside another failed history names this failure without the stale no-files attempt",
-                    savedWords.contains("month " + city.getMonth() + "'s autosave") && savedWords.contains("older history")
-                            && !savedWords.contains("changed no files"));
             check("another partial autosave keeps the exact prior city in its backup",
                     Arrays.equals(beforeCityRetry, Files.readAllBytes(files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".bak"))));
+            int savedMonth = object(Files.readAllBytes(files.saveFile(0))).get("month").getAsInt();
+            int historyMonth = lastHistoryMonth(object(beforeHistoryRetry));
+            int backupMonth = object(beforeCityRetry).get("month").getAsInt();
+            check("two failed histories leave three actually different city, history and backup months",
+                    historyMonth < backupMonth && backupMonth < savedMonth);
+            check("another failed history makes no claim that its surviving history belongs to the rolling city backup",
+                    noHistoryBackupClaim(liveAutosaveWords(city)) && noHistoryBackupClaim(savedWords));
+            reopenMixedAutosave("two failed histories", files, savedMonth, historyMonth);
         } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
 
         Path saveTmp = files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".tmp");
@@ -913,6 +918,9 @@ public final class SaveCompatibilityCheck {
                     && !Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
                     && body.contains("different months") && body.contains("history is written") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(saveBlocker); Files.deleteIfExists(saveTmp); }
+        reopenMixedAutosave("city-only failure", files,
+                object(Files.readAllBytes(files.saveFile(0))).get("month").getAsInt(),
+                lastHistoryMonth(object(Files.readAllBytes(files.historyFile(0)))));
         refusedAfterPartialAutosave(city, files, "city-only", "different months");
         String beforeSaveAs = liveAutosaveWords(city);
         GameFiles.Result numbered = quiet(() -> city.saveGame(10, "SAVE1 numbered copy while autosave is mismatched"));
@@ -922,6 +930,8 @@ public final class SaveCompatibilityCheck {
                 && liveAutosaveWords(city).equals(beforeSaveAs) && savedAutosaveWords(files, 10).equals(beforeSaveAs)
                 && numberedCity.getLoadFailure() == null && liveAutosaveWords(numberedCity).equals(beforeSaveAs));
         wholeAutosaveReopenChecks(city, files);
+        interruptedAutosaveChecks(city, original.get(0), original.get(1), original.get(2));
+        firstAbsentHistoryChecks(city);
     }
 
     /** A whole retry must stay repaired when Quit and Resume run before another monthly autosave. */
@@ -959,16 +969,8 @@ public final class SaveCompatibilityCheck {
         check("the next whole autosave settles its real writer failure notice", city.getLastSaveResult() != null
                 && city.getLastSaveResult().whole() && liveAutosaveWords(city).isEmpty());
         String expectedHistory = historyDigest(retry.history());
-        JsonObject expectedData = queuedData.deepCopy();
-        // Independently specify the sole successful-write difference; all text, read state, pause and other fields stay exact.
-        for (var element : expectedData.getAsJsonArray("notices")) {
-            JsonObject notice = element.getAsJsonObject();
-            String key = notice.get("key").getAsString();
-            if ((key.equals("autosave") || key.equals("autosave-attempt")) && notice.get("resolved").getAsInt() <= 0)
-                notice.addProperty("resolved", retry.data().getMonth());
-        }
-        check("whole retry writes its actual Job city, history and map with only autosave notices settled",
-                object(Files.readAllBytes(files.saveFile(0))).equals(expectedData)
+        check("whole retry writes its exact submitted Job city, history and map without projecting a future outcome",
+                object(Files.readAllBytes(files.saveFile(0))).equals(queuedData)
                         && object(Files.readAllBytes(files.historyFile(0))).equals(gson.toJsonTree(retry.history()))
                         && Arrays.equals(retry.map(), Files.readAllBytes(files.mapFile(0))));
         boolean backups = true;
@@ -1001,6 +1003,164 @@ public final class SaveCompatibilityCheck {
             alert = Alerts.measure(resumed).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
             check("quit and reopen after whole retry " + cycle + " does not raise AUTOSAVE", alert != null && !alert.holds());
         }
+    }
+
+    /** Stop the actual Job at its second file boundary, without killing a process or changing a source by hand. */
+    private static void interruptedAutosaveChecks(Game city, byte[] save, byte[] history, byte[] map) throws Exception {
+        interruptedAutosaveChecks("native", city, save, history, map, -1);
+        int from = GameVersion.SAVE_FORMAT;
+        JsonObject legacySave = object(save), legacyHistory = object(history);
+        legacySave.add("legacyCash", legacySave.remove("cash"));
+        legacyHistory.add("legacyPopulation", legacyHistory.remove("population"));
+        boolean[] convertedFutureHistory = { false };
+        SaveConversions.Step restore = (s, h) -> {
+            if (h != null && lastHistoryMonth(h) > s.get("month").getAsInt()) convertedFutureHistory[0] = true;
+            if (s.has("legacyCash")) s.add("cash", s.remove("legacyCash"));
+            if (h != null && h.has("legacyPopulation")) h.add("population", h.remove("legacyPopulation"));
+        };
+        try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, restore))) {
+            interruptedAutosaveChecks("converted", city, bytes(legacySave), bytes(legacyHistory), map, from);
+            check("an interrupted autosave never sends a future history through the old city's converter", !convertedFutureHistory[0]);
+        }
+    }
+
+    private static void interruptedAutosaveChecks(String label, Game city, byte[] save, byte[] history, byte[] map, int from) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-interrupted-" + label + "-autosave");
+        Files.createDirectories(files.savesDirectory());
+        List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> before = List.of(save, history, map);
+        for (int i = 0; i < bundle.size(); i++) Files.write(bundle.get(i), before.get(i));
+        Game accepted = new Game(files);
+        quiet(() -> { accepted.loadGameSave(0); return null; });
+        check(label + " interrupted fixture accepts its exact predecessor without overwriting any source",
+                accepted.getLoadFailure() == null && originalCount(files) == 0
+                        && Arrays.equals(save, Files.readAllBytes(bundle.get(0)))
+                        && Arrays.equals(history, Files.readAllBytes(bundle.get(1)))
+                        && Arrays.equals(map, Files.readAllBytes(bundle.get(2))));
+        SaveWriter.Job snapshot = city.prepareSaveForChecks(0, "SAVE1 interrupted " + label);
+        if (from >= 0) snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
+        var gson = new GsonBuilder().create();
+        JsonObject queued = gson.toJsonTree(snapshot.data()).getAsJsonObject();
+        Path lockFile = files.savesDirectory().resolve("autosave.write.lock").toAbsolutePath().normalize();
+        ConcurrentMap<Path, ReentrantLock> locks = writeLocks();
+        boolean[] stopped = { false }, firstCity = { false }, oneReplacement = { false }, exactBackup = { false }, exactPayload = { false };
+        ReentrantLock interceptor = new ReentrantLock() {
+            private int fileWrites;
+            @Override public boolean tryLock() {
+                // Hold 1 is the outer Job; each actual file writer reenters once.
+                if (getHoldCount() == 1 && ++fileWrites == 2) {
+                    try {
+                        boolean cityChanged = !Arrays.equals(save, Files.readAllBytes(bundle.get(0)));
+                        boolean historyChanged = !Arrays.equals(history, Files.readAllBytes(bundle.get(1)));
+                        firstCity[0] = cityChanged && !historyChanged;
+                        oneReplacement[0] = cityChanged != historyChanged && Arrays.equals(map, Files.readAllBytes(bundle.get(2)));
+                        int changed = cityChanged ? 0 : 1;
+                        Path backup = bundle.get(changed).resolveSibling(bundle.get(changed).getFileName() + ".bak");
+                        exactBackup[0] = Files.isRegularFile(backup) && Arrays.equals(before.get(changed), Files.readAllBytes(backup));
+                        exactPayload[0] = object(Files.readAllBytes(bundle.get(changed))).equals(cityChanged
+                                ? queued : gson.toJsonTree(snapshot.history()));
+                    } catch (IOException failure) { throw new IllegalStateException(failure); }
+                    stopped[0] = true;
+                    throw new InterruptedAutosave();
+                }
+                return super.tryLock();
+            }
+        };
+        ReentrantLock previous = locks.put(lockFile, interceptor);
+        try {
+            try { quiet(() -> new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map()).write()); }
+            catch (InterruptedAutosave expected) { /* One actual replacement landed; no report callback runs. */ }
+        } finally {
+            if (previous == null) locks.remove(lockFile, interceptor);
+            else locks.replace(lockFile, interceptor, previous);
+        }
+        check(label + " interruption really follows exactly one completed city or history replacement", stopped[0] && oneReplacement[0]);
+        check(label + " first replacement keeps its exact overwritten predecessor in its own backup", exactBackup[0]);
+        check(label + " first replacement writes the exact Job payload and leaves every submitted city field unchanged",
+                exactPayload[0] && queued.equals(gson.toJsonTree(snapshot.data())));
+        check(label + " real autosave Job replaces the city before history", firstCity[0]);
+        if (from >= 0) {
+            boolean originals = originalCount(files) == before.size();
+            for (int i = 0; i < bundle.size(); i++) {
+                Path original = GameFiles.conversionOriginal(bundle.get(i), from, before.get(i));
+                originals &= Files.isRegularFile(original) && Arrays.equals(before.get(i), Files.readAllBytes(original));
+            }
+            check("interrupted converted autosave keeps only its three exact accepted originals", originals);
+        }
+        int savedMonth = object(Files.readAllBytes(bundle.get(0))).get("month").getAsInt();
+        int historyMonth = lastHistoryMonth(object(Files.readAllBytes(bundle.get(1))));
+        check(label + " interrupted writer fixture actually leaves different saved city and history months", savedMonth != historyMonth);
+        reopenMixedAutosave(label + " interruption", files, savedMonth, historyMonth);
+    }
+
+    private static final class InterruptedAutosave extends Error { }
+
+    /** A first-write history failure cannot promise an older graph or a city backup that never existed. */
+    private static void firstAbsentHistoryChecks(Game city) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-first-absent-autosave-history");
+        SaveWriter.Job snapshot = city.prepareSaveForChecks(10, "SAVE1 before first history");
+        check("first absent-history fixture copies a real city without an autosave predecessor",
+                quiet(() -> new SaveWriter.Job(files, 10, snapshot.data(), snapshot.history(), snapshot.map()).write().whole())
+                        && Files.notExists(files.saveFile(0)) && Files.notExists(files.historyFile(0)));
+        Game first = new Game(files);
+        quiet(() -> { first.loadGameSave(10); return null; });
+        Path tmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
+        Files.createDirectory(tmp);
+        Path blocker = tmp.resolve("SAVE1-first-history-obstacle");
+        Files.writeString(blocker, "the first actual history write cannot land");
+        try {
+            quiet(() -> { first.autosave("SAVE1 first history fails"); first.awaitSaves(); return null; });
+            GameFiles.Result partial = first.getLastSaveResult();
+            String words = liveAutosaveWords(first);
+            check("first failed history writes the city but creates neither a history nor an invented city backup",
+                    partial != null && partial.ok && partial.historyError != null
+                            && Files.notExists(files.historyFile(0))
+                            && Files.notExists(files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".bak")));
+            check("first failed history notice makes no promise of older graphs or their supposed backup owner",
+                    !words.contains("older history") && noHistoryBackupClaim(words)
+                            && noHistoryBackupClaim(savedAutosaveWords(files, 0)));
+            reopenMixedAutosave("first absent history", files, first.getMonth(), -1);
+        } finally { Files.deleteIfExists(blocker); Files.deleteIfExists(tmp); }
+    }
+
+    /** Reopen the bytes as they stand; no writer report or extra month may manufacture the warning. */
+    private static void reopenMixedAutosave(String label, GameFiles files, int cityMonth, int historyMonth) throws Exception {
+        label += " (city month " + cityMonth + ", history " + (historyMonth < 0 ? "absent" : "month " + historyMonth) + ")";
+        byte[] save = Files.readAllBytes(files.saveFile(0));
+        byte[] history = Files.exists(files.historyFile(0)) ? Files.readAllBytes(files.historyFile(0)) : null;
+        Game reopened = new Game(files);
+        quiet(() -> { reopened.loadGameSave(0); return null; });
+        JsonObject saved = object(save);
+        double cash = saved.get(saved.has("cash") ? "cash" : "legacyCash").getAsDouble();
+        check(label + " real reopen keeps the saved city date and cash without changing either input",
+                reopened.getLoadFailure() == null && reopened.getMonth() == cityMonth
+                        && Double.compare(reopened.getCash(), cash) == 0
+                        && Arrays.equals(save, Files.readAllBytes(files.saveFile(0)))
+                        && (history == null ? Files.notExists(files.historyFile(0))
+                                : Arrays.equals(history, Files.readAllBytes(files.historyFile(0)))));
+        String words = liveAutosaveWords(reopened);
+        Alerts.Reading alert = Alerts.measure(reopened).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+        String detail = alert == null ? "" : String.join(" ", alert.said()).toLowerCase(java.util.Locale.ROOT);
+        check(label + " real reopen raises an autosave notice with the actual saved city and history months",
+                savedPairWords(words, cityMonth, historyMonth) && noHistoryBackupClaim(words));
+        check(label + " AUTOSAVE detail exposes those same saved months without a guessed backup relationship",
+                alert != null && alert.holds() && alert.bad() && savedPairWords(detail, cityMonth, historyMonth)
+                        && noHistoryBackupClaim(detail));
+    }
+
+    private static int lastHistoryMonth(JsonObject history) {
+        var months = history.getAsJsonArray("month");
+        return months == null || months.isEmpty() ? -1 : months.get(months.size() - 1).getAsInt();
+    }
+
+    private static boolean savedPairWords(String words, int cityMonth, int historyMonth) {
+        return words.contains("city") && words.contains("history") && words.contains("month " + cityMonth)
+                && (historyMonth < 0 ? words.contains("missing") || words.contains("absent") || words.contains("no history")
+                        : words.contains("month " + historyMonth));
+    }
+
+    private static boolean noHistoryBackupClaim(String words) {
+        return !words.contains("belongs to") && !words.contains(".bak") && !words.contains("backup");
     }
 
     /** Inspect the condition's words without prescribing whether refusal and partial failure share a notice key. */
