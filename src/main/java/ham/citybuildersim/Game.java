@@ -1407,7 +1407,7 @@ public class Game {
             }
             // ...and the loose, decided now.
             if (done.loose <= 0) continue;
-            java.util.Set<String> fitted = EquipmentFit.fittedForNew(this, t);
+            java.util.Set<String> fitted = EquipmentFit.fittedAtCompletion(this, t, done.loose);
             for (Equipment piece : t.getEquipment()) {
                 if (fitted.contains(piece.getId())) continue;
                 stack.setUnfitted(piece.getId(), stack.getUnfitted(piece.getId()) + done.loose);

@@ -1871,8 +1871,9 @@ public class BusinessInvestment {
             if (!fixed) {
                 crew.count = n;
                 crew.posts = null;
+                crew.countRead = false;
                 profitPerUnit = profitAsGiven(owner, priced);
-                fixed = crew.posts == null;
+                fixed = crew.posts == null && !crew.countRead;
             }
             return profitPerUnit * n;
         }
@@ -1882,6 +1883,7 @@ public class BusinessInvestment {
         private final Game game;
         private final NewUnit unit;
         private long count = 1;
+        private boolean countRead;
         private long[] posts;
         private double perUnit;
         private LongFunction<long[]> projection;
@@ -1903,6 +1905,11 @@ public class BusinessInvestment {
         @Override public double payrollPerUnit() {
             crew();
             return perUnit;
+        }
+
+        @Override public long openingCount() {
+            countRead = true;
+            return count;
         }
     }
 

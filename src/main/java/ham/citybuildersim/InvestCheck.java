@@ -484,6 +484,7 @@ public class InvestCheck {
         /* ==================== 6b. ON ITS WHOLE COST (0.7.113) ==================== */
         wholeCost(root);
         groceryOrderDebt();
+        groceryOrderAgainstRefit();
         groceryOrderSearch();
         groceryOrderRetry();
         signedOrderRate(root);
@@ -1849,6 +1850,76 @@ public class InvestCheck {
                 plans.servicesItsOwnDebt(primeMargin - payroll, cost, prime)
                         && plans.servicesItsOwnDebt(normalMargin - payroll, cost, normal)
                         && !plans.servicesItsOwnDebt(normalMargin - 2 * eachWage, cost, normal));
+    }
+
+    static void groceryOrderAgainstRefit() throws Exception {
+        out.println("\n--- a grocery expansion competes with a refit on its whole quote (SCH1) ---");
+        Game g = groceryOrderCity();
+        HistoricalRecipeCheck.allExcept(g, "");
+        HistoricalRecipeCheck.at(g, ResearchCatalog.knownFrom("B5"));
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsTemplate convenience = template(g, "Convenience Store");
+        BuildingsStacks store = buildings.getStack(grocery);
+        BuildingsStacks refit = buildings.getStack(convenience);
+        if (refit == null) {
+            buildings.addStack(convenience, 1, true);
+            refit = buildings.getStack(convenience);
+        }
+        Equipment scanner = convenience.getEquipment("barcode-scanner");
+        refit.setUnfitted(scanner.getId(), 1);
+        HistoricalRecipeCheck.run(g);
+        var retail = g.getSectors().retail();
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        var credit = economy.getBusinessDebtManager();
+        credit.setPrimeRate(.05);
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, 0);
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        wages[ordinary] = 2;
+        wages[diploma] = .5;
+        economy.updateWages(wages, new long[wages.length]);
+        EquipmentFit.Verdict best = null;
+        for (double price = .01; price < 1_000; price *= 1.1) {
+            HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, price);
+            best = EquipmentFit.verdict(g, refit, scanner);
+            if (best.kind() == EquipmentFit.Kind.PAYS && !plans.newUnit(grocery).fitted().contains(scanner.getId())) break;
+        }
+        boolean competes = best != null && best.kind() == EquipmentFit.Kind.PAYS
+                && !plans.newUnit(grocery).fitted().contains(scanner.getId()) && best.equals(EquipmentFit.rank(g, retail).get(0));
+        assertTrue("fixture: a convenience-store refit pays while both grocery openings leave off their scanners", competes);
+        if (!competes) return;
+
+        buildings.setConstructionMaterials(grocery.getConstructionMaterials());
+        double costOne = plans.getCostOf(grocery, 1), costBoth = plans.getCostOf(grocery, 2);
+        double refitScore = best.earningsOnCost();
+        double onePayroll = plans.wageBillFor(grocery);
+        double openingDifference = wages[ordinary] - wages[diploma];
+        double threshold = refitScore * costBoth / 2 + onePayroll;
+        double marginPerStore = threshold + openingDifference / 4;
+        double coverage = retail.unitsOf(grocery);
+        retail.setStoreSellPrice(retail.getFoodPrice() + marginPerStore / coverage);
+        BusinessInvestment.Decision expansion = new BusinessInvestment.Decision(retail.key(), grocery, 2, "two groceries", true);
+        double whole = plans.estimatedMonthlyProfit(retail.key(), grocery, 2);
+        assertTrue("fixture: material shortfall makes the second store dearer and the refit lies between the exact and isolated returns",
+                costBoth > 2 * costOne && (marginPerStore - onePayroll) / costOne > refitScore
+                        && 2 * (marginPerStore - onePayroll) / costBoth > refitScore && whole / costBoth < refitScore);
+        var choice = EquipmentFit.choose(g, retail, expansion);
+        assertTrue("the real investment comparison chooses the refit when two groceries earn less on their whole cost",
+                choice.template == convenience && choice.piece == scanner);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (threshold + openingDifference) / coverage);
+        assertTrue("the same two-store decision wins once its full return passes the refit's return",
+                EquipmentFit.choose(g, retail, expansion) == expansion);
+
+        HistoricalRecipeCheck.silent(() -> g.buildStack(grocery, 2, false));
+        for (int month = 0; month < 24 && store.getUnderConstruction() > 0; month++)
+            HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        HistoricalRecipeCheck.run(g);
+        long hands = store.getTotalJobs(JobType.NO_DIPLOMA), diplomas = store.getTotalJobs(JobType.DIPLOMA);
+        assertTrue("the opened stores hire 53 ordinary and one diploma worker and reproduce the expansion's tested earnings",
+                store.getQuantity() == 2 && store.getUnfitted(scanner.getId()) == 2 && hands == 53 && diplomas == 1
+                        && Math.abs(whole - (2 * marginPerStore - hands * wages[ordinary] - diplomas * wages[diploma])) < 1e-9);
     }
 
     static void groceryOrderSearch() throws Exception {

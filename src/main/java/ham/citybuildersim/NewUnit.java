@@ -44,6 +44,9 @@ public final class NewUnit {
     interface OpeningQuote {
         long[] crew();
         double payrollPerUnit();
+
+        /** Fresh buildings priced by this quote. Zero for a committed site. */
+        default long openingCount() { return 0; }
     }
 
     private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, boolean extras,

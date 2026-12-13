@@ -74,6 +74,124 @@ public final class HistoricalLicenceCheck {
         ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("PE22") + LicenceFees.TERM_MONTHS);
         check("expiry restores the whole equipment gain", near(EquipmentFit.verdictForNew(g, t, piece).gain(), RecipeChanges.gainOf(g, t, piece)), "");
     }
+
+    static void casterOpenings() throws Exception {
+        System.out.println("--- the continuous caster's licence and financing at opening ---");
+        Game g = town("sch1-caster-licence", true);
+        HistoricalRecipeCheck.allExcept(g, "E9");
+        ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("E9"));
+        BuildingsTemplate furnace = stand(g, "Electric Arc Furnace", 1);
+        BuildingsStacks fleet = g.getBuildingManager().getStack(furnace);
+        Equipment caster = furnace.getEquipment("continuous-caster");
+        Sector mills = g.getSectors().heavyIndustry();
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        double[] wages = economy.getWageRates();
+        wages[JobType.NO_DIPLOMA.ordinal()] = 1;
+        wages[JobType.DIPLOMA.ordinal()] = 3;
+        economy.updateWages(wages, new long[wages.length]);
+        mills.setEnergyRatio(1);
+        mills.setWaterRatio(1);
+        mills.setRoadRatio(1);
+        mills.setHealthRatio(1);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.STEEL, .5);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.FUEL_OIL, .002);
+        Recipes.Prices prices = Recipes.pricesOf(g, furnace);
+
+        double isolated = casterValue(g, fleet, prices, 0) - casterValue(g, fleet, prices, 1);
+        fleet.addQuantity(1);
+        double without = casterValue(g, fleet, prices, 2);
+        long hands = fleet.getTotalJobs(JobType.NO_DIPLOMA), diplomas = fleet.getTotalJobs(JobType.DIPLOMA);
+        double gain = casterValue(g, fleet, prices, 1) - without;
+        check("two native furnace states hire 75 ordinary and 3 diploma posts without the caster and 58 and 14 with it",
+                hands == 75 && diplomas == 3 && fleet.getTotalJobs(JobType.NO_DIPLOMA) == 58
+                        && fleet.getTotalJobs(JobType.DIPLOMA) == 14, "");
+        check("the installed cohort values its existing caster against the same fleet without it",
+                near(RecipeChanges.gainForStanding(g, furnace, caster), gain), "");
+        check("the actual furnace mix values two more ordinary wages and one more diploma wage than the shell by itself",
+                gain > 0 && near(gain - isolated, 2 * wages[JobType.NO_DIPLOMA.ordinal()] - wages[JobType.DIPLOMA.ordinal()]),
+                gain + " vs " + isolated);
+        fleet.addQuantity(1);
+        double noCasters = casterValue(g, fleet, prices, 3);
+        double bothGain = casterValue(g, fleet, prices, 1) - noCasters;
+        fleet.removeQuantity(2);
+        casterValue(g, fleet, prices, 1);
+
+        double rate = Math.max(0, Math.min(1, mills.getOperatingRate()));
+        double levy = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), gain);
+        double twoLevies = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), bothGain) * rate;
+        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, furnace, caster);
+        NewUnit opening = plans.newUnit(furnace);
+        check("a new furnace chooses the caster during its payable patent term at a positive run rate",
+                rate > 0 && levy > 0 && verdict.kind() == EquipmentFit.Kind.PAYS
+                        && opening.fitted().contains(caster.getId()), "rate " + rate + ", " + verdict);
+        check("the fitting verdict nets the patent from the paired openings",
+                near(verdict.gain(), gain - levy), verdict.gain() + " vs " + (gain - levy));
+        double quotedFee = LicenceFees.forNew(g, opening);
+        check("the quoted E9 royalty values the exact one-furnace opening",
+                near(quotedFee, levy * rate), quotedFee + " vs " + levy * rate);
+        double oneImported = plans.estimatedMonthlyProfit(mills, opening);
+        double twoImported = plans.estimatedMonthlyProfit(mills, opening, 2);
+        HistoricalRecipeCheck.allExcept(g, "");
+        double oneLocal = plans.estimatedMonthlyProfit(mills, opening);
+        double twoLocal = plans.estimatedMonthlyProfit(mills, opening, 2);
+        HistoricalRecipeCheck.allExcept(g, "E9");
+        check("the financed earnings charge the E9 levy at the requested quantity",
+                !near(twoLevies, 2 * levy * rate) && near(twoLocal - twoImported, twoLevies),
+                (twoLocal - twoImported) + " vs " + twoLevies + ", twice one is " + 2 * levy * rate);
+
+        // A saved fitout on site gives an identical comparison before its builders finish.
+        fleet.removeQuantity(1);
+        fleet.startConstruction(1, Fitout.without(furnace, java.util.Set.of(caster.getId())));
+        HistoricalRecipeCheck.run(g);
+        double pendingFee = LicenceFees.forNew(g, furnace);
+        check("the projected E9 royalty includes the older casterless lot at the site",
+                fleet.getQuantity() == 0 && fleet.getUnderConstruction() == 1 && near(pendingFee, levy * rate),
+                pendingFee + " vs " + levy * rate);
+
+        HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(g.getBuildingManager().advanceConstruction(1_000_000)));
+        casterValue(g, fleet, prices, 1);
+        plans.setOrderWaitOutput(null);
+        double cost = plans.getCostOf(furnace, 1);
+        economy.setSectorCash(mills.key(), 10 * cost);
+        g.getLandManager().setOwnedSqFt(50_000_000);
+        MaterialsCheck.handWorkers(g);
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        plans.setExpectedInflation(0);
+        double isolatedFee = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), isolated) * rate;
+        double actualNet = oneLocal - levy * rate;
+        double isolatedNet = oneLocal - isolatedFee;
+        double targetRate = (actualNet + isolatedNet) / 2 * 12 / (cost * BusinessInvestment.PROFIT_OVER_INTEREST);
+        credit.setPrimeRate(targetRate);
+        credit.setPrimeRate(targetRate - (credit.projectRate(mills.key(), 0) - targetRate));
+        double hurdle = plans.interestHurdle(cost, credit.projectRate(mills.key(), 0));
+        check("the lender's actual bar falls between the paired and isolated E9 forecasts",
+                near(oneImported, actualNet) && isolatedNet < hurdle && hurdle < actualNet,
+                isolatedNet + " < " + hurdle + " < " + actualNet);
+        OrderDoorCheck.consider(g, new BusinessInvestment.Decision(mills.key(), furnace, 1, "caster licence", true));
+        check("the actual debt test accepts the furnace at the lower paired royalty",
+                fleet.getUnderConstruction() == 1, "now on site " + fleet.getUnderConstruction());
+
+        HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(g.getBuildingManager().advanceConstruction(1_000_000)));
+        fleet.removeQuantity(fleet.getQuantity());
+        fleet.startConstruction(1);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, 1_000_000);
+        HistoricalRecipeCheck.run(g);
+        EquipmentFit.Verdict loose = EquipmentFit.verdictForNew(g, furnace, caster);
+        check("both proposed alternatives use the unfitted crew that the older loose site would open with",
+                fleet.getLooseOnSite() == 1 && loose.kind() == EquipmentFit.Kind.NOT_YET && near(loose.gain(), gain - levy),
+                loose.toString());
+        HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(g.getBuildingManager().advanceConstruction(1_000_000)));
+        check("the loose furnace eventually opens without its caster at that price",
+                fleet.getQuantity() == 1 && fleet.getUnfitted(caster.getId()) == 1, "");
+    }
+
+    private static double casterValue(Game g, BuildingsStacks fleet, Recipes.Prices prices, long without) {
+        fleet.setUnfitted("continuous-caster", without);
+        HistoricalRecipeCheck.run(g);
+        return fleet.getQuantity() * PostwarRecipeCheck.actualValue(fleet.getBuilding(), prices);
+    }
     static void copper() throws Exception {
         System.out.println("--- independent flotation recipe: real production and settlement ---");
         Game g = town("R2d-flotation-licence", true);
@@ -595,7 +713,7 @@ public final class HistoricalLicenceCheck {
         FittingCheck.out = System.out; FittingCheck.quiet = HistoricalRecipeCheck.quiet;
         EquipmentCheck.out = System.out; EquipmentCheck.quiet = HistoricalRecipeCheck.quiet;
         Forms1900Check.out = System.out; Forms1900Check.quiet = HistoricalRecipeCheck.quiet;
-        tools(); copper(); cracker(false, false); cracker(true, false); cracker(true, true); rail(); publicPieces(); demolishedRail(); lastRailClosed(); lastUnfittedRailClosed(); railEligibility();
+        tools(); casterOpenings(); copper(); cracker(false, false); cracker(true, false); cracker(true, true); rail(); publicPieces(); demolishedRail(); lastRailClosed(); lastUnfittedRailClosed(); railEligibility();
         System.out.println("HistoricalLicenceCheck: " + (fails == 0 ? "all " + checks + " passed" : fails + " FAILED of " + checks));
         if (fails != 0) System.exit(1);
     }

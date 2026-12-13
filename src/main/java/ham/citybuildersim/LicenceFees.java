@@ -192,8 +192,14 @@ public final class LicenceFees {
         for (Equipment piece : t.getEquipment()) {
             if (!fitted.contains(piece.getId()) || !charged.add(piece.getSince()) || !piece.knownAt(game.getMonth(), game.getResearch())
                     || !payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
-            double gain = !standing && t.changeNeeds(piece.getId()) ? RecipeChanges.gainForSet(game, t, piece, fitted)
-                    : EquipmentFit.grossGainOf(game, t, piece);
+            double gain;
+            if (!standing && t.changeNeeds(piece.getId())) {
+                long count = unit == null || unit.quote() == null ? 1 : unit.quote().openingCount();
+                String[] ids = unit == null ? RecipeChanges.newChoices(game, t, prices) : unit.recipeIds();
+                gain = RecipeChanges.gainForOpening(game, t, piece, fitted, count, ids, prices) / Math.max(1, count);
+            } else {
+                gain = EquipmentFit.grossGainOf(game, t, piece);
+            }
             bill += onGain(piece.getSince(), accrualMonth, game.getResearch(), gain) * rate;
         }
         return bill;
@@ -215,7 +221,8 @@ public final class LicenceFees {
         Sector owner = game.getSectors().byKey(t.getSector());
         if (owner == null) return 0;
         Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
-        Recipe recipe = RecipeChanges.recipeForNew(game, t, fitted);
+        Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
+                : RecipeChanges.recipeForNew(game, t, fitted);
         return one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0);
     }
 
@@ -592,7 +599,8 @@ public final class LicenceFees {
             Sector owner = game.getSectors().byKey(t.getSector());
             if (owner == null) return Rent.NONE;
             Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
-            Recipe recipe = RecipeChanges.recipeForNew(game, t, fitted);
+            Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
+                    : RecipeChanges.recipeForNew(game, t, fitted);
             bill = one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0, charged);
         } else if (utilityWork(game, t)) {
             Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), 1, RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));

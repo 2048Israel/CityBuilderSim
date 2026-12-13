@@ -476,9 +476,20 @@ public final class FitoutCheck {
         BuildingsStacks s = f.stack;
         String frozen = lots(s);
         Map<String, Long> before = unfitted(s);
-        // The kit found, and machinery cheap again.
+        // The kit is found and machinery is cheap again. The mixed queue can
+        // trade one ordinary post for a diploma without reducing the headcount.
+        // Scarcer ordinary hands make that switch pay for the third lot.
         allExcept(g, "");
         cheap(f);
+        Equipment combine = f.farm.getEquipment(COMBINE);
+        EquipmentFit.Verdict beforeWages = EquipmentFit.verdictForNew(g, f.farm, combine);
+        EconomyManager economy = g.getEconomyManager();
+        double[] wages = economy.getWageRates();
+        wages[JobType.NO_DIPLOMA.ordinal()] = wages[JobType.DIPLOMA.ordinal()] + .25;
+        economy.updateWages(wages, new long[wages.length]);
+        check("the combine crosses its opening hurdle when ordinary farm hands get dearer",
+                beforeWages.gain() < 0 && EquipmentFit.verdictForNew(g, f.farm, combine).kind() == EquipmentFit.Kind.PAYS,
+                beforeWages.toString());
         Set<String> now = rejected(g, f.farm);
         check("fixture: both on site; now a new farm would come with every piece (the kit found, machinery cheap)",
                 two.placed && s.getUnderConstruction() == 5 && now.isEmpty(), "rejected now " + now);
@@ -706,8 +717,14 @@ public final class FitoutCheck {
         BuildingManager bm = g.getBuildingManager();
         BuildingsTemplate depot = bm.getTemplateByName("Construction Depot");
         dear(f);
-        // The builders short: farms on site, without their combines, until the queue is past the knee.
+        // Put farms on site until the queue is past the knee. A larger fleet
+        // can move across a whole-post threshold, so find the higher machinery
+        // price that still causes the next farms to leave off their combines.
         for (int i = 0; i < 400 && bm.monthsQueued() < BuildersShort.KNEE_MONTHS + 3; i++) if (!cityOrder(g, f.farm, 5)) break;
+        for (int i = 0; i < 120 && !rejected(g, f.farm).contains(COMBINE); i++) {
+            f.dear *= 1.5;
+            dear(f);
+        }
         Game.BuildQuote first = g.quoteBuild(f.farm, 6);
         double setPoints = first.fitout() == null ? Double.NaN : first.fitout().points();
         check("fixture: the builders are short, the queue past the knee, and a new farm goes without its combine",

@@ -195,14 +195,16 @@ public final class EquipmentFit {
      * a fitted building of the template could run less that of the best an unfitted one could, at the city's prices (Recipes.gainOf()), and
      * nothing for one that is not the template's recipe piece.
      */
-    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Set<String> proposed) {
+    private record Opening(Set<String> fitted, Set<String> looseFitted, long completing) {}
+
+    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed) {
         if (!game.foundedUnfitted()) return grossGainOf(game, t, piece);
         boolean recipePiece = piece.getId().equals(t.recipePieceId());
         // A piece that ends a form keeps its form's gain though a recipe needs it (R1c; RecipeCheck 6), but the horse form's gain is a recipe
         // change, the feed and hands it saves less the tractor's fuel (R1d call 7), so the tractor is judged on that comparison, its rent with it.
         if (t.changeNeeds(piece.getId()) || recipePiece && (piece.getEnds() == null || piece.getEnds() == Equipment.Form.FARM_HORSES)) {
             return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece)
-                    : RecipeChanges.netGainForSet(game, t, piece, proposed);
+                    : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(), proposed.completing());
         }
         if (piece.getEnds() == null) return 0;
         double gross = grossGainOf(game, t, piece);
@@ -274,11 +276,11 @@ public final class EquipmentFit {
      */
     public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece) {
         if (!game.foundedUnfitted() || !piece.knownAt(game.getMonth(), game.getResearch()))
-            return priced(game, t, piece, 1, Set.of());
+            return priced(game, t, piece, 1, new Opening(Set.of(), Set.of(), 0));
         Set<String> chosen = fittedForNew(game, t);
         Set<String> candidate = new java.util.HashSet<>(chosen);
         candidate.add(piece.getId());
-        Verdict value = priced(game, t, piece, 1, candidate);
+        Verdict value = priced(game, t, piece, 1, new Opening(candidate, chosen, 0));
         if (chosen.contains(piece.getId()) || value.kind() != Kind.PAYS) return value;
         return new Verdict(Kind.NOT_YET, value.templateId(), value.pieceId(), value.gain(), value.cost(), value.lifeMonths(),
                 value.realRate(), value.factor(), value.earnsBack(), value.hurdle(), value.earningsOnCost());
@@ -291,10 +293,15 @@ public final class EquipmentFit {
 
     private static Set<String> priceForNew(Game game, BuildingsTemplate t) {
         // ...its pricing reading every template as it stands (QN1, NewUnit.standingWhile()), wherever it is asked from.
-        return NewUnit.standingWhile(() -> chosenForNew(game, t));
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, 0));
     }
 
-    private static Set<String> chosenForNew(Game game, BuildingsTemplate t) {
+    /** Legacy buildings with no saved fitout are already on the stack when their equipment is chosen. */
+    static Set<String> fittedAtCompletion(Game game, BuildingsTemplate t, long completed) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, completed));
+    }
+
+    private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long completing) {
         Set<String> chosen = new LinkedHashSet<>();
         for (Equipment piece : t.getEquipment())
             if (!game.foundedUnfitted() || piece.knownAt(game.getMonth(), game.getResearch())) chosen.add(piece.getId());
@@ -302,9 +309,10 @@ public final class EquipmentFit {
         while (!chosen.isEmpty()) {
             Equipment worst = null;
             double margin = Double.POSITIVE_INFINITY;
+            Opening proposed = new Opening(chosen, chosen, completing);
             for (Equipment piece : t.getEquipment()) {
                 if (!chosen.contains(piece.getId())) continue;
-                Verdict value = priced(game, t, piece, 1, chosen);
+                Verdict value = priced(game, t, piece, 1, proposed);
                 if (value.kind() == Kind.PAYS) continue;
                 double shortfall = Double.isFinite(value.gain()) ? value.gain() - value.hurdle() : Double.NEGATIVE_INFINITY;
                 if (worst == null || shortfall < margin) {
@@ -319,11 +327,11 @@ public final class EquipmentFit {
     }
 
     /** verdict()'s and verdictForNew()'s one pricing: the template, the piece and how many of the buildings asked about lack it (0 for none: FITTED). */
-    private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed) {
+    private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         return NewUnit.standingWhile(() -> pricedAsStanding(game, t, piece, unfitted, proposed));
     }
 
-    private static Verdict pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed) {
+    private static Verdict pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         int month = game.getMonth();
         Research found = game.getResearch();
         if (settled(piece, month, unfitted, found) != null) return judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found);
@@ -376,8 +384,8 @@ public final class EquipmentFit {
      * The two are SpreadPlanner.Candidates built by the record's constructor and not by SpreadPlanner.judge(), because every gate they would be asked is
      * already answered: the plan asked the building its feed, ground, staff and money gates (the Decision builds), and the fitting needs none of the
      * first three and passed the money gate as step 4 of its verdict (it PAYS). The building is listed first, so that a tie keeps the building. The
-     * building's earnings are the investors' own estimate of one (BusinessInvestment.estimatedMonthlyProfit(), what Game.consider() reads) on its cost
-     * of one (getCostOf()); the fitting's the verdict's gain on its cost. A fitting that costs nothing is not a ratio and wins outright.
+     * expansion's earnings and cost are those of its full proposed quantity, including the posts it would add and the builders' price for the order.
+     * The fitting's are the verdict's gain and cost. A fitting that costs nothing wins outright.
      */
     public static BusinessInvestment.Decision choose(Game game, Sector sector, BusinessInvestment.Decision plan) {
         if (plan == null || game.getFittings().hasOnSite(sector.key())) return plan;
@@ -397,8 +405,8 @@ public final class EquipmentFit {
         SpreadPlanner.Candidate fitting = new SpreadPlanner.Candidate(fitted, best.gain(), best.cost(), null, null, java.util.Map.of(), List.of());
         List<SpreadPlanner.Candidate> weighed = new ArrayList<>();
         if (plan.build && plan.template != null && plan.piece == null) {
-            weighed.add(new SpreadPlanner.Candidate(plan.template, plans.estimatedMonthlyProfit(sector.key(), plan.template),
-                    plans.getCostOf(plan.template, 1), null, null, java.util.Map.of(), List.of()));
+            weighed.add(new SpreadPlanner.Candidate(plan.template, plans.estimatedMonthlyProfit(sector.key(), plan.template, plan.quantity),
+                    plans.getCostOf(plan.template, plan.quantity), null, null, java.util.Map.of(), List.of()));
         }
         weighed.add(fitting);
         boolean wins = best.cost() > 0 ? SpreadPlanner.best(weighed) == fitting : true;
