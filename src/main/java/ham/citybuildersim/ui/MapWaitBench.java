@@ -582,6 +582,15 @@ public final class MapWaitBench {
     /** Whether the office's rows' read is still out. */
     public boolean rowsPending() throws Exception { return readPending("rowRead"); }
 
+    public record RowsRead(Object key, Object ticket) { }
+
+    public RowsRead rowsRead() throws Exception {
+        return fx(() -> {
+            Object rows = get(map(), "rowRead");
+            return new RowsRead(get(rows, "key"), get(rows, "ticket"));
+        });
+    }
+
     private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
                                                        javafx.scene.input.MouseButton button, int clicks, boolean down) {
         return new javafx.scene.input.MouseEvent(type, x, y, x, y, button, clicks,
@@ -673,6 +682,13 @@ public final class MapWaitBench {
         });
     }
 
+    public boolean leaveOffice() throws Exception {
+        return fx(() -> {
+            ui.frame.showGround();
+            return Frame.GROUND.equals(ui.currentScreen);
+        });
+    }
+
     /** Whether the office is drawn in the panel now, and not in its wide form. */
     public boolean narrow() throws Exception { return fx(() -> ui.narrowNow()); }
 
@@ -717,6 +733,25 @@ public final class MapWaitBench {
 
     /** How many Buy pills the window draws for an offer. */
     public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception { return fx(() -> buyPills(p).size()); }
+
+    /** The affordable pills and Best N control in the office, including those waiting for the first warm. */
+    public boolean officeBuys(ham.citybuildersim.LandParcel p, boolean cold) throws Exception {
+        return fx(() -> {
+            List<javafx.scene.control.Button> pills = buyPills(p);
+            List<Pieces.ActionButton> best = new ArrayList<>();
+            walk(stage.getScene().getRoot(), n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main().startsWith("Buy the best ")) best.add(b);
+            });
+            if (pills.isEmpty() || best.size() != 1 || best.get(0).isDisabled() != cold
+                    || pills.stream().anyMatch(pill -> pill.isDisabled() != cold)) return false;
+            if (cold) {
+                pills.forEach(javafx.scene.control.Button::fire);
+                javafx.event.Event.fireEvent(best.get(0), mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                        0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            }
+            return true;
+        });
+    }
 
     /** The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. False where the window has not exactly one. */
     public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception {

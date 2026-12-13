@@ -469,10 +469,15 @@ public class LandManager {
      * land put in place (founded, converted, saved, restated: install()) - and never by a read.
      */
     void landChanged() {
+        landChanged(false);
+    }
+
+    private void landChanged(boolean deferSiteSummaries) {
         if (land == null) return;
-        landmasses.recount(World.of(land.key()), land);
-        hydro.recount(World.of(land.key()), land);
-        linkChanged();
+        World world = World.of(land.key());
+        landmasses.recount(world, land);
+        if (!deferSiteSummaries) hydro.recount(world, land);
+        linkChanged(deferSiteSummaries);
     }
 
     /**
@@ -481,11 +486,25 @@ public class LandManager {
      * now stands moved the linked set (portsChanged() is the cheaper call for a port event that did not). Eager, never in a read.
      */
     void linkChanged() {
+        linkChanged(false);
+    }
+
+    private void linkChanged(boolean deferSiteSummaries) {
         if (land == null) return;
         landmasses.refresh();
+        if (!deferSiteSummaries) refreshLinkedSites();
+        market.restateOffers();
+    }
+
+    /** Finishes a multiple-plot purchase using the landmass books from the last plot bought. */
+    void refreshSiteSummaries() {
+        hydro.recount(World.of(land.key()), land);
+        refreshLinkedSites();
+    }
+
+    private void refreshLinkedSites() {
         hydro.refresh(landmasses);
         refreshUnlinkedSites();
-        market.restateOffers();
     }
 
     /**
@@ -499,8 +518,7 @@ public class LandManager {
         int before = landmasses.version();
         landmasses.refresh();
         if (landmasses.version() != before) {
-            hydro.refresh(landmasses);
-            refreshUnlinkedSites();
+            refreshLinkedSites();
             market.restateOffers();
         }
     }
@@ -776,6 +794,10 @@ public class LandManager {
      *         must not spend
      */
     public double buyParcel(int parcelId, double availableCash, long population) {
+        return buyParcel(parcelId, availableCash, population, false);
+    }
+
+    double buyParcel(int parcelId, double availableCash, long population, boolean deferSiteSummaries) {
 
         LandParcel parcel = market.find(parcelId);
         if (parcel == null) {
@@ -798,7 +820,7 @@ public class LandManager {
         blocksPurchased++;
         landPurchasesThisMonth += cost;
         // ...counted by landmass again (ET5): ground across the water is owned and priced as ever, and no room until it is linked.
-        landChanged();
+        landChanged(deferSiteSummaries);
 
         // List the place's next and re-price AFTER the purchase, so a city that
         // just got bigger sees the next offer at its new size.
@@ -1920,8 +1942,14 @@ public class LandManager {
     /** ...and by type, in Resource.typesOf()'s order (null for a resource with no field). */
     private final long[][] unlinkedSitesByType = new long[CityLand.KINDS][];
 
+    private long unlinkedSiteRefreshes;
+
+    /** Field-site summary rebuilds, for the purchase harness. */
+    long unlinkedSiteRefreshes() { return unlinkedSiteRefreshes; }
+
     /** Works the sites across the water out again: every resource's pieces, the sites of those centred on an unlinked landmass, in all and by type. All nothing while nothing is unlinked. */
     private void refreshUnlinkedSites() {
+        unlinkedSiteRefreshes++;
         java.util.Arrays.fill(unlinkedSitesBy, 0);
         java.util.Arrays.fill(unlinkedSitesByType, null);
         if (land == null || !landmasses.anyUnlinked()) return;
