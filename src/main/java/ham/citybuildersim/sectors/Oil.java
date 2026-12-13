@@ -559,9 +559,10 @@ public final class Oil extends Sector {
         return atSea != null && atSea.build ? atSea : onLand;
     }
 
-    /** Whether an order carries the interest on its whole cost, as Game.consider() will ask it (0.7.113): its estimate times its count against the cost of them all. */
+    /** Whether the whole order's earnings carry the interest on its cost, as Game.consider() will ask it. */
     private boolean carriesItsWholeCost(BusinessInvestment.Decision d, BusinessInvestment plans, Game game) {
-        return game.carriesItsWholeCost(key(), d.template, d.quantity, estimatedMonthlyProfit(d.template, plans) * d.quantity,
+        return game.carriesItsWholeCost(key(), d.template, d.quantity,
+                plans.estimatedMonthlyProfit(this, plans.newUnit(d.template), d.quantity),
                 plans.getCostOf(d.template, d.quantity));
     }
 
@@ -1595,7 +1596,8 @@ public final class Oil extends Sector {
         if (f < 0) return null;
         int n = Math.min(slotsEach(), freeSites(ps, fields, slotsEach())[f]);
         double depth = fields.get(f).depth();
-        double earns = n * estimatedMonthlyProfit(well, plans) - plans.runningCostOf(jacket) * upkeepFactor(depth, slotsEach())
+        double earns = plans.estimatedMonthlyProfit(this, plans.newUnit(well), n)
+                - plans.runningCostOf(jacket) * upkeepFactor(depth, slotsEach())
                 - plans.standingCostOf(this, jacket);
         double cost = plans.getCostOfAt(jacket, 1, platformCostFactor(depth, slotsEach())) + plans.getCostOfAt(well, n, wellCostFactor(depth));
         return new JacketCase(fields.get(f), n, earns, cost);

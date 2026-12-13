@@ -176,7 +176,7 @@ public class StaffingDrawCheck {
     static double posts(Game g, BuildingsTemplate t) {
         NewUnit u = NewUnit.of(g, t);
         double p = 0;
-        for (JobType job : JobType.values()) p += u.getJobs(job);
+        for (long posts : StackCrew.opening(g, u, 1)) p += posts;
         return p;
     }
 

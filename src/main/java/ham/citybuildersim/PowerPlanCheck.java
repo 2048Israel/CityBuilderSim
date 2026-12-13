@@ -1554,7 +1554,7 @@ public final class PowerPlanCheck {
         g.getPopulationManager().restoreSkilledHeads(heads);
         double[] fill = g.getPopulationManager().getJobFillRate();
         NewUnit unit = NewUnit.of(g, small);
-        double own = BuildAdvice.staffing(unit, fill), base = g.getServicesManager().getUtilitiesHandler().getFoundingGridKw();
+        double own = BuildAdvice.staffing(g, unit, 1, fill), base = g.getServicesManager().getUtilitiesHandler().getFoundingGridKw();
         check("fixture: no power/water posts stand; the sourced station has nine posts and a positive scarce fill below the old net-loss boundary",
                 java.util.Arrays.stream(bm.getJobArrayPerCategory(BuildingType.ELECTRICITY)).sum() == 0
                         && java.util.Arrays.stream(bm.getJobArrayPerCategory(BuildingType.WATER)).sum() == 0

@@ -2986,7 +2986,7 @@ public final class AutoBuilder {
             if (m.kind() == BuildAdvice.Kind.WATER && t.isSeaWater()) sea = t;
             if (freshSpent && t.isFreshWater()) continue;
             if (BuildAdvice.unit(game, m, u) > 0) moves = true;
-            else if (unstaffed == null && BuildAdvice.built(game, m, u) > 0 && !(BuildAdvice.staffing(u, fill) > 0)) unstaffed = t;
+            else if (unstaffed == null && BuildAdvice.built(game, m, u) > 0 && !(BuildAdvice.staffing(game, u, 1, fill) > 0)) unstaffed = t;
         }
         if (moves) return said + "no order for it is due yet.";
         if (freshSpent && !(game.getLandManager().getSeaKm2() > 0)) {

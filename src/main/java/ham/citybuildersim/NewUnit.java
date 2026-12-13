@@ -4,7 +4,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.DoubleSupplier;
 
 /**
  * One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building
@@ -31,21 +30,24 @@ public final class NewUnit {
     /** The new building's recipe; null when the unit is the template's own figures as they stand. */
     private final Recipe recipe;
     private final String[] recipeIds;
-    private final int calendarDiplomaTransfer;
     /** The pieces it would be fitted with; null when the unit is the template as it stands. */
     private final Set<String> fitted;
     private final Map<Good, Double> made, used;
     /** RecipeChanges' extras (apply()'s runRecipeExtras()), only for a template whose changes carry them. */
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
-    private final DoubleSupplier quotedWages;
+    private final OpeningQuote quote;
 
-    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, double diplomaShare, boolean extras,
+    interface OpeningQuote {
+        long[] crew();
+        double payrollPerUnit();
+    }
+
+    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, boolean extras,
                     double production, double steamRail, double petrol, double dig) {
         this.template = template;
         this.recipe = recipe;
         this.recipeIds = recipeIds;
-        calendarDiplomaTransfer = recipe == null ? 0 : JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), diplomaShare);
         this.fitted = fitted == null ? null : Set.copyOf(fitted);
         if (recipe == null) {
             made = null;
@@ -62,15 +64,14 @@ public final class NewUnit {
         this.steamRail = steamRail;
         this.petrol = petrol;
         this.dig = dig;
-        quotedWages = null;
+        quote = null;
     }
 
-    /** Quote a representative unit with the order's marginal payroll per unit. All physical figures stay as resolved. */
-    NewUnit(NewUnit unit, DoubleSupplier quotedWages) {
+    /** Give a per-building sector formula the crew of the whole order. */
+    NewUnit(NewUnit unit, OpeningQuote quote) {
         template = unit.template;
         recipe = unit.recipe;
         recipeIds = unit.recipeIds;
-        calendarDiplomaTransfer = unit.calendarDiplomaTransfer;
         fitted = unit.fitted;
         made = unit.made;
         used = unit.used;
@@ -79,25 +80,25 @@ public final class NewUnit {
         steamRail = unit.steamRail;
         petrol = unit.petrol;
         dig = unit.dig;
-        this.quotedWages = quotedWages;
+        this.quote = quote;
     }
 
-    DoubleSupplier quotedWages() { return quotedWages; }
+    OpeningQuote quote() { return quote; }
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {
-        return t == null ? null : new NewUnit(t, null, null, null, 1, false, 0, 0, 0, 0);
+        return t == null ? null : new NewUnit(t, null, null, null, false, 0, 0, 0, 0);
     }
 
     /** A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare) {
-        return new NewUnit(t, recipe, fitted, ids, diplomaShare, false, 0, 0, 0, 0);
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids) {
+        return new NewUnit(t, recipe, fitted, ids, false, 0, 0, 0, 0);
     }
 
     /** A proposal composed from RecipeChanges, with the extras its changes move. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare,
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids,
                             double production, double steamRail, double petrol, double dig) {
-        return new NewUnit(t, recipe, fitted, ids, diplomaShare, true, production, steamRail, petrol, dig);
+        return new NewUnit(t, recipe, fitted, ids, true, production, steamRail, petrol, dig);
     }
 
     /** Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. */
@@ -181,36 +182,14 @@ public final class NewUnit {
     /** Whether it carries a chosen recipe of its own (a city founded the 1900 way), rather than the template as it stands. */
     public boolean proposed() { return recipe != null; }
 
-    /** Its recipe; null for the template as it stands. */
-    public Recipe recipe() { return recipe; }
+    /** Its selected recipe's name; null for the template as it stands. */
+    String recipeId() { return recipe == null ? null : recipe.getId(); }
 
     /** The selected processes for either state of the recipe piece, before applying this unit's fittings. */
     String[] recipeIds() { return recipeIds; }
 
     /** The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). */
     public Set<String> fitted() { return fitted; }
-
-    public int getJobs(JobType type) {
-        return recipe == null ? template.getJobs(type) : JobQualifications.posts(type, recipe.getJobs(type), calendarDiplomaTransfer);
-    }
-
-    double averageJobs(JobType type) {
-        return recipe == null ? template.averageJobs(type) : getJobs(type);
-    }
-
-    /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */
-    public int getTotalJobs() {
-        if (recipe == null) return template.getTotalJobs();
-        int sum = 0;
-        for (JobType type : JobType.values()) sum += recipe.getJobs(type);
-        return sum;
-    }
-
-    /** Its posts that need the template's licence (BuildingsTemplate.getLicensedPosts()). */
-    public int getLicensedPosts() {
-        JobType licence = template.getRequiresLicence();
-        return licence == null ? 0 : getJobs(licence);
-    }
 
     public int getElectricityConsumption() { return recipe == null ? template.getElectricityConsumption() : recipe.getElectricity(); }
 

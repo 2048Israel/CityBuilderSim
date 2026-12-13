@@ -391,18 +391,22 @@ public final class BuildAdvice {
 
     /** Σ posts x fill / Σ posts over a building's own posts; 1 with none - BuildingManager's per-building weighting. */
     public static double staffing(BuildingsTemplate t, double[] fill) {
-        return staffing(NewUnit.standing(t), fill);
+        return staffing(t::averageJobs, fill);
     }
 
-    /** ...for one new building already resolved (QN1): its own posts. */
-    public static double staffing(NewUnit u, double[] fill) {
-        return staffing(u, fill, null);
+    /** The staffing of the crew a fresh order adds. */
+    public static double staffing(Game game, NewUnit u, long count, double[] fill) {
+        return staffing(StackCrew.opening(game, u, count), fill);
     }
 
-    private static double staffing(NewUnit u, double[] fill, long[] crew) {
+    static double staffing(long[] crew, double[] fill) {
+        return staffing(job -> crew[job.ordinal()], fill);
+    }
+
+    private static double staffing(java.util.function.ToDoubleFunction<JobType> crew, double[] fill) {
         double posts = 0, staffed = 0;
         for (JobType job : JobType.values()) {
-            double n = crew == null ? u.averageJobs(job) : crew[job.ordinal()];
+            double n = crew.applyAsDouble(job);
             if (n == 0) continue;
             posts += n;
             staffed += n * (fill != null && job.ordinal() < fill.length ? fill[job.ordinal()] : 1);
@@ -410,10 +414,9 @@ public final class BuildAdvice {
         return posts != 0 ? staffed / posts : 1;
     }
 
-    /** The net service crew when the projected units are in place. */
-    private static long[] projectedCrew(Game game, NewUnit unit, long count) {
-        return game.foundedUnfitted() && unit.template().hasRecipeChoice()
-                ? StackCrew.staged(game, unit, 0, count) : null;
+    /** The staffing of the net service crew when projected units open or close. */
+    private static double staffedChange(Game game, BuildingsTemplate t, long count, double[] fill) {
+        return staffing(StackCrew.staged(game, adding(game, t, count), 0, count), fill);
     }
 
     /**
@@ -425,14 +428,17 @@ public final class BuildAdvice {
      * staffing().
      */
     public static double unfilledPosts(BuildingsTemplate t, double[] fill) {
-        return unfilledPosts(NewUnit.standing(t), fill);
+        return unfilledPosts(t::averageJobs, fill);
     }
 
-    /** ...for one new building already resolved (QN1): its own posts. */
-    public static double unfilledPosts(NewUnit u, double[] fill) {
+    static double unfilledPosts(long[] crew, double[] fill) {
+        return unfilledPosts(job -> crew[job.ordinal()], fill);
+    }
+
+    private static double unfilledPosts(java.util.function.ToDoubleFunction<JobType> crew, double[] fill) {
         double unfilled = 0;
         for (JobType job : JobType.values()) {
-            double n = u.averageJobs(job);
+            double n = crew.applyAsDouble(job);
             if (n == 0) continue;
             double f = fill != null && job.ordinal() < fill.length ? fill[job.ordinal()] : 1;
             unfilled += n * Math.max(0, 1 - f);
@@ -442,12 +448,12 @@ public final class BuildAdvice {
 
     /** Whether a building has any posts at all - a road has none, and its card says so instead of drawing a staff bar. */
     public static boolean hasPosts(BuildingsTemplate t) {
-        return hasPosts(NewUnit.standing(t));
+        for (JobType job : JobType.values()) if (t.averageJobs(job) > 0) return true;
+        return false;
     }
 
-    /** ...for one new building already resolved (QN1): its own posts. */
-    public static boolean hasPosts(NewUnit u) {
-        for (JobType job : JobType.values()) if (u.averageJobs(job) > 0) return true;
+    static boolean hasPosts(long[] crew) {
+        for (long posts : crew) if (posts > 0) return true;
         return false;
     }
 
@@ -466,6 +472,10 @@ public final class BuildAdvice {
 
     /** ...of one new building already resolved (QN1): its own output and posts; the template it is of is what the measure serves. */
     public static double unit(Game game, Measure m, NewUnit u) {
+        return unit(game, m, u, false);
+    }
+
+    static double unit(Game game, Measure m, NewUnit u, boolean standing) {
         BuildingsTemplate t = u.template();
         // The streets' candidates are every road and line but a highway, which gives no access (FR7).
         if (!m.serves(t) && !(m.kind() == Kind.ROADS && t.getCategory() == BuildingType.INFRASTRUCTURE && !t.isHighway())) return 0;
@@ -479,7 +489,8 @@ public final class BuildAdvice {
                 if (!game.hasCoolingFor(t)) return 0;
                 // PW3, 2026-11-23: power is planned for the year's peak hour, so a wind or solar farm adds its credit there at the city's place,
                 // falling with the variable rows' share with it standing (credit(), THE FIRM SUPPLY); every other row its production1.
-                return u.getProduction1() * credit(game, t, variableShare(game, Map.of(t, 1L))) * firmFill(t, staffing(u, fill));
+                return u.getProduction1() * credit(game, t, variableShare(game, Map.of(t, 1L)))
+                        * firmFill(t, serviceStaffing(game, u, fill, standing));
             case WATER: {
                 /*
                  * THE WATER UNIT (0.7.59, batch J2): a fresh plant adds no
@@ -488,7 +499,7 @@ public final class BuildAdvice {
                  * offered desalination; a desalination plant adds its own
                  * where the city owns sea, and nothing where it cannot stand.
                  */
-                double treats = treats(game, u);
+                double treats = treats(game, u, standing);
                 return t.isSeaWater() ? treats : Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
             }
             case ROADS: {
@@ -503,19 +514,27 @@ public final class BuildAdvice {
             case TRANSIT:
                 return t.getTransitCapacity();
             case DEATH: case PLOTS:
-                return t.getCare() == CareType.BURIAL ? t.getCapacity() : t.getCapacity() * staffing(u, fill);
+                return t.getCare() == CareType.BURIAL ? t.getCapacity() : t.getCapacity() * serviceStaffing(game, u, fill, standing);
             case PORT:
                 // A berth's crews are Freight's (FR3), not the city's staff: its tonnes a month, fully worked.
                 return Ports.berthMonth(t);
             default:
-                return t.getCapacity() * staffing(u, fill);
+                return t.getCapacity() * serviceStaffing(game, u, fill, standing);
         }
     }
 
     /** What one new water works treats at today's staffing before the fresh water's limit: nothing for a desalination plant where the city owns no coast. */
     static double treats(Game game, NewUnit u) {
+        return treats(game, u, false);
+    }
+
+    private static double treats(Game game, NewUnit u, boolean standing) {
         if (u.template().isSeaWater() && !game.hasCoastFor(u.template(), 1)) return 0;
-        return u.getProduction1() * staffing(u, game.getPopulationManager().getJobFillRate());
+        return u.getProduction1() * serviceStaffing(game, u, game.getPopulationManager().getJobFillRate(), standing);
+    }
+
+    private static double serviceStaffing(Game game, NewUnit u, double[] fill, boolean standing) {
+        return standing ? staffing(u.template(), fill) : staffing(game, u, 1, fill);
     }
 
     /** The same, fully staffed: what the building is built for. */
@@ -664,9 +683,9 @@ public final class BuildAdvice {
                     if (t.isSeaWater()) desal += n * nu.getProduction1();
                     demand += n * nu.getWaterConsumption();
                     if (t.getCategory() == BuildingType.ELECTRICITY || t.getCategory() == BuildingType.WATER) {
-                        long[] crew = projectedCrew(game, nu, n);
+                        long[] crew = StackCrew.staged(game, nu, 0, n);
                         for (JobType job : JobType.values()) {
-                            double posts = crew == null ? n * nu.averageJobs(job) : crew[job.ordinal()];
+                            double posts = crew[job.ordinal()];
                             if (posts == 0) continue;
                             jobs += posts;
                             filled += posts * (job.ordinal() < fill.length ? fill[job.ordinal()] : 1);
@@ -823,7 +842,7 @@ public final class BuildAdvice {
             NewUnit nu = adding(game, t, n);
             demand += n * nu.drawIn(game, p.months());   // a home at the year's draw when it stands (PW8)
             if (t.getCategory() == BuildingType.ELECTRICITY)
-                firm += n * nu.getProduction1() * credit(game, t, share) * firmFill(t, staffing(nu, fill, projectedCrew(game, nu, n)));
+                firm += n * nu.getProduction1() * credit(game, t, share) * firmFill(t, staffing(StackCrew.staged(game, nu, 0, n), fill));
         }
         // PW9: the endowment owns no posts; hiring a small plant cannot remove its power. Match native dispatch.
         firm += u.getFoundingGridKw();
@@ -944,7 +963,7 @@ public final class BuildAdvice {
                 double[] places = bm.getStaffedEducationPlaces(fill);
                 double seats = places[m.school().ordinal()];
                 for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-                    if (e.getKey().getTeaches() == m.school()) seats += e.getValue() * (long) e.getKey().getCapacity() * staffing(adding(game, e.getKey(), e.getValue()), fill);
+                    if (e.getKey().getTeaches() == m.school()) seats += e.getValue() * (long) e.getKey().getCapacity() * staffedChange(game, e.getKey(), e.getValue(), fill);
                 }
                 return new double[] {seats, schoolNeed(game, m.school(), p)};
             }
@@ -989,7 +1008,7 @@ public final class BuildAdvice {
     static double carePlaces(Game game, CareType care, Map<BuildingsTemplate, Long> added, double[] fill) {
         double cap = game.getBuildingManager().getStaffedCareCapacity(care, fill);
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            if (e.getKey().getCare() == care) cap += e.getValue() * (long) e.getKey().getCapacity() * staffing(adding(game, e.getKey(), e.getValue()), fill);
+            if (e.getKey().getCare() == care) cap += e.getValue() * (long) e.getKey().getCapacity() * staffedChange(game, e.getKey(), e.getValue(), fill);
         }
         return Math.max(0, cap - game.getHealthcare().getPricedOut(care));
     }
@@ -1179,7 +1198,7 @@ public final class BuildAdvice {
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             BuildingsTemplate t = e.getKey();
             if (t.getCare() == CareType.BURIAL) plots += e.getValue() * (double) t.getCapacity();
-            if (t.getCare() == CareType.CREMATION) ovens += e.getValue() * (long) t.getCapacity() * staffing(adding(game, t, e.getValue()), fill);
+            if (t.getCare() == CareType.CREMATION) ovens += e.getValue() * (long) t.getCapacity() * staffedChange(game, t, e.getValue(), fill);
         }
         double free = Healthcare.plotsRemaining(plots, h.getPlotsUsed());
         double deaths = k * h.getDeaths();
@@ -1198,7 +1217,7 @@ public final class BuildAdvice {
         double[] places = game.getBuildingManager().getStaffedEducationPlaces(fill);
         double seats = places[type.ordinal()];
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            if (e.getKey().getTeaches() == type) seats += e.getValue() * (long) e.getKey().getCapacity() * staffing(adding(game, e.getKey(), e.getValue()), fill);
+            if (e.getKey().getTeaches() == type) seats += e.getValue() * (long) e.getKey().getCapacity() * staffedChange(game, e.getKey(), e.getValue(), fill);
         }
         double need = schoolNeed(game, type, p);
         if (type.isBasic()) {
@@ -1212,7 +1231,7 @@ public final class BuildAdvice {
         double[] fill = game.getPopulationManager().getJobFillRate();
         double n = game.getBuildingManager().getStaffedSafetyCapacity(SafetyType.POLICE, fill);
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            if (e.getKey().getSafety() == SafetyType.POLICE) n += e.getValue() * (long) e.getKey().getCapacity() * staffing(adding(game, e.getKey(), e.getValue()), fill);
+            if (e.getKey().getSafety() == SafetyType.POLICE) n += e.getValue() * (long) e.getKey().getCapacity() * staffedChange(game, e.getKey(), e.getValue(), fill);
         }
         return n;
     }
@@ -1221,7 +1240,7 @@ public final class BuildAdvice {
         double[] fill = game.getPopulationManager().getJobFillRate();
         double n = game.getBuildingManager().getStaffedSafetyCapacity(SafetyType.PRISON, fill);
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            if (e.getKey().getSafety() == SafetyType.PRISON) n += e.getValue() * (long) e.getKey().getCapacity() * staffing(adding(game, e.getKey(), e.getValue()), fill);
+            if (e.getKey().getSafety() == SafetyType.PRISON) n += e.getValue() * (long) e.getKey().getCapacity() * staffedChange(game, e.getKey(), e.getValue(), fill);
         }
         return n;
     }
@@ -2693,7 +2712,7 @@ public final class BuildAdvice {
         double toBuild = econ.withBuildersTax(bm.nonMaterialCost(t) + t.getConstructionMaterials() * materials);
         double utilities = u.getElectricityConsumption() * econ.getPowerPriceFor(t)
                 + u.getWaterConsumption() * econ.getPricePerWaterUnit();
-        return new Running(toBuild, utilities, BuildCard.runningCostAsGiven(game, u));
+        return new Running(toBuild, utilities, BuildCard.runningCost(game, u));
     }
 
     /** A road the traffic wears (ConstructionControl.paves()) and how many of it stand. */

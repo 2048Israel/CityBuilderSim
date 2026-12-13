@@ -157,10 +157,11 @@ public final class NewUnitCheck {
         }
     }
 
-    static boolean sameFigures(NewUnit u, BuildingsTemplate t) {
-        for (JobType j : JobType.values()) if (u.getJobs(j) != t.getJobs(j)) return false;
+    static boolean sameFigures(Game game, NewUnit u, BuildingsTemplate t) {
+        long[] opening = StackCrew.opening(game, u, 1);
+        for (JobType j : JobType.values()) if (opening[j.ordinal()] != t.getJobs(j)) return false;
         for (Good g : Good.values()) if (!near(u.makes(g), t.makes(g)) || !near(u.uses(g), t.uses(g))) return false;
-        return u.getTotalJobs() == t.getTotalJobs() && u.getElectricityConsumption() == t.getElectricityConsumption()
+        return java.util.Arrays.stream(opening).sum() == t.getTotalJobs() && u.getElectricityConsumption() == t.getElectricityConsumption()
                 && near(u.getWaterConsumption(), t.getWaterConsumption()) && near(u.getGen(), t.getGen())
                 && near(u.getConsumables(), t.getConsumables()) && near(u.getProduction1(), t.getProduction1())
                 && near(u.steamRailShare(), t.steamRailShare()) && near(u.crackerPetrol(), t.crackerPetrol());
@@ -227,7 +228,7 @@ public final class NewUnitCheck {
             templates++;
             if (t.hasRecipeChoice()) choices++;
             if (u.proposed()) proposed++;
-            if (u.template() != t || !sameFigures(u, t)) differing++;
+            if (u.template() != t || !sameFigures(modern, u, t)) differing++;
         }
         check("fixture: a city founded the default way, with templates that have a recipe choice",
                 !modern.foundedUnfitted() && choices > 0 && templates > choices, templates + " templates, " + choices + " with a choice");
@@ -269,7 +270,7 @@ public final class NewUnitCheck {
         boolean flips = rejectRobot(c);
         double priceRejected = c.rejectedAt;
         check("fixture: stepping machinery from a cent flips the verdict on the robot, kept at a cent and rejected above",
-                flips && kept.getJobs(JobType.NO_DIPLOMA) == w.getJobs(JobType.NO_DIPLOMA), "rejected at machinery " + priceRejected);
+                flips && StackCrew.opening(g, kept, 1)[NO] == w.getJobs(JobType.NO_DIPLOMA), "rejected at machinery " + priceRejected);
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
         Ran fleet = ranOf(g, w, true);
         Sector owner = g.getSectors().automotive();
@@ -285,18 +286,22 @@ public final class NewUnitCheck {
                         && lacking.contains(ROBOT) && wages[NO] > 0 && c.stack.getUnfitted(ROBOT) == 0,
                 "fleet " + fleet.jobs[NO] + ", actual " + c.actual.jobs[NO] + ", wage " + wages[NO]);
         NewUnit unit = NewUnit.of(g, w);
-        boolean sameJobs = true;
-        for (JobType j : JobType.values()) sameJobs &= unit.getJobs(j) == c.actual.jobs[j.ordinal()];
-        check("the new unit carries the actual new plant's posts and is of the catalogue template",
-                unit.proposed() && unit.template() == w && sameJobs && unit.getTotalJobs() == c.actual.total,
-                "unit " + unit.getJobs(JobType.NO_DIPLOMA) + "/" + unit.getTotalJobs() + " against " + c.actual.jobs[NO] + "/" + c.actual.total);
+        long[] opening = vehicleOpening(c, 1);
+        long[] forecast = StackCrew.opening(g, unit, 1);
+        check("the proposal keeps the catalogue template and prices the posts the plant adds to hiring",
+                unit.proposed() && unit.template() == w && java.util.Arrays.equals(forecast, opening),
+                "quoted " + java.util.Arrays.toString(forecast) + ", hired " + java.util.Arrays.toString(opening));
         check("premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails",
                 apart(fleetQuote, c.actual.estimate), "fleet quote " + fleetQuote + ", actual new " + c.actual.estimate);
-        long[] opening = vehicleOpening(c, 1);
         double[] quotedWages = g.getEconomyManager().getWageRates();
-        double wageDifference = 0;
-        for (int i = 0; i < opening.length; i++) wageDifference += (opening[i] - c.actual.jobs[i]) * quotedWages[i];
-        double openingProfit = c.actual.estimate - wageDifference;
+        double addedPayroll = 0;
+        for (int i = 0; i < opening.length; i++) addedPayroll += opening[i] * quotedWages[i];
+        double measuredPayroll = addedPayroll;
+        NewUnit measured = new NewUnit(unit, new NewUnit.OpeningQuote() {
+            @Override public long[] crew() { return opening; }
+            @Override public double payrollPerUnit() { return measuredPayroll; }
+        });
+        double openingProfit = owner.estimatedMonthlyProfit(measured, g.getBusinessInvestment());
         double investors = g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w);
         check("the investors price the new plant at the crew it adds beside the fitted plant",
                 apart(openingProfit, c.actual.estimate) && near(investors, openingProfit),
@@ -353,8 +358,8 @@ public final class NewUnitCheck {
         double fleetRunning = BuildCard.runningCost(g, NewUnit.standing(w));
         BuildCard.Figures card = BuildCard.of(g, w, null);
         check("the Build card is of the catalogue template and carries the proposed crew",
-                card.template() == w && card.newUnit().template() == w && card.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO],
-                "posts " + card.newUnit().getJobs(JobType.NO_DIPLOMA));
+                card.template() == w && card.newUnit().template() == w && card.posts(JobType.NO_DIPLOMA) == opened[NO],
+                "posts " + card.posts(JobType.NO_DIPLOMA));
         check("premise: the fleet's running bill differs from the actual new plant's", apart(fleetRunning, actualRunning),
                 "fleet " + fleetRunning + ", actual new " + actualRunning);
         check("the card's running bill is the actual new plant's, not the fleet's",
@@ -373,21 +378,24 @@ public final class NewUnitCheck {
 
     /** Reads actual hiring with the resolved units standing beside the fitted plant, then restores the fixture. */
     private static long[] vehicleOpening(Cars c, long count) {
-        BuildingManager bm = c.game.getBuildingManager();
-        long[] before = bm.getJobArrayBySector(c.works.getSector());
-        Set<String> missing = rejected(c.game, c.works);
-        Map<String, Long> previous = Map.copyOf(c.stack.getUnfittedView());
-        c.stack.increaseQuantity(count);
+        return hiringWhenAdded(c.game, c.stack, count);
+    }
+
+    private static long[] hiringWhenAdded(Game g, BuildingsStacks stack, long count) {
+        long[] added = new long[JobType.values().length];
+        for (JobType job : JobType.values()) added[job.ordinal()] = -stack.getTotalJobs(job);
+        Set<String> missing = rejected(g, stack.getBuilding());
+        Map<String, Long> previous = Map.copyOf(stack.getUnfittedView());
+        stack.increaseQuantity(count);
         try {
-            for (String piece : missing) c.stack.setUnfitted(piece, previous.getOrDefault(piece, 0L) + count);
-            silent(() -> c.game.getRecipes().apply(c.game));
-            long[] after = bm.getJobArrayBySector(c.works.getSector());
-            for (int i = 0; i < after.length; i++) after[i] -= before[i];
-            return after;
+            for (String piece : missing) stack.setUnfitted(piece, previous.getOrDefault(piece, 0L) + count);
+            silent(() -> g.getRecipes().apply(g));
+            for (JobType job : JobType.values()) added[job.ordinal()] += stack.getTotalJobs(job);
+            return added;
         } finally {
-            c.stack.removeQuantity(count);
-            for (var entry : previous.entrySet()) c.stack.setUnfitted(entry.getKey(), entry.getValue());
-            silent(() -> c.game.getRecipes().apply(c.game));
+            stack.removeQuantity(count);
+            for (var entry : previous.entrySet()) stack.setUnfitted(entry.getKey(), entry.getValue());
+            silent(() -> g.getRecipes().apply(g));
         }
     }
 
@@ -588,8 +596,8 @@ public final class NewUnitCheck {
         NewUnit unit = NewUnit.of(g, mill);
         check("guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick",
                 mill.uses(Good.RESIDUES) == 21500 && unit.uses(Good.RESIDUES) == 21500 && unit.uses(Good.RESIDUES) == mill.uses(Good.RESIDUES)
-                        && unit.recipe() != null && unit.recipe().getId().equals("kraft") && sameFigures(unit, mill) && unit.template() == mill,
-                "residues " + unit.uses(Good.RESIDUES) + ", recipe " + (unit.recipe() == null ? null : unit.recipe().getId()));
+                        && "kraft".equals(unit.recipeId()) && sameFigures(g, unit, mill) && unit.template() == mill,
+                "residues " + unit.uses(Good.RESIDUES) + ", recipe " + unit.recipeId());
     }
 
     /* ---------------- 5 ---------------- */
@@ -603,10 +611,11 @@ public final class NewUnitCheck {
         HistoricalRecipeCheck.fitted(branch, g.getBuildingManager().getStack(branch));
         priceForBothReaders(g, Good.MACHINERY, 1e9);
         run(g);
-        Recipe earlier = RecipeChanges.compose(branch, branch.defaultRecipe(), Map.of("B1", 1.0, "B3", 1.0), "qn1-bank");
         double[] wages = Recipes.pricesOf(g).wages();
+        BuildingsStacks stack = g.getBuildingManager().getStack(branch);
+        long[] firstCrew = hiringWhenAdded(g, stack, 1);
         double extra = 0;
-        for (JobType job : JobType.values()) extra += (earlier.getJobs(job) - branch.getJobs(job)) * wages[job.ordinal()];
+        for (JobType job : JobType.values()) extra += (firstCrew[job.ordinal()] - branch.averageJobs(job)) * wages[job.ordinal()];
         Bank bank = g.getBank();
         long n = g.getBuildingManager().countByName("Commercial Bank");
         double c = bank.laterBranchCost();
@@ -642,7 +651,6 @@ public final class NewUnitCheck {
                 removedRefusesAbove && fleetCoversBelow, "removed refuses above " + removedRefusesAbove + ", fleet C passes below " + fleetCoversBelow);
 
         BuildingManager bm = g.getBuildingManager();
-        BuildingsStacks stack = bm.getStack(branch);
         stack.addQuantity(3 - n);
         HistoricalRecipeCheck.fitted(branch, stack);
         stack.setUnfitted("business-computer", 1);
@@ -668,9 +676,10 @@ public final class NewUnitCheck {
                 jobs[NO] == 14 && jobs[diploma] == 22 && near(later * 3, expectedStanding),
                 jobs[NO] + "/" + jobs[diploma] + ", three branches cost " + later * 3 + " against " + expectedStanding);
         double addedPayroll = 0;
-        for (JobType job : JobType.values()) addedPayroll += earlier.getJobs(job) * wages[job.ordinal()];
+        long[] nextCrew = hiringWhenAdded(g, stack, 1);
+        for (JobType job : JobType.values()) addedPayroll += nextCrew[job.ordinal()] * wages[job.ordinal()];
         double newCost = bank.newBranchCost();
-        check("the branch quote replaces the actual standing payroll with the proposed branch's payroll",
+        check("the branch quote replaces the actual standing payroll with the payroll the order adds to hiring",
                 near(newCost, addedPayroll), newCost + " against " + addedPayroll);
     }
 
@@ -687,11 +696,11 @@ public final class NewUnitCheck {
                 EquipmentFit.fittedForNew(g, w).contains(ROBOT) && unit.proposed() && unit.fitted().contains(ROBOT) && w.getJobs(JobType.NO_DIPLOMA) == 100,
                 "fitted " + unit.fitted());
         check("its figures equal the template's and its template is the same object",
-                unit.template() == w && sameFigures(unit, w) && unit.getJobs(JobType.NO_DIPLOMA) == 100,
-                "unit " + unit.getJobs(JobType.NO_DIPLOMA) + " against " + w.getJobs(JobType.NO_DIPLOMA));
+                unit.template() == w && sameFigures(g, unit, w) && StackCrew.opening(g, unit, 1)[NO] == 100,
+                "unit " + StackCrew.opening(g, unit, 1)[NO] + " against " + w.getJobs(JobType.NO_DIPLOMA));
         BuildCard.Figures card = BuildCard.of(g, w, null);
         check("the card and the investors' estimate then agree with the fleet's own figures",
-                card.template() == w && card.newUnit().getJobs(JobType.NO_DIPLOMA) == 100
+                card.template() == w && card.posts(JobType.NO_DIPLOMA) == 100
                         && near(g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w), fleetQuote(g, w, g.getSectors().automotive())),
                 "");
     }
@@ -728,8 +737,8 @@ public final class NewUnitCheck {
         BuildCard.Investors summary = BuildCard.investors(g, w);
         check("the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)",
                 first.template() == w && first.newUnit().template() == w && appraisal.template() == w && summary.building().equals(w.getName())
-                        && first.newUnit().getJobs(JobType.NO_DIPLOMA) == 100 && w.getJobs(JobType.NO_DIPLOMA) == 100,
-                "posts " + first.newUnit().getJobs(JobType.NO_DIPLOMA));
+                        && first.posts(JobType.NO_DIPLOMA) == 100 && w.getJobs(JobType.NO_DIPLOMA) == 100,
+                "posts " + first.posts(JobType.NO_DIPLOMA));
         // The Build screen's own card (REV-QN1, D): the Vehicles page drawn kept with two dialled up and its tile picked
         // (UX7), its card's Build button and its count held from this draw and pressed and typed after a month and a changed fitting input, as a player does.
         String down = toolkit();
@@ -755,8 +764,8 @@ public final class NewUnitCheck {
         run(g);
         BuildCard.Figures later = BuildCard.of(g, w, null);
         check("a month on, a fresh card is of the same template with the current unit",
-                later.template() == w && later.newUnit().template() == w && later.newUnit().getJobs(JobType.NO_DIPLOMA) == 100
-                        && g.getBuildingManager().getStack(w) == c.stack, "posts " + later.newUnit().getJobs(JobType.NO_DIPLOMA));
+                later.template() == w && later.newUnit().template() == w && later.posts(JobType.NO_DIPLOMA) == 100
+                        && g.getBuildingManager().getStack(w) == c.stack, "posts " + later.posts(JobType.NO_DIPLOMA));
         final KeptBench.BuildOrder kept = bench == null ? null : KeptCheck.fx(() -> {
             bench.drawKept(page);
             bench.passes();
@@ -774,9 +783,9 @@ public final class NewUnitCheck {
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
         BuildCard.Figures dear = BuildCard.of(g, w, null);
         check("fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew",
-                flips && dear.template() == w && dear.newUnit().template() == w && dear.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO]
+                flips && dear.template() == w && dear.newUnit().template() == w && dear.posts(JobType.NO_DIPLOMA) == vehicleOpening(c, 1)[NO]
                         && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA) && BuildCard.appraise(g, w).template() == w,
-                "posts " + dear.newUnit().getJobs(JobType.NO_DIPLOMA) + ", actual " + c.actual.jobs[NO]);
+                "posts " + dear.posts(JobType.NO_DIPLOMA) + ", actual " + c.actual.jobs[NO]);
 
         // The queue: nothing else on site, so what the readers count below is the two plants.
         BuildingManager bm = g.getBuildingManager();
@@ -827,7 +836,8 @@ public final class NewUnitCheck {
                 before.equals(siteSnapshot(g, w)) && site.getUnderConstruction() == 2, "wait " + g.onSiteMonths(w));
         BuildCard.Figures onSite = BuildCard.of(g, w, null);
         check("...and still read the new plant's crew and two units on site",
-                onSite.template() == w && onSite.newUnit().getJobs(JobType.NO_DIPLOMA) == c.actual.jobs[NO] && onSite.onSite() == 2 && onSite.owned() == 1,
+                onSite.template() == w && onSite.posts(JobType.NO_DIPLOMA) == vehicleOpening(c, 3)[NO] - vehicleOpening(c, 2)[NO]
+                        && onSite.onSite() == 2 && onSite.owned() == 1,
                 "owned " + onSite.owned() + ", on site " + onSite.onSite());
 
         long owned = site.getQuantity();

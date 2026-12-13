@@ -118,7 +118,18 @@ public final class BuildCard {
                           double bar1, double bar2, Bar2 bar2Kind,
                           String per, String perTag,
                           double staffable, double staffableWithArrivals, double running, double[] detail,
-                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit, double draw) {
+                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit, double draw,
+                          long[] crew) {
+
+        @Override public long[] crew() { return crew.clone(); }
+
+        public long posts(JobType job) { return crew[job.ordinal()]; }
+
+        public long totalPosts() {
+            long total = 0;
+            for (long posts : crew) total += posts;
+            return total;
+        }
 
         /** PW8: the kW its building draws as its draw is billed, at newUnit()'s, a home's at the year's draw (NewUnit.drawIn()); below the nameplate (newUnit().getElectricityConsumption()) only in a city founded the 1900 way before 2001. */
         public double drawWhenOpen() { return draw; }
@@ -533,20 +544,20 @@ public final class BuildCard {
     /** ...of one resolved new order, or one share of the standing crew. */
     public static double runningCost(Game game, NewUnit u) {
         return u.proposed() ? u.template().getUpkeep() + payroll(game, StackCrew.opening(game, u, 1))
-                : runningCostAsGiven(game, u);
+                : standingRunningCost(game, u.template());
     }
 
     /** Upkeep and payroll of the supplied building figures, for a standing share or recipe pricing. */
-    static double runningCostAsGiven(Game game, NewUnit u) {
+    static double standingRunningCost(Game game, BuildingsTemplate t) {
         double[] wages = game.getPopulationManager().getWagesPerType();
         double[] fill = game.getPopulationManager().getJobFillRate();
         double bill = 0;
         for (JobType job : JobType.values()) {
-            double n = u.averageJobs(job);
+            double n = t.averageJobs(job);
             if (n == 0) continue;
             if (wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()] * fill[job.ordinal()];
         }
-        return u.template().getUpkeep() + bill;
+        return t.getUpkeep() + bill;
     }
 
     /** Payroll of a whole-stack crew change, at current wages and fill. */
@@ -591,7 +602,8 @@ public final class BuildCard {
         double price = one.total, sticker = one.sticker;
         // PW8: the draw it will be billed, a new one's in the month the quote opens it (the forecasts' NewUnit.drawIn()), a standing one's now.
         double draw = nu.drawIn(game, stands || !(one.months > 0) || !Double.isFinite(one.months) ? 0 : one.months);
-        double running = runningCost(game, nu);
+        long[] crew = StackCrew.opening(game, nu, 1);
+        double running = stands ? standingRunningCost(game, t) : t.getUpkeep() + payroll(game, crew);
         double land = t.getLandSqFt();
         // ...on the ground its sector may build on (0.7.109, Z2): free for anyone, and its zone's (LandManager.freeFor()) - a works's, any dry ground (ET2).
         double free = game.freeGroundFor(t);
@@ -605,9 +617,9 @@ public final class BuildCard {
             BuildAdvice.Measure on = m != null && m.serves(t) ? m : cityMeasure(t);
             if (on == null) on = m;
             String[] does = doesWords(on, t);
-            double served = served(game, on, nu);
+            double served = BuildAdvice.roadKind(on) ? t.getCapacity() : BuildAdvice.unit(game, on, nu, stands);
             double[] fill = game.getPopulationManager().getJobFillRate();
-            boolean posts = BuildAdvice.hasPosts(nu);
+            boolean posts = stands ? BuildAdvice.hasPosts(t) : BuildAdvice.hasPosts(crew);
             if (BuildAdvice.roadKind(on)) {
                 // A ROAD, OVER ITS LIFE (0.7.70; the streets' and the highways' since FR7): the advice's own figure - its
                 // cost over its life with its ground (BuildAdvice.lifetime()) a
@@ -621,18 +633,18 @@ public final class BuildCard {
                 return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                         BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                         bar1, bar2, Bar2.LAND, ROAD_PER, perWords(on),
-                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
+                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
             }
             // The cost per unit served at today's staffing, and the posts the
             // city likely cannot fill per 10,000 of it (0.7.24, Jerus's pick):
             // infinite for one nobody could staff, none for one with no posts.
             double bar1 = served > 0 ? price / served : Double.POSITIVE_INFINITY;
-            double bar2 = !posts ? Double.NaN
-                    : served > 0 ? BuildAdvice.unfilledPosts(nu, fill) * 10_000.0 / served : Double.POSITIVE_INFINITY;
+            double unfilled = stands ? BuildAdvice.unfilledPosts(t, fill) : BuildAdvice.unfilledPosts(crew, fill);
+            double bar2 = !posts ? Double.NaN : served > 0 ? unfilled * 10_000.0 / served : Double.POSITIVE_INFINITY;
             return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                     BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                     bar1, bar2, posts ? Bar2.UNFILLED : Bar2.NONE, perWords(on), perWords(on),
-                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
+                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
         }
 
         if (kind == Kind.BRIDGE) {
@@ -640,7 +652,7 @@ public final class BuildCard {
             // landings', per metre of it; the span is billed per order (Game.bridgeSpan()), not on the card's price.
             double deck = BridgeWorks.deckWidthM(t.bridgeKind());
             return new Figures(t, kind, group(t), "carries a deck ", deck, " m wide", deck, Double.NaN, Double.NaN, null, price, sticker,
-                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
+                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
         }
         Sector builder = ownerOf(game, t);
         // ...a landlord's block is not held to its posts being staffable (Sector.ordersOnlyWhatItCanStaff()): 1, no "could staff" words.
@@ -807,7 +819,7 @@ public final class BuildCard {
             kind2 = Bar2.LAND;
         }
         return new Figures(t, kind, group, verb, figure, words, unit, Double.NaN, va, good, price, sticker,
-                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu, draw);
+                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu, draw, crew);
     }
 
     /* =====================================================================
@@ -1594,7 +1606,7 @@ public final class BuildCard {
                         game.getPopulationManager().spareLicences(licence), licence, null)));
         // Its owner's staffing test, for a building with posts.
         double posts = 0;
-        for (JobType job : JobType.values()) posts += nu.getJobs(job);
+        for (long band : StackCrew.opening(game, nu, 1)) posts += band;
         // ...a landlord's block is not asked it (HD1): Mark.NONE, as a building with no posts has.
         Sector.Staffing staffing = owner.staffing(nu, 1);
         gates.add(!(posts > 0) || !owner.ordersOnlyWhatItCanStaff() ? new GateMark(GateKind.STAFFING, Mark.NONE, null)

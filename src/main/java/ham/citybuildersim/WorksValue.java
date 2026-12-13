@@ -63,9 +63,9 @@ public final class WorksValue {
         PopulationManager people = g.getPopulationManager();
         double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
         long ready = site.getOrDefault(t, 0L);
-        long[] crew = u.proposed() ? StackCrew.staged(g, u, ready, ready + count) : null;
+        long[] crew = StackCrew.staged(g, u, ready, ready + count);
         for (JobType job : JobType.values()) {
-            double posts = crew == null ? count * u.averageJobs(job) : crew[job.ordinal()];
+            double posts = crew[job.ordinal()];
             jobs += posts;
             unfilled += posts * Math.max(0, 1 - fill[job.ordinal()]);
             double paid = posts * wages[job.ordinal()] * fill[job.ordinal()];
@@ -77,11 +77,11 @@ public final class WorksValue {
         GroundPlan ground = new GroundPlan(g, t, landLeft);
         double usableGround = ground.free;
         double groundCash = ground.take(g.landNeededFor(t, count));
-        Maintenance maintenance = new Maintenance(t, count, usableGround, cashLeft, q.total + groundCash, ground);
+        Maintenance maintenance = new Maintenance(t, u, count, usableGround, cashLeft, q.total + groundCash, ground);
         Relief relief = relief(g, m, site, order, lead, maintenance);
         return new Value(q.total, BuildAdvice.landValue(g, t, footprint, usableGround), relief.futureCapital(),
                 relief.futureUnits(), relief.financing(), relief.running(),
-                relief.avoided(), payroll, returned * factor + returned / count * relief.futureMonths(),
+                relief.avoided(), payroll, returned * factor + relief.futurePayrollReturned(),
                 jobs, unfilled, lead, relief.used());
     }
 
@@ -98,7 +98,7 @@ public final class WorksValue {
         double lead = Double.isFinite(q.months) ? Math.max(0, q.months) : 0;
         GroundPlan ground = new GroundPlan(g, to, landLeft);
         ground.take(-BuildAdvice.pavingFrees(g) * count);
-        Maintenance maintenance = new Maintenance(to, count, landLeft, cashLeft, q.total, ground);
+        Maintenance maintenance = new Maintenance(to, null, count, landLeft, cashLeft, q.total, ground);
         Relief relief = relief(g, m, site, BuildAdvice.times(Map.of(), BuildAdvice.pavingStep(g), count), lead, maintenance);
         return new Value(q.total, -BuildAdvice.landValue(g, BuildAdvice.pavingFrees(g) * count, landLeft),
                 relief.futureCapital(), relief.futureUnits(), relief.financing(), relief.running(),
@@ -106,11 +106,11 @@ public final class WorksValue {
     }
 
     /** Later works are priced in the comparison and ordered by later monthly passes. */
-    private record Maintenance(BuildingsTemplate template, long count, double landLeft,
+    private record Maintenance(BuildingsTemplate template, NewUnit unit, long count, double landLeft,
                                double cashLeft, double initialCashCost, GroundPlan ground) { }
 
     private record Relief(double used, double avoided, double futureCapital, long futureUnits,
-                          double futureMonths, double financing, double running) { }
+                          double futurePayrollReturned, double financing, double running) { }
 
     private record Financing(double monthlyCoupon, double issueCost, int months, double proceeds) { }
 
@@ -234,8 +234,10 @@ public final class WorksValue {
             powerPotential += sector.perPointOfGrid(valueAdded);   // the steam share runs without the grid (R1d)
         }
         double horizon = BuildAdvice.LIFE_MONTHS;
-        double futureCapital = 0, futureMonths = 0, financingCost = 0, runningCost = 0;
+        double futureCapital = 0, futurePayrollReturned = 0, financingCost = 0, runningCost = 0;
         long futureUnits = 0;
+        long returnedFrom = Long.MIN_VALUE, returnedTo = Long.MIN_VALUE;
+        double futurePayrollPerMonth = 0;
         double futureLead = 0, initialFootprint = 0, cashForLater = 0;
         double expectedInflation = Math.max(-.99, g.getBusinessInvestment().getExpectedInflation());
         double couponDiscount = (1 + rate) * (1 + expectedInflation / 12) - 1;
@@ -294,8 +296,20 @@ public final class WorksValue {
                 }
             }
             double weight = annuity(rate, duration) * Math.pow(1 + rate, -(lead + start));
-            futureMonths += weight * futureUnits;
-            if (maintenance != null) runningCost += weight * BuildAdvice.runningChange(g, ready, with, at);
+            if (maintenance != null) {
+                runningCost += weight * BuildAdvice.runningChange(g, ready, with, at);
+                if (maintenance.unit() != null && futureUnits > 0) {
+                    long from = ready.getOrDefault(maintenance.template(), 0L) + maintenance.count();
+                    long to = from + futureUnits;
+                    if (from != returnedFrom || to != returnedTo) {
+                        long[] crew = StackCrew.staged(g, maintenance.unit(), from, to);
+                        futurePayrollPerMonth = payrollReturned(g, crew);
+                        returnedFrom = from;
+                        returnedTo = to;
+                    }
+                    futurePayrollReturned += weight * futurePayrollPerMonth;
+                }
+            }
             double[] before, after;
             if (power) {
                 // Reuse the physical components until a pending or planned unit changes them.
@@ -318,7 +332,19 @@ public final class WorksValue {
             weights += weight;
         }
         return new Relief(weights > 0 ? used / weights : 0, Math.max(0, result), futureCapital,
-                futureUnits, futureMonths, financingCost, runningCost);
+                futureUnits, futurePayrollReturned, financingCost, runningCost);
+    }
+
+    private static double payrollReturned(Game game, long[] crew) {
+        PopulationManager people = game.getPopulationManager();
+        double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
+        TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
+        double returned = 0;
+        for (JobType job : JobType.values()) {
+            int i = job.ordinal();
+            returned += crew[i] * wages[i] * fill[i] * tax.payslipShare(WageBand.of(job));
+        }
+        return returned;
     }
 
     /** Electrical draw of already ordered non-power works that their present queue opens by this date. */

@@ -267,23 +267,24 @@ public class BuildingDataCheck {
                     BuildingsTemplate live = new BuildingsTemplate(template.getName(), template.getCategory());
                     BuildingsStacks stack = new BuildingsStacks(live, quantity);
                     live.runRecipes(mixed, quantity, null, 0);
-                    NewUnit standing = NewUnit.standing(live);
                     Recipe whole = RecipeChanges.compose(template, main, absentProposed, main.getId());
-                    NewUnit proposed = NewUnit.proposed(live, whole, Set.of(), live.runningRecipeIds(), 1);
-                    check(label + " new unit diploma posts", proposed.getJobs(JobType.DIPLOMA), Math.round(proposedDiploma));
+                    // A standalone catalogue counterfactual before the planner has a city or an order.
+                    BuildingsTemplate standalone = new BuildingsTemplate(template.getName(), template.getCategory());
+                    standalone.runRecipes(whole, 1, null, 0);
+                    check(label + " standalone diploma posts", standalone.getJobs(JobType.DIPLOMA), Math.round(proposedDiploma));
                     double fleetPayroll = 0, proposedPayroll = 0;
                     for (JobType type : types) {
                         long jobs = mixed.fleetJobs(type, quantity);
                         check(label + " stack " + type, stack.getTotalJobs(type), jobs);
-                        check(label + " standing average " + type, standing.averageJobs(type) * quantity, jobs);
-                        check(label + " proposed " + type, proposed.averageJobs(type), whole.getJobs(type));
+                        check(label + " standing average " + type, live.averageJobs(type) * quantity, jobs);
+                        check(label + " standalone " + type, standalone.averageJobs(type), whole.getJobs(type));
                         fleetPayroll += jobs * wages[type.ordinal()];
                         proposedPayroll += whole.getJobs(type) * wages[type.ordinal()];
                     }
                     check(label + " standing recipe price", -Recipes.value(mixed, payrollOnly) * quantity, fleetPayroll);
-                    check(label + " standing investment payroll", investment.wageBillFor(standing) * quantity, fleetPayroll);
+                    check(label + " standing investment payroll", investment.standingWageBill(live) * quantity, fleetPayroll);
                     check(label + " proposed recipe price", -Recipes.value(whole, payrollOnly), proposedPayroll);
-                    check(label + " proposed investment payroll", investment.wageBillFor(proposed), proposedPayroll);
+                    check(label + " standalone investment payroll", investment.wageBillFor(standalone), proposedPayroll);
                 }
             }
         }

@@ -1696,15 +1696,15 @@ public class BusinessInvestment {
      * template as a NewUnit - the recipe, posts, draw, output and input the building would open with - resolved by Game
      * (NewUnit.of()); a bare planner reads the template as it stands. The template itself is what is ordered and kept.
      */
-    private java.util.function.Function<BuildingsTemplate, NewUnit> newUnits = NewUnit::standing;
+    private Game newUnitGame;
 
-    /** Game hands in how one new building of a template is resolved (NewUnit.of()); null puts back the template as it stands. */
-    public void setNewUnits(java.util.function.Function<BuildingsTemplate, NewUnit> resolve) {
-        newUnits = resolve == null ? NewUnit::standing : resolve;
+    /** The city whose fittings and committed stacks the planner reads. */
+    void setNewUnitGame(Game game) {
+        newUnitGame = game;
     }
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return t == null ? null : newUnits.apply(t); }
+    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t); }
 
     /**
      * What a new branch's own crew costs over a later branch's cached cost (QN1; Bank.newBranchCost()): the proposed
@@ -1713,7 +1713,7 @@ public class BusinessInvestment {
      */
     double newBranchExtra(NewUnit branch) {
         if (branch == null || !branch.proposed()) return 0;
-        return wageBillFor(branch) - wageBillFor(NewUnit.standing(branch.template()));
+        return wageBillFor(branch) - standingWageBill(branch.template());
     }
 
     /** What one of these would cost to staff, at what the city pays today. */
@@ -1721,9 +1721,16 @@ public class BusinessInvestment {
         return wageBillFor(newUnit(t));
     }
 
-    /** ...for one new building already resolved (QN1). */
+    /** The marginal payroll per building of the opening quote, or of one fresh order. */
     public double wageBillFor(NewUnit t) {
-        if (t.quotedWages() != null) return t.quotedWages().getAsDouble();
+        if (t.quote() != null) return t.quote().payrollPerUnit();
+        // A recipe or fitting is being appraised as supplied before a physical opening is selected.
+        if (newUnitGame == null || NewUnit.resolving() || LicenceFees.pricing()) return standingWageBill(t.template());
+        return wageBill(StackCrew.opening(newUnitGame, t, 1));
+    }
+
+    /** One share of the payroll of the supplied operating fleet. */
+    double standingWageBill(BuildingsTemplate t) {
         double bill = 0;
         double[] wages = economyManager.getWageRates();
         if (wages == null) return 0;
@@ -1731,6 +1738,14 @@ public class BusinessInvestment {
             if (job.ordinal() < wages.length) bill += wages[job.ordinal()] * t.averageJobs(job);
         }
         return bill;
+    }
+
+    private double wageBill(long[] crew) {
+        double[] rates = economyManager.getWageRates();
+        if (rates == null) return 0;
+        double total = 0;
+        for (int i = 0; i < Math.min(crew.length, rates.length); i++) total += crew[i] * rates[i];
+        return total;
     }
 
     /**
@@ -1741,18 +1756,30 @@ public class BusinessInvestment {
      * other building is priced by its sector.
      */
     public double estimatedMonthlyProfit(String sector, BuildingsTemplate t) {
-        return estimatedMonthlyProfit(economyManager.getSectors().byKey(sector), newUnit(t));
+        return estimatedMonthlyProfit(sector, t, 1);
+    }
+
+    /** Monthly profit of the entire order, with its marginal crew. */
+    public double estimatedMonthlyProfit(String sector, BuildingsTemplate t, long count) {
+        return estimatedMonthlyProfit(economyManager.getSectors().byKey(sector), newUnit(t), count);
     }
 
     /** A one-building opening forecast with the physical proposal already resolved. */
     public double estimatedMonthlyProfit(Sector owner, NewUnit unit) {
-        return profitAsGiven(owner, openingUnit(owner == null ? null : owner.game, unit));
+        return estimatedMonthlyProfit(owner, unit, 1);
+    }
+
+    /** Monthly profit of the entire order, on the already resolved physical proposal. */
+    public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count) {
+        if (count <= 0 || unit == null) return 0;
+        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit).applyAsDouble(count);
+        return profitAsGiven(owner, unit) * count;
     }
 
     /** A planner's one-building proposal and the wages it adds when it opens. */
     public NewUnit openingUnit(Game game, NewUnit unit) {
-        if (game == null || unit == null || !unit.proposed() || unit.quotedWages() != null) return unit;
-        return new NewUnit(unit, new OpeningWages(game, unit));
+        if (game == null || unit == null || !unit.proposed() || unit.quote() != null) return unit;
+        return new NewUnit(unit, new OpeningCrew(game, unit));
     }
 
     /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
@@ -1782,51 +1809,50 @@ public class BusinessInvestment {
     private final class OrderEarnings implements java.util.function.LongToDoubleFunction {
         private final Sector owner;
         private final NewUnit priced;
-        private final OpeningWages wages;
+        private final OpeningCrew crew;
         private boolean fixed;
         private double profitPerUnit;
 
         OrderEarnings(Game game, Sector owner, NewUnit unit) {
             this.owner = owner;
-            wages = new OpeningWages(game, unit);
-            priced = new NewUnit(unit, wages);
+            crew = new OpeningCrew(game, unit);
+            priced = new NewUnit(unit, crew);
         }
 
         @Override public double applyAsDouble(long n) {
             if (n <= 0) return 0;
             if (!fixed) {
-                wages.count = n;
-                wages.read = false;
+                crew.count = n;
+                crew.posts = null;
                 profitPerUnit = profitAsGiven(owner, priced);
-                fixed = !wages.read;
+                fixed = crew.posts == null;
             }
             return profitPerUnit * n;
         }
     }
 
-    private final class OpeningWages implements java.util.function.DoubleSupplier {
+    private final class OpeningCrew implements NewUnit.OpeningQuote {
         private final Game game;
         private final NewUnit unit;
         private long count = 1;
-        private boolean read;
+        private long[] posts;
         private double perUnit;
 
-        OpeningWages(Game game, NewUnit unit) {
+        OpeningCrew(Game game, NewUnit unit) {
             this.game = game;
             this.unit = unit;
         }
 
-        @Override public double getAsDouble() {
-            if (!read) {
-                double[] rates = economyManager.getWageRates();
-                double total = 0;
-                if (rates != null && rates.length > 0) {
-                    long[] posts = StackCrew.opening(game, unit, count);
-                    for (int i = 0; i < Math.min(posts.length, rates.length); i++) total += posts[i] * rates[i];
-                }
-                perUnit = total / count;
-                read = true;
+        @Override public long[] crew() {
+            if (posts == null) {
+                posts = StackCrew.opening(game, unit, count);
+                perUnit = wageBill(posts) / count;
             }
+            return posts;
+        }
+
+        @Override public double payrollPerUnit() {
+            crew();
             return perUnit;
         }
     }
@@ -1869,11 +1895,14 @@ public class BusinessInvestment {
 
     /** The same operating costs with the installed entry's standing royalty (R2c). */
     public double standingRunningCostOf(BuildingsTemplate t) {
-        return runningCostOf(NewUnit.standing(t), standingLicenceCost.applyAsDouble(t));
+        return runningCostOf(NewUnit.standing(t), standingWageBill(t), standingLicenceCost.applyAsDouble(t));
     }
 
     private double runningCostOf(NewUnit t, double fee) {
-        double payroll = wageBillFor(t);
+        return runningCostOf(t, wageBillFor(t), fee);
+    }
+
+    private double runningCostOf(NewUnit t, double payroll, double fee) {
         if (fee != 0) payroll += fee;
         return payroll
                 + t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template())

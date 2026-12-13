@@ -1790,9 +1790,10 @@ public class InvestCheck {
         double normalBar = plans.interestHurdle(cost, normal);
         double coverage = retail.unitsOf(grocery);
         NewUnit unit = plans.newUnit(grocery);
+        long[] crew = StackCrew.opening(g, unit, 1);
         assertTrue("fixture: only scanners are absent, and a lone store asks for 26 ordinary and one diploma post",
                 stack.getQuantity() == 0 && stack.getUnderConstruction() == 0 && unit.proposed() && unit.fitted().isEmpty()
-                        && unit.averageJobs(JobType.NO_DIPLOMA) == 26 && unit.averageJobs(JobType.DIPLOMA) == 1);
+                        && crew[ordinary] == 26 && crew[diploma] == 1);
         assertTrue("fixture: the till pays the entire order, and its rate gives a higher bar than prime",
                 cost > 0 && primeBar > 0 && normalBar > primeBar + oneMoreOrdinary / 2);
         out.printf("  two stores cost %.3f, estimated separate crews %.3f, prime bar %.3f, till bar %.3f%n",

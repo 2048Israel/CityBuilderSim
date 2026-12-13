@@ -426,7 +426,7 @@ public class Game {
         businessInvestment = new BusinessInvestment(buildingManager, economyManager);
         buildingManager.setOnScrap(stack -> fittings.scrapped(stack.getBuilding().getId(), stack::getUnfitted));
         businessInvestment.watchOrders(orderWatch);   // a harness's watch outlives a load (0.7.54)
-        businessInvestment.setNewUnits(t -> NewUnit.of(this, t));   // one new building of a template as it would open, beside the template (QN1)
+        businessInvestment.setNewUnitGame(this);
         buildingManager.setNewUnitGame(this);   // ...and a site's posts, output and input to come
         businessInvestment.setFitout(t -> Fitout.of(this, t));   // ...and the equipment its order would price and keep (R1e)
         businessInvestment.setLicenceCost(u -> LicenceFees.forNew(this, u));
@@ -4215,7 +4215,8 @@ public class Game {
             return;
         }
         // ...a first plant weighed staffed: the hands are what the ask would pay for (OE1; Sector.staffed()).
-        double earns = owner.staffed(() -> businessInvestment.estimatedMonthlyProfit(owner.key(), t)) * n;
+        NewUnit unit = owner.newUnit(t);
+        double earns = owner.staffed(() -> businessInvestment.estimatedMonthlyProfit(owner, unit, n));
         double cost = businessInvestment.getCostOf(t, n);
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         // ...on the cost grown over the order's wait, as consider() asks it (BA1; Slices.carriesAtPrime()).
@@ -4224,12 +4225,12 @@ public class Game {
                 grownOver(cost, businessInvestment.carryOf(t, n, prime)), prime);
         double[] wanted = free.wanted(), spare = free.spare();
         double[] rates = economyManager.getWageRates();
-        NewUnit unit = owner.newUnit(t);   // ...the posts of the building as it would open (QN1)
+        long[] crew = StackCrew.opening(this, unit, n);
         double shortBill = 0;
         for (JobType job : JobType.values()) {
             int b = WageBand.of(job).ordinal();
             if (b < wanted.length && wanted[b] > Math.max(0, spare[b])) {
-                shortBill += unit.getJobs(job) * n * rates[job.ordinal()];
+                shortBill += crew[job.ordinal()] * rates[job.ordinal()];
             }
         }
         WantedPosts.Ask a = WantedPosts.askOf(owner.key(), t.getName(), wanted, spare, margin, shortBill);
@@ -11952,14 +11953,15 @@ public class Game {
 
     /** Spare licences the city holds against what this order would need staffed. */
     public double licencesNeededFor(BuildingsTemplate template, long quantity) {
-        if (template == null || template.getRequiresLicence() == null) return 0;
-        return template == null ? 0 : licencesNeededFor(NewUnit.of(this, template), quantity);
+        if (quantity <= 0 || template == null || template.getRequiresLicence() == null) return 0;
+        return licencesNeededFor(NewUnit.of(this, template), quantity);
     }
 
-    /** ...for one new building already resolved (QN1): its own licensed posts. */
+    /** The licensed posts this order adds to its stack. */
     public double licencesNeededFor(NewUnit unit, long quantity) {
-        if (unit == null || unit.template().getRequiresLicence() == null) return 0;
-        return unit.getLicensedPosts() * Math.max(1, quantity) * LICENCE_COVER_TO_OPEN;
+        if (unit == null || quantity <= 0) return 0;
+        JobType licence = unit.template().getRequiresLicence();
+        return licence == null ? 0 : StackCrew.opening(this, unit, quantity)[licence.ordinal()] * LICENCE_COVER_TO_OPEN;
     }
 
     /**

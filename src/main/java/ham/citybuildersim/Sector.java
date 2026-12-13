@@ -778,7 +778,7 @@ public abstract class Sector implements Shipper {
 
     private Staffing staffing(NewUnit u, long count, boolean crewsSpokenFor, boolean ownSitesInCount) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || game == null) return Staffing.ANY;
+        if (t == null || game == null || count <= 0) return Staffing.ANY;
         PopulationManager people = game.getPopulationManager();
         double[] posts  = people.staffablePostsByBand();
         if (posts == null) return Staffing.ANY;
@@ -820,8 +820,7 @@ public abstract class Sector implements Shipper {
             posts = withSites;
         }
         double[] wanted = new double[WageBand.values().length];
-        long units = Math.max(1, count);
-        long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, units) : StackCrew.opening(game, u, units);
+        long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, count) : StackCrew.opening(game, u, count);
         for (JobType job : JobType.values()) wanted[WageBand.of(job).ordinal()] += crew[job.ordinal()];
         double total = 0;
         boolean released = false;
@@ -876,7 +875,7 @@ public abstract class Sector implements Shipper {
         if (fromDrawn > 0) share = Math.round(share / DRAWN_SHARE_GRID) * DRAWN_SHARE_GRID;
         // ...or, for an order of a building the town goes without no larger than its gap (HG1, unitsAtTheFill()), the share
         // the city's fill would staff it at, or the share of its job that staffing would do (ASH3, jobShareAtTheFill()).
-        if (Math.max(1, count) <= unitsAtTheFill(t)) {
+        if (count <= unitsAtTheFill(t)) {
             double atTheFill = shareAtTheFill(people, posts, wanted, total);
             share = Math.max(share, Math.max(atTheFill, jobShareAtTheFill(t, Math.max(1, count), atTheFill)));
         }
@@ -1107,10 +1106,12 @@ public abstract class Sector implements Shipper {
      * (firstPlantFreight()).
      */
     public double firstPlantRate(NewUnit u) {
-        long[] posts = new long[jobs.length];
-        JobType[] types = JobType.values();
-        for (int i = 0; i < posts.length && i < types.length; i++) posts[i] = u.getJobs(types[i]);
-        return rateOf(weighStaffed ? 1 : fillOf(posts, posts.length), roadsFor(u.template()), firstPlantFreight(u));
+        double crewFill = 1;
+        if (!weighStaffed) {
+            long[] posts = u.quote() == null ? StackCrew.opening(game, u, 1) : u.quote().crew();
+            crewFill = fillOf(posts, Math.min(posts.length, fill.length));
+        }
+        return rateOf(crewFill, roadsFor(u.template()), firstPlantFreight(u));
     }
 
     /** Set only inside staffed(): a first plant's staffing read whole. */

@@ -246,11 +246,18 @@ public final class HistoricalRecipeCheck {
             crews &= RecipeCheck.runs(rail, railModern) && apartments.getJobs(JobType.DIPLOMA) == diplomas
                     && apartments.getJobs(JobType.NO_DIPLOMA) == noDiploma
                     && apartments.defaultRecipe().getJobs(JobType.DIPLOMA) == apartmentsModern.getJobs(JobType.DIPLOMA);
-            proposals &= unit.getTotalJobs() == apartments.getTotalJobs();
+            long[] opening = StackCrew.opening(g, unit, 1);
+            proposals &= java.util.Arrays.stream(opening).sum() == apartments.getTotalJobs();
+            proposals &= buildings.getStack(apartments).getQuantity() > 0;
             double payroll = 0;
             Recipes.Prices prices = Recipes.pricesOf(g, apartments);
             for (JobType type : JobType.values()) {
-                proposals &= unit.getJobs(type) == apartments.getJobs(type);
+                long added = switch (type) {
+                    case DIPLOMA -> diplomas;
+                    case NO_DIPLOMA -> noDiploma;
+                    default -> apartments.getJobs(type);
+                };
+                proposals &= opening[type.ordinal()] == added;
                 if (type != JobType.DIPLOMA && type != JobType.NO_DIPLOMA) crews &= apartments.getJobs(type) == apartmentsModern.getJobs(type);
                 payroll += apartments.getJobs(type) * prices.wages()[type.ordinal()];
             }
@@ -264,7 +271,7 @@ public final class HistoricalRecipeCheck {
                 dates && increasing && Math.abs(mid - (attainment[2] + attainment[3]) / (2 * attainment[7])) < 1e-12, "");
         check("dated standing crews conserve the two lower bands and every higher band",
                 crews && RecipeCheck.runs(apartments, apartmentsModern), "");
-        check("proposed apartments and the recipe payroll used in fitting and licences have the same dated posts", proposals && pricing, "");
+        check("apartment orders add the stack's dated posts and recipe pricing keeps the supplied crew", proposals && pricing, "");
         at(g, from);
         g.getRecipes().apply(g);
         var dated = figures(apartments);
@@ -291,7 +298,7 @@ public final class HistoricalRecipeCheck {
             check(name + " standing and quoted fully fitted posts match the catalogue in 1900",
                     t.getJobs(JobType.NO_DIPLOMA) == fitted.getJobs(JobType.NO_DIPLOMA)
                             && t.getJobs(JobType.DIPLOMA) == fitted.getJobs(JobType.DIPLOMA)
-                            && RecipeChanges.newUnit(game, t, java.util.Set.of(piece)).getJobs(JobType.DIPLOMA)
+                            && StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of(piece)), 1)[JobType.DIPLOMA.ordinal()]
                             == fitted.getJobs(JobType.DIPLOMA), "standing " + t.getJobs(JobType.NO_DIPLOMA) + "/" + t.getJobs(JobType.DIPLOMA));
             stack.setUnfitted(piece, 1);
             run(game);
@@ -308,18 +315,18 @@ public final class HistoricalRecipeCheck {
                                         EquipmentFit.steamGainOf(game, t) + payrollGain), "");
                 stack.setUnfitted(piece, 2);
                 run(game);
-                NewUnit old = RecipeChanges.newUnit(game, t, java.util.Set.of());
+                long[] old = StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of()), 1);
                 check("steam locomotive works stand and quote 265/15 posts",
                         t.getJobs(JobType.NO_DIPLOMA) == 265 && t.getJobs(JobType.DIPLOMA) == 15
-                                && old.getJobs(JobType.NO_DIPLOMA) == 265 && old.getJobs(JobType.DIPLOMA) == 15, "");
+                                && old[JobType.NO_DIPLOMA.ordinal()] == 265 && old[JobType.DIPLOMA.ordinal()] == 15, "");
             }
             if (name.equals("Bakery")) {
                 stack.setUnfitted(piece, 2);
                 run(game);
-                NewUnit old = RecipeChanges.newUnit(game, t, java.util.Set.of());
+                long[] old = StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of()), 1);
                 check("the steam Bakery keeps its 52 production posts and requires four diplomas standing or proposed",
                         t.getJobs(JobType.NO_DIPLOMA) == 48 && t.getJobs(JobType.DIPLOMA) == 4
-                                && old.getJobs(JobType.NO_DIPLOMA) == 48 && old.getJobs(JobType.DIPLOMA) == 4, "");
+                                && old[JobType.NO_DIPLOMA.ordinal()] == 48 && old[JobType.DIPLOMA.ordinal()] == 4, "");
             }
         }
     }
@@ -339,7 +346,7 @@ public final class HistoricalRecipeCheck {
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) equal &= initial.get(t.getId()).equals(figures(t));
         var rail = g.getBuildingManager().getTemplateByName("Rail Depot");
         equal &= RecipeCheck.runs(rail, rail.defaultRecipe())
-                && NewUnit.of(g, rail).getJobs(JobType.DIPLOMA) == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
+                && StackCrew.opening(g, NewUnit.of(g, rail), 1)[JobType.DIPLOMA.ordinal()] == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
         check("three real months and an explicit driver call keep every default template byte-for-byte modern",
                 !g.foundedUnfitted() && equal && g.getRecipes().forSave().isEmpty(), "");
     }

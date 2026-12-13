@@ -727,10 +727,15 @@ public final class HeldQuotesCheck {
         }
         check("fixture: a 1900 city is building " + (fitted == null ? "nothing" : fitted.getName()) + " whose new unit draws unlike its template", fitted != null);
         if (fitted == null) return;
-        double far = 1_200;
+        double open = young.onSiteMonths(fitted);
+        check("fixture: the two units on site have a finite finish date", Double.isFinite(open) && open > 0);
+        if (!Double.isFinite(open) || open <= 0) return;
+        double far = Math.max(1_200, Math.ceil(open) + 1);
         double order = WorksValue.pendingPowerLoad(young, far), standing = NewUnit.standingWhile(() -> WorksValue.pendingPowerLoad(young, far)),
                 licence = licencePricing(() -> WorksValue.pendingPowerLoad(young, far));
-        check("fixture: its site draws one amount for an order, another inside a proposal's pricing and a licence's", order != standing && order != licence);
+        check("fixture: its site draws one amount for an order, another inside a proposal's pricing and a licence's"
+                + " (" + order + ", " + standing + ", " + licence + " at " + open + " months)",
+                order != standing && order != licence);
         for (int k = 0; k < 2; k++) {
             boolean orderFirst = k == 0;
             check("...each is its own in one reading, " + (orderFirst ? "the order first" : "the pricing first"), WorksValue.quotesHeldWhile(young, () -> {
@@ -769,7 +774,7 @@ public final class HeldQuotesCheck {
         }
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             NewUnit nu = NewUnit.of(g, e.getKey());
-            double staffed = BuildAdvice.staffing(nu, fill);
+            double staffed = BuildAdvice.staffing(StackCrew.staged(g, nu, 0, e.getValue()), fill);
             if (e.getKey().getCategory() == BuildingType.ELECTRICITY)
                 firm += e.getValue() * nu.getProduction1() * BuildAdvice.credit(g, e.getKey(), share) * (e.getKey().isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
         }

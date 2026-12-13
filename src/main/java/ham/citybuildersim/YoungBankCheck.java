@@ -399,12 +399,12 @@ public final class YoungBankCheck {
         double planned = sector.plannedRate(unit);
         double own = BusinessInvestment.operatingRateOf(sector.getOperatingRate());
         double[] fills = labour.getPopulationManager().getJobFillRate();
-        JobType[] types = JobType.values();
+        long[] crew = StackCrew.opening(labour, unit, 1);
         boolean short_ = false;
         long posts = 0;
-        for (int i = 0; i < types.length && i < fills.length; i++) {
-            posts += unit.getJobs(types[i]);
-            if (unit.getJobs(types[i]) > 0 && fills[i] < 1) short_ = true;
+        for (int i = 0; i < crew.length && i < fills.length; i++) {
+            posts += crew[i];
+            if (crew[i] > 0 && fills[i] < 1) short_ = true;
         }
         int month = labour.getMonth();
         Game.BuildResult placed = null;

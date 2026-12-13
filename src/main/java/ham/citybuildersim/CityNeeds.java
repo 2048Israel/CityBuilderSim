@@ -1601,9 +1601,8 @@ public final class CityNeeds {
         long[] posts = game.getJobs();
         double[] coming = new double[JobType.values().length];
         for (BuildingsStacks site : bm.getStacksUnderConstruction()) {
-            // ...each with the posts it will open with (QN1, NewUnit): a plant on site whose new recipe differs from the fleet's.
-            NewUnit unit = bm.newUnit(site.getBuilding());
-            for (JobType j : JobType.values()) coming[j.ordinal()] += site.getUnderConstruction() * (double) unit.getJobs(j);
+            long[] crew = StackCrew.onSite(game, site);
+            for (int i = 0; i < coming.length; i++) coming[i] += crew[i];
         }
         double standing = 0, onSite = 0, qualified;
         if (type.isProfessional()) {

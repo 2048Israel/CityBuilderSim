@@ -40,17 +40,14 @@ final class AdviceValueOracle {
         double[] initialFinance = credit(g, Math.max(0, invoice - available), nominal,
                 BuildAdvice.LIFE_MONTHS);
         available = Math.max(0, available + initialFinance[1] - invoice);
-        double perUnitReturned = 0;
-        double[] wages = g.getPopulationManager().getWagesPerType(), fill = g.getPopulationManager().getJobFillRate();
         NewUnit first = NewUnit.of(g, t);
-        if (!s.paving()) for (JobType job : JobType.values())
-            perUnitReturned += s.count() * first.averageJobs(job) * wages[job.ordinal()] * fill[job.ordinal()]
-                    * g.getEconomyManager().getTaxPolicy().payslipShare(WageBand.of(job));
+        long ready = site.getOrDefault(t, 0L);
+        long[] firstCrew = StackCrew.staged(g, first, ready, ready + s.count());
+        double monthlyReturned = s.paving() ? 0 : payslips(g, firstCrew);
         double openMonths = Math.max(0, BuildAdvice.LIFE_MONTHS - opening);
         double openFactor = Math.abs(monthly) > 1e-12 ? (1 - Math.pow(1 + monthly, -openMonths)) / monthly : openMonths;
-        double returned = perUnitReturned * openFactor * Math.pow(1 + monthly, -opening);
-        perUnitReturned /= s.count();
-        double capitalLater = 0, financing = initialFinance[0], operating = 0, saved = 0, units = 0, weights = 0, unitMonths = 0;
+        double returned = monthlyReturned * openFactor * Math.pow(1 + monthly, -opening), futureReturned = 0;
+        double capitalLater = 0, financing = initialFinance[0], operating = 0, saved = 0, units = 0, weights = 0;
         long additions = 0;
         double nextLead = g.quoteBuild(t, 1).months;
         if (!Double.isFinite(nextLead)) nextLead = 0;
@@ -95,7 +92,10 @@ final class AdviceValueOracle {
             double flowFactor = Math.abs(monthly) > 1e-12
                     ? (1 - Math.pow(1 + monthly, -duration)) / monthly : duration;
             double weight = flowFactor * Math.pow(1 + monthly, -(opening + start));
-            unitMonths += weight * additions;
+            if (!s.paving() && additions > 0) {
+                long occupied = base.getOrDefault(t, 0L) + s.count();
+                futureReturned += weight * payslips(g, StackCrew.staged(g, first, occupied, occupied + additions));
+            }
             operating += weight * running(g, base, planned, future);
             double[] before = power ? powerService(g, base, BuildAdvice.NOW, loads)
                     : BuildAdvice.supplyDemand(g, measure, base, future);
@@ -115,9 +115,20 @@ final class AdviceValueOracle {
             units += weight * Math.max(0, Math.max(0, before[1] - before[0]) - Math.max(0, after[1] - after[0]));
             weights += weight;
         }
-        double payrollReturned = returned + perUnitReturned * unitMonths;
+        double payrollReturned = returned + futureReturned;
         double cost = quote.total + initialLand + capitalLater + financing + operating;
         return new double[] {cost - Math.max(0, saved) - payrollReturned, weights > 0 ? units / weights : 0};
+    }
+
+    private static double payslips(Game game, long[] crew) {
+        double[] wages = game.getPopulationManager().getWagesPerType();
+        double[] fill = game.getPopulationManager().getJobFillRate();
+        double returned = 0;
+        for (JobType job : JobType.values()) {
+            int i = job.ordinal();
+            returned += crew[i] * wages[i] * fill[i] * game.getEconomyManager().getTaxPolicy().payslipShare(WageBand.of(job));
+        }
+        return returned;
     }
 
     private static boolean maintained(Game g, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> stock,
@@ -173,23 +184,28 @@ final class AdviceValueOracle {
         for (BuildingsStacks stack : bm.getStacksView()) {
             BuildingsTemplate t = stack.getBuilding();
             if (t.getCategory() == BuildingType.ELECTRICITY && stack.getQuantity() > 0)
-                supply += firm(utility, t, NewUnit.standing(t), stack.getQuantity(), fill, share);
+                supply += firm(utility, t, NewUnit.standing(t), stack.getQuantity(), fill, share,
+                        job -> stack.getTotalJobs(job));
         }
         for (Map.Entry<BuildingsTemplate, Long> e : stock.entrySet()) {
             BuildingsTemplate t = e.getKey();
             long count = e.getValue();
             NewUnit unit = count > 0 ? NewUnit.of(g, t) : NewUnit.standing(t);
             demand += count * unit.drawIn(g, at.months());
-            if (t.getCategory() == BuildingType.ELECTRICITY) supply += firm(utility, t, unit, count, fill, share);
+            if (t.getCategory() == BuildingType.ELECTRICITY) {
+                long[] crew = StackCrew.staged(g, unit, 0, count);
+                supply += firm(utility, t, unit, count, fill, share, job -> crew[job.ordinal()]);
+            }
         }
         supply += utility.getFoundingGridKw();
         return new double[] {Math.max(0, supply), demand * PowerDispatch.PLAN_PEAK_HOUR * at.powerFactor()};
     }
 
-    private static double firm(UtilitiesHandler utility, BuildingsTemplate t, NewUnit unit, long count, double[] fill, double share) {
+    private static double firm(UtilitiesHandler utility, BuildingsTemplate t, NewUnit unit, long count, double[] fill, double share,
+                               java.util.function.ToDoubleFunction<JobType> crewOf) {
         double posts = 0, filled = 0;
         for (JobType job : JobType.values()) {
-            double crew = unit.averageJobs(job);
+            double crew = crewOf.applyAsDouble(job);
             posts += crew;
             filled += crew * fill[job.ordinal()];
         }
@@ -304,14 +320,15 @@ final class AdviceValueOracle {
         return result;
     }
 
-    private static double gross(Game g, BuildingsTemplate t, double use) {
+    private static double gross(Game g, NewUnit unit, double use) {
+        BuildingsTemplate t = unit.template();
         double price = Math.max(0, g.getBuildingManager().getConstructionMaterialPrice());
         double repairs = g.getEconomyManager().withBuildersTax(g.getBuildingManager().nonMaterialCost(t)
                 + t.getConstructionMaterials() * price) * (ConstructionControl.paves(t)
                 ? t.gravelRepairsAt(use) : t.repairsPerYear()) / 12;
-        double utilities = t.getElectricityConsumption() * g.getEconomyManager().getPowerPriceFor(t)
-                + t.getWaterConsumption() * g.getEconomyManager().getPricePerWaterUnit();
-        return repairs + utilities + BuildCard.runningCost(g, t);
+        double utilities = unit.getElectricityConsumption() * g.getEconomyManager().getPowerPriceFor(t)
+                + unit.getWaterConsumption() * g.getEconomyManager().getPricePerWaterUnit();
+        return repairs + utilities;
     }
 
     private static double running(Game g, Map<BuildingsTemplate, Long> before,
@@ -320,12 +337,22 @@ final class AdviceValueOracle {
         Map<BuildingsTemplate, Long> delta = new LinkedHashMap<>(after);
         for (Map.Entry<BuildingsTemplate, Long> entry : before.entrySet()) delta.merge(entry.getKey(), -entry.getValue(), Long::sum);
         double result = 0;
-        for (Map.Entry<BuildingsTemplate, Long> entry : delta.entrySet()) if (entry.getValue() != 0)
-            result += entry.getValue() * gross(g, entry.getKey(), entry.getValue() > 0 ? next.getUtilisation() : old.getUtilisation());
+        for (Map.Entry<BuildingsTemplate, Long> entry : delta.entrySet()) if (entry.getValue() != 0) {
+            BuildingsTemplate t = entry.getKey();
+            long change = entry.getValue();
+            NewUnit unit = change > 0 ? NewUnit.of(g, t) : NewUnit.standing(t);
+            double perBuilding = gross(g, unit, change > 0 ? next.getUtilisation() : old.getUtilisation());
+            if (g.foundedUnfitted() && t.hasRecipeChoice()) {
+                long[] crew = StackCrew.staged(g, unit, before.getOrDefault(t, 0L), after.getOrDefault(t, 0L));
+                result += change * (perBuilding + t.getUpkeep()) + BuildCard.payroll(g, crew);
+            } else result += change * (perBuilding + BuildCard.standingRunningCost(g, t));
+        }
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (ConstructionControl.paves(t)) {
             long retained = g.getBuildingManager().getQuantity(t.getId())
                     + Math.min(before.getOrDefault(t, 0L), after.getOrDefault(t, 0L));
-            result += retained * (gross(g, t, next.getUtilisation()) - gross(g, t, old.getUtilisation()));
+            NewUnit unit = NewUnit.standing(t);
+            double standing = BuildCard.standingRunningCost(g, t);
+            result += retained * ((gross(g, unit, next.getUtilisation()) + standing) - (gross(g, unit, old.getUtilisation()) + standing));
         }
         return result - (next.getTransitRiders() - old.getTransitRiders())
                 * g.getEconomyManager().getTaxPolicy().monthlyFare();

@@ -16,6 +16,7 @@ final class StackCrew {
 
     /** A fresh order after the committed site opens. Positive entries are added posts. */
     static long[] opening(Game game, NewUnit unit, long count) {
+        if (count == 0) return new long[JOBS.length];
         if (!unit.proposed()) return linear(unit.template(), count);
         BuildingsTemplate t = unit.template();
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
@@ -41,6 +42,7 @@ final class StackCrew {
     /** Open a prefix of the queue, then any new units in the plan, or close units with a negative count. */
     static long[] staged(Game game, NewUnit unit, long before, long after) {
         BuildingsTemplate t = unit.template();
+        if (before >= 0 && after >= 0 && (!game.foundedUnfitted() || !t.hasRecipeChoice())) return linear(t, after - before);
         return change(game, t, game.getBuildingManager().getStack(t), unit, before, after);
     }
 
@@ -60,8 +62,6 @@ final class StackCrew {
     private static long[] change(Game game, BuildingsTemplate t, BuildingsStacks stack, NewUnit unit, long before, long after) {
         if (before == after) return new long[JOBS.length];
         long pending = pending(game, t, stack);
-        boolean mixes = game.foundedUnfitted() && t.hasRecipeChoice();
-        if (!mixes && before >= 0 && after >= 0) return linear(t, after - before);
         return subtract(project(game, t, stack, unit, after, pending), project(game, t, stack, unit, before, pending));
     }
 

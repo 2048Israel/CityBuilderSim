@@ -336,7 +336,7 @@ public final class RecipeChanges {
         if (t.getRecipeChanges().isEmpty()) {
             String selected = t.recipePieceId() == null || fitted.contains(t.recipePieceId()) ? ids[0] : ids[1];
             Recipe chosen = selected == null ? null : t.getRecipe(selected);
-            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, ids, prices.diplomaShare());
+            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, ids);
         }
         Map<String, Long> counts = counts(t, fitted);
         Absences absent = absencesAt(game, t, counts, 1, ids);
@@ -350,7 +350,7 @@ public final class RecipeChanges {
             petrol += share * c.crackerPetrol();
             dig += share * c.dig();
         }
-        return NewUnit.proposed(t, composed, fitted, ids, prices.diplomaShare(), production, steamRail, petrol, dig);
+        return NewUnit.proposed(t, composed, fitted, ids, production, steamRail, petrol, dig);
     }
 
     static Map<String, Long> counts(BuildingsTemplate t, java.util.Set<String> fitted) {

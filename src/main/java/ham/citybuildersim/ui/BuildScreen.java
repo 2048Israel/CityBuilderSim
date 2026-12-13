@@ -1808,7 +1808,7 @@ public final class BuildScreen {
         BuildingsTemplate t = f.template();
         StringBuilder line = new StringBuilder();
         for (JobType job : JobType.values()) {
-            int n = f.newUnit().getJobs(job);
+            long n = f.posts(job);
             if (n == 0) continue;
             if (line.length() > 0) line.append(" · ");
             line.append(formatter.format(n)).append(" ").append(n == 1 ? jobLabel(job) : jobPlural(job));
@@ -4375,11 +4375,11 @@ public final class BuildScreen {
     /** The posts by kind, the most first, the rest counted: "40 unskilled, 5 skilled +2". */
     private String staffWords(BuildCard.Figures f, int most) {
         List<JobType> jobs = new ArrayList<>();
-        for (JobType j : JobType.values()) if (f.newUnit().getJobs(j) > 0) jobs.add(j);
-        jobs.sort(java.util.Comparator.comparingInt(j -> -f.newUnit().getJobs(j)));
+        for (JobType j : JobType.values()) if (f.posts(j) > 0) jobs.add(j);
+        jobs.sort(java.util.Comparator.comparingLong(f::posts).reversed());
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < Math.min(most, jobs.size()); i++) {
-            int n = f.newUnit().getJobs(jobs.get(i));
+            long n = f.posts(jobs.get(i));
             s.append(i == 0 ? "" : ", ").append(formatter.format(n)).append(' ').append(n == 1 ? jobLabel(jobs.get(i)) : jobPlural(jobs.get(i)));
         }
         return jobs.size() > most ? s + " +" + (jobs.size() - most) : s.toString();
@@ -4446,7 +4446,7 @@ public final class BuildScreen {
         double[] wages = ui.game.getPopulationManager().getWagesPerType();
         double bill = 0;
         for (JobType job : JobType.values()) {
-            int n = f.newUnit().getJobs(job);
+            long n = f.posts(job);
             if (n > 0 && wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()];
         }
         final double wageBill = bill;
