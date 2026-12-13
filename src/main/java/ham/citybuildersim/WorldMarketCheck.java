@@ -328,7 +328,7 @@ public class WorldMarketCheck {
         theBigCity(sc);
         if (sc.name.equals("full")) { ordinaryExceptionEvidence(sc); cappedBuyerAndReference(sc); }
         theStep(sc);
-        if (sc.name.equals("fixture")) responseMemoConcurrency(sc);
+        if (sc.name.equals("fixture")) { limestoneTransition(sc); responseMemoConcurrency(sc); }
         physicalReference(sc);
         theSeeds(sc);
         theSave(sc);
@@ -1556,6 +1556,42 @@ public class WorldMarketCheck {
         }
         tally("coupled response quotes and allocations are independent of cache query order", order);
         tally("published coupled response snapshots survive a later site and year", frozen);
+    }
+
+    /** The traced 2000 limestone reversal must remain covered below the original all-good grid. */
+    static void limestoneTransition(Scope sc) {
+        WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
+        m.solveYear(2000);
+        int gi = m.indexOf(Good.LIMESTONE);
+        limestoneTransition(m, x -> m.model(gi, x, 0)[0]);
+    }
+
+    /** One invoked set of laws for the actual forecast and a restored straight/native switch mutation. */
+    static void limestoneTransition(WorldMarket m, java.util.function.DoubleUnaryOperator floor) {
+        int gi = m.indexOf(Good.LIMESTONE);
+        double use = m.worldUse(gi), boundary = ORDINARY_SHARE * use;
+        double[] requests = {0, Math.nextDown(boundary), boundary, Math.nextUp(boundary), LARGE_SHARE * use};
+        double[] quotes = new double[requests.length];
+        Tally finite = new Tally(), ordered = new Tally(), continuous = new Tally(), bands = new Tally();
+        for (int k = 0; k < requests.length; k++) {
+            double x = requests[k], quote = quotes[k] = floor.applyAsDouble(x);
+            finite.see(Double.isFinite(quote) && quote >= 0, () -> "LIMESTONE at " + x + "t: " + quote);
+            bands.see(quote <= m.model(gi, x, 0)[1], () -> "LIMESTONE at " + x + "t: floor " + quote + " exceeds its ceiling");
+            if (k > 0) {
+                double before = quotes[k - 1];
+                ordered.see(quote <= before * (1 + ARITHMETIC),
+                        () -> "LIMESTONE at " + x + "t: floor rose from " + before + " to " + quote);
+                if (k == 2 || k == 3) continuous.see(Math.abs(quote - before) <= ARITHMETIC * Math.max(1, Math.abs(before)),
+                        () -> "LIMESTONE at " + x + "t: adjacent-boundary jump from " + before + " to " + quote);
+            }
+        }
+        out.printf(Locale.ROOT, "fixture 2000 LIMESTONE 0/down/.0001Q/up/.001Q floors %s%n", Arrays.toString(quotes));
+        tally("fixture 2000 LIMESTONE has finite floors at the traced pair and adjacent .0001Q boundary", finite);
+        tally("fixture 2000 LIMESTONE floor stays below its ceiling at every transition request", bands);
+        tally("fixture 2000 LIMESTONE floor never rises through .0001Q or on the traced .0001Q to .001Q pair", ordered);
+        assertTrue("fixture 2000 LIMESTONE original .0001Q to .001Q pair retains the non-increasing floor law",
+                quotes[4] <= quotes[2] * (1 + ARITHMETIC));
+        tally("fixture 2000 LIMESTONE nextDown/exact/nextUp .0001Q quotes are continuous within the original arithmetic room", continuous);
     }
 
     /** A chart's actual native miss must not hold the memo lock needed by the month's cached volume. */
