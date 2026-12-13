@@ -88,14 +88,31 @@ public final class PanelBench {
        WHAT A PAGE MUST NOT DO
        ===================================================================== */
 
-    /** The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small. */
+    /**
+     * The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small; and the same of the
+     * household's books where they stand docked beside the panel (HHS1), their sides the dock's.
+     */
     public List<String> faults() throws Exception {
         return frame.read(() -> {
+            List<String> out = faultsIn(frame.ui.rootMenu, frame.ui.frame.sheet);
+            if (booksDocked()) out.addAll(faultsIn(frame.ui.frame.dock.box, frame.ui.frame.dock.scroller));
+            return out;
+        });
+    }
+
+    /** The faults of the docked household books alone (HHS1): faults() as the dock's own, its sides the dock scroller's; none with nothing docked. */
+    public List<String> dockFaults() throws Exception {
+        return frame.read(() -> booksDocked() ? faultsIn(frame.ui.frame.dock.box, frame.ui.frame.dock.scroller) : new ArrayList<>());
+    }
+
+    /** faults() of what stands under `root`, its sides `edges`'s (on the screen's thread). */
+    private List<String> faultsIn(Node root, Node edges) {
+        // The sweep as it stood inside faults()' read, kept at its depth so the lines are the same lines.
+        {
             List<String> out = new ArrayList<>();
-            Node sheet = frame.ui.frame.sheet;
-            Bounds box = sheet.localToScene(sheet.getLayoutBounds());
+            Bounds box = edges.localToScene(edges.getLayoutBounds());
             List<Node> words = new ArrayList<>();
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            FrameBench.walk(root, n -> {
                 if (!PagePictures.shown(n)) return;
                 if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
                     Text t = inner(l);
@@ -117,7 +134,7 @@ public final class PanelBench {
             }
             overlaps(words, out);
             return out;
-        });
+        }
     }
 
     /** Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. */
@@ -219,7 +236,7 @@ public final class PanelBench {
     public List<String> words() throws Exception {
         return frame.read(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            walkPage(frame.ui.rootMenu, n -> {
                 if (!PagePictures.shown(n)) return;
                 if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
                 else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) out.add(t.getText());
@@ -685,7 +702,7 @@ public final class PanelBench {
     public List<String> ellipses() throws Exception {
         return frame.read(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            walkPage(frame.ui.rootMenu, n -> {
                 if (!PagePictures.shown(n)) return;
                 String s = null;
                 if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
@@ -827,6 +844,121 @@ public final class PanelBench {
 
     /** The cell the page has open now (empty for none: the wide page then shows the common household's books without writing it). */
     public String openKey() throws Exception { return frame.read(() -> frame.ui.peopleScreen.openCell); }
+
+    /* ----- the household's books docked beside the panel (HHS1, docs/queue/HHS1.md) ----- */
+
+    /** Whether Household money is on show with cards docked beside the panel (PageDock): the household's books, which the page's sweeps take as its own. */
+    private boolean booksDocked() {
+        return "showHouseholdMenu".equals(frame.ui.currentScreen) && frame.ui.frame.dock.showing();
+    }
+
+    /** Every node under `root`, then, with the household's books docked beside the panel, the dock's: the books are the page's, though the stage holds them. */
+    private void walkPage(Node root, java.util.function.Consumer<Node> each) {
+        FrameBench.walk(root, each);
+        if (booksDocked()) FrameBench.walk(frame.ui.frame.dock.box, each);
+    }
+
+    /** The docked books' words, as the page names them (HHS1): the dock's key, the ×'s accessible text, a tier's key, the basket's lines and their note, the four figures on top. */
+    public static String booksDock() { return "household books"; }
+    public static String closeBooks() { return "Close the books"; }
+    public static String tierKey() { return PeopleScreen.TIER_KEY; }
+    public static String fullBasket() { return "Full basket"; }
+    public static String wantedToSpend() { return "Wanted to spend"; }
+    public static String plannedToSpend() { return "Planned to spend"; }
+    public static String atTheShops() { return "At the shops, by head"; }
+    public static String planAndShops() { return "Wanted is the basket and a share of income and wealth; planned is what of it they could pay for. The shops' figure is everyone's spending there shared out by head, not this household's own, and the model keeps no figure between it and the plan."; }
+    public static String tile(int i) { return new String[] {"They take home", "Left over this month", "Savings", "Owed to lenders"}[i]; }
+
+    /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
+    public String dockPage() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
+
+    /** The words of the household's books docked beside the panel, in drawing order; empty with none docked. */
+    public List<String> dockWords() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            if (!booksDocked()) return out;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!PagePictures.shown(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
+                else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) out.add(t.getText());
+            });
+            return out;
+        });
+    }
+
+    /**
+     * The dock as laid out, in the stage's frame: {its cards' height at their width, the room it has (PageDock.room()), the scroller's
+     * height, 1 where its cards are taller than its view (it scrolls) else 0, the scroller's left edge, its right edge, the Needs column's
+     * left edge, the cards' width, 1 with the console unfolded else 0}; null with nothing docked.
+     */
+    public double[] dockFit() throws Exception {
+        return frame.read(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing() || !(dock.scroller.getParent() instanceof javafx.scene.layout.Region stage)) return null;
+            double cards = dock.box.prefHeight(dock.box.getWidth());
+            double view = dock.scroller.getViewportBounds().getHeight();
+            Bounds at = dock.scroller.getBoundsInParent();
+            BottomConsole console = frame.ui.frame.console;
+            return new double[] {cards, dock.room(), dock.scroller.getHeight(), cards > view + 0.5 ? 1 : 0, at.getMinX(), at.getMaxX(),
+                    stage.getWidth() - NeedsBar.OFF - NeedsBar.WIDTH, dock.box.getWidth(), console.box.isVisible() && !console.folded ? 1 : 0};
+        });
+    }
+
+    /** The least type (px) of the docked books' words, leaving out what a Sankey drawer draws (UX24's own); -1 with none docked. */
+    public double dockType() throws Exception {
+        return frame.read(() -> {
+            double[] least = {-1};
+            if (!booksDocked()) return least[0];
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!PagePictures.shown(n) || !(n instanceof Labeled l) || l.getText() == null || l.getText().isEmpty() || inFlow(n)) return;
+                if (least[0] < 0 || l.getFont().getSize() < least[0]) least[0] = l.getFont().getSize();
+            });
+            return least[0];
+        });
+    }
+
+    /** The node in the docked books that says `words` or carries them as its accessible text, clicked as the mouse clicks it; false with none. */
+    public boolean pressInDock(String words) throws Exception {
+        Node hit = frame.read(() -> {
+            Node[] at = {null};
+            if (!booksDocked()) return null;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (at[0] != null || !PagePictures.shown(n)) return;
+                boolean says = n instanceof Labeled l && words.equals(l.getText()) || words.equals(n.getAccessibleText());
+                if (!says) return;
+                Node c = n;
+                while (c != null && c.getOnMouseClicked() == null && !(c instanceof javafx.scene.control.ButtonBase)) c = c.getParent();
+                if (c != null) at[0] = c;
+            });
+            return at[0];
+        });
+        if (hit == null) return false;
+        frame.act(() -> {
+            if (hit instanceof javafx.scene.control.ButtonBase button) button.fire();
+            else FrameBench.click(hit);
+        });
+        return true;
+    }
+
+    /** How far down the panel's own scroller stands (px from its top: vvalue of the run it can travel), and the run; null where the page is not in the panel. */
+    public double[] panelScroll() throws Exception {
+        return frame.read(() -> {
+            ScrollPane sc = frame.ui.peopleScreen.scroller();
+            if (sc == null || sc.getContent() == null || frame.ui.peopleScreen.scroller() == frame.ui.menuScroller) return null;
+            double run = Math.max(0, sc.getContent().getBoundsInLocal().getHeight() - sc.getViewportBounds().getHeight());
+            return new double[] {sc.getVvalue() * run, run};
+        });
+    }
+
+    /** The panel's scroller set to `pixel` from its top, and laid out. */
+    public void scrollPanel(double pixel) throws Exception {
+        frame.act(() -> {
+            ScrollPane sc = frame.ui.peopleScreen.scroller();
+            double run = Math.max(1, sc.getContent().getBoundsInLocal().getHeight() - sc.getViewportBounds().getHeight());
+            sc.setVvalue(Math.min(1, pixel / run));
+            sc.layout();
+        });
+    }
 
     /** The key of the most common household, as the default books are drawn for. */
     public String commonCell() throws Exception {
@@ -1000,7 +1132,7 @@ public final class PanelBench {
     public void chip(String says) throws Exception {
         frame.act(() -> {
             javafx.scene.control.Button[] at = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(frame.ui.frame.sheet, n -> {
                 if (at[0] == null && n instanceof javafx.scene.control.Button b && says.equals(b.getText()) && PagePictures.shown(n)) at[0] = b;
             });
             if (at[0] == null) throw new IllegalArgumentException("no chip " + says);
@@ -1012,7 +1144,7 @@ public final class PanelBench {
     public void pressRow(String says) throws Exception {
         frame.act(() -> {
             Node[] at = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(frame.ui.frame.sheet, n -> {
                 if (at[0] != null || !(n instanceof Labeled l) || !says.equals(l.getText()) || !PagePictures.shown(n)) return;
                 Node c = n;
                 while (c != null && c.getOnMouseClicked() == null) c = c.getParent();
@@ -1649,7 +1781,7 @@ public final class PanelBench {
     public boolean pressFlowNode(String key) throws Exception {
         Node box = frame.read(() -> {
             Node[] hit = {null};
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            walkPage(frame.ui.rootMenu, n -> {
                 if (hit[0] == null && n instanceof javafx.scene.shape.Rectangle && key.equals(n.getUserData()) && inFlow(n) && PagePictures.shown(n)) hit[0] = n;
             });
             return hit[0];
@@ -1697,7 +1829,7 @@ public final class PanelBench {
     public boolean hasFlow() throws Exception {
         return frame.read(() -> {
             boolean[] has = {false};
-            FrameBench.walk(frame.ui.rootMenu, n -> { if (n instanceof SankeyPane && PagePictures.shown(n)) has[0] = true; });
+            walkPage(frame.ui.rootMenu, n -> { if (n instanceof SankeyPane && PagePictures.shown(n)) has[0] = true; });
             return has[0];
         });
     }

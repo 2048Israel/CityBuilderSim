@@ -57,7 +57,8 @@ import java.util.concurrent.Callable;
  * page's own scroller holds more than the window shows. PREFIX limits the walk to pages whose names start with
  * one of them ("bank", "finances-"). -Dpictures.river=true draws Trade's month as the river (UX24).
  * -Dpictures.sector=SimpleName picks the sector whose books are drawn
- * (else the one with the most workers). Needs a display, or the gate box's Monocle (FollowBench.startJavaFx).
+ * (else the one with the most workers). -Dpictures.cell=KEY opens that cell of Household money ("common": the most common
+ * household; none by default, HHS1). Needs a display, or the gate box's Monocle (FollowBench.startJavaFx).
  */
 public final class PagePictures {
 
@@ -135,7 +136,7 @@ public final class PagePictures {
             out.add(new Page("land-zoning-zone", () -> { ui.pressRail("land"); ui.landScreen.openZoning(zone); }));
         }
         out.add(new Page("people", () -> ui.pressRail("population")));
-        out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
+        out.add(new Page("people-household", () -> { ui.pressRail("population"); openCell(ui, g); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {
             out.add(new Page("services-" + slug(sp[0]) + "-" + slug(sp[1]),
                     () -> { ui.pressRail("services"); ui.servicesScreen.open(sp[0], sp[1]); }));
@@ -414,6 +415,17 @@ public final class PagePictures {
             if (best == null || s.getWorkers() > best.getWorkers()) best = s;
         }
         return best;
+    }
+
+    /**
+     * Household money's open cell for the picture (HHS1): -Dpictures.cell's key, "common" for the most common household, none by
+     * default; a key with no households in it opens nothing (the page's own closeGone()).
+     */
+    static void openCell(UserInterface ui, Game g) {
+        String wanted = System.getProperty("pictures.cell", "");
+        ui.peopleScreen.openCell = !wanted.equals("common") ? wanted
+                : ui.peopleScreen.commonCell(g.getHouseholds(), g.getHouseholdBalance(), g.getFamilies());
+        ui.peopleScreen.revealOpened = false;
     }
 
     /** A page's words as a file name: "Home & abroad" is "home-abroad". */

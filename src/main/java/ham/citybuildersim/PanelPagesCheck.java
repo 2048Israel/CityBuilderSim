@@ -2907,7 +2907,7 @@ public class PanelPagesCheck {
                 check(form + ": with no cell open the books are the most common household's (" + common + "), said so, drawn as its flow with every node's label, and openCell stays empty",
                         !common.isEmpty() && b.openKey().isEmpty() && b.says(PanelBench.commonHousehold()) && b.hasFlow() && b.words().containsAll(labels), labels + " " + b.words());
             } else {
-                check(form + ": with no cell open there is no books card, and one line says where they will stand", !b.says("× close") && b.says("Click a household below"), b.words().toString());
+                check(form + ": with no cell open nothing is docked beside the panel (HHS1), and one line says where the books will stand", b.dockPage() == null && !b.says("× close") && b.says("Click a household below"), b.dockPage() + " " + b.words());
             }
 
             // A family cell clicked opens its month as a flow (HouseholdFlow.of), and "The statement" is every line of statementFor() with the seven fee parts.
@@ -2931,7 +2931,7 @@ public class PanelPagesCheck {
                 List<String> labels = flowLabels(key);
                 check(form + ": a click on " + key + " opens its month as a flow: the books show its nodes' labels (HouseholdFlow.of) " + labels, b.openKey().equals(key) && b.hasFlow() && b.words().containsAll(labels), b.openKey() + " " + b.words());
                 held(form + " with " + key + " open as a flow");
-                double flowType = wide ? label : b.leastTypeOutsideFlow(hh.getRowLabel(Integer.parseInt(p[0])), "EVERYONE'S MONTH");
+                double flowType = wide ? label : b.dockType();
                 check(form + ": ...the books' type is " + label + " px or more outside the flow's drawing (the drawer's own labels are UX24's size, which SankeyCheck guards) (" + key + ")", flowType >= label, String.valueOf(flowType));
                 b.chip(PanelBench.statementHalf());
                 List<String> lines = statementExpect(key);
@@ -2940,7 +2940,7 @@ public class PanelPagesCheck {
                 for (String l : lines) if (now.stream().noneMatch(w -> w.contains(l))) gone.append(l).append("; ");
                 check(form + ": \"The statement\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
                 held(form + " with " + key + " open as a statement");
-                double stType = wide ? label : b.leastTypeOutsideFlow(hh.getRowLabel(Integer.parseInt(p[0])), "EVERYONE'S MONTH");
+                double stType = wide ? label : b.dockType();
                 check(form + ": ...the statement's type is " + label + " px or more (" + key + ")", stType >= label, String.valueOf(stType));
                 if (!wide) check(form + ": ...the flow bar's key and every line of the books are inside the panel", b.ellipses().isEmpty(), b.ellipses().toString());
                 b.chip(PanelBench.flowHalf());
@@ -2974,7 +2974,7 @@ public class PanelPagesCheck {
             for (String key : b.emptyCells()) {
                 b.openCell(key);
                 List<String> at = b.words();
-                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household below") && !b.says("× close");
+                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household below") && !b.says("× close") && b.dockPage() == null;
                 b.redraw();
                 check(form + ": the cell " + key + ", with no household in it, is no cell open, and the page is the one with none, the same drawn again", open && shut && b.words().equals(at),
                         "open \"" + b.openKey() + "\" shut " + shut + " same " + b.words().equals(at) + " " + at);
@@ -2986,6 +2986,7 @@ public class PanelPagesCheck {
             check(form + ": the matrix's heads, cells and tiles are " + label + " px or more", cells >= label, String.valueOf(cells));
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
+            if (!wide) householdDock(famCells, retiredKeys, outsideKeys);
             householdLower(wide);
         }
 
@@ -3010,6 +3011,124 @@ public class PanelPagesCheck {
             held(form + " with kinds in the red");
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
+    }
+
+    /** The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. */
+    static final double[][] DOCK_WINDOWS = {{1536, 958}, {1536, 864}};
+
+    /** How far short of the Needs column the docked books may end and still stand "from the panel to the Needs column" (px): the alert row's gap and the dock's room for its bar. */
+    static final double DOCK_SHORT = 24;
+
+    /** A family cell's {line, column} on the panel's matrix, by its key ("tier:SHAPE" or "tier:SHAPE:STAGE"); null where it is not drawn. */
+    static int[] keyAt(List<PanelBench.MatrixRow> rows, List<Integer> tiers, String key) {
+        String[] p = key.split(":");
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        return cellAt(rows, tiers, stage, FamilyStructure.valueOf(p[1]), Integer.parseInt(p[0]), false);
+    }
+
+    /** The style of the matrix's cell at {line, column}, or "" for none. */
+    static String styleAt(List<PanelBench.MatrixRow> rows, int[] at) {
+        for (PanelBench.MatrixRow r : rows) if (r.line() == at[0] && at[1] - 1 < r.styles().size()) return r.styles().get(at[1] - 1);
+        return "";
+    }
+
+    /**
+     * Section 12b (HHS1, docs/queue/HHS1.md; Jerus 2026-12-13: "a big sidebar such that all the info is in one frame without having to
+     * scroll"). In the panel a cell's books stand docked beside it (PageDock), from the panel to the Needs column; the list stays where it was
+     * scrolled with the open cell outlined; another cell swaps the books, the same cell again or the × closes them; every kind of cell that opens
+     * opens there (a family, the retired, outside the families, a tier's head); at 1536 x 958 each is in one frame with no scrolling, at 1536 x 864
+     * each fits or the dock scrolls and stops above the console; no words over words, the flow's labels among them; and the basket's figures
+     * stand under their own names (Household.subsistence() the basket, want() what they wanted, planned() what they could pay for of it, the
+     * statement's shopping a head's share of the city's), the four figures on top the model's.
+     */
+    static void householdDock(List<String> famCells, List<String> retiredKeys, List<String> outsideKeys) throws Exception {
+        out.println("--- 12b. A household's books docked beside the panel (HHS1) ---");
+        HouseholdAccounts hh = g.getHouseholds();
+        HouseholdBalance bal = g.getHouseholdBalance();
+        FamilyModel families = g.getFamilies();
+        b.frame.size(DOCK_WINDOWS[0][0], DOCK_WINDOWS[0][1]);
+        b.open("people-household");
+        b.openCell("");
+        String common = b.commonCell();
+        String other = famCells.stream().filter(k -> !k.equals(common)).findFirst().orElse("");
+        List<Integer> tiers = matrixTiers();
+        List<PanelBench.MatrixRow> rows = b.matrixRows();
+        int[] at = common.isEmpty() ? null : keyAt(rows, tiers, common), at2 = other.isEmpty() ? null : keyAt(rows, tiers, other);
+        check("fixture: the most common household (" + common + ") and another family (" + other + ") are cells of the panel's matrix", at != null && at2 != null, rows.toString());
+        if (at == null || at2 == null) return;
+
+        // The list scrolled a third of its way down, then a cell clicked: the books dock beside it and the list stays.
+        double[] run = b.panelScroll();
+        b.scrollPanel(run == null ? 0 : Math.floor(run[1] / 3));
+        double[] was = b.panelScroll();
+        b.pressMatrix(at[0], at[1]);
+        double[] now = b.panelScroll();
+        String said = java.util.Arrays.toString(was) + " then " + java.util.Arrays.toString(now);
+        check("dock: a click on " + common + " opens its books docked beside the panel (PageDock, \"" + PanelBench.booksDock() + "\"), not in the panel's column",
+                b.openKey().equals(common) && PanelBench.booksDock().equals(b.dockPage()), b.openKey() + " " + b.dockPage());
+        check("dock: ...the list stays where it was scrolled, a third of its way down (px from the top, of its run)", was != null && now != null && was[0] > 0 && Math.abs(now[0] - was[0]) <= 1, said);
+        String outlined = styleAt(b.matrixRows(), at);
+        check("dock: ...and the open cell is outlined", outlined.contains("-fx-border-color: " + Palette.ACCENT), outlined);
+        b.pressMatrix(at2[0], at2[1]);
+        double[] swapped = b.panelScroll();
+        check("dock: another cell, " + other + ", swaps the books in the dock, the list where it was",
+                b.openKey().equals(other) && PanelBench.booksDock().equals(b.dockPage()) && swapped != null && was != null && Math.abs(swapped[0] - was[0]) <= 1,
+                b.openKey() + " " + b.dockPage() + " " + java.util.Arrays.toString(swapped));
+        b.pressMatrix(at2[0], at2[1]);
+        double[] shut = b.panelScroll();
+        check("dock: the same cell clicked again closes them: nothing docked, the list where it was",
+                b.openKey().isEmpty() && b.dockPage() == null && shut != null && was != null && Math.abs(shut[0] - was[0]) <= 1, b.openKey() + " " + b.dockPage() + " " + java.util.Arrays.toString(shut));
+        b.pressMatrix(at[0], at[1]);
+        boolean pressed = b.pressInDock(PanelBench.closeBooks());
+        check("dock: the books' × (\"" + PanelBench.closeBooks() + "\") closes them", pressed && b.openKey().isEmpty() && b.dockPage() == null, pressed + " " + b.openKey() + " " + b.dockPage());
+
+        // Every kind that opens, at both windows: in one frame at 958, fitting or scrolling above the console at 864, wide, and whole.
+        int tierRow = -1;
+        for (int t : tiers) if (tierRow < 0 && hh.getRowHouseholds(t) >= .5) tierRow = t;
+        List<String> kinds = List.of(common, retiredKeys.get(0), outsideKeys.get(0), outsideKeys.get(outsideKeys.size() - 1), PanelBench.tierKey() + tierRow);
+        for (double[] w : DOCK_WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            String size = (int) w[0] + " x " + (int) w[1];
+            for (String key : kinds) {
+                b.openCell(key);
+                double[] fit = b.dockFit();
+                if (fit == null) { check("dock at " + size + ": the books of " + key + " stand docked beside the panel", false, String.valueOf(b.dockPage())); continue; }
+                String console = fit[8] > 0 ? "the console unfolded" : "the console folded or away";
+                String laid = String.format(java.util.Locale.ROOT, "cards %.0f px tall, %.0f wide, in a room of %.0f; the scroller %.0f tall, from %.0f to %.0f; the Needs column from %.0f; %s",
+                        fit[0], fit[7], fit[1], fit[2], fit[4], fit[5], fit[6], console);
+                if (w[1] >= DOCK_WINDOWS[0][1]) check("dock at " + size + ": the books of " + key + " are all in one frame, no scrolling, with " + console, fit[3] == 0 && fit[0] <= fit[1] + .5, laid);
+                else check("dock at " + size + ": the books of " + key + " fit, or the dock scrolls and stops above the console", fit[3] == 0 ? fit[0] <= fit[1] + .5 : fit[2] <= fit[1] + .5, laid);
+                check("dock at " + size + ": ...they run from the panel to the Needs column (ending within " + DOCK_SHORT + " px of it, never past it) (" + key + ")",
+                        fit[5] <= fit[6] + .5 && fit[5] >= fit[6] - DOCK_SHORT, laid);
+                List<String> faults = b.dockFaults();
+                check("dock at " + size + ": ...no words over words (the flow's labels among them), none cut, none past the dock's sides, none under the type floor (" + key + ")",
+                        faults.isEmpty(), faults.size() + " faults: " + first(faults, 4));
+            }
+        }
+
+        // The basket's words true to their sources, and the four figures on top the model's.
+        b.frame.size(DOCK_WINDOWS[0][0], DOCK_WINDOWS[0][1]);
+        b.openCell(common);
+        String[] p = common.split(":");
+        FamilyStructure shape = FamilyStructure.valueOf(p[1]);
+        PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        Household own = bal.cell(shape, tier, stage);
+        HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
+        List<String> words = b.dockWords();
+        check("dock: the basket is the basket: \"" + PanelBench.fullBasket() + "\" says Household.subsistence() (" + dollars(own.subsistence()) + "), and nothing says want() is a full basket",
+                dollars(own.subsistence()).equals(after(words, PanelBench.fullBasket())) && words.stream().noneMatch(x -> x.contains("A full basket would be")), words.toString());
+        check("dock: \"" + PanelBench.wantedToSpend() + "\" is want(), the basket and a share of income and wealth (" + dollars(own.want()) + "); \"" + PanelBench.plannedToSpend()
+                + "\" is planned(), what of it they could pay for (" + dollars(own.planned()) + ")",
+                dollars(own.want()).equals(after(words, PanelBench.wantedToSpend())) && dollars(own.planned()).equals(after(words, PanelBench.plannedToSpend())), words.toString());
+        check("dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(), " + dollars(s.shopping()) + "), and the books say in words that the model keeps no figure between it and the plan",
+                dollars(s.shopping()).equals(after(words, PanelBench.atTheShops())) && words.contains(PanelBench.planAndShops()), words.toString());
+        check("dock: the four figures on top are the model's: take-home (disposable(), " + dollars(own.disposable()) + "), left over (the statement's, " + dollars(s.left())
+                        + "), savings (" + dollars(own.savings()) + ") and owed to lenders (debt(), " + dollars(own.debt()) + ")",
+                dollars(own.disposable()).equals(after(words, PanelBench.tile(0))) && dollars(s.left()).equals(after(words, PanelBench.tile(1)))
+                        && dollars(own.savings()).equals(after(words, PanelBench.tile(2))) && dollars(own.debt()).equals(after(words, PanelBench.tile(3))), words.toString());
+        b.openCell("");
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
     }
 
     /**
