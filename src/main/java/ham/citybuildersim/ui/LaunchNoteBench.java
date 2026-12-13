@@ -68,6 +68,9 @@ public final class LaunchNoteBench {
     /** The mockups' gap, from which a short window closes it (UserInterface.MENU_GAP). */
     public static double menuGapWide() { return UserInterface.MENU_GAP; }
 
+    /** The least a short window closes it to (UserInterface.MENU_GAP_LEAST). */
+    public static double menuGapLeast() { return UserInterface.MENU_GAP_LEAST; }
+
     /** Whether the entire version label is in the margin to the left of the menu column. */
     public boolean versionBesideMenu() throws Exception {
         return read(() -> {

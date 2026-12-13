@@ -21,9 +21,11 @@ import java.util.Set;
  * cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
  *
  * What it has to prove:
- *   1. The quick start: a fresh profile's New city opens the founding screen with a spot chosen on the real Earth and
- *      the city named for its place, and once the spot's card is measured one press of Found the city founds the city
- *      and the opening policies come up; every choice is still there (Random spot, the search, the name field, the
+ *   1. The quick start: a fresh profile's launch reaches a new player's start screen (Start with the tutorial, then New
+ *      city, no Continue); its New city, or at 1920 x 1080 its Start with the tutorial, opens the founding screen with a
+ *      spot chosen on the real Earth and the city named for its place, and once the spot's card is measured one press of
+ *      Found the city founds the city and the opening policies come up (the tutorial's: the tour on its first card, no
+ *      offer, no popup, nothing put on the city); every choice is still there (Random spot, the search, the name field, the
  *      presets, the generated world), a name the player typed stays, and the page fits at 1536 x 864 and 1920 x 1080.
  *      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
  *      ask for.
@@ -65,8 +67,12 @@ import java.util.Set;
  *      that was on show with the area the player had open (Build > Education, whose cards still find Build's Overview,
  *      Finances > Borrow, Policy > Taxes), the clock running at its speed or paused as it was; the last card's button (Start
  *      the city at the founding, Run the city later, on a city in its second year and off AAA, whose letter and year the
- *      cards show) starts the clock at the speed it had, the city otherwise untouched; the menu's Tutorial
- *      opens the tour again in a city and is not there with no city open, and the menu with it fits at both sizes.
+ *      cards show) starts the clock at the speed it had, the city otherwise untouched. The menu's Tutorial is a row of its
+ *      column, never at the top right (TOUR2): on an empty folder's start screen it is first, big, filled and focused, with
+ *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
+ *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
+ *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
+ *      both sizes and at 1280 x 720 with Record and Replay.
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -101,6 +107,9 @@ public class FirstHourCheck {
 
     /** A window too short for automatic building's card to show at the top of Build: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2). */
     static final double[] SHORT = {1536, 460};
+
+    /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
+    static final double[] MENU_LEAST = {1280, 720};
 
     /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
     static final int FOLD_MONTHS = 36;
@@ -153,12 +162,17 @@ public class FirstHourCheck {
         out.println("--- 1. the quick start: a fresh profile founds a city in one click ---");
         for (double[] size : WINDOWS) {
             String at = (int) size[0] + " x " + (int) size[1];
+            // (TOUR2) At the larger size the fresh profile takes the start screen's first button, the tutorial's; at the other, New city.
+            boolean tutorial = size == WINDOWS[1];
             Game g = game("quick");
             FirstHourBench b = bench(g, true, size);
             b.toMenu();
-            check(at + ": a fresh profile's launch reaches the main menu, which has New city", b.hasButton("New city"), b.screen());
-            b.press("New city");
-            check(at + ": New city opens the founding screen", b.screen().equals(FirstHourBench.foundingScreen()), b.screen());
+            List<String> column = b.menuColumn();
+            check(at + ": a fresh profile's launch reaches a new player's start screen: " + FirstHour.MENU_FIRST + " first, New city second, no Continue",
+                    column.size() > 2 && column.subList(0, 2).equals(List.of(FirstHour.MENU_FIRST, "New city")) && !column.contains("Continue"), column.toString());
+            String first = tutorial ? FirstHour.MENU_FIRST : "New city";
+            b.press(first);
+            check(at + ": " + first + " opens the founding screen", b.screen().equals(FirstHourBench.foundingScreen()), b.screen());
             check(at + ": the Earth's data is here, so the page stands on the real Earth", b.until(WAIT_MS, b::earthKnown) && b.onEarth());
             boolean chosen = b.until(WAIT_MS, () -> b.spotChosen() && !b.nameShown().isBlank());
             check(at + ": the page opens with a spot chosen and a name in its field, no press made", chosen, "spot " + b.spotChosen() + ", name \"" + b.nameShown() + "\"");
@@ -180,7 +194,14 @@ public class FirstHourCheck {
             check(at + ": the page fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             check(at + ": Found the city stands inside the window, over no other button and no word", b.over("Found the city").isEmpty(), b.over("Found the city").toString());
             quietly(() -> { b.press("Found the city"); return null; });
-            check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
+            if (tutorial) {
+                check(at + ": one press of Found the city opens the city with the tour on its first card, the tutorial's: no offer, no opening policies' popup",
+                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && !b.screen().equals(FirstHourBench.popup()), "up " + b.tourUp() + ", offer " + b.offerUp() + ", " + b.screen());
+                check(at + ": ...the opening policies at their defaults, as their Use the defaults leaves them: nothing put on the city, no decision",
+                        g.getDecisions().size() == 0, "decisions " + g.getDecisions().size());
+            } else {
+                check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
+            }
             check(at + ": ...on a city that exists: " + g.getCityName() + ", at its founding month", g.getCityName().equals(name) && g.getMonth() == Game.FOUNDING_MONTH,
                     g.getCityName() + " at month " + g.getMonth());
             double lat = g.getFounding().getEarthLat();
@@ -1577,12 +1598,51 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** The main menu's Tutorial: there in a city, not with none open, fits at both sizes, and opens the tour. */
+    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. */
     static void theMenu() throws Exception {
+        // A new player (TOUR2): an empty scratch folder, no city open.
         Game cold = game("menu-cold");
         FirstHourBench c = bench(cold, true, WINDOWS[0]);
         c.toMenu();
-        check("with no city open the main menu has no " + FirstHour.MENU + " button (and has New city)", !c.hasButton(FirstHour.MENU) && c.hasButton("New city"), c.words().toString());
+        List<String> column = c.menuColumn();
+        check("an empty folder, no city open (a new player): the column opens on " + FirstHour.MENU_FIRST + ", then New city, no Continue: " + column,
+                column.size() > 2 && column.subList(0, 2).equals(List.of(FirstHour.MENU_FIRST, "New city")) && !column.contains("Continue"), column.toString());
+        check("...it is the filled one, with the focus, its words \"" + FirstHour.MENU_FIRST_UNDER + "\", and taller than New city",
+                c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
+                        && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1,
+                "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
+        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
+                FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
+        check("...the steps it promises are the tour's cards", FirstHour.cardIds().equals(FirstHour.cards(cold).stream().map(FirstHour.Card::id).toList()),
+                FirstHour.cardIds().toString());
+        List<String> faults = c.faults();
+        check("...and the start screen fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+        picture(c, "start-screen-new", WINDOWS[0]);
+        // A save in the folder: the autosave of a city founded there, the window still with no city open.
+        quietly(() -> { cold.newGame(Founding.defaults()); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
+        c.menu();
+        column = c.menuColumn();
+        check("an autosave in the folder, no city open: Continue, New city, " + FirstHour.MENU + ", Load a city, Continue the filled one with the focus: " + column,
+                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", FirstHour.MENU, "Load a city")) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
+                column + ", focus " + c.focusedButton());
+        check("..." + FirstHour.MENU + "'s words are \"" + FirstHour.MENU_NEW_UNDER + "\", New city has none, and there is no new player's button",
+                FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
+        picture(c, "start-screen-saves", WINDOWS[0]);
+        // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
+        java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
+        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(3), "not a city");
+        c.menu();
+        column = c.menuColumn();
+        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then " + FirstHour.MENU + ": " + column,
+                column.size() > 2 && column.subList(0, 2).equals(List.of("New city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
+                        && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
+        // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
+        // so the next founding opens the opening policies as ever.
+        c.press(FirstHour.MENU);
+        check("...a press opens the founding page", c.screen().equals(FirstHourBench.foundingScreen()), c.screen());
+        c.menu();
+        quietly(() -> { c.found(Founding.defaults()); return null; });
+        check("...and the menu again leaves it: the next founding opens the opening policies, not the tour", c.screen().equals(FirstHourBench.popup()) && !c.tourUp(), c.screen());
         c.close();
         for (double[] size : WINDOWS) {
             String at = (int) size[0] + " x " + (int) size[1];
@@ -1590,11 +1650,24 @@ public class FirstHourCheck {
             FirstHourBench b = bench(g, false, size);
             foundAndStart(b, Founding.defaults());
             b.menu();
-            check(at + ": in a city the main menu has the " + FirstHour.MENU + " button beside Send feedback", b.hasButton(FirstHour.MENU) && b.hasButton("Send feedback"));
-            List<String> faults = b.faults();
+            column = b.menuColumn();
+            int row = column.indexOf(FirstHour.MENU);
+            check(at + ": in a city " + FirstHour.MENU + " is a row of the column, under New city, the word alone, and nowhere else: " + column,
+                    row > 0 && column.get(row - 1).equals("New city") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
+                            && b.hasButton("Send feedback"), column.toString());
+            faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
-            check(at + ": " + FirstHour.MENU + " stands inside the window, over no other button and no word, and on Send feedback's line", b.over(FirstHour.MENU).isEmpty()
-                    && b.over("Send feedback").isEmpty() && Math.abs(b.top(FirstHour.MENU) - b.top("Send feedback")) < 1, b.over(FirstHour.MENU) + " / " + b.over("Send feedback"));
+            if (size == WINDOWS[0]) {
+                // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
+                quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
+                b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);
+                List<String> least = b.menuColumn();
+                check("fixture: at " + (int) MENU_LEAST[0] + " x " + (int) MENU_LEAST[1] + " the city's column has Record and Replay: " + least,
+                        least.stream().anyMatch(w -> w.startsWith("Record this city")) && least.contains("Replay a recording"), least.toString());
+                faults = b.faults();
+                check("...and with the tutorial's row it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+                picture(b, "city-menu", MENU_LEAST);
+            }
             quietly(() -> { b.press(FirstHour.MENU); return null; });
             check(at + ": a press closes the menu and starts the tour at its first card, on Build's page", b.tourUp() && b.tourIndex() == 0 && b.screen().equals(FirstHourBench.buildScreen()),
                     "up " + b.tourUp() + ", " + b.screen());

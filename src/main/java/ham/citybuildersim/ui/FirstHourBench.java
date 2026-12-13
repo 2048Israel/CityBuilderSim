@@ -196,6 +196,49 @@ public final class FirstHourBench {
     /** Whether a button with these words is on show. */
     public boolean hasButton(String words) throws Exception { return read(() -> find(words) != null); }
 
+    /** The main menu's column, top to bottom: each of its buttons' words, the face's first label (TOUR2: the tutorial a row of it). */
+    public List<String> menuColumn() throws Exception {
+        return read(() -> {
+            List<Button> in = new ArrayList<>();
+            walk(page(), n -> { if (visible(n) && n instanceof Button b && b.getMinWidth() == UserInterface.MENU_BUTTON) in.add(b); });
+            in.sort(java.util.Comparator.comparingDouble(b -> b.localToScene(b.getLayoutBounds()).getMinY()));
+            List<String> out = new ArrayList<>();
+            for (Button b : in) out.add(buttonWords(b));
+            return out;
+        });
+    }
+
+    /** How many buttons on show have these words. */
+    public int buttonCount(String words) throws Exception {
+        return read(() -> {
+            int[] k = {0};
+            walk(page(), n -> { if (visible(n) && n instanceof Button b && words.equals(buttonWords(b))) k[0]++; });
+            return k[0];
+        });
+    }
+
+    /** The words under the menu button with these words, its face's second label; null with none. */
+    public String menuUnder(String words) throws Exception {
+        return read(() -> {
+            Button b = find(words);
+            if (b == null || b.getGraphic() == null) return null;
+            List<String> in = new ArrayList<>();
+            walk(b.getGraphic(), n -> { if (n instanceof Labeled l && l.getText() != null) in.add(l.getText()); });
+            return in.size() > 1 ? in.get(1) : null;
+        });
+    }
+
+    /** Whether the menu button with these words is drawn filled, the accent's blue, as the menu's first choice is. */
+    public boolean menuFilled(String words) throws Exception {
+        return read(() -> { Button b = find(words); return b != null && b.getStyle().contains("-fx-background-color: " + Palette.MONEY + ";"); });
+    }
+
+    /** The height the button with these words is drawn at; NaN with none. */
+    public double buttonHeight(String words) throws Exception { return read(() -> { Button b = find(words); return b == null ? Double.NaN : b.getHeight(); }); }
+
+    /** The words of the button with the keyboard's focus; null where no button has it. */
+    public String focusedButton() throws Exception { return read(() -> stage.getScene().getFocusOwner() instanceof Button b ? buttonWords(b) : null); }
+
     /** Whether the button with these words is the one Enter presses. */
     public boolean isDefault(String words) throws Exception { return read(() -> find(words) != null && find(words).isDefaultButton()); }
 
