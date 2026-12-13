@@ -3384,6 +3384,31 @@ subsequent reads name individual methods. One closure query found a reused PID
 belonging to a later process; the preserved failed receipt and the corrected
 birth-bounded descendant receipt distinguish it from the terminated run.
 
+## Native photographs refreshed after review, 13 December
+
+The eight final originals are in
+`Documents/Civic Ledger/trailer-pictures/KAN1/73eb7a568-native-final-20261213`.
+They are from program commit `73eb7a5683b3140acba7eb03788e0c89c2706daf`,
+on main97870b40e, one native Oracle21.0.4 Windows/D3D JVM. Spending is captured
+at its middle20 to21 and foot21 to22; Lending middle22 to23 and foot23 to24.
+All four independent reading reports are null at the existing1.5 px tolerance.
+The root viewed all eight original PNGs: their visible word rows hold while the
+monthly figures update. Originals were copied without alteration, and every
+destination SHA256 matches; the older picture folders remain intact.
+
+`target/KAN1-photo189/root-photo-acceptance.json` records the concrete files,
+source and main pins, the native renderer, and five independently closed native
+process identities. Its SHA256 is
+`018afaa8d640def3c857cf34d2b714007fdd27ade92c55b219df7beeb04bebbb`.
+Both the controller and its one game JVM exited0; no timeout termination was
+used. Nineteen source pins and eleven finite runtime/JDK/data pins agree before
+and after. The reviewed operational index is
+`1bf70d1bd5f5a88a9dfd3731b9793e18df72f5f9a921cd05bef061cebc603fb2`.
+The same acceptance and original capture manifest are beside the public PNGs.
+This evidence establishes the native pictures, not a new full Kept or timing
+verdict. A fresh box slot was requested for those after the review changes;
+no box run starts until the orchestrator's go.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
