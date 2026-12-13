@@ -1,6 +1,6 @@
-# OrderSearchCheck.java - 931 lines · 24 methods · 17 constants · harnesses
+# OrderSearchCheck.java - 935 lines · 24 methods · 17 constants · harnesses
 
-`ham/citybuildersim/OrderSearchCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderSearchCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1).
 > FS6 keeps the every-order played audit; explicit store orders, native sliceFor,
@@ -123,7 +123,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 861 | **type** `public class OrderSearchCheck` | The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1). |
+| 71 | 865 | **type** `public class OrderSearchCheck` | The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1). |
 | 159 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 164 | 5 | `static void same(String label, long actual, long expected)` |  |
 | 170 | 5 | `static void quietly(Runnable r)` |  |
@@ -171,12 +171,12 @@
 | 821 | 11 | `void report(String what)` _(in OrderSearchCheck.Watch)_ |  |
 | 833 | 5 | `void verdicts(String what)` _(in OrderSearchCheck.Watch)_ |  |
 
-### THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) (lines 840-931)
+### THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) (lines 840-935)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 849 | 7 | `static int sizedByCount(BusinessInvestment plans, BuildingsTemplate template, double shortfall, double capacityPerUnit)` | BusinessInvestment.orderSize()'s count (BA1): up from one, the first number of buildings whose capacity covers the shortfall, never more than the plots, and one for a building with no capacity to count. |
 | 858 | 4 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, double noiPerUnit, double annualR...` | Mortgage.decide()'s count: down from what was asked, the lender's test on the shortfall grown by the order's carry (BA1; n -> 1 for none). |
 | 864 | 23 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, LongToDoubleFunction noiOf, doubl...` | ...with each count's own rent roll, noiOf(n) a building's rent less its carry in an order of n. |
-| 896 | 35 | `static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit)` | Game.consider()'s countdown: down from the whole order, the bond desk asked for every slice that borrows - and since 0.7.113 each slice asked the test on what the game's rule tests (Game.orderGate()): its whole cost, ... |
+| 896 | 39 | `static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit)` | Game.consider()'s countdown: down from the whole order, the bond desk asked for every slice that borrows - and since 0.7.113 each slice asked the test on what the game's rule tests (Game.orderGate()): its whole cost, ... |
 

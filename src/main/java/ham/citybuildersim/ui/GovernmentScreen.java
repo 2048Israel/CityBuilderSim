@@ -1703,7 +1703,7 @@ final class GovernmentScreen {
     static final double[] LIST_COLUMNS = {100, 60, 70};
 
     /** ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). */
-    static final double[] TAX_COLUMNS = {100, 60, 70, 64};
+    static final double[] TAX_COLUMNS = {100, 60, 70, 86};
 
     /** ...and the door's at the end of a row: "set it ›", "Land office ›". */
     static final double LIST_DOOR = 96;
@@ -1833,9 +1833,24 @@ final class GovernmentScreen {
         return list;
     }
 
-    /** A tax's rate as its dial states it (TaxPolicy's getters, a share of the base), or nothing for a levy that is not a share (a duty a litre, a dues multiple, a gains inclusion). */
+    /** What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). */
+    static final String DIVIDEND_RATE_WORDS = "per holder";
+
+    /**
+     * A tax's rate as its dial states it (TaxPolicy's getters, a share of the base); a levy that is not a share as Policy
+     * states its dial (SCW1, TXR1: these four printed nothing until then): the fuel duty a litre at today's prices, the
+     * port dues as a multiple, the capital gains as the share of a gain included, and the dividend tax, which has no
+     * rate of its own, in words.
+     */
     String rateOf(String line) {
         TaxPolicy p = ui.game.getEconomyManager().getTaxPolicy();
+        switch (line) {
+            case "Fuel duty":         return p.chargedFuelDuty() <= 0 ? "none" : Money.unitPrice(p.chargedFuelDuty()) + "/L";
+            case "Port dues":         return p.getPortDues() <= 0 ? "none" : PolicyScreen.times(p.getPortDues());
+            case "Capital gains tax": return PolicyScreen.pct0(p.getCapitalGainsInclusion()) + " incl.";
+            case "Dividend tax":      return DIVIDEND_RATE_WORDS;
+            default:                  break;
+        }
         double rate = switch (line) {
             case "Business tax"          -> p.getProfitTaxRate();
             case "Sales tax"             -> p.getSalesTaxRate();

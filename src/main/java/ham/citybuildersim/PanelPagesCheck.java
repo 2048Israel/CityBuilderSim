@@ -2174,6 +2174,16 @@ public class PanelPagesCheck {
         double orphans = g.getFamilies().getOrphansTotal();
         check("fixture: the town has an orphan, and Household money has their row", orphans >= .5 && b.orphansRow() != null, String.valueOf(orphans));
         String[] fed = b.orphansRow();
+        // SCW1 (BSK1): what they got, in words a player reads - "fed .00 of a basket" until then, the zero cut and nothing a share.
+        double orphansGot = b.orphansGot();
+        String orphansWant = !(orphansGot > 0) ? "got no basket" : orphansGot >= .995 ? "got every basket"
+                : orphansGot < .005 ? "got almost no basket" : "got " + String.format("%.2f", orphansGot) + " of a basket";
+        check("the orphans' row says what they got as the model has it (" + orphansGot + "): no basket for nothing, a share with its leading zero",
+                fed[0].equals(orphansWant), fed[0] + " not " + orphansWant);
+        check("a share of a basket keeps its zero, nothing is no basket, and a share too small for two places is said in words",
+                PanelBench.basketShare(0).equals("got no basket") && PanelBench.basketShare(.58).equals("got 0.58 of a basket")
+                        && PanelBench.basketShare(.003).equals("got almost no basket") && PanelBench.basketShare(1).equals("got every basket"),
+                PanelBench.basketShare(0) + " / " + PanelBench.basketShare(.58) + " / " + PanelBench.basketShare(.003));
         double unhoused = b.unhoused();
         long unfilled = 0;
         for (long v : pm.getJobVacancy()) unfilled += v;

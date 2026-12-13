@@ -1226,11 +1226,52 @@ public class CreditCheck {
          * $74k of interim loans against $35k owned, a leverage of 2.1 and a rate of 29.6%, the curve's end. A shop's
          * profit ($0.15k a month on $13.7k) does not carry its interest on its whole cost at that, and the advisor, which
          * judges the whole cost whoever pays (Game.Slices.passes()), declined the order it was judged on ("not even one
-         * would cover its interest ... at NaN%": the ban returns before the rate is read, so firstRate stays NaN in the
-         * words) - a retailer that could not carry a shop at its own risk, not a ban on a till that covers one. So the till
+         * would cover its interest ... at NaN%": the ban returned before the rate was read, so firstRate stayed NaN in the
+         * words, until SCW1 below) - a retailer that could not carry a shop at its own risk, not a ban on a till that covers one. So the till
          * stands for the quarter first, the planner held: its cash is owned, the readings go to a leverage of 0.9 and
          * the rate to 7.3%, and what the ban is judged on is the ban.
          */
+        /*
+         * WHAT A BANNED REFUSAL NAMES (SCW1, FC2-N). At the held-broke readings, before the till stands: an order of three
+         * shops on a till of two, the whole order borrowing. The rate a refusal prints (Game.Afford.firstRate(), consider()'s
+         * "not even one would cover its interest on its whole cost at X%") was NaN under a ban - "at NaN%", the ban returning
+         * before the rate was read. It is the first slice asked, one the till pays for: the rate its own risk costs it with no
+         * new debt. The shop earns enough at prime plus its record. The actual rate prices the held-broke retailer's risk.
+         */
+        {
+            BusinessInvestment.Decision three = new BusinessInvestment.Decision(sector, shop, 3, "CreditCheck's banned order of three shops", true);
+            BusinessInvestment plans = banned.getBusinessInvestment();
+            double prime = ledger.getPrimeRate();
+            var charges = new java.util.LinkedHashMap<String, Double>();
+            for (String key : Sectors.KEYS) charges.put(key, ledger.getConcentrationCharge(key));
+            try {
+                // The book's concentration makes this order too expensive at its own rate. Prime leaves it room.
+                ledger.setPrimeRate(.01);
+                var dear = new java.util.LinkedHashMap<>(charges);
+                dear.put(sector, .25);
+                ledger.setConcentrationCharges(dear);
+                banned.getOutwardInvestment().recall(sector, Double.MAX_VALUE, econ);
+                econ.setSectorCash(sector, 2 * shopCost);
+                double profit = plans.estimatedMonthlyProfit(sector, shop);
+                Game.Afford found = banned.sliceFor(three, econ.getSectorCash(sector), profit);
+                double tillRate = ledger.projectRate(sector, 0);
+                System.out.printf("   profit %.4fk, till %.2fk, prime %.2f%%, risk %.2f%%: %d shops carry, prime test %s%n",
+                        profit, econ.getSectorCash(sector), 100 * ledger.getPrimeRate(), 100 * tillRate, found.quantity(), found.atPrime());
+                assertTrue("fixture: the ban is live and the till covers part of the order, which carries at prime but fails at its own rate",
+                        ledger.isBorrowingBlocked(sector) && plans.getCostOf(shop, 3) > econ.getSectorCash(sector)
+                                && profit > 0 && found.quantity() == 0 && found.atPrime());
+                assertTrue("the refused order's rate is what its own risk costs it without borrowing", found.firstRate() == tillRate);
+                OrderDoorCheck.consider(banned, three);
+                String said = banned.getLastInvestment(sector);
+                String want = String.format("Declined %s - not even one would cover its interest on its whole cost at %.2f%%, the rate its own risk costs it",
+                        shop.getName(), tillRate * 100);
+                System.out.println("   " + said);
+                assertTrue("the advisor names that rate in the refusal shown to the player", want.equals(said));
+            } finally {
+                ledger.setPrimeRate(prime);
+                ledger.setConcentrationCharges(charges);
+            }
+        }
         banned.getBusinessInvestment().holdSector(sector);
         for (int mm = 0; mm <= BusinessDebtManager.STATEMENT_MONTHS; mm++) {
             econ.setSectorCash(sector, 2 * shopCost);

@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -391,13 +392,7 @@ public class ReloadCheck {
             m.restoreTally(CAUSED_TALLY[0], CAUSED_TALLY[1], CAUSED_TALLY[2], CAUSED_TALLY[3], CAUSED_TALLY[4], CAUSED_TALLY[5]);
             break;
         }
-        // FS17: ...and one sector's shares, this month's and last month's, put on the books by the model's own restore (SectorBooks.restoreShares,
-        // the load's path), the others as they stand: the shares of a played month are found in the checkpoints only where a company happened to be listed.
-        Sector sharer = g.getSectors().all().get(0);
-        Map<String, double[]> sharesNow = g.getSectorBooks().sharesToSave(true), sharesBefore = g.getSectorBooks().sharesToSave(false);
-        sharesNow.put(sharer.key(), CAUSED_SHARES.clone());
-        sharesBefore.put(sharer.key(), CAUSED_SHARES_BEFORE.clone());
-        g.getSectorBooks().restoreShares(sharesNow, sharesBefore);
+        causeShares(g.getSectorBooks(), g.getSectors().all().get(0).key());
         // RN2: ...and Real Estate's count of the places it owns lowered by hand, by the call the month makes: a share of its debt is then a closed
         // home's, and the month on's own count (the portfolio's, the Houses just ordered among them) moves the count back up and dilutes the share.
         RealEstate landlord = g.getSectors().realEstate();
@@ -407,6 +402,39 @@ public class ReloadCheck {
         int before = market.monthsDraws().size();
         g.getMarkets().draw(most, builders, null, mostHeld * HAND_ORDER_SHARE, g.getSectors());
         return new HandOrder(most, new ArrayList<>(market.monthsDraws().subList(before, market.monthsDraws().size())));
+    }
+
+    /** FS17, SCW1: set all seven share figures against closed books with the gross dividends for both months. */
+    private static void causeShares(SectorBooks books, String sector) {
+        Map<String, double[]> sharesNow = books.sharesToSave(true), sharesBefore = books.sharesToSave(false);
+        Gson json = new Gson();
+        causeBookedDividend(books, "now", sector, json, CAUSED_SHARES[5]);
+        causeBookedDividend(books, "before", sector, json, CAUSED_SHARES_BEFORE[5]);
+        double[] olderNow = CAUSED_SHARES.clone(), olderBefore = CAUSED_SHARES_BEFORE.clone();
+        // Old share snapshots held only the household and foreign portions. The closed books hold all holders' dividends.
+        olderNow[5] = .25;
+        olderBefore[5] = .125;
+        sharesNow.put(sector, olderNow);
+        sharesBefore.put(sector, olderBefore);
+        books.restoreShares(sharesNow, sharesBefore);
+    }
+
+    /** Change the fixture's one closed statement without reloading any other books ahead of the save check. */
+    @SuppressWarnings("unchecked")
+    private static void causeBookedDividend(SectorBooks books, String period, String sector, Gson json, double paid) {
+        try {
+            var field = SectorBooks.class.getDeclaredField(period);
+            field.setAccessible(true);
+            var months = (Map<String, SectorBooks.SectorMonth>) field.get(books);
+            SectorBooks.SectorMonth month = months.get(sector);
+            JsonObject book = json.toJsonTree(month).getAsJsonObject();
+            // Supply the cash for the synthetic payout so the cash bridge still ends at the same till.
+            book.addProperty("openingCash", month.openingCash() + (paid - month.dividendsPaid()));
+            book.addProperty("dividendsPaid", paid);
+            months.put(sector, json.fromJson(book, SectorBooks.SectorMonth.class));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot set the fixture's " + period + " sector book", e);
+        }
     }
 
     /** Work the order before the checkpoint: the next strike reports the materials drawn in this month, not the one it starts. */
