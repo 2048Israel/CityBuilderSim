@@ -398,7 +398,7 @@ public final class BuildAdvice {
     public static double staffing(NewUnit u, double[] fill) {
         double posts = 0, staffed = 0;
         for (JobType job : JobType.values()) {
-            int n = u.getJobs(job);
+            double n = u.averageJobs(job);
             if (n == 0) continue;
             posts += n;
             staffed += n * (fill != null && job.ordinal() < fill.length ? fill[job.ordinal()] : 1);
@@ -422,7 +422,7 @@ public final class BuildAdvice {
     public static double unfilledPosts(NewUnit u, double[] fill) {
         double unfilled = 0;
         for (JobType job : JobType.values()) {
-            int n = u.getJobs(job);
+            double n = u.averageJobs(job);
             if (n == 0) continue;
             double f = fill != null && job.ordinal() < fill.length ? fill[job.ordinal()] : 1;
             unfilled += n * Math.max(0, 1 - f);
@@ -437,7 +437,7 @@ public final class BuildAdvice {
 
     /** ...for one new building already resolved (QN1): its own posts. */
     public static boolean hasPosts(NewUnit u) {
-        for (JobType job : JobType.values()) if (u.getJobs(job) > 0) return true;
+        for (JobType job : JobType.values()) if (u.averageJobs(job) > 0) return true;
         return false;
     }
 
@@ -655,7 +655,7 @@ public final class BuildAdvice {
                     demand += n * nu.getWaterConsumption();
                     if (t.getCategory() == BuildingType.ELECTRICITY || t.getCategory() == BuildingType.WATER) {
                         for (JobType job : JobType.values()) {
-                            int posts = nu.getJobs(job);
+                            double posts = nu.averageJobs(job);
                             if (posts == 0) continue;
                             jobs += (double) n * posts;
                             filled += (double) n * posts * (job.ordinal() < fill.length ? fill[job.ordinal()] : 1);
@@ -1247,7 +1247,7 @@ public final class BuildAdvice {
         JobType worst = null;
         double at = Double.MAX_VALUE;
         for (JobType job : JobType.values()) {
-            if (t.getJobs(job) <= 0) continue;
+            if (t.averageJobs(job) <= 0) continue;
             double f = fill != null && job.ordinal() < fill.length ? fill[job.ordinal()] : 1;
             if (f < at) { at = f; worst = job; }
         }
@@ -1269,7 +1269,7 @@ public final class BuildAdvice {
         double[] out = new double[JobType.values().length + 1];
         for (Map.Entry<BuildingsTemplate, Long> e : order.entrySet()) {
             NewUnit u = read.apply(e.getKey(), e.getValue());
-            for (JobType job : JobType.values()) out[job.ordinal()] += (double) e.getValue() * u.getJobs(job);
+            for (JobType job : JobType.values()) out[job.ordinal()] += e.getValue() * u.averageJobs(job);
             out[out.length - 1] += e.getValue() * e.getKey().getLandSqFt();
         }
         return out;

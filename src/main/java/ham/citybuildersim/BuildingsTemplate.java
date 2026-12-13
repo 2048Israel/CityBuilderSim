@@ -1642,6 +1642,9 @@ public class BuildingsTemplate {
         return runningFleet.averageJobs(type) + JobQualifications.posts(type, 0, calendarDiplomaTransfer);
     }
 
+    /** Until recipes run again, a resized stack and its per-building readers use the same crew. */
+    void clearFleetJobs() { runningFleet = null; }
+
     /** The selected recipe's jobs before the historical city's qualification adjustment. */
     int undatedJobs(JobType type) {
         return jobsByEducation[type.ordinal()];

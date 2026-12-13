@@ -1723,7 +1723,7 @@ public class BusinessInvestment {
         double[] wages = economyManager.getWageRates();
         if (wages == null) return 0;
         for (JobType job : JobType.values()) {
-            if (job.ordinal() < wages.length) bill += wages[job.ordinal()] * t.getJobs(job);
+            if (job.ordinal() < wages.length) bill += wages[job.ordinal()] * t.averageJobs(job);
         }
         return bill;
     }

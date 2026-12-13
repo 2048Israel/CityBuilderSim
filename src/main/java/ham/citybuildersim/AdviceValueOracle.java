@@ -42,8 +42,9 @@ final class AdviceValueOracle {
         available = Math.max(0, available + initialFinance[1] - invoice);
         double perUnitReturned = 0;
         double[] wages = g.getPopulationManager().getWagesPerType(), fill = g.getPopulationManager().getJobFillRate();
+        NewUnit first = NewUnit.of(g, t);
         if (!s.paving()) for (JobType job : JobType.values())
-            perUnitReturned += s.count() * (double) t.getJobs(job) * wages[job.ordinal()] * fill[job.ordinal()]
+            perUnitReturned += s.count() * first.averageJobs(job) * wages[job.ordinal()] * fill[job.ordinal()]
                     * g.getEconomyManager().getTaxPolicy().payslipShare(WageBand.of(job));
         double openMonths = Math.max(0, BuildAdvice.LIFE_MONTHS - opening);
         double openFactor = Math.abs(monthly) > 1e-12 ? (1 - Math.pow(1 + monthly, -openMonths)) / monthly : openMonths;
@@ -188,8 +189,9 @@ final class AdviceValueOracle {
     private static double firm(UtilitiesHandler utility, BuildingsTemplate t, NewUnit unit, long count, double[] fill, double share) {
         double posts = 0, filled = 0;
         for (JobType job : JobType.values()) {
-            posts += unit.getJobs(job);
-            filled += unit.getJobs(job) * fill[job.ordinal()];
+            double crew = unit.averageJobs(job);
+            posts += crew;
+            filled += crew * fill[job.ordinal()];
         }
         double staffed = posts > 0 ? filled / posts : 1;
         if (t.isHydro()) staffed = staffed > 0 ? 1 : 0;

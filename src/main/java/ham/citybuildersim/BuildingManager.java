@@ -8959,7 +8959,7 @@ public class BuildingManager {
     }
 
     /** Every post of a job type the grid units have, offered or not: the held stack sum in a pass, the walk of the stacks otherwise. */
-    private long gridPosts(JobType type) {
+    long gridPosts(JobType type) {
         HeldPosts held = heldPosts();
         if (held != null) return WorksValue.compared(held.grid[type.ordinal()], () -> gridPosts(type));
         long posts = 0;
@@ -9550,7 +9550,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (job.ordinal() < jobFillRate.length
@@ -9590,7 +9590,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (jobFillRate != null && job.ordinal() < jobFillRate.length
@@ -9625,7 +9625,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (jobFillRate != null && job.ordinal() < jobFillRate.length
@@ -9781,7 +9781,7 @@ public class BuildingManager {
                                   double[] wagePerType, double[] jobFillRate) {
         double bill = 0;
         for (JobType job : JobType.values()) {
-            int n = t.getJobs(job);
+            double n = t.averageJobs(job);
             if (n == 0) continue;
             int i = job.ordinal();
             double fill = (jobFillRate != null && i < jobFillRate.length) ? jobFillRate[i] : 1;

@@ -222,6 +222,14 @@ public class BuildingDataCheck {
 
     private static Set<Integer> mixedCrews(List<BuildingsTemplate> data) {
         Set<Integer> covered = new TreeSet<>();
+        JobType[] types = JobType.values();
+        double[] wages = new double[types.length];
+        for (int i = 0; i < types.length; i++) wages[i] = 1 + i;
+        Recipes.Prices payrollOnly = new Recipes.Prices(good -> 0, wages, 0, 0, 0);
+        BuildingManager buildings = new BuildingManager();
+        EconomyManager economy = new EconomyManager(buildings);
+        economy.updateWages(wages, new long[types.length]);
+        BusinessInvestment investment = new BusinessInvestment(buildings, economy);
         for (String line : MIXED_CREWS.lines().toList()) {
             String[] totals = line.split(" ");
             BuildingsTemplate template = byId(data, Integer.parseInt(totals[0]));
@@ -234,13 +242,48 @@ public class BuildingDataCheck {
             for (int quantity : new int[] {3, 7, 9}) {
                 for (int stage = 0; stage < stages.size(); stage++) {
                     Recipe main = stages.get(stage), other = stages.get((stage + 1) % stages.size());
+                    String label = template.getName() + " " + main.getId() + " fleet of " + quantity;
                     Map<String, Double> absent = new HashMap<>();
-                    for (int i = 0; i < changes.size(); i++)
-                        absent.put(changes.get(i).code(), ((stage + i + 1) % quantity + 1.0) / quantity);
+                    Map<String, Double> absentProposed = new HashMap<>();
+                    double diploma = (quantity - 1L) * main.getJobs(JobType.DIPLOMA) + other.getJobs(JobType.DIPLOMA);
+                    double proposedDiploma = main.getJobs(JobType.DIPLOMA);
+                    for (int i = 0; i < changes.size(); i++) {
+                        RecipeChange change = changes.get(i);
+                        int missing = (stage + i + 1) % quantity + 1;
+                        absent.put(change.code(), missing / (double) quantity);
+                        double qualificationDelta = change.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - change.diplomaTransfer();
+                        diploma += missing * qualificationDelta;
+                        if (missing % 2 == 1) {
+                            absentProposed.put(change.code(), 1.0);
+                            proposedDiploma += qualificationDelta;
+                        }
+                    }
                     Recipe mixed = RecipeChanges.compose(template, main, quantity - 1, other, 1, absent, main.getId());
+                    int physical = Integer.parseInt(totals[expected++]);
                     long crew = mixed.fleetJobs(JobType.NO_DIPLOMA, quantity) + mixed.fleetJobs(JobType.DIPLOMA, quantity);
-                    check(template.getName() + " " + main.getId() + " fleet of " + quantity, crew,
-                            Integer.parseInt(totals[expected++]));
+                    check(label + " basic posts", crew, physical);
+                    check(label + " diploma posts", mixed.fleetJobs(JobType.DIPLOMA, quantity), Math.round(diploma));
+
+                    BuildingsTemplate live = new BuildingsTemplate(template.getName(), template.getCategory());
+                    BuildingsStacks stack = new BuildingsStacks(live, quantity);
+                    live.runRecipes(mixed, quantity, null, 0);
+                    NewUnit standing = NewUnit.standing(live);
+                    Recipe whole = RecipeChanges.compose(template, main, absentProposed, main.getId());
+                    NewUnit proposed = NewUnit.proposed(live, whole, Set.of(), 1);
+                    check(label + " new unit diploma posts", proposed.getJobs(JobType.DIPLOMA), Math.round(proposedDiploma));
+                    double fleetPayroll = 0, proposedPayroll = 0;
+                    for (JobType type : types) {
+                        long jobs = mixed.fleetJobs(type, quantity);
+                        check(label + " stack " + type, stack.getTotalJobs(type), jobs);
+                        check(label + " standing average " + type, standing.averageJobs(type) * quantity, jobs);
+                        check(label + " proposed " + type, proposed.averageJobs(type), whole.getJobs(type));
+                        fleetPayroll += jobs * wages[type.ordinal()];
+                        proposedPayroll += whole.getJobs(type) * wages[type.ordinal()];
+                    }
+                    check(label + " standing recipe price", -Recipes.value(mixed, payrollOnly) * quantity, fleetPayroll);
+                    check(label + " standing investment payroll", investment.wageBillFor(standing) * quantity, fleetPayroll);
+                    check(label + " proposed recipe price", -Recipes.value(whole, payrollOnly), proposedPayroll);
+                    check(label + " proposed investment payroll", investment.wageBillFor(proposed), proposedPayroll);
                 }
             }
         }

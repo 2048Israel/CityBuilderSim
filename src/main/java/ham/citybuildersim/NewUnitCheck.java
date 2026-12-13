@@ -52,7 +52,8 @@ import static ham.citybuildersim.HistoricalRecipeCheck.silent;
  *      investors' own gate is STAFFING where the fleet's posts would pass, and the order bar counts the posts for two.
  *   4. The pulp mill's saved choice is kept, not re-chosen afresh by the moved prices (a guard).
  *   5. The bank's new-branch estimate and fee gate price the new branch's own clerks once, on the one branch that has them,
- *      and the gate's boundary is told from the removed (N + 1) x (C + extra) one.
+ *      and the gate's boundary is told from the removed (N + 1) x (C + extra) one. The same quote is held to the actual
+ *      payroll of three branches with one business computer missing.
  *   6. With the robot accepted again the new unit's figures equal the template's, the template being the same object.
  *   7. Identities: the card, the appraisal and the investors keep the catalogue template through a month and a changed
  *      fitting input; the Build screen's own card, drawn kept, keeps the Build button and steps it was drawn with a month
@@ -435,6 +436,38 @@ public final class NewUnitCheck {
                 coversAbove && !coversBelow, "above " + coversAbove + ", below " + coversBelow);
         check("premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below",
                 removedRefusesAbove && fleetCoversBelow, "removed refuses above " + removedRefusesAbove + ", fleet C passes below " + fleetCoversBelow);
+
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsStacks stack = bm.getStack(branch);
+        stack.addQuantity(3 - n);
+        HistoricalRecipeCheck.fitted(branch, stack);
+        stack.setUnfitted("business-computer", 1);
+        run(g);
+
+        EconomyManager econ = g.getEconomyManager();
+        double[] full = new double[JobType.values().length];
+        Arrays.fill(full, 1);
+        int diploma = JobType.DIPLOMA.ordinal();
+        wages[NO] = 1;
+        wages[diploma] = 2;
+        long[] jobs = bm.getJobArrayByName("Commercial Bank");
+        econ.updateJobFillRate(full);
+        econ.updateWages(wages, jobs);
+        bank.refresh(3, 0, 0, 0, 0, 0);
+        double expectedStanding = 14 * wages[NO] + 22 * wages[diploma]
+                + 42 * wages[JobType.COLLEGE_BUSINESS.ordinal()]
+                + 12 * wages[JobType.UNIV_FINANCE.ordinal()] + 3 * wages[JobType.UNIV_LAW.ordinal()];
+        bank.payRunning(econ.getBankPayroll(), 0, 0, 0);
+        bank.closeMonth();
+        double later = bank.laterBranchCost();
+        check("fixture: one missing computer makes the bank hire 14 ordinary and 22 diploma staff, at different wages",
+                jobs[NO] == 14 && jobs[diploma] == 22 && near(later * 3, expectedStanding),
+                jobs[NO] + "/" + jobs[diploma] + ", three branches cost " + later * 3 + " against " + expectedStanding);
+        double addedPayroll = 0;
+        for (JobType job : JobType.values()) addedPayroll += earlier.getJobs(job) * wages[job.ordinal()];
+        double newCost = bank.newBranchCost();
+        check("the branch quote replaces the actual standing payroll with the proposed branch's payroll",
+                near(newCost, addedPayroll), newCost + " against " + addedPayroll);
     }
 
     /* ---------------- 6 ---------------- */
@@ -1067,6 +1100,52 @@ public final class NewUnitCheck {
                 apart(expected, fleetReading), "expected " + expected + ", fleet " + fleetReading);
         check("the power measure reads the actual new plant's generation (and its draw)",
                 near(f1, expected) && apart(f1, fleetReading), f1 + " against " + expected + " (fleet's reading " + fleetReading + ")");
+
+        stack.increaseQuantity(1);
+        HistoricalRecipeCheck.fitted(coal, stack);
+        stack.setUnfitted("steam-turbine", 1);
+        run(g);
+        Arrays.fill(fill, 1);
+        int diploma = JobType.DIPLOMA.ordinal();
+        fill[diploma] = .1;
+        double exact = (97 + 23 * fill[diploma] + 16) / 136;
+        double rounded = (96 + 24 * fill[diploma] + 16) / 136;
+        check("fixture: two coal plants with one turbine missing hire 97 ordinary and 23 diploma staff",
+                stack.getTotalJobs(JobType.NO_DIPLOMA) == 97 && stack.getTotalJobs(JobType.DIPLOMA) == 23
+                        && apart(exact, rounded),
+                stack.getTotalJobs(JobType.NO_DIPLOMA) + "/" + stack.getTotalJobs(JobType.DIPLOMA));
+        double advised = BuildAdvice.staffing(coal, fill);
+        double unfilled = BuildAdvice.unfilledPosts(coal, fill);
+        check("Build advice weights staffing and vacancies by the standing plants' actual posts",
+                near(advised, exact) && near(unfilled, 23 * .9 / 2),
+                advised + " against " + exact + " (rounded " + rounded + "), vacancies " + unfilled);
+        g.getServicesManager().updateJobFillRate(fill);
+        silent(() -> g.getServicesManager().updateServices());
+        double dispatched = u.getLatestRows().stream().filter(r -> r.name.equals(coal.getName())).mapToDouble(r -> r.kw).sum();
+        check("merit dispatch offers the actual staffed coal capacity",
+                near(dispatched, 2 * coal.getProduction1() * exact),
+                dispatched + " against " + 2 * coal.getProduction1() * exact + " kW");
+
+        Game.DemolitionQuote removal = g.quoteDemolition(coal, 1);
+        double[] rates = g.getEconomyManager().getWageRates();
+        double payroll = (97 * rates[NO] + 23 * rates[diploma]
+                + 12 * rates[JobType.COLLEGE_ENGINEERING.ordinal()] + 4 * rates[JobType.UNIV_SCIENCE.ordinal()]) / 2;
+        double removalCost = payroll + coal.getUpkeep();
+        check("a one-plant demolition quote prices its share of the standing payroll and reports whole posts",
+                removal.posts() == 68 && near(removal.runningCost(), removalCost)
+                        && apart(removalCost, removalCost + (rates[diploma] - rates[NO]) / 2),
+                removal.posts() + " posts, " + removal.runningCost() + " against " + removalCost);
+
+        stack.removeQuantity(1);
+        check("after a plant closes, the standing per-building crew and hiring use the same snapshot before recipes run",
+                near(coal.averageJobs(JobType.NO_DIPLOMA), stack.getTotalJobs(JobType.NO_DIPLOMA))
+                        && near(coal.averageJobs(JobType.DIPLOMA), stack.getTotalJobs(JobType.DIPLOMA)),
+                coal.averageJobs(JobType.NO_DIPLOMA) + "/" + stack.getTotalJobs(JobType.NO_DIPLOMA));
+        run(g);
+        check("the next recipe apply reads the remaining fitted plant's crew",
+                stack.getTotalJobs(JobType.NO_DIPLOMA) == 40 && stack.getTotalJobs(JobType.DIPLOMA) == 20
+                        && near(coal.averageJobs(JobType.NO_DIPLOMA), 40) && near(coal.averageJobs(JobType.DIPLOMA), 20),
+                coal.averageJobs(JobType.NO_DIPLOMA) + "/" + coal.averageJobs(JobType.DIPLOMA));
     }
 
     /* ---------------- 12 ---------------- */

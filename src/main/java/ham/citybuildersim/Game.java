@@ -1466,7 +1466,7 @@ public class Game {
             double[] staff = new double[JobType.values().length];
             for (JobType type : JobType.values()) {
                 if (Research.servedBy(type).isEmpty()) continue;
-                double standing = (double) t.getJobs(type) * stack.getQuantity();
+                long standing = stack.getTotalJobs(type);
                 staff[type.ordinal()] = fill == null || type.ordinal() >= fill.length ? standing : standing * fill[type.ordinal()];
             }
             for (java.util.Map.Entry<ResearchCatalog.Field, Double> share : Research.staffByField(t.getTeaches(), staff).entrySet()) {
@@ -10192,7 +10192,7 @@ public class Game {
         double unit = denomination.getUnit() > 0 ? denomination.getUnit() : 1;
         double bill = 0;
         for (JobType job : JobType.values()) {
-            double posts = depot.getJobs(job);
+            double posts = depot.averageJobs(job);
             if (posts <= 0) continue;
             double wage = !today ? WageLadder.of(founding).monthlyWage(PayTier.of(job)) / unit
                     : job.ordinal() < wages.length ? wages[job.ordinal()] : 0;
@@ -10984,12 +10984,11 @@ public class Game {
         long homes = (long) t.getDwellings() * n;
         double totalHomes = buildingManager.getTotalHomes();
         double occupancy = totalHomes > 0 ? Math.min(1, families.homesNeeded() / totalHomes) : 0;
-        long posts = 0;
+        long posts = n * t.getTotalJobs();
         double wages = 0;
         double[] rates = economyManager.getWageRates();
         for (JobType job : JobType.values()) {
-            posts += t.standingJobs(job, n);
-            if (job.ordinal() < rates.length) wages += t.standingJobs(job, n) * rates[job.ordinal()];
+            if (job.ordinal() < rates.length) wages += n * t.averageJobs(job) * rates[job.ordinal()];
         }
         double places = (t.getTeaches() != null && t.getTeaches() != EducationType.NONE)
                 || (t.getCare() != null && t.getCare() != CareType.NONE)
@@ -11655,7 +11654,7 @@ public class Game {
         double bill = 0;
         for (JobType job : JobType.values()) {
             if (depot == null || job.ordinal() >= wages.length) continue;
-            out[job.ordinal()] = depot.getJobs(job) * wages[job.ordinal()];
+            out[job.ordinal()] = depot.averageJobs(job) * wages[job.ordinal()];
             bill += out[job.ordinal()];
         }
         if (!(bill > 0)) return null;

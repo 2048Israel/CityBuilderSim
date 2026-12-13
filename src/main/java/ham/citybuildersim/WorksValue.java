@@ -63,7 +63,7 @@ public final class WorksValue {
         PopulationManager people = g.getPopulationManager();
         double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
         for (JobType job : JobType.values()) {
-            double posts = count * (double) u.getJobs(job);
+            double posts = count * u.averageJobs(job);
             jobs += posts;
             double paid = posts * wages[job.ordinal()] * fill[job.ordinal()];
             payroll += paid;

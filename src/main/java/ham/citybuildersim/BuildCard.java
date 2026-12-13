@@ -536,7 +536,7 @@ public final class BuildCard {
         double[] fill = game.getPopulationManager().getJobFillRate();
         double bill = 0;
         for (JobType job : JobType.values()) {
-            int n = u.getJobs(job);
+            double n = u.averageJobs(job);
             if (n == 0) continue;
             if (wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()] * fill[job.ordinal()];
         }

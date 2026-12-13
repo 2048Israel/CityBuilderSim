@@ -1112,7 +1112,7 @@ public final class ResearchView {
             double[] staff = new double[JobType.values().length];
             for (JobType type : JobType.values()) {
                 if (Research.servedBy(type).isEmpty()) continue;
-                staff[type.ordinal()] = (double) t.getJobs(type) * stack.getQuantity();
+                staff[type.ordinal()] = stack.getTotalJobs(type);
             }
             for (Map.Entry<Field, Double> share : Research.staffByField(kind, staff).entrySet()) out.merge(share.getKey(), share.getValue(), Double::sum);
         }
