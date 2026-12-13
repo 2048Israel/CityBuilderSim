@@ -4,7 +4,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 845 files, 907,898 lines, 42,280 methods, 9,281 constants. `GameVersion.VERSION` is "0.9.330", `SAVE_FORMAT` 68.
+**The tree:** 845 files, 907,952 lines, 42,285 methods, 9,281 constants. `GameVersion.VERSION` is "0.9.330", `SAVE_FORMAT` 68.
 
 ## model (339 files)
 
@@ -65,7 +65,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [CityBasket.java](CityBasket.md) | 122 | 2 | What the city eats: the basket per head, struck from the households' own statements, and the file's reference basket for a city that has none yet. | 1 |
 | [CityCalendar.java](CityCalendar.md) | 150 | 13 | Turns the month counter into a date a person can hold in their head. | 103 |
 | [CityLand.java](CityLand.md) | 1,438 | 104 | The city's land on the world: whole blocks of a grid lined up with the world - the centre it was founded or converted with, and every purchase sinc... | 74 |
-| [CityMap.java](CityMap.md) | 12,296 | 622 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
+| [CityMap.java](CityMap.md) | 12,302 | 624 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
 | [CityMeasures.java](CityMeasures.md) | 468 | 23 | The city's figure for each of the Rankings' 70 measures (spec-leaderboards 6, "Where the game's side comes from"), worked out of its HistorySave an... | 4 |
 | [CityNeeds.java](CityNeeds.md) | 1,670 | 85 | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, t... | 68 |
 | [CityRuns.java](CityRuns.md) | 5,608 | 279 | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with ... | 21 |
@@ -97,7 +97,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [EarthMemory.java](EarthMemory.md) | 95 | 8 | A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past them - an... | 7 |
 | [EarthProj.java](EarthProj.md) | 446 | 34 | The real Earth flattened round a city's spot: Lambert's azimuthal equal-area projection on a sphere, forward and inverse, the world's plots in metr... | 27 |
 | [EarthSite.java](EarthSite.md) | 724 | 44 | A spot on the real Earth as the founding screen weighs it: whether the game has the Earth's data, the place names a player searches, the spot the s... | 24 |
-| [EarthTerrain.java](EarthTerrain.md) | 3,305 | 174 | The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the... | 31 |
+| [EarthTerrain.java](EarthTerrain.md) | 3,324 | 176 | The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the... | 31 |
 | [EconomyManager.java](EconomyManager.md) | 3,081 | 310 | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. | 97 |
 | [Education.java](Education.md) | 1,285 | 75 | Who the city teaches, what it costs, and why anybody bothers. | 26 |
 | [EducationType.java](EducationType.md) | 191 | 11 | What a school actually teaches. | 55 |
@@ -338,7 +338,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [WaterSettled.java](WaterSettled.md) | 84 | 5 | The city's water as its last month settled it: what was asked and not served, and what one more works of each kind would treat (SW2; read by Buildi... | 4 |
 | [WorkingHousehold.java](WorkingHousehold.md) | 83 | 13 | A household with an earner in it, at one pay tier. | 22 |
 | [WorksValue.java](WorksValue.md) | 912 | 67 | A work's discounted cost and the output its service prevents losing (HW1). | 21 |
-| [World.java](World.md) | 2,214 | 124 | The world a city is founded on: a flat square the size of the Earth with its sea, lakes, forest and beaches, the founding site with its lake and ri... | 122 |
+| [World.java](World.md) | 2,219 | 125 | The world a city is founded on: a flat square the size of the Earth with its sea, lakes, forest and beaches, the founding site with its lake and ri... | 122 |
 | [WorldChain.java](WorldChain.md) | 151 | 4 | The world market's chain: for each good made of other goods, which goods and in what shares of its price, and the order the January solves the good... | 2 |
 | [WorldData.java](WorldData.md) | 1,192 | 109 | The reader of world-1.bin, the nations' world as data: the 196 nations and the areas no nation holds, their borders (an owner a 15" cell, and the l... | 35 |
 | [WorldEconomy.java](WorldEconomy.md) | 550 | 27 | The rest of the world, which has its own inflation and did not use to: the in-game US dollar's price level, which is the US's own path where the ci... | 17 |
@@ -607,7 +607,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [EarthCheck.java](EarthCheck.md) | 1,066 | 33 | The Earth's reader (0.7.111, batch E1; the project's spec-earth.md 2 and 8): EarthProj's projection, blend and areas held to the spec's measures, a... | 18 |
 | [EarthDepositsCheck.java](EarthDepositsCheck.md) | 789 | 36 | Deposits where the geology says (0.8.12, batch EG1; docs/studies/spec-earth2-terrain.md 8.5): oil by a province's known petroleum, iron on shields ... | 0 |
 | [EarthFoundingCheck.java](EarthFoundingCheck.md) | 706 | 18 | Founding a city on the real Earth (0.7.121, batch E4; the project's spec-earth.md 2, 6 and 8): the founding card's figures against the plots they a... | 0 |
-| [EarthTerrainCheck.java](EarthTerrainCheck.md) | 2,673 | 65 | The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three... | 4 |
+| [EarthTerrainCheck.java](EarthTerrainCheck.md) | 2,697 | 65 | The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three... | 4 |
 | [EducationCheck.java](EducationCheck.md) | 2,173 | 23 | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. | 6 |
 | [ElectrolyserCheck.java](ElectrolyserCheck.md) | 479 | 24 | Electrolysis at 46 kWh a kilogram (R6d, FE10: the US energy department's target for a PEM system, 55 today; projected 2034, window 2031-2037): the ... | 1 |
 | [EnsembleCheck.java](EnsembleCheck.md) | 470 | 25 | Checks the ensemble runner, driver compilation, policy names and stored baseline. | 0 |

@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,736 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,741 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -12268,7 +12268,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L668 the city buys the ground to it: its sites the sea's, the field on the sea's list at World's depth
   - L693 a platform and its wells stand on it, the city plays two months more, the investors planning at sea, and the oil's page
 
-## EarthTerrainCheck.java - 98 labelled assertions
+## EarthTerrainCheck.java - 103 labelled assertions
 
 > The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key holding the generated world as it was, and the game's founding, land and screen standing on an Earth world - and since 0.7.117 (batch E3) its deposits on the Earth's geology (Geology), and since 0.7.127 (batch E7) its ice and desert.
 > 
@@ -12284,118 +12284,123 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L263 the fixture**
-  - L265 EarthCheck's fixture and its expected figures are beside the classes (
-  - L278 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
-- **L456 1. a generated world through its key is the world it was**
-  - L459 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
-  - L463 a world made from the default seed's key has its site, river, sea's level and totals
-  - L480 ...and draws the 256 tiles about it, their lines and a far region byte for byte
-  - L483 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
-  - L492 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
-  - L531 two worlds made from one key draw
-  - L532 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
-  - L533 ...and a region at a stride of one is every plot's own (96 x 96 plots)
-- **L647 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
-  - L668 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
-  - L671 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
-- **L680 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
-  - L740 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
-  - L742 every small lake's point in the windows is a fresh (or sea) plot
-  - L744 the small lakes clear of other water draw their own area within LAKE_AREA
-  - L746 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
-- **L778 8. the game stands on it: the snap, the founding land and the screen**
-  - L871 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
-  - L877 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
-- **L896 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
-  - L921 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L924 ...the centre holds FOUNDING_FRESH_KM2
-  - L926 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
-  - L975 the Earth screen:
-- **L1012 9. the full file, when it is named: the cells pass and the planet's land**
-  - L1016 the file -Dcbs.earth names is there
-  - L1025 the named file is the one this build reads: EarthData.EARTH_2
-  - L1036 the cells pass in no more than CELLS_PASS_MS of
-  - L1063 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
-  - L1072 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
-- **L1131 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
-  - L1135 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
-  - L1165 every province the rules leave other is in the hand table, once
-  - L1167 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
-  - L1168 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
-- **L1222 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
-  - L1265 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
-  - L1304 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
-  - L1319 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
-  - L1344 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
-- **L1377 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
-  - L1390 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
-  - L1402 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
-  - L1404 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
-  - L1409 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
-  - L1414 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
-  - L1418 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
-  - L1432 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
-  - L1435 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
-- **L1449 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
-  - L1490 each world's totals are its cells' totals added, to the tonne, and every resource has some
-  - L1491 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
-  - L1493 every field carries the class of the ground under its centre (World.geologyAt())
-  - L1518 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
-  - L1536 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
-  - L1555 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
-  - L1569 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
-- **L1596 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
-  - L1599 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
-  - L1600 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
-  - L1606 the books: a desert's plots count as a grass's in all five areas, dry ground
-  - L1607 ...and ice's in the whole area only - never dry, fresh, sea or forest
-  - L1610 ...and a count of the five classes alone, as the generated world's are made, reads as it did
-  - L1612 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
-  - L1625 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
-  - L1632 ...and with the grass of its west half ice, no building stands on a plot of ice
-  - L1645 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
-  - L1657 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
-  - L1663 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
-  - L1671 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
-  - L1689 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
-  - L1700 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
-  - L1707 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
-  - L1716 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
-  - L1728 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
-  - L1733 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
-- **L1754 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
-  - L1758 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
-  - L1760 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
-  - L1767 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
-  - L1770 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
-  - L1784 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
-  - L1825 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
-  - L1855 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
-  - L1867 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
-  - L1883 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
-  - L1918 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
-- **L2054 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
-  - L2057 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
-  - L2067 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
-  - L2069 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
-  - L2095 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
-  - L2115 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
-  - L2140 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
-  - L2145 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
-  - L2182 an earth-1 file, which has no slope layer, draws every plot FLAT (
-  - L2261 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
-  - L2263 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
-  - L2280 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
-  - L2308 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
-  - L2324 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
-  - L2346 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
-  - L2386 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
-  - L2432 a far node over Medellin at
-  - L2437 ...and at
-  - L2462 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
-  - L2492 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
-  - L2632 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
+- **L265 the fixture**
+  - L267 EarthCheck's fixture and its expected figures are beside the classes (
+  - L280 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
+- **L458 1. a generated world through its key is the world it was**
+  - L461 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
+  - L465 a world made from the default seed's key has its site, river, sea's level and totals
+  - L482 ...and draws the 256 tiles about it, their lines and a far region byte for byte
+  - L485 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
+  - L494 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
+  - L548 two worlds made from one key draw
+  - L549 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
+  - L550 ...and a region at a stride of one is every plot's own (96 x 96 plots)
+  - L551 the map's quarter-tile samples include dry ground, water and a differing transposed byte
+  - L552 the four map samples match each tile when cold
+  - L553 the four map samples match each tile warmed by terrainAt()
+  - L554 the four map samples leave cold tiles uncached and warm tiles cached
+  - L555 the map samples give sea off all four sides of the world
+- **L671 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
+  - L692 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
+  - L695 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
+- **L704 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
+  - L764 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
+  - L766 every small lake's point in the windows is a fresh (or sea) plot
+  - L768 the small lakes clear of other water draw their own area within LAKE_AREA
+  - L770 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
+- **L802 8. the game stands on it: the snap, the founding land and the screen**
+  - L895 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
+  - L901 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
+- **L920 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
+  - L945 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L948 ...the centre holds FOUNDING_FRESH_KM2
+  - L950 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
+  - L999 the Earth screen:
+- **L1036 9. the full file, when it is named: the cells pass and the planet's land**
+  - L1040 the file -Dcbs.earth names is there
+  - L1049 the named file is the one this build reads: EarthData.EARTH_2
+  - L1060 the cells pass in no more than CELLS_PASS_MS of
+  - L1087 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
+  - L1096 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
+- **L1155 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
+  - L1159 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
+  - L1189 every province the rules leave other is in the hand table, once
+  - L1191 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
+  - L1192 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
+- **L1246 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
+  - L1289 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
+  - L1328 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
+  - L1343 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
+  - L1368 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
+- **L1401 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
+  - L1414 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
+  - L1426 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
+  - L1428 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
+  - L1433 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
+  - L1438 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
+  - L1442 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
+  - L1456 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
+  - L1459 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
+- **L1473 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
+  - L1514 each world's totals are its cells' totals added, to the tonne, and every resource has some
+  - L1515 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
+  - L1517 every field carries the class of the ground under its centre (World.geologyAt())
+  - L1542 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
+  - L1560 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
+  - L1579 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
+  - L1593 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
+- **L1620 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
+  - L1623 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
+  - L1624 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
+  - L1630 the books: a desert's plots count as a grass's in all five areas, dry ground
+  - L1631 ...and ice's in the whole area only - never dry, fresh, sea or forest
+  - L1634 ...and a count of the five classes alone, as the generated world's are made, reads as it did
+  - L1636 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
+  - L1649 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
+  - L1656 ...and with the grass of its west half ice, no building stands on a plot of ice
+  - L1669 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
+  - L1681 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
+  - L1687 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
+  - L1695 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
+  - L1713 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
+  - L1724 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
+  - L1731 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
+  - L1740 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
+  - L1752 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
+  - L1757 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
+- **L1778 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
+  - L1782 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
+  - L1784 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
+  - L1791 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
+  - L1794 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
+  - L1808 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
+  - L1849 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
+  - L1879 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
+  - L1891 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
+  - L1907 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
+  - L1942 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
+- **L2078 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
+  - L2081 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
+  - L2091 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
+  - L2093 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
+  - L2119 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
+  - L2139 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
+  - L2164 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
+  - L2169 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
+  - L2206 an earth-1 file, which has no slope layer, draws every plot FLAT (
+  - L2285 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
+  - L2287 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
+  - L2304 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
+  - L2332 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
+  - L2348 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
+  - L2370 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
+  - L2410 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
+  - L2456 a far node over Medellin at
+  - L2461 ...and at
+  - L2486 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
+  - L2516 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
+  - L2656 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
 
 ## EducationCheck.java - 226 labelled assertions
 

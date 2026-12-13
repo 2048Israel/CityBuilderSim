@@ -1,4 +1,4 @@
-# World.java - 2,214 lines · 124 methods · 103 constants · model
+# World.java - 2,219 lines · 125 methods · 103 constants · model
 
 `ham/citybuildersim/World.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -88,9 +88,9 @@
 | 943 | THE FOUNDING SITE |
 | 1089 | THE FOUNDING LAKE AND RIVER |
 | 1203 | THE TERRAIN, A PLOT, A TILE OR A REGION AT A TIME |
-| 1611 | THE DEPOSITS |
-| 1773 | FEWER AND BIGGER DEPOSITS: THE POOLS AND THEIR CLUSTERS (0.7.99; the |
-| 1837 | · EG1's counters: how often the Earth rules fire (they feed no draw) |
+| 1616 | THE DEPOSITS |
+| 1778 | FEWER AND BIGGER DEPOSITS: THE POOLS AND THEIR CLUSTERS (0.7.99; the |
+| 1842 | · EG1's counters: how often the Earth rules fire (they feed no draw) |
 
 ## Enum constants
 
@@ -200,12 +200,12 @@
 | 782 | `World.F_ELEV` | `0x1111, F_ELEV_FINE = F_ELEV ^ 0x55, F_LAKE = 0x2222, F_FOREST = 0x3333` | The fields' keys: what makes one field's octaves another's. |
 | 785 | `World.AMP` | `new double [ ELEV_COARSE_HI + 1 ]` | OCTAVE_FALLOFF to the power n, by repeated multiplication - the order fbm() has always summed in. |
 | 801 | `World.NORM_COARSE` | `norm(ELEV_COARSE_HI, ELEV_COARSE_LO), NORM_FINE = norm(ELEV_FINE_HI, ELEV_FIN...` |  |
-| 1292 | `World.SMOOTH` | `new double [ ELEV_COARSE_HI + 1 ][]` | The smoothstep at a plot's centre within an octave's lattice cell, for every wavelength 2^k: SMOOTH[k][f] for f = 0 .. |
-| 1311 | `World.SCRATCH` | `ThreadLocal.withInitial(TileScratch : : new)` |  |
-| 1453 | `World.LineScratch.CORNERS` | `64` | The corners it keeps: 64 slots, picked by the top six bits of the corner's hash. |
-| 1470 | `World.LINE_SCRATCH` | `ThreadLocal.withInitial(LineScratch : : new)` | Each thread's LineScratch, made on its first line. |
-| 1779 | `World.POOL_SIDE` | `new int [ Resource.values().length ]` | Each resource's pool side in cells, in Resource's order (poolCells()). |
-| 1832 | `World.NO_POOL` | `new Pool(new long [ 0 ], new long [ 0 ], new int [ 0 ], new double [ 0 ], 0, 0)` | The pool of a place whose land cells hold no old draw of the resource: no field, no tonnes. |
+| 1297 | `World.SMOOTH` | `new double [ ELEV_COARSE_HI + 1 ][]` | The smoothstep at a plot's centre within an octave's lattice cell, for every wavelength 2^k: SMOOTH[k][f] for f = 0 .. |
+| 1316 | `World.SCRATCH` | `ThreadLocal.withInitial(TileScratch : : new)` |  |
+| 1458 | `World.LineScratch.CORNERS` | `64` | The corners it keeps: 64 slots, picked by the top six bits of the corner's hash. |
+| 1475 | `World.LINE_SCRATCH` | `ThreadLocal.withInitial(LineScratch : : new)` | Each thread's LineScratch, made on its first line. |
+| 1784 | `World.POOL_SIDE` | `new int [ Resource.values().length ]` | Each resource's pool side in cells, in Resource's order (poolCells()). |
+| 1837 | `World.NO_POOL` | `new Pool(new long [ 0 ], new long [ 0 ], new int [ 0 ], new double [ 0 ], 0, 0)` | The pool of a place whose land cells hold no old draw of the resource: no field, no tonnes. |
 
 ## Fields (state)
 
@@ -223,30 +223,30 @@
 | 650 | `private double[] riverX, riverY, riverW` |  |
 | 651 | `private double lakeX, lakeY, lakeR` |  |
 | 652 | `private double riverBox0x, riverBox0y, riverBox1x, riverBox1y` |  |
-| 1306 | `final double[] e` |  |
-| 1307 | `final double[] lat` |  |
-| 1308 | `int[] segs` |  |
-| 1449 | `final double[] e` |  |
-| 1450 | `final double[] lat` |  |
-| 1451 | `int[] segs` |  |
-| 1454 | `final long[] cornerX` |  |
-| 1455 | `final boolean[] cornerSet` |  |
-| 1456 | `final double[][] cornerV` |  |
-| 1815 | `final long[] xs, ys` |  |
-| 1816 | `final int[] sites` |  |
-| 1817 | `final double[] amounts` |  |
-| 1818 | `final double total` |  |
-| 1819 | `final long old` |  |
-| 1835 | `private final EarthMemory<Long, Pool> pools` | The pools drawn, kept: by resource and place, the last POOLS_KEPT asked for. |
-| 1839 | `private final AtomicLong centresByWeight` |  |
-| 1840 | `private final AtomicLong fieldRedraws` |  |
-| 2174 | `private double[] totals` | The totals once computed (0.7.57): what every city founded on this world stores. |
+| 1311 | `final double[] e` |  |
+| 1312 | `final double[] lat` |  |
+| 1313 | `int[] segs` |  |
+| 1454 | `final double[] e` |  |
+| 1455 | `final double[] lat` |  |
+| 1456 | `int[] segs` |  |
+| 1459 | `final long[] cornerX` |  |
+| 1460 | `final boolean[] cornerSet` |  |
+| 1461 | `final double[][] cornerV` |  |
+| 1820 | `final long[] xs, ys` |  |
+| 1821 | `final int[] sites` |  |
+| 1822 | `final double[] amounts` |  |
+| 1823 | `final double total` |  |
+| 1824 | `final long old` |  |
+| 1840 | `private final EarthMemory<Long, Pool> pools` | The pools drawn, kept: by resource and place, the last POOLS_KEPT asked for. |
+| 1844 | `private final AtomicLong centresByWeight` |  |
+| 1845 | `private final AtomicLong fieldRedraws` |  |
+| 2179 | `private double[] totals` | The totals once computed (0.7.57): what every city founded on this world stores. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 2140 | **type** `public final class World` | The world a city is founded on: a flat square the size of the Earth with its sea, lakes, forest and beaches, the founding site with its lake and river, and the fields of the eight resources - every one of them a pure ... |
+| 75 | 2145 | **type** `public final class World` | The world a city is founded on: a flat square the size of the Earth with its sea, lakes, forest and beaches, the founding site with its lake and river, and the fields of the eight resources - every one of them a pure ... |
 
 ### THE GRID (lines 77-104)
 
@@ -362,94 +362,95 @@
 | 1189 | 7 | `private boolean onSegment(int k, double x, double y)` | Whether a point is within the river's half-width of its k-th step. |
 | 1198 | 4 | `private boolean inLake(double x, double y)` | Whether a point is in the founding lake: within its radius (the mockup's halo past it never reaches the lake's level). |
 
-### THE TERRAIN, A PLOT, A TILE OR A REGION AT A TIME (lines 1203-1610)
+### THE TERRAIN, A PLOT, A TILE OR A REGION AT A TIME (lines 1203-1615)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1208 | 6 | `private byte classOf(double x, double y, double e, double lake, double forest)` | The class of a point's ground, from its fields: SALT, FRESH, SAND, FOREST or GRASS. |
 | 1216 | 11 | `public byte terrainAt(long x, long y)` | One plot's ground, at its centre: GRASS, FOREST, FRESH, SALT or SAND; SALT off the world. |
-| 1235 | 3 | `public byte reliefAt(long x, long y)` | One plot's relief (ET1, spec-earth2-terrain 3.1): FLAT, FOOTHILL, STEEP or VERY_STEEP - the second plane beside terrainAt()'s cover, which it never changes. |
-| 1244 | 4 | `public void tileRelief(long tx, long ty, byte[] out)` | One tile's relief, a byte a plot in rows (out[py x 32 + px]) as tileTerrain() lays its cover: what reliefAt() gives each of its plots. |
-| 1254 | 1 | `public boolean hasLandmasses()` | Whether this world has landmasses to read (ET5): the real Earth drawn from data that has the landmass layer (earth-2). |
-| 1261 | 3 | `public int landmassAt(long x, long y)` | One plot's landmass (ET5): the id of the landmass layer's cell it lies in, a dry plot on a cell with no land taking the nearest land cell's within EarthTerrain.LANDMASS_REACH; 0 on water, off the world, on a generated... |
-| 1266 | 3 | `public int landmassOfPlot(long x, long y)` | A plot's landmass by its 15" cell alone, water plots too (EarthTerrain.landmassOfPlot()): what a field centred on a lake plot of an island is on. |
-| 1271 | 4 | `public void tileLandmass(long tx, long ty, int[] out)` | One tile's landmass, an id a plot in rows (out[py x 32 + px]) as tileRelief() lays its relief: what landmassAt() gives each of its plots. |
-| 1277 | 3 | `public int[] idsNear(long tx, long ty)` | The landmass ids a tile's plots can take (ET5): the non-zero ids ascending of the land cells under the tile widened by EarthTerrain.LANDMASS_REACH cells, read as a window of cells without drawing a plot; empty where h... |
-| 1286 | 4 | `public void regionRelief(long x0, long y0, int stride, int n, byte[] out)` | A region's relief at a stride, as regionTerrain() lays its cover: n x n pixels from plot (x0, y0), each `stride` plots wide, out[py x n + px] - FLAT where the pixel's cover is not dry ground. |
-| 1293 | 10 | `static { ... }` |  |
-| 1305 | 5 | **type** `private static final class TileScratch` | One thread's working arrays for a tile. |
-| 1326 | 52 | `public void tileTerrain(long tx, long ty, byte[] out)` | One tile's ground, a byte a plot in rows (out[py x 32 + px]): what terrainAt() gives each of its plots, on 99.9 to 100% of them, five times faster - each fine octave's lattice is hashed once a tile, and the coarse oct... |
-| 1389 | 57 | `public void lineTerrain(long tx, long ty, boolean column, int at, byte[] out)` | One row (or, `column`, one column) of a tile's ground, its `at`-th: the TILE plots tileTerrain() gives that line, byte for byte - the same corners, octaves and sums in the same order, evaluated on the line's plots alo... |
-| 1448 | 20 | **type** `private static final class LineScratch` | One thread's working arrays for a line, and the tile corners it met last (their elevation's coarse octaves and lake's, as tileTerrain() reads them). |
-| 1459 | 8 | `double[] corner(World w, long x, long y)` _(in World.LineScratch)_ | A tile corner's {elevation's coarse octaves, lake's corner octaves}, as tileTerrain()'s c00 and l00 at (x, y): kept by place and world. |
-| 1473 | 8 | `private static void bilinearLine(double c00, double c10, double c01, double c11, double scale, boolean column, int at, double[]...` | bilinear() on one line of the tile's plots: acc[i] is the line's i-th plot's value. |
-| 1483 | 19 | `private static void octaveLine(double[] lat, long os, int k, long x0, long y0, double amp, boolean column, int at, double[] acc)` | octaveTile() on one line of the tile's plots: the same lattice, the same sum at each of its plots. |
-| 1504 | 9 | `private static void bilinear(double c00, double c10, double c01, double c11, double scale, double[] acc)` | Sets acc to scale x the bilinear blend of four corner values at each plot's centre. |
-| 1515 | 20 | `private static void octaveTile(double[] lat, long os, int k, long x0, long y0, double amp, double[] acc)` | Adds amp x one octave's value noise at a tile's 32 x 32 plot centres: its lattice hashed once, the smoothstep from SMOOTH. |
-| 1537 | 8 | `private double part(long field, double x, double y, int top, int lo)` | Octaves hi to lo of a field at a point, at the amplitudes fbm() gives them under the field's top octave, not normalised. |
-| 1556 | 24 | `public void regionTerrain(long x0, long y0, int stride, int n, byte[] out)` | A region's ground at a stride, for the far view (spec-land 2.6, L2): n x n pixels from plot (x0, y0), each `stride` plots wide, classed at its centre (out[py x n + px]). |
-| 1582 | 28 | `private void regionOctave(long field, int k, long x0, long y0, int stride, int n, double amp, double[] acc)` | Adds amp x one octave over a region's pixel centres, or amp x its mean, 0.5, when the octave is no wider than a pixel. |
+| 1229 | 3 | `byte sampleTerrain(long x, long y)` | One scattered plot's ground, drawn without warming a whole Earth tile. |
+| 1240 | 3 | `public byte reliefAt(long x, long y)` | One plot's relief (ET1, spec-earth2-terrain 3.1): FLAT, FOOTHILL, STEEP or VERY_STEEP - the second plane beside terrainAt()'s cover, which it never changes. |
+| 1249 | 4 | `public void tileRelief(long tx, long ty, byte[] out)` | One tile's relief, a byte a plot in rows (out[py x 32 + px]) as tileTerrain() lays its cover: what reliefAt() gives each of its plots. |
+| 1259 | 1 | `public boolean hasLandmasses()` | Whether this world has landmasses to read (ET5): the real Earth drawn from data that has the landmass layer (earth-2). |
+| 1266 | 3 | `public int landmassAt(long x, long y)` | One plot's landmass (ET5): the id of the landmass layer's cell it lies in, a dry plot on a cell with no land taking the nearest land cell's within EarthTerrain.LANDMASS_REACH; 0 on water, off the world, on a generated... |
+| 1271 | 3 | `public int landmassOfPlot(long x, long y)` | A plot's landmass by its 15" cell alone, water plots too (EarthTerrain.landmassOfPlot()): what a field centred on a lake plot of an island is on. |
+| 1276 | 4 | `public void tileLandmass(long tx, long ty, int[] out)` | One tile's landmass, an id a plot in rows (out[py x 32 + px]) as tileRelief() lays its relief: what landmassAt() gives each of its plots. |
+| 1282 | 3 | `public int[] idsNear(long tx, long ty)` | The landmass ids a tile's plots can take (ET5): the non-zero ids ascending of the land cells under the tile widened by EarthTerrain.LANDMASS_REACH cells, read as a window of cells without drawing a plot; empty where h... |
+| 1291 | 4 | `public void regionRelief(long x0, long y0, int stride, int n, byte[] out)` | A region's relief at a stride, as regionTerrain() lays its cover: n x n pixels from plot (x0, y0), each `stride` plots wide, out[py x n + px] - FLAT where the pixel's cover is not dry ground. |
+| 1298 | 10 | `static { ... }` |  |
+| 1310 | 5 | **type** `private static final class TileScratch` | One thread's working arrays for a tile. |
+| 1331 | 52 | `public void tileTerrain(long tx, long ty, byte[] out)` | One tile's ground, a byte a plot in rows (out[py x 32 + px]): what terrainAt() gives each of its plots, on 99.9 to 100% of them, five times faster - each fine octave's lattice is hashed once a tile, and the coarse oct... |
+| 1394 | 57 | `public void lineTerrain(long tx, long ty, boolean column, int at, byte[] out)` | One row (or, `column`, one column) of a tile's ground, its `at`-th: the TILE plots tileTerrain() gives that line, byte for byte - the same corners, octaves and sums in the same order, evaluated on the line's plots alo... |
+| 1453 | 20 | **type** `private static final class LineScratch` | One thread's working arrays for a line, and the tile corners it met last (their elevation's coarse octaves and lake's, as tileTerrain() reads them). |
+| 1464 | 8 | `double[] corner(World w, long x, long y)` _(in World.LineScratch)_ | A tile corner's {elevation's coarse octaves, lake's corner octaves}, as tileTerrain()'s c00 and l00 at (x, y): kept by place and world. |
+| 1478 | 8 | `private static void bilinearLine(double c00, double c10, double c01, double c11, double scale, boolean column, int at, double[]...` | bilinear() on one line of the tile's plots: acc[i] is the line's i-th plot's value. |
+| 1488 | 19 | `private static void octaveLine(double[] lat, long os, int k, long x0, long y0, double amp, boolean column, int at, double[] acc)` | octaveTile() on one line of the tile's plots: the same lattice, the same sum at each of its plots. |
+| 1509 | 9 | `private static void bilinear(double c00, double c10, double c01, double c11, double scale, double[] acc)` | Sets acc to scale x the bilinear blend of four corner values at each plot's centre. |
+| 1520 | 20 | `private static void octaveTile(double[] lat, long os, int k, long x0, long y0, double amp, double[] acc)` | Adds amp x one octave's value noise at a tile's 32 x 32 plot centres: its lattice hashed once, the smoothstep from SMOOTH. |
+| 1542 | 8 | `private double part(long field, double x, double y, int top, int lo)` | Octaves hi to lo of a field at a point, at the amplitudes fbm() gives them under the field's top octave, not normalised. |
+| 1561 | 24 | `public void regionTerrain(long x0, long y0, int stride, int n, byte[] out)` | A region's ground at a stride, for the far view (spec-land 2.6, L2): n x n pixels from plot (x0, y0), each `stride` plots wide, classed at its centre (out[py x n + px]). |
+| 1587 | 28 | `private void regionOctave(long field, int k, long x0, long y0, int stride, int n, double amp, double[] acc)` | Adds amp x one octave over a region's pixel centres, or amp x its mean, 0.5, when the octave is no wider than a pixel. |
 
-### THE DEPOSITS (lines 1611-1772)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1616 | 5 | `private static double meanSites()` | The mean of the capped tail: P(sites >= k) summed over k = 1 .. |
-| 1623 | 3 | `static int sites(double u)` | One of the old world's fields' sites from a uniform draw: floor((1-u)^(-1/FIELD_TAIL)), at most LEGACY_MAX_SITES - and since 0.7.99 each of the FIELD_SCALE draws a field's sites add up. |
-| 1628 | 17 | `static long poisson(long h, double m)` | A Poisson count from a hash: by inversion for a small mean, a rounded normal above POISSON_NORMAL_ABOVE. |
-| 1647 | 3 | `private long cellHash(int cell, Resource r)` | A cell's stream for a resource. |
-| 1652 | 1 | `private double landKm2(int cell)` | A cell's land, in square kilometres: its land share times its area. |
-| 1663 | 1 | `private double fieldKm2(int cell, Resource r)` | The ground a resource's fields are drawn on in a cell, km2: its land (landKm2()) on a generated world; on Earth (0.7.117, batch E3; spec-earth 4) its field land, the land at each of the cells pass's points times its p... |
-| 1666 | 4 | `double cellFieldShare(int cell, Resource r)` | A cell's field land for a resource as a share of its area (0.7.117): its land share on a generated world, on Earth EarthTerrain.cellFieldLand() - EarthTerrainCheck's door. |
-| 1672 | 1 | `public Geology geology()` | An Earth world's geology (0.7.117): its data's provinces, classes and multipliers; null on a generated world. |
-| 1675 | 1 | `public int provinceAt(long x, long y)` | The province under a plot's centre on Earth, its row in the data (0 for none); 0 on a generated world (0.7.117). |
-| 1678 | 1 | `public Geology.Kind geologyAt(long x, long y)` | The class of the ground under a plot's centre on Earth (0.7.117; Geology.Kind.OTHER where no province is); null on a generated world - what a field's type leans on (Deposit.type()). |
-| 1681 | 4 | `public long cellFieldCount(int cell, Resource r)` | How many fields of a resource a cell lists (fieldsInCell(); since 0.7.99 the fewer and bigger ones). |
-| 1687 | 4 | `public long legacyCellFieldCount(int cell, Resource r)` | ...and how many of the old world's it held (to 0.7.98): a Poisson count, its mean the resource's density times the cell's land - what its total is drawn from, and what legacyFieldsInCell() lists. |
-| 1692 | 4 | `private long countOf(int cell, Resource r)` |  |
-| 1705 | 4 | `public double cellTotal(int cell, Resource r)` | What a cell holds of a resource, in whole tonnes (forest, whole cubic metres): its old count x MEAN_SITES x the amount a site x the cell's richness, drawn without drawing a field. |
-| 1710 | 10 | `private double totalOf(int cell, Resource r)` |  |
-| 1722 | 3 | `private double richnessOf(int cell, Resource r)` | A cell's richness for a resource, RICHNESS_MIN to + RICHNESS_SPAN: the draw its total is struck at (totalOf()), and since 0.7.99 the richness of a cluster standing in it. |
-| 1734 | 4 | `public List<Deposit> legacyFieldsInCell(int cell, Resource r)` | A cell's fields of a resource as the old world drew them (to 0.7.98), from the cell's own stream: each one's centre (drawn again, up to SEA_REDRAWS times, while it is in the sea - but oil's), its sites, and its share ... |
-| 1739 | 33 | `private List<Deposit> legacyFieldsOf(int cell, Resource r)` |  |
-
-### FEWER AND BIGGER DEPOSITS: THE POOLS AND THEIR CLUSTERS (0.7.99; the (lines 1773-1836)
+### THE DEPOSITS (lines 1616-1777)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1780 | 8 | `static { ... }` |  |
-| 1795 | 1 | `public static int poolCells(Resource r)` | The side of a resource's pool, in cells (0.7.99): the fewest whose square of land holds POOL_CLUSTERS clusters on the mean, POOL_CLUSTERS x CLUSTER_FIELDS x FIELD_SCALE of the old world's fields - iron 2, oil 4, stone... |
-| 1798 | 4 | `public static int poolsOnSide(Resource r)` | A resource's pools on the world's side: CELLS over poolCells(), rounded up (the last a part pool); 0 for forest. |
-| 1809 | 3 | `public static double clusterKm(Resource r)` | A cluster's radius for a resource, in km (0.7.99): the disc that holds CLUSTER_FIELDS fields at the old world's density, sqrt(CLUSTER_FIELDS / (pi x its fields a km2)) - iron 4.0, oil 12.6, stone 17.8, coal 39.9, copp... |
-| 1814 | 16 | **type** `private static final class Pool` | A pool's fields as drawn: each one's centre plot, sites and amount, in the order drawn; the pool's total and its old count. |
-| 1821 | 8 | `Pool(long[] xs, long[] ys, int[] sites, double[] amounts, double total, long old)` _(in World.Pool)_ |  |
+| 1621 | 5 | `private static double meanSites()` | The mean of the capped tail: P(sites >= k) summed over k = 1 .. |
+| 1628 | 3 | `static int sites(double u)` | One of the old world's fields' sites from a uniform draw: floor((1-u)^(-1/FIELD_TAIL)), at most LEGACY_MAX_SITES - and since 0.7.99 each of the FIELD_SCALE draws a field's sites add up. |
+| 1633 | 17 | `static long poisson(long h, double m)` | A Poisson count from a hash: by inversion for a small mean, a rounded normal above POISSON_NORMAL_ABOVE. |
+| 1652 | 3 | `private long cellHash(int cell, Resource r)` | A cell's stream for a resource. |
+| 1657 | 1 | `private double landKm2(int cell)` | A cell's land, in square kilometres: its land share times its area. |
+| 1668 | 1 | `private double fieldKm2(int cell, Resource r)` | The ground a resource's fields are drawn on in a cell, km2: its land (landKm2()) on a generated world; on Earth (0.7.117, batch E3; spec-earth 4) its field land, the land at each of the cells pass's points times its p... |
+| 1671 | 4 | `double cellFieldShare(int cell, Resource r)` | A cell's field land for a resource as a share of its area (0.7.117): its land share on a generated world, on Earth EarthTerrain.cellFieldLand() - EarthTerrainCheck's door. |
+| 1677 | 1 | `public Geology geology()` | An Earth world's geology (0.7.117): its data's provinces, classes and multipliers; null on a generated world. |
+| 1680 | 1 | `public int provinceAt(long x, long y)` | The province under a plot's centre on Earth, its row in the data (0 for none); 0 on a generated world (0.7.117). |
+| 1683 | 1 | `public Geology.Kind geologyAt(long x, long y)` | The class of the ground under a plot's centre on Earth (0.7.117; Geology.Kind.OTHER where no province is); null on a generated world - what a field's type leans on (Deposit.type()). |
+| 1686 | 4 | `public long cellFieldCount(int cell, Resource r)` | How many fields of a resource a cell lists (fieldsInCell(); since 0.7.99 the fewer and bigger ones). |
+| 1692 | 4 | `public long legacyCellFieldCount(int cell, Resource r)` | ...and how many of the old world's it held (to 0.7.98): a Poisson count, its mean the resource's density times the cell's land - what its total is drawn from, and what legacyFieldsInCell() lists. |
+| 1697 | 4 | `private long countOf(int cell, Resource r)` |  |
+| 1710 | 4 | `public double cellTotal(int cell, Resource r)` | What a cell holds of a resource, in whole tonnes (forest, whole cubic metres): its old count x MEAN_SITES x the amount a site x the cell's richness, drawn without drawing a field. |
+| 1715 | 10 | `private double totalOf(int cell, Resource r)` |  |
+| 1727 | 3 | `private double richnessOf(int cell, Resource r)` | A cell's richness for a resource, RICHNESS_MIN to + RICHNESS_SPAN: the draw its total is struck at (totalOf()), and since 0.7.99 the richness of a cluster standing in it. |
+| 1739 | 4 | `public List<Deposit> legacyFieldsInCell(int cell, Resource r)` | A cell's fields of a resource as the old world drew them (to 0.7.98), from the cell's own stream: each one's centre (drawn again, up to SEA_REDRAWS times, while it is in the sea - but oil's), its sites, and its share ... |
+| 1744 | 33 | `private List<Deposit> legacyFieldsOf(int cell, Resource r)` |  |
 
-### EG1's counters: how often the Earth rules fire (they feed no draw) (lines 1837-2214)
+### FEWER AND BIGGER DEPOSITS: THE POOLS AND THEIR CLUSTERS (0.7.99; the (lines 1778-1841)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1843 | 1 | `long clustersByWeight()` | Clusters whose centre was drawn among its cell's points by their weights, on Earth, since this world began drawing pools (EG1). |
-| 1846 | 1 | `long centreRedraws()` | Times a cluster's centre was drawn again inside its point's square for lying on ground that holds none of the resource (EG1). |
-| 1849 | 1 | `long centresOnNone()` | Clusters whose centre still lay on ground that holds none after SEA_REDRAWS draws again (EG1). |
-| 1852 | 1 | `long fieldRedraws()` | Times a field was drawn again in its cluster's disc for lying on ground that holds none of the resource (EG1). |
-| 1855 | 1 | `long fieldsOnNone()` | Fields that still lay on ground that holds none after SEA_REDRAWS draws again (EG1). |
-| 1858 | 8 | `private Pool pool(Resource r, int px, int py)` | A pool, drawn once and kept: its place in pools (px east, py south, each 0 to poolsOnSide() - 1). |
-| 1868 | 3 | `private long poolHash(Resource r, int px, int py)` | A pool's stream for a resource. |
-| 1873 | 1 | `private int fieldScale()` | How many of the old world's fields one field stands for in this world: FIELD_SCALE on a generated world, FIELD_SCALE x EARTH_FIELD_SCALE on Earth (EG1). |
-| 1876 | 5 | `static int atLeastOne(long count, int per, double u)` | `count` over `per`, its fraction a draw (u under it adds one), at least one when `count` is not nought: how many fields N old ones make, and how many clusters those fields lie in. |
-| 1897 | 132 | `private Pool drawPool(Resource r, int px, int py)` | Draws a pool (0.7.99): its cells' old counts and totals, row by row; its fields, N / fieldScale() of the old count's N; its clusters, one for every CLUSTER_FIELDS fields, each centred in a cell drawn as its share of t... |
-| 2031 | 5 | `public static int[] poolOf(int cell, Resource r)` | The pool holding a cell, as {px, py}, for a resource; null for forest or off the world. |
-| 2038 | 12 | `public double poolTotal(Resource r, int px, int py)` | What a pool shares among its fields: its cells' totals added (cellTotal()), whole tonnes, row by row - without drawing a field. |
-| 2052 | 8 | `public long poolFieldCount(Resource r, int px, int py)` | How many fields a pool holds (fewer and bigger, 0.7.99) - computed from its cells' old counts without drawing them. |
-| 2062 | 13 | `public long poolLegacyCount(Resource r, int px, int py)` | ...and how many of the old world's fields its cells held: their old counts added. |
-| 2077 | 5 | `public long fieldCount(Resource r)` | The fields of a resource the whole world holds (0.7.99): every pool's, from their old counts, without drawing one. |
-| 2084 | 6 | `public long legacyFieldCount(Resource r)` | ...and the old world's: every cell's old count. |
-| 2092 | 15 | `public List<Deposit> poolFields(Resource r, int px, int py)` | A pool's fields, each as the cell its centre is in lists it (fieldsInCell()), in the order the pool drew them; one not found there is left out. |
-| 2115 | 4 | `public List<Deposit> fieldsInCell(int cell, Resource r)` | A cell's fields of a resource (since 0.7.99, FEWER AND BIGGER DEPOSITS): every field of every pool whose clusters reach the cell whose centre plot is in it, pool by pool (north to south, west to east) in the order eac... |
-| 2120 | 15 | `private List<Deposit> fieldsOf(int cell, Resource r)` |  |
-| 2136 | 1 | **type** `private record PoolRange(int x0, int y0, int x1, int y1)` |  |
-| 2138 | 10 | `private static PoolRange neighboringPools(int cell, Resource r)` |  |
-| 2150 | 22 | `void warmPurchasePools(BitSet cells)` | On the private map world, visit the draws themselves so their sea reads can be collected, even for already drawn pools. |
-| 2181 | 11 | `public double[] totals()` | The world's totals, computed once and kept (0.7.57): computeTotals()'s figures, a copy - what a city founded or converted on this world stores, so a load needs no pass (spec-land 2.1). |
-| 2200 | 14 | `public double[] computeTotals()` | The world's totals, a resource at a time in Resource's order: every cell's cellTotal(), summed in cell order - one pass over 135,424 cells, about 30 ms, the same every time. |
+| 1785 | 8 | `static { ... }` |  |
+| 1800 | 1 | `public static int poolCells(Resource r)` | The side of a resource's pool, in cells (0.7.99): the fewest whose square of land holds POOL_CLUSTERS clusters on the mean, POOL_CLUSTERS x CLUSTER_FIELDS x FIELD_SCALE of the old world's fields - iron 2, oil 4, stone... |
+| 1803 | 4 | `public static int poolsOnSide(Resource r)` | A resource's pools on the world's side: CELLS over poolCells(), rounded up (the last a part pool); 0 for forest. |
+| 1814 | 3 | `public static double clusterKm(Resource r)` | A cluster's radius for a resource, in km (0.7.99): the disc that holds CLUSTER_FIELDS fields at the old world's density, sqrt(CLUSTER_FIELDS / (pi x its fields a km2)) - iron 4.0, oil 12.6, stone 17.8, coal 39.9, copp... |
+| 1819 | 16 | **type** `private static final class Pool` | A pool's fields as drawn: each one's centre plot, sites and amount, in the order drawn; the pool's total and its old count. |
+| 1826 | 8 | `Pool(long[] xs, long[] ys, int[] sites, double[] amounts, double total, long old)` _(in World.Pool)_ |  |
+
+### EG1's counters: how often the Earth rules fire (they feed no draw) (lines 1842-2219)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1848 | 1 | `long clustersByWeight()` | Clusters whose centre was drawn among its cell's points by their weights, on Earth, since this world began drawing pools (EG1). |
+| 1851 | 1 | `long centreRedraws()` | Times a cluster's centre was drawn again inside its point's square for lying on ground that holds none of the resource (EG1). |
+| 1854 | 1 | `long centresOnNone()` | Clusters whose centre still lay on ground that holds none after SEA_REDRAWS draws again (EG1). |
+| 1857 | 1 | `long fieldRedraws()` | Times a field was drawn again in its cluster's disc for lying on ground that holds none of the resource (EG1). |
+| 1860 | 1 | `long fieldsOnNone()` | Fields that still lay on ground that holds none after SEA_REDRAWS draws again (EG1). |
+| 1863 | 8 | `private Pool pool(Resource r, int px, int py)` | A pool, drawn once and kept: its place in pools (px east, py south, each 0 to poolsOnSide() - 1). |
+| 1873 | 3 | `private long poolHash(Resource r, int px, int py)` | A pool's stream for a resource. |
+| 1878 | 1 | `private int fieldScale()` | How many of the old world's fields one field stands for in this world: FIELD_SCALE on a generated world, FIELD_SCALE x EARTH_FIELD_SCALE on Earth (EG1). |
+| 1881 | 5 | `static int atLeastOne(long count, int per, double u)` | `count` over `per`, its fraction a draw (u under it adds one), at least one when `count` is not nought: how many fields N old ones make, and how many clusters those fields lie in. |
+| 1902 | 132 | `private Pool drawPool(Resource r, int px, int py)` | Draws a pool (0.7.99): its cells' old counts and totals, row by row; its fields, N / fieldScale() of the old count's N; its clusters, one for every CLUSTER_FIELDS fields, each centred in a cell drawn as its share of t... |
+| 2036 | 5 | `public static int[] poolOf(int cell, Resource r)` | The pool holding a cell, as {px, py}, for a resource; null for forest or off the world. |
+| 2043 | 12 | `public double poolTotal(Resource r, int px, int py)` | What a pool shares among its fields: its cells' totals added (cellTotal()), whole tonnes, row by row - without drawing a field. |
+| 2057 | 8 | `public long poolFieldCount(Resource r, int px, int py)` | How many fields a pool holds (fewer and bigger, 0.7.99) - computed from its cells' old counts without drawing them. |
+| 2067 | 13 | `public long poolLegacyCount(Resource r, int px, int py)` | ...and how many of the old world's fields its cells held: their old counts added. |
+| 2082 | 5 | `public long fieldCount(Resource r)` | The fields of a resource the whole world holds (0.7.99): every pool's, from their old counts, without drawing one. |
+| 2089 | 6 | `public long legacyFieldCount(Resource r)` | ...and the old world's: every cell's old count. |
+| 2097 | 15 | `public List<Deposit> poolFields(Resource r, int px, int py)` | A pool's fields, each as the cell its centre is in lists it (fieldsInCell()), in the order the pool drew them; one not found there is left out. |
+| 2120 | 4 | `public List<Deposit> fieldsInCell(int cell, Resource r)` | A cell's fields of a resource (since 0.7.99, FEWER AND BIGGER DEPOSITS): every field of every pool whose clusters reach the cell whose centre plot is in it, pool by pool (north to south, west to east) in the order eac... |
+| 2125 | 15 | `private List<Deposit> fieldsOf(int cell, Resource r)` |  |
+| 2141 | 1 | **type** `private record PoolRange(int x0, int y0, int x1, int y1)` |  |
+| 2143 | 10 | `private static PoolRange neighboringPools(int cell, Resource r)` |  |
+| 2155 | 22 | `void warmPurchasePools(BitSet cells)` | On the private map world, visit the draws themselves so their sea reads can be collected, even for already drawn pools. |
+| 2186 | 11 | `public double[] totals()` | The world's totals, computed once and kept (0.7.57): computeTotals()'s figures, a copy - what a city founded or converted on this world stores, so a load needs no pass (spec-land 2.1). |
+| 2205 | 14 | `public double[] computeTotals()` | The world's totals, a resource at a time in Resource's order: every cell's cellTotal(), summed in cell order - one pass over 135,424 cells, about 30 ms, the same every time. |
 
