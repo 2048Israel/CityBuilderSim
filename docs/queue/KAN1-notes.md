@@ -3766,6 +3766,66 @@ reading lives outside ui. No new queue, pending or known-red row was added.
 No helper or owned job remains. Detailed paired proof is retained at
 `target/KAN1-proof216/proof.json`.
 
+## Review delta 6: the main comparison bar, 13 December
+
+The orchestrator's09:50 instruction limits this round: compare every
+finding with exact main c22a6f614; drop a case main also loses, and mend a
+regression only when ordinary player use reaches it. Finding5 is mended
+regardless. The four dropped diagnostics remain scratch-only; no shipped
+assertion or tolerance was removed or relaxed.
+
+1. Dropped: the synthetic two-column, identical464px labels. Main holds
+   400px; f813459da moves400→432px. This is a regression in that constructed
+   geometry, but not the ordinary-use case the instruction says to mend.
+2. Dropped: Down→fit→actual ground `ui.redraw()`→regrow. Main loses
+   6.555184→3.067826px settled; f813459da loses6.555184→0px. Both lose the
+   place; the amounts are different. This meets the supplied main-loss bar.
+3. Dropped: End while fitting after Down. Both main and f813459da lose
+   6.555184→187.2px; the zero-travel native End sets the value to vmax.
+4. Dropped: real thumb press/release without movement after Down, followed
+   by fit/regrow. Both lose6.555184→3.067826px settled.
+5. Mended: an unmoving Shift+End cannot claim a pending arrival. Main and
+   f813459da both leave65.52px at65.52px after the callback; the mend keeps
+   native pixels/value unchanged but completes the heading arrival at0px.
+
+★ The one production condition now requires Shift, Control, Alt and Meta
+to be up for the existing scrolling-key request. This follows JavaFX21's
+[ScrollPaneBehavior mappings](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.controls/src/main/java/com/sun/javafx/scene/control/behavior/ScrollPaneBehavior.java#L76-L77)
+and [KeyBinding modifier matching](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.controls/src/main/java/com/sun/javafx/scene/control/inputmap/KeyBinding.java#L139-L146).
+The real focused Shift+End fixture starts at an unclaimed middle offset,
+proves the native key moves neither pixels nor value before the first
+Scene callback, then requires that callback to retain the heading arrival.
+The existing unmodified End fixtures remain unchanged.
+
+The paired diagnostic trees are `target/KAN1-delta6-main223/clone`, exact
+c22a6f614d0f204a34c3960eb8b0a495d5d22ac4, and
+`target/KAN1-delta6-control224/clone`, exact
+f813459dac7cbe793093642fab9b896a4f460bd6. Six identical test-only source
+transplants and their hashes are recorded in each `test-manifest222.txt`.
+Kept, BottomConsole, UserInterface and Frame remain exact production
+blobs at each tree's HEAD. Main-only API compatibility adaptations affect
+unused fixture helpers, identically in both trees; selected conditions
+and all physical premises are identical. The scratch selector is existing
+UiSteadyCheck with `cbs.consoleOnly` and `cbs.consoleDelta6Only`.
+
+Main100654 and control101123 each report34 OK/1 FAIL, excluding footers;
+every physical premise passes. The sole assertion failure in each is the
+old modified-key heading behavior; findings1–4 print their raw pixel
+results diagnostically. Main's batch exit1 also includes the scratch-only
+interface-count Stale finding from the transplanted helper; control exits4.
+An initial main compile exposed old FrameCheck/new FrameBench API mismatch
+and an unused clearance-helper call; test-only adapters were corrected
+before either comparison. Both completed runs have independent native
+whole-closure receipts. Detailed figures are retained at
+`target/KAN1-delta6-proof225/paired-main223-control224.md`.
+
+Before the final main merge, root Fast100213 exits0 and full UiSteady101408
+passes913 assertions, zero FAIL, excluding its footer. The new native key
+premise and heading outcome both pass:65.52→65.52 during dispatch, then
+65.52→0px at arrival. Both runs are independently whole-closed. The box
+remains on explicit HOLD until SHIP; no timing, reservation, watch,
+ensemble or dry run was started.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

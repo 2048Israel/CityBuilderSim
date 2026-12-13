@@ -424,7 +424,8 @@ final class BottomConsole {
         if (!pending && arrivalPlace == null) return dispatcher.dispatchEvent(event, tail);
         boolean usable = pending && arrivalTravel();
         double before = scroll.getVvalue();
-        boolean key = event instanceof KeyEvent e && e.getEventType() == KeyEvent.KEY_PRESSED && switch (e.getCode()) {
+        boolean key = event instanceof KeyEvent e && e.getEventType() == KeyEvent.KEY_PRESSED
+                && !e.isShiftDown() && !e.isControlDown() && !e.isAltDown() && !e.isMetaDown() && switch (e.getCode()) {
             case HOME, END, PAGE_UP, PAGE_DOWN, UP, DOWN -> true;
             default -> false;
         };

@@ -731,6 +731,7 @@ public final class ConsoleBench {
         pendingFittingInput(bench, checks, "plain label press");
         pendingFittingInput(bench, checks, "vertical wheel");
         pendingArrivalPosition(bench, checks);
+        pendingArrivalModifiedEnd(bench, checks);
     }
 
     /** A fitting old card supplies no scrolling intent to the new card before its first layout. */
@@ -845,6 +846,48 @@ public final class ConsoleBench {
             return "debt".equals(settled.get(c)) && pulse.get(c) == null && Frame.run(c.scroll) > 10
                     && expected > .5 && expected < Frame.run(c.scroll) - .5 && Math.abs(Frame.scrollPx(c.scroll) - expected) <= .5;
         }));
+    }
+
+    /** Shift+End has no native ScrollPane mapping, so an unchanged pane cannot claim its pending arrival. */
+    private static void pendingArrivalModifiedEnd(FrameBench bench, Checks checks) throws Exception {
+        String at = "Shift+End before the arrival callback";
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double[] before = bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            int[] pulses = {0}, routed = {0};
+            Runnable pulse = () -> pulses[0]++;
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.END && e.isShiftDown()) routed[0]++;
+            };
+            scene.addPostLayoutPulseListener(pulse);
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                scene.getRoot().applyCss(); scene.getRoot().layout();
+                // Establish an unclaimed offset without a navigation event; only the key below can claim the arrival.
+                c.scroll.setVvalue(c.scroll.getVmin() + .35 * (c.scroll.getVmax() - c.scroll.getVmin()));
+                double px = Frame.scrollPx(c.scroll), value = c.scroll.getVvalue(), run = Frame.run(c.scroll);
+                c.scroll.requestFocus();
+                checks.that(at + ": positive travel and an unclaimed middle offset precede the first Scene callback",
+                        pulses[0] == 0 && run > 10 && px > .5 && px < run - .5 && scene.getFocusOwner() == c.scroll);
+                Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.END, true, false, false, false));
+                Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.END, true, false, false, false));
+                double after = Frame.scrollPx(c.scroll);
+                checks.out.printf(Locale.ROOT, "Shift+End native pixels %.6f -> %.6f, run %.6f%n", px, after, run);
+                checks.that(at + ": the native mapping leaves both pixels and value unchanged", routed[0] == 1
+                        && pulses[0] == 0 && c.scroll.getVvalue() == value && Math.abs(after - px) <= .5);
+                return new double[]{px, run};
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                scene.removePostLayoutPulseListener(pulse);
+            }
+        });
+        postLayout(bench);
+        double after = bench.read(() -> Frame.scrollPx(console(bench).scroll));
+        checks.out.printf(Locale.ROOT, "Shift+End arrival pixels %.6f -> %.6f, old run %.6f%n", before[0], after, before[1]);
+        checks.that(at + ": an unmoving modified key leaves the heading arrival intact", Math.abs(after) <= .5);
     }
 
     /** End goes through the real Scene while the arrival is still pending, with and without another draw. */

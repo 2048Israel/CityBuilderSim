@@ -1,11 +1,11 @@
-# ConsoleBench.java - 1,518 lines · 64 methods · 0 constants · interface
+# ConsoleBench.java - 1,561 lines · 65 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/ConsoleBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The bottom console in the real window, read and pressed for UiSteadyCheck (UX14).
 > WHY. The wings must keep the map and the page's place, which a console on a scene of its own cannot prove.
 
-**Uses:** [BottomConsole](BottomConsole.md) (79), [Frame](Frame.md) (64), [FrameBench](FrameBench.md) (57), [Game](Game.md) (23), [PagePictures](PagePictures.md) (18), [Money](Money.md) (16), [Borrowing](Borrowing.md) (12), [Debt](Debt.md) (11), [GamePrefs](GamePrefs.md) (10), [FinancesScreen](FinancesScreen.md) (9), [Rollover](Rollover.md) (9), [BuildCard](BuildCard.md) (8), [CityCalendar](CityCalendar.md) (7), [Auction](Auction.md) (7), [MoneyAudit](MoneyAudit.md) (7), [FollowBench](FollowBench.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (6), [Kept](Kept.md) (6), [ShortTermTBill](ShortTermTBill.md) (6), [BookDesk](BookDesk.md) (6), [BorrowBench](BorrowBench.md) (5), [ConstructionScreen](ConstructionScreen.md) (4), [Pieces](Pieces.md) (3), [BorrowCheck](BorrowCheck.md) (3), [LongPlaytest](LongPlaytest.md) (2), [FinanceFigures](FinanceFigures.md) (2), [KeptBench](KeptBench.md) (2), [KeptScrollReading](KeptScrollReading.md) (2), [Buyback](Buyback.md) (2), [FinanceSheets](FinanceSheets.md) (2)... and 9 more
+**Uses:** [BottomConsole](BottomConsole.md) (80), [Frame](Frame.md) (68), [FrameBench](FrameBench.md) (58), [Game](Game.md) (23), [PagePictures](PagePictures.md) (18), [Money](Money.md) (16), [Borrowing](Borrowing.md) (12), [Debt](Debt.md) (11), [GamePrefs](GamePrefs.md) (10), [FinancesScreen](FinancesScreen.md) (9), [Rollover](Rollover.md) (9), [BuildCard](BuildCard.md) (8), [CityCalendar](CityCalendar.md) (7), [Auction](Auction.md) (7), [MoneyAudit](MoneyAudit.md) (7), [FollowBench](FollowBench.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (6), [Kept](Kept.md) (6), [ShortTermTBill](ShortTermTBill.md) (6), [BookDesk](BookDesk.md) (6), [BorrowBench](BorrowBench.md) (5), [ConstructionScreen](ConstructionScreen.md) (4), [Pieces](Pieces.md) (3), [BorrowCheck](BorrowCheck.md) (3), [LongPlaytest](LongPlaytest.md) (2), [FinanceFigures](FinanceFigures.md) (2), [KeptBench](KeptBench.md) (2), [KeptScrollReading](KeptScrollReading.md) (2), [Buyback](Buyback.md) (2), [FinanceSheets](FinanceSheets.md) (2)... and 9 more
 
 **Used by (1):** [UiSteadyCheck](UiSteadyCheck.md)
 
@@ -26,7 +26,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1482 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
+| 37 | 1525 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
 | 38 | 1 | `private ConsoleBench()` |  |
 | 41 | 47 | `public static int run(Game walk, PrintStream out) throws Exception` | The console's sections; the focused run uses the same fixture and assertions as the whole walk. |
 | 89 | 9 | **type** `private static final class Checks` |  |
@@ -51,7 +51,7 @@
 | 214 | 5 | `private static boolean same(double[] before, double[] after)` |  |
 | 220 | 44 | `private static void layout(FrameBench bench, Checks checks) throws Exception` |  |
 
-### UX27: the doors drawn to UX14's mock-01 (lines 265-1518)
+### UX27: the doors drawn to UX14's mock-01 (lines 265-1561)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -71,34 +71,35 @@
 | 594 | 5 | `private static List<String> words(Node root)` |  |
 | 600 | 4 | `private static double[] scrollReading(BottomConsole console)` |  |
 | 606 | 91 | `private static void places(Game game, FrameBench bench, Checks checks) throws Exception` | A card arrives at its heading; the two sibling logs keep a reader across their real redraw. |
-| 699 | 36 | `private static void repeatedArrivals(FrameBench bench, Checks checks) throws Exception` | An arrival remains an arrival when another draw or the panel's repacking precedes its first layout. |
-| 737 | 59 | `private static void pendingFittingInput(FrameBench bench, Checks checks, String input) throws Exception` | A fitting old card supplies no scrolling intent to the new card before its first layout. |
-| 798 | 51 | `private static void pendingArrivalPosition(FrameBench bench, Checks checks) throws Exception` | Native Down establishes a middle position before this real pane fits and regrows in the same FX turn. |
-| 851 | 50 | `private static void pendingArrivalInput(FrameBench bench, Checks checks, boolean redraw) throws Exception` | End goes through the real Scene while the arrival is still pending, with and without another draw. |
-| 902 | 9 | `private static void debtArrival(FrameBench bench, Checks checks, String at) throws Exception` |  |
-| 913 | 60 | `private static void quietDebtCountdown(Game game, FrameBench bench, Checks checks) throws Exception` | Equal issue-yield notes leave the changing countdown as the first unique mark on its visible line. |
-| 975 | 34 | `private static void debtFoot(Game game, FrameBench bench, Checks checks) throws Exception` | The same debt card gains a longer real rollover plan beneath a reader already at its foot. |
-| 1011 | 40 | `private static void firstOverflowLogs(Game game, FrameBench bench, Checks checks, ScrollPane[] capped) throws Exception` | Cross from fitting to overflowing content, where an unchanged capped run cannot conceal a lost hold. |
-| 1053 | 55 | `private static void quietLogAge(Game game, FrameBench bench, Checks checks) throws Exception` | A unique relative age can become another entry's words without any row being inserted or removed. |
-| 1109 | 3 | `private static Node logWord(ScrollPane pane, String text)` |  |
-| 1113 | 1 | `private static double wordTop(Node word)` |  |
-| 1115 | 1 | **type** `private record LogPlace(ScrollPane pane, Node content, KeptScrollReading reading, int count, double height,...` |  |
-| 1117 | 4 | `private static LogPlace logPlace(ScrollPane pane, int count)` |  |
-| 1122 | 4 | `private static void logEntry(Game game, int n)` |  |
-| 1127 | 4 | `private static ScrollPane constructionLog(FrameBench bench, String prefix)` |  |
-| 1132 | 5 | `private static boolean inside(ScrollPane pane, Node word)` |  |
-| 1138 | 10 | `private static List<String> snapshot(Node root)` |  |
-| 1149 | 58 | `private static void actions(Game game, FrameBench bench, Checks checks) throws Exception` |  |
-| 1209 | 64 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
-| 1274 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
-| 1276 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
-| 1281 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
-| 1306 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
-| 1308 | 7 | `private static void money(Checks checks) throws Exception` |  |
-| 1316 | 1 | `private static boolean cent(double a, double b)` |  |
-| 1318 | 113 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
-| 1433 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
-| 1449 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
-| 1463 | 28 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
-| 1493 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
+| 699 | 37 | `private static void repeatedArrivals(FrameBench bench, Checks checks) throws Exception` | An arrival remains an arrival when another draw or the panel's repacking precedes its first layout. |
+| 738 | 59 | `private static void pendingFittingInput(FrameBench bench, Checks checks, String input) throws Exception` | A fitting old card supplies no scrolling intent to the new card before its first layout. |
+| 799 | 51 | `private static void pendingArrivalPosition(FrameBench bench, Checks checks) throws Exception` | Native Down establishes a middle position before this real pane fits and regrows in the same FX turn. |
+| 852 | 40 | `private static void pendingArrivalModifiedEnd(FrameBench bench, Checks checks) throws Exception` | Shift+End has no native ScrollPane mapping, so an unchanged pane cannot claim its pending arrival. |
+| 894 | 50 | `private static void pendingArrivalInput(FrameBench bench, Checks checks, boolean redraw) throws Exception` | End goes through the real Scene while the arrival is still pending, with and without another draw. |
+| 945 | 9 | `private static void debtArrival(FrameBench bench, Checks checks, String at) throws Exception` |  |
+| 956 | 60 | `private static void quietDebtCountdown(Game game, FrameBench bench, Checks checks) throws Exception` | Equal issue-yield notes leave the changing countdown as the first unique mark on its visible line. |
+| 1018 | 34 | `private static void debtFoot(Game game, FrameBench bench, Checks checks) throws Exception` | The same debt card gains a longer real rollover plan beneath a reader already at its foot. |
+| 1054 | 40 | `private static void firstOverflowLogs(Game game, FrameBench bench, Checks checks, ScrollPane[] capped) throws Exception` | Cross from fitting to overflowing content, where an unchanged capped run cannot conceal a lost hold. |
+| 1096 | 55 | `private static void quietLogAge(Game game, FrameBench bench, Checks checks) throws Exception` | A unique relative age can become another entry's words without any row being inserted or removed. |
+| 1152 | 3 | `private static Node logWord(ScrollPane pane, String text)` |  |
+| 1156 | 1 | `private static double wordTop(Node word)` |  |
+| 1158 | 1 | **type** `private record LogPlace(ScrollPane pane, Node content, KeptScrollReading reading, int count, double height,...` |  |
+| 1160 | 4 | `private static LogPlace logPlace(ScrollPane pane, int count)` |  |
+| 1165 | 4 | `private static void logEntry(Game game, int n)` |  |
+| 1170 | 4 | `private static ScrollPane constructionLog(FrameBench bench, String prefix)` |  |
+| 1175 | 5 | `private static boolean inside(ScrollPane pane, Node word)` |  |
+| 1181 | 10 | `private static List<String> snapshot(Node root)` |  |
+| 1192 | 58 | `private static void actions(Game game, FrameBench bench, Checks checks) throws Exception` |  |
+| 1252 | 64 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
+| 1317 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
+| 1319 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
+| 1324 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
+| 1349 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
+| 1351 | 7 | `private static void money(Checks checks) throws Exception` |  |
+| 1359 | 1 | `private static boolean cent(double a, double b)` |  |
+| 1361 | 113 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
+| 1476 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
+| 1492 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
+| 1506 | 28 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
+| 1536 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
 
