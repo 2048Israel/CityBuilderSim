@@ -1,4 +1,4 @@
-# BondCheck.java - 2,190 lines · 60 methods · 1 constants · harnesses
+# BondCheck.java - 2,258 lines · 62 methods · 1 constants · harnesses
 
 `ham/citybuildersim/BondCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      short of capital still covers a healthy sector's short month - the
 > ... (25 more lines in the source)
 
-**Uses:** [BusinessDebtManager](BusinessDebtManager.md) (74), [BondMarket](BondMarket.md) (72), [CorporateBond](CorporateBond.md) (63), [Bank](Bank.md) (62), [OrderBook](OrderBook.md) (54), [Game](Game.md) (40), [Household](Household.md) (18), [HouseholdBalance](HouseholdBalance.md) (16), [PayTier](PayTier.md) (16), [Sectors](Sectors.md) (13), [MoneyAudit](MoneyAudit.md) (12), [FamilyStructure](FamilyStructure.md) (10), [Sector](Sector.md) (10), [EconomyManager](EconomyManager.md) (8), [Good](Good.md) (6), [PriceLevel](PriceLevel.md) (5), [Statement](Statement.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [BondFacesCheck](BondFacesCheck.md) (2), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [BankCheck](BankCheck.md) (1), [Retail](Retail.md) (1), [BusinessLoan](BusinessLoan.md) (1)... and 3 more
+**Uses:** [BondMarket](BondMarket.md) (82), [BusinessDebtManager](BusinessDebtManager.md) (74), [CorporateBond](CorporateBond.md) (66), [OrderBook](OrderBook.md) (64), [Bank](Bank.md) (62), [Game](Game.md) (40), [Household](Household.md) (22), [HouseholdBalance](HouseholdBalance.md) (17), [PayTier](PayTier.md) (16), [Sectors](Sectors.md) (13), [MoneyAudit](MoneyAudit.md) (12), [FamilyStructure](FamilyStructure.md) (10), [Sector](Sector.md) (10), [EconomyManager](EconomyManager.md) (8), [Good](Good.md) (6), [PriceLevel](PriceLevel.md) (5), [Statement](Statement.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [BondFacesCheck](BondFacesCheck.md) (2), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [BankCheck](BankCheck.md) (1), [Retail](Retail.md) (1), [BusinessLoan](BusinessLoan.md) (1)... and 4 more
 
 **Used by (3):** [GroceryCheck](GroceryCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [SupplierCreditCheck](SupplierCreditCheck.md)
 
@@ -86,8 +86,8 @@
 | 1485 | 8. SAVE AND LOAD |
 | 1653 | 9. EACH HOUSEHOLD TYPE TRADES |
 | 1771 | 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS |
-| 2057 | 1c. MATURITY |
-| 2099 | 9c. THE KNOWN ORDER IN PLAY (AP8) |
+| 2122 | 1c. MATURITY |
+| 2164 | 9c. THE KNOWN ORDER IN PLAY (AP8) |
 
 ## Constants
 
@@ -111,7 +111,7 @@
 | 1775 | `Household seller` |  |
 | 1776 | `int id` |  |
 | 1777 | `double before` |  |
-| 1778 | `boolean armed, thrown` |  |
+| 1778 | `boolean bareNames, armed, thrown` |  |
 | 1779 | `final RuntimeException failure` |  |
 | 1799 | `final RecountBalance hb` |  |
 | 1800 | `final BondMarket bm` |  |
@@ -122,7 +122,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 103 | 2088 | **type** `public class BondCheck` | Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it over the bank, who loses what in a default, what the bank charges for concentration, who buys and sells, and the save. |
+| 103 | 2156 | **type** `public class BondCheck` | Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it over the bank, who loses what in a default, what the bank charges for concentration, who buys and sells, and the save. |
 | 110 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 116 | 4 | `static boolean fixture(String label, boolean ok)` | A premise the fixture itself set up, asserted: a failure is counted, and the caller stops its section where it could not go on (FS14). |
 | 121 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -232,38 +232,40 @@
 | 1707 | 21 | `static void priceTick()` |  |
 | 1729 | 41 | `static void eachTypeTrades()` |  |
 
-### 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS (lines 1771-2056)
+### 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS (lines 1771-2121)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1774 | 16 | **type** `static final class RecountBalance extends HouseholdBalance` | A fixture-only failed buyer lookup, inside Settle after the seller has actually changed. |
-| 1781 | 8 | `public Household cellByKey(String key)` _(in BondCheck.RecountBalance)_ |  |
-| 1798 | 53 | **type** `static final class RecountMarket` | Two sellers precede two buyers on three nonconsecutive ids. |
-| 1804 | 39 | `RecountMarket(boolean eager)` _(in BondCheck.RecountMarket)_ |  |
-| 1844 | 6 | `void armFailure()` _(in BondCheck.RecountMarket)_ |  |
-| 1852 | 5 | `static boolean rawSame(double...values)` |  |
-| 1858 | 5 | `static boolean rawArray(double[] a, double[] b)` |  |
-| 1864 | 9 | `static boolean rawOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
-| 1874 | 13 | `static double[] bondAuditFlows(BondMarket b)` |  |
-| 1889 | 34 | `static void recountTwins(String label, RecountMarket a, RecountMarket b)` | Compare the actual model reads, without tolerance or recounting either twin for the assertion. |
-| 1924 | 39 | `static void eagerOutside(String label, RecountMarket a, RecountMarket b)` |  |
-| 1965 | 5 | `static double foldOf(Household c)` | A cell's total bonds, folded here in id order. |
-| 1971 | 9 | `static boolean rawFills(List<OrderBook.Fill> a, List<OrderBook.Fill> b)` |  |
-| 1992 | 64 | `static void deferredBondRecounts()` | Mutation witnesses: remove finally's recountBonds and the raw aggregates fail; omit the seller's touched identity and the two seller totals fail; omit the buyer's identity and the two buyer totals fail. |
+| 1781 | 8 | `Household cellByBondParticipant(String who)` _(in BondCheck.RecountBalance)_ |  |
+| 1798 | 54 | **type** `static final class RecountMarket` | Two sellers precede two buyers on three nonconsecutive ids. |
+| 1804 | 40 | `RecountMarket(boolean eager)` _(in BondCheck.RecountMarket)_ |  |
+| 1845 | 6 | `void armFailure()` _(in BondCheck.RecountMarket)_ |  |
+| 1853 | 5 | `static boolean rawSame(double...values)` |  |
+| 1859 | 5 | `static boolean rawArray(double[] a, double[] b)` |  |
+| 1865 | 9 | `static boolean rawOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
+| 1875 | 13 | `static double[] bondAuditFlows(BondMarket b)` |  |
+| 1890 | 34 | `static void recountTwins(String label, RecountMarket a, RecountMarket b)` | Compare the actual model reads, without tolerance or recounting either twin for the assertion. |
+| 1925 | 39 | `static void eagerOutside(String label, RecountMarket a, RecountMarket b)` |  |
+| 1966 | 5 | `static double foldOf(Household c)` | A cell's total bonds, folded here in id order. |
+| 1972 | 9 | `static boolean rawFills(List<OrderBook.Fill> a, List<OrderBook.Fill> b)` |  |
+| 1982 | 10 | `static boolean bondNamesMatchKeys(HouseholdBalance balance)` |  |
+| 1994 | 49 | `static void bondNamesAfterAttach(RecountMarket from, RecountMarket to)` | Reuse the warmed 9b markets to trade one resting order through a detach and a change of city. |
+| 2055 | 66 | `static void deferredBondRecounts()` | Mutation witnesses: remove finally's recountBonds and the raw aggregates fail; omit the seller's touched identity and the two seller totals fail; omit the buyer's identity and the two buyer totals fail. |
 
-### 1c. MATURITY (lines 2057-2098)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2059 | 5 | `static CorporateBond largestTheFundHoldsNone(BondMarket bm)` |  |
-| 2065 | 33 | `static void maturity(Game g)` |  |
-
-### 9c. THE KNOWN ORDER IN PLAY (AP8) (lines 2099-2190)
+### 1c. MATURITY (lines 2122-2163)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2102 | 12 | `static String marketBits(Game g)` | The played city's bond market to the bit: every bond's holders and its book, and the households' paper and savings. |
-| 2116 | 9 | `static Game reloaded(Game g, int slot, OrderBook.Probe probe)` | A copy of the played city from its scratch slot, every book of its market under `probe`. |
-| 2133 | 21 | `static void cellsAsTheTreeHeldThem(Game g)` | 9d (OBK1): the played city's cells hold their bonds in two arrays (BondFaces), not the TreeMap they were in; each cell's walk, its faces and its recounted total are what a TreeMap of the same holdings gives, to the bit. |
-| 2155 | 35 | `static void knownOrderInPlay(Game g, OrderBook.Probe inPlay)` |  |
+| 2124 | 5 | `static CorporateBond largestTheFundHoldsNone(BondMarket bm)` |  |
+| 2130 | 33 | `static void maturity(Game g)` |  |
+
+### 9c. THE KNOWN ORDER IN PLAY (AP8) (lines 2164-2258)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2167 | 12 | `static String marketBits(Game g)` | The played city's bond market to the bit: every bond's holders and its book, and the households' paper and savings. |
+| 2181 | 9 | `static Game reloaded(Game g, int slot, OrderBook.Probe probe)` | A copy of the played city from its scratch slot, every book of its market under `probe`. |
+| 2198 | 21 | `static void cellsAsTheTreeHeldThem(Game g)` | 9d (OBK1): the played city's cells hold their bonds in two arrays (BondFaces), not the TreeMap they were in; each cell's walk, its faces and its recounted total are what a TreeMap of the same holdings gives, to the bit. |
+| 2220 | 38 | `static void knownOrderInPlay(Game g, OrderBook.Probe inPlay)` |  |
 

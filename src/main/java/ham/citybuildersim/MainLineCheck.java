@@ -502,6 +502,7 @@ public class MainLineCheck {
         longYards(m);
         railCorner();
         stationLengthened();
+        stationAcrossHub();
         noEdge(siteX, siteY);
 
         System.out.println();
@@ -1886,6 +1887,58 @@ public class MainLineCheck {
                 runs.callsOf(TrainSchedule.Kind.HOPPER), running(runs, TrainSchedule.Kind.HOPPER), runs.unfit());
         check("...a route of it holds a unit train, " + TrainSchedule.Kind.HOPPER.length() + " plots, and the month's unit trains of hoppers run on it (red before STY1: none)",
                 mostHeld(unitRoutes) >= TrainSchedule.Kind.HOPPER.length() && running(runs, TrainSchedule.Kind.HOPPER) > 0);
+    }
+
+    /** Bergen's short east approach and the ground behind the hub it buys after the first station opens. */
+    static void stationAcrossHub() {
+        long x = 376840, y = 376840;
+        long west = x - 28;
+        BoxGround narrow = ground(x, y - 6, x + 23, y);
+        BoxGround bought = new BoxGround(west, y - 6, x + 23, y) {
+            @Override public long version() { return 2; }
+        };
+        CityRuns r = new CityRuns();
+        r.setGateway(0);
+        layBergen(r, narrow, x, y, 0);
+        long[] shortYard = r.yards().get(0);
+        int gate = CityRuns.gateArm(r.rail, 0);
+        long tip = r.rail.arms.get(gate).x;
+        long[] space = { west, y - 6, CityRuns.YARD_LONG, shortYard[3] };
+        check("Bergen's new ground can hold the unit-train box through the hub and beyond the old approach",
+                alongOf(shortYard) < CityRuns.YARD_LONG && !r.yardFits(space, narrow, List.of(), List.of())
+                        && r.yardFits(space, bought, List.of(), List.of()) && space[0] + space[2] - 1 > tip);
+        layBergen(r, bought, x, y, 1);
+        check("the existing station holds its box until the January review", Arrays.equals(r.yards().get(0), shortYard));
+        layBergen(r, bought, x, y, CityRuns.YARD_REWEIGH_MONTHS);
+        long[] yard = r.yards().get(0);
+        boolean track = yard[0] < x && yard[0] + yard[2] - 1 > tip;
+        for (long px = yard[0]; px < yard[0] + yard[2]; px++) track &= CityRuns.covered(r.rail, px, y);
+        check("Bergen's January station has continuous quarter-line track through its unit-train box",
+                yard[2] == CityRuns.YARD_LONG && track);
+        check("a hopper train has an approach from outside the station and fits its fan",
+                mostHeld(stationRoutes(r, yard)) >= TrainSchedule.Kind.HOPPER.length());
+        try {
+            var bytes = new java.io.ByteArrayOutputStream();
+            r.write(new java.io.DataOutputStream(bytes));
+            var saved = new java.io.ByteArrayInputStream(bytes.toByteArray());
+            CityRuns loaded = CityRuns.read(new java.io.DataInputStream(saved));
+            check("the sidecar carries the station's track and hopper route", loaded != null);
+            if (loaded == null) return;
+            loaded.setGateway(0);
+            check("...the loaded line and station are identical", r.same(loaded)
+                    && mostHeld(stationRoutes(loaded, yard)) >= TrainSchedule.Kind.HOPPER.length());
+            layBergen(loaded, bought, x, y, 2 * CityRuns.YARD_REWEIGH_MONTHS);
+            check("laying the loaded railway keeps the whole station and its hopper route", r.same(loaded)
+                    && mostHeld(stationRoutes(loaded, yard)) >= TrainSchedule.Kind.HOPPER.length());
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static void layBergen(CityRuns r, BoxGround ground, long x, long y, int month) {
+        r.setMonth(month);
+        int[] depot = depotYard();
+        r.layTo(0, 0, 1, depot[0], depot[1], ground, x, y, x, y, List.of());
     }
 
     /** Section 17 (c)'s canal: salt water on the quarter line's row and the row south of it from this many plots east of the hub, so its track on the quarter line holds a mixed train's box and no longer (STY1). */

@@ -1,4 +1,4 @@
-# NewUnit.java - 303 lines · 41 methods · 2 constants · model
+# NewUnit.java - 312 lines · 44 methods · 2 constants · model
 
 `ham/citybuildersim/NewUnit.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -20,87 +20,95 @@
 > A city founded the default way fits every piece to every building and runs no recipe choice, so there the unit is the
 > template's own figures, read live (standing()): the same numbers, in the same arithmetic, as before.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (10), [Good](Good.md) (8), [Game](Game.md) (7), [JobType](JobType.md) (6), [Recipe](Recipe.md) (5), [PowerDraw](PowerDraw.md) (5), [JobQualifications](JobQualifications.md) (2), [LicenceFees](LicenceFees.md) (1), [RecipeChanges](RecipeChanges.md) (1), [EquipmentFit](EquipmentFit.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (13), [Game](Game.md) (12), [Good](Good.md) (8), [PowerDraw](PowerDraw.md) (5), [Recipe](Recipe.md) (4), [LicenceFees](LicenceFees.md) (2), [EquipmentFit](EquipmentFit.md) (1), [RecipeChanges](RecipeChanges.md) (1)
 
-**Used by (50):** [AdviceValueOracle](AdviceValueOracle.md), [Agriculture](Agriculture.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [CarCheck](CarCheck.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [Fitout](Fitout.md), [FoodProcessing](FoodProcessing.md), [Forestry](Forestry.md), [Freight](Freight.md), [Game](Game.md), [GapOrderCheck](GapOrderCheck.md), [GoldMining](GoldMining.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [InvestCheck](InvestCheck.md), [LicenceFees](LicenceFees.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [MapHooksCheck](MapHooksCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [PowerPlanCheck](PowerPlanCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [RealEstate](RealEstate.md), [RecipeChanges](RecipeChanges.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md), [StackCrew](StackCrew.md), [StaffingDrawCheck](StaffingDrawCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksValue](WorksValue.md), [YoungBankCheck](YoungBankCheck.md)
+**Used by (50):** [AdviceValueOracle](AdviceValueOracle.md), [Agriculture](Agriculture.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [CarCheck](CarCheck.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [Fitout](Fitout.md), [FoodProcessing](FoodProcessing.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [Forestry](Forestry.md), [Freight](Freight.md), [Game](Game.md), [GapOrderCheck](GapOrderCheck.md), [GoldMining](GoldMining.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [InvestCheck](InvestCheck.md), [LicenceFees](LicenceFees.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [MapHooksCheck](MapHooksCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [PowerPlanCheck](PowerPlanCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [RealEstate](RealEstate.md), [RecipeChanges](RecipeChanges.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md), [StackCrew](StackCrew.md), [StaffingDrawCheck](StaffingDrawCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksValue](WorksValue.md), [YoungBankCheck](YoungBankCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 132 | · held while one piece of advice reads the city (R1g) |
+| 133 | · held while advice or an investment decision reads the city (R1g, AP9) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 104 | `NewUnit.RESOLVING` | `ThreadLocal.withInitial(() -> false)` | Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. |
-| 145 | `NewUnit.HELD` | `new ThreadLocal<>()` | The new units of() has fitted in the reading under way on this thread (heldWhile()); null outside one. |
+| 108 | `NewUnit.RESOLVING` | `ThreadLocal.withInitial(() -> false)` | Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. |
+| 159 | `NewUnit.HELD` | `new ThreadLocal<>()` | The new units of() has fitted in the reading under way on this thread (heldWhile()); null outside one. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 30 | `private final BuildingsTemplate template` |  |
-| 32 | `private final Recipe recipe` | The new building's recipe; null when the unit is the template's own figures as they stand. |
-| 33 | `private final String[] recipeIds` |  |
-| 34 | `private final int calendarDiplomaTransfer` |  |
-| 36 | `private final Set<String> fitted` | The pieces it would be fitted with; null when the unit is the template as it stands. |
-| 37 | `private final Map<Good, Double> made, used` |  |
-| 39 | `private final boolean extras` | RecipeChanges' extras (apply()'s runRecipeExtras()), only for a template whose changes carry them. |
-| 40 | `private final double production, steamRail, petrol, dig` |  |
-| 41 | `private final DoubleSupplier quotedWages` |  |
+| 32 | `private final BuildingsTemplate template` |  |
+| 34 | `private final Recipe recipe` | The new building's recipe; null when the unit is the template's own figures as they stand. |
+| 35 | `private final String[] recipeIds` |  |
+| 37 | `private final Set<String> fitted` | The pieces it would be fitted with; null when the unit is the template as it stands. |
+| 38 | `private final Map<Good, Double> made, used` |  |
+| 40 | `private final boolean extras` | RecipeChanges' extras (apply()'s runRecipeExtras()), only for a template whose changes carry them. |
+| 41 | `private final double production, steamRail, petrol, dig` |  |
+| 42 | `private final OpeningQuote quote` |  |
+| 136 | `Set<String> pieces` |  |
+| 137 | `NewUnit unit` |  |
+| 142 | `private final Game game` |  |
+| 143 | `private final Map<BuildingsTemplate, HeldFit> fits` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 276 | **type** `public final class NewUnit` | One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building ordered now - the pieces it would be fitted with (EquipmentFit.fittedForNew()) on the process the ... |
-| 43 | 24 | `private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, double diplomaShare, boolean...` |  |
-| 69 | 15 | `NewUnit(NewUnit unit, DoubleSupplier quotedWages)` | Quote a representative unit with the order's marginal payroll per unit. |
-| 85 | 1 | `DoubleSupplier quotedWages()` |  |
-| 88 | 3 | `public static NewUnit standing(BuildingsTemplate t)` | The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. |
-| 93 | 3 | `static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare)` | A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. |
-| 98 | 4 | `static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare, double produ...` | A proposal composed from RecipeChanges, with the extras its changes move. |
-| 113 | 13 | `public static NewUnit of(Game game, BuildingsTemplate t)` | One new building of `t` in this city now, evaluated afresh from this call's inputs: the template as it stands in a city founded the default way, for a building with one way to run, for no game, and inside another pric... |
-| 128 | 3 | `private static NewUnit fitted(Game game, BuildingsTemplate t)` | The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). |
+| 30 | 283 | **type** `public final class NewUnit` | One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building ordered now - the pieces it would be fitted with (EquipmentFit.fittedForNew()) on the process the ... |
+| 44 | 4 | **type** `interface OpeningQuote` |  |
+| 45 | 1 | `long[] crew()` _(in NewUnit.OpeningQuote)_ |  |
+| 46 | 1 | `double payrollPerUnit()` _(in NewUnit.OpeningQuote)_ |  |
+| 49 | 23 | `private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, boolean extras, double produ...` |  |
+| 74 | 14 | `NewUnit(NewUnit unit, OpeningQuote quote)` | Give a per-building sector formula the crew of the whole order. |
+| 89 | 1 | `OpeningQuote quote()` |  |
+| 92 | 3 | `public static NewUnit standing(BuildingsTemplate t)` | The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. |
+| 97 | 3 | `static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids)` | A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. |
+| 102 | 4 | `static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double production, double steamRa...` | A proposal composed from RecipeChanges, with the extras its changes move. |
+| 117 | 9 | `public static NewUnit of(Game game, BuildingsTemplate t)` | One new building of `t` in this city now, evaluated afresh from this call's inputs: the template as it stands in a city founded the default way, for a building with one way to run, for no game, and inside another pric... |
+| 128 | 4 | `private static NewUnit fitted(Game game, BuildingsTemplate t)` | The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). |
 
-### held while one piece of advice reads the city (R1g) (lines 132-303)
+### held while advice or an investment decision reads the city (R1g, AP9) (lines 133-312)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 135 | 1 | **type** `private record Held(Game game, Map<BuildingsTemplate, NewUnit> units)` | One reading's fitted units, by template, for the one game it reads. |
-| 151 | 9 | `static<T> T heldWhile(Game game, java.util.function.Supplier<T> reading)` | Runs a reading of the city that changes nothing in it (BuildAdvice.suggestFor()) with each template's fitted unit held after of() first builds it, and lets them go at its end. |
-| 165 | 9 | `static<T> T standingWhile(java.util.function.Supplier<T> pricing)` | Runs a pricing with every proposal it asks for read as the template stands: fittedForNew()'s verdicts and the process choice price the states they are given, exactly as before QN1, wherever they are asked from. |
-| 176 | 1 | `static boolean resolving()` | Whether a proposal is being resolved on this thread (inside fittedForNew()'s pricing): Fitout.of() reads the whole template there, as of() reads it standing (R1e). |
-| 179 | 1 | `public BuildingsTemplate template()` | The template it is of: what is ordered, stacked and looked up. |
-| 182 | 1 | `public boolean proposed()` | Whether it carries a chosen recipe of its own (a city founded the 1900 way), rather than the template as it stands. |
-| 185 | 1 | `public Recipe recipe()` | Its recipe; null for the template as it stands. |
-| 188 | 1 | `String[] recipeIds()` | The selected processes for either state of the recipe piece, before applying this unit's fittings. |
-| 191 | 1 | `public Set<String> fitted()` | The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). |
-| 193 | 3 | `public int getJobs(JobType type)` |  |
-| 197 | 3 | `double averageJobs(JobType type)` |  |
-| 202 | 6 | `public int getTotalJobs()` | The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. |
-| 210 | 4 | `public int getLicensedPosts()` | Its posts that need the template's licence (BuildingsTemplate.getLicensedPosts()). |
-| 215 | 1 | `public int getElectricityConsumption()` |  |
-| 224 | 3 | `public double drawIn(Game game, double months)` | PW8: the kW this unit will draw when it stands `months` from now: its draw, a home's at the year's (RealEstate.drawScaleAt() at standsIn()), the draw it is billed when it stands. |
-| 229 | 4 | `public static double drawScaleIn(Game game, BuildingsTemplate t, double months)` | ...the share of its draw a building of `t` draws when it stands `months` from now (RealEstate.drawScaleAt()): 1 where no game holds the year. |
-| 235 | 3 | `public static int standsIn(Game game, double months)` | The game month a unit `months` from now stands in: this month at no lead, else the month its last part reaches (the forecasts' completedAt() counts it by then). |
-| 239 | 1 | `public double getWaterConsumption()` |  |
-| 241 | 1 | `public double getGen()` |  |
-| 243 | 1 | `public double getConsumables()` |  |
-| 246 | 6 | `public double powerBought()` | kW it buys from the grid, as BuildingsTemplate.powerBought() reads it. |
-| 254 | 5 | `public double powerSold()` | kW it sells the grid, as BuildingsTemplate.powerSold() reads it. |
-| 261 | 1 | `private double drawAt(double activity)` | kW it draws at an activity (PL1), as BuildingsTemplate.drawAt() reads it: its template's standing share of its own draw. |
-| 264 | 6 | `public double powerBought(double activity)` | kW it buys from the grid at an activity, as BuildingsTemplate.powerBought(activity) reads it. |
-| 272 | 6 | `public double powerSold(double activity)` | kW it sells the grid at an activity, as BuildingsTemplate.powerSold(activity) reads it. |
-| 279 | 1 | `public Map<Good, Double> goodsMade()` |  |
-| 281 | 1 | `public Map<Good, Double> goodsUsed()` |  |
-| 283 | 1 | `public double makes(Good good)` |  |
-| 285 | 1 | `public double uses(Good good)` |  |
-| 287 | 1 | `public double getProduction1()` |  |
-| 289 | 1 | `public double steamRailShare()` |  |
-| 291 | 1 | `public double crackerPetrol()` |  |
-| 294 | 4 | `public double dig()` | The dig of the site it stands on (BuildingsTemplate.Site.dig()); 0 for a building on no resource's sites. |
-| 300 | 3 | `public String toString()` |  |
+| 135 | 4 | **type** `private static final class HeldFit` |  |
+| 141 | 8 | **type** `static final class Held implements AutoCloseable` | One reading's equipment choices and fitted units, by template identity, for the one game it reads. |
+| 145 | 1 | `private Held(Game game)` _(in NewUnit.Held)_ |  |
+| 147 | 1 | `public void close()` _(in NewUnit.Held)_ |  |
+| 165 | 6 | `static Held hold(Game game)` | Holds fits through one reading that changes nothing in the city. |
+| 172 | 5 | `static<T> T heldWhile(Game game, Supplier<T> reading)` |  |
+| 178 | 5 | `private static HeldFit heldFit(Game game, BuildingsTemplate t)` |  |
+| 185 | 6 | `static Set<String> fittedPieces(Game game, BuildingsTemplate t, BiFunction<Game, BuildingsTemplate, Set<String>> price)` | Shares the chosen pieces between quotes and proposals at the top level of a reading. |
+| 196 | 9 | `static<T> T standingWhile(Supplier<T> pricing)` | Runs a pricing with every proposal it asks for read as the template stands: fittedForNew()'s verdicts and the process choice price the states they are given, exactly as before QN1, wherever they are asked from. |
+| 207 | 1 | `static boolean resolving()` | Whether a proposal is being resolved on this thread (inside fittedForNew()'s pricing): Fitout.of() reads the whole template there, as of() reads it standing (R1e). |
+| 210 | 1 | `public BuildingsTemplate template()` | The template it is of: what is ordered, stacked and looked up. |
+| 213 | 1 | `public boolean proposed()` | Whether it carries a chosen recipe of its own (a city founded the 1900 way), rather than the template as it stands. |
+| 216 | 1 | `String recipeId()` | Its selected recipe's name; null for the template as it stands. |
+| 219 | 1 | `String[] recipeIds()` | The selected processes for either state of the recipe piece, before applying this unit's fittings. |
+| 222 | 1 | `public Set<String> fitted()` | The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). |
+| 224 | 1 | `public int getElectricityConsumption()` |  |
+| 233 | 3 | `public double drawIn(Game game, double months)` | PW8: the kW this unit will draw when it stands `months` from now: its draw, a home's at the year's (RealEstate.drawScaleAt() at standsIn()), the draw it is billed when it stands. |
+| 238 | 4 | `public static double drawScaleIn(Game game, BuildingsTemplate t, double months)` | ...the share of its draw a building of `t` draws when it stands `months` from now (RealEstate.drawScaleAt()): 1 where no game holds the year. |
+| 244 | 3 | `public static int standsIn(Game game, double months)` | The game month a unit `months` from now stands in: this month at no lead, else the month its last part reaches (the forecasts' completedAt() counts it by then). |
+| 248 | 1 | `public double getWaterConsumption()` |  |
+| 250 | 1 | `public double getGen()` |  |
+| 252 | 1 | `public double getConsumables()` |  |
+| 255 | 6 | `public double powerBought()` | kW it buys from the grid, as BuildingsTemplate.powerBought() reads it. |
+| 263 | 5 | `public double powerSold()` | kW it sells the grid, as BuildingsTemplate.powerSold() reads it. |
+| 270 | 1 | `private double drawAt(double activity)` | kW it draws at an activity (PL1), as BuildingsTemplate.drawAt() reads it: its template's standing share of its own draw. |
+| 273 | 6 | `public double powerBought(double activity)` | kW it buys from the grid at an activity, as BuildingsTemplate.powerBought(activity) reads it. |
+| 281 | 6 | `public double powerSold(double activity)` | kW it sells the grid at an activity, as BuildingsTemplate.powerSold(activity) reads it. |
+| 288 | 1 | `public Map<Good, Double> goodsMade()` |  |
+| 290 | 1 | `public Map<Good, Double> goodsUsed()` |  |
+| 292 | 1 | `public double makes(Good good)` |  |
+| 294 | 1 | `public double uses(Good good)` |  |
+| 296 | 1 | `public double getProduction1()` |  |
+| 298 | 1 | `public double steamRailShare()` |  |
+| 300 | 1 | `public double crackerPetrol()` |  |
+| 303 | 4 | `public double dig()` | The dig of the site it stands on (BuildingsTemplate.Site.dig()); 0 for a building on no resource's sites. |
+| 309 | 3 | `public String toString()` |  |
 

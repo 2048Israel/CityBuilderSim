@@ -1775,16 +1775,16 @@ public class BondCheck {
         Household seller;
         int id;
         double before;
-        boolean armed, thrown;
+        boolean bareNames, armed, thrown;
         final RuntimeException failure = new IllegalStateException("BondCheck settlement probe");
 
-        @Override public Household cellByKey(String key) {
+        @Override Household cellByBondParticipant(String who) {
             if (armed && Double.doubleToRawLongBits(seller.bondFace(id)) != Double.doubleToRawLongBits(before)) {
                 armed = false;
                 thrown = true;
                 throw failure;
             }
-            return super.cellByKey(key);
+            return bareNames ? cellByKey(who.substring(BondMarket.CELL.length())) : super.cellByBondParticipant(who);
         }
     }
 
@@ -1802,6 +1802,7 @@ public class BondCheck {
         int month = 1;
 
         RecountMarket(boolean eager) {
+            hb.bareNames = eager;
             PayTier[] tiers = {PayTier.UNSKILLED, PayTier.SKILLED, PayTier.COLLEGE, PayTier.PROFESSIONAL};
             double[][] mix = new double[FamilyStructure.values().length][PayTier.values().length];
             double[] pay = new double[HouseholdBalance.ROWS], none = new double[HouseholdBalance.ROWS];
@@ -1978,6 +1979,68 @@ public class BondCheck {
         return true;
     }
 
+    static boolean bondNamesMatchKeys(HouseholdBalance balance) {
+        for (Household cell : balance.cellsForMarket()) {
+            String key = cell.key();
+            String cached = cell.bondParticipant();
+            String name = new String(BondMarket.CELL + key);
+            if (!name.equals(cached) || cell.bondParticipant() != cached || balance.cellByKey(key) != cell
+                    || balance.cellByBondParticipant(name) != cell || balance.cellByBondParticipant(key) != null) return false;
+        }
+        return balance.cellByBondParticipant(BondMarket.CELL) == null;
+    }
+
+    /** Reuse the warmed 9b markets to trade one resting order through a detach and a change of city. */
+    static void bondNamesAfterAttach(RecountMarket from, RecountMarket to) {
+        BondMarket market = from.bm;
+        BondMarket.Readings readings = market.readings();
+        Household old = from.cells[2], current = to.cells[2];
+        String name = new String(BondMarket.CELL + old.key());
+        double oldSavings = old.savings(), currentSavings = current.savings();
+        assertTrue("a warmed second city restores into the same cells",
+                old != current && to.hb.restoreCells(from.hb.cellKeys(), from.hb.toCellSaveArray(), Equity.COMPANIES));
+        to.hb.restoreBondsByCell(from.hb.bondsByCellToSave());
+        assertTrue("the restored cells and bond faces still use the same exact names", bondNamesMatchKeys(to.hb));
+
+        // Nothing from the preceding fixture rests on this new id.
+        CorporateBond bond = new CorporateBond(102, ISSUER, 8, .06, 0, CorporateBond.TERM_MONTHS);
+        bond.world = bond.face();
+        market.tradeForCheck(bond, BondMarket.WORLD, OrderBook.Side.SELL, 1, 4);
+        market.attach(readings, null, null, null, null);
+        assertTrue("a detached market refuses a formerly funded cell's exact name",
+                market.tradeForCheck(bond, name, OrderBook.Side.BUY, 1, 4).isEmpty());
+        market.attach(readings, to.hb, null, null, null);
+        for (String unknown : List.of(BondMarket.CELL, name + " ", "HOUSEHOLD:" + old.key(), old.key())) {
+            assertTrue("only a complete exact name can fill or rest: " + unknown,
+                    market.tradeForCheck(bond, unknown, OrderBook.Side.BUY, 1, 4).isEmpty()
+                    && market.bookOf(bond).resting(unknown, OrderBook.Side.BUY) == 0);
+        }
+        current.savings = 0;
+        assertTrue("after reattachment the previously funded name reads the new cell's empty cash",
+                to.hb.bondSpare(current) == 0 && market.tradeForCheck(bond, name, OrderBook.Side.BUY, 1, 4).isEmpty()
+                    && rawSame(market.bookOf(bond).resting(BondMarket.WORLD, OrderBook.Side.SELL), 4));
+        current.savings = Math.max(oldSavings, currentSavings);
+        double before = current.savings(), n = current.households();
+        List<OrderBook.Fill> fills = market.tradeForCheck(bond, name, OrderBook.Side.BUY, 1, 4);
+        assertTrue("funding the new cell fills the resting ask into that cell's live cash and face",
+                to.hb.bondSpare(current) > 0 && fills.size() == 1 && rawSame(fills.get(0).quantity(), 4,
+                        current.savings(), before - 4 / n, current.bondFace(bond.id()), 4 / n,
+                        bond.households(), 4, old.savings(), oldSavings, old.bondFace(bond.id()), 0));
+
+        // A seller's amount is checked against the live face after its ask was posted.
+        market.tradeForCheck(bond, new String(name), OrderBook.Side.SELL, 1, 4);
+        current.setBondFace(bond.id(), 1 / n);
+        Household recipient = to.cells[3];
+        recipient.setBondFace(bond.id(), 3 / recipient.households());
+        double available = current.bondFace(bond.id()) * n;
+        before = current.savings();
+        fills = market.tradeForCheck(bond, BondMarket.WORLD, OrderBook.Side.BUY, 1, 4);
+        assertTrue("a resting ask is trimmed to the new cell's live face and pays that cell",
+                available > 0 && available < 4 && fills.size() == 1 && rawSame(fills.get(0).quantity(), available,
+                        current.bondFace(bond.id()), 0, current.savings(), before + available / n,
+                        old.savings(), oldSavings, old.bondFace(bond.id()), 0));
+    }
+
     /**
      * Mutation witnesses: remove finally's recountBonds and the raw aggregates
      * fail; omit the seller's touched identity and the two seller totals fail;
@@ -1992,6 +2055,7 @@ public class BondCheck {
     static void deferredBondRecounts() {
         out.println("\n--- 9b. native household posting folds touched identities once, with eager raw-bit twins ---");
         RecountMarket a = new RecountMarket(true), b = new RecountMarket(false);
+        assertTrue("full names agree with every bare cell key, including separate equal Strings", bondNamesMatchKeys(b.hb));
         assertTrue("fixture: at least three nonconsecutive bond ids trade",
                 b.bm.getBonds().size() >= 3 && b.bm.getBonds().get(1).id() > b.bm.getBonds().get(0).id() + 1
                     && b.bm.getBonds().get(2).id() > b.bm.getBonds().get(1).id() + 1);
@@ -2052,6 +2116,7 @@ public class BondCheck {
         }
         recountTwins("thrown settlement finally", thrownA, thrownB);
         eagerOutside("after thrown settlement", thrownA, thrownB);
+        bondNamesAfterAttach(b, thrownB);
     }
 
     /* ============================ 1c. MATURITY ============================ */
@@ -2168,6 +2233,7 @@ public class BondCheck {
         Game a = reloaded(g, slot, held), b = reloaded(g, slot, walking);
         assertTrue("fixture: the copies load with orders resting, the same to the bit",
                 a.getLoadFailure() == null && resting(a.getBondMarket()) > 0 && marketBits(a).equals(marketBits(b)));
+        boolean sameNames = bondNamesMatchKeys(a.getHouseholdBalance()) && bondNamesMatchKeys(b.getHouseholdBalance());
         boolean unknown = true;
         for (CorporateBond x : a.getBondMarket().getBonds()) {
             OrderBook book = a.getBondMarket().bookOf(x);
@@ -2180,11 +2246,13 @@ public class BondCheck {
             play(a);
             play(b);
             alike &= marketBits(a).equals(marketBits(b));
+            sameNames &= bondNamesMatchKeys(a.getHouseholdBalance()) && bondNamesMatchKeys(b.getHouseholdBalance());
         }
         assertTrue("three months on: the market to the bit against the walking copy, every month ("
                         + held.halved + " of " + held.rested + " rests halved, " + walking.halved + " in the walking copy)",
                 alike && held.halved > 0 && walking.halved == 0 && walking.rested == held.rested);
         assertTrue("...every halving where its walk stops: " + held.compared + " compared, " + held.differed + " differed",
                 held.compared == held.rested && held.differed == 0);
+        assertTrue("loaded cell names keep matching their bare keys through every played census", sameNames);
     }
 }

@@ -18,6 +18,21 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.328 — AP9, faster months in a large city — 2026-12-13, ready, see docs/queue/AP9-notes.md
+The automatic builder reuses unchanged land measurements when trying a purchase.
+Investors price a building's equipment once per decision. The bond market finds a
+household directly by its order name, then checks its cash and holdings at the trade.
+In a city of 19.2 million the mean headless month fell from 23,683 to 5,910 ms.
+At 50×, Build rose from 0.034 to 0.131 months per second and Land from 0.045 to 0.177.
+New offers still take seconds to measure in this city. The older slot 9 reader showed
+no overall headless gain. Money and population matched through both paired runs and
+the eight default playtest files were identical. No save change.
+Cost at the gate: on box: month 13.20 yardsticks (main 14.13, -6.6%), -6.9% at matched load (main scaled to 14.17, the yardstick 6.30 ms against 6.23), 83.1 ms (main 88.1, -5.7%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 28.3, -0.1%), 8746 s summed, 2184 s wall. The three checks reuse their existing towns, markets and island. The investment pass runs on the vehicle works fixture. The bond comparison also covers the old name lookup. No new harness or played months. The paired default playtest took 1,075 s against 1,126 s.
+
+### 0.9.327 — MVF1, the map's visible faults — 2026-12-13, ready, see docs/queue/MVF1-notes.md
+The map draws rail turnouts through occupied plots, keeps the same freight allocation when reloaded, and fits longer shore stations when their straight approach allows it. Shore streets keep their space, buildings held at a district wall keep their place on replay, and the street watch counts legal connections. The city packs the homes it cannot place at its rim in arrival order and uses more eligible street frontage before sending homes there.
+Cost at the gate: on box: month 14.13 yardsticks (main 13.72, +3.0%), +2.1% at matched load (main scaled to 13.84, the yardstick 6.23 ms against 6.06), 88.1 ms (main 83.2, +5.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 27.8, +1.9%), 8751 s summed, 2306 s wall.
+
 ### 0.9.326 — SPD1-L, faster land purchases in large cities — 2026-12-13, ready, see docs/queue/SPD1-L-notes.md
 Buying the first plot in a city of 19.2 million took 7,026 ms, down from 47,830 ms.
 Buying the next ten together took 5,936 ms, down from 529,877 ms. These were single trials

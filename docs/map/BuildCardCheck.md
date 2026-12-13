@@ -1,4 +1,4 @@
-# BuildCardCheck.java - 3,063 lines · 61 methods · 1 constants · harnesses
+# BuildCardCheck.java - 3,136 lines · 63 methods · 1 constants · harnesses
 
 `ham/citybuildersim/BuildCardCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >   11. THE INTEREST ON ITS WHOLE COST (0.7.122): the gate after the loss
 > ... (84 more lines in the source)
 
-**Uses:** [BuildCard](BuildCard.md) (507), [BuildAdvice](BuildAdvice.md) (138), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (81), [BuildingsTemplate](BuildingsTemplate.md) (71), [BuildTiles](BuildTiles.md) (55), [Good](Good.md) (34), [Resource](Resource.md) (31), [Formats](Formats.md) (29), [CareType](CareType.md) (29), [Deposit](Deposit.md) (27), [Sectors](Sectors.md) (21), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (18), [SpreadPlanner](SpreadPlanner.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [ExtractionSector](ExtractionSector.md) (11), [World](World.md) (11), [BuildingManager](BuildingManager.md) (10), [Mortgage](Mortgage.md) (10), [Mining](Mining.md) (9), [Founding](Founding.md) (8), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [GameFiles](GameFiles.md) (6), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [HousingMarket](HousingMarket.md) (5)... and 43 more
+**Uses:** [BuildCard](BuildCard.md) (507), [BuildAdvice](BuildAdvice.md) (141), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (83), [BuildingsTemplate](BuildingsTemplate.md) (72), [BuildTiles](BuildTiles.md) (55), [Good](Good.md) (40), [Resource](Resource.md) (32), [Formats](Formats.md) (29), [CareType](CareType.md) (29), [Deposit](Deposit.md) (29), [Sectors](Sectors.md) (22), [Sector](Sector.md) (19), [BusinessInvestment](BusinessInvestment.md) (19), [SpreadPlanner](SpreadPlanner.md) (13), [World](World.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [BuildingManager](BuildingManager.md) (11), [ExtractionSector](ExtractionSector.md) (11), [Mining](Mining.md) (10), [Mortgage](Mortgage.md) (10), [Founding](Founding.md) (9), [JobType](JobType.md) (8), [GameFiles](GameFiles.md) (7), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5)... and 47 more
 
 **Used by (1):** [BuildingStackCheck](BuildingStackCheck.md)
 
@@ -84,10 +84,10 @@
 | 1359 | · 10. SERVED (0.7.41). Jerus, playing 0.7.39: the roads read "180%" and |
 | 1611 | 11. THE INTEREST ON ITS WHOLE COST |
 | 1755 | 12. THE MATERIALS' CARDS |
-| 2167 | 13. A BERTH'S PAYBACK, THE OWNER AND THE DEPOT'S LINE (FR4, 2026-10-20) |
-| 2378 | 14. THE LANDLORDS' CARD: THE LENDER'S TEST |
-| 2615 | 15. ONE HOUSING FORECAST A READING |
-| 2786 | 16. THE PAGE'S TILES |
+| 2240 | 13. A BERTH'S PAYBACK, THE OWNER AND THE DEPOT'S LINE (FR4, 2026-10-20) |
+| 2451 | 14. THE LANDLORDS' CARD: THE LENDER'S TEST |
+| 2688 | 15. ONE HOUSING FORECAST A READING |
+| 2859 | 16. THE PAGE'S TILES |
 
 ## Constants
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 175 | 2889 | **type** `public class BuildCardCheck` | The build card (0.7.25): BuildCard's figures for every building in buildings.json (143 since FR3, the Bulk Berth) held to the model's own reads - the quote, the land, the staffing tests, the markets, the investors' wo... |
+| 175 | 2962 | **type** `public class BuildCardCheck` | The build card (0.7.25): BuildCard's figures for every building in buildings.json (143 since FR3, the Bulk Berth) held to the model's own reads - the quote, the land, the staffing tests, the markets, the investors' wo... |
 | 181 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 186 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 191 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -194,60 +194,62 @@
 | 1623 | 126 | `static void theInterest(Game g)` | consider()'s brake on the card (0.7.122, batch C1). |
 | 1751 | 3 | `static double tillOf(Game g, String sector)` | What the card's test counts as the sector's till: its cash and what it holds abroad (Game.interestTest()). |
 
-### 12. THE MATERIALS' CARDS (lines 1755-2166)
+### 12. THE MATERIALS' CARDS (lines 1755-2239)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1771 | 77 | `static void theMaterials(Game g, Path root)` | The materials buildings' cards (0.7.142, batch I13; spec-materials 2.13): each line a fixture causes, each figure against the model's own. |
-| 1850 | 70 | `static void typedField(Game g)` | b. |
-| 1922 | 32 | `static void moneyGate(Game g)` | c. |
-| 1956 | 41 | `static void ownPowerAndOldMetal(Game g)` | d. |
-| 1999 | 56 | `static void whoBuys(Game g)` | e. |
-| 2057 | 27 | `static void crewRule(Path root)` | f. |
-| 2086 | 31 | `static void hoverByType(Game g)` | g. |
-| 2119 | 23 | `static void paybackByType(Game g)` | h. |
-| 2144 | 22 | `static Deposit unownedNearest(Game g, World w, Resource r, Deposit.FieldType type, int maxSites)` | The field of a type nearest the town's founding site whose centre plot nobody owns, of at most `maxSites` sites. |
+| 1771 | 78 | `static void theMaterials(Game g, Path root) throws Exception` | The materials buildings' cards (0.7.142, batch I13; spec-materials 2.13): each line a fixture causes, each figure against the model's own. |
+| 1851 | 70 | `static void typedField(Game g)` | b. |
+| 1923 | 32 | `static void moneyGate(Game g)` | c. |
+| 1957 | 41 | `static void ownPowerAndOldMetal(Game g)` | d. |
+| 2000 | 56 | `static void whoBuys(Game g)` | e. |
+| 2058 | 27 | `static void crewRule(Path root)` | f. |
+| 2087 | 31 | `static void hoverByType(Game g)` | g. |
+| 2120 | 23 | `static void paybackByType(Game g)` | h. |
+| 2144 | 65 | `static void paybackOfMixedMineCrews() throws Exception` |  |
+| 2210 | 5 | `private static double minePayroll(BuildingsStacks stack, double[] wages)` |  |
+| 2217 | 22 | `static Deposit unownedNearest(Game g, World w, Resource r, Deposit.FieldType type, int maxSites)` | The field of a type nearest the town's founding site whose centre plot nobody owns, of at most `maxSites` sites. |
 
-### 13. A BERTH'S PAYBACK, THE OWNER AND THE DEPOT'S LINE (FR4, 2026-10-20) (lines 2167-2377)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2171 | 5 | `static void theBerthAndTheDepot(Path root, Game town)` |  |
-| 2178 | 15 | `static boolean agreesWithAdvice(Game g, List<BuildingsTemplate> ports, BuildAdvice.Measure m)` | Whether the card's payback for every terminal of the measure's kind says what the advice would do: it pays back (PAYS, or UPKEEP, which the break-even does not see) exactly when portTerminal() orders that terminal, wi... |
-| 2194 | 4 | `static boolean finite(double...v)` |  |
-| 2199 | 116 | `static void berthPayback(Path root)` |  |
-| 2317 | 60 | `static void freightsCards(Game g)` | Freight's cards: owned by Freight (the Rail cards no longer say "the rail sector"), and the Truck Depot's line is Haulage's own. |
-
-### 14. THE LANDLORDS' CARD: THE LENDER'S TEST (lines 2378-2614)
+### 13. A BERTH'S PAYBACK, THE OWNER AND THE DEPOT'S LINE (FR4, 2026-10-20) (lines 2240-2450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2381 | 3 | `static void landlordsOrder(Game g, BuildingsTemplate home, double cash, double rent)` | Game.considerOnMortgage(), the landlords' order, run for one home with the funds and the rent given: the order the card is held to. |
-| 2386 | 17 | `static void landlordsOrder(Game g, BuildingsTemplate home, long n, double cash, double rent)` | ...for n of them. |
-| 2405 | 16 | `static void landlordsConsider(Game g, BuildingsTemplate home)` | Game.consider(), the month's own door, run for one home: the order from the estimate on. |
-| 2423 | 10 | `static String lenderWords(BuildCard.Gate gate)` | BuildScreen.lenderWords(), a package-private static of the build screen, read through reflection: it needs no toolkit (RunWorksCheck's way). |
-| 2435 | 179 | `static void theLender(Game g, Game shared)` | Section 14 on g, a town of its own; shared is the town sections 1 to 13 read, whose House has no tenant after section 9. |
+| 2244 | 5 | `static void theBerthAndTheDepot(Path root, Game town)` |  |
+| 2251 | 15 | `static boolean agreesWithAdvice(Game g, List<BuildingsTemplate> ports, BuildAdvice.Measure m)` | Whether the card's payback for every terminal of the measure's kind says what the advice would do: it pays back (PAYS, or UPKEEP, which the break-even does not see) exactly when portTerminal() orders that terminal, wi... |
+| 2267 | 4 | `static boolean finite(double...v)` |  |
+| 2272 | 116 | `static void berthPayback(Path root)` |  |
+| 2390 | 60 | `static void freightsCards(Game g)` | Freight's cards: owned by Freight (the Rail cards no longer say "the rail sector"), and the Truck Depot's line is Haulage's own. |
 
-### 15. ONE HOUSING FORECAST A READING (lines 2615-2785)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2618 | 1 | **type** `record Forecasts<T>(T read, long built)` | What something reads, and how many housing forecasts it builds (HousingMarket.forecasts). |
-| 2620 | 5 | `static<T> Forecasts<T> forecasts(java.util.function.Supplier<T> reading)` |  |
-| 2626 | 1 | `static boolean sameBits(double a, double b)` |  |
-| 2629 | 7 | `static Mortgage.Decision bareLender(Game g, BuildingsTemplate home, double rent)` | Mortgage.decide() asked of one home call by call, its rent given: the lender's answer the card has to say. |
-| 2638 | 28 | `static String homesDiffer(Game g, Map<String, Double> rents)` | The landlords' homes weighed and appraised together, held to each home read alone, on forecasts of its own; the first that differs, or null. |
-| 2668 | 12 | `static void homesMove(Game g, String what, Runnable move)` | One way the forecast's inputs move, between two readings of the homes: the first reads what stood before it, the second the bare figures after it. |
-| 2681 | 104 | `static void theHomesOnOneForecast(Game g)` |  |
-
-### 16. THE PAGE'S TILES (lines 2786-3063)
+### 14. THE LANDLORDS' CARD: THE LENDER'S TEST (lines 2451-2687)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2788 | 3 | `static BuildTiles.Page tilesOf(Game g, BuildAdvice.Category c)` |  |
-| 2793 | 5 | `static double shortBy(BuildTiles.Cluster k)` | How short a group is, as its page sorts by it: a city group's ring, a market one's supply. |
-| 2800 | 1 | `static boolean unjudged(BuildingsTemplate t)` | Whether its owner buys a kind for what the investors' estimate does not see: a research lab, a tank farm. |
-| 2802 | 4 | `static boolean ordered(List<Double> values)` |  |
-| 2808 | 5 | `static List<String> titles(BuildTiles.Page p)` | A page's groups' titles, in its order. |
-| 2814 | 249 | `static void theTiles(Game g)` |  |
+| 2454 | 3 | `static void landlordsOrder(Game g, BuildingsTemplate home, double cash, double rent)` | Game.considerOnMortgage(), the landlords' order, run for one home with the funds and the rent given: the order the card is held to. |
+| 2459 | 17 | `static void landlordsOrder(Game g, BuildingsTemplate home, long n, double cash, double rent)` | ...for n of them. |
+| 2478 | 16 | `static void landlordsConsider(Game g, BuildingsTemplate home)` | Game.consider(), the month's own door, run for one home: the order from the estimate on. |
+| 2496 | 10 | `static String lenderWords(BuildCard.Gate gate)` | BuildScreen.lenderWords(), a package-private static of the build screen, read through reflection: it needs no toolkit (RunWorksCheck's way). |
+| 2508 | 179 | `static void theLender(Game g, Game shared)` | Section 14 on g, a town of its own; shared is the town sections 1 to 13 read, whose House has no tenant after section 9. |
+
+### 15. ONE HOUSING FORECAST A READING (lines 2688-2858)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2691 | 1 | **type** `record Forecasts<T>(T read, long built)` | What something reads, and how many housing forecasts it builds (HousingMarket.forecasts). |
+| 2693 | 5 | `static<T> Forecasts<T> forecasts(java.util.function.Supplier<T> reading)` |  |
+| 2699 | 1 | `static boolean sameBits(double a, double b)` |  |
+| 2702 | 7 | `static Mortgage.Decision bareLender(Game g, BuildingsTemplate home, double rent)` | Mortgage.decide() asked of one home call by call, its rent given: the lender's answer the card has to say. |
+| 2711 | 28 | `static String homesDiffer(Game g, Map<String, Double> rents)` | The landlords' homes weighed and appraised together, held to each home read alone, on forecasts of its own; the first that differs, or null. |
+| 2741 | 12 | `static void homesMove(Game g, String what, Runnable move)` | One way the forecast's inputs move, between two readings of the homes: the first reads what stood before it, the second the bare figures after it. |
+| 2754 | 104 | `static void theHomesOnOneForecast(Game g)` |  |
+
+### 16. THE PAGE'S TILES (lines 2859-3136)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2861 | 3 | `static BuildTiles.Page tilesOf(Game g, BuildAdvice.Category c)` |  |
+| 2866 | 5 | `static double shortBy(BuildTiles.Cluster k)` | How short a group is, as its page sorts by it: a city group's ring, a market one's supply. |
+| 2873 | 1 | `static boolean unjudged(BuildingsTemplate t)` | Whether its owner buys a kind for what the investors' estimate does not see: a research lab, a tank farm. |
+| 2875 | 4 | `static boolean ordered(List<Double> values)` |  |
+| 2881 | 5 | `static List<String> titles(BuildTiles.Page p)` | A page's groups' titles, in its order. |
+| 2887 | 249 | `static void theTiles(Game g)` |  |
 

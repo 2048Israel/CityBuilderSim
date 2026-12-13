@@ -43,6 +43,8 @@
 
 **Uses:** [WageBand](WageBand.md) (136), [WantedPosts](WantedPosts.md) (65), [Game](Game.md) (47), [LabourMarket](LabourMarket.md) (36), [Sector](Sector.md) (19), [JobType](JobType.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (15), [BusinessInvestment](BusinessInvestment.md) (11), [Construction](Construction.md) (10), [PopulationManager](PopulationManager.md) (10), [GameFiles](GameFiles.md) (8), [Migration](Migration.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (2), [BuildingManager](BuildingManager.md) (2), [TempDirs](TempDirs.md) (1)
 
+**Used by (1):** [NewUnitCheck](NewUnitCheck.md)
+
 ## Sections
 
 | line | section |

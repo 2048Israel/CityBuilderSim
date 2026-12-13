@@ -1,16 +1,19 @@
 package ham.citybuildersim;
 
 import com.google.gson.JsonElement;
+import ham.citybuildersim.sectors.SpreadPlanner;
 import ham.citybuildersim.ui.KeptBench;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -219,7 +222,7 @@ public final class NewUnitCheck {
 
     /* ---------------- 1 ---------------- */
 
-    static void standingEverywhere() throws Exception {
+    static Game standingEverywhere() throws Exception {
         section("1. the default city reads every template as it stands; no undo moves land");
         Game modern = HistoricalLicenceCheck.town("QN1-default", false);
         int templates = 0, choices = 0, proposed = 0, differing = 0;
@@ -256,6 +259,7 @@ public final class NewUnitCheck {
         check("data guard: no recipeChanges 'without' block in buildings.json moves land (NewUnit keeps the template's)",
                 blocks > 0 && moving == 0 && loaded == blocks && loadedMoving == 0,
                 blocks + " blocks in the file, " + loaded + " loaded, " + moving + "/" + loadedMoving + " moving land");
+        return modern;
     }
 
     /* ---------------- 2 ---------------- */
@@ -1022,6 +1026,119 @@ public final class NewUnitCheck {
                 card.template() == w && card.posts(JobType.NO_DIPLOMA) == 100
                         && near(g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w), fleetQuote(g, w, g.getSectors().automotive())),
                 "");
+    }
+
+    /** The investment desk's cost (Fitout.of()) and profit (NewUnit.of()), in their raw bits. */
+    static long[] investmentQuote(Cars c) {
+        BusinessInvestment plans = c.game.getBusinessInvestment();
+        return new long[] { Double.doubleToRawLongBits(plans.getCostOf(c.works, 1)),
+                Double.doubleToRawLongBits(plans.estimatedMonthlyProfit(c.works.getSector(), c.works)) };
+    }
+
+    static void heldForInvestment(Cars c, Game other) throws Exception {
+        section("2b. private investment prices a template's equipment once per decision (AP9)");
+        Game g = c.game;
+        BuildingsTemplate t = c.works;
+        SpreadPlanner.MoneyGate original = g.orderGate();
+        int[] priced = {0};
+        g.setOrderGate(new SpreadPlanner.MoneyGate() {
+            @Override public double testedOn(double cost, double cash) {
+                if (NewUnit.resolving()) priced[0]++;
+                return original.testedOn(cost, cash);
+            }
+            @Override public String words() { return original.words(); }
+        });
+        try {
+            Set<String> pieces = EquipmentFit.fittedForNew(g, t);
+            int once = priced[0];
+            priced[0] = 0;
+            long[] bare = investmentQuote(c);
+            int barePriced = priced[0];
+            long[] standing = NewUnit.standingWhile(() -> investmentQuote(c));
+            long[] licence = HeldQuotesCheck.licencePricing(() -> investmentQuote(c));
+            check("fixture: the new plant omits the robot, its bare quote prices equipment more than once, and the standing and licence quotes differ",
+                    !pieces.contains(ROBOT) && once > 0 && barePriced > once && !Arrays.equals(bare, standing) && !Arrays.equals(bare, licence),
+                    "one fit " + once + " pricings, bare " + barePriced);
+
+            priced[0] = 0;
+            try (var held = NewUnit.hold(g)) {
+                long[] first = investmentQuote(c);
+                NewUnit unit = NewUnit.of(g, t);
+                long[] second = investmentQuote(c);
+                check("cost and profit agree with bare to the bit on both reads, and share one real equipment pricing",
+                        Arrays.equals(first, bare) && Arrays.equals(second, bare) && priced[0] == once && unit.fitted().equals(pieces),
+                        "held " + priced[0] + " pricings");
+                check("a nested reader of the same city reuses its proposal and leaves it held",
+                        NewUnit.heldWhile(g, () -> NewUnit.of(g, t)) == unit && NewUnit.of(g, t) == unit, "");
+                check("another city prices its own pieces even for the same template object",
+                        EquipmentFit.fittedForNew(other, t).contains(ROBOT) && NewUnit.of(g, t) == unit, "");
+                boolean[] onThread = {false};
+                Thread thread = new Thread(() -> onThread[0] = NewUnit.of(g, t) != unit && Arrays.equals(investmentQuote(c), bare));
+                thread.start();
+                thread.join();
+                check("a simultaneous reader prices its own proposal to the same bits", onThread[0], "");
+
+                priced[0] = 0;
+                check("a warm proposal leaves the standing and licence routes on their own figures",
+                        Arrays.equals(NewUnit.standingWhile(() -> investmentQuote(c)), standing)
+                                && Arrays.equals(HeldQuotesCheck.licencePricing(() -> investmentQuote(c)), licence), "");
+                NewUnit.standingWhile(() -> EquipmentFit.fittedForNew(g, t));
+                int standingPriced = priced[0];
+                HeldQuotesCheck.licencePricing(() -> EquipmentFit.fittedForNew(g, t));
+                check("even direct equipment choices inside either pricing use that pricing's inputs",
+                        standingPriced > 0 && priced[0] > standingPriced && NewUnit.of(g, t) == unit, "");
+            }
+
+            // A writer runs between decisions. Reuse the machinery price already known to flip this fixture.
+            priceForBothReaders(g, Good.MACHINERY, .01);
+            long[] affordable = investmentQuote(c);
+            RuntimeException endReading = new RuntimeException("fixture ends a warm reading");
+            NewUnit[] warm = {null};
+            try {
+                NewUnit.heldWhile(g, () -> {
+                    warm[0] = NewUnit.of(g, t);
+                    check("the next decision refits after the price moves, and the proposal-first quote matches bare to the bit",
+                            warm[0].fitted().contains(ROBOT) && !Arrays.equals(affordable, bare)
+                                    && Arrays.equals(investmentQuote(c), affordable), "");
+                    throw endReading;
+                });
+            } catch (RuntimeException ending) {
+                if (ending != endReading) throw ending;
+            }
+            priceForBothReaders(g, Good.MACHINERY, c.rejectedAt);
+            NewUnit fresh = NewUnit.of(g, t);
+            check("the exceptional exit releases the fitted unit before the next writer and read",
+                    fresh != warm[0] && !fresh.fitted().contains(ROBOT) && Arrays.equals(investmentQuote(c), bare), "");
+        } finally {
+            g.setOrderGate(original);
+            priceForBothReaders(g, Good.MACHINERY, c.rejectedAt);
+        }
+    }
+
+    /** The month's real decision readers receive the same fitted unit more than once in a decision. */
+    static void investmentPass(Cars c) throws Exception {
+        section("14. the month's investment pass reuses proposals in its actual decisions (AP9)");
+        Game g = c.game;
+        BusinessInvestment plans = g.getBusinessInvestment();
+        for (Sector sector : g.getSectors().all()) plans.releaseSector(sector.key());
+        Map<NewUnit, Boolean> seen = new IdentityHashMap<>();
+        int[] hits = {0};
+        plans.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void proposalRead(NewUnit unit) {
+                if (unit != null && unit.proposed() && seen.put(unit, true) != null) hits[0]++;
+            }
+        });
+        try {
+            Method invest = Game.class.getDeclaredMethod("runPrivateInvestment");
+            invest.setAccessible(true);
+            invest.invoke(g);
+        } finally {
+            plans.watchOrders(null);
+        }
+        check("the month's investment readers hit warmed equipment proposals", hits[0] > 0,
+                hits[0] + " repeat reads among " + seen.size() + " fitted proposals");
+        check("the month's final writing boundary leaves the next equipment read fresh",
+                NewUnit.of(g, c.works) != NewUnit.of(g, c.works), "");
     }
 
     /* ---------------- 7 and 8 ---------------- */
@@ -1917,20 +2034,22 @@ public final class NewUnitCheck {
         EquipmentCheck.out = out; EquipmentCheck.quiet = HistoricalRecipeCheck.quiet;
         Forms1900Check.out = out; Forms1900Check.quiet = HistoricalRecipeCheck.quiet;
         try {
-            standingEverywhere();
+            Game modern = standingEverywhere();
             Cars cars = robotTown("QN1-robot");
             rejectedRobot(cars);
+            heldForInvestment(cars, modern);
             staffingBoundary(cars);
             pulpChoice();
             bankClerks();
             matching(cars);
-            plannerMargins(cars);
             identitiesAndSite();
             Queued kilns = changedDraw();
             crewDemand();
             powerAhead();
             cardGoods();
             heldForAPass(kilns);
+            investmentPass(cars);
+            plannerMargins(cars);   // This fixture limits the known templates to two plants.
         } catch (Throwable t) {
             // Once sections 7 and 12 have started the JavaFX toolkit, its thread holds the JVM open past a throw: say it, red, and go.
             out.println("FAIL: " + t);

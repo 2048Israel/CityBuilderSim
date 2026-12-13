@@ -286,6 +286,10 @@ public final class EquipmentFit {
 
     /** Ephemeral new-building choice: remove one worst failure, in catalogue order on ties, then re-evaluate. */
     public static Set<String> fittedForNew(Game game, BuildingsTemplate t) {
+        return NewUnit.fittedPieces(game, t, EquipmentFit::priceForNew);
+    }
+
+    private static Set<String> priceForNew(Game game, BuildingsTemplate t) {
         // ...its pricing reading every template as it stands (QN1, NewUnit.standingWhile()), wherever it is asked from.
         return NewUnit.standingWhile(() -> chosenForNew(game, t));
     }

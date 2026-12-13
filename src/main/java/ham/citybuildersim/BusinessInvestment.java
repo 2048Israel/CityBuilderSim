@@ -590,10 +590,12 @@ public class BusinessInvestment {
      * Game.consider() and Mortgage.decide() through Game.watchOrders() (and
      * orderSize() here, until BA1 took the wait out of it) - with what each
      * was asked, so a harness can ask the countdown they replaced the same
-     * question at the same moment (OrderSearchCheck, ScaleCheck). Nothing in
-     * the game sets one.
+     * question at the same moment (OrderSearchCheck, ScaleCheck). Also told
+     * which proposals the planner reads (AP9). Nothing in the game sets one.
      */
     public interface OrderWatch {
+        /** BusinessInvestment.newUnit(): the proposal the planner actually received. */
+        default void proposalRead(NewUnit unit) { }
         /** Game.consider(): the order, the till it was judged on, one building's profit, and what was found. */
         default void invested(Decision decision, double cash, double perUnitProfit, Game.Afford found) { }
         /** ...with the earnings the buyer reads for each candidate count. */
@@ -613,7 +615,7 @@ public class BusinessInvestment {
 
     private OrderWatch orderWatch;
 
-    /** Harnesses only: see OrderWatch; Game.watchOrders() sets it (and nothing here reads it since BA1 took the wait out of orderSize(): Game tells its own). */
+    /** Harnesses only: see OrderWatch; Game.watchOrders() sets it. */
     public void watchOrders(OrderWatch watch) { this.orderWatch = watch; }
 
     /* =====================================================================
@@ -1710,7 +1712,11 @@ public class BusinessInvestment {
     }
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t); }
+    public NewUnit newUnit(BuildingsTemplate t) {
+        NewUnit unit = NewUnit.of(newUnitGame, t);
+        if (orderWatch != null) orderWatch.proposalRead(unit);
+        return unit;
+    }
 
     /**
      * What a new branch's own crew costs over a later branch's cached cost (QN1; Bank.newBranchCost()): the proposed
