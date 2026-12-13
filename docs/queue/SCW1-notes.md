@@ -144,6 +144,17 @@ at month 2,405. Before the review mends, SCW1 ended with 4,077,101 people,
 $18.7T cash and $346.7B GDP/month, against 6,289,853 people, $5.8T cash and
 $485.1B GDP/month on main. Logs are `target/scw1-trace-ed439b3dc.log` and
 `target/scw1-trace-dceca0dc5.log`. The review-directed ensemble uses the mends.
+The fixed `816c9ff76` trace matches `dceca0dc5` through month 2,405. Their
+only log differences are timings and console timestamps. Both end at
+6,289,853 people, $5.8T cash, $485.1B monthly GDP, and 2,524,766 jobs.
+The fixed trace is kept in `target/scw1-trace-816c9ff76.log`.
+
+The box completed all 80 review runs of `816c9ff76` against the then current
+0.9.320 baseline. All ten M1 and F1 rows passed, with zero failed money
+months and zero findings across the five policies. AUTO2 reached 40,000
+people at median month 758, ended with median population 6,420,677 and had
+median annual inflation of 2.65%. Each matches the baseline. The first
+run's score and baseline are in `target/ensemble/SCW1-pre-SCT1`.
 
 The seven named harnesses passed on the merged FG1 base (`target/scw1-final-named.txt`).
 They were LaunchNoteCheck, PanelPagesCheck, BooksPanelCheck, CreditCheck,
@@ -160,7 +171,7 @@ the dividend cases and 0.16 s for Freight's next month. About 4.4 s total.
 `target/scw1-review-fast.txt` and `target/scw1-review-timing.txt` are green.
 
 Main's PTW1 and SCT1 arrived while the first ensemble waited on the box.
-The merge at `97870b40e` keeps SCT1's chain checks as section 9 and Freight's
+Merging main `97870b40e` keeps SCT1's chain checks as section 9 and Freight's
 FRP1 check as section 10 in SectorPictureCheck. Both passed on the box.
 `target/scw1-merged-fast.txt` has zero firm Stale findings.
 `target/scw1-merged-suite.txt` records only the two existing KAN1 Lending
