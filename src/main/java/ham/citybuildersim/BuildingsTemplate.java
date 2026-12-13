@@ -648,6 +648,10 @@ public class BuildingsTemplate {
     private String recipePieceId;
     private java.util.List<RecipeChange> recipeChanges = java.util.List.of();
     private Recipe runningFleet;
+    private Game crewGame;
+    private BuildingsStacks crewStack;
+    private boolean crewChanged;
+    private long[] changedCrew;
     private double recipeProduction, recipeLand;
     private Site recipeSite;
     private double steamRailShare;
@@ -798,6 +802,8 @@ public class BuildingsTemplate {
         this.uses = used;
         for (JobType type : JobType.values()) jobsByEducation[type.ordinal()] = r.getJobs(type);
         runningFleet = r.hasFleetJobs() ? r : null;
+        crewChanged = false;
+        changedCrew = null;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         this.electricityConsumption = r.getElectricity();
         this.gen = r.getGen();
@@ -1632,18 +1638,42 @@ public class BuildingsTemplate {
 
     /** Standing labour demand uses the fleet's own crew, including individual reclassifications. */
     long standingJobs(JobType type, long quantity) {
+        if (crewChanged && crewStack.getQuantity() == quantity) return changedCrew()[type.ordinal()];
         if (runningFleet == null) return quantity * getJobs(type);
         return runningFleet.fleetJobs(type, quantity) + quantity * JobQualifications.posts(type, 0, calendarDiplomaTransfer);
     }
 
     /** One standing unit's payroll share when the fleet has an unequal crew mix. */
     double averageJobs(JobType type) {
+        if (crewChanged && crewStack.getQuantity() > 0) return changedCrew()[type.ordinal()] / (double) crewStack.getQuantity();
         if (runningFleet == null) return getJobs(type);
         return runningFleet.averageJobs(type) + JobQualifications.posts(type, 0, calendarDiplomaTransfer);
     }
 
-    /** Until recipes run again, a resized stack and its per-building readers use the same crew. */
-    void clearFleetJobs() { runningFleet = null; }
+    /** The live stack whose crew the recipe pass supplied. */
+    void bindCrew(Game game, BuildingsStacks stack) {
+        crewGame = game;
+        crewStack = stack;
+    }
+
+    /** A template may first reach the recipe pass before it has any stack. */
+    void attachCrewStack(BuildingsStacks stack) {
+        if (crewGame != null && crewStack == null) crewStack = stack;
+    }
+
+    /** A physical edit invalidates the whole crew even when the recipe selection stays the same. */
+    void clearFleetJobs(BuildingsStacks stack) {
+        if (stack == crewStack) {
+            crewChanged = true;
+            changedCrew = null;
+        } else if (crewStack == null) runningFleet = null;
+    }
+
+    private long[] changedCrew() {
+        if (changedCrew == null) changedCrew = RecipeChanges.crewAt(crewGame, this, crewStack.getUnfittedView(),
+                crewStack.getQuantity(), runningRecipeIds());
+        return changedCrew;
+    }
 
     /** The selected recipe's jobs before the historical city's qualification adjustment. */
     int undatedJobs(JobType type) {

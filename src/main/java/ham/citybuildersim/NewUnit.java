@@ -29,6 +29,7 @@ public final class NewUnit {
     private final BuildingsTemplate template;
     /** The new building's recipe; null when the unit is the template's own figures as they stand. */
     private final Recipe recipe;
+    private final String[] recipeIds;
     private final int calendarDiplomaTransfer;
     /** The pieces it would be fitted with; null when the unit is the template as it stands. */
     private final Set<String> fitted;
@@ -37,10 +38,11 @@ public final class NewUnit {
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
 
-    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, double diplomaShare, boolean extras,
+    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, double diplomaShare, boolean extras,
                     double production, double steamRail, double petrol, double dig) {
         this.template = template;
         this.recipe = recipe;
+        this.recipeIds = recipeIds;
         calendarDiplomaTransfer = recipe == null ? 0 : JobQualifications.transferred(recipe.getJobs(JobType.DIPLOMA), diplomaShare);
         this.fitted = fitted == null ? null : Set.copyOf(fitted);
         if (recipe == null) {
@@ -62,18 +64,18 @@ public final class NewUnit {
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {
-        return t == null ? null : new NewUnit(t, null, null, 1, false, 0, 0, 0, 0);
+        return t == null ? null : new NewUnit(t, null, null, null, 1, false, 0, 0, 0, 0);
     }
 
     /** A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, double diplomaShare) {
-        return new NewUnit(t, recipe, fitted, diplomaShare, false, 0, 0, 0, 0);
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare) {
+        return new NewUnit(t, recipe, fitted, ids, diplomaShare, false, 0, 0, 0, 0);
     }
 
     /** A proposal composed from RecipeChanges, with the extras its changes move. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, double diplomaShare,
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids, double diplomaShare,
                             double production, double steamRail, double petrol, double dig) {
-        return new NewUnit(t, recipe, fitted, diplomaShare, true, production, steamRail, petrol, dig);
+        return new NewUnit(t, recipe, fitted, ids, diplomaShare, true, production, steamRail, petrol, dig);
     }
 
     /** Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. */
@@ -160,6 +162,9 @@ public final class NewUnit {
     /** Its recipe; null for the template as it stands. */
     public Recipe recipe() { return recipe; }
 
+    /** The selected processes for either state of the recipe piece, before applying this unit's fittings. */
+    String[] recipeIds() { return recipeIds; }
+
     /** The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). */
     public Set<String> fitted() { return fitted; }
 
@@ -169,17 +174,6 @@ public final class NewUnit {
 
     double averageJobs(JobType type) {
         return recipe == null ? template.averageJobs(type) : getJobs(type);
-    }
-
-    /** Posts for a cohort opening together, or the requested share of a standing crew. */
-    public double jobs(JobType type, long count) {
-        if (recipe == null || count < 0) return count * averageJobs(type);
-        return recipe.openingJobs(type, count) + count * JobQualifications.posts(type, 0, calendarDiplomaTransfer);
-    }
-
-    /** Whether counting the whole opening can differ from scaling its rounded one-building crew. */
-    boolean roundsOpeningCrew() {
-        return recipe != null && recipe.unroundedDiplomaPosts() != recipe.getJobs(JobType.DIPLOMA);
     }
 
     /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */

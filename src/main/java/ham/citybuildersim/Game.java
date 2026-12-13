@@ -427,7 +427,7 @@ public class Game {
         buildingManager.setOnScrap(stack -> fittings.scrapped(stack.getBuilding().getId(), stack::getUnfitted));
         businessInvestment.watchOrders(orderWatch);   // a harness's watch outlives a load (0.7.54)
         businessInvestment.setNewUnits(t -> NewUnit.of(this, t));   // one new building of a template as it would open, beside the template (QN1)
-        buildingManager.setNewUnits(t -> NewUnit.of(this, t));   // ...and a site's posts, output and input to come
+        buildingManager.setNewUnitGame(this);   // ...and a site's posts, output and input to come
         businessInvestment.setFitout(t -> Fitout.of(this, t));   // ...and the equipment its order would price and keep (R1e)
         businessInvestment.setLicenceCost(u -> LicenceFees.forNew(this, u));
         businessInvestment.setStandingLicenceCost(t -> LicenceFees.forStanding(this, t));

@@ -269,7 +269,7 @@ public class BuildingDataCheck {
                     live.runRecipes(mixed, quantity, null, 0);
                     NewUnit standing = NewUnit.standing(live);
                     Recipe whole = RecipeChanges.compose(template, main, absentProposed, main.getId());
-                    NewUnit proposed = NewUnit.proposed(live, whole, Set.of(), 1);
+                    NewUnit proposed = NewUnit.proposed(live, whole, Set.of(), live.runningRecipeIds(), 1);
                     check(label + " new unit diploma posts", proposed.getJobs(JobType.DIPLOMA), Math.round(proposedDiploma));
                     double fleetPayroll = 0, proposedPayroll = 0;
                     for (JobType type : types) {

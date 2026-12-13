@@ -340,7 +340,10 @@ public final class NewUnitCheck {
         }
         check("fixture: a staffing pass for the fitted crew and a fail for the proposed crew, arrivals closed",
                 boundary && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA), "workforce " + at);
-        double actualRunning = whereItRuns(g, w, () -> BuildCard.runningCost(g, NewUnit.standing(w)));
+        long[] opened = vehicleOpening(c, 1);
+        double actualRunning = w.getUpkeep();
+        double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
+        for (JobType job : JobType.values()) actualRunning += opened[job.ordinal()] * wages[job.ordinal()] * fill[job.ordinal()];
         double fleetRunning = BuildCard.runningCost(g, NewUnit.standing(w));
         BuildCard.Figures card = BuildCard.of(g, w, null);
         check("the Build card is of the catalogue template and carries the proposed crew",
@@ -357,9 +360,29 @@ public final class NewUnitCheck {
         Map<BuildingsTemplate, Long> two = Map.of(w, 2L);
         double[] bar = BuildAdvice.needs(g, two);
         double[] old = BuildAdvice.needs(two);
-        check("the order bar counts two proposed crews and the old overload counts two fitted crews",
-                bar[NO] == 2 * c.actual.jobs[NO] && old[NO] == 2 * w.defaultRecipe().getJobs(JobType.NO_DIPLOMA) && bar[NO] != old[NO],
+        check("the order bar counts the crew two new plants add and the old overload counts two fitted crews",
+                bar[NO] == vehicleOpening(c, 2)[NO] && old[NO] == 2 * w.defaultRecipe().getJobs(JobType.NO_DIPLOMA) && bar[NO] != old[NO],
                 "bar " + bar[NO] + ", fleet " + old[NO]);
+    }
+
+    /** Reads actual hiring with the resolved units standing beside the fitted plant, then restores the fixture. */
+    private static long[] vehicleOpening(Cars c, long count) {
+        BuildingManager bm = c.game.getBuildingManager();
+        long[] before = bm.getJobArrayBySector(c.works.getSector());
+        Set<String> missing = rejected(c.game, c.works);
+        Map<String, Long> previous = Map.copyOf(c.stack.getUnfittedView());
+        c.stack.increaseQuantity(count);
+        try {
+            for (String piece : missing) c.stack.setUnfitted(piece, previous.getOrDefault(piece, 0L) + count);
+            silent(() -> c.game.getRecipes().apply(c.game));
+            long[] after = bm.getJobArrayBySector(c.works.getSector());
+            for (int i = 0; i < after.length; i++) after[i] -= before[i];
+            return after;
+        } finally {
+            c.stack.removeQuantity(count);
+            for (var entry : previous.entrySet()) c.stack.setUnfitted(entry.getKey(), entry.getValue());
+            silent(() -> c.game.getRecipes().apply(c.game));
+        }
     }
 
     static void furnaceOrder(Game g) throws Exception {
@@ -443,6 +466,98 @@ public final class NewUnitCheck {
                         + "; included " + included.spare()[diplomaBand] + " vs " + empty.spare()[diplomaBand]);
         check("the order's monthly operating cost includes the exact opened crew's payroll",
                 agreed && near(quoted - withoutPay, payroll), (quoted - withoutPay) + " vs " + payroll);
+
+        Map<BuildingsTemplate, Long> one = Map.of(furnace, 1L);
+        stack.removeQuantity(1);
+        run(g);
+        check("fixture: one casterless furnace offers 37 ordinary and 2 diploma posts",
+                stack.getTotalJobs(JobType.NO_DIPLOMA) == 37 && stack.getTotalJobs(JobType.DIPLOMA) == 2, "");
+        double[] besideStanding = BuildAdvice.needs(g, one);
+        Sector.Staffing standingGate = owner.staffing(furnace, 1);
+        check("one extra casterless furnace adds 38 ordinary and 1 diploma posts beside a standing one",
+                besideStanding[NO] == 38 && besideStanding[diploma] == 1
+                        && standingGate.wanted()[handsBand] == 38 && standingGate.wanted()[diplomaBand] == 1,
+                besideStanding[NO] + "/" + besideStanding[diploma] + ", gate "
+                        + standingGate.wanted()[handsBand] + "/" + standingGate.wanted()[diplomaBand]);
+        check("the card uses the incremental crew's pay beside a standing furnace",
+                near(BuildCard.runningCost(g, furnace) - furnace.getUpkeep(),
+                        38 * wages[NO] * fill[NO] + wages[diploma] * fill[diploma] + payrollForOtherBands(stack, wages, fill)),
+                "running " + BuildCard.runningCost(g, furnace));
+
+        stack.removeQuantity(1);
+        run(g);
+        silent(() -> placed[0] = g.buildStack(furnace, 1, false));
+        check("fixture: one casterless furnace has been ordered with none standing",
+                placed[0] == Game.BuildResult.SUCCESS && stack.getUnderConstruction() == 1, String.valueOf(placed[0]));
+        double[] besidePending = BuildAdvice.needs(g, one);
+        Sector.Staffing pendingGate = owner.staffing(furnace, 1);
+        check("one extra casterless furnace also adds 38 ordinary and 1 diploma posts beside the pending one",
+                besidePending[NO] == 38 && besidePending[diploma] == 1
+                        && pendingGate.wanted()[handsBand] == 38 && pendingGate.wanted()[diplomaBand] == 1,
+                besidePending[NO] + "/" + besidePending[diploma] + ", gate "
+                        + pendingGate.wanted()[handsBand] + "/" + pendingGate.wanted()[diplomaBand]);
+        double stagedQuote = BuildAdvice.runningChange(g, one, order, opening);
+        Arrays.fill(wageRates, 0);
+        try {
+            withoutPay = BuildAdvice.runningChange(g, one, order, opening);
+        } finally {
+            System.arraycopy(wages, 0, wageRates, 0, wages.length);
+        }
+        double incrementalPayroll = 38 * wages[NO] * fill[NO] + wages[diploma] * fill[diploma]
+                + payrollForOtherBands(stack, wages, fill);
+        check("the cost of a second opening uses the payroll difference after a first opening",
+                near(stagedQuote - withoutPay, incrementalPayroll), (stagedQuote - withoutPay) + " vs " + incrementalPayroll);
+        double undone = BuildAdvice.runningChange(g, order, one, opening);
+        check("undoing the second planned opening reverses its operating cost", near(undone, -stagedQuote),
+                undone + " vs " + -stagedQuote);
+        silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+        if (stack.getQuantity() != 1) {
+            check("fixture: the pending casterless furnace opens", false, String.valueOf(stack.getQuantity()));
+            return;
+        }
+        check("the standing crew is correct as soon as construction opens",
+                stack.getTotalJobs(JobType.NO_DIPLOMA) == 37 && stack.getTotalJobs(JobType.DIPLOMA) == 2,
+                stack.getTotalJobs(JobType.NO_DIPLOMA) + "/" + stack.getTotalJobs(JobType.DIPLOMA));
+        run(g);
+
+        // The previously placed order keeps its fitted caster even if one ordered now would leave it off.
+        allExcept(g, "");
+        at(g, ResearchCatalog.knownFrom("E9"));
+        double machinery = g.getMarkets().get(Good.MACHINERY).getLocalPrice();
+        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        run(g);
+        stack.startConstruction(1, Fitout.without(furnace, List.of()));
+        double[] besideFittedSite = BuildAdvice.needs(g, one);
+        Sector.Staffing ownSites = owner.staffingWithOwnSites(furnace, 2);
+        double siteNo = bm.postsOnSite(owner.key(), JobType.NO_DIPLOMA);
+        double siteDip = bm.postsOnSite(owner.key(), JobType.DIPLOMA);
+        long[] first = bm.getJobArrayBySector(owner.key());
+        silent(() -> placed[0] = g.buildStack(furnace, 1, false));
+        check("fixture: the new order keeps its actual unfitted lot behind the fitted unit",
+                placed[0] == Game.BuildResult.SUCCESS && stack.getLots().size() == 2, String.valueOf(placed[0]));
+        for (int month = 0; month < 24 && stack.getUnderConstruction() > 0; month++)
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+        run(g);
+        long[] mixed = bm.getJobArrayBySector(owner.key());
+        check("the planned and on-site crews together match what the mixed fleet hires",
+                stack.getQuantity() == 3 && stack.getUnfitted("continuous-caster") == 2
+                        && mixed[NO] - first[NO] == besideFittedSite[NO] + siteNo
+                        && mixed[diploma] - first[diploma] == besideFittedSite[diploma] + siteDip
+                        && mixed[NO] - first[NO] == ownSites.wanted()[handsBand]
+                        && mixed[diploma] - first[diploma] == ownSites.wanted()[diplomaBand],
+                (mixed[NO] - first[NO]) + "/" + (mixed[diploma] - first[diploma])
+                        + ", site " + siteNo + "/" + siteDip + ", extra " + besideFittedSite[NO] + "/" + besideFittedSite[diploma]);
+        stack.removeQuantity(1);
+        stack.setUnfitted("continuous-caster", 2);
+        priceForBothReaders(g, Good.MACHINERY, machinery);
+    }
+
+    private static double payrollForOtherBands(BuildingsStacks stack, double[] wages, double[] fill) {
+        double payroll = 0;
+        for (JobType job : JobType.values())
+            if (job != JobType.NO_DIPLOMA && job != JobType.DIPLOMA)
+                payroll += stack.getBuilding().getJobs(job) * wages[job.ordinal()] * fill[job.ordinal()];
+        return payroll;
     }
 
     /* ---------------- 4 ---------------- */
@@ -667,8 +782,9 @@ public final class NewUnitCheck {
         if (bench != null) {
             // The kept card's count, typed between draws as a player types it: three, then two again; each
             // runs what the last draw set, the card's reprice into the order bar. Then the held Build button, the same node, pressed.
-            long actualPosts = c.actual.jobs[NO], fleetPosts = w.getJobs(JobType.NO_DIPLOMA);
-            String[] words = {unskilled(3 * actualPosts), unskilled(3 * fleetPosts), unskilled(2 * actualPosts), unskilled(2 * fleetPosts)};
+            long fleetPosts = w.getJobs(JobType.NO_DIPLOMA);
+            String[] words = {unskilled(vehicleOpening(c, 3)[NO]), unskilled(3 * fleetPosts),
+                    unskilled(vehicleOpening(c, 2)[NO]), unskilled(2 * fleetPosts)};
             boolean[] bar = KeptCheck.fx(() -> {
                 boolean[] at = new boolean[6];
                 if (held == null || held.count() == null) return at;   // no count found: the check below fails
@@ -717,17 +833,25 @@ public final class NewUnitCheck {
                 placed[0] + ", owned " + c.stack.getQuantity() + ", on site " + c.stack.getUnderConstruction());
 
         section("8. what is on site: the actual new plants' posts, and the power ahead from their completion");
-        check("the posts and total jobs under construction are the actual new plants', not the fleet's",
-                bm.getJobsUnderConstruction() == 2L * c.actual.total && apart(bm.getJobsUnderConstruction(), 2.0 * w.getTotalJobs())
-                        && bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA) == 2.0 * c.actual.jobs[NO],
-                "total " + bm.getJobsUnderConstruction() + " (actual " + 2 * c.actual.total + ", fleet " + 2 * w.getTotalJobs() + "), unskilled "
-                        + bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA));
-
-        // ...and the homes the posts on site ask for (REV-QN1, C): the landlords count every post on site at 2.25 heads.
+        long quotedTotal = bm.getJobsUnderConstruction();
+        double quotedHands = bm.postsOnSite(w.getSector(), JobType.NO_DIPLOMA);
         boolean onlyThem = true;
         for (BuildingsStacks s : bm.getStacksUnderConstruction()) onlyThem &= s.getBuilding() == w;
         double latent = g.getSectors().realEstate().latentHeadShortfall();
-        double expectedLatent = latentWith(g, 2.0 * c.actual.total), fleetLatent = latentWith(g, 2.0 * w.getTotalJobs());
+        double latentWithoutSite = latentWith(g, 0), fleetLatent = latentWith(g, 2.0 * w.getTotalJobs());
+        long[] hiredBefore = bm.getJobArrayBySector(w.getSector());
+        for (int month = 0; month < 24 && site.getUnderConstruction() > 0; month++)
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+        long[] hired = bm.getJobArrayBySector(w.getSector());
+        for (int i = 0; i < hired.length; i++) hired[i] -= hiredBefore[i];
+        long totalHired = Arrays.stream(hired).sum();
+        check("the on-site crew and total jobs agree with actual hiring after both plants finish",
+                site.getUnderConstruction() == 0 && site.getQuantity() == owned + 3
+                        && quotedTotal == totalHired && quotedHands == hired[NO] && apart(quotedTotal, 2.0 * w.getTotalJobs()),
+                "total " + quotedTotal + " against " + totalHired + ", ordinary posts " + quotedHands + " against " + hired[NO]);
+
+        // ...and the homes the posts on site ask for (REV-QN1, C): the landlords count every post on site at 2.25 heads.
+        double expectedLatent = latentWithoutSite + totalHired * 2.25 * (1 + BusinessInvestment.TARGET_HEADROOM);
         check("premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage",
                 onlyThem && apart(expectedLatent, fleetLatent), "actual " + expectedLatent + ", fleet " + fleetLatent);
         check("the landlords' head shortage counts the actual new plants' posts on site, not the fleet's",

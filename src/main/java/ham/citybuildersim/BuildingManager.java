@@ -5348,6 +5348,7 @@ public class BuildingManager {
 
         // Stack does not exist
         BuildingsStacks newStack = new BuildingsStacks(template, 0);
+        template.attachCrewStack(newStack);
         newStack.setOnScrap(s -> onScrap.accept(s));
         stacks.add(newStack);
         newStack.bindHousing(n -> housing.mayRemove(newStack, n), housing::physicalChanged);
@@ -8692,7 +8693,10 @@ public class BuildingManager {
     public long getJobsUnderConstruction() {
         long jobs = 0;
         for (BuildingsStacks stack : getStacksUnderConstruction()) {
-            jobs += (long) stack.getUnderConstruction() * newUnit(stack.getBuilding()).getTotalJobs();
+            BuildingsTemplate t = stack.getBuilding();
+            if (newUnitGame != null && newUnitGame.foundedUnfitted() && t.hasRecipeChoice()) {
+                for (long posts : StackCrew.onSite(newUnitGame, stack)) jobs += posts;
+            } else jobs += stack.getUnderConstruction() * t.getTotalJobs();
         }
         return jobs;
     }
@@ -9209,15 +9213,15 @@ public class BuildingManager {
      * with buildings on site. The stack, its template and what it is keyed by are untouched; what is standing keeps
      * the installed figures (totalBySector()).
      */
-    private java.util.function.Function<BuildingsTemplate, NewUnit> newUnits = NewUnit::standing;
+    private Game newUnitGame;
 
-    /** Game hands in how a new building of a template is resolved (NewUnit.of()); null puts back the template as it stands. */
-    public void setNewUnits(java.util.function.Function<BuildingsTemplate, NewUnit> resolve) {
-        newUnits = resolve == null ? NewUnit::standing : resolve;
+    /** The game resolves a new building and the eventual crew of its construction sites. */
+    void setNewUnitGame(Game game) {
+        newUnitGame = game;
     }
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return t == null ? null : newUnits.apply(t); }
+    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t); }
 
     /** Buildings on site only, each read as the new building it will open as (QN1): a sector's posts, output and input to come. */
     public double underConstructionOfNew(String sector, java.util.function.ToDoubleFunction<NewUnit> getter) {
@@ -9255,9 +9259,12 @@ public class BuildingManager {
             BuildingsTemplate t = stack.getBuilding();
             long count = stack.getUnderConstruction();
             if (t == excluded || !t.getSector().equals(sector) || count <= 0) continue;
-            NewUnit u = newUnit(t);
-            for (JobType job : JobType.values())
-                posts[job.ordinal()] += u.proposed() ? u.jobs(job, count) : count * (double) u.getJobs(job);
+            if (newUnitGame == null) {
+                for (JobType job : JobType.values()) posts[job.ordinal()] += count * (double) t.getJobs(job);
+            } else {
+                long[] crew = StackCrew.onSite(newUnitGame, stack);
+                for (int i = 0; i < posts.length; i++) posts[i] += crew[i];
+            }
         }
         return posts;
     }

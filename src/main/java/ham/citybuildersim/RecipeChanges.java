@@ -77,11 +77,9 @@ public final class RecipeChanges {
         long quantity = na + nb;
         double all = na + (double) nb;
         Map<Good, Double> made = new EnumMap<>(Good.class), used = new EnumMap<>(Good.class);
-        double[] posts = new double[JobType.values().length];
         if (same) {
             made.putAll(a.makes());
             used.putAll(a.uses());
-            for (JobType j : JobType.values()) posts[j.ordinal()] = a.physicalJobs(j);
         } else {
             for (Good g : Good.values()) {
                 double m = (na * a.makes().getOrDefault(g, 0.0) + nb * b.makes().getOrDefault(g, 0.0)) / all;
@@ -89,32 +87,64 @@ public final class RecipeChanges {
                 if (m > 0) made.put(g, m);
                 if (u > 0) used.put(g, u);
             }
-            for (JobType j : JobType.values()) posts[j.ordinal()] = (na * (double) a.physicalJobs(j) + nb * (double) b.physicalJobs(j)) / all;
         }
         double draw = same ? a.getElectricity() : (na * (double) a.getElectricity() + nb * (double) b.getElectricity()) / all;
         double gen = same ? a.getGen() : (na * a.getGen() + nb * b.getGen()) / all;
         double water = same ? a.getWater() : (na * a.getWater() + nb * b.getWater()) / all;
         double consumables = same ? a.getConsumables() : (na * a.getConsumables() + nb * b.getConsumables()) / all;
-        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
-        double diplomaPosts = same ? quantity * a.unroundedDiplomaPosts()
-                : na * a.unroundedDiplomaPosts() + nb * b.unroundedDiplomaPosts();
         for (RecipeChange c : t.getRecipeChanges()) {
             double share = absent.share(c);
             if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("undo share " + share);
             if (share == 0) continue;
             for (var e : c.makes().entrySet()) made.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.uses().entrySet()) used.merge(e.getKey(), share * e.getValue(), Double::sum);
-            for (var e : c.jobs().entrySet()) posts[e.getKey().ordinal()] += share * e.getValue();
-            diplomaPosts += absent.affected(c, share) * (c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - c.diplomaTransfer());
             draw += share * c.electricity();
             gen += share * c.gen();
             water += share * c.water();
             consumables += share * c.consumables();
         }
+        Crew crew = crew(t, a, na, b, nb, absent);
+        return new Recipe(id, a.getName(), a.getSince(), a.getNeedsEquipment(), false,
+                made, used, crew.jobs(), (int) Math.round(draw), gen, water, consumables,
+                crew.fleetJobs(), quantity, quantity == 1 ? crew.diplomaPosts() : Double.NaN);
+    }
+
+    /** The rounded one-building figures and the whole-stack qualification count. */
+    private record Crew(int[] jobs, long[] fleetJobs, double diplomaPosts) {
+        long[] posts(long quantity, double diplomaShare) {
+            long[] total = fleetJobs == null ? new long[jobs.length] : fleetJobs;
+            int transfer = JobQualifications.transferred(jobs[JobType.DIPLOMA.ordinal()], diplomaShare);
+            for (JobType job : JobType.values()) {
+                int i = job.ordinal();
+                if (fleetJobs == null) total[i] = quantity * jobs[i];
+                total[i] += quantity * JobQualifications.posts(job, 0, transfer);
+            }
+            return total;
+        }
+    }
+
+    private static Crew crew(BuildingsTemplate t, Recipe a, long na, Recipe b, long nb, Absences absent) {
+        long quantity = na + nb;
+        boolean same = nb == 0 || a.getId().equals(b.getId());
+        double all = na + (double) nb;
+        double[] posts = new double[JobType.values().length];
+        for (JobType job : JobType.values())
+            posts[job.ordinal()] = same ? a.physicalJobs(job)
+                    : (na * (double) a.physicalJobs(job) + nb * (double) b.physicalJobs(job)) / all;
+        double diplomaPosts = same ? quantity * a.unroundedDiplomaPosts()
+                : na * a.unroundedDiplomaPosts() + nb * b.unroundedDiplomaPosts();
+        for (RecipeChange change : t.getRecipeChanges()) {
+            double share = absent.share(change);
+            if (share == 0) continue;
+            for (var e : change.jobs().entrySet()) posts[e.getKey().ordinal()] += share * e.getValue();
+            diplomaPosts += absent.affected(change, share)
+                    * (change.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - change.diplomaTransfer());
+        }
         int[] jobs = new int[posts.length];
         for (int i = 0; i < jobs.length; i++) jobs[i] = (int) Math.round(posts[i]);
 
         // Keep the original rounded physical crew. Requirements follow the actual stage and fitting counts across the fleet.
+        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
         int basicCrew = jobs[hands] + jobs[diplomas];
         long qualified = Math.round(diplomaPosts);
         long ordinary = quantity * basicCrew - qualified;
@@ -128,8 +158,7 @@ public final class RecipeChanges {
             fleet[diplomas] = qualified;
             fleet[hands] = ordinary;
         }
-        return new Recipe(id, a.getName(), a.getSince(), a.getNeedsEquipment(), false,
-                made, used, jobs, (int) Math.round(draw), gen, water, consumables, fleet, quantity, quantity == 1 ? diplomaPosts : Double.NaN);
+        return new Crew(jobs, fleet, diplomaPosts);
     }
 
     private static boolean has(String id, String code) {
@@ -307,7 +336,7 @@ public final class RecipeChanges {
         if (t.getRecipeChanges().isEmpty()) {
             String selected = t.recipePieceId() == null || fitted.contains(t.recipePieceId()) ? ids[0] : ids[1];
             Recipe chosen = selected == null ? null : t.getRecipe(selected);
-            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, prices.diplomaShare());
+            return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, ids, prices.diplomaShare());
         }
         Map<String, Long> counts = counts(t, fitted);
         Absences absent = absencesAt(game, t, counts, 1, ids);
@@ -321,7 +350,7 @@ public final class RecipeChanges {
             petrol += share * c.crackerPetrol();
             dig += share * c.dig();
         }
-        return NewUnit.proposed(t, composed, fitted, prices.diplomaShare(), production, steamRail, petrol, dig);
+        return NewUnit.proposed(t, composed, fitted, ids, prices.diplomaShare(), production, steamRail, petrol, dig);
     }
 
     static Map<String, Long> counts(BuildingsTemplate t, java.util.Set<String> fitted) {
@@ -422,6 +451,29 @@ public final class RecipeChanges {
             if (unfitted == 0 || a.getId().equals(b.getId())) return a;
         }
         return compose(t, a, quantity - unfitted, b, unfitted, absent, ids[0]);
+    }
+
+    /** The same crew as a running recipe, without composing its goods, draw or other figures. */
+    static long[] crewAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
+        if (quantity == 0) return new long[JobType.values().length];
+        String piece = t.recipePieceId();
+        long unfitted = piece == null ? 0 : Math.min(quantity, counts.getOrDefault(piece, 0L));
+        Recipe a = base(t, ids[0]), b = base(t, ids[1]);
+        long fitted = quantity - unfitted;
+        double share = t.qualificationsByYear() ? JobQualifications.share(game.getMonth()) : 1;
+        if (fitted == 0 || unfitted == 0 || a.getId().equals(b.getId())) {
+            a = fitted == 0 ? b : a;
+            fitted = quantity;
+            unfitted = 0;
+            if (t.getRecipeChanges().isEmpty()) {
+                long[] posts = new long[JobType.values().length];
+                int transfer = JobQualifications.transferred(a.getJobs(JobType.DIPLOMA), share);
+                for (JobType job : JobType.values())
+                    posts[job.ordinal()] = quantity * JobQualifications.posts(job, a.getJobs(job), transfer);
+                return posts;
+            }
+        }
+        return crew(t, a, fitted, b, unfitted, absencesAt(game, t, counts, quantity, ids, false)).posts(quantity, share);
     }
 
     private static Absences absencesAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {

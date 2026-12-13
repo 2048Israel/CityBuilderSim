@@ -819,19 +819,24 @@ public abstract class Sector implements Shipper {
             }
             posts = withSites;
         }
-        double[] supply = people.supplyByBand(posts);
-        if (supply == null) return Staffing.ANY;
-
         double[] wanted = new double[WageBand.values().length];
-        double total = 0;
         long units = Math.max(1, count);
-        for (JobType job : JobType.values()) {
-            double n = u.proposed() ? u.jobs(job, units) : u.getJobs(job) * (double) units;
-            if (n <= 0) continue;
-            wanted[WageBand.of(job).ordinal()] += n;
-            total += n;
+        long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, units) : StackCrew.opening(game, u, units);
+        for (JobType job : JobType.values()) wanted[WageBand.of(job).ordinal()] += crew[job.ordinal()];
+        double total = 0;
+        boolean released = false;
+        for (int b = 0; b < wanted.length; b++) {
+            if (wanted[b] < 0) {
+                if (!released) posts = posts.clone();
+                released = true;
+                posts[b] = Math.max(0, posts[b] + wanted[b]);
+                wanted[b] = 0;
+            }
+            total += wanted[b];
         }
         if (total <= 0) return Staffing.ANY;
+        double[] supply = people.supplyByBand(posts);
+        if (supply == null) return Staffing.ANY;
 
         int bands = WageBand.values().length;
         double[] own = people.workforceByBand();

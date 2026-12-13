@@ -530,22 +530,33 @@ public final class BuildCard {
         return runningCost(game, NewUnit.of(game, t));
     }
 
-    /** ...of one new building already resolved (QN1): its own posts; its upkeep is the template's. BuildAdvice.rawRunningCostAt() asks it so. */
+    /** ...of one resolved new order, or one share of the standing crew. */
     public static double runningCost(Game game, NewUnit u) {
-        return runningCost(game, u, 1);
+        return u.proposed() ? u.template().getUpkeep() + payroll(game, StackCrew.opening(game, u, 1))
+                : runningCostAsGiven(game, u);
     }
 
-    /** Upkeep and filled posts at today's wages for an entire opening crew. */
-    static double runningCost(Game game, NewUnit u, long count) {
+    /** Upkeep and payroll of the supplied building figures, for a standing share or recipe pricing. */
+    static double runningCostAsGiven(Game game, NewUnit u) {
         double[] wages = game.getPopulationManager().getWagesPerType();
         double[] fill = game.getPopulationManager().getJobFillRate();
         double bill = 0;
         for (JobType job : JobType.values()) {
-            double n = u.jobs(job, count);
+            double n = u.averageJobs(job);
             if (n == 0) continue;
             if (wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()] * fill[job.ordinal()];
         }
-        return count * u.template().getUpkeep() + bill;
+        return u.template().getUpkeep() + bill;
+    }
+
+    /** Payroll of a whole-stack crew change, at current wages and fill. */
+    static double payroll(Game game, long[] crew) {
+        double[] wages = game.getPopulationManager().getWagesPerType();
+        double[] fill = game.getPopulationManager().getJobFillRate();
+        if (wages == null) return 0;
+        double bill = 0;
+        for (int i = 0; i < Math.min(wages.length, crew.length); i++) bill += crew[i] * wages[i] * fill[i];
+        return bill;
     }
 
     /** The same full-horizon sum the advice uses, exposed to every city work's card (HW1). */

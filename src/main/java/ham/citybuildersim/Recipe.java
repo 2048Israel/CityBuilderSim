@@ -219,16 +219,6 @@ public final class Recipe {
         return Double.isNaN(diplomaPosts) ? getJobs(JobType.DIPLOMA) : diplomaPosts;
     }
 
-    /** The total for identical new units of this recipe, preserving their physical crew and higher bands. */
-    long openingJobs(JobType type, long count) {
-        return switch (type) {
-            case DIPLOMA -> Math.round(count * unroundedDiplomaPosts());
-            case NO_DIPLOMA -> count * (getJobs(JobType.NO_DIPLOMA) + (long) getJobs(JobType.DIPLOMA))
-                    - Math.round(count * unroundedDiplomaPosts());
-            default -> count * getJobs(type);
-        };
-    }
-
     /** A mixed fleet retains its whole crew alongside the rounded one-building figures. */
     boolean hasFleetJobs() { return fleetJobs != null; }
 

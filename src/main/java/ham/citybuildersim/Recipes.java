@@ -264,6 +264,7 @@ public final class Recipes {
                 declareGoods(game, t);
                 if (!RecipeChanges.apply(game, t, stack, picked))
                     t.runRecipes(fitted, quantity - unfitted, without, unfitted);
+                t.bindCrew(game, stack);
             }
             t.dateJobs(t.qualificationsByYear() ? diplomaShare : 1);
         }

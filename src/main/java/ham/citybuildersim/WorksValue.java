@@ -62,8 +62,10 @@ public final class WorksValue {
         double jobs = 0, unfilled = 0, payroll = 0, returned = 0;
         PopulationManager people = g.getPopulationManager();
         double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
+        long ready = site.getOrDefault(t, 0L);
+        long[] crew = u.proposed() ? StackCrew.staged(g, u, ready, ready + count) : null;
         for (JobType job : JobType.values()) {
-            double posts = u.jobs(job, count);
+            double posts = crew == null ? count * u.averageJobs(job) : crew[job.ordinal()];
             jobs += posts;
             unfilled += posts * Math.max(0, 1 - fill[job.ordinal()]);
             double paid = posts * wages[job.ordinal()] * fill[job.ordinal()];
