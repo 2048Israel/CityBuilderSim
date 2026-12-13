@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} - KAN1, A kept page holds the words in view - 2026-12-12, ready, see docs/queue/KAN1-notes.md
+### {next} — KAN1, A kept page holds the words in view — 2026-12-12, ready, see docs/queue/KAN1-notes.md
 Kept pages hold a surviving unique word in place when rows above the window change,
 including at the foot; repeated words cannot choose an anchor. A page at the top
 stays there, and logs follow their end. Government Spending and Lending have eight
