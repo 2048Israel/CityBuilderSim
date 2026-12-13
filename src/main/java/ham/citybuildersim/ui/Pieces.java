@@ -6590,25 +6590,31 @@ public final class Pieces {
      * caption, STAGED, which heads the changes. Its form is the width's it is
      * given ({@link TrayPane}): the row, or stacked. Past
      * {@link #TRAY_CHIPS_SHOWN} changes the newest show and the earlier ones
-     * are one chip, "+N earlier", so the tray never grows past the stage.
+     * are one chip, "+N earlier", so the tray never grows past the stage;
+     * pressed, it opens the fold - the earlier changes, each with its ×, in
+     * a scroller no taller than {@link #TRAY_FOLD_MAX} - and shuts it again.
      */
     public static TrayPane stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
                                       javafx.scene.Node discard, String info) {
-        // Kept (KP6): the tray's parts that come and go (the (i), the earlier changes' chip, THE BUDGET) are a scope each.
+        // Kept (KP6): the tray's parts that come and go (the (i), the earlier changes' chip, the fold, THE BUDGET) are a scope each.
+        TrayPane tray = Kept.of(TrayPane.class, TrayPane::new);
         javafx.scene.layout.FlowPane changes = Kept.flow(8, 6);
         changes.setAlignment(Pos.CENTER_LEFT);
         changes.setMinWidth(0);
         int earlier = Math.max(0, chips.size() - TRAY_CHIPS_SHOWN);
+        // The fold stays open through the draws a × in it makes, and shuts once nothing is folded: the next pile starts shut.
+        if (earlier == 0) tray.foldOpen = false;
+        List<javafx.scene.Node> hidden = List.copyOf(chips.subList(0, earlier));
         List<javafx.scene.Node> shown = new java.util.ArrayList<>();
         shown.add(trayHead(info));
-        if (earlier > 0) shown.add(Kept.scope("earlier", () -> earlierChip(chips.subList(0, earlier))));
+        if (earlier > 0) shown.add(Kept.scope("earlier", () -> earlierChip(tray, hidden)));
         shown.addAll(chips.subList(earlier, chips.size()));
         changes.getChildren().setAll(shown);
         changes.getProperties().put(TRAY_PART, TRAY_CHANGES);
+        Region fold = tray.foldOpen ? Kept.scope("fold", () -> foldOf(hidden)) : null;
         Region money = budget == null ? null : Kept.scope("budget", () -> beforeAfter(budget, 0));
         if (money != null) money.getProperties().put(TRAY_PART, TRAY_BUDGET);
-        TrayPane tray = Kept.of(TrayPane.class, TrayPane::new);
-        tray.set(changes, money, apply, discard);
+        tray.set(changes, fold, money, apply, discard);
         trayGround(tray);
         return tray;
     }
@@ -6631,17 +6637,56 @@ public final class Pieces {
     /** The gap between Apply and Discard side by side in the stacked tray, and between its three layers. */
     static final double TRAY_STACK_GAP = 10;
 
-    /** The key in a tray part's properties that names it for the benches, and its two values: the changes' flow and THE BUDGET. */
-    public static final String TRAY_PART = "tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget";
+    /** The key in a tray part's properties that names it for the benches, and its values: the changes' flow, THE BUDGET, the earlier changes' chip, the fold's scroller and the flow of chips in it. */
+    public static final String TRAY_PART = "tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget", TRAY_EARLIER = "earlier",
+            TRAY_FOLD = "fold", TRAY_FOLDED = "folded";
 
-    /** The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; each still shows staged on its own page. */
-    private static Label earlierChip(List<? extends javafx.scene.Node> hidden) {
-        Label chip = chip("+" + hidden.size() + " earlier", Palette.TEXT_LABEL);
+    /** The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in an 864 px window (REV-TXS1-T delta 2). */
+    public static final double TRAY_FOLD_MAX = 100;
+
+    /** The gap between the newest changes and the open fold under them. */
+    static final double TRAY_FOLD_GAP = 6;
+
+    /** The earlier changes' chip's words: "+19 earlier" while the fold is shut, "Hide 19 earlier" while it is open. */
+    public static String earlierWords(int n, boolean open) { return (open ? "Hide " : "+") + n + " earlier"; }
+
+    /**
+     * The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; pressed, it opens the
+     * fold under the newest (each change in it with its own ×, REV-TXS1-T delta 2: the shared dial was the only way to take one back),
+     * and shuts it again, without a draw. The tooltip is drawn through Kept.tip, so a draw that reuses the chip keeps it.
+     */
+    private static Label earlierChip(TrayPane tray, List<javafx.scene.Node> hidden) {
+        Label chip = chip(earlierWords(hidden.size(), tray.foldOpen), Palette.TEXT_LABEL);
         chip.setMinWidth(Region.USE_PREF_SIZE);
         StringBuilder all = new StringBuilder("Also staged:");
         for (javafx.scene.Node n : hidden) all.append("\n").append(wordsOf(n));
-        tipFor(chip, all.toString(), -1);
+        Kept.tip(chip, all.toString(), 250);
+        Kept.give(chip.cursorProperty(), javafx.scene.Cursor.HAND);
+        Kept.give(chip.onMouseClickedProperty(), e -> {
+            e.consume();
+            tray.foldOpen = !tray.foldOpen;
+            chip.setText(earlierWords(hidden.size(), tray.foldOpen));
+            tray.setFold(tray.foldOpen ? foldOf(hidden) : null);
+        });
+        chip.getProperties().put(TRAY_PART, TRAY_EARLIER);
         return chip;
+    }
+
+    /** The fold open: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. */
+    private static javafx.scene.control.ScrollPane foldOf(List<javafx.scene.Node> hidden) {
+        javafx.scene.layout.FlowPane folded = Kept.flow(8, 6);
+        folded.setAlignment(Pos.CENTER_LEFT);
+        folded.setMinWidth(0);
+        folded.getChildren().setAll(hidden);
+        folded.getProperties().put(TRAY_PART, TRAY_FOLDED);
+        javafx.scene.control.ScrollPane fold = Kept.of(javafx.scene.control.ScrollPane.class, javafx.scene.control.ScrollPane::new);
+        if (fold.getContent() != folded) fold.setContent(folded);
+        fold.setFitToWidth(true);
+        fold.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        fold.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        fold.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+        fold.getProperties().put(TRAY_PART, TRAY_FOLD);
+        return fold;
     }
 
     /** A chip's words, its × left out. */
@@ -6683,22 +6728,42 @@ public final class Pieces {
      * laid here, the form is the width's at every layout, with no redraw, and the same nodes serve both forms (Kept).
      */
     public static final class TrayPane extends Region {
-        private Region changes, budget;
+        private Region changes, fold, budget;
         private javafx.scene.Node apply, discard;
 
-        /** Its parts, set at every draw (Kept: the list set whole). */
-        void set(Region changes, Region budget, javafx.scene.Node apply, javafx.scene.Node discard) {
+        /** Whether the earlier changes' fold is open: the tray's own, kept with it from draw to draw (Kept hands the same pane back). */
+        boolean foldOpen;
+
+        /** Its parts, set at every draw (Kept: the list set whole); `fold` null while it is shut. */
+        void set(Region changes, Region fold, Region budget, javafx.scene.Node apply, javafx.scene.Node discard) {
             this.changes = changes;
+            this.fold = fold;
             this.budget = budget;
             this.apply = apply;
             this.discard = discard;
             List<javafx.scene.Node> parts = new java.util.ArrayList<>();
             parts.add(changes);
+            if (fold != null) parts.add(fold);
             if (budget != null) parts.add(budget);
             if (apply != null) parts.add(apply);
             if (discard != null) parts.add(discard);
             getChildren().setAll(parts);
             requestLayout();
+        }
+
+        /** The fold opened (or shut, null) by its chip's press, between draws: the other parts as they are. */
+        void setFold(Region fold) { set(changes, fold, budget, apply, discard); }
+
+        /** The open fold's height at a width: its chips' as they wrap there, held to {@link #TRAY_FOLD_MAX} (the rest scrolls); 0 while it is shut. */
+        private double foldHeight(double width) {
+            if (fold == null) return 0;
+            javafx.scene.Node inside = fold instanceof javafx.scene.control.ScrollPane sp ? sp.getContent() : null;
+            return Math.min(TRAY_FOLD_MAX, inside == null ? fold.prefHeight(width) : inside.prefHeight(width));
+        }
+
+        /** The changes' column at a width: the newest, and the open fold under them. */
+        private double changesHeight(double width) {
+            return changes.prefHeight(width) + (fold == null ? 0 : TRAY_FOLD_GAP + foldHeight(width));
         }
 
         /** The least width its row needs, the padding with it: narrower, it is stacked. */
@@ -6723,24 +6788,26 @@ public final class Pieces {
             return widest() + (budget != null ? TRAY_ROW_GAP + TRAY_BUDGET_MIN : 0) + (hasButtons() ? TRAY_ROW_GAP + TRAY_BUTTONS : 0);
         }
 
-        /** Where each part goes at a width: {x, y, width, height} for the changes, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. */
-        private record Laid(double[] changes, double[] budget, double[] apply, double[] discard, double height) { }
+        /** Where each part goes at a width: {x, y, width, height} for the changes, the open fold, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. */
+        private record Laid(double[] changes, double[] fold, double[] budget, double[] apply, double[] discard, double height) { }
 
         private Laid lay(double width) {
             double left = snappedLeftInset(), top = snappedTopInset(), w = Math.max(0, inner(width));
-            double[] c, b = null, a = null, d = null;
+            double[] c, f = null, b = null, a = null, d = null;
             double bottom;
             if (!stackedAt(width)) {
                 double buttonsW = hasButtons() ? TRAY_BUTTONS : 0;
                 double room = w - widest() - (hasButtons() ? buttonsW + TRAY_ROW_GAP : 0) - TRAY_ROW_GAP;
                 double budgetW = budget == null ? 0 : Math.max(TRAY_BUDGET_MIN, Math.min(TRAY_BUDGET_PREF, room));
                 double changesW = w - (budget == null ? 0 : budgetW + TRAY_ROW_GAP) - (hasButtons() ? buttonsW + TRAY_ROW_GAP : 0);
-                double ch = changes.prefHeight(changesW), bh = budget == null ? 0 : budget.prefHeight(budgetW);
+                // The changes' column: the newest, and the open fold under them, as one block beside THE BUDGET and the buttons.
+                double ch = changesHeight(changesW), flowH = changes.prefHeight(changesW), bh = budget == null ? 0 : budget.prefHeight(budgetW);
                 double ah = apply == null ? 0 : apply.prefHeight(buttonsW), dh = discard == null ? 0 : discard.prefHeight(buttonsW);
                 double buttonsH = ah + dh + (apply != null && discard != null ? TRAY_BUTTON_GAP : 0);
                 double h = Math.max(ch, Math.max(bh, buttonsH));
                 double x = left;
-                c = new double[] {x, top + (h - ch) / 2, changesW, ch};
+                c = new double[] {x, top + (h - ch) / 2, changesW, flowH};
+                if (fold != null) f = new double[] {x, c[1] + flowH + TRAY_FOLD_GAP, changesW, foldHeight(changesW)};
                 x += changesW + TRAY_ROW_GAP;
                 if (budget != null) {
                     b = new double[] {x, top + (h - bh) / 2, budgetW, bh};
@@ -6757,6 +6824,12 @@ public final class Pieces {
                 double y = top, ch = changes.prefHeight(w);
                 c = new double[] {left, y, w, ch};
                 y += ch;
+                if (fold != null) {
+                    double fh = foldHeight(w);
+                    y += TRAY_FOLD_GAP;
+                    f = new double[] {left, y, w, fh};
+                    y += fh;
+                }
                 if (budget != null) {
                     double bh = budget.prefHeight(w);
                     y += TRAY_STACK_GAP;
@@ -6777,7 +6850,7 @@ public final class Pieces {
                 }
                 bottom = y;
             }
-            return new Laid(c, b, a, d, bottom + snappedBottomInset());
+            return new Laid(c, f, b, a, d, bottom + snappedBottomInset());
         }
 
         @Override public javafx.geometry.Orientation getContentBias() { return javafx.geometry.Orientation.HORIZONTAL; }
@@ -6801,6 +6874,7 @@ public final class Pieces {
         @Override protected void layoutChildren() {
             Laid l = lay(getWidth());
             place(changes, l.changes());
+            place(fold, l.fold());
             place(budget, l.budget());
             place(apply, l.apply());
             place(discard, l.discard());

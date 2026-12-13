@@ -292,7 +292,8 @@ public final class PolicyBench {
                 for (int j = i + 1; j < parts.size(); j++) {
                     Node a = parts.get(i), c = parts.get(j);
                     if (a.getParent() instanceof javafx.scene.text.TextFlow && a.getParent() == c.getParent()) continue;
-                    javafx.geometry.Bounds p = a.localToScene(a.getLayoutBounds()), q = c.localToScene(c.getLayoutBounds());
+                    javafx.geometry.Bounds p = seen(a), q = seen(c);
+                    if (p == null || q == null) continue;
                     double w = Math.min(p.getMaxX(), q.getMaxX()) - Math.max(p.getMinX(), q.getMinX());
                     double h = Math.min(p.getMaxY(), q.getMaxY()) - Math.max(p.getMinY(), q.getMinY());
                     if (w > HAIR && h > HAIR) out.add("over each other: " + a.getClass().getSimpleName() + words(a) + " and " + c.getClass().getSimpleName() + words(c));
@@ -331,9 +332,26 @@ public final class PolicyBench {
         return chip(n) || n instanceof Pieces.SegmentBar || n instanceof Pieces.ActionButton || n instanceof javafx.scene.control.ButtonBase;
     }
 
-    /** Whether this is one of the tray's chips: a child of the changes' flow, the caption's row aside. */
+    /** Whether this is one of the tray's chips: a child of the changes' flow, the caption's row aside, or of the open fold's. */
     private static boolean chip(Node n) {
-        return n.getParent() != null && Pieces.TRAY_CHANGES.equals(n.getParent().getProperties().get(Pieces.TRAY_PART)) && !words(n).contains("STAGED");
+        Object part = n.getParent() == null ? null : n.getParent().getProperties().get(Pieces.TRAY_PART);
+        return (Pieces.TRAY_CHANGES.equals(part) || Pieces.TRAY_FOLDED.equals(part)) && !words(n).contains("STAGED");
+    }
+
+    /**
+     * A part's scene bounds as the eye has them: inside the open fold, cut to the fold's view, since what it scrolls out of view is not
+     * on show (REV-TXS1-T delta 2); null with nothing of it on show.
+     */
+    private static javafx.geometry.Bounds seen(Node n) {
+        javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+        for (Node at = n.getParent(); at != null; at = at.getParent()) {
+            if (!Pieces.TRAY_FOLD.equals(at.getProperties().get(Pieces.TRAY_PART))) continue;
+            javafx.geometry.Bounds v = at.localToScene(at.getLayoutBounds());
+            double x0 = Math.max(b.getMinX(), v.getMinX()), y0 = Math.max(b.getMinY(), v.getMinY());
+            double x1 = Math.min(b.getMaxX(), v.getMaxX()), y1 = Math.min(b.getMaxY(), v.getMaxY());
+            return x1 > x0 && y1 > y0 ? new javafx.geometry.BoundingBox(x0, y0, x1 - x0, y1 - y0) : null;
+        }
+        return b;
     }
 
     /** Whether something between `n` and `up` (`up` not counted) is a whole. */
@@ -347,8 +365,8 @@ public final class PolicyBench {
         double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
         List<Node> inside = whole(part) ? List.of(part) : trayParts(part, part);
         for (Node n : inside) {
-            javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
-            if (b.getWidth() <= 0 || b.getHeight() <= 0) continue;
+            javafx.geometry.Bounds b = seen(n);
+            if (b == null || b.getWidth() <= 0 || b.getHeight() <= 0) continue;
             x0 = Math.min(x0, b.getMinX());
             y0 = Math.min(y0, b.getMinY());
             x1 = Math.max(x1, b.getMaxX());
@@ -376,18 +394,21 @@ public final class PolicyBench {
                 out.add("no tray pane above STAGED");
                 return out;
             }
-            Node[] changes = {null}, budget = {null}, apply = {null}, discard = {null};
+            Node[] changes = {null}, fold = {null}, budget = {null}, apply = {null}, discard = {null};
             FrameBench.walk(tray, n -> {
                 if (!n.isVisible()) return;
                 Object part = n.getProperties().get(Pieces.TRAY_PART);
                 if (Pieces.TRAY_CHANGES.equals(part)) changes[0] = n;
+                if (Pieces.TRAY_FOLD.equals(part)) fold[0] = n;
                 if (Pieces.TRAY_BUDGET.equals(part)) budget[0] = n;
                 if (n instanceof Pieces.ActionButton) {
                     if (apply[0] == null && words(n).contains("Apply")) apply[0] = n;
                     else if (discard[0] == null && (words(n).contains("Discard") || words(n).contains("Leave it as it is"))) discard[0] = n;
                 }
             });
-            javafx.geometry.Bounds c = changes[0] == null ? null : drawn(changes[0]), m = budget[0] == null ? null : drawn(budget[0]);
+            // The open fold is the changes' too: THE BUDGET between it and the buttons as well.
+            javafx.geometry.Bounds c = changes[0] == null ? null : union(drawn(changes[0]), fold[0] == null ? null : drawn(fold[0]));
+            javafx.geometry.Bounds m = budget[0] == null ? null : drawn(budget[0]);
             javafx.geometry.Bounds a = apply[0] == null ? null : drawn(apply[0]), d = discard[0] == null ? null : drawn(discard[0]);
             if (c == null) out.add("no changes");
             if (m == null) out.add("no budget");
@@ -411,6 +432,13 @@ public final class PolicyBench {
         });
     }
 
+    /** Two boxes as one, either null: the other. */
+    private static javafx.geometry.Bounds union(javafx.geometry.Bounds a, javafx.geometry.Bounds b) {
+        if (a == null || b == null) return a == null ? b : a;
+        double x0 = Math.min(a.getMinX(), b.getMinX()), y0 = Math.min(a.getMinY(), b.getMinY());
+        return new javafx.geometry.BoundingBox(x0, y0, Math.max(a.getMaxX(), b.getMaxX()) - x0, Math.max(a.getMaxY(), b.getMaxY()) - y0);
+    }
+
     /** The tray on show's width and the least its row needs (Pieces.TrayPane): narrower than the second, it is stacked. Null with no tray. */
     public double[] trayWidths() throws Exception {
         return FollowBench.fx(() -> {
@@ -431,8 +459,11 @@ public final class PolicyBench {
             while (at != null && !(at instanceof Pieces.TrayPane)) at = at.getParent();
             if (!(at instanceof Pieces.TrayPane t)) return null;
             t.setMaxWidth(width);
-            t.getScene().getRoot().applyCss();
-            t.getScene().getRoot().layout();
+            // Laid till it settles: the page's scroller takes the tray's height through a binding, a pass after the tray takes it (PolicyScreen.frameOver).
+            for (int i = 0; i < 3; i++) {
+                t.getScene().getRoot().applyCss();
+                t.getScene().getRoot().layout();
+            }
             return new double[] {t.getWidth(), t.rowWidth()};
         });
     }
@@ -451,11 +482,71 @@ public final class PolicyBench {
         });
     }
 
+    /** The earlier changes' chip on show ("+N earlier"); null with none. */
+    private Node earlierChip() {
+        Node[] at = {null};
+        FrameBench.walk(frame.ui.frame.sheet, n -> {
+            if (at[0] == null && n.isVisible() && Pieces.TRAY_EARLIER.equals(n.getProperties().get(Pieces.TRAY_PART))) at[0] = n;
+        });
+        return at[0];
+    }
+
+    /** The earlier changes' chip's tooltip, as it stands on the chip now ("Also staged:", then a line a change); null with no chip or no tooltip on it. */
+    public String trayEarlierTip() throws Exception {
+        return FollowBench.fx(() -> {
+            Node chip = earlierChip();
+            javafx.scene.control.Tooltip t = chip == null ? null : Kept.tipOf(chip);
+            return t == null ? null : t.getText();
+        });
+    }
+
+    /** The earlier changes' chip clicked, as a hand clicks it: the fold opens, or shuts. False with no such chip. */
+    public boolean pressEarlier() throws Exception {
+        boolean[] did = {false};
+        act(() -> {
+            Node chip = earlierChip();
+            if (chip == null) return;
+            javafx.event.Event.fireEvent(chip, FrameBench.mouse(chip, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            did[0] = true;
+        });
+        return did[0];
+    }
+
+    /** The chips the open fold holds, by their words, in its order (the order moved); empty with the fold shut or no tray. */
+    public List<String> trayFold() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (n.isVisible() && n.getParent() != null && Pieces.TRAY_FOLDED.equals(n.getParent().getProperties().get(Pieces.TRAY_PART))) {
+                    out.add(words(n).replace("\"", "").strip());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** The × of the tray's chip with these words clicked, among the newest or in the open fold: that change taken out of the set. False with no such chip. */
+    public boolean removeTrayChip(String words) throws Exception {
+        boolean[] did = {false};
+        act(() -> {
+            Node[] x = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (x[0] != null || !n.isVisible() || !chip(n) || !words.equals(words(n).replace("\"", "").strip())) return;
+                FrameBench.walk(n, k -> { if (x[0] == null && k instanceof Labeled l && "×".equals(l.getText())) x[0] = k; });
+            });
+            if (x[0] == null) return;
+            javafx.event.Event.fireEvent(x[0], FrameBench.mouse(x[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            did[0] = true;
+        });
+        return did[0];
+    }
+
     /** A scroller on show under `up` that does not hold `n`: the page's, beside the tray `n` is in. Null with none. */
     private static javafx.scene.control.ScrollPane scrollerBeside(Node up, Node n) {
         javafx.scene.control.ScrollPane[] found = {null};
         FrameBench.walk(up, k -> {
-            if (found[0] == null && k instanceof javafx.scene.control.ScrollPane s && k.isVisible() && !holds(s, n)) found[0] = s;
+            if (found[0] == null && k instanceof javafx.scene.control.ScrollPane s && k.isVisible() && !holds(s, n)
+                    && !Pieces.TRAY_FOLD.equals(s.getProperties().get(Pieces.TRAY_PART))) found[0] = s;
         });
         return found[0];
     }
