@@ -868,6 +868,8 @@ public final class PanelBench {
     public static String atTheShops() { return PeopleScreen.AT_THE_SHOPS; }
     public static String planAndShops() { return PeopleScreen.PLAN_AND_SHOPS; }
     public static String tile(int i) { return PeopleScreen.DOCK_TILES[i]; }
+    public static String basketsGot() { return PeopleScreen.BASKETS_GOT; }
+    public static String ofTakeHome() { return PeopleScreen.OF_TAKE_HOME; }
 
     /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
     public String dockPage() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
@@ -930,6 +932,174 @@ public final class PanelBench {
             });
         });
         return out;
+    }
+
+    /**
+     * Words under the docked books that run past a box of fixed width they stand in (REV-HHS1 7): a column of the three, a half of the
+     * statement, a tile, the card - a box whose least, most and own width are one. None when every name and figure wraps or stacks in its own;
+     * faults() sees words over words and the dock's sides, not a name that runs into the next column's empty height.
+     */
+    public List<String> dockSpills() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            if (!booksDocked()) return out;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!(n instanceof javafx.scene.layout.Region r) || !PagePictures.shown(n)) return;
+                double w = r.getMaxWidth();
+                if (!(w > 0 && Double.isFinite(w) && r.getMinWidth() == w)) return;
+                Bounds own = r.localToScene(r.getLayoutBounds());
+                FrameBench.walk(r, m -> {
+                    if (m == r || !PagePictures.shown(m) || !(m instanceof Labeled l) || l.getText() == null || l.getText().isEmpty()) return;
+                    Text t = inner(l);
+                    if (t == null) return;
+                    Bounds at = t.localToScene(t.getLayoutBounds());
+                    if (at.getMaxX() > own.getMaxX() + .5 || at.getMinX() < own.getMinX() - .5) {
+                        out.add(String.format(java.util.Locale.ROOT, "\"%s\" from %.1f to %.1f, past its %.0f px box from %.1f to %.1f",
+                                l.getText(), at.getMinX(), at.getMaxX(), w, own.getMinX(), own.getMaxX()));
+                    }
+                });
+            });
+            return out;
+        });
+    }
+
+    /** The dock's least width, the borrow quote's (PageDock.WIDTH): what the household's books get where the window leaves less across. */
+    public static double dockLeastWidth() { return PageDock.WIDTH; }
+
+    /**
+     * The open cell's books drawn new at the dock's least width (PageDock.WIDTH, the borrow quote's: what the books get where the window leaves
+     * less across), laid in the dock in place of the kept card: {its dockSpills(), its dockFaults(), dockWidest()'s first three}; then the kept
+     * card is put back as it was. Null with no books docked.
+     */
+    public List<List<String>> dockAtLeast() throws Exception {
+        if (dockCard() == null) return null;
+        List<Node> kept = new ArrayList<>();
+        frame.act(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            kept.addAll(dock.box.getChildren());
+            Kept.draw(new Kept.Pool(), () -> {
+                Node least = Kept.scope("least", () -> frame.ui.peopleScreen.booksAt(PageDock.WIDTH));
+                Kept.set(dock.box.getChildren(), least == null ? List.of() : List.of(least));
+            });
+        });
+        List<String> widest = dockWidest();
+        List<List<String>> out = List.of(dockSpills(), dockFaults(), widest.subList(0, Math.min(3, widest.size())));
+        frame.act(() -> Kept.set(frame.ui.frame.dock.box.getChildren(), kept));
+        return out;
+    }
+
+    /**
+     * The docked books' boxes of fixed width (dockSpills()'s), each as "W px: \"words\" N px in": its width and the words that reach furthest
+     * across it from its left edge, the widest first; a measure for the record (section 12c prints the first few), not a law.
+     */
+    public List<String> dockWidest() throws Exception {
+        return frame.read(() -> {
+            List<Object[]> found = new ArrayList<>();
+            if (booksDocked()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!(n instanceof javafx.scene.layout.Region r) || !PagePictures.shown(n)) return;
+                double w = r.getMaxWidth();
+                if (!(w > 0 && Double.isFinite(w) && r.getMinWidth() == w)) return;
+                Bounds own = r.localToScene(r.getLayoutBounds());
+                double[] most = {0};
+                String[] who = {""};
+                FrameBench.walk(r, m -> {
+                    if (m == r || !PagePictures.shown(m) || !(m instanceof Labeled l) || l.getText() == null || l.getText().isEmpty()) return;
+                    Text t = inner(l);
+                    if (t == null) return;
+                    double reach = t.localToScene(t.getLayoutBounds()).getMaxX() - own.getMinX();
+                    if (reach > most[0]) { most[0] = reach; who[0] = l.getText(); }
+                });
+                found.add(new Object[] {most[0] - own.getWidth(), String.format(java.util.Locale.ROOT, "%.0f px: \"%s\" %.0f px in", own.getWidth(), who[0], most[0])});
+            });
+            found.sort((a, c) -> Double.compare((double) c[0], (double) a[0]));
+            List<String> out = new ArrayList<>();
+            for (Object[] x : found) out.add((String) x[1]);
+            return out;
+        });
+    }
+
+    /* ----- UX20's comparisons on the docked books (REV-HHS1 8: KeptCheck holds the card, the switch, the camera and a fresh draw where the books are) ----- */
+
+    /** The docked books' card, the dock's first, or null with no books docked. */
+    public Node dockCard() throws Exception {
+        return frame.read(() -> booksDocked() && !frame.ui.frame.dock.box.getChildren().isEmpty() ? frame.ui.frame.dock.box.getChildren().get(0) : null);
+    }
+
+    /** The docked books' flow, or null where none is drawn (the statement half, a kind with no flow). */
+    public SankeyPane dockPane() throws Exception {
+        return frame.read(() -> {
+            SankeyPane[] at = {null};
+            if (booksDocked()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (at[0] == null && n instanceof SankeyPane p && PagePictures.shown(n)) at[0] = p; });
+            return at[0];
+        });
+    }
+
+    /** The docked books' switch of the halves: its two buttons, The flow's and The statement's, in order (none with no books docked). */
+    public List<javafx.scene.control.Button> dockSwitch() throws Exception {
+        return frame.read(() -> {
+            List<javafx.scene.control.Button> out = new ArrayList<>();
+            if (booksDocked()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (n instanceof javafx.scene.control.Button b && PagePictures.shown(n)
+                        && (PeopleScreen.FLOW_HALF.equals(b.getText()) || PeopleScreen.STATEMENT_HALF.equals(b.getText()))) out.add(b);
+            });
+            return out;
+        });
+    }
+
+    /** Whether the screen holds the books on their statement half (PeopleScreen.statementView). */
+    public boolean dockStatementOn() throws Exception {
+        return frame.read(() -> frame.ui.peopleScreen.statementView);
+    }
+
+    /** Every node under the docked books' card, the card first; none with no books docked. */
+    public List<Node> dockNodes() throws Exception {
+        return frame.read(() -> {
+            List<Node> out = new ArrayList<>();
+            if (booksDocked() && !frame.ui.frame.dock.box.getChildren().isEmpty()) FrameBench.walk(frame.ui.frame.dock.box.getChildren().get(0), out::add);
+            return out;
+        });
+    }
+
+    /**
+     * The docked flow's camera put by hand as UX20 puts Wide's - zoomed 2.5 times at a third across and half down, then panned 37 and 21 - and the
+     * page drawn again: {whether that redraw held the zoom, the camera as put}; null with no flow docked.
+     */
+    public Object[] putDockCamera() throws Exception {
+        SankeyPane pane = dockPane();
+        if (pane == null) return null;
+        double[] zoom = new double[1];
+        frame.act(() -> {
+            pane.zoomAt(pane.viewWidth() * .3, pane.viewHeight() * .5, 2.5);
+            pane.camera().set(pane.camera().zoom(), pane.camera().x() + 37, pane.camera().y() + 21);
+            zoom[0] = pane.camera().zoom();
+            frame.ui.peopleScreen.showHouseholdMenu();
+        });
+        return frame.read(() -> new Object[] {pane.camera().zoom() == zoom[0] && zoom[0] > 1, pane.camera().toString()});
+    }
+
+    /** The docked flow's camera as it stands, or null with no flow docked. */
+    public String dockCamera() throws Exception {
+        SankeyPane pane = dockPane();
+        return pane == null ? null : frame.read(() -> pane.camera().toString());
+    }
+
+    /**
+     * The docked books against a draw of them built new (REV-HHS1 8, KeptCheck's againstNew on the dock): the kept cards' signature, then the
+     * cards drawn from a pool of nothing at the same width and laid out, their signature, and the kept cards put back as they were. The first
+     * line where the two differ, or null where the kept books show what new ones would; null with no books docked.
+     */
+    public String dockAgainstNew() throws Exception {
+        if (dockCard() == null) return null;
+        List<String> kept = frame.read(() -> KeptBench.signatureOf(frame.ui.frame.dock.box));
+        List<List<Node>> held = new ArrayList<>();
+        frame.act(() -> held.add(frame.ui.frame.dock.drawFresh()));
+        List<String> fresh = frame.read(() -> KeptBench.signatureOf(frame.ui.frame.dock.box));
+        frame.act(() -> frame.ui.frame.dock.putBack(held.get(0)));
+        for (int i = 0; i < Math.max(kept.size(), fresh.size()); i++) {
+            String a = i < kept.size() ? kept.get(i) : "(none)", b = i < fresh.size() ? fresh.get(i) : "(none)";
+            if (!a.equals(b)) return "line " + i + ": kept " + a + " / new " + b;
+        }
+        return null;
     }
 
     /**

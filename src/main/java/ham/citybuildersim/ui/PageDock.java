@@ -77,6 +77,9 @@ final class PageDock {
     /** The room the scroller was last laid for (NaN: none yet). */
     private double fitted = Double.NaN;
 
+    /** The cards last docked, as their page gave them: what a check's fresh draw draws again (drawFresh(), KeptCheck UX20 on the household's books). */
+    private List<Supplier<Node>> cards = List.of();
+
     PageDock(UserInterface ui) {
         this.ui = ui;
         box.setMinSize(0, 0);
@@ -155,6 +158,7 @@ final class PageDock {
     void show(String page, List<Supplier<Node>> cards, double width) {
         this.screen = ui.currentScreen;
         this.page = page;
+        this.cards = List.copyOf(cards);
         if (this.width != width) {
             this.width = width;
             box.setPrefWidth(width);
@@ -185,6 +189,28 @@ final class PageDock {
         };
         if (another || scroller.getScene() == null) draw.run();
         else Kept.Places.across(scroller, draw);
+    }
+
+    /**
+     * The cards drawn again from a pool of nothing into the box, the kept ones taken out of it and returned, for putBack() (REV-HHS1 8:
+     * KeptCheck compares the household's docked books with a draw built new, as it compares a page). Nothing kept is changed.
+     */
+    List<Node> drawFresh() {
+        List<Node> kept = new ArrayList<>(box.getChildren());
+        Kept.draw(new Kept.Pool(), () -> {
+            List<Node> fresh = new ArrayList<>();
+            for (int i = 0; i < cards.size(); i++) {
+                Node n = Kept.scope(page + "/" + i, cards.get(i));
+                if (n != null) fresh.add(n);
+            }
+            Kept.set(box.getChildren(), fresh);
+        });
+        return kept;
+    }
+
+    /** The kept cards back in the box after drawFresh(), as they were, with no draw that could heal one. */
+    void putBack(List<Node> kept) {
+        Kept.set(box.getChildren(), kept);
     }
 
     /** Nothing docked: the page on show has no card beside the panel. */
@@ -218,6 +244,7 @@ final class PageDock {
         pool.forget();
         box.getChildren().clear();
         width = WIDTH;
+        cards = List.of();
         box.setPrefWidth(WIDTH);
         box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
         scroller.setPrefWidth(WIDTH + BAR);
