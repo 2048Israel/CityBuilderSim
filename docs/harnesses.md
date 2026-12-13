@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,775 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,791 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -12270,7 +12270,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L668 the city buys the ground to it: its sites the sea's, the field on the sea's list at World's depth
   - L693 a platform and its wells stand on it, the city plays two months more, the investors planning at sea, and the oil's page
 
-## EarthTerrainCheck.java - 98 labelled assertions
+## EarthTerrainCheck.java - 103 labelled assertions
 
 > The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key holding the generated world as it was, and the game's founding, land and screen standing on an Earth world - and since 0.7.117 (batch E3) its deposits on the Earth's geology (Geology), and since 0.7.127 (batch E7) its ice and desert.
 > 
@@ -12286,118 +12286,123 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L263 the fixture**
-  - L265 EarthCheck's fixture and its expected figures are beside the classes (
-  - L278 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
-- **L456 1. a generated world through its key is the world it was**
-  - L459 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
-  - L463 a world made from the default seed's key has its site, river, sea's level and totals
-  - L480 ...and draws the 256 tiles about it, their lines and a far region byte for byte
-  - L483 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
-  - L492 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
-  - L531 two worlds made from one key draw
-  - L532 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
-  - L533 ...and a region at a stride of one is every plot's own (96 x 96 plots)
-- **L647 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
-  - L668 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
-  - L671 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
-- **L680 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
-  - L740 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
-  - L742 every small lake's point in the windows is a fresh (or sea) plot
-  - L744 the small lakes clear of other water draw their own area within LAKE_AREA
-  - L746 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
-- **L778 8. the game stands on it: the snap, the founding land and the screen**
-  - L871 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
-  - L877 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
-- **L896 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
-  - L921 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L924 ...the centre holds FOUNDING_FRESH_KM2
-  - L926 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
-  - L975 the Earth screen:
-- **L1012 9. the full file, when it is named: the cells pass and the planet's land**
-  - L1016 the file -Dcbs.earth names is there
-  - L1025 the named file is the one this build reads: EarthData.EARTH_2
-  - L1036 the cells pass in no more than CELLS_PASS_MS of
-  - L1063 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
-  - L1072 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
-- **L1131 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
-  - L1135 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
-  - L1165 every province the rules leave other is in the hand table, once
-  - L1167 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
-  - L1168 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
-- **L1222 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
-  - L1265 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
-  - L1304 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
-  - L1319 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
-  - L1344 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
-- **L1377 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
-  - L1390 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
-  - L1402 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
-  - L1404 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
-  - L1409 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
-  - L1414 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
-  - L1418 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
-  - L1432 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
-  - L1435 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
-- **L1449 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
-  - L1490 each world's totals are its cells' totals added, to the tonne, and every resource has some
-  - L1491 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
-  - L1493 every field carries the class of the ground under its centre (World.geologyAt())
-  - L1518 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
-  - L1536 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
-  - L1555 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
-  - L1569 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
-- **L1596 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
-  - L1599 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
-  - L1600 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
-  - L1606 the books: a desert's plots count as a grass's in all five areas, dry ground
-  - L1607 ...and ice's in the whole area only - never dry, fresh, sea or forest
-  - L1610 ...and a count of the five classes alone, as the generated world's are made, reads as it did
-  - L1612 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
-  - L1625 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
-  - L1632 ...and with the grass of its west half ice, no building stands on a plot of ice
-  - L1645 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
-  - L1657 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
-  - L1663 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
-  - L1671 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
-  - L1689 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
-  - L1700 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
-  - L1707 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
-  - L1716 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
-  - L1728 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
-  - L1733 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
-- **L1754 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
-  - L1758 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
-  - L1760 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
-  - L1767 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
-  - L1770 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
-  - L1784 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
-  - L1825 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
-  - L1855 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
-  - L1867 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
-  - L1883 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
-  - L1918 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
-- **L2054 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
-  - L2057 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
-  - L2067 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
-  - L2069 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
-  - L2095 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
-  - L2115 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
-  - L2140 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
-  - L2145 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
-  - L2182 an earth-1 file, which has no slope layer, draws every plot FLAT (
-  - L2261 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
-  - L2263 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
-  - L2280 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
-  - L2308 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
-  - L2324 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
-  - L2346 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
-  - L2386 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
-  - L2432 a far node over Medellin at
-  - L2437 ...and at
-  - L2462 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
-  - L2492 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
-  - L2632 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
+- **L265 the fixture**
+  - L267 EarthCheck's fixture and its expected figures are beside the classes (
+  - L280 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
+- **L458 1. a generated world through its key is the world it was**
+  - L461 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
+  - L465 a world made from the default seed's key has its site, river, sea's level and totals
+  - L482 ...and draws the 256 tiles about it, their lines and a far region byte for byte
+  - L485 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
+  - L494 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
+  - L548 two worlds made from one key draw
+  - L549 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
+  - L550 ...and a region at a stride of one is every plot's own (96 x 96 plots)
+  - L551 the map's quarter-tile samples include dry ground, water and a differing transposed byte
+  - L552 the four map samples match each tile when cold
+  - L553 the four map samples match each tile warmed by terrainAt()
+  - L554 the four map samples leave cold tiles uncached and warm tiles cached
+  - L555 the map samples give sea off all four sides of the world
+- **L671 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
+  - L692 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
+  - L695 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
+- **L704 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
+  - L764 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
+  - L766 every small lake's point in the windows is a fresh (or sea) plot
+  - L768 the small lakes clear of other water draw their own area within LAKE_AREA
+  - L770 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
+- **L802 8. the game stands on it: the snap, the founding land and the screen**
+  - L895 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
+  - L901 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
+- **L920 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
+  - L945 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L948 ...the centre holds FOUNDING_FRESH_KM2
+  - L950 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
+  - L999 the Earth screen:
+- **L1036 9. the full file, when it is named: the cells pass and the planet's land**
+  - L1040 the file -Dcbs.earth names is there
+  - L1049 the named file is the one this build reads: EarthData.EARTH_2
+  - L1060 the cells pass in no more than CELLS_PASS_MS of
+  - L1087 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
+  - L1096 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
+- **L1155 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
+  - L1159 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
+  - L1189 every province the rules leave other is in the hand table, once
+  - L1191 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
+  - L1192 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
+- **L1246 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
+  - L1289 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
+  - L1328 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
+  - L1343 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
+  - L1368 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
+- **L1401 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
+  - L1414 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
+  - L1426 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
+  - L1428 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
+  - L1433 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
+  - L1438 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
+  - L1442 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
+  - L1456 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
+  - L1459 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
+- **L1473 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
+  - L1514 each world's totals are its cells' totals added, to the tonne, and every resource has some
+  - L1515 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
+  - L1517 every field carries the class of the ground under its centre (World.geologyAt())
+  - L1542 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
+  - L1560 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
+  - L1579 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
+  - L1593 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
+- **L1620 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
+  - L1623 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
+  - L1624 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
+  - L1630 the books: a desert's plots count as a grass's in all five areas, dry ground
+  - L1631 ...and ice's in the whole area only - never dry, fresh, sea or forest
+  - L1634 ...and a count of the five classes alone, as the generated world's are made, reads as it did
+  - L1636 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
+  - L1649 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
+  - L1656 ...and with the grass of its west half ice, no building stands on a plot of ice
+  - L1669 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
+  - L1681 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
+  - L1687 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
+  - L1695 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
+  - L1713 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
+  - L1724 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
+  - L1731 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
+  - L1740 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
+  - L1752 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
+  - L1757 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
+- **L1778 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
+  - L1782 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
+  - L1784 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
+  - L1791 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
+  - L1794 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
+  - L1808 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
+  - L1849 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
+  - L1879 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
+  - L1891 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
+  - L1907 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
+  - L1942 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
+- **L2078 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
+  - L2081 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
+  - L2091 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
+  - L2093 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
+  - L2119 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
+  - L2139 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
+  - L2164 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
+  - L2169 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
+  - L2206 an earth-1 file, which has no slope layer, draws every plot FLAT (
+  - L2285 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
+  - L2287 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
+  - L2304 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
+  - L2332 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
+  - L2348 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
+  - L2370 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
+  - L2410 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
+  - L2456 a far node over Medellin at
+  - L2461 ...and at
+  - L2486 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
+  - L2516 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
+  - L2656 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
 
 ## EducationCheck.java - 226 labelled assertions
 
@@ -14569,153 +14574,164 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 124 labelled assertions
+## FirstHourCheck.java - 135 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
 > cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
 > 
 > What it has to prove:
->   1. The quick start: a fresh profile's New city opens the founding screen with a spot chosen on the real Earth and
->      the city named for its place, and once the spot's card is measured one press of Found the city founds the city
->      and the opening policies come up; every choice is still there (Random spot, the search, the name field, the
+>   1. The quick start: a fresh profile's launch reaches a new player's start screen (Start with the tutorial, then New
+>      city, no Continue); its New city, or at 1920 x 1080 its Start with the tutorial, opens the founding screen with a
+>      spot chosen on the real Earth and the city named for its place, and once the spot's card is measured one press of
+>      Found the city founds the city and the opening policies come up (the tutorial's: the tour on its first card, no
+>      offer, no popup, nothing put on the city); every choice is still there (Random spot, the search, the name field, the
 >      presets, the generated world), a name the player typed stays, and the page fits at 1536 x 864 and 1920 x 1080.
 >      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
->      ask for.
->   2. The defaults button: on a first city (no saved city in any slot nor the autosave of the window's save folder) the
 > ...
 
-- **L153 1. the quick start: a fresh profile founds a city in one click**
-  - L215 Random spot: the quick start's spot is there and measured before it is pressed
-  - L220 Random spot: pressed again it picks another place (
-  - L221 Random spot: the city is named for the new place while nobody typed a name
-  - L227 Random spot: once a name is typed, another spot picked leaves it alone
-  - L230 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
-  - L232 the generated world: its chip opens the seed's page, as it did
-  - L233 ...and Found the city is lit at once with the typed name, no spot asked for
-  - L235 ...one press founds Ashford on a generated world, not on the Earth
-  - L248 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
-  - L250 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
-- **L257 2. the defaults button: a first city starts on the form's defaults in one click**
-  - L298 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
-  - L299 the button's city and \"Start the city\" with nothing staged
-  - L300 the button's city and \"Start as it stands\"
-  - L301 the button's city and the city newGame() founds, no window at all
-  - L302 the button's city and \"Start the city\" with nothing staged are the same save
-  - L303 the button's city and \"Start as it stands\" are the same save
-  - L310 the twin started by \"
-  - L312 ...its city opens on its map
-  - L323 Enter on a first city's popup, nothing staged, opens the city as it was founded
-  - L330 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
-  - L333 ...and Enter starts the city with the dial staged, as it always did: food assistance is
-  - L341 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
-  - L355 fixture: the scratch folder holds a saved city in
-- **L400 3. the advice box always names a next step, the game's own action**
-  - L441 fixture: the city founded stands at its founding month with nothing on its row
-  - L443 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
-  - L445 ...whatever the player has seen: PLAY is the first thing a founded city asks
-  - L447 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
-  - L450 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
-  - L455 past the founding month,
-  - L457 ...Build seen: Borrow is suggested only if a project needs funding,
-  - L460 ...Build and Borrow seen: POLICIES,
-  - L462 ...Build, Borrow and Policy seen, the clock paused: PLAY again
-  - L464 ...Build, Borrow and Policy seen, the clock running: QUIET
-  - L469 automatic building on stands for Build seen: DEBT with nothing seen
-  - L471 ...and Borrow seen after it: POLICIES
-  - L475 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
-  - L477 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
-  - L485 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
-  - L487 ...owing stands for Borrow seen: with Build seen, POLICIES
-  - L493 fixture: a real policy setter logged a decision (a standing subsidy for
-  - L494 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
-  - L496 ...and QUIET with the clock running
-  - L511 never none:
-  - L564 fixture: the played city's row carried several kinds (
-  - L566 fixture: months with a warning on the row were played (
-  - L567 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
-  - L569 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
-  - L571 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
-  - L575 the box names only pages the Alerts model gives:
-- **L781 4. the tutorial is offered when a city is founded, and only then**
-  - L844 asked at every founding: a second city founded in the same window is offered the tutorial again
-  - L847 ...and its Skip leaves it on its map with no tour up
-  - L856 Enter takes the offer, held down (
-  - L859 ...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu
-  - L867 fixture: the offer is up before Esc
-  - L869 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
-  - L882 fixture: the scratch folder holds the city in slot 10 and in the autosave
-  - L887 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
-  - L896 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
-- **L950 5. eight cards, each on its own control where it has one**
-  - L954 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
-  - L961 ...each has a title and its words,
-  - L965 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
-  - L972 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
-  - L983 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
-  - L985 ...and automatic building's words name the same six
-  - L991 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
-  - L1000 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
-  - L1001 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
-  - L1006 the rail card's entries are the rail less
-  - L1009 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
-  - L1012 the warnings card shows none of the city's own where its row is empty (the examples instead)
-  - L1016 ...and where it has some, its first
-  - L1036 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
-  - L1041 the last card's words are the city's goal, FirstGoal's, and where its card stands:
-  - L1042 ...its title is the city's own year (
-  - L1070 fixture: at
-  - L1074 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
-  - L1096 a card whose control the window cannot show (
-  - L1100 ...with its buttons, so the player is not stuck:
-  - L1103 ...and
-  - L1109 fixture: the map's key, out since before the tour, covers the goal card's place at
-  - L1110 ...and with the goal card aside, the last card points at its fallback
-  - L1117 fixture: at
-  - L1118 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
-  - L1255 fixture: the city played month by month in the window until its alert row has alerts (month
-  - L1266 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
-  - L1268 ...and the ring goes round the row's chips, not the strip the row may fill
-  - L1303 a press on the highlighted control (
-  - L1306 ...and a press on the last card's control (
-  - L1333 the automatic building card, the switch off: it says so, recommends it, and offers
-  - L1341 ...and nothing else of the city changes: the same month, money and buildings
-  - L1343 ...and it stays on once the tour is skipped
-  - L1366 Enter at the automatic building card is its main button,
-  - L1381 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
-  - L1386 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
-  - L1392 ...and pressed again turns it off, a second decision, the card as it was
-  - L1406 a city with automatic building on already is told so:
-  - L1409 ...and its Enter moves on and leaves it on, no decision made
-  - L1419 fixture: the automatic building card is up
-- **L1425 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
-  - L1483 fixture: Build is on show on
-  - L1488 started over Build >
-  - L1494 ...and automatic building's card stands on its own control there, ringed and whole
-  - L1497 ...and Skip tour puts back Build on
-  - L1504 fixture:
-  - L1511 fixture: started over
-  - L1514 ...and left there,
-  - L1528 fixture (
-  - L1532 (
-  - L1538 (
-  - L1541 (
-  - L1546 (
-  - L1559 fixture: the city is in its second year (
-  - L1569 its borrow card marks the city's own letter,
-  - L1573 ...and its last card's button is
-  - L1576 ...and
-  - L1585 with no city open the main menu has no
-  - L1649 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1655 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1661 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1663 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1664 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1669 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1673 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1680 7. the first hour's labels say it plainly, found by their ids**
-  - L1732 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1733 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L162 1. the quick start: a fresh profile founds a city in one click**
+  - L236 Random spot: the quick start's spot is there and measured before it is pressed
+  - L241 Random spot: pressed again it picks another place (
+  - L242 Random spot: the city is named for the new place while nobody typed a name
+  - L248 Random spot: once a name is typed, another spot picked leaves it alone
+  - L251 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
+  - L253 the generated world: its chip opens the seed's page, as it did
+  - L254 ...and Found the city is lit at once with the typed name, no spot asked for
+  - L256 ...one press founds Ashford on a generated world, not on the Earth
+  - L269 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
+  - L271 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
+- **L278 2. the defaults button: a first city starts on the form's defaults in one click**
+  - L319 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
+  - L320 the button's city and \"Start the city\" with nothing staged
+  - L321 the button's city and \"Start as it stands\"
+  - L322 the button's city and the city newGame() founds, no window at all
+  - L323 the button's city and \"Start the city\" with nothing staged are the same save
+  - L324 the button's city and \"Start as it stands\" are the same save
+  - L331 the twin started by \"
+  - L333 ...its city opens on its map
+  - L344 Enter on a first city's popup, nothing staged, opens the city as it was founded
+  - L351 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
+  - L354 ...and Enter starts the city with the dial staged, as it always did: food assistance is
+  - L362 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
+  - L376 fixture: the scratch folder holds a saved city in
+- **L421 3. the advice box always names a next step, the game's own action**
+  - L462 fixture: the city founded stands at its founding month with nothing on its row
+  - L464 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
+  - L466 ...whatever the player has seen: PLAY is the first thing a founded city asks
+  - L468 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
+  - L471 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
+  - L476 past the founding month,
+  - L478 ...Build seen: Borrow is suggested only if a project needs funding,
+  - L481 ...Build and Borrow seen: POLICIES,
+  - L483 ...Build, Borrow and Policy seen, the clock paused: PLAY again
+  - L485 ...Build, Borrow and Policy seen, the clock running: QUIET
+  - L490 automatic building on stands for Build seen: DEBT with nothing seen
+  - L492 ...and Borrow seen after it: POLICIES
+  - L496 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
+  - L498 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
+  - L506 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
+  - L508 ...owing stands for Borrow seen: with Build seen, POLICIES
+  - L514 fixture: a real policy setter logged a decision (a standing subsidy for
+  - L515 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
+  - L517 ...and QUIET with the clock running
+  - L532 never none:
+  - L585 fixture: the played city's row carried several kinds (
+  - L587 fixture: months with a warning on the row were played (
+  - L588 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
+  - L590 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
+  - L592 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
+  - L596 the box names only pages the Alerts model gives:
+- **L802 4. the tutorial is offered when a city is founded, and only then**
+  - L865 asked at every founding: a second city founded in the same window is offered the tutorial again
+  - L868 ...and its Skip leaves it on its map with no tour up
+  - L877 Enter takes the offer, held down (
+  - L880 ...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu
+  - L888 fixture: the offer is up before Esc
+  - L890 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
+  - L903 fixture: the scratch folder holds the city in slot 10 and in the autosave
+  - L908 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
+  - L917 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
+- **L971 5. eight cards, each on its own control where it has one**
+  - L975 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
+  - L982 ...each has a title and its words,
+  - L986 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
+  - L993 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
+  - L1004 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
+  - L1006 ...and automatic building's words name the same six
+  - L1012 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
+  - L1021 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
+  - L1022 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
+  - L1027 the rail card's entries are the rail less
+  - L1030 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
+  - L1033 the warnings card shows none of the city's own where its row is empty (the examples instead)
+  - L1037 ...and where it has some, its first
+  - L1057 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
+  - L1062 the last card's words are the city's goal, FirstGoal's, and where its card stands:
+  - L1063 ...its title is the city's own year (
+  - L1091 fixture: at
+  - L1095 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
+  - L1117 a card whose control the window cannot show (
+  - L1121 ...with its buttons, so the player is not stuck:
+  - L1124 ...and
+  - L1130 fixture: the map's key, out since before the tour, covers the goal card's place at
+  - L1131 ...and with the goal card aside, the last card points at its fallback
+  - L1138 fixture: at
+  - L1139 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
+  - L1276 fixture: the city played month by month in the window until its alert row has alerts (month
+  - L1287 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
+  - L1289 ...and the ring goes round the row's chips, not the strip the row may fill
+  - L1324 a press on the highlighted control (
+  - L1327 ...and a press on the last card's control (
+  - L1354 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1362 ...and nothing else of the city changes: the same month, money and buildings
+  - L1364 ...and it stays on once the tour is skipped
+  - L1387 Enter at the automatic building card is its main button,
+  - L1402 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
+  - L1407 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1413 ...and pressed again turns it off, a second decision, the card as it was
+  - L1427 a city with automatic building on already is told so:
+  - L1430 ...and its Enter moves on and leaves it on, no decision made
+  - L1440 fixture: the automatic building card is up
+- **L1446 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1504 fixture: Build is on show on
+  - L1509 started over Build >
+  - L1515 ...and automatic building's card stands on its own control there, ringed and whole
+  - L1518 ...and Skip tour puts back Build on
+  - L1525 fixture:
+  - L1532 fixture: started over
+  - L1535 ...and left there,
+  - L1549 fixture (
+  - L1553 (
+  - L1559 (
+  - L1562 (
+  - L1567 (
+  - L1580 fixture: the city is in its second year (
+  - L1590 its borrow card marks the city's own letter,
+  - L1594 ...and its last card's button is
+  - L1597 ...and
+  - L1608 an empty folder, no city open (a new player): the column opens on
+  - L1610 ...it is the filled one, with the focus, its words \"
+  - L1614 ...New city's words are \"
+  - L1616 ...the steps it promises are the tour's cards
+  - L1619 ...and the start screen fits: nothing past the window, cut short or over other words
+  - L1625 an autosave in the folder, no city open: Continue, New city,
+  - L1628 ...
+  - L1636 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
+  - L1642 ...a press opens the founding page
+  - L1645 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1665 fixture: at
+  - L1668 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1722 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1728 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1734 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1736 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1737 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1742 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1746 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1753 7. the first hour's labels say it plainly, found by their ids**
+  - L1805 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1806 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -30156,91 +30172,91 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L146 2. a player's launch opens on the note, which says the six points and fits; a bench's opens on the menu**
   - L148 LN2: no paragraph of the note says March
   - L149 LN2: \"Until then\" is the paragraph straight after the one that names the late-January release
-- **L195 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
-- **L228 4. a send through the box to a faked site**
-  - L241 while the site holds its answer, the screen's thread is free
-  - L242 ...and the box says it is sending, Send not to be pressed twice
-  - L244 the answer comes
-  - L245 a 200 that says stored thanks the player
-  - L246 ...and clears the box, words and contact
-  - L247 the site got one post
-  - L249 it is a POST to /api/feedback
-  - L250 Content-Type is application/json
-  - L251 X-Civic-Ledger is 1
-  - L252 no cookie goes with it
-  - L254 the body is exactly four fields: text, contact, version, os
-  - L255 text is what was typed, as typed
-  - L256 contact is what was given, trimmed
-  - L257 version is the game's,
-  - L259 os is the system's name and version,
-  - L260 the post was made on Feedback's own thread, not the screen's (
-  - L274 while it sends, the words and the contact cannot be changed: keys typed change nothing
-  - L275 a stored answer clears only what still holds what was sent: words changed after Send are kept, the contact sent is cleared
-  - L279 ...and the box takes keys again once it is answered
-  - L285 a
-  - L286 ...and keeps the words, to send again or copy
-  - L293 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
-  - L295 ...and keeps the words
-  - L297 writing again takes the failed send's words away
-  - L300 ...and the words kept send when the site answers
-  - L308 outside a player's game, Send aimed off this machine (
-- **L317 5. the site's other answers: not live, not stored, not JSON, a redirect**
-  - L321 a
-  - L324 a 200 that says not stored is could not send
-  - L326 a 200 that is not JSON is could not send
-  - L332 a redirect is could not send
-  - L333 ...and is not followed: nothing reaches where it points
-  - L336 nothing written is not sent at all
-  - L339 the body holds the text and contact to their limits, whatever is handed it
-- **L366 6. the timeout is the dial**
-  - L368 the connection waits
-  - L371 ...is a POST that follows no redirect
-  - L374 a site that says stored
-  - L375 ...and the box is told only once the post has ended: never could not send while the words are on their way
-  - L377 a site that says stored
-  - L379 a site still answering at the dial, a byte at a time until
-  - L381 ...and its post had ended when the box was told: one post at a time
-  - L382 ...and each site had its one post
-  - L385 a post that ended in an Error is told as could not send, the words kept, never left at Sending...
-- **L391 7. no harness reaches the site**
-  - L392 the address is the brief's, over https
-  - L395 the override is package-private: no player, property or file reaches it
-  - L398 every post this run made went to this machine (
-  - L402 ...and the loopback servers had every one made to them:
-  - L403 this run is no player's game
-  - L413 ...for only CityBuilderSim.main, a player's launch, marks one
-  - L414 ...and no source runs that main in its own JVM: no harness, bench or probe launches the game in-process
-  - L416 ...and the mark is package-private, read from no property or file
-  - L418 put back, the post goes to the address (nothing sent)
-  - L423 outside a player's game a send aimed off this machine (
-- **L430 8. the exe's runtime can make the post**
-  - L436 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
-  - L438 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
-  - L439 ...and so does the jlink line the source README gives
-  - L440 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
-- **L447 9. in a city: the main menu's Send feedback opens the box in the middle column**
-  - L452 a city is open
-  - L454 the main menu over the city has Send feedback
-  - L455 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
-  - L460 at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it
-  - L462 at 1536 x 864 the version sits beside the column and the buttons keep their usual gaps
-  - L471 ...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear
-  - L475 ...and back at 1536 x 864 it is placed as before: Quit clear of the version line
-  - L478 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
-  - L480 it opens the box, in the middle column
-  - L482 the box fits there
-  - L484 Back goes to the main menu
-  - L489 the confirmation starts on Cancel
-  - L491 Shift+Tab from Cancel stays in the confirmation, where Space can only act on its own buttons
-  - L494 Tab from the last confirmation button returns to Cancel
-  - L496 closing the confirmation returns keyboard focus to the button underneath
-  - L499 a technology letter with no destination offers no Deal with this button
-  - L501 a land purchase letter offers its Land office destination
-- **L512 10. a recorded city's input log keeps no key pressed in the box (REV-LN1)**
-  - L513 fixture: the city is recorded, its input log open
-  - L517 fixture: the keys reached the box
-  - L521 the menu's keys are logged, before the box and after it, pressed and released
-  - L523 no key pressed in the box is: none of its letters, pressed or released
+- **L196 3. Send feedback's box: from the note and the menu, what goes said, the limits held, the words kept**
+- **L229 4. a send through the box to a faked site**
+  - L242 while the site holds its answer, the screen's thread is free
+  - L243 ...and the box says it is sending, Send not to be pressed twice
+  - L245 the answer comes
+  - L246 a 200 that says stored thanks the player
+  - L247 ...and clears the box, words and contact
+  - L248 the site got one post
+  - L250 it is a POST to /api/feedback
+  - L251 Content-Type is application/json
+  - L252 X-Civic-Ledger is 1
+  - L253 no cookie goes with it
+  - L255 the body is exactly four fields: text, contact, version, os
+  - L256 text is what was typed, as typed
+  - L257 contact is what was given, trimmed
+  - L258 version is the game's,
+  - L260 os is the system's name and version,
+  - L261 the post was made on Feedback's own thread, not the screen's (
+  - L275 while it sends, the words and the contact cannot be changed: keys typed change nothing
+  - L276 a stored answer clears only what still holds what was sent: words changed after Send are kept, the contact sent is cleared
+  - L280 ...and the box takes keys again once it is answered
+  - L286 a
+  - L287 ...and keeps the words, to send again or copy
+  - L294 a refused connection says it could not send, for want of a connection, in the player's words, not Java's
+  - L296 ...and keeps the words
+  - L298 writing again takes the failed send's words away
+  - L301 ...and the words kept send when the site answers
+  - L309 outside a player's game, Send aimed off this machine (
+- **L318 5. the site's other answers: not live, not stored, not JSON, a redirect**
+  - L322 a
+  - L325 a 200 that says not stored is could not send
+  - L327 a 200 that is not JSON is could not send
+  - L333 a redirect is could not send
+  - L334 ...and is not followed: nothing reaches where it points
+  - L337 nothing written is not sent at all
+  - L340 the body holds the text and contact to their limits, whatever is handed it
+- **L367 6. the timeout is the dial**
+  - L369 the connection waits
+  - L372 ...is a POST that follows no redirect
+  - L375 a site that says stored
+  - L376 ...and the box is told only once the post has ended: never could not send while the words are on their way
+  - L378 a site that says stored
+  - L380 a site still answering at the dial, a byte at a time until
+  - L382 ...and its post had ended when the box was told: one post at a time
+  - L383 ...and each site had its one post
+  - L386 a post that ended in an Error is told as could not send, the words kept, never left at Sending...
+- **L392 7. no harness reaches the site**
+  - L393 the address is the brief's, over https
+  - L396 the override is package-private: no player, property or file reaches it
+  - L399 every post this run made went to this machine (
+  - L403 ...and the loopback servers had every one made to them:
+  - L404 this run is no player's game
+  - L414 ...for only CityBuilderSim.main, a player's launch, marks one
+  - L415 ...and no source runs that main in its own JVM: no harness, bench or probe launches the game in-process
+  - L417 ...and the mark is package-private, read from no property or file
+  - L419 put back, the post goes to the address (nothing sent)
+  - L424 outside a player's game a send aimed off this machine (
+- **L431 8. the exe's runtime can make the post**
+  - L437 the runtime is Java 21, where the https handshake's curves are jdk.crypto.ec's, not java.base's
+  - L439 the exe's modules carry java.base (HttpURLConnection, TLS) and jdk.crypto.ec
+  - L440 ...and so does the jlink line the source README gives
+  - L441 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
+- **L448 9. in a city: the main menu's Send feedback opens the box in the middle column**
+  - L453 a city is open
+  - L455 the main menu over the city has Send feedback
+  - L456 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
+  - L461 at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it
+  - L464 at 1536 x 864 the version sits beside the column, whose gaps close no further than the column needs: under the mockups', at least the least
+  - L473 ...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear
+  - L477 ...and back at 1536 x 864 it is placed as before: Quit clear of the version line
+  - L480 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
+  - L482 it opens the box, in the middle column
+  - L484 the box fits there
+  - L486 Back goes to the main menu
+  - L491 the confirmation starts on Cancel
+  - L493 Shift+Tab from Cancel stays in the confirmation, where Space can only act on its own buttons
+  - L496 Tab from the last confirmation button returns to Cancel
+  - L498 closing the confirmation returns keyboard focus to the button underneath
+  - L501 a technology letter with no destination offers no Deal with this button
+  - L503 a land purchase letter offers its Land office destination
+- **L514 10. a recorded city's input log keeps no key pressed in the box (REV-LN1)**
+  - L515 fixture: the city is recorded, its input log open
+  - L519 fixture: the keys reached the box
+  - L523 the menu's keys are logged, before the box and after it, pressed and released
+  - L525 no key pressed in the box is: none of its letters, pressed or released
 
 ## LicenceFeesCheck.java - 46 labelled assertions
 

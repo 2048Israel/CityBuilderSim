@@ -7080,21 +7080,19 @@ public final class CityMap {
             boolean mayBlock = !blocked.isEmpty() && blocked.contains((ty << 32) | (tx & 0xffffffffL));
             // ET5 (F4): a sample on ground the island rule masks (a landmass no port links) is not land, however it is owned - tested here and not in terrainChunk()'s kept bits, for the linked set moves and the terrain's verdict does not.
             // CL5's table (THE ISLAND RULE ON THE MAP): this is where cases D, E and H (water between two landmasses, deep or wide), I (a dry neck the layer splits - each plot has its own cell's id) and J (an island holding only its port) are answered: the unlinked side's samples are not land, so no piece holds it and no net or weight follows; A, B, C and F (one landmass, or two linked) are as CL5 has them.
-            boolean[] masked = landmasses == null ? null : mask.of(tx, ty);
             byte[] t = null;
             int ti = (int) (((ty & PIECE_CHUNK_MASK) << PIECE_CHUNK_SHIFT) | (tx & PIECE_CHUNK_MASK));
             for (int s = 0; s < 4; s++) {
                 long x = (tx << 5) + PIECE_SAMPLE_AT + PIECE_SAMPLE_EVERY * (s & 1), y = (ty << 5) + PIECE_SAMPLE_AT + PIECE_SAMPLE_EVERY * (s >> 1);
                 if (c != LandGrid.ALL && g.owner(x, y) < 0) continue;
-                if (masked != null && masked[(int) ((y & (World.TILE - 1)) * World.TILE + (x & (World.TILE - 1)))]) continue;
                 if (mayBlock && shore.blocks(x, y)) continue;
                 if (t == null) t = terrainChunk(tx, ty);
                 int b = t[ti], bit = 1 << s;
                 if ((b & (bit << 4)) == 0) {
-                    b |= (bit << 4) | (World.dry(world.terrainAt(x, y)) ? bit : 0);
+                    b |= (bit << 4) | (World.dry(world.sampleTerrain(x, y)) ? bit : 0);
                     t[ti] = (byte) b;
                 }
-                if ((b & bit) != 0) return true;
+                if ((b & bit) != 0 && !mask.masksDryPlot(world, x, y)) return true;
             }
             return false;
         }
@@ -9200,6 +9198,16 @@ public final class CityMap {
             tiles.clear();
         }
 
+        private boolean unlinkedNear(World w, long tx, long ty) {
+            for (int id : w.idsNear(tx, ty)) if (!linkedLandmass(id)) return true;
+            return false;
+        }
+
+        /** A dry sample has its cell's id. Keep the tile window's veto at the projection rim. */
+        boolean masksDryPlot(World w, long x, long y) {
+            return p != null && !linkedLandmass(w.landmassOfPlot(x, y)) && unlinkedNear(w, x >> 5, y >> 5);
+        }
+
         /** The mask of tile (tx, ty), a boolean a plot in rows (true = masked), or null when no plot of it is masked or there is no picture. */
         boolean[] of(long tx, long ty) {
             if (p == null) return null;
@@ -9208,9 +9216,7 @@ public final class CityMap {
             if (m == null) {
                 m = NONE;
                 World w = World.of(worldKey);
-                boolean near = false;
-                for (int id : w.idsNear(tx, ty)) if (!linkedLandmass(id)) { near = true; break; }
-                if (near) {
+                if (unlinkedNear(w, tx, ty)) {
                     w.tileLandmass(tx, ty, ids);
                     boolean[] got = null;
                     for (int i = 0; i < TilePainter.PLOTS; i++) {
