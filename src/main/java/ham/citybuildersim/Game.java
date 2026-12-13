@@ -590,6 +590,7 @@ public class Game {
         // ...and the city map waits to be asked for (0.7.60): THE CITY MAP.
         mapGeneration++;
         pendingCityMap = null;
+        mapLandDirty = false;
         demolitionLog = new DemolitionLog();
         buildLog = new BuildLog();
         cohorts = new PopulationCohorts();
@@ -2752,6 +2753,9 @@ public class Game {
     /** A loaded map's compressed snapshot, untouched until a map operation needs it. */
     private PendingMap pendingCityMap;
 
+    /** Purchases since the map was last reconciled, coalesced until a map request, save or month end. */
+    private boolean mapLandDirty;
+
     private record PendingMap(byte[] bytes, long stamp, int month) {
         PendingMap { bytes = bytes.clone(); }
         @Override public byte[] bytes() { return bytes.clone(); }
@@ -2785,9 +2789,11 @@ public class Game {
     /** The city map: drawn canonically the first time it is asked for, then kept up month by month. */
     public CityMap getCityMap() {
         boolean restored = restorePendingMap();
+        if (cityMap != null && mapLandDirty) reconcileMap();
         if (cityMap == null) {
             long t0 = System.nanoTime();
             cityMap = drawMap();
+            mapLandDirty = false;
             if (restored) System.out.printf("The city map's sidecar was missing or not this save's: drawn again in %.0f ms"
                     + " (the picture shifts once).%n", (System.nanoTime() - t0) / 1e6);
         }
@@ -3005,6 +3011,7 @@ public class Game {
         }
         cityMap = map;
         pendingCityMap = null;
+        mapLandDirty = false;
         mapAtSeaStale = true;
         return true;
     }
@@ -3039,6 +3046,7 @@ public class Game {
      */
     private void reconcileMap() {
         restorePendingMap();
+        mapLandDirty = false;
         if (cityMap == null) return;
         try {
             // The oil at sea as it stands this month (0.7.97): none, read without touching the ground, in a city with none; then the railway's picture (0.8.1).
@@ -3474,7 +3482,7 @@ public class Game {
         String by = soldByWords(sold);
         if (!by.isEmpty()) lastLandReceipt += " " + by;
         tallyLandBought(parcel, sold);
-        reconcileMap();
+        mapLandDirty = true;
         // ...and (ET5; a sentence of its own since WN5b) when the ground bought lies on a landmass no port links: "It lies on Island 2, which no port links."
         String island = LandmassView.receiptWords(parcel, landManager.getLandmasses());
         if (!island.isEmpty()) lastLandReceipt += " " + island;
@@ -19349,6 +19357,7 @@ public class Game {
      */
     private byte[] fillSave(String slotName){
 
+        if (cityMap != null && mapLandDirty) reconcileMap();
         sendBuildingSave();
         // NOTE: cash wasn't explicitly set here - it only ended up correct because
         // nextMonth() happens to call dataSave.setCash(cash) as a side effect on
@@ -20035,6 +20044,7 @@ public class Game {
         if (m == null) return false;
         cityMap = m;
         pendingCityMap = null;
+        mapLandDirty = false;
         mapGeneration++;
         mapAtSeaStale = true;
         return true;
@@ -20061,6 +20071,7 @@ public class Game {
         if (!replayCopy || prepared == null || prepared.owner != this) return false;
         cityMap = prepared.map;
         pendingCityMap = null;
+        mapLandDirty = false;
         mapGeneration++;
         mapAtSeaStale = false;
         return true;
@@ -23427,6 +23438,7 @@ public class Game {
         mapGeneration++;
         mapAtSeaStale = true;
         pendingCityMap = null;
+        mapLandDirty = false;
         if (stamp == null) return;
         Path source = gameFiles.mapFile(slot);
         try {
