@@ -146,3 +146,81 @@ The college forecast reserved 18 places for the fourth bank branch. After saving
 A search for remaining multiplications of one unit's earnings found two other callers. The foreign builders' handover now prices the site's saved equipment and its actual opening payroll. The construction book records costs by payer and equipment by lot, so each payer receives its share of the site's earnings in proportion to the points it owns. On a shared grocery site the private payer retained the work below its measured gain of 798.862133 and handed it over above that gain. On 6ac240f42 it handed the work over below the threshold.
 
 The land office's iron field forecast now takes the difference in earnings between successive mine openings. It still values ore at the home price while there is demand and at the export price thereafter. Two new shovel-loaded Iron Mines beside two hand-loaded mines added 56 and then 58 basic posts. Applying the first mine's wage bill twice overstated earnings by one in the two-mine check and by eleven across the live parcel offer. The business forecast reuses the committed equipment counts while testing successive additions. ForeignChoiceCheck, BuildCardCheck, BuildAdviceCheck and NewUnitCheck passed. The failing runs are target/SCH1-readers-anchored-red-foreign.stdout and target/SCH1-readers-anchored-red-field.stdout.
+
+An independent check of the quantity search found two reachable ways to skip a profitable order of 19 out of 20. A diversified loan could carry a negative concentration charge. A rate of 0.440000% against 0.492654% at prime allowed 19 stores to carry their cost. Using prime as a lower bound had refused all of them. A rushed city-owned site could finish a private addition in 0.759597 months, below 0.863636 months at ordinary crew speed. Using ordinary speed as a lower bound had stopped at 17. The debt check now retains the signed concentration charge and uses a carry floor of one when the site can use overtime. Both native purchases bought the same 19 as the full countdown. Zero, negative one and the smallest signed long return zero before pricing an order. The before and after fixtures are in target/SCH1-pruning-probe/red-0c90a1e/fixture.log and target/SCH1-pruning-probe/green/fixture.log.
+
+The AP9 merge kept its per-template equipment choice and fitted unit for one investment decision. Its scope closes before an order or another write. The crew still comes from the proposed quantity and committed stack each time the investor asks. AP9's live observer was attached to the retired proposal supplier. It now observes real proposals through the existing order watcher. The first run saw zero repeated reads because the two-plant planner fixture had restricted the known templates. Running that fixture after the observation restored the full live pass. NewUnitCheck passed all 161 assertions, including three repeats among 23 actual proposals and a fresh read after the pass. BuildAdviceCheck passed. The logs are target/SCH1-R6-AP9-compile-red.txt and target/SCH1-R6-AP9-NewUnitCheck.log.
+
+The merged simulation is 965d925f2. The later merge 2a9dbd43b took main's records at 6c29d0619 and has the same source tree. The two named runs on the gate box passed 37 out of 40 harnesses. PowerPlanCheck kept main's BTL1 delivery result of 73 months against a 40-month deadline. OrderDoorCheck kept CKP1's HN1-A landlord premise. KeptCheck reproduced KAN1's two Lending scroll rows. The registered classes and exact lines are in target/SCH1-R6-merged-economy-suite.txt. The other run is target/SCH1-R6-merged-focus-suite.txt. Both ScaleCheck medians passed, 1,224 ms at five billion and 119 ms at ten billion. Neither city requested a full bond quote. The fast run on 2a9dbd43b compiled, regenerated maps and found zero firm Stale findings. The new 80 and whole-suite dry run follow review.
+
+### Crew and earnings readers
+
+The compiler found the following direct uses of the four removed accessors on 75ec866d5. Line numbers start at the package directory in src/main/java/ham/citybuildersim.
+
+```text
+AdviceValueOracle.java:47,192
+BuildAdvice.java:405,435,450,669
+BuildCard.java:545,1597
+BuildingDataCheck.java:273,278,279
+ui/BuildScreen.java:1811,4378,4379,4382,4449
+ui/BuildTiles.java:129
+BusinessInvestment.java:1731
+CityNeeds.java:1606
+Game.java:4232,11962
+HistoricalRecipeCheck.java:249,253,294,314,322,342
+InvestCheck.java:1795
+NewUnitCheck.java:161,163,272,289,291,292,356,357,690,691,694,731,732,758,759,777,779,830
+Sector.java:1112
+StaffingDrawCheck.java:179
+WaterStaffCheck.java:231,232,322,323
+WorksValue.java:68
+YoungBankCheck.java:406,407
+```
+
+The following lines on 965d925f2 trace the replacement crew and earnings calls, their readers, and the native regression checks.
+
+```text
+AdviceValueOracle.java:45,97,118,196,346,348,354
+Bank.java:6215,6231,6234,6255,6258,6263,6319,6322,6332
+BondMarket.java:708,711,714,721,1024,1053
+BuildAdvice.java:399,419,686,845,966,1011,1201,1220,1234,1243,1308,2630,2651,2750,2757,3154,3226,3243,3244,3251,3282
+BuildCard.java:126,546,547,605,606,1466,1467,1609,1840
+BuildCardCheck.java:1665,2135,2140,2200
+BuildingDataCheck.java:285
+BuildingManager.java:7212,7216,8707,8993,8994,8995,9287
+BuildingsStacks.java:624
+BuildingsTemplate.java:1673
+BusinessInvestment.java:1699,1717,1726,1728,1743,1773,1778,1783,1789,1790,1802,1813,1816,1823,1824,1832,1840,1863,1874,1896,1897,1903,1947
+CityNeeds.java:1604,1611,1617
+EquipmentFit.java:289
+ForeignChoiceCheck.java:210,335
+Game.java:4139,4150,4170,4223,4232,4237,4240,7783,7846,7860,7862,7863,7949,7951,7953,8069,8070,8082,8115,8116,8120,8124,8127,8131,8133,8137,8146,8147,8148,8149,8156,8171,8196,8197,8202,9362,10989,11879
+HeldQuotesCheck.java:777
+HistoricalRecipeCheck.java:249,301,318,326,349
+InvestCheck.java:489,490,1804,1879,1889,1984,2004,2050
+LandCheck.java:2734,2763
+LongPlaytest.java:4672,4721
+NewUnit.java:121,185,186,207
+NewUnitCheck.java:164,277,294,304,308,365,366,385,388,492,493,629,750,774,778,818,830,833,841,843,938,944,974,977,1005,1022,1023,1026,1127,1176,1177,1203,1204,1222,1224,1275,2052
+OrderSearchCheck.java:658
+RecipeChanges.java:106,335,342,481
+Sector.java:823,1111,4406
+StackCrew.java:42,105
+StaffingDrawCheck.java:179
+WantedPosts.java:99
+WaterStaffCheck.java:229,322
+WorksValue.java:66,84,305,306,310,335
+YoungBankCheck.java:402
+sectors/Automotive.java:211,220
+sectors/BusinessServices.java:191
+sectors/CoalMining.java:465
+sectors/ExtractionSector.java:440
+sectors/FoodProcessing.java:266
+sectors/Forestry.java:279,285,293,438
+sectors/Freight.java:1808
+sectors/Manufacturing.java:327,341
+sectors/Oil.java:565,607,1323,1599,1600,1662
+sectors/SpreadPlanner.java:600,601
+ui/BuildScreen.java:1811,3745,4378,4379,4382,4449,5662
+ui/BuildTiles.java:127
+```
