@@ -35,7 +35,7 @@ import java.util.function.Supplier;
  *      asked in order; another seed differs; Historical on two seeds agrees to
  *      2025 and differs after.
  *   2. HISTORICAL EQUALS THE FILE TO 2025: output, people, price level, rate and
- *      each good's price, with their marks; Random starts from the file's first January (the calendar's, 1900: the stand-in century's);
+ *      each good's price, with their marks; Random starts from the view's first January (WorldData.standInView(): the year 2000's world, in the calendar's 1900);
  *      people are the file's to 2100 on both paths.
  *   3. RANDOM'S SWINGS MATCH ITS DIALS over seeded years: the world factor, a
  *      region's, the own shock's persistence, the frontier's swing, a poorer
@@ -239,36 +239,49 @@ public class NationsCheck {
        ===================================================================== */
 
     /**
-     * EP1: the world file begins in 2000 and the nations in FIRST_YEAR, so a Historical world stands the stand-in century (WorldData's) before the file's
-     * years: every nation's prices rise as the US's do, its people, output and rate are the file's first figures held, and it is on the money it had in
-     * 2000-01. A nation with no figure of the series (a stand-in of the rule's) is left out of that series' tally.
+     * EP1b: Random's world is the file's view (WorldData.standInView(): the year 2000's world with the stand-in century before it), and the century reaches the
+     * nations the way it reads: read as a Historical world over that view, every nation's prices rise as the US's do before 2000, its people, output and rate are
+     * the year 2000's held, and it is on the money it had in 2000-01. A nation with no figure of the series (a stand-in of the rule's) is left out of that series'
+     * tally. A Random world opens on those figures and that money (Nations reads the view itself on a path that is not Historical), then draws its own years.
      */
     static void theStandInCentury(String scope, WorldData data) {
-        out.println("--- the stand-in century reaches the nations: before the file's " + WorldData.FILE_FIRST_YEAR + " the US's prices, the file's first quantities (" + scope + ") ---");
-        Nations h = of(data, Nations.Path.HISTORICAL, BASE_SEED);
-        int first = Nations.FIRST_YEAR, file = WorldData.FILE_FIRST_YEAR;
-        Tally inflation = new Tally(), held = new Tally(), money = new Tally();
+        WorldData view = data.standInView();
+        int first = Nations.FIRST_YEAR, file = WorldData.RANDOM_WORLD_YEAR;
+        out.println("--- the stand-in century reaches Random's nations: before " + file + " the US's prices, the year " + file + "'s quantities, in the view's world (" + scope + ") ---");
+        Nations h = of(view, Nations.Path.HISTORICAL, BASE_SEED), r = of(data, Nations.Path.RANDOM, BASE_SEED);
+        assertTrue("the world Random opens in is the file's stand-in view, " + WorldData.RANDOM_LEAD_YEARS + " years of it before " + file + " (" + scope + ")",
+                view.isStandInView() && view.standInYears() == WorldData.RANDOM_LEAD_YEARS);
+        Tally inflation = new Tally(), held = new Tally(), money = new Tally(), opening = new Tally(), openMoney = new Tally();
         for (int i = 1; i <= data.nationCount(); i++) {
             String iso = data.nation(i).iso3();
-            boolean prices = !Double.isNaN(data.pathValue("cpi", i, first));
-            boolean quantities = !Double.isNaN(data.pathValue("people", i, first)) && !Double.isNaN(data.pathValue("gdp_2015usd", i, first)) && !Double.isNaN(data.pathValue("rate", i, first));
-            String in2000 = data.moneyAt(i, WorldData.monthNumber(file, 1));
+            boolean prices = !Double.isNaN(view.pathValue("cpi", i, first));
+            boolean quantities = !Double.isNaN(view.pathValue("people", i, first)) && !Double.isNaN(view.pathValue("gdp_2015usd", i, first)) && !Double.isNaN(view.pathValue("rate", i, first));
+            String in2000 = view.moneyAt(i, WorldData.monthNumber(file, 1));
+            String regime = data.nation(i).regime();
             for (int y = first + 1; y < file; y++) {
                 int yy = y;
                 Nations.Year now = h.year(i, y), before = h.year(i, y - 1);
                 if (prices) inflation.see(Math.abs(now.inflation() - (PriceLevel.usCpi(y) / PriceLevel.usCpi(y - 1) - 1)) <= 1e-9, () -> iso + " " + yy + "'s inflation " + now.inflation());
                 if (quantities) held.see(now.people() == before.people() && now.output() == before.output() && now.rateToUsd() == before.rateToUsd(), () -> iso + " " + yy);
                 money.see(now.money().equals(in2000) && h.year(i, first).money().equals(in2000), () -> iso + " " + yy + " is on " + now.money() + ", its 2000-01 money " + in2000);
+                Nations.Year there = r.year(i, y);
+                if (regime == null || !regime.startsWith("uses:")) openMoney.see(there.money().equals(in2000), () -> iso + " on Random in " + yy + " is on " + there.money() + ", its 2000-01 money " + in2000);
             }
+            Nations.Year start = r.year(i, first);
+            if (quantities) opening.see(start.people() == view.pathValue("people", i, first) && start.output() == view.pathValue("gdp_2015usd", i, first) && start.rateToUsd() == view.pathValue("rate", i, first), () -> iso + " opens on " + start.people() + " people, " + start.output() + " output, rate " + start.rateToUsd());
+            openMoney.see(start.money().equals(in2000), () -> iso + " opens on " + start.money() + ", its 2000-01 money " + in2000);
         }
-        tally("every nation's inflation before the file is the US CPI-U's (PriceLevel.usCpi), its prices following the US's", inflation);
-        tally("...its people, output and rate are held at the file's first figures, year after year", held);
-        tally("...and it is on the money it had in 2000-01, from the first year", money);
+        tally("every nation's inflation before " + file + " is the US CPI-U's (PriceLevel.usCpi), its prices following the US's", inflation);
+        tally("...its people, output and rate are held at the year " + file + "'s figures, year after year", held);
+        tally("...and it is on the money it had in " + file + "-01, from the first year", money);
+        tally("...a Random nation opens on the view's people, output and rate of " + first, opening);
+        tally("...and on the money it had in " + file + "-01, in its first year and the years of the century after it (a nation that uses another's money apart)", openMoney);
     }
 
     static void theFile(String scope, WorldData data) {
         out.println("--- Historical equals the file to " + Nations.HISTORY_LAST_YEAR + " (" + scope + ") ---");
         Nations h = of(data, Nations.Path.HISTORICAL, BASE_SEED), r = of(data, Nations.Path.RANDOM, BASE_SEED);
+        WorldData view = data.standInView();
         Tally outputs = new Tally(), people = new Tally(), prices = new Tally(), rates = new Tally(), start = new Tally(), money = new Tally(), goods = new Tally();
         for (int i = 1; i <= data.nationCount(); i++) {
             String iso = data.nation(i).iso3();
@@ -283,11 +296,11 @@ public class NationsCheck {
             for (int y = Nations.FIRST_YEAR; y <= Nations.PEOPLE_LAST_YEAR; y++) {
                 int yy = y;
                 for (Nations p : new Nations[] {h, r})
-                    people.see(p.year(i, y).people() == data.pathValue("people", i, y) && p.year(i, y).peopleMark() == data.pathMark("people", i, y), () -> iso + " " + yy + " on " + p.path());
+                    people.see(p.year(i, y).people() == (p == h ? data : view).pathValue("people", i, y) && p.year(i, y).peopleMark() == (p == h ? data : view).pathMark("people", i, y), () -> iso + " " + yy + " on " + p.path());
             }
             Nations.Year first = r.year(i, Nations.FIRST_YEAR);
-            start.see(first.output() == data.pathValue("gdp_2015usd", i, Nations.FIRST_YEAR) && first.priceLevel() == data.pathValue("cpi", i, Nations.FIRST_YEAR)
-                    && first.rateToUsd() == data.pathValue("rate", i, Nations.FIRST_YEAR) && Double.isNaN(first.inflation()), () -> iso);
+            start.see(first.output() == view.pathValue("gdp_2015usd", i, Nations.FIRST_YEAR) && first.priceLevel() == view.pathValue("cpi", i, Nations.FIRST_YEAR)
+                    && first.rateToUsd() == view.pathValue("rate", i, Nations.FIRST_YEAR) && Double.isNaN(first.inflation()), () -> iso);
             money.see(h.year(i, Nations.HISTORY_LAST_YEAR + 5).money().equals(data.nation(i).money()), () -> iso);
         }
         for (int g = 1; g <= data.goodCount(); g++) {
@@ -296,15 +309,15 @@ public class NationsCheck {
                 goods.see(h.goodPrice(g, y) == data.price(g, y) && h.goodPriceMark(g, y) == data.priceMark(g, y), () -> "good " + gg + " " + yy);
             }
             int gg = g;
-            goods.see(r.goodPrice(g, Nations.FIRST_YEAR) == data.price(g, Nations.FIRST_YEAR) && h.goodKey(g).equals(data.good(g).key()), () -> "good " + gg + " in the first year on Random");
+            goods.see(r.goodPrice(g, Nations.FIRST_YEAR) == view.price(g, Nations.FIRST_YEAR) && h.goodKey(g).equals(data.good(g).key()), () -> "good " + gg + " in the first year on Random");
         }
-        tally("every nation's output and its mark equal the file's, " + Nations.FIRST_YEAR + "-2025 (the stand-in century's, the reader's, included)", outputs);
+        tally("every nation's output and its mark equal the file's, " + Nations.FIRST_YEAR + "-2025 (the file's own century, from " + WorldData.FIRST_YEAR + ", included)", outputs);
         tally("every nation's price level equals the file's cpi, and its inflation is the change of it", prices);
         tally("every nation's rate equals the file's, " + Nations.FIRST_YEAR + "-2025", rates);
-        tally("every nation's people and their mark equal the file's to 2100, on Historical and on Random", people);
-        tally("Random starts from the file's first January (the calendar's): output, price level and rate are the file's, inflation is NaN", start);
+        tally("every nation's people and their mark equal the file's to 2100, on Historical and the view's on Random", people);
+        tally("Random starts from the view's first January (the year 2000's world, in the calendar's " + Nations.FIRST_YEAR + "): output, price level and rate are the view's, inflation is NaN", start);
         tally("a Historical nation's money after the history is the file's money of 2025", money);
-        tally("every good's price and its mark equal the file's " + Nations.FIRST_YEAR + "-2025 on Historical, and the first year's on Random", goods);
+        tally("every good's price and its mark equal the file's " + Nations.FIRST_YEAR + "-2025 on Historical, and the view's first year on Random", goods);
     }
 
     /* =====================================================================
@@ -649,14 +662,20 @@ public class NationsCheck {
         }
         tally("a price level that ends before 2025 is the file's to its last year, then the rule's (never the file's after it)", ended);
 
+        // Belgium's rate is absent (gone above). Random opens on the view, where Belgium is on EUR as Germany is: Germany's euro rate. Historical opens on 1900's
+        // franc (BEF), a money no other nation of the fixture uses: 1; it is on the euro from 1999 (Dec), and Germany's rate then, as the rule works its money.
+        WorldData view = data.standInView();
+        int euroYear = 1999;
         Tally rates = new Tally();
         rates.see(h.year(can, Nations.FIRST_YEAR).rateToUsd() == 1 && r.year(can, Nations.FIRST_YEAR).rateToUsd() == 1, () -> "Canada's stand-in");
-        rates.see(h.year(bel, Nations.FIRST_YEAR).rateToUsd() == data.pathValue("rate", data.numberOf("DEU"), Nations.FIRST_YEAR), () -> "Belgium's stand-in is Germany's euro rate");
+        rates.see(r.year(bel, Nations.FIRST_YEAR).money().equals("EUR") && r.year(bel, Nations.FIRST_YEAR).rateToUsd() == view.pathValue("rate", data.numberOf("DEU"), Nations.FIRST_YEAR), () -> "Belgium's stand-in on Random is Germany's euro rate");
+        rates.see(h.year(bel, Nations.FIRST_YEAR).money().equals("BEF") && h.year(bel, Nations.FIRST_YEAR).rateToUsd() == 1, () -> "Belgium's stand-in on Historical, on the franc no other nation uses, is 1");
         for (int y = Nations.FIRST_YEAR + 1; y <= 2025; y++) {
             int yy = y;
-            rates.see(h.year(bel, y).rateToUsd() == h.year(deu, y).rateToUsd() && ok(h.year(can, y).rateToUsd()), () -> "in " + yy);
+            rates.see(r.year(bel, y).rateToUsd() == r.year(deu, y).rateToUsd() && ok(h.year(bel, y).rateToUsd()) && ok(h.year(can, y).rateToUsd()), () -> "on Random in " + yy);
+            if (y >= euroYear) rates.see(h.year(bel, y).rateToUsd() == h.year(deu, y).rateToUsd(), () -> "on Historical in " + yy + ", on the euro");
         }
-        tally("a nation with no rate takes another's of the same money (else 1), and the rule works its money from the year after the first", rates);
+        tally("a nation with no rate takes another's of the same money (else 1): on Random Belgium's is Germany's euro, on Historical its franc's is 1 until the euro (1999) and Germany's after, and the rule works its money from the year after the first", rates);
     }
 
     /** What Random counts across all the nations, against the spec's one country-year in twenty that grew less than -5% (over the 100 years after the first, as the WDI's 2000-2024 gave it) and Barro's crises: printed, for the person who tunes the dials. */

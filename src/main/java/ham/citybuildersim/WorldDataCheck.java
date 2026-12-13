@@ -62,16 +62,18 @@ import java.util.regex.Pattern;
  *      tile with a blob, every cell the earth file's landmass layer calls land
  *      has an owner.
  *   8. THE MONEYS AND PATHS ARE WHOLE: every nation's money has a rate in
- *      every month of FIRST_YEAR-01 (the stand-in century's) to 2025-12,
+ *      every month of FIRST_YEAR-01 to 2025-12, its money history starting at month 0 and ending at its money,
  *      people are known from FIRST_YEAR to 2100, output and the exchange rate
  *      to 2025, and a figure is NaN exactly where its mark is 0; each good's
  *      price path ends at 1 in 2025.
- *   9. THE STAND-IN CENTURY (EP1): the file begins in 2000 and the reader in
- *      1900. Before a series' first figure a real series holds it and the two
- *      nominal ones (cpi, gdp_usd) follow the US price level; a good's price
- *      and a money's rate hold theirs; a nation's money at month 0 is its
- *      2000-01 money; everything made is marked an estimate; the file's own
- *      years read as they did.
+ *   9. THE CENTURY (EP1b): the file begins in 1900 and Historical reads it as it
+ *      is (the euro's founders on their own moneys to 1998-12, every nation's own
+ *      prices). Random reads the year 2000's world, standInView(): the file cut at
+ *      2000 and held back to 1900. Before a series' first figure a real series
+ *      holds it and the two nominal ones (cpi, gdp_usd) follow the US price level
+ *      (the year held inside PriceLevel's); a good's price and a money's rate hold
+ *      theirs; a nation's money at month 0 is its 2000-01 money; everything made is
+ *      marked an estimate; the view's years from 2000 are the file's.
  *
  * Every fixture causes its condition: a fixture's twelve nations trade with one
  * another in every good, its edges are a whole freight table, and its window's
@@ -178,7 +180,7 @@ public class WorldDataCheck {
     /** The last month the rates and the figures run to: 2025-12. */
     static final int LAST_MONTH = WorldData.monthNumber(2025, 12);
 
-    /** The file's own month 0, 2000-01, as WorldData numbers months from FIRST_YEAR: where the stand-in century ends and the file begins. */
+    /** The year 2000's January in the months WorldData numbers (1,200): the moneys layer's own month 0 (FORMAT.txt), and where Random's view begins its own figures, the stand-in century before it. */
     static final int FILE_MONTH_ZERO = WorldData.monthNumber(WorldData.FILE_FIRST_YEAR, 1);
 
     /** The people run to this year; the figures (output, the exchange rate) to FIGURES_LAST. */
@@ -995,7 +997,7 @@ public class WorldDataCheck {
                 int[] from = nation.moneyMonths();
                 String[] codes = nation.moneyCodes();
                 boolean ok = from.length > 0 && from[0] == 0 && codes[codes.length - 1].equals(nation.money());
-                for (int i = 1; i < from.length; i++) ok &= from[i] > from[i - 1] && from[i] > FILE_MONTH_ZERO;
+                for (int i = 1; i < from.length; i++) ok &= from[i] > from[i - 1];
                 for (String code : codes) ok &= d.moneyNumber(code) > 0;
                 history.see(ok, nation.iso3() + " history " + Arrays.toString(codes) + " from " + Arrays.toString(from) + ", money in 2025-12 " + nation.money());
                 for (int m = 0; m <= LAST_MONTH; m++) {
@@ -1005,7 +1007,7 @@ public class WorldDataCheck {
                     rates.see(Double.isFinite(rate) && rate > 0, nation.iso3() + " " + WorldData.monthLabel(m) + " " + code + " rate " + rate);
                 }
             }
-            tally(s.label("every nation's money history starts at month 0 (its 2000-01 money covers the stand-in century), rises by month after 2000-01, ends at its money, and names moneys the file has"), history);
+            tally(s.label("every nation's money history starts at month 0, its months rise, it ends at the nation's money, and it names moneys the file has"), history);
             tally(s.label("every nation's money, month by month from " + WorldData.monthLabel(0) + " to 2025-12, has a rate above 0 and finite"), rates);
 
             assertTrue(s.label("the moneys span " + d.months() + " months from " + WorldData.monthLabel(d.firstMonth()) + ", and the paths " + d.pathYears() + " years from " + d.pathFirstYear() + " for the " + d.pathNations() + " nations"),
@@ -1069,7 +1071,7 @@ public class WorldDataCheck {
 
     /** The first year from the file's first that the series has a figure for the nation; -1 where it has none. */
     static int firstFigure(WorldData d, String series, int nation) {
-        for (int y = WorldData.FILE_FIRST_YEAR; y < d.pathFirstYear() + d.pathYears(); y++) if (!Double.isNaN(d.pathValue(series, nation, y))) return y;
+        for (int y = WorldData.RANDOM_WORLD_YEAR; y < d.pathFirstYear() + d.pathYears(); y++) if (!Double.isNaN(d.pathValue(series, nation, y))) return y;
         return -1;
     }
 
@@ -1083,21 +1085,131 @@ public class WorldDataCheck {
         return mark == (Double.isNaN(v) ? WorldData.MARK_NONE : WorldData.MARK_ESTIMATE);
     }
 
+    /**
+     * The units of each euro founder's own money to one euro, fixed on 31 December 1998 by Council Regulation (EC) No 2866/98 (Official Journal L 359 of
+     * 31.12.1998, the irrevocable conversion rates). Germany's mark is not here: the file keeps Germany on EUR, whose line before 1999 is the mark's.
+     */
+    static final Map<String, Double> FOUNDER_UNITS = new java.util.TreeMap<>(Map.of("ATS", 13.7603, "BEF", 40.3399, "FIM", 5.94573, "FRF", 6.55957, "IEP", 0.787564,
+            "ITL", 1936.27, "LUF", 40.3399, "NLG", 2.20371, "PTE", 200.482, "ESP", 166.386));
+
+    /** The founders' last month (1998-12) over their units a euro is the euro's first (1999-01) within this share of it (the fixing is of the year's last day: the months differ by a month's drift). */
+    static final double FOUNDER_TOL = 0.03;
+
+    /** Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. */
+    static final List<String[]> FOUNDER_NATIONS = List.of(new String[] {"BEL", "BEF"}, new String[] {"NLD", "NLG"}, new String[] {"FRA", "FRF"});
+
+    /** Historical's century is the file's own (a file from 1900): the founders on their own moneys until 1998-12, the rates marked, the prices of each nation's own. */
+    static void theFilesCentury(Scope s, WorldData file, WorldData view) {
+        int n = file.nationCount();
+        int lastLegacy = WorldData.monthNumber(1998, 12), euroFrom = WorldData.monthNumber(1999, 1);
+        assertTrue(s.label("Historical: the file's paths begin in " + WorldData.FIRST_YEAR + " and its rates in the January, month 0, and the reader made none of them (stand-in 0 years, 0 months)"),
+                file.pathFirstYear() == WorldData.FIRST_YEAR && file.firstMonth() == 0 && file.standInYears() == 0 && file.standInMonths() == 0);
+        assertTrue(s.label("...its price paths are the file's " + WorldData.FILE_FIRST_YEAR + " on, held back to " + WorldData.FIRST_YEAR + " by the reader (" + (WorldData.FILE_FIRST_YEAR - WorldData.FIRST_YEAR) + " years: the file has no prices before them)"),
+                file.priceFirstYear() == WorldData.FIRST_YEAR && file.priceStandInYears() == WorldData.FILE_FIRST_YEAR - WorldData.FIRST_YEAR);
+        assertTrue(s.label("...and its own figures run on: " + (PEOPLE_LAST - WorldData.FIRST_YEAR + 1) + " years of paths, " + (FIGURES_LAST - WorldData.FIRST_YEAR + 1) + " of prices, " + (LAST_MONTH + 1) + " months of rates"),
+                file.pathYears() == PEOPLE_LAST - WorldData.FIRST_YEAR + 1 && file.priceYears() == FIGURES_LAST - WorldData.FIRST_YEAR + 1 && file.months() == LAST_MONTH + 1);
+
+        Tally founders = new Tally();
+        for (String[] f : FOUNDER_NATIONS) {
+            int nation = file.numberOf(f[0]);
+            String first = file.moneyAt(nation, 0), last = file.moneyAt(nation, lastLegacy), euro = file.moneyAt(nation, euroFrom);
+            founders.see(nation > 0 && f[1].equals(first) && f[1].equals(last) && "EUR".equals(euro), f[0] + " is on " + first + " in month 0, " + last + " in 1998-12 and " + euro + " in 1999-01");
+        }
+        tally(s.label("Historical: Belgium, the Netherlands and France are on BEF, NLG and FRF in month 0 and in 1998-12, and on EUR from 1999-01 (month " + euroFrom + ")"), founders);
+
+        Tally fixed = new Tally();
+        boolean full = s.name.equals("full");
+        int eur = file.moneyNumber("EUR");
+        double euroRate = eur == 0 ? Double.NaN : file.rate(eur, euroFrom);
+        for (Map.Entry<String, Double> e : FOUNDER_UNITS.entrySet()) {
+            int money = file.moneyNumber(e.getKey());
+            if (money == 0 && !full) continue;   // the fixture holds three of the ten (FOUNDER_NATIONS); the full file all of them
+            double inEuros = money == 0 ? Double.NaN : file.rate(money, lastLegacy) / e.getValue();
+            fixed.see(money > 0 && eur > 0 && rel(inEuros, euroRate) <= FOUNDER_TOL, e.getKey() + "'s 1998-12 rate over its units a euro " + inEuros + ", EUR's 1999-01 " + euroRate);
+        }
+        tally(s.label("Historical: each founder's money the file has (the fixture's three, the full file's ten) in 1998-12, over its units a euro (Regulation 2866/98), is the euro's rate of 1999-01 within " + Math.round(FOUNDER_TOL * 100) + "%"), fixed);
+
+        Tally marked = new Tally();
+        for (WorldData.Money money : file.moneys()) {
+            for (int m = file.firstMonth(); m < file.firstMonth() + file.months(); m++) {
+                if (file.rateMark(money.number(), m) > 0) marked.see(Double.isFinite(file.rate(money.number(), m)) && file.rate(money.number(), m) > 0, money.code() + " " + WorldData.monthLabel(m) + " rate " + file.rate(money.number(), m));
+            }
+        }
+        tally(s.label("Historical: every rate the file marks (above 0) is finite and above 0"), marked);
+
+        Tally prices = new Tally();
+        for (int nation = 1; nation <= n; nation++) {
+            for (int y = WorldData.FIRST_YEAR; y <= FIGURES_LAST; y++) {
+                double v = file.pathValue("cpi", nation, y);
+                prices.see(Double.isFinite(v) && v > 0, file.nation(nation).iso3() + " " + y + " cpi " + v);
+            }
+        }
+        tally(s.label("Historical: every nation's cpi is finite and above 0 in every year " + WorldData.FIRST_YEAR + " to " + FIGURES_LAST), prices);
+
+        int own = 0;
+        for (int nation = 1; nation <= n; nation++) if (!same(file.pathValue("cpi", nation, WorldData.FIRST_YEAR), view.pathValue("cpi", nation, WorldData.FIRST_YEAR))) own++;
+        assertTrue(s.label("...and the century is the file's own, not the stand-in's: " + own + " nations' cpi in " + WorldData.FIRST_YEAR + " differs from the view's"), own > 0);
+    }
+
+    /** The stand-in view is the file cut at RANDOM_WORLD_YEAR: from that year (month 1,200) every path, rate, money in use and price is the file's, value and mark. */
+    static void theViewIsTheCut(Scope s, WorldData file, WorldData view) {
+        int n = file.nationCount();
+        Tally paths = new Tally(), rates = new Tally(), moneys = new Tally(), prices = new Tally();
+        assertTrue(s.label("the view has the file's series, nations, moneys and goods"),
+                view.pathSeries().equals(file.pathSeries()) && view.pathNations() == file.pathNations() && view.nationCount() == n
+                && view.moneys().size() == file.moneys().size() && view.goodCount() == file.goodCount());
+        for (String series : file.pathSeries()) {
+            for (int nation = 1; nation <= n; nation++) {
+                for (int y = WorldData.RANDOM_WORLD_YEAR; y < file.pathFirstYear() + file.pathYears(); y++) {
+                    paths.see(same(file.pathValue(series, nation, y), view.pathValue(series, nation, y)) && file.pathMark(series, nation, y) == view.pathMark(series, nation, y),
+                            series + " " + file.nation(nation).iso3() + " " + y + " file " + file.pathValue(series, nation, y) + " view " + view.pathValue(series, nation, y));
+                }
+            }
+        }
+        for (WorldData.Money money : file.moneys()) {
+            for (int m = FILE_MONTH_ZERO; m < file.firstMonth() + file.months(); m++) {
+                rates.see(same(file.rate(money.number(), m), view.rate(money.number(), m)) && file.rateMark(money.number(), m) == view.rateMark(money.number(), m),
+                        money.code() + " " + WorldData.monthLabel(m) + " file " + file.rate(money.number(), m) + " view " + view.rate(money.number(), m));
+            }
+        }
+        for (WorldData.Nation nation : file.nations()) {
+            for (int m = FILE_MONTH_ZERO; m < file.firstMonth() + file.months(); m++) {
+                moneys.see(java.util.Objects.equals(file.moneyAt(nation.number(), m), view.moneyAt(nation.number(), m)),
+                        nation.iso3() + " " + WorldData.monthLabel(m) + " file " + file.moneyAt(nation.number(), m) + " view " + view.moneyAt(nation.number(), m));
+            }
+        }
+        for (WorldData.TradedGood good : file.goods()) {
+            for (int y = WorldData.RANDOM_WORLD_YEAR; y < file.priceFirstYear() + file.priceYears(); y++) {
+                prices.see(same(file.price(good.number(), y), view.price(good.number(), y)) && file.priceMark(good.number(), y) == view.priceMark(good.number(), y),
+                        good.key() + " " + y + " file " + file.price(good.number(), y) + " view " + view.price(good.number(), y));
+            }
+        }
+        tally(s.label("the view is the file cut at " + WorldData.RANDOM_WORLD_YEAR + ": every path series, nation and year from it, value and mark, is the file's"), paths);
+        tally(s.label("...every money's rate and mark from month " + FILE_MONTH_ZERO + " (" + WorldData.monthLabel(FILE_MONTH_ZERO) + ") is the file's"), rates);
+        tally(s.label("...every nation's money in use, month by month from month " + FILE_MONTH_ZERO + ", is the file's"), moneys);
+        tally(s.label("...and every good's price and mark from " + WorldData.RANDOM_WORLD_YEAR + " is the file's"), prices);
+    }
+
     static void theStandInCentury(List<Scope> scopes, byte[] fixtureBytes) throws Exception {
-        int lead = WorldData.FILE_FIRST_YEAR - WorldData.FIRST_YEAR;
-        out.println("--- 9. the stand-in century: the reader supplies " + WorldData.FIRST_YEAR + " to " + (WorldData.FILE_FIRST_YEAR - 1) + ", the file's begin in " + WorldData.FILE_FIRST_YEAR + " ---");
+        int lead = WorldData.RANDOM_LEAD_YEARS;
+        out.println("--- 9. the century: Historical reads a " + WorldData.FIRST_YEAR + " file as it is, Random reads the year " + WorldData.RANDOM_WORLD_YEAR + "'s world ---");
         for (Scope s : scopes) {
-            WorldData d = s.data;
+            WorldData file = s.data, d = file.standInView();
             int n = d.nationCount();
-            assertTrue(s.label("the stand-in is " + lead + " years: the paths and the prices begin in " + WorldData.FIRST_YEAR + ", the rates in its January, month 0"),
+            theFilesCentury(s, file, d);
+            assertTrue(s.label("Random: standInView() is another object than the file, a stand-in view, with the file's identity()"),
+                    d != file && d.isStandInView() && !file.isStandInView() && d.identity().equals(file.identity()));
+            assertTrue(s.label("...its stand-in is " + lead + " years (RANDOM_LEAD_YEARS): the paths and the prices begin in " + WorldData.FIRST_YEAR + ", the rates in its January, month 0"),
                     d.standInYears() == lead && d.priceStandInYears() == lead && d.standInMonths() == 12 * lead
                     && d.pathFirstYear() == WorldData.FIRST_YEAR && d.priceFirstYear() == WorldData.FIRST_YEAR && d.firstMonth() == 0);
-            assertTrue(s.label("...and the file's own figures run after it: " + (PEOPLE_LAST - WorldData.FILE_FIRST_YEAR + 1) + " years of paths, " + (FIGURES_LAST - WorldData.FILE_FIRST_YEAR + 1)
+            assertTrue(s.label("...and the year " + WorldData.RANDOM_WORLD_YEAR + "'s figures run after it: " + (PEOPLE_LAST - WorldData.RANDOM_WORLD_YEAR + 1) + " years of paths, " + (FIGURES_LAST - WorldData.RANDOM_WORLD_YEAR + 1)
                             + " of prices, " + (LAST_MONTH + 1 - FILE_MONTH_ZERO) + " months of rates"),
-                    d.pathYears() == lead + PEOPLE_LAST - WorldData.FILE_FIRST_YEAR + 1 && d.priceYears() == lead + FIGURES_LAST - WorldData.FILE_FIRST_YEAR + 1
+                    d.pathYears() == lead + PEOPLE_LAST - WorldData.RANDOM_WORLD_YEAR + 1 && d.priceYears() == lead + FIGURES_LAST - WorldData.RANDOM_WORLD_YEAR + 1
                     && d.months() == 12 * lead + LAST_MONTH + 1 - FILE_MONTH_ZERO);
-            assertTrue(s.label("month 0 is " + WorldData.FIRST_YEAR + "-01 and the file's month 0 is 2000-01, month " + FILE_MONTH_ZERO),
-                    WorldData.monthLabel(0).equals(WorldData.FIRST_YEAR + "-01") && WorldData.monthLabel(FILE_MONTH_ZERO).equals("2000-01") && FILE_MONTH_ZERO == 12 * lead);
+            assertTrue(s.label("...asked twice it is the same object, and its own standInView() is itself"), file.standInView() == d && d.standInView() == d);
+            assertTrue(s.label("month 0 is " + WorldData.FIRST_YEAR + "-01 and the year " + WorldData.RANDOM_WORLD_YEAR + "'s January, where the view's figures begin, is month " + FILE_MONTH_ZERO),
+                    WorldData.monthLabel(0).equals(WorldData.FIRST_YEAR + "-01") && WorldData.monthLabel(FILE_MONTH_ZERO).equals(WorldData.RANDOM_WORLD_YEAR + "-01") && FILE_MONTH_ZERO == 12 * lead);
+            theViewIsTheCut(s, file, d);
 
             Tally held = new Tally(), followed = new Tally(), marks = new Tally(), parity = new Tally();
             int none = 0, later = 0;
@@ -1107,9 +1219,9 @@ public class WorldDataCheck {
                 for (int nation = 1; nation <= n; nation++) {
                     int y0 = firstFigure(d, series, nation);
                     if (y0 < 0) none++;
-                    else if (y0 > WorldData.FILE_FIRST_YEAR) later++;
+                    else if (y0 > WorldData.RANDOM_WORLD_YEAR) later++;
                     double v0 = y0 < 0 ? Double.NaN : d.pathValue(series, nation, y0);
-                    for (int y = d.pathFirstYear(); y < WorldData.FILE_FIRST_YEAR; y++) {
+                    for (int y = d.pathFirstYear(); y < WorldData.RANDOM_WORLD_YEAR; y++) {
                         double v = d.pathValue(series, nation, y);
                         String what = series + " " + d.nation(nation).iso3() + " " + y + " " + v + " (first figure " + y0 + ": " + v0 + ")";
                         if (nominal) followed.see(y0 < 0 ? Double.isNaN(v) : rel(v, carried(v0, y0, y)) <= LEAD_TOL, what);
@@ -1118,35 +1230,35 @@ public class WorldDataCheck {
                     }
                 }
             }
-            tally(s.label("a real series (people, gdp_2015usd, gdp_ppp, rate) holds its first figure through every year before the file's, a nation at a time"), held);
-            tally(s.label("a nominal series (cpi, gdp_usd) is its first figure times PriceLevel.usCpi(year) over usCpi(the figure's year), before the file's years"), followed);
+            tally(s.label("a real series (people, gdp_2015usd, gdp_ppp, rate) holds its first figure through every year on Random's view before " + WorldData.RANDOM_WORLD_YEAR + ", a nation at a time"), held);
+            tally(s.label("a nominal series (cpi, gdp_usd) is its first figure times PriceLevel.usCpi(year) over usCpi(the figure's year), on Random's view before " + WorldData.RANDOM_WORLD_YEAR), followed);
             tally(s.label("every figure the stand-in makes is marked an estimate (1), and none (0) where it is NaN"), marks);
-            out.println("  " + s.label("rows (a series and a nation) with no figure at all: " + none + "; with a first figure after " + WorldData.FILE_FIRST_YEAR + ": " + later + " (the tallies above count both; the cases below cause them)"));
+            out.println("  " + s.label("rows (a series and a nation) with no figure at all: " + none + "; with a first figure after " + WorldData.RANDOM_WORLD_YEAR + ": " + later + " (the tallies above count both; the cases below cause them)"));
             if (us > 0) {
                 int usY0 = firstFigure(d, "cpi", us);
                 for (int nation = 1; nation <= n; nation++) {
-                    if (nation == us || firstFigure(d, "cpi", nation) != WorldData.FILE_FIRST_YEAR || usY0 != WorldData.FILE_FIRST_YEAR) continue;
-                    double rate0 = d.pathValue("rate", nation, WorldData.FILE_FIRST_YEAR), relative0 = d.pathValue("cpi", nation, WorldData.FILE_FIRST_YEAR) / d.pathValue("cpi", us, WorldData.FILE_FIRST_YEAR);
-                    for (int y = d.pathFirstYear(); y < WorldData.FILE_FIRST_YEAR; y++) {
+                    if (nation == us || firstFigure(d, "cpi", nation) != WorldData.RANDOM_WORLD_YEAR || usY0 != WorldData.RANDOM_WORLD_YEAR) continue;
+                    double rate0 = d.pathValue("rate", nation, WorldData.RANDOM_WORLD_YEAR), relative0 = d.pathValue("cpi", nation, WorldData.RANDOM_WORLD_YEAR) / d.pathValue("cpi", us, WorldData.RANDOM_WORLD_YEAR);
+                    for (int y = d.pathFirstYear(); y < WorldData.RANDOM_WORLD_YEAR; y++) {
                         double relative = d.pathValue("cpi", nation, y) / d.pathValue("cpi", us, y), rate = d.pathValue("rate", nation, y);
-                        parity.see(rel(relative, relative0) <= LEAD_TOL && same(rate, rate0), d.nation(nation).iso3() + " " + y + " prices against the US's " + relative + " and rate " + rate + ", " + WorldData.FILE_FIRST_YEAR + "'s " + relative0 + " and " + rate0);
+                        parity.see(rel(relative, relative0) <= LEAD_TOL && same(rate, rate0), d.nation(nation).iso3() + " " + y + " prices against the US's " + relative + " and rate " + rate + ", " + WorldData.RANDOM_WORLD_YEAR + "'s " + relative0 + " and " + rate0);
                     }
                 }
             }
-            tally(s.label("purchasing-power parity holds before the file: each nation's prices against the US's, and its rate, are its " + WorldData.FILE_FIRST_YEAR + "'s in every year"), parity);
+            tally(s.label("purchasing-power parity holds before the file: each nation's prices against the US's, and its rate, are its " + WorldData.RANDOM_WORLD_YEAR + "'s in every year"), parity);
 
             if (d.hasPrices()) {
                 Tally prices = new Tally();
                 for (WorldData.TradedGood good : d.goods()) {
                     int first = -1;
-                    for (int y = WorldData.FILE_FIRST_YEAR; y < d.priceFirstYear() + d.priceYears() && first < 0; y++) if (!Double.isNaN(d.price(good.number(), y))) first = y;
+                    for (int y = WorldData.RANDOM_WORLD_YEAR; y < d.priceFirstYear() + d.priceYears() && first < 0; y++) if (!Double.isNaN(d.price(good.number(), y))) first = y;
                     double p0 = first < 0 ? Double.NaN : d.price(good.number(), first);
-                    for (int y = d.priceFirstYear(); y < WorldData.FILE_FIRST_YEAR; y++) {
+                    for (int y = d.priceFirstYear(); y < WorldData.RANDOM_WORLD_YEAR; y++) {
                         double v = d.price(good.number(), y);
                         prices.see(same(v, p0) && madeMark(v, d.priceMark(good.number(), y)), good.key() + " " + y + " price " + v + " mark " + d.priceMark(good.number(), y) + ", the first figure " + p0);
                     }
                 }
-                tally(s.label("a good's real price holds its first figure through every year before the file's, marked an estimate"), prices);
+                tally(s.label("a good's real price holds its first figure through every year on Random's view before " + WorldData.RANDOM_WORLD_YEAR + ", marked an estimate"), prices);
             }
 
             Tally rates = new Tally();
@@ -1159,7 +1271,7 @@ public class WorldDataCheck {
                     rates.see(same(v, r0) && madeMark(v, d.rateMark(money.number(), t)), money.code() + " " + WorldData.monthLabel(t) + " rate " + v + " mark " + d.rateMark(money.number(), t) + ", the first month's " + r0);
                 }
             }
-            tally(s.label("a money's rate holds its first month's through every month before the file's, marked an estimate; NaN stays NaN"), rates);
+            tally(s.label("a money's rate holds its first month's through every month on Random's view before month " + FILE_MONTH_ZERO + ", marked an estimate; NaN stays NaN"), rates);
 
             Tally moneys = new Tally();
             for (WorldData.Nation nation : d.nations()) {
@@ -1169,14 +1281,14 @@ public class WorldDataCheck {
                 for (int t = 0; t < FILE_MONTH_ZERO; t++) ok &= in2000 != null && in2000.equals(d.moneyAt(nation.number(), t));
                 moneys.see(ok, nation.iso3() + " is on " + d.moneyAt(nation.number(), 0) + " in month 0 and " + in2000 + " in 2000-01");
             }
-            tally(s.label("a nation's money at month 0, and in every month before the file's, is the money it had in 2000-01 (the first entry of its history covers them)"), moneys);
+            tally(s.label("a nation's money at month 0, and in every month before " + WorldData.monthLabel(FILE_MONTH_ZERO) + " on Random's view, is the money it had in " + WorldData.RANDOM_WORLD_YEAR + "-01 (the first entry of its history covers them)"), moneys);
 
-            each(s, "the file's own first year reads as the expect file says, the same calendar year: every " + WorldData.FILE_FIRST_YEAR + " path line", "path", f -> {
-                if (Integer.parseInt(f[2]) != WorldData.FILE_FIRST_YEAR) return null;
+            each(s, "the view's first year reads as the expect file says, the same calendar year: every " + WorldData.RANDOM_WORLD_YEAR + " path line", "path", f -> {
+                if (Integer.parseInt(f[2]) != WorldData.RANDOM_WORLD_YEAR) return null;
                 int nation = nation(d, f[1]);
-                return firstOf(differs("value", WorldData.number(f[3]), d.pathValue(f[0], nation, WorldData.FILE_FIRST_YEAR)), differs("mark", f[4], String.valueOf(d.pathMark(f[0], nation, WorldData.FILE_FIRST_YEAR))));
+                return firstOf(differs("value", WorldData.number(f[3]), d.pathValue(f[0], nation, WorldData.RANDOM_WORLD_YEAR)), differs("mark", f[4], String.valueOf(d.pathMark(f[0], nation, WorldData.RANDOM_WORLD_YEAR))));
             });
-            each(s, "...and its first month, 2000-01: every rate line at the file's month 0", "rate", f -> {
+            each(s, "...and its first month, " + WorldData.monthLabel(FILE_MONTH_ZERO) + ": every rate line at the view's month " + FILE_MONTH_ZERO, "rate", f -> {
                 if (month(f[1]) != FILE_MONTH_ZERO) return null;
                 int money = d.moneyNumber(f[0]);
                 return firstOf(differs("value", WorldData.number(f[2]), d.rate(money, FILE_MONTH_ZERO)), differs("mark", f[3], String.valueOf(d.rateMark(money, FILE_MONTH_ZERO))));
@@ -1185,27 +1297,37 @@ public class WorldDataCheck {
         theStandInOnAHole(scopes.get(0), fixtureBytes);
     }
 
+    /** The row the trap case blanks (nation 6, Colombia: the fixture is in iso3 order) and the year its first figure is, past PriceLevel's last, with the figure set there. */
+    static final int TRAP_NATION = 6, TRAP_FIRST_YEAR = 2031;
+
+    /** The figure set in TRAP_FIRST_YEAR for the trap row: a cpi level, finite and above 0. */
+    static final double TRAP_FIGURE = 1.75;
+
     /**
-     * The conditions the fixture does not have, caused: the fixture's bytes with cells made NaN (a row with no figure at all, a row whose first figure is
-     * later than the file's first year, for a real and for a nominal series, for a good's price and for a money's rate), read again. Every other cell must read
-     * as the unpatched file's.
+     * The conditions the fixture does not have, caused: the fixture's bytes (a file from 1900) with cells made NaN from the file's first year or month (a row with
+     * no figure at all, a row whose first figure is later than the year 2000, for a real and for a nominal series, for a good's price and for a money's rate), read
+     * again through standInView(): the stand-in's rules are the view's. Every other cell must read as the unpatched fixture's view.
      */
     static void theStandInOnAHole(Scope fixture, byte[] fixtureBytes) throws Exception {
-        WorldData whole = fixture.data;
-        int first = WorldData.FILE_FIRST_YEAR, last = PEOPLE_LAST;
-        // Paths: cpi of 1 and gdp_usd of 4 and people of 5 with no figure at all; gdp_ppp of 2 from 2005; cpi of 3 from 2003.
+        WorldData whole = fixture.data, wholeView = whole.standInView();
+        int first = WorldData.RANDOM_WORLD_YEAR, begin = WorldData.FIRST_YEAR, last = PEOPLE_LAST;
+        int priceBegin = whole.priceFirstYear() + whole.priceStandInYears();   // the prices layer begins in 2000: the file has no prices before them (the reader holds them back)
+        // Paths: cpi of 1 and gdp_usd of 4 and people of 5 with no figure at all; gdp_ppp of 2 from 2005; cpi of 3 from 2003;
+        // cpi of 6 from 2031 (a figure that comes after PriceLevel's years: the trap, usCpi refuses a year past its last).
         byte[] cut = withLayer(fixtureBytes, WorldData.PATHS, raw -> {
-            noPaths(raw, "cpi", 1, first, last);
-            noPaths(raw, "gdp_usd", 4, first, last);
-            noPaths(raw, "people", 5, first, last);
-            noPaths(raw, "gdp_ppp", 2, first, 2004);
-            noPaths(raw, "cpi", 3, first, 2002);
+            noPaths(raw, "cpi", 1, begin, last);
+            noPaths(raw, "gdp_usd", 4, begin, last);
+            noPaths(raw, "people", 5, begin, last);
+            noPaths(raw, "gdp_ppp", 2, begin, 2004);
+            noPaths(raw, "cpi", 3, begin, 2002);
+            noPaths(raw, "cpi", TRAP_NATION, begin, TRAP_FIRST_YEAR - 1);
+            setPath(raw, "cpi", TRAP_NATION, TRAP_FIRST_YEAR, TRAP_FIGURE);
             return raw;
         });
         // Prices: good 1 with no figure at all, good 2 from 2003.
         cut = withLayer(cut, WorldData.PRICES, raw -> {
-            noPrices(raw, 1, first, FIGURES_LAST);
-            noPrices(raw, 2, first, 2002);
+            noPrices(raw, 1, priceBegin, FIGURES_LAST);
+            noPrices(raw, 2, priceBegin, 2002);
             return raw;
         });
         // Rates: the first money that has a figure two years in, from 2002-01; the next money with a figure, none at all.
@@ -1217,11 +1339,11 @@ public class WorldDataCheck {
         assertTrue(fixture.label("the fixture has a money to make late and one to make none (so the cases below are caused)"), slow > 0 && gone > 0);
         final int lateMoney = slow, noMoney = gone;
         cut = withLayer(cut, WorldData.MONEYS, raw -> {
-            noRates(raw, lateMoney, 0, 23);
-            noRates(raw, noMoney, 0, LAST_MONTH - FILE_MONTH_ZERO);
+            noRates(raw, lateMoney, 0, FILE_MONTH_ZERO + 23);
+            noRates(raw, noMoney, 0, LAST_MONTH);
             return raw;
         });
-        WorldData d = WorldData.of(cut);
+        WorldData d = WorldData.of(cut).standInView();
 
         Tally nothing = new Tally(), late = new Tally(), carriedLate = new Tally(), others = new Tally();
         String[] noneSeries = {"cpi", "gdp_usd", "people"};
@@ -1234,23 +1356,35 @@ public class WorldDataCheck {
                 nothing.see(Double.isNaN(v) && d.pathMark(series, nation, y) == WorldData.MARK_NONE, series + " " + nation + " " + y + " " + v + " mark " + d.pathMark(series, nation, y));
             }
         }
-        tally(fixture.label("a row with no figure at all (a nominal and a real one) stays NaN, marked none, through the lead and the file's years"), nothing);
+        tally(fixture.label("a row with no figure at all (a nominal and a real one) stays NaN, marked none, through the lead and the years after it, on the view"), nothing);
         double ppp2005 = d.pathValue("gdp_ppp", 2, 2005);
         for (int y = d.pathFirstYear(); y < 2005; y++) {
             double v = d.pathValue("gdp_ppp", 2, y);
             boolean inLead = y < first;
             late.see(inLead ? same(v, ppp2005) && d.pathMark("gdp_ppp", 2, y) == WorldData.MARK_ESTIMATE : Double.isNaN(v) && d.pathMark("gdp_ppp", 2, y) == WorldData.MARK_NONE, "gdp_ppp 2 " + y + " " + v);
         }
-        late.see(ppp2005 == whole.pathValue("gdp_ppp", 2, 2005) && d.pathMark("gdp_ppp", 2, 2005) == whole.pathMark("gdp_ppp", 2, 2005), "gdp_ppp 2 in 2005 is the file's");
-        tally(fixture.label("a real row whose first figure is 2005's holds it through the lead; its " + first + " to 2004 stay NaN, marked none, and 2005 is the file's"), late);
+        late.see(ppp2005 == wholeView.pathValue("gdp_ppp", 2, 2005) && d.pathMark("gdp_ppp", 2, 2005) == wholeView.pathMark("gdp_ppp", 2, 2005), "gdp_ppp 2 in 2005 is the file's");
+        tally(fixture.label("a real row blanked from " + begin + " to 2004 holds its first figure (2005's) through the lead on the view; its " + first + " to 2004 stay NaN, marked none, and 2005 is the file's"), late);
         double cpi2003 = d.pathValue("cpi", 3, 2003);
         for (int y = d.pathFirstYear(); y < 2003; y++) {
             double v = d.pathValue("cpi", 3, y);
             boolean inLead = y < first;
             carriedLate.see(inLead ? rel(v, carried(cpi2003, 2003, y)) <= LEAD_TOL && d.pathMark("cpi", 3, y) == WorldData.MARK_ESTIMATE : Double.isNaN(v) && d.pathMark("cpi", 3, y) == WorldData.MARK_NONE, "cpi 3 " + y + " " + v);
         }
-        carriedLate.see(cpi2003 == whole.pathValue("cpi", 3, 2003), "cpi 3 in 2003 is the file's");
-        tally(fixture.label("a nominal row whose first figure is 2003's is that figure on the US price level through the lead; its " + first + " to 2002 stay NaN (Nations.filled's to fill)"), carriedLate);
+        carriedLate.see(cpi2003 == wholeView.pathValue("cpi", 3, 2003), "cpi 3 in 2003 is the file's");
+        tally(fixture.label("a nominal row blanked from " + begin + " to 2002 is its first figure (2003's) on the US price level through the lead on the view; its " + first + " to 2002 stay NaN (Nations.filled's to fill)"), carriedLate);
+
+        // The trap: a nominal row whose first figure is past PriceLevel's last year carries on that year's level (WorldData.usLevel), where usCpi refused it.
+        Tally trapped = new Tally();
+        for (int y = d.pathFirstYear(); y < TRAP_FIRST_YEAR; y++) {
+            double v = d.pathValue("cpi", TRAP_NATION, y);
+            String what = "cpi " + TRAP_NATION + " " + y + " " + v + " mark " + d.pathMark("cpi", TRAP_NATION, y);
+            if (y < first) trapped.see(Double.isFinite(v) && rel(v, TRAP_FIGURE * PriceLevel.usCpi(y) / PriceLevel.usCpi(PriceLevel.LAST_YEAR)) <= LEAD_TOL && d.pathMark("cpi", TRAP_NATION, y) == WorldData.MARK_ESTIMATE, what);
+            else trapped.see(Double.isNaN(v) && d.pathMark("cpi", TRAP_NATION, y) == WorldData.MARK_NONE, what);
+        }
+        trapped.see(d.pathValue("cpi", TRAP_NATION, TRAP_FIRST_YEAR) == TRAP_FIGURE && d.pathMark("cpi", TRAP_NATION, TRAP_FIRST_YEAR) == WorldData.MARK_PUBLISHED, "cpi " + TRAP_NATION + " in " + TRAP_FIRST_YEAR + " is the figure set");
+        tally(fixture.label("a nominal row blanked from " + begin + " through " + (TRAP_FIRST_YEAR - 1) + " reads its first figure (" + TRAP_FIRST_YEAR + "'s) times usCpi(year) over usCpi(" + PriceLevel.LAST_YEAR
+                + ") in every lead year, finite: PriceLevel has no year past " + PriceLevel.LAST_YEAR + " (the clamp)"), trapped);
 
         Tally priced = new Tally();
         int g1 = 1, g2 = 2;
@@ -1260,7 +1394,7 @@ public class WorldDataCheck {
             if (y < first) priced.see(same(v, d.price(g2, 2003)) && d.priceMark(g2, y) == WorldData.MARK_ESTIMATE, "good 2 " + y + " " + v);
             else if (y < 2003) priced.see(Double.isNaN(v) && d.priceMark(g2, y) == WorldData.MARK_NONE, "good 2 " + y + " " + v);
         }
-        tally(fixture.label("a good with no price stays NaN through the lead; a good whose first is 2003's holds it through the lead and is NaN 2000 to 2002"), priced);
+        tally(fixture.label("a good with no price stays NaN through the lead; a good blanked from " + priceBegin + " to 2002 holds its first (2003's) through the lead and is NaN 2000 to 2002, on the view"), priced);
 
         Tally moneyRates = new Tally();
         double late2002 = d.rate(lateMoney, FILE_MONTH_ZERO + 24);
@@ -1272,23 +1406,23 @@ public class WorldDataCheck {
         for (int t = d.firstMonth(); t < d.firstMonth() + d.months(); t++) {
             moneyRates.see(Double.isNaN(d.rate(noMoney, t)) && d.rateMark(noMoney, t) == WorldData.MARK_NONE, "money with none " + WorldData.monthLabel(t));
         }
-        tally(fixture.label("a money first quoted in 2002-01 holds that rate through the lead and is NaN to 2001-12; a money with no rate is NaN in every month"), moneyRates);
+        tally(fixture.label("a money blanked from " + WorldData.monthLabel(0) + " to 2001-12 holds its first rate (2002-01's) through the lead and is NaN to 2001-12 on the view; a money with no rate is NaN in every month"), moneyRates);
 
         // Everything else is as the fixture reads it: the lead made from the cells that were not cut, and the file's years.
-        for (String series : whole.pathSeries()) {
-            for (int nation = 1; nation <= whole.nationCount(); nation++) {
+        for (String series : wholeView.pathSeries()) {
+            for (int nation = 1; nation <= wholeView.nationCount(); nation++) {
                 boolean cutRow = nation == 1 && series.equals("cpi") || nation == 4 && series.equals("gdp_usd") || nation == 5 && series.equals("people")
-                        || nation == 2 && series.equals("gdp_ppp") || nation == 3 && series.equals("cpi");
+                        || nation == 2 && series.equals("gdp_ppp") || nation == 3 && series.equals("cpi") || nation == TRAP_NATION && series.equals("cpi");
                 if (cutRow) continue;
-                for (int y = whole.pathFirstYear(); y < whole.pathFirstYear() + whole.pathYears(); y++) {
-                    others.see(same(whole.pathValue(series, nation, y), d.pathValue(series, nation, y)) && whole.pathMark(series, nation, y) == d.pathMark(series, nation, y), series + " " + nation + " " + y);
+                for (int y = wholeView.pathFirstYear(); y < wholeView.pathFirstYear() + wholeView.pathYears(); y++) {
+                    others.see(same(wholeView.pathValue(series, nation, y), d.pathValue(series, nation, y)) && wholeView.pathMark(series, nation, y) == d.pathMark(series, nation, y), series + " " + nation + " " + y);
                 }
             }
         }
-        for (int good = 3; good <= whole.goodCount(); good++) {
-            for (int y = whole.priceFirstYear(); y < whole.priceFirstYear() + whole.priceYears(); y++) others.see(same(whole.price(good, y), d.price(good, y)), "good " + good + " " + y);
+        for (int good = 3; good <= wholeView.goodCount(); good++) {
+            for (int y = wholeView.priceFirstYear(); y < wholeView.priceFirstYear() + wholeView.priceYears(); y++) others.see(same(wholeView.price(good, y), d.price(good, y)), "good " + good + " " + y);
         }
-        tally(fixture.label("the rows that were not cut read as the fixture's, the lead and the file's years alike"), others);
+        tally(fixture.label("the rows that were not cut read as the fixture's view reads them, the lead and the years after it alike"), others);
     }
 
     /** A short-prefixed UTF-8 string, as the layers write names. */
@@ -1301,17 +1435,31 @@ public class WorldDataCheck {
     /** A paths layer's inflated bytes with a series' figures for a nation (1-based) made NaN, mark 0, in the years from to to. */
     static void noPaths(byte[] raw, String series, int nation, int from, int to) {
         java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(raw);
+        for (int y = from; y <= to; y++) {
+            int[] at = pathCell(raw, series, nation, y);
+            b.putDouble(at[0], Double.NaN);
+            raw[at[1]] = 0;
+        }
+    }
+
+    /** A paths layer's inflated bytes with a series' figure for a nation (1-based) in a year set to value, marked published. */
+    static void setPath(byte[] raw, String series, int nation, int year, double value) {
+        int[] at = pathCell(raw, series, nation, year);
+        java.nio.ByteBuffer.wrap(raw).putDouble(at[0], value);
+        raw[at[1]] = WorldData.MARK_PUBLISHED;
+    }
+
+    /** Where a paths layer keeps a series' figure for a nation (1-based) in a year: the value's byte offset, then the mark's. */
+    static int[] pathCell(byte[] raw, String series, int nation, int year) {
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(raw);
         int nations = b.getInt(), firstYear = b.getInt(), years = b.getInt(), count = b.getInt(), which = -1;
         for (int i = 0; i < count; i++) {
             if (utf(b).equals(series)) which = i;
             utf(b);
         }
         int values = b.position(), marks = values + count * nations * years * 8;
-        for (int y = from; y <= to; y++) {
-            int cell = which * nations * years + (nation - 1) * years + (y - firstYear);
-            b.putDouble(values + 8 * cell, Double.NaN);
-            raw[marks + cell] = 0;
-        }
+        int cell = which * nations * years + (nation - 1) * years + (year - firstYear);
+        return new int[] {values + 8 * cell, marks + cell};
     }
 
     /** A prices layer's inflated bytes with a good's prices (1-based) made NaN, mark 0, in the years from to to. */
@@ -1331,10 +1479,13 @@ public class WorldDataCheck {
         }
     }
 
-    /** A moneys layer's inflated bytes with a money's rates (1-based) made NaN, mark 0, in the file's months from to to (the file's count, month 0 being 2000-01). */
+    /**
+     * A moneys layer's inflated bytes with a money's rates (1-based) made NaN, mark 0, in the months from to to, as WorldData numbers them (month 0 is January of
+     * FIRST_YEAR): the layer counts its months from 2000-01, a file that begins in 1900 has a first month of -1,200, and the cell is found from the layer's own.
+     */
     static void noRates(byte[] raw, int money, int from, int to) {
         java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(raw);
-        int count = b.getInt(), firstMonth = b.getInt(), months = b.getInt();
+        int count = b.getInt(), firstMonth = b.getInt() + FILE_MONTH_ZERO, months = b.getInt();
         for (int i = 0; i < count; i++) {
             utf(b);
             utf(b);

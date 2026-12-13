@@ -324,14 +324,18 @@ def main():
             new_mark[k][i * width:(i + 1) * width] = lmk[s] + list(rmk[s])
     pa2 = dict(n=n, first_year=FIRST_YEAR, years=width, series=pa['series'], value=new_value, mark=new_mark)
 
-    # ----- meta: the name, if asked
+    # ----- meta: the moneys row counts the legacy moneys added (WorldDataCheck 1 holds the meta to the layers), the name if asked
     changed = {
         'nations': worldread.encode_table(head, rows),
         'moneys': worldread.encode_moneys(mo2),
         'paths': worldread.encode_paths(pa2),
     }
+    meta = worldread.parse_meta(wf.payload('meta'))
+    before = [list(r) for r in meta]
+    for r in meta:
+        if r[0] == 'moneys':
+            r[1:] = [str(len(mo2['codes']))]
     if a.name:
-        meta = worldread.parse_meta(wf.payload('meta'))
         had = False
         for r in meta:
             if r[0] == 'name':
@@ -339,6 +343,7 @@ def main():
                 had = True
         if not had:
             meta.insert(0, ['name', a.name])
+    if meta != before:
         changed['meta'] = ('key\tvalue\n' + ''.join('\t'.join(r) + '\n' for r in meta)).encode('utf-8') \
             if wf.payload('meta').decode('utf-8').startswith('key') else (''.join('\t'.join(r) + '\n' for r in meta)).encode('utf-8')
     for L in layers:

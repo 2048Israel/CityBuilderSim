@@ -29,11 +29,11 @@ import java.util.stream.IntStream;
  * What this has to prove:
  *   0. THE MONEYS: every money a nation's year names on the path is carried, each with an anchor nation, and a nation's rate is a number.
  *   1. ONE SEED, ONE PATH: two WorldMoneys of one path and seed step identically for 30 years (Historical: the whole replay of the file, the
- *      stand-in century's 1,200 months included, and 48 months of the rule), bit for bit; another seed differs; a save at month 150 (and, a
+ *      file's own 1,200 months before 2000 included, and 48 months of the rule), bit for bit; another seed differs; a save at month 150 (and, a
  *      few months into the rule, at 320 on Random and 8 months after the table's end on Historical) restored into a fresh one steps on bit for
  *      bit, on both paths; a save of another file is refused.
  *   2. HISTORICAL IS THE FILE to December 2025: every money with a figure of the file equals it, exactly, in every month; both paths
- *      begin from the file's first January (the calendar's, 1900: the file's own 2000 held through the stand-in century).
+ *      begin from their first January (the calendar's, 1900): Historical at the file's own, Random at the view's (the year 2000's world, WorldData.standInView()).
  *   3. THE SWINGS ARE THE DIALS' (Random, seeded paths, the terms of trade null): the dollar cycle's innovation sd and persistence, and each
  *      major's and an emerging float's own swing's, within 5% of CYCLE_SIGMA / CYCLE_HALF_LIFE and the money's sigma / OWN_HALF_LIFE; printed:
  *      each one's volatility a year and the half-life an economist would fit, beside the study's table.
@@ -424,15 +424,20 @@ public class WorldMoneysCheck {
                 }
             }
         }
+        WorldData view = data.standInView();
         for (String c : h.codes()) {
             double file = data.moneyNumber(c) > 0 ? data.rate(c, 0) : Double.NaN;
-            if (file > 0) start.see(h.rateAtStart(c) == file && r.rateAtStart(c) == file || !r.codes().contains(c) && h.rateAtStart(c) == file, () -> c);
+            if (file > 0) start.see(h.rateAtStart(c) == file, () -> c + " on Historical");
+        }
+        for (String c : r.codes()) {
+            double seen = view.moneyNumber(c) > 0 ? view.rate(c, 0) : Double.NaN;
+            if (seen > 0) start.see(r.rateAtStart(c) == seen, () -> c + " on Random");
         }
         tally("every money with a figure of the file equals it exactly in every month 0-" + (WorldMoneys.HISTORICAL_RULE_START - 1) + " (" + compared + " figures)", figures);
         tally("the dollar's rate is 1 in every month, and cross(USD, USD) is 1", dollar);
         if (without > 0) tally("a month the file has no figure for holds the last or is not there yet (" + without + " such money-months)", held);
         else out.println("  every carried money has a figure of the file in every month here: the full file's section holds the old moneys' held months");
-        tally("both paths begin from the file's first January (the calendar's): rateAtStart is the file's figure for every money it has one for", start);
+        tally("Historical begins at the file's January " + WorldData.FIRST_YEAR + " and Random at the view's (the year 2000's world held back to it): rateAtStart is that file's figure for every money it has one for", start);
         int january2026 = WorldData.monthNumber(Nations.HISTORY_LAST_YEAR + 1, 1);
         assertTrue("Historical ran the rule from month " + h.ruleStart() + " (January 2026) and stands in the month before, " + h.month(),
                 h.ruleStart() == january2026 && h.month() == january2026 - 1 && !h.ruling());

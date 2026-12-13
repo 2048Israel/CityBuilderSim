@@ -276,15 +276,19 @@ public class WorldMarketCheck {
     }
 
     /**
-     * EP1: the base year growth() and level() read. The trade table is the file's base year (2019); a Random path begins from the file's first year's world
-     * in the calendar's first year, so the year that table stands for is the base year less the stand-in's years (1919), as far into the path as it was
-     * before the calendar moved; Historical's stand-in holds the file's first year's world and reads the base year itself. Caused on both paths: the
-     * year read, and the growth and the price target the market solves against at the founding, a year on and a file year, each recomputed from Nations.
+     * EP1b: the base year growth() and level() read. The trade table is the file's base year (2024); a Random path begins from the year 2000's world in the
+     * calendar's first year, so the year that table stands for is the base year less WorldData.RANDOM_LEAD_YEARS (1924), as far into the path as it was
+     * before the calendar moved; Historical reads the file as it is (1900 on) and reads the base year itself. The file has no stand-in century of its own
+     * (standInYears() is 0), so the rule that took the base year less the data's standInYears() would read the table's year on Random: the view has the
+     * century, and that is what the lead is. Caused on both paths: the year read, and the growth and the price target the market solves against at the
+     * founding, a year on and a year of the file, each recomputed from Nations.
      */
     static void theBaseYear(Scope sc) {
-        out.println("--- the base year the market reads: Random's is the table's less the stand-in's years, Historical's the table's (" + sc.name + ") ---");
-        int standIn = sc.data.standInYears();
-        assertTrue("fixture: the data has a stand-in century to move the base year by (" + standIn + " years)", standIn > 0);
+        out.println("--- the base year the market reads: Random's is the table's less RANDOM_LEAD_YEARS, Historical's the table's (" + sc.name + ") ---");
+        int standIn = WorldData.RANDOM_LEAD_YEARS;
+        assertTrue(sc.name + ": the Random view has a stand-in century to move the base year by (" + sc.data.standInView().standInYears() + " years, RANDOM_LEAD_YEARS), and the file itself has none ("
+                + sc.data.standInYears() + ": the old rule, the base year less the data's standInYears(), would read " + (sc.base.baseYear - sc.data.standInYears()) + " on Random, not " + (sc.base.baseYear - standIn) + ")",
+                sc.data.standInView().standInYears() == standIn && sc.data.standInYears() == 0);
         Tally year = new Tally(), growth = new Tally(), level = new Tally(), apart = new Tally();
         for (Nations.Path path : Nations.Path.values()) {
             Nations nations = new Nations(sc.data, path, BASE_SEED);
@@ -292,7 +296,7 @@ public class WorldMarketCheck {
             int want = path == Nations.Path.HISTORICAL ? sc.base.baseYear : sc.base.baseYear - standIn;
             year.see(m.baseYearRead() == want, () -> path + " reads " + m.baseYearRead() + ", wanted " + want);
             int[] idx = WorldMarket.priceIndices(nations, sc.base.traded);
-            for (int solved : new int[] {Nations.FIRST_YEAR, Nations.FIRST_YEAR + 7, WorldData.FILE_FIRST_YEAR + 5}) {
+            for (int solved : new int[] {Nations.FIRST_YEAR, Nations.FIRST_YEAR + 7, WorldData.RANDOM_WORLD_YEAR + 5}) {
                 m.solveYear(solved);
                 double[] g = WorldMarket.growth(nations, solved, want, sc.base.n);
                 growth.see(Arrays.equals(m.gHat(), g), () -> path + " " + solved + ": the growth solved against is not output over the output of " + want);
@@ -304,7 +308,7 @@ public class WorldMarketCheck {
                     apart.see(!Arrays.equals(g, WorldMarket.growth(nations, solved, sc.base.baseYear, sc.base.n)), () -> "the founding's growth is the same whichever base year is read");
             }
         }
-        tally("the market reads the table's base year on Historical and the base year less the data's standInYears() on Random", year);
+        tally("the market reads the table's base year on Historical and the base year less WorldData.RANDOM_LEAD_YEARS on Random", year);
         tally("...the growth it solves against is each nation's output in the year over its output in that year", growth);
         tally("...and each good's price target is its real price in the year over its price in that year", level);
         tally("...and on Random the founding's growth is not the table's year's (the cause is there to read)", apart);
@@ -467,7 +471,7 @@ public class WorldMarketCheck {
         List<String> left = new ArrayList<>();
         List<Integer> cold = new ArrayList<>(), warm = new ArrayList<>();
         double tol = WorldMarket.SOLVE_TOL * (1 + 1e-9);
-        // Two foundings per path: the calendar's first year (EP1: the stand-in century's, where a city begins) and the file's own first, 2000 (real years).
+        // Two foundings per path: the calendar's first year (where a city begins: Random's view of the year 2000's world, Historical's own 1900) and the year 2000 (real years on both).
         for (Nations.Path path : Nations.Path.values()) {
             for (int start : new int[] {Nations.FIRST_YEAR, WorldData.FILE_FIRST_YEAR}) {
                 WorldMarket m = sc.market(path, BASE_SEED);
