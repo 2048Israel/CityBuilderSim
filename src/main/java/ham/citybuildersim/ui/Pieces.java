@@ -6587,19 +6587,89 @@ public final class Pieces {
      * null: none), and the page's Apply and Discard - on the raised ground
      * with an accent edge on top, meant for the foot of the stage, where it
      * stays while the page scrolls. `info` (null: none) is an (i) after its
-     * caption.
+     * caption. The wide sheet's form: the changes, the budget and the
+     * buttons side by side.
      */
     public static HBox stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
                                   javafx.scene.Node discard, String info) {
-        // Kept (KP6): the tray's parts that come and go (the (i), THE BUDGET, the buttons) are a scope each.
+        return (HBox) stagedTray(chips, budget, apply, discard, info, false);
+    }
+
+    /** The gap between Apply and Discard side by side in the stacked tray, and between its three layers. */
+    static final double TRAY_STACK_GAP = 10;
+
+    /**
+     * The staged tray, side by side or `stacked` (TXS1-T) - the panel's
+     * form: the caption and the changes first, wrapping, then THE BUDGET
+     * across the whole width, then Apply and Discard side by side, each half.
+     * The row needs 592 px at the least (THE BUDGET's 300, the buttons' 220,
+     * two gaps and the padding), and the panel is {@link Frame#PANEL_WIDTH}:
+     * one staged change in the panel widened the page, cut the tabs and the
+     * buttons at its edge, shrank STAGED to "..." and laid THE BUDGET's words
+     * over the chip (Jerus's shot, 2026-12-13). Stacked, every part takes the
+     * panel's width and no more. Each form is a scope of its own, so a page
+     * laid wide and back keeps each form's nodes.
+     */
+    public static Region stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
+                                    javafx.scene.Node discard, String info, boolean stacked) {
+        return Kept.scope(stacked ? "stacked" : "row", () -> stacked ? stackedTray(chips, budget, apply, discard, info)
+                : rowTray(chips, budget, apply, discard, info));
+    }
+
+    /** The tray's caption, STAGED, with its (i) after it: the head of either form. */
+    private static HBox trayHead(String info) {
         Label caption = Kept.label("STAGED");
+        caption.setMinWidth(Region.USE_PREF_SIZE);
         caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         HBox head = Kept.row(Palette.GAP_TIGHT, caption);
         head.setAlignment(Pos.CENTER_LEFT);
         if (info != null) head.getChildren().add(Kept.scope("info", () -> infoButton(info, true)));
+        return head;
+    }
+
+    /** The tray's ground: the raised ground with the accent edge on top. */
+    private static void trayGround(Region tray) {
+        tray.setStyle("-fx-padding: 10 18 10 18; -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-border-color: " + Palette.ACCENT + " transparent transparent transparent; -fx-border-width: 2 0 0 0;");
+    }
+
+    /** The stacked form (TXS1-T): the head and the chips in one flow, THE BUDGET across, then Apply and Discard side by side. */
+    private static VBox stackedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
+                                    javafx.scene.Node discard, String info) {
+        javafx.scene.layout.FlowPane list = Kept.flow(8, 6);
+        list.setAlignment(Pos.CENTER_LEFT);
+        list.setMinWidth(0);
+        list.getChildren().add(trayHead(info));
+        list.getChildren().addAll(chips);
+        VBox tray = Kept.column(TRAY_STACK_GAP, list);
+        tray.setFillWidth(true);
+        tray.setMinWidth(0);
+        if (budget != null) tray.getChildren().add(Kept.scope("budget", () -> beforeAfter(budget, 0)));
+        HBox buttons = Kept.row(TRAY_STACK_GAP);
+        buttons.setAlignment(Pos.CENTER_LEFT);
+        buttons.setMinWidth(0);
+        for (javafx.scene.Node b : new javafx.scene.Node[] {apply, discard}) {
+            if (b == null) continue;
+            // Each half: from nothing, both grow alike. Set here and in the row's form alike (Kept's rule), since a page laid wide hands back the same buttons.
+            HBox.setHgrow(b, Priority.ALWAYS);
+            if (b instanceof Region r) {
+                r.setPrefWidth(0);
+                r.setMaxWidth(Double.MAX_VALUE);
+            }
+            buttons.getChildren().add(b);
+        }
+        tray.getChildren().add(buttons);
+        trayGround(tray);
+        return tray;
+    }
+
+    /** The row's form, the wide sheet's (0.7.36): the changes, THE BUDGET and the buttons, one over the other, side by side. */
+    private static HBox rowTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
+                                javafx.scene.Node discard, String info) {
+        // Kept (KP6): the tray's parts that come and go (the (i), THE BUDGET, the buttons) are a scope each.
         javafx.scene.layout.FlowPane list = Kept.flow(8, 6);
         list.getChildren().setAll(chips);
-        VBox left = Kept.column(6, head, list);
+        VBox left = Kept.column(6, trayHead(info), list);
         HBox.setHgrow(left, Priority.ALWAYS);
         left.setMinWidth(0);
         left.setMaxWidth(Double.MAX_VALUE);
@@ -6618,12 +6688,19 @@ public final class Pieces {
         buttons.setMinWidth(220);
         buttons.setPrefWidth(220);
         buttons.setMaxWidth(220);
-        if (apply != null) buttons.getChildren().add(apply);
-        if (discard != null) buttons.getChildren().add(discard);
+        for (javafx.scene.Node b : new javafx.scene.Node[] {apply, discard}) {
+            if (b == null) continue;
+            // The column's width each, as before the stacked form set them (Kept's rule: set on both sides).
+            HBox.setHgrow(b, null);
+            if (b instanceof Region r) {
+                r.setPrefWidth(Region.USE_COMPUTED_SIZE);
+                r.setMaxWidth(Double.MAX_VALUE);
+            }
+            buttons.getChildren().add(b);
+        }
         tray.getChildren().add(buttons);
         tray.setAlignment(Pos.CENTER_LEFT);
-        tray.setStyle("-fx-padding: 10 18 10 18; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-border-color: " + Palette.ACCENT + " transparent transparent transparent; -fx-border-width: 2 0 0 0;");
+        trayGround(tray);
         return tray;
     }
 

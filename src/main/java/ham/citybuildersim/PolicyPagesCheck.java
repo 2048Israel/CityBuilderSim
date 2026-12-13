@@ -109,6 +109,12 @@ import java.util.Set;
  *      its own cards. The × puts it away (the area alone, nothing docked). Laid wide (Wide pressed) the sub-page is the page as it was, nothing docked,
  *      under the path Policy > area > page. Every docked page is swept at both windows (MoneyBench's measure sweeps the dock while it shows).
  *
+ *  10. THE STAGED TRAY IN THE PANEL (TXS1-T, Jerus's shot of 2026-12-13: one change waiting widened the panel). One change staged on
+ *      Taxes, Promises > Schools and a zone's page of the Land office's Zoning (a zone made where the town has none), and on Research at
+ *      section 8's end (the 1900 town, whose grant is open), in the panel at the laptop's window: the tray lists it, stacked (the changes,
+ *      the budget, Apply and Discard side by side), nothing of it or of its page column past the panel's side, no word of it cut short and
+ *      no two of its parts over each other (PolicyBench.trayFaults); laid wide, the same tray in its row, as clean.
+ *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
 public class PolicyPagesCheck {
@@ -250,6 +256,10 @@ public class PolicyPagesCheck {
         if (runs(9)) {
             young();
             docked();
+        }
+        if (runs(10)) {
+            young();
+            trays();
         }
         if (b != null) {
             b.frame.shut();
@@ -2178,5 +2188,64 @@ public class PolicyPagesCheck {
         change(() -> ResearchViewCheck.setFinds(g, kept));
         researchPage("the 1900 town with the find taken away");
         check("...and gone with it", !b.researchPage().lanes().contains("MEDICINE"), b.researchPage().lanes().toString());
+        // Section 10's tray on Research, here where the 1900 town has a grant open to stage (TXS1-T).
+        trayOn("Research, the 1900 town", "Research", "Research");
+    }
+
+    /* ===== 10. the staged tray in the panel (TXS1-T) ===== */
+
+    /**
+     * One change staged on each page whose dials batch - Taxes, Promises > Schools and a zone's page of the Land office's Zoning here,
+     * Research at section 8's end, where the 1900 town has a grant to stage - in the panel at the laptop's window and laid wide (trayOn).
+     * Jerus's shot (2026-12-13): one change waiting in the panel widened the page 32 px - the tabs and Apply cut at the edge, STAGED shrunk
+     * to "...", THE BUDGET's words over the chip.
+     */
+    static void trays() throws Exception {
+        int was = asserted;
+        section(10, "the staged tray in the panel");
+        if (g.getZoning().zones().isEmpty()) change(() -> g.setZone(Sectors.RETAIL, Zoning.Size.SHARE, .02, 1));
+        List<Zoning.Zone> zones = g.getZoning().zones();
+        check("fixture: the town has a zone (" + zones.size() + "), so the Land office's Zoning has a zone's page with dials", !zones.isEmpty());
+        trayOn("Taxes", "Taxes", null);
+        trayOn("Promises > Schools", "Promises", "Schools");
+        if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()));
+        b.openHub();
+        out.printf("  section 10: %d assertions%n", asserted - was);
+    }
+
+    /**
+     * One change staged on the page, in the panel at the laptop's window and then laid wide: the tray lists it; in the panel it is stacked
+     * (the changes, then the budget, then Apply and Discard side by side), wide it is its row; and either way nothing of it or of the page
+     * column it stands in reaches past the side, none of its words is cut short and no two of its parts lie over each other.
+     */
+    static void trayOn(String name, String area, String page) throws Exception {
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        for (boolean wide : new boolean[] {false, true}) {
+            b.open(area, page);
+            if (wide) b.frame.pathButton("Wide");
+            String mode = b.frame.mode(), key = stageOne();
+            List<String> tray = b.trayWords(), f = b.trayFaults();
+            Boolean stacked = b.trayStacked();
+            String where = name + (wide ? ", laid wide" : ", in the panel");
+            check(where + ": one change staged (" + key + "), and the tray lists it", key != null && tray.size() == 1 && (wide ? "wide" : "panel").equals(mode), mode + " " + tray);
+            check(where + ": ...nothing of the tray or its page column past the side, no word of it cut short, no part of it over another",
+                    f.isEmpty(), f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+            check(where + ": ...the tray " + (wide ? "its row: the budget and the buttons beside the changes" : "stacked: the changes, the budget, then Apply and Discard side by side"),
+                    stacked != null && stacked == !wide, String.valueOf(stacked));
+            if (wide) b.frame.pathButton("Back to the panel");
+        }
+    }
+
+    /** The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. */
+    static String stageOne() throws Exception {
+        for (String key : b.leverKeys()) {
+            LeverView l = b.lever(key);
+            if (l == null || !(l.step() > 0)) continue;
+            double to = l.current() + l.step() <= l.max() + 1e-12 ? l.current() + l.step() : l.current() - l.step();
+            if (to < l.min() - 1e-12) continue;
+            b.stageAt(key, to);
+            return key;
+        }
+        return null;
     }
 }

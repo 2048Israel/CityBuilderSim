@@ -236,6 +236,134 @@ public final class PolicyBench {
     /** ...the same with the page's first long words held to a letter's width: what the fault finder must see. */
     public List<String> faultsNarrowed() throws Exception { return money.faultsNarrowed(); }
 
+    /** The tray's own words and a hair's room either way: two parts closer than this are not taken to lie over each other. */
+    private static final double HAIR = 1;
+
+    /**
+     * The staged tray on show (Pieces.stagedTray, TXS1-T), in the panel or wide: what of it, or of the page column it stands in,
+     * reaches past the sheet's side ({@link Frame#PANEL_WIDTH} in the panel), which of its words are cut short, and which of its
+     * parts - each of its words, each chip, each button - lies over another it is not inside. "no tray" when none shows. The tray
+     * is found by its caption, STAGED, and is the highest box above it that holds no scroller beside it: the page's own, whose
+     * content is the page's fit and faults()'s (the window's scroller holds the tray too, so the largest is not the one).
+     */
+    public List<String> trayFaults() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node sheet = frame.ui.frame.sheet;
+            Node[] caption = {null};
+            FrameBench.walk(sheet, n -> {
+                if (caption[0] == null && n instanceof Labeled l && "STAGED".equals(l.getText()) && n.isVisible()) caption[0] = n;
+            });
+            if (caption[0] == null) {
+                out.add("no tray");
+                return out;
+            }
+            Node tray = caption[0];
+            javafx.scene.control.ScrollPane sp = null;
+            while (tray.getParent() != null && (sp = scrollerBeside(tray.getParent(), caption[0])) == null) tray = tray.getParent();
+            if (sp == null) {
+                out.add("no page scroller beside the tray");
+                return out;
+            }
+            final javafx.scene.control.ScrollPane body = sp;
+            javafx.scene.Parent column = tray.getParent();
+            javafx.geometry.Bounds side = sheet.localToScene(sheet.getLayoutBounds());
+            double left = side.getMinX();
+            double right = "panel".equals(frame.ui.frame.modeName()) ? left + Frame.PANEL_WIDTH : side.getMaxX();
+            if (column != null) {
+                // The page column and all it holds but the page's own content (the page's fit is faults()'s): the head's tabs, the scroller, the tray.
+                FrameBench.walk(column, n -> {
+                    if (!n.isVisible() || n != body && holds(body, n)) return;
+                    javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+                    if (b.getWidth() > 0 && b.getMaxX() > right + HAIR) {
+                        out.add("past the side by " + Math.round(b.getMaxX() - right) + ": " + n.getClass().getSimpleName() + words(n));
+                    }
+                });
+            }
+            List<Node> parts = new ArrayList<>();
+            FrameBench.walk(tray, n -> {
+                if (!n.isVisible()) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) {
+                    for (Node k : l.getChildrenUnmodifiable()) {
+                        if (k instanceof javafx.scene.text.Text t && !t.getText().replace("\n", " ").strip().equals(l.getText().replace("\n", " ").strip())) {
+                            out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+                        }
+                    }
+                }
+                boolean words = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank();
+                boolean chip = n.getParent() instanceof javafx.scene.layout.FlowPane && !holds(n, caption[0]);
+                if (words || chip || n instanceof Pieces.ActionButton) parts.add(n);
+            });
+            for (int i = 0; i < parts.size(); i++) {
+                for (int j = i + 1; j < parts.size(); j++) {
+                    Node a = parts.get(i), c = parts.get(j);
+                    if (holds(a, c) || holds(c, a)) continue;
+                    if (a.getParent() instanceof javafx.scene.text.TextFlow && a.getParent() == c.getParent()) continue;
+                    javafx.geometry.Bounds p = a.localToScene(a.getLayoutBounds()), q = c.localToScene(c.getLayoutBounds());
+                    double w = Math.min(p.getMaxX(), q.getMaxX()) - Math.max(p.getMinX(), q.getMinX());
+                    double h = Math.min(p.getMaxY(), q.getMaxY()) - Math.max(p.getMinY(), q.getMinY());
+                    if (w > HAIR && h > HAIR) out.add("over each other: " + a.getClass().getSimpleName() + words(a) + " and " + c.getClass().getSimpleName() + words(c));
+                }
+            }
+            return out;
+        });
+    }
+
+    /** A scroller on show under `up` that does not hold `n`: the page's, beside the tray `n` is in. Null with none. */
+    private static javafx.scene.control.ScrollPane scrollerBeside(Node up, Node n) {
+        javafx.scene.control.ScrollPane[] found = {null};
+        FrameBench.walk(up, k -> {
+            if (found[0] == null && k instanceof javafx.scene.control.ScrollPane s && k.isVisible() && !holds(s, n)) found[0] = s;
+        });
+        return found[0];
+    }
+
+    /** Whether `up` is `n` or holds it. */
+    private static boolean holds(Node up, Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (at == up) return true;
+        return false;
+    }
+
+    /** A node's words for a fault's line: a Text's or a label's own, or the first a box holds. */
+    private static String words(Node n) {
+        String[] said = {null};
+        FrameBench.walk(n, k -> {
+            if (said[0] != null) return;
+            if (k instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank()) said[0] = t.getText();
+            else if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) said[0] = l.getText();
+        });
+        return said[0] == null ? "" : " \"" + said[0] + "\"";
+    }
+
+    /**
+     * Whether the tray on show lays its parts side by side (the wide sheet's row: the budget and the buttons beside the changes) or
+     * stacked (the panel's: the changes, then the budget, then Apply and Discard side by side): its Apply's top against its first
+     * chip's bottom. Null with no tray, or none of the two.
+     */
+    public Boolean trayStacked() throws Exception {
+        return FollowBench.fx(() -> {
+            Node[] chip = {null}, apply = {null}, discard = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!n.isVisible()) return;
+                if (chip[0] == null && n.getParent() instanceof javafx.scene.layout.FlowPane f && f.getParent() != null && words(f.getParent()).contains("STAGED")
+                        && !words(n).contains("STAGED")) chip[0] = n;
+                if (n instanceof Pieces.ActionButton) {
+                    if (apply[0] == null && words(n).contains("Apply")) apply[0] = n;
+                    else if (discard[0] == null && (words(n).contains("Discard") || words(n).contains("Leave it as it is"))) discard[0] = n;
+                }
+            });
+            if (chip[0] == null || apply[0] == null || discard[0] == null) return null;
+            javafx.geometry.Bounds c = chip[0].localToScene(chip[0].getLayoutBounds()), a = apply[0].localToScene(apply[0].getLayoutBounds()),
+                    d = discard[0].localToScene(discard[0].getLayoutBounds());
+            boolean below = a.getMinY() >= c.getMaxY() - HAIR;
+            boolean sideBySide = Math.abs(a.getMinY() - d.getMinY()) <= HAIR && d.getMinX() >= a.getMaxX() - HAIR;
+            return below && sideBySide;
+        });
+    }
+
+    /** Zoning's page for a zone of this sector (ZoningScreen.zonePage), for open("Zoning", page). */
+    public static String zonePage(String sector) { return ZoningScreen.zonePage(sector); }
+
     /** Every scroll pane on show in the window, the sheet's first: its size, its run and where it stands (what a failing scroll says of itself). */
     public List<String> scrollers() throws Exception {
         return FollowBench.fx(() -> {
