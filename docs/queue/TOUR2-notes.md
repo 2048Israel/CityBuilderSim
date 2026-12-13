@@ -235,3 +235,44 @@ The branch: FirstHourCheck all OK, DemoCapCheck all ok.
 12. [x] P2 Only AAA and 1900 tested the wiring. Mended in the check: a city 14 months on, borrowing four times more each
    time until it is off AAA (AA), opened in the window: its borrow card marks AA over "yours", its last card says 1901 and
    Run the city runs it. Red: "[AAA, yours, ...]" and "It's 1900. Go".
+
+## Delta 2 addition: the tutorial on the start screen (Jerus 12-13 16:2x, orchestrator 18:11)
+
+His words: "can you make it so in the start screen is where the tutorial option appears, not in an
+obscure corner on the menu, also have it so the game, if it sees there are no saves, the tutorial
+button is really visible". Pictures: `C:\Users\Jerus\cbs\studies\2026-12-13\start-screen-new.png`
+and `start-screen-saves.png` (desk-chat's, over LN1's); start from them, do what is correct, list
+the changes. Status: [ ] open, [x] done.
+
+1. [x] Tutorial is a row of the menu's left column, on the start screen and in a city alike; the top right
+   holds Send feedback alone (UserInterface.showMainMenu). In a city it sits under New city, the word alone
+   (Jerus 12-13: the game is too wordy; where a label will do, no long text), and starts the tour there as before.
+2. [x] No save file in any slot, the autosave included, readable or not (UserInterface.anySaveFile): the first
+   button is "Start with the tutorial" / "New here? Your first city, in 8 short steps." (the 8 from
+   FirstHour.cardIds), filled, focused, 88 px tall with 22 px words (MENU_FACE_BIG); no Continue; New city
+   second, "Skip the tutorial and found your own."
+3. [x] An autosave to continue: Continue (filled, focused), New city, Tutorial ("a new town, with a guide"),
+   Load a city, the rest. Saves but nothing to continue (no readable autosave; a save too old to load, say):
+   no dead Continue; New city takes the filled place and the focus, Tutorial under it.
+4. [x] Pressed with no city open: the founding page as New city opens it (the quick start); the city founded
+   there opens with the tour on card 1, no offer, the opening policies at their defaults and no popup
+   (UserInterface.foundCity, the tourAfterFounding flag, cleared whenever the menu is drawn again). In a city:
+   as before. New city keeps the popup and the offer.
+5. [x] The launch note: "The start screen has a short tutorial, and Tutorial in the menu opens it again in any
+   city." (LaunchNote, LaunchNoteCheck 2's line 5.)
+
+Changes from the two pictures (each a call; list for Jerus):
+- "Replay a recording" stays above Quit on the start screen where TR1 put it; the pictures leave it out.
+- The pictures' focus ring round the first button is not drawn: the menu's buttons draw no focus ring
+  anywhere, and the first button has the keyboard's focus as Continue had.
+- In a city the Tutorial row is under New city, the word alone: the pictures draw only the start screen.
+- Saves with nothing to continue: no picture; New city filled at the top, as the trap asks.
+Fit: the city's column is a row longer. At 1280 x 720, with Record and Replay showing, it fits by
+the gaps and faces closing as on any short window (FirstHourCheck: MENU_LEAST, Quit and the version
+clear). Below that (LaunchNoteCheck's 1366 x 625) gaps and faces at their least still left Quit past
+the window: a third stage drops the words under the buttons, the word alone (UserInterface.bareMenu),
+and Quit fits. LaunchNoteCheck 9's "at 1536 x 864 the buttons keep their usual gaps" is restated: with
+the extra row the gaps close as far as the column needs there, between MENU_GAP_LEAST and the mockups'
+MENU_GAP, Quit clear (LaunchNoteBench.menuGapLeast).
+Checks (FirstHourCheck theMenu, one cold window): an empty scratch folder (the new player), the same
+folder with an autosave in it, then with only an unreadable file in slot 3 (a save too old to load).
