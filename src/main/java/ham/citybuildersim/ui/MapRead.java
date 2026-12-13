@@ -12,8 +12,8 @@ import java.util.function.Supplier;
  *
  * WHY THIS EXISTS. A late hover must never replace a newer one, and a cold or failed read must never be retried every frame.
  * Only the screen touches the key and answer; the worker takes the latest request and publishes through the screen's queue.
- * At most one job waits behind an active reader. Forgetting interrupts nobody and waits for nothing. A different key, or
- * forgetting, permits a retry.
+ * At most one job waits behind an active reader. Forgetting interrupts nobody and waits for nothing. A different key,
+ * forgetting, or a caller explicitly retrying a failure permits another read.
  */
 final class MapRead<T> {
     private final Executor away;
@@ -85,6 +85,13 @@ final class MapRead<T> {
     }
 
     boolean pending() { return pending; }
+
+    boolean failed() { return ticket != null && !pending && answer == null; }
+
+    /** Let the next get try again without discarding a pending read, an answer or any pinned answers. */
+    void retryFailed() {
+        if (failed()) ticket = null;
+    }
 
     /** A replay's load keeps every complete answer it visits until the move ends, just as the picture caches do. */
     void pin(boolean on) {

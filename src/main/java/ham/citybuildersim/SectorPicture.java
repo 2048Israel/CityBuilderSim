@@ -865,11 +865,23 @@ public final class SectorPicture {
         return "from what they bought to who took it · ribbons to scale in " + (v.form() == Form.GOODS ? "tonnes" : "dollars");
     }
 
-    /** What the card says when there is no month to draw: nothing standing, or in goods a month not yet run since the city was loaded. */
+    /**
+     * What the card says when there is no month to draw: nothing standing, or in goods a month not yet run since the city
+     * was loaded. A sector that works with no building of its own - Freight crewing the city's berths and billing the
+     * shippers - says so, its workers and the month's takings from the model (SCW1, FRP1: it read "has nothing standing"
+     * while the shippers' pictures showed it billing millions). The picture is of works, and it has none to draw.
+     */
     public static String emptyWords(View v) {
         if (v.standing() <= 0) {
-            return v.onSite() > 0 ? v.sector().label() + " has nothing standing yet: " + v.onSite()
-                    + (v.onSite() == 1 ? " building" : " buildings") + " on site." : v.sector().label() + " has nothing standing.";
+            if (v.onSite() > 0) return v.sector().label() + " has nothing standing yet: " + v.onSite()
+                    + (v.onSite() == 1 ? " building" : " buildings") + " on site.";
+            double workers = v.sector().getWorkers(), took = v.sector().statement().revenue;
+            if (workers >= .5 || took > 0) {
+                return v.sector().label() + " has no building of its own standing, so no works to draw: "
+                        + (workers >= .5 ? String.format("%,.0f", workers) + (Math.round(workers) == 1 ? " worker" : " workers") + " work for it" : "nobody works for it")
+                        + (took > 0 ? ", and it took in " + IndustryView.money(took) + " this month (its books show it)." : ".");
+            }
+            return v.sector().label() + " has nothing standing.";
         }
         if (!v.counted() && v.form() == Form.GOODS) return "The month's figures are not saved: they are drawn once a month has run.";
         return "Nothing went through its works this month.";

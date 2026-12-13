@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.326 — SPD1-L, faster land purchases in large cities — 2026-12-13, ready, see docs/queue/SPD1-L-notes.md
+Buying the first plot in a city of 19.2 million took 7,026 ms, down from 47,830 ms.
+Buying the next ten together took 5,936 ms, down from 529,877 ms. These were single trials
+on the same laptop and a scratch copy of slot 6. The Land office prepared the ground separately
+in 1,366 ms and 2.9 ms. Both purchases made zero Earth file reads on the screen thread.
+The city reuses unchanged terrain counts and recounts water and unlinked resource sites once per order.
+It still prices each plot in turn. A stuck highway link keeps its failed search until a purchase
+touches the ground it read or another input changes. Prices, payments and receipts matched
+exactly, as did all eight playtest traces. The save format stays the same.
+Cost at the gate: on box: month 13.72 yardsticks (main 15.26, -10.1%), -4.6% at matched load (main scaled to 14.38, the yardstick 6.06 ms against 7.30), 83.2 ms (main 111.4, -25.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.8 s a harness (main 26.0, +7.1%), 8590 s summed, 2409 s wall. The existing land and map checks reuse their cities. GatewayCheck trims the search area around one hub to pay for the extra cases. The focused run fell from 2.774 to 2.483 seconds. The two additional review cases reused the same pieces and took 2.506 seconds for the section against 2.524 seconds in the paired run. The cold office check reuses its first draw for recovery.
+
+### 0.9.325 — SCW1, what a player sees wrong on a screen — 2026-12-12, ready, see docs/queue/SCW1-notes.md
+An investment refused under a borrowing ban now names the rate the business's till would pay.
+Revenue shows the fuel duty per litre, the port dues multiplier, the capital gains inclusion and
+dividend tax per holder. When spending leaves only a rounding residue in a business's till,
+Investors shows a zero dividend. Its expanded Order book shows the full dividend the company
+paid. The orphans' row keeps the leading zero in a share of a basket
+and says when they got none or almost none. A sector with workers and takings but no building
+of its own gives both figures on its Industry card. The main menu's version clears Quit at
+1536 × 864. The tutorial follows the clock's state at entry. The influenza warning opens
+Health and names the wave and the all-cause sickness figures. Confirmation dialogs keep
+keyboard focus. A letter offers a button only when it has a destination.
+Cost at the gate: on box: month 15.26 yardsticks (main 14.51, +5.2%), -1.3% at matched load (main scaled to 15.46, the yardstick 7.30 ms against 5.99), 111.4 ms (main 86.9, +28.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 26.0 s a harness (main 27.5, -5.5%), 8023 s summed, 2229 s wall. rise: 0 yardsticks content: 0 yardsticks The payout keeps an invoice's funding residue and the interest it earned in the till. A refused order under a borrowing ban reads the sector's rate with zero new debt. suite: about +4.5 s measured on the laptop, menu sizes (1.60 s), confirmations and letters (1.76 s), four levy rows (0.40 s), dividends (0.53 s), and one Freight month (0.16 s). Allow a further 3 s for one alert detail draw and two tutorial card reads.
+
 ### SCT1 — the suite cut to its budget — 2026-12-12, ready, see docs/queue/SCT1-notes.md
 The suite's time taken from how its checks run, no check lost (Jerus's point 4
 and his correction of 12-12). A bench's wait for the page to settle no longer

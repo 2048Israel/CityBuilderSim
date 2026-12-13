@@ -530,6 +530,17 @@ public final class PanelBench {
         });
     }
 
+    /** The orphans' share of a basket at the last sale, the model's (HouseholdBalance.GroceryRow.gotShare()) as their row holds it, or NaN with no row (SCW1, BSK1). */
+    public double orphansGot() throws Exception {
+        return frame.read(() -> {
+            PeopleScreen.ShortRow r = frame.ui.peopleScreen.orphansRow();
+            return r == null ? Double.NaN : r.got();
+        });
+    }
+
+    /** A share of a basket in a row's words (PolicyScreen.basketShare(); SCW1, BSK1). */
+    public static String basketShare(double share) { return PolicyScreen.basketShare(share); }
+
     /** The orphans' row of Household money's "who goes short" as the screen reads it: {what they got in words, the food voucher chip}, or null. */
     public String[] orphansRow() throws Exception {
         return frame.read(() -> {

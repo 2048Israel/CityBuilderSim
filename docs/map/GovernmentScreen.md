@@ -1,6 +1,6 @@
-# GovernmentScreen.java - 2,803 lines · 136 methods · 42 constants · interface
+# GovernmentScreen.java - 2,818 lines · 136 methods · 43 constants · interface
 
-`ham/citybuildersim/ui/GovernmentScreen.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/GovernmentScreen.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The government tab: where the city's money came from and went, the road
 > from what it EARNED through the budget's SURPLUS to what the cash BANKED,
@@ -25,7 +25,7 @@
 > behind an (i). The rail opens showGovernmentMenu(); open() is every other
 > door in.
 
-**Uses:** [Palette](Palette.md) (235), [Kept](Kept.md) (171), [Icons](Icons.md) (69), [Money](Money.md) (44), [NationalAccounts](NationalAccounts.md) (36), [CityNeeds](CityNeeds.md) (23), [CareType](CareType.md) (16), [EconomyManager](EconomyManager.md) (12), [GovernmentView](GovernmentView.md) (12), [GovernmentFlow](GovernmentFlow.md) (10), [BudgetLines](BudgetLines.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (7), [EducationType](EducationType.md) (6), [PolicyScreen](PolicyScreen.md) (5), [BuildScreen](BuildScreen.md) (5), [CentralBankScreen](CentralBankScreen.md) (5), [CentralDials](CentralDials.md) (4), [TaxPolicy](TaxPolicy.md) (4), [FinancesScreen](FinancesScreen.md) (3), [HistorySave](HistorySave.md) (3), [ServicesScreen](ServicesScreen.md) (3), [SankeyPane](SankeyPane.md) (3), [Pieces](Pieces.md) (3), [PanelPieces](PanelPieces.md) (3), [TreasuryJournal](TreasuryJournal.md) (3), [Sector](Sector.md) (3), [TreasuryFund](TreasuryFund.md) (3), [DebtManager](DebtManager.md) (3), [UserInterface](UserInterface.md) (2), [GovernmentPanel](GovernmentPanel.md) (2)... and 19 more
+**Uses:** [Palette](Palette.md) (235), [Kept](Kept.md) (171), [Icons](Icons.md) (69), [Money](Money.md) (45), [NationalAccounts](NationalAccounts.md) (36), [CityNeeds](CityNeeds.md) (23), [CareType](CareType.md) (16), [EconomyManager](EconomyManager.md) (12), [GovernmentView](GovernmentView.md) (12), [GovernmentFlow](GovernmentFlow.md) (10), [BudgetLines](BudgetLines.md) (9), [PolicyScreen](PolicyScreen.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (7), [EducationType](EducationType.md) (6), [BuildScreen](BuildScreen.md) (5), [CentralBankScreen](CentralBankScreen.md) (5), [CentralDials](CentralDials.md) (4), [TaxPolicy](TaxPolicy.md) (4), [FinancesScreen](FinancesScreen.md) (3), [HistorySave](HistorySave.md) (3), [ServicesScreen](ServicesScreen.md) (3), [SankeyPane](SankeyPane.md) (3), [Pieces](Pieces.md) (3), [PanelPieces](PanelPieces.md) (3), [TreasuryJournal](TreasuryJournal.md) (3), [Sector](Sector.md) (3), [TreasuryFund](TreasuryFund.md) (3), [DebtManager](DebtManager.md) (3), [UserInterface](UserInterface.md) (2), [GovernmentPanel](GovernmentPanel.md) (2)... and 19 more
 
 **Used by (11):** [AlertsScreen](AlertsScreen.md), [BooksBench](BooksBench.md), [EconomyPage](EconomyPage.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [GovernmentPanel](GovernmentPanel.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
 
@@ -47,12 +47,12 @@
 | 1315 | · the books (CD3) |
 | 1604 | · against the economy |
 | 1669 | THE TWO LISTS (0.7.31: ranked bars). |
-| 1910 | · who pays what |
-| 2131 | · what it spends |
-| 2171 | WHAT THE DEBT COSTS, BY THE PAPER IT IS OWED ON |
-| 2310 | · · and the money that is not on this statement |
-| 2392 | REVENUE AND SPENDING (0.7.31) |
-| 2538 | · the three cards |
+| 1925 | · who pays what |
+| 2146 | · what it spends |
+| 2186 | WHAT THE DEBT COSTS, BY THE PAPER IT IS OWED ON |
+| 2325 | · · and the money that is not on this statement |
+| 2407 | REVENUE AND SPENDING (0.7.31) |
+| 2553 | · the three cards |
 
 ## Constants
 
@@ -86,20 +86,21 @@
 | 1607 | `GovernmentScreen.ECONOMY_INFO` | `"A year of revenue against a year of output is the only honest way to " + "co...` | P8: why a month against a year. |
 | 1614 | `GovernmentScreen.NO_YEAR` | `"There is no output recorded yet, so nothing here can be put in " + "proporti...` | P7: no month of output yet. |
 | 1703 | `GovernmentScreen.LIST_COLUMNS` | `{ 100, 60, 70 }` | The column heads' widths: a month, of the budget, of GDP. |
-| 1706 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 64 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
+| 1706 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 86 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
 | 1709 | `GovernmentScreen.LIST_DOOR` | `96` | ...and the door's at the end of a row: "set it ›", "Land office ›". |
-| 2073 | `GovernmentScreen.FUND_INFO` | `String.format("The withdrawal dial's share of everything the city's fund hold...` | P20: the fund's transfer. |
-| 2421 | `GovernmentScreen.CLAIMS_INFO` | `"A gains tax is struck when paper is sold and paid when the cash is there: wh...` | What the claims fold says of itself. |
-| 2541 | `GovernmentScreen.PRINCIPAL_INFO` | `"Not on the list above, and deliberately: repaying principal is not " + "spen...` | P27: principal is not spending. |
-| 2546 | `GovernmentScreen.TERM_INFO` | `"A term loan pays its coupon every month and the whole face at the end, so th...` | P28: term loans. |
-| 2551 | `GovernmentScreen.SERIAL_INFO` | `"Serial bonds amortise - a slice of principal falls due every anniversary, so...` | P29: serial bonds. |
-| 2555 | `GovernmentScreen.FLOATING_INFO` | `"A floating-rate note pays the policy rate of the month plus a margin fixed a...` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
-| 2561 | `GovernmentScreen.LINKED_INFO` | `"An inflation-linked bond pays a real coupon on a principal that follows the ...` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
-| 2567 | `GovernmentScreen.NOTES_INFO` | `"A note pays no coupon.The lender's return is the discount, taken out of the ...` | P31: notes. |
-| 2573 | `GovernmentScreen.COUPON_INFO` | `"The coupons on the budget are struck from what the city actually paid over a...` | P30: the coupon and the budget disagreeing. |
-| 2752 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Both run at a deficit on purpose.What the deficit buys is on the " + "Servic...` | P32, as it is true: both cost the city more than they charge. |
-| 2756 | `GovernmentScreen.NOT_BOTH_INFO` | `"Care and the schools are meant to run at a deficit: what it buys is on the "...` | ...and when one does not (B16: fees with no bill). |
-| 2799 | `GovernmentScreen.PENSIONS_INFO` | `"It is pay-as-you-go: this month's workers pay this month's pensioners, so " ...` | P33: pay-as-you-go. |
+| 1837 | `GovernmentScreen.DIVIDEND_RATE_WORDS` | `"per holder"` | What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). |
+| 2088 | `GovernmentScreen.FUND_INFO` | `String.format("The withdrawal dial's share of everything the city's fund hold...` | P20: the fund's transfer. |
+| 2436 | `GovernmentScreen.CLAIMS_INFO` | `"A gains tax is struck when paper is sold and paid when the cash is there: wh...` | What the claims fold says of itself. |
+| 2556 | `GovernmentScreen.PRINCIPAL_INFO` | `"Not on the list above, and deliberately: repaying principal is not " + "spen...` | P27: principal is not spending. |
+| 2561 | `GovernmentScreen.TERM_INFO` | `"A term loan pays its coupon every month and the whole face at the end, so th...` | P28: term loans. |
+| 2566 | `GovernmentScreen.SERIAL_INFO` | `"Serial bonds amortise - a slice of principal falls due every anniversary, so...` | P29: serial bonds. |
+| 2570 | `GovernmentScreen.FLOATING_INFO` | `"A floating-rate note pays the policy rate of the month plus a margin fixed a...` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
+| 2576 | `GovernmentScreen.LINKED_INFO` | `"An inflation-linked bond pays a real coupon on a principal that follows the ...` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
+| 2582 | `GovernmentScreen.NOTES_INFO` | `"A note pays no coupon.The lender's return is the discount, taken out of the ...` | P31: notes. |
+| 2588 | `GovernmentScreen.COUPON_INFO` | `"The coupons on the budget are struck from what the city actually paid over a...` | P30: the coupon and the budget disagreeing. |
+| 2767 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Both run at a deficit on purpose.What the deficit buys is on the " + "Servic...` | P32, as it is true: both cost the city more than they charge. |
+| 2771 | `GovernmentScreen.NOT_BOTH_INFO` | `"Care and the schools are meant to run at a deficit: what it buys is on the "...` | ...and when one does not (B16: fees with no bill). |
+| 2814 | `GovernmentScreen.PENSIONS_INFO` | `"It is pay-as-you-go: this month's workers pay this month's pensioners, so " ...` | P33: pay-as-you-go. |
 
 ## Fields (state)
 
@@ -119,7 +120,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 2759 | **type** `final class GovernmentScreen` | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, who pays every line and where each is decided, what the city owes and h... |
+| 45 | 2774 | **type** `final class GovernmentScreen` | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, who pays every line and where each is decided, what the city owes and h... |
 | 50 | 1 | `GovernmentScreen(UserInterface ui)` |  |
 | 56 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 | 61 | 3 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): the month's flow is looked at whole again, as Sectors' and Trade's are. |
@@ -275,7 +276,7 @@
 |---:|---:|---|---|
 | 1627 | 41 | `VBox economyCard(NationalAccounts na)` | AGAINST THE ECONOMY: what was taken in, paid out and kept or short - the surplus or deficit - and the care and schools staff's wages, as bars on one scale of per cent of a year's GDP - a month and a year in their tool... |
 
-### THE TWO LISTS (0.7.31: ranked bars). (lines 1669-1909)
+### THE TWO LISTS (0.7.31: ranked bars). (lines 1669-1924)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -286,72 +287,72 @@
 | 1712 | 4 | `String scaledYearInfo(NationalAccounts na)` | P19, on the "of GDP" head while the year is scaled up. |
 | 1717 | 107 | `void listPage(VBox page, String pageName, String verb, List<String> names, List<Double> amounts, double total, NationalAccounts...` |  |
 | 1826 | 9 | `private VBox rankedList(String key, List<RankRow> rows, double total, boolean narrow, double[] columns)` | One list of ranked rows, the panel's two-line rows or Wide's bars, every row findable for the doors that scroll to it. |
-| 1837 | 14 | `String rateOf(String line)` | A tax's rate as its dial states it (TaxPolicy's getters, a share of the base), or nothing for a levy that is not a share (a duty a litre, a dues multiple, a gains inclusion). |
-| 1853 | 8 | `static Label totalCell(String text, int column, boolean narrow)` | One of the total row's three figures, in the list's own column (UX10: its shares were on no row): the amount, all of the budget, and its share of GDP - what the headline says. |
-| 1863 | 3 | `HBox listHead(NationalAccounts na)` | The column heads over a list, in the rows' own columns; the "of GDP" head carries P19 while the year is scaled. |
-| 1868 | 41 | `HBox listHead(NationalAccounts na, boolean rate)` | ...and with the rate's head after them, over Revenue's taxes (UX20). |
+| 1845 | 21 | `String rateOf(String line)` | A tax's rate as its dial states it (TaxPolicy's getters, a share of the base); a levy that is not a share as Policy states its dial (SCW1, TXR1: these four printed nothing until then): the fuel duty a litre at today's... |
+| 1868 | 8 | `static Label totalCell(String text, int column, boolean narrow)` | One of the total row's three figures, in the list's own column (UX10: its shares were on no row): the amount, all of the budget, and its share of GDP - what the headline says. |
+| 1878 | 3 | `HBox listHead(NationalAccounts na)` | The column heads over a list, in the rows' own columns; the "of GDP" head carries P19 while the year is scaled. |
+| 1883 | 41 | `HBox listHead(NationalAccounts na, boolean rate)` | ...and with the rate's head after them, over Revenue's taxes (UX20). |
 
-### who pays what (lines 1910-2130)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1913 | 1 | `double statementWide()` | How wide an opened line's panel is: a statement's width, or what the panel leaves it. |
-| 1916 | 1 | **type** `record Payer(String who, double amount, String rate)` | One payer inside an opened line. |
-| 1923 | 18 | `VBox payers(String caption, String note, List<Payer> who, double total, String colour)` | A line opened (0.7.31): its payers as one bar - the row's colour at two strengths, alternating - then a payer row each, and the old note behind the (i) on the panel's first line. |
-| 1943 | 8 | `String colourOf(String line, List<String> names, List<Double> amounts)` | A line's colour as the list draws it: the money tone its rank takes, blue in and orange out (UX20); the grey rest for a line with nothing. |
-| 1953 | 17 | `VBox businessTaxDetail(double total, String colour)` | Business tax, by the companies that pay it - every sector, and the bank. |
-| 1972 | 13 | `VBox salesTaxDetail(double total, String colour)` | Sales tax, by the sector that remitted it. |
-| 1987 | 13 | `VBox wageTaxDetail(double total, String colour)` | Wage tax, by the pay tier that earned the wages. |
-| 2002 | 11 | `VBox contributionsDetail(double total, String colour)` | Pension contributions, by the tier that paid them. |
-| 2015 | 20 | `VBox propertyTaxDetail(double total, String colour)` | Property tax, by the sector it is assessed on. |
-| 2037 | 17 | `VBox healthFeeDetail(double total, String colour)` | Healthcare fees, by the kind of care that charged them - and the burials and cremations, which charge with no care bill of their own. |
-| 2056 | 15 | `VBox schoolFeeDetail(double total, String colour)` | School fees, by the course. |
-| 2080 | 15 | `VBox fundTransferDetail()` | THE TRANSFER FROM THE CITY'S FUND (0.7.14), opened from its line: due, paid and short this month, and the fund it is struck on. |
-| 2097 | 8 | `static String insuranceInfo()` | P21: the mortgage insurance. |
-| 2114 | 16 | `VBox mortgageInsuranceDetail()` | THE CITY'S MORTGAGE INSURANCE (0.7.11), opened from either of its two lines: the premiums taken this month and what they were on, what the insurance paid the bank, and the book over the city's life - does the city mak... |
-
-### what it spends (lines 2131-2170)
+### who pays what (lines 1925-2145)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2134 | 17 | `VBox healthSpendDetail(double total, String colour)` | Healthcare spending, by the kind of care it is spent on. |
-| 2153 | 17 | `VBox educationSpendDetail(double total, String colour)` | Education spending, by the school it is spent on. |
+| 1928 | 1 | `double statementWide()` | How wide an opened line's panel is: a statement's width, or what the panel leaves it. |
+| 1931 | 1 | **type** `record Payer(String who, double amount, String rate)` | One payer inside an opened line. |
+| 1938 | 18 | `VBox payers(String caption, String note, List<Payer> who, double total, String colour)` | A line opened (0.7.31): its payers as one bar - the row's colour at two strengths, alternating - then a payer row each, and the old note behind the (i) on the panel's first line. |
+| 1958 | 8 | `String colourOf(String line, List<String> names, List<Double> amounts)` | A line's colour as the list draws it: the money tone its rank takes, blue in and orange out (UX20); the grey rest for a line with nothing. |
+| 1968 | 17 | `VBox businessTaxDetail(double total, String colour)` | Business tax, by the companies that pay it - every sector, and the bank. |
+| 1987 | 13 | `VBox salesTaxDetail(double total, String colour)` | Sales tax, by the sector that remitted it. |
+| 2002 | 13 | `VBox wageTaxDetail(double total, String colour)` | Wage tax, by the pay tier that earned the wages. |
+| 2017 | 11 | `VBox contributionsDetail(double total, String colour)` | Pension contributions, by the tier that paid them. |
+| 2030 | 20 | `VBox propertyTaxDetail(double total, String colour)` | Property tax, by the sector it is assessed on. |
+| 2052 | 17 | `VBox healthFeeDetail(double total, String colour)` | Healthcare fees, by the kind of care that charged them - and the burials and cremations, which charge with no care bill of their own. |
+| 2071 | 15 | `VBox schoolFeeDetail(double total, String colour)` | School fees, by the course. |
+| 2095 | 15 | `VBox fundTransferDetail()` | THE TRANSFER FROM THE CITY'S FUND (0.7.14), opened from its line: due, paid and short this month, and the fund it is struck on. |
+| 2112 | 8 | `static String insuranceInfo()` | P21: the mortgage insurance. |
+| 2129 | 16 | `VBox mortgageInsuranceDetail()` | THE CITY'S MORTGAGE INSURANCE (0.7.11), opened from either of its two lines: the premiums taken this month and what they were on, what the insurance paid the bank, and the book over the city's life - does the city mak... |
 
-### WHAT THE DEBT COSTS, BY THE PAPER IT IS OWED ON (lines 2171-2391)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2212 | 3 | **type** `record PaperKind(String name, int count, double principal, double coupon, String note, double discount, int...` | One kind of paper, totalled: its pieces, principal (face), the coupons it pays next month in cash (a linker's uplift not among them: DebtManager.getUpliftDueNextMonth()), the discounts it was sold at, and the soonest ... |
-| 2216 | 31 | `java.util.List<PaperKind> paperKinds()` |  |
-| 2248 | 3 | `static PaperKind kind(String name, double[] t, String note)` |  |
-| 2253 | 6 | `PaperKind paperKind(String name)` | One kind's row, or an empty one. |
-| 2261 | 13 | `String interestInfo(double repaid)` | P24: interest is the only part of debt service that is an expense. |
-| 2281 | 37 | `VBox debtServiceDetail(double total, String colour)` | The interest line, opened into the paper it is charged on. |
-| 2325 | 15 | `VBox foodAssistanceDetail(double total, String colour)` | Food assistance, by who it was paid to (0.7.45): each kind of household's vouchers at the last sale (HouseholdBalance.foodAssistanceByRow()), which add to the treasury's line - not the households' own books, which car... |
-| 2345 | 8 | `VBox researchSpendDetail(double total, String colour)` | The research line, opened (R3b): the bill the accounts book is the pay of the posts the grants bought (already in the households' wages, which count a post as the job it is) and the laboratories' other costs (EconomyM... |
-| 2355 | 11 | `VBox pensionDetail(double total, String colour)` | Pensions, and who they go to. |
-| 2375 | 16 | `VBox landSpendDetail(double total, String colour)` | The land line, opened (0.7.6): the land office is paid in US dollars, and the budget carries it at what it cost in local money on the day - paid by converting cash, or out of the vault with no cash moving at all (the ... |
-
-### REVENUE AND SPENDING (0.7.31) (lines 2392-2537)
+### what it spends (lines 2146-2185)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2396 | 23 | `void revenuePage(VBox page, EconomyManager em, NationalAccounts na)` |  |
-| 2426 | 1 | **type** `private record Claim(String words, double amount)` | One line of the claims fold: its words and its figure. |
-| 2434 | 23 | `Node claimsFold(NationalAccounts na)` | The gains tax and the unclaimed property the city is owed or holds, as a fold with a row a figure (UX10), or null with nothing owed or held. |
-| 2458 | 42 | `void spendingPage(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all)` |  |
-| 2506 | 18 | `Node pensionAlarm(EconomyManager em, List<CityNeeds.Need> all)` | PENSIONS, as an alarm (UX20, mockup 10): the share the contributions paid and what came out of general revenue, shown when the model says the scheme is paid wholly from revenue (nothing contributed against a bill) or ... |
-| 2526 | 11 | `HBox infrastructureLine(EconomyManager em)` | What the roads, the transit and the ports cost the city all together, EconomyManager.getInfrastructureNet() (the figure Infrastructure's Books read), as a line with a door to Infrastructure's first page (its Books tab... |
+| 2149 | 17 | `VBox healthSpendDetail(double total, String colour)` | Healthcare spending, by the kind of care it is spent on. |
+| 2168 | 17 | `VBox educationSpendDetail(double total, String colour)` | Education spending, by the school it is spent on. |
 
-### the three cards (lines 2538-2803)
+### WHAT THE DEBT COSTS, BY THE PAPER IT IS OWED ON (lines 2186-2406)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2588 | 55 | `VBox debtCard(NationalAccounts na, double spending)` | THE DEBT: the principal by paper as one bar in the maturity ladder's three steps, what is owed and what it costs a month (since CD3 the interest on the city's paper: the coupons and the discount wearing off), a line a... |
-| 2649 | 15 | `VBox debtCost(NationalAccounts na)` | What the debt costs a month, as a statement (UX20, mockup 10): the coupons paid in cash and the discount (or premium) wearing off, which come to the budget's interest line (NationalAccounts.getInterestExpense() is bot... |
-| 2666 | 42 | `List<String[]> debtLines(NationalAccounts na)` | THE DEBT card's lines, {words, (i)} each, the first the total with no (i) (pure: the probe reads them). |
-| 2714 | 36 | `Node debtGrid(double spending)` | S6's grid: pieces, owed (face), carried (CD3), interest a month (the effective interest), of spending - plain figures. |
-| 2769 | 11 | `VBox servicesCard(EconomyManager em)` | THE SERVICES THAT CHARGE: care and the schools, each a bar of its fees against its bill and one line - what the fees cover and the net cost, or what they ran over by, or that there was no bill. |
-| 2782 | 6 | `static String serviceWords(String name, double bill, double fees, double net)` | One service's words: what its fees cover and its net cost, what they ran over by, or that there was no bill (B3, B16). |
-| 2790 | 7 | `static VBox serviceLine(String name, double bill, double fees, double net)` | One service: its fees against its bill as a bar, and its words. |
+| 2227 | 3 | **type** `record PaperKind(String name, int count, double principal, double coupon, String note, double discount, int...` | One kind of paper, totalled: its pieces, principal (face), the coupons it pays next month in cash (a linker's uplift not among them: DebtManager.getUpliftDueNextMonth()), the discounts it was sold at, and the soonest ... |
+| 2231 | 31 | `java.util.List<PaperKind> paperKinds()` |  |
+| 2263 | 3 | `static PaperKind kind(String name, double[] t, String note)` |  |
+| 2268 | 6 | `PaperKind paperKind(String name)` | One kind's row, or an empty one. |
+| 2276 | 13 | `String interestInfo(double repaid)` | P24: interest is the only part of debt service that is an expense. |
+| 2296 | 37 | `VBox debtServiceDetail(double total, String colour)` | The interest line, opened into the paper it is charged on. |
+| 2340 | 15 | `VBox foodAssistanceDetail(double total, String colour)` | Food assistance, by who it was paid to (0.7.45): each kind of household's vouchers at the last sale (HouseholdBalance.foodAssistanceByRow()), which add to the treasury's line - not the households' own books, which car... |
+| 2360 | 8 | `VBox researchSpendDetail(double total, String colour)` | The research line, opened (R3b): the bill the accounts book is the pay of the posts the grants bought (already in the households' wages, which count a post as the job it is) and the laboratories' other costs (EconomyM... |
+| 2370 | 11 | `VBox pensionDetail(double total, String colour)` | Pensions, and who they go to. |
+| 2390 | 16 | `VBox landSpendDetail(double total, String colour)` | The land line, opened (0.7.6): the land office is paid in US dollars, and the budget carries it at what it cost in local money on the day - paid by converting cash, or out of the vault with no cash moving at all (the ... |
+
+### REVENUE AND SPENDING (0.7.31) (lines 2407-2552)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2411 | 23 | `void revenuePage(VBox page, EconomyManager em, NationalAccounts na)` |  |
+| 2441 | 1 | **type** `private record Claim(String words, double amount)` | One line of the claims fold: its words and its figure. |
+| 2449 | 23 | `Node claimsFold(NationalAccounts na)` | The gains tax and the unclaimed property the city is owed or holds, as a fold with a row a figure (UX10), or null with nothing owed or held. |
+| 2473 | 42 | `void spendingPage(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all)` |  |
+| 2521 | 18 | `Node pensionAlarm(EconomyManager em, List<CityNeeds.Need> all)` | PENSIONS, as an alarm (UX20, mockup 10): the share the contributions paid and what came out of general revenue, shown when the model says the scheme is paid wholly from revenue (nothing contributed against a bill) or ... |
+| 2541 | 11 | `HBox infrastructureLine(EconomyManager em)` | What the roads, the transit and the ports cost the city all together, EconomyManager.getInfrastructureNet() (the figure Infrastructure's Books read), as a line with a door to Infrastructure's first page (its Books tab... |
+
+### the three cards (lines 2553-2818)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2603 | 55 | `VBox debtCard(NationalAccounts na, double spending)` | THE DEBT: the principal by paper as one bar in the maturity ladder's three steps, what is owed and what it costs a month (since CD3 the interest on the city's paper: the coupons and the discount wearing off), a line a... |
+| 2664 | 15 | `VBox debtCost(NationalAccounts na)` | What the debt costs a month, as a statement (UX20, mockup 10): the coupons paid in cash and the discount (or premium) wearing off, which come to the budget's interest line (NationalAccounts.getInterestExpense() is bot... |
+| 2681 | 42 | `List<String[]> debtLines(NationalAccounts na)` | THE DEBT card's lines, {words, (i)} each, the first the total with no (i) (pure: the probe reads them). |
+| 2729 | 36 | `Node debtGrid(double spending)` | S6's grid: pieces, owed (face), carried (CD3), interest a month (the effective interest), of spending - plain figures. |
+| 2784 | 11 | `VBox servicesCard(EconomyManager em)` | THE SERVICES THAT CHARGE: care and the schools, each a bar of its fees against its bill and one line - what the fees cover and the net cost, or what they ran over by, or that there was no bill. |
+| 2797 | 6 | `static String serviceWords(String name, double bill, double fees, double net)` | One service's words: what its fees cover and its net cost, what they ran over by, or that there was no bill (B3, B16). |
+| 2805 | 7 | `static VBox serviceLine(String name, double bill, double fees, double net)` | One service: its fees against its bill as a bar, and its words. |
 

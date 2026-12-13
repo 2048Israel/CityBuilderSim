@@ -1,10 +1,10 @@
-# gate of Merge batch/SCT1: the suite cut to its budget (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"; `docs/contract.md`, section 1): 60 summed minutes on the box for every harness together (cost.tsv's summed_s at 3,600; 9,239 today). Read from the runs since 11-10 what each harness caught that no other did; delete those that caught nothing of their own, merge those that play the same city, shorten the longest (KeptCheck 1,123 s, PanelPagesCheck 815, CentralBankCheck 725, UiSteadyCheck 520, MoneyPagesCheck 439 are 31% of it). Known-red lines for a harness that goes, go with it; a known red nobody will mend before launch is deleted or asserts what is true. If 60 minutes cannot be reached without losing a check that caught a real fault, stop at what is safe and report the number, 0.9.324
-# date: 2026-12-12
+# gate of Merge batch/SPD1-L: faster land purchases in large cities, 0.9.326
+# date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - ALL: src/main/java/ham/citybuildersim/AllChecks.java changed beyond adding names
-# nightly: 2026-12-12 03:39 0.9.318 d88d62449 4,000 months: OK in 513 s; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-12-d88d62449-ZYQD3s0Y
-# suite: 313 harnesses run in 2141s: 298 passed, 15 failed
-# cost: on box: month 14.51 yardsticks (main 14.33, +1.3%), +4.7% at matched load (main scaled to 13.86, the yardstick 5.99 ms against 6.65), 86.9 ms (main 95.3, -8.8%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.5 s a harness (main 29.7, -7.4%), 8488 s summed, 2141 s wall
+# selection: the whole suite - the simulation: CityMap.java, CityRuns.java, EarthData.java, +9 more
+# nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
+# suite: 318 harnesses run in 2409s: 303 passed, 15 failed
+# cost: on box: month 13.72 yardsticks (main 15.26, -10.1%), -4.6% at matched load (main scaled to 14.38, the yardstick 6.06 ms against 7.30), 83.2 ms (main 111.4, -25.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.8 s a harness (main 26.0, +7.1%), 8590 s summed, 2409 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -48,7 +48,7 @@ OilCheck | a town with no station, its drivers' petrol all past the stations at 
 OilCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.9 minutes; its output: /tmp/citybuildersim-tmp/1610644/copperrefiningcheck-rodmills4035807317051611212/seed1.log
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 4.8 minutes; its output: /tmp/citybuildersim-tmp/2767548/copperrefiningcheck-rodmills15303425613569382642/seed1.log
 CopperRefiningCheck | 2 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
