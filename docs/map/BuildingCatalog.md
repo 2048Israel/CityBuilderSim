@@ -1,4 +1,4 @@
-# BuildingCatalog.java - 894 lines · 30 methods · 1 constants · model
+# BuildingCatalog.java - 896 lines · 30 methods · 1 constants · model
 
 `ham/citybuildersim/BuildingCatalog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 848 | **type** `public class BuildingCatalog` | Reads the building definitions out of buildings.json. |
+| 47 | 850 | **type** `public class BuildingCatalog` | Reads the building definitions out of buildings.json. |
 | 54 | 3 | `public String getSource()` |  |
 | 62 | 44 | `public List<BuildingsTemplate> load()` | the caller should use its own defaults. |
 | 108 | 42 | `List<BuildingsTemplate> parse(Reader reader)` |  |
@@ -59,24 +59,24 @@
 | 320 | 63 | `private void readEquipment(JsonObject o, BuildingsTemplate template, String name)` | The equipment a building can be fitted with (R1, 2026-11-05; Equipment): "equipment": [{"id": "electric-drive", "name": "Electric motor drive", "since": "1900", "ends": "STEAM", "buys": {"MACHINERY": 10.9}, "work": 11... |
 | 385 | 13 | `private String sinceText(JsonObject p)` | A "since" (a building's, a piece's or a recipe's) as text: a whole JSON number is its digits ("1900"), a string as written ("PE14"), absent or anything else empty. |
 | 410 | 46 | `private void readRecipes(JsonObject o, BuildingsTemplate template, String name)` | The ways a building runs (R1c, 2026-11-05; Recipe; research-design 2.1): "recipes": [{"id": "old", "name": "Beehive ovens"}, {"id": "by-product", "since": 1905, "needsEquipment": "by-product-ovens", "uses": {"COKING_C... |
-| 458 | 59 | `private Recipe readRecipe(JsonObject p, String id, BuildingsTemplate template, String name)` | One recipe of a list, its unstated figures the template's top level; null (reported) for one that is no good. |
-| 519 | 18 | `private java.util.Map<Good, Double> recipeGoods(JsonObject p, String key, java.util.Map<Good, Double> inherited, String id, Str...` | What a recipe makes or uses: the template's own when the recipe does not state the key, else what it states (an empty object is nothing); null, reported, for an unknown good or a key that is not an object. |
-| 539 | 24 | `private void readRecipeChanges(JsonObject o, BuildingsTemplate template, String name)` | Independent signed undos, each sourced and keyed by its discovery. |
-| 565 | 13 | `private void dropIdlePieces(BuildingsTemplate template, String name)` | Keeps a piece ending no form only if a process recipe or independent change needs it. |
-| 588 | 29 | `private void readSite(JsonObject o, BuildingsTemplate template, String name)` | The site a mine or a well stands on (0.7.110, batch I1): "site": {"resource": "IRON", "type": "ANY", "sites": 1, "dig": 1} - the resource whose sites it takes, the type of field it needs (a Deposit.FieldType of that r... |
-| 626 | 12 | `private void readOffshore(JsonObject o, BuildingsTemplate template, String name)` | One of the oil buildings at sea (0.7.91, batch O10): "offshore": {"kind": "PLATFORM", "slots": 12}, {"kind": "WELL"} or {"kind": "PIPELINE", "onshore": 3000} - a platform's jacket and its wells' slots, a well in one, ... |
-| 649 | 25 | `private void readPort(JsonObject o, BuildingsTemplate template, String name)` | A sea terminal's berth (0.7.86, batch O9): "port": {"cargo": "LIQUID", "tonnes": 30000000} - the kind of cargo it handles (Ports.Cargo) and its tonnes a year. |
-| 688 | 31 | `private void readSector(JsonObject o, BuildingsTemplate template, String name)` | Who owns it and what it makes - see BuildingsTemplate's note. |
-| 729 | 12 | `private void readCare(JsonObject o, BuildingsTemplate template, String name)` | The care type, if there is one. |
-| 743 | 12 | `private void readTeaches(JsonObject o, BuildingsTemplate template, String name)` | What a school teaches. |
-| 757 | 12 | `private void readResearches(JsonObject o, BuildingsTemplate template, String name)` | The field a Research Lab researches (R4): a ResearchCatalog.Field's name. |
-| 771 | 12 | `private void readSafety(JsonObject o, BuildingsTemplate template, String name)` | What a safety building does - POLICE or PRISON. |
-| 785 | 12 | `private void readSource(JsonObject o, BuildingsTemplate template, String name)` | What a water works draws, FRESH or SEA (0.7.59). |
-| 807 | 12 | `private void readRefinery(JsonObject o, BuildingsTemplate template, String name)` | A refinery's conversion unit (0.7.80, batch O4): its kind and the litres a month of its feed stream it takes at nameplate, |
-| 826 | 12 | `private void readRequiresLicence(JsonObject o, BuildingsTemplate template, String name)` | The licence a building's practice is built on. |
-| 839 | 17 | `private void readJobs(JsonObject o, BuildingsTemplate template, String name)` |  |
-| 858 | 7 | `private double number(JsonObject o, String key)` | Missing or unreadable fields read as 0, so entries only list what they use. |
-| 867 | 10 | `private BridgeWorks.Kind bridgeKind(JsonObject o, String name)` | A long bridge's kind (ET6's "bridge": "HIGHWAY", "RAIL" or "ROAD"): absent, null; one the game does not know is reported and read as none. |
-| 879 | 7 | `private boolean flag(JsonObject o, String key)` | A true/false key (FR7's "siding"): absent, null or not a boolean, false. |
-| 887 | 7 | `private String string(JsonObject o, String key)` |  |
+| 458 | 61 | `private Recipe readRecipe(JsonObject p, String id, BuildingsTemplate template, String name)` | One recipe of a list, its unstated figures the template's top level; null (reported) for one that is no good. |
+| 521 | 18 | `private java.util.Map<Good, Double> recipeGoods(JsonObject p, String key, java.util.Map<Good, Double> inherited, String id, Str...` | What a recipe makes or uses: the template's own when the recipe does not state the key, else what it states (an empty object is nothing); null, reported, for an unknown good or a key that is not an object. |
+| 541 | 24 | `private void readRecipeChanges(JsonObject o, BuildingsTemplate template, String name)` | Independent signed undos, each sourced and keyed by its discovery. |
+| 567 | 13 | `private void dropIdlePieces(BuildingsTemplate template, String name)` | Keeps a piece ending no form only if a process recipe or independent change needs it. |
+| 590 | 29 | `private void readSite(JsonObject o, BuildingsTemplate template, String name)` | The site a mine or a well stands on (0.7.110, batch I1): "site": {"resource": "IRON", "type": "ANY", "sites": 1, "dig": 1} - the resource whose sites it takes, the type of field it needs (a Deposit.FieldType of that r... |
+| 628 | 12 | `private void readOffshore(JsonObject o, BuildingsTemplate template, String name)` | One of the oil buildings at sea (0.7.91, batch O10): "offshore": {"kind": "PLATFORM", "slots": 12}, {"kind": "WELL"} or {"kind": "PIPELINE", "onshore": 3000} - a platform's jacket and its wells' slots, a well in one, ... |
+| 651 | 25 | `private void readPort(JsonObject o, BuildingsTemplate template, String name)` | A sea terminal's berth (0.7.86, batch O9): "port": {"cargo": "LIQUID", "tonnes": 30000000} - the kind of cargo it handles (Ports.Cargo) and its tonnes a year. |
+| 690 | 31 | `private void readSector(JsonObject o, BuildingsTemplate template, String name)` | Who owns it and what it makes - see BuildingsTemplate's note. |
+| 731 | 12 | `private void readCare(JsonObject o, BuildingsTemplate template, String name)` | The care type, if there is one. |
+| 745 | 12 | `private void readTeaches(JsonObject o, BuildingsTemplate template, String name)` | What a school teaches. |
+| 759 | 12 | `private void readResearches(JsonObject o, BuildingsTemplate template, String name)` | The field a Research Lab researches (R4): a ResearchCatalog.Field's name. |
+| 773 | 12 | `private void readSafety(JsonObject o, BuildingsTemplate template, String name)` | What a safety building does - POLICE or PRISON. |
+| 787 | 12 | `private void readSource(JsonObject o, BuildingsTemplate template, String name)` | What a water works draws, FRESH or SEA (0.7.59). |
+| 809 | 12 | `private void readRefinery(JsonObject o, BuildingsTemplate template, String name)` | A refinery's conversion unit (0.7.80, batch O4): its kind and the litres a month of its feed stream it takes at nameplate, |
+| 828 | 12 | `private void readRequiresLicence(JsonObject o, BuildingsTemplate template, String name)` | The licence a building's practice is built on. |
+| 841 | 17 | `private void readJobs(JsonObject o, BuildingsTemplate template, String name)` |  |
+| 860 | 7 | `private double number(JsonObject o, String key)` | Missing or unreadable fields read as 0, so entries only list what they use. |
+| 869 | 10 | `private BridgeWorks.Kind bridgeKind(JsonObject o, String name)` | A long bridge's kind (ET6's "bridge": "HIGHWAY", "RAIL" or "ROAD"): absent, null; one the game does not know is reported and read as none. |
+| 881 | 7 | `private boolean flag(JsonObject o, String key)` | A true/false key (FR7's "siding"): absent, null or not a boolean, false. |
+| 889 | 7 | `private String string(JsonObject o, String key)` |  |
 

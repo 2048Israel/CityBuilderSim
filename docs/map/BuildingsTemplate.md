@@ -1,4 +1,4 @@
-# BuildingsTemplate.java - 1,785 lines · 202 methods · 2 constants · model
+# BuildingsTemplate.java - 1,788 lines · 203 methods · 2 constants · model
 
 `ham/citybuildersim/BuildingsTemplate.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -148,15 +148,15 @@
 | 1454 | `private int buildMonths` | The fewest months it is built in, whatever the crews; 0 for no floor (buildings.json "buildMonths"). |
 | 1473 | `private BridgeWorks.Kind bridge` |  |
 | 1493 | `private double truckRoom` |  |
-| 1742 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
-| 1743 | `private double foundingUpkeep` |  |
-| 1759 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
+| 1745 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
+| 1746 | `private double foundingUpkeep` |  |
+| 1762 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 1759 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
+| 27 | 1762 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
 
 ### WHERE A WATER WORKS DRAWS FROM (0.7.59, batch J2; spec-land 2.3) (lines 111-129)
 
@@ -434,7 +434,7 @@
 | 1499 | 4 | `public BuildingsTemplate setTruckRoom(double trucks)` | Trucks a Truck Depot keeps (FR2): Freight's Haulage division's room; none for every other building. |
 | 1504 | 1 | `public double getTruckRoom()` |  |
 
-### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1506-1785)
+### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1506-1788)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -448,20 +448,21 @@
 | 1629 | 3 | `public int getJobs(JobType type)` |  |
 | 1634 | 4 | `long standingJobs(JobType type, long quantity)` | Standing labour demand uses the fleet's own crew, including individual reclassifications. |
 | 1640 | 4 | `double averageJobs(JobType type)` | One standing unit's payroll share when the fleet has an unequal crew mix. |
-| 1646 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
-| 1651 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
-| 1658 | 3 | `public String getName()` |  |
-| 1662 | 3 | `public BuildingType getCategory()` |  |
-| 1666 | 3 | `public int getId()` |  |
-| 1670 | 3 | `public CareType getCare()` |  |
-| 1675 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
-| 1681 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
-| 1684 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
-| 1688 | 3 | `public SafetyType getSafety()` |  |
-| 1692 | 3 | `public EducationType getTeaches()` |  |
-| 1697 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
-| 1705 | 5 | `public int getTotalJobs()` | sum of all jobs |
-| 1724 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
-| 1762 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
-| 1778 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
+| 1646 | 1 | `void clearFleetJobs()` | Until recipes run again, a resized stack and its per-building readers use the same crew. |
+| 1649 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
+| 1654 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
+| 1661 | 3 | `public String getName()` |  |
+| 1665 | 3 | `public BuildingType getCategory()` |  |
+| 1669 | 3 | `public int getId()` |  |
+| 1673 | 3 | `public CareType getCare()` |  |
+| 1678 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
+| 1684 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
+| 1687 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
+| 1691 | 3 | `public SafetyType getSafety()` |  |
+| 1695 | 3 | `public EducationType getTeaches()` |  |
+| 1700 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
+| 1708 | 5 | `public int getTotalJobs()` | sum of all jobs |
+| 1727 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
+| 1765 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
+| 1781 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
 

@@ -1,4 +1,4 @@
-# PostwarRecipeCheck.java - 1,018 lines · 25 methods · 1 constants · harnesses
+# PostwarRecipeCheck.java - 1,020 lines · 25 methods · 1 constants · harnesses
 
 `ham/citybuildersim/PostwarRecipeCheck.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
 
@@ -20,13 +20,13 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 914 | `PostwarRecipeCheck.OLD_PLANT_MORE_HOUSES` | `325` | The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0.19) leaves the kiln... |
+| 916 | `PostwarRecipeCheck.OLD_PLANT_MORE_HOUSES` | `325` | The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0.19) leaves the kiln... |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 989 | **type** `public final class PostwarRecipeCheck` | The postwar engineering and business discoveries run their sourced earlier figures, compose in either order, retain saved decisions and leave default founding modern. |
+| 30 | 991 | **type** `public final class PostwarRecipeCheck` | The postwar engineering and business discoveries run their sourced earlier figures, compose in either order, retain saved decisions and leave default founding modern. |
 | 31 | 1 | `private PostwarRecipeCheck()` |  |
 | 33 | 6 | `static void knownExcept(Game game, Set<String> except)` |  |
 | 40 | 1 | `static boolean postwar(String code)` |  |
@@ -48,8 +48,8 @@
 | 556 | 29 | `static void newCementPlant() throws Exception` |  |
 | 587 | 11 | `static Set<String> proposedPieces(Game game, BuildingsTemplate template) throws Exception` |  |
 | 599 | 4 | `static boolean paysAt(Equipment piece, BuildingsTemplate template, Game game, double gain, EquipmentFit.Verdict quote)` |  |
-| 604 | 191 | `static void chosenSetAndRefit(JsonObject data) throws Exception` |  |
-| 796 | 112 | `static void wholeNetAndSavedProcess() throws Exception` |  |
-| 916 | 70 | `static void oldPlantRefits() throws Exception` |  |
-| 987 | 31 | `public static void main(String[] args) throws Exception` |  |
+| 604 | 193 | `static void chosenSetAndRefit(JsonObject data) throws Exception` |  |
+| 798 | 112 | `static void wholeNetAndSavedProcess() throws Exception` |  |
+| 918 | 70 | `static void oldPlantRefits() throws Exception` |  |
+| 989 | 31 | `public static void main(String[] args) throws Exception` |  |
 
