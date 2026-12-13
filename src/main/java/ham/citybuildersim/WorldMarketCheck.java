@@ -328,7 +328,7 @@ public class WorldMarketCheck {
         theBigCity(sc);
         if (sc.name.equals("full")) { ordinaryExceptionEvidence(sc); cappedBuyerAndReference(sc); }
         theStep(sc);
-        if (sc.name.equals("fixture")) { limestoneTransition(sc); responseMemoConcurrency(sc); }
+        if (sc.name.equals("fixture")) { limestoneTransition(sc); responseMemoConcurrency(sc); copperNativePair(sc); }
         physicalReference(sc);
         theSeeds(sc);
         theSave(sc);
@@ -1114,6 +1114,34 @@ public class WorldMarketCheck {
             quotes[j]=Math.min(quotes[j],maker+phi*legs.fp()[i*t.n+j]);
         }
         return quotes;
+    }
+
+    /** The former single-buyer/multi-buyer switch must keep one current native-bid policy. */
+    static void copperNativePair(Scope sc) {
+        WorldMarket m=sc.market(Nations.Path.RANDOM,BASE_SEED);
+        for(int year=2000;year<=2006;year++)m.solveYear(year);
+        Good g=Good.COPPER;int gi=m.indexOf(g);WorldMarket.Legs legs=m.legsForCheck();double phi=sc.base.phi(g),previous=Double.POSITIVE_INFINITY;
+        assertTrue("native copper pair is Random 11 Halifax 2006 without a berth",BASE_SEED==11&&m.solvedYear()==2006&&!legs.berth());
+        for(double share:new double[]{.001,.01}) {
+            double x=share*m.worldUse(gi);WorldMarket.SaleEvidence e=m.saleEvidence(gi,x);WorldMarket.Traded t=e.traded();
+            WorldMarket.Resolved r=m.resolve(gi,x);double[] raw=rawPhysical(sc,e);boolean kkt=e.next()>=0,caps=true;
+            for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
+                int j=sink.buyer()-1;double q=e.tonnes()[j],cap=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j];
+                caps&=q>=0&&q<=cap&&q*t.unitsPerTonne/12<=cap*t.unitsPerTonne/12;
+                if(e.next()>=0){boolean above=WorldMarket.sameNativeBid(e.buyer()[j],phi*legs.fc()[j],e.buyer()[e.next()],phi*legs.fc()[e.next()]);
+                    boolean below=WorldMarket.sameNativeBid(e.buyer()[e.next()],phi*legs.fc()[e.next()],e.buyer()[j],phi*legs.fc()[j]);
+                    kkt&=q==0?below:!WorldMarket.hasRoom(q,cap,t.unitsPerTonne)?above:above&&below;}
+            }
+            double floor=m.model(gi,x,0)[0];
+            assertTrue("copper switch pair preserves full mass, exact current caps and native bid KKT @"+share,
+                    Math.abs(WorldMarket.StaticFill.accurateSum(e.tonnes())/x-1)<=WorldMarket.SALE_MASS_TOL&&caps&&kkt);
+            assertTrue("copper switch pair passes independent raw physical balance @"+share,
+                    raw[0]<=WorldMarket.RESOLVE_TOL&&raw[1]<=ARITHMETIC&&raw[2]<=WorldMarket.RESOLVE_TOL);
+            assertTrue("copper switch pair retains the original delivered-average accuracy bar @"+share,
+                    Math.abs(floor-Math.max(0,r.realised()))<=STEP_TOL*r.price());
+            assertTrue("copper switch pair has no upward floor jump @"+share,floor<=previous);previous=floor;
+            assertTrue("copper reference independently selects the same native quantities @"+share,same(e.tonnes(),r.tonnes()));
+        }
     }
 
     /** Actual production cap-bound buyer, plus an independently reconstructed delivered-average oracle. */

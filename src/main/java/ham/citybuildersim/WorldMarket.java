@@ -140,7 +140,7 @@ public final class WorldMarket {
     static final double SALE_ZERO_TOL = 1e-13;
     /** Internal initial-forecast target; every final answer certifies the original RESOLVE_TOL law. */
     static final double SALE_FORECAST_TOL = 1e-9;
-    /** All scalar trials, failures and full-request certificates share this per-query budget. */
+    /** All native systems, line-search trials, failed bases and final certificates share this per-query budget. */
     static final int SALE_PLAN_ATTEMPTS = 64;
     /** Complete requested quantity is conserved to this relative arithmetic tolerance. */
     static final double SALE_MASS_TOL = 1e-12;
@@ -2067,424 +2067,188 @@ public final class WorldMarket {
             return new Physical(maker,country,rawOver,gameOver,over,floors,foreign);
         }
         private record Physical(double maker,double country,int rawOver,int gameOver,double over,int floors,double[] foreign) { }
-        private record PlanState(double[] q,double[] ph,double[] actual,int passes,double residual,Physical physical) { }
+        /** A fresh current-price complementarity solve, including every trial in one budget.
+         * Native allocations can be degenerate: nation identity selects the basis and boundary pivots;
+         * identical interior functions share one current-cap fraction. No response supplies another query's seed.
+         */
+        SaleReply nativeSale(Fill f,double x) { return new NativeSale(f,x).run(); }
 
-        /** One canonical full-quantity solve. Only this query owns its continuation states. */
-        private final class Plan {
+        private final class NativeSale {
             final Fill f;
+            final double x,priceScale;
+            final int nk=t.makers.length;
+            final NativeRepair repair=new NativeRepair(t,growth,supplyGrowth,lambda,zero);
             final int[] buyers;
-            final double[] net,mu,gap;
-            final double top;
-            double[][] pair;
+            final int[] status=new int[t.n]; // zero, interior, exact current cap
+            final double[] z=new double[t.n],u=new double[nk];
+            double level;
             int attempts;
-            final ArrayList<Eval> queryStates=new ArrayList<>();
-            Plan(Fill f) {
-                this.f=f;buyers=f.sBuyer;net=f.sell.net;mu=f.sell.slope;
-                double high=Double.NEGATIVE_INFINITY;
-                for(int k=0;k<buyers.length;k++) {
-                    need(mu[k]>0&&Double.isFinite(mu[k]),"invalid physical buyer slope");
-                    high=Math.max(high,net[k]);
-                }
-                top=high;gap=new double[buyers.length];
-                for(int k=0;k<gap.length;k++)gap[k]=top-net[k];
-            }
-            void need(boolean valid,String reason) {
-                if(!valid)throw new IllegalStateException("sale plan "+t.good+": "+reason);
-            }
-            void ensurePairs() {
-                if(pair!=null)return;
-                pair=new double[t.n][t.makers.length];int[] at=new int[t.n];Arrays.fill(at,-1);
-                for(int a=0;a<t.makers.length;a++)at[t.makers[a]]=a;
-                for(int j:t.users) {
-                    if(at[j]>=0)pair[j][at[j]]=t.ownX[j];
-                    for(int z=t.bStart[j];z<t.bStart[j+1];z++)pair[j][at[t.bMaker[z]]]+=t.bX[z];
-                }
-            }
-            double[] available(double[] actual) {
-                double[] c=new double[buyers.length];
-                for(int k=0;k<c.length;k++)c[k]=availableCapacity(actual[buyers[k]]);
-                return c;
-            }
-            double[] plan(double x,double[] caps) {
-                StaticFill water=new StaticFill(net,mu,caps,buyers.length);
-                need(x<=water.capacity(),"full request exceeds physical capacity");
-                double[] compact=water.at(x),q=new double[t.n];
-                for(int k=0;k<compact.length;k++)q[buyers[k]]=compact[k];
-                need(Math.abs(StaticFill.sum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
-                return q;
-            }
-            /** Recompute the current-cap full request without the coarse fill's mass-repair roundoff. */
-            double[] precisePlan(double x,double[] caps) {
-                StaticFill water=new StaticFill(net,mu,caps,buyers.length);
-                need(x<=water.capacity(),"full request exceeds physical capacity");
-                double[] compact=water.precise(x).quantities(),q=new double[t.n];
-                for(int k=0;k<compact.length;k++)q[buyers[k]]=compact[k];
-                need(Math.abs(StaticFill.accurateSum(q)-x)<=Math.max(8*Math.ulp(x),1e-13),"full request mass");
-                return q;
-            }
-            double[] potential(double h){
-                need(h>=0&&Double.isFinite(h),"invalid scalar delta level");
-                double[] p=new double[t.n];
-                for(int k=0;k<gap.length;k++)p[buyers[k]]=mu[k]*Math.max(0,h-gap[k]);
-                return p;
-            }
-            record Native(double[] ph,int passes,double residual,boolean converged){}
-            Native trial(double[] orders,double[] seed,double tolerance){
-                double[] check=orders.clone(),seedCheck=seed.clone(),ph=seed.clone(),carve=new double[t.n];
-                for(int j:t.users)carve[j]=orders[j]/t.d0[j];
-                Work w=new Work(t.n);
-                int passes=solve(t,growth,supplyGrowth,carve,false,1,tolerance,ph,new double[]{lambda},0,w);
 
-                boolean ok=passes<SOLVE_MAX_PASSES&&w.worst<=tolerance;
-                for(int i:t.makers)ok&=ph[i]>0&&Double.isFinite(ph[i]);
-                need(Arrays.equals(check,orders)&&Arrays.equals(seedCheck,seed),"native orders/seed mutated");
-                return new Native(ph,passes,w.worst,ok);
+            NativeSale(Fill f,double x) {
+                this.f=f;this.x=x;buyers=f.sBuyer.clone();Arrays.sort(buyers);
+                priceScale=Math.max(1,Arrays.stream(f.sell.net).max().orElse(1));
+                need(x>0&&x<=SALE_REACH*world,"request outside native prefix");
+                for(int c=0;c<nk;c++)u[c]=log(zero[t.makers[c]]);
+                // January priority selects an initial basis only. Every returned bid is current.
+                Integer[] order=new Integer[f.ns];for(int k=0;k<f.ns;k++)order[k]=k;
+                Arrays.sort(order,(a,b)->{int compare=Double.compare(f.sell.net[b],f.sell.net[a]);return compare!=0?compare:Integer.compare(f.sBuyer[a],f.sBuyer[b]);});
+                double left=x;
+                for(int k:order){int j=f.sBuyer[k];double cap=availableCapacity(demand[j]),q=Math.min(left,cap);
+                    z[j]=q/cap;status[j]=q==0?0:q==cap?2:1;left-=q;if(q>0)level=f.sell.net[k];}
+                need(left<=Math.ulp(x)*8,"initial native capacity exhausted");
             }
-            Native nativeOrders(double[] p,double[] seed){
-                return nativeAtTolerance(p,seed,SALE_FORECAST_TOL,"potentialForecast");
+            void need(boolean ok,String why){if(!ok)throw new IllegalStateException("native sale "+t.good+": "+why);}
+            void count(){need(++attempts<=SALE_PLAN_ATTEMPTS,"64 evaluations exhausted, including failed bases and final certificate");}
+            double[] prices(double[] logs){double[] ph=zero.clone();for(int c=0;c<nk;c++)ph[t.makers[c]]=exp(logs[c]);return ph;}
+            private record Groups(int[][] members,int[] at,int[] supplier,double[] offset) { }
+            Groups groups(double[] ph) {
+                Quotes r=quotes(f,ph,1,false);double[] d=actualDemand(ph);
+                ArrayList<ArrayList<Integer>> rows=new ArrayList<>();ArrayList<Integer> suppliers=new ArrayList<>();ArrayList<Double> offsets=new ArrayList<>();
+                int[] at=new int[t.n];Arrays.fill(at,-1);
+                for(int j:buyers)if(status[j]==1){int supplier=r.supplier[j];double offset=fp[supplier*t.n+j]-fc[j];int found=-1;
+                    for(int a=0;a<rows.size();a++)if(suppliers.get(a)==supplier&&offsets.get(a)==offset){found=a;break;}
+                    if(found<0){found=rows.size();rows.add(new ArrayList<>());suppliers.add(supplier);offsets.add(offset);}
+                    rows.get(found).add(j);at[j]=found;}
+                int[][] members=new int[rows.size()][];int[] supplier=new int[rows.size()];double[] offset=new double[rows.size()];
+                for(int a=0;a<rows.size();a++){
+                    members[a]=rows.get(a).stream().mapToInt(Integer::intValue).toArray();supplier[a]=suppliers.get(a);offset[a]=offsets.get(a);
+                    // Identical interior functions use one current-cap fraction, independent of row order.
+                    double q=0,cap=0;for(int j:members[a]){double c=availableCapacity(d[j]);q+=z[j]*c;cap+=c;}
+                    for(int j:members[a])z[j]=q/cap;
+                }
+                return new Groups(members,at,supplier,offset);
             }
-            Native nativeAtTolerance(double[] p,double[] seed,double tolerance,String purpose){
-                Native n=trial(p,seed,tolerance);if(n.converged)return n;
-                double rho=0,step=.5;double[] accepted=zero.clone();Native last=null;
-                for(int k=0;k<SALE_CONTINUATION_ATTEMPTS&&rho<1;k++){
-                    double delta=Math.min(step,1-rho);if(delta<SALE_MIN_STAGE)break;
-                    double to=rho+delta;double[] stage=p.clone();if(to!=1)for(int j:t.users)stage[j]*=to;
-                    n=trial(stage,accepted,tolerance);
-                    if(n.converged){rho=to;accepted=n.ph;last=n;step=delta*2;}else step=delta/2;
-                }
-                need(rho==1,"fixed-quantity native continuation failed; NO CANDIDATE PRICE");return last;
-            }
-            record Eval(double h,double quantity,double[] orders,PlanState state,double hError,int capCount){}
-            boolean sameNativeEquations(Eval accepted,double[] orders){
-                // At one fixed physical state, only changed orders already clipped by the native
-                // spending floor can leave ALL native equations bit-identical. This is local to
-                // one canonical scalar query and never carries a price between queries.
-                double[] ph=accepted.state.ph(),power=new double[t.n];
-                for(int i:t.makers)power[i]=StrictMath.exp(-t.eps*StrictMath.log(ph[i]));
-                double kap=(t.eps+1-DEMAND_ELASTICITY)/t.eps;
-                boolean changed=false;
-                for(int j:t.users){
-                    double ces=t.ownPi[j]*power[j];
-                    for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
-                    double before=growth[j]*StrictMath.exp(-kap*StrictMath.log(ces));
-                    double receipts=t.received(j,power,ph,0),floor=RESOLVE_FLOOR*before;
-                    double oldC=accepted.orders[j]/t.d0[j],newC=orders[j]/t.d0[j];
-                    double oldH=oldC>0?Math.max(before-oldC*t.d0[j]/receipts,floor):before;
-                    double newH=newC>0?Math.max(before-newC*t.d0[j]/receipts,floor):before;
-                    if(Double.doubleToLongBits(oldH)!=Double.doubleToLongBits(newH))return false;
-                    if(Double.doubleToLongBits(accepted.orders[j])!=Double.doubleToLongBits(orders[j])){
-                        changed=true;
-                        if(oldC<=0||newC<=0||oldH!=floor||newH!=floor)return false;
-                    }
-                }
-                return changed;
-            }
-            Eval evaluate(double h,double[] seed){
-                need(++attempts<=SALE_PLAN_ATTEMPTS,"64 scalar evaluations exhausted incl bracketing; NO CANDIDATE PRICE");
-                double[] orders=potential(h);Native n=null;
-                for(int k=queryStates.size()-1;k>=0;k--){
-                    Eval accepted=queryStates.get(k);
-                    if(sameNativeEquations(accepted,orders)){
-                        n=new Native(accepted.state.ph(),accepted.state.passes(),accepted.state.residual(),true);
-
-                        break;
-                    }
-                }
-                if(n==null)n=trial(orders,seed,SALE_FORECAST_TOL);
-                if(!n.converged)return null;
-                Eval e=delivered(h,orders,n);queryStates.add(e);return e;
-            }
-            Eval advance(Eval lower,double target){
-                need(target>lower.h,"ascending scalar continuation must advance h");
-                double h=target;
-                for(;;){
-                    Eval candidate=evaluate(h,lower.state.ph());
-                    if(candidate!=null)return candidate;
-                    double next=lower.h+(h-lower.h)*.5;
-                    need(next>lower.h&&next<h,"scalar h continuation exhausted representable interval; NO CANDIDATE PRICE");
-                    h=next;
-                }
-            }
-            Eval delivered(double h,double[] orders,Native n){
-                double[] d=actualDemand(n.ph),q=new double[t.n];int caps=0;
-                // Relative spending-multiplier replay error at the 1ppm floor; distinct from quantity mass and physical guards.
-                double maxH=0,eps=t.eps,kap=(eps+1-DEMAND_ELASTICITY)/eps;
-                double[] power=new double[t.n];for(int i:t.makers)power[i]=StrictMath.pow(n.ph[i],-eps);
-                for(int j:t.users){
-                    double cap=availableCapacity(d[j]);q[j]=Math.min(orders[j],cap);if(orders[j]>=cap)caps++;
-                    double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
-                    double B=growth[j]*StrictMath.exp(-kap*StrictMath.log(ces)),R=t.received(j,power,n.ph,0);
-                    double oldH=Math.max(B-orders[j]/R,RESOLVE_FLOOR*B),actualH=Math.max(B-q[j]/R,RESOLVE_FLOOR*B);
-                    maxH=Math.max(maxH,Math.abs(actualH-oldH)/Math.max(Double.MIN_NORMAL,oldH));
-                    need(q[j]>=0&&q[j]<=cap&&q[j]<=d[j],"clipped delivery capacity violation");
-                }
-                Physical p=physical(q,n.ph,d);
-                need(p.maker()<=RESOLVE_TOL&&p.country()<=RESOLVE_TOL,"clipped actual physical/mass failure; NO CANDIDATE PRICE");
-                PlanState s=new PlanState(q,n.ph,d,n.passes,n.residual,p);
-                Eval e=new Eval(h,StaticFill.sum(q),orders,s,maxH,caps);
-                return e;
-            }
-            record Derivative(double Qprime,double minPivot,double[] du,boolean plateau){}
-            Derivative derivative(Eval e){
-                ensurePairs();
-                int n=t.n,nk=t.makers.length;double eps=t.eps,E=eps+1,K=E-DEMAND_ELASTICITY;
-                double[][] money=new double[n][nk],physical=new double[n][nk],dh=new double[n][nk];
-                double[] H=new double[n],R=new double[n],B=new double[n],dp=new double[n];boolean[] floor=new boolean[n];
-                for(int k=0;k<buyers.length;k++)if(e.h>=gap[k])dp[buyers[k]]=mu[k];
-                // Each maker has the same price at every buyer in this evaluation.
-                double[] makerPower=new double[nk];for(int a=0;a<nk;a++)makerPower[a]=StrictMath.pow(e.state.ph()[t.makers[a]],-eps);
-                for(int j:t.users){
-                    double ces=0;for(int a=0;a<nk;a++){int i=t.makers[a];double p=makerPower[a];money[j][a]=pair[j][a]/t.use[j]*p;physical[j][a]=pair[j][a]*p*1000/(t.v[i]*e.state.ph()[i]);ces+=money[j][a];R[j]+=physical[j][a];}
-                    B[j]=growth[j]*StrictMath.pow(ces,-K/eps);double removed=e.orders[j]/R[j];
-                    floor[j]=e.orders[j]>=availableCapacity(e.state.actual()[j]);
-                    H[j]=floor[j]?RESOLVE_FLOOR*B[j]:B[j]-removed;
-                    for(int a=0;a<nk;a++){money[j][a]/=ces;physical[j][a]/=R[j];dh[j][a]=floor[j]?K*money[j][a]*H[j]:K*money[j][a]*B[j]-E*physical[j][a]*removed;}
-                }
-                double[][] A=new double[nk][nk+1];
-                for(int r=0;r<nk;r++){
-                    double total=0,gq=0;for(int j:t.users){total+=pair[j][r]*H[j];if(!floor[j])gq-=pair[j][r]*dp[j]/R[j];}
-                    // Keep each cell's original user-order sum while traversing contiguous rows.
-                    double[] row=A[r];
-                    for(int j:t.users){
-                        double weight=pair[j][r];double[] dj=dh[j];
-                        for(int a=0;a<nk;a++)row[a]+=weight*dj[a];
-                    }
-                    for(int a=0;a<nk;a++)row[a]=row[a]/total-(r==a?E+SUPPLY_ELASTICITY:0);
-                    A[r][nk]=-gq/total;
-                }
-                double minPivot=Double.POSITIVE_INFINITY;
-                for(int k=0;k<nk;k++){
-                    int pivot=k;for(int r=k+1;r<nk;r++)if(Math.abs(A[r][k])>Math.abs(A[pivot][k]))pivot=r;
-                    double[] temp=A[k];A[k]=A[pivot];A[pivot]=temp;double p=A[k][k];minPivot=Math.min(minPivot,Math.abs(p));
-                    need(Math.abs(p)>1e-13,"singular native derivative; no local uniqueness");
-                    for(int r=k+1;r<nk;r++){double a=A[r][k]/p;for(int c=k;c<=nk;c++)A[r][c]-=a*A[k][c];}
-                }
-                double[] du=new double[nk];for(int r=nk-1;r>=0;r--){double v=A[r][nk];for(int a=r+1;a<nk;a++)v-=A[r][a]*du[a];du[r]=v/A[r][r];}
-                double Qp=0;for(int j:t.users){
-                    if(!floor[j]){Qp+=dp[j];continue;}
-                    double lnD=0;for(int a=0;a<nk;a++)lnD+=(K*money[j][a]-E*physical[j][a])*du[a];
-                    Qp+=availableCapacity(e.state.actual()[j])*lnD;
-                }
-                boolean plateau=Qp==0;int positive=0,positiveFloor=0;
-                if(plateau){
-                    for(int j:t.users)if(e.orders[j]>0){positive++;if(floor[j]&&e.state.q()[j]==availableCapacity(e.state.actual()[j]))positiveFloor++;}
-                    boolean zeroPriceDerivative=true;for(double v:du)zeroPriceDerivative&=v==0;
-                    plateau=positive>0&&positive==positiveFloor&&zeroPriceDerivative&&e.state.residual()<=SALE_FORECAST_TOL&&e.state.physical().maker()<=RESOLVE_TOL&&e.state.physical().country()<=RESOLVE_TOL;
-                }
-                need(Double.isFinite(Qp)&&(Qp>0||plateau),"negative/unexplained-zero Qprime along canonical branch; STOP");
-                return new Derivative(Qp,minPivot,du,plateau);
-            }
-            void countCertification(){
-                need(++attempts<=SALE_PLAN_ATTEMPTS,"64 scalar evaluations exhausted including full-request certification; NO CANDIDATE PRICE");
-            }
-            double spendingReplay(double[] actualOrders,double[] potentialOrders,double[] ph){
-                double[] power=new double[t.n];for(int i:t.makers)power[i]=StrictMath.pow(ph[i],-t.eps);
-                double kap=(t.eps+1-DEMAND_ELASTICITY)/t.eps,error=0;
-                for(int j:t.users){
-                    double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
-                    double before=growth[j]*StrictMath.pow(ces,-kap),D=t.received(j,power,ph,0)*before;
-                    double ah=before*Math.max(1-actualOrders[j]/D,RESOLVE_FLOOR);
-                    double pp=before*Math.max(1-potentialOrders[j]/D,RESOLVE_FLOOR);
-                    error=Math.max(error,Math.abs(ah-pp)/Math.max(Double.MIN_NORMAL,ah));
-                }
-                return error;
-            }
-            double seedNativeResidual(double[] q,double[] ph,boolean roundTrip){
-                double[] a=new double[t.n],prices=ph.clone(),h=new double[t.n],u=new double[t.n];
-                for(int i:t.makers){u[i]=StrictMath.log(ph[i]);if(roundTrip)prices[i]=StrictMath.exp(u[i]);a[i]=StrictMath.pow(prices[i],-t.eps);}
-                double kap=(t.eps+1-DEMAND_ELASTICITY)/t.eps;
-                for(int j:t.users){double ces=t.ownPi[j]*a[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*a[t.bMaker[z]];double before=growth[j]*StrictMath.pow(ces,-kap),D=t.received(j,a,prices,0)*before;h[j]=q[j]==availableCapacity(D)?RESOLVE_FLOOR*before:before*Math.max(1-q[j]/D,RESOLVE_FLOOR);}
-                double max=Double.NEGATIVE_INFINITY,min=Double.POSITIVE_INFINITY;
-                for(int i:t.makers){double rr=0;for(int z=t.sStart[i];z<t.sStart[i+1];z++)rr+=t.sX[z]*h[t.sBuyer[z]];double tot=rr+t.ownX[i]*h[i];double f=StrictMath.log(tot)-StrictMath.log(t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i]))-StrictMath.log(lambda)-(t.eps+1+SUPPLY_ELASTICITY)*u[i];max=Math.max(max,f);min=Math.min(min,f);}
-                return Math.max(Math.expm1(max),-Math.expm1(min));
-            }
-            private record FullData(double[] f,double[][] jacobian,double[] q,double[] potential) { }
-            FullData fullSystem(double x,double[] u){
-                int nk=t.makers.length;ensurePairs();
-                double[] ph=zero.clone();for(int c=0;c<nk;c++)ph[t.makers[c]]=exp(u[c]);
-                double[] actual=actualDemand(ph),caps=available(actual),q=new double[t.n],potential=new double[t.n];
-                StaticFill water=new StaticFill(net,mu,caps,buyers.length);
-                if(x>water.capacity())return null;
-                StaticFill.Precise exact=water.precise(x);int[] mask=new int[t.n];double sumMu=0;
-                for(int k=0;k<buyers.length;k++){
-                    int j=buyers[k];q[j]=exact.quantities()[k];potential[j]=exact.orders()[k];
-                    mask[j]=q[j]==0?0:q[j]==caps[k]?2:1;
-                    if(mask[j]==1)sumMu+=mu[k];
-                }
-                if(sumMu==0)return null; // No interior defines a full-request Newton coordinate.
+            private record SystemData(double[] residual,double[][] jacobian,double[] q,double[] ph,double merit,double nativeResidual) { }
+            SystemData system(Groups groups,double[] logs,double[] fractions,double net,boolean jacobian) {
+                count();
+                int m=groups.members.length,size=m==0?nk:nk+m+1;
+                double[] ph=prices(logs),q=new double[t.n],power=new double[t.n],B=new double[t.n],R=new double[t.n],H=new double[t.n];
+                double[][] money=jacobian?new double[t.n][nk]:null,dLogD=jacobian?new double[t.n][nk]:null;
                 double E=t.eps+1,K=E-DEMAND_ELASTICITY;
-                double[] power=new double[t.n],B=new double[t.n],R=new double[t.n],H=new double[t.n];
-                double[][] money=new double[t.n][nk],physicalShares=new double[t.n][nk],dLogD=new double[t.n][nk],dq=new double[t.n][nk],dh=new double[t.n][nk];
-                for(int c=0;c<nk;c++)power[t.makers[c]]=StrictMath.pow(ph[t.makers[c]],-t.eps);
+                for(int i:t.makers)power[i]=StrictMath.pow(ph[i],-t.eps);
                 for(int j:t.users){
-                    double ces=t.ownPi[j]*power[j];for(int z=t.bStart[j];z<t.bStart[j+1];z++)ces+=t.bPi[z]*power[t.bMaker[z]];
+                    double ces=t.ownPi[j]*power[j];for(int b=t.bStart[j];b<t.bStart[j+1];b++)ces+=t.bPi[b]*power[t.bMaker[b]];
                     B[j]=growth[j]*StrictMath.pow(ces,-K/t.eps);R[j]=t.received(j,power,ph,0);
-                    // F and J share the exact active cap and the same B, R, D arithmetic.
-                    H[j]=mask[j]==2?RESOLVE_FLOOR*B[j]:B[j]*(1-q[j]/actual[j]);
-                    for(int c=0;c<nk;c++){
-                        int i=t.makers[c];money[j][c]=pair[j][c]/t.use[j]*power[i]/ces;
-                        physicalShares[j][c]=pair[j][c]*power[i]*1000/(t.v[i]*ph[i])/R[j];
-                        dLogD[j][c]=K*money[j][c]-E*physicalShares[j][c];
+                    double fraction=status[j]==2?1:status[j]==0?0:fractions[groups.at[j]];
+                    q[j]=fraction*availableCapacity(B[j]*R[j]);
+                    // F and J use this same current D=B*R and canonical cap H=floor*B.
+                    H[j]=B[j]*(status[j]==2?RESOLVE_FLOOR:1-(1-RESOLVE_FLOOR)*fraction);
+                    if(jacobian)for(int c=0;c<nk;c++){int i=t.makers[c];money[j][c]=repair.pair[j][c]/t.use[j]*power[i]/ces;
+                        double physicalShare=repair.pair[j][c]*power[i]*1000/(t.v[i]*ph[i])/R[j];
+                        dLogD[j][c]=K*money[j][c]-E*physicalShare;}
+                }
+                double[] residual=new double[size];double[][] matrix=jacobian?new double[size][size]:null;double nativeResidual=0;
+                for(int a=0;a<nk;a++){
+                    int i=t.makers[a];double foreign=0;for(int b=t.sStart[i];b<t.sStart[i+1];b++)foreign+=t.sX[b]*H[t.sBuyer[b]];
+                    double total=foreign+t.ownX[i]*H[i];
+                    residual[a]=log(total)-log(t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i]))-log(lambda)-(E+SUPPLY_ELASTICITY)*logs[a];
+                    nativeResidual=Math.max(nativeResidual,Math.abs(StrictMath.expm1(residual[a])));
+                    if(jacobian){
+                        for(int c=0;c<nk;c++){double d=0;for(int j:repair.pairUsers[a])d+=repair.pair[j][a]*K*money[j][c]*H[j];matrix[a][c]=d/total-(a==c?E+SUPPLY_ELASTICITY:0);}
+                        for(int b=0;b<m;b++){double d=0;for(int j:groups.members[b])d-=repair.pair[j][a]*(1-RESOLVE_FLOOR)*B[j];matrix[a][nk+b]=d/total;}
                     }
                 }
-                double[] dLevel=new double[nk];
-                for(int k=0;k<buyers.length;k++)if(mask[buyers[k]]==2){int j=buyers[k];for(int c=0;c<nk;c++){dq[j][c]=q[j]*dLogD[j][c];dLevel[c]+=dq[j][c];}}
-                if(sumMu>0)for(int c=0;c<nk;c++)dLevel[c]/=sumMu;
-                for(int k=0;k<buyers.length;k++)if(mask[buyers[k]]==1)for(int c=0;c<nk;c++)dq[buyers[k]][c]=-mu[k]*dLevel[c];
-                for(int j:t.users){
-                    double removed=B[j]*q[j]/actual[j];
-                    for(int c=0;c<nk;c++)dh[j][c]=mask[j]==2?RESOLVE_FLOOR*K*money[j][c]*B[j]:K*money[j][c]*B[j]-E*physicalShares[j][c]*removed-dq[j][c]/R[j];
+                if(m>0){
+                    Quotes r=quotes(f,ph,1,false);
+                    for(int a=0;a<m;a++){int j=groups.members[a][0];residual[nk+a]=(r.buyer[j]-phi*fc[j]-net)/priceScale;
+                        if(jacobian){int supplier=r.supplier[j],c=repair.makerAt[supplier];matrix[nk+a][c]=r.maker[supplier]>0?t.v[supplier]*ph[supplier]/priceScale:0;matrix[nk+a][size-1]=-1/priceScale;}}
+                    residual[size-1]=StaticFill.accurateSum(q)/x-1;
+                    if(jacobian){for(int j:buyers)for(int c=0;c<nk;c++)matrix[size-1][c]+=q[j]*dLogD[j][c]/x;
+                        for(int a=0;a<m;a++)for(int j:groups.members[a])matrix[size-1][nk+a]+=availableCapacity(B[j]*R[j])/x;}
                 }
-                double[] residual=new double[nk];double[][] matrix=new double[nk][nk];
-                for(int r=0;r<nk;r++){
-                    int i=t.makers[r];double foreign=0;for(int z=t.sStart[i];z<t.sStart[i+1];z++)foreign+=t.sX[z]*H[t.sBuyer[z]];
-                    double total=foreign+t.ownX[i]*H[i];
-                    residual[r]=log(total)-log(t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i]))-log(lambda)-(E+SUPPLY_ELASTICITY)*u[r];
-                    for(int c=0;c<nk;c++){double v=0;for(int j:t.users)v+=pair[j][r]*dh[j][c];matrix[r][c]=v/total-(r==c?E+SUPPLY_ELASTICITY:0);}
+                double merit=0;for(double v:residual)merit=Math.max(merit,Math.abs(v));
+                return new SystemData(residual,matrix,q,ph,merit,nativeResidual);
+            }
+            void adopt(Groups g,double[] fractions){for(int a=0;a<fractions.length;a++)for(int j:g.members[a])z[j]=fractions[a];}
+            boolean dominate(Groups g,double[] fractions,double[] ph){
+                double[] d=actualDemand(ph);
+                for(int a=0;a<g.members.length;a++)for(int b=a+1;b<g.members.length;b++)if(g.supplier[a]==g.supplier[b]&&g.offset[a]!=g.offset[b]){
+                    int high=g.offset[a]>g.offset[b]?a:b,low=high==a?b:a;double capHigh=0,capLow=0;
+                    for(int j:g.members[high])capHigh+=availableCapacity(d[j]);for(int j:g.members[low])capLow+=availableCapacity(d[j]);
+                    double qHigh=fractions[high]*capHigh,qLow=fractions[low]*capLow,room=capHigh-qHigh,move=Math.min(qLow,room);
+                    if(!(move>0))continue;
+                    boolean lowZero=qLow<=room,highCap=room<=qLow;
+                    for(int j:g.members[high]){z[j]=highCap?1:(qHigh+move)/capHigh;status[j]=highCap?2:1;}
+                    for(int j:g.members[low]){z[j]=lowZero?0:(qLow-move)/capLow;status[j]=lowZero?0:1;}
+                    return true;
                 }
-                return new FullData(residual,matrix,q,potential);
+                return false;
             }
-            private record Certificate(double[] ph,double[] q,double[] potential,double h,
-                               double residual,double replay,
-                               double merit,boolean geometry,boolean complete) { }
-            Certificate certificate(double[] ph,double x,boolean precise){
-                countCertification();
-                for(int i:t.makers)if(!(ph[i]>0)||!Double.isFinite(ph[i]))return null;
-                double[] actual=actualDemand(ph),caps=available(actual);
-                for(int j:t.users)if(!(actual[j]>=0)||!Double.isFinite(actual[j]))return null;
-                StaticFill planned=new StaticFill(net,mu,caps,buyers.length);
-                if(x>planned.capacity())return null;
-                double[] q,p;double h;
-                if(!precise){q=plan(x,caps);h=top-planned.level(x);p=potential(h);}
-                else{
-                    StaticFill.Precise exact=planned.precise(x);q=new double[t.n];p=new double[t.n];
-                    for(int k=0;k<buyers.length;k++){q[buyers[k]]=exact.quantities()[k];p[buyers[k]]=exact.orders()[k];}
-                    h=top-exact.level();
-                }
-                double residual=seedNativeResidual(q,ph,false),replay=spendingReplay(q,p,ph),potentialResidual=seedNativeResidual(p,ph,false);
-                Physical physical=physical(q,ph,actual);
-                double merit=Math.max(Math.max(residual,physical.maker()),Math.max(physical.country(),Math.max(replay,potentialResidual)));
-                boolean complete=residual<=RESOLVE_TOL&&physical.maker()<=RESOLVE_TOL&&physical.country()<=RESOLVE_TOL&&replay<=RESOLVE_TOL&&potentialResidual<=RESOLVE_TOL;
-                double mass=Math.abs(StaticFill.sum(q)/x-1),replan=0,kkt=0,level=top-h;double[] replanned=precisePlan(x,caps);
-                boolean geometry=Double.isFinite(h)&&Double.isFinite(mass)&&mass<=SALE_MASS_TOL;
-                for(int k=0;k<buyers.length;k++){
-                    int j=buyers[k];double v=q[j],d=actual[j];
-                    replan=Math.max(replan,Math.abs(v-replanned[j])/Math.max(1,d));
-                    double error=v==0?Math.max(0,net[k]-level):v==caps[k]?Math.max(0,level-(net[k]-v/mu[k])):Math.abs(net[k]-v/mu[k]-level);
-                    kkt=Math.max(kkt,error);
-                    geometry&=Double.isFinite(v)&&Double.isFinite(p[j])&&v>=0&&v<=caps[k]&&v*t.unitsPerTonne/12<=caps[k]*t.unitsPerTonne/12&&v*t.unitsPerTonne/12<=d*t.unitsPerTonne/12;
-                }
-                geometry&=Double.isFinite(replan)&&Double.isFinite(kkt)&&replan<=1e-11&&kkt<=1e-8;
-                return new Certificate(ph,q,p,h,residual,replay,merit,geometry,complete);
-            }
-            Eval certified(Certificate c,double x){
-                Native n=new Native(c.ph(),0,c.residual(),true);Eval result=delivered(c.h(),c.q(),n);
-                need(Arrays.equals(result.state.q(),c.q()),"full-request certification clipped its corrected q");
-                result=new Eval(c.h(),result.quantity,c.q(),result.state,c.replay(),result.capCount);audit(result,x);return result;
-            }
-            double[] fullPrices(double[] u){
-                double[] ph=zero.clone();for(int c=0;c<u.length;c++)ph[t.makers[c]]=exp(u[c]);return ph;
-            }
-            Eval certify(Eval accepted,double x){
-                double[] ph=accepted.state.ph();
-                Certificate original=certificate(ph,x,false);
-                if(original!=null&&original.complete()&&original.geometry())return certified(original,x);
-                Certificate current=certificate(ph,x,true);
-                if(current==null||!current.geometry()||!Double.isFinite(current.merit()))return null;
-                if(current.complete())return certified(current,x);
-                double[] u=new double[t.makers.length];for(int c=0;c<u.length;c++)u[c]=log(ph[t.makers[c]]);
-                // The Newton coordinate owns both the fresh affine plan and its native F.
-                current=certificate(fullPrices(u),x,true);
-                if(current==null||!current.geometry()||!Double.isFinite(current.merit()))return null;
-                if(current.complete())return certified(current,x);
-                return refine(current,u,x);
-            }
-            /** Fresh January/zero continuation: no production response, fixed delivery or query memory enters its seed. */
-            Eval reference(double x){
-                return responsive(x);
-            }
-            Eval refine(Certificate current,double[] u,double x){
-                for(;;){
-                    FullData system=fullSystem(x,u);if(system==null||system.jacobian()==null)return null;
-                    need(Arrays.equals(system.q(),current.q())&&Arrays.equals(system.potential(),current.potential()),"Newton coordinate DD plan mismatch");
-                    NativeRepair.Equations equations=new NativeRepair.Equations(system.f(),system.jacobian(),0);
-                    double[] delta=NativeRepair.direction(equations);if(delta==null)return null;
-                    double maximum=0;for(double v:delta){if(!Double.isFinite(v))return null;maximum=Math.max(maximum,Math.abs(v));}
-                    double scale=maximum>MAX_STEP?MAX_STEP/maximum:1;boolean advanced=false;
-                    for(double fraction=1;fraction>=SALE_MIN_STAGE;fraction*=.5){
-                        double[] next=u.clone();for(int c=0;c<u.length;c++)next[c]+=fraction*scale*delta[c];
-                        Certificate trial=certificate(fullPrices(next),x,true);
-                        if(trial!=null&&trial.geometry()&&Double.isFinite(trial.merit())&&trial.merit()<current.merit()){
-                            if(trial.complete())return certified(trial,x);
-                            current=trial;u=next;advanced=true;break;
+            SaleReply run(){
+                while(attempts<SALE_PLAN_ATTEMPTS){
+                    double[] ph=prices(u);Groups g=groups(ph);double[] fractions=new double[g.members.length];
+                    for(int a=0;a<fractions.length;a++)fractions[a]=z[g.members[a][0]];
+                    SystemData s=system(g,u,fractions,level,true);
+                    SaleReply r=null;
+                    if(s.nativeResidual<=RESOLVE_TOL){
+                        r=finish(f,s.q,s.ph,attempts,s.nativeResidual,1);
+                        if((g.members.length>0||StaticFill.accurateSum(s.q)==x)&&Math.abs(StaticFill.accurateSum(s.q)/x-1)<=SALE_MASS_TOL&&nativeKkt(r)){
+                            if(certificate(r))return new SaleReply(r.tonnes,r.raw,r.buyer,r.supplier,r.maker,r.phat,r.next,attempts,r.residual,r.tail,r.demand,r.plan);
                         }
                     }
-                    if(!advanced)return null;
-                }
-            }
-            Eval root(Eval e,double x){
-                Derivative d=derivative(e);
-                if(d.plateau){
-                    double right=Double.POSITIVE_INFINITY,lastCap=0;
-                    for(int k=0;k<buyers.length;k++){
-                        if(e.orders[buyers[k]]==0&&gap[k]>e.h)right=Math.min(right,gap[k]);
-                        lastCap=Math.max(lastCap,gap[k]+e.state.q()[buyers[k]]/mu[k]);
+                    if(s.merit<2e-14){
+                        if(r==null)r=finish(f,s.q,s.ph,attempts,s.nativeResidual,1);
+                        if(g.members.length==0&&StaticFill.accurateSum(s.q)!=x){
+                            // At a cap gap the right-hand buyer opens at zero; on the left a cap releases.
+                            boolean add=StaticFill.accurateSum(s.q)<x;int selected=-1;double bid=add?Double.NEGATIVE_INFINITY:Double.POSITIVE_INFINITY;
+                            for(int j:buyers)if(status[j]==(add?0:2)){double b=r.buyer[j]-phi*fc[j];if(add?b>bid:b<bid){selected=j;bid=b;}}
+                            need(selected>=0,"no feasible buyer at capacity event");status[selected]=1;z[selected]=add?0:1;level=bid;continue;
+                        }
+                        int worst=-1;double violation=0;
+                        for(int j:buyers){double bid=r.buyer[j]-phi*fc[j],v=status[j]==0?bid-level:status[j]==2?level-bid:0;
+                            if(g.members.length==0)v=status[j]==2?r.raw-bid:0;
+                            if(v>violation+bidRoundoff(r.buyer[j],phi*fc[j],level,0)){violation=v;worst=j;}}
+                        if(worst>=0){status[worst]=1;continue;}
                     }
-                    if(!Double.isFinite(right))right=lastCap;
-                    e=new Eval(right,e.quantity,potential(right),e.state,e.hError,e.capCount);
+                    double[] delta=NativeRepair.direction(new NativeRepair.Equations(s.residual,s.jacobian,s.merit));
+                    if(delta==null){need(dominate(g,fractions,ph),"singular current-bid basis");continue;}
+                    double scale=1;for(int c=0;c<nk;c++)if(Math.abs(delta[c])>MAX_STEP)scale=Math.min(scale,MAX_STEP/Math.abs(delta[c]));
+                    int boundary=-1;double fractionMax=scale;
+                    for(int a=0;a<fractions.length;a++){double d=delta[nk+a],limit=d>0?(1-fractions[a])/d:d<0?-fractions[a]/d:Double.POSITIVE_INFINITY;
+                        if(limit<=fractionMax){fractionMax=Math.max(0,limit);boundary=a;}}
+                    if(fractionMax==0&&boundary>=0){for(int j:g.members[boundary]){status[j]=delta[nk+boundary]>0?2:0;z[j]=status[j]==2?1:0;}continue;}
+                    boolean advanced=false;
+                    for(double step=fractionMax;step>0;step*=.5){
+                        double[] nextU=u.clone(),nextF=fractions.clone();for(int c=0;c<nk;c++)nextU[c]+=step*delta[c];
+                        for(int a=0;a<nextF.length;a++)nextF[a]=Math.max(0,Math.min(1,nextF[a]+step*delta[nk+a]));
+                        double nextLevel=g.members.length==0?level:level+step*delta[delta.length-1];
+                        SystemData trial=system(g,nextU,nextF,nextLevel,false);
+                        if(Double.isFinite(trial.merit)&&trial.merit<s.merit&&!crossedDominance(g,trial.ph)){
+                            System.arraycopy(nextU,0,u,0,nk);level=nextLevel;adopt(g,nextF);
+                            if(boundary>=0&&step==fractionMax)for(int j:g.members[boundary]){status[j]=delta[nk+boundary]>0?2:0;z[j]=status[j]==2?1:0;}
+                            advanced=true;break;
+                        }
+                        if(step<=SALE_MIN_STAGE)break;
+                    }
+                    need(advanced,"current-bid Newton stalled");
                 }
-                return certify(e,x);
+                throw new IllegalStateException("native sale "+t.good+": 64 evaluations exhausted");
             }
-            void audit(Eval e,double x){
-                double mass=Math.abs(e.quantity/x-1);need(mass<=SALE_MASS_TOL,"original SALE_MASS_TOL mass failed");
-                double[] caps=available(e.state.actual()),replanned=precisePlan(x,caps);double replan=0,kkt=0;
-                double level=top-e.h;
-                for(int k=0;k<buyers.length;k++){
-                    int j=buyers[k];double q=e.state.q()[j],d=e.state.actual()[j];replan=Math.max(replan,Math.abs(q-replanned[j])/Math.max(1,d));
-                    double residual=q==0?Math.max(0,net[k]-level):q==caps[k]?Math.max(0,level-(net[k]-q/mu[k])):Math.abs(net[k]-q/mu[k]-level);
-                    kkt=Math.max(kkt,residual);
-                    need(q*t.unitsPerTonne/12<=caps[k]*t.unitsPerTonne/12&&q*t.unitsPerTonne/12<=d*t.unitsPerTonne/12,"actual game-unit cap violation");
+            /** A Newton trial cannot jump across an interior supplier kink into an inconsistent equal-derivative basis. */
+            boolean crossedDominance(Groups g,double[] ph){
+                Quotes r=quotes(f,ph,1,false);
+                for(int a=0;a<g.members.length;a++)for(int b=a+1;b<g.members.length;b++){
+                    int j=g.members[a][0],k=g.members[b][0],supplier=r.supplier[j];
+                    if(g.supplier[a]!=g.supplier[b]&&supplier==r.supplier[k]&&fp[supplier*t.n+j]-fc[j]!=fp[supplier*t.n+k]-fc[k])return true;
                 }
-                need(replan<=1e-11&&kkt<=1e-8,"actual-cap January plan/KKT mismatch");
-                need(e.hError<=RESOLVE_TOL,"actual-q replay differs from native spending");
+                return false;
             }
-            Eval responsive(double x){
-                attempts=0;queryStates.clear();need(x>0&&x<=SALE_REACH*world,"native scalar scope must be positive prefix");
-                // One old-plan native call may certify an unchanged actual-cap January water plan.
-                double[] old=plan(x,f.sell.cap);Native initial=nativeOrders(old,zero);Eval fast=delivered(Double.NaN,old,initial);
-                double[] caps=available(fast.state.actual());double[] same=plan(x,caps);boolean fits=Arrays.equals(fast.state.q(),old);
-                for(int j:t.users)fits&=Math.abs(old[j]-same[j])<=SALE_MASS_TOL*Math.max(1,fast.state.actual()[j]);
-                double fastH=Double.NaN;
-                for(int k=0;k<buyers.length;k++)if(old[buyers[k]]>0){
-                    fits&=old[buyers[k]]<f.sell.cap[k];
-                    if(Double.isNaN(fastH))fastH=gap[k]+old[buyers[k]]/mu[k];
-                }
-                if(fits){
-                    Eval accepted=new Eval(fastH,StaticFill.sum(old),old,fast.state,fast.hError,fast.capCount);
-                    Eval certified=certify(accepted,x);if(certified!=null){return certified;}
-                }
-                double h=top-f.sell.level(x);need(h>0&&Double.isFinite(h),"invalid January scalar start");
-                Eval lower=new Eval(0,0,new double[t.n],new PlanState(new double[t.n],zero,demand,0,0,physical(new double[t.n],zero,demand)),0,0);
-                queryStates.add(lower);
-                Eval upper=advance(lower,h);
-                while(upper.quantity<x){
-                    need(upper.quantity>=lower.quantity*(1-SALE_MASS_TOL),"Q fell during canonical ascending bracket");
-                    lower=upper;h*=2;upper=advance(lower,h);
-                }
-                for(;;){
-                    double error=upper.quantity-x;
-                    if(Math.abs(error)/x<=SALE_ROOT_TOL){Eval certified=root(upper,x);if(certified!=null)return certified;}
-                    if(Math.abs(error)/x<=RESOLVE_TOL){Eval certified=certify(upper,x);if(certified!=null)return certified;}
-                    Derivative d=derivative(upper);double span=upper.h-lower.h,midpoint=lower.h+span*.5;
-                    double next=d.plateau?midpoint:upper.h-error/d.Qprime;
-                    if(!(next>lower.h&&next<upper.h))next=lower.h+span*(x-lower.quantity)/(upper.quantity-lower.quantity);
-                    if(!(next>=lower.h+.1*span&&next<=lower.h+.9*span))next=midpoint;
-                    Eval mid=advance(lower,next);
-                    need(mid.quantity>=lower.quantity-SALE_MASS_TOL*x&&mid.quantity<=upper.quantity+SALE_MASS_TOL*x,"Q monotonic diagnostic failed within scalar bracket; STOP");
-                    if(Math.abs(mid.quantity-x)/x<=SALE_ROOT_TOL){Eval certified=root(mid,x);if(certified!=null)return certified;}
-                    if(Math.abs(mid.quantity-x)/x<=RESOLVE_TOL){Eval certified=certify(mid,x);if(certified!=null)return certified;}
-                    if(mid.quantity<x)lower=mid;else upper=mid;
-                }
+            boolean nativeKkt(SaleReply r){
+                if(r.next<0)return false;
+                for(int j:buyers){boolean above=sameNativeBid(r.buyer[j],phi*fc[j],r.buyer[r.next],phi*fc[r.next]);
+                    boolean below=sameNativeBid(r.buyer[r.next],phi*fc[r.next],r.buyer[j],phi*fc[j]);
+                    double q=r.tonnes[j];boolean room=hasRoom(q,availableCapacity(r.demand[j]),t.unitsPerTonne);
+                    if(!(q==0?below:!room?above:above&&below))return false;}
+                return true;
+            }
+            boolean certificate(SaleReply r){
+                count();Physical p=physical(r.tonnes,r.phat,r.demand);
+                if(!(r.residual<=RESOLVE_TOL&&p.maker<=RESOLVE_TOL&&p.country<=RESOLVE_TOL))return false;
+                need(Math.abs(StaticFill.accurateSum(r.tonnes)/x-1)<=SALE_MASS_TOL,"complete request lost");
+                for(int j:t.users){double q=r.tonnes[j],cap=availableCapacity(r.demand[j]);
+                    need(q>=0&&q<=cap&&monthly(q,t.unitsPerTonne)<=monthly(cap,t.unitsPerTonne),"current physical capacity exceeded");}
+                need(nativeKkt(r),"current native-bid certificate failed");
+                return true;
             }
         }
         double share(int i,int j) {
@@ -2493,84 +2257,25 @@ public final class WorldMarket {
             double receipts=t.received(j,power,zero,0);
             return receipts>0?pair*power[i]*1000/(p0[i]*receipts):0;
         }
-        SaleReply finish(Fill f,double[] q,double[] ph,int passes,double residual,double responseScale) {
+        private record Quotes(double[] maker,double[] buyer,int[] supplier) { }
+        /** Current native quotes without manufacturing a physical delivery. */
+        Quotes quotes(Fill f,double[] ph,double responseScale,boolean empty) {
             double[] maker=pJan.clone(),buyer=new double[t.n];int[] supplier=new int[t.n];
             Arrays.fill(buyer,Double.POSITIVE_INFINITY);Arrays.fill(supplier,-1);
-            boolean empty=true;for(double v:q)if(v!=0){empty=false;break;}
             for(int i:t.makers)maker[i]=empty?pJan[i]:Math.max(0,pJan[i]+responseScale*(t.v[i]*ph[i]-p0[i]));
+            for(int j:f.sBuyer)for(int i:t.makers){double landed=maker[i]+phi*fp[i*t.n+j];if(landed<buyer[j]){buyer[j]=landed;supplier[j]=i;}}
+            return new Quotes(maker,buyer,supplier);
+        }
+        SaleReply finish(Fill f,double[] q,double[] ph,int passes,double residual,double responseScale) {
+            boolean empty=true;for(double v:q)if(v!=0){empty=false;break;}
+            Quotes quotes=quotes(f,ph,responseScale,empty);
             double[] actual=empty?demand:actualDemand(ph);
             double raw=Double.NEGATIVE_INFINITY;int next=-1;
-            for(int j:f.sBuyer) {
-                for(int i:t.makers){double landed=maker[i]+phi*fp[i*t.n+j];if(landed<buyer[j]){buyer[j]=landed;supplier[j]=i;}}
-                // Exactly the public monthly game-unit cap comparison, including an unserved buyer.
-                if(hasRoom(q[j],availableCapacity(actual[j]),t.unitsPerTonne)&&buyer[j]-phi*fc[j]>raw){raw=buyer[j]-phi*fc[j];next=j;}
-            }
+            for(int j:f.sBuyer)if(hasRoom(q[j],availableCapacity(actual[j]),t.unitsPerTonne)&&quotes.buyer[j]-phi*fc[j]>raw){raw=quotes.buyer[j]-phi*fc[j];next=j;}
             double[] caps=new double[f.ns];for(int k=0;k<f.ns;k++)caps[k]=availableCapacity(actual[f.sBuyer[k]]);
-            return new SaleReply(q,raw,buyer,supplier,maker,ph,next,passes,residual,false,actual,new StaticFill(f.sell.net,f.sell.slope,caps,f.ns));
+            return new SaleReply(q,raw,quotes.buyer,quotes.supplier,quotes.maker,ph,next,passes,residual,false,actual,new StaticFill(f.sell.net,f.sell.slope,caps,f.ns));
         }
-        SaleReply trial(Fill f,double[] q,double[] seed,double scale) {
-            double[] ph=seed.clone(),carve=new double[t.n];for(int j:t.users)carve[j]=q[j]/t.d0[j];
-            Work w=new Work(t.n);int passes=solve(t,growth,supplyGrowth,carve,false,1,RESOLVE_TOL,ph,new double[]{lambda},0,w);
-            return finish(f,q,ph,passes,w.worst,scale);
-        }
-        /** A full single-buyer native equilibrium can replace January's multi-buyer surrogate. */
-        SaleReply singleBuyer(Fill f,double x) {
-            int top=-1;for(int k=0;k<f.ns;k++)if(top<0||f.sell.net[k]>f.sell.net[top])top=k;
-            if(top<0||x>f.sell.cap[top]||monthly(x,t.unitsPerTonne)>monthly(f.sell.cap[top],t.unitsPerTonne))return null;
-            int buyer=f.sBuyer[top];double[] q=new double[t.n];q[buyer]=x;
-            // The existing fast path already solves and certifies this identical fixed plan.
-            if(Arrays.equals(q,f.referenceTonnes(x)))return null;
-            SaleReply r=trial(f,q,zero,1);
-            if(!converged(r)||Math.abs(StaticFill.accurateSum(r.tonnes)/x-1)>SALE_MASS_TOL)return null;
-            for(int j:t.users) {
-                double d=r.demand[j],cap=availableCapacity(d),v=r.tonnes[j];
-                if(!(d>0&&Double.isFinite(d)&&v>=0&&v<=cap&&monthly(v,t.unitsPerTonne)<=monthly(cap,t.unitsPerTonne)))return null;
-            }
-            Physical p=physical(q,r.phat,r.demand);
-            if(!(p.maker<=RESOLVE_TOL&&p.country<=RESOLVE_TOL))return null;
-            return r.next>=0&&sameNativeBid(r.buyer[buyer],phi*fc[buyer],r.buyer[r.next],phi*fc[r.next])?r:null;
-        }
-        boolean converged(SaleReply r) {
-            if(r.passes>=SOLVE_MAX_PASSES||!(r.residual<=RESOLVE_TOL))return false;
-            for(int i:t.makers)if(!(r.phat[i]>0&&Double.isFinite(r.phat[i])&&Double.isFinite(r.maker[i])))return false;
-            return physicalResidual(r)<=RESOLVE_TOL;
-        }
-        /** Reconstruct physical sales from the raw bilateral values, independently of Work's native residual. */
-        double physicalResidual(SaleReply r) {
-            double[] power=new double[t.n],sales=new double[t.n];
-            for(int i:t.makers)power[i]=StrictMath.pow(r.phat[i],-t.eps);
-            for(int j:t.users) {
-                double ces=t.ownPi[j]*power[j],receipts=0;
-                if(t.ownX[j]>0)receipts=t.ownX[j]*power[j]*1000/(t.v[j]*r.phat[j]);
-                for(int k=t.bStart[j];k<t.bStart[j+1];k++) {
-                    int i=t.bMaker[k];ces+=t.bPi[k]*power[i];receipts+=t.bX[k]*power[i]*1000/(t.v[i]*r.phat[i]);
-                }
-                double before=growth[j]*StrictMath.pow(ces,-(t.eps+1-DEMAND_ELASTICITY)/t.eps);
-                double h=Math.max(before-r.tonnes[j]/receipts,RESOLVE_FLOOR*before);
-                if(t.ownX[j]>0)sales[j]+=t.ownX[j]*power[j]*1000/(t.v[j]*r.phat[j])*h;
-                for(int k=t.bStart[j];k<t.bStart[j+1];k++) {
-                    int i=t.bMaker[k];sales[i]+=t.bX[k]*power[i]*1000/(t.v[i]*r.phat[i])*h;
-                }
-            }
-            double worst=0;
-            for(int i:t.makers) {
-                double supplied=t.make[i]*(supplyGrowth==null?growth[i]:supplyGrowth[i])*lambda*1000/t.v[i]*StrictMath.pow(r.phat[i],SUPPLY_ELASTICITY);
-                worst=Math.max(worst,Math.abs(sales[i]/supplied-1));
-            }
-            return worst;
-        }
-        SaleReply value(Fill f,double[] target,double scale) {
-            SaleReply direct=trial(f,target,zero,scale); if(converged(direct))return direct;
-            double rho=0,delta=.5;double[] seed=zero;SaleReply last=null;
-            for(int attempt=0;rho<1&&attempt<SALE_CONTINUATION_ATTEMPTS;attempt++) {
-                double step=Math.min(delta,1-rho);if(step<SALE_MIN_STAGE)break;
-                double to=rho+step;double[] q=target.clone();if(to!=1)for(int j=0;j<q.length;j++)q[j]*=to;
-                SaleReply trial=trial(f,q,seed,scale);
-                if(converged(trial)){rho=to;seed=trial.phat;last=trial;delta=step*2;}else delta=step/2;
-            }
-            if(rho!=1)throw new IllegalStateException("sale native continuation failed: "+t.good+" rho="+rho);
-            return last;
-        }
+
     }
     private record SaleReply(double[] tonnes,double raw,double[] buyer,int[] supplier,double[] maker,double[] phat,
                              int next,int passes,double residual,boolean tail,double[] demand,StaticFill plan) { }
@@ -2625,9 +2330,7 @@ public final class WorldMarket {
                 return kernel.finish(this,nativeReply.tonnes,nativeReply.phat,nativeReply.passes,nativeReply.residual,mutation==1?0:12);
             }
             if(x==0)return kernel.finish(this,new double[buyerPrice.length],kernel.zero,0,0,1);
-            SaleReply single=kernel.singleBuyer(this,x);if(single!=null)return single;
-            SaleKernel.Plan.Eval value=kernel.new Plan(this).responsive(x);
-            return kernel.finish(this,value.state.q(),value.state.ph(),value.state.passes(),value.state.residual(),1);
+            return kernel.nativeSale(this,x);
         }
         double saleRaw(double x){SaleReply r=response(x);return r==null?sell.level(x)-(slope>0?x/slope:0):r.raw;}
         synchronized int responseCount(){return responses.size();}
@@ -3649,7 +3352,7 @@ public final class WorldMarket {
 
     /**
      * The check's native re-solve with supply scale held and price level free. In the native prefix a fresh January-seeded plan reselects the
-     * single-buyer policy or jointly solves native prices, current physical caps and the full request, with its own KKT and physical certificate.
+     * jointly solves native prices, current physical caps and the full request, with its own KKT and physical certificate.
      * Its quantities and demand determine its marginal/NEXT. realised remains the new native netback weighted by the actual delivered tonnes,
      * and price remains those same actual tonnes' January gross price. Outside the prefix the original fixed-delivery diagnostic is retained.
      * step is the actual model's floor for x, clamped at zero.
@@ -3680,16 +3383,9 @@ public final class WorldMarket {
         int sweeps;
         boolean coupled=f.kernel!=null&&x>0&&x<=SALE_REACH*f.kernel.world;
         if(coupled){
-            // Re-select the original single-buyer policy from January and solve it cold.
-            // Otherwise a new Plan couples its own exact caps, full mass and native prices.
-            SaleReply single=f.kernel.singleBuyer(f,x);
-            if(single!=null){start=single.phat;referenceQ=single.tonnes;sweeps=single.passes;}
-            else{
-                SaleKernel.Plan plan=f.kernel.new Plan(f);
-                SaleKernel.Plan.Eval independent=plan.reference(x);
-                if(independent==null)throw new IllegalStateException("physical reference unavailable: "+t.good+" full-request native solve");
-                start=independent.state.ph();referenceQ=independent.state.q();sweeps=plan.attempts;
-            }
+            // Independently select the same policy, from this query's own January seed.
+            SaleReply independent=f.kernel.nativeSale(f,x);
+            start=independent.phat;referenceQ=independent.tonnes;sweeps=independent.passes;
         }else{
             Work w = new Work(n);
             sweeps = solve(t, gHat, growth, carve, false, 1, RESOLVE_TOL, start, lam1, 0, w);
