@@ -6711,6 +6711,25 @@ public final class CityMap {
             if (g.ownedPlots() == 0) return new long[] { siteX, siteY, siteX, siteY };
             return new long[] { g.minX(), g.minY(), g.maxX() - 1, g.maxY() - 1 };
         }
+
+        /**
+         * (SPD1-L, AP3) What at() reads besides the frozen terrain: the land's grid and the fills it has had (LandGrid.fills()),
+         * the centre's stamp, the shore's works and the linked landmasses (the island mask).
+         */
+        private record Mark(LandGrid grid, int fills, long centre, long shore, long links) { }
+
+        @Override public Object mark() {
+            LandGrid g = land.grid();
+            return new Mark(g, g.fills(), land.centreStamp(), shore.version(), linksStamp());
+        }
+
+        /** (SPD1-L, AP3) The same grid with no fill since meeting the box, and the centre, the shore and the linked set as they were. */
+        @Override public boolean unchangedWithin(Object mark, long x0, long y0, long x1, long y1) {
+            if (!(mark instanceof Mark m)) return false;
+            LandGrid g = land.grid();
+            return m.grid() == g && m.centre() == land.centreStamp() && m.shore() == shore.version() && m.links() == linksStamp()
+                    && !g.filledWithin(m.fills(), x0, y0, x1, y1);
+        }
     }
 
     private final RunGround runGround = new RunGround();

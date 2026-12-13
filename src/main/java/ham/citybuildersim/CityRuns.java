@@ -248,6 +248,10 @@ public final class CityRuns {
         long[] box();
         /** (AP2) A link's search (linkWay()) begins (true) or ends (false): a ground that keeps what it reads may keep all of it meanwhile. It changes no answer of at(). */
         default void searching(boolean on) { }
+        /** (SPD1-L, AP3) A mark of the ground as it stands, for unchangedWithin(): null where the ground can say nothing of its changes (a harness's own), and then no search is kept against it. */
+        default Object mark() { return null; }
+        /** (SPD1-L, AP3) Whether at() answers now as it did when `mark` was taken, at every plot of [x0, x1] x [y0, y1] inclusive: false where it cannot say. */
+        default boolean unchangedWithin(Object mark, long x0, long y0, long x1, long y1) { return false; }
     }
 
     /** Whether a ground class is the city's dry ground: owned (a class at all, not -1), and dry by World.dry() - not water, and since 0.7.127 not ice. */
@@ -493,6 +497,8 @@ public final class CityRuns {
         long stuckAt = Long.MIN_VALUE;
         /** ...for each piece but piece 0 (CL5, transient). */
         long[] pieceStuck = { Long.MIN_VALUE };
+        /** (SPD1-L, AP3) Each piece's last link search that found no way, with what it read (KeptSearch), or null: transient, never saved. */
+        KeptSearch[] keptSearch = new KeptSearch[0];
         /** armsOf()'s index of the arms by piece, and the arms' count and last arm it was built at (transient, never saved). */
         int[][] byPiece;
         int byPieceSize = -1;
@@ -553,6 +559,7 @@ public final class CityRuns {
             hubX = hubY = 0;
             pieceHubs.clear(); piecePlots = new long[1]; pieceStuck = new long[] { Long.MIN_VALUE };
             buckets.clear(); bucketN.clear(); stuckAt = Long.MIN_VALUE;
+            keptSearch = new KeptSearch[0];
         }
 
         /** The pieces: one for a net not opened on another piece of the ground (CL5). */
@@ -1632,7 +1639,21 @@ public final class CityRuns {
         long[] hub = hubOf(n, p);
         long[] box = g.box();
         long reach = Math.max(Math.max(Math.abs(box[0] - hub[0]), Math.abs(box[2] - hub[0])), Math.max(Math.abs(box[1] - hub[1]), Math.abs(box[3] - hub[1])));
-        LinkWay w = linkWay(n, other, g, p, plotsOf(n, p), -1, 0, hub, reach / APART + 1);
+        long[][] from = plotsOf(n, p);
+        long most = reach / APART + 1;
+        // (SPD1-L, AP3) The same search with nothing it read moved finds no way again: not run.
+        KeptSearch kept = p < n.keptSearch.length ? n.keptSearch[p] : null;
+        if (kept != null && kept.holds(n, other, g, p, from, hub, most)) {
+            KEPT_HELD.incrementAndGet();
+            if (!verifyKept) return false;
+            // ...a harness's: run it anyway and count where the kept answer was wrong, the bare one taken.
+            if (linkWay(n, other, g, p, from, -1, 0, hub, most) != null) KEPT_ASTRAY.incrementAndGet();
+        }
+        Object mark = g.mark();
+        LinkSearch s = new LinkSearch(n, other, g, p, -1, 0, hub, most);
+        LinkWay w = search(s, g, from);
+        if (p >= n.keptSearch.length) n.keptSearch = Arrays.copyOf(n.keptSearch, p + 1);
+        n.keptSearch[p] = w == null && mark != null ? new KeptSearch(n, other, p, s, mark, from, hub, most) : null;
         if (w == null) return false;
         int ci = n.corridors.size();
         n.corridors.add(new long[] { w.kind(), w.v(), p, LINK });
@@ -1665,7 +1686,12 @@ public final class CityRuns {
      * goalV). Null where there is no way.
      */
     static LinkWay linkWay(Net n, Net other, Ground g, int p, long[][] from, int goalKind, long goalV, long[] hub, long most) {
-        LinkSearch s = new LinkSearch(n, other, g, p, goalKind, goalV, hub, most);
+        return search(new LinkSearch(n, other, g, p, goalKind, goalV, hub, most), g, from);
+    }
+
+    /** Runs search s from the plots `from` on ground g. */
+    private static LinkWay search(LinkSearch s, Ground g, long[][] from) {
+        LINK_SEARCHES.incrementAndGet();
         // (AP2) The ground keeps every tile the search reads: on a large city its ring is wider than the tiles it keeps otherwise.
         g.searching(true);
         try {
@@ -1673,6 +1699,110 @@ public final class CityRuns {
         } finally {
             g.searching(false);
         }
+    }
+
+    /* ----- (SPD1-L, AP3) a link's search that found no way, kept with what it read ----- */
+
+    /** Link searches run (linkWay()), every city's: a harness's count. */
+    static final java.util.concurrent.atomic.AtomicLong LINK_SEARCHES = new java.util.concurrent.atomic.AtomicLong();
+    /** ...searches not run, a kept failure holding (openLink()): a harness's count... */
+    static final java.util.concurrent.atomic.AtomicLong KEPT_HELD = new java.util.concurrent.atomic.AtomicLong();
+    /** ...and of those, with verifyKept on, the searches run anyway that found a way: none, or the kept answer was not the search's. */
+    static final java.util.concurrent.atomic.AtomicLong KEPT_ASTRAY = new java.util.concurrent.atomic.AtomicLong();
+    /** A harness's switch, -Dcbs.verifyKept: a kept failure that holds is checked by running its search anyway (KEPT_ASTRAY); false in play. */
+    static volatile boolean verifyKept = Boolean.getBoolean("cbs.verifyKept");
+
+    /**
+     * A piece's link search that found no way (SPD1-L, AP3), kept with everything it read, so openLink() runs it again only once
+     * something it read has moved. WHY: a piece whose link found no way waits on the ground's version (stuckAt()), which any
+     * purchase anywhere moves, so the whole search, up to LINK_SEARCH plots, ran again after every purchase in the city:
+     * 1.2-1.7 s a land month on Jerus's slot 9 at 17 million people (AP2), 36% of month 1135. What the search reads: the
+     * ground at the plots it popped and the plots beside them (`x0`..`y1`, its box grown by one), through the ground's mark;
+     * its sources, the piece's plots; the piece's hub and its lines (hasLine()); where both nets cover a plot of the box
+     * (coverer(): the box's district buckets and the stretches each entry names, the hub, whether the net has started); and
+     * `most`, which binds only where the search's goal test reached a line past it (`reach`).
+     */
+    static final class KeptSearch {
+        final Object ground;
+        final long x0, y0, x1, y1;
+        final long[] xs, ys;
+        final long hubX, hubY, most, reach;
+        final long[] lines, own, near;
+
+        KeptSearch(Net n, Net other, int p, LinkSearch s, Object ground, long[][] from, long[] hub, long most) {
+            this.ground = ground;
+            this.x0 = s.minX - 1; this.y0 = s.minY - 1; this.x1 = s.maxX + 1; this.y1 = s.maxY + 1;
+            this.xs = from[0]; this.ys = from[1];
+            this.hubX = hub[0]; this.hubY = hub[1];
+            this.most = most; this.reach = s.reach;
+            this.lines = linesOf(n, p);
+            this.own = coverWithin(n, x0, y0, x1, y1);
+            this.near = coverWithin(other, x0, y0, x1, y1);
+        }
+
+        /** Whether the search, run now with these inputs, reads all it read before: then it finds no way again. */
+        boolean holds(Net n, Net other, Ground g, int p, long[][] from, long[] hub, long most) {
+            return hub[0] == hubX && hub[1] == hubY
+                    && (most == this.most || (reach <= this.most && reach <= most))
+                    && Arrays.equals(from[0], xs) && Arrays.equals(from[1], ys)
+                    && Arrays.equals(linesOf(n, p), lines)
+                    && g.unchangedWithin(ground, x0, y0, x1, y1)
+                    && Arrays.equals(coverWithin(n, x0, y0, x1, y1), own)
+                    && Arrays.equals(coverWithin(other, x0, y0, x1, y1), near);
+        }
+    }
+
+    /** Piece p's lines, {kind, coordinate} by corridor in the order opened: what hasLine() reads for it. */
+    static long[] linesOf(Net n, int p) {
+        long[] out = new long[2 * n.corridors.size()];
+        int c = 0;
+        for (long[] k : n.corridors) {
+            if (corridorPiece(k) != p) continue;
+            out[c++] = k[0];
+            out[c++] = k[1];
+        }
+        return Arrays.copyOf(out, c);
+    }
+
+    /**
+     * What coverer() reads of net n for a plot of [x0, x1] x [y0, y1] (SPD1-L, AP3): whether it has started, its hub, and for each
+     * district meeting the box, in order, its bucket's entries and, for each, the stretch it names as it stands (or that it names
+     * none) - so two nets with equal answers here cover the same plots of the box. Empty for no net or an empty box.
+     */
+    static long[] coverWithin(Net n, long x0, long y0, long x1, long y1) {
+        if (n == null || x0 > x1 || y0 > y1) return new long[0];
+        long[] out = new long[64];
+        int c = 0;
+        out[c++] = n.started ? 1 : 0;
+        out[c++] = n.hubLaid ? 1 : 0;
+        out[c++] = n.hubX;
+        out[c++] = n.hubY;
+        long dx0 = Math.floorDiv(x0, CityMap.DISTRICT), dx1 = Math.floorDiv(x1, CityMap.DISTRICT);
+        long dy0 = Math.floorDiv(y0, CityMap.DISTRICT), dy1 = Math.floorDiv(y1, CityMap.DISTRICT);
+        for (long dy = dy0; dy <= dy1; dy++) {
+            for (long dx = dx0; dx <= dx1; dx++) {
+                long key = (dx << 32) ^ (dy & 0xffffffffL);
+                long[] b = n.buckets.get(key);
+                int m = b == null ? 0 : n.bucketN.get(key);
+                if (c + 2 + 7L * m > out.length) out = Arrays.copyOf(out, (int) Math.max(out.length * 2L, c + 2 + 7L * m));
+                out[c++] = key;
+                out[c++] = m;
+                for (int i = 0; i < m; i++) {
+                    int a = (int) (b[i] >>> 24), st = (int) (b[i] & 0xffffff);
+                    out[c++] = b[i];
+                    Arm arm = a < n.arms.size() ? n.arms.get(a) : null;
+                    if (arm == null || st >= arm.segs) {
+                        out[c++] = -1;
+                        continue;
+                    }
+                    out[c++] = arm.segHead[st];
+                    out[c++] = arm.segSteps[st];
+                    out[c++] = arm.segX[st];
+                    out[c++] = arm.segY[st];
+                }
+            }
+        }
+        return Arrays.copyOf(out, c);
     }
 
     /**
@@ -1703,6 +1833,8 @@ public final class CityRuns {
         /** The line the goal found is on. */
         int foundKind;
         long foundV;
+        /** (SPD1-L, AP3) The box of the plots popped, whose ground and neighbours it read (empty while none is), and the farthest line, in APART steps from the hub, the goal test weighed against `most`. */
+        long minX = Long.MAX_VALUE, minY = Long.MAX_VALUE, maxX = Long.MIN_VALUE, maxY = Long.MIN_VALUE, reach;
 
         LinkSearch(Net n, Net other, Ground g, int p, int goalKind, long goalV, long[] hub, long most) {
             this.n = n; this.other = other; this.g = g; this.p = p;
@@ -1781,6 +1913,8 @@ public final class CityRuns {
             }
             // hw.py's order: a column before a row.
             long dx = x - hubX, dy = y - hubY;
+            if (dx != 0 && dx % APART == 0) reach = Math.max(reach, Math.abs(dx / APART));
+            if (dy != 0 && dy % APART == 0) reach = Math.max(reach, Math.abs(dy / APART));
             if (dx != 0 && dx % APART == 0 && Math.abs(dx / APART) <= most && !hasLine(n, p, 1, x)) { foundKind = 1; foundV = x; return true; }
             if (dy != 0 && dy % APART == 0 && Math.abs(dy / APART) <= most && !hasLine(n, p, 0, y)) { foundKind = 0; foundV = y; return true; }
             return false;
@@ -1798,6 +1932,10 @@ public final class CityRuns {
             for (int e = 0; e < used && found < 0; e++) {
                 long k = ekey[e];
                 long x = k >> 32, y = (int) k;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
                 if (emove[e] != SOURCE && goal(x, y)) { found = e; break; }
                 for (int o = 0; o < 8; o++) {
                     int d = ORDER[o], dx = DX[d], dy = DY[d];

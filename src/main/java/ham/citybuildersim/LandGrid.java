@@ -102,6 +102,14 @@ public final class LandGrid {
     /** The owned ground's bounding box, in plots, half-open; empty while nothing is owned. */
     private long minX = Long.MAX_VALUE, minY = Long.MAX_VALUE, maxX = Long.MIN_VALUE, maxY = Long.MIN_VALUE;
 
+    /**
+     * (SPD1-L) Each fill that claimed plots, as {x0, y0, x1, y1} clamped to the world and half-open, in the order made (transient:
+     * replay() makes it again): fill() is the grid's one writer, so a reader that keeps what it read of the grid learns from it
+     * exactly where the grid has moved since (fills(), filledWithin()).
+     */
+    private long[][] fillLog = new long[16][];
+    private int fillCount;
+
     /** A rectangle of plots, half-open, filled for a holding: what replay() rebuilds the tree from. */
     public record Fill(long x0, long y0, long x1, long y1, int holding) { }
 
@@ -153,6 +161,8 @@ public final class LandGrid {
         long got = fillRec(0, TOP, 0, 0, x0, y0, x1, y1, h);
         ownedPlots += got;
         if (got > 0) {
+            if (fillCount == fillLog.length) fillLog = Arrays.copyOf(fillLog, fillCount * 2);
+            fillLog[fillCount++] = new long[] { x0, y0, x1, y1 };
             minX = Math.min(minX, x0);
             minY = Math.min(minY, y0);
             maxX = Math.max(maxX, x1);
@@ -391,6 +401,25 @@ public final class LandGrid {
         if (state[k] == FULL && state[k + 1] == FULL && state[k + 2] == FULL && state[k + 3] == FULL
                 && holding[k] == holding[k + 1] && holding[k] == holding[k + 2] && holding[k] == holding[k + 3]) c[3]++;
         for (int q = 0; q < 4; q++) censusRec(k + q, c);
+    }
+
+    /** (SPD1-L) The fills that have claimed plots so far: a reader's mark, to ask filledWithin() later where the grid moved since. */
+    public int fills() { return fillCount; }
+
+    /** (SPD1-L) The k-th fill that claimed plots (0 to fills() - 1), as {x0, y0, x1, y1}, half-open: a copy. */
+    public long[] fillRect(int k) { return fillLog[k].clone(); }
+
+    /**
+     * (SPD1-L) Whether a fill made since mark `since` (fills() then) claimed plots in a rectangle meeting the plots [x0, x1] x [y0, y1],
+     * inclusive: false means no plot of that box has changed owner since. A mark from after now is no mark: true.
+     */
+    public boolean filledWithin(int since, long x0, long y0, long x1, long y1) {
+        if (since < 0 || since > fillCount) return true;
+        for (int k = since; k < fillCount; k++) {
+            long[] r = fillLog[k];
+            if (r[0] <= x1 && r[2] > x0 && r[1] <= y1 && r[3] > y0) return true;
+        }
+        return false;
     }
 
     /** Whether another grid is this one node for node: the same state everywhere, the same holding in every FULL leaf, the same plots owned. */
