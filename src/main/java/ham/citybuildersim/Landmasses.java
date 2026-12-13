@@ -189,7 +189,7 @@ public final class Landmasses {
         linkedSet.add(0);
     }
 
-    /** Owner-thread snapshot for a draft worker's offerSplit: private caches, no live books, ports, joins or stock (WN5c). */
+    /** Owner-thread snapshot for splits on a draft worker's or rehearsal's copy of the land: no live books, ports, joins or stock (WN5c, SPD1-L). */
     Landmasses forOffers() {
         Landmasses copy = new Landmasses();
         copy.keepsSplits = false;
@@ -785,7 +785,8 @@ public final class Landmasses {
     /**
      * (SPD1-L) The offers' splits by rectangle, kept while nothing they read moves: restateOffers() splits every offer listed
      * again after each purchase, which read every tile of each from the Earth again (slot 6: 5.1 s a purchase); a purchase
-     * elsewhere moves none of them. Off for a draft worker's copy (forOffers()), whose land is read on another thread.
+     * elsewhere moves none of them. Off for drafts and rehearsals on copied land (forOffers()), so they cannot displace
+     * live splits or keep their simulated grids in memory.
      */
     private final java.util.HashMap<SplitKey, Split> splits = new java.util.HashMap<>();
     private boolean keepsSplits = true;

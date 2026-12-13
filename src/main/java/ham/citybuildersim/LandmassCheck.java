@@ -889,8 +889,8 @@ public class LandmassCheck {
         recountKept("salt bought across a kept tile's edge", c, kept, joins);
         check("the salt purchase adds exactly one shore plot across the tile edge", kept.shorePlots(home) == shore + 1);
 
-        long[] dry = adjacentDry(c.w, square);
-        check("the overlapping draft has two adjoining dry plots in one tile", dry != null);
+        long[] dry = threeAdjacentDry(c.w, square);
+        check("the overlapping draft has three adjoining dry plots in one tile", dry != null);
         if (dry == null) return;
         buyKeptPlot(c, dry[0], dry[1]);
         recountKept("the first purchase inside the draft", c, kept, joins);
@@ -906,6 +906,40 @@ public class LandmassCheck {
         SplitFigures unlinked = splitKept(kept, c, draft);
         check("the second overlapping purchase removes another dry plot from the draft's split", unlinked.dry() == (square.onId() - 2) * World.KM2_PER_PLOT
                 && unlinked.equals(splitKept(kept.forOffers(), c, draft)));
+
+        LandMarket market = c.lm.getMarket();
+        market.putOffers(List.of(draft));
+        Landmasses live = c.books();
+        long liveRead = live.plotsRead();
+        LandManager.Rehearsal rehearsal = c.lm.rehearse(0);
+        LandParcel simulated = rehearsal == null ? null : rehearsal.market().find(draft.getId());
+        check("rehearsal restores the island offer's price and split on its copied land",
+                simulated != null && rehearsal.market().getLand() != land && simulated != draft
+                        && Arrays.equals(draft.offerRow(), simulated.offerRow()) && unlinked.equals(splitFigures(simulated)));
+        check("rehearsal reads no plots through the live landmass books", live.plotsRead() == liveRead);
+        hits = Landmasses.SPLITS_HELD.get();
+        SplitFigures liveSplit = splitKept(live, c, draft);
+        check("rehearsal leaves the live offer's kept split in place",
+                Landmasses.SPLITS_HELD.get() == hits + 1 && liveSplit.equals(unlinked));
+
+        // Redraw the same land with the last fill one plot wider, in a tile that already held two of the draft's plots.
+        LandGrid oldGrid = land.grid();
+        int[] oldLinked = kept.linkedIds();
+        long dryBefore = kept.dryPlots(island);
+        redrawWithWiderLastFill(land, c.w);
+        check("the same land has a new grid with as many fills, keeping the draft tile but owning another plot there",
+                c.lm.getCityLand() == land && land.grid() != oldGrid && land.grid().fills() == oldGrid.fills()
+                        && oldGrid.owner(dry[0] + 1, dry[1]) >= 0 && land.ownsPlot(dry[0] + 1, dry[1])
+                        && oldGrid.owner(dry[0] + 2, dry[1]) < 0 && land.ownsPlot(dry[0] + 2, dry[1]));
+        recountKept("redrawing the same land with a new grid and the same fill count", c, kept, joins);
+        check("the redraw keeps home and the linked set and adds one dry plot to the island's books",
+                kept.home() == home && Arrays.equals(kept.linkedIds(), oldLinked) && kept.dryPlots(island) == dryBefore + 1);
+        hits = Landmasses.SPLITS_HELD.get();
+        SplitFigures redrawn = splitKept(kept, c, draft);
+        SplitFigures bareSplit = splitKept(kept.forOffers(), c, draft);
+        report("the replacement grid invalidates the draft's split even at the same fill count",
+                Landmasses.SPLITS_HELD.get() == hits && redrawn.dry() == (square.onId() - 3) * World.KM2_PER_PLOT
+                        && redrawn.equals(bareSplit), redrawn.dry() + " kept and " + bareSplit.dry() + " bare square kilometres");
 
         int mark = land.grid().fills(), version = kept.version();
         joins = id -> id == home ? new int[] { island } : new int[0];
@@ -947,6 +981,10 @@ public class LandmassCheck {
 
     private static SplitFigures splitKept(Landmasses books, City c, LandParcel draft) {
         books.offerSplit(c.w, c.lm.getCityLand(), draft);
+        return splitFigures(draft);
+    }
+
+    private static SplitFigures splitFigures(LandParcel draft) {
         return new SplitFigures(draft.getUnlinkedDryKm2(), draft.getUnlinkedBuildableKm2(), draft.getUnlinkedForestKm2(), draft.getUnlinkedLargest());
     }
 
@@ -954,14 +992,30 @@ public class LandmassCheck {
         quietly(() -> c.lm.buyRectForTest(x, y, x + 1, y + 1, c.g.getMonth()));
     }
 
-    /** The first dry pair side by side in a single tile of the draft. */
-    private static long[] adjacentDry(World world, Square square) {
+    /** The first three dry plots side by side in a single tile of the draft. */
+    private static long[] threeAdjacentDry(World world, Square square) {
         for (long y = square.y0(); y < square.y0() + SQUARE; y++) {
-            for (long x = square.x0(); x + 1 < square.x0() + SQUARE; x++) {
-                if ((x + 1) % World.TILE != 0 && World.dry(world.terrainAt(x, y)) && World.dry(world.terrainAt(x + 1, y))) return new long[] { x, y };
+            for (long x = square.x0(); x + 2 < square.x0() + SQUARE; x++) {
+                if (x / World.TILE == (x + 2) / World.TILE && World.dry(world.terrainAt(x, y))
+                        && World.dry(world.terrainAt(x + 1, y)) && World.dry(world.terrainAt(x + 2, y))) return new long[] { x, y };
             }
         }
         return null;
+    }
+
+    private static void redrawWithWiderLastFill(CityLand land, World world) {
+        LandDrawing.Result drawing = new LandDrawing.Result(land.siteX(), land.siteY());
+        LandGrid grid = land.grid();
+        for (int k = 0; k < grid.fills(); k++) {
+            long[] rect = grid.fillRect(k);
+            long x1 = k == grid.fills() - 1 ? rect[2] + 1 : rect[2];
+            drawing.fills.add(new LandGrid.Fill(rect[0], rect[1], x1, rect[3], CityLand.CENTRE));
+        }
+        long[] relief = new long[CityLand.RELIEF_AREAS];
+        double[] km2 = LandDrawing.km2Of(LandDrawing.drawnClasses(world, LandGrid.replay(drawing.fills), relief));
+        System.arraycopy(km2, 0, drawing.km2, 0, km2.length);
+        for (int r = 0; r < relief.length; r++) drawing.relief[r] = relief[r] * World.KM2_PER_PLOT;
+        land.redraw(drawing);
     }
 
     private static void fillLogBoundaries() {
