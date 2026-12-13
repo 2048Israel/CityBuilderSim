@@ -159,6 +159,13 @@ The changed test sections measured 1.60 s for menu resizes and overlap reads,
 the dividend cases and 0.16 s for Freight's next month. About 4.4 s total.
 `target/scw1-review-fast.txt` and `target/scw1-review-timing.txt` are green.
 
+Main's PTW1 and SCT1 arrived while the first ensemble waited on the box.
+The merge at `97870b40e` keeps SCT1's chain checks as section 9 and Freight's
+FRP1 check as section 10 in SectorPictureCheck. Both passed on the box.
+`target/scw1-merged-fast.txt` has zero firm Stale findings.
+`target/scw1-merged-suite.txt` records only the two existing KAN1 Lending
+foot-scroll reds, with the same assertions as SCT1's gate on main.
+
 ## Pictures
 
 The 20 window PNGs are under `Documents/Civic Ledger/trailer-pictures/SCW1`,

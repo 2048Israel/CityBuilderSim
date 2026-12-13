@@ -897,13 +897,14 @@ public class ResearchCheck {
 
         atMonth(g, 1);
         BuildingsTemplate container = b.getTemplateByName("Container Terminal");
-        check("fixture: enough container trade pays back the actual Container Terminal", Ports.payingTerminal(
-                Ports.Cargo.CONTAINER, b.getTemplates(), 1e12, 1e12, 1, null) == container);
-        check("the berth planner never chooses that unknown terminal in 1900", LongPlaytest.terminalFor(
-                g, Ports.Cargo.CONTAINER, 1e12, 1e12, 1) == null);
+        check("fixture: enough container trade pays back the actual Container Terminal",
+                Ports.isPort(container) && container.berthCargo() == Ports.Cargo.CONTAINER
+                        && Ports.berthPaysBack(1e12, Ports.berthMonth(container), 1));
+        check("the berth planner never chooses that unknown terminal in 1900", !b.isTemplateKnown(container)
+                && LongPlaytest.terminalFor(g, Ports.Cargo.CONTAINER, 1e12, 1e12, 1) == null);
         atMonth(g, ResearchCatalog.knownFrom(container.getSinceText()));
-        check("on its date the berth planner chooses that paying terminal", LongPlaytest.terminalFor(
-                g, Ports.Cargo.CONTAINER, 1e12, 1e12, 1) == container);
+        check("on its date the berth planner chooses that paying terminal", b.isTemplateKnown(container)
+                && LongPlaytest.terminalFor(g, Ports.Cargo.CONTAINER, 1e12, 1e12, 1) == container);
 
         atMonth(g, 1);
         BuildingsTemplate arc = b.getTemplate(11);

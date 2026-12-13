@@ -2605,12 +2605,12 @@ public class BuildingManager {
                (1,319 m of quay, 25.9 ha, ~2 Mt a year of steel and metals),
                against BLG Neustaedter Hafen, Bremen (~1.4 Mt on 2.1 km).
            The Bulk Berth stays as it is: dry bulk's small terminal for the
-           young city. The test player and the advice order the COUNT the
-           uncovered tonnes pay back (Ports.payingCount()), not one at a time,
-           of the largest terminal the kind's whole sea trade pays back
-           (Ports.payingTerminal(): once the uncovered tonnes pay back some
-           terminal at all), so a trade past a Bulk Terminal's break-even is
-           met by Bulk Terminals and not by Bulk Berths for ever.
+           young city. Both the test player and the advice choose the
+           largest paying terminal once uncovered tonnes justify an order
+           (Ports.payingTerminal()). Whole sea trade may qualify the first
+           of a template (SL1). Uncovered tonnes must pay back a repeat
+           (PTW1). The uncovered tonnes set how many to order, with a
+           minimum of one (Ports.orderCount()).
            ------------------------------------------------------------------------------ */
         templates.add(new BuildingsTemplate("Tanker Terminal", BuildingType.PORTS)
                 .setCashCost(886154)
