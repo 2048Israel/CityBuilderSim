@@ -3333,6 +3333,10 @@ public class Game {
      *         affordable, and nothing changed.
      */
     public boolean buyLandParcel(int parcelId){
+        return buyLandParcel(parcelId, false);
+    }
+
+    private boolean buyLandParcel(int parcelId, boolean deferSiteSummaries) {
         LandParcel parcel = landManager.getMarket().find(parcelId);
         if (parcel == null) {
             return false;
@@ -3341,7 +3345,7 @@ public class Game {
         double usd = parcel.getPriceUsd();
         double fromVault = landPaidFromVault ? Math.min(usd, foreign.getReservesUsd()) : 0;
         double cost = landManager.buyParcel(parcelId, landPayable(parcel),
-                populationManager.getPopulation());
+                populationManager.getPopulation(), deferSiteSummaries);
         if (cost <= 0) {
             return false;
         }
@@ -3835,12 +3839,19 @@ public class Game {
     public int buyLandParcels(java.util.List<Integer> ids) {
         int bought = 0;
         double sqFt = 0, usd = 0;
-        for (int id : ids) {
-            LandParcel parcel = landManager.getMarket().find(id);
-            if (parcel == null || !buyLandParcel(id)) break;
-            bought++;
-            sqFt += parcel.getSizeSqFt();
-            usd += parcel.getPriceUsd();
+        boolean deferSiteSummaries = ids.size() > 1;
+        int blocksBefore = landManager.getBlocksPurchased();
+        try {
+            for (int id : ids) {
+                LandParcel parcel = landManager.getMarket().find(id);
+                if (parcel == null || !buyLandParcel(id, deferSiteSummaries)) break;
+                bought++;
+                sqFt += parcel.getSizeSqFt();
+                usd += parcel.getPriceUsd();
+            }
+        } finally {
+            // Each receipt and replacement offer uses the current landmass books. The two site summaries are only read after buying.
+            if (deferSiteSummaries && landManager.getBlocksPurchased() != blocksBefore) landManager.refreshSiteSummaries();
         }
         if (bought > 1) {
             lastLandReceipt = String.format("Bought %d plots, %s in all, for %s. The last: %s",
