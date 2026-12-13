@@ -859,15 +859,15 @@ public final class PanelBench {
     }
 
     /** The docked books' words, as the page names them (HHS1): the dock's key, the ×'s accessible text, a tier's key, the basket's lines and their note, the four figures on top. */
-    public static String booksDock() { return "household books"; }
-    public static String closeBooks() { return "Close the books"; }
+    public static String booksDock() { return PeopleScreen.BOOKS_DOCK; }
+    public static String closeBooks() { return PeopleScreen.CLOSE_BOOKS; }
     public static String tierKey() { return PeopleScreen.TIER_KEY; }
-    public static String fullBasket() { return "Full basket"; }
-    public static String wantedToSpend() { return "Wanted to spend"; }
-    public static String plannedToSpend() { return "Planned to spend"; }
-    public static String atTheShops() { return "At the shops, by head"; }
-    public static String planAndShops() { return "Wanted is the basket and a share of income and wealth; planned is what of it they could pay for. The shops' figure is everyone's spending there shared out by head, not this household's own, and the model keeps no figure between it and the plan."; }
-    public static String tile(int i) { return new String[] {"They take home", "Left over this month", "Savings", "Owed to lenders"}[i]; }
+    public static String fullBasket() { return PeopleScreen.FULL_BASKET; }
+    public static String wantedToSpend() { return PeopleScreen.WANTED; }
+    public static String plannedToSpend() { return PeopleScreen.PLANNED; }
+    public static String atTheShops() { return PeopleScreen.AT_THE_SHOPS; }
+    public static String planAndShops() { return PeopleScreen.PLAN_AND_SHOPS; }
+    public static String tile(int i) { return PeopleScreen.DOCK_TILES[i]; }
 
     /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
     public String dockPage() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }

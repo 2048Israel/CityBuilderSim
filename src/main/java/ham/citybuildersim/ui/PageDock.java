@@ -68,6 +68,9 @@ final class PageDock {
     /** The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. */
     private String screen, page;
 
+    /** The width the cards are docked at now (HHS1): WIDTH for every page but one that asks for more, which show() sets and forget() puts back. */
+    private double width = WIDTH;
+
     /** The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. */
     private String shownKey;
 
@@ -81,8 +84,8 @@ final class PageDock {
         box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
         box.setPickOnBounds(false);
         scroller = new ScrollPane(box) {
-            @Override protected double computePrefHeight(double width) {
-                return Math.min(box.prefHeight(WIDTH), room());
+            @Override protected double computePrefHeight(double across) {
+                return Math.min(box.prefHeight(PageDock.this.width), room());
             }
         };
         scroller.setFitToWidth(true);
@@ -131,12 +134,33 @@ final class PageDock {
     }
 
     /**
-     * Docks a page's cards: `page` names the page (the Kept scopes' key, so another page's cards are never reused for
-     * this one), and each supplier draws one card. Called by the page's own draw, in the panel.
+     * The room for a docked card's width (HHS1): from the dock's left margin, beside the panel, to the Needs column the alert row also keeps
+     * clear of (AlertRow's own measure), less the scroller's bar; 0 before the scroller stands in a stage.
      */
+    double across() {
+        if (!(scroller.getParent() instanceof Region stage)) return 0;
+        return Math.max(0, stage.getWidth() - (Frame.PANEL_WIDTH + 12) - NeedsBar.OFF - NeedsBar.WIDTH - AlertRow.GAP - BAR);
+    }
+
+    /** Docks a page's cards at the dock's own width: the borrow quote's. */
     void show(String page, List<Supplier<Node>> cards) {
+        show(page, cards, WIDTH);
+    }
+
+    /**
+     * Docks a page's cards at `width` (HHS1; a page that wants more than the quote's width, as the household's books do): `page` names the
+     * page (the Kept scopes' key, so another page's cards are never reused for this one), and each supplier draws one card. Called by
+     * the page's own draw, in the panel.
+     */
+    void show(String page, List<Supplier<Node>> cards, double width) {
         this.screen = ui.currentScreen;
         this.page = page;
+        if (this.width != width) {
+            this.width = width;
+            box.setPrefWidth(width);
+            box.setMaxSize(width, Region.USE_PREF_SIZE);
+            scroller.setPrefWidth(width + BAR);
+        }
         // Another page's cards start at their top; the same page's, drawn again, stay at the pixel they were scrolled to (Kept.Places:
         // a vvalue is a fraction of the run, and the run is what a month's redraw changes).
         String key = screen + "|" + page;
@@ -191,6 +215,10 @@ final class PageDock {
     void forget() {
         pool.forget();
         box.getChildren().clear();
+        width = WIDTH;
+        box.setPrefWidth(WIDTH);
+        box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
+        scroller.setPrefWidth(WIDTH + BAR);
         screen = null;
         page = null;
         shownKey = null;
