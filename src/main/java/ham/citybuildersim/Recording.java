@@ -347,6 +347,8 @@ public final class Recording {
 
             @Override public GameFiles.Result write() {
                 Path path = target();
+                if (snapshot.isUntrusted() || !snapshot.orderedAxis())
+                    return GameFiles.Result.failed(path, "The loaded history could not be confirmed as this city's history; the recording's history was left unchanged.");
                 try {
                     Files.createDirectories(folder);
                     ByteArrayOutputStream raw = new ByteArrayOutputStream(1 << 20);

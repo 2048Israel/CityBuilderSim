@@ -1451,7 +1451,7 @@ public class SaveSlotCheck {
         JsonObject slot = parsed(files.saveFile(3)), auto = parsed(files.saveFile(GameFiles.AUTOSAVE_SLOT));
         assertTrue("both saves read back as whole JSON", slot != null && auto != null);
         if (slot != null && auto != null) {
-            for (String stamp : new String[] { "slotName", "savedAt" }) {
+            for (String stamp : new String[] { "slotName", "savedAt", "savePairToken" }) {
                 slot.remove(stamp);
                 auto.remove(stamp);
             }
@@ -1461,7 +1461,7 @@ public class SaveSlotCheck {
             for (String key : keys) {
                 if (!java.util.Objects.equals(slot.get(key), auto.get(key))) differ.add(key);
             }
-            assertTrue("the save: all " + keys.size() + " fields match the old way's but its name and its time"
+            assertTrue("the save: all " + keys.size() + " fields match the old way's but its name, time and pair token"
                     + (differ.isEmpty() ? "" : " - differ: " + differ.subList(0, Math.min(8, differ.size()))), differ.isEmpty());
             assertTrue("...and the two trees are equal", slot.equals(auto));
         }

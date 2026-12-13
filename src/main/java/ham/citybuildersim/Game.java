@@ -19323,20 +19323,19 @@ public class Game {
     /**
      * Fills the save from the city as it stands, asks the map for its bytes
      * and stamps it; everything save() did before it wrote anything. With
-     * {@code snapshot} the job holds a copy of the save and a copy of the history
-     * that is owed (the autosave's, written on another thread; see
-     * HistorySave.snapshotLater()); without, the live objects.
+     * {@code snapshot} the history's copy is owed (the autosave's, written on another thread; see
+     * HistorySave.snapshotLater()); otherwise it is copied now. The job owns both DTOs before stamping them.
      */
     private SaveWriter.Job prepareSave(int slot, String slotName, boolean snapshot){
 
         byte[] mapBytes = fillSave(slotName);
 
         // The writing itself is SaveWriter.Job.write(): the save, its map, then the history.
-        // A snapshot of the save is taken here, on the FX thread, because this is the only place the model is safe to read.
+        // The job's constructor copies the save here, on the FX thread, where the model is safe to read.
         // The history's is owed (GT1): the writer makes the copy as its first act, and the history makes it itself
         // before its next change if the writer has not got there (HistorySave.snapshotLater()).
         if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes);
-        return new SaveWriter.Job(gameFiles, slot, dataSave.snapshot(), historySave.snapshotLater(), mapBytes);
+        return new SaveWriter.Job(gameFiles, slot, dataSave, historySave.snapshotLater(), mapBytes);
     }
 
     /**
@@ -23534,6 +23533,7 @@ public class Game {
             // Load simple fields
             this.cash = loaded.getCash();
             this.month = loaded.getMonth();
+            dataSave.setSavePairToken(loaded.getSavePairToken());
             // The yard, in units. One unit has been $18,000 since format 20,
             // and every save this build reads is 21 or later.
             buildingManager.setConstructionMaterials(loaded.getConstructionMaterials());
@@ -24436,7 +24436,7 @@ public class Game {
             economyManager.getBusinessDebtManager().restoreBondWrittenOff(loaded.getBondWrittenOff());
 
             loadHistory(slot, prepared);
-            inbox.savedPairLoaded(slot, month, historySave,
+            reconcileSavedHistory(slot, loaded.getSavePairToken(),
                     prepared.historyPresent() && prepared.historyProblem() == null);
 
             if (!validatingSave) System.out.println("Game loaded successfully.");
@@ -25106,6 +25106,12 @@ public class Game {
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
     }
 
+    /** Keep retained source history unchanged, but block its continuation until a real matched pair is loaded. */
+    private void reconcileSavedHistory(int slot, String cityToken, boolean historyAvailable) {
+        boolean trusted = inbox.savedPairLoaded(slot, month, cityToken, historySave, historyAvailable);
+        if (historyAvailable) historySave.trustLoadedPair(trusted);
+    }
+
     public void loadHistory(int slot) {
         Path path = gameFiles.historyFile(slot);
         String sourceHash = null;
@@ -25113,6 +25119,7 @@ public class Game {
             if (!Files.exists(path)) {
                 clearLoadedHistory();
                 gameFiles.clearUnreadableHistory(slot);
+                reconcileSavedHistory(slot, dataSave.getSavePairToken(), false);
                 System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
                 return;
             }
@@ -25136,9 +25143,7 @@ public class Game {
             PartnerTrade backTo = partnerTrade;
             if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
             gameFiles.clearUnreadableHistory(slot);
-
-            
-
+            reconcileSavedHistory(slot, dataSave.getSavePairToken(), true);
             System.out.println("History loaded successfully.");
 
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
@@ -25152,6 +25157,7 @@ public class Game {
             // a whole city down over a graph.
             clearLoadedHistory();
             gameFiles.protectUnreadableHistory(slot, sourceHash);
+            reconcileSavedHistory(slot, dataSave.getSavePairToken(), false);
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
         }

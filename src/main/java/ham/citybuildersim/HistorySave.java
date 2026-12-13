@@ -95,6 +95,12 @@ public class HistorySave {
        ------------------------------------------------------------------ */
     private List<Integer> month = new ArrayList<>();
 
+    /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
+    private String savePairToken;
+
+    /** A restored history whose ownership or ordering failed validation; catching up cannot repair it. */
+    private transient boolean untrusted;
+
     /**
      * How many months each folded year holds, oldest first (0.7.55): the
      * first foldedMonths.size() entries of the axis, and of every series
@@ -777,6 +783,13 @@ public class HistorySave {
     public void recordMonth(Game game) {
 
         settle();
+        if (untrusted) return;
+        int incoming = game.getMonth();
+        if (month == null || (!month.isEmpty() && (month.get(month.size() - 1) == null
+                || month.get(month.size() - 1) >= incoming))) {
+            untrusted = true;
+            return;
+        }
         EconomyManager economy = game.getEconomyManager();
         NationalAccounts accounts = economy.getNationalAccounts();
         PopulationManager people = game.getPopulationManager();
@@ -1102,6 +1115,7 @@ public class HistorySave {
      */
     public void foldOldYears() {
         settle();
+        if (untrusted) return;
         while (true) {
             int first = yearlyPoints();
             int monthly = month.size() - first;
@@ -1259,6 +1273,8 @@ public class HistorySave {
         if (loaded == null) return;
         settle();
 
+        savePairToken = loaded.savePairToken;
+        untrusted = loaded.untrusted;
         month = copy(loaded.month);
         // ...and how many months each folded year holds (0.7.55); none in an
         // older file, and never more than the axis has entries.
@@ -1670,6 +1686,46 @@ public class HistorySave {
 
     /** The axis: each entry's month, and a folded year's last month (0.7.55). */
     public List<Integer> getMonth() { return month; }
+
+    String getSavePairToken() { return savePairToken; }
+
+    /** Metadata changes settle older lazy snapshots before touching their source. */
+    void setSavePairToken(String token) {
+        settle();
+        savePairToken = token;
+    }
+
+    /** Only a newly accepted load may restore trust; a later city month or successful city write proves nothing. */
+    void trustLoadedPair(boolean trusted) {
+        settle();
+        untrusted = !trusted;
+    }
+
+    boolean isUntrusted() { return untrusted; }
+
+    /** Folded years still occupy strictly increasing positions on the same axis. */
+    boolean orderedAxis() {
+        if (month == null) return false;
+        Integer previous = null;
+        for (Integer entry : month) {
+            if (entry == null || (previous != null && entry <= previous)) return false;
+            previous = entry;
+        }
+        return true;
+    }
+
+    boolean endsAt(int cityMonth) {
+        return orderedAxis() && (month.isEmpty() ? cityMonth == Game.FOUNDING_MONTH
+                : month.get(month.size() - 1) == cityMonth);
+    }
+
+    /** A refused history write remains a partial result even when the city itself lands. */
+    String writeProblem(int cityMonth) {
+        if (untrusted) return "The loaded history could not be confirmed as this city's history; its existing entries were left unchanged.";
+        if (!orderedAxis()) return "The history's recorded months are not in increasing order.";
+        if (!endsAt(cityMonth)) return "The history does not end at the saved city's month " + cityMonth + ".";
+        return null;
+    }
 
     /** How many of the axis's entries, from the first, are folded years (0.7.55); 0 in a history of MONTHLY_KEPT months or fewer. */
     public int yearlyPoints() { return foldedMonths == null ? 0 : foldedMonths.size(); }
@@ -2246,6 +2302,8 @@ public class HistorySave {
     @SuppressWarnings("unchecked")
     public HistorySave slim(java.util.Set<String> keep) {
         HistorySave out = new HistorySave();
+        out.savePairToken = savePairToken;
+        out.untrusted = untrusted;
         out.month = copy(month);
         out.foldedMonths = copy(foldedMonths);
         out.trimFoldedMonths();
@@ -2328,7 +2386,7 @@ public class HistorySave {
             List<? extends Number> list = series.get(name);
             if (list != null) wanted.add(list);
         }
-        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths"));
+        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken"));
         for (Field f : HistorySave.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             try {

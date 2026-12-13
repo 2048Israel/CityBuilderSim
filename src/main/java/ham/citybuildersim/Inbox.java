@@ -441,8 +441,8 @@ public class Inbox {
         take(null, month, "autosave", !result.whole(), title, body);
     }
 
-    /** Reconcile notices with the pair just restored, without reading or changing its files. */
-    void savedPairLoaded(int slot, int cityMonth, HistorySave history, boolean historyAvailable) {
+    /** Reconcile the source slot independently, returning whether its restored history may be continued. */
+    boolean savedPairLoaded(int slot, int cityMonth, String cityToken, HistorySave history, boolean historyAvailable) {
         Integer historyMonth = null;
         if (historyAvailable && history != null) {
             List<Integer> months = history.getMonth();
@@ -450,22 +450,37 @@ public class Inbox {
             if (months != null && !months.isEmpty()) historyMonth = months.get(months.size() - 1);
             else if (months != null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
         }
-        boolean matched = historyMonth != null && historyMonth == cityMonth;
+        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.isUntrusted();
+        boolean proven = validAxis && cityToken != null && cityToken.equals(history.getSavePairToken());
+        boolean knownFailure = slot == GameFiles.AUTOSAVE_SLOT
+                ? live("autosave") != null || live("autosave-attempt") != null : live("saved-history") != null;
+        boolean legacy = validAxis && cityToken == null && history.getSavePairToken() == null;
+        boolean trusted = proven || (legacy && !knownFailure);
         String label = GameFiles.slotLabel(slot);
         String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
+        String detail;
+        if (historyAvailable && history != null && !history.orderedAxis())
+            detail = ". The history's recorded months are not in increasing order.";
+        else if (historyMonth == null)
+            detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
+        else if (historyMonth != cityMonth)
+            detail = ". The saved city and history are from different months.";
+        else if (cityToken != null || history.getSavePairToken() != null)
+            detail = ". The saved city and history could not be confirmed as the same written pair.";
+        else
+            detail = ". A recorded save failure cannot be cleared from matching month numbers alone.";
         List<String> body = wrapped(label + ": city month " + cityMonth
-                + (historyMonth == null ? "; no history available. The saved history is missing, unreadable, or has no recorded months."
-                        : ", history month " + historyMonth + ". The saved city and history are from different months."),
-                BODY_COLUMNS);
+                + (historyMonth == null ? "" : ", history month " + historyMonth) + detail, BODY_COLUMNS);
         if (slot == GameFiles.AUTOSAVE_SLOT) {
-            // Slot 0's actual files replace an obsolete attempt or partial-write report; pause is independent.
-            take(null, cityMonth, "autosave-attempt", false, "", List.of());
-            take(null, cityMonth, "autosave", !matched, title, body);
+            // A known failure needs a matching write identity; equal month numbers alone prove no repair.
+            if (proven) take(null, cityMonth, "autosave-attempt", false, "", List.of());
+            take(null, cityMonth, "autosave", !trusted, title, body);
             take(null, cityMonth, "saved-history", false, "", List.of());
         } else {
             // Autosave notices refer to slot 0, even when carried by a numbered Save As.
-            take(null, cityMonth, "saved-history", !matched, title, body);
+            take(null, cityMonth, "saved-history", !trusted, title, body);
         }
+        return trusted;
     }
 
     /**

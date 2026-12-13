@@ -3935,7 +3935,7 @@ public class SaveFileCheck {
                     && running.getFamilies() == families && families.minimumHomesTolerable() == floorBefore
                     && running.getHistorySave() == historyObject
                     && running.getMonth() == month && running.getCash() == cash
-                    && beforeHistory.equals(gson.toJson(running.getHistorySave())) && jsonDiff(before, after, java.util.Set.of("savedAt")).isEmpty();
+                    && beforeHistory.equals(gson.toJson(running.getHistorySave())) && jsonDiff(before, after, java.util.Set.of("savedAt", "savePairToken")).isEmpty();
             boolean refused = !files.slotIsLoadable(10) && GameVersion.noLongerReadable(version).equals(running.getLoadFailure());
             if (!(floor && untouched && intact && refused)) System.out.printf("Native%d: floor=%s, bytes=%s, city=%s, refused=%s%n", format, floor, untouched, intact, refused);
             return floor && untouched && intact && refused;
@@ -4434,7 +4434,7 @@ public class SaveFileCheck {
         java.util.List<String> leaves = new java.util.ArrayList<>();
         leavesOff("", handSave(live), handSave(twin), leaves);
         assertEquals("every figure of the two cities' own saves" + at, firstOff(leaves), firstOff(java.util.List.of()));
-        assertTrue("...and the saves byte for byte, but for when each was written" + at, handBytes(live).equals(handBytes(twin)));
+        assertTrue("...and the saves byte for byte, but for their write time and pair token" + at, handBytes(live).equals(handBytes(twin)));
     }
 
     static String fuelOf(Game g) {
@@ -4442,7 +4442,7 @@ public class SaveFileCheck {
     }
 
     static String handBytes(Game g) throws IOException {
-        return Files.readString(g.getGameFiles().saveFile(HAND_SLOT)).replaceAll("\"savedAt\": ?[^,}]*", "");
+        return Files.readString(g.getGameFiles().saveFile(HAND_SLOT)).replaceAll("\"(?:savedAt|savePairToken)\": ?[^,}]*", "");
     }
 
     /**
@@ -4618,9 +4618,9 @@ public class SaveFileCheck {
         return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(HAND_SLOT)));
     }
 
-    /** Every leaf of two saves that is not the same, but for when each was written. */
+    /** Every leaf of two saves that is not the same, apart from their write time and unique pair token. */
     static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off) {
-        if (at.equals(".savedAt")) return;
+        if (at.equals(".savedAt") || at.equals(".savePairToken")) return;
         if (a != null && b != null && a.isJsonObject() && b.isJsonObject()) {
             java.util.Set<String> keys = new java.util.TreeSet<>(a.getAsJsonObject().keySet());
             keys.addAll(b.getAsJsonObject().keySet());
@@ -4901,7 +4901,7 @@ public class SaveFileCheck {
                 droppedPendingMapDiffers(plainFiles, 2, datedPlainMap));
         assertTrue("saved again", quietlyGet(() -> older.saveGame(3, "plain")).ok);
         com.google.gson.JsonObject again = com.google.gson.JsonParser.parseString(Files.readString(plainFiles.saveFile(3))).getAsJsonObject();
-        java.util.List<String> moved = jsonDiff(format37, again, java.util.Set.of("saveFormat", "gameVersion", "savedAt"));
+        java.util.List<String> moved = jsonDiff(format37, again, java.util.Set.of("saveFormat", "gameVersion", "savedAt", "savePairToken"));
         assertTrue("...and writes its own bytes back, but for this build's stamp: its format, version and time", moved.isEmpty()
                 && again.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT && again.get("gameVersion").getAsString().equals(GameVersion.VERSION));
         if (!moved.isEmpty()) System.out.println("     moved: " + moved);
@@ -4953,7 +4953,7 @@ public class SaveFileCheck {
                 droppedPendingMapDiffers(earthFiles, 1, datedEarthMap));
         assertTrue("saved again", quietlyGet(() -> back.saveGame(2, "on Earth")).ok);
         com.google.gson.JsonObject earthAgain = com.google.gson.JsonParser.parseString(Files.readString(earthFiles.saveFile(2))).getAsJsonObject();
-        java.util.List<String> earthMoved = jsonDiff(earthJson, earthAgain, java.util.Set.of("savedAt"));
+        java.util.List<String> earthMoved = jsonDiff(earthJson, earthAgain, java.util.Set.of("savedAt", "savePairToken"));
         assertTrue("...and writes the same bytes but its time", earthMoved.isEmpty());
         if (!earthMoved.isEmpty()) System.out.println("     moved: " + earthMoved);
         quietly(() -> { city.simulateMonths(2); back.simulateMonths(2); });
@@ -5117,7 +5117,7 @@ public class SaveFileCheck {
                         && isleBack.getCityLand().same(isle.getCityLand()) && new com.google.gson.Gson().toJson(isleBack.getLandManager().landmassState()).equals(new com.google.gson.Gson().toJson(isle.getLandManager().landmassState())));
                 assertTrue("saved again", quietlyGet(() -> isleBack.saveGame(10, "island")).ok);
                 com.google.gson.JsonObject isleAgain = com.google.gson.JsonParser.parseString(Files.readString(isleFiles.saveFile(10))).getAsJsonObject();
-                java.util.List<String> isleMoved = jsonDiff(isleJson, isleAgain, java.util.Set.of("savedAt"));
+                java.util.List<String> isleMoved = jsonDiff(isleJson, isleAgain, java.util.Set.of("savedAt", "savePairToken"));
                 assertTrue("...and writes the same bytes but its time", isleMoved.isEmpty());
                 if (!isleMoved.isEmpty()) System.out.println("     moved: " + isleMoved);
                 // Without the key: all home.
@@ -5199,7 +5199,7 @@ public class SaveFileCheck {
                         && bridgedBack.getCityLand().same(bridged.getCityLand()));
                 assertTrue("saved again", quietlyGet(() -> bridgedBack.saveGame(10, "bridged")).ok);
                 com.google.gson.JsonObject bridgedAgain = com.google.gson.JsonParser.parseString(Files.readString(bridgeFiles.saveFile(10))).getAsJsonObject();
-                java.util.List<String> bridgedMoved = jsonDiff(bridgedJson, bridgedAgain, java.util.Set.of("savedAt"));
+                java.util.List<String> bridgedMoved = jsonDiff(bridgedJson, bridgedAgain, java.util.Set.of("savedAt", "savePairToken"));
                 assertTrue("...and writes the same bytes but its time", bridgedMoved.isEmpty());
                 if (!bridgedMoved.isEmpty()) System.out.println("     moved: " + bridgedMoved);
                 com.google.gson.JsonObject unbridged = bridgedJson.deepCopy();
@@ -5307,7 +5307,7 @@ public class SaveFileCheck {
         running.awaitSaves();
         String after = Files.readString(files.saveFile(7));
         java.util.List<String> moved = jsonDiff(com.google.gson.JsonParser.parseString(before).getAsJsonObject(),
-                com.google.gson.JsonParser.parseString(after).getAsJsonObject(), java.util.Set.of("savedAt"));
+                com.google.gson.JsonParser.parseString(after).getAsJsonObject(), java.util.Set.of("savedAt", "savePairToken"));
         assertTrue("...and what it saves after both refusals is what it saved before them, key for key"
                 + (moved.isEmpty() ? "" : " (moved: " + moved + ")"), moved.isEmpty());
     }

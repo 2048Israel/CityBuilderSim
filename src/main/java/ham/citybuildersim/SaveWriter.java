@@ -67,25 +67,29 @@ public final class SaveWriter {
         private final HistorySave history;
         private final HistorySave.Later laterHistory;
         private final byte[] map;
+        private final String pairToken = java.util.UUID.randomUUID().toString();
+        private HistorySave preparedHistory;
 
-        /** {@code map} is the city map's sidecar bytes, or null when the city has none. */
+        /** Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
             this.files = files;
             this.slot = slot;
-            this.data = data;
-            this.history = history;
+            this.data = data.snapshot();
+            this.data.setSavePairToken(pairToken);
+            this.history = history.snapshot();
             this.laterHistory = null;
             this.map = map;
         }
 
         /**
-         * An autosave's job (GT1): the history is a snapshot still owed, copied by the first of this job's write() and
+         * An autosave's job (GT1): its own history snapshot is still owed, copied by the first of this job's write() and
          * the history's next change to ask for it - see HistorySave.snapshotLater().
          */
         public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map) {
             this.files = files;
             this.slot = slot;
-            this.data = data;
+            this.data = data.snapshot();
+            this.data.setSavePairToken(pairToken);
             this.history = null;
             this.laterHistory = history;
             this.map = map;
@@ -95,7 +99,13 @@ public final class SaveWriter {
         DataSave data() { return data; }
 
         /** For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). */
-        HistorySave history() { return laterHistory != null ? laterHistory.get() : history; }
+        synchronized HistorySave history() {
+            if (preparedHistory == null) {
+                preparedHistory = laterHistory != null ? laterHistory.get().snapshot() : history;
+                if (preparedHistory.writeProblem(data.getMonth()) == null) preparedHistory.setSavePairToken(pairToken);
+            }
+            return preparedHistory;
+        }
 
         /** For SaveSlotCheck: the map's bytes, or null when the city has none. */
         byte[] map() { return map; }
@@ -129,7 +139,9 @@ public final class SaveWriter {
                 // than neither. The outcome is the save's with the history's beside it
                 // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
                 // game must not say "Saved" alone when it does.
-                GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
+                String historyProblem = toWrite.writeProblem(data.getMonth());
+                GameFiles.Result historyResult = historyProblem == null ? toWrite.saveHistory(files, slot)
+                        : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
                 if (!historyResult.ok) {
                     System.out.println(historyResult.message());
                 }

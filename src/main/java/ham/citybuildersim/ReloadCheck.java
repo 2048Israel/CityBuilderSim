@@ -184,12 +184,12 @@ public class ReloadCheck {
     static final double RELATIVE = 1e-9;
 
     /**
-     * The keys no two saves of one city share, whatever it did: the slot's name and the time it was written. Skipped wherever
+     * The write metadata that may differ between saves: the slot's name, write time and unique pair token. Skipped wherever
      * they stand in the tree. The map sidecar's stamp (mapStamp) was exempt too until batch CC1-M, because the first month after a
      * load re-laid the railway; it is compared since, like every figure: a map that moves after a load is a red line here (and in
      * GatewayCheck 21, which causes it on a coast).
      */
-    static final Set<String> EXEMPT = Set.of("slotName", "savedAt");
+    static final Set<String> EXEMPT = Set.of("slotName", "savedAt", "savePairToken");
 
     /** How many differing paths a failing line lists, each with both values; the rest is counted. */
     static final int SHOWN = 12;
