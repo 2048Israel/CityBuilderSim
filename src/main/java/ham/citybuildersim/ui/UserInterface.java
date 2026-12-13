@@ -82,7 +82,7 @@ public class UserInterface extends Application {
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
     final DemoEndScreen    demoEndScreen    = new DemoEndScreen(this);    // the demo's closing screen (CAP1): its clock stopped at January 1950
-    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the stops, the menu's Tutorial
+    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the eight cards (TOUR2), the menu's Tutorial
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -2877,7 +2877,7 @@ public class UserInterface extends Application {
             redrawScreen.run();
         });
         Kept.give(play.visibleProperty(), inCity);
-        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last stop points at it (TOUR1)
+        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last card falls back to it, its goal off show (TOUR1, TOUR2)
 
         /*
          * THE DAY, which is the only thing in the header that moves between
@@ -7638,7 +7638,7 @@ public class UserInterface extends Application {
     }
 
     /** A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). */
-    void openRail(String key) {     // package-private since TOUR1: the tour's stops open their page as the rail does
+    void openRail(String key) {     // package-private since TOUR1: the tour's cards open their page as the rail does
         if (frame != null) frame.leaveMapTools();
         pressRail(key);
     }

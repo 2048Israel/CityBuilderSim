@@ -130,7 +130,7 @@ public final class FirstHour {
 
     public static final String BUILD_TITLE = "You build the bones";
     public static final String BUILD_WORDS = "Pick what the town needs. The city finds the ground for it.";
-
+    /** What the city builds: BuildAdvice's five city categories, Utilities as its two (FirstHourCheck holds them to the categories). */
     /** What the city builds: BuildAdvice.Category.cityBuilds()' five, Utilities as its two (FirstHourCheck holds them to the categories). */
     public static final List<Chip> BONES = List.of(new Chip("power", "Power"), new Chip("water", "Water"), new Chip("roads", "Roads"),
             new Chip("schools", "Schools"), new Chip("care", "Care"), new Chip("police", "Police"));

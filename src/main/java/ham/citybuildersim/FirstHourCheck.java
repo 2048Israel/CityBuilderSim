@@ -873,6 +873,9 @@ public class FirstHourCheck {
             "roads", EnumSet.of(BuildingType.INFRASTRUCTURE, BuildingType.PORTS), "schools", EnumSet.of(BuildingType.EDUCATION),
             "care", EnumSet.of(BuildingType.HEALTHCARE), "police", EnumSet.of(BuildingType.SAFETY));
 
+    /** The most months the window plays a founded city for its alert row to carry an alert (the warnings card on the row). */
+    static final int MOST_MONTHS_TO_AN_ALERT = 48;
+
     /** The most a card's words may run to (Jerus: one or two sentences, short). */
     static final int MOST_SENTENCES = 2, MOST_WORDS = 25;
 
@@ -981,6 +984,7 @@ public class FirstHourCheck {
                         && FirstHour.RUN.equals(FirstHour.lastButton(played)), go.title());
 
         for (double[] size : WINDOWS) walkTheCards(size);
+        warningsOfAPlayedCity();
         resizedWalk();
         missingControl();
         theSwitch();
@@ -1054,8 +1058,8 @@ public class FirstHourCheck {
             if (i + 1 == cards.size()) quietly(() -> { b.clock(false, 0); return null; });   // the slowest step: the clock the last button starts lands no month while the check reads it
             quietly(() -> { b.tourPress(button); return null; });
         }
-        check(at + ": " + FirstHour.lastButton(g) + " at the last card ends the tour and starts the clock: nothing is up and the page beneath is back", !b.tourUp() && b.running(),
-                "up " + b.tourUp() + ", running " + b.running());
+        check(at + ": " + FirstHour.lastButton(g) + " at the last card ends the tour and starts the clock: nothing is up and the map, the screen from before the tour, is back",
+                !b.tourUp() && b.running() && b.screen().equals(FirstHourBench.mapScreen()), "up " + b.tourUp() + ", running " + b.running() + ", " + b.screen());
         check(at + ": ...and the walk left automatic building off", !g.getAutoBuilder().isOn());
         b.close();
     }
@@ -1140,6 +1144,29 @@ public class FirstHourCheck {
                 || st.ring() != null && point[0] >= st.ring()[0] && point[0] <= st.ring()[0] + st.ring()[2] && point[1] >= st.ring()[1] && point[1] <= st.ring()[1] + st.ring()[3];
     }
 
+    /** The warnings card on a city whose alert row has alerts: it stands on the row, and shows the city's own first three as the row words them. */
+    static void warningsOfAPlayedCity() throws Exception {
+        Game played = game("cards-played-window");
+        FirstHourBench b = bench(played, false, WINDOWS[0]);
+        foundAndStart(b, Founding.defaults());
+        for (int m = 0; m < MOST_MONTHS_TO_AN_ALERT && b.alertCount() == 0; m++) quietly(() -> { b.stepMonth(); return null; });
+        check("fixture: the city played month by month in the window until its alert row has alerts (month " + played.getMonth() + ", " + b.alertCount() + " alerts)", b.alertCount() > 0);
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        List<FirstHour.Card> cards = FirstHour.cards(played);
+        String page = null;
+        for (int i = 0; i < 5; i++) {
+            if (cards.get(i).page() != null) page = cards.get(i).page();
+            String button = FirstHour.AUTO_CARD.equals(cards.get(i).id()) ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+        }
+        FirstHourBench.Stand st = cardStands("a played city", b, played, 5, cards.size(), cards.get(5), page);
+        check("...the warnings card stands on the alert row, and its chips are the city's own, not the examples: " + st.body(),
+                FirstHour.ALERTS_CONTROL.equals(st.control()) && st.ring() != null && !st.body().contains(FirstHour.FOR_EXAMPLE) && !st.body().isEmpty(), st.control() + " / " + st.body());
+        picture(b, "card-6-warnings-played", WINDOWS[0]);
+        b.close();
+    }
+
     /** A press on the highlighted control does what the main button does, and the control is not pressed; and a resize puts the card again, wherever the window goes. */
     static void resizedWalk() throws Exception {
         Game g = game("resize");
@@ -1167,13 +1194,15 @@ public class FirstHourCheck {
                 double[] c = b.centreOf(st.control());
                 String screen = b.screen();
                 quietly(() -> { b.pressAt(c[0], c[1]); return null; });
+                String map = FirstHourBench.mapScreen();
                 if (i == 0) {
                     check("a press on the highlighted control (" + st.control() + ") moves on as Next does: card 2 is up, and Build is still the page on show",
                             b.tourIndex() == 1 && cards.get(1).id().equals(b.stand().stop()) && b.screen().equals(screen), "card " + b.tourIndex() + ", " + b.screen());
                 } else {
-                    check("...and a press on the last card's control (" + st.control() + ") is " + FirstHour.lastButton(g) + ": the tour is over, the clock runs, and what it points at was not pressed",
-                            !b.tourUp() && b.running() && b.screen().equals(screen) && g.getMonth() == Game.FOUNDING_MONTH,
-                            "up " + b.tourUp() + ", running " + b.running() + ", " + b.screen() + " (was " + screen + ")");
+                    check("...and a press on the last card's control (" + st.control() + ") is " + FirstHour.lastButton(g) + ": the tour is over, the clock runs, the screen from before"
+                            + " the tour is back (the map), and what it points at was not pressed (no Rankings)",
+                            !b.tourUp() && b.running() && b.screen().equals(map) && g.getMonth() == Game.FOUNDING_MONTH,
+                            "up " + b.tourUp() + ", running " + b.running() + ", " + b.screen() + " (under the card " + screen + ")");
                 }
             } else {
                 String button = FirstHour.AUTO_CARD.equals(s.id()) ? FirstHour.MYSELF : FirstHour.NEXT;
@@ -1378,9 +1407,12 @@ public class FirstHourCheck {
             b.close();
         }
         // A city past its founding: the last button runs it, by its other name.
-        Game g = founded("clock-later", 3);
+        Game g = game("clock-later");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
+        foundAndStart(b, Founding.defaults());
+        quietly(() -> { b.stepMonth(); return null; });
         quietly(() -> { b.clock(false, 0); return null; });
+        check("fixture: the city is a month past its founding", g.getMonth() > Game.FOUNDING_MONTH, "month " + g.getMonth());
         int month = g.getMonth();
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
