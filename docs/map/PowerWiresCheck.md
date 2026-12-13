@@ -1,4 +1,4 @@
-# PowerWiresCheck.java - 2,336 lines · 110 methods · 31 constants · harnesses
+# PowerWiresCheck.java - 2,375 lines · 111 methods · 31 constants · harnesses
 
 `ham/citybuildersim/PowerWiresCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (9 more lines in the source)
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (166), [AutoBuilder](AutoBuilder.md) (111), [Game](Game.md) (99), [BuildingsTemplate](BuildingsTemplate.md) (73), [BuildingManager](BuildingManager.md) (47), [Substations](Substations.md) (37), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (11), [WorksValue](WorksValue.md) (9), [ConstructionControl](ConstructionControl.md) (9), [BuildingsStacks](BuildingsStacks.md) (9), [CityCalendar](CityCalendar.md) (4), [Landmasses](Landmasses.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (168), [AutoBuilder](AutoBuilder.md) (113), [Game](Game.md) (101), [BuildingsTemplate](BuildingsTemplate.md) (74), [BuildingManager](BuildingManager.md) (47), [Substations](Substations.md) (37), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (11), [WorksValue](WorksValue.md) (9), [ConstructionControl](ConstructionControl.md) (9), [BuildingsStacks](BuildingsStacks.md) (9), [CityCalendar](CityCalendar.md) (4), [Landmasses](Landmasses.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1)
 
 **Used by (2):** [PowerPlanCheck](PowerPlanCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
 
@@ -138,7 +138,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 2255 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
+| 82 | 2294 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
 | 86 | 1 | `static void check(String label, boolean ok)` |  |
 | 87 | 1 | `static boolean near(double a, double b, double relative)` |  |
 | 88 | 1 | `static void quietly(Runnable work)` |  |
@@ -250,6 +250,7 @@
 | 2032 | 77 | `static void acceleratedOldPlant()` | Appending a batch can commission an OLD unit sooner, before any new unit opens. |
 | 2111 | 47 | `static void laterCarryGuard()` | The complete independently placed quote contributes every later carry, not just the first one. |
 | 2161 | 70 | `static void cancelledSamePlant()` | Excluding cancelled old capacity must survive a same-template prospective batch's combined prefix reader. |
-| 2233 | 79 | `static void preparedPlant()` | The real card's complete quote keeps preparation already owed by its old power site (REV-SW3B 11). |
-| 2313 | 23 | `public static void main(String[] args)` |  |
+| 2233 | 80 | `static void preparedPlant()` | The real card's complete quote keeps preparation already owed by its old power site (REV-SW3B 11). |
+| 2315 | 36 | `static void baselineAcrossDates(Game g, BuildAdvice.Suggestion card)` | Cross the old 128-date cache with a real pending unit, then quote it again after its site gains work. |
+| 2352 | 23 | `public static void main(String[] args)` |  |
 
