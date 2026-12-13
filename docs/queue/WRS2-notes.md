@@ -257,8 +257,69 @@ paint-* and dry-paint-*.
 The dry's LongPlaytest recorded 145.6 ms CPU per month and 17.67 yardsticks
 over months 2,000–2,400 with three suites sharing the box. With SCT1's
 load adjustment that is 10.0% above its main baseline. The dry stopped
-before the gate judged the cost. The standard yardstick is due again
-when the whole suite retries.
+before the gate judged the cost.
+
+## The second dry run and the cost diagnosis
+
+The box ran ee79511c3 against f60888074 (0.9.326) in
+`/home/jerus/cbs/runs/cbs-gate-WRS2-xcuLyYsf`. The suite finished in 1,873 s
+with only known reds. Cost stopped the dry at 16.47 yardsticks (104.4 ms CPU
+per month) against main's 13.72 (83.2 ms), or 13.92 at the dry's load. The
+matched rise was 2.55 yardsticks, 18.4%.
+
+Two pairs of named LongPlaytest checks then ran back to back on the box.
+Both used the default seed and timed 400 single-month calls from 2,000
+through 2,399. The first pair recorded JFR execution samples. The second
+timed the major market phases directly with the simulation thread's CPU
+clock. Both pairs compared main f60888074 with the reviewed market from
+ee79511c3 on the same main sources. All four LongPlaytests passed.
+
+| Measure | Main | WRS2 |
+|---|---:|---:|
+| JFR pair, CPU ms per month | 81.2 | 91.7 |
+| JFR pair, yardsticks at WRS2's load | 14.44 | 16.59 |
+| Phase pair, CPU ms per month | 74.2 | 99.0 |
+| Phase pair, yardsticks at WRS2's load | 14.32 | 16.05 |
+| Phase pair, HomeMarket CPU ms per month | 13.51 | 23.34 |
+| Phase pair, buyer search CPU ms per month | 8.85 | 15.79 |
+| Phase pair, rationing and closing CPU ms per month | 2.33 | 4.06 |
+| Phase pair, all markdown CPU ms per month | 0.052 | 0.073 |
+| Phase pair, new second meeting pass CPU ms per month | | 0.0015 |
+| Mean market rows | 688.4 | 765.1 |
+| Peak market rows | 3,381 | 6,074 |
+| Mean population | 3,147,527 | 2,637,656 |
+| End population | 5,337,853 | 3,701,222 |
+| End market rows | 513 | 677 |
+| Mean listings per month | 74.1 | 93.4 |
+| Mean purchase asks after splitting across listings | 28,746.8 | 43,452.9 |
+| Mean closed purchase rows | 16,211.3 | 19,760.2 |
+| Homes sold over the 400 months | 71,030.5 | 87,918.2 |
+
+The rise in the isolated runs was 1.73–2.15 matched yardsticks.
+HomeMarket accounted for 1.17–1.18 of it in both pairs. The buyer search
+accounted for 0.85 in the phase pair. The remaining rise is outside
+HomeMarket. The JFR stacks include more work tracing and joining streets
+in DistrictPlan, especially rankArrivals, pieces and wallJoinable, in a
+city with fewer residential and industrial boxes at month 2,400.
+
+The changed city completed 23.8% more home sales by volume. At main's
+matched buyer search and closing cost per home sold, those extra sales
+account for about 0.51 yardsticks. Even assigning main's entire market
+cost in proportion to the additional sales gives 0.62 yardsticks.
+
+★ A scratch trial reused mortgage-region boundaries, capped the offer
+scan in price order and reduced repeated work in pro-rata allocation and
+rationing. The month's market used 18.54 ms versus 19.80 ms in the earlier
+JFR run, with the same city trace. The whole month measured 16.75 versus
+16.59 yardsticks. The trial is dropped. The paired gains in KeptCheck
+still stand. The standard cost remains over the margin.
+
+The isolated box runs were `check-check.c2DKj8` and `check-check.x39kKJ`
+for the JFR pair, `check-check.cleHeY` and `check-check.gmYBkX` for the
+phase pair, and `check-check.RlM6L4` for the scratch trial. Copies are
+under `target/wrs2/`. The latter trial used main's RES5Check fixture,
+which still asserts the pre-WRS2 rule. The reviewed RES5Check passed in
+the full suite.
 
 ## For the manual
 
