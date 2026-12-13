@@ -1,4 +1,4 @@
-# CreditsCheck.java - 595 lines · 13 methods · 0 constants · harnesses
+# CreditsCheck.java - 603 lines · 13 methods · 0 constants · harnesses
 
 `ham/citybuildersim/CreditsCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -54,7 +54,7 @@
 >  16. THE UNLICENSED PRESET IS REMOVED. COFER's vector and menu choice are absent; the save
 >      floor refuses the old ordinal layout rather than interpreting it as another reserve policy.
 
-**Uses:** [Credits](Credits.md) (133), [GameVersion](GameVersion.md) (6), [Packaging](Packaging.md) (3), [TempDirs](TempDirs.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
+**Uses:** [Credits](Credits.md) (136), [GameVersion](GameVersion.md) (6), [Packaging](Packaging.md) (3), [TempDirs](TempDirs.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
 
 ## Fields (state)
 
@@ -66,18 +66,18 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 77 | 519 | **type** `public class CreditsCheck` | The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for its runt... |
+| 77 | 527 | **type** `public class CreditsCheck` | The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for its runt... |
 | 81 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 86 | 3 | `static String read(Path p) throws IOException` |  |
 | 91 | 5 | `static List<String> lines(String text)` | The text's non-blank lines, in order, with any \r gone. |
-| 98 | 61 | `static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception` | The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. |
-| 161 | 34 | `static void iconsNotice(List<Credits.Section> sections, boolean inRepository) throws IOException` | Lucide's outlines are in ui/Icons, so Lucide's licence and Feather's are on the page and beside the exe (CRL1). |
-| 197 | 12 | `static void dependencyNotices() throws IOException` | The audited jars omit legal files; a new NOTICE or licence must be taken from the jar, not ignored. |
-| 211 | 3 | `static Credits.Section section(List<Credits.Section> sections, String title)` | A section by title, or null. |
-| 216 | 62 | `static void runtimeNotices(List<Credits.Section> sections) throws IOException` | The runtime's notices are its own legal folder's, every file in full, every "Please see" inside it (CR1-J). |
-| 280 | 89 | `static void microsoftAndSource(List<Credits.Section> sections, boolean inRepository) throws IOException` | Microsoft's notice and terms, and where the source is, as the jar and the pins hold them (CR1-J). |
-| 370 | 7 | `static byte[] sha256(byte[] bytes)` |  |
-| 379 | 13 | `static void dataCredit(List<Credits.Section> sections, String title, String...required)` | One data entry carries its own notice, not words borrowed from an unrelated source. |
-| 394 | 66 | `static void dataNotices(List<Credits.Section> sections, boolean inRepository) throws IOException` | The data terms and sources the CRL1 audit left open (CRL2). |
-| 461 | 134 | `public static void main(String[] args) throws Exception` |  |
+| 98 | 69 | `static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception` | The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. |
+| 169 | 34 | `static void iconsNotice(List<Credits.Section> sections, boolean inRepository) throws IOException` | Lucide's outlines are in ui/Icons, so Lucide's licence and Feather's are on the page and beside the exe (CRL1). |
+| 205 | 12 | `static void dependencyNotices() throws IOException` | The audited jars omit legal files; a new NOTICE or licence must be taken from the jar, not ignored. |
+| 219 | 3 | `static Credits.Section section(List<Credits.Section> sections, String title)` | A section by title, or null. |
+| 224 | 62 | `static void runtimeNotices(List<Credits.Section> sections) throws IOException` | The runtime's notices are its own legal folder's, every file in full, every "Please see" inside it (CR1-J). |
+| 288 | 89 | `static void microsoftAndSource(List<Credits.Section> sections, boolean inRepository) throws IOException` | Microsoft's notice and terms, and where the source is, as the jar and the pins hold them (CR1-J). |
+| 378 | 7 | `static byte[] sha256(byte[] bytes)` |  |
+| 387 | 13 | `static void dataCredit(List<Credits.Section> sections, String title, String...required)` | One data entry carries its own notice, not words borrowed from an unrelated source. |
+| 402 | 66 | `static void dataNotices(List<Credits.Section> sections, boolean inRepository) throws IOException` | The data terms and sources the CRL1 audit left open (CRL2). |
+| 469 | 134 | `public static void main(String[] args) throws Exception` |  |
 
