@@ -8,6 +8,36 @@ Jerus's of 2026-10-30 (`docs/queue/EP1.md`: "move the start date and history to
 the sources that may ship are LC1's (`docs/studies/licences.md`, and the LC1
 note under the study's call 11).
 
+## 2026-12-13: from parked, cut in two
+
+Jerus, desk chat: "i noticed some other nations rates purely follow USA, so
+probably means you should move the relevant batch that is parked to the
+current list". The desk chat measured it on 0.9.321's classes with
+world-1.bin (`WorldProbe.java` and `world-rates-and-moneys.txt` in
+`C:\Users\Jerus\cbs\studies\2026-12-13`):
+- On Historical, 1900-1999, each of the eight banks' rates follows the Fed's
+  at 0.995 to 1.000, because the stand-in century gives every nation the US
+  CPI.
+- The moneys do not move at all (105 yen a dollar from 1900 to 1999).
+- On Random the correlations run from -0.34 to +0.42 over three seeds, so
+  nothing is wrong there.
+
+So it is cut to what he sees:
+- **EP1b-A first, shipped alone:** each nation's own prices, the eight banks'
+  real rates and the moneys from 1900 (calls 6 and 8, below).
+- **EP1b-B after it:** people, output and the 1900 rulers (calls 5 and 7). If
+  the time before the launch is short, EP1b-B goes after the launch.
+
+Each part has its own ship file (`docs/queue/EP1b-A-ship.md`, then
+`docs/queue/EP1b-ship.md`). EP1b-B's merge deletes the row.
+
+The one re-bake goes on WD1's file, after WD1 ships (WD1 is in flight). Never
+take WD1's work into this branch before it ships. The series and the reader
+can be built meanwhile.
+
+The moneys reforming themselves is CUR1's (his request, the same day). EP1b
+gives the moneys their real paths; CUR1 drops their zeros.
+
 ## What EP1 left
 
 The world file (`data/world-1.bin`) starts in 2000. EP1's reader supplies the

@@ -10,6 +10,12 @@ Picture, outside the repository (a picture on main refuses the kept dry
 runs): `C:\Users\Jerus\cbs\studies\2026-12-13\household-side-screen.png`, at
 his window size, 1536 x 958.
 
+His rule for every screen drawn for him: "Basically let the batch builder go
+off of yours but obviously do whats correct". The picture is the starting
+point, not law. Where the game says otherwise, check the source, do what is
+correct, and list each change in the ship file. What he asked for himself
+stays: a household's books beside the list, in one frame.
+
 ## What changes
 
 - A cell of Household money opens its books docked beside the panel
