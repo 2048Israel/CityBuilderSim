@@ -572,6 +572,7 @@ public class OrderSearchCheck {
         BusinessInvestment plans = g.getBusinessInvestment();
         String sector = store.getSector();
         double one = plans.getCostOf(store, 1);
+        emptyOrders(g, store, one);
         int cases = 0, windows = 0, differ = 0, overDesk = 0; long widest = 0;
         String first = null;
         for (int till : WINDOW_TILLS) {
@@ -646,6 +647,22 @@ public class OrderSearchCheck {
         }
         out.printf("      %,d runs from one, each with six first slices that borrow named%n", runs);
         same("on a test that holds on a run from one the first slice that borrows changes nothing, and asks within deskCallsMost()", wrong, 0);
+    }
+
+    static void emptyOrders(Game g, BuildingsTemplate store, double income) {
+        int[] evaluated = {0};
+        g.setOrderGate(new ham.citybuildersim.sectors.SpreadPlanner.MoneyGate() {
+            @Override public double testedOn(double cost, double cash) { evaluated[0]++; return 0; }
+            @Override public String words() { return "empty order must not reach the money gate"; }
+        });
+        for (long quantity : new long[] {0, -1, Long.MIN_VALUE}) {
+            var empty = new BusinessInvestment.Decision(store.getSector(), store, quantity, "empty order", true);
+            Game.Afford found = g.sliceFor(empty, 0, income);
+            Game.Afford byCount = investedByCount(g, empty, 0, income);
+            assertTrue("a quantity of " + quantity + " never quotes a candidate and agrees with the empty countdown",
+                    found.equals(byCount) && evaluated[0] == 0);
+        }
+        g.setOrderGate(null);
     }
 
     /* ============== 6. the order's size is the gap and the plots (BA1) ============== */

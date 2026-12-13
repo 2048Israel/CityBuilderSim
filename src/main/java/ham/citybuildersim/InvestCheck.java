@@ -486,6 +486,8 @@ public class InvestCheck {
         groceryOrderDebt();
         groceryOrderSearch();
         groceryOrderRetry();
+        signedOrderRate(root);
+        overtimeOrderWait(root);
 
         /* ==================== 7. costing matches the build path ==================== */
         System.out.println("\n--- quoted cost matches what the build charges ---");
@@ -1954,6 +1956,144 @@ public class InvestCheck {
                 g.getBuildingManager().getStack(grocery).getUnderConstruction() == 2
                         && Math.abs(till[0] - economy.getSectorCash(sector) - two) < 1e-9
                         && credit.getPrincipal(sector) == principal && !credit.wasProjectRefusedForCapital(sector));
+    }
+
+    /** The actual quote can fall below prime when lending relieves a concentrated book. */
+    static void signedOrderRate(Path root) throws Exception {
+        out.println("\n--- a project's signed concentration charge (SCH1) ---");
+        Game g = orderBoundCity(root, "signed-order-rate");
+        BuildingsTemplate store = template(g, "Small Grocery Store");
+        String sector = store.getSector();
+        Bank bank = g.getBank();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        int asked = Game.COUNTDOWN_SLICES + 4, last = asked - 1;
+        g.getBuildingManager().addStack(store, 0, true);
+        double cost = plans.getCostOf(store, asked);
+        double exposure = 1_000 * cost;
+        bank.setConcentration(java.util.Map.of(
+                sector, new Bank.Exposure(exposure / 100, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT),
+                Sectors.RESTAURANTS, new Bank.Exposure(exposure, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT),
+                Sectors.CONSTRUCTION, new Bank.Exposure(exposure, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT)));
+        double policy = g.getDebtManager().getPolicyRate();
+        double discount = bank.concentrationCharge(policy, Bank.PRIME_TERM_MONTHS, sector);
+        credit.setConcentrationCharges(java.util.Map.of(sector, discount));
+        credit.recordStatement(sector, 0, exposure);
+        credit.setAssets(sector, exposure);
+        credit.setProjectBudget(cost * 2);
+        double bondFloor = g.getBondMarket().projectCouponFloor(sector);
+        double prime = Math.min(bank.prime(policy), -discount + bondFloor / 2);
+        credit.setPrimeRate(prime);
+        double cash = cost * .5;
+        g.getEconomyManager().setSectorCash(sector, cash - OrderDoorCheck.raise(g, sector, cost));
+        plans.setOrderWaitOutput(() -> asked * (double) store.getConstructionPoints());
+
+        double borrowed = plans.getCostOf(store, last) - cash;
+        double rate = credit.projectRate(sector, borrowed);
+        double lastBar = orderInterest(plans, store, last, rate);
+        double requestedBar = orderInterest(plans, store, asked, credit.projectRate(sector, cost - cash));
+        double primeBar = orderInterest(plans, store, last, prime);
+        double profit = (lastBar + Math.min(requestedBar, primeBar)) / 2;
+        out.printf("  concentration %+.9f, prime %.9f, bond floor %.9f, last loan %.9f, profit %.9f, last/asked/prime hurdles %.9f / %.9f / %.9f%n",
+                discount, prime, bondFloor, rate, profit, lastBar, requestedBar, primeBar);
+        assertTrue("fixture: concentration prices a fundable zero-risk-spread order below its prime and above zero",
+                discount < 0 && rate > 0 && rate < prime && credit.projectLoanRoom(sector, borrowed) >= borrowed
+                        && BusinessDebtManager.expectedLossSpread(credit.leverageAfterProject(sector, borrowed)) == 0);
+        assertTrue("fixture: the smaller order carries at its quote, and fails at prime while the requested order fails",
+                lastBar < profit && profit < primeBar && profit < requestedBar);
+        compareOrderBound(g, store, asked, last, profit, "signed-rate search");
+    }
+
+    /** Adding private orders to a rushed city site reads its actual overtime wait. */
+    static void overtimeOrderWait(Path root) throws Exception {
+        out.println("\n--- a private order joins a rushed city site (SCH1) ---");
+        Game g = orderBoundCity(root, "overtime-order-wait");
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate store = template(g, "Small Grocery Store");
+        BuildingsTemplate depot = template(g, "Construction Depot");
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        int asked = Game.COUNTDOWN_SLICES + 4, last = asked - 1;
+        double output = (asked + 2.0) * store.getConstructionPoints();
+        plans.setOrderWaitOutput(() -> output);
+        buildings.setSitesAtEveryPost(() -> .001);
+        buildings.setBuildersCouldStaff((t, n) -> true);
+        buildings.addStack(depot, 1, false);
+        BuildingsStacks first = buildings.getStack(depot);
+        first.setConstructionProgress(first.pointsOnSite() - 1);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        HistoricalRecipeCheck.silent(() -> g.buildStack(store, 1, false));
+        String key = ConstructionControl.keyOf(store);
+        boolean rushed = g.rushSite(key, true);
+        BuildingsStacks site = buildings.getStack(store);
+        site.setConstructionProgress(site.pointsOnSite() - 1);
+        String sector = store.getSector();
+        credit.recordStatement(sector, 0, 10 * plans.getCostOf(store, asked));
+        credit.setPrimeRate(.20);
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of(sector, 1));
+        double rate = credit.projectRate(sector, 0);
+        g.getEconomyManager().setSectorCash(sector, 2 * plans.getCostOf(store, asked));
+
+        double wait = plans.leadTime(store, last, output);
+        double ordinary = last * (double) store.getConstructionPoints() / output;
+        double lastBar = orderInterest(plans, store, last, rate);
+        double requestedBar = orderInterest(plans, store, asked, rate);
+        double formerBar = plans.interestHurdle(plans.getCostOf(store, last) * plans.waitCarry(rate, ordinary), rate) / last;
+        double profit = (lastBar + Math.min(formerBar, requestedBar)) / 2;
+        out.printf("  builders first %s, city site %s, rushed %s, %d stores wait %.9f months vs %.9f at all normal crews, profit %.9f, last/asked/old-floor hurdles %.9f / %.9f / %.9f%n",
+                buildings.buildersOwnOnSite(), site.isCitysOwn(), rushed, last, wait, ordinary, profit, lastBar, requestedBar, formerBar);
+        assertTrue("fixture: the builders go first and the rushed city site quotes less than all normal crews would need",
+                rushed && site.isCitysOwn() && buildings.buildersOwnOnSite().contains(ConstructionControl.keyOf(depot))
+                        && wait < ordinary);
+        assertTrue("fixture: the smaller rushed order carries below the former wait floor, and the requested order fails",
+                lastBar < profit && profit < formerBar && profit < requestedBar);
+        compareOrderBound(g, store, asked, last, profit, "overtime search");
+    }
+
+    private static Game orderBoundCity(Path root, String name) {
+        Game g = city(root, name);
+        MaterialsCheck.handWorkers(g);
+        BuildingManager buildings = g.getBuildingManager();
+        buildings.setOutputAtEveryPost(() -> 0);
+        buildings.setPriorityWork(() -> 0);
+        buildings.setConstructionMaterials(1_000_000);
+        return g;
+    }
+
+    private static double orderInterest(BusinessInvestment plans, BuildingsTemplate template, int n, double rate) {
+        return plans.interestHurdle(plans.getCostOf(template, n) * plans.carryOf(template, n, rate), rate) / n;
+    }
+
+    private static void compareOrderBound(Game g, BuildingsTemplate store, int asked, int last,
+                                          double profit, String label) throws Exception {
+        BusinessInvestment plans = g.getBusinessInvestment();
+        var retail = g.getSectors().retail();
+        double payroll = plans.wageBillFor(store);
+        double coverage = retail.unitsOf(store);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (profit + payroll) / coverage);
+        double net = (retail.getStoreSellPrice() - retail.getFoodPrice()) * coverage - payroll;
+        BusinessInvestment.Decision d = new BusinessInvestment.Decision(store.getSector(), store, asked, label, true);
+        Game.Afford[] actual = new Game.Afford[1], countdown = new Game.Afford[1];
+        double[] cash = new double[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision decision, double till, double each, Game.Afford found) {
+                cash[0] = till;
+                actual[0] = found;
+                countdown[0] = OrderSearchCheck.investedByCount(g, decision, till, net);
+            }
+        });
+        BuildingsStacks site = g.getBuildingManager().getStack(store);
+        long before = site.getUnderConstruction();
+        OrderDoorCheck.consider(g, d);
+        long ordered = site.getUnderConstruction() - before;
+        out.printf("  %s, till %.9f, countdown %s, exact %s, bought %d%n", label, cash[0], countdown[0], actual[0], ordered);
+        assertTrue("fixture: fitted stores have fixed income and the independent countdown takes " + last,
+                !g.foundedUnfitted() && Math.abs(plans.estimatedMonthlyProfit(d.sector, store, last) - last * net) < 1e-8
+                        && countdown[0] != null && countdown[0].quantity() == last && !countdown[0].atPrime());
+        assertTrue(label + " takes the exhaustive count, original rate and prime verdict",
+                actual[0] != null && countdown[0] != null && actual[0].quantity() == countdown[0].quantity()
+                        && actual[0].firstRate() == countdown[0].firstRate() && actual[0].atPrime() == countdown[0].atPrime()
+                        && ordered == last);
     }
 
     /*

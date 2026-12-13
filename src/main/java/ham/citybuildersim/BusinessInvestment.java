@@ -1999,6 +1999,7 @@ public class BusinessInvestment {
         private final double deepFactor;
         private final double cashEach;
         private final double output;
+        private final boolean canWorkOvertime;
 
         OrderCosts(BuildingsTemplate template) {
             this.template = template;
@@ -2007,6 +2008,9 @@ public class BusinessInvestment {
             deepFactor = deepWaterFactorOf(template);
             cashEach = buildingManager.nonMaterialCost(fit);
             output = orderWaitOutput == null ? 0 : orderWaitOutput.getAsDouble();
+            BuildingsStacks site = buildingManager.getStack(template);
+            canWorkOvertime = site != null && site.isCitysOwn()
+                    && buildingManager.getControl().isRushed(ConstructionControl.keyOf(template));
         }
 
         SliceCost quote(long quantity) {
@@ -2021,9 +2025,9 @@ public class BusinessInvestment {
             return rate -> waitCarry(rate, months) * quote.scarcity();
         }
 
-        /** Even a site with every crew cannot work its new points faster than this. */
+        /** Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. */
         double waitCarryFloor(long quantity, double annualRate) {
-            return fit.points() > 0 && output > 0
+            return !canWorkOvertime && fit.points() > 0 && output > 0
                     ? waitCarry(annualRate, quantity * fit.points() / output * (1 - 1e-12)) : 1;
         }
     }

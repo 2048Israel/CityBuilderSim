@@ -8113,6 +8113,7 @@ public class Game {
         }
 
         long largestAtMost(long quantity) {
+            if (quantity <= 0) return 0;
             if (banned && quantity > 1 && businessInvestment.hasMonotoneOrderCost(decision.template)
                     && costs.quote(quantity).total() > cash) {
                 if (quantity == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
@@ -8133,13 +8134,19 @@ public class Game {
             boolean wholeCost = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
             boolean borrowing = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_BORROWING;
             if (!wholeCost && !borrowing) return quantity;
-            double bondFloor = banned ? prime : Math.min(prime, bondMarket.projectCouponFloor(decision.sector));
+            // The expected-loss spread is nonnegative. Concentration is signed.
+            double record = credit.getRecordSurcharge(decision.sector);
+            double concentration = credit.getConcentrationCharge(decision.sector);
+            double bankFloor = credit.getPrimeRate() + (record + concentration);
+            // Keep candidates that could change the refusal's at-prime reading.
+            double loanFloor = Math.min(bankFloor, prime);
+            double bondFloor = banned ? loanFloor : Math.min(loanFloor, bondMarket.projectCouponFloor(decision.sector));
             return largestMonotoneSlice(1, quantity, n -> {
                 double unitCost = businessInvestment.orderCostPerUnitFloor(decision.template, n);
                 double on = wholeCost ? unitCost : unitCost - Math.max(0, cash) / n;
                 if (!(on > 0)) return true;
                 double minimumLoan = Math.nextDown(unitCost * n * (1 - 1e-12)) - cash;
-                double floor = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : prime;
+                double floor = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : loanFloor;
                 if (!(businessInvestment.realTestRate(floor) > 0)) return true;
                 // Round outward for the arithmetic in the per-order cost and the mixed rate.
                 double carry = costs.waitCarryFloor(n, floor);
