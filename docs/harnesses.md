@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,675 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,711 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -149,7 +149,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Equipment](map/Equipment.md) | BooksPanelCheck, ConstructionControlCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
-| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
+| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [EstateCustody](map/EstateCustody.md) | CapitalGainsCheck |
 | [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, BooksPanelCheck, CapitalGainsCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, MoneyPagesCheck, RateRuleCheck |
@@ -265,9 +265,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [JavaScan](map/JavaScan.md) | **none** |
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
+| [KeptAnchorBench](map/KeptAnchorBench.md) | KeptCheck |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
 | [KeptBondMarket](map/KeptBondMarket.md) | KeptCheck |
 | [KeptPaperFixture](map/KeptPaperFixture.md) | KeptCheck |
+| [KeptScrollReading](map/KeptScrollReading.md) | AlertsCheck, ConstructionPageCheck, FrameCheck, KeptCheck |
 | [KeptSizesBench](map/KeptSizesBench.md) | KeptSizesCheck |
 | [KeptTextBench](map/KeptTextBench.md) | KeptTextCheck |
 | [KidneyPool](map/KidneyPool.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ReadPathCheck, SaveFileCheck |
@@ -462,7 +464,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SoundBench](map/SoundBench.md) | SoundCheck |
 | [SoundEffects](map/SoundEffects.md) | SoundCheck |
 | [SourceTree](map/SourceTree.md) | StaleCheck |
-| [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
+| [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
 | [Stale](map/Stale.md) | StaleCheck |
 | [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HeldQuotesCheck, HomeMarketCheck, HouseholdCheck, HousingViewCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, OutsideCheck, PanelPagesCheck, RailCheck, SankeyCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
 | [StatementView](map/StatementView.md) | **none** |
@@ -772,55 +774,55 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1577 the row's title opens the alert's own view
   - L1581 the cross puts the alert away: off the row, dismissed, off the page
   - L1590 fit at
-  - L1613 a month passing keeps each row that is still open: the same node, drawn again
-  - L1616 ...and where the page was scrolled to (
-  - L1630 the mail chip counts the letters not yet read
-  - L1636 the chip opens Alerts on Letters: the letters and only the letters, each once
-  - L1640 a letter opened is read, its body shown, and the chip counts one fewer
-  - L1647 the head: in the record, still open with its reds and ambers, settled this year
-  - L1667 History from
-  - L1671 one sentence the record earns, from the inbox's counts
-  - L1679 a bar pressed opens its card under the line: title, opened, settled and how long it ran
-  - L1681 ...and pressed again closes it
-  - L1686 fit at
-  - L1757 fixture: the city has red alerts and ambers to show
-  - L1758 every red alert is a mark, once, in the needs' order, the newest first inside a group
-  - L1764 ...which is the groups' order, then newest first (
-  - L1777 each mark carries its figure() under its icon
-  - L1785 ...a small gap between the marks of a group and a larger one between groups
-  - L1786 no \"+N\": nothing on the row says one
-  - L1795 the ambers are one chip after the reds that names every amber and only the ambers
-  - L1797 ...over their short names, one each
-  - L1800 ...and it opens Alerts on its watch list, the ambers only
-  - L1811 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
-  - L1815 a second click closes it
-  - L1821 Esc closes it, and so does a click on the map
-  - L1824 the card's title opens the one-alert view on Alerts, and the card goes
-  - L1830 the page button lands on the alert's page, and the card goes
-  - L1867 the marks fit the room at
-  - L1869 ...the marks are
-  - L1870 ...no mark cut, no words over words, the chip's names given way first, whole names only (
-  - L1872 fixture: the 1536x864 city of millions has compact marks beside the panel
-  - L1877 unchanged compact redraw
-  - L1890 a label whose top is
-  - L1895 no place label of the map (
-  - L1899 a right click puts the alert away by the model's rule, and its mark goes
-  - L1906 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
-  - L1922 the strip has its six figures in order
-  - L1932 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
-  - L1937 population says \"N this month\" from the migration's and the cohorts' getters (
-  - L1940 GDP says \"a year\", and \"N% real\" once two years are recorded
-  - L1946 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
-  - L1949 CHECK 5(a): the strip's trust and the alert's figure are the same string (
-  - L1951 ...and it is the floored whole per cent, not words()'s rounding, where they differ
-  - L1954 out of work says the number out of work, \"N people\", in place of \"high\"
-  - L1956 the policy rate has the currency's price beside it
-  - L1961 the strip's one static map (kind to tile) is the one this check holds,
-  - L1976 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
-  - L1977 fixture: a tile with an alert and one without
-  - L1981 the mail chip is the letters not yet read (
-  - L1987 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
-  - L1989 fixture: orders put on site gave the chip a queue to say
+  - L1614 a month passing keeps each row that is still open: the same node, drawn again
+  - L1618 ...and the visible words hold their place (
+  - L1633 the mail chip counts the letters not yet read
+  - L1639 the chip opens Alerts on Letters: the letters and only the letters, each once
+  - L1643 a letter opened is read, its body shown, and the chip counts one fewer
+  - L1650 the head: in the record, still open with its reds and ambers, settled this year
+  - L1670 History from
+  - L1674 one sentence the record earns, from the inbox's counts
+  - L1682 a bar pressed opens its card under the line: title, opened, settled and how long it ran
+  - L1684 ...and pressed again closes it
+  - L1689 fit at
+  - L1760 fixture: the city has red alerts and ambers to show
+  - L1761 every red alert is a mark, once, in the needs' order, the newest first inside a group
+  - L1767 ...which is the groups' order, then newest first (
+  - L1780 each mark carries its figure() under its icon
+  - L1788 ...a small gap between the marks of a group and a larger one between groups
+  - L1789 no \"+N\": nothing on the row says one
+  - L1798 the ambers are one chip after the reds that names every amber and only the ambers
+  - L1800 ...over their short names, one each
+  - L1803 ...and it opens Alerts on its watch list, the ambers only
+  - L1814 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
+  - L1818 a second click closes it
+  - L1824 Esc closes it, and so does a click on the map
+  - L1827 the card's title opens the one-alert view on Alerts, and the card goes
+  - L1833 the page button lands on the alert's page, and the card goes
+  - L1870 the marks fit the room at
+  - L1872 ...the marks are
+  - L1873 ...no mark cut, no words over words, the chip's names given way first, whole names only (
+  - L1875 fixture: the 1536x864 city of millions has compact marks beside the panel
+  - L1880 unchanged compact redraw
+  - L1893 a label whose top is
+  - L1898 no place label of the map (
+  - L1902 a right click puts the alert away by the model's rule, and its mark goes
+  - L1909 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
+  - L1925 the strip has its six figures in order
+  - L1935 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
+  - L1940 population says \"N this month\" from the migration's and the cohorts' getters (
+  - L1943 GDP says \"a year\", and \"N% real\" once two years are recorded
+  - L1949 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
+  - L1952 CHECK 5(a): the strip's trust and the alert's figure are the same string (
+  - L1954 ...and it is the floored whole per cent, not words()'s rounding, where they differ
+  - L1957 out of work says the number out of work, \"N people\", in place of \"high\"
+  - L1959 the policy rate has the currency's price beside it
+  - L1964 the strip's one static map (kind to tile) is the one this check holds,
+  - L1979 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
+  - L1980 fixture: a tile with an alert and one without
+  - L1984 the mail chip is the letters not yet read (
+  - L1990 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
+  - L1992 fixture: orders put on site gave the chip a queue to say
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -2856,7 +2858,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L803 ...and the shops stock today's basket, to the bit
   - L805 fixture: the same city's first month had a year, and its shelf then was not today's
 
-## BondCheck.java - 252 labelled assertions
+## BondCheck.java - 261 labelled assertions
 
 > Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it
 > over the bank, who loses what in a default, what the bank charges for
@@ -3110,38 +3112,47 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1765 ...cell to cell, the rich cell taking the face
   - L1767 ...the face the one gave up the other took
   - L1768 ...and no pool line
-- **L1993 9b. native household posting folds touched identities once, with eager raw-bit twins**
-  - L1995 fixture: at least three nonconsecutive bond ids trade
-  - L2001 warm month
-  - L2016 month
-  - L2025 month
-  - L2028 month
-  - L2031 month
-  - L2037 month
-  - L2038 after month
-  - L2042 warm thrown settlement
-  - L2048 fixture: settlement threw after a seller write and before the buyer write
-  - L2051 the thrown settlement still recounts its touched seller
-  - L2053 thrown settlement finally
-  - L2054 after thrown settlement
-- **L2066 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
-  - L2080 fixture: short of $5M,
-  - L2083 fixture: a bond outstanding
-  - L2090 it falls due and is gone
-  - L2091 the issuer repaid its face
-  - L2092 ...to its holders, every class together
-  - L2094 the world's principal leaves on the audit, in the financial account
-  - L2095 ...the households' arrives in their savings
-  - L2096 ...and the month closes
-- **L2134 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
-  - L2150 fixture: the played city's
-  - L2152 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
-- **L2156 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
-  - L2159 the played months rested
-  - L2169 fixture: the copies load with orders resting, the same to the bit
-  - L2177 ...each loaded side with orders on it unknown until it empties
-  - L2184 three months on: the market to the bit against the walking copy, every month (
-  - L2187 ...every halving where its walk stops:
+  - L2000 a warmed second city restores into the same cells
+  - L2003 the restored cells and bond faces still use the same exact names
+  - L2010 a detached market refuses a formerly funded cell's exact name
+  - L2014 only a complete exact name can fill or rest:
+  - L2019 after reattachment the previously funded name reads the new cell's empty cash
+  - L2025 funding the new cell fills the resting ask into that cell's live cash and face
+  - L2038 a resting ask is trimmed to the new cell's live face and pays that cell
+- **L2056 9b. native household posting folds touched identities once, with eager raw-bit twins**
+  - L2058 full names agree with every bare cell key, including separate equal Strings
+  - L2059 fixture: at least three nonconsecutive bond ids trade
+  - L2065 warm month
+  - L2080 month
+  - L2089 month
+  - L2092 month
+  - L2095 month
+  - L2101 month
+  - L2102 after month
+  - L2106 warm thrown settlement
+  - L2112 fixture: settlement threw after a seller write and before the buyer write
+  - L2115 the thrown settlement still recounts its touched seller
+  - L2117 thrown settlement finally
+  - L2118 after thrown settlement
+- **L2131 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
+  - L2145 fixture: short of $5M,
+  - L2148 fixture: a bond outstanding
+  - L2155 it falls due and is gone
+  - L2156 the issuer repaid its face
+  - L2157 ...to its holders, every class together
+  - L2159 the world's principal leaves on the audit, in the financial account
+  - L2160 ...the households' arrives in their savings
+  - L2161 ...and the month closes
+- **L2199 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
+  - L2215 fixture: the played city's
+  - L2217 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
+- **L2221 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
+  - L2224 the played months rested
+  - L2234 fixture: the copies load with orders resting, the same to the bit
+  - L2243 ...each loaded side with orders on it unknown until it empties
+  - L2251 three months on: the market to the bit against the walking copy, every month (
+  - L2254 ...every halving where its walk stops:
+  - L2256 loaded cell names keep matching their bare keys through every played census
 
 ## BondFacesCheck.java - 15 labelled assertions
 
@@ -16838,7 +16849,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 150 labelled assertions
+## FrameCheck.java - 161 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -16854,171 +16865,184 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-  - L180 ...and where nothing grew above the window it stands at its foot (
-- **L216 UX14. the console's choices are preferences, never a city's saved state**
-  - L219 A is the default: quick build left, money and debt right
-  - L221 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
-  - L227 C's gauges start with inflation, out of work, the budget and the policy rate
-  - L232 the chosen wings and their independent figure lists save on scratch
-  - L234 a restart keeps each wing and each figure choice
-  - L238 swapping the right wing leaves the left wing and its choices alone
-  - L244 a replay's choice changes neither the player's lists nor their settings file
-  - L252 unknown or null wings and figures fall back to A without losing other settings
-  - L257 a partly valid figure list retains its order, drops unknown choices and holds each once
-  - L260 a settings file without console choices reads A
-  - L272 both wings can choose
-  - L276 the city saves with
-  - L286 with
-  - L306 fixture: Government's Overview is on show, with its door \"The economy\" (
-  - L309 Government's door \"The economy\" lands on Sectors > The economy: two crumbs
-  - L311 ...each drawn on the path line, with Back and close
-  - L320 the last crumb is no door: a click on \"The economy\" has nothing to click on and leaves the page as it was (refused
-  - L323 Back from The economy steps up to the Sectors list, not off the tab
-  - L327 ...and the door again lands on The economy, not on the list the tab was left on
-  - L329 the Sectors crumb lands on the list, The economy left
-- **L356 1. the city opens on its map**
-  - L358 the city opens on the ground: no page over its map (
-  - L360 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L363 the map's canvas is on the ground and fills it (
-  - L366 the zoom stands in the gutter and the map's key is folded
-  - L367 on the map Esc is the menu's, not the frame's
-- **L369 2. the strip**
-  - L371 the strip is one band of
-  - L377 six figures in the strip, in order:
-  - L382 
-  - L390 then building, the rating, the inbox and Menu, Menu last
-  - L393 the rail is its
-  - L395 nothing stands at the window's right edge (the construction tab until UX2)
-  - L399 the building chip opens the construction panel, and folds it again
-  - L401 the strip's Menu opens the game menu (
-- **L404 3. a rail button opens its page wide, at today's width**
-  - L410 People opens in the wide sheet (
-  - L412 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L415 the map under it is dimmed, the path line on top (
-  - L417 the map stays on the ground under the page
-  - L420 a month keeps the page in the sheet where it was (
-  - L423 the same rail button again puts the page away (
-- **L427 4. the map keeps its place and zoom**
-  - L431 fixture: the zoom moved the view
-  - L434 a page opened and closed leaves the map's view as it was
-  - L437 ...and so does the path line's close
-  - L439 ...and a month
-- **L442 5. the path line**
-  - L446 fixture: the market lists a security to open under the fund
-  - L447 Finances > The city's fund >
-  - L449 ...each drawn on the path line, with Back and close
-  - L452 the middle crumb lands on its level
-  - L454 Back steps up a level
-  - L456 ...and at the top closes onto the map (
-  - L486 fixture: a level's page scrolls at this window (
-  - L494 from
-- **L499 6. esc**
-  - L504 fixture: Government, its narrow form taken away, is open wide
-  - L506 Esc on a wide page with no narrow form folds it onto the map (
-  - L512 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L514 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
-  - L518 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
-  - L520 Esc takes the map head back to the office, whose hero has the canvas (
-  - L524 ...and the next page puts the canvas back on the ground
-  - L527 on the map Esc opens the game menu (
-- **L530 7. the keys**
-  - L542 1 to 9 and 0 press the first ten rail buttons:
-  - L546 the same number again closes its page (
-  - L552 Space runs and pauses the clock
-- **L554 8. the panel, on a page with a narrow form**
-  - L558 Services, which has a narrow form since UX9, opens in the panel (
-  - L559 the panel is
-  - L562 the map beside it is not dimmed, and the path line offers Wide
-  - L565 Wide lays it wide, with Back to the panel (
-  - L568 Esc folds it back to the panel
-  - L570 fixture: a level down, Health > Books
-  - L572 Esc in the panel steps up a level
-  - L574 ...and at the top closes onto the map (
-- **L576 9. the zoom and the map's key**
-  - L578 the zoom stands at the gutter's foot, inside the window (
-  - L586 zoom in moves the view, zoom out brings it back
-  - L590 the key's door opens the map's key, and folds it
-  - L594 the zoom goes on the game menu and comes back on the map
-  - L598 ...and goes in cinematic mode, and comes back after
-  - L614 fixture: the window is the laptop's (
-  - L615 the strip's parts fit the window: their least widths come to
-  - L625 every figure keeps its label and its figure (
-  - L630 a month leaves Menu where it was (
-- **L634 11. an unchanged redraw holds the frame still**
-  - L647 
-- **L652 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L655 fixture: the map on the ground with nothing to draw stops its pump
-  - L659 a month on the map draws the map again, its pump stopped before (
-  - L663 fixture: W held on the map pans it
-  - L673 fixture: 1 with W held opens its page wide over the map (
-  - L674 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L684 fixture: People left
-  - L689 People's crumb and Household money in one turn leave Household money where it opens (
-  - L700 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L703 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L715 fixture: People left
-  - L717 a month that grows the page keeps its place to the pixel (
-  - L719 ...and a month that shrinks it keeps its place too (
-  - L725 fixture: a month makes the page's window
-  - L727 a month that makes the page's window shorter keeps its place to the pixel (
-  - L729 ...and a month that gives it back keeps it too (
-  - L735 fixture: a month makes the page's window
-  - L737 a month whose layout lands a frame late keeps the place to the pixel (
-  - L739 ...and so does the month that gives the window back as late (
-  - L746 fixture: the page's thumb is pressed (
-  - L748 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L766 fixture: at
-  - L768 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L769 ...and a toast that leaves keeps it too (the furthest of them
-  - L780 fixture:
-  - L782 ...and a toast's hold never puts back a place that is the player's (value
-  - L791 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L793 a press whose release is lost does not stop the month keeping the place (
-  - L802 a scroll the player makes between months is theirs:
-  - L809 fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run
-  - L823 ...and a page at its top stays at its top (
-  - L834 fixture: People in the panel (
-  - L836 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L860 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L864 fixture: a city with no ground free has a red mark for it (
-  - L870 the marks are
-  - L875 the red marks are before the amber ones (
-  - L879 an unchanged redraw leaves every mark and all it holds as they were
-  - L897 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
-  - L898 ...and a mark that stays keeps its node through months that change others (
-  - L901 fixture: the ground's alert is a red mark again for the clicks (
-  - L906 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
-  - L910 ...inside the window under the row (
-  - L913 ...a redraw leaves it out with the same words
-  - L915 ...a second click puts it away
-  - L918 ...Esc puts it away and the map stays (
-  - L921 ...a press on the map puts it away
-  - L925 the right click puts the mark away at once (
-  - L928 ...with a short toast that says so and takes it back (
-  - L931 ...Undo puts the mark back and takes the toast away
-  - L935 the card's title opens the alert's own view
-  - L938 ...in the panel beside the rail,
-  - L940 ...at Alerts > its title (
-  - L941 ...with what is happening, its two years, what to do and how to put it away
-  - L944 ...the row stands beside the panel (
-  - L946 ...its own button puts it away too
-  - L948 Esc steps up to the list (
-  - L950 ...where the one put away is listed with when it is back (
-  - L953 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L962 fixture: more alerts than the old row showed (
-  - L963 every red is a mark and the ambers are one chip, no +N (
-  - L968 the chip opens Alerts on its watch list in the panel (
-  - L979 a wide page has the row in its path line,
-  - L982 the game menu has no row
-- **L985 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
-  - L988 a worker's job waiting
-  - L990 a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply
-  - L991 a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds
-  - L993 a job that never comes back fails the wait at its limit, saying so (
-  - L998 fixture: the city has a notice whose toast is raised, its timer playing (
-  - L999 a toast in its hold, its fade more than the wait's
-  - L1001 ...and one within the wait of its fade is, as every other animation is (
-  - L1012 ...and the work's last reply ran before the wait ended (the reply at tick
+  - L180 ...and where nothing grew above the window its words keep their pixel (
+- **L190 13. foot oracle: local surviving words and content growth independently of viewport size**
+  - L193 fixture:
+  - L196 the foot oracle measures only growth below despite
+  - L201 a
+- **L237 UX14. the console's choices are preferences, never a city's saved state**
+  - L240 A is the default: quick build left, money and debt right
+  - L242 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
+  - L248 C's gauges start with inflation, out of work, the budget and the policy rate
+  - L253 the chosen wings and their independent figure lists save on scratch
+  - L255 a restart keeps each wing and each figure choice
+  - L259 swapping the right wing leaves the left wing and its choices alone
+  - L265 a replay's choice changes neither the player's lists nor their settings file
+  - L273 unknown or null wings and figures fall back to A without losing other settings
+  - L278 a partly valid figure list retains its order, drops unknown choices and holds each once
+  - L281 a settings file without console choices reads A
+  - L293 both wings can choose
+  - L297 the city saves with
+  - L307 with
+  - L327 fixture: Government's Overview is on show, with its door \"The economy\" (
+  - L330 Government's door \"The economy\" lands on Sectors > The economy: two crumbs
+  - L332 ...each drawn on the path line, with Back and close
+  - L341 the last crumb is no door: a click on \"The economy\" has nothing to click on and leaves the page as it was (refused
+  - L344 Back from The economy steps up to the Sectors list, not off the tab
+  - L348 ...and the door again lands on The economy, not on the list the tab was left on
+  - L350 the Sectors crumb lands on the list, The economy left
+- **L357 16. a fitting page's real End does not become a scroll when its window first overflows**
+  - L371 fixture: actual descendant focus and routed End reach vmax while the unique word fits at physical TOP
+  - L372 fixture: only native window height crosses the same content/height into positive overflow, without a month
+  - L373 Home controls route to the same descendant, restoring physical TOP before and after overflow
+  - L378 an ordinary fitting page stays at physical TOP on its first viewport overflow (
+  - L380 ...its surviving unique visible word stays at the same viewport pixel (
+- **L412 1. the city opens on its map**
+  - L414 the city opens on the ground: no page over its map (
+  - L416 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L419 the map's canvas is on the ground and fills it (
+  - L422 the zoom stands in the gutter and the map's key is folded
+  - L423 on the map Esc is the menu's, not the frame's
+- **L425 2. the strip**
+  - L427 the strip is one band of
+  - L433 six figures in the strip, in order:
+  - L438 
+  - L446 then building, the rating, the inbox and Menu, Menu last
+  - L449 the rail is its
+  - L451 nothing stands at the window's right edge (the construction tab until UX2)
+  - L455 the building chip opens the construction panel, and folds it again
+  - L457 the strip's Menu opens the game menu (
+- **L460 3. a rail button opens its page wide, at today's width**
+  - L466 People opens in the wide sheet (
+  - L468 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L471 the map under it is dimmed, the path line on top (
+  - L473 the map stays on the ground under the page
+  - L476 a month keeps the page in the sheet where it was (
+  - L479 the same rail button again puts the page away (
+- **L483 4. the map keeps its place and zoom**
+  - L487 fixture: the zoom moved the view
+  - L490 a page opened and closed leaves the map's view as it was
+  - L493 ...and so does the path line's close
+  - L495 ...and a month
+- **L498 5. the path line**
+  - L502 fixture: the market lists a security to open under the fund
+  - L503 Finances > The city's fund >
+  - L505 ...each drawn on the path line, with Back and close
+  - L508 the middle crumb lands on its level
+  - L510 Back steps up a level
+  - L512 ...and at the top closes onto the map (
+  - L542 fixture: a level's page scrolls at this window (
+  - L550 from
+- **L555 6. esc**
+  - L560 fixture: Government, its narrow form taken away, is open wide
+  - L562 Esc on a wide page with no narrow form folds it onto the map (
+  - L568 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L570 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L574 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L576 Esc takes the map head back to the office, whose hero has the canvas (
+  - L580 ...and the next page puts the canvas back on the ground
+  - L583 on the map Esc opens the game menu (
+- **L586 7. the keys**
+  - L598 1 to 9 and 0 press the first ten rail buttons:
+  - L602 the same number again closes its page (
+  - L608 Space runs and pauses the clock
+- **L610 8. the panel, on a page with a narrow form**
+  - L614 Services, which has a narrow form since UX9, opens in the panel (
+  - L615 the panel is
+  - L618 the map beside it is not dimmed, and the path line offers Wide
+  - L621 Wide lays it wide, with Back to the panel (
+  - L624 Esc folds it back to the panel
+  - L626 fixture: a level down, Health > Books
+  - L628 Esc in the panel steps up a level
+  - L630 ...and at the top closes onto the map (
+- **L632 9. the zoom and the map's key**
+  - L634 the zoom stands at the gutter's foot, inside the window (
+  - L642 zoom in moves the view, zoom out brings it back
+  - L646 the key's door opens the map's key, and folds it
+  - L650 the zoom goes on the game menu and comes back on the map
+  - L654 ...and goes in cinematic mode, and comes back after
+  - L670 fixture: the window is the laptop's (
+  - L671 the strip's parts fit the window: their least widths come to
+  - L681 every figure keeps its label and its figure (
+  - L686 a month leaves Menu where it was (
+- **L690 11. an unchanged redraw holds the frame still**
+  - L703 
+- **L708 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L711 fixture: the map on the ground with nothing to draw stops its pump
+  - L715 a month on the map draws the map again, its pump stopped before (
+  - L719 fixture: W held on the map pans it
+  - L729 fixture: 1 with W held opens its page wide over the map (
+  - L730 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L740 fixture: People left
+  - L745 People's crumb and Household money in one turn leave Household money where it opens (
+  - L756 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L759 13. a month holds the words in view: content and window changes, middle, foot and top, and a frame late (KAN1, restating F3)**
+  - L775 fixture: People left
+  - L777 a month that grows the page holds its visible words (
+  - L778 ...and a month that shrinks it holds its words too (
+  - L787 fixture: a month makes the page's window
+  - L789 a month that makes the page's window shorter holds its visible words (
+  - L790 ...and a month that gives it back holds its words too (
+  - L799 fixture: a month makes the page's window
+  - L801 a month whose layout lands a frame late holds the words in view (
+  - L802 ...and so does the month that gives the window back as late (
+  - L809 fixture: the page's thumb is pressed (
+  - L811 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L829 fixture: at
+  - L831 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L832 ...and a toast that leaves keeps it too (the furthest of them
+  - L843 fixture:
+  - L845 ...and a toast's hold never puts back a place that is the player's (value
+  - L854 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L856 a press whose release is lost does not stop the month keeping the place (
+  - L865 a scroll the player makes between months is theirs:
+  - L872 fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run
+  - L886 ...and a page at its top stays at its top (
+  - L889 a native Frame's 1112 px page reorders a 128 px descendant by 96 px with content/window/month fixed
+  - L890 the same unique clip-visible word holds after actual Scene pulses, within 0.5 px (
+  - L892 the native reorder runs PRE/layout/POST in order and restores the original content and scroll
+  - L903 fixture: People in the panel (
+  - L905 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L931 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L935 fixture: a city with no ground free has a red mark for it (
+  - L941 the marks are
+  - L946 the red marks are before the amber ones (
+  - L950 an unchanged redraw leaves every mark and all it holds as they were
+  - L968 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
+  - L969 ...and a mark that stays keeps its node through months that change others (
+  - L972 fixture: the ground's alert is a red mark again for the clicks (
+  - L977 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
+  - L981 ...inside the window under the row (
+  - L984 ...a redraw leaves it out with the same words
+  - L986 ...a second click puts it away
+  - L989 ...Esc puts it away and the map stays (
+  - L992 ...a press on the map puts it away
+  - L996 the right click puts the mark away at once (
+  - L999 ...with a short toast that says so and takes it back (
+  - L1002 ...Undo puts the mark back and takes the toast away
+  - L1006 the card's title opens the alert's own view
+  - L1009 ...in the panel beside the rail,
+  - L1011 ...at Alerts > its title (
+  - L1012 ...with what is happening, its two years, what to do and how to put it away
+  - L1015 ...the row stands beside the panel (
+  - L1017 ...its own button puts it away too
+  - L1019 Esc steps up to the list (
+  - L1021 ...where the one put away is listed with when it is back (
+  - L1024 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L1033 fixture: more alerts than the old row showed (
+  - L1034 every red is a mark and the ambers are one chip, no +N (
+  - L1039 the chip opens Alerts on its watch list in the panel (
+  - L1050 a wide page has the row in its path line,
+  - L1053 the game menu has no row
+- **L1056 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
+  - L1059 a worker's job waiting
+  - L1061 a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply
+  - L1062 a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds
+  - L1064 a job that never comes back fails the wait at its limit, saying so (
+  - L1069 fixture: the city has a notice whose toast is raised, its timer playing (
+  - L1070 a toast in its hold, its fade more than the wait's
+  - L1072 ...and one within the wait of its fade is, as every other animation is (
+  - L1083 ...and the work's last reply ran before the wait ended (the reply at tick
 
 ## FreightViewCheck.java - 98 labelled assertions
 
@@ -26923,7 +26947,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2543 26e. ...joined to the plan's streets: one join listed, no longer than RAMP_JOIN_REACH, and from the ramp the streets run on past it to the grid
   - L2546 26f. ...where the same plan not given it, as before RR1, leaves the ramp with no street beneath and lists no join
 
-## KeptCheck.java - 800 labelled assertions
+## KeptCheck.java - 799 labelled assertions
 
 > The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each
 > month's redraw run over last month's nodes ends exactly where a page built new would, and costs
@@ -27006,842 +27030,841 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1198 a month landing on People starts the headcount's count-up exactly at the rungs countsUp() allows, and when paused (
   - L1233 a month landing on City History starts the line card's count-up exactly at the rungs countsUp() allows, and when paused (
   - L1256 a count-up running when a month lands past COUNT_UP_TOP is stopped, and the figure is the month's
-  - L1611 each month's redraw keeps the page it drew (the same top nodes,
-  - L1693 the kept page's signature equals the new page's at every month (
-  - L1695 the kept page and the new page are the same picture at
-  - L1716 one figure made wrong on the kept page (\"
-  - L1718 ...and its picture
-  - L1719 ...and the next kept draw sets it right again
-  - L1817 a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more
-  - L1818 nonrepeating content blocks still hand back at least three in four of the nodes drawn again (
-  - L1820 ...and no block a month made new after a choice repeats drawn again held still (KBP1:
-- **L1841 Infrastructure (KP2)**
-- **L1893 Services (KP2)**
-- **L1921 People, Services, Infrastructure and the land office in the panel (UX9)**
-  - L1943 fixture: there are households to open the books of (
-- **L2009 UX20 (H-A2): People's head, alarms and groups and Household money's matrix, switches and open books, kept across a month**
-- **L2036 UX20 (H-K1): Services' tabs, every page of its four systems and their books sheets, kept across a month**
-- **L2064 UX20 (H-K2): Government's three pages and Sectors' The economy, kept across a month**
-  - L2090 Government has its three pages, Overview, Revenue and Spending (
-  - L2103 Government and The economy
-- **L2145 Government: a disappearing Revenue row keeps top, middle and bottom through the real show path**
-- **L2222 GSS1: a kept place at its foot holds its pixel against what grows above the window, a clamped middle place stays one, and a foot put by h...**
-  - L2247 fixture: the Business tax row comes and goes with the business tax,
-  - L2263 fixture: at its foot (
-  - L2265 a place at its foot keeps its pixel when a row comes above the window (
-  - L2280 fixture: in the panel, at its foot, the head over Revenue's scroller is
-  - L2282 a place at its foot keeps its pixel when the window shrinks from its top (
-  - L2303 fixture: a place put in the middle (
-  - L2305 a middle place the page shrank to its foot keeps its pixel when the page grows back in view (
-  - L2321 fixture: a page put at its foot by hand (
-  - L2323 ...and the page stays at its foot (
-  - L2350 fixture: Lending wide at its foot (
-  - L2352 Lending wide: a place at its foot keeps its pixel when the head over it grows (
-- **L2402 KGF1. Government's folds follow its caused wealth bands**
-  - L2404 the band fixture has actual annual revenue
-  - L2433 Government
-  - L2664 Services
-  - L2678 Services
-  - L2738 Services
-  - L2740 Services
-  - L2742 Services
-  - L2745 Services
-  - L2896 People
-  - L2930 People
-  - L2931 People
-  - L2933 People
-  - L2944 Household money
-  - L2974 Household money
-  - L2976 ...and the figures are the new month's: some moved over the months (
-  - L3001 Household money
-  - L3002 ...it stays on
-  - L3004 ...and the matrix drawn in that view equals a page built new at each month
-  - L3019 fixture: Household money
-  - L3078 ...the flow's SankeyPane is the same pane (
-  - L3079 ...the switch of the halves keeps its two buttons and The flow stays lit (
-  - L3081 ...the zoom put by hand is held by a redraw, and the camera is not reset by any month (
-  - L3083 ...and the page equals a page built new at each month
-  - L3115 ...the switch stays on The statement across every month, the card the same node (
-  - L3117 ...each month keeps nine in ten of the statement's nodes, or more (
-  - L3119 ...and the statement equals a page built new at each month
-- **L3180 FB12: owned ground on two landmasses reaches the land office's kept table**
-  - L3182 fixture: the Earth landmass data is beside the classes
-  - L3189 fixture: a measured square owns dry plots on a second Earth landmass
-  - L3198 before the island purchase the model has one row and the page has no landmasses box
-  - L3201 the purchase causes two Landmasses.rows(), home first and the measured island second
-  - L3206 the owned island causes the land office's landmasses box, a card a landmass with every word from LandmassView
-  - L3210 an unchanged redraw keeps the same landmasses box and every card's nodes
-  - L3211 the unchanged kept box still shows all model values
-  - L3215 fixture: another unowned square of the same island is available
-  - L3222 a month and more island ground keep the box and every existing card's nodes
-  - L3223 the changed box updates its values from the model
-  - L3226 the kept landmasses box says exactly what a freshly built one says
-  - L3228 restoring the kept page restores that same box and its cards' nodes
-- **L3238 The land office (KP2)**
-- **L3270 33: the land office's other pages**
-- **L3305 34: a control keeps the player's hand**
-  - L3368 the Transit page has a fare dial (a slider) to hold
-  - L3373 a slider pressed is held
-  - L3374 a month landing on a held slider leaves the same slider node, still held
-  - L3375 ...its value still the thumb's (
-  - L3376 ...the reading the thumb's words in the month's money (\"
-  - L3378 ...Ladder.shown() the thumb's value, not the staged one
-  - L3379 ...and nothing is staged before the release
-  - L3380 a slider released is not held
-  - L3381 ...the fare is staged at the thumb (
-  - L3382 ...and the page is the same slider, kept, equal to a page built new
-  - L3384 after several kept months the one slider node still carries the dial
-  - L3385 a value set outside any draw updates the reading of the latest draw (\"
-  - L3387 ...and it is the reading on the page
-  - L3388 the fare is unstaged at the end of the section
-  - L3401 City History's picker search takes the focus (
-  - L3411 a month landing keeps the picker's search (the same node)
-  - L3412 ...its text (\"
-  - L3413 ...its caret (
-  - L3415 ...and its focus
-  - L3426 Kept.text leaves a field with the focus as the player typed it (\"
-  - L3427 ...and sets a field that has none (\"
-- **L3439 35: the hover is kept**
-  - L3534 the iron sites the hover was given are put back (
-  - L3537 a
-- **L3643 Build (KP3)**
-  - L3655 the city has
-  - L3666 a city category has tiles to order from (
-  - L3667 ...the page's tiles are the keyboard's list, in its order
-  - L3679 the order bar shows the order dialled up (\"
-  - L3686 a kept draw fills the order bar once, after the last tile (
-  - L3703 a market category has tiles to order from (
-  - L3769 the sites were held through the months:
-- **L3774 41b. the construction gauge lays out its hidden marks afresh**
-- **L3841 The construction page (KP3)**
-  - L3844 the city has
-  - L3903 the sites were held through the months:
-- **L3912 44: the pages a build is stopped on, and the funding and fell-short pages**
-  - L3917 a building names the no-
-  - L3935 fixture: a run of orders the market lends too little for, both offers short
-  - L3953 fixture: the funding page's first draw has the shortfall's
-  - L3982 fixture: a run of orders the market lends for, both offers covering
-  - L3998 fixture: the covered funding page's first draw has no shortfall line and no cap chips (
-  - L4006 fixture: the same covered run is positive and both actual offers cover fourfold before the month
-  - L4018 fixture: after the month actual cash covers the same eligible run or both real offers cover fourfold
-  - L4023 fixture: the actual watched redraw still has no shortfall words or cap chips
-- **L4083 45: a control keeps the player's hand**
-  - L4139 the Overview has a dial (a slider) to hold
-  - L4144 a slider pressed is held
-  - L4145 a month landing on a held slider leaves the same slider node, still held
-  - L4146 ...its value still the thumb's (
-  - L4147 ...the reading the thumb's words (\"
-  - L4148 ...Ladder.shown() the thumb's value
-  - L4149 ...and the margin is not set before the release (
-  - L4150 a slider released is not held
-  - L4151 ...the margin is set at the thumb (
-  - L4152 ...and the page is the same slider, kept, equal to a page built new
-  - L4154 after several kept months the one slider node still carries the dial
-  - L4155 a value set outside any draw updates the reading of the latest draw (\"
-  - L4156 the margin is put back at the end of the section
-  - L4167 the Overview's yield box takes the focus (
-  - L4186 the box found is the cap chips' yield box
-  - L4187 a month landing keeps the yield box (the same node)
-  - L4188 ...its text (\"
-  - L4189 ...its caret (
-  - L4190 ...and its focus
-  - L4191 Kept.text leaves a yield box with the focus as the player typed it (\"
-  - L4192 ...and sets one that has none (\"
-  - L4193 the builder's cap is as it was (nothing typed was set)
-  - L4205 the construction page's find box takes the focus (
-  - L4230 the box found is the find box
-  - L4231 a month landing keeps the find box (the same node)
-  - L4232 ...its text (\"
-  - L4233 ...its caret (
-  - L4234 ...and its focus
-  - L4235 Kept.text leaves a find box with the focus as the player typed it (\"
-  - L4236 ...and sets one that has none (\"
-  - L4238 the screen's own filter changed under the hand leaves the focused find box as typed (\"
-  - L4240 ...and the next draw, once the focus is gone, sets the box to it (\"
-  - L4288 fixture: the order is still the same building's, its count the field's (
-  - L4297 with no tile picked the foot has no count
-  - L4298 a click on a tile puts its card at the foot, a count on it
-  - L4299 ...a click on the card's (i) opens its details and a second puts them away, the count's field the same node
-  - L4300 a count typed between draws is the tile's mark (\"
-  - L4301 ...the order bar is refilled in place at once, outside any draw, once (
-  - L4302 ...and the next kept draw keeps the bar and equals a page built new
-  - L4304 the arrow's step, a month and a kept draw equal a page built new
-  - L4306 the count emptied clears the order and the tile's mark, the bar goes, and the next kept draw equals a page built new
-- **L4313 46: the hover is kept (Build)**
-  - L4347 a
-  - L4399 fixture: the supplied sawmill has a counted month and works to draw
-- **L4450 The research screens on Sectors and Build (R5, slice B2): a city founded the 1900 way**
-- **L4462 96: a sector's Investors page with its equipment, kept**
-  - L4469 the town has a stack that lacks a piece the city knows (the page's premise)
-  - L4476 ITS EQUIPMENT is on
-  - L4477 ...with the piece's card (
-  - L4479 ...saying how many carry it, as the model counts them (
-  - L4487 ...and the model's verdict on the next one (
-  - L4488 ...and where it came from (known since the founding, or from abroad)
-  - L4511 the kept page's signature equals the new page's for
-  - L4515 the page still has equipment rows to draw (the next check's premise)
-  - L4523 fixture: the farm catalogues supply the tractor and the independent 1900 binder
-  - L4541 before the tractor is found no tractor row is shown, while the catalogue's known binder stays
-  - L4547 ...ITS EQUIPMENT shows the catalogue's binder and hides the unknown tractor
-  - L4555 the tractor found here gives the farms a row in the model
-  - L4557 finding the tractor retains the catalogue's binder beside it
-  - L4562 ...ITS EQUIPMENT is on their page with the piece (
-  - L4564 ...where it came from, the month and the years ahead as the discovery says them
-  - L4566 ...what it does, in the entry's words
-  - L4568 ...and, as the model prices it (
-  - L4579 a city founded the default way has no equipment rows in the model
-  - L4583 ...and no ITS EQUIPMENT on an Investors page (
-- **L4588 97: a NEW build card, kept**
-  - L4602 the town's furnace is NEW, found here in month 9, five months old (the page's premise)
-  - L4613 the town has a market category with nothing new on it (
-  - L4619 no card has been drawn: the furnace shows NEW and was seen in no month
-  - L4621 on
-  - L4623 ...and the furnace is still unseen (its card has not been drawn)
-  - L4632 the card is drawn in month
-  - L4633 ...it shows NEW: the mark in its tile's corner and the violet edge
-  - L4638 ...the strip under the head says what is new (
-  - L4649 ...ONCE, in the panel and wide (
-  - L4650 ...the button of
-  - L4661 ...and the card says where it came from (
-  - L4664 the kept page of
-  - L4675 drawn again in the same month the card still shows NEW (a month's own redraws are the same month)
-  - L4691 the month after, the model alone still says NEW (the premise of the seen rule)
-  - L4692 ...and the screen does not: the card was first drawn in month
-  - L4693 ...no NEW chip, no violet edge and no strip on
-  - L4695 ...and no dot on its chip, which follows the same rule
-  - L4697 the kept page the month after equals a page built new
-  - L4698 ...the same on the page of
-  - L4706 a reload (the screen forgotten) shows NEW again on what became known within the year
-  - L4712 the rule alone: NEW for a card never drawn, and for one drawn this month
-  - L4714 ...and not for one drawn in an earlier month, nor for what the model says is not new
-  - L4730 a lab's card (
-  - L4732 ...and in a city founded the 1900 way says no more than that
-  - L4735 the lab's page kept equals a page built new
-  - L4738 a city founded the default way has no NEW in the model
-  - L4742 ...no NEW chip, edge, strip or dot on
-  - L4744 ...and a lab's card there says that nothing is ever on the chase in such a city
-- **L4750 Sectors (KP4)**
-  - L4756 the city has a plain business with a plant standing (
-  - L4757 ...and a materials industry with works standing (
-  - L4898 a draw of the list weighs no building, folded (
-  - L4906 ...and the landlords' The month weighs each kind its picture draws once (UX25:
-  - L4909 a draw of the list builds no housing forecast, the landlords' The month one (UX25:
-  - L4913 the Build tab's
-- **L4945 50: the pictures on a business's page are kept**
-  - L4969 the refinery's town has a refinery that runs, so that its picture is drawn (
-- **L5277 51: the count-up only at 1x-10x (Sectors)**
-  - L5339 a count running when a month lands past COUNT_UP_TOP is stopped on
-- **L5370 53: a control keeps the player's hand (the oil reserve's dials)**
-  - L5372 the sea town has a Strategic Reserve with oil in it, to draw its two dials (
-  - L5388 the oil industry's page has the reserve's two dials to hold (
-- **L5466 54: the hover is kept (Sectors)**
-  - L5484 a
-- **L5525 The Bank tab (KP5)**
-- **L5640 57: a chip picked lands at the top of its page**
-  - L5673 the Bank's
-  - L5680 ...a month landing leaves the kept scroller where the player left it
-  - L5681 ...its own chip picked leaves the same scroller (the page is kept) at the top (
-  - L5682 ...and the page is equal to a page built new
-  - L5708 the Overview's chip picked from a scrolled Profit page lands at its top (
-  - L5709 the Statement view picked from a scrolled page lands at its top (
-  - L5710 ...and the Summary view picked again, scrolled, at its top (
-- **L5738 The Bank's choice and the central bank (CBK1)**
-- **L5778 106: a chip of the central bank picked lands at the top of its page**
-  - L5833 ...a month landing leaves the kept scroller where it was put
-  - L5834 ...its own chip picked leaves the same scroller (the page is kept) at the top (
-  - L5835 ...and the page is equal to a page built new
-  - L5840 106 fixture: two of the central bank's pages at least are longer than their window
-  - L5872 another page's chip picked from a scrolled page lands at its top (
-  - L5873 ...the page left scrolled, picked again, at its top (
-  - L5874 ...the choice, picked from a scrolled page, at its top (
-  - L5875 ...and a page of the central bank picked from the choice, scrolled, at its top (
-  - L5876 ...and that page is equal to a page built new
-- **L5883 106: the held capital offer keeps a bank page across alternate raw minimum crossings**
-  - L5905 106 fixture: declining the same saved offer removes a real card and shortens the same bank page
-  - L5925 106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport
-  - L5952 106 fixture close
-  - L5954 106 close
-  - L5963 106 native fixture retained every early healthy-capital and actual-writer premise
-  - L6000 fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (
-  - L6068 fixture:
-  - L6092 fixture:
-- **L6138 The Finances tab (KP5)**
-- **L6198 60: the book, a line's page and Close it now**
-  - L6233 section 60's paper sold, the capital minimum is put back where the city had it (
-  - L6273 fixture: the panel's native Term and longest Linked remain live
-- **L6330 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll**
-  - L6355 the Open tab has alerts to show (
-  - L6358 ...and every one has a box on the page
-  - L6360 ...and the page runs past the window it is in (
-  - L6374 a month played keeps each Open row that still stands as the same node (
-  - L6378 ...and the Open tab's scroll where it was put, or the page's end where the month shortened it (
-  - L6390 the Letters tab is open
-  - L6398 ...and each letter raised is on the page (
-  - L6401 ...and the page runs past the window (
-  - L6424 a month played keeps each letter that stands as the same node (
-  - L6427 the month causes Letters to grow (
-  - L6430 ...and growing Letters keeps the clamped physical scroll pixel (
-  - L6434 ...and the page is still the Letters tab
-  - L6454 notice
-  - L6462 Letters read
-  - L6467 Letters' own header unfolds
-  - L6476 Letters removed
-  - L6487 Letters
-  - L6489 Letters
-- **L6514 Finances in the panel (UX11)**
-  - L6534 fixture: the panel's longest native noncallable Term
-  - L6541 fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings
-  - L6570 fixture: there are bonds to open in the panel (
-  - L6595 fixture: the city owes a line that lasts to open in the panel (
-  - L6620 fixture: the fund holds something to draw in the panel
-  - L6635 fixture: a security held and a bond in reach to open in the panel (
-  - L6664 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
-- **L6743 60: the foreign default menu and the debt result menu**
-- **L7007 63: a split exposes old fund dust, never a new purchase**
-  - L7015 fixture: native offering lists
-  - L7027 fixture: one share is bought natively, with cash, world holding and ledger counterparts
-  - L7034 native consolidation hides a still-owned share below the screen's DUST
-  - L7040 native split exposes the same owned share above DUST
-  - L7041 the native splits preserve proportional ownership and record no purchase
-  - L7046 old dust exposed by a split has no unexplained normalized ownership increase
-  - L7053 fixture: the native ledger has dropped rows and is at its bounded length
-  - L7062 mutation fixture: a native buy fills into a previously unowned company
-  - L7065 appending at the bound leaves the ledger length unchanged while its sequence advances
-  - L7066 held watch records no new BUY activity, even when the bounded ledger drops a row
-  - L7068 held watch acquires no previously unowned security
-  - L7077 fixture: a native automatic buy creates its current-month row
-  - L7083 a second native buy aggregates into that SAME row without appending
-  - L7086 the cumulative purchase guard detects that native same-month fill
-  - L7092 mutation fixture: a THIRD native automatic buy fills the existing row without appending
-  - L7096 the final held watch records no BUY, including growth of an existing monthly row
-- **L7101 The city's fund (KP5)**
-  - L7131 the fund holds something to draw (
-  - L7147 holding the fund's rule preserves already-committed automatic bids
-  - L7152 fixture: the held month drains outstanding automatic fund buys before 63's watch (
-  - L7195 fixture: the fund holds a bond,
-  - L7197 fixture: no previously opened BUY can fill during the held watch
-  - L7302 fixture:
-  - L7310 the held watch observes every appended ledger row before it could be trimmed
-  - L7311 the held rule records no new BUY activity through 63's choices (
-  - L7312 fixture: the fund's rule held still through 63's choices, no security it did not already own (
-  - L7367 fixture: the held-again watch explicitly cancels automatic commitments (
-  - L7409 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
-  - L7412 fixture: the settled lot watched,
-  - L7414 fixture: the rule held again after its month, no lot but the ones it settled (
-  - L7416 fixture: the fund's cash stood over
-  - L7471 Search shows the first
-  - L7473 Search says exactly how many results are left, and its last page has no Show more
-  - L7504 the older year's fixture has profitable and loss-making sales, income and a contribution
-  - L7506 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
-  - L7508 the year's count is its distinct recorded months
-  - L7509 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
-  - L7514 every Activity line occurs in exactly one period, in its original order
-  - L7516 the Money chip's older years have zero realized-plus-income net
-  - L7576 fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts
-  - L7581 fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month
-  - L7629 fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail
-  - L7630 fixture: every query-matching live contract matures strictly after the fixed three-month watch
-  - L7631 fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity
-- **L7643 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
-  - L7658 fixture: the deliberately lengthened Retail query is a longest issuer search
-  - L7660 fixture: the longest issuer's search runs past
-  - L7681 each Show more hands back every row on show, the same nodes (
-  - L7682 ...and adds only the next SEARCH_ROWS rows
-  - L7708 fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search
-  - L7712 fixture: Search lands exactly its fixed early three-month watch
-  - L7714 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
-  - L7715 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
-  - L7716 ...the same row nodes month after month
-  - L7717 ...and the expanded search equals a page built new
-- **L7733 63: the fund's Search pages and Activity years (FP1)**
-  - L7737 fixture: the market lists more than two Search pages (
-  - L7744 the market still lists more than two Search pages
-  - L7775 a chip starts Search again from its first rows
-  - L7798 all of the issuer's matches can be reached and Show more goes away
-  - L7811 the replacement fixture has listed shares on show
-  - L7812 the replacement fixture presses the Bonds chip
-  - L7815 the same row positions now show different securities
-  - L7823 replacing shares with bonds keeps every common row node
-  - L7824 the replaced rows' fields equal a page built new
-  - L7829 a reused row opens its current bond
-  - L7833 the replacement fixture leaves the model in the same month
-  - L7843 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
-  - L7853 year
-  - L7854 year
-  - L7856 year
-  - L7859 year
-  - L7860 year
-  - L7861 year
-  - L7863 year
-  - L7865 year
-  - L7866 year
-- **L7893 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
-  - L7923 fixture: the record has a write-down's row a lot,
-  - L7932 the month's write-downs of
-  - L7934 ...its realized figure is its lots' sum, a loss (
-  - L7940 ...each lot's own page keeps its own line (
-  - L7941 ...and the line opens to those, each once, and to no other sector's
-  - L7943 the other sector's month is a line of its own
-  - L7945 a sector's one lot and a company's shares gone stay plain lines (
-  - L7947 the record keeps its rows, and every one of the month's is on a line or inside one
-  - L7959 shut, the page shows the line and none of its lots
-  - L7960 a press opens it to every lot
-  - L7962 ...and the opened page equals a page built new
-  - L7968 fixture: the opened page is longer than its window (
-  - L7976 a month later it is open still, its line and its lots the same nodes
-  - L7979 ...and it equals a page built new
-  - L7986 a lot more written off in that month leaves the line open, with its new count
-  - L7987 a press shuts it again
-  - L8022 the warrant fixture gives the previous move multiple wrapped lines
-  - L8026 the warrants replace the preferred in the same row node
-  - L8027 the warrant's current move is empty
-  - L8028 a recycled warrant row clears its wrapped move and equals a page built new
-  - L8096 fixture:
-- **L8177 64: the pictures on the money screens are kept**
-  - L8212 a
-  - L8219 fixture: the paper for the
-  - L8248 fixture:
-  - L8380 fixture: the figures
-  - L8382 fixture: ...and the same month read twice moves none, so a move is a month's
-  - L8506 AU1
-  - L8514 AU1
-  - L8515 AU1
-  - L8516 AU1
-  - L8519 AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (
-  - L8520 AU1 subpixel fixture keeps all displayed label text identical
-  - L8524 AU1
-  - L8622 AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis
-  - L8625 AU1 N2 fixture: the dust moves the face by more than a million ulps of it
-  - L8632 AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both
-  - L8640 AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel
-  - L8653 AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex
-  - L8658 AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at
-  - L8659 AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float
-  - L8661 AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float
-- **L8668 AU1: AuctionChart's consumed figures, tooltip and resize**
-  - L8675 AU1 fixture: the actual auction fully sells the positive face above fair
-  - L8702 AU1 latest quiet raw inputs are retained for resize
-  - L8711 AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text
-  - L8723 AU1 resize to
-  - L8724 AU1 resize to
-  - L8727 AU1 telling after resize to
-- **L8735 SFP1: the actual power/work output rows and captions**
-  - L8756 SFP1
-  - L8758 SFP1
-- **L8907 65: the count-up only at 1x-10x (Bank and the fund)**
-  - L8931 a month landing starts
-  - L8981 an animation running when a month lands past COUNT_UP_TOP is stopped on
-- **L9117 66: the boxes keep the player's hand**
-  - L9127 the city has a piece of paper to close
-- **L9158 67: the hover is kept (Bank, Finances, the fund)**
-  - L9184 a
-  - L9354 fixture:
-  - L9357 restored
-  - L9363 the same release predicate rejects an actual fresh
-  - L9370 the same retired page releases when the deliberate strong root is dropped
-- **L9380 Government: native scrollbar histories at a derived wrapping boundary**
-  - L9385 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
-  - L9386 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
-  - L9387 Government boundary/short/tall retained and fresh graphs have exact pixels
-  - L9388 Government opposite histories retain all original nodes and make none
-  - L9389 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
-- **L9403 KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new**
-  - L9411 KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX
-  - L9413 KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX
-  - L9416 KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX
-  - L9422 KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature
-  - L9423 KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits
-  - L9424 KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels
-  - L9427 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature
-  - L9429 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits
-  - L9431 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels
-- **L9533 FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back**
-  - L9545 FPA1 fixture: the ledger prices a GDP and a tax revenue after
-  - L9562 FPA1 fixture: the book is empty
-  - L9563 FPA1 fixture: the rate stands below the ceiling (
-  - L9564 FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash
-  - L9579 FPA1 fixture: the market prices
-  - L9584 FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (
-  - L9596 KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node
-  - L9611 FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (
-  - L9621 KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node
-  - L9627 FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (
-- **L9649 Sectors and Government in the panel (UX10)**
-  - L9653 the city has a plain business with a plant standing (
-- **L9711 The Government tab (KP6)**
-  - L9772 section 71's paper sold, the capital minimum is put back where the city had it (
-  - L9779 fixture: Spending's debt fold has a long-dated line to open
-  - L9815 the central bank's printing and the arrears owed cause the line they are meant to (central bank lines
-- **L9903 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
-  - L9906 fixture (74b): the city has a GDP to measure the bound against
-  - L9909 fixture (74b): each of two pieces (
-  - L9924 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
-  - L9926 ...its title is the month's dealing, 18% of a year
-  - L9927 ...and it says what is dealt already
-  - L9929 fixture: the piece on top of what is dealt and the piece alone read differently (
-  - L9930 ...the warning's figure is the piece on top (
-  - L9933 ...an ask past the bound alone warns
-  - L9935 ...its title is the ask, 11% of a year
-  - L9936 ...and nothing is said of what is dealt already
-  - L9937 ...its figure is the piece alone
-  - L9940 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
-  - L9942 ...its title is the month's dealing, 15% of a year
-  - L9943 ...and the sale's move is a dearer D$ (÷)
-  - L9946 fixture: the regime is the peg
-  - L9947 ...the warning shows
-  - L9949 ...it says the rate stays at the peg and does not say the deal moves nothing
-  - L9950 ...it says the float's own rate behind the peg moves by the piece on top (
-  - L9952 ...and the model holds the deal at the peg
-  - L9955 fixture: the regime is the band
-  - L9956 ...the warning shows
-  - L9958 ...the model carries the move past the weak edge, so the band holds it there
-  - L9959 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
-  - L9965 ...the warning shows
-  - L9967 ...the model keeps the move inside the edges, so the band holds nothing of it
-  - L9969 ...the warning says the rate stays inside the band and moves by the piece on top
-  - L9972 the city is as it was: the regime (
-- **L10086 Trade, the Bank and the central bank in the panel (UX12)**
-  - L10097 fixture: there is a nation's page to draw in the panel (
-- **L10156 The Trade tab (KP6)**
-  - L10165 the tab has its four pages (UX22; six until then) (
-  - L10172 the city trades with three nations, whose pages can be opened (
-  - L10225 the fold of the eight over the years holds its charts (
-  - L10233 ...each chart as wide as the card it sits in, on the kept draw and the month after
-  - L10234 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
-  - L10235 ...the page equal to a page built new
-- **L10310 The Policy tab (KP6)**
-  - L10524 People's page, with people short of food (
-  - L10753 a draw with nothing changed sets the reading's text and style no more (
-  - L10756 ...and the counter hears a text set by hand (
-  - L10757 a slider pressed is held
-  - L10758 a month landing on a held slider leaves the same slider node, still held
-  - L10759 ...its value still the thumb's (
-  - L10760 ...the reading the thumb's words (\"
-  - L10761 ...Ladder.shown() the thumb's value
-  - L10764 fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (
-  - L10766 ...the card's effects drawn at the thumb (
-  - L10768 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
-  - L10769 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
-  - L10772 ...and nothing staged before the release
-  - L10774 ...and nothing applied before the release (the model at
-  - L10776 a slider released is not held
-  - L10778 ...the change is staged at the thumb (
-  - L10780 ...the change is applied at once, the model at the thumb (
-  - L10783 ...and the page is the same slider, kept, equal to a page built new
-  - L10854 ...the held slider is the same node, still held, at the thumb (
-  - L10855 ...its reading the thumb's (\"
-  - L10856 ...and no dial in front of it carries its thumb
-  - L10857 ...released, the page is equal to a page built new
-  - L10859 ...the card taken away and the change dropped: the page is equal to a page built new
-- **L10865 78: a card comes in front of a held dial**
-  - L10880 a tax has two payers with a row and a dial of their own to open (
-- **L10897 78: the controls: HOW STRICT's chips, on The dials**
-  - L10919 HOW STRICT: the chip \"
-  - L10920 ...it applies at once (
-  - L10921 ...and stages nothing
-  - L10922 ...the line under the dial says what the rule would set at that step
-  - L10923 ...and the page is equal to a page built new
-  - L10925 ...the model put back: the page equal to a page built new
-  - L10955 a sector's ITS TAXES card has a
-  - L11009 fixture: both SOLD and BOUGHT prior saved-month words
-  - L11062 the no-count predicate rejects both actual counts started from changed saved-month words
-- **L11127 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
-  - L11151 a month landing starts
-  - L11200 a count running when a month lands past COUNT_UP_TOP is stopped on
-  - L11210 equal SOLD and BOUGHT saved-month words start no count at a slow clock
-  - L11213 equal SOLD and BOUGHT saved-month words start no count at a paused clock
-- **L11274 80: the hover is kept (Government, Trade, Policy)**
-  - L11304 fixture: a zone stands, for the ground's rows (
-- **L11318 80: the tooltips are kept (Government, Trade, Policy)**
-  - L11370 the
-  - L11467 the sentence for
-  - L11555 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
-  - L11570 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
-  - L11571 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
-  - L11573 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
-  - L11577 the early page on the kept page equals a page built new
-  - L11581 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
-- **L11614 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
-  - L11620 the Research area's first page is its one page, where a door to the area lands (
-  - L11625 ...and a door to the area (Policy's open(area, null)) lands on it:
-  - L11630 the page is the one card that says there is nothing to research (
-  - L11634 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
-  - L11648 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
-  - L11652 fixture: ...and the posts the grant bought (
-  - L11653 the page, with a grant set, says what its posts are doing:
-  - L11656 ...and keeps the grant where it can be taken back: the field's card and its grant line
-  - L11658 ...the played city's researchers are the founding faculty (
-  - L11677 ...and with no researcher (a city founded without the founding faculty,
-  - L11700 a grant staged on Engineering in a default city shows the tray with its chip (
-  - L11702 ...the posts it buys, as the model counts them (
-  - L11705 ...and its prize line says there is nothing to find
-  - L11715 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
-  - L11719 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
-  - L11725 the hub has a Research card: its title, the researchers at work (
-- **L11733 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
-  - L11742 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
-  - L11747 IN REACH is the problems open (
-  - L11749 AT WORK ON THEM is the people at work on a problem (
-  - L11752 FOUND HERE is the finds (
-  - L11767 the hub's Research card: its title,
-  - L11772 ...a door: a press on the card opens the Research area on its one page (
-- **L11779 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
-  - L11800 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
-  - L11818 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
-  - L11826 medicine's prize in force (
-  - L11834 fixture: engineering has a threshold for a lab (
-  - L11861 a grant staged three posts up on engineering: the tray with its chip (\"
-  - L11864 ...THE BUDGET is the balance with the posts' bill (
-  - L11867 ...the budget moves (
-  - L11869 ...the page equal to a page built new
-  - L11875 a grant past the room buys the room and no more (
-  - L11884 a prize under what a lab needs: the model reads it moved, the dial stands at it (
-  - L11912 Apply all through the tray's own path sets the engineering grant (
-  - L11916 ...each change logged as the promises are (
-  - L11947 an Engineering Research Lab standing (
-  - L11950 ...and AT WORK ON THEM counts the field's and the lab's (
-- **L11956 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
-  - L11974 fixture: the research bill is above nothing and is in the accounts' total expenses (
-  - L11978 the Spending list has a Research line (
-  - L11982 ...the page names it with the accounts' figure (
-  - L11989 ...Policy lands that door on its one Research page (
-  - L11991 the prizes paid to the labs are in the Subsidies line, as the books strike them (
-  - L11997 the Research line opened shows who is paid: the posts' pay (
-  - L12005 the city's own payroll is the care, the schools and the research posts (
-  - L12009 Government's AGAINST THE ECONOMY names the research staff with the payroll (
-  - L12016 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
-  - L12020 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
-- **L12051 95: in a city founded the default way the page is one quiet card**
-  - L12054 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
-  - L12063 the default city's page is the one card that says nothing is to be researched or found (
-  - L12066 ...and City History draws no discovery flag there
-- **L12083 95: what the page shows, from the model's own reads**
-  - L12098 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
-  - L12100 FOUND HERE counts them:
-  - L12111 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
-  - L12127 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
-  - L12130 the timeline is one pane, a row a field that has a find (
-  - L12141 laid out, there is a dot for each of the
-  - L12142 ...and no two dots stand on each other
-- **L12152 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
-  - L12155 the slot is the dot's width and its gap (
-  - L12158 two dots a pixel apart stack: the second stands one above the first
-  - L12160 two dots far apart share the floor
-  - L12163 exactly the slot apart they do not stack, one pixel less they do
-  - L12166 a bunch of three climbs, and a dot with room again goes back to the floor
-  - L12169 dots of one month stack one on another, no level past the count
-  - L12171 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
-  - L12174 and the same row at the same width stacks the same way twice
-  - L12186 the year ticks are Januaries inside the axis, at least
-  - L12188 a narrower plot has fewer ticks, a wider one more
-  - L12191 a flag's head counts its decisions and its discoveries apart, singular and plural right
-  - L12202 a discovery's flag has the research violet (
-  - L12210 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
-  - L12212 ...and only those in the window: 6 to 7 holds a discovery and no decision
-  - L12214 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
-  - L12221 the flags City History is handed carry each of the town's
-- **L12234 88: the clock never rebuilds a rail screen**
-  - L12241 a page drawn the old way twice under one name moves the in-place count by one (it moved
-  - L12242 ...and the next real screen shown, an arrival, does not move it (it moved
-  - L12303 the clock's redraw of
-  - L12304 ...and left its page's top nodes the same nodes (
-  - L12305 ...and the screen on show is still
-  - L12306 ...and the redraw ran over the screen's own nodes (
-- **L12325 Household money (KP7)**
-  - L12342 the grid has cells to open, family cells and rows below the rule (
-  - L12361 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
-  - L12379 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
-- **L12389 The Rankings tab (KP7)**
-  - L12440 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
-  - L12462 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
-- **L12551 89: the hover is kept (Household money, the Rankings tab)**
-  - L12572 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
-  - L12573 the Rankings tab: a table row was found on the page of this city, to put the pointer on
-- **L12578 89: the tooltips are kept (Household money, the Rankings tab)**
-  - L12604 fixture:
-  - L12614 the pages of
-- **L12648 91: a slider greyed while held lets go**
-  - L12695 a slider
-  - L12698 a slider
-  - L12699 ...released elsewhere while greyed it lets go (held
-  - L12700 ...ungreyed, a draw with another value staged puts the thumb on it (
-  - L12702 ...and the page is equal to a page built new
-  - L12704 ...the staged value dropped, the thumb is back at the city's (
-  - L12738 ...a draw with nothing changed sets no door card's style (
-  - L12740 ...and the counter hears a style set by hand (
-  - L12771 a second kept draw of
-- **L12850 92: a redraw with nothing new sets nothing**
-  - L12874 a style set to what it is moves no listener, and set to another and back moves it twice (
-  - L12882 a berth kind that goes to none is drawn as a row built new with none, bounds and all
-  - L12887 the city has a plain business and a materials industry with works to draw (
-  - L12903 the first note on
-  - L12949 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
-  - L12956 the fund lists a security (the fixture's premise for a security's page:
-  - L12962 the city trades with a nation (the fixture's premise for a nation's page:
-  - L12970 the window abroad is shut (the fixture's premise):
-  - L12986 the grid has a cell to open (the fixture's premise for Household money's open cells:
-- **L13059 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
-  - L13068 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
-  - L13076 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
-  - L13090 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
-- **L13167 The construction tab and the speed's reading (UP7)**
-  - L13173 the city has stacks enough to put three on site (
-  - L13183 the first draw made the tab's nodes (
-  - L13231 after the first, each of
-  - L13233 ...and the nodes are the same objects in the same box (
-  - L13234 the tab's count is the number of sites the city has, in every state (
-  - L13235 the kept tab's signature equals the new one's in every state (
-  - L13237 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
-  - L13257 the tab's count made wrong by hand (\"
-  - L13258 ...and its picture
-  - L13259 ...and the next kept draw sets it right again
-  - L13284 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
-  - L13285 ...and a draw after the count of sites moved does set the tab's count (
-  - L13308 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
-  - L13310 ...and drawn with the panel open it has that look with the pointer away
-  - L13327 the tab's tooltip is the same object across draws
-  - L13328 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
-  - L13331 ...and the delay is the tab's own 300 ms (
-  - L13351 the tab has its click handler after a kept draw, after one built new and after the kept draw again
-  - L13354 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
-- **L13390 98: the speed's reading is the speed reached, alone and in amber, in one width**
-  - L13422 the reading's one width is the widest text it can show, and never under 34 (
-  - L13458 at pace, at every rung, the reading is the rung's words in the header's colour (
-  - L13460 ...laid out at the one width (
-  - L13461 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
-  - L13463 ...and no reading's words are clipped (
-  - L13494 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
-  - L13496 ...in amber (WARN) and nothing else changed in its style (
-  - L13497 ...at the one width (
-  - L13498 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
-  - L13508 with the clock stopped the reading is the rung in the header's colour, though the pace was short
-  - L13535 the kept header's signature equals a header built new, at pace and short, at every rung (
-  - L13557 a second header draw at pace writes nothing on the reading (
-  - L13558 paintSpeed() with the reading unchanged writes nothing, at pace and short (
-  - L13560 a flip from pace to short sets the words once and the style once (
-  - L13561 ...and back sets them once each (
-  - L13562 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
-- **L13586 103: the geometry and retention repairs of FB2, each caused on its own**
-  - L13590 fixture:
-  - L13615 fixture: one holder's face moves its bar by
-  - L13617 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
-  - L13619 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
-  - L13629 fixture: the header tile shows its longest wording at some widths and hides it at others (
-  - L13640 the header tile told the same words at each width equals a tile built new at that width (
-  - L13650 fixture: the bar's dial tick is named in some states and not in others (
-  - L13661 the bar whose dial tick comes and goes equals a bar built new in each state (
-  - L13673 fixture: Partners' chart is drawn at the one size in every telling (
-  - L13674 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
-  - L13679 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
-  - L13690 Search's rows whose price, move and held words come and go equal rows built new in each state (
-  - L13696 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
-  - L13698 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
-  - L13700 ...and the lines away made none either (
-  - L13705 fixture: more one-off lines are parked than a scope can hold (
-  - L13706 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
-  - L13716 the page of lines that come and go equals a page built new in each state (
-  - L13730 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
-  - L13735 a held fixture UI releases its completed bench
-  - L13740 nothing in the rail retains a dropped fixture UI
-  - L13745 the cache release refuses the FX thread
-  - L13749 fixture: the real ScrollPane skin caches its viewport
-  - L13759 the real viewport owns a bitmap, and invalidate releases that bitmap
-  - L13763 fixture: invalidating the real viewport returned an image to the idle pool
-  - L13764 idle effect images release without changing the locked-image count
-  - L13769 the retained node graph has reconstructible bitmaps, and invalidation clears them
-  - L13770 a renderer-cache purge preserves the kept page's signature and every node identity
-  - L13772 bitmap invalidation changes no retained node's cached flag or hint
-  - L13774 a renderer-cache purge preserves the exact Canvas render targets
-  - L13775 a renderer-cache purge changes no Policy draw counter
-  - L13776 the kept page's exact picture survives bitmap invalidation
-  - L13777 the real viewport and its Canvas picture survive invalidation
-  - L13780 the viewport fixture really changes its picture
-  - L13782 the viewport's original state redraws the exact original pixels
-  - L13784 normal rendering recreates the viewport bitmap, which releases again
-  - L13786 the final heap sample starts with reconstructible bitmap and idle caches empty
-- **L13795 107: Build's pages wide, and every filter, sort and fold (UX7)**
-  - L13805 a city category, wide, has tiles to order from (
-- **L13842 102: unchanged state stays put, a press survives greying, retired pages are released**
-  - L13853 restored comparisons keep no saved page, boxes or pools (
-  - L13855 an unchanged greyed button and grid change no property or constraint identity
-  - L13856 the draw that omits optional state and constraints resets all of them
-  - L13857 the following draw resets nothing again
-  - L13858 a kept vitals cell from another maker receives the last cell's look on every draw
-  - L13860 the Rankings page starts with its four row handlers and hand cursor
-  - L13861 ...two kept redraws preserve all four handlers and the same row picture's hand
-  - L13862 History starts with its action button's hand cursor
-  - L13863 ...two kept redraws preserve that same action button's hand
-  - L13865 the strip starts with no sparkline in its figures (UX2)
-  - L13866 ...and two kept redraws make none
-  - L13867 Pieces.sparkline starts mouse-transparent when pooled directly
-  - L13868 ...two kept redraws preserve that same directly pooled sparkline's transparency
-  - L13870 an unchanged icon and HBox margin request no layout (
-  - L13871 the sweep counts an equal raw Region.setPrefSize (
-  - L13872 the sweep counts an equal raw HBox.setMargin (
-  - L13907 a real policy thumb holds through a greyed draw during its drag
-  - L13908 ...and through un-greying and a further draw in the same drag
-  - L13909 ...release commits the held value and ends the hold
-  - L13910 ...dropping the staged choice follows the city again
-  - L13916 fixture: soft-only renderer images have zero GC retention age
-  - L13925 the repaint counter does not keep a retired picture alive
-  - L13926 a no-stage chrome scene releases the fresh header after restore
-  - L13936 fixture: the canvases the kept screens hold are found and their render targets read (
-  - L13938 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
-- **L13948 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
-  - L14123 Household money
-  - L14126 Household money
-  - L14127 Household money
-  - L14129 Household money
-  - L14151 Lending
-  - L14161 Lending
-- **L14176 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
-  - L14182 fixture: the city has owners who owe on their homes
-  - L14183 fixture: ...and a mortgage book and a card book at the bank
-- **L14239 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
-  - L14254 Who pays
-  - L14257 Promises >
-  - L14275 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
-  - L14283 Pull down's picker
-  - L14284 ...and the find box is the same box with what was typed in it (
-  - L14288 Pull down's staging card (
-  - L14289 ...and the staging card's pick stands through the month
-  - L14309 ...a month played keeps every node of the dock as the one it had (
-  - L14313 ...and the dock's scroll is at its pixel (
-  - L14318 ...and it is still docked under its key
-- **L14323 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
-  - L14349 fixture: Sectors has three tabs, the list three orders and the chain a view (
-  - L14419 ITS SHARE is on
-- **L14473 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
-  - L14475 fixture: the city has a plain business with a plant standing (
-  - L14543 ...it is the same node at each of
-  - L14544 ...its Sankey is the month's, nodes and links, at each of them (
-  - L14545 fixture: the money's Sankey moved in the months watched (
-  - L14546 ...and the pane was painted again at each month it moved (
-  - L14594 fixture: the unfolded cash flows have lines of their own to read (
-  - L14595 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
-  - L14596 ...each line's figure is the month's, as the statement prints it (
-  - L14597 ...and each month's page equals a page built new (
-  - L14624 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
-  - L14634 fixture: the old names are three doors (
-  - L14668 the door \"
-  - L14673 the door \"
-  - L14676 fixture: the page is longer than its window (
-  - L14679 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
-  - L14725 fixture: Infrastructure has four modes and no Books (
-  - L14758 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
-  - L14783 fixture: zones stand, so the ground's page has zones to list (
-- **L14820 1 and 2: the kept page, month after month, against a page built new**
-  - L14845 an unchanged People draw creates no node
-  - L14880 each month's redraw keeps the page it drew (the same top node,
-  - L14882 each month hands back nine in ten of the nodes it draws again, or more (
-  - L14893 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
-  - L14896 the kept page's signature equals the new page's at every month (
-- **L14898 3: and its pixels**
-  - L14900 the kept page and the new page are the same picture at
-  - L14920 one figure made wrong on the kept page (\"
-  - L14922 ...and its picture
-  - L14923 ...and the next kept draw sets it right again
-- **L14925 4: what reshapes the page**
+  - L1617 each month's redraw keeps the page it drew (the same top nodes,
+  - L1699 the kept page's signature equals the new page's at every month (
+  - L1722 one figure made wrong on the kept page (\"
+  - L1724 ...and its picture
+  - L1725 ...and the next kept draw sets it right again
+  - L1823 a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more
+  - L1824 nonrepeating content blocks still hand back at least three in four of the nodes drawn again (
+  - L1826 ...and no block a month made new after a choice repeats drawn again held still (KBP1:
+- **L1847 Infrastructure (KP2)**
+- **L1899 Services (KP2)**
+- **L1927 People, Services, Infrastructure and the land office in the panel (UX9)**
+  - L1949 fixture: there are households to open the books of (
+- **L2015 UX20 (H-A2): People's head, alarms and groups and Household money's matrix, switches and open books, kept across a month**
+- **L2042 UX20 (H-K1): Services' tabs, every page of its four systems and their books sheets, kept across a month**
+- **L2070 UX20 (H-K2): Government's three pages and Sectors' The economy, kept across a month**
+  - L2096 Government has its three pages, Overview, Revenue and Spending (
+  - L2109 Government and The economy
+- **L2194 Government: a disappearing Revenue row keeps top, middle and bottom through the real show path**
+- **L2272 KAN1: ordinary pages hold their words at middle and foot; the top stays the top**
+  - L2297 fixture: the Business tax row comes and goes with the business tax,
+  - L2313 fixture: at its foot (
+  - L2315 a place at its foot holds its words when a row comes above the window (
+  - L2330 fixture: in the panel, at its foot, the head over Revenue's scroller is
+  - L2332 a place at its foot keeps its pixel when the window shrinks from its top (
+  - L2353 fixture: a place put in the middle (
+  - L2355 a middle place the page shrank to its foot keeps its pixel when the page grows back in view (
+  - L2372 fixture: a page put at its foot by hand (
+  - L2374 ...and the page holds its words instead of following the foot (
+  - L2401 fixture: Lending wide at its foot (
+  - L2403 Lending wide: a place at its foot keeps its pixel when the head over it grows (
+- **L2519 KGF1. Government's folds follow its caused wealth bands**
+  - L2521 the band fixture has actual annual revenue
+  - L2550 Government
+  - L2780 Services
+  - L2794 Services
+  - L2854 Services
+  - L2856 Services
+  - L2858 Services
+  - L2861 Services
+  - L3011 People
+  - L3045 People
+  - L3046 People
+  - L3048 People
+  - L3059 Household money
+  - L3089 Household money
+  - L3091 ...and the figures are the new month's: some moved over the months (
+  - L3116 Household money
+  - L3117 ...it stays on
+  - L3119 ...and the matrix drawn in that view equals a page built new at each month
+  - L3134 fixture: Household money
+  - L3193 ...the flow's SankeyPane is the same pane (
+  - L3194 ...the switch of the halves keeps its two buttons and The flow stays lit (
+  - L3196 ...the zoom put by hand is held by a redraw, and the camera is not reset by any month (
+  - L3198 ...and the page equals a page built new at each month
+  - L3230 ...the switch stays on The statement across every month, the card the same node (
+  - L3232 ...each month keeps nine in ten of the statement's nodes, or more (
+  - L3234 ...and the statement equals a page built new at each month
+- **L3295 FB12: owned ground on two landmasses reaches the land office's kept table**
+  - L3297 fixture: the Earth landmass data is beside the classes
+  - L3304 fixture: a measured square owns dry plots on a second Earth landmass
+  - L3313 before the island purchase the model has one row and the page has no landmasses box
+  - L3316 the purchase causes two Landmasses.rows(), home first and the measured island second
+  - L3321 the owned island causes the land office's landmasses box, a card a landmass with every word from LandmassView
+  - L3325 an unchanged redraw keeps the same landmasses box and every card's nodes
+  - L3326 the unchanged kept box still shows all model values
+  - L3330 fixture: another unowned square of the same island is available
+  - L3337 a month and more island ground keep the box and every existing card's nodes
+  - L3338 the changed box updates its values from the model
+  - L3341 the kept landmasses box says exactly what a freshly built one says
+  - L3343 restoring the kept page restores that same box and its cards' nodes
+- **L3353 The land office (KP2)**
+- **L3385 33: the land office's other pages**
+- **L3420 34: a control keeps the player's hand**
+  - L3483 the Transit page has a fare dial (a slider) to hold
+  - L3488 a slider pressed is held
+  - L3489 a month landing on a held slider leaves the same slider node, still held
+  - L3490 ...its value still the thumb's (
+  - L3491 ...the reading the thumb's words in the month's money (\"
+  - L3493 ...Ladder.shown() the thumb's value, not the staged one
+  - L3494 ...and nothing is staged before the release
+  - L3495 a slider released is not held
+  - L3496 ...the fare is staged at the thumb (
+  - L3497 ...and the page is the same slider, kept, equal to a page built new
+  - L3499 after several kept months the one slider node still carries the dial
+  - L3500 a value set outside any draw updates the reading of the latest draw (\"
+  - L3502 ...and it is the reading on the page
+  - L3503 the fare is unstaged at the end of the section
+  - L3516 City History's picker search takes the focus (
+  - L3526 a month landing keeps the picker's search (the same node)
+  - L3527 ...its text (\"
+  - L3528 ...its caret (
+  - L3530 ...and its focus
+  - L3541 Kept.text leaves a field with the focus as the player typed it (\"
+  - L3542 ...and sets a field that has none (\"
+- **L3554 35: the hover is kept**
+  - L3649 the iron sites the hover was given are put back (
+  - L3652 a
+- **L3758 Build (KP3)**
+  - L3770 the city has
+  - L3781 a city category has tiles to order from (
+  - L3782 ...the page's tiles are the keyboard's list, in its order
+  - L3794 the order bar shows the order dialled up (\"
+  - L3801 a kept draw fills the order bar once, after the last tile (
+  - L3818 a market category has tiles to order from (
+  - L3884 the sites were held through the months:
+- **L3889 41b. the construction gauge lays out its hidden marks afresh**
+- **L3956 The construction page (KP3)**
+  - L3959 the city has
+  - L4018 the sites were held through the months:
+- **L4027 44: the pages a build is stopped on, and the funding and fell-short pages**
+  - L4032 a building names the no-
+  - L4050 fixture: a run of orders the market lends too little for, both offers short
+  - L4068 fixture: the funding page's first draw has the shortfall's
+  - L4097 fixture: a run of orders the market lends for, both offers covering
+  - L4113 fixture: the covered funding page's first draw has no shortfall line and no cap chips (
+  - L4121 fixture: the same covered run is positive and both actual offers cover fourfold before the month
+  - L4133 fixture: after the month actual cash covers the same eligible run or both real offers cover fourfold
+  - L4138 fixture: the actual watched redraw still has no shortfall words or cap chips
+- **L4198 45: a control keeps the player's hand**
+  - L4254 the Overview has a dial (a slider) to hold
+  - L4259 a slider pressed is held
+  - L4260 a month landing on a held slider leaves the same slider node, still held
+  - L4261 ...its value still the thumb's (
+  - L4262 ...the reading the thumb's words (\"
+  - L4263 ...Ladder.shown() the thumb's value
+  - L4264 ...and the margin is not set before the release (
+  - L4265 a slider released is not held
+  - L4266 ...the margin is set at the thumb (
+  - L4267 ...and the page is the same slider, kept, equal to a page built new
+  - L4269 after several kept months the one slider node still carries the dial
+  - L4270 a value set outside any draw updates the reading of the latest draw (\"
+  - L4271 the margin is put back at the end of the section
+  - L4282 the Overview's yield box takes the focus (
+  - L4301 the box found is the cap chips' yield box
+  - L4302 a month landing keeps the yield box (the same node)
+  - L4303 ...its text (\"
+  - L4304 ...its caret (
+  - L4305 ...and its focus
+  - L4306 Kept.text leaves a yield box with the focus as the player typed it (\"
+  - L4307 ...and sets one that has none (\"
+  - L4308 the builder's cap is as it was (nothing typed was set)
+  - L4320 the construction page's find box takes the focus (
+  - L4345 the box found is the find box
+  - L4346 a month landing keeps the find box (the same node)
+  - L4347 ...its text (\"
+  - L4348 ...its caret (
+  - L4349 ...and its focus
+  - L4350 Kept.text leaves a find box with the focus as the player typed it (\"
+  - L4351 ...and sets one that has none (\"
+  - L4353 the screen's own filter changed under the hand leaves the focused find box as typed (\"
+  - L4355 ...and the next draw, once the focus is gone, sets the box to it (\"
+  - L4403 fixture: the order is still the same building's, its count the field's (
+  - L4412 with no tile picked the foot has no count
+  - L4413 a click on a tile puts its card at the foot, a count on it
+  - L4414 ...a click on the card's (i) opens its details and a second puts them away, the count's field the same node
+  - L4415 a count typed between draws is the tile's mark (\"
+  - L4416 ...the order bar is refilled in place at once, outside any draw, once (
+  - L4417 ...and the next kept draw keeps the bar and equals a page built new
+  - L4419 the arrow's step, a month and a kept draw equal a page built new
+  - L4421 the count emptied clears the order and the tile's mark, the bar goes, and the next kept draw equals a page built new
+- **L4428 46: the hover is kept (Build)**
+  - L4462 a
+  - L4514 fixture: the supplied sawmill has a counted month and works to draw
+- **L4565 The research screens on Sectors and Build (R5, slice B2): a city founded the 1900 way**
+- **L4577 96: a sector's Investors page with its equipment, kept**
+  - L4584 the town has a stack that lacks a piece the city knows (the page's premise)
+  - L4591 ITS EQUIPMENT is on
+  - L4592 ...with the piece's card (
+  - L4594 ...saying how many carry it, as the model counts them (
+  - L4602 ...and the model's verdict on the next one (
+  - L4603 ...and where it came from (known since the founding, or from abroad)
+  - L4626 the kept page's signature equals the new page's for
+  - L4630 the page still has equipment rows to draw (the next check's premise)
+  - L4638 fixture: the farm catalogues supply the tractor and the independent 1900 binder
+  - L4656 before the tractor is found no tractor row is shown, while the catalogue's known binder stays
+  - L4662 ...ITS EQUIPMENT shows the catalogue's binder and hides the unknown tractor
+  - L4670 the tractor found here gives the farms a row in the model
+  - L4672 finding the tractor retains the catalogue's binder beside it
+  - L4677 ...ITS EQUIPMENT is on their page with the piece (
+  - L4679 ...where it came from, the month and the years ahead as the discovery says them
+  - L4681 ...what it does, in the entry's words
+  - L4683 ...and, as the model prices it (
+  - L4694 a city founded the default way has no equipment rows in the model
+  - L4698 ...and no ITS EQUIPMENT on an Investors page (
+- **L4703 97: a NEW build card, kept**
+  - L4717 the town's furnace is NEW, found here in month 9, five months old (the page's premise)
+  - L4728 the town has a market category with nothing new on it (
+  - L4734 no card has been drawn: the furnace shows NEW and was seen in no month
+  - L4736 on
+  - L4738 ...and the furnace is still unseen (its card has not been drawn)
+  - L4747 the card is drawn in month
+  - L4748 ...it shows NEW: the mark in its tile's corner and the violet edge
+  - L4753 ...the strip under the head says what is new (
+  - L4764 ...ONCE, in the panel and wide (
+  - L4765 ...the button of
+  - L4776 ...and the card says where it came from (
+  - L4779 the kept page of
+  - L4790 drawn again in the same month the card still shows NEW (a month's own redraws are the same month)
+  - L4806 the month after, the model alone still says NEW (the premise of the seen rule)
+  - L4807 ...and the screen does not: the card was first drawn in month
+  - L4808 ...no NEW chip, no violet edge and no strip on
+  - L4810 ...and no dot on its chip, which follows the same rule
+  - L4812 the kept page the month after equals a page built new
+  - L4813 ...the same on the page of
+  - L4821 a reload (the screen forgotten) shows NEW again on what became known within the year
+  - L4827 the rule alone: NEW for a card never drawn, and for one drawn this month
+  - L4829 ...and not for one drawn in an earlier month, nor for what the model says is not new
+  - L4845 a lab's card (
+  - L4847 ...and in a city founded the 1900 way says no more than that
+  - L4850 the lab's page kept equals a page built new
+  - L4853 a city founded the default way has no NEW in the model
+  - L4857 ...no NEW chip, edge, strip or dot on
+  - L4859 ...and a lab's card there says that nothing is ever on the chase in such a city
+- **L4865 Sectors (KP4)**
+  - L4871 the city has a plain business with a plant standing (
+  - L4872 ...and a materials industry with works standing (
+  - L5013 a draw of the list weighs no building, folded (
+  - L5021 ...and the landlords' The month weighs each kind its picture draws once (UX25:
+  - L5024 a draw of the list builds no housing forecast, the landlords' The month one (UX25:
+  - L5028 the Build tab's
+- **L5060 50: the pictures on a business's page are kept**
+  - L5084 the refinery's town has a refinery that runs, so that its picture is drawn (
+- **L5392 51: the count-up only at 1x-10x (Sectors)**
+  - L5454 a count running when a month lands past COUNT_UP_TOP is stopped on
+- **L5485 53: a control keeps the player's hand (the oil reserve's dials)**
+  - L5487 the sea town has a Strategic Reserve with oil in it, to draw its two dials (
+  - L5503 the oil industry's page has the reserve's two dials to hold (
+- **L5581 54: the hover is kept (Sectors)**
+  - L5599 a
+- **L5640 The Bank tab (KP5)**
+- **L5755 57: a chip picked lands at the top of its page**
+  - L5788 the Bank's
+  - L5795 ...a month landing leaves the kept scroller where the player left it
+  - L5796 ...its own chip picked leaves the same scroller (the page is kept) at the top (
+  - L5797 ...and the page is equal to a page built new
+  - L5823 the Overview's chip picked from a scrolled Profit page lands at its top (
+  - L5824 the Statement view picked from a scrolled page lands at its top (
+  - L5825 ...and the Summary view picked again, scrolled, at its top (
+- **L5853 The Bank's choice and the central bank (CBK1)**
+- **L5893 106: a chip of the central bank picked lands at the top of its page**
+  - L5948 ...a month landing leaves the kept scroller where it was put
+  - L5949 ...its own chip picked leaves the same scroller (the page is kept) at the top (
+  - L5950 ...and the page is equal to a page built new
+  - L5955 106 fixture: two of the central bank's pages at least are longer than their window
+  - L5987 another page's chip picked from a scrolled page lands at its top (
+  - L5988 ...the page left scrolled, picked again, at its top (
+  - L5989 ...the choice, picked from a scrolled page, at its top (
+  - L5990 ...and a page of the central bank picked from the choice, scrolled, at its top (
+  - L5991 ...and that page is equal to a page built new
+- **L5998 106: the held capital offer keeps a bank page across alternate raw minimum crossings**
+  - L6020 106 fixture: declining the same saved offer removes a real card and shortens the same bank page
+  - L6040 106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport
+  - L6067 106 fixture close
+  - L6069 106 close
+  - L6078 106 native fixture retained every early healthy-capital and actual-writer premise
+  - L6115 fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (
+  - L6183 fixture:
+  - L6207 fixture:
+- **L6253 The Finances tab (KP5)**
+- **L6313 60: the book, a line's page and Close it now**
+  - L6348 section 60's paper sold, the capital minimum is put back where the city had it (
+  - L6388 fixture: the panel's native Term and longest Linked remain live
+- **L6445 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll**
+  - L6470 the Open tab has alerts to show (
+  - L6473 ...and every one has a box on the page
+  - L6475 ...and the page runs past the window it is in (
+  - L6490 a month played keeps each Open row that still stands as the same node (
+  - L6494 ...and the Open tab holds the words left in view when the month shortens it (
+  - L6506 the Letters tab is open
+  - L6514 ...and each letter raised is on the page (
+  - L6517 ...and the page runs past the window (
+  - L6541 a month played keeps each letter that stands as the same node (
+  - L6544 the month causes Letters to grow (
+  - L6548 ...and growing Letters keeps a surviving unique word in view (
+  - L6553 ...and the page is still the Letters tab
+  - L6573 notice
+  - L6581 Letters read
+  - L6586 Letters' own header unfolds
+  - L6595 Letters removed
+  - L6606 Letters
+  - L6608 Letters
+- **L6633 Finances in the panel (UX11)**
+  - L6653 fixture: the panel's longest native noncallable Term
+  - L6660 fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings
+  - L6689 fixture: there are bonds to open in the panel (
+  - L6714 fixture: the city owes a line that lasts to open in the panel (
+  - L6739 fixture: the fund holds something to draw in the panel
+  - L6754 fixture: a security held and a bond in reach to open in the panel (
+  - L6783 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
+- **L6862 60: the foreign default menu and the debt result menu**
+- **L7126 63: a split exposes old fund dust, never a new purchase**
+  - L7134 fixture: native offering lists
+  - L7146 fixture: one share is bought natively, with cash, world holding and ledger counterparts
+  - L7153 native consolidation hides a still-owned share below the screen's DUST
+  - L7159 native split exposes the same owned share above DUST
+  - L7160 the native splits preserve proportional ownership and record no purchase
+  - L7165 old dust exposed by a split has no unexplained normalized ownership increase
+  - L7172 fixture: the native ledger has dropped rows and is at its bounded length
+  - L7181 mutation fixture: a native buy fills into a previously unowned company
+  - L7184 appending at the bound leaves the ledger length unchanged while its sequence advances
+  - L7185 held watch records no new BUY activity, even when the bounded ledger drops a row
+  - L7187 held watch acquires no previously unowned security
+  - L7196 fixture: a native automatic buy creates its current-month row
+  - L7202 a second native buy aggregates into that SAME row without appending
+  - L7205 the cumulative purchase guard detects that native same-month fill
+  - L7211 mutation fixture: a THIRD native automatic buy fills the existing row without appending
+  - L7215 the final held watch records no BUY, including growth of an existing monthly row
+- **L7220 The city's fund (KP5)**
+  - L7250 the fund holds something to draw (
+  - L7266 holding the fund's rule preserves already-committed automatic bids
+  - L7271 fixture: the held month drains outstanding automatic fund buys before 63's watch (
+  - L7314 fixture: the fund holds a bond,
+  - L7316 fixture: no previously opened BUY can fill during the held watch
+  - L7421 fixture:
+  - L7429 the held watch observes every appended ledger row before it could be trimmed
+  - L7430 the held rule records no new BUY activity through 63's choices (
+  - L7431 fixture: the fund's rule held still through 63's choices, no security it did not already own (
+  - L7486 fixture: the held-again watch explicitly cancels automatic commitments (
+  - L7528 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
+  - L7531 fixture: the settled lot watched,
+  - L7533 fixture: the rule held again after its month, no lot but the ones it settled (
+  - L7535 fixture: the fund's cash stood over
+  - L7590 Search shows the first
+  - L7592 Search says exactly how many results are left, and its last page has no Show more
+  - L7623 the older year's fixture has profitable and loss-making sales, income and a contribution
+  - L7625 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
+  - L7627 the year's count is its distinct recorded months
+  - L7628 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
+  - L7633 every Activity line occurs in exactly one period, in its original order
+  - L7635 the Money chip's older years have zero realized-plus-income net
+  - L7695 fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts
+  - L7700 fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month
+  - L7748 fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail
+  - L7749 fixture: every query-matching live contract matures strictly after the fixed three-month watch
+  - L7750 fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity
+- **L7762 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
+  - L7777 fixture: the deliberately lengthened Retail query is a longest issuer search
+  - L7779 fixture: the longest issuer's search runs past
+  - L7800 each Show more hands back every row on show, the same nodes (
+  - L7801 ...and adds only the next SEARCH_ROWS rows
+  - L7827 fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search
+  - L7831 fixture: Search lands exactly its fixed early three-month watch
+  - L7833 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
+  - L7834 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
+  - L7835 ...the same row nodes month after month
+  - L7836 ...and the expanded search equals a page built new
+- **L7852 63: the fund's Search pages and Activity years (FP1)**
+  - L7856 fixture: the market lists more than two Search pages (
+  - L7863 the market still lists more than two Search pages
+  - L7894 a chip starts Search again from its first rows
+  - L7917 all of the issuer's matches can be reached and Show more goes away
+  - L7930 the replacement fixture has listed shares on show
+  - L7931 the replacement fixture presses the Bonds chip
+  - L7934 the same row positions now show different securities
+  - L7942 replacing shares with bonds keeps every common row node
+  - L7943 the replaced rows' fields equal a page built new
+  - L7948 a reused row opens its current bond
+  - L7952 the replacement fixture leaves the model in the same month
+  - L7962 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
+  - L7972 year
+  - L7973 year
+  - L7975 year
+  - L7978 year
+  - L7979 year
+  - L7980 year
+  - L7982 year
+  - L7984 year
+  - L7985 year
+- **L8012 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
+  - L8042 fixture: the record has a write-down's row a lot,
+  - L8051 the month's write-downs of
+  - L8053 ...its realized figure is its lots' sum, a loss (
+  - L8059 ...each lot's own page keeps its own line (
+  - L8060 ...and the line opens to those, each once, and to no other sector's
+  - L8062 the other sector's month is a line of its own
+  - L8064 a sector's one lot and a company's shares gone stay plain lines (
+  - L8066 the record keeps its rows, and every one of the month's is on a line or inside one
+  - L8078 shut, the page shows the line and none of its lots
+  - L8079 a press opens it to every lot
+  - L8081 ...and the opened page equals a page built new
+  - L8087 fixture: the opened page is longer than its window (
+  - L8095 a month later it is open still, its line and its lots the same nodes
+  - L8098 ...and it equals a page built new
+  - L8105 a lot more written off in that month leaves the line open, with its new count
+  - L8106 a press shuts it again
+  - L8141 the warrant fixture gives the previous move multiple wrapped lines
+  - L8145 the warrants replace the preferred in the same row node
+  - L8146 the warrant's current move is empty
+  - L8147 a recycled warrant row clears its wrapped move and equals a page built new
+  - L8215 fixture:
+- **L8296 64: the pictures on the money screens are kept**
+  - L8331 a
+  - L8338 fixture: the paper for the
+  - L8367 fixture:
+  - L8499 fixture: the figures
+  - L8501 fixture: ...and the same month read twice moves none, so a move is a month's
+  - L8625 AU1
+  - L8633 AU1
+  - L8634 AU1
+  - L8635 AU1
+  - L8638 AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (
+  - L8639 AU1 subpixel fixture keeps all displayed label text identical
+  - L8643 AU1
+  - L8741 AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis
+  - L8744 AU1 N2 fixture: the dust moves the face by more than a million ulps of it
+  - L8751 AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both
+  - L8759 AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel
+  - L8772 AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex
+  - L8777 AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at
+  - L8778 AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float
+  - L8780 AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float
+- **L8787 AU1: AuctionChart's consumed figures, tooltip and resize**
+  - L8794 AU1 fixture: the actual auction fully sells the positive face above fair
+  - L8821 AU1 latest quiet raw inputs are retained for resize
+  - L8830 AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text
+  - L8842 AU1 resize to
+  - L8843 AU1 resize to
+  - L8846 AU1 telling after resize to
+- **L8854 SFP1: the actual power/work output rows and captions**
+  - L8875 SFP1
+  - L8877 SFP1
+- **L9026 65: the count-up only at 1x-10x (Bank and the fund)**
+  - L9050 a month landing starts
+  - L9100 an animation running when a month lands past COUNT_UP_TOP is stopped on
+- **L9236 66: the boxes keep the player's hand**
+  - L9246 the city has a piece of paper to close
+- **L9277 67: the hover is kept (Bank, Finances, the fund)**
+  - L9303 a
+  - L9473 fixture:
+  - L9476 restored
+  - L9482 the same release predicate rejects an actual fresh
+  - L9489 the same retired page releases when the deliberate strong root is dropped
+- **L9499 Government: native scrollbar histories at a derived wrapping boundary**
+  - L9504 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
+  - L9505 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
+  - L9506 Government boundary/short/tall retained and fresh graphs have exact pixels
+  - L9507 Government opposite histories retain all original nodes and make none
+  - L9508 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
+- **L9522 KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new**
+  - L9530 KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX
+  - L9532 KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX
+  - L9535 KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX
+  - L9541 KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature
+  - L9542 KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits
+  - L9543 KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels
+  - L9546 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature
+  - L9548 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits
+  - L9550 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels
+- **L9652 FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back**
+  - L9664 FPA1 fixture: the ledger prices a GDP and a tax revenue after
+  - L9681 FPA1 fixture: the book is empty
+  - L9682 FPA1 fixture: the rate stands below the ceiling (
+  - L9683 FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash
+  - L9698 FPA1 fixture: the market prices
+  - L9703 FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (
+  - L9715 KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node
+  - L9730 FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (
+  - L9740 KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node
+  - L9746 FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (
+- **L9768 Sectors and Government in the panel (UX10)**
+  - L9772 the city has a plain business with a plant standing (
+- **L9830 The Government tab (KP6)**
+  - L9891 section 71's paper sold, the capital minimum is put back where the city had it (
+  - L9898 fixture: Spending's debt fold has a long-dated line to open
+  - L9934 the central bank's printing and the arrears owed cause the line they are meant to (central bank lines
+- **L10022 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
+  - L10025 fixture (74b): the city has a GDP to measure the bound against
+  - L10028 fixture (74b): each of two pieces (
+  - L10043 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
+  - L10045 ...its title is the month's dealing, 18% of a year
+  - L10046 ...and it says what is dealt already
+  - L10048 fixture: the piece on top of what is dealt and the piece alone read differently (
+  - L10049 ...the warning's figure is the piece on top (
+  - L10052 ...an ask past the bound alone warns
+  - L10054 ...its title is the ask, 11% of a year
+  - L10055 ...and nothing is said of what is dealt already
+  - L10056 ...its figure is the piece alone
+  - L10059 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
+  - L10061 ...its title is the month's dealing, 15% of a year
+  - L10062 ...and the sale's move is a dearer D$ (÷)
+  - L10065 fixture: the regime is the peg
+  - L10066 ...the warning shows
+  - L10068 ...it says the rate stays at the peg and does not say the deal moves nothing
+  - L10069 ...it says the float's own rate behind the peg moves by the piece on top (
+  - L10071 ...and the model holds the deal at the peg
+  - L10074 fixture: the regime is the band
+  - L10075 ...the warning shows
+  - L10077 ...the model carries the move past the weak edge, so the band holds it there
+  - L10078 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
+  - L10084 ...the warning shows
+  - L10086 ...the model keeps the move inside the edges, so the band holds nothing of it
+  - L10088 ...the warning says the rate stays inside the band and moves by the piece on top
+  - L10091 the city is as it was: the regime (
+- **L10205 Trade, the Bank and the central bank in the panel (UX12)**
+  - L10216 fixture: there is a nation's page to draw in the panel (
+- **L10275 The Trade tab (KP6)**
+  - L10284 the tab has its four pages (UX22; six until then) (
+  - L10291 the city trades with three nations, whose pages can be opened (
+  - L10344 the fold of the eight over the years holds its charts (
+  - L10352 ...each chart as wide as the card it sits in, on the kept draw and the month after
+  - L10353 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
+  - L10354 ...the page equal to a page built new
+- **L10429 The Policy tab (KP6)**
+  - L10643 People's page, with people short of food (
+  - L10872 a draw with nothing changed sets the reading's text and style no more (
+  - L10875 ...and the counter hears a text set by hand (
+  - L10876 a slider pressed is held
+  - L10877 a month landing on a held slider leaves the same slider node, still held
+  - L10878 ...its value still the thumb's (
+  - L10879 ...the reading the thumb's words (\"
+  - L10880 ...Ladder.shown() the thumb's value
+  - L10883 fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (
+  - L10885 ...the card's effects drawn at the thumb (
+  - L10887 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
+  - L10888 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
+  - L10891 ...and nothing staged before the release
+  - L10893 ...and nothing applied before the release (the model at
+  - L10895 a slider released is not held
+  - L10897 ...the change is staged at the thumb (
+  - L10899 ...the change is applied at once, the model at the thumb (
+  - L10902 ...and the page is the same slider, kept, equal to a page built new
+  - L10973 ...the held slider is the same node, still held, at the thumb (
+  - L10974 ...its reading the thumb's (\"
+  - L10975 ...and no dial in front of it carries its thumb
+  - L10976 ...released, the page is equal to a page built new
+  - L10978 ...the card taken away and the change dropped: the page is equal to a page built new
+- **L10984 78: a card comes in front of a held dial**
+  - L10999 a tax has two payers with a row and a dial of their own to open (
+- **L11016 78: the controls: HOW STRICT's chips, on The dials**
+  - L11038 HOW STRICT: the chip \"
+  - L11039 ...it applies at once (
+  - L11040 ...and stages nothing
+  - L11041 ...the line under the dial says what the rule would set at that step
+  - L11042 ...and the page is equal to a page built new
+  - L11044 ...the model put back: the page equal to a page built new
+  - L11074 a sector's ITS TAXES card has a
+  - L11128 fixture: both SOLD and BOUGHT prior saved-month words
+  - L11181 the no-count predicate rejects both actual counts started from changed saved-month words
+- **L11246 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
+  - L11270 a month landing starts
+  - L11319 a count running when a month lands past COUNT_UP_TOP is stopped on
+  - L11329 equal SOLD and BOUGHT saved-month words start no count at a slow clock
+  - L11332 equal SOLD and BOUGHT saved-month words start no count at a paused clock
+- **L11393 80: the hover is kept (Government, Trade, Policy)**
+  - L11423 fixture: a zone stands, for the ground's rows (
+- **L11437 80: the tooltips are kept (Government, Trade, Policy)**
+  - L11489 the
+  - L11586 the sentence for
+  - L11674 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
+  - L11689 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
+  - L11690 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
+  - L11692 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
+  - L11696 the early page on the kept page equals a page built new
+  - L11700 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
+- **L11733 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
+  - L11739 the Research area's first page is its one page, where a door to the area lands (
+  - L11744 ...and a door to the area (Policy's open(area, null)) lands on it:
+  - L11749 the page is the one card that says there is nothing to research (
+  - L11753 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
+  - L11767 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
+  - L11771 fixture: ...and the posts the grant bought (
+  - L11772 the page, with a grant set, says what its posts are doing:
+  - L11775 ...and keeps the grant where it can be taken back: the field's card and its grant line
+  - L11777 ...the played city's researchers are the founding faculty (
+  - L11796 ...and with no researcher (a city founded without the founding faculty,
+  - L11819 a grant staged on Engineering in a default city shows the tray with its chip (
+  - L11821 ...the posts it buys, as the model counts them (
+  - L11824 ...and its prize line says there is nothing to find
+  - L11834 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
+  - L11838 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
+  - L11844 the hub has a Research card: its title, the researchers at work (
+- **L11852 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
+  - L11861 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
+  - L11866 IN REACH is the problems open (
+  - L11868 AT WORK ON THEM is the people at work on a problem (
+  - L11871 FOUND HERE is the finds (
+  - L11886 the hub's Research card: its title,
+  - L11891 ...a door: a press on the card opens the Research area on its one page (
+- **L11898 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
+  - L11919 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
+  - L11937 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
+  - L11945 medicine's prize in force (
+  - L11953 fixture: engineering has a threshold for a lab (
+  - L11980 a grant staged three posts up on engineering: the tray with its chip (\"
+  - L11983 ...THE BUDGET is the balance with the posts' bill (
+  - L11986 ...the budget moves (
+  - L11988 ...the page equal to a page built new
+  - L11994 a grant past the room buys the room and no more (
+  - L12003 a prize under what a lab needs: the model reads it moved, the dial stands at it (
+  - L12031 Apply all through the tray's own path sets the engineering grant (
+  - L12035 ...each change logged as the promises are (
+  - L12066 an Engineering Research Lab standing (
+  - L12069 ...and AT WORK ON THEM counts the field's and the lab's (
+- **L12075 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
+  - L12093 fixture: the research bill is above nothing and is in the accounts' total expenses (
+  - L12097 the Spending list has a Research line (
+  - L12101 ...the page names it with the accounts' figure (
+  - L12108 ...Policy lands that door on its one Research page (
+  - L12110 the prizes paid to the labs are in the Subsidies line, as the books strike them (
+  - L12116 the Research line opened shows who is paid: the posts' pay (
+  - L12124 the city's own payroll is the care, the schools and the research posts (
+  - L12128 Government's AGAINST THE ECONOMY names the research staff with the payroll (
+  - L12135 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
+  - L12139 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
+- **L12170 95: in a city founded the default way the page is one quiet card**
+  - L12173 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
+  - L12182 the default city's page is the one card that says nothing is to be researched or found (
+  - L12185 ...and City History draws no discovery flag there
+- **L12202 95: what the page shows, from the model's own reads**
+  - L12217 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
+  - L12219 FOUND HERE counts them:
+  - L12230 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
+  - L12246 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
+  - L12249 the timeline is one pane, a row a field that has a find (
+  - L12260 laid out, there is a dot for each of the
+  - L12261 ...and no two dots stand on each other
+- **L12271 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
+  - L12274 the slot is the dot's width and its gap (
+  - L12277 two dots a pixel apart stack: the second stands one above the first
+  - L12279 two dots far apart share the floor
+  - L12282 exactly the slot apart they do not stack, one pixel less they do
+  - L12285 a bunch of three climbs, and a dot with room again goes back to the floor
+  - L12288 dots of one month stack one on another, no level past the count
+  - L12290 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
+  - L12293 and the same row at the same width stacks the same way twice
+  - L12305 the year ticks are Januaries inside the axis, at least
+  - L12307 a narrower plot has fewer ticks, a wider one more
+  - L12310 a flag's head counts its decisions and its discoveries apart, singular and plural right
+  - L12321 a discovery's flag has the research violet (
+  - L12329 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
+  - L12331 ...and only those in the window: 6 to 7 holds a discovery and no decision
+  - L12333 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
+  - L12340 the flags City History is handed carry each of the town's
+- **L12353 88: the clock never rebuilds a rail screen**
+  - L12360 a page drawn the old way twice under one name moves the in-place count by one (it moved
+  - L12361 ...and the next real screen shown, an arrival, does not move it (it moved
+  - L12422 the clock's redraw of
+  - L12423 ...and left its page's top nodes the same nodes (
+  - L12424 ...and the screen on show is still
+  - L12425 ...and the redraw ran over the screen's own nodes (
+- **L12444 Household money (KP7)**
+  - L12461 the grid has cells to open, family cells and rows below the rule (
+  - L12480 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
+  - L12498 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
+- **L12508 The Rankings tab (KP7)**
+  - L12559 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
+  - L12581 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
+- **L12670 89: the hover is kept (Household money, the Rankings tab)**
+  - L12691 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
+  - L12692 the Rankings tab: a table row was found on the page of this city, to put the pointer on
+- **L12697 89: the tooltips are kept (Household money, the Rankings tab)**
+  - L12723 fixture:
+  - L12733 the pages of
+- **L12767 91: a slider greyed while held lets go**
+  - L12814 a slider
+  - L12817 a slider
+  - L12818 ...released elsewhere while greyed it lets go (held
+  - L12819 ...ungreyed, a draw with another value staged puts the thumb on it (
+  - L12821 ...and the page is equal to a page built new
+  - L12823 ...the staged value dropped, the thumb is back at the city's (
+  - L12857 ...a draw with nothing changed sets no door card's style (
+  - L12859 ...and the counter hears a style set by hand (
+  - L12890 a second kept draw of
+- **L12969 92: a redraw with nothing new sets nothing**
+  - L12993 a style set to what it is moves no listener, and set to another and back moves it twice (
+  - L13001 a berth kind that goes to none is drawn as a row built new with none, bounds and all
+  - L13006 the city has a plain business and a materials industry with works to draw (
+  - L13022 the first note on
+  - L13068 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
+  - L13075 the fund lists a security (the fixture's premise for a security's page:
+  - L13081 the city trades with a nation (the fixture's premise for a nation's page:
+  - L13089 the window abroad is shut (the fixture's premise):
+  - L13105 the grid has a cell to open (the fixture's premise for Household money's open cells:
+- **L13178 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
+  - L13187 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
+  - L13195 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
+  - L13209 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
+- **L13286 The construction tab and the speed's reading (UP7)**
+  - L13292 the city has stacks enough to put three on site (
+  - L13302 the first draw made the tab's nodes (
+  - L13350 after the first, each of
+  - L13352 ...and the nodes are the same objects in the same box (
+  - L13353 the tab's count is the number of sites the city has, in every state (
+  - L13354 the kept tab's signature equals the new one's in every state (
+  - L13356 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
+  - L13376 the tab's count made wrong by hand (\"
+  - L13377 ...and its picture
+  - L13378 ...and the next kept draw sets it right again
+  - L13403 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
+  - L13404 ...and a draw after the count of sites moved does set the tab's count (
+  - L13427 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
+  - L13429 ...and drawn with the panel open it has that look with the pointer away
+  - L13446 the tab's tooltip is the same object across draws
+  - L13447 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
+  - L13450 ...and the delay is the tab's own 300 ms (
+  - L13470 the tab has its click handler after a kept draw, after one built new and after the kept draw again
+  - L13473 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
+- **L13509 98: the speed's reading is the speed reached, alone and in amber, in one width**
+  - L13541 the reading's one width is the widest text it can show, and never under 34 (
+  - L13577 at pace, at every rung, the reading is the rung's words in the header's colour (
+  - L13579 ...laid out at the one width (
+  - L13580 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
+  - L13582 ...and no reading's words are clipped (
+  - L13613 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
+  - L13615 ...in amber (WARN) and nothing else changed in its style (
+  - L13616 ...at the one width (
+  - L13617 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
+  - L13627 with the clock stopped the reading is the rung in the header's colour, though the pace was short
+  - L13654 the kept header's signature equals a header built new, at pace and short, at every rung (
+  - L13676 a second header draw at pace writes nothing on the reading (
+  - L13677 paintSpeed() with the reading unchanged writes nothing, at pace and short (
+  - L13679 a flip from pace to short sets the words once and the style once (
+  - L13680 ...and back sets them once each (
+  - L13681 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
+- **L13705 103: the geometry and retention repairs of FB2, each caused on its own**
+  - L13709 fixture:
+  - L13734 fixture: one holder's face moves its bar by
+  - L13736 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
+  - L13738 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
+  - L13748 fixture: the header tile shows its longest wording at some widths and hides it at others (
+  - L13759 the header tile told the same words at each width equals a tile built new at that width (
+  - L13769 fixture: the bar's dial tick is named in some states and not in others (
+  - L13780 the bar whose dial tick comes and goes equals a bar built new in each state (
+  - L13792 fixture: Partners' chart is drawn at the one size in every telling (
+  - L13793 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
+  - L13798 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
+  - L13809 Search's rows whose price, move and held words come and go equal rows built new in each state (
+  - L13815 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
+  - L13817 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
+  - L13819 ...and the lines away made none either (
+  - L13824 fixture: more one-off lines are parked than a scope can hold (
+  - L13825 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
+  - L13835 the page of lines that come and go equals a page built new in each state (
+  - L13849 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
+  - L13854 a held fixture UI releases its completed bench
+  - L13859 nothing in the rail retains a dropped fixture UI
+  - L13864 the cache release refuses the FX thread
+  - L13868 fixture: the real ScrollPane skin caches its viewport
+  - L13878 the real viewport owns a bitmap, and invalidate releases that bitmap
+  - L13882 fixture: invalidating the real viewport returned an image to the idle pool
+  - L13883 idle effect images release without changing the locked-image count
+  - L13888 the retained node graph has reconstructible bitmaps, and invalidation clears them
+  - L13889 a renderer-cache purge preserves the kept page's signature and every node identity
+  - L13891 bitmap invalidation changes no retained node's cached flag or hint
+  - L13893 a renderer-cache purge preserves the exact Canvas render targets
+  - L13894 a renderer-cache purge changes no Policy draw counter
+  - L13895 the kept page's exact picture survives bitmap invalidation
+  - L13896 the real viewport and its Canvas picture survive invalidation
+  - L13899 the viewport fixture really changes its picture
+  - L13901 the viewport's original state redraws the exact original pixels
+  - L13903 normal rendering recreates the viewport bitmap, which releases again
+  - L13905 the final heap sample starts with reconstructible bitmap and idle caches empty
+- **L13914 107: Build's pages wide, and every filter, sort and fold (UX7)**
+  - L13924 a city category, wide, has tiles to order from (
+- **L13961 102: unchanged state stays put, a press survives greying, retired pages are released**
+  - L13972 restored comparisons keep no saved page, boxes or pools (
+  - L13974 an unchanged greyed button and grid change no property or constraint identity
+  - L13975 the draw that omits optional state and constraints resets all of them
+  - L13976 the following draw resets nothing again
+  - L13977 a kept vitals cell from another maker receives the last cell's look on every draw
+  - L13979 the Rankings page starts with its four row handlers and hand cursor
+  - L13980 ...two kept redraws preserve all four handlers and the same row picture's hand
+  - L13981 History starts with its action button's hand cursor
+  - L13982 ...two kept redraws preserve that same action button's hand
+  - L13984 the strip starts with no sparkline in its figures (UX2)
+  - L13985 ...and two kept redraws make none
+  - L13986 Pieces.sparkline starts mouse-transparent when pooled directly
+  - L13987 ...two kept redraws preserve that same directly pooled sparkline's transparency
+  - L13989 an unchanged icon and HBox margin request no layout (
+  - L13990 the sweep counts an equal raw Region.setPrefSize (
+  - L13991 the sweep counts an equal raw HBox.setMargin (
+  - L14026 a real policy thumb holds through a greyed draw during its drag
+  - L14027 ...and through un-greying and a further draw in the same drag
+  - L14028 ...release commits the held value and ends the hold
+  - L14029 ...dropping the staged choice follows the city again
+  - L14035 fixture: soft-only renderer images have zero GC retention age
+  - L14044 the repaint counter does not keep a retired picture alive
+  - L14045 a no-stage chrome scene releases the fresh header after restore
+  - L14055 fixture: the canvases the kept screens hold are found and their render targets read (
+  - L14057 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
+- **L14067 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
+  - L14255 Household money
+  - L14258 Household money
+  - L14259 Household money
+  - L14261 Household money
+  - L14283 Lending
+  - L14293 Lending
+- **L14308 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
+  - L14314 fixture: the city has owners who owe on their homes
+  - L14315 fixture: ...and a mortgage book and a card book at the bank
+- **L14371 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
+  - L14386 Who pays
+  - L14389 Promises >
+  - L14407 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
+  - L14415 Pull down's picker
+  - L14416 ...and the find box is the same box with what was typed in it (
+  - L14420 Pull down's staging card (
+  - L14421 ...and the staging card's pick stands through the month
+  - L14441 ...a month played keeps every node of the dock as the one it had (
+  - L14445 ...and the dock's scroll is at its pixel (
+  - L14450 ...and it is still docked under its key
+- **L14455 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
+  - L14481 fixture: Sectors has three tabs, the list three orders and the chain a view (
+  - L14551 ITS SHARE is on
+- **L14605 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
+  - L14607 fixture: the city has a plain business with a plant standing (
+  - L14675 ...it is the same node at each of
+  - L14676 ...its Sankey is the month's, nodes and links, at each of them (
+  - L14677 fixture: the money's Sankey moved in the months watched (
+  - L14678 ...and the pane was painted again at each month it moved (
+  - L14726 fixture: the unfolded cash flows have lines of their own to read (
+  - L14727 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
+  - L14728 ...each line's figure is the month's, as the statement prints it (
+  - L14729 ...and each month's page equals a page built new (
+  - L14756 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
+  - L14766 fixture: the old names are three doors (
+  - L14800 the door \"
+  - L14805 the door \"
+  - L14808 fixture: the page is longer than its window (
+  - L14811 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
+  - L14857 fixture: Infrastructure has four modes and no Books (
+  - L14890 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
+  - L14915 fixture: zones stand, so the ground's page has zones to list (
+- **L14952 1 and 2: the kept page, month after month, against a page built new**
+  - L14977 an unchanged People draw creates no node
+  - L15012 each month's redraw keeps the page it drew (the same top node,
+  - L15014 each month hands back nine in ten of the nodes it draws again, or more (
+  - L15025 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
+  - L15028 the kept page's signature equals the new page's at every month (
+- **L15030 3: and its pixels**
+  - L15032 the kept page and the new page are the same picture at
+  - L15052 one figure made wrong on the kept page (\"
+  - L15054 ...and its picture
+  - L15055 ...and the next kept draw sets it right again
+- **L15057 4: what reshapes the page**
 
 ## KeptSizesCheck.java - 14 labelled assertions
 
@@ -29489,7 +29512,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L792 A CITY SAVED AND RELOADED READS THE SAME QUOTES, TONNES AND BILLS, to the bit
   - L794 ...the same dues paid and handling billed, the treasury's tax take line and the national accounts' line, and the dial
 
-## LandmassCheck.java - 377 labelled assertions
+## LandmassCheck.java - 381 labelled assertions
 
 > The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the
 > Earth's data at every plot, the city's books are kept by landmass, ground on a landmass the city has not linked is owned,
@@ -29568,345 +29591,349 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L899 an overlapping purchase replaces the draft's split
   - L905 the purchase in a kept tile adds one dry plot to the island's books
   - L907 the second overlapping purchase removes another dry plot from the draft's split
-  - L916 rehearsal restores the island offer's price and split on its copied land
-  - L919 rehearsal reads no plots through the live landmass books
-  - L922 rehearsal leaves the live offer's kept split in place
-  - L930 the same land has a new grid with as many fills, keeping the draft tile but owning another plot there
-  - L935 the redraw keeps home and the linked set and adds one dry plot to the island's books
-  - L940 the replacement grid invalidates the draft's split even at the same fill count
-  - L950 linking the island replaces the draft's split without a purchase
-  - L955 forgetting the kept recount makes the next count read every tile the bare one reads
-  - L972 kept and bare recounts agree after
-  - L1029 a successful fill appends one half-open rectangle whose copy cannot change the log
-  - L1031 fill queries include the last owned plot and exclude plots just outside every edge
-  - L1035 repeated and empty fills leave the mark unchanged and invalid marks require a reread
-  - L1039 a later fill is found from the old mark, while the old fill is skipped from the new mark
-  - L1061 a block of home's coast beside the island: the books equal the brute-force count, the recount after it and a fresh recount
-  - L1064 ...and the tiles wholly owned with wholly owned neighbours are read once: the next recount reads fewer plots than the one that bought them
-  - L1116 premise: a dry plot of home's with salt across the edge of its tile exists on each side of a tile, near the coast (found by search)
-  - L1128 a dry plot at a tile's edge beside owned salt across it is shore though its own tile holds none: one more shore plot for each of the four pairs, as the brute...
-- **L1144 3. free ground is linked only: the island is owned and priced, and no room for anyone**
-  - L1145 fixtures were found
-  - L1149 premise: A owns the island's ground and B does not - A's owned ground is B's and the island's, priced as ever
-  - L1153 the free ground is the same with the island and without it: getAvailableSqFt, the free ground and the buildable ground
-  - L1162 ...for each use of the ground, the zoned sector's and anyone's: freeFor and freeForAnyone
-  - L1163 ...and a works's: freeForAnyone(true) and a run's
-  - L1164 the share used, the utilisation and the zone's size are the same: the island is not in them
-  - L1167 the linked ground is the owned less the island's: getLinkedOwnedSqFt, getLinkedAllocatedSqFt
-  - L1175 premise: a plot past B's free ground fits A's owned less built ground (the island would hold it)
-  - L1178 canAllocate(B's free ground and one plot) is refused on A as it is on B - for anyone and for the zoned sector - and B's whole free ground is allowed on both
-  - L1185 AutoBuilder.overFull() sees the linked ground: 5,000 sq ft built past it is over full though the island is unbuilt
-  - L1188 ...and the twins' overFull is 0 both (nothing built past the linked ground)
-  - L1193 getUnlinkedFreeSqFt() is the square's dry plots in square feet (the island's, nothing built on it)
-  - L1202 the plots the investors see for a House, fed by the month's own refreshLand(), are the same with the island and without it - and are some
-  - L1206 the investors' refusal ends with the clause, word for word: \"...; N km2 is free on Island 2, which no port links\"
-  - L1208 ...and the clause names the island and says no port links it
-- **L1233 3 (continued). the relief and the forest law are of the linked ground: a city with home's foothill and an island of forest, against its t...**
-  - L1234 fixtures were found
-  - L1238 fixture: a square of home's ground with foothill in it (pure), and the island square with forest on it and no foothill
-  - L1256 premise: A owns the island and B does not; the island is forest and flat (no foothill, no steep), home has the foothill, so neither city is flat-only
-  - L1265 the foothill to prepare for a building is the twin's - and is some: the island's flat ground does not dilute the foothill's share of what is built
-  - L1267 ...and the slope share, the idle steep ground, the runs on the foothill, the share used and the free and buildable ground are the twin's
-  - L1270 the forest the law keeps is of the linked forest: the protected, the working and the open forest are the twin's, with the island's forest owned and out of them
-  - L1292 home filled by the same
-- **L1357 4. only a port on unlinked ground: a House past the linked free ground, and a works on a field across the water**
-  - L1363 premise: the island would hold the order -
-  - L1367 a House order past the linked free ground gets NO_LAND on A though the island would hold it
-  - L1370 ...and an order that fits the linked ground is placed (SUCCESS): the refusal is the island's, not the order's
-  - L1374 fixture: a city founded on Goeree-Overflakkee whose mainland across the water holds a field of iron (found by search)
-  - L1385 premise: the square holds the mainland's field whole, and the field is centred on a dry plot of a landmass that is not home's
-  - L1389 premise: the books hold the field's sites (the land owns them), and the model counts none of them as a site a mine may stand on
-  - L1392 getSites(), getSites(r, true) and getSites(r, type) all leave the field out
-  - L1396 a works on a field centred on an unlinked plot gets NO_DEPOSIT
-  - L1400 control: a field of iron on the home landmass is a deposit - its sites count, and the same works is not refused for a deposit
-  - L1405 ...and the order is placed or wants only money or land, never NO_DEPOSIT
-  - L1424 both cities have the same affordable Earth field offer
-  - L1433 a missing second offer leaves the first bought and both site summaries refreshed once
-  - L1435 the partial batch buys the same ground at the same price as a single click, with the same receipt and replacement offers
-  - L1446 after a partial batch the Earth hydro and resource sites agree with a single click
-- **L1455 8. the pickers: an island offer is never the best for room, a shortfall or a deposit**
-  - L1456 fixtures were found
-  - L1466 fixture: two squares of home's ground, each with less dry ground than the island square, for the shelf
-  - L1474 premise: the shelf holds an all-island offer and two offers of home's ground; the island's is split as unlinked, home's are not
-  - L1478 the island offer is all on the island: its unlinked dry ground is its dry ground, its largest landmass 648, and its price is as listed (priced as today)
-  - L1480 it has no buildable ground: buildableKm2() and buildableSqFt() are 0, and a home offer has some
-  - L1484 ranked by the buildable ground a dollar, the island offer is worth nothing; by dry ground a dollar, nothing
-  - L1504 premise: without its split the island offer would be the best for room (at both cash levels) and the best value - its buildable ground a dollar beats every h...
-  - L1507 ...and the split is back: the island offer is unlinked again
-  - L1515 bestValue() is a home offer, never the island's
-  - L1517 premise: only the island's dry ground would cover this shortfall - the island offer is the only one whose dry ground does
-  - L1520 bestOffer(SHORTFALL) of it is not the island's - its dry ground is no ground a building could stand on
-  - L1524 buying what the shortfall's picker offered buys no island: the offer is bought, and the city still owns ground on one landmass
-  - L1528 ISLAND is tagged for the island offer and for no offer of home's ground
-  - L1536 ISLAND is tagged when the unlinked share reaches ISLAND_TAG_SHARE of the offer's dry ground, not below it, and never at 0
-  - L1540 fixture: a city on the island with a field across the water for the DEPOSIT picker
-  - L1547 premise: the one offer holds the mainland's field of iron and is split as unlinked (the city is on the island)
-  - L1549 bestOffer(DEPOSIT iron) passes over the offer with a field across the water: nothing to buy
-  - L1550 ...and so does richest() (the test player buys its oil with it): no works stands on a field across the water
-  - L1556 ...and with a field on the home landmass beside it, the deposit picker takes that one
-- **L1571 8 (continued). a shelf of nothing but ground across the water: the test player buys no room from it**
-  - L1572 fixtures were found
-  - L1593 premise: home is full (
-  - L1598 the pickers still answer it (a city on a spit has a best), and hasLinkedDry() says it is no room where an offer of home's ground is
-  - L1602 premise: the room-to-grow move is called for (roomToGrow() prices a loss) at this share used
-  - L1604 keepGroundAhead() buys none of it: the ground kept ahead, the city's owned ground and the shelf are as they were
-  - L1608 ...nor does the playtest's whole look (its room-to-grow move buys the best value): no room bought, the owned ground and the shelf unchanged
-- **L1620 8 (continued). the test player's water rule asks the model whether the city has a coast**
-  - L1621 fixtures were found
-  - L1628 fixture: a desalination plant in the catalogue
-  - L1630 premise: the island city owns sea (the island's) and its plant is refused for its coast; the twin owns home's sea and its plant is not
-  - L1633 the twin's rule has a coast for a desalination plant (it owns home's sea), and the island city's has none (a plant refused NO_COAST every month, no coast bou...
-- **L1667 4b. a field centred on a lake plot of an island is on the island: the works gate reads the plot's cell, not the plot**
-  - L1668 fixtures were found
-  - L1688 the plot's cell reader agrees with landmassAt() at every dry plot of the island squares, and puts the fresh water plots about the island on the island (landm...
-  - L1690 premise: a fresh water plot of the island was found to centre a field on
-  - L1702 premise: the lake plot is not the sea's, its plot reads landmass 0 and its cell the island, which the city owns and no port links; there is a sea plot and a ...
-  - L1711 a field centred on a lake plot of the unlinked island gives no site to a works: the gate reads the plot's cell, which landmassAt() gives home's
-  - L1712 ...as a field centred on a dry plot of the island gives none
-  - L1713 ...while a field centred on a dry plot of home gives its sites, and a field in the sea gives its own
-  - L1725 premise: the square holds the field whole, its centre is a water plot that is not the sea's, the plot reads landmass 0 (home) and its cell the island, which ...
-  - L1730 the land owns the field, and no dry site counts it: getSites(r, true) is as it was before the purchase
-- **L1876 5. two ports link: a terminal for the island takes the island's room, links nothing alone or on site, and with home's standing links it**
-  - L1877 fixtures were found
-  - L1885 premise: the city owns the island square - shore on it, none at home - with room on it for several terminals, and nothing is placed or linked
-  - L1888 by the rule alone the order is NO_COAST: home owns no shore, and the rule never takes an island no port links
-  - L1892 the card offers the landmasses the city owns shore on: the island alone (home owns none); nothing for a building that is no terminal
-  - L1895 with the island chosen the coast test passes - by the choice, not by the rule
-  - L1900 the quote's free ground is the island's room, not the linked pool's
-  - L1901 the order is placed (SUCCESS) with the card's pick, which it spends
-  - L1902 it takes the island's room: the room fell by exactly one terminal's land and the allocated ground rose by it, but the ground the linked buildings stand on, t...
-  - L1907 it is on site, not standing, and a terminal on site links nothing: the island holds none of the city's standing terminals
-  - L1911 the terminal stands within twice the builders' work owed on site when it was ordered
-  - L1912 standing alone on the island it links nothing: one port makes no sea route, and it is counted on the island
-  - L1917 premise: the city now owns shore at home
-  - L1918 by the rule the order is home's now: the coast test passes without a pick
-  - L1919 a terminal for home is placed (SUCCESS) and is on site: the island is not linked while it is
-  - L1928 the island stayed unlinked every month the home terminal was on site
-  - L1929 the month it stood the island was linked: the linked set moved once, nothing is unlinked, each landmass holds its terminal
-  - L1939 premise: the island's ground is all flat or foothill (no steep ground to sit idle) and home owns shore
-  - L1941 a terminal built at once for the island stands and links nothing
-  - L1945 one built at home at once links the island, the moment it stands (the same order)
-  - L1947 the free ground rose by the island's unbuilt ground less the terminal built at home: the island's buildable ground less its own terminal, less the home one
-  - L1954 the island's terminal is ordered and stopped the same month: its site is a shell on the island, nothing on site
-  - L1958 ...a stopped order is a shell of one, nothing is on site, nothing stands
-  - L1959 a terminal at home then stands (built at once)
-  - L1961 a shell never links (the island's stopped terminal is not a standing one): one terminal stands, it is home's, and the island is unlinked; the saved row names...
-  - L1965 the shell restarted is on site for the island again, oldest first, and the island is still unlinked
-  - L1968 ...and when it stands the island is linked
-  - L1978 premise: the city owns a third landmass, with shore on it; none is linked and no terminal stands
-  - L1980 a terminal on the island and one at home link the island
-  - L1982 ...and one terminal on the third landmass links it (a linked landmass has a port standing): the closure is home, the island and the third
-  - L1989 short of cash the order is NEEDS_FUNDING, and the card's pick waits for the money (it survives the funding page)
-  - L1992 ...funded, the same order lands on the island
-  - L2000 an order past the island's room is NO_LAND, and nothing is placed
-  - L2002 premise: the island holds several bulk terminals, the linked pool not even two - so what is placed on the island below was admitted by the island's room, not...
-  - L2011 premise: each order alone fits the island, together they do not
-  - L2014 runAhead() counts both against the island's room: the first order passes (the pool could not hold it), the second is NO_LAND
-  - L2019 premise:
-  - L2022 ...a run that fits the island passes whole
-  - L2025 premise: the linked pool is full
-  - L2026 a house at home is NO_LAND; a terminal for the island is placed (the island's room is the gate)
-  - L2033 an order of every bulk terminal the island's room holds is placed (SUCCESS) though the linked pool is full: the island's room, and it alone, is asked
-  - L2057 fixture: a paid depot stands to staff the demolition city's future repair load
-  - L2062 fixture: staffed site output covers all three terminals' future repairs with work left for demolition
-  - L2065 fixture: every private sector and bank branch is held before the demolition's fixed-queue wait
-- **L2072 6. demolition: the port that links an island cannot be demolished; an island's port keeps its ground until its demolition is done**
-  - L2073 fixtures were found
-  - L2082 premise: a terminal stands on the island and one at home, and they link it
-  - L2084 neither may be demolished: demolishable() leaves both out (the island's would unlink it, and so would home's)
-  - L2086 demolish() is refused with the words \"it is the port that links Island 2\", and puts nothing on site
-  - L2089 a spare at home and a second on the island are built at once
-  - L2091 the two newest may go, the older pair may not: demolishable() is 2, and asking for 3 is refused
-  - L2096 demolishing one takes the newest unit whose loss unlinks nothing - the island's second - and keeps it among the units leaving, by the demolition's id
-  - L2101 ...it holds its ground on the island while it is demolished: the island's room is as it was, the island still linked
-  - L2106 saved and read back with the demolition on site, the same units are leaving, by the same id, and the island's room is the same
-  - L2112 the demolition finishes: the ground is released and the island's room returns by exactly one terminal's land; nothing is leaving
-  - L2118 premise: a lone terminal stands on the island, which it links nothing
-  - L2120 it may be demolished (it links nothing)
-  - L2121 ...the ground it holds is the island's still while the demolition is on site: the unlinked sums, the linked allocated ground and the room are as they were
-  - L2125 ...when it is done the terminal's ground is released from the island: the unlinked terminals hold none, the built ground the linked view takes off is none, t...
-  - L2134 an island terminal ordered and stopped is a shell on the island, holding its ground
-  - L2137 ...the shell's ground is the island's (the room is less than whole)
-  - L2141 demolishing the shell keeps its units leaving by the demolition's id, holding the island's ground until it is done
-  - L2146 ...and when it is done the room is whole again and nothing is placed
-- **L2158 6 (continued). saved between a hand demolition and the month's settle: the row that has become all home is not written, and the resave is...**
-  - L2159 fixtures were found
-  - L2162 premise: a lone terminal stands on the island, and the hand demolition of it is ordered
-  - L2167 its row is all home now (nothing stands, nothing is on site) and is not written; the demolition's leave, holding the island's unit, is
-  - L2176 premise: an island terminal ordered and stopped, its shell demolished; the row is all home, the leave holds the island's unit
-  - L2192 ...read back and written again (
-- **L2213 7. the choice: the card's pick is one order's, the rule never takes an island no port links**
-  - L2214 fixtures were found
-  - L2221 the card offers the landmasses the city owns shore on, home first: home, then the island
-  - L2222 by the rule the terminal is home's - home owns shore - and a card's pick of the island is read by CHOSEN alone
-  - L2225 a pick is read: CHOSEN is the island, RULE is still home
-  - L2226 an order by the rule (the automatic builder's, the advice's) lands on home though the card picked the island, and the pick is spent
-  - L2230 a pick not used is forgotten at the month's settle
-  - L2232 a pick of a landmass the city owns no shore on is passed over: the rule answers
-  - L2234 a pick by an order for the island lands there
-  - L2235 the rule's answer for a landmass named: an id with shore is itself, an id without is none
-  - L2239 with the island's shore owned and none at home, the rule is none, however it is asked, until a port links the island
-  - L2256 the rule's second leg: home owns no shore but the island, linked by the pair, does - the answer is the linked island with shore
-  - L2261 ...and with one terminal at home the island is unlinked, and the answer is none
-  - L2266 the island with no salt in the square owns no shore: a terminal chosen for it is NO_COAST (the pick is passed over, the rule has none)
-  - L2276 a desalination plant needs shore on a LINKED landmass: the island's shore alone (unlinked) is NO_COAST, home's shore or a linked island's passes
-  - L2285 premise: with the island picked, the card's quote stands on the island's room and the rule's on home's free ground, and the two rooms are not one figure
-  - L2288 quoteBuildOn() asks for what the order is for: the island's is the card's quote with the island picked, and the rule's is home's whatever is picked
-  - L2293 an order by the rule with the pick standing is placed and is charged its own quote, the rule's
-  - L2295 ...and it takes home's ground and nothing of the island's (no terminal is placed off home), and the pick is spent
-- **L2304 9. the save: the placements under one key, absent for a city on one landmass; read back, resaved, played on; a save without the key reads...**
-  - L2305 fixtures were found
-  - L2317 fixture: standing [island, home, home, island], a shell of the island's, and the newest island terminal being demolished - the island linked
-  - L2323 the save carries the key \"landmasses\": a row for the terminal's template and the demolition leaving
-  - L2327 a city on one landmass writes no such key (its save is the old bytes)
-  - L2332 read back: the same placements, the same landmasses linked, the same rooms and unlinked ground
-  - L2340 ...and written again it is the same bytes but for its time and name
-  - L2343 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
-  - L2355 a save without the key loads - it is not refused - and reads every terminal at home: none placed, none on the island, the island unlinked
-  - L2374 a bad row is passed over, not refused: a template that is no terminal is skipped, a list shorter than the buildings' count is made up with home's
-  - L2395 fixture: the island city is saved
-- **L2564 10. the map: a real CityMap of the two-landmass city draws nothing on ground no port links, and measures it again when it is linked**
-  - L2565 fixtures were found
-  - L2569 fixture: a square of home's open coast with shore beside salt water, pure
-  - L2584 premise: the city owns the island unlinked, the game has handed the map a picture of its landmasses, and the island is not in its linked set
-  - L2594 premise: the owned dry ground of the island is the square's, by a loop over its plots and the books' count: ground the map must leave unbuilt
-  - L2610 unlinkedRuns() is the owned dry plots of the unlinked landmasses, each once, in rows, a run ending where the landmass or the city's ground does, by a loop ov...
-  - L2623 unlinkedChips() has one chip for the island: its owned dry plots, and the mean of the middles of the tiles that hold them
-  - L2629 premise: the island has buildable ground a map that did not know landmasses would count as room
-  - L2631 the map's districts hold the free plots of the linked ground and none of the island's (a loop over every owned plot)
-  - L2633 no building box, no street, no plot of the runs and no siding is drawn on an unlinked plot (every plot of the island, the painter's own inputs)
-  - L2640 no piece of ground holds an unlinked plot: CL5's pieces are home's, the island's tiles are in none
-  - L2643 premise: every owned dry plot of the island lies in a district the map holds (a district with owned ground the rule masks stays on the map), so each is a plo...
-  - L2645 the plans' ground and the runs' ground hold none of the island: no plot of it is owned in a district plan's input (planInputHere()) and none is read by the r...
-  - L2649 a terminal ordered for the island by the card's path is placed, and the month goes on
-  - L2663 the terminal's work stands on the island's shore - its shore plot reads 648, its whole box is owned dry ground of 648, its quay is owned salt water - and the...
-  - L2667 the district holding the island's ground stays on the map though it has no room, so that the shore reaches it
-  - L2668 the free plots the districts hold are still the linked ground's alone
-  - L2674 with the terminal's work laid, still nothing else is drawn on the island and no piece holds a plot of it
-  - L2683 a terminal at home, built at once, links the island
-  - L2687 after the link the map's districts are measured again: they hold the island's buildable ground as well, to the plot (every owned plot looked at)
-  - L2703 a piece holds the island's tiles now: each of the square's tiles is in a piece exactly when one of its samples is owned dry ground the terminal's work does n...
-  - L2706 after the link the plans' ground and the runs' ground hold the whole island: every plot is owned in its district plan's input, and the runs read every plot b...
-  - L2709 the site index is built again at the link, and the terminal's work stays where it was laid
-  - L2712 the sidecar's land stamp differs between the two linked sets (the purchases the same), and a map read back under the picture it was written under is the map;...
-  - L2725 the terminal at home has its work on home's coast and the island's stays where it is: one work of the type on each landmass, the shore short of nothing
-  - L2739 a generated city's map holds no picture, its sidecar's land stamp is the land's own and a sidecar read back writes the same bytes
-  - L2745 fixture: a city on the island with a field across the water
-  - L2754 premise: the island city owns a field of
-  - L2762 the map's site index counts exactly the sites the model's works gate leaves (every sited resource): no field centred across the water is a site on the map
-  - L2769 no works is drawn on a site of the field across the water (every site of it, as the map lists them)
-  - L2772 control: the iron mine ordered stands on the island's own field - the first works is drawn on the sites the model allows, though the field across the water w...
-  - L2795 handed a picture that links the mainland, the pieces of ground are read from the start: the mainland square's tiles were in no piece and are land now, tile b...
-  - L2797 ...and the map counts the sites across the water, holds the mainland square's buildable ground, and its site index is built again
-  - L2801 ...and handed the first picture back it is as it was
-  - L2806 fixture: a city on the island whose own landmass holds a field of iron to buy in the month of a link
-  - L2815 premise: a field of the island's own landmass is bought after the map was drawn and not yet given to it, and the picture that links the mainland is ready to ...
-  - L2826 the link and a purchase in the same month: every site is counted once - the map's sites are those of a map drawn canonically from the same land and picture (...
-  - L2828 ...and, every landmass the land lies on being linked in that picture, they are the land's own sites: nothing counted twice and nothing left out
-  - L2838 premise: the island's shore is owned ground a terminal counted on the island finds (the search for landmass 648), the island unlinked and the map holding the...
-  - L2855 the shore's other works (the tank farm and the strategic reserve, asked for no landmass) are laid on none of the island's shore while no port links it
-  - L2875 four terminals counted two at home and two on the island are laid two on each landmass, on its own shore, and the shore is short of nothing
-  - L2883 a unit leaving the island (the picture shows one fewer standing there, the model's count is as it was) keeps its work: no work is taken or laid until the cou...
-  - L2894 the count falling takes the newest work on the landmass the unit left, the island's, and moves nothing else: the older island work and both of home's stand w...
-  - L2909 home filled to what the model allows with the island unlinked:
-- **L2927 11. the words: every LandmassView string rebuilt from getters; the notice's key, body and button; the card's three link sentences**
-  - L2928 fixtures were found
-  - L2940 premise: the city owns home and Island 2 (648), the island unlinked, and no terminal stands on either
-  - L2948 the names: an owned landmass is 'Home' or 'Island 2'; one the city owns nothing on is 'another landmass'
-  - L2951 ordinals read 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th
-  - L2957 the table's heads, widths and alignment are one set of five columns: landmass, dry owned, free, ports, linked
-  - L2960 the table is drawn at two landmasses and not at one: the twin on one landmass, a bare books and the generated world's have none
-  - L2965 home's row: its name, its dry ground from the books, the linked ground's one free figure, no terminal, 'home' in green
-  - L2969 the island's row: its dry ground, its own unbuilt ground and 'only a port', and in amber why it is not linked - no port here and none at home
-  - L2974 ...and its tooltip reads as one sentence to its end: '... no works on its fields, until a port links it (needs a port here and one at home).'
-  - L2984 fixture: a square of home's ground for an offer
-  - L2990 premise: the city owns nothing off home (single), and its shelf holds an offer wholly on the island and one of home's ground
-  - L2996 an offer wholly on a landmass the city owns nothing on is worded 'On another landmass', and one of home's ground has no line
-  - L2998 room: an island offer adds its size less its unlinked dry ground, which is less than its size; an offer of home's ground adds exactly its size
-  - L3005 an offer partly on the island says how much: '4.00 km2 of its dry ground is on Island 2, which no port links', and its receipt the same share as a sentence o...
-  - L3009 ...and one wholly on it says 'On Island 2' and its receipt 'It lies on Island 2, which no port links.'
-  - L3012 several picks: the map card's line says 'Their dry ground is on Island 2' for picks wholly on it, how much of it for a mixed set, and nothing for picks of ho...
-  - L3017 an offer with no unlinked ground has no line, no clause and the tag is not its
-  - L3024 premise: the island offer was bought, and the city now owns Island 2 unlinked
-  - L3025 the island offer's receipt ends with the clause as a sentence of its own, 'It lies on Island 2, which no port links.', and the clause names it from the books...
-  - L3029 an offer of home's ground is bought with the receipt it always had: no clause
-  - L3031 ...and the offer line names the island once the city owns it: 'On Island 2, which no port links ...'
-  - L3035 the strip has a line for the landmass no port links: its name, what the city owns of it, what is free, and that only a port may be built
-  - L3038 ...its striped segment's tip and key, and no line at all for the twin on one landmass
-  - L3043 the not-enough-land page has the investors' clause and the way to link: none for the twin
-  - L3048 the playtest's line after ITS GROUND AT THE END lists the landmasses, the unlinked one marked, and the terminals off home
-  - L3050 ...and a city on one landmass prints nothing of it: the line is null for the twin, a bare books, null books and the founded single city (a one-landmass city'...
-  - L3064 premise: a plot of owned dry ground on the island, and one chip for the island
-  - L3071 the hover over owned ground on the island has one line more, under whose it is: 'On Island 2, which no port links: only a port can be built here'
-  - L3076 ...none over home's ground, none for books of a city on one landmass or no books, and the old five-argument card is the card with no books
-  - L3079 the chip says the landmass, what the city owns of it and why it is not linked, in the model's words: 'Island 2 · <its area> · not linked: needs a port here a...
-  - L3082 ...drawn in two lines (MT1, BK1-L): the name and area, then why it is not linked, each about half the one line's 70 characters, and the one line is the two j...
-  - L3088 the legend has one entry while a landmass is unlinked, 'Not linked: only a port' in the warning amber, and none for a city on one landmass or none
-  - L3097 premise: the island holds forest, so the forest on linked ground is less than the city's whole forest
-  - L3100 the zoning view's forest figures are the forest on linked ground (LandManager.getLinkedForestSqFt()); the twin's are the city's whole forest to the bit
-  - L3109 ...and the cleared forest is worked out on linked ground, never past it (the island's forest is no forest the city can clear); the twin's is the old expressi...
-  - L3116 the chooser's chips are the landmasses with shore, home first, the island marked while no port links it; home is the one lit by default and the island once p...
-  - L3120 ...once the card picks the island, its chip is the one lit
-  - L3121 a terminal on the island with no port standing anywhere links nothing: 'links nothing until home has a port too'; at home it links nothing yet
-  - L3130 a month on, one notice stands for the island: key 'island:648', its title and body the view's, in lines of at most
-  - L3134 its body says what the city owns there and what links it, in the books' own figures
-  - L3137 its button is 'Build a port there ›', the key's id is read back, and no other key is an island's
-  - L3142 the button opens the General Cargo Terminal's card (the first terminal of that kind in the catalogue); no terminal in the catalogue is none
-  - L3148 a city on one landmass raises no island notice, ever
-  - L3152 a terminal ordered for the island by the card's path is placed there
-  - L3153 the island has a port and no linked landmass has one: 'no: it has a port, and needs one at home', and a terminal at home 'links Island 2, which has a port'
-  - L3158 a terminal at home is placed by the rule and links the island
-  - L3160 linked, the island's row says 'yes' in green and shares the linked free ground's one figure with home; the chooser no longer marks it; nothing more is linked...
-  - L3172 the month a port links the island its notice is settled, and no island notice stands for a landmass that is linked
-  - L3175 ...and it stays settled, none raised again while the island is linked
-  - L3180 a terminal at home is placed and stands
-  - L3182 with home's port standing the island is unlinked still, 'no: needs a port here (home has one)', and a terminal there 'Island 2 becomes the city's 2nd linked ...
-  - L3195 premise: the city owns the island's ground with no shore and none at home, so a terminal is refused for its coast
-  - L3201 a refused terminal names where: 'No shore owned' with no pick, 'No shore on Island 2' with the island picked, the quote line the same in lower case; a plant ...
-  - L3206 a city on one landmass keeps the old words: no title, no quote, no paragraph, no clause on the terminal's description
-  - L3209 on more than one landmass the NO COAST page adds its paragraph and the terminal's description its clause: the shore is on the landmass it serves
-  - L3214 a notice for an island the city owns no shore on says so and its button goes to the Land office; one with shore keeps the port card's door and says nothing o...
-  - L3222 premise: the city owns shore on the island and none at home, so the rule finds no landmass for a terminal and the verdict is NO_COAST
-  - L3226 the chooser is shown for the island alone (a card with no pick could never order there), not for home alone and not for none
-  - L3229 with no pick the refusal says 'No shore on linked ground' (the city owns shore, on an island no port links), the quote the same; a city that owns none says '...
-  - L3234 ...and once the island is picked the terminal has a landmass to stand on, the island's room is the ground it measures, and the link sentence warns that it li...
-  - L3238 an order is an island-port order only for a sea terminal on an island no port links: not a house, not a terminal of the twin's on one landmass
-  - L3241 a desalination plant refused for its coast is the same verdict, and the words say linked ground
-- **L3335 12 (continued). the audit sees books gone stale: ground bought and the books never told**
-  - L3336 fixtures were found
-  - L3338 premise: the city that owns the island square passes its own audit (the books by landmass are a fresh recount's)
-  - L3346 a second island square added to the land and the books never told: the audit says the books are not a fresh recount's
-  - L3348 ...and told, the books are the recount's again and the audit is clean
-- **L3359 12. grown across landmasses: 24 months with the island owned and unlinked, the two terminals by the card's path, then 480 months, the boo...**
-  - L3360 fixtures were found
-  - L3414 premise: the 24 months moved the city - ground was allocated and buildings stand that did not
-  - L3419 AL1: the auto-builder orders the island's link only in a pass that met an order short of ground (the fixture's strait: ports), and every link it ordered in t...
-  - L3471 24 months with the island owned and no terminal: it stays unlinked, owned and counted, and no investor's refusal hides it
-  - L3472 the two terminals by the card's path (the island's, then home's) are placed, and the island is linked once both stand
-  - L3480 the grown city's map, which measured every district again in the month
-  - L3482 home filled by a fixture (
-  - L3488 fixture: a city on the island with a field across the water
-  - L3514 premise: the island city owns the mainland's field across the water - sites no works may use - and its 24 months moved it: ground allocated, buildings standi...
-  - L3525 the map of the island city, kept up the 24 months: its site index is the model's sites (every sited resource), nothing is drawn on the mainland's ground acro...
-- **L3541 12 (continued, AL1). grown short of ground: the auto-builder orders the island's link, which links it once both terminals stand**
-  - L3542 fixtures were found
-  - L3559 the pass that met an order short of ground ordered the island's link: ports, the island's terminal and one at home, on site
-  - L3562 ...until a terminal stands the island stays unlinked, owned and counted: its ground is in the books, the free ground of it is no room, and nothing more is or...
-  - L3577 ...and once both terminals stand it is linked, nothing is unlinked, and the books were consistent at every one of the
-  - L3621 the Rotterdam delta's islands read Rotterdam's landmass in the model's own reader: Voorne-Putten, Rozenburg, IJsselmonde, the Hoeksche Waard
-  - L3622 ...and Goeree-Overflakkee does not
-  - L3624 Prince Edward Island is a landmass of its own (101), apart from the mainland across the strait
-  - L3625 Halifax and Dartmouth are one landmass; Medellin is on the Americas (2)
-  - L3670 the run played its months and found nothing: every month passed the playtest's audit,
-- **L3712 14. a tile's landmass ids are kept, the same as read from the cells (AP2)**
-  - L3715 the Earth fixture's world has landmasses to read
-  - L3729 fixture: tiles in the window hold one landmass id or more, and two or more
-  - L3731 every tile's ids, kept, are the ids read from the cells
-  - L3732 ...and a second ask is the same array, not a read again
-  - L3733 a tile off the world holds no ids
-  - L3743 a keep that has filled to IDS_KEPT and been cleared reads the first tile's ids again, the same
-  - L3745 ...as a new array, the old one let go with the rest, and then kept again
-  - L3750 ...and every tile of the first window still reads as the cells give it
+  - L918 rehearsal restores the island offer's price and hits the warm split on identical copied land
+  - L930 an overlapping fill in rehearsal invalidates its split for another copy
+  - L935 the rehearsal itself recalculates the split after its overlapping fill
+  - L938 the rehearsal leaves the live grid, offer and landmass reads alone
+  - L942 rehearsal leaves the live offer's kept split in place
+  - L950 the same land has a new grid with as many fills, keeping the draft tile but owning another plot there
+  - L955 the redraw keeps home and the linked set and adds one dry plot to the island's books
+  - L960 the replacement grid invalidates the draft's split even at the same fill count
+  - L965 rehearsal rejects a warm split from the grid before the redraw and agrees with the bare split bit for bit
+  - L975 linking the island replaces the draft's split without a purchase
+  - L984 rehearsal rejects a warm split from before the island was linked
+  - L989 forgetting the kept recount makes the next count read every tile the bare one reads
+  - L1006 kept and bare recounts agree after
+  - L1075 a successful fill appends one half-open rectangle whose copy cannot change the log
+  - L1077 fill queries include the last owned plot and exclude plots just outside every edge
+  - L1081 repeated and empty fills leave the mark unchanged and invalid marks require a reread
+  - L1085 a later fill is found from the old mark, while the old fill is skipped from the new mark
+  - L1107 a block of home's coast beside the island: the books equal the brute-force count, the recount after it and a fresh recount
+  - L1110 ...and the tiles wholly owned with wholly owned neighbours are read once: the next recount reads fewer plots than the one that bought them
+  - L1162 premise: a dry plot of home's with salt across the edge of its tile exists on each side of a tile, near the coast (found by search)
+  - L1174 a dry plot at a tile's edge beside owned salt across it is shore though its own tile holds none: one more shore plot for each of the four pairs, as the brute...
+- **L1190 3. free ground is linked only: the island is owned and priced, and no room for anyone**
+  - L1191 fixtures were found
+  - L1195 premise: A owns the island's ground and B does not - A's owned ground is B's and the island's, priced as ever
+  - L1199 the free ground is the same with the island and without it: getAvailableSqFt, the free ground and the buildable ground
+  - L1208 ...for each use of the ground, the zoned sector's and anyone's: freeFor and freeForAnyone
+  - L1209 ...and a works's: freeForAnyone(true) and a run's
+  - L1210 the share used, the utilisation and the zone's size are the same: the island is not in them
+  - L1213 the linked ground is the owned less the island's: getLinkedOwnedSqFt, getLinkedAllocatedSqFt
+  - L1221 premise: a plot past B's free ground fits A's owned less built ground (the island would hold it)
+  - L1224 canAllocate(B's free ground and one plot) is refused on A as it is on B - for anyone and for the zoned sector - and B's whole free ground is allowed on both
+  - L1231 AutoBuilder.overFull() sees the linked ground: 5,000 sq ft built past it is over full though the island is unbuilt
+  - L1234 ...and the twins' overFull is 0 both (nothing built past the linked ground)
+  - L1239 getUnlinkedFreeSqFt() is the square's dry plots in square feet (the island's, nothing built on it)
+  - L1248 the plots the investors see for a House, fed by the month's own refreshLand(), are the same with the island and without it - and are some
+  - L1252 the investors' refusal ends with the clause, word for word: \"...; N km2 is free on Island 2, which no port links\"
+  - L1254 ...and the clause names the island and says no port links it
+- **L1279 3 (continued). the relief and the forest law are of the linked ground: a city with home's foothill and an island of forest, against its t...**
+  - L1280 fixtures were found
+  - L1284 fixture: a square of home's ground with foothill in it (pure), and the island square with forest on it and no foothill
+  - L1302 premise: A owns the island and B does not; the island is forest and flat (no foothill, no steep), home has the foothill, so neither city is flat-only
+  - L1311 the foothill to prepare for a building is the twin's - and is some: the island's flat ground does not dilute the foothill's share of what is built
+  - L1313 ...and the slope share, the idle steep ground, the runs on the foothill, the share used and the free and buildable ground are the twin's
+  - L1316 the forest the law keeps is of the linked forest: the protected, the working and the open forest are the twin's, with the island's forest owned and out of them
+  - L1338 home filled by the same
+- **L1403 4. only a port on unlinked ground: a House past the linked free ground, and a works on a field across the water**
+  - L1409 premise: the island would hold the order -
+  - L1413 a House order past the linked free ground gets NO_LAND on A though the island would hold it
+  - L1416 ...and an order that fits the linked ground is placed (SUCCESS): the refusal is the island's, not the order's
+  - L1420 fixture: a city founded on Goeree-Overflakkee whose mainland across the water holds a field of iron (found by search)
+  - L1431 premise: the square holds the mainland's field whole, and the field is centred on a dry plot of a landmass that is not home's
+  - L1435 premise: the books hold the field's sites (the land owns them), and the model counts none of them as a site a mine may stand on
+  - L1438 getSites(), getSites(r, true) and getSites(r, type) all leave the field out
+  - L1442 a works on a field centred on an unlinked plot gets NO_DEPOSIT
+  - L1446 control: a field of iron on the home landmass is a deposit - its sites count, and the same works is not refused for a deposit
+  - L1451 ...and the order is placed or wants only money or land, never NO_DEPOSIT
+  - L1470 both cities have the same affordable Earth field offer
+  - L1479 a missing second offer leaves the first bought and both site summaries refreshed once
+  - L1481 the partial batch buys the same ground at the same price as a single click, with the same receipt and replacement offers
+  - L1492 after a partial batch the Earth hydro and resource sites agree with a single click
+- **L1501 8. the pickers: an island offer is never the best for room, a shortfall or a deposit**
+  - L1502 fixtures were found
+  - L1512 fixture: two squares of home's ground, each with less dry ground than the island square, for the shelf
+  - L1520 premise: the shelf holds an all-island offer and two offers of home's ground; the island's is split as unlinked, home's are not
+  - L1524 the island offer is all on the island: its unlinked dry ground is its dry ground, its largest landmass 648, and its price is as listed (priced as today)
+  - L1526 it has no buildable ground: buildableKm2() and buildableSqFt() are 0, and a home offer has some
+  - L1530 ranked by the buildable ground a dollar, the island offer is worth nothing; by dry ground a dollar, nothing
+  - L1550 premise: without its split the island offer would be the best for room (at both cash levels) and the best value - its buildable ground a dollar beats every h...
+  - L1553 ...and the split is back: the island offer is unlinked again
+  - L1561 bestValue() is a home offer, never the island's
+  - L1563 premise: only the island's dry ground would cover this shortfall - the island offer is the only one whose dry ground does
+  - L1566 bestOffer(SHORTFALL) of it is not the island's - its dry ground is no ground a building could stand on
+  - L1570 buying what the shortfall's picker offered buys no island: the offer is bought, and the city still owns ground on one landmass
+  - L1574 ISLAND is tagged for the island offer and for no offer of home's ground
+  - L1582 ISLAND is tagged when the unlinked share reaches ISLAND_TAG_SHARE of the offer's dry ground, not below it, and never at 0
+  - L1586 fixture: a city on the island with a field across the water for the DEPOSIT picker
+  - L1593 premise: the one offer holds the mainland's field of iron and is split as unlinked (the city is on the island)
+  - L1595 bestOffer(DEPOSIT iron) passes over the offer with a field across the water: nothing to buy
+  - L1596 ...and so does richest() (the test player buys its oil with it): no works stands on a field across the water
+  - L1602 ...and with a field on the home landmass beside it, the deposit picker takes that one
+- **L1617 8 (continued). a shelf of nothing but ground across the water: the test player buys no room from it**
+  - L1618 fixtures were found
+  - L1639 premise: home is full (
+  - L1644 the pickers still answer it (a city on a spit has a best), and hasLinkedDry() says it is no room where an offer of home's ground is
+  - L1648 premise: the room-to-grow move is called for (roomToGrow() prices a loss) at this share used
+  - L1650 keepGroundAhead() buys none of it: the ground kept ahead, the city's owned ground and the shelf are as they were
+  - L1654 ...nor does the playtest's whole look (its room-to-grow move buys the best value): no room bought, the owned ground and the shelf unchanged
+- **L1666 8 (continued). the test player's water rule asks the model whether the city has a coast**
+  - L1667 fixtures were found
+  - L1674 fixture: a desalination plant in the catalogue
+  - L1676 premise: the island city owns sea (the island's) and its plant is refused for its coast; the twin owns home's sea and its plant is not
+  - L1679 the twin's rule has a coast for a desalination plant (it owns home's sea), and the island city's has none (a plant refused NO_COAST every month, no coast bou...
+- **L1713 4b. a field centred on a lake plot of an island is on the island: the works gate reads the plot's cell, not the plot**
+  - L1714 fixtures were found
+  - L1734 the plot's cell reader agrees with landmassAt() at every dry plot of the island squares, and puts the fresh water plots about the island on the island (landm...
+  - L1736 premise: a fresh water plot of the island was found to centre a field on
+  - L1748 premise: the lake plot is not the sea's, its plot reads landmass 0 and its cell the island, which the city owns and no port links; there is a sea plot and a ...
+  - L1757 a field centred on a lake plot of the unlinked island gives no site to a works: the gate reads the plot's cell, which landmassAt() gives home's
+  - L1758 ...as a field centred on a dry plot of the island gives none
+  - L1759 ...while a field centred on a dry plot of home gives its sites, and a field in the sea gives its own
+  - L1771 premise: the square holds the field whole, its centre is a water plot that is not the sea's, the plot reads landmass 0 (home) and its cell the island, which ...
+  - L1776 the land owns the field, and no dry site counts it: getSites(r, true) is as it was before the purchase
+- **L1922 5. two ports link: a terminal for the island takes the island's room, links nothing alone or on site, and with home's standing links it**
+  - L1923 fixtures were found
+  - L1931 premise: the city owns the island square - shore on it, none at home - with room on it for several terminals, and nothing is placed or linked
+  - L1934 by the rule alone the order is NO_COAST: home owns no shore, and the rule never takes an island no port links
+  - L1938 the card offers the landmasses the city owns shore on: the island alone (home owns none); nothing for a building that is no terminal
+  - L1941 with the island chosen the coast test passes - by the choice, not by the rule
+  - L1946 the quote's free ground is the island's room, not the linked pool's
+  - L1947 the order is placed (SUCCESS) with the card's pick, which it spends
+  - L1948 it takes the island's room: the room fell by exactly one terminal's land and the allocated ground rose by it, but the ground the linked buildings stand on, t...
+  - L1953 it is on site, not standing, and a terminal on site links nothing: the island holds none of the city's standing terminals
+  - L1957 the terminal stands within twice the builders' work owed on site when it was ordered
+  - L1958 standing alone on the island it links nothing: one port makes no sea route, and it is counted on the island
+  - L1963 premise: the city now owns shore at home
+  - L1964 by the rule the order is home's now: the coast test passes without a pick
+  - L1965 a terminal for home is placed (SUCCESS) and is on site: the island is not linked while it is
+  - L1974 the island stayed unlinked every month the home terminal was on site
+  - L1975 the month it stood the island was linked: the linked set moved once, nothing is unlinked, each landmass holds its terminal
+  - L1985 premise: the island's ground is all flat or foothill (no steep ground to sit idle) and home owns shore
+  - L1987 a terminal built at once for the island stands and links nothing
+  - L1991 one built at home at once links the island, the moment it stands (the same order)
+  - L1993 the free ground rose by the island's unbuilt ground less the terminal built at home: the island's buildable ground less its own terminal, less the home one
+  - L2000 the island's terminal is ordered and stopped the same month: its site is a shell on the island, nothing on site
+  - L2004 ...a stopped order is a shell of one, nothing is on site, nothing stands
+  - L2005 a terminal at home then stands (built at once)
+  - L2007 a shell never links (the island's stopped terminal is not a standing one): one terminal stands, it is home's, and the island is unlinked; the saved row names...
+  - L2011 the shell restarted is on site for the island again, oldest first, and the island is still unlinked
+  - L2014 ...and when it stands the island is linked
+  - L2024 premise: the city owns a third landmass, with shore on it; none is linked and no terminal stands
+  - L2026 a terminal on the island and one at home link the island
+  - L2028 ...and one terminal on the third landmass links it (a linked landmass has a port standing): the closure is home, the island and the third
+  - L2035 short of cash the order is NEEDS_FUNDING, and the card's pick waits for the money (it survives the funding page)
+  - L2038 ...funded, the same order lands on the island
+  - L2046 an order past the island's room is NO_LAND, and nothing is placed
+  - L2048 premise: the island holds several bulk terminals, the linked pool not even two - so what is placed on the island below was admitted by the island's room, not...
+  - L2057 premise: each order alone fits the island, together they do not
+  - L2060 runAhead() counts both against the island's room: the first order passes (the pool could not hold it), the second is NO_LAND
+  - L2065 premise:
+  - L2068 ...a run that fits the island passes whole
+  - L2071 premise: the linked pool is full
+  - L2072 a house at home is NO_LAND; a terminal for the island is placed (the island's room is the gate)
+  - L2079 an order of every bulk terminal the island's room holds is placed (SUCCESS) though the linked pool is full: the island's room, and it alone, is asked
+  - L2103 fixture: a paid depot stands to staff the demolition city's future repair load
+  - L2108 fixture: staffed site output covers all three terminals' future repairs with work left for demolition
+  - L2111 fixture: every private sector and bank branch is held before the demolition's fixed-queue wait
+- **L2118 6. demolition: the port that links an island cannot be demolished; an island's port keeps its ground until its demolition is done**
+  - L2119 fixtures were found
+  - L2128 premise: a terminal stands on the island and one at home, and they link it
+  - L2130 neither may be demolished: demolishable() leaves both out (the island's would unlink it, and so would home's)
+  - L2132 demolish() is refused with the words \"it is the port that links Island 2\", and puts nothing on site
+  - L2135 a spare at home and a second on the island are built at once
+  - L2137 the two newest may go, the older pair may not: demolishable() is 2, and asking for 3 is refused
+  - L2142 demolishing one takes the newest unit whose loss unlinks nothing - the island's second - and keeps it among the units leaving, by the demolition's id
+  - L2147 ...it holds its ground on the island while it is demolished: the island's room is as it was, the island still linked
+  - L2152 saved and read back with the demolition on site, the same units are leaving, by the same id, and the island's room is the same
+  - L2158 the demolition finishes: the ground is released and the island's room returns by exactly one terminal's land; nothing is leaving
+  - L2164 premise: a lone terminal stands on the island, which it links nothing
+  - L2166 it may be demolished (it links nothing)
+  - L2167 ...the ground it holds is the island's still while the demolition is on site: the unlinked sums, the linked allocated ground and the room are as they were
+  - L2171 ...when it is done the terminal's ground is released from the island: the unlinked terminals hold none, the built ground the linked view takes off is none, t...
+  - L2180 an island terminal ordered and stopped is a shell on the island, holding its ground
+  - L2183 ...the shell's ground is the island's (the room is less than whole)
+  - L2187 demolishing the shell keeps its units leaving by the demolition's id, holding the island's ground until it is done
+  - L2192 ...and when it is done the room is whole again and nothing is placed
+- **L2204 6 (continued). saved between a hand demolition and the month's settle: the row that has become all home is not written, and the resave is...**
+  - L2205 fixtures were found
+  - L2208 premise: a lone terminal stands on the island, and the hand demolition of it is ordered
+  - L2213 its row is all home now (nothing stands, nothing is on site) and is not written; the demolition's leave, holding the island's unit, is
+  - L2222 premise: an island terminal ordered and stopped, its shell demolished; the row is all home, the leave holds the island's unit
+  - L2238 ...read back and written again (
+- **L2259 7. the choice: the card's pick is one order's, the rule never takes an island no port links**
+  - L2260 fixtures were found
+  - L2267 the card offers the landmasses the city owns shore on, home first: home, then the island
+  - L2268 by the rule the terminal is home's - home owns shore - and a card's pick of the island is read by CHOSEN alone
+  - L2271 a pick is read: CHOSEN is the island, RULE is still home
+  - L2272 an order by the rule (the automatic builder's, the advice's) lands on home though the card picked the island, and the pick is spent
+  - L2276 a pick not used is forgotten at the month's settle
+  - L2278 a pick of a landmass the city owns no shore on is passed over: the rule answers
+  - L2280 a pick by an order for the island lands there
+  - L2281 the rule's answer for a landmass named: an id with shore is itself, an id without is none
+  - L2285 with the island's shore owned and none at home, the rule is none, however it is asked, until a port links the island
+  - L2302 the rule's second leg: home owns no shore but the island, linked by the pair, does - the answer is the linked island with shore
+  - L2307 ...and with one terminal at home the island is unlinked, and the answer is none
+  - L2312 the island with no salt in the square owns no shore: a terminal chosen for it is NO_COAST (the pick is passed over, the rule has none)
+  - L2322 a desalination plant needs shore on a LINKED landmass: the island's shore alone (unlinked) is NO_COAST, home's shore or a linked island's passes
+  - L2331 premise: with the island picked, the card's quote stands on the island's room and the rule's on home's free ground, and the two rooms are not one figure
+  - L2334 quoteBuildOn() asks for what the order is for: the island's is the card's quote with the island picked, and the rule's is home's whatever is picked
+  - L2339 an order by the rule with the pick standing is placed and is charged its own quote, the rule's
+  - L2341 ...and it takes home's ground and nothing of the island's (no terminal is placed off home), and the pick is spent
+- **L2350 9. the save: the placements under one key, absent for a city on one landmass; read back, resaved, played on; a save without the key reads...**
+  - L2351 fixtures were found
+  - L2363 fixture: standing [island, home, home, island], a shell of the island's, and the newest island terminal being demolished - the island linked
+  - L2369 the save carries the key \"landmasses\": a row for the terminal's template and the demolition leaving
+  - L2373 a city on one landmass writes no such key (its save is the old bytes)
+  - L2378 read back: the same placements, the same landmasses linked, the same rooms and unlinked ground
+  - L2386 ...and written again it is the same bytes but for its time and name
+  - L2389 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
+  - L2401 a save without the key loads - it is not refused - and reads every terminal at home: none placed, none on the island, the island unlinked
+  - L2420 a bad row is passed over, not refused: a template that is no terminal is skipped, a list shorter than the buildings' count is made up with home's
+  - L2441 fixture: the island city is saved
+- **L2610 10. the map: a real CityMap of the two-landmass city draws nothing on ground no port links, and measures it again when it is linked**
+  - L2611 fixtures were found
+  - L2615 fixture: a square of home's open coast with shore beside salt water, pure
+  - L2630 premise: the city owns the island unlinked, the game has handed the map a picture of its landmasses, and the island is not in its linked set
+  - L2640 premise: the owned dry ground of the island is the square's, by a loop over its plots and the books' count: ground the map must leave unbuilt
+  - L2656 unlinkedRuns() is the owned dry plots of the unlinked landmasses, each once, in rows, a run ending where the landmass or the city's ground does, by a loop ov...
+  - L2669 unlinkedChips() has one chip for the island: its owned dry plots, and the mean of the middles of the tiles that hold them
+  - L2675 premise: the island has buildable ground a map that did not know landmasses would count as room
+  - L2677 the map's districts hold the free plots of the linked ground and none of the island's (a loop over every owned plot)
+  - L2679 no building box, no street, no plot of the runs and no siding is drawn on an unlinked plot (every plot of the island, the painter's own inputs)
+  - L2686 no piece of ground holds an unlinked plot: CL5's pieces are home's, the island's tiles are in none
+  - L2689 premise: every owned dry plot of the island lies in a district the map holds (a district with owned ground the rule masks stays on the map), so each is a plo...
+  - L2691 the plans' ground and the runs' ground hold none of the island: no plot of it is owned in a district plan's input (planInputHere()) and none is read by the r...
+  - L2695 a terminal ordered for the island by the card's path is placed, and the month goes on
+  - L2709 the terminal's work stands on the island's shore - its shore plot reads 648, its whole box is owned dry ground of 648, its quay is owned salt water - and the...
+  - L2713 the district holding the island's ground stays on the map though it has no room, so that the shore reaches it
+  - L2714 the free plots the districts hold are still the linked ground's alone
+  - L2720 with the terminal's work laid, still nothing else is drawn on the island and no piece holds a plot of it
+  - L2729 a terminal at home, built at once, links the island
+  - L2733 after the link the map's districts are measured again: they hold the island's buildable ground as well, to the plot (every owned plot looked at)
+  - L2749 a piece holds the island's tiles now: each of the square's tiles is in a piece exactly when one of its samples is owned dry ground the terminal's work does n...
+  - L2752 after the link the plans' ground and the runs' ground hold the whole island: every plot is owned in its district plan's input, and the runs read every plot b...
+  - L2755 the site index is built again at the link, and the terminal's work stays where it was laid
+  - L2758 the sidecar's land stamp differs between the two linked sets (the purchases the same), and a map read back under the picture it was written under is the map;...
+  - L2771 the terminal at home has its work on home's coast and the island's stays where it is: one work of the type on each landmass, the shore short of nothing
+  - L2785 a generated city's map holds no picture, its sidecar's land stamp is the land's own and a sidecar read back writes the same bytes
+  - L2791 fixture: a city on the island with a field across the water
+  - L2800 premise: the island city owns a field of
+  - L2808 the map's site index counts exactly the sites the model's works gate leaves (every sited resource): no field centred across the water is a site on the map
+  - L2815 no works is drawn on a site of the field across the water (every site of it, as the map lists them)
+  - L2818 control: the iron mine ordered stands on the island's own field - the first works is drawn on the sites the model allows, though the field across the water w...
+  - L2841 handed a picture that links the mainland, the pieces of ground are read from the start: the mainland square's tiles were in no piece and are land now, tile b...
+  - L2843 ...and the map counts the sites across the water, holds the mainland square's buildable ground, and its site index is built again
+  - L2847 ...and handed the first picture back it is as it was
+  - L2852 fixture: a city on the island whose own landmass holds a field of iron to buy in the month of a link
+  - L2861 premise: a field of the island's own landmass is bought after the map was drawn and not yet given to it, and the picture that links the mainland is ready to ...
+  - L2872 the link and a purchase in the same month: every site is counted once - the map's sites are those of a map drawn canonically from the same land and picture (...
+  - L2874 ...and, every landmass the land lies on being linked in that picture, they are the land's own sites: nothing counted twice and nothing left out
+  - L2884 premise: the island's shore is owned ground a terminal counted on the island finds (the search for landmass 648), the island unlinked and the map holding the...
+  - L2901 the shore's other works (the tank farm and the strategic reserve, asked for no landmass) are laid on none of the island's shore while no port links it
+  - L2921 four terminals counted two at home and two on the island are laid two on each landmass, on its own shore, and the shore is short of nothing
+  - L2929 a unit leaving the island (the picture shows one fewer standing there, the model's count is as it was) keeps its work: no work is taken or laid until the cou...
+  - L2940 the count falling takes the newest work on the landmass the unit left, the island's, and moves nothing else: the older island work and both of home's stand w...
+  - L2955 home filled to what the model allows with the island unlinked:
+- **L2973 11. the words: every LandmassView string rebuilt from getters; the notice's key, body and button; the card's three link sentences**
+  - L2974 fixtures were found
+  - L2986 premise: the city owns home and Island 2 (648), the island unlinked, and no terminal stands on either
+  - L2994 the names: an owned landmass is 'Home' or 'Island 2'; one the city owns nothing on is 'another landmass'
+  - L2997 ordinals read 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th
+  - L3003 the table's heads, widths and alignment are one set of five columns: landmass, dry owned, free, ports, linked
+  - L3006 the table is drawn at two landmasses and not at one: the twin on one landmass, a bare books and the generated world's have none
+  - L3011 home's row: its name, its dry ground from the books, the linked ground's one free figure, no terminal, 'home' in green
+  - L3015 the island's row: its dry ground, its own unbuilt ground and 'only a port', and in amber why it is not linked - no port here and none at home
+  - L3020 ...and its tooltip reads as one sentence to its end: '... no works on its fields, until a port links it (needs a port here and one at home).'
+  - L3030 fixture: a square of home's ground for an offer
+  - L3036 premise: the city owns nothing off home (single), and its shelf holds an offer wholly on the island and one of home's ground
+  - L3042 an offer wholly on a landmass the city owns nothing on is worded 'On another landmass', and one of home's ground has no line
+  - L3044 room: an island offer adds its size less its unlinked dry ground, which is less than its size; an offer of home's ground adds exactly its size
+  - L3051 an offer partly on the island says how much: '4.00 km2 of its dry ground is on Island 2, which no port links', and its receipt the same share as a sentence o...
+  - L3055 ...and one wholly on it says 'On Island 2' and its receipt 'It lies on Island 2, which no port links.'
+  - L3058 several picks: the map card's line says 'Their dry ground is on Island 2' for picks wholly on it, how much of it for a mixed set, and nothing for picks of ho...
+  - L3063 an offer with no unlinked ground has no line, no clause and the tag is not its
+  - L3070 premise: the island offer was bought, and the city now owns Island 2 unlinked
+  - L3071 the island offer's receipt ends with the clause as a sentence of its own, 'It lies on Island 2, which no port links.', and the clause names it from the books...
+  - L3075 an offer of home's ground is bought with the receipt it always had: no clause
+  - L3077 ...and the offer line names the island once the city owns it: 'On Island 2, which no port links ...'
+  - L3081 the strip has a line for the landmass no port links: its name, what the city owns of it, what is free, and that only a port may be built
+  - L3084 ...its striped segment's tip and key, and no line at all for the twin on one landmass
+  - L3089 the not-enough-land page has the investors' clause and the way to link: none for the twin
+  - L3094 the playtest's line after ITS GROUND AT THE END lists the landmasses, the unlinked one marked, and the terminals off home
+  - L3096 ...and a city on one landmass prints nothing of it: the line is null for the twin, a bare books, null books and the founded single city (a one-landmass city'...
+  - L3110 premise: a plot of owned dry ground on the island, and one chip for the island
+  - L3117 the hover over owned ground on the island has one line more, under whose it is: 'On Island 2, which no port links: only a port can be built here'
+  - L3122 ...none over home's ground, none for books of a city on one landmass or no books, and the old five-argument card is the card with no books
+  - L3125 the chip says the landmass, what the city owns of it and why it is not linked, in the model's words: 'Island 2 · <its area> · not linked: needs a port here a...
+  - L3128 ...drawn in two lines (MT1, BK1-L): the name and area, then why it is not linked, each about half the one line's 70 characters, and the one line is the two j...
+  - L3134 the legend has one entry while a landmass is unlinked, 'Not linked: only a port' in the warning amber, and none for a city on one landmass or none
+  - L3143 premise: the island holds forest, so the forest on linked ground is less than the city's whole forest
+  - L3146 the zoning view's forest figures are the forest on linked ground (LandManager.getLinkedForestSqFt()); the twin's are the city's whole forest to the bit
+  - L3155 ...and the cleared forest is worked out on linked ground, never past it (the island's forest is no forest the city can clear); the twin's is the old expressi...
+  - L3162 the chooser's chips are the landmasses with shore, home first, the island marked while no port links it; home is the one lit by default and the island once p...
+  - L3166 ...once the card picks the island, its chip is the one lit
+  - L3167 a terminal on the island with no port standing anywhere links nothing: 'links nothing until home has a port too'; at home it links nothing yet
+  - L3176 a month on, one notice stands for the island: key 'island:648', its title and body the view's, in lines of at most
+  - L3180 its body says what the city owns there and what links it, in the books' own figures
+  - L3183 its button is 'Build a port there ›', the key's id is read back, and no other key is an island's
+  - L3188 the button opens the General Cargo Terminal's card (the first terminal of that kind in the catalogue); no terminal in the catalogue is none
+  - L3194 a city on one landmass raises no island notice, ever
+  - L3198 a terminal ordered for the island by the card's path is placed there
+  - L3199 the island has a port and no linked landmass has one: 'no: it has a port, and needs one at home', and a terminal at home 'links Island 2, which has a port'
+  - L3204 a terminal at home is placed by the rule and links the island
+  - L3206 linked, the island's row says 'yes' in green and shares the linked free ground's one figure with home; the chooser no longer marks it; nothing more is linked...
+  - L3218 the month a port links the island its notice is settled, and no island notice stands for a landmass that is linked
+  - L3221 ...and it stays settled, none raised again while the island is linked
+  - L3226 a terminal at home is placed and stands
+  - L3228 with home's port standing the island is unlinked still, 'no: needs a port here (home has one)', and a terminal there 'Island 2 becomes the city's 2nd linked ...
+  - L3241 premise: the city owns the island's ground with no shore and none at home, so a terminal is refused for its coast
+  - L3247 a refused terminal names where: 'No shore owned' with no pick, 'No shore on Island 2' with the island picked, the quote line the same in lower case; a plant ...
+  - L3252 a city on one landmass keeps the old words: no title, no quote, no paragraph, no clause on the terminal's description
+  - L3255 on more than one landmass the NO COAST page adds its paragraph and the terminal's description its clause: the shore is on the landmass it serves
+  - L3260 a notice for an island the city owns no shore on says so and its button goes to the Land office; one with shore keeps the port card's door and says nothing o...
+  - L3268 premise: the city owns shore on the island and none at home, so the rule finds no landmass for a terminal and the verdict is NO_COAST
+  - L3272 the chooser is shown for the island alone (a card with no pick could never order there), not for home alone and not for none
+  - L3275 with no pick the refusal says 'No shore on linked ground' (the city owns shore, on an island no port links), the quote the same; a city that owns none says '...
+  - L3280 ...and once the island is picked the terminal has a landmass to stand on, the island's room is the ground it measures, and the link sentence warns that it li...
+  - L3284 an order is an island-port order only for a sea terminal on an island no port links: not a house, not a terminal of the twin's on one landmass
+  - L3287 a desalination plant refused for its coast is the same verdict, and the words say linked ground
+- **L3381 12 (continued). the audit sees books gone stale: ground bought and the books never told**
+  - L3382 fixtures were found
+  - L3384 premise: the city that owns the island square passes its own audit (the books by landmass are a fresh recount's)
+  - L3392 a second island square added to the land and the books never told: the audit says the books are not a fresh recount's
+  - L3394 ...and told, the books are the recount's again and the audit is clean
+- **L3405 12. grown across landmasses: 24 months with the island owned and unlinked, the two terminals by the card's path, then 480 months, the boo...**
+  - L3406 fixtures were found
+  - L3460 premise: the 24 months moved the city - ground was allocated and buildings stand that did not
+  - L3465 AL1: the auto-builder orders the island's link only in a pass that met an order short of ground (the fixture's strait: ports), and every link it ordered in t...
+  - L3517 24 months with the island owned and no terminal: it stays unlinked, owned and counted, and no investor's refusal hides it
+  - L3518 the two terminals by the card's path (the island's, then home's) are placed, and the island is linked once both stand
+  - L3526 the grown city's map, which measured every district again in the month
+  - L3528 home filled by a fixture (
+  - L3534 fixture: a city on the island with a field across the water
+  - L3560 premise: the island city owns the mainland's field across the water - sites no works may use - and its 24 months moved it: ground allocated, buildings standi...
+  - L3571 the map of the island city, kept up the 24 months: its site index is the model's sites (every sited resource), nothing is drawn on the mainland's ground acro...
+- **L3587 12 (continued, AL1). grown short of ground: the auto-builder orders the island's link, which links it once both terminals stand**
+  - L3588 fixtures were found
+  - L3605 the pass that met an order short of ground ordered the island's link: ports, the island's terminal and one at home, on site
+  - L3608 ...until a terminal stands the island stays unlinked, owned and counted: its ground is in the books, the free ground of it is no room, and nothing more is or...
+  - L3623 ...and once both terminals stand it is linked, nothing is unlinked, and the books were consistent at every one of the
+  - L3667 the Rotterdam delta's islands read Rotterdam's landmass in the model's own reader: Voorne-Putten, Rozenburg, IJsselmonde, the Hoeksche Waard
+  - L3668 ...and Goeree-Overflakkee does not
+  - L3670 Prince Edward Island is a landmass of its own (101), apart from the mainland across the strait
+  - L3671 Halifax and Dartmouth are one landmass; Medellin is on the Americas (2)
+  - L3716 the run played its months and found nothing: every month passed the playtest's audit,
+- **L3758 14. a tile's landmass ids are kept, the same as read from the cells (AP2)**
+  - L3761 the Earth fixture's world has landmasses to read
+  - L3775 fixture: tiles in the window hold one landmass id or more, and two or more
+  - L3777 every tile's ids, kept, are the ids read from the cells
+  - L3778 ...and a second ask is the same array, not a read again
+  - L3779 a tile off the world holds no ids
+  - L3789 a keep that has filled to IDS_KEPT and been cleared reads the first tile's ids again, the same
+  - L3791 ...as a new array, the old one let go with the rest, and then kept again
+  - L3796 ...and every tile of the first window still reads as the cells give it
 
 ## LargeExposureCheck.java - 106 labelled assertions
 
@@ -34694,7 +34721,7 @@ _(no printed sections or labelled assertions found)_
   - L1847 the business open is the new city's, of the same trade
   - L1849 the clock is paused, on the city's first day
 
-## NewUnitCheck.java - 95 labelled assertions
+## NewUnitCheck.java - 108 labelled assertions
 
 > A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every
 > future-building figure.
@@ -34710,101 +34737,114 @@ _(no printed sections or labelled assertions found)_
 > stack set unfitted for the pieces a new one would not get, the recipes applied, and the template's live figures read
 > ...
 
-  - L221 1. the default city reads every template as it stands; no undo moves land
-  - L231 fixture: a city founded the default way, with templates that have a recipe choice
-  - L233 every template's new unit is standing and carries the template's posts, draw, makes and uses
-  - L235 no game, no template: standing figures and null
-  - L254 data guard: no recipeChanges 'without' block in buildings.json moves land (NewUnit keeps the template's)
-  - L262 2. the rejected robot: the fleet keeps 100 posts, the new plant has 300, and every estimate reads the new plant
-  - L270 fixture: stepping machinery from a cent flips the verdict on the robot, kept at a cent and rejected above
-  - L276 fixture: the fleet is fitted at 100 unskilled posts; the actual new plant, without the robot, has 300; wages are positive
-  - L283 the new unit carries the actual new plant's posts and is of the catalogue template
-  - L286 premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails
-  - L289 the investors' estimate is the actual new plant's
-  - L293 the appraisal's and the investors' summary's estimates are the actual new plant's
-  - L296 none of them quotes the fleet's
-  - L303 3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the 300 posts
-  - L333 fixture: a staffing pass for the fleet's 100 posts and a fail for the new plant's 300, arrivals closed
-  - L338 the Build card is of the catalogue template and carries the 300-post unit
-  - L341 premise: the fleet's running bill differs from the actual new plant's
-  - L343 the card's running bill is the actual new plant's, not the fleet's
-  - L346 the investors' own gate is STAFFING (the fleet's 100 posts would pass it)
-  - L352 the order bar counts 600 unskilled posts for two; the old overload keeps the fleet's 200 and the fleet's 100 stand
-  - L360 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
-  - L373 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
-  - L377 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
-  - L386 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
-  - L402 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
-  - L408 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
-  - L425 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
-  - L427 just above, the gate lets the branch open; just below, it does not
-  - L429 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
-  - L436 6. with the robot accepted again, the new unit's figures are the template's
-  - L442 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
-  - L445 its figures equal the template's and its template is the same object
-  - L449 the card and the investors' estimate then agree with the fleet's own figures
-  - L475 7. identities: through a month, a changed fitting input and an order on site
-  - L485 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
-  - L503 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
-  - L513 a month on, a fresh card is of the same template with the current unit
-  - L523 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
-  - L532 fixture: machinery dear now rejects the robot; a fresh card is of the same template with the actual new plant's 300 while the fleet keeps 100
-  - L539 fixture: nothing else on site and nothing pending
-  - L562 the kept count, typed after the month and the fitting change, reprice the order bar at the actual new plants' posts: 900 at three, 600 back at two, not the f...
-  - L581 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
-  - L584 ...and still read the unit at the new plant's 300 and 2 on site
-  - L591 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
-  - L596 8. what is on site: the actual new plants' posts, and the power ahead from their completion
-  - L597 the posts and total jobs under construction are the actual new plants', not the fleet's
-  - L609 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
-  - L611 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
-  - L648 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
-  - L668 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
-  - L675 fixture: nothing on site and nothing pending
-  - L686 fixture: two queued on the plant's own stack, the first finishing before the last
-  - L691 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
-  - L693 ...and not the fleet's draw
-  - L731 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
-  - L740 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
-  - L757 inside a scope the power ahead at each of
-  - L759 one schedule is built for the scope's
-  - L765 premise: outside a scope each reading builds its own schedule
-  - L778 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
-  - L792 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
-  - L807 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
-  - L825 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
-  - L842 premise: a third plant ordered moves the power ahead
-  - L844 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
-  - L858 premise: the city's site is rushed, and the rush moves the power ahead
-  - L860 a rush inside a scope: the readings after it are the bare ones to the bit
-  - L877 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
-  - L880 a priority inside a scope: the readings after it are the bare ones to the bit
-  - L895 premise: the kilns' work half done moves the power ahead
-  - L897 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
-  - L910 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
-  - L920 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
-  - L939 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
-  - L942 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
-  - L949 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
-  - L966 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
-  - L976 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
-  - L982 fixture: two queued on the centre's own stack
-  - L985 the colleges' places grow by the queued centres' own college posts, not the fleet's
-  - L989 the landlords' head shortage counts the queued centres' own posts, not the fleet's
-  - L1003 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
-  - L1018 fixture: the fleet is fitted and generates more than a new plant, which rejects both the turbine and the pulverised coal; the posts and draw do not move
-  - L1027 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
-  - L1055 fixture: the utilities have posts and a fill, and a base to supply from
-  - L1057 premise: the fleet's generation would read a different figure than the actual new plant's
-  - L1059 the power measure reads the actual new plant's generation (and its draw)
-  - L1066 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
-  - L1084 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
-  - L1090 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
-  - L1101 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
-  - L1128 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
-  - L1140 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
-  - L1153 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
-  - L1170 the camp's card says it makes the actual new camp's cut a month, not the fleet's
+  - L224 1. the default city reads every template as it stands; no undo moves land
+  - L234 fixture: a city founded the default way, with templates that have a recipe choice
+  - L236 every template's new unit is standing and carries the template's posts, draw, makes and uses
+  - L238 no game, no template: standing figures and null
+  - L257 data guard: no recipeChanges 'without' block in buildings.json moves land (NewUnit keeps the template's)
+  - L266 2. the rejected robot: the fleet keeps 100 posts, the new plant has 300, and every estimate reads the new plant
+  - L274 fixture: stepping machinery from a cent flips the verdict on the robot, kept at a cent and rejected above
+  - L280 fixture: the fleet is fitted at 100 unskilled posts; the actual new plant, without the robot, has 300; wages are positive
+  - L287 the new unit carries the actual new plant's posts and is of the catalogue template
+  - L290 premise: the fleet's quote differs from the actual new plant's estimate, so a reader of the fleet fails
+  - L293 the investors' estimate is the actual new plant's
+  - L297 the appraisal's and the investors' summary's estimates are the actual new plant's
+  - L300 none of them quotes the fleet's
+  - L307 3. the staffing boundary, arrivals closed: the card, the investors' gate and the order bar read the 300 posts
+  - L337 fixture: a staffing pass for the fleet's 100 posts and a fail for the new plant's 300, arrivals closed
+  - L342 the Build card is of the catalogue template and carries the 300-post unit
+  - L345 premise: the fleet's running bill differs from the actual new plant's
+  - L347 the card's running bill is the actual new plant's, not the fleet's
+  - L350 the investors' own gate is STAFFING (the fleet's 100 posts would pass it)
+  - L356 the order bar counts 600 unskilled posts for two; the old overload keeps the fleet's 200 and the fleet's 100 stand
+  - L364 4. a pulp mill's saved choice is the new unit's, not a fresh one (a guard)
+  - L377 fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues
+  - L381 guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick
+  - L390 5. the bank's new branch: its own clerks, once, and the fee gate's boundary
+  - L406 fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages
+  - L412 the investors' new-branch estimate carries the new branch's clerks over a later branch's cost
+  - L429 fixture: positive fees just above and just below N x C + (C + extra) - the charter's exemption
+  - L431 just above, the gate lets the branch open; just below, it does not
+  - L433 premise: the removed (N + 1) x (C + extra) gate would have refused the case above, and the fleet's C would have passed the case below
+  - L440 6. with the robot accepted again, the new unit's figures are the template's
+  - L446 fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands
+  - L449 its figures equal the template's and its template is the same object
+  - L453 the card and the investors' estimate then agree with the fleet's own figures
+  - L467 2b. private investment prices a template's equipment once per decision (AP9)
+  - L487 fixture: the new plant omits the robot, its bare quote prices equipment more than once, and the standing and licence quotes differ
+  - L496 cost and profit agree with bare to the bit on both reads, and share one real equipment pricing
+  - L499 a nested reader of the same city reuses its proposal and leaves it held
+  - L501 another city prices its own pieces even for the same template object
+  - L507 a simultaneous reader prices its own proposal to the same bits
+  - L510 a warm proposal leaves the standing and licence routes on their own figures
+  - L516 even direct equipment choices inside either pricing use that pricing's inputs
+  - L528 the next decision refits after the price moves, and the proposal-first quote matches bare to the bit
+  - L538 the exceptional exit releases the fitted unit before the next writer and read
+  - L548 14. the month's investment pass reuses proposals in its actual decisions (AP9)
+  - L566 the month's investment readers hit warmed equipment proposals
+  - L568 the month's final writing boundary leaves the next equipment read fresh
+  - L592 7. identities: through a month, a changed fitting input and an order on site
+  - L602 the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)
+  - L620 fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap
+  - L630 a month on, a fresh card is of the same template with the current unit
+  - L640 a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card
+  - L649 fixture: machinery dear now rejects the robot; a fresh card is of the same template with the actual new plant's 300 while the fleet keeps 100
+  - L656 fixture: nothing else on site and nothing pending
+  - L679 the kept count, typed after the month and the fitting change, reprice the order bar at the actual new plants' posts: 900 at three, 600 back at two, not the f...
+  - L698 with the order on site, the card, the investors and the appraisal leave the stack, its quantity, its sites, the wait and the contracts as they were
+  - L701 ...and still read the unit at the new plant's 300 and 2 on site
+  - L708 placing one beside them, with no construction, keeps the stack on its catalogue template and the queue as it was
+  - L713 8. what is on site: the actual new plants' posts, and the power ahead from their completion
+  - L714 the posts and total jobs under construction are the actual new plants', not the fleet's
+  - L726 premise: only the two plants are on site, and the fleet's posts would give the landlords another head shortage
+  - L728 the landlords' head shortage counts the actual new plants' posts on site, not the fleet's
+  - L765 9. the power ahead: two queued Cement Plants without their rotary kiln draw the shaft kilns' power, from their completion
+  - L785 fixture: the fleet is fitted and on its rotary kiln; a new plant rejects the kiln, and its shaft kilns draw other power than the fleet's
+  - L792 fixture: nothing on site and nothing pending
+  - L803 fixture: two queued on the plant's own stack, the first finishing before the last
+  - L808 the power ahead adds the queued plants' own draw only from their completion: none before the first, one at it, both past the last
+  - L810 ...and not the fleet's draw
+  - L848 13. held for one pass (AP1): inside WorksValue.hold() the power ahead is the bare figure to the bit; an order, a rush
+  - L857 fixture: no scope open, two plants queued on the city's own site, and the power ahead some draw by the last horizon
+  - L874 inside a scope the power ahead at each of
+  - L876 one schedule is built for the scope's
+  - L882 premise: outside a scope each reading builds its own schedule
+  - L895 premise: a second city, g saved and loaded, a third plant ordered there: its power ahead is its own, not g's
+  - L909 the second city read inside g's scope reads its own bare figure to the bit, built afresh at each reading, and g's scope
+  - L924 g read on a second thread while g's scope is open on this one: the bare figure, from a schedule of its own
+  - L942 the second city's hold nested in g's is g's scope one deeper: the second city reads bare, built afresh at each
+  - L959 premise: a third plant ordered moves the power ahead
+  - L961 an order inside a scope: the next reading is the bare one after the order, to the bit, from a schedule built anew
+  - L975 premise: the city's site is rushed, and the rush moves the power ahead
+  - L977 a rush inside a scope: the readings after it are the bare ones to the bit
+  - L994 premise: a second city site, the kilns moved past it in the city's order, and the priority moves the power ahead
+  - L997 a priority inside a scope: the readings after it are the bare ones to the bit
+  - L1012 premise: the kilns' work half done moves the power ahead
+  - L1014 progress moved inside a scope: the readings after it are the bare ones to the bit, from a schedule built anew
+  - L1027 builders first turned off inside a scope: the readings after it are the bare ones to the bit, from a schedule
+  - L1037 closed, nothing is held: no scope open, and a reading after a fourth plant ordered reads it, as a scope opened then does
+  - L1056 premise: on the rationed grid a Coal Power Plant prevents some output loss, with the plants on site drawing ahead
+  - L1059 ...and its avoided loss read inside a scope, from the held schedule and draws, is the bare figure to the bit
+  - L1066 10. what posts on site ask of the city: two queued Shared Services Centres without their computer, their college places and their homes
+  - L1083 fixture: the fleet is fitted; a new centre rejects the business computer and has more college posts than the fleet
+  - L1093 fixture: nothing on site, nobody college-qualified, and the colleges' places are the standing college posts
+  - L1099 fixture: two queued on the centre's own stack
+  - L1102 the colleges' places grow by the queued centres' own college posts, not the fleet's
+  - L1106 the landlords' head shortage counts the queued centres' own posts, not the fleet's
+  - L1120 11. power ahead: a queued Coal Power Plant that rejects its turbine and its pulverised coal generates less
+  - L1135 fixture: the fleet is fitted and generates more than a new plant, which rejects both the turbine and the pulverised coal; the posts and draw do not move
+  - L1144 fixture: one Coal Power Plant is queued and the power measure's on-site map holds it on the catalogue template
+  - L1172 fixture: the utilities have posts and a fill, and a base to supply from
+  - L1174 premise: the fleet's generation would read a different figure than the actual new plant's
+  - L1176 the power measure reads the actual new plant's generation (and its draw)
+  - L1183 12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so
+  - L1201 fixture: both fleets are fitted; a new furnace rejects the continuous caster and burns fuel oil the fleet does not
+  - L1207 fixture: a new camp rejects the chainsaw and cuts other figures than the fleet
+  - L1218 the camp's card lists its outlets at the actual new camp's cut, not the fleet's
+  - L1245 tripwire: no piece changes which goods a building makes, nor what a building on typed ground makes (the group heading's made words and stands() read alike fo...
+  - L1257 the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them
+  - L1270 the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn
+  - L1287 the camp's card says it makes the actual new camp's cut a month, not the fleet's
 
 ## ObservationCheck.java - 5 labelled assertions
 
@@ -46834,55 +46874,55 @@ _(this harness does not label its checks through a helper - it prints its findin
 > own, as the window builds them (a scroller over a stack, the page's minimum height bound to the viewport's,
 > ...
 
-- **L220 ToastCheck: a toast stays out of the page's way (TS1)**
-- **L227 1. the fixture causes the condition: without room, the last control is under the toast**
-  - L231 the page is taller than the window (it scrolls)
-  - L234 a toast up, the page at its end, the last control is under the toast's bounds
-  - L239 ...and with three toasts up
-- **L242 2. with room made, the last control of a page at its end is clear**
-  - L246 no toast: the page's padding is its own and no room is made
-  - L250 one toast: the padding is the stack's height and the corner's margin
-  - L252 one toast: the page's padding is its own and the room
-  - L253 one toast: the last control is clear of the toast
-  - L255 one toast: ...and inside the viewport
-  - L259 three toasts: the last control is clear of them
-  - L261 three toasts: the room grew with the stack
-  - L269 a wrapped toast (
-  - L270 three toasts with the first wrapped: the last control is clear of them
-- **L274 3. the scroll's pixel offset is kept as a toast comes and goes**
-  - L281 a toast comes
-  - L283 ...and the window is told the fraction the page is at, to the pixel
-  - L287 ...a second and a third come
-  - L289 ...the third goes
-  - L291 ...the first goes
-  - L293 ...and the last goes, the page where it was
-  - L303 at the end of a page with a toast, the toast going leaves the page no further than its end
-  - L313 a page at its foot follows its foot as a toast comes, the last control clear of it
-  - L315 ...and the window is told so
-  - L317 ...and it is at its foot, where it was, with the toast gone
-- **L320 4. the room is given back when the last toast goes**
-  - L328 two of three gone: the room is that of the one left
-  - L330 the last gone: no room
-  - L331 ...the page's padding is its own again
-  - L332 ...and the page is as tall as it was
-- **L335 5. a stack that is not on show takes no room**
-  - L340 shown, with a toast: there is room
-  - L343 hidden (a game menu): the room is given back
-  - L346 shown again: the room is made again
-  - L349 taken out of the window (cinematic mode): the room is given back
-  - L352 put back: the room is made again
-- **L355 6. a page that fits is not moved**
-  - L359 the page is shorter than the window without a toast
-  - L363 a toast up: the page is at the top and has not moved
-  - L364 ...and has not grown past the viewport
-  - L365 ...and the last control is clear of the toast
-- **L368 7. a toast that arrives with the page's rebuild is fitted to the rebuilt page**
-  - L383 the rebuild with a toast: the page is where it was
-  - L384 ...with the room made against the rebuilt page
-  - L386 ...and its end is clear of the toast
-- **L389 8. the window builds it**
-  - L396 UserInterface makes a ToastRoom of its scroller, its page and its stack of toasts
-  - L398 ...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from, and says when a rebuild is in flight
+- **L221 ToastCheck: a toast stays out of the page's way (TS1)**
+- **L228 1. the fixture causes the condition: without room, the last control is under the toast**
+  - L232 the page is taller than the window (it scrolls)
+  - L235 a toast up, the page at its end, the last control is under the toast's bounds
+  - L240 ...and with three toasts up
+- **L243 2. with room made, the last control of a page at its end is clear**
+  - L247 no toast: the page's padding is its own and no room is made
+  - L251 one toast: the padding is the stack's height and the corner's margin
+  - L253 one toast: the page's padding is its own and the room
+  - L254 one toast: the last control is clear of the toast
+  - L256 one toast: ...and inside the viewport
+  - L260 three toasts: the last control is clear of them
+  - L262 three toasts: the room grew with the stack
+  - L270 a wrapped toast (
+  - L271 three toasts with the first wrapped: the last control is clear of them
+- **L275 3. the scroll's pixel offset is kept as a toast comes and goes**
+  - L282 a toast comes
+  - L284 ...and the window is told the fraction the page is at, to the pixel
+  - L288 ...a second and a third come
+  - L290 ...the third goes
+  - L292 ...the first goes
+  - L294 ...and the last goes, the page where it was
+  - L304 at the end of a page with a toast, the toast going leaves the page no further than its end
+  - L314 a page at its foot follows its foot as a toast comes, the last control clear of it
+  - L316 ...and the window is told so
+  - L318 ...and it is at its foot, where it was, with the toast gone
+- **L321 4. the room is given back when the last toast goes**
+  - L329 two of three gone: the room is that of the one left
+  - L331 the last gone: no room
+  - L332 ...the page's padding is its own again
+  - L333 ...and the page is as tall as it was
+- **L336 5. a stack that is not on show takes no room**
+  - L341 shown, with a toast: there is room
+  - L344 hidden (a game menu): the room is given back
+  - L347 shown again: the room is made again
+  - L350 taken out of the window (cinematic mode): the room is given back
+  - L353 put back: the room is made again
+- **L356 6. a page that fits is not moved**
+  - L360 the page is shorter than the window without a toast
+  - L364 a toast up: the page is at the top and has not moved
+  - L365 ...and has not grown past the viewport
+  - L366 ...and the last control is clear of the toast
+- **L369 7. a toast that arrives with the page's rebuild is fitted to the rebuilt page**
+  - L384 the rebuild with a toast: the page is where it was
+  - L385 ...with the room made against the rebuilt page
+  - L387 ...and its end is clear of the toast
+- **L390 8. the window builds it**
+  - L397 UserInterface makes a ToastRoom of its scroller, its page and its stack of toasts
+  - L399 ...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from, and says when a rebuild is in flight
 
 ## TownGridCheck.java - 53 labelled assertions
 

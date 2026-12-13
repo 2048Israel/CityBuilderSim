@@ -1218,6 +1218,14 @@ public abstract class Household {
         return isRetired() ? shape.name() : shape.name() + ":" + tier().name();
     }
 
+    private String bondParticipant;
+
+    /** The order book's name for this cell. The save key's parts are fixed when the cell is built. */
+    final String bondParticipant() {
+        if (bondParticipant == null) bondParticipant = BondMarket.CELL + key();
+        return bondParticipant;
+    }
+
     public double households() { return households; }
     /** Under HouseholdBalance.EMPTY_CELL households: too few to strike, to hold anything or to be paid. */
     public boolean isEmpty()   { return households < HouseholdBalance.EMPTY_CELL; }

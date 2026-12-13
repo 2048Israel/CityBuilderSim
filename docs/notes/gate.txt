@@ -1,10 +1,10 @@
-# gate of Merge batch/MVF1: the map's visible faults (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"): MRL1 (the map's railway: ML1, RH1, PW2-T), MPL1 (the plan's boxes and streets: PW2-B, BMV1, MSNC1) and RIM1 (the map's packed rim: the homes no district's plan holds, packed and drawn at the city's edge); each part's row and brief in the brief, 0.9.327
+# gate of Merge batch/KAN1: finishing (half-built, 12-11 cut): A kept page holds the words in view, not its pixel: the eye's law (CSS scroll anchoring) at the top, the middle and the foot alike, so a row that comes above the window never slides the rows in view (GSS1 kept the pixel law, consistently, and its foot now slides by a row above and becomes a middle place at the first monthly alert, REV-GSS1 1). Restate together, by reality: KeptCheck.scrollLost and its pixel law, MA2's bottom intent, FrameCheck 13's foot lines, and GSS1's cases 1 and 4; a log or console sticks to its bottom (REV-GSS1 2). Marks skip a text repeated within the band (Kept.grownUnder and FrameBench's rule, REV-GSS1 3). No tolerance loosened; hard KeptTiming, 0.9.329
 # date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java, CityRuns.java, DistrictPlan.java, +2 more
+# selection: the whole suite - the simulation: KeptScrollReading.java
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 323 harnesses run in 2306s: 310 passed, 13 failed
-# cost: on box: month 14.13 yardsticks (main 13.72, +3.0%), +2.1% at matched load (main scaled to 13.84, the yardstick 6.23 ms against 6.06), 88.1 ms (main 83.2, +5.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 27.8, +1.9%), 8751 s summed, 2306 s wall
+# suite: 311 harnesses run in 2129s: 300 passed, 11 failed
+# cost: on box: month 12.99 yardsticks (main 13.20, -1.6%), -0.6% at matched load (main scaled to 13.07, the yardstick 6.10 ms against 6.30), 79.2 ms (main 83.1, -4.7%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.7 s a harness (main 28.3, -2.3%), 8549 s summed, 2129 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/KeptScrollReading.java)
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -30,19 +30,12 @@ DenominationCheck | a decade on, the currency is the same                       
 DenominationCheck | a decade on, the treasury is the same                          FAIL  259.1674482678 != 259.1653964855  (7.92e-06 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
 DenominationCheck | 7 FAILED
-KeptCheck | exit 2
-KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (2 of 4, at the foot) FAIL
-KeptCheck | 2 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -52,3 +45,6 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 159
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED

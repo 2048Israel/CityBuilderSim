@@ -406,6 +406,7 @@ public class HouseholdBalance {
      * key() on the save path.
      */
     private final Household[] cells;
+    private final java.util.Map<String, Household> bondCellIndex;
     private final int[][] index =
             new int[FamilyStructure.values().length][PayTier.values().length];
     /** The young's cells by shape and tier (HS2): -1 for a shape the young do not form (AdultStage.forms). */
@@ -1234,6 +1235,8 @@ public class HouseholdBalance {
         ownerIndex = built.size();
         built.add(new OwnerHousehold());
         cells = built.toArray(new Household[0]);
+        bondCellIndex = java.util.HashMap.newHashMap(cells.length);
+        for (Household c : cells) bondCellIndex.put(c.bondParticipant(), c);
         view = java.util.Collections.unmodifiableList(java.util.Arrays.asList(cells));
         carsToReplace = new double[cells.length];
     }
@@ -5637,6 +5640,11 @@ public class HouseholdBalance {
         return key == null ? null : cellIndex.get(key);
     }
     private java.util.Map<String, Household> cellIndex;
+
+    /** The cell for a full bond order name. Census and restore change the same cells in place. */
+    Household cellByBondParticipant(String who) {
+        return bondCellIndex.get(who);
+    }
 
     /** What every eligible household could put into bonds: savings past the cushion - the city's paper's rule. */
     public double bondSpare() { return spareForPaper(); }
