@@ -241,26 +241,24 @@ public final class PolicyBench {
 
     /**
      * The staged tray on show (Pieces.stagedTray, TXS1-T), in the panel or wide: what of it, or of the page column it stands in,
-     * reaches past the sheet's side ({@link Frame#PANEL_WIDTH} in the panel), which of its words are cut short, and which of its
-     * parts - each of its words, each chip, each button - lies over another it is not inside. "no tray" when none shows. The tray
-     * is found by its caption, STAGED, and is the highest box above it that holds no scroller beside it: the page's own, whose
-     * content is the page's fit and faults()'s (the window's scroller holds the tray too, so the largest is not the one).
+     * reaches past either side of the sheet ({@link Frame#PANEL_WIDTH} in the panel), which of its words are cut short, and which of
+     * its parts lies over another - each of its words, each (i) and icon, each chip, each bar, each button (REV-TXS1-T: the bars and
+     * the (i)s were left out, and only the right side was read). "no tray" when none shows. The tray is found by its caption,
+     * STAGED, and is the highest box above it that holds no scroller beside it: the page's own, whose content is the page's fit and
+     * faults()'s (the window's scroller holds the tray too, so the largest is not the one).
      */
     public List<String> trayFaults() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
             Node sheet = frame.ui.frame.sheet;
-            Node[] caption = {null};
-            FrameBench.walk(sheet, n -> {
-                if (caption[0] == null && n instanceof Labeled l && "STAGED".equals(l.getText()) && n.isVisible()) caption[0] = n;
-            });
-            if (caption[0] == null) {
+            Node caption = trayCaption();
+            if (caption == null) {
                 out.add("no tray");
                 return out;
             }
-            Node tray = caption[0];
+            Node tray = caption;
             javafx.scene.control.ScrollPane sp = null;
-            while (tray.getParent() != null && (sp = scrollerBeside(tray.getParent(), caption[0])) == null) tray = tray.getParent();
+            while (tray.getParent() != null && (sp = scrollerBeside(tray.getParent(), caption)) == null) tray = tray.getParent();
             if (sp == null) {
                 out.add("no page scroller beside the tray");
                 return out;
@@ -275,29 +273,24 @@ public final class PolicyBench {
                 FrameBench.walk(column, n -> {
                     if (!n.isVisible() || n != body && holds(body, n)) return;
                     javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
-                    if (b.getWidth() > 0 && b.getMaxX() > right + HAIR) {
-                        out.add("past the side by " + Math.round(b.getMaxX() - right) + ": " + n.getClass().getSimpleName() + words(n));
-                    }
+                    if (b.getWidth() <= 0) return;
+                    if (b.getMaxX() > right + HAIR) out.add("past the side by " + Math.round(b.getMaxX() - right) + ": " + n.getClass().getSimpleName() + words(n));
+                    if (b.getMinX() < left - HAIR) out.add("past the left side by " + Math.round(left - b.getMinX()) + ": " + n.getClass().getSimpleName() + words(n));
                 });
             }
-            List<Node> parts = new ArrayList<>();
+            final Node root = tray;
             FrameBench.walk(tray, n -> {
-                if (!n.isVisible()) return;
-                if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) {
-                    for (Node k : l.getChildrenUnmodifiable()) {
-                        if (k instanceof javafx.scene.text.Text t && !t.getText().replace("\n", " ").strip().equals(l.getText().replace("\n", " ").strip())) {
-                            out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
-                        }
+                if (!n.isVisible() || !(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank()) return;
+                for (Node k : l.getChildrenUnmodifiable()) {
+                    if (k instanceof javafx.scene.text.Text t && !t.getText().replace("\n", " ").strip().equals(l.getText().replace("\n", " ").strip())) {
+                        out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
                     }
                 }
-                boolean words = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank();
-                boolean chip = n.getParent() instanceof javafx.scene.layout.FlowPane && !holds(n, caption[0]);
-                if (words || chip || n instanceof Pieces.ActionButton) parts.add(n);
             });
+            List<Node> parts = trayParts(root, root);
             for (int i = 0; i < parts.size(); i++) {
                 for (int j = i + 1; j < parts.size(); j++) {
                     Node a = parts.get(i), c = parts.get(j);
-                    if (holds(a, c) || holds(c, a)) continue;
                     if (a.getParent() instanceof javafx.scene.text.TextFlow && a.getParent() == c.getParent()) continue;
                     javafx.geometry.Bounds p = a.localToScene(a.getLayoutBounds()), q = c.localToScene(c.getLayoutBounds());
                     double w = Math.min(p.getMaxX(), q.getMaxX()) - Math.max(p.getMinX(), q.getMinX());
@@ -305,6 +298,155 @@ public final class PolicyBench {
                     if (w > HAIR && h > HAIR) out.add("over each other: " + a.getClass().getSimpleName() + words(a) + " and " + c.getClass().getSimpleName() + words(c));
                 }
             }
+            return out;
+        });
+    }
+
+    /** The tray's caption on show, STAGED; null with none. */
+    private Node trayCaption() {
+        Node[] caption = {null};
+        FrameBench.walk(frame.ui.frame.sheet, n -> {
+            if (caption[0] == null && n instanceof Labeled l && "STAGED".equals(l.getText()) && n.isVisible()) caption[0] = n;
+        });
+        return caption[0];
+    }
+
+    /**
+     * What under `up` is drawn as one thing, in the tray rooted at `root`: a chip (a child of the changes' flow, the caption's own row
+     * aside), a bar, a button, each whole; else each word, (i) and icon. Nothing inside a whole is taken again.
+     */
+    private static List<Node> trayParts(Node up, Node root) {
+        List<Node> out = new ArrayList<>();
+        FrameBench.walk(up, n -> {
+            if (!n.isVisible() || inWhole(n, up)) return;
+            boolean words = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank();
+            boolean mark = (n instanceof javafx.scene.shape.Shape || n instanceof javafx.scene.image.ImageView) && n.getLayoutBounds().getWidth() > 0;
+            if (whole(n) || words || mark) out.add(n);
+        });
+        return out;
+    }
+
+    /** Whether the tray draws this as one thing: a chip, a bar, a button. */
+    private static boolean whole(Node n) {
+        return chip(n) || n instanceof Pieces.SegmentBar || n instanceof Pieces.ActionButton || n instanceof javafx.scene.control.ButtonBase;
+    }
+
+    /** Whether this is one of the tray's chips: a child of the changes' flow, the caption's row aside. */
+    private static boolean chip(Node n) {
+        return n.getParent() != null && Pieces.TRAY_CHANGES.equals(n.getParent().getProperties().get(Pieces.TRAY_PART)) && !words(n).contains("STAGED");
+    }
+
+    /** Whether something between `n` and `up` (`up` not counted) is a whole. */
+    private static boolean inWhole(Node n, Node up) {
+        for (Node at = n.getParent(); at != null && at != up; at = at.getParent()) if (whole(at)) return true;
+        return false;
+    }
+
+    /** The scene bounds of everything a part of the tray draws: what its words, marks, chips, bars and buttons cover together; null with none on show. */
+    private static javafx.geometry.Bounds drawn(Node part) {
+        double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+        List<Node> inside = whole(part) ? List.of(part) : trayParts(part, part);
+        for (Node n : inside) {
+            javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+            if (b.getWidth() <= 0 || b.getHeight() <= 0) continue;
+            x0 = Math.min(x0, b.getMinX());
+            y0 = Math.min(y0, b.getMinY());
+            x1 = Math.max(x1, b.getMaxX());
+            y1 = Math.max(y1, b.getMaxY());
+        }
+        return x0 > x1 ? null : new javafx.geometry.BoundingBox(x0, y0, x1 - x0, y1 - y0);
+    }
+
+    /**
+     * The tray's order (REV-TXS1-T): THE BUDGET there, and what it draws - its words, its bars, its (i) - between the changes and the
+     * buttons, below the one and above the other stacked, or right of the one and left of the other in the row; Apply and Discard
+     * there, and inside the window's view, never pushed under its foot into the outer scroll. Empty when all holds; "no tray" with none.
+     */
+    public List<String> trayOrder() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node caption = trayCaption();
+            if (caption == null) {
+                out.add("no tray");
+                return out;
+            }
+            Node tray = caption;
+            while (tray != null && !(tray instanceof Pieces.TrayPane)) tray = tray.getParent();
+            if (tray == null) {
+                out.add("no tray pane above STAGED");
+                return out;
+            }
+            Node[] changes = {null}, budget = {null}, apply = {null}, discard = {null};
+            FrameBench.walk(tray, n -> {
+                if (!n.isVisible()) return;
+                Object part = n.getProperties().get(Pieces.TRAY_PART);
+                if (Pieces.TRAY_CHANGES.equals(part)) changes[0] = n;
+                if (Pieces.TRAY_BUDGET.equals(part)) budget[0] = n;
+                if (n instanceof Pieces.ActionButton) {
+                    if (apply[0] == null && words(n).contains("Apply")) apply[0] = n;
+                    else if (discard[0] == null && (words(n).contains("Discard") || words(n).contains("Leave it as it is"))) discard[0] = n;
+                }
+            });
+            javafx.geometry.Bounds c = changes[0] == null ? null : drawn(changes[0]), m = budget[0] == null ? null : drawn(budget[0]);
+            javafx.geometry.Bounds a = apply[0] == null ? null : drawn(apply[0]), d = discard[0] == null ? null : drawn(discard[0]);
+            if (c == null) out.add("no changes");
+            if (m == null) out.add("no budget");
+            if (a == null) out.add("no Apply");
+            if (d == null) out.add("no Discard");
+            if (!out.isEmpty()) return out;
+            double buttonsTop = Math.min(a.getMinY(), d.getMinY()), buttonsLeft = Math.min(a.getMinX(), d.getMinX());
+            boolean stacked = m.getMinY() >= c.getMaxY() - HAIR && m.getMaxY() <= buttonsTop + HAIR;
+            boolean row = m.getMinX() >= c.getMaxX() - HAIR && m.getMaxX() <= buttonsLeft + HAIR;
+            if (!stacked && !row) {
+                out.add(String.format("THE BUDGET not between the changes and the buttons: changes x %.0f-%.0f y %.0f-%.0f, budget x %.0f-%.0f y %.0f-%.0f, buttons from x %.0f y %.0f",
+                        c.getMinX(), c.getMaxX(), c.getMinY(), c.getMaxY(), m.getMinX(), m.getMaxX(), m.getMinY(), m.getMaxY(), buttonsLeft, buttonsTop));
+            }
+            javafx.scene.control.ScrollPane outer = frame.ui.menuScroller;
+            javafx.geometry.Bounds view = outer.localToScene(outer.getLayoutBounds());
+            double foot = Math.min(view.getMaxY(), tray.getScene().getHeight());
+            for (javafx.geometry.Bounds b : new javafx.geometry.Bounds[] {a, d}) {
+                if (b.getMaxY() > foot + HAIR) out.add("a button under the window's foot by " + Math.round(b.getMaxY() - foot));
+            }
+            return out;
+        });
+    }
+
+    /** The tray on show's width and the least its row needs (Pieces.TrayPane): narrower than the second, it is stacked. Null with no tray. */
+    public double[] trayWidths() throws Exception {
+        return FollowBench.fx(() -> {
+            Node at = trayCaption();
+            while (at != null && !(at instanceof Pieces.TrayPane)) at = at.getParent();
+            return at instanceof Pieces.TrayPane t ? new double[] {t.getWidth(), t.rowWidth()} : null;
+        });
+    }
+
+    /**
+     * The tray on show given this width, as a sheet that narrow would give it, and laid again: its width and its row's need after. A
+     * window does not narrow the wide sheet so far today (the strip holds the window's content to about 1,380 px: a 900 px window left
+     * the tray 1,254), so the width is given to the tray itself; the next draw gives it the page's again. Null with no tray.
+     */
+    public double[] trayGiven(double width) throws Exception {
+        return FollowBench.fx(() -> {
+            Node at = trayCaption();
+            while (at != null && !(at instanceof Pieces.TrayPane)) at = at.getParent();
+            if (!(at instanceof Pieces.TrayPane t)) return null;
+            t.setMaxWidth(width);
+            t.getScene().getRoot().applyCss();
+            t.getScene().getRoot().layout();
+            return new double[] {t.getWidth(), t.rowWidth()};
+        });
+    }
+
+    /** The chips the tray shows, the earlier changes' "+N earlier" among them, by their words; empty with no tray. */
+    public List<String> trayChips() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node caption = trayCaption();
+            if (caption == null) return out;
+            Node flow = caption;
+            while (flow != null && !Pieces.TRAY_CHANGES.equals(flow.getProperties().get(Pieces.TRAY_PART))) flow = flow.getParent();
+            if (!(flow instanceof javafx.scene.Parent p)) return out;
+            for (Node n : p.getChildrenUnmodifiable()) if (n.isVisible() && chip(n)) out.add(words(n).replace("\"", "").strip());
             return out;
         });
     }
@@ -345,8 +487,7 @@ public final class PolicyBench {
             Node[] chip = {null}, apply = {null}, discard = {null};
             FrameBench.walk(frame.ui.frame.sheet, n -> {
                 if (!n.isVisible()) return;
-                if (chip[0] == null && n.getParent() instanceof javafx.scene.layout.FlowPane f && f.getParent() != null && words(f.getParent()).contains("STAGED")
-                        && !words(n).contains("STAGED")) chip[0] = n;
+                if (chip[0] == null && chip(n)) chip[0] = n;
                 if (n instanceof Pieces.ActionButton) {
                     if (apply[0] == null && words(n).contains("Apply")) apply[0] = n;
                     else if (discard[0] == null && (words(n).contains("Discard") || words(n).contains("Leave it as it is"))) discard[0] = n;
@@ -636,6 +777,14 @@ public final class PolicyBench {
     public void stageAt(String key, double value) throws Exception {
         act(() -> {
             frame.ui.policyScreen.stage(key, value);
+            frame.ui.redraw();
+        });
+    }
+
+    /** Each dial staged at its value, in the map's order, and the page drawn once with its tray. */
+    public void stageAll(java.util.Map<String, Double> values) throws Exception {
+        act(() -> {
+            for (java.util.Map.Entry<String, Double> e : values.entrySet()) frame.ui.policyScreen.stage(e.getKey(), e.getValue());
             frame.ui.redraw();
         });
     }

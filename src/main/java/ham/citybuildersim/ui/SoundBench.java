@@ -203,12 +203,14 @@ public final class SoundBench {
     /** Whether the bench's own thread has done all it was given, within `ms`. */
     public boolean drained(long ms) throws InterruptedException {
         if (thread == null) return true;
-        long until = System.currentTimeMillis() + ms;
-        while (System.currentTimeMillis() < until) {
-            if (thread.getActiveCount() == 0 && thread.getQueue().isEmpty()) return true;
-            Thread.sleep(5);
+        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ms);
+        CountDownLatch done = new CountDownLatch(1);
+        try {
+            thread.execute(done::countDown);
+        } catch (java.util.concurrent.RejectedExecutionException stopped) {
+            return thread.awaitTermination(Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS);
         }
-        return false;
+        return done.await(Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS);
     }
 
     /* ----- Sound's dials and rules, for the check to assert against ----- */

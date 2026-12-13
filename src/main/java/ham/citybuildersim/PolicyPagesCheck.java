@@ -81,8 +81,8 @@ import java.util.Set;
  *      dial's scale; only the binding rule's track amber - CAUSED from both sides on the city of millions: move the laws and the amber
  *      follows Bank.leverageBinds(); Money > Bank rules lands on it.
  *
- *   7. PROMISES (the sixth slice). One page, Policy > Promises, in the panel at both windows in both cities with nothing cut (its six
- *      sub-pages, docked in the panel, are swept at both windows in both cities by section 9 since TXS1-T); a switch, By whom and The
+ *   7. PROMISES (the sixth slice). One page, Policy > Promises, in the panel at both windows in both cities with nothing cut, and its six
+ *      sub-pages in the city of millions (the young town's are section 9's since TXS1-T); a switch, By whom and The
  *      money, drawn one way whether chosen or not. By whom: six rows WORST FIRST by the level of the alarm the colour comes from (the hub's
  *      own lines, CityNeeds), then by cost - CAUSED: price the town out of a basket and the hungry row is red and first, feed it and the
  *      level and the order move - each row its words, the dial that keeps the promise with its value and its cost, which is PromisesFlow's
@@ -112,8 +112,11 @@ import java.util.Set;
  *  10. THE STAGED TRAY IN THE PANEL (TXS1-T, Jerus's shot of 2026-12-13: one change waiting widened the panel). One change staged on
  *      Taxes, Promises > Schools and a zone's page of the Land office's Zoning (a zone made where the town has none), and on Research at
  *      section 8's end (the 1900 town, whose grant is open), in the panel at the laptop's window: the tray lists it, stacked (the changes,
- *      the budget, Apply and Discard side by side), nothing of it or of its page column past the panel's side, no word of it cut short and
- *      no two of its parts over each other (PolicyBench.trayFaults); Taxes laid wide, the same tray in its row, as clean.
+ *      the budget, Apply and Discard side by side), nothing of it or of its page column past either side, no word of it cut short, no two
+ *      of its parts - words, (i)s, chips, bars, buttons - over each other (PolicyBench.trayFaults), THE BUDGET between the changes and the
+ *      buttons and both buttons inside the window (trayOrder). Taxes laid wide: its row where the tray is as wide as the row needs, and
+ *      stacked when given a narrower sheet's width - CAUSED from both sides by the width. Every sector's property rate staged on Who
+ *      pays: the newest Pieces.TRAY_CHIPS_SHOWN chips and "+N earlier", the budget and the buttons still in the window (REV-TXS1-T).
  *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
@@ -1424,7 +1427,7 @@ public class PolicyPagesCheck {
     static void promises() throws Exception {
         int was = asserted;
         section(7, "Promises");
-        fitsPromises("the young town");
+        fitsPromises("the young town", false);
         promisesList("the young town");
         payslip("the young town");
         subPages("the young town");
@@ -1433,7 +1436,7 @@ public class PolicyPagesCheck {
         hungerMovesTheOrder();
         premiumsRaised();
         grow();
-        fitsPromises("a city of millions");
+        fitsPromises("a city of millions", true);
         promisesList("a city of millions");
         subPages("a city of millions");
         promisesFlow("a city of millions");
@@ -1441,12 +1444,15 @@ public class PolicyPagesCheck {
     }
 
     /**
-     * The list's page in the panel at both windows, and the list again with the flow: nothing past its side, cut short or over other words.
-     * The six sub-pages dock beside the list in the panel, and section 9 sweeps each docked at both windows in both cities (promiseDocked):
-     * their sweep here was the same twice over, 12.6 s on the laptop, and went for section 10's tray (TXS1-T).
+     * The list's page in the panel at both windows and, `subPages`, each of its six sub-pages docked beside it, and the list again with
+     * the flow: nothing past its side, cut short or over other words. The young town's sub-pages are section 9's: it sweeps each docked at
+     * both windows in the young town as it was founded, the town this section opens on, so the same sweep here went for section 10's tray
+     * (TXS1-T, 6.5 s on the laptop). The city of millions keeps its own (REV-TXS1-T): grown from this section's town, its food help at
+     * 100% and a month of raised premiums behind it, it is not the one section 9 grows afresh.
      */
-    static void fitsPromises(String city) throws Exception {
-        fitsPanel(city, "Promises", PolicyBench.pagesOf("Promises").get(0));
+    static void fitsPromises(String city, boolean subPages) throws Exception {
+        if (subPages) for (String page : PolicyBench.pagesOf("Promises")) fitsPanel(city, "Promises", page);
+        else fitsPanel(city, "Promises", PolicyBench.pagesOf("Promises").get(0));
         for (double[] w : WINDOWS) {
             b.frame.size(w[0], w[1]);
             b.open("Promises", "Promises");
@@ -2198,9 +2204,13 @@ public class PolicyPagesCheck {
 
     /* ===== 10. the staged tray in the panel (TXS1-T) ===== */
 
+    /** The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). */
+    static final double NARROW_TRAY = 800;
+
     /**
      * One change staged on each page whose dials batch - Taxes, Promises > Schools and a zone's page of the Land office's Zoning here,
-     * Research at section 8's end, where the 1900 town has a grant to stage - in the panel at the laptop's window and laid wide (trayOn).
+     * Research at section 8's end, where the 1900 town has a grant to stage - in the panel at the laptop's window (trayOn), Taxes laid
+     * wide, and wide in a sheet too narrow for the row, and every sector's property rate staged on Who pays.
      * Jerus's shot (2026-12-13): one change waiting in the panel widened the page 32 px - the tabs and Apply cut at the edge, STAGED shrunk
      * to "...", THE BUDGET's words over the chip.
      */
@@ -2214,15 +2224,16 @@ public class PolicyPagesCheck {
         trayOn("Taxes", "Taxes", null, true);
         trayOn("Promises > Schools", "Promises", "Schools", false);
         if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()), false);
+        trayNarrowWide();
+        trayOfMany();
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         b.openHub();
         out.printf("  section 10: %d assertions in %.1f s%n", asserted - was, (System.nanoTime() - began) / 1e9);
     }
 
     /**
-     * One change staged on the page, in the panel at the laptop's window and, `wideToo`, laid wide: the tray lists it; in the panel it is
-     * stacked (the changes, then the budget, then Apply and Discard side by side), wide it is its row; and either way nothing of it or of
-     * the page column it stands in reaches past the side, none of its words is cut short and no two of its parts lie over each other. The
-     * wide form is one code path whatever the page (Pieces.rowTray), so Taxes alone is laid wide.
+     * One change staged on the page, in the panel at the laptop's window and, `wideToo`, laid wide: the tray lists it, and trayAsserts.
+     * The wide form is one code path whatever the page (Pieces.TrayPane), so Taxes alone is laid wide.
      */
     static void trayOn(String name, String area, String page, boolean wideToo) throws Exception {
         b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
@@ -2230,16 +2241,73 @@ public class PolicyPagesCheck {
             b.open(area, page);
             if (wide) b.frame.pathButton("Wide");
             String mode = b.frame.mode(), key = stageOne();
-            List<String> tray = b.trayWords(), f = b.trayFaults();
-            Boolean stacked = b.trayStacked();
+            List<String> tray = b.trayWords();
             String where = name + (wide ? ", laid wide" : ", in the panel");
             check(where + ": one change staged (" + key + "), and the tray lists it", key != null && tray.size() == 1 && (wide ? "wide" : "panel").equals(mode), mode + " " + tray);
-            check(where + ": ...nothing of the tray or its page column past the side, no word of it cut short, no part of it over another",
-                    f.isEmpty(), f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
-            check(where + ": ...the tray " + (wide ? "its row: the budget and the buttons beside the changes" : "stacked: the changes, the budget, then Apply and Discard side by side"),
-                    stacked != null && stacked == !wide, String.valueOf(stacked));
+            if (wide) {
+                double[] w = b.trayWidths();
+                check(where + ": fixture: the tray is as wide as its row needs (" + (w == null ? "no tray" : Math.round(w[0]) + " of " + Math.round(w[1])) + ")",
+                        w != null && w[0] >= w[1]);
+            }
+            trayAsserts(where, !wide);
             if (wide) b.frame.pathButton("Back to the panel");
         }
+    }
+
+    /**
+     * The tray as it stands: nothing of it or of its page column past either side (PolicyBench.trayFaults), none of its words cut short,
+     * no two of its parts - words, (i)s, chips, bars, buttons - over each other; THE BUDGET between the changes and the buttons and both
+     * buttons inside the window (trayOrder); and its form, stacked or its row.
+     */
+    static void trayAsserts(String where, boolean stacked) throws Exception {
+        List<String> f = b.trayFaults(), order = b.trayOrder();
+        Boolean form = b.trayStacked();
+        check(where + ": ...nothing of the tray or its page column past either side, no word of it cut short, no part of it over another",
+                f.isEmpty(), f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+        check(where + ": ...THE BUDGET between the changes and the buttons, and Apply and Discard inside the window", order.isEmpty(), order.toString());
+        check(where + ": ...the tray " + (stacked ? "stacked: the changes, the budget, then Apply and Discard side by side" : "its row: the budget and the buttons beside the changes"),
+                form != null && form == stacked, String.valueOf(form));
+    }
+
+    /** Taxes laid wide, its tray given the width of a sheet narrower than its row needs (PolicyBench.trayGiven): it stacks by the width it is given. */
+    static void trayNarrowWide() throws Exception {
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        b.open("Taxes", null);
+        b.frame.pathButton("Wide");
+        String mode = b.frame.mode(), key = stageOne();
+        double[] w = b.trayGiven(NARROW_TRAY);
+        String where = "Taxes laid wide, its tray given " + (int) NARROW_TRAY + " px";
+        check(where + ": fixture: one change staged (" + key + "), the sheet wide, and the tray narrower than its row needs ("
+                        + (w == null ? "no tray" : Math.round(w[0]) + " of " + Math.round(w[1])) + ")",
+                key != null && "wide".equals(mode) && w != null && w[0] < w[1], mode);
+        trayAsserts(where, true);
+        b.frame.pathButton("Back to the panel");
+    }
+
+    /**
+     * Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest
+     * Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Discard stay in the window (REV-TXS1-T: 25 of
+     * them took 13 rows of chips and put Apply under an 864 px window).
+     */
+    static void trayOfMany() throws Exception {
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        b.open("Taxes", "Property");
+        java.util.Map<String, Double> all = new java.util.LinkedHashMap<>();
+        for (String key : b.leverKeys()) {
+            if (!key.startsWith("prop:")) continue;
+            LeverView l = b.lever(key);
+            all.put(key, l.current() + l.step() <= l.max() + 1e-12 ? l.current() + l.step() : l.current() - l.step());
+        }
+        b.stageAll(all);
+        int staged = all.size();
+        List<String> chips = b.trayChips();
+        int earlier = staged - Pieces.TRAY_CHIPS_SHOWN;
+        String where = "Who pays > Property with every sector's rate staged";
+        check(where + ": fixture: more staged (" + staged + ") than the tray shows (" + Pieces.TRAY_CHIPS_SHOWN + "), each in the tray's list",
+                earlier > 0 && b.trayWords().size() == staged, b.trayWords().size() + " listed");
+        check(where + ": ...the tray shows the newest " + Pieces.TRAY_CHIPS_SHOWN + " and \"+" + earlier + " earlier\" first",
+                chips.size() == Pieces.TRAY_CHIPS_SHOWN + 1 && chips.get(0).equals("+" + earlier + " earlier"), chips.toString());
+        trayAsserts(where, true);
     }
 
     /** The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. */

@@ -832,8 +832,7 @@ final class ZoningScreen {
                 new Press(Look.GO, applyWords(count), null), () -> { policy.applyStaged(); host.redraw(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                 new Press(Look.CHOOSE, "Leave it as it is", null), () -> { policy.dropProposal(); host.redraw(); });
-        // Stacked in the panel (TXS1-T): its row needs 592 px and the panel is 560.
-        return stagedTray(chips, budget(null, 0), apply, discard, TRAY_INFO, ui.narrowNow());
+        return stagedTray(chips, budget(null, 0), apply, discard, TRAY_INFO);
     }
 
     /** "Apply it", "Apply all 3". */

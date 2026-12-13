@@ -1,4 +1,4 @@
-# Pieces.java - 7,036 lines · 323 methods · 41 constants · interface
+# Pieces.java - 7,143 lines · 337 methods · 47 constants · interface
 
 `ham/citybuildersim/ui/Pieces.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -43,7 +43,7 @@
 > everywhere, called unqualified through an import static. The scroller is
 > not here: scrolled() reads the shell's current screen, so it stayed there.
 
-**Uses:** [Palette](Palette.md) (621), [Kept](Kept.md) (542), [Money](Money.md) (12), [DebtQuote](DebtQuote.md) (7), [PolicyScreen](PolicyScreen.md) (5), [UserInterface](UserInterface.md) (4), [MagnitudeSteps](MagnitudeSteps.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [StatementView](StatementView.md) (3), [ChartModel](ChartModel.md) (3), [NationalAccounts](NationalAccounts.md) (3), [Icons](Icons.md) (3), [Sector](Sector.md) (3), [Game](Game.md) (2), [CityNeeds](CityNeeds.md) (2), [PayTier](PayTier.md) (1), [PanelPieces](PanelPieces.md) (1), [TimeChart](TimeChart.md) (1), [DebtManager](DebtManager.md) (1), [Formats](Formats.md) (1), [BuildScreen](BuildScreen.md) (1), [PeopleScreen](PeopleScreen.md) (1)
+**Uses:** [Palette](Palette.md) (622), [Kept](Kept.md) (536), [Money](Money.md) (12), [DebtQuote](DebtQuote.md) (7), [PolicyScreen](PolicyScreen.md) (5), [UserInterface](UserInterface.md) (4), [MagnitudeSteps](MagnitudeSteps.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [StatementView](StatementView.md) (3), [ChartModel](ChartModel.md) (3), [NationalAccounts](NationalAccounts.md) (3), [Icons](Icons.md) (3), [Sector](Sector.md) (3), [Game](Game.md) (2), [CityNeeds](CityNeeds.md) (2), [PayTier](PayTier.md) (1), [PanelPieces](PanelPieces.md) (1), [TimeChart](TimeChart.md) (1), [DebtManager](DebtManager.md) (1), [Formats](Formats.md) (1), [BuildScreen](BuildScreen.md) (1), [PeopleScreen](PeopleScreen.md) (1)
 
 **Used by (74):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CityMap](CityMap.md), [CityRuns](CityRuns.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [EconomyPage](EconomyPage.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [FundingBench](FundingBench.md), [GatewayCheck](GatewayCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandNetCheck](IslandNetCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [OpeningBench](OpeningBench.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
 
@@ -94,9 +94,9 @@
 | 5854 | · mirrored bars |
 | 6199 | · diverging bars |
 | 6440 | THE PIECES THE POLICY SCREEN ADDED (0.7.36) |
-| 6707 | THE PIECES CITY HISTORY ADDED (0.7.37) |
-| 6807 | THE PIECES THE FUND ADDED (0.7.39) |
-| 6926 | WHO GOES WITHOUT (0.7.45) |
+| 6814 | THE PIECES CITY HISTORY ADDED (0.7.37) |
+| 6914 | THE PIECES THE FUND ADDED (0.7.39) |
+| 7033 | WHO GOES WITHOUT (0.7.45) |
 
 ## Enum constants
 
@@ -145,13 +145,19 @@
 | 5531 | `Pieces.DOOR_ACCENT` | `"pieces.doorAccent"` | The key under which a door pill carries its accent, for the listeners added once to read. |
 | 5909 | `Pieces.MirrorRows.ROW` | `28, BAR = 12, ICON = 18, GAP = 8` | A row's least height, its bar's thickness, an icon's size and the gaps between the columns. |
 | 6251 | `Pieces.DivergingBars.ROW` | `30, BAR = 12` | A row's least height and its bar's thickness. |
-| 6599 | `Pieces.TRAY_STACK_GAP` | `10` | The gap between Apply and Discard side by side in the stacked tray, and between its three layers. |
-| 6744 | `Pieces.RangeBar.TRACK` | `6, DOT = 10, TICK_W = 5, TICK_H = 14, PAD = 6` | The track's height, the dot's size, the tick's width and height, and the room either end so the dot is never cut. |
-| 6879 | `Pieces.KEYED` | `"pieces.keyed"` | The key in a row's properties for its focus ring's listener being on it, and the ring. |
-| 6880 | `Pieces.FOCUS_RING` | `new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.sc...` |  |
-| 6884 | `Pieces.TYPED` | `"pieces.typed"` | The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. |
-| 6944 | `Pieces.HUNGER_INFO` | `"The measure is struck at the top of the month on the last sale: what each " ...` | The (i): when the measure is struck, and what each half means. |
-| 6971 | `Pieces.HUNGER_UNMEASURED` | `"nobody here at the last sale"` | GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. |
+| 6617 | `Pieces.TRAY_CHIPS_SHOWN` | `6` | How many staged changes show as chips, the newest: 25 sector rates staged on Who pays > Property made 13 rows of chips and put Apply under an 864 px window (REV-TXS1-T). |
+| 6620 | `Pieces.TRAY_BUDGET_MIN` | `300, TRAY_BUDGET_PREF = 320` | THE BUDGET's width in the row at its narrowest and at its own, as the wide sheet's row had it (0.7.36). |
+| 6623 | `Pieces.TRAY_BUTTONS` | `220` | The width of the row's column of buttons, Apply over Discard. |
+| 6626 | `Pieces.TRAY_ROW_GAP` | `18` | The gap between the row's three parts. |
+| 6629 | `Pieces.TRAY_BUTTON_GAP` | `6` | The gap between Apply and Discard one over the other in the row. |
+| 6632 | `Pieces.TRAY_STACK_GAP` | `10` | The gap between Apply and Discard side by side in the stacked tray, and between its three layers. |
+| 6635 | `Pieces.TRAY_PART` | `"tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget"` | The key in a tray part's properties that names it for the benches, and its two values: the changes' flow and THE BUDGET. |
+| 6851 | `Pieces.RangeBar.TRACK` | `6, DOT = 10, TICK_W = 5, TICK_H = 14, PAD = 6` | The track's height, the dot's size, the tick's width and height, and the room either end so the dot is never cut. |
+| 6986 | `Pieces.KEYED` | `"pieces.keyed"` | The key in a row's properties for its focus ring's listener being on it, and the ring. |
+| 6987 | `Pieces.FOCUS_RING` | `new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.sc...` |  |
+| 6991 | `Pieces.TYPED` | `"pieces.typed"` | The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. |
+| 7051 | `Pieces.HUNGER_INFO` | `"The measure is struck at the top of the month on the last sale: what each " ...` | The (i): when the measure is struck, and what each half means. |
+| 7078 | `Pieces.HUNGER_UNMEASURED` | `"nobody here at the last sale"` | GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. |
 
 ## Fields (state)
 
@@ -262,15 +268,17 @@
 | 6245 | `private final Region axis` |  |
 | 6246 | `private Label leftWords, rightWords` |  |
 | 6248 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
-| 6745 | `private double lo, hi, first, last` |  |
-| 6746 | `private final Region track` |  |
-| 6748 | `private final javafx.beans.property.DoubleProperty at` | Where the dot is drawn, as a share of the track: the end's own, or on its way there (slideFrom()). |
+| 6686 | `private Region changes, budget` |  |
+| 6687 | `private javafx.scene.Node apply, discard` |  |
+| 6852 | `private double lo, hi, first, last` |  |
+| 6853 | `private final Region track` |  |
+| 6855 | `private final javafx.beans.property.DoubleProperty at` | Where the dot is drawn, as a share of the track: the end's own, or on its way there (slideFrom()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 6975 | **type** `public final class Pieces` | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals bar, a stacked bar, a limit cell - and, under the divider half way down,... |
+| 62 | 7082 | **type** `public final class Pieces` | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals bar, a stacked bar, a limit cell - and, under the divider half way down,... |
 | 65 | 3 | `public static VBox limitCell(String label, String value, String note, String tone)` | One figure in the constraints bar: what it is, what it reads, what it means. |
 
 ### A FIGURE THAT GOES WHERE IT IS DECIDED. (lines 69-466)
@@ -764,7 +772,7 @@
 | 6401 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.DivergingBars)_ |  |
 | 6403 | 35 | `protected void layoutChildren()` _(in Pieces.DivergingBars)_ |  |
 
-### THE PIECES THE POLICY SCREEN ADDED (0.7.36) (lines 6440-6706)
+### THE PIECES THE POLICY SCREEN ADDED (0.7.36) (lines 6440-6813)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -779,47 +787,63 @@
 | 6483 | 5 | `public String words()` _(in Pieces.Effect)_ | The row in words, for a probe: "Profit tax $23.3M -> $24.8M (+$1.5M)". |
 | 6498 | 61 | `public static VBox beforeAfter(Effect e, double width)` | An effect as a row (0.7.36): its words at the left, wrapping and never cut, with its (i); at the right the figure before and, once something has moved it, an arrow and the after in the accent and the move as a chip; u... |
 | 6561 | 22 | `public static HBox stagedChip(String text, Runnable remove)` | A staged change as a chip in the tray (0.7.36): its words in the accent, and a × that takes it back out of the set. |
-| 6593 | 4 | `public static HBox stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene.Nod...` | The staged tray (0.7.36): what a page has staged, as chips that each come out with their ×, THE BUDGET before and after the set (`budget`, null: none), and the page's Apply and Discard - on the raised ground with an a... |
-| 6613 | 5 | `public static Region stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene.N...` | The staged tray, side by side or `stacked` (TXS1-T) - the panel's form: the caption and the changes first, wrapping, then THE BUDGET across the whole width, then Apply and Discard side by side, each half. |
-| 6620 | 9 | `private static HBox trayHead(String info)` | The tray's caption, STAGED, with its (i) after it: the head of either form. |
-| 6631 | 4 | `private static void trayGround(Region tray)` | The tray's ground: the raised ground with the accent edge on top. |
-| 6637 | 28 | `private static VBox stackedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene.N...` | The stacked form (TXS1-T): the head and the chips in one flow, THE BUDGET across, then Apply and Discard side by side. |
-| 6667 | 39 | `private static HBox rowTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene.Node ...` | The row's form, the wide sheet's (0.7.36): the changes, THE BUDGET and the buttons, one over the other, side by side. |
+| 6595 | 20 | `public static TrayPane stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene...` | The staged tray (0.7.36): what a page has staged, as chips that each come out with their ×, THE BUDGET before and after the set (`budget`, null: none), and the page's Apply and Discard - on the raised ground with an a... |
+| 6638 | 8 | `private static Label earlierChip(List<? extends javafx.scene.Node> hidden)` | The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; each still shows staged on its own page. |
+| 6648 | 12 | `private static String wordsOf(javafx.scene.Node n)` | A chip's words, its × left out. |
+| 6662 | 9 | `private static HBox trayHead(String info)` | The tray's caption, STAGED, with its (i) after it: the first thing in the changes' flow. |
+| 6673 | 4 | `private static void trayGround(Region tray)` | The tray's ground: the raised ground with the accent edge on top. |
+| 6685 | 128 | **type** `public static final class TrayPane extends Region` | The staged tray's pane (REV-TXS1-T): its parts laid in the wide sheet's row - the changes, THE BUDGET, then Apply over Discard - when the width it is given holds the widest change beside THE BUDGET at its narrowest an... |
+| 6690 | 13 | `void set(Region changes, Region budget, javafx.scene.Node apply, javafx.scene.Node discard)` _(in Pieces.TrayPane)_ | Its parts, set at every draw (Kept: the list set whole). |
+| 6705 | 1 | `double rowWidth()` _(in Pieces.TrayPane)_ | The least width its row needs, the padding with it: narrower, it is stacked. |
+| 6708 | 1 | `public boolean stackedAt(double width)` _(in Pieces.TrayPane)_ | Whether a tray this wide is stacked: its width, the padding off, short of the row's least. |
+| 6710 | 1 | `private double inner(double width)` _(in Pieces.TrayPane)_ |  |
+| 6712 | 1 | `private boolean hasButtons()` _(in Pieces.TrayPane)_ |  |
+| 6715 | 5 | `private double widest()` _(in Pieces.TrayPane)_ | The widest thing in the changes' flow: the caption or a chip. |
+| 6722 | 3 | `private double rowNeeds()` _(in Pieces.TrayPane)_ | The row's least width: the widest change, THE BUDGET at its narrowest, the buttons' column and the gaps between. |
+| 6727 | 1 | **type** `private record Laid(double[] changes, double[] budget, double[] apply, double[] discard, double height)` _(in Pieces.TrayPane)_ | Where each part goes at a width: {x, y, width, height} for the changes, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. |
+| 6729 | 53 | `private Laid lay(double width)` _(in Pieces.TrayPane)_ |  |
+| 6783 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.TrayPane)_ |  |
+| 6785 | 1 | `protected double computePrefWidth(double height)` _(in Pieces.TrayPane)_ |  |
+| 6788 | 8 | `protected double computeMinWidth(double height)` _(in Pieces.TrayPane)_ | As narrow as its widest chip, or its buttons side by side at their least, whichever is wider: stacked, nothing else needs more. |
+| 6797 | 1 | `protected double computePrefHeight(double width)` _(in Pieces.TrayPane)_ |  |
+| 6799 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.TrayPane)_ |  |
+| 6801 | 7 | `protected void layoutChildren()` _(in Pieces.TrayPane)_ |  |
+| 6809 | 3 | `private void place(javafx.scene.Node n, double[] box)` _(in Pieces.TrayPane)_ |  |
 
-### THE PIECES CITY HISTORY ADDED (0.7.37) (lines 6707-6806)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6731 | 5 | `public static RangeBar rangeBar(double lo, double hi, double first, double last, String colour, double width)` | A range bar (0.7.37): where a line ended in its own range over a window. |
-| 6742 | 64 | **type** `public static final class RangeBar extends javafx.scene.layout.Pane` | The bar rangeBar() draws: a Pane that lays its track, its tick and its dot out at whatever width it is given. |
-| 6750 | 9 | `RangeBar()` _(in Pieces.RangeBar)_ |  |
-| 6761 | 17 | `public void set(double lo, double hi, double first, double last, String colour, double width)` _(in Pieces.RangeBar)_ | Told this month's figures: a slide still running is for the figures before them, so it stops and the dot goes to where the line ends. |
-| 6780 | 1 | `public boolean flat()` _(in Pieces.RangeBar)_ | Whether the line never moved over the window: one dot, no tick. |
-| 6783 | 4 | `public double share(double v)` _(in Pieces.RangeBar)_ | Where a value sits on the track, 0 at the low and 1 at the high; a flat line's one value in the middle. |
-| 6789 | 9 | `public void slideFrom(double was, double millis)` _(in Pieces.RangeBar)_ | The dot slides to where it ends from `was` (a share of the track) over `millis` - a month landing on the page. |
-| 6799 | 6 | `protected void layoutChildren()` _(in Pieces.RangeBar)_ |  |
-
-### THE PIECES THE FUND ADDED (0.7.39) (lines 6807-6925)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6829 | 31 | `public static javafx.scene.control.TextField searchBox(String text, String prompt, double width, Consumer<String> typed, Runnab...` | A search box (0.7.39): `text` in it, `prompt` when empty, `width` wide; `typed` on every key, `entered` on Enter. |
-| 6867 | 10 | `static void keyed(Region row, Runnable go)` | A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus; a null `go` is no door. |
-| 6887 | 1 | **type** `public record Pnl(String text, String tone)` | A gain or a loss in words and its colour: "▲ +D$149.6M (+420.2%)" green, "▼ −D$5,141 (−87.0%)" red, "▲ +D$368 (+0.2%)" and "D$0" in the body's ink. |
-| 6895 | 15 | `public static Pnl pnl(String sym, double amount, double share)` | P&L (0.7.39, the spec's D7): `amount` in the city's money with its mark `sym`, signed, with an arrow, and `share` of the cost after it as a percentage (NaN: none). |
-| 6912 | 4 | `public static String tidyMoney(String shown)` | Money.money()'s words at a unit's edge in the next unit's: "$1000k" is "$1.0M", "$1000.0M" "$1.0B", "$1000.0B" "$1.0T" (0.7.39) - none of which Money writes since 0.7.40 (tightMoney()), so it changes nothing now. |
-| 6918 | 7 | `public static Label pnlLabel(String sym, double amount, double share, double size)` | ...as a figure that is never cut, at a size. |
-
-### WHO GOES WITHOUT (0.7.45) (lines 6926-7036)
+### THE PIECES CITY HISTORY ADDED (0.7.37) (lines 6814-6913)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6940 | 2 | **type** `public record Hunger(double rate, double pricedOut, double shortOfStock, String figure, String pricedOutWor...` | WHO GOES WITHOUT's words (pure: the probe reads them): the figure, each half's key, whether the shelves are the larger half, the sentence and the (i). |
-| 6950 | 1 | `public static Hunger hunger(Game g)` |  |
-| 6952 | 17 | `public static Hunger hunger(HouseholdBalance hb)` |  |
-| 6974 | 3 | `public static String goingShortFigure(HouseholdBalance bal)` | GOING SHORT's figure: the share of the people measured, or none where nobody was. |
-| 6988 | 5 | `public static String goingShortNote(HouseholdBalance bal)` | GOING SHORT's note: which of the two hungers it is (0.7.27). |
-| 6994 | 12 | `private static String goingShortOf(HouseholdBalance bal, String nobody)` |  |
-| 7008 | 6 | `public static String smallShare(double share)` | A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". |
-| 7016 | 20 | `public static VBox whoGoesWithout(Game g, Runnable shops)` | WHO GOES WITHOUT as a card: the figure, the two halves on a bar of the whole city, the sentence, and a door to the shops when they are the larger half. |
+| 6838 | 5 | `public static RangeBar rangeBar(double lo, double hi, double first, double last, String colour, double width)` | A range bar (0.7.37): where a line ended in its own range over a window. |
+| 6849 | 64 | **type** `public static final class RangeBar extends javafx.scene.layout.Pane` | The bar rangeBar() draws: a Pane that lays its track, its tick and its dot out at whatever width it is given. |
+| 6857 | 9 | `RangeBar()` _(in Pieces.RangeBar)_ |  |
+| 6868 | 17 | `public void set(double lo, double hi, double first, double last, String colour, double width)` _(in Pieces.RangeBar)_ | Told this month's figures: a slide still running is for the figures before them, so it stops and the dot goes to where the line ends. |
+| 6887 | 1 | `public boolean flat()` _(in Pieces.RangeBar)_ | Whether the line never moved over the window: one dot, no tick. |
+| 6890 | 4 | `public double share(double v)` _(in Pieces.RangeBar)_ | Where a value sits on the track, 0 at the low and 1 at the high; a flat line's one value in the middle. |
+| 6896 | 9 | `public void slideFrom(double was, double millis)` _(in Pieces.RangeBar)_ | The dot slides to where it ends from `was` (a share of the track) over `millis` - a month landing on the page. |
+| 6906 | 6 | `protected void layoutChildren()` _(in Pieces.RangeBar)_ |  |
+
+### THE PIECES THE FUND ADDED (0.7.39) (lines 6914-7032)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6936 | 31 | `public static javafx.scene.control.TextField searchBox(String text, String prompt, double width, Consumer<String> typed, Runnab...` | A search box (0.7.39): `text` in it, `prompt` when empty, `width` wide; `typed` on every key, `entered` on Enter. |
+| 6974 | 10 | `static void keyed(Region row, Runnable go)` | A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus; a null `go` is no door. |
+| 6994 | 1 | **type** `public record Pnl(String text, String tone)` | A gain or a loss in words and its colour: "▲ +D$149.6M (+420.2%)" green, "▼ −D$5,141 (−87.0%)" red, "▲ +D$368 (+0.2%)" and "D$0" in the body's ink. |
+| 7002 | 15 | `public static Pnl pnl(String sym, double amount, double share)` | P&L (0.7.39, the spec's D7): `amount` in the city's money with its mark `sym`, signed, with an arrow, and `share` of the cost after it as a percentage (NaN: none). |
+| 7019 | 4 | `public static String tidyMoney(String shown)` | Money.money()'s words at a unit's edge in the next unit's: "$1000k" is "$1.0M", "$1000.0M" "$1.0B", "$1000.0B" "$1.0T" (0.7.39) - none of which Money writes since 0.7.40 (tightMoney()), so it changes nothing now. |
+| 7025 | 7 | `public static Label pnlLabel(String sym, double amount, double share, double size)` | ...as a figure that is never cut, at a size. |
+
+### WHO GOES WITHOUT (0.7.45) (lines 7033-7143)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7047 | 2 | **type** `public record Hunger(double rate, double pricedOut, double shortOfStock, String figure, String pricedOutWor...` | WHO GOES WITHOUT's words (pure: the probe reads them): the figure, each half's key, whether the shelves are the larger half, the sentence and the (i). |
+| 7057 | 1 | `public static Hunger hunger(Game g)` |  |
+| 7059 | 17 | `public static Hunger hunger(HouseholdBalance hb)` |  |
+| 7081 | 3 | `public static String goingShortFigure(HouseholdBalance bal)` | GOING SHORT's figure: the share of the people measured, or none where nobody was. |
+| 7095 | 5 | `public static String goingShortNote(HouseholdBalance bal)` | GOING SHORT's note: which of the two hungers it is (0.7.27). |
+| 7101 | 12 | `private static String goingShortOf(HouseholdBalance bal, String nobody)` |  |
+| 7115 | 6 | `public static String smallShare(double share)` | A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". |
+| 7123 | 20 | `public static VBox whoGoesWithout(Game g, Runnable shops)` | WHO GOES WITHOUT as a card: the figure, the two halves on a bar of the whole city, the sentence, and a door to the shops when they are the larger half. |
 
