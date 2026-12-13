@@ -162,7 +162,13 @@ then; Pieces restored and recompiled after):
 
 - PolicyPagesCheck 10 alone: all OK (41 assertions, 39 of them section 10's;
   twice). Before delta 2: 29, and sections 7, 8 and 10 all OK.
-- Delta 2's pick: PICK_D2.
+- Delta 2's pick, the same 11 harnesses, on the laptop (the box held by AP14):
+  ten all OK (PolicyPagesCheck 1311 assertions, PanelPagesCheck, the rest);
+  KeptCheck red there under six lanes' load only: the two known SHADE_LEVELS
+  lines, the saved-cities read's 600 s timeout (its worker had 0.0 s of CPU),
+  a played-city fixture ("cannot pay for the best plot", the land office) and
+  AllChecks' 7200 s limit. Rerun on the box once free (`tools/check-box.sh
+  KeptCheck`, 710 s): suite OK, no line red, the known two included.
 - Red on main, before the first mend: 6 FAILED of 21 (above).
 - `--pick` (11 harnesses: BondPremiumCheck GatewayCheck HouseholdFlowCheck
   HungerCheck IslandNetCheck IslandRailCheck KeptCheck PanelPagesCheck
