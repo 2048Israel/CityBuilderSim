@@ -1811,7 +1811,7 @@ public final class BuildScreen {
             long n = f.posts(job);
             if (n == 0) continue;
             if (line.length() > 0) line.append(" · ");
-            line.append(formatter.format(n)).append(" ").append(n == 1 ? jobLabel(job) : jobPlural(job));
+            line.append(jobChangeWords(job, n));
         }
         if (line.length() == 0) line.append("needs no staff");
         else if (f.market() && f.staffable() < .995) {
@@ -1832,7 +1832,10 @@ public final class BuildScreen {
         line.append(" · ").append(LandManager.areaWords(land));
         if (noRoom) line.append(" - more than is free");
         else if (free > 0 && land / free >= .01) line.append(String.format(" · %.1f%% of what is free", land / free * 100));
-        line.append(" · ").append(f.running() > 0 ? "runs " + money(f.running()) + "/mo" : "nothing to run");
+        line.append(" · ");
+        if (f.running() > 0) line.append("runs ").append(monthlyCostWords(f.running()));
+        else if (f.running() < 0) line.append(monthlyCostWords(f.running()));
+        else line.append("nothing to run");
         return line.toString();
     }
 
@@ -3745,10 +3748,10 @@ public final class BuildScreen {
         double[] needs = BuildAdvice.needs(game, order);
         StringBuilder staff = new StringBuilder();
         for (JobType job : JobType.values()) {
-            double n = needs[job.ordinal()];
-            if (n <= 0) continue;
+            long n = Math.round(needs[job.ordinal()]);
+            if (n == 0) continue;
             if (staff.length() > 0) staff.append(" · ");
-            staff.append(formatter.format(Math.round(n))).append(" ").append(n == 1 ? jobLabel(job) : jobPlural(job));
+            staff.append(jobChangeWords(job, n));
         }
         if (staff.length() > 0) staff.append(" · ");
         double land = needs[needs.length - 1];
@@ -4342,9 +4345,13 @@ public final class BuildScreen {
             return box;
         }), 2, 0);
         long posts = tile.posts();
+        boolean releases = f.releasesStaff();
+        boolean changesStaff = posts != 0 || releases;
         grid.add(Kept.scope("staff", () -> {
-            VBox box = figure("staff", posts == 0 ? "none" : formatter.format(posts), tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN,
-                    posts == 0 ? "needs no staff" : tile.staffed() ? staffWords(f, narrow ? 2 : 4) : "the city cannot staff it", tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
+            String breakdown = !changesStaff ? "needs no staff"
+                    : tile.staffed() || releases ? staffWords(f, narrow ? 2 : 4) : "the city cannot staff it";
+            VBox box = figure(releases ? "net staff" : "staff", changesStaff ? formatter.format(posts) : "none",
+                    tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN, breakdown, tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
             Kept.tip(box, needsWords(f), 300);
             return box;
         }), 3, 0);
@@ -4372,17 +4379,29 @@ public final class BuildScreen {
         return box;
     }
 
-    /** The posts by kind, the most first, the rest counted: "40 unskilled, 5 skilled +2". */
+    /** The changes by kind, releases first, with the remaining kinds counted. */
     private String staffWords(BuildCard.Figures f, int most) {
         List<JobType> jobs = new ArrayList<>();
-        for (JobType j : JobType.values()) if (f.posts(j) > 0) jobs.add(j);
-        jobs.sort(java.util.Comparator.comparingLong(f::posts).reversed());
+        for (JobType j : JobType.values()) if (f.posts(j) != 0) jobs.add(j);
+        jobs.sort(java.util.Comparator.<JobType>comparingInt(job -> f.posts(job) < 0 ? 0 : 1)
+                .thenComparingLong(job -> -Math.abs(f.posts(job))));
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < Math.min(most, jobs.size()); i++) {
-            long n = f.posts(jobs.get(i));
-            s.append(i == 0 ? "" : ", ").append(formatter.format(n)).append(' ').append(n == 1 ? jobLabel(jobs.get(i)) : jobPlural(jobs.get(i)));
+            JobType job = jobs.get(i);
+            s.append(i == 0 ? "" : ", ").append(jobChangeWords(job, f.posts(job)));
         }
         return jobs.size() > most ? s + " +" + (jobs.size() - most) : s.toString();
+    }
+
+    private String jobChangeWords(JobType job, long posts) {
+        if (posts >= 0) return formatter.format(posts) + " " + (posts == 1 ? jobLabel(job) : jobPlural(job));
+        String workers = jobPlural(job);
+        if (posts == -1 && workers.endsWith("s")) workers = workers.substring(0, workers.length() - 1);
+        return formatter.format(-posts) + " fewer " + workers;
+    }
+
+    private static String monthlyCostWords(double amount) {
+        return (amount < 0 ? "saves " : "") + money(Math.abs(amount)) + "/mo";
     }
 
     /** What the city used of what it makes, against what is made here: a maker's own good, else its group's pair; null where there is none (a city building's is its ring's, over its tiles). */
@@ -4443,13 +4462,6 @@ public final class BuildScreen {
             }
             return lines;
         }));
-        double[] wages = ui.game.getPopulationManager().getWagesPerType();
-        double bill = 0;
-        for (JobType job : JobType.values()) {
-            long n = f.posts(job);
-            if (n > 0 && wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()];
-        }
-        final double wageBill = bill;
         out.addAll(Kept.scope("figures", () -> {
             List<javafx.scene.Node> rows = new ArrayList<>(List.of(cardGap(),
                     statPair("Materials", formatter.format(t.getConstructionMaterials())),
@@ -4457,7 +4469,7 @@ public final class BuildScreen {
                     statPair("Road load", formatter.format(t.getRoadLoad())),
                     statPair("Electricity", electricityWords(f)),
                     statPair("Water", formatter.format(f.newUnit().getWaterConsumption()))));
-            if (tile.posts() > 0) rows.add(statPair("Wages", money(wageBill) + "/mo"));
+            if (tile.posts() != 0 || f.releasesStaff()) rows.add(statPair("Wages", monthlyCostWords(f.fullPayroll(ui.game))));
             if (tile.investors() != null) rows.add(statPair("Investors' estimate, to its owner", money(tile.investors().estimate()) + "/mo"));
             return rows;
         }));

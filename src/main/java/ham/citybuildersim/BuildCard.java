@@ -125,6 +125,16 @@ public final class BuildCard {
 
         public long posts(JobType job) { return crew[job.ordinal()]; }
 
+        public boolean releasesStaff() {
+            for (long posts : crew) if (posts < 0) return true;
+            return false;
+        }
+
+        /** The change in monthly wages at full staffing, before the running-cost figure allows for vacancies. */
+        public double fullPayroll(Game game) {
+            return payroll(crew, game.getPopulationManager().getWagesPerType(), null);
+        }
+
         public long totalPosts() {
             long total = 0;
             for (long posts : crew) total += posts;
@@ -562,11 +572,16 @@ public final class BuildCard {
 
     /** Payroll of a whole-stack crew change, at current wages and fill. */
     static double payroll(Game game, long[] crew) {
-        double[] wages = game.getPopulationManager().getWagesPerType();
-        double[] fill = game.getPopulationManager().getJobFillRate();
+        PopulationManager people = game.getPopulationManager();
+        return payroll(crew, people.getWagesPerType(), people.getJobFillRate());
+    }
+
+    private static double payroll(long[] crew, double[] wages, double[] fill) {
         if (wages == null) return 0;
         double bill = 0;
-        for (int i = 0; i < Math.min(wages.length, crew.length); i++) bill += crew[i] * wages[i] * fill[i];
+        for (int i = 0; i < Math.min(wages.length, crew.length); i++) {
+            bill += crew[i] * wages[i] * (fill == null ? 1 : fill[i]);
+        }
         return bill;
     }
 

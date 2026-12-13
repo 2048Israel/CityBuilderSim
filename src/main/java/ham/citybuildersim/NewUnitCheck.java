@@ -845,6 +845,119 @@ public final class NewUnitCheck {
                 inIsolation[NO] == 18 && inIsolation[diploma] == 1 && inIsolation[college] == 17
                         && near(threshold - standaloneThreshold, addedPayroll - payroll(inIsolation, wages)),
                 inIsolation[NO] + "/" + inIsolation[diploma] + "/" + inIsolation[college]);
+        signedBankCard(g, branch, stack);
+    }
+
+    /** Open the rendered orders' lots and measure the payroll actually debited by the bank at full staffing. */
+    private static void signedBankCard(Game g, BuildingsTemplate branch, BuildingsStacks stack) throws Exception {
+        section("the signed bank crew on the card and in mixed orders");
+        allExcept(g, "B5");
+        priceForBothReaders(g, Good.MACHINERY, .001);
+        stack.addQuantity(9);
+        stack.setUnfitted("cash-machine", 1);
+        run(g);
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate store = buildings.getTemplateByName("Convenience Store");
+        BuildingsTemplate station = buildings.getTemplateByName("Filling Station");
+        Fitout bankFit = Fitout.of(g, branch), storeFit = Fitout.of(g, store), stationFit = Fitout.of(g, station);
+        check("fixture: nine computerized branches with one cash machine missing will order a fully fitted tenth",
+                stack.getQuantity() == 9 && stack.getUnfitted("business-computer") == 0
+                        && stack.getUnfitted("cash-machine") == 1 && bankFit.without().isEmpty(),
+                stack.getQuantity() + " branches, " + stack.getUnfittedView() + " standing, new order without " + bankFit.without());
+
+        PopulationManager people = g.getPopulationManager();
+        people.restoreWorkforce(100_000);
+        people.restoreSkilledHeads(new double[] {0, 20_000, 20_000, 10_000});
+        double[] wages = people.getWagesPerType();
+        Arrays.fill(wages, 10);
+        wages[NO] = 20;
+        double[] dearerOrdinary = wages.clone();
+        dearerOrdinary[NO] = 50;
+        double[] full = new double[wages.length];
+        Arrays.fill(full, 1);
+        g.getEconomyManager().updateJobFillRate(full);
+        List<String> names = List.of(branch.getName(), store.getName(), station.getName());
+        long[] standing = buildings.getJobArrayByName(names.get(0));
+        long[] shops = buildings.getJobArrayByName(names.get(1));
+        long[] fuel = buildings.getJobArrayByName(names.get(2));
+        record CardRead(List<String> staff, boolean needs, String wages, String order) {}
+        List<CardRead> rendered = new ArrayList<>();
+        String down = toolkit();
+        if (down == null) {
+            KeptCheck.fx(() -> {
+                KeptBench bench = new KeptBench(g);
+                String category = BuildAdvice.categoryOf(branch).name();
+                Map<String, Long> orders = new java.util.LinkedHashMap<>();
+                for (String name : names) {
+                    orders.put(name, 1L);
+                    if (orders.size() == 2) wages[NO] = dearerOrdinary[NO];
+                    KeptBench.Page page = bench.build("Build, signed bank order", category, orders, Set.of(names.get(0)));
+                    bench.home(page);
+                    bench.drawKept(page);
+                    rendered.add(new CardRead(bench.buildStaffFigure(),
+                            bench.buildCardNeedsSays("7 fewer unskilled workers · 9 diploma holders · 13 business-college graduates"),
+                            bench.buildStatValue("Wages"), bench.buildOrderNeeds()));
+                }
+                return null;
+            });
+        } else {
+            out.println("  (no bank card display: the JavaFX toolkit cannot start here - " + down + ")");
+        }
+        wages[NO] = 20;
+
+        buildings.addStack(branch, 1, false, bankFit);
+        buildings.addStack(store, 1, false, storeFit);
+        buildings.addStack(station, 1, false, stationFit);
+        silent(() -> g.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        run(g);
+        long[] opened = buildings.getJobArrayByName(names.get(0));
+        long[] crew = new long[opened.length];
+        for (int i = 0; i < crew.length; i++) crew[i] = opened[i] - standing[i];
+        long total = Arrays.stream(crew).sum();
+        long mixed = crew[NO] + buildings.getJobArrayByName(names.get(1))[NO] - shops[NO];
+        long cancelled = mixed + buildings.getJobArrayByName(names.get(2))[NO] - fuel[NO];
+        double actualPayroll = bankCashWages(g, opened, wages) - bankCashWages(g, standing, wages);
+        double lowerPayroll = bankCashWages(g, opened, dearerOrdinary) - bankCashWages(g, standing, dearerOrdinary);
+        check("the actual tenth branch releases seven ordinary posts and adds 27 elsewhere",
+                stack.getQuantity() == 10 && crew[NO] == -7 && total == 20 && near(actualPayroll, payroll(crew, wages)),
+                Arrays.toString(crew) + ", net " + total + ", cash payroll change " + actualPayroll);
+        check("the opened shop partly offsets the releases and the filling station cancels them",
+                mixed == -3 && cancelled == 0, "ordinary " + crew[NO] + " / " + mixed + " / " + cancelled);
+        if (down != null) return;
+
+        String money = ham.citybuildersim.ui.Money.money(actualPayroll) + "/mo";
+        CardRead card = rendered.getFirst();
+        List<String> summary = card.staff();
+        check("the native bank card shows net staff with the released jobs in its summary and details",
+                summary.size() == 3 && "NET STAFF".equals(summary.getFirst()) && "20".equals(summary.get(1))
+                        && summary.getLast().contains("7 fewer unskilled workers") && card.needs(),
+                summary + ", details " + card.needs());
+        check("the native Wages row matches the marginal cash payroll at full staffing",
+                money.equals(card.wages()), card.wages() + " against " + money);
+        String savings = "saves " + ham.citybuildersim.ui.Money.money(-lowerPayroll) + "/mo";
+        String shown = rendered.get(1).wages();
+        check("the native Wages row shows savings when the released posts cost the bank more than the hires",
+                lowerPayroll < 0 && near(lowerPayroll, payroll(crew, dearerOrdinary)) && savings.equals(shown),
+                shown + " against " + savings);
+        String bankBar = card.order(), mixedBar = rendered.get(1).order(), cancelledBar = rendered.getLast().order();
+        check("the order bar shows one release and the jobs added by the same bank order",
+                bankBar.startsWith("7 fewer unskilled workers · 9 diploma holders · 13 business-college graduates · 1 lawyer · 4 finance graduates · "),
+                bankBar);
+        check("the mixed order bar nets the releases against the new openings and drops the exact cancellation",
+                mixedBar.startsWith("3 fewer unskilled workers · 10 diploma holders · ")
+                        && cancelledBar.startsWith("10 diploma holders · ") && !cancelledBar.contains("unskilled"),
+                mixedBar + " / " + cancelledBar);
+    }
+
+    private static double bankCashWages(Game g, long[] posts, double[] wages) {
+        EconomyManager economy = g.getEconomyManager();
+        Bank bank = g.getBank();
+        economy.updateWages(wages, posts);
+        double cash = bank.getCash();
+        bank.payRunning(economy.getBankPayroll(), 0);
+        double paid = cash - bank.getCash();
+        bank.setCash(cash);
+        return paid;
     }
 
     /** Native college places before and after a site with two saved fittings, compared with each field hired. */
