@@ -1036,6 +1036,32 @@ public class GatewayCheck {
         check("(b) the highways' own cover changing in the box: openLink() searches again", bo.searched() == 1 && bo.held() == 0);
         check("(b) ...and its answer is the bare search's", bo.agrees());
 
+        // Lengthen an existing stretch of piece 1 without adding a bucket entry.
+        bKept = b.kept();
+        long[] otherHub = CityRuns.hubOf(b.hw(), 1);
+        int armIndex = CityRuns.coverer(b.hw(), otherHub[0] + 1, otherHub[1], -1);
+        CityRuns.Arm arm = b.hw().arms.get(armIndex);
+        int stretch = arm.segs - 1, steps = arm.segSteps[stretch];
+        long nextX = arm.x + 1, nextY = arm.y;
+        long district = CityRuns.districtKey(nextX, nextY);
+        long[] bucket = b.hw().buckets.get(district).clone();
+        int entries = b.hw().bucketN.get(district);
+        boolean coveredBefore = CityRuns.covered(b.hw(), nextX, nextY);
+        int stepped = CityRuns.step(b.hw(), b.rail(), armIndex, arm, b.big, Long.MAX_VALUE, new int[1]);
+        report("(b) fixture: an existing stretch gained a covered plot inside the kept box with the same bucket entries",
+                stepped == CityRuns.STEPPED && arm.segs == stretch + 1 && arm.segSteps[stretch] == steps + 1
+                        && !coveredBefore && CityRuns.covered(b.hw(), nextX, nextY)
+                        && nextX >= bKept.x0 && nextX <= bKept.x1 && nextY >= bKept.y0 && nextY <= bKept.y1
+                        && entries == b.hw().bucketN.get(district) && Arrays.equals(bucket, b.hw().buckets.get(district)),
+                steps + " to " + arm.segSteps[stretch] + " steps, " + entries + " bucket entries before growth");
+        check("(b) fixture: the kept search, piece 0's sources, hub and lines, the ground, the other net and `most` stayed the same",
+                b.kept() == bKept && Arrays.deepEquals(bFrom, CityRuns.plotsOf(b.hw(), 0)) && b.hub()[0] == bKept.hubX && b.hub()[1] == bKept.hubY
+                        && Arrays.equals(CityRuns.linesOf(b.hw(), 0), bKept.lines) && b.g.unchangedWithin(bKept.ground, bKept.x0, bKept.y0, bKept.x1, bKept.y1)
+                        && !coverMoved(b.rail(), bKept, false) && mostOf(b.g, b.hub()) == bKept.most);
+        Opened grown = open(b);
+        check("(b) an existing stretch growing in the same bucket: openLink() searches again", grown.searched() == 1 && grown.held() == 0);
+        check("(b) ...and its answer after stretch growth is the bare search's", grown.agrees());
+
         // (c) the hub moves: the model moves a hub only by reset(), which empties the kept search with it, so the piece's hub field is set
         Stuck c = stuckFixture("c: the hub", true, 1);
         CityRuns.KeptSearch cKept = c.kept();
@@ -1049,6 +1075,17 @@ public class GatewayCheck {
         Opened co = open(c);
         check("(c) the hub moving: openLink() searches again", co.searched() == 1 && co.held() == 0);
         check("(c) ...and its answer is the bare search's", co.agrees());
+
+        cKept = c.kept();
+        c.hw().pieceHubs.get(1)[1] -= CityRuns.CELL;
+        check("(c) fixture: piece 1's hub moved one cell north; its x, plots, lines, cover, `most` and the ground stayed the same",
+                c.hub()[0] == cKept.hubX && c.hub()[1] == cKept.hubY - CityRuns.CELL
+                        && Arrays.deepEquals(cFrom, CityRuns.plotsOf(c.hw(), 1)) && Arrays.equals(cLines, CityRuns.linesOf(c.hw(), 1))
+                        && !coverMoved(c.hw(), cKept, true) && !coverMoved(c.rail(), cKept, false) && mostOf(c.g, c.hub()) == cKept.most
+                        && c.g.unchangedWithin(cKept.ground, cKept.x0, cKept.y0, cKept.x1, cKept.y1));
+        Opened north = open(c);
+        check("(c) the hub moving north: openLink() searches again", north.searched() == 1 && north.held() == 0);
+        check("(c) ...and its answer after moving north is the bare search's", north.agrees());
 
         // (d) a corridor is added to the piece (a line it has: a harness's entry of two numbers is piece 0's, a crossing)
         Stuck d = stuckFixture("d: a line", false, 0);
