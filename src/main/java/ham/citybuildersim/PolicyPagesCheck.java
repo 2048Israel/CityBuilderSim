@@ -1433,6 +1433,13 @@ public class PolicyPagesCheck {
         int title = words.indexOf("THE CITY'S PROFIT RATE"), books = words.indexOf("PAID");
         check(city + ": ...Who pays has the tax's city rate on top, its base Lever reading " + Money.pct2(policy.getProfitTaxRate()) + ", above the books",
                 title >= 0 && books > title && base != null && base.readCurrent().equals(Money.pct2(policy.getProfitTaxRate())), title + " " + books);
+        // The three together staged reads on the city's rate as on its row: one tax, one number, wherever it is read.
+        double together = Math.max(0, policy.getProfitTaxRate() - 2 * PolicyBench.STEP_INCOME);
+        b.stageAt("income", together);
+        List<PolicyBench.SliderView> rates = b.sliders().stream().filter(d -> d.min() == 0 && Math.abs(d.max() - TaxPolicy.MAX_INCOME_TAX) < 1e-12).toList();
+        check(city + ": ...the three together staged at " + Money.pct2(together) + ", the city's profit rate on Who pays stands and reads there, as Profit's row does",
+                !rates.isEmpty() && rates.stream().allMatch(d -> Math.abs(d.value() - together) < 1e-9 && d.reading().equals(Money.pct2(together))), rates.toString());
+        b.pressAction("Discard");
 
         // A sector's own rate: the top payer on Profit that is a sector.
         Sector s = null;

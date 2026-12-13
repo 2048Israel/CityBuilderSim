@@ -740,7 +740,7 @@ final class PolicyScreen {
         policyLevers.put(lever.key(), lever);
         return Ladder.of(lever.min(), lever.max(), lever.step(), lever.read())
                 .current(lever.current())
-                .showing(bounded(staged(lever.key(), lever.current()), lever))
+                .showing(bounded(baseAt(lever), lever))
                 .offAtCurrent(isStaged(lever.key()) && changesAtCurrent(lever))
                 .itIs(nowReads(lever))
                 .stages(v -> propose(lever, v));
@@ -2380,7 +2380,8 @@ final class PolicyScreen {
 
     /** The policy a card previews at a thumb's value: everything staged, with the card's key at `v` - or exactly what is staged while the thumb rests where nothing of its own is staged (a parted every-tax dial at its current would otherwise preview setting the three to one). */
     TaxPolicy previewFor(String key, double v, double current, double step) {
-        if (!isStaged(key) && !moved(v, current, step)) return stagedPolicy();
+        // An income tax's own rate under the together key is staged in all but name: brought back to the city's rate it parts the together key (unstage).
+        if (!baseStaged(key) && !moved(v, current, step)) return stagedPolicy();
         return stagedPolicyWith(key, v);
     }
 
@@ -2582,9 +2583,7 @@ final class PolicyScreen {
         Lever lever = baseLever(tax, live);
         // The tray names and applies a staged rate from the register, and the page's dials are not all drawn: every row's registers itself.
         policyLevers.put(lever.key(), lever);
-        boolean income = i < INCOME_TAXES.length;
-        boolean viaTogether = income && !isStaged(lever.key()) && isStaged(EVERY_TAX);
-        double at = viaTogether ? staged(EVERY_TAX, lever.current()) : staged(lever.key(), lever.current());
+        double at = baseAt(lever);
         Node door = Kept.scope("by", () -> {
             Button b = Pieces.stepper(("Wage".equals(tax) ? "By pay band" : "By sector") + " ›", TAX_DOOR, () -> openWhoPays(tax));
             Kept.give(b.onMouseClickedProperty(), e -> e.consume());
@@ -2592,8 +2591,17 @@ final class PolicyScreen {
             return b;
         });
         return taxRowOf(tax, Icons.ofTax(tax), TAX_RAMP[i], tax + " tax", takeWords(i, booked, total), lever, at, pct2(at),
-                isStaged(lever.key()) || viaTogether, door, open, () -> openWhoPays(tax));
+                baseStaged(lever.key()), door, open, () -> openWhoPays(tax));
     }
+
+    /** Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and Who pays' card read the one number. */
+    double baseAt(Lever lever) {
+        boolean viaTogether = isIncomeBase(lever.key()) && !isStaged(lever.key()) && isStaged(EVERY_TAX);
+        return viaTogether ? staged(EVERY_TAX, lever.current()) : staged(lever.key(), lever.current());
+    }
+
+    /** ...and whether it is staged at all, by its own key or the together one. */
+    boolean baseStaged(String key) { return isStaged(key) || isIncomeBase(key) && isStaged(EVERY_TAX); }
 
     /** The last row: the three income taxes together, its stepper staging the together key from the rate it holds; pressed, it opens its card under it. */
     HBox togetherRow(TaxPolicy live, boolean open) {
@@ -3005,7 +3013,7 @@ final class PolicyScreen {
             default -> PROPERTY_INFO + " " + PROPERTY_STEP_INFO + " " + ROLL_INFO;
         };
         return dialIn(new DialCard(Icons.ofTax(which), Palette.MONEY,
-                "THE CITY'S " + which.toUpperCase() + " RATE", info, null, status, null, ladder, staged(key, current), effects,
+                "THE CITY'S " + which.toUpperCase() + " RATE", info, null, status, null, ladder, baseAt(lever), effects,
                 "Sales".equals(which) ? "Scaled: exact while every sector's sales rate moves together." : CAVEAT_LINE,
                 ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
     }
