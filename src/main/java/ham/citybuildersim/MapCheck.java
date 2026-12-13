@@ -5790,8 +5790,11 @@ public class MapCheck {
                     without, bytes.length - without, SIDECAR_BYTES, SIDECAR_MS);
             check("at " + (TIMES[i] < 10_000 ? "5" : "10") + " billion the sidecar, log and all, is no more than SIDECAR_BYTES (" + SIDECAR_BYTES + ") deflated",
                     records > 0 && bytes.length <= SIDECAR_BYTES);
-            check("...and is written and read back in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms) each", Timing.within(wms, SIDECAR_MS)
-                    && Timing.within(rms, SIDECAR_MS));
+            String sidecarLabel = "at " + (TIMES[i] < 10_000 ? "5" : "10") + " billion the sidecar";
+            check(sidecarLabel + " is written in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms)",
+                    Timing.within(wms, SIDECAR_MS));
+            check(sidecarLabel + " is read back in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms)",
+                    Timing.within(rms, SIDECAR_MS));
         }
     }
 
