@@ -3611,6 +3611,8 @@ simulation because the independent reading lives outside ui. No ensemble,
 dry run, box reservation or box watch was started under the explicit HOLD.
 The existing unexempted native Sankey result above is unchanged evidence on
 its pinned main, not a claim to have retested the new main or a new waiver.
+The final range check also removed two generated maps' new blank EOF lines;
+no source or measured program changed after the merged checks.
 
 ## For the manual
 

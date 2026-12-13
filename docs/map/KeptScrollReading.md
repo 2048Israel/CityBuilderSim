@@ -34,4 +34,3 @@
 | 85 | 4 | `private static double travel(ScrollPane pane)` |  |
 | 90 | 5 | `private static List<Word> words(Node content)` |  |
 | 96 | 31 | `private static void collect(Node content, Node node, List<Word> result)` |  |
-

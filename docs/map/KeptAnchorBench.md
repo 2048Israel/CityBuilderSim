@@ -58,4 +58,3 @@
 | 569 | 42 | `private static void pulseOwnership(List<Result> results) throws Exception` | Temporary registration, an existing registration, and the primary error when a post listener throws. |
 | 612 | 1 | `private static double px(ScrollPane pane)` |  |
 | 613 | 3 | `private static void settle(StackPane root) throws Exception` |  |
-
