@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,668 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,677 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -149,7 +149,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Equipment](map/Equipment.md) | BooksPanelCheck, ConstructionControlCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
-| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
+| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [EstateCustody](map/EstateCustody.md) | CapitalGainsCheck |
 | [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, BooksPanelCheck, CapitalGainsCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, MoneyPagesCheck, RateRuleCheck |
@@ -2856,7 +2856,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L803 ...and the shops stock today's basket, to the bit
   - L805 fixture: the same city's first month had a year, and its shelf then was not today's
 
-## BondCheck.java - 252 labelled assertions
+## BondCheck.java - 261 labelled assertions
 
 > Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it
 > over the bank, who loses what in a default, what the bank charges for
@@ -3110,38 +3110,47 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1765 ...cell to cell, the rich cell taking the face
   - L1767 ...the face the one gave up the other took
   - L1768 ...and no pool line
-- **L1993 9b. native household posting folds touched identities once, with eager raw-bit twins**
-  - L1995 fixture: at least three nonconsecutive bond ids trade
-  - L2001 warm month
-  - L2016 month
-  - L2025 month
-  - L2028 month
-  - L2031 month
-  - L2037 month
-  - L2038 after month
-  - L2042 warm thrown settlement
-  - L2048 fixture: settlement threw after a seller write and before the buyer write
-  - L2051 the thrown settlement still recounts its touched seller
-  - L2053 thrown settlement finally
-  - L2054 after thrown settlement
-- **L2066 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
-  - L2080 fixture: short of $5M,
-  - L2083 fixture: a bond outstanding
-  - L2090 it falls due and is gone
-  - L2091 the issuer repaid its face
-  - L2092 ...to its holders, every class together
-  - L2094 the world's principal leaves on the audit, in the financial account
-  - L2095 ...the households' arrives in their savings
-  - L2096 ...and the month closes
-- **L2134 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
-  - L2150 fixture: the played city's
-  - L2152 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
-- **L2156 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
-  - L2159 the played months rested
-  - L2169 fixture: the copies load with orders resting, the same to the bit
-  - L2177 ...each loaded side with orders on it unknown until it empties
-  - L2184 three months on: the market to the bit against the walking copy, every month (
-  - L2187 ...every halving where its walk stops:
+  - L2000 a warmed second city restores into the same cells
+  - L2003 the restored cells and bond faces still use the same exact names
+  - L2010 a detached market refuses a formerly funded cell's exact name
+  - L2014 only a complete exact name can fill or rest:
+  - L2019 after reattachment the previously funded name reads the new cell's empty cash
+  - L2025 funding the new cell fills the resting ask into that cell's live cash and face
+  - L2038 a resting ask is trimmed to the new cell's live face and pays that cell
+- **L2056 9b. native household posting folds touched identities once, with eager raw-bit twins**
+  - L2058 full names agree with every bare cell key, including separate equal Strings
+  - L2059 fixture: at least three nonconsecutive bond ids trade
+  - L2065 warm month
+  - L2080 month
+  - L2089 month
+  - L2092 month
+  - L2095 month
+  - L2101 month
+  - L2102 after month
+  - L2106 warm thrown settlement
+  - L2112 fixture: settlement threw after a seller write and before the buyer write
+  - L2115 the thrown settlement still recounts its touched seller
+  - L2117 thrown settlement finally
+  - L2118 after thrown settlement
+- **L2131 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
+  - L2145 fixture: short of $5M,
+  - L2148 fixture: a bond outstanding
+  - L2155 it falls due and is gone
+  - L2156 the issuer repaid its face
+  - L2157 ...to its holders, every class together
+  - L2159 the world's principal leaves on the audit, in the financial account
+  - L2160 ...the households' arrives in their savings
+  - L2161 ...and the month closes
+- **L2199 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
+  - L2215 fixture: the played city's
+  - L2217 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
+- **L2221 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
+  - L2224 the played months rested
+  - L2234 fixture: the copies load with orders resting, the same to the bit
+  - L2243 ...each loaded side with orders on it unknown until it empties
+  - L2251 three months on: the market to the bit against the walking copy, every month (
+  - L2254 ...every halving where its walk stops:
+  - L2256 loaded cell names keep matching their bare keys through every played census
 
 ## BondFacesCheck.java - 15 labelled assertions
 
