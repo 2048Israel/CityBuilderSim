@@ -28,6 +28,11 @@ final class MapSiteHistory {
     @FunctionalInterface
     interface MaskReader {
         byte[] mask(CityMap.District district, Map<CityMap.District, int[][]> overrides);
+
+        /** Only the current MINED plots are required. The result is consumed before the next read. */
+        default byte[] mined(CityMap.District district) {
+            return mask(district, Map.of());
+        }
     }
 
     private final Map<CityMap.District, Journal> journals = new HashMap<>();
@@ -188,7 +193,7 @@ final class MapSiteHistory {
         if (j.n == 0 || j.month[0] != j.month[j.n - 1]) return false;
         int transition = DistrictPlan.SITE_FIELD << 2 | DistrictPlan.SITE_MINED;
         for (int k = 0; k < j.n; k++) if ((j.rec[k] & 15) != transition) return false;
-        byte[] mask = reader.mask(d, Map.of());
+        byte[] mask = reader.mined(d);
         checkMask(mask);
         int k = 0;
         for (int p = 0; p < mask.length; p++) if (mask[p] == DistrictPlan.SITE_MINED) {
@@ -319,7 +324,7 @@ final class MapSiteHistory {
     boolean matchesCurrent(MaskReader reader) {
         if (journals.isEmpty() && pendingBirths.isEmpty()) return true;
         for (Map.Entry<CityMap.District, MinedBirth> entry : pendingBirths.entrySet()) {
-            byte[] mask = reader.mask(entry.getKey(), Map.of());
+            byte[] mask = reader.mined(entry.getKey());
             checkMask(mask);
             MinedBirth birth = entry.getValue();
             Journal j = new Journal(Math.min(birth.count, CityMap.DISTRICT));
