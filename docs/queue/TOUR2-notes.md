@@ -163,7 +163,9 @@ the before from a spare worktree at origin/main; both runs were all OK.
   stop-01 to stop-18, at 1536 x 864 and 1920 x 1080.
 - After: `C:/Users/Jerus/cbs/scratch/tour2-pictures/after`: the offer, card-1
   to card-8 at both sizes, and card-6-warnings-played (the city's own
-  warning on the alert row).
+  warning on the alert row). Retaken after the REV-TOUR2 mends, on the
+  same main: the warnings card's example is "24% hungry" in red now, its
+  third chip on a second row; the rest as before.
 
 ## Left as it was
 
@@ -182,3 +184,54 @@ borrow, rules, warnings, the rest of the rail, and go. Automatic building's
 card has the real switch and recommends it. The last card's "Start the
 city" (or "Run the city" later) starts the clock. The × or Esc ends it at
 any card. The menu's Tutorial opens it again.
+
+## Review 1 (REV-TOUR2 on 71831445e): FIX, 5 P1 + 7 P2
+
+Each mend gets a fixture red on 71831445e (status after each: [ ] open, [x] mended). The reds: FirstHourCheck and
+DemoCapCheck as now, run on a spare tree at 71831445e with only the harness files copied in, beside the branch, both on
+the laptop (1-9); for 10-12, the faults the review names put into that tree's code (no shade hole, no goal id, the
+warnings' figures dropped and every tone amber, the rating and the year fixed at AAA and 1900), 44 reds, every one named.
+The branch: FirstHourCheck all OK, DemoCapCheck all ok.
+
+1. [x] P1 The rail remembers Build > Education: replayed, cards 1 and 3 find no Overview control to ring. Mended:
+   `UserInterface.openHome(key)` opens Build on its Overview for the tour, and its end puts back the category the player
+   left (sectionsAgain). Red: "started over Build > Education: the build card opens Build on its Overview" and "...automatic
+   building's card stands on its own control there" (category Education, ring null).
+2. [x] P1 Automatic building wholly below the viewport: card 3 loses ring and hole. Mended: `find` takes a laid control
+   (in the scene, shown, with a size), not a visible slice, so place() scrolls it in. Fixture: a city 36 months unbuilt,
+   its advice list long, at 1536 x 460 (Build's panel view does not go under 400 px; a founded city leaves 20 px of the
+   card in it): the control lies wholly below the view on card 2. Red: four "below the fold" lines (ring null, holed false).
+3. [x] P1 A right-click on the ring or the switch turns automatic building on. Mended: the ring's press and the switch take
+   the primary button only, as Build does. Red: "a right-click in the ring and on the card's switch is no press" (on true,
+   decisions 1).
+4. [x] P1 Enter held on Show me runs through the cards. Mended: a key acts once until it is let go (a held set, cleared at
+   its release). Red: "Enter takes the offer, held down (3 presses...) as one press" (card 2) and "Enter at the automatic
+   building card ... held down, one press" (card 5).
+5. [x] P1 The example taught red for 6% hungry, amber in the game. Mended: the example is 24% hungry, red past
+   CityNeeds.HUNGER_RED; the check reads each example's tone from CityNeeds.level/joblessLevel. Red: "the warnings card's
+   examples are each in the tone the game gives its figure" (6% hungry drawn red, the game's level 1).
+6. [x] P2 A window under 640 px clips the offer. The window has no least size (only maximised at the launch; no
+   setMinWidth anywhere), so it is mended: under the offer's row the buttons go to a row of their own, and a card with no
+   ring takes the window's room. Red: "600 x 760, narrower than the offer's row: the offer stands inside the window"
+   (card at x -20, 640 wide).
+7. [x] P2 Play cached while the map's key covers the goal. Mended: current() looks for the card's own control first on
+   every pulse, the fallback only while it has none. Fixture: the key put out before the tour (at 1536 x 864 it covers the
+   card's place, GoalCard.covered()), then the window made 1920 x 1080, where it no longer does. Red: "...and with the
+   goal card back, the ring goes back to it from the clock's play" (same false).
+8. [x] P2 Replayed from Finances > Borrow or Policy > Taxes, left after card 5, the page returns to its hub. Mended: the
+   tour snapshots every page's selections at its start and puts them back at its end (UserInterface.sectionsAgain). Red:
+   "...and left there, finances is back on Borrow" and "...policy is back on Taxes" (showFinanceMenu, showPolicyMenu).
+9. [x] P2 At the demo cap, Run the city opens the closing screen and again.run() replaces it. Mended: the tour's end puts
+   the screen back before it starts the clock, and redraws only while the clock runs, so the closing screen stands.
+   DemoCapCheck 6: the tutorial walked to its end at the cap, the closing screen comes back, the clock stopped, no month;
+   Read the city goes back to the screen the tour began on. Red: showGround in place of the closing screen.
+10. [x] P2 The walk accepted Play with the goal id missing, and the ring's bounds alone. Mended in the check: at both
+   sizes the last card must point at the goal card itself, and every ring must stand over the shade's hole (the shade does
+   not hold the ring's centre and does hold the window's far corner). Red: "the last card points at the goal card itself"
+   at both sizes (tour-clock-play), and every "over the shade's hole" line with the hole taken out.
+11. [x] P2 The expected warnings used Tour.warningWords. Mended in the check: expected from each alert's reading (its
+   figure and AlertRow.shortName), and the chips' drawn colours against Palette.BAD and WARN. Red: "[homes] against
+   [6 homes]" and "[amber, amber, amber]" where [red, amber, amber] was wanted.
+12. [x] P2 Only AAA and 1900 tested the wiring. Mended in the check: a city 14 months on, borrowing four times more each
+   time until it is off AAA (AA), opened in the window: its borrow card marks AA over "yours", its last card says 1901 and
+   Run the city runs it. Red: "[AAA, yours, ...]" and "It's 1900. Go".
