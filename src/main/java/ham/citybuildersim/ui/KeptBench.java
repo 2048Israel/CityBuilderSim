@@ -5686,8 +5686,8 @@ public final class KeptBench {
         return policy(name, area, page, new String[0]);
     }
 
-    /** The line Taxes keeps open while the together row's card is open under it (PolicyScreen.TOGETHER; the name is from the Unlink door it replaced, and KeptCheck's next restatement renames it): policy(...)'s `open`. */
-    public static final String TAXES_UNLINKED = PolicyScreen.TOGETHER;
+    /** The line Taxes keeps open while the together row's card is open under it (PolicyScreen.TOGETHER, TXS1; it replaced the Unlink door's line): policy(...)'s `open`. */
+    public static final String TAXES_TOGETHER = PolicyScreen.TOGETHER;
 
     /** ...with the lines `open` opened after it (a fold, or Taxes' "taxes:together", which draws the together card under its row). */
     public Page policy(String name, String area, String page, String[] open) {

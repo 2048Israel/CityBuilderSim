@@ -12,6 +12,7 @@ import ham.citybuildersim.ui.PolicyBench;
 import ham.citybuildersim.ui.PolicyBench.LeverView;
 import ham.citybuildersim.ui.PolicyBench.NeedView;
 import ham.citybuildersim.ui.PolicyBench.RowView;
+import ham.citybuildersim.ui.PolicyBench.TaxRowView;
 import ham.citybuildersim.ui.PolicyBench.TileView;
 
 import java.io.OutputStream;
@@ -62,10 +63,14 @@ import java.util.Set;
  *   4. TAXES (the second slice of the redraws). The seven tabs are one page, Policy > Taxes, in the panel at both windows in both cities with
  *      nothing cut (section 2's measure), and its sub-pages (Who pays, the fuel duty, the port dues, the capital gains) the same. The
  *      together dial's ends, step and reading are the Lever's; staged it shows the staged value and the tray lists it until Apply, then the
- *      policy has it; Unlink gives three dials, each its base Lever, and Link one; the refund alarm's figure is SalesTaxLedger.totalRefunded()
+ *      policy has it. YOUR TAXES (TXS1): a row a tax, in order, with what it took, its icon and the city's rate, then the three together, which
+ *      reads "three rates" once they part; each income tax's row stages its own base Lever alone, and one staged over the together move parts
+ *      it into the three. The refund alarm's figure is SalesTaxLedger.totalRefunded()
  *      and it is absent when nothing is in refund; Who pays: paid - refunded = net, its rows' figures the ledger's getNet, the refund rows
  *      exactly the sectors in refund, every tax carrying Icons.ofTax's path and every sector Icons.ofSector's; each old name (Everything,
- *      Profit, Sales, Wage, Property, Fuel, Port dues) lands on its home.
+ *      Profit, Sales, Wage, Property, Fuel, Port dues) lands on its home. The way to each tax (ownRate): a row, or its "By sector ›", opens
+ *      Who pays on it and is marked open; the tax's city rate is on top; a sector's own dial reads the rate it gives - now, at its ends, staged,
+ *      in the tray's chip and the row's - with where it stands against the city's rate and "Back to the city's rate"; Apply stores the move.
  *
  *   5. WAGES (the third slice). The floor's one page in the panel at both windows in both cities with nothing cut: who the floor reaches
  *      first (FloorView.nearTotal() and nearShare()), the floor as a knob on ONE line of the wages that judge it - each mark (one adult's
@@ -769,12 +774,12 @@ public class PolicyPagesCheck {
         DecisionLog log = g.getDecisions();
         String[][] made = {{"Profit", "The profit rate"}, {"Sales", "The sales rate"}, {"Wage", "The wage rate"}};
         for (String[] m : made) {
-            // Taxes' three income rates are one dial until unlinked: the rate of each is its own dial once they are a dial each.
+            // Each tax has its own row on YOUR TAXES (TXS1): its + stages its own rate a step.
             b.open("Taxes", null);
-            if (!b.unlinked()) b.press("Unlink, set each ›");
             int before = log.size();
-            boolean staged = b.stage(m[1], 1);
-            check("Taxes with a dial each (" + m[0] + "): " + m[1] + " staged one step, and the tray is on the page", staged && b.words().contains("Apply it"), b.words().toString());
+            b.pressTaxStep(m[0], 1);
+            boolean staged = b.trayWords().stream().anyMatch(w -> w.startsWith(m[1] + " "));
+            check("Taxes, YOUR TAXES' " + m[0] + " row: its + staged " + m[1] + " one step, and the tray is on the page", staged && b.words().contains("Apply it"), b.trayWords().toString());
             b.apply(1);
             check("...the tray's Apply made one decision of the tax's kind (" + log.size() + " in the log)", log.size() == before + 1 && DecisionLog.TAX.equals(log.last().kind()),
                     log.last() == null ? "" : log.last().kind() + " " + log.last().label());
@@ -844,8 +849,6 @@ public class PolicyPagesCheck {
         section(4, "Taxes");
         TaxPolicy rates = policy();
         change(() -> rates.setIncomeTaxRate(rates.getProfitTaxRate()));
-        b.open("Taxes", null);
-        if (b.unlinked()) b.press("Link the three ›");
         b.openHub();
         fitsTaxes("the young town");
         taxesPage("the young town");
@@ -888,11 +891,13 @@ public class PolicyPagesCheck {
                     f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())) + " rows " + opened.size() + " at " + b.at() + " words " + b.words());
             // The row stays open in the screen's memory (what a player opened stays open), so it is shut again: the next window's press opens it, as this one did.
             if (!opened.isEmpty() && opened.get(0).open()) b.press(rows.get(0).name());
+            // The three together's card, opened under its row on YOUR TAXES, is in the panel too.
             b.open("Taxes", null);
-            b.press("Unlink, set each ›");
+            b.openTaxRow(PolicyBench.TOGETHER);
             f = b.faults();
-            check(city + " at " + (int) w[0] + ", Taxes with the three rates a dial each: nothing cut", f.isEmpty() && "panel".equals(b.frame.mode()), f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
-            b.press("Link the three ›");
+            check(city + " at " + (int) w[0] + ", Taxes with the three together's card open: nothing cut", f.isEmpty() && "panel".equals(b.frame.mode()) && b.lever("income") != null
+                    && b.words().contains("Income taxes, together"), f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+            b.openTaxRow(PolicyBench.TOGETHER);
         }
     }
 
@@ -938,13 +943,24 @@ public class PolicyPagesCheck {
         check(city + ": the sectors with nothing to tax are one line (" + nothing + ")",
                 words.stream().anyMatch(w -> w.startsWith(nothing + " sector") && w.contains("paid no profit tax")) == (nothing > 0));
 
-        // The take, by tax: each tax's figure, an icon of its own.
-        for (int i = 0; i < 4; i++) {
+        // YOUR TAXES (TXS1): a row a tax, in order, each with what it took, its icon and its rate, then the three together.
+        List<TaxRowView> taxRows = b.yourTaxes();
+        double[] cityRates = {policy.getProfitTaxRate(), policy.getSalesTaxRate(), policy.getWageTaxRate(), policy.getPropertyTaxRate()};
+        check(city + ": YOUR TAXES is a row each for Profit, Sales, Wage and Property, then the three together",
+                taxRows.stream().map(TaxRowView::tax).toList().equals(List.of("Profit", "Sales", "Wage", "Property", PolicyBench.TOGETHER)), taxRows.toString());
+        for (int i = 0; i < 4 && taxRows.size() > i; i++) {
             String tax = PolicyBench.TAX_NAMES.get(i);
-            check(city + ": THE TAKE, LAST MONTH has " + tax + "'s figure " + Money.money(booked[i]) + " and its icon", words.contains(Money.money(booked[i])));
+            TaxRowView row = taxRows.get(i);
+            boolean took = Math.abs(booked[i]) < .0005 ? row.words().equals("nothing last month") : row.words().startsWith(Money.money(booked[i]) + " a month");
+            check(city + ": ...its " + tax + " row says what the tax took (" + Money.money(booked[i]) + "), wears Icons.ofTax(" + tax.toLowerCase() + ") and reads the city's "
+                            + Money.pct2(cityRates[i]), took && Icons.ofTax(tax).equals(b.iconBeside(tax + " tax")) && row.reading().equals(Money.pct2(cityRates[i])) && row.downOn() && row.upOn(),
+                    row.toString());
         }
+        check(city + ": ...the three together reads their one rate (" + Money.pct2(policy.getIncomeTaxRate()) + ") while the three are equal",
+                taxRows.size() == 5 && !policy.incomeRatesSplit() && taxRows.get(4).reading().equals(Money.pct2(policy.getIncomeTaxRate())), taxRows.toString());
 
-        // The together dial: the Lever's ends, step and reading; staged, then applied.
+        // The together dial, its card opened under its row: the Lever's ends, step and reading; staged, then applied.
+        b.openTaxRow(PolicyBench.TOGETHER);
         LeverView lever = b.lever("income");
         check(city + ": Income taxes, together is one dial with the model's ends (0 to " + Money.pct2(TaxPolicy.MAX_INCOME_TAX) + ") and reading",
                 lever != null && lever.min() == 0 && lever.max() == TaxPolicy.MAX_INCOME_TAX && lever.readMin().equals(Money.pct2(0))
@@ -973,25 +989,38 @@ public class PolicyPagesCheck {
             change(() -> policy.setIncomeTaxRate(back));
         }
 
-        // Unlink: a dial each, each with its base Lever; Link: the one dial again.
+        // A rate each (TXS1: Unlink and Link are gone): each income tax's row stages its own base Lever, and the three together is parted by one.
+        b.openTaxRow(PolicyBench.TOGETHER);
         b.open("Taxes", null);
-        b.press("Unlink, set each ›");
         String[] kinds = {"profit", "sales", "wage"};
         double[] rates = {policy.getProfitTaxRate(), policy.getSalesTaxRate(), policy.getWageTaxRate()};
-        boolean three = b.unlinked() && b.lever("income") == null;
+        boolean three = b.lever("income") != null && !b.words().contains("Unlink, set each ›") && !b.words().contains("Link the three ›");
         for (int i = 0; i < 3; i++) {
             LeverView base = b.lever("base:" + kinds[i]);
             three &= base != null && base.min() == 0 && base.max() == TaxPolicy.MAX_INCOME_TAX && near(base.current(), rates[i])
                     && base.readCurrent().equals(Money.pct2(rates[i]));
         }
-        check(city + ": Unlink gives three dials, each its base Lever (base:profit, base:sales, base:wage), and not the one", three, b.leverKeys().toString());
-        check(city + ": ...and the way back, \"Link the three ›\", is there while the three are equal", b.words().contains("Link the three ›"));
-        b.press("Link the three ›");
-        check(city + ": Link brings back the one dial", !b.unlinked() && b.lever("income") != null && b.lever("base:profit") == null, b.leverKeys().toString());
+        check(city + ": each income tax's row has its base Lever (base:profit, base:sales, base:wage) beside the together one, and no Unlink or Link", three, b.leverKeys().toString());
+        b.pressTaxStep("Sales", 1);
+        List<String> tray = b.trayWords();
+        check(city + ": ...Sales' + stages the sales rate alone, a step (" + Money.pct2(rates[1] + PolicyBench.STEP_INCOME) + "), and the other rows read what they did",
+                tray.size() == 1 && tray.get(0).equals("The sales rate " + Money.pct2(rates[1]) + " → " + Money.pct2(rates[1] + PolicyBench.STEP_INCOME))
+                        && b.yourTaxes().get(0).reading().equals(Money.pct2(rates[0])) && b.yourTaxes().get(2).reading().equals(Money.pct2(rates[2])), tray.toString());
+        b.pressAction("Discard");
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        b.pressTaxStep("Sales", 1);
+        tray = b.trayWords();
+        double up = rates[0] + PolicyBench.STEP_INCOME;
+        check(city + ": ...the three together staged a step, then Sales' +: the together move is parted into the three, Sales a step further",
+                tray.size() == 3 && tray.contains("The profit rate " + Money.pct2(rates[0]) + " → " + Money.pct2(up)) && tray.contains("The wage rate " + Money.pct2(rates[2]) + " → " + Money.pct2(up))
+                        && tray.contains("The sales rate " + Money.pct2(rates[1]) + " → " + Money.pct2(up + PolicyBench.STEP_INCOME)), tray.toString());
+        b.pressAction("Discard");
         double was = policy.getProfitTaxRate();
         change(() -> policy.setProfitTaxRate(Math.min(TaxPolicy.MAX_INCOME_TAX, was + .01)));
         b.open("Taxes", null);
-        check(city + ": with the three rates parted there are three dials and no Link", b.unlinked() && b.lever("base:wage") != null && !b.words().contains("Link the three ›"));
+        List<TaxRowView> parted = b.yourTaxes();
+        check(city + ": with the three rates parted the together row reads \"three rates\", and Profit's row its own " + Money.pct2(policy.getProfitTaxRate()),
+                b.unlinked() && parted.size() == 5 && parted.get(4).reading().equals("three rates") && parted.get(0).reading().equals(Money.pct2(policy.getProfitTaxRate())), parted.toString());
         change(() -> policy.setProfitTaxRate(was));
 
         // Property apart, on its own dial; Farmland's relief under it.
@@ -1347,6 +1376,7 @@ public class PolicyPagesCheck {
             List<RowView> shut = b.payerRows();
             check(city + ": ...and pressing it again shuts it", !shut.isEmpty() && !shut.get(0).open());
         }
+        if (!grown) ownRate(city);
         // The switch: each tax by the same list, the books reconciling with nothing refunded off a tax that has no refund.
         double[] booked = booked();
         String[] taxes = {"Profit", "Sales", "Wage", "Property"};
@@ -1375,6 +1405,82 @@ public class PolicyPagesCheck {
         boolean pressed = b.pressChip("Sales");
         check(city + ": the switch changes the tax on the page", pressed && "Sales".equals(b.whoTax()) && "Taxes/Who pays".equals(b.at()), pressed + " " + b.at() + " " + b.whoTax());
         refundCaused(city);
+    }
+
+    /**
+     * The way to each tax and its own rate (TXS1), in the panel: a row of YOUR TAXES, or its "By sector ›", opens Who pays on that tax and is
+     * marked while it is open; Who pays has the tax's city rate on top; a sector's own dial reads the rate it gives, at its ends and staged, in
+     * the tray's chip and the row's, with where it stands against the city's rate and the way back to it - and what Apply stores is the move
+     * off the city's rate, as before (display only). The young town alone: the page is drawn the same way in the city of millions, whose fit
+     * fitsTaxes sweeps.
+     */
+    static void ownRate(String city) throws Exception {
+        TaxPolicy policy = policy();
+        b.open("Taxes", null);
+        b.openTaxRow("Profit");
+        List<TaxRowView> rows = b.yourTaxes();
+        check(city + ": YOUR TAXES' Profit row pressed opens Who pays on Profit, and its row alone is marked open",
+                "Taxes/Who pays".equals(b.at()) && "Profit".equals(b.whoTax()) && rows.stream().filter(TaxRowView::open).map(TaxRowView::tax).toList().equals(List.of("Profit")),
+                b.at() + " " + b.whoTax() + " " + rows);
+        b.pressBySector("Wage");
+        rows = b.yourTaxes();
+        check(city + ": ...Wage's \"By pay band ›\" opens it on Wage, and Wage's row is the one marked",
+                "Taxes/Who pays".equals(b.at()) && "Wage".equals(b.whoTax()) && rows.stream().filter(TaxRowView::open).map(TaxRowView::tax).toList().equals(List.of("Wage")),
+                b.at() + " " + b.whoTax() + " " + rows);
+        b.open("Taxes", "Profit");
+        List<String> words = b.words();
+        LeverView base = b.lever("base:profit");
+        int title = words.indexOf("THE CITY'S PROFIT RATE"), books = words.indexOf("PAID");
+        check(city + ": ...Who pays has the tax's city rate on top, its base Lever reading " + Money.pct2(policy.getProfitTaxRate()) + ", above the books",
+                title >= 0 && books > title && base != null && base.readCurrent().equals(Money.pct2(policy.getProfitTaxRate())), title + " " + books);
+
+        // A sector's own rate: the top payer on Profit that is a sector.
+        Sector s = null;
+        for (RowView r : b.payerRows()) {
+            for (Sector c : g.getSectors().all()) if (s == null && c.label().equals(r.name())) s = c;
+        }
+        check(city + ": fixture: a sector pays profit tax, so Who pays on Profit has a sector's row to open", s != null);
+        if (s == null) return;
+        final Sector sector = s;
+        String key = "profit:" + s.key();
+        double offset = policy.getProfitOffset(s.key()), city0 = policy.getProfitTaxRate();
+        check(city + ": fixture: " + s.label() + " is at the city's rate (no move of its own)", Math.abs(offset) < 1e-12, String.valueOf(offset));
+        b.press(s.label());
+        LeverView own = b.lever(key);
+        TaxPolicy low = policy.copy(), high = policy.copy();
+        low.setProfitOffset(s.key(), -TaxPolicy.MAX_OFFSET);
+        high.setProfitOffset(s.key(), TaxPolicy.MAX_OFFSET);
+        words = b.words();
+        check(city + ": " + s.label() + "'s own dial reads the rate it gives: " + Money.pct2(policy.effectiveProfitRate(s.key())) + " now, its ends "
+                        + Money.pct2(low.effectiveProfitRate(s.key())) + " and " + Money.pct2(high.effectiveProfitRate(s.key())) + ", and it keeps the move (ends ±" + Money.pct2(TaxPolicy.MAX_OFFSET) + ")",
+                own != null && own.readCurrent().equals(Money.pct2(policy.effectiveProfitRate(s.key()))) && own.readMin().equals(Money.pct2(low.effectiveProfitRate(s.key())))
+                        && own.readMax().equals(Money.pct2(high.effectiveProfitRate(s.key()))) && own.min() == -TaxPolicy.MAX_OFFSET && own.max() == TaxPolicy.MAX_OFFSET,
+                String.valueOf(own));
+        String name = s.label().toUpperCase(), card = name + (name.endsWith("S") ? "'" : "'S") + " OWN RATE";
+        check(city + ": ...its card is \"" + card + "\", \"At the city's " + Money.pct2(city0) + ".\", and no way back to it",
+                words.contains(card) && words.contains("At the city's " + Money.pct2(city0) + ".")
+                        && !words.contains("Back to the city's rate"), words.toString());
+        b.stage(own.name(), -2);
+        TaxPolicy staged = policy.copy();
+        staged.setProfitOffset(s.key(), -2 * own.step());
+        String now = Money.pct2(policy.effectiveProfitRate(s.key())), then = Money.pct2(staged.effectiveProfitRate(s.key()));
+        String points = String.format("%.2f points under the city's %s", 2 * own.step() * 100, Money.pct2(city0));
+        words = b.words();
+        RowView row = b.payerRows().stream().filter(r -> r.name().equals(sector.label())).findFirst().orElse(null);
+        check(city + ": ...two steps down staged, the tray's chip says the rate (\"" + own.name() + " " + now + " → " + then + "\"), and so does the row's",
+                b.trayWords().equals(List.of(own.name() + " " + now + " → " + then)) && row != null && (now + " → " + then).equals(row.chip()), b.trayWords() + " " + row);
+        check(city + ": ...the card says \"" + points + "\" and offers \"Back to the city's rate\"", words.contains(points) && words.contains("Back to the city's rate"), words.toString());
+        b.press("Back to the city's rate");
+        check(city + ": ...\"Back to the city's rate\" pressed: nothing staged, the move put back", b.trayWords().isEmpty() && b.lever(key) != null && Double.isNaN(b.lever(key).staged()),
+                b.trayWords().toString());
+        b.stage(own.name(), -2);
+        b.apply(1);
+        row = b.payerRows().stream().filter(r -> r.name().equals(sector.label())).findFirst().orElse(null);
+        check(city + ": ...staged again and applied, the policy keeps the move off the city's rate (" + (-2 * own.step()) + ", not the rate), and the row's line says it",
+                near(policy.getProfitOffset(s.key()), -2 * own.step()) && near(policy.getProfitTaxRate(), city0) && row != null
+                        && row.base().endsWith(String.format("%.2f points under", 2 * own.step() * 100)), row == null ? "no row" : row.base());
+        change(() -> policy.setProfitOffset(sector.key(), 0));
+        b.press(s.label());
     }
 
     /** The refund alarm caused from both sides through the ledger's own calls: its month cleared (no sector in refund), then one sector's input tax past its sales. */

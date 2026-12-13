@@ -785,10 +785,66 @@ final class PolicyScreen {
                 || (EVERY_SCHOOL.equals(lever.key()) && policy.tuitionScalesSplit());
     }
 
-    /** What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted. */
+    /** What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted; a sector's (a band's) own dial, the rate it pays today. */
     String nowReads(Lever lever) {
+        if (isOffsetKey(lever.key())) return pct2(offsetRate(policy(), lever.key()));
         if (!changesAtCurrent(lever)) return lever.read().apply(lever.current());
         return EVERY_SCHOOL.equals(lever.key()) ? "a price per school" : "three rates";
+    }
+
+    /* ----------------------- a sector's own rate (TXS1) ----------------------- */
+
+    /** Whether a staged key is a sector's (a band's) own move off its tax's city rate: "profit:retail", "sales:", "prop:", "wage:NONE". */
+    static boolean isOffsetKey(String key) {
+        return key.startsWith("profit:") || key.startsWith("sales:") || key.startsWith("prop:") || key.startsWith("wage:");
+    }
+
+    /** The rate a sector (a band) pays on a policy, by its own dial's key: the model's effective rate, its ends and all. */
+    static double offsetRate(TaxPolicy p, String key) {
+        String k = key.substring(key.indexOf(':') + 1);
+        if (key.startsWith("wage:")) return p.effectiveWageRate(WageBand.valueOf(k));
+        if (key.startsWith("profit:")) return p.effectiveProfitRate(k);
+        if (key.startsWith("sales:")) return p.effectiveSalesRate(k);
+        return p.effectivePropertyRate(k);
+    }
+
+    /**
+     * How a sector's (a band's) own dial reads at a move off the city's rate: the rate that move gives, with everything else staged
+     * (TXS1: "15.00% → 1.50%"). WHY: the dial read its move, "−13.50 pts", and a player had to add it to the city's rate to know what
+     * the sector pays. What the dial keeps is still the move, with its limits: only the reading changed.
+     */
+    String offsetReads(String key, double offset) { return pct2(offsetRate(stagedPolicyWith(key, offset), key)); }
+
+    /** A tax's city rate on a policy: Profit, Sales, Wage or Property (a year's). */
+    static double cityRate(String which, TaxPolicy p) {
+        return switch (which) {
+            case "Profit" -> p.getProfitTaxRate();
+            case "Sales" -> p.getSalesTaxRate();
+            case "Wage" -> p.getWageTaxRate();
+            default -> p.getPropertyTaxRate();
+        };
+    }
+
+    /** A move off the city's rate in words, "13.50 points under" or "0.05 points over". */
+    static String pointsOff(double offset) {
+        return String.format("%.2f points %s", Math.abs(offset) * 100, offset < 0 ? "under" : "over");
+    }
+
+    /**
+     * Where a sector's own rate stands against its tax's city rate: "13.50 points under the city's 15.00%", or "At the city's 15.00%.";
+     * where the model holds the rate at an end of its range ("held at 0.00%"), the move is kept and the rate says where it stops.
+     */
+    static String againstCity(double offset, double city, double rate) {
+        String theCity = "the city's " + pct2(city);
+        if (Math.abs(offset) < 1e-12) return "At " + theCity + ".";
+        String said = pointsOff(offset) + " " + theCity;
+        return Math.abs(city + offset - rate) > 1e-9 ? said + ", held at " + pct2(rate) : said;
+    }
+
+    /** An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". */
+    static String ownRateTitle(String name) {
+        String n = name.toUpperCase();
+        return n + (n.endsWith("S") ? "'" : "'S") + " OWN RATE";
     }
 
     /* ----------------------- the staged set, through a copy ----------------------- */
@@ -2900,11 +2956,13 @@ final class PolicyScreen {
     }
 
     /** P9, the offsets' note. */
-    static final String OFFSET_INFO = "A move is in POINTS off the tax's own rate, so a row left at zero is taxed "
-            + "at exactly that rate and follows it wherever it goes. A wage, profit or sales offset is capped at "
-            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property offset at "
+    static final String OFFSET_INFO = "The dial reads the rate it gives, and what it keeps is a move in POINTS off the "
+            + "city's rate: a row at the city's rate is taxed at exactly that and follows it wherever it goes, and a row "
+            + "set apart keeps its distance when the city's rate moves. A wage, profit or sales move is capped at "
+            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property move at "
             + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + ": the property rate itself is held between 0 and "
-            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%, so no offset past that could move it.";
+            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%, so no move past that could shift it, and a rate "
+            + "the move would take under nothing is held at 0%.";
 
     /** The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. */
     Lever baseLever(String which, TaxPolicy live) {
@@ -2996,18 +3054,17 @@ final class PolicyScreen {
         List<Payer> out = new ArrayList<>();
         DoubleFunction<String> percent = Money::pct2;
         DoubleFunction<String> annual = r -> String.format("%.2f%%", r * 100);
-        DoubleFunction<String> propPts = o -> String.format("%+.2f pts", o * 100).replace('-', '−');
         if ("Wage".equals(which)) {
             for (WageBand band : WageBand.values()) {
                 double payroll = em.payrollIn(band);
                 double paid = now.wage(band);
                 String key = "wage:" + band.name();
                 Lever lever = new Lever(key, band.label() + ", wage", live.getWageOffset(band),
-                        -TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setWageOffset(band, v));
+                        -TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setWageOffset(band, v));
                 out.add(new Payer(key, lever, Icons.ofTax("wage"), band.label(), paid,
                         payroll > 0 ? "on " + money(payroll) + " of payroll" : "nobody holds these jobs",
                         live.effectiveWageRate(band), staged.effectiveWageRate(band), live.getWageOffset(band), null,
-                        now.wage(band), then.wage(band), percent, Money::pts));
+                        now.wage(band), then.wage(band), percent, PolicyScreen::pointsOff));
             }
             return out;
         }
@@ -3019,11 +3076,11 @@ final class PolicyScreen {
                     double bearing = Math.max(0, m.preTaxIncome());
                     String key = "profit:" + sk;
                     Lever lever = new Lever(key, s.label() + ", profit", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
-                            TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setProfitOffset(s, v));
+                            TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setProfitOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), m.tax(),
                             bearing > 0 ? "on " + money(bearing) : "made nothing to be taxed on",
                             live.effectiveProfitRate(s), staged.effectiveProfitRate(s), live.getProfitOffset(s), null,
-                            now.profit(sk), then.profit(sk), percent, Money::pts));
+                            now.profit(sk), then.profit(sk), percent, PolicyScreen::pointsOff));
                 }
                 case "Sales" -> {
                     double sold = vat.getTaxableSales(sk);
@@ -3031,24 +3088,24 @@ final class PolicyScreen {
                     boolean refund = vat.isInRefund(sk);
                     String key = "sales:" + sk;
                     Lever lever = new Lever(key, s.label() + ", sales", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
-                            TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setSalesOffset(s, v));
+                            TaxPolicy.MAX_OFFSET, STEP_INCOME, o -> offsetReads(key, o), v -> live.setSalesOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), net,
                             refund ? money(vat.getCredit(sk)) + " credit · " + money(vat.getPayable(sk)) + " owed"
                                    : sold > 0 ? "on " + money(sold) : "sold nothing taxable",
                             live.effectiveSalesRate(s), staged.effectiveSalesRate(s), live.getSalesOffset(s),
-                            refund ? "in refund" : null, now.sales(sk), then.sales(sk), percent, Money::pts));
+                            refund ? "in refund" : null, now.sales(sk), then.sales(sk), percent, PolicyScreen::pointsOff));
                 }
                 default -> {
                     double assessed = em.getAssessedValue(s);
                     String key = "prop:" + sk;
                     Lever lever = new Lever(key, s.label() + ", property", live.getPropertyOffset(s),
-                            -TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, propPts,
+                            -TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, o -> offsetReads(key, o),
                             v -> live.setPropertyOffset(s, v));
                     double paid = em.getPropertyTaxCharged(sk);
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), paid,
                             assessed > 0 ? "on " + money(assessed) + " assessed" : "owns nothing to assess",
                             live.effectivePropertyRate(s), staged.effectivePropertyRate(s), live.getPropertyOffset(s), null,
-                            now.property(sk), then.property(sk), annual, propPts));
+                            now.property(sk), then.property(sk), annual, PolicyScreen::pointsOff));
                 }
             }
         }
@@ -3057,7 +3114,7 @@ final class PolicyScreen {
             out.add(new Payer("bank", null, Icons.BANK, "The bank", em.getBankTax(), "taxed at Retail's rate, in arrears",
                     live.effectiveProfitRate(ui.game.getSectors().retail()),
                     staged.effectiveProfitRate(ui.game.getSectors().retail()), 0, null, now.bank(), then.bank(),
-                    percent, Money::pts));
+                    percent, PolicyScreen::pointsOff));
         }
         return out;
     }
@@ -3206,7 +3263,7 @@ final class PolicyScreen {
                 return list;
             }));
         }
-        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps it when the dial moves.")));
+        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps its distance from the city's rate when that moves.")));
         // Docked (slice 18) the page's cards stand on a ground of the dock's look, as dockCard's do.
         if (docking) box.setStyle(DOCK_GROUND);
         return box;
@@ -3338,15 +3395,23 @@ final class PolicyScreen {
     /** ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. */
     private static final javafx.geometry.Insets OPENED_CARD_ROOM_DOCKED = new javafx.geometry.Insets(2, 0, 8, 0);
 
-    /** A payer's own move, opened in place: its offset's dial, and that payer's tax and THE BUDGET before and after. */
+    /**
+     * A payer's own rate, opened in place: its dial, reading the rate it gives (offsetReads), where that stands against the city's rate
+     * after everything staged ("13.50 points under the city's 15.00%"), "Back to the city's rate" while it is set apart, and that payer's
+     * tax and THE BUDGET before and after. TXS1: it read "ITS MOVE OFF THE RATE", "−13.50 pts" and "Taxed at 1.50% now."; the ladder and
+     * the row's chip say the rate now.
+     */
     VBox offsetCard(Payer p, String which) {
         Lever lever = p.lever();
         Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
         DoubleFunction<List<Effect>> effects = offsetEffects(p, which);
-        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, p.name().toUpperCase() + ": ITS MOVE OFF THE RATE",
-                OFFSET_INFO, null, "Taxed at " + p.rate().apply(p.rateNow()) + " now.", null, ladder,
-                staged(lever.key(), lever.current()), effects, CAVEAT_LINE,
-                ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
+        double at = staged(lever.key(), lever.current());
+        TaxPolicy after = stagedPolicy();
+        String status = againstCity(at, cityRate(which, after), offsetRate(after, lever.key()));
+        List<Node> back = Math.abs(at) < 1e-12 ? null
+                : List.of(Kept.scope("back", () -> link("Back to the city's rate", () -> propose(lever, 0))));
+        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, ownRateTitle(p.name()), OFFSET_INFO, null, status, back, ladder, at,
+                effects, CAVEAT_LINE, ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
         Pieces.vMargin(c, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return c;
     }

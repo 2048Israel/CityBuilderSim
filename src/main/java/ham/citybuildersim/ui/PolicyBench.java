@@ -45,6 +45,9 @@ public final class PolicyBench {
     /** The four taxes' names, profit to property. */
     public static final List<String> TAX_NAMES = List.of(PolicyScreen.TAX_NAMES);
 
+    /** A quarter of a point, the step of every income rate and of a sector's own move off one (PolicyScreen.STEP_INCOME). */
+    public static final double STEP_INCOME = PolicyScreen.STEP_INCOME;
+
     /** The areas the hub has a tile and the head a chip for, in order. */
     public static List<String> areas() { return List.of(PolicyScreen.AREAS); }
 
@@ -803,6 +806,9 @@ public final class PolicyBench {
     }
 
     /* ----- YOUR TAXES (TXS1): a row each for the four taxes, and the three together, as the page draws them ----- */
+
+    /** The last row's name among the rows of YOUR TAXES: the three income taxes together. */
+    public static final String TOGETHER = PolicyScreen.TOGETHER_ROW;
 
     /** One row of YOUR TAXES: its tax ("together" for the last), the words under its name, the rate it reads, whether it is marked open, and whether its − and its + are on. */
     public record TaxRowView(String tax, String words, String reading, boolean open, boolean downOn, boolean upOn) { }
