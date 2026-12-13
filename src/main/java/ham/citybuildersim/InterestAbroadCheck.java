@@ -7,8 +7,9 @@ import java.util.function.Supplier;
 
 /**
  * The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8,
- * Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the real table to December 2025 on Historical (its January 2000 rate held through
- * the stand-in century before it, EP1), the rule after it and from the second month on Random - held to the table where the table is the truth, to the rule's own constants where it rules, and to the city where the
+ * Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the real table January 1900 to December 2025 on Historical (EP1b-A; before a
+ * bank's own first line its gap anchor's rate or its first line held), the rule after it and from the second month on Random - held to the table
+ * where the table is the truth, to the rule's own constants where it rules, and to the city where the
  * US's rate stands for the world's price of money (DebtManager.worldRate()).
  *
  * WHY. The world's price of money was a constant 2% against a world whose inflation is a path, so the world's real rate swung with the path and the
@@ -20,15 +21,19 @@ import java.util.function.Supplier;
  * price levels; a line says when it is not named, and those sections did not run.
  *
  * What this has to prove:
- *   1. THE TABLE: each of the eight has a rate in every one of its months (the file's 312, from January 2000, and the stand-in century's 1,200 before
- *      them, each bank's January 2000 rate held), spot values agree with the file's history, historical() is NaN outside the table and for a code that
- *      is not one of the eight, and a table that is not whole is refused naming its line.
- *   2. HISTORICAL IN THREE STRETCHES (EP1): a PolicyRates over a Historical WorldMoneys runs the rule in the stand-in century (months 1 to 1,199,
- *      reading the US CPI's own inflation), equals the table in every month January 2000 to December 2025 and is not ruling there, and runs the rule
- *      again from January 2026; in every ruled month (the 888 after the table to December 2099 included) the target is targetFor() of the inflation
- *      read, the shadow closes its gap by the half-life, every change of every money is a whole multiple of STEP, no rate falls below LOWER_BOUND, no
- *      rate is further than STEP from its shadow, and no rate moves past it.
- *   3. RANDOM RUNS THE RULE FROM THE SECOND MONTH: month 0 is the table's first month; ruling from month 1; two builds on one seed give identical
+ *   1. THE TABLE FROM 1900 (EP1b-A): each of the eight has a rate in every one of the 1,512 months, January 1900 to December 2025; spot values agree
+ *      with the banks' own history, 1900 to 2025; each bank's own first line is the month its records begin (the Fed's predecessor rates from the
+ *      first month, the Bank of Canada's from March 1935, the pound's, the yen's and the franc's from 1946, the mark's from July 1948, the cash rate
+ *      from April 1976, the yuan's from 1996); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
+ *      every other bank's is its first line held, and each gap bank hands over in one step, its own first line less its anchor's the month before;
+ *      historical() is NaN outside the table and for a code that is not one of the eight; a table that is not whole is refused naming its line.
+ *   2. HISTORICAL REPLAYS THE TABLE, THEN THE RULE: a PolicyRates over a Historical WorldMoneys equals the table in every month from February 1900 to
+ *      December 2025, rate and shadow, and reads nothing and is not ruling there (on main the rule ran 1900-1999 on the US CPI the stand-in gave every
+ *      nation, the eight rates followed the Fed's, and January 2000 snapped each bank to the table: every move is now the table's own); it runs the
+ *      rule from January 2026; in every ruled month (the 888 to December 2099) the target is targetFor() of the inflation read, the shadow closes its
+ *      gap by the half-life, every change of every money is a whole multiple of STEP, no rate falls below LOWER_BOUND, no rate is further than STEP
+ *      from its shadow, and no rate moves past it.
+ *   3. RANDOM RUNS THE RULE FROM THE SECOND MONTH: month 0 is the table's first month, 1900's; ruling from month 1; two builds on one seed give identical
  *      rates; the US's mean real rate is within a point of its neutral real rate; the target is the one targetFor() gives for the inflation read, the
  *      real target rises TAYLOR_WEIGHT for each point of inflation over the bank's target, never goes under LOWER_BOUND, and the shadow closes its gap
  *      to the target by the half-life.
@@ -223,22 +228,25 @@ public class InterestAbroadCheck {
 
     /** The spot values of the table, from the file's own history: bank, year, month, rate. */
     static final Object[][] SPOTS = {
-        {"USD", 2000, 1, .055}, {"USD", 2000, 12, .065}, {"USD", 2001, 1, .055}, {"USD", 2009, 6, .00125}, {"USD", 2023, 8, .05375}, {"USD", 2025, 12, .03625},
+        {"USD", 1900, 1, .0571}, {"USD", 1914, 10, .0547}, {"USD", 1914, 11, .055}, {"USD", 1920, 6, .05875}, {"USD", 1943, 6, .01}, {"USD", 1981, 6, .191},
+        {"CAD", 1935, 3, .025}, {"CAD", 1944, 2, .015}, {"CAD", 1981, 8, .2107}, {"GBP", 1946, 1, .02}, {"GBP", 1979, 11, .17}, {"JPY", 1946, 1, .0329},
+        {"JPY", 1973, 12, .09}, {"JPY", 1999, 3, 0.0}, {"EUR", 1948, 7, .05}, {"EUR", 1992, 7, .097}, {"CHF", 1946, 1, .015}, {"CHF", 1991, 8, .07},
+        {"CNY", 1996, 1, .1206}, {"USD", 2000, 1, .055}, {"USD", 2000, 12, .065}, {"USD", 2001, 1, .055}, {"USD", 2009, 6, .00125}, {"USD", 2023, 8, .05375}, {"USD", 2025, 12, .03625},
         {"EUR", 2017, 3, -.004}, {"JPY", 2017, 6, -.001}, {"GBP", 2009, 3, .005}, {"CHF", 2015, 2, -.0075}, {"AUD", 2008, 12, .0425},
         {"CAD", 2009, 4, .0025}, {"CNY", 2015, 10, .0435}
     };
 
     static void theTable() {
-        out.println("--- 1. the table: eight banks, " + PolicyRates.MONTHS + " months, the file's history from January 2000 and the stand-in before it ---");
+        out.println("--- 1. the table from 1900: eight banks, " + PolicyRates.MONTHS + " months, each bank's own from its records' first month and its gap's before ---");
         Tally every = new Tally();
         for (String code : WorldMoneys.EIGHT) {
             for (int t = 0; t < PolicyRates.MONTHS; t++) {
                 final int month = t;
                 double r = PolicyRates.historical(code, t);
-                every.see(Double.isFinite(r) && r > -.02 && r < .12, () -> code + " in month " + month + " is " + r);
+                every.see(Double.isFinite(r) && r > -.02 && r < .22, () -> code + " in month " + month + " is " + r);
             }
         }
-        tally("each of the eight has a rate in every one of the " + PolicyRates.MONTHS + " months, a fraction a year between -2% and 12%", every);
+        tally("each of the eight has a rate in every one of the " + PolicyRates.MONTHS + " months, a fraction a year between -2% and 22% (the highest the Bank of Canada's 21.07% of August 1981)", every);
         Tally spots = new Tally();
         for (Object[] spot : SPOTS) {
             String code = (String) spot[0];
@@ -246,24 +254,53 @@ public class InterestAbroadCheck {
             double wanted = (Double) spot[3], got = PolicyRates.historical(code, at(year, month));
             spots.see(Math.abs(got - wanted) <= EXACT, () -> code + " " + year + "-" + month + " is " + got + ", the file's is " + wanted);
         }
-        tally("the spot values agree with the file's history (the Fed's two changes in January 2001 leave the second, the euro's negative rates, the pound at 0.5%...)", spots);
+        tally("the spot values agree with the banks' own history, 1900 to 2025 (New York's 5.71% of 1900, the Bank of Canada's opening 2.5%, the pound's 2% of 1946, Volcker's 19.1%, the Fed's two changes in January 2001 leave the second...)", spots);
         assertTrue("historical() is NaN before the first month, after December 2025 and for a code that is not one of the eight",
                 Double.isNaN(PolicyRates.historical("USD", -1)) && Double.isNaN(PolicyRates.historical("USD", PolicyRates.MONTHS))
                         && Double.isNaN(PolicyRates.historical("XYZ", 0)) && Double.isNaN(PolicyRates.historical("usd", 0)));
         assertTrue("the table covers the calendar's first January to December 2025: " + PolicyRates.MONTHS + " months, the world file's reader's (WorldMoneys.HISTORICAL_RULE_START)",
                 PolicyRates.MONTHS == WorldMoneys.HISTORICAL_RULE_START && PolicyRates.MONTHS == at(2025, 12) + 1);
-        assertTrue("...312 of them the table's own, January 2000 to December 2025, and the stand-in century's before them",
-                PolicyRates.MONTHS - at(2000, 1) == 312 && PolicyRates.TABLE_FIRST_MONTH == at(2000, 1));
-        Tally standIn = new Tally();
-        for (String code : WorldMoneys.EIGHT) {
-            double january2000 = PolicyRates.historical(code, at(2000, 1));
-            for (int t = 0; t < at(2000, 1); t++) {
+        assertTrue("...and it begins with the calendar: its first month is January " + Nations.FIRST_YEAR + ", month 0 (it began in January 2000, month 1,200, until EP1b-A)",
+                PolicyRates.TABLE_FIRST_MONTH == 0 && PolicyRates.TABLE_FIRST_YEAR == Nations.FIRST_YEAR);
+        Tally firsts = new Tally();
+        for (Object[] first : FIRST_OWN) {
+            String code = (String) first[0];
+            int wanted = at((Integer) first[1], (Integer) first[2]), got = PolicyRates.firstOwnMonth(code);
+            firsts.see(got == wanted, () -> code + "'s first own line is month " + got + ", its records begin in month " + wanted);
+        }
+        tally("each bank's own first line is the month its records begin: USD January 1900, CAD March 1935, JPY, GBP and CHF January 1946, EUR July 1948, AUD April 1976, CNY January 1996", firsts);
+        assertTrue("...and firstOwnMonth() is -1 for a code that is not one of the eight", PolicyRates.firstOwnMonth("XYZ") == -1);
+        Tally gapped = new Tally(), held = new Tally();
+        for (int k = 0; k < WorldMoneys.EIGHT.size(); k++) {
+            String code = WorldMoneys.EIGHT.get(k), anchor = PolicyRates.GAP_ANCHOR[k];
+            int first = PolicyRates.firstOwnMonth(code);
+            double own = PolicyRates.historical(code, first);
+            for (int t = 0; t < first; t++) {
                 final int month = t;
                 double r = PolicyRates.historical(code, t);
-                standIn.see(same(r, january2000), () -> code + " in month " + month + " is " + r + ", its January 2000 rate " + january2000);
+                if (anchor != null) {
+                    double a = PolicyRates.historical(anchor, t);
+                    gapped.see(same(r, a), () -> code + " in month " + month + " is " + r + ", its anchor " + anchor + "'s is " + a);
+                } else {
+                    held.see(same(r, own), () -> code + " in month " + month + " is " + r + ", its first line's " + own);
+                }
             }
         }
-        tally("before January 2000 historical() is each bank's January 2000 rate held, back to the first month (only the opening, month 0, reads it: a Historical bank runs the rule in the rest of the stand-in century)", standIn);
+        tally("before its own first line a gap bank's rate is its anchor's, month by month (CAD and CNY the US$'s, AUD the pound's: the 1900 study's call 8)", gapped);
+        tally("...and every other bank's is its first line held back to January " + Nations.FIRST_YEAR + " (the gap rule: the pound's, the yen's, the franc's and the mark's first records are 1946-1948)", held);
+        StringBuilder steps = new StringBuilder();
+        Tally handover = new Tally();
+        for (Object[] h : HANDOVER) {
+            String code = (String) h[0];
+            int k = WorldMoneys.EIGHT.indexOf(code), first = PolicyRates.firstOwnMonth(code);
+            String anchor = PolicyRates.GAP_ANCHOR[k];
+            double step = PolicyRates.historical(code, first) - PolicyRates.historical(code, first - 1), wanted = (Double) h[1];
+            steps.append(String.format("%s %+.2f points, ", code, 100 * step));
+            handover.see(anchor != null && same(PolicyRates.historical(code, first - 1), PolicyRates.historical(anchor, first - 1)) && Math.abs(step - wanted) <= 1e-9,
+                    () -> code + " hands over from " + anchor + " by " + step + ", the file's step is " + wanted);
+        }
+        out.println("  the handover steps, each gap bank's own first line less its anchor's rate the month before: " + steps);
+        tally("each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Reserve Bank's 1.5%; AUD -1.69, the cash rate's 7.31% under Bank Rate's 9%; CNY +6.56, the yuan's 12.06% over the Fed's 5.5%)", handover);
         assertTrue("the dials a caller reads are the banks' own: a target and a neutral real rate for each of the eight, NaN for a code that is none",
                 Double.isFinite(PolicyRates.inflationTargetOf("AUD")) && PolicyRates.inflationTargetOf("AUD") == .025 && PolicyRates.neutralRealOf("JPY") == -.005
                         && Double.isNaN(PolicyRates.inflationTargetOf("XYZ")) && Double.isNaN(PolicyRates.neutralRealOf("XYZ")));
@@ -280,13 +317,31 @@ public class InterestAbroadCheck {
         refused("a change not after the money's last", base + "USD\t2000-03\t2.00\nUSD\t2000-02\t1.00\n", "line 11");
         refused("a change in the same month as the money's last", base + "USD\t2000-03\t2.00\nUSD\t2000-03\t3.00\n", "line 11");
         refused("a month after December 2025", base + "USD\t2026-01\t2.00\n", "line 10");
-        refused("a month before January 2000", base + "USD\t1999-12\t2.00\n", "line 10");
+        refused("a month before January " + Nations.FIRST_YEAR, base + "USD\t" + (Nations.FIRST_YEAR - 1) + "-12\t2.00\n", "line 10");
         refused("a rate that is no number", base + "USD\t2000-03\tabc\n", "line 10");
         refused("a line of two fields", base + "USD\t2000-03\n", "line 10");
         refused("a month that is not yyyy-mm", base + "USD\t2000-3\t2.00\n", "line 10");
-        refused("a money whose first line is not January 2000", base.replace("CHF\t2000-01", "CHF\t2000-02"), "line 9");
         refused("a money with no line at all", base.replace("CHF\t2000-01\t1.00\n", ""), "CHF");
+
+        // A gap bank takes its anchor's months, whatever they are, and a holder holds: the US$ with two changes before 2000, the pound from 1946.
+        String gaps = base.replace("USD\t2000-01\t1.00\n", "USD\t1900-01\t5.00\nUSD\t1950-01\t3.00\nUSD\t2000-01\t1.00\n")
+                .replace("GBP\t2000-01\t1.00\n", "GBP\t1946-01\t2.00\nGBP\t2000-01\t1.00\n");
+        PolicyRates.Table g = table(gaps);
+        int cad = WorldMoneys.EIGHT.indexOf("CAD"), aud = WorldMoneys.EIGHT.indexOf("AUD"), chf = WorldMoneys.EIGHT.indexOf("CHF"), gbp = WorldMoneys.EIGHT.indexOf("GBP");
+        assertTrue("fixture: a gap bank whose first line is January 2000 takes its anchor's every month before it (CAD the US$'s 5% then 3%, AUD the pound's 2% held from 1946)",
+                g != null && same(g.rate()[cad][0], .05) && same(g.rate()[cad][at(1950, 1) - 1], .05) && same(g.rate()[cad][at(1950, 1)], .03) && same(g.rate()[cad][at(2000, 1) - 1], .03)
+                        && same(g.rate()[aud][0], .02) && same(g.rate()[aud][at(2000, 1) - 1], .02) && same(g.rate()[cad][at(2000, 1)], .01));
+        assertTrue("...a holder's first line is held back to month 0 (CHF's 1% of 2000, the pound's 2% of 1946), and each bank's first own month is its first line's",
+                g != null && same(g.rate()[chf][0], .01) && same(g.rate()[gbp][0], .02) && g.firstOwn()[cad] == at(2000, 1) && g.firstOwn()[gbp] == at(1946, 1) && g.firstOwn()[0] == 0);
     }
+
+    /** Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. */
+    static final Object[][] FIRST_OWN = {
+        {"USD", 1900, 1}, {"EUR", 1948, 7}, {"JPY", 1946, 1}, {"GBP", 1946, 1}, {"CNY", 1996, 1}, {"CAD", 1935, 3}, {"AUD", 1976, 4}, {"CHF", 1946, 1}
+    };
+
+    /** Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). */
+    static final Object[][] HANDOVER = {{"CAD", .025 - .015}, {"AUD", .0731 - .09}, {"CNY", .1206 - .055}};
 
     /** A valid table's text: a comment and January 2000 for each of the eight at 1%, so the first line of a defect added is line 10. */
     static String validTable() {
@@ -296,6 +351,11 @@ public class InterestAbroadCheck {
     }
 
     static double[][] parsed(String text) {
+        PolicyRates.Table t = table(text);
+        return t == null ? null : t.rate();
+    }
+
+    static PolicyRates.Table table(String text) {
         try {
             return PolicyRates.parse(new java.io.StringReader(text));
         } catch (java.io.IOException | IllegalStateException e) {
@@ -322,45 +382,45 @@ public class InterestAbroadCheck {
        ===================================================================== */
 
     static void theReplay(World world) {
-        out.println("--- 2. Historical: the rule in the stand-in century, the table January 2000 to December 2025, the rule again from January 2026 ---");
+        out.println("--- 2. Historical: the table from February 1900 to December 2025, the rule from January 2026 ---");
         final int end = PolicyRates.MONTHS + RULED;   // December 2099 is the last month stepped
-        final int tableFirst = PolicyRates.TABLE_FIRST_MONTH;
         assertTrue("the rule rules the months from January 2026 to December 2099: " + RULED + " of them", end == HISTORICAL_END);
         WorldMoneys w = world.moneys(Nations.Path.HISTORICAL, SEED);
         PolicyRates r = new PolicyRates(w);
-        assertTrue("the rule rules again from the moneys' month (" + w.ruleStart() + ") and the table's end; the table's own months begin at January 2000, month " + tableFirst,
-                r.ruleStart() == w.ruleStart() && r.ruleStart() == PolicyRates.MONTHS && tableFirst == at(2000, 1));
+        assertTrue("the rule rules from the moneys' month (" + w.ruleStart() + "), the table's end; the table begins with the calendar, month " + PolicyRates.TABLE_FIRST_MONTH,
+                r.ruleStart() == w.ruleStart() && r.ruleStart() == PolicyRates.MONTHS && PolicyRates.TABLE_FIRST_MONTH == 0);
         boolean opening = true;
         for (String code : WorldMoneys.EIGHT) opening &= same(r.rate(code), PolicyRates.historical(code, 0)) && same(r.shadow(code), PolicyRates.historical(code, 0));
-        assertTrue("month 0, the opening, stands at the table's first line for each bank and is not ruling", r.month() == 0 && !r.ruling() && opening);
+        assertTrue("month 0, the opening, stands at the table's first month for each bank and is not ruling", r.month() == 0 && !r.ruling() && opening);
 
-        Tally replay = new Tally(), unread = new Tally(), ruled = new Tally(), reads = new Tally(), viaTheClass = new Tally(), halfLife = new Tally(), usPace = new Tally();
+        Tally replay = new Tally(), unread = new Tally(), tableMoves = new Tally(), ruled = new Tally(), reads = new Tally(), viaTheClass = new Tally(), halfLife = new Tally();
         Tally multiple = new Tally(), floor = new Tally(), near = new Tally(), notPast = new Tally();
-        int[] movesStandIn = new int[WorldMoneys.EIGHT.size()], movesAfter = new int[WorldMoneys.EIGHT.size()];
+        int[] movesTable = new int[WorldMoneys.EIGHT.size()], movesAfter = new int[WorldMoneys.EIGHT.size()];
         double[] was = ratesOf(r), shadowBefore = new double[WorldMoneys.EIGHT.size()];
+        double fed1920 = Double.NaN;
+        double[] jan2000Move = new double[WorldMoneys.EIGHT.size()];
         for (int t = 1; t < end; t++) {
             for (int k = 0; k < shadowBefore.length; k++) shadowBefore[k] = r.shadow(WorldMoneys.EIGHT.get(k));
             w.step(t, null);
             r.step(t);
             final int month = t;
-            boolean table = t >= tableFirst && t < PolicyRates.MONTHS;
-            if (t == tableFirst || t == PolicyRates.MONTHS) {
-                assertTrue(t == tableFirst ? "January 2000 is the table's first month: not ruling, every bank at the table's line, nothing read"
-                                : "January 2026 is the rule's first month again: ruling, and every bank has read an inflation and has a target",
-                        t == tableFirst ? !r.ruling() && WorldMoneys.EIGHT.stream().allMatch(c -> same(r.rate(c), PolicyRates.historical(c, month)) && Double.isNaN(r.target(c)))
-                                : r.ruling() && WorldMoneys.EIGHT.stream().allMatch(c -> Double.isFinite(r.target(c)) && Double.isFinite(r.inflation(c))));
+            boolean table = t < PolicyRates.MONTHS;
+            if (t == PolicyRates.MONTHS) {
+                assertTrue("January 2026 is the rule's first month: ruling, and every bank has read an inflation and has a target",
+                        r.ruling() && WorldMoneys.EIGHT.stream().allMatch(c -> Double.isFinite(r.target(c)) && Double.isFinite(r.inflation(c))));
             }
-            if (t == tableFirst - 1) {
-                assertTrue("December 1999, the stand-in's last month, is ruled: every bank has read an inflation and has a target", r.ruling()
-                        && WorldMoneys.EIGHT.stream().allMatch(c -> Double.isFinite(r.target(c)) && Double.isFinite(r.inflation(c))));
-            }
+            if (t == at(1920, 1)) fed1920 = r.usRate();
             for (int k = 0; k < movesAfter.length; k++) {
                 String code = WorldMoneys.EIGHT.get(k);
                 double now = r.rate(k), shadow = r.shadow(code), change = now - was[k];
+                if (t == at(2000, 1)) jan2000Move[k] = change;
                 if (table) {
                     replay.see(same(now, PolicyRates.historical(code, t)) && same(shadow, PolicyRates.historical(code, t)),
                             () -> code + " in month " + month + " is " + r.rate(code) + ", the table's " + PolicyRates.historical(code, month));
                     unread.see(Double.isNaN(r.target(code)) && Double.isNaN(r.inflation(code)) && !r.ruling(), () -> code + " has a target, or is ruling, in the table's month " + month);
+                    double tableChange = PolicyRates.historical(code, t) - PolicyRates.historical(code, t - 1);
+                    tableMoves.see(same(change, tableChange), () -> code + " moved " + change + " in month " + month + ", the table " + tableChange);
+                    if (Math.abs(change) > EXACT) movesTable[k]++;
                 } else {
                     double steps = change / PolicyRates.STEP, pi = r.inflation(code), target = r.target(code);
                     final int bank = k;
@@ -377,38 +437,44 @@ public class InterestAbroadCheck {
                     near.see(Math.abs(now - shadow) <= PolicyRates.STEP + EXACT, () -> code + " is " + now + " with its shadow at " + shadow + " in month " + month);
                     notPast.see(change > 0 ? now <= shadow + EXACT : change < 0 ? now >= shadow - EXACT : true,
                             () -> code + " moved " + change + " to " + now + " past its shadow " + shadow + " in month " + month);
-                    if (Math.abs(change) > EXACT) (t < tableFirst ? movesStandIn : movesAfter)[k]++;
+                    if (Math.abs(change) > EXACT) movesAfter[k]++;
                 }
                 was[k] = now;
             }
-            // In the stand-in a January's inflation the dollar's bank reads is the US CPI-U's pace that year (WorldData's nominal stand-in follows PriceLevel).
-            if (t < tableFirst && t % 12 == 0) {
-                int year = Nations.FIRST_YEAR + t / 12;
-                double pace = PriceLevel.usCpi(year) / PriceLevel.usCpi(year - 1) - 1;
-                usPace.see(Math.abs(r.inflation("USD") - pace) <= 1e-9, () -> "January " + year + ": the Fed reads " + r.inflation("USD") + ", the US CPI-U's pace is " + pace);
-            }
         }
-        tally("in the table's months, January 2000 to December 2025 (" + tableFirst + " to " + (PolicyRates.MONTHS - 1) + "), every bank's rate, and its shadow with it, is the table's, exactly", replay);
+        tally("in every month from February 1900 to December 2025 (1 to " + (PolicyRates.MONTHS - 1) + ") every bank's rate, and its shadow with it, is the table's, exactly (on main the rule ruled 1900-1999 on the stand-in's US CPI)", replay);
         tally("...and the rule has read nothing then: no target and no inflation, not ruling", unread);
-        tally("in every other month, the stand-in century (1 to " + (tableFirst - 1) + ") and from month " + PolicyRates.MONTHS + " to " + (end - 1) + ", the rule rules: ruling() says so", ruled);
+        tally("...so every month's move is the table's own move, December 1999 to January 2000 included: no bank snaps from a rule's rate to the table's", tableMoves);
+        boolean noSnap = true;
+        StringBuilder moves2000 = new StringBuilder();
+        for (int k = 0; k < jan2000Move.length; k++) {
+            String code = WorldMoneys.EIGHT.get(k);
+            double own = PolicyRates.historical(code, at(2000, 1)) - PolicyRates.historical(code, at(1999, 12));
+            noSnap &= same(jan2000Move[k], own);
+            moves2000.append(String.format("%s %+.2f, ", code, 100 * jan2000Move[k]));
+        }
+        out.println("  January 2000's moves, points: " + moves2000);
+        assertTrue("January 2000, where the table began until EP1b-A, moves each bank by the table's own change of that month and no more (on main each bank snapped from the rule's December 1999 rate)", noSnap);
+        double fedTable1920 = PolicyRates.historical("USD", at(1920, 1));
+        close("the Fed's rate in January 1920 is the New York Reserve Bank's of the table (the middle of 1920's 4.75% and 7%), not the stand-in rule's 23%", fed1920, fedTable1920, EXACT);
+        tally("from January 2026 to December 2099 (" + PolicyRates.MONTHS + " to " + (end - 1) + ") the rule rules: ruling() says so", ruled);
         tally("...and every bank has read an inflation and has a target", reads);
-        tally("...the target is what targetFor() gives for the inflation the bank read (the anchor's, the US CPI's in the stand-in)", viaTheClass);
+        tally("...the target is what targetFor() gives for the inflation the bank read (its anchor nation's)", viaTheClass);
         tally("...the shadow closes the same share of its gap to the target every month, the half-life's: 0.5 after RULE_HALF_LIFE (" + PolicyRates.RULE_HALF_LIFE + ") months", halfLife);
         tally("...every change of every bank is a whole multiple of STEP (" + PolicyRates.STEP + ")", multiple);
         tally("...no rate is under LOWER_BOUND (" + PolicyRates.LOWER_BOUND + ")", floor);
         tally("...no rate is further than STEP from its shadow", near);
         tally("...and no rate moves past its shadow", notPast);
-        tally("...in the stand-in's Januaries the Fed reads the US CPI-U's pace of that year (PriceLevel.usCpi)", usPace);
         StringBuilder moved = new StringBuilder();
-        int totalStandIn = 0, totalAfter = 0;
+        int totalTable = 0, totalAfter = 0;
         for (int k = 0; k < movesAfter.length; k++) {
-            moved.append(WorldMoneys.EIGHT.get(k)).append(' ').append(movesStandIn[k]).append('/').append(movesAfter[k]).append(k + 1 < movesAfter.length ? ", " : "");
-            totalStandIn += movesStandIn[k];
+            moved.append(WorldMoneys.EIGHT.get(k)).append(' ').append(movesTable[k]).append('/').append(movesAfter[k]).append(k + 1 < movesAfter.length ? ", " : "");
+            totalTable += movesTable[k];
             totalAfter += movesAfter[k];
         }
-        out.println("  months in which a bank moved its rate, in the stand-in 1900-1999 / after the table 2026-2099: " + moved);
-        assertTrue("fixture: the rule did move the rates (" + totalStandIn + " moves over the eight in the stand-in's " + (tableFirst - 1) + " months, " + totalAfter + " in the " + RULED + " after the table), so the steps above were tested on something",
-                totalStandIn > 0 && totalAfter > 0);
+        out.println("  months in which a bank moved its rate, in the table 1900-2025 / under the rule 2026-2099: " + moved);
+        assertTrue("fixture: the table moved the rates (" + totalTable + " moves over the eight in its " + (PolicyRates.MONTHS - 1) + " months) and the rule did (" + totalAfter + " in the " + RULED + " after), so the replay and the steps above were tested on something",
+                totalTable > 0 && totalAfter > 0);
     }
 
     /* =====================================================================
@@ -421,13 +487,13 @@ public class InterestAbroadCheck {
         PolicyRates r = new PolicyRates(w);
         boolean januaryTable = true;
         for (String code : WorldMoneys.EIGHT) januaryTable &= same(r.rate(code), PolicyRates.historical(code, 0)) && same(r.shadow(code), PolicyRates.historical(code, 0));
-        assertTrue("month 0 is the table's first month (its January 2000 rate held), not yet ruling, and the rule's first month is February (" + r.ruleStart() + ")",
+        assertTrue("month 0 is the table's first month, January " + Nations.FIRST_YEAR + "'s, not yet ruling, and the rule's first month is February (" + r.ruleStart() + ")",
                 r.month() == 0 && !r.ruling() && januaryTable && r.ruleStart() == 1 && r.ruleStart() == w.ruleStart());
         w.step(1, null);
         r.step(1);
         assertTrue("month 1 is ruled: every bank has read an inflation and has a target", r.ruling()
                 && WorldMoneys.EIGHT.stream().allMatch(c -> Double.isFinite(r.target(c)) && Double.isFinite(r.inflation(c))));
-        assertTrue("the Fed stood at the table's 5.5% in the first January and a quarter-point rule has it at 5.5% or one step either side in February (" + r.usRate() + ")",
+        assertTrue(String.format("the Fed stood at the table's %.2f%% in the first January and a quarter-point rule has it there or one step either side in February (%s)", 100 * PolicyRates.historical("USD", 0), r.usRate()),
                 Math.abs(r.usRate() - PolicyRates.historical("USD", 0)) <= PolicyRates.STEP + EXACT);
         assertTrue("a step out of turn is refused (the month after 1 is 2) and changes nothing", refusedStep(r, 5, ratesOf(r)));
 
@@ -543,7 +609,7 @@ public class InterestAbroadCheck {
 
     static void theSaveOfTheRates(World world) {
         out.println("--- 6. the save: a restored state steps on as the unbroken one does; one that is not this one's is refused ---");
-        for (Nations.Path path : Nations.Path.values()) for (int saveAt : path == Nations.Path.HISTORICAL ? new int[] {PolicyRates.TABLE_FIRST_MONTH - 12, PolicyRates.MONTHS - 12} : new int[] {60}) {
+        for (Nations.Path path : Nations.Path.values()) for (int saveAt : path == Nations.Path.HISTORICAL ? new int[] {at(1945, 7), PolicyRates.MONTHS - 12} : new int[] {60}) {
             WorldMoneys wa = world.moneys(path, SEED), wb = world.moneys(path, SEED);
             PolicyRates unbroken = new PolicyRates(wa), restored = new PolicyRates(wb);
             run(wa, unbroken, saveAt);
@@ -561,7 +627,7 @@ public class InterestAbroadCheck {
                 final int month = t;
                 continues.see(Arrays.equals(restored.toSaveArray(), unbroken.toSaveArray()), () -> "the restored one differs from the unbroken in month " + month);
             }
-            tally(path + ": the restored one steps on for 120 months (" + (path != Nations.Path.HISTORICAL ? "inside the rule" : saveAt < PolicyRates.TABLE_FIRST_MONTH ? "across the stand-in century's end into the table" : "across the table's end into the rule")
+            tally(path + ": the restored one steps on for 120 months (" + (path != Nations.Path.HISTORICAL ? "inside the rule" : saveAt < at(2000, 1) ? "inside the table, across the own first lines of 1946 and 1948" : "across the table's end into the rule")
                     + ") as the unbroken one does, bit for bit", continues);
         }
         // A fresh one has not read an inflation yet, and saves that without a NaN; the restore gives the NaN back.

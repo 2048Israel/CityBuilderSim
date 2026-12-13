@@ -14,9 +14,8 @@ import java.util.Objects;
 /**
  * The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal
  * Reserve's, the ECB's, the Bank of Japan's, the Bank of England's, the People's Bank's, the Bank of Canada's, the Reserve Bank of Australia's and the
- * Swiss National Bank's, a month at a time. On the Historical path their real rates January 2000 to December 2025 (policy-rates.tsv), and the rule in
- * the months on either side of them: the stand-in century before January 2000 (EP1) and the months after December 2025; on Random the rule from the
- * second month of the calendar (February 1900). The US's rate is the world's price of money to the city (DebtManager.worldRate()). A pure model: it reads
+ * Swiss National Bank's, a month at a time. On the Historical path their real rates January 1900 to December 2025 (policy-rates.tsv; EP1b-A), and
+ * the rule in the months after them; on Random the rule from the second month of the calendar (February 1900). The US's rate is the world's price of money to the city (DebtManager.worldRate()). A pure model: it reads
  * the table, the nations' price levels through WorldMoneys and its own state, and it is handed to the city by Game.
  *
  * WHY THIS EXISTS. The world's price of money was DebtManager.WORLD_BASE_RATE, a constant 2%, against a world whose inflation is a path: the world's
@@ -31,11 +30,13 @@ import java.util.Objects;
  * The inflation it reads is the anchor nation's price level over the year before (WorldMoneys.priceLevel), the first year's pace for the first
  * twelve months. A bank whose money has no anchor nation holds its last rate.
  *
- * THE STAND-IN CENTURY (EP1, 2026-10-31). The table begins in January 2000 and the calendar in January 1900. A flat January 2000 rate (the Fed's 5.5%)
- * held for a century against the US CPI's own path (-11% in 1921, +17% in 1918) would give real rates of -12% to +16% and kill the carry and the hot
- * money, so before TABLE_FIRST_MONTH a Historical bank runs the rule exactly as Random's does, reading its anchor's inflation, which in the stand-in is
- * the US CPI's (WorldData); the table replays from TABLE_FIRST_MONTH to the end of the world file's months, and the rule rules again after. Only the
- * opening, month 0, is the table's first line. EP1b replays the real century's rates (LC1 cleared their sources), and the first stretch goes with it.
+ * THE CENTURY FROM 1900 (EP1b-A, 2026-12-13). The table began in January 2000, and before it (EP1's stand-in century) a Historical bank ran the rule
+ * on its anchor's inflation, which the stand-in made the US CPI's for every nation: the eight rates followed the Fed's at a correlation of 0.995 to
+ * 1.000 over 1900-1999 (Jerus: "some other nations rates purely follow USA"), the Fed's own ran to 23% in January 1920 against history's 6-7%, and
+ * January 2000 snapped each bank from the rule's rate to the table's. The table now begins with the calendar: a bank's first line is the first month
+ * its own rate is sourced (policy-rates.tsv says which, from the BIS, the Bank of Canada and the US Census Bureau's Historical Statistics), and
+ * before it the bank takes its GAP_ANCHOR's rate, or holds its first line where it has none (the 1900 study's gap rule). So on Historical the table
+ * replays every month from the first to the end of the world file's months, no rule runs before January 2026 and nothing snaps.
  *
  * THE SAVE is the month and each bank's rate, shadow, target and inflation (toSaveArray()), nothing NaN so it goes through JSON; a PolicyRates of
  * the same moneys that restores it steps on as this one does.
@@ -78,15 +79,23 @@ public final class PolicyRates {
     static final int MONEYS = 8;
 
     /**
-     * The year the table's own lines begin in: January 2000, the first month of the BIS's CBPOL as transcribed. The months from the calendar's first year
-     * to it (1,200 of the 1,512) hold each bank's first line's rate in the array, but only month 0 reads it: a Historical bank runs the rule there
-     * (the stand-in century, EP1; the world file's, WorldData). WHY not WorldData.FILE_FIRST_YEAR: EP1b rebuilds the world file from 1900, and these
-     * rates still begin in 2000.
+     * The year the table begins in: the calendar's first (EP1b-A). WHY: it began in 2000, the BIS's transcribed decisions, and the rule ran the century
+     * before on the stand-in's US CPI for every bank; now each bank's own rate is sourced from the month its records begin, the gap before filled by
+     * GAP_ANCHOR or the first line held, so every month of the calendar has a table rate.
      */
-    static final int TABLE_FIRST_YEAR = 2000;
+    static final int TABLE_FIRST_YEAR = Nations.FIRST_YEAR;
 
-    /** The month the table's own lines begin in, counted from Nations.FIRST_YEAR: January of TABLE_FIRST_YEAR. */
+    /** The month the table begins in, counted from Nations.FIRST_YEAR: January of TABLE_FIRST_YEAR, month 0. */
     static final int TABLE_FIRST_MONTH = (TABLE_FIRST_YEAR - Nations.FIRST_YEAR) * 12;
+
+    /**
+     * The bank whose rate a bank takes before its own first line, in WorldMoneys.EIGHT's order, null for a bank that holds its first line instead (the
+     * 1900 study's call 8, est.): the Bank of Canada opened in March 1935, and before it Canada's banks kept their call money in New York, so the US$'s;
+     * the Reserve Bank's cash rate begins in April 1976, and Australia's money was tied to the pound until December 1971, so the pound's; the People's
+     * Bank's benchmark begins in January 1996, and the yuan's anchor since 1994 is the US$, so the US$'s. A bank named here holds a line of its own
+     * from its first; a dial: not for a caller to change.
+     */
+    static final String[] GAP_ANCHOR = {null, null, null, null, "USD", "USD", "GBP", null};
 
     /** The months the table covers: January of Nations.FIRST_YEAR to December 2025 (Nations.HISTORY_LAST_YEAR), the world file's reader's (WorldMoneys.HISTORICAL_RULE_START). */
     static final int MONTHS = WorldMoneys.HISTORICAL_RULE_START;
@@ -98,15 +107,18 @@ public final class PolicyRates {
        THE TABLE - the real rates, loaded once
        ===================================================================== */
 
-    private static double[][] table;
+    /** The table read: each bank's rate in each of the MONTHS months, a fraction a year, and the month of each bank's own first line (WorldMoneys.EIGHT's order). */
+    record Table(double[][] rate, int[] firstOwn) {}
 
-    /** The table: each bank's rate in each month, a fraction a year; loaded the first time it is asked, and refused, naming the line, if it is not whole. */
-    private static synchronized double[][] table() {
+    private static Table table;
+
+    /** The table, loaded the first time it is asked, and refused, naming the line, if it is not whole. */
+    private static synchronized Table table() {
         if (table == null) table = load();
         return table;
     }
 
-    private static double[][] load() {
+    private static Table load() {
         try (InputStream in = PolicyRates.class.getResourceAsStream(RESOURCE)) {
             if (in == null) throw new IllegalStateException("policy rates: " + RESOURCE + " is not on the classpath");
             return parse(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -117,9 +129,11 @@ public final class PolicyRates {
 
     /**
      * A table's text read: one line for each change (code, tab, yyyy-mm, tab, percent a year), the comment lines and the blank ones skipped; each bank's
-     * rate in each of the MONTHS months (a bank holds its first line's rate before it, back to the calendar's first month). Throws IllegalStateException, naming the line, for one that is not whole. Package-private for the check.
+     * rate in each of the MONTHS months, and the month of its first line. Before its first line a bank takes its GAP_ANCHOR's rate, month by month, or
+     * holds its first line's back to the calendar's first month where it has none. Throws IllegalStateException, naming the line, for one that is not
+     * whole. Package-private for the check.
      */
-    static double[][] parse(java.io.Reader source) throws IOException {
+    static Table parse(java.io.Reader source) throws IOException {
         List<List<double[]>> changes = new ArrayList<>();
         for (int k = 0; k < MONEYS; k++) changes.add(new ArrayList<>());
         BufferedReader reader = new BufferedReader(source);
@@ -142,21 +156,29 @@ public final class PolicyRates {
             }
             if (!Double.isFinite(rate)) throw new IllegalStateException("policy rates: " + where + " has no rate");
             List<double[]> own = changes.get(k);
-            if (own.isEmpty() && t != TABLE_FIRST_MONTH) throw new IllegalStateException("policy rates: " + where + " is the first of its money and is not January " + TABLE_FIRST_YEAR);
             if (!own.isEmpty() && t <= (int) own.get(own.size() - 1)[0])
                 throw new IllegalStateException("policy rates: " + where + " is not after the money's last change");
             own.add(new double[]{t, rate});
         }
         double[][] out = new double[MONEYS][MONTHS];
-        for (int k = 0; k < MONEYS; k++) {
+        int[] firstOwn = new int[MONEYS];
+        /* The banks that hold first, then the banks that take an anchor's rate before their own: an anchor's months are whole when they are copied. */
+        for (boolean gap : new boolean[] {false, true}) for (int k = 0; k < MONEYS; k++) {
+            if ((GAP_ANCHOR[k] != null) != gap) continue;
             List<double[]> own = changes.get(k);
             if (own.isEmpty()) throw new IllegalStateException("policy rates: " + RESOURCE + " has no line for " + WorldMoneys.EIGHT.get(k));
+            firstOwn[k] = (int) own.get(0)[0];
             for (int i = 0; i < own.size(); i++) {
-                int from = i == 0 ? 0 : (int) own.get(i)[0], to = i + 1 < own.size() ? (int) own.get(i + 1)[0] : MONTHS;
+                int from = i == 0 && !gap ? 0 : (int) own.get(i)[0], to = i + 1 < own.size() ? (int) own.get(i + 1)[0] : MONTHS;
                 Arrays.fill(out[k], from, to, own.get(i)[1]);
             }
+            if (gap) {
+                int a = WorldMoneys.EIGHT.indexOf(GAP_ANCHOR[k]);
+                if (a < 0 || GAP_ANCHOR[a] != null) throw new IllegalStateException("policy rates: " + WorldMoneys.EIGHT.get(k) + "'s gap anchor " + GAP_ANCHOR[k] + " is not a bank that holds");
+                System.arraycopy(out[a], 0, out[k], 0, firstOwn[k]);
+            }
         }
-        return out;
+        return new Table(out, firstOwn);
     }
 
     /** The month index of "yyyy-mm" (months since January of Nations.FIRST_YEAR); refused, naming the line, if it is not a month of TABLE_FIRST_YEAR to Nations.HISTORY_LAST_YEAR. */
@@ -175,15 +197,25 @@ public final class PolicyRates {
         return t;
     }
 
-    /** A bank's real policy rate in a month (months since January of Nations.FIRST_YEAR, WorldMoneys.monthIndex), a fraction a year: the last change at or before it, its first line's before the table begins. NaN outside the MONTHS months of the table and for a code that is not one of the eight. */
+    /**
+     * A bank's real policy rate in a month (months since January of Nations.FIRST_YEAR, WorldMoneys.monthIndex), a fraction a year: the last change at
+     * or before it; before the bank's own first line its GAP_ANCHOR's, or its first line's held. NaN outside the MONTHS months of the table and for a
+     * code that is not one of the eight.
+     */
     public static double historical(String code, int t) {
         int k = WorldMoneys.EIGHT.indexOf(code);
-        return k < 0 || t < 0 || t >= MONTHS ? Double.NaN : table()[k][t];
+        return k < 0 || t < 0 || t >= MONTHS ? Double.NaN : table().rate()[k][t];
     }
 
     /** The bank k's (WorldMoneys.EIGHT's order) real rate in the month, NaN outside the table. */
     private static double historical(int k, int t) {
-        return t < 0 || t >= MONTHS ? Double.NaN : table()[k][t];
+        return t < 0 || t >= MONTHS ? Double.NaN : table().rate()[k][t];
+    }
+
+    /** The month of a bank's own first line in the table (months since January of Nations.FIRST_YEAR): before it the rate is its gap's; -1 for a code that is not one of the eight. */
+    public static int firstOwnMonth(String code) {
+        int k = WorldMoneys.EIGHT.indexOf(code);
+        return k < 0 ? -1 : table().firstOwn()[k];
     }
 
     /** The inflation target of a bank, a fraction a year; NaN for a code that is not one of the eight. */
@@ -238,10 +270,10 @@ public final class PolicyRates {
     /** The month the rule rules again after the table on Historical: MONTHS (1,512, January 2026); 1 on Random, which has no table (the moneys'). */
     public int ruleStart() { return ruleStart; }
 
-    /** Whether the table, not the rule, rules a month: Historical's real rates, TABLE_FIRST_MONTH to the month before ruleStart(). Never on Random. */
+    /** Whether the table, not the rule, rules a month: Historical's real rates, TABLE_FIRST_MONTH to the month before ruleStart(); on Random only the opening, which no step reaches. */
     boolean replays(int t) { return t >= TABLE_FIRST_MONTH && t < ruleStart; }
 
-    /** Whether the rule rules this month: every month but the opening (0) and Historical's replay of the table, so the stand-in century and the months after the table. */
+    /** Whether the rule rules this month: every month but the opening (0) and Historical's replay of the table, so Random's from month 1 and Historical's from January 2026. */
     public boolean ruling() { return month >= 1 && !replays(month); }
 
     /**
@@ -275,7 +307,7 @@ public final class PolicyRates {
         return Math.max(LOWER_BOUND, NEUTRAL_REAL[k] + inflation + TAYLOR_WEIGHT * (inflation - TARGET[k]));
     }
 
-    /** A nation's inflation at month t: its price level over the year before's, less one; for the first twelve months the year 2000's pace. NaN for no nation. */
+    /** A nation's inflation at month t: its price level over the year before's, less one; for the first twelve months the calendar's first year's pace (month 12's over month 0's). NaN for no nation. */
     private double inflationAt(int nation, int t) {
         if (nation < 1) return Double.NaN;
         double now = moneys.priceLevel(nation, t >= 12 ? t : 12);

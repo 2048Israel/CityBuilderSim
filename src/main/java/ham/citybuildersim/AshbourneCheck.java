@@ -506,12 +506,12 @@ public class AshbourneCheck {
         close("...and what the price did move by is the premium's alone",
                 fairNow, dm.worldCurveAt("JPY", dm.foreignRate("JPY")).pv(dm.pricingFlows(piece)) / principalNow * 100, 1e-12);
 
-        /* THE MONTH: the stand-in century's. */
+        /* THE MONTH: the stand-in century's when Ashbourne played it; EP1b-A's table replays it now. */
         int jan1917 = (1917 - Nations.FIRST_YEAR) * 12;
-        out.printf("   January 1917 is month %d from January %d (Ashbourne's month %d); PolicyRates' table starts at month %d%n",
-                jan1917, Nations.FIRST_YEAR, jan1917 + 1, PolicyRates.TABLE_FIRST_MONTH);
-        assertTrue("Ashbourne's month 205 is January 1917, and it is before PolicyRates' table start: the rate is the stand-in's",
-                jan1917 + 1 == 205 && jan1917 < PolicyRates.TABLE_FIRST_MONTH);
+        out.printf("   January 1917 is month %d from January %d (Ashbourne's month %d); PolicyRates' table starts at month %d, its yen %.4f there%n",
+                jan1917, Nations.FIRST_YEAR, jan1917 + 1, PolicyRates.TABLE_FIRST_MONTH, PolicyRates.historical("JPY", jan1917));
+        assertTrue("Ashbourne's month 205 is January 1917, which the table now replays (EP1b-A): the stand-in's 13% is Ashbourne's save's, handed here as the fixture",
+                jan1917 + 1 == 205 && jan1917 >= PolicyRates.TABLE_FIRST_MONTH && PolicyRates.historical("JPY", jan1917) < STAND_IN_YEN);
 
         rebuilt();
     }
