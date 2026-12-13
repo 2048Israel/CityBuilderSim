@@ -20944,14 +20944,6 @@ public class Game {
             pool += available;
         }
         double face = Math.min(Math.abs(move), pool);
-        // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than there are (saleRoom()) - the face
-        // cut to what they pay for at the pieces' prices below, a billionth under, so the pieces' summed price never passes them.
-        if (move < 0 && face > 0) {
-            double perFace = 0;
-            for (Debt d : pieces) perFace += debtManager.marketValue(d) * (d.centralBankPrincipal() / pool) / d.getOustandingPrincipal();
-            double room = centralBank.saleRoom();
-            if (perFace > 0 && face * perFace > room) face = room / perFace * (1 - 1e-9);
-        }
         double price = 0, unearned = 0, weight = 0;
         double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         if (face > 0) {
@@ -20968,6 +20960,24 @@ public class Game {
                 // the bank buys at its cost, so on the central bank's sale it is the face less the price (Debt.sell()).
                 unearned += move > 0 ? d.unaccretedOn(from, f) : f - priceOf[i];
                 weight += Bank.cityPaperWeight(f, d.getRemainingMonths());
+            }
+        }
+        // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than there are (saleRoom()). Past
+        // them every piece's face is cut by the same share, a billionth under, and its price with it (a piece's price is its face's share
+        // of its market value), so the summed price never passes them. A sale within them is the one above, to the bit.
+        double room = centralBank.saleRoom();
+        if (move < 0 && price > room) {
+            double k = room / price * (1 - 1e-9);
+            face *= k;
+            price = 0;
+            unearned = 0;
+            weight = 0;
+            for (int i = 0; i < pieces.size(); i++) {
+                faceOf[i] *= k;
+                priceOf[i] *= k;
+                price += priceOf[i];
+                unearned += faceOf[i] - priceOf[i];
+                weight += Bank.cityPaperWeight(faceOf[i], pieces.get(i).getRemainingMonths());
             }
         }
         return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf, priceOf);
