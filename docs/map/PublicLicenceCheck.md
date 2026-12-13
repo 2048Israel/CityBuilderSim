@@ -1,4 +1,4 @@
-# PublicLicenceCheck.java - 787 lines · 34 methods · 0 constants · harnesses
+# PublicLicenceCheck.java - 794 lines · 34 methods · 0 constants · harnesses
 
 `ham/citybuildersim/PublicLicenceCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -12,7 +12,7 @@
 > save and a load. A guard (the catalogue's premise, a city founded today, a local find, a berth, a gain of nothing) is asserted beside
 > the thing it guards, so a fee that is wrong in either direction fails by name.
 
-**Uses:** [LicenceFees](LicenceFees.md) (52), [UtilitiesHandler](UtilitiesHandler.md) (34), [BuildAdvice](BuildAdvice.md) (30), [Game](Game.md) (28), [ResearchCatalog](ResearchCatalog.md) (19), [BuildingsTemplate](BuildingsTemplate.md) (17), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (16), [ResearchCheck](ResearchCheck.md) (11), [RecipeCheck](RecipeCheck.md) (7), [BuildingsStacks](BuildingsStacks.md) (7), [NationalAccounts](NationalAccounts.md) (6), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (5), [Recipes](Recipes.md) (5), [LicenceFeesCheck](LicenceFeesCheck.md) (5), [EquipmentFit](EquipmentFit.md) (5), [RecipeChange](RecipeChange.md) (4), [Equipment](Equipment.md) (4), [Ports](Ports.md) (4), [MoneyAudit](MoneyAudit.md) (4), [RecipeChanges](RecipeChanges.md) (4), [HistorySave](HistorySave.md) (4), [PowerDispatch](PowerDispatch.md) (3), [AutoBuilder](AutoBuilder.md) (3), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [BuildingType](BuildingType.md) (2), [GameFiles](GameFiles.md) (2), [DataSave](DataSave.md) (2), [NewGameCheck](NewGameCheck.md) (2)... and 5 more
+**Uses:** [LicenceFees](LicenceFees.md) (52), [UtilitiesHandler](UtilitiesHandler.md) (34), [BuildAdvice](BuildAdvice.md) (32), [Game](Game.md) (28), [ResearchCatalog](ResearchCatalog.md) (19), [BuildingsTemplate](BuildingsTemplate.md) (17), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (16), [ResearchCheck](ResearchCheck.md) (11), [RecipeCheck](RecipeCheck.md) (7), [BuildingsStacks](BuildingsStacks.md) (7), [NationalAccounts](NationalAccounts.md) (6), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (5), [Recipes](Recipes.md) (5), [LicenceFeesCheck](LicenceFeesCheck.md) (5), [EquipmentFit](EquipmentFit.md) (5), [RecipeChange](RecipeChange.md) (4), [Equipment](Equipment.md) (4), [Ports](Ports.md) (4), [MoneyAudit](MoneyAudit.md) (4), [RecipeChanges](RecipeChanges.md) (4), [HistorySave](HistorySave.md) (4), [PowerDispatch](PowerDispatch.md) (3), [AutoBuilder](AutoBuilder.md) (3), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [BuildingType](BuildingType.md) (2), [GameFiles](GameFiles.md) (2), [DataSave](DataSave.md) (2), [NewGameCheck](NewGameCheck.md) (2)... and 5 more
 
 **Used by (4):** [PowerDrawCheck](PowerDrawCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
@@ -30,10 +30,10 @@
 | 481 | 7. the planners net the fee |
 | 545 | 7b. the term a new plant's licence is weighed by |
 | 594 | 7c. an order of plants is billed as one |
-| 623 | 7d. what the auto-builder reads of a utility's cost |
-| 661 | 8. the month both ways |
-| 686 | 9. a city founded today |
-| 715 | SaveFileCheck and ReadPathCheck |
+| 630 | 7d. what the auto-builder reads of a utility's cost |
+| 668 | 8. the month both ways |
+| 693 | 9. a city founded today |
+| 722 | SaveFileCheck and ReadPathCheck |
 
 ## Fields (state)
 
@@ -50,7 +50,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19 | 769 | **type** `public final class PublicLicenceCheck` | The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the service it delivers with that upgrade over what it would deliver without it, in a cit... |
+| 19 | 776 | **type** `public final class PublicLicenceCheck` | The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the service it delivers with that upgrade over what it would deliver without it, in a cit... |
 | 22 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 28 | 3 | `static boolean near(double a, double b)` |  |
 | 33 | 6 | `static void wire()` | The helper harnesses this one borrows narrate through their own streams; wired as HistoricalLicenceCheck.closedSteamInvoice() does, for a run from SaveFileCheck or ReadPathCheck too. |
@@ -125,36 +125,36 @@
 |---:|---:|---|---|
 | 547 | 46 | `static void term() throws Exception` |  |
 
-### 7c. an order of plants is billed as one (lines 594-622)
+### 7c. an order of plants is billed as one (lines 594-629)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 596 | 26 | `static void units() throws Exception` |  |
+| 596 | 33 | `static void units() throws Exception` |  |
 
-### 7d. what the auto-builder reads of a utility's cost (lines 623-660)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 625 | 35 | `static void costs(Works w)` |  |
-
-### 8. the month both ways (lines 661-685)
+### 7d. what the auto-builder reads of a utility's cost (lines 630-667)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 663 | 22 | `static void bothWays() throws Exception` |  |
+| 632 | 35 | `static void costs(Works w)` |  |
 
-### 9. a city founded today (lines 686-714)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 688 | 26 | `static void today() throws Exception` |  |
-
-### SaveFileCheck and ReadPathCheck (lines 715-787)
+### 8. the month both ways (lines 668-692)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 718 | 27 | `static boolean saveChecks() throws Exception` | The bill across DataSave, HistorySave and the load: nonzero pending and paid, scratch slot 10 only. |
-| 747 | 13 | `static boolean readChecks() throws Exception` | Reading the bill and its planners again and again changes no money pool and no figure. |
-| 761 | 5 | `private static double[] figures(Game g, Works w, double raw)` |  |
-| 767 | 20 | `public static void main(String[] args) throws Exception` |  |
+| 670 | 22 | `static void bothWays() throws Exception` |  |
+
+### 9. a city founded today (lines 693-721)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 695 | 26 | `static void today() throws Exception` |  |
+
+### SaveFileCheck and ReadPathCheck (lines 722-794)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 725 | 27 | `static boolean saveChecks() throws Exception` | The bill across DataSave, HistorySave and the load: nonzero pending and paid, scratch slot 10 only. |
+| 754 | 13 | `static boolean readChecks() throws Exception` | Reading the bill and its planners again and again changes no money pool and no figure. |
+| 768 | 5 | `private static double[] figures(Game g, Works w, double raw)` |  |
+| 774 | 20 | `public static void main(String[] args) throws Exception` |  |
 

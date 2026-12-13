@@ -1,4 +1,4 @@
-# BusinessInvestment.java - 2,186 lines · 145 methods · 13 constants · model
+# BusinessInvestment.java - 2,201 lines · 147 methods · 13 constants · model
 
 `ham/citybuildersim/BusinessInvestment.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -44,7 +44,7 @@
 > sector that is a factory does not. The bank's branch has its own planner
 > here because the bank is not a sector.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (56), [NewUnit](NewUnit.md) (32), [Sector](Sector.md) (30), [Game](Game.md) (16), [Fitout](Fitout.md) (10), [Good](Good.md) (8), [StackCrew](StackCrew.md) (7), [RecipeChanges](RecipeChanges.md) (7), [BuildingsStacks](BuildingsStacks.md) (5), [BuildingManager](BuildingManager.md) (4), [Equipment](Equipment.md) (4), [GoodsMarket](GoodsMarket.md) (4), [LandManager](LandManager.md) (3), [Formats](Formats.md) (3), [FamilyModel](FamilyModel.md) (3), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [Mortgage](Mortgage.md) (2), [ProcessingSector](ProcessingSector.md) (2), [Bank](Bank.md) (2), [JobType](JobType.md) (2), [LandmassView](LandmassView.md) (1), [Statement](Statement.md) (1), [OldMetal](OldMetal.md) (1), [Currency](Currency.md) (1), [Markets](Markets.md) (1), [RealEstate](RealEstate.md) (1), [LicenceFees](LicenceFees.md) (1), [Recipes](Recipes.md) (1), [Retail](Retail.md) (1)... and 2 more
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (56), [NewUnit](NewUnit.md) (35), [Sector](Sector.md) (30), [Game](Game.md) (16), [Fitout](Fitout.md) (10), [Good](Good.md) (8), [RecipeChanges](RecipeChanges.md) (7), [StackCrew](StackCrew.md) (6), [FleetEconomics](FleetEconomics.md) (6), [BuildingsStacks](BuildingsStacks.md) (5), [BuildingManager](BuildingManager.md) (4), [Equipment](Equipment.md) (4), [GoodsMarket](GoodsMarket.md) (4), [LandManager](LandManager.md) (3), [Formats](Formats.md) (3), [FamilyModel](FamilyModel.md) (3), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [Mortgage](Mortgage.md) (2), [ProcessingSector](ProcessingSector.md) (2), [Bank](Bank.md) (2), [JobType](JobType.md) (2), [LandmassView](LandmassView.md) (1), [Statement](Statement.md) (1), [OldMetal](OldMetal.md) (1), [Currency](Currency.md) (1), [Markets](Markets.md) (1), [RealEstate](RealEstate.md) (1), [LicenceFees](LicenceFees.md) (1), [Recipes](Recipes.md) (1)... and 3 more
 
 **Used by (114):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BuildersShort](BuildersShort.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessServices](BusinessServices.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [Construction](Construction.md), [ConstructionScreen](ConstructionScreen.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [ER1Check](ER1Check.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExtractionSector](ExtractionSector.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [FoodIndustryCheck](FoodIndustryCheck.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forestry](Forestry.md), [ForestryCheck](ForestryCheck.md), [FoundingYardCheck](FoundingYardCheck.md), [Freight](Freight.md), [FreightViewCheck](FreightViewCheck.md), [Game](Game.md), [GapOrderCheck](GapOrderCheck.md), [GoldMining](GoldMining.md), [HaulageCheck](HaulageCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingCheck](HousingCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [HungerCheck](HungerCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [InvestCheck](InvestCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetail](LuxuryRetail.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [Manufacturing](Manufacturing.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [MortgageCheck](MortgageCheck.md), [NewUnitCheck](NewUnitCheck.md), [Oil](Oil.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [PolicyCheck](PolicyCheck.md), [PortCheck](PortCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PrizeCheck](PrizeCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RES5Check](RES5Check.md), [RailDepotCheck](RailDepotCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [RefineryCheck](RefineryCheck.md), [Refining](Refining.md), [Research](Research.md), [ResearchCheck](ResearchCheck.md), [Restaurants](Restaurants.md), [RestaurantsCheck](RestaurantsCheck.md), [Retail](Retail.md), [RunWorksCheck](RunWorksCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SpreadPlanner](SpreadPlanner.md), [StaffingTieCheck](StaffingTieCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TownGridCheck](TownGridCheck.md), [WantedPostsCheck](WantedPostsCheck.md), [WellCheck](WellCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [YoungBankCheck](YoungBankCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
 
@@ -115,36 +115,37 @@
 | 1686 | `private FamilyModel families` | The household mix, so a residential building can be priced on who would actually live in it. |
 | 1691 | `private Bank bank` | The bank, so the advisor can see when credit has got dear. |
 | 1703 | `private Game newUnitGame` | A NEW BUILDING'S FIGURES (QN1, 2026-11-19): every estimate, gate and future total here reads one new building of a template as a NewUnit - the recipe, posts, draw, output and input the building would open with - resol... |
-| 1844 | `private final Sector owner` |  |
-| 1845 | `private final NewUnit priced` |  |
-| 1846 | `private final OpeningCrew crew` |  |
-| 1847 | `private boolean fixed` |  |
-| 1848 | `private double profitPerUnit` |  |
-| 1900 | `private final Game game` |  |
-| 1901 | `private final NewUnit unit` |  |
-| 1902 | `private long count` |  |
-| 1903 | `private boolean countRead` |  |
-| 1904 | `private long[] posts` |  |
-| 1905 | `private double perUnit` |  |
-| 1906 | `private StackCrew.Opening projection` |  |
-| 1946 | `private java.util.function.ToDoubleFunction<NewUnit> licenceCost` |  |
-| 1947 | `private java.util.function.ToDoubleFunction<BuildingsTemplate> standingLicenceCost` |  |
-| 2030 | `private final BuildingsTemplate template` |  |
-| 2031 | `private final Fitout fit` |  |
-| 2032 | `private final BuildingManager.ForeignTerms foreign` |  |
-| 2033 | `private final double deepFactor` |  |
-| 2034 | `private final double cashEach` |  |
-| 2035 | `private final double output` |  |
-| 2036 | `private final boolean canWorkOvertime` |  |
-| 2073 | `private java.util.function.Function<BuildingsTemplate, Fitout> fitout` | The equipment a new building of a template would come with if ordered now (R1e; Fitout.of(), wired by Game): what the quote prices and the site keeps, so what a business reckons is what it is charged. |
-| 2090 | `private java.util.function.ToDoubleBiFunction<BuildingsTemplate, Long> runWorksCost` | What the cuts, viaducts and tunnels of an order of a run would cost the builders' customer before the builders' tax (ET4; Game.runWorksCost(), wired by Game): the Freight sector's investor sees what a rail line costs ... |
-| 2149 | `private DeepWaterPrice deepWaterPrice` |  |
+| 1842 | `private final Sector owner` |  |
+| 1843 | `private final NewUnit priced` |  |
+| 1844 | `private final OpeningCrew crew` |  |
+| 1845 | `private boolean fixed` |  |
+| 1846 | `private double profitPerUnit` |  |
+| 1899 | `private final Game game` |  |
+| 1900 | `private final NewUnit unit` |  |
+| 1901 | `private long count` |  |
+| 1902 | `private boolean countRead` |  |
+| 1903 | `private long[] posts` |  |
+| 1904 | `private double perUnit` |  |
+| 1905 | `private StackCrew.Opening projection` |  |
+| 1906 | `private FleetEconomics economics` |  |
+| 1952 | `private java.util.function.ToDoubleFunction<NewUnit> licenceCost` |  |
+| 1953 | `private java.util.function.ToDoubleFunction<BuildingsTemplate> standingLicenceCost` |  |
+| 2045 | `private final BuildingsTemplate template` |  |
+| 2046 | `private final Fitout fit` |  |
+| 2047 | `private final BuildingManager.ForeignTerms foreign` |  |
+| 2048 | `private final double deepFactor` |  |
+| 2049 | `private final double cashEach` |  |
+| 2050 | `private final double output` |  |
+| 2051 | `private final boolean canWorkOvertime` |  |
+| 2088 | `private java.util.function.Function<BuildingsTemplate, Fitout> fitout` | The equipment a new building of a template would come with if ordered now (R1e; Fitout.of(), wired by Game): what the quote prices and the site keeps, so what a business reckons is what it is charged. |
+| 2105 | `private java.util.function.ToDoubleBiFunction<BuildingsTemplate, Long> runWorksCost` | What the cuts, viaducts and tunnels of an order of a run would cost the builders' customer before the builders' tax (ET4; Game.runWorksCost(), wired by Game): the Freight sector's investor sees what a rail line costs ... |
+| 2164 | `private DeepWaterPrice deepWaterPrice` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 2135 | **type** `public class BusinessInvestment` | Capacity planning for the private sector. |
+| 52 | 2150 | **type** `public class BusinessInvestment` | Capacity planning for the private sector. |
 | 69 | 4 | `public static double horizonFor(double lead)` | The months of demand growth a sector plans past an order's opening, for a building that takes {@code lead} months (BA1): a horizon that grows with how long its buildings take. |
 | 79 | 5 | `public static double leadFor(double months)` | The lead whose demand growth is planned over {@code months} (BA1): the inverse of {@code lead + horizonFor(lead)}, which rises strictly with the lead, so a figure that only carries the sum (BuildAdvice.Ahead.months())... |
 
@@ -274,7 +275,7 @@
 | 1616 | 7 | `public double waitCarry(double annualRate, double months)` | What a cost grows to over a wait of `months` at the real test rate of `annualRate`: (1 + i)^months for i the monthly real rate (realTestRate()). |
 | 1633 | 5 | `public double carryOf(BuildingsTemplate t, long n, double annualRate)` | The carry of an order of `n` of `t` (waitCarry() over leadTime(): the whole wait, the months until its last building opens, at this month's site output as Game hands it in), times dearOf() while contracts are dear (DE... |
 
-### DEAR CONTRACTS (BA1, 2026-11-04) (lines 1639-2186)
+### DEAR CONTRACTS (BA1, 2026-11-04) (lines 1639-2201)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -288,56 +289,58 @@
 | 1728 | 3 | `public double wageBillFor(BuildingsTemplate t)` | What one of these would cost to staff, at what the city pays today. |
 | 1733 | 8 | `public double wageBillFor(NewUnit t)` | The marginal payroll per building of the opening quote, or of one fresh order. |
 | 1743 | 9 | `double standingWageBill(BuildingsTemplate t)` | One share of the payroll of the supplied operating fleet. |
-| 1753 | 7 | `private double wageBill(long[] crew)` |  |
-| 1768 | 3 | `public double estimatedMonthlyProfit(String sector, BuildingsTemplate t)` | Rough monthly profit a finished building would add - the screening number the interest test is struck on. |
-| 1773 | 3 | `public double estimatedMonthlyProfit(String sector, BuildingsTemplate t, long count)` | Monthly profit of the entire order, with its marginal crew. |
-| 1778 | 3 | `public double estimatedMonthlyProfit(Sector owner, NewUnit unit)` | A one-building opening forecast with the physical proposal already resolved. |
-| 1783 | 5 | `public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count)` | Monthly profit of the entire order, on the already resolved physical proposal. |
-| 1790 | 4 | `public NewUnit openingUnit(Game game, NewUnit unit)` | A planner's one-building proposal and the wages it adds when it opens. |
-| 1796 | 4 | `OrderEarnings orderEarnings(Game game, Decision decision)` | Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. |
-| 1802 | 23 | `double siteEarnings(Game game, BuildingsStacks stack, String payer, double shareBuildings)` | A payer owns a points share of the joint site. |
-| 1826 | 1 | **type** `private record SiteCrew(long[] crew, double payrollPerUnit) implements NewUnit.OpeningQuote` |  |
-| 1828 | 13 | `private double profitAsGiven(Sector owner, NewUnit unit)` |  |
-| 1843 | 40 | **type** `final class OrderEarnings implements java.util.function.LongToDoubleFunction` | The sector's estimate calls for payroll only where its own formula pays it. |
-| 1850 | 12 | `OrderEarnings(Game game, Sector owner, NewUnit unit)` _(in BusinessInvestment.OrderEarnings)_ |  |
-| 1863 | 1 | `double fixedProfitPerUnit()` _(in BusinessInvestment.OrderEarnings)_ |  |
-| 1865 | 5 | `RetailEarningsRange retailRange()` _(in BusinessInvestment.OrderEarnings)_ |  |
-| 1871 | 11 | `public double applyAsDouble(long n)` _(in BusinessInvestment.OrderEarnings)_ |  |
-| 1885 | 13 | **type** `record RetailEarningsRange(double margin, double[] wages, StackCrew.Opening crew)` | The upper earnings per opening while the shop's margin and the wage rates stand. |
-| 1886 | 11 | `double upperPerUnit(long lo, long hi)` _(in BusinessInvestment.RetailEarningsRange)_ |  |
-| 1899 | 37 | **type** `private final class OpeningCrew implements NewUnit.OpeningQuote` |  |
+| 1753 | 3 | `private double wageBill(long[] crew)` |  |
+| 1764 | 3 | `public double estimatedMonthlyProfit(String sector, BuildingsTemplate t)` | Rough monthly profit a finished building would add - the screening number the interest test is struck on. |
+| 1769 | 3 | `public double estimatedMonthlyProfit(String sector, BuildingsTemplate t, long count)` | Monthly profit of the entire order, with its marginal crew. |
+| 1774 | 3 | `public double estimatedMonthlyProfit(Sector owner, NewUnit unit)` | A one-building opening forecast with the physical proposal already resolved. |
+| 1779 | 5 | `public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count)` | Monthly profit of the entire order, on the already resolved physical proposal. |
+| 1786 | 4 | `public NewUnit openingUnit(Game game, NewUnit unit)` | A planner's one-building proposal and the wages it adds when it opens. |
+| 1792 | 4 | `OrderEarnings orderEarnings(Game game, Decision decision)` | Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. |
+| 1798 | 25 | `double siteEarnings(Game game, BuildingsStacks stack, String payer, double shareBuildings)` | A payer owns a points share of the joint site. |
+| 1824 | 1 | **type** `private record SiteCrew(long[] crew, double payrollPerUnit, FleetEconomics economics, long count) implement...` |  |
+| 1826 | 13 | `private double profitAsGiven(Sector owner, NewUnit unit)` |  |
+| 1841 | 41 | **type** `final class OrderEarnings implements java.util.function.LongToDoubleFunction` | The sector's estimate calls for payroll only where its own formula pays it. |
+| 1848 | 12 | `OrderEarnings(Game game, Sector owner, NewUnit unit)` _(in BusinessInvestment.OrderEarnings)_ |  |
+| 1861 | 1 | `double fixedProfitPerUnit()` _(in BusinessInvestment.OrderEarnings)_ |  |
+| 1863 | 5 | `RetailEarningsRange retailRange()` _(in BusinessInvestment.OrderEarnings)_ |  |
+| 1869 | 12 | `public double applyAsDouble(long n)` _(in BusinessInvestment.OrderEarnings)_ |  |
+| 1884 | 13 | **type** `record RetailEarningsRange(double margin, double[] wages, StackCrew.Opening crew)` | The upper earnings per opening while the shop's margin and the wage rates stand. |
+| 1885 | 11 | `double upperPerUnit(long lo, long hi)` _(in BusinessInvestment.RetailEarningsRange)_ |  |
+| 1898 | 44 | **type** `private final class OpeningCrew implements NewUnit.OpeningQuote` |  |
 | 1908 | 4 | `OpeningCrew(Game game, NewUnit unit)` _(in BusinessInvestment.OpeningCrew)_ |  |
-| 1913 | 7 | `public long[] crew()` _(in BusinessInvestment.OpeningCrew)_ |  |
-| 1921 | 4 | `private StackCrew.Opening projection()` _(in BusinessInvestment.OpeningCrew)_ |  |
-| 1926 | 4 | `public double payrollPerUnit()` _(in BusinessInvestment.OpeningCrew)_ |  |
-| 1931 | 4 | `public long openingCount()` _(in BusinessInvestment.OpeningCrew)_ |  |
-| 1942 | 3 | `public static double operatingRateOf(double rate)` | A sector's operating rate as a planning figure: what it is, unless the sector has nothing running yet, in which case a plant that does not exist runs at nameplate on paper. |
-| 1950 | 3 | `public void setLicenceCost(java.util.function.ToDoubleFunction<NewUnit> cost)` | Game supplies patent rent; a bare planner reads zero. |
-| 1955 | 3 | `public void setStandingLicenceCost(java.util.function.ToDoubleFunction<BuildingsTemplate> cost)` | The corresponding royalty for an installed building's standing valuation. |
-| 1964 | 3 | `public double runningCostOf(BuildingsTemplate t)` | Wages, power, water and patent rent for a building that does not exist yet, read off the template and the current schedule rather than off a sector's income statement, because the first mine in a city has no sector to... |
-| 1969 | 3 | `public double runningCostOf(NewUnit t)` | ...for one new building already resolved (QN1): its own posts, draw and water, and the rent LicenceFees.forNew() strikes on it. |
-| 1974 | 3 | `public double standingRunningCostOf(BuildingsTemplate t)` | The same operating costs with the installed entry's standing royalty (R2c). |
-| 1978 | 3 | `private double runningCostOf(NewUnit t, double fee)` |  |
-| 1982 | 6 | `private double runningCostOf(NewUnit t, double payroll, double fee)` |  |
-| 2002 | 11 | `private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor)` | Cash price of a building, matching what Game charges: the builders' price for the work - its labour at today's wages (0.7.19) - plus any materials that have to be bought beyond the city's yard, at the market price, wi... |
-| 2014 | 11 | `private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor, double cashEach, double scarcity)` |  |
-| 2026 | 1 | **type** `record SliceCost(double total, double scarcity)` |  |
-| 2029 | 39 | **type** `final class OrderCosts` | One quantity search observes the same builders and works until it returns. |
-| 2038 | 11 | `OrderCosts(BuildingsTemplate template)` _(in BusinessInvestment.OrderCosts)_ |  |
-| 2050 | 5 | `SliceCost quote(long quantity)` _(in BusinessInvestment.OrderCosts)_ |  |
-| 2056 | 5 | `java.util.function.DoubleUnaryOperator carryByRate(long quantity, SliceCost quote)` _(in BusinessInvestment.OrderCosts)_ |  |
-| 2063 | 4 | `double waitCarryFloor(long quantity, double annualRate)` _(in BusinessInvestment.OrderCosts)_ | Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. |
-| 2076 | 3 | `public void setFitout(java.util.function.Function<BuildingsTemplate, Fitout> fit)` | Hands in the fitout of a new building (Game: Fitout.of()); null clears it. |
-| 2080 | 4 | `private Fitout fitoutOf(BuildingsTemplate t)` |  |
-| 2093 | 3 | `public void setRunWorksCost(java.util.function.ToDoubleBiFunction<BuildingsTemplate, Long> price)` | Hands in the price of a run's works on the city's slopes (Game.runWorksCost()); null clears it. |
-| 2103 | 7 | `private double groundCostOf(BuildingsTemplate t, long quantity)` | The ground under an order, as Game.buildFor() charges it: the part its sector's zone holds at the zone's price, the rest at the going price (0.7.107, LandManager.priceFor(sqFt, sector)); with no zone, the going price. |
-| 2111 | 3 | `public double getCostOf(BuildingsTemplate t, long quantity)` |  |
-| 2116 | 6 | `boolean hasMonotoneOrderCost(BuildingsTemplate t)` | With plain ground and no special works or variable builder premium, all three cost terms only grow. |
-| 2124 | 14 | `double orderCostPerUnitFloor(BuildingsTemplate t, long n)` | A lower bound on the cost per unit at this or any larger plain order. |
-| 2145 | 3 | **type** `public interface DeepWaterPrice` | What the deep-water works of an order of `quantity` of a platform or its well cost the builders' customer before the builders' tax at `factor` times a jacket's price (DW1; Game.deepWater(), wired by Game): the quote's... |
-| 2146 | 1 | `double moneyBeforeTax(BuildingsTemplate t, long quantity, double factor)` _(in BusinessInvestment.DeepWaterPrice)_ |  |
-| 2152 | 3 | `public void setDeepWaterPrice(DeepWaterPrice price)` | Hands in the price of a floating platform's deep-water works (Game.deepWater()); null clears it. |
-| 2157 | 6 | `private double deepWaterFactorOf(BuildingsTemplate t)` | How many times a jacket's price the next unit of an order of this costs at sea (DW1; sectors.Oil.deepWaterFactor()): 1 for every template but an Offshore Platform and its well, and for those in a sea a jacket stands in. |
-| 2169 | 3 | `public double getCostOfAt(BuildingsTemplate t, long quantity, double deepFactor)` | getCostOf() with the deep-water works priced at `deepFactor` times a jacket's price rather than at the depth of the next unit (DW1): the Oil planner judges a platform and its wells together, on the field it would stan... |
-| 2180 | 6 | `public int yardCovers(BuildingsTemplate t)` | How many of this building the city's yard of construction materials covers before getCostOf() buys the rest at the market - where its cost turns steeper; Integer.MAX_VALUE for a building that needs none. |
+| 1913 | 8 | `public long[] crew()` _(in BusinessInvestment.OpeningCrew)_ |  |
+| 1922 | 4 | `private StackCrew.Opening projection()` _(in BusinessInvestment.OpeningCrew)_ |  |
+| 1927 | 4 | `public double payrollPerUnit()` _(in BusinessInvestment.OpeningCrew)_ |  |
+| 1932 | 4 | `public FleetEconomics economics()` _(in BusinessInvestment.OpeningCrew)_ |  |
+| 1937 | 4 | `public long count()` _(in BusinessInvestment.OpeningCrew)_ |  |
+| 1948 | 3 | `public static double operatingRateOf(double rate)` | A sector's operating rate as a planning figure: what it is, unless the sector has nothing running yet, in which case a plant that does not exist runs at nameplate on paper. |
+| 1956 | 3 | `public void setLicenceCost(java.util.function.ToDoubleFunction<NewUnit> cost)` | Game supplies patent rent; a bare planner reads zero. |
+| 1961 | 3 | `public void setStandingLicenceCost(java.util.function.ToDoubleFunction<BuildingsTemplate> cost)` | The corresponding royalty for an installed building's standing valuation. |
+| 1970 | 3 | `public double runningCostOf(BuildingsTemplate t)` | Wages, power, water and patent rent for a building that does not exist yet, read off the template and the current schedule rather than off a sector's income statement, because the first mine in a city has no sector to... |
+| 1975 | 3 | `public double runningCostOf(NewUnit t)` | ...for one new building already resolved (QN1): its own posts, draw and water, and the rent LicenceFees.forNew() strikes on it. |
+| 1980 | 7 | `public double runningCostOf(NewUnit unit, long count)` | The whole new order's utilities, wages and royalties. |
+| 1989 | 3 | `public double standingRunningCostOf(BuildingsTemplate t)` | The same operating costs with the installed entry's standing royalty (R2c). |
+| 1993 | 3 | `private double runningCostOf(NewUnit t, double fee)` |  |
+| 1997 | 6 | `private double runningCostOf(NewUnit t, double payroll, double fee)` |  |
+| 2017 | 11 | `private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor)` | Cash price of a building, matching what Game charges: the builders' price for the work - its labour at today's wages (0.7.19) - plus any materials that have to be bought beyond the city's yard, at the market price, wi... |
+| 2029 | 11 | `private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor, double cashEach, double scarcity)` |  |
+| 2041 | 1 | **type** `record SliceCost(double total, double scarcity)` |  |
+| 2044 | 39 | **type** `final class OrderCosts` | One quantity search observes the same builders and works until it returns. |
+| 2053 | 11 | `OrderCosts(BuildingsTemplate template)` _(in BusinessInvestment.OrderCosts)_ |  |
+| 2065 | 5 | `SliceCost quote(long quantity)` _(in BusinessInvestment.OrderCosts)_ |  |
+| 2071 | 5 | `java.util.function.DoubleUnaryOperator carryByRate(long quantity, SliceCost quote)` _(in BusinessInvestment.OrderCosts)_ |  |
+| 2078 | 4 | `double waitCarryFloor(long quantity, double annualRate)` _(in BusinessInvestment.OrderCosts)_ | Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. |
+| 2091 | 3 | `public void setFitout(java.util.function.Function<BuildingsTemplate, Fitout> fit)` | Hands in the fitout of a new building (Game: Fitout.of()); null clears it. |
+| 2095 | 4 | `private Fitout fitoutOf(BuildingsTemplate t)` |  |
+| 2108 | 3 | `public void setRunWorksCost(java.util.function.ToDoubleBiFunction<BuildingsTemplate, Long> price)` | Hands in the price of a run's works on the city's slopes (Game.runWorksCost()); null clears it. |
+| 2118 | 7 | `private double groundCostOf(BuildingsTemplate t, long quantity)` | The ground under an order, as Game.buildFor() charges it: the part its sector's zone holds at the zone's price, the rest at the going price (0.7.107, LandManager.priceFor(sqFt, sector)); with no zone, the going price. |
+| 2126 | 3 | `public double getCostOf(BuildingsTemplate t, long quantity)` |  |
+| 2131 | 6 | `boolean hasMonotoneOrderCost(BuildingsTemplate t)` | With plain ground and no special works or variable builder premium, all three cost terms only grow. |
+| 2139 | 14 | `double orderCostPerUnitFloor(BuildingsTemplate t, long n)` | A lower bound on the cost per unit at this or any larger plain order. |
+| 2160 | 3 | **type** `public interface DeepWaterPrice` | What the deep-water works of an order of `quantity` of a platform or its well cost the builders' customer before the builders' tax at `factor` times a jacket's price (DW1; Game.deepWater(), wired by Game): the quote's... |
+| 2161 | 1 | `double moneyBeforeTax(BuildingsTemplate t, long quantity, double factor)` _(in BusinessInvestment.DeepWaterPrice)_ |  |
+| 2167 | 3 | `public void setDeepWaterPrice(DeepWaterPrice price)` | Hands in the price of a floating platform's deep-water works (Game.deepWater()); null clears it. |
+| 2172 | 6 | `private double deepWaterFactorOf(BuildingsTemplate t)` | How many times a jacket's price the next unit of an order of this costs at sea (DW1; sectors.Oil.deepWaterFactor()): 1 for every template but an Offshore Platform and its well, and for those in a sea a jacket stands in. |
+| 2184 | 3 | `public double getCostOfAt(BuildingsTemplate t, long quantity, double deepFactor)` | getCostOf() with the deep-water works priced at `deepFactor` times a jacket's price rather than at the depth of the next unit (DW1): the Oil planner judges a platform and its wells together, on the field it would stan... |
+| 2195 | 6 | `public int yardCovers(BuildingsTemplate t)` | How many of this building the city's yard of construction materials covers before getCostOf() buys the rest at the market - where its cost turns steeper; Integer.MAX_VALUE for a building that needs none. |
 

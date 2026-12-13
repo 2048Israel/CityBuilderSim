@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,906 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,931 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -62,10 +62,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCostCheck, ChainViewCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderSearchCheck, PackageCheck, PanelPagesCheck, PlantFreightCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorsViewCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
-| [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildingsStacks](map/BuildingsStacks.md) | AgricultureCheck, AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
-| [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
+| [BusinessDebtManager](map/BusinessDebtManager.md) | AgricultureCheck, AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, HaulageCheck, HistoricalLicenceCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RES5Check, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, HomeMarketCheck, MortgageCheck |
 | [BusinessServices](map/BusinessServices.md) | AshbourneMendsCheck, BusinessServicesCheck, CardCheck, DistressBleedCheck, GdpCheck, LongPlaytest, PrizeCheck, SectorPictureCheck |
@@ -169,6 +169,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, NewUnitCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
+| [FleetEconomics](map/FleetEconomics.md) | HistoricalLicenceCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPagesCheck, PolicyPreviewCheck |
 | [FollowBench](map/FollowBench.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptSizesCheck, KeptTextCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, SectorPictureCheck, SoundCheck, TimingCheck, UiSteadyCheck |
@@ -282,7 +283,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandDrawing](map/LandDrawing.md) | EarthTerrainCheck, GatewayCheck, LandCheck, LandmassCheck, MiningCheck, OilCheck, SaveFileCheck, ScaleCheck |
 | [LandFactors](map/LandFactors.md) | FarmlandReserveCheck, LandNationsCheck, PartnersCheck |
 | [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GatewayCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
-| [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SectorsViewCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [LandManager](map/LandManager.md) | AgricultureCheck, AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SectorsViewCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, FundingPageCheck, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, PanelPagesCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
 | [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
 | [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, ConstructionPageCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GatewayCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
@@ -337,7 +338,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, MoneyPagesCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
-| [NewUnit](map/NewUnit.md) | BuildCardCheck, CarCheck, ForeignChoiceCheck, GapOrderCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
+| [NewUnit](map/NewUnit.md) | AgricultureCheck, BuildCardCheck, CarCheck, ForeignChoiceCheck, GapOrderCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
 | [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
@@ -392,7 +393,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [RealEstate](map/RealEstate.md) | DiscoveryCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, MortgageCheck, NewGameCheck, ParkingCheck, PopulationCheck, RES5Check, ReadPathCheck, ReloadCheck, RoadCheck, StaffingDrawCheck, Village1900Check, WageLadderCheck |
 | [Recipe](map/Recipe.md) | BuildingDataCheck, DiscoveryCheck, HistoricalRecipeCheck, LabourCheck, LicenceFeesCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, WaterPowerCheck |
 | [RecipeChange](map/RecipeChange.md) | BuildingDataCheck, EquipmentCheck, ManufacturingCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
-| [RecipeChanges](map/RecipeChanges.md) | BuildingDataCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, InvestCheck, ModernEngineeringCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
+| [RecipeChanges](map/RecipeChanges.md) | BuildingDataCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, InvestCheck, ModernEngineeringCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
 | [Recipes](map/Recipes.md) | BuildingDataCheck, DiscoveryCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, Village1900Check, WaterPowerCheck |
 | [Recording](map/Recording.md) | MapHooksCheck, MapWaitCheck, ReplayCheck, SaveFileCheck |
 | [Reenactor](map/Reenactor.md) | **none** |
@@ -466,7 +467,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SoundEffects](map/SoundEffects.md) | SoundCheck |
 | [SourceTree](map/SourceTree.md) | StaleCheck |
 | [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
-| [StackCrew](map/StackCrew.md) | HeldQuotesCheck, HistoricalRecipeCheck, InvestCheck, NewUnitCheck, OrderSearchCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
+| [StackCrew](map/StackCrew.md) | HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, InvestCheck, NewUnitCheck, OrderSearchCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
 | [Stale](map/Stale.md) | StaleCheck |
 | [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HeldQuotesCheck, HomeMarketCheck, HouseholdCheck, HousingViewCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, OutsideCheck, PanelPagesCheck, RailCheck, SankeyCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
 | [StatementView](map/StatementView.md) | **none** |
@@ -529,11 +530,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
-| [Zoning](map/Zoning.md) | FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [Zoning](map/Zoning.md) | AgricultureCheck, FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [ZoningScreen](map/ZoningScreen.md) | **none** |
 | [ZoningView](map/ZoningView.md) | LandmassCheck, ZoningViewCheck |
 
-## AgricultureCheck.java - 48 labelled assertions
+## AgricultureCheck.java - 52 labelled assertions
 
 > The ground under the loaf.
 > 
@@ -603,6 +604,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L428 a farm is counted in the measure's own unit: what the farms add up to is the capacity the measure reports
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
+- **L455 the export floor finances two zoned farms**
+  - L500 fixture: homes are short, the grower wants at least two farms, and the zone holds two plots
+  - L505 fixture: both full harvests at the export floor cover interest, one does not
+  - L509 the native floor and housing gates approve both zoned farms
+  - L514 the approved zoned order puts two farms on site
 
 ## AlertsCheck.java - 189 labelled assertions
 
@@ -11855,7 +11861,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L214 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
   - L408 fixture: the city has millions of people (
 
-## DriverlessTruckCheck.java - 66 labelled assertions
+## DriverlessTruckCheck.java - 69 labelled assertions
 
 > The driverless truck (R6b, FE1): the Truck Depot's second piece of equipment, the kit that ends the driver's cab, and what a depot fitted with it does
 > to Haulage: a truck that carries more tonnes a month and a depot that keeps oversight posts where it kept drivers.
@@ -11900,50 +11906,53 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L232 FE1 is payable at its own month, so the rent is the patent's share of that gain (LicenceFees, unchanged)
   - L234 the verdict's gain is the gross less that rent
   - L236 the verdict is PAYS exactly when EquipmentFit's rule holds (the gain's life earns back the cost and clears the hurdle):
-  - L248 a city that finds FE1 in month
-  - L251 ...and has it in the month it found it, twelve months before history's (
-  - L253 ...owing no patent rent on what it found itself
-- **L260 4. every depot fitted: no driver in a cab, a truck carries more, the same need asks for fewer, the posts are laid off**
-  - L269 fixture: the depots keep room, the trucks carry the legs (horse share 0), and the city has a need and a fleet
-  - L271 fixture: every depot still lacks the kit, so every truck is driven
-  - L277 fixture: the depots post drivers, and the fleet does not fill them, so some are laid off but not all
-  - L284 every depot fitted, the driven share is 0
-  - L285 a truck carries TONNES_A_TRUCK_MONTH x DRIVERLESS_HOURS / SHIFT_HOURS
-  - L287 the same need asks for 1 / (DRIVERLESS_HOURS / SHIFT_HOURS) of the trucks (trucksNeeded())
-  - L288 ...and of the fleet it orders toward (trucksAsked())
-  - L289 ...fewer trucks than the driven need, the fleet held the same
-  - L294 fixture: the posts laid off are not all of them
-  - L295 the depots offer fewer DIPLOMA posts:
-  - L296 ...by exactly the driverless trucks x (DRIVERS_A_TRUCK - OVERSIGHT_A_TRUCK) posts, over the depots' posts
-  - L297 the estimate a tonne's city leg is struck on carries both: the driver's month is the posts a truck keeps
-  - L306 fixture: every depot fitted (share 0), and the fleet held past the depots' room, some trucks on the street
-  - L308 the fleet carries the depots' trucks at DRIVERLESS_HOURS / SHIFT_HOURS the tonnes, the street's at TONNES_A_TRUCK_MONTH: a street truck is driven
-  - L310 ...and keeps the depots' trucks' OVERSIGHT_A_TRUCK posts and the street's DRIVERS_A_TRUCK
-  - L312 ...so a truck of the fleet carries less than a driverless one, more than a driven one
-  - L315 the posts struck are the depots' trucks', min(trucks, room): every place filled, none idle, the street's trucks' drivers kept
-  - L317 the driverless share of the fleet is the depots' room over the fleet (driverlessShare())
-  - L320 a month played leaves the share at 0 (the counts are the saved truth, the share is derived each month)
-- **L332 5. half the depots fitted: the share is the room-weighted share of the depots lacking the kit**
-  - L337 fixture: two or more depots stand and one is fitted
-  - L341 fixture: the share lacking is between none and all
-  - L342 the driven share is the room of the depots lacking the kit over all the depots' room
-  - L344 ...a truck carries the blend of the two at that share
-  - L345 ...and keeps the blend of the posts
-  - L346 ...between the driven figure and the driverless
-  - L349 a month played leaves it where the counts say
-  - L352 the last depot fitted takes it to 0
-  - L355 ...and a count that returns takes it back to 1
-- **L361 6. a city founded today's way: no near-future piece is ever on its depots, so every truck is driven**
-  - L365 fixture: founded the default way, past FE1's month, with depots standing all fitted
-  - L368 the forms applied, the driven share is exactly 1 and a truck carries TONNES_A_TRUCK_MONTH
-  - L370 ...and the depots' driver posts are DRIVERS_A_TRUCK a truck
-  - L374 a count of the kit put on every depot by hand does not move it: the share is 1 still
-  - L378 two months played, still 1
-- **L384 7. a played count: the 1900 village played 24 months from FE1's month**
-  - L399 fixture: the kit on the depots is the only piece left unfitted in the city, and every truck is driven
-  - L410 fixture: the clock has moved the whole span
-  - L412 section 3's verdict was PAYS: the city fits the kit, so the driven share was below 1 in
-  - L413 ...and the share it fell to is the share of the depots still lacking it (
+  - L255 fixture: the equipment-only depot opens with a paying driverless kit at a positive activity rate
+  - L257 the private depot's operating-cost quote includes the imported kit's rent
+  - L259 the depot's research card shows the same rent
+  - L269 a city that finds FE1 in month
+  - L272 ...and has it in the month it found it, twelve months before history's (
+  - L274 ...owing no patent rent on what it found itself
+- **L281 4. every depot fitted: no driver in a cab, a truck carries more, the same need asks for fewer, the posts are laid off**
+  - L290 fixture: the depots keep room, the trucks carry the legs (horse share 0), and the city has a need and a fleet
+  - L292 fixture: every depot still lacks the kit, so every truck is driven
+  - L298 fixture: the depots post drivers, and the fleet does not fill them, so some are laid off but not all
+  - L305 every depot fitted, the driven share is 0
+  - L306 a truck carries TONNES_A_TRUCK_MONTH x DRIVERLESS_HOURS / SHIFT_HOURS
+  - L308 the same need asks for 1 / (DRIVERLESS_HOURS / SHIFT_HOURS) of the trucks (trucksNeeded())
+  - L309 ...and of the fleet it orders toward (trucksAsked())
+  - L310 ...fewer trucks than the driven need, the fleet held the same
+  - L315 fixture: the posts laid off are not all of them
+  - L316 the depots offer fewer DIPLOMA posts:
+  - L317 ...by exactly the driverless trucks x (DRIVERS_A_TRUCK - OVERSIGHT_A_TRUCK) posts, over the depots' posts
+  - L318 the estimate a tonne's city leg is struck on carries both: the driver's month is the posts a truck keeps
+  - L327 fixture: every depot fitted (share 0), and the fleet held past the depots' room, some trucks on the street
+  - L329 the fleet carries the depots' trucks at DRIVERLESS_HOURS / SHIFT_HOURS the tonnes, the street's at TONNES_A_TRUCK_MONTH: a street truck is driven
+  - L331 ...and keeps the depots' trucks' OVERSIGHT_A_TRUCK posts and the street's DRIVERS_A_TRUCK
+  - L333 ...so a truck of the fleet carries less than a driverless one, more than a driven one
+  - L336 the posts struck are the depots' trucks', min(trucks, room): every place filled, none idle, the street's trucks' drivers kept
+  - L338 the driverless share of the fleet is the depots' room over the fleet (driverlessShare())
+  - L341 a month played leaves the share at 0 (the counts are the saved truth, the share is derived each month)
+- **L353 5. half the depots fitted: the share is the room-weighted share of the depots lacking the kit**
+  - L358 fixture: two or more depots stand and one is fitted
+  - L362 fixture: the share lacking is between none and all
+  - L363 the driven share is the room of the depots lacking the kit over all the depots' room
+  - L365 ...a truck carries the blend of the two at that share
+  - L366 ...and keeps the blend of the posts
+  - L367 ...between the driven figure and the driverless
+  - L370 a month played leaves it where the counts say
+  - L373 the last depot fitted takes it to 0
+  - L376 ...and a count that returns takes it back to 1
+- **L382 6. a city founded today's way: no near-future piece is ever on its depots, so every truck is driven**
+  - L386 fixture: founded the default way, past FE1's month, with depots standing all fitted
+  - L389 the forms applied, the driven share is exactly 1 and a truck carries TONNES_A_TRUCK_MONTH
+  - L391 ...and the depots' driver posts are DRIVERS_A_TRUCK a truck
+  - L395 a count of the kit put on every depot by hand does not move it: the share is 1 still
+  - L399 two months played, still 1
+- **L405 7. a played count: the 1900 village played 24 months from FE1's month**
+  - L420 fixture: the kit on the depots is the only piece left unfitted in the city, and every truck is driven
+  - L431 fixture: the clock has moved the whole span
+  - L433 section 3's verdict was PAYS: the city fits the kit, so the driven share was below 1 in
+  - L434 ...and the share it fell to is the share of the depots still lacking it (
 
 ## ER1Check.java - 51 labelled assertions
 
@@ -12278,7 +12287,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L668 the city buys the ground to it: its sites the sea's, the field on the sea's list at World's depth
   - L693 a platform and its wells stand on it, the city plays two months more, the investors planning at sea, and the oil's page
 
-## EarthTerrainCheck.java - 98 labelled assertions
+## EarthTerrainCheck.java - 103 labelled assertions
 
 > The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key holding the generated world as it was, and the game's founding, land and screen standing on an Earth world - and since 0.7.117 (batch E3) its deposits on the Earth's geology (Geology), and since 0.7.127 (batch E7) its ice and desert.
 > 
@@ -12294,118 +12303,123 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L263 the fixture**
-  - L265 EarthCheck's fixture and its expected figures are beside the classes (
-  - L278 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
-- **L456 1. a generated world through its key is the world it was**
-  - L459 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
-  - L463 a world made from the default seed's key has its site, river, sea's level and totals
-  - L480 ...and draws the 256 tiles about it, their lines and a far region byte for byte
-  - L483 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
-  - L492 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
-  - L531 two worlds made from one key draw
-  - L532 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
-  - L533 ...and a region at a stride of one is every plot's own (96 x 96 plots)
-- **L647 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
-  - L668 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
-  - L671 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
-- **L680 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
-  - L740 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
-  - L742 every small lake's point in the windows is a fresh (or sea) plot
-  - L744 the small lakes clear of other water draw their own area within LAKE_AREA
-  - L746 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
-- **L778 8. the game stands on it: the snap, the founding land and the screen**
-  - L871 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
-  - L877 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
-- **L896 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
-  - L921 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L924 ...the centre holds FOUNDING_FRESH_KM2
-  - L926 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
-  - L975 the Earth screen:
-- **L1012 9. the full file, when it is named: the cells pass and the planet's land**
-  - L1016 the file -Dcbs.earth names is there
-  - L1025 the named file is the one this build reads: EarthData.EARTH_2
-  - L1036 the cells pass in no more than CELLS_PASS_MS of
-  - L1063 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
-  - L1072 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
-- **L1131 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
-  - L1135 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
-  - L1165 every province the rules leave other is in the hand table, once
-  - L1167 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
-  - L1168 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
-- **L1222 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
-  - L1265 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
-  - L1304 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
-  - L1319 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
-  - L1344 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
-- **L1377 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
-  - L1390 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
-  - L1402 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
-  - L1404 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
-  - L1409 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
-  - L1414 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
-  - L1418 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
-  - L1432 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
-  - L1435 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
-- **L1449 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
-  - L1490 each world's totals are its cells' totals added, to the tonne, and every resource has some
-  - L1491 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
-  - L1493 every field carries the class of the ground under its centre (World.geologyAt())
-  - L1518 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
-  - L1536 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
-  - L1555 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
-  - L1569 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
-- **L1596 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
-  - L1599 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
-  - L1600 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
-  - L1606 the books: a desert's plots count as a grass's in all five areas, dry ground
-  - L1607 ...and ice's in the whole area only - never dry, fresh, sea or forest
-  - L1610 ...and a count of the five classes alone, as the generated world's are made, reads as it did
-  - L1612 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
-  - L1625 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
-  - L1632 ...and with the grass of its west half ice, no building stands on a plot of ice
-  - L1645 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
-  - L1657 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
-  - L1663 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
-  - L1671 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
-  - L1689 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
-  - L1700 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
-  - L1707 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
-  - L1716 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
-  - L1728 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
-  - L1733 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
-- **L1754 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
-  - L1758 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
-  - L1760 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
-  - L1767 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
-  - L1770 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
-  - L1784 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
-  - L1825 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
-  - L1855 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
-  - L1867 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
-  - L1883 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
-  - L1918 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
-- **L2054 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
-  - L2057 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
-  - L2067 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
-  - L2069 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
-  - L2095 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
-  - L2115 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
-  - L2140 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
-  - L2145 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
-  - L2182 an earth-1 file, which has no slope layer, draws every plot FLAT (
-  - L2261 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
-  - L2263 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
-  - L2280 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
-  - L2308 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
-  - L2324 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
-  - L2346 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
-  - L2386 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
-  - L2432 a far node over Medellin at
-  - L2437 ...and at
-  - L2462 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
-  - L2492 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
-  - L2632 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
+- **L265 the fixture**
+  - L267 EarthCheck's fixture and its expected figures are beside the classes (
+  - L280 the fixture names the four windows: Rotterdam, Perth, Paris and Fiji
+- **L458 1. a generated world through its key is the world it was**
+  - L461 World.of(Key.generated(seed)) is World.of(seed), the same generated world, for the default world, 77 and 2026
+  - L465 a world made from the default seed's key has its site, river, sea's level and totals
+  - L482 ...and draws the 256 tiles about it, their lines and a far region byte for byte
+  - L485 an Earth key's world is kept apart: Earth's, its own key, not the seed's generated world
+  - L494 ...and with no heights, an Earth world refuses the elevation field's shelf rather than make one up, and gives the
+  - L548 two worlds made from one key draw
+  - L549 ...and a line drawn alone (lineTerrain()) and a plot (terrainAt()) are their tile's, byte for byte
+  - L550 ...and a region at a stride of one is every plot's own (96 x 96 plots)
+  - L551 the map's quarter-tile samples include dry ground, water and a differing transposed byte
+  - L552 the four map samples match each tile when cold
+  - L553 the four map samples match each tile warmed by terrainAt()
+  - L554 the four map samples leave cold tiles uncached and warm tiles cached
+  - L555 the map samples give sea off all four sides of the world
+- **L671 6. no seam at 180 degrees: Fiji's window, centred on the meridian**
+  - L692 the window holds whole 15\" cells on both sides of the 180th meridian, beside it
+  - L695 ...and the cells beside the line are the data's within SHARE_POINTS on each side: no seam
+- **L704 7. the rule's pieces: rivers on their lines, small lakes round their points, beaches where the data has bare ground**
+  - L764 every river vertex in the windows lies on a fresh (or sea) plot: rivers on their lines
+  - L766 every small lake's point in the windows is a fresh (or sea) plot
+  - L768 the small lakes clear of other water draw their own area within LAKE_AREA
+  - L770 every beach is a dry plot beside the sea in a 2' cell with bare ground (LC_BEACH), and Perth has beaches
+- **L802 8. the game stands on it: the snap, the founding land and the screen**
+  - L895 ...the centre holds FOUNDING_FRESH_KM2, so the widened square brought it
+  - L901 ...less than FOUNDING_FRESH_KM2, so the widest square stopped it and not the target
+- **L920 19. the full file, when it is named: the founding's water at Jerus's Stockholm city is one patch, not a strip**
+  - L945 ...the water is at most one more piece, inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L948 ...the centre holds FOUNDING_FRESH_KM2
+  - L950 ...the whole centre spans fewer blocks than the strip it was, and its box less than half the strip's
+  - L999 the Earth screen:
+- **L1036 9. the full file, when it is named: the cells pass and the planet's land**
+  - L1040 the file -Dcbs.earth names is there
+  - L1049 the named file is the one this build reads: EarthData.EARTH_2
+  - L1060 the cells pass in no more than CELLS_PASS_MS of
+  - L1087 the world's land, its cells' shares added, is the land inside its square within LAND_WITHIN
+  - L1096 the widest river in the file is EarthTerrain.WIDEST_RIVER_M, and its half within WATER_PAD_DEG
+- **L1155 10. the provinces' classes: geology.py's rules, and the hand-checked table over them**
+  - L1159 the data's provinces are the study's, classed by the rules as the study counts them (STUDY_CLASSES)
+  - L1189 every province the rules leave other is in the hand table, once
+  - L1191 every row of it names the data's province - its row, USGS code and name - and the class the rules gave it
+  - L1192 every row moves its province, or keeps an other no class fits, and says why; Geology reads the table's class over the rules'
+- **L1246 11. the study's spots: Rotterdam, Perth, Paris and the Yilgarn shield 150 km east of Perth**
+  - L1289 each world reads its spot's province and class at its founding site (World.provinceAt(), geologyAt())
+  - L1328 the old world's iron fields a land km2 on pure shield cells against pure basin cells: the ratio of EG1's iron weights within SIGMAS
+  - L1343 ...and each class's density the resource's own times its iron weight (EG1) times Z_IRON within SIGMAS
+  - L1368 the fields a city sees, a thirtieth as many on Earth (FIELD_SCALE x EARTH_FIELD_SCALE), on pools all of pure shield or pure basin cells: the same ratio withi...
+- **L1401 13. the full file, when it is named: Z and the types' odds are its own, and the study's figures on the rules' classes**
+  - L1414 gold Z is the measured land over W_GOLD-weighted land to Z_ROUNDING
+  - L1426 each resource's Z, the land over the land x its weight (EG1's: iron's by shield and district, oil's by known petroleum) north of ANTARCTIC_LAT, is Geology's ...
+  - L1428 E3's Z, replayed with E3's weights and petroleum factor (Measure.zOf(r, kinds, petroleum)), are E3's to E3_Z_WITHIN: the Sydney patch moves a little land
+  - L1433 the recorded iron districts hold land, which iron's weight and Z count at IRON_DISTRICT_WEIGHT
+  - L1438 the types' odds, each the one whose Earth-wide share is the generated world's, are Geology's to their rounding
+  - L1442 ...so at Geology's odds the Earth-wide shares are TYPE_SHARES': coking 15%, limestone 70%
+  - L1456 on the rules' classes, the land in each class, Antarctica left out, is the study's within SHARE_WITHIN
+  - L1459 ...and its odds put limestone in basins and on shields where the study did, within LIMESTONE_WITHIN
+- **L1473 14. on Earth the totals are exact, oil lies at sea in basins, and a field's type leans on the class under it**
+  - L1514 each world's totals are its cells' totals added, to the tonne, and every resource has some
+  - L1515 every pool's fields add up to its total exactly, and its fields of each type to it as well; oil's are NONE
+  - L1517 every field carries the class of the ground under its centre (World.geologyAt())
+  - L1542 Rotterdam's North Sea: cells with no land hold oil where they are a basin's, shelf's or rift's sea, and nothing else
+  - L1560 the draw on Earth gives each class its first type's share, Geology.firstShare(), within SIGMAS; iron and copper flat at TYPE_SHARES'
+  - L1579 the stone and coal fields drawn about the two sites: limestone and coking each class's share within SIGMAS
+  - L1593 a generated world has no geology: its fields carry none, draw their types flat, and its field land is its land
+- **L1620 15. ice and desert as kinds of ground: ice never dry, the desert dry as grass is, each kind's share the data's, its edge frayed, the card...**
+  - L1623 World.dry(): grass, forest, the beach and the desert are dry ground; fresh water, the sea and ice are not, nor what is not a class
+  - L1624 ...ICE and DESERT take the two bytes after the five, World.CLASSES in all, each with its colour and its own name on the hover
+  - L1630 the books: a desert's plots count as a grass's in all five areas, dry ground
+  - L1631 ...and ice's in the whole area only - never dry, fresh, sea or forest
+  - L1634 ...and a count of the five classes alone, as the generated world's are made, reads as it did
+  - L1636 the runs (CityRuns): the desert is dry ground where grass is, ice is not, and off the ground is not
+  - L1649 a district's plan: PlanCheck's test district with its grass made desert is the same plan, every building and street
+  - L1656 ...and with the grass of its west half ice, no building stands on a plot of ice
+  - L1669 the saves: an Earth city saved before ice was a kind of ground (EarthSite.ICE_FORMAT) is refused in words saying so; from there to before
+  - L1681 ...and a generated city's save at the floor, its ground as it was, still loads: no Earth problem; and an Earth save
+  - L1687 ...and the slope floor is the Earth's alone: an Earth save at the general floor is refused in the slope words while the floor is below
+  - L1695 ...and the landmass floor is the Earth's alone: a generated save of the format before LANDMASS_FORMAT has no Earth problem, and is refused only by the genera...
+  - L1713 the card: Greenland's sheet has no dry ground within 5 km, so no site; the card is the spot's own plot's, ice, refused on ice - its ice the plot's
+  - L1724 ...on south Greenland's margin, a site on grass in a 2' cell with the ice bit (the bit's rule refused it): not on ice, as its plot is not, and foundable
+  - L1731 ...and a spot on the ice there: the snap finds its site on dry ground off the ice, never on it, and the card agrees
+  - L1740 ...and a holding's books there: a tile of ice offered is its whole area and no dry ground, fresh, sea or forest
+  - L1752 the Sahara: the site a plot of desert, dry ground the snap founds on, the card warns of a desert, and a tile of it is all dry ground on the books
+  - L1757 the far view draws them: far nodes on Greenland's sheet ice, on the Sahara desert - all of it at WATER_STRIDE and FAR_STRIDE / 4, the most of it from the 4' ...
+- **L1778 16. the shallow sea: sea no deeper than 30 m, sea to every rule, drawn where the data's share beats its noise, weighted by the sea**
+  - L1782 World.SHALLOW is the byte after DESERT, 7, and World.salt() is SALT and SHALLOW alone: not fresh water, not ice, not what is not a class; never dry
+  - L1784 ...with its own colour 0x4f87b5, lighter than the deep sea's and darker than the lakes', and its own words on the hover and in the legend
+  - L1791 the books: a shallow sea's plots count as a sea's in the sea area and the whole, never dry, fresh or forest
+  - L1794 the runs (CityRuns): the shallow sea is not dry ground, as the sea is not
+  - L1808 ...and a window holds both kinds of sea, so the share is no mere all or nothing (a share between 5% and 95% in the data)
+  - L1849 Halifax: the Narrows (44.67 N, 63.59 W) is shallow sea and Bedford Basin's middle (44.70 N, 63.64 W) deep, every sea plot within SPOT_REACH of each
+  - L1879 Halifax: no fringe of deep sea along a shallow coast - a sea plot whose cells' sea is all shallow is shallow, with land in those cells too (the sea-weighted ...
+  - L1891 Halifax: a tile's ground, its shallow sea drawn, in no more than TILE_MS
+  - L1907 a generated world draws no shallow sea (D19): its whole far view holds sea and no SHALLOW, nor do the tiles about its founding site
+  - L1942 an earth-1 file, which has no shallow layer, draws no SHALLOW where it draws the sea (
+- **L2078 17. the relief plane: four classes of slope beside the cover, drawn from the data's shares of the land, none on water or ice, the cover u...**
+  - L2081 World's relief classes are FLAT 0, FOOTHILL 1, STEEP 2 and VERY_STEEP 3, RELIEFS 4 in all: a second plane, its own bytes
+  - L2091 World.buildable(cover, relief) is dry ground on a FLAT or FOOTHILL plot: no sea, fresh water or ice, and no STEEP or VERY_STEEP ground, forest or not
+  - L2093 World.workable(cover) is any land, ice and the beach among it: not the sea (SALT, SHALLOW), not fresh water, not what is not a cover
+  - L2119 a generated world's relief is FLAT everywhere (D19): every plot of the 32 x 32 tiles about its founding site, a far region, off the world - and asking for it...
+  - L2139 Medellin's valley floor (6.25 N, 75.57 W) reads FLAT: every dry plot within FLOOR_REACH of it, nearly all within FLOOR_WIDE, while the hills about it (9 km) ...
+  - L2164 Everest: the summit's own ground, a kilometre round, is ice and FLAT in the plane (D4: snow wins over slope), and the rock about it, 9 km round, has VERY_STE...
+  - L2169 ...and Medellin's valley floor reads FLAT on the full file too, every dry plot within FLOOR_REACH and nearly all within FLOOR_WIDE
+  - L2206 an earth-1 file, which has no slope layer, draws every plot FLAT (
+  - L2285 the cover is untouched: tileTerrain() is as it was after every reader of the relief has run on its tile, and a far node's cover is the same byte for byte wit...
+  - L2287 the readers agree: reliefAt() is tileRelief() plot by plot; far nodes and regions give every pixel a relief class, and none to a pixel that is not dry ground
+  - L2304 the classes nest: at every point the share at or above foothill is no less than the steep share and that no less than the very steep, in 0 to 1 - on the cell...
+  - L2332 ...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside v...
+  - L2348 the tile rule and the point rule give a dry plot the same relief on all but RELIEF_COPIES_POINTS of the plots
+  - L2370 a hilly tile's ground and its relief together in no more than TILE_MS (the median of
+  - L2410 the far summary: a 4' block's shares are the land-weighted mean of its 256 cells' (within a level of a byte, 1/255), at
+  - L2456 a far node over Medellin at
+  - L2461 ...and at
+  - L2486 the globe's camera at the handoff draws the plane's relief shares: its dry pixels within RELIEF_POINTS x 2 of the plane's node over the same ground, none on ...
+  - L2516 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
+  - L2656 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
 
 ## EducationCheck.java - 226 labelled assertions
 
@@ -12690,7 +12704,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2111 the binding fixture saves only to its scratch folder
   - L2114 the binding fixture loads
 
-## ElectrolyserCheck.java - 73 labelled assertions
+## ElectrolyserCheck.java - 76 labelled assertions
 
 > Electrolysis at 46 kWh a kilogram (R6d, FE10: the US energy department's target for a PEM system, 55 today; projected 2034, window 2031-2037): the Hydrogen
 > Steel Works' piece of equipment, the 46 kWh electrolyser, and what a works that has it draws from the grid.
@@ -12758,34 +12772,37 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L326 a quarter above the break-even tariff the piece PAYS: its gain earns the cost back over its life and clears the hurdle
   - L328 a fifth short of it the piece does NOT: NOT_YET, the same works, the same cost, the same life
   - L330 the gain between the two tariffs differs by the units saved at the difference of the prices, net of the rent
-  - L333 at no price for power the piece saves nothing and is not fitted: NOT_YET
-- **L382 7. the grid is sized on what is drawn: the utility's demand and invoiced draw fall with the works' bill, and the ratio follows**
-  - L390 fixture: substations carry the unfitted peak, so only generation can ration this comparison
-  - L392 every works fitted, the city's demand falls by the saving of every one (ServicesManager reads what the sector is billed)
-  - L393 ...and so does the draw the utility invoices
-  - L394 ...the same units the sector's own bill falls by
-  - L395 ...which the services manager holds as the saving it was handed
-  - L397 half of them fitted, half the saving comes off the demand
-  - L399 fixture: the utility has staff, so its supply scales with its fill and can be written to a number
-  - L405 a grid sized between the two demands' peak blocks serves the city whose works have the piece in full: the energy ratio is 1
-  - L406 ...and rations the same city with the piece off its works: the ratio is under 1, the supply under the peak block it has
-  - L414 ...at exactly what the supply serves of the half-blocks' loads (the merit order's served over asked)
-  - L416 the count that comes back takes the saving off the demand again
-  - L418 ...and the count taken off hands the grid none: the demand is the buildings' own, to the bit, and the saving 0
-- **L425 6. a city founded before the window, and one founded today's way, are untouched**
-  - L432 a 1900 city a month before the window opens draws the buildings' figure, to the bit
-  - L433 ...with no works carrying the piece, and the grid handed no saving
-  - L435 ...three months played, the buildings' sum to the bit
-  - L436 ...and none carries the piece
-  - L445 fixture: a 1900 city with
-  - L446 the month before FE10 no count-less works is counted with a piece nobody knows, and the draw is the buildings' own, to the bit
-  - L450 ...and at FE10's month the same stack, lacking nothing by its counts, is counted with it, all of them
-  - L464 fixture: founded today's way, a year past FE10's month,
-  - L467 the works draw the buildings' figure, to the bit: no saving in a city that never knows FE10
-  - L468 ...and none is counted with the piece, every count there reading fitted, and the grid is handed no saving
-  - L474 a count of the piece put on the stack by hand, and taken off, moves nothing: the buildings' figure still
-  - L475 ...no works carries the piece
-  - L477 two months played, the buildings' sum to the bit
+  - L340 fixture: the equipment-only steelworks opens with the imported electrolyser at a positive activity rate
+  - L343 the private steelworks' operating-cost quote includes the electrolyser rent
+  - L344 the steelworks' research card shows the same rent
+  - L346 at no price for power the piece saves nothing and is not fitted: NOT_YET
+- **L395 7. the grid is sized on what is drawn: the utility's demand and invoiced draw fall with the works' bill, and the ratio follows**
+  - L403 fixture: substations carry the unfitted peak, so only generation can ration this comparison
+  - L405 every works fitted, the city's demand falls by the saving of every one (ServicesManager reads what the sector is billed)
+  - L406 ...and so does the draw the utility invoices
+  - L407 ...the same units the sector's own bill falls by
+  - L408 ...which the services manager holds as the saving it was handed
+  - L410 half of them fitted, half the saving comes off the demand
+  - L412 fixture: the utility has staff, so its supply scales with its fill and can be written to a number
+  - L418 a grid sized between the two demands' peak blocks serves the city whose works have the piece in full: the energy ratio is 1
+  - L419 ...and rations the same city with the piece off its works: the ratio is under 1, the supply under the peak block it has
+  - L427 ...at exactly what the supply serves of the half-blocks' loads (the merit order's served over asked)
+  - L429 the count that comes back takes the saving off the demand again
+  - L431 ...and the count taken off hands the grid none: the demand is the buildings' own, to the bit, and the saving 0
+- **L438 6. a city founded before the window, and one founded today's way, are untouched**
+  - L445 a 1900 city a month before the window opens draws the buildings' figure, to the bit
+  - L446 ...with no works carrying the piece, and the grid handed no saving
+  - L448 ...three months played, the buildings' sum to the bit
+  - L449 ...and none carries the piece
+  - L458 fixture: a 1900 city with
+  - L459 the month before FE10 no count-less works is counted with a piece nobody knows, and the draw is the buildings' own, to the bit
+  - L463 ...and at FE10's month the same stack, lacking nothing by its counts, is counted with it, all of them
+  - L477 fixture: founded today's way, a year past FE10's month,
+  - L480 the works draw the buildings' figure, to the bit: no saving in a city that never knows FE10
+  - L481 ...and none is counted with the piece, every count there reading fitted, and the grid is handed no saving
+  - L487 a count of the piece put on the stack by hand, and taken off, moves nothing: the buildings' figure still
+  - L488 ...no works carries the piece
+  - L490 two months played, the buildings' sum to the bit
 
 ## EnsembleCheck.java - 41 labelled assertions
 
@@ -14688,7 +14705,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1295 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
   - L1296 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
-## FitoutCheck.java - 76 labelled assertions
+## FitoutCheck.java - 80 labelled assertions
 
 > A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e):
 > Fitout, BuildingsStacks' lots, Game.fitWhatFinished().
@@ -14780,6 +14797,10 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L733 premise: the depot's multiple moves with the farms' points ahead of it, their set's against the template's
   - L745 fixture: the run's two orders placed in turn
   - L746 the run's invoice is what placing its orders in turn charged: the depot priced on the farms' sets' points ahead of it
+  - L777 the tenth cash machine at dear diploma wages
+  - L810 fixture: the tenth branch's actual cash machine moves 23/87 to 20/90 and costs more in wages
+  - L814 the tenth branch refuses the cash machine when the computer is fitted and new wages exceed its savings
+  - L816 the native fitout omits the computer from the paying cash-only branch and charges its actual crew
 
 ## FittingCheck.java - 237 labelled assertions
 
@@ -20079,7 +20100,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L944 fixture: the roads' restoring is something
   - L945 a road's restored output is each business's mix on the road before and after, to the bit
 
-## HistoricalLicenceCheck.java - 61 labelled assertions
+## HistoricalLicenceCheck.java - 66 labelled assertions
 
 > R2d's independent discoveries meet R2c's captured patent service.
 > WHY (R2d): a net fitting estimate could charge for a patent whose real
@@ -20106,56 +20127,61 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L173 the actual debt test accepts the furnace at the lower paired royalty
   - L182 both proposed alternatives use the unfitted crew that the older loose site would open with
   - L186 the loose furnace eventually opens without its caster at that price
-- **L196 independent flotation recipe: real production and settlement**
-  - L209 fixture: a standing flotation mill really produces concentrate during PE7's patent
-  - L212 the independent flotation recipe pays a positive captured service
-  - L213 that payment is in the same month's named audit and current account, which close
-  - L217 history records the same positive paid flow
-  - L219 the same independent recipe contributes a positive new-building licence estimate
-  - L225 a local flotation find stops new accrual and pays no fee after the old bill settles
-  - L230 the same real flotation production is exempt after its patent expires
-  - L273 fixture:
-  - L276 fixture: known catalytic cracking is rejected while thermal cracking still produces
-- **L287 public patent estimates net the city's own licence and carry no firm royalty (R2c-P)**
-  - L296 fixture:
-  - L310 the public fitting estimate nets exactly the bill the capture would strike on the new building's piece for
-  - L314 the public
-- **L320 demolition preserves the invoice's cached engine share (REV-R2d-4)**
-  - L334 the private PE21 fitting still nets exactly the patent share of its own positive estimate
-  - L349 fixture: a real ordered demolition closes the unfitted one of two depots while the invoice retains its half-steam cache
-  - L361 the demolition fixture's real haul draws exactly half diesel at its cached share
-  - L363 its royalty uses that same drawn diesel share, rather than the new all-fitted count
-  - L366 later goods capture retains the demolition invoice's exact standing bill
-- **L371 the last depot closes before its final real invoice**
-  - L382 the fitted service period saves a valid zero steam snapshot
-  - L398 fixture: the last real depot closes, but Freight still invoices its positive prior-month haul
-  - L401 that final real service still owes its exact positive patent bill
-  - L404 goods capture preserves that pending final bill without assigning cost to an absent depot
-- **L410 the final unfitted depot's service stays steam across closure and load (REV-R2d-5)**
-  - L425 fixture: the unfitted depot really serves a period with a captured all-steam mix, load
-  - L442 legacy absence keeps the old modern rail meaning, while JSON restores the captured steam period
-  - L452 fixture: normal month closure removes the unfitted final depot before its positive haul invoice, load
-  - L455 the unfitted final depot's real invoice burns coal and no diesel, load
-  - L457 equipment never fitted creates no PE21 royalty after final demolition, load
-  - L459 that actual steam-service month closes its audit and current account, load
-- **L466 PE21 liability belongs to its production month, not its later invoice**
-  - L485 fixture: a local find after production leaves the imported period's frozen eligibility
-  - L490 actual disk load keeps earned eligibility despite the now-local patent
-  - L494 fixture: the last patent month really produces a fitted diesel period with eligibility
-  - L501 the last period's real haul is invoiced after patent expiry
-  - L504 the already-produced
-  - L507 the following
-- **L521 the PE21 private rail service, on both month routes**
-  - L541 fixture: real diesel rail service earns haul revenue, route
-  - L545 PE21's captured bill is positive and paid exactly once, route
-  - L547 the rail IP service is in the same closed audit and current account, route
-  - L552 goods production retains the rail service's saved standing memo, route
-  - L560 a new goods capture cannot revalue or erase the last rail invoice, route
-  - L594 fixture: the no-port haul overload invoices both boundary and city tonnes with a genuinely mixed fleet
-  - L597 actual diesel and its city component exclude the steam share
-  - L600 PE21 bills exactly a quarter of the fitted share's actual boundary and city fuel saving
-  - L602 the partial line's saved bill divides its fitted capacity share across the whole stack
-  - L614 the actual rail pending bill and standing memo survive the normal sector and DataSave JSON fields
+  - L202 fixture: both fitted fleets actually accrue positive E9 bills at the same run rate
+  - L205 a second fitted furnace quotes the difference between the two accrued E9 bills
+  - L207 the second fitted furnace's financed earnings deduct the accrued E9 difference
+  - L231 fixture: the second early furnace is casterless and its added crew changes the PE1 rent
+  - L234 the PE1 card and financed forecast strike the same rent on the actual opening crew
+- **L256 independent flotation recipe: real production and settlement**
+  - L269 fixture: a standing flotation mill really produces concentrate during PE7's patent
+  - L272 the independent flotation recipe pays a positive captured service
+  - L273 that payment is in the same month's named audit and current account, which close
+  - L277 history records the same positive paid flow
+  - L279 the same independent recipe contributes a positive new-building licence estimate
+  - L285 a local flotation find stops new accrual and pays no fee after the old bill settles
+  - L290 the same real flotation production is exempt after its patent expires
+  - L333 fixture:
+  - L336 fixture: known catalytic cracking is rejected while thermal cracking still produces
+- **L347 public patent estimates net the city's own licence and carry no firm royalty (R2c-P)**
+  - L356 fixture:
+  - L370 the public fitting estimate nets exactly the bill the capture would strike on the new building's piece for
+  - L374 the public
+- **L380 demolition preserves the invoice's cached engine share (REV-R2d-4)**
+  - L394 the private PE21 fitting still nets exactly the patent share of its own positive estimate
+  - L409 fixture: a real ordered demolition closes the unfitted one of two depots while the invoice retains its half-steam cache
+  - L421 the demolition fixture's real haul draws exactly half diesel at its cached share
+  - L423 its royalty uses that same drawn diesel share, rather than the new all-fitted count
+  - L426 later goods capture retains the demolition invoice's exact standing bill
+- **L431 the last depot closes before its final real invoice**
+  - L442 the fitted service period saves a valid zero steam snapshot
+  - L458 fixture: the last real depot closes, but Freight still invoices its positive prior-month haul
+  - L461 that final real service still owes its exact positive patent bill
+  - L464 goods capture preserves that pending final bill without assigning cost to an absent depot
+- **L470 the final unfitted depot's service stays steam across closure and load (REV-R2d-5)**
+  - L485 fixture: the unfitted depot really serves a period with a captured all-steam mix, load
+  - L502 legacy absence keeps the old modern rail meaning, while JSON restores the captured steam period
+  - L512 fixture: normal month closure removes the unfitted final depot before its positive haul invoice, load
+  - L515 the unfitted final depot's real invoice burns coal and no diesel, load
+  - L517 equipment never fitted creates no PE21 royalty after final demolition, load
+  - L519 that actual steam-service month closes its audit and current account, load
+- **L526 PE21 liability belongs to its production month, not its later invoice**
+  - L545 fixture: a local find after production leaves the imported period's frozen eligibility
+  - L550 actual disk load keeps earned eligibility despite the now-local patent
+  - L554 fixture: the last patent month really produces a fitted diesel period with eligibility
+  - L561 the last period's real haul is invoiced after patent expiry
+  - L564 the already-produced
+  - L567 the following
+- **L581 the PE21 private rail service, on both month routes**
+  - L601 fixture: real diesel rail service earns haul revenue, route
+  - L605 PE21's captured bill is positive and paid exactly once, route
+  - L607 the rail IP service is in the same closed audit and current account, route
+  - L612 goods production retains the rail service's saved standing memo, route
+  - L620 a new goods capture cannot revalue or erase the last rail invoice, route
+  - L654 fixture: the no-port haul overload invoices both boundary and city tonnes with a genuinely mixed fleet
+  - L657 actual diesel and its city component exclude the steam share
+  - L660 PE21 bills exactly a quarter of the fitted share's actual boundary and city fuel saving
+  - L662 the partial line's saved bill divides its fitted capacity share across the whole stack
+  - L674 the actual rail pending bill and standing memo survive the normal sector and DataSave JSON fields
 
 ## HistoricalRecipeCheck.java - 71 labelled assertions
 
@@ -40390,7 +40416,7 @@ _(no printed sections or labelled assertions found)_
   - L506 with the promises on and no premium,
   - L509 with every premium at 0.5%,
 
-## PublicLicenceCheck.java - 68 labelled assertions
+## PublicLicenceCheck.java - 69 labelled assertions
 
 > The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the
 > service it delivers with that upgrade over what it would deliver without it, in a city founded the 1900 way, while the patent runs.
@@ -40463,26 +40489,27 @@ _(no printed sections or labelled assertions found)_
   - L614 fixture: the patent has run its term's first months only, so the order's months are inside it
   - L618 P2-2 units: runningChange charges one plant the fee of one
   - L619 P2-2 units: runningChange charges three plants the bill of three, worked independently, which is under three times one plant's fee
-- **L626 7d. the auto-builder's costs take out the licence the city paid, not one more's (REV-R2c-P-1)**
-  - L650 fixture: the served city: a patent bill is struck on the stack, the next plant would pay none, and the city is founded the 1900 way, its people many
-  - L653 the public bill of the stack is the month's bill the capture struck on it
-  - L655 P2-3: costs() for the water measure, over the people, is the spend less q x (running less licenceOf) less the stack's bill, plus the site's terms
-  - L657 P2-3: it is the spend's licence it leaves out, not q x running's: under what q x running would leave by the bill over the people
-- **L664 8. the month both ways: the same city live and loaded**
-  - L671 fixture: a bill is accrued and waiting, and the save was written
-  - L672 (a) the loaded city holds the saved bill to the bit
-  - L676 (b) the strike pays the same bill in both
-  - L678 the treasury's cash is the same to the bit in both after the month
-  - L679 the budget's licence line and its total expenses are the same to the bit
-  - L682 the month's next bill is the same to the bit in both
-- **L689 9. a city founded today pays nothing**
-  - L701 fixture: the works are short of water, PE5's term is open and its piece would earn a gain in a city founded the 1900 way
-  - L706 no bill is struck, and no new plant is charged, in a city founded today
-  - L709 two months leave nothing pending and nothing paid
-  - L712 its save carries neither key
-- **L781 10. the bill crosses a save, and a read leaves it still**
-  - L782 DataSave and HistorySave JSON, scratch slot 10 and the load keep the bill, the licence line and the series
-  - L783 repeated reads of the bill, the gain and the planners' figures keep every money pool and every figure still
+  - L626 the annual screening cost uses the same three plants' fee, weighted over the life
+- **L633 7d. the auto-builder's costs take out the licence the city paid, not one more's (REV-R2c-P-1)**
+  - L657 fixture: the served city: a patent bill is struck on the stack, the next plant would pay none, and the city is founded the 1900 way, its people many
+  - L660 the public bill of the stack is the month's bill the capture struck on it
+  - L662 P2-3: costs() for the water measure, over the people, is the spend less q x (running less licenceOf) less the stack's bill, plus the site's terms
+  - L664 P2-3: it is the spend's licence it leaves out, not q x running's: under what q x running would leave by the bill over the people
+- **L671 8. the month both ways: the same city live and loaded**
+  - L678 fixture: a bill is accrued and waiting, and the save was written
+  - L679 (a) the loaded city holds the saved bill to the bit
+  - L683 (b) the strike pays the same bill in both
+  - L685 the treasury's cash is the same to the bit in both after the month
+  - L686 the budget's licence line and its total expenses are the same to the bit
+  - L689 the month's next bill is the same to the bit in both
+- **L696 9. a city founded today pays nothing**
+  - L708 fixture: the works are short of water, PE5's term is open and its piece would earn a gain in a city founded the 1900 way
+  - L713 no bill is struck, and no new plant is charged, in a city founded today
+  - L716 two months leave nothing pending and nothing paid
+  - L719 its save carries neither key
+- **L788 10. the bill crosses a save, and a read leaves it still**
+  - L789 DataSave and HistorySave JSON, scratch slot 10 and the load keep the bill, the licence line and the series
+  - L790 repeated reads of the bill, the gain and the planners' figures keep every money pool and every figure still
 
 ## QuarryingCheck.java - 47 labelled assertions
 
