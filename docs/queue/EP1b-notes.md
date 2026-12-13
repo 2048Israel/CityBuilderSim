@@ -31,6 +31,11 @@ the moneys are held at 2000-01's.
 | US Census Bureau, Historical Statistics of the United States, Colonial Times to 1970 (1975), ch. X and E (census.gov PDFs) | X 445 commercial paper, X 454-455 the FRBNY discount rate; E 135 the CPI | 2026-12-13 | US government work, public domain |
 | Reserve Bank of Australia | the cash rate before 1990 | refused (access denied to a fetch) | CC BY 4.0, not reached |
 | Bank of England statistical database | Bank Rate | reaches 1975 only; baserate.xls not under OGL | not used |
+| BIS, long consumer prices (WS_LONG_CPI_csv_col.zip, `ep1b-bis-longcpi/`) | annual CPI indexes and changes, some from the 1800s | 2026-12-13 | BIS terms: free reuse with attribution |
+| Clio Infra, Inflation (de Zwart, Reinhart, Rogoff), dataverse.nl doi:10.34894/MMUGQL (`ep1b-clio-infl/`) | annual % change, 1500-2015, by border period | 2026-12-13 | CC0 1.0 (the dataset's page) |
+| Clio Infra, Exchange Rates to US Dollar, dataverse.nl doi:10.34894/NBIFGP (`ep1b-clio-xr/`) | annual averages in the money of the time, 1500-2015 | 2026-12-13 | CC0 1.0 (the dataset's page) |
+| World Bank, GDP deflator NY.GDP.DEFL.ZS, the whole series (`ep1b-wdi-deflator-full/`) | annual, 1960 on (the file's copy began in 2000) | 2026-12-13 | CC BY 4.0 (the WDI's national accounts; never its CPI, LC1) |
+| BIS XRU, PWT 11.0 | already in `world-sources` (WN0, LC3) | - | BIS terms; CC BY 4.0 |
 
 Chapter X of HSUS has no text layer; its table was rendered page by page through
 Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.tsv`
@@ -65,7 +70,8 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
 - **Licence (c)**: Banking and Monetary Statistics 1943 has the Bank of England's,
   the Reichsbank's, the Bank of Japan's and the SNB's rates 1914-1941, but its
   only copy online is FRASER's. The question went to Jerus (orchestrator, 13:35);
-  with no answer, (c) ships: those four hold their 1946 line back to 1900.
+  he answered at 16:04, "Option C is great": (c) is final, those four hold their
+  1946 line back to 1900, and nothing of FRASER's is read.
 - Checks: `InterestAbroadCheck` 1-3 restated (the table from 1900, the first own
   lines, the gap months, the handover steps, the replay with no rule and no snap,
   the Fed's 1920 rate the table's, not the rule's 23%); `AshbourneCheck`'s month
@@ -116,3 +122,70 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
   The rulers' moneys and their code switches are EP1b-B's (call 7).
 - The parity constant keeps its years, 2000-2025 (`WorldMoneys`), not the file's
   first year: the floating era, the same as main's.
+
+## 5. The century's data, built (tools/history1900/, 2026-12-13)
+
+Three makers write `target/ep1b/century/`, and `extend.py` writes them into a
+copy of the world file: `anchors.py` (each nation's anchor by period),
+`cpi_1900.py` (`cpi-1900.tsv`, every nation's price level 1900-2025, 8 s) and
+`moneys_1900.py` (`moneys-1900.tsv`, every money's monthly rate 1900-01 to
+2000-12, 10 s). Each writes a report beside its table.
+
+- ★ **A nation's price level before its own data follows its anchor in force,
+  not its 1900 ruler for all time** (`anchors.py`, CHANGES): Germany's 1923
+  would otherwise land in Tanganyika, Namibia and Samoa, mandates by then. The
+  periods follow the Versailles mandates, the Ottoman partition, the end of
+  Austria-Hungary, the Baltic states, Korea, Mongolia, Libya and the rest. A
+  nation that ruled itself in 1900 follows the United States, except the five
+  inside a neighbour's money and customs (UNIONS_1900): Luxembourg on the mark,
+  then Belgium's franc from 1921; Liechtenstein on the krone, then the Swiss
+  franc from 1920; Monaco and Andorra on France; San Marino on Italy.
+- **Prices**: each year's change from the first source with both years: the
+  BIS's long CPI, Clio's inflation, the World Bank's deflator, PWT's price
+  level; the US is `PriceLevel.US_CPI` exactly. 35 nations have a sourced
+  change in 1900, 74 in 1950, 129 in 1960; the rest follow their anchor (est.).
+  Not in the sources: Hungary's 1946 and China's 1949 hyperinflations.
+- **Moneys**: per month, the BIS's monthly average, else a par of law (the
+  eight's regimes, and the rupee's 15 a pound to 1917), else PWT's and Clio's
+  annual figures spread geometrically between mid-years, else the gap rule:
+  the money holds its par to its anchor's money, or (anchored on the US with
+  own prices) moves by relative purchasing-power parity. Clio's contemporary
+  units are chained to today's through the reforms (the Rentenmark's 10^12,
+  the schilling, the pengo, the zloty, the drachma, the new franc, the markka),
+  each break found where Clio's figures fall by its factor. 75,557 months are
+  the BIS's (mark 3); the rest are estimates. Every money agrees with the world
+  file in 2000 within 1% but Somalia's shilling (1.29 in December, both
+  estimates: PWT's year spread against the file's held year).
+- ★ **The BIS's own unit changes in mid-series are mended**, each by a row with
+  its reason (`BIS_SCALE`, `BIS_BLEND`, `BIS_JOIN`): Zambia before 1972
+  (x0.001, the 2013 rebasing not carried back), Laos before June 1976 and
+  December 1979 (20 and 100 old kip), North Macedonia before May 1993 (100 old
+  denars), Iraq before August 1971 and Liberia before July 1974 (the BIS's later
+  stretch is the official peg times a factor, 6,441.5 and 46.44; the earlier
+  stretch takes it), Cambodia before 1975 (the riel was abolished; the old
+  riel joins PWT's figures by a factor). Moves the BIS publishes that happened
+  are left: Bolivia's 1985 devaluation (x14.8), Nicaragua's 1988 (x75), Sudan's
+  1992, Uganda's 1981, Suriname's 1994 (x100), Poland's switch to its
+  commercial rate in December 1978 (x10).
+- **A par outranks annual figures** in its months: the mark's Rentenmark parity
+  holds from November 1923, the pound's return to gold from April 1925, the
+  Bretton Woods parities, rather than a year's average smeared across months.
+- **Known limits (est., mark 1)**: a hyperinflation's months come from annual
+  averages, so Germany's paper mark rises smoothly through 1922-23 (October
+  1923 is 0.49 of today's euro a dollar, the true month about 0.013) and stops
+  at the Rentenmark's par in November; Hungary, Greece and Poland before 1950
+  follow the gap rule only; the post-Soviet moneys jump where the BIS begins
+  (1992-94) from PWT's annual figures.
+- ★ **The file**: `extend.py` writes the century into the world file: paths
+  from 1900 (cpi and rate from the tables, gdp_usd from them, people and the
+  real output still held at 2000's until EP1b-B), the moneys from 1900-01, the
+  founders' moneys added (168 moneys), the meta's count with them. Random's
+  view of it is the year-2000 file exactly: 0 of 475,272 cells differ.
+- **Checks restated for a file from 1900**: WorldDataCheck 8 and 9 (the file's
+  own century; the view, its identity and its cut at 2000; the old stand-in's
+  rules on the view; the founders on their moneys to 1998 and within 3% of the
+  euro at the switch; the pad clamp's case, a cpi row whose first figure is
+  2031's carried on usCpi(2025)), NationsCheck, WorldMoneysCheck, and
+  WorldMarketCheck's base year (Random's is the table's less
+  `RANDOM_LEAD_YEARS`; the file itself has no stand-in, so the old rule would
+  read 2024).

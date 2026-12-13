@@ -1053,7 +1053,8 @@ public final class FoundingScreen {
     /** The path's three texts: the line under the row, the (i)'s whole words, and the chip's tooltip, which is the whole words' first sentence. */
     private static String[] pathWords(Nations.Path p) {
         String line, first, rest;
-        // The years are the model's (EP1): the calendar's first, the world file's first and the year its real history ends.
+        // The years are the model's (EP1): the calendar's first, the year the file's people and output begin (EP1b-A: its prices, moneys and
+        // banks' rates begin with the calendar, its people and real output still in 2000) and the year its real history ends.
         int start = CityCalendar.EPOCH_YEAR, fileFirst = WorldData.FILE_FIRST_YEAR, last = Nations.HISTORY_LAST_YEAR;
         if (p == Nations.Path.RANDOM) {
             line = "The same January " + start + ", then a path of its own drawn from the seed. The US dollar's prices follow the US's path.";
@@ -1061,11 +1062,11 @@ public final class FoundingScreen {
                     + " a crisis now and then, at the sizes the real world has had them.";
             rest = "The same seed gives the same world. Chosen once: it can't be changed later.";
         } else {
-            line = "Until " + fileFirst + " the world stands as it did then, at the US's prices of each year; then the real world;"
-                    + " the seed draws its future from " + (last + 1) + ". The US dollar's prices follow the US's path.";
-            first = "From January " + start + " the world stands as it did in " + fileFirst + ", at the US's prices of each year;"
-                    + " from January " + fileFirst + " it is the real world: each nation's growth, its people, its money and the prices"
-                    + " of what it makes, year by year to " + last + ".";
+            line = "From " + start + " each nation's prices, money and central bank are the real world's; its people and output stand"
+                    + " as in " + fileFirst + " until then; the seed draws its future from " + (last + 1) + ".";
+            first = "From January " + start + " the real world's prices, moneys and central banks' rates, nation by nation, year by year;"
+                    + " each nation's people and output stand as they were in " + fileFirst + " until January " + fileFirst
+                    + ", then grow as they did, with the prices of what it makes, to " + last + ".";
             rest = "Then the UN's projected people and the game's own rule for output, with small shocks drawn"
                     + " from the seed. The same seed gives the same world. Chosen once: it can't be changed later.";
         }
