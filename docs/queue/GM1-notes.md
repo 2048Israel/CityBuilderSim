@@ -235,6 +235,77 @@ named), off the box, both ways: the 1900 way (the default) and today's city
   lifetime) was already saved. `SAVE_FORMAT` stands.
 - **Bank.java untouched** (SCH1, BNK1).
 
+## 7. REV-GM1 and the mends (on aa38ee35f, 2026-12-13)
+
+The review (gpt-6.3-astra, money) asked for five mends and one note. Each mend is
+red before by mutation.
+
+1. **P1: M0 could still go under nothing by rounding.** With 0.09 of reserves
+   under a payment of 0.45, issuing the lent 0.36 and retiring the 0.45 left
+   (0.09 + 0.36) - 0.45 = -2^-54, which the cover reads as covered.
+   - `takeFromTreasury` now debits the reserves by exactly what was paid. The
+     month's and the lifetime's issue and retirement still count gross.
+   - Where the reserves cover the payment, this is `retire(x)` to the bit.
+   - GoldStandardCheck 16 runs the four payments of 0.45 on reserves of 0.09:
+     M0 is 0 to the bit. Mutated back to issue-then-retire, all four are red at
+     -5.551e-17.
+2. **P1: CentralBankCheck 6 accepted any debt once M0 closed at nothing**, a
+   forgiven balance included, and later window flows move M0 too.
+   - `CentralBank.getRepaymentMet()` is a new month figure: the reserves the
+     month's repayment met. It is reset with the month's flows, rescaled at a
+     reform, and not saved (only the month that makes it reads it).
+   - The fixture now asserts that the repayment took exactly those reserves, and
+     that the remainder is, to the cent, what was owed and advanced less the
+     repayment, more than a cent.
+   - Mutated to forgive the balance (the money taken still capped), it is red:
+     the remainder 0.000000 against 65.159548, and "a debt, not a balance
+     forgiven". So are the audit's lines in the played sections. The old
+     assertion stayed green under this mutation.
+3. **P2: GoldStandardCheck 16 computed the treasury's cash from the bank's return
+   value.** That line now says what it checks (the bank's word against its own
+   lines).
+   - CentralBankCheck 15b drives a coupon of three times the reserves through
+     `Game.payDomesticCoupon`. It checks the treasury's own cash (the coupon less
+     what the bank lent back) and the journal's line,
+     `Game.CENTRAL_BANK_LENT_BACK`.
+   - With `centralBankLentBack` emptied, it is red: the cash moved -0.002127
+     against -0.000709, and the journal holds no advance.
+4. **P2: the cut sale's face was scaled apart from its pieces.**
+   `Game.cutSaleToRoom()` cuts the pieces and sums face, price, unearned discount
+   and weight from them in one pass.
+   - GoldStandardCheck 16 runs the review's case (par 0.75 and 1.25 to a room of
+     1). Mutated to scale the total, it is red: 0.999999999 against the pieces'
+     0.9999999990000001.
+   - CentralBankCheck 15b asserts that the booked face is its pieces' own.
+5. **P2: the next press was quoted on today's reserves.** A pending gold
+   retirement could leave none by the sale, so the Policy screen promised the
+   commercial bank paper that was never sold.
+   - `saleRoom()` is now the reserves less what the top of the next month takes
+     back before the holdings step: the gold the mint paid out
+     (`settleGoldRedeemed`, L15254) and a buyback of the paper the bank holds
+     (`settleRedemptions`, L15247).
+   - In the month both are settled by the sale, so the month's sale is unchanged.
+     Between months the quote is what will be sold. No screen change.
+   - CentralBankCheck 15b: a pending retirement of half the reserves cuts the
+     quote to the other half, and the plan once it is retired is that quote.
+   - Mutated to quote on the reserves alone, it is red: 0.001418 against
+     0.000709.
+   - ★ The pending buyback is included beyond the review's gold: it is retired at
+     the same top, before the same sale.
+6. **Note: a save keeps its M0 as saved.** `CentralBank.restore()` keeps a save's
+   reserves and overdraft as they are, an M0 already under nothing included (a
+   city saved before GM1 that went under).
+   - No format change is needed. From the load on, `takable()` takes nothing from
+     a negative M0 and lends every payment back, and `saleRoom()` is 0. So M0
+     goes no further under, and climbs back as the bank makes money.
+   - Until the launch, saves need no guard anyway.
+
+The trace after the mends (bc7b3be99, the 1900 way, against main
+06b7a4ac1): all eight CSVs byte-identical. The report matches delta 1's line
+for line. Its one moved figure is the third press's residual in the press
+probe, 4.988e-12 against main's 1.236e-12, which section 5 explains (the
+cap binding in the probe's city). Still no ensemble.
+
 ## For the manual
 
 Not this batch's edition. For the next one:

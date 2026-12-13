@@ -1,4 +1,4 @@
-# GoldStandardCheck.java - 1,396 lines · 39 methods · 20 constants · harnesses
+# GoldStandardCheck.java - 1,431 lines · 41 methods · 21 constants · harnesses
 
 `ham/citybuildersim/GoldStandardCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -46,7 +46,7 @@
 > 
 > Money is in thousands, as everywhere; gold is in thousands of ounces, as the vault keeps it.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [DebtManager](DebtManager.md) (46), [Game](Game.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (29), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (23), [CentralBank](CentralBank.md) (15), [Bank](Bank.md) (8), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [Game](Game.md) (47), [DebtManager](DebtManager.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (29), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (23), [CentralBank](CentralBank.md) (17), [Bank](Bank.md) (8), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
 
 **Used by (2):** [ExchangeRateCheck](ExchangeRateCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -91,6 +91,7 @@
 | 1050 | `GoldStandardCheck.DEEP_VAULT_USD` | `Game.FOUNDING_CASH` | A custom founding whose vault is the treasury's worth: deeper than the law's 40%, so the box keeps the rest in dollars. |
 | 1319 | `GoldStandardCheck.MADE` | `100` | The overdraft the fixtures' bank made for the treasury, and the paper it bought in new money, D$k each: M0 twice this before the gold. |
 | 1322 | `GoldStandardCheck.GOLD_TOOK` | `1.8 * MADE` | What the gold's sales took home of it before the payment, D$k (settleGoldRedeemed(), FB14): nine tenths, the reserves left a tenth. |
+| 1365 | `GoldStandardCheck.FEW` | `0.09, ASKED = 0.45` | REV-GM1's case: reserves of 0.09 under a payment of 0.45, which issuing the lent 0.36 and retiring the 0.45 took to -2^-54. |
 
 ## Fields (state)
 
@@ -109,7 +110,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 1343 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
+| 54 | 1378 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
 | 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 77 | 5 | `static void same(String label, double actual, double expected)` | Equal to the bit (and so a -0.0 is not a 0.0). |
 | 84 | 5 | `static void close(String label, double actual, double expected, double tol)` | Equal within a share of the expected. |
@@ -202,13 +203,15 @@
 | 1178 | 72 | `static int[] playedWindowArrears(Game g)` | Continue the already played city after the fixed calendar proof; actual paper, vault, reserve and month operations cause arrears. |
 | 1252 | 60 | `static void windowStillOwedAfterGold()` | Cause the RES3 condition by native gold retirement, without changing the calendar town or relying on an incidental default funding path. |
 
-### 16. GM1: NO MORE THAN IT MADE - the treasury's payments to a central (lines 1313-1396)
+### 16. GM1: NO MORE THAN IT MADE - the treasury's payments to a central (lines 1313-1431)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1329 | 11 | `static CentralBank madeAndRetired(boolean deep)` | A bank that made MADE for the treasury's overdraft and MADE more for the city's paper, through its own calls as the month makes them, and, unless deep, whose gold's sales then retired GOLD_TOOK of it (goldPaidOut() at... |
 | 1342 | 1 | **type** `interface TreasuryPayment` | One of the treasury's payments to the bank, as the month books it, returning what the bank took in money. |
 | 1342 | 1 | `double pay(CentralBank cb, double x)` _(in GoldStandardCheck.TreasuryPayment)_ |  |
-| 1344 | 17 | `static void noMoreThanItMade()` |  |
-| 1367 | 29 | `static void pastTheReserves(String what, double x, boolean lends, TreasuryPayment payment)` | One treasury payment of x, on a bank whose reserves the gold took down under it and on a deep one: the treasury pays x on its line and is handed back what the bank lent it (Game.centralBankLentBack()), or, repaying, p... |
+| 1344 | 19 | `static void noMoreThanItMade()` |  |
+| 1368 | 16 | `static void toTheBit()` | Each payment past the reserves leaves M0 at nothing to the bit, not a rounding under it, which the cover would read as covered. |
+| 1386 | 8 | `static void theCutSumsItsPieces()` | REV-GM1's case for the sale's cut: par faces 0.75 and 1.25 cut to a room of 1, whose total scaled apart came out a ULP over its pieces. |
+| 1400 | 31 | `static void pastTheReserves(String what, double x, boolean lends, TreasuryPayment payment)` | One treasury payment of x, on a bank whose reserves the gold took down under it and on a deep one: the treasury pays x on its line and is handed back what the bank lent it (Game.centralBankLentBack()), or, repaying, p... |
 
