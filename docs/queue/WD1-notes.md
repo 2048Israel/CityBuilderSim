@@ -1,6 +1,10 @@
 # WD1 — the world file's makers
 
-## Recovery verification, 2026-12-12
+## Recovery verification, 2026-12-12–13
+
+The full dense Java reflective port compiles, but its first proof is incomplete at the two-hour process cap. It reaches the cold full-pig candidate in 1,863 evaluations, then one projection and seven reduced-column evaluations, before entering the driver's fresh reference without printing independent assertions. Control flow suggests the original final certificate returned; this is not recorded as a completed independent pass. The owned JVM uses 4,669 CPU seconds at the 5,454-second snapshot, but no profile identifies which operation dominates. All process identities are closed and input pins match (`target/wd1-reflective-java-port/`). This cost cannot justify production adoption.
+
+★ Eliminate the uniquely determined physical maker variables from the outer solve. For fixed buyer fractions, solve the original strictly dominant physical block to existing `SALE_MASS_TOL`, then form the exact implicit Jacobian by one factorization of A: U = -A^-1 B and J_reduced = C_y + C_u U. The outer reflective problem retains every buyer and the mass row, with 197 unknowns for this case instead of 393. Every physical trial and standalone direction shares the same query budget; no other query supplies a seed. The final original full-system certificate still binds, so a reduced objective alone never publishes a price. Speed and complete checks remain to be proved.
 
 The independent solver finds the full pig-iron root. Cold SciPy TRF takes 503 exact Java residual/Jacobian evaluations; one original endpoint projection freezes 30 bound columns, then six further evaluations pass the unchanged Java certificate. Native operations total 511 including two certificates. Independently reconstructed raw physical error is 2.44e-15, country error 6.66e-16 and full delivery mass error 2.22e-16; exact annual/monthly caps and six-bill-ULP native KKT pass. The marginal netback is 244.69832115620528, nation index 160. Exact quantities/prices, pins and all closed process identities are retained under `target/wd1-independent-root/`; the uncompressed raw-stream SHA is `45689c4c5bd9a229624c857646737b747ccc1b52dd0d564bb8134970cc408425`. This proves an existing equilibrium missed by the rejected controllers, not performance or broad coverage.
 
