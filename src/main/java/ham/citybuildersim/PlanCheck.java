@@ -2721,9 +2721,11 @@ public class PlanCheck {
         final int bought = 5, first = 0;
         // The log: a first batch in month 0, then every month to the fifth fills the old ground; the purchase comes after the
         // fifth month's arrivals (bought between months), and the sixth month's arrivals come after it.
+        // Even if all the old plots could hold one house, the district would run out before the purchase.
+        int homesEachMonth = Math.ceilDiv(countOwned(oldGround), bought);
         Log log = new Log();
         log.add(first, house, 150).add(first, shop, 20).add(first, works, 2).add(first, paved, 3).batch();
-        for (int m = 1; m <= bought; m++) log.add(m, house, HOUSES_A_MONTH).add(m, shop, 15).add(m, works, 1 + m % 2).add(m, paved, 2).add(m, farm, 1);
+        for (int m = 1; m <= bought; m++) log.add(m, house, homesEachMonth).add(m, shop, 15).add(m, works, 1 + m % 2).add(m, paved, 2).add(m, farm, 1);
         log.add(bought + 1, house, 120).add(bought + 1, shop, 15).add(bought + 1, works, 2).add(bought + 1, paved, 2);
         Log until = log.until(bought);
         DistrictPlan before = DistrictPlan.make(until.into(cellsOwned(types, 0, 3, 3, 4)));
