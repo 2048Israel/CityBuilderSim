@@ -5187,7 +5187,7 @@ public final class KeptBench {
         return passes(scene, column);
     }
 
-    static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception {
+    public static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception {
         long a = System.nanoTime();
         boolean pulse = false;
         try {
@@ -5622,6 +5622,18 @@ public final class KeptBench {
             s.forget();
             s.openSector = null;
         });
+    }
+
+    /** The economy shown through Sectors' real show path, with the Page adapter's temporary selection. */
+    public void showEconomy() {
+        SectorScreen s = ui.sectorScreen;
+        s.openSector = null;
+        s.economy = true;
+        try {
+            showSectors();
+        } finally {
+            s.economy = false;
+        }
     }
 
     /** Every fold the three Government pages hold: governmentFolds() and the Overview's "the bridge, line by line" ("bridge lines"), which it leaves out. */

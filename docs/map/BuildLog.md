@@ -1,6 +1,6 @@
 # BuildLog.java - 162 lines · 10 methods · 2 constants · model
 
-`ham/citybuildersim/BuildLog.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildLog.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > What the city has gained, and when. The other half of DemolitionLog.
 > 
@@ -28,7 +28,7 @@
 
 **Uses:** [DemolitionLog](DemolitionLog.md) (1)
 
-**Used by (5):** [CalendarCheck](CalendarCheck.md), [DataSave](DataSave.md), [Game](Game.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
+**Used by (6):** [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [Game](Game.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

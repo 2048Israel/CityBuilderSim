@@ -155,7 +155,8 @@ public class FrameCheck {
             System.exit(0);
         }
         try {
-            run();
+            if (Boolean.getBoolean("framecheck.oracleOnly")) footOracleFixtures();
+            else run();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -169,15 +170,36 @@ public class FrameCheck {
      * anchor changes its scroll offset. The city's own month can bring an alert near the top (People's "Outbreak", 68 px):
      * that shifts the scroll by 68, keeping the words still; the fixture's growth below does not move those words.
      */
-    static void footFollows(FrameBench b, String what, double[] f0, Object[] words, double[] f1) throws Exception {
-        double under = words == null || f1 == null ? Double.NaN : b.under((String) words[0], (Double) words[1]) - (Double) words[1];
-        double above = f0 == null || f1 == null ? Double.NaN : f1[1] - f0[1] - under;
+    static void footFollows(FrameBench b, String what, double[] f0, FrameBench.WordBand words, double[] f1) throws Exception {
+        double under = words == null || f1 == null ? Double.NaN : b.under(words);
+        double above = footAbove(f0, under, f1);
         double want = f0 == null || f1 == null ? Double.NaN : Math.max(0, Math.min(f1[1], f0[0] + above));
         check(what + ", it holds the words at the window's top as content grows above and below (" + px(f0) + " of " + run(f0) + ", then " + px(f1) + " of " + run(f1)
                         + String.format("; %.1f px grew under them, %.1f px above", under, above) + ")",
                 f0 != null && f1 != null && near(f0[0], f0[1], STILL_PX) && under > FOOT_GROW_PX - STILL_PX && near(f1[0], want, STILL_PX));
         check("...and where nothing grew above the window its words keep their pixel (" + String.format("%.1f px above", above) + ")",
                 f1 != null && (Math.abs(above) > STILL_PX || near(f1[0], f0[0], STILL_PX)));
+    }
+
+    private static double footAbove(double[] f0, double under, double[] f1) {
+        return f0 == null || f1 == null ? Double.NaN : f1[3] - f0[3] - under;
+    }
+
+    /** Oracle controls only: no city, month or production scroll hold. */
+    static void footOracleFixtures() throws Exception {
+        out.println("--- 13. foot oracle: local surviving words and content growth independently of viewport size ---");
+        List<FrameBench.FootOracle> fixtures = FrameBench.footOracleFixtures(FOOT_GROW_PX, HEAD_PX);
+        for (FrameBench.FootOracle f : fixtures) {
+            check("fixture: " + f.change() + ", with the next word fixed at its viewport pixel ("
+                            + f.pixelBefore() + " -> " + f.pixelAfter() + ")",
+                    f.caused() && near(f.pixelBefore(), f.pixelAfter(), STILL_PX));
+            check("the foot oracle measures only growth below despite " + f.change() + " (" + f.below() + " px)",
+                    near(f.below(), FOOT_GROW_PX, STILL_PX));
+        }
+        FrameBench.FootOracle shortened = fixtures.get(2);
+        double above = footAbove(shortened.before(), shortened.below(), shortened.after());
+        check("a " + (int) HEAD_PX + " px shorter viewport adds no false growth above the fixed words (" + above + " px)",
+                near(above, 0, STILL_PX));
     }
 
     /** A month played, its report to the console kept out of the check's. */
@@ -735,6 +757,7 @@ public class FrameCheck {
                 + (people == null ? "none" : (int) people[0] + " px") + ")", people != null && people[0] < SCROLL_PX);
 
         out.println("--- 13. a month holds the words in view: content and window changes, middle, foot and top, and a frame late (KAN1, restating F3) ---");
+        footOracleFixtures();
         // The wide sheet's People, whose one scroller is the window's (its narrow form taken away, UX9); the panel's own follows at the end.
         b.open("ground", null, null);
         b.narrow(population, false);
@@ -843,7 +866,7 @@ public class FrameCheck {
                 moved != null && later != null && near(moved[0], SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
         b.scrollTo(Double.MAX_VALUE);
         double[] foot0 = b.scroll();
-        Object[] footWords = b.wordsAtTop();
+        FrameBench.WordBand footWords = b.wordsAtTop();
         quietly(() -> b.monthGrowing(FOOT_GROW_PX));
         double[] foot1 = b.scroll();
         check("fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run " + run(foot0) + ", then " + run(foot1) + ")",
@@ -852,7 +875,7 @@ public class FrameCheck {
         quietly(() -> b.monthGrowing(0));
         b.scrollTo(Double.MAX_VALUE);
         double[] lateFoot0 = b.scroll();
-        Object[] lateWords = b.wordsAtTop();
+        FrameBench.WordBand lateWords = b.wordsAtTop();
         quietly(() -> b.monthGrowingLate(FOOT_GROW_PX));
         double[] lateFoot1 = b.scroll();
         footFollows(b, "...and when the month grows it a frame after its draw", lateFoot0, lateWords, lateFoot1);

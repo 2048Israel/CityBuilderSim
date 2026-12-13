@@ -1220,21 +1220,36 @@ public final class Kept {
             List<Integer> parents = new ArrayList<>();
             wordsBranch(n, -1, nodes, parents);
             double[] origins = new double[nodes.size()];
+            double[] left = new double[nodes.size()], right = new double[nodes.size()];
+            double[] low = new double[nodes.size()], high = new double[nodes.size()];
             boolean[] attached = new boolean[nodes.size()];
             for (int i = 0; i < nodes.size(); i++) {
                 Node at = nodes.get(i);
                 int parent = parents.get(i);
                 if (!at.isVisible() || parent >= 0 && (!attached[parent] || at.getParent() != nodes.get(parent))) continue;
                 origins[i] = parent < 0 ? origin : origins[parent] + at.localToParent(0, 0).getY();
-                // A Region's layout bounds are its height, even when a clipped child lies outside it.
-                if (at instanceof javafx.scene.layout.Region r && (origins[i] > hi || origins[i] + r.getHeight() < lo)) continue;
+                low[i] = parent < 0 ? lo : low[parent];
+                high[i] = parent < 0 ? hi : high[parent];
+                left[i] = parent < 0 ? Double.NEGATIVE_INFINITY : left[parent];
+                right[i] = parent < 0 ? Double.POSITIVE_INFINITY : right[parent];
+                // Region bounds do not clip children. Only an actual clip limits their visible band.
+                if (at.getClip() != null) {
+                    javafx.geometry.Bounds clip = n.sceneToLocal(at.localToScene(at.getClip().getBoundsInParent()));
+                    low[i] = Math.max(low[i], clip.getMinY());
+                    high[i] = Math.min(high[i], clip.getMaxY());
+                    left[i] = Math.max(left[i], clip.getMinX());
+                    right[i] = Math.min(right[i], clip.getMaxX());
+                    if (low[i] > high[i] || left[i] > right[i]) continue;
+                }
                 attached[i] = true;
                 String w = at instanceof javafx.scene.control.Labeled l ? l.getText()
                         : at instanceof javafx.scene.text.Text t && !(at.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
                 if (w != null && !w.isBlank()) {
                     javafx.geometry.Bounds b = at.getLayoutBounds();
                     double top = origins[i] + b.getMinY();
-                    if (!(top > hi || origins[i] + b.getMaxY() < lo) && top >= lo) {
+                    javafx.geometry.Bounds seen = left[i] == Double.NEGATIVE_INFINITY && right[i] == Double.POSITIVE_INFINITY
+                            ? null : n.sceneToLocal(at.localToScene(b));
+                    if (top >= low[i] && top <= high[i] && (seen == null || seen.getMaxX() >= left[i] && seen.getMinX() <= right[i])) {
                         words.add(w);
                         tops.add(top);
                     }
@@ -1270,13 +1285,17 @@ public final class Kept {
             List<Double> t = new ArrayList<>();
             javafx.geometry.Bounds b = p.content.getLayoutBounds();
             double edge = b.getMinY() + p.px;
-            words(p.content, 0, edge, edge + p.window, w, t);
+            words(p.content, 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, w, t);
+            p.beforeWords = w;
+            p.beforeTops = t;
             Integer[] order = new Integer[w.size()];
             for (int i = 0; i < order.length; i++) order[i] = i;
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
             Map<String, Integer> counts = new HashMap<>();
-            for (String text : w) counts.merge(text, 1, Integer::sum);
-            order = java.util.Arrays.stream(order).filter(i -> counts.get(w.get(i)) == 1).toArray(Integer[]::new);
+            for (int i = 0; i < w.size(); i++) if (t.get(i) >= edge - 2 * p.window && t.get(i) <= edge + 3 * p.window)
+                counts.merge(w.get(i), 1, Integer::sum);
+            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) <= edge + p.window
+                    && counts.get(w.get(i)) == 1).toArray(Integer[]::new);
             int n = Math.min(MARKS, order.length);
             p.marks = new String[n];
             p.under = new double[n];
@@ -1301,6 +1320,13 @@ public final class Kept {
             List<Double> t = new ArrayList<>();
             words(p.content, 0, p.px - reach, p.px + p.markWindow + reach, w, t);
             for (int i = 0; i < p.marks.length; i++) {
+                int before = 0;
+                for (int j = 0; j < p.beforeWords.size(); j++) {
+                    double top = p.beforeTops.get(j);
+                    if (top >= p.px - reach && top <= p.px + p.markWindow + reach
+                            && p.beforeWords.get(j).equals(p.marks[i])) before++;
+                }
+                if (before != 1) continue;
                 double grown = Double.NaN;
                 int matches = 0;
                 for (int j = 0; j < w.size(); j++) {
@@ -1344,6 +1370,8 @@ public final class Kept {
             double tall, window;
             /** Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. */
             String[] marks;
+            List<String> beforeWords;
+            List<Double> beforeTops;
             double[] under;
             double foot;
             double markWindow;
@@ -1425,8 +1453,14 @@ public final class Kept {
         /** The places of a page's scroller and of every kept scroller under its column, as the last layout left them. */
         static Places of(ScrollPane page, Node column) {
             letGo();
-            Places p = new Places();
+            Places p = within(column);
             if (page != null) p.take(page);
+            return p;
+        }
+
+        /** A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. */
+        static Places within(Node column) {
+            Places p = new Places();
             if (column != null) {
                 for (ScrollPane sp : new ArrayList<>(KEPT)) if (under(sp, column)) p.take(sp);
             }

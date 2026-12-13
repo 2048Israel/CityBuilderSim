@@ -1,6 +1,6 @@
-# Kept.java - 1,588 lines · 128 methods · 18 constants · interface
+# Kept.java - 1,622 lines · 129 methods · 18 constants · interface
 
-`ham/citybuildersim/ui/Kept.java` - generated 2026-12-12 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Kept.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a
 > screen's code made at its last draw, handed back to the same code, in the order it asks for
@@ -138,33 +138,35 @@
 | 789 | `private ObservableList<Node> stage` |  |
 | 790 | `private ObservableList<ColumnConstraints> columns` |  |
 | 791 | `private ObservableList<RowConstraints> rows` |  |
-| 1329 | `private final List<Place> places` |  |
-| 1330 | `private final Runnable pulse` |  |
-| 1331 | `private Scene scene` |  |
-| 1332 | `private boolean closed` |  |
-| 1334 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
-| 1335 | `private int quiet, pulses` |  |
-| 1339 | `final ScrollPane at` |  |
-| 1340 | `final Node content` |  |
-| 1341 | `final double value, px` |  |
-| 1343 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
-| 1344 | `double tall, window` |  |
-| 1346 | `String[] marks` | Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. |
-| 1347 | `double[] under` |  |
-| 1348 | `double foot` |  |
-| 1349 | `double markWindow` |  |
-| 1350 | `final boolean followsEnd` |  |
-| 1352 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
-| 1353 | `boolean theirs, putting` |  |
-| 1354 | `javafx.beans.value.ChangeListener<Number> moved` |  |
-| 1356 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
-| 1357 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
+| 1355 | `private final List<Place> places` |  |
+| 1356 | `private final Runnable pulse` |  |
+| 1357 | `private Scene scene` |  |
+| 1358 | `private boolean closed` |  |
+| 1360 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
+| 1361 | `private int quiet, pulses` |  |
+| 1365 | `final ScrollPane at` |  |
+| 1366 | `final Node content` |  |
+| 1367 | `final double value, px` |  |
+| 1369 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
+| 1370 | `double tall, window` |  |
+| 1372 | `String[] marks` | Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. |
+| 1373 | `List<String> beforeWords` |  |
+| 1374 | `List<Double> beforeTops` |  |
+| 1375 | `double[] under` |  |
+| 1376 | `double foot` |  |
+| 1377 | `double markWindow` |  |
+| 1378 | `final boolean followsEnd` |  |
+| 1380 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
+| 1381 | `boolean theirs, putting` |  |
+| 1382 | `javafx.beans.value.ChangeListener<Number> moved` |  |
+| 1384 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
+| 1385 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 115 | 1474 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
+| 115 | 1508 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
 | 117 | 1 | `private Kept()` |  |
 
 ### THE POOL, THE DRAW AND THE SCOPES (lines 119-462)
@@ -310,35 +312,36 @@
 | 1101 | 4 | `static boolean held(Node n)` | Whether the player holds this node now (see {@link #grip}); a slider also counts as held while its value is changing. |
 | 1110 | 5 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
 
-### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1116-1588)
+### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1116-1622)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1128 | 1 | `static void followEnd(ScrollPane log)` | Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). |
-| 1172 | 416 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
+| 1172 | 450 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
 | 1207 | 3 | `static void watch(ScrollPane sp)` _(in Kept.Places)_ | A scroller's presses tracked from now on (once: the same filter given again is not added again). |
-| 1218 | 26 | `private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops)` _(in Kept.Places)_ | The words shown on the nodes reaching into [lo, hi] of a scroller's content, at and under `n` (whose origin lies `origin` px down the content): a label's words, or a text's on its own (a label's text node is its label... |
-| 1246 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
-| 1268 | 22 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
-| 1296 | 20 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
-| 1318 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
-| 1338 | 32 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
-| 1359 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
-| 1372 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
-| 1382 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
-| 1387 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
-| 1391 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
-| 1414 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
-| 1420 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
-| 1426 | 9 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
-| 1437 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
-| 1443 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
-| 1448 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
-| 1464 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
-| 1498 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
-| 1503 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
-| 1539 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
-| 1552 | 15 | `private void close()` _(in Kept.Places)_ |  |
-| 1569 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
-| 1579 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
+| 1218 | 41 | `private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops)` _(in Kept.Places)_ | The words shown on the nodes reaching into [lo, hi] of a scroller's content, at and under `n` (whose origin lies `origin` px down the content): a label's words, or a text's on its own (a label's text node is its label... |
+| 1261 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
+| 1283 | 26 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
+| 1315 | 27 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
+| 1344 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
+| 1364 | 34 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
+| 1387 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
+| 1400 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
+| 1410 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
+| 1415 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
+| 1419 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
+| 1442 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
+| 1448 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
+| 1454 | 6 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
+| 1462 | 7 | `static Places within(Node column)` _(in Kept.Places)_ | A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. |
+| 1471 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
+| 1477 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
+| 1482 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
+| 1498 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
+| 1532 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
+| 1537 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
+| 1573 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
+| 1586 | 15 | `private void close()` _(in Kept.Places)_ |  |
+| 1603 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
+| 1613 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
 

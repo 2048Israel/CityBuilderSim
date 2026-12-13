@@ -3270,6 +3270,17 @@ has full Kept and202-assertion Frame coverage. There is no claim that all46
 were rerun as a fresh post-SCT1 native cohort. No ALL dry run is owed; the
 gate's conservative whole-suite scope is reported for the stranger.
 
+Registry status checked on the held review head daadd83b9, main97870b40e:
+the exact SankeyCheck line
+ ...kept and fresh pixels are identical after each transition
+is absent from BOTH docs/notes/gate.txt and docs/notes/known-reds.txt.
+The registry's UIW1 entry at known-reds.txt:96 names KeptCheck, not this
+SankeyCheck assertion. The Sankey body appears in the provisional
+KAN1-ship.md:16 only: it is this batch's proposed precise classification,
+not an already published main exemption. The original native command
+remains actual4; the separate copied-log rejudge with the proposed ship
+record is actual3. The dry/gate judges that exact line and its main proof.
+
 Final named-red adjudication copies only the closed Sankey suite to a new
 root-owned directory. With the validated provisional ship's one exact SCW1
 body, the common KnownReds judge in explicit rejudge mode exits3: known red
@@ -3281,6 +3292,97 @@ PID/birth/actual exits, fresh committed-memory samples below80%, and ended.
 The provisional ship has no queued or pending rows. It records model:
 untouched and no added harness/longer played fixture. The final source diff
 from measured10f6c12db remains empty; only notes/ship records followed it.
+
+## REV-KAN1 mends, 13 December
+
+The stranger reviewed `daadd83b9` and returned five P1 and three P2 findings.
+The review was right: a flag without a redraw hold cannot anchor a sibling
+log, a card is not a log, and before/after uniqueness must use the same band.
+The explicit Sankey registry status above is included with these mends as
+requested; the proposed ship row remains subject to the dry/gate judgment.
+
+★ Construction redraws take their own descendant places with `Places.within`.
+It does not release the main page's pending hold. The console's ordinary cards
+no longer carry `followEnd`; their existing same-card hold remains in place.
+The actual window fixture fills both construction logs to their 40-entry cap,
+prepends and evicts through their real redraw, and reads a unique surviving row.
+It also opens the long debt card after fitting Quick build, measuring arrival
+at zero and the heading and close button inside the viewport.
+
+★ A place retains old text positions, and rejects a candidate repeated in the
+same expanded band before or after redraw. A changed first `40%` alert cannot
+select another old `40%` just above the window. Actual ancestor clips, rather
+than a Region's height, bound the words eligible to anchor. The clipped fixture
+now puts its 50 px pane at y600, overlapping the window that begins at625;
+its invisible child alone moves from local y100 to130.
+
+The economy and Household money monthly checks use their real show paths.
+Their route controls grow the page above the window after redraw but before
+layout settles. The basic anchor fixtures, MA2 and GSS1 now observe full Scene
+post-layout pulses. A late-listener fixture makes manual layout alone red.
+Frame's foot oracle retains several visible candidates, skips new duplicates,
+and measures content-height change separately from viewport-height change.
+Its model-free controls hold the next word at70 px while adding240 px below,
+including a30 px shorter viewport. No tolerance changes.
+
+The initial isolated control is `target/KAN1-review-red186/clone`, detached at
+`daadd83b9`. Its production Kept hash remains
+`b189f1d224b4bc20d1085a0855de6e047004255ebec39c8a8a2977d49c1fd588`.
+Fixture patches preserve the old production/oracle behavior in that arm.
+The first Frame control is red for both duplicate cases (NaN) and false30 px
+growth above. The first Kept control is red for both `40%` readings, the clipped
+ghost (the real word moves155 to125 px), the late Scene callback and the economy
+route. Its Household setup initially had no inner scroller and aborted; the
+corrected fixture uses Household's real panel form. Wide Household's bench has
+an empty detached outer-scroller stand-in, so that is not counted as scroll
+coverage. `realDraw` takes the actual column's Scene, including pages with no
+inner scroller. Logs and native receipts remain under the clone's
+`target/KAN1-final-*` directories.
+
+The route control also found its own Economy setup mistake: the Page adapter
+temporarily sets `economy=true`, then restores it; a bare `showSectors` redrew
+the list and detached the Economy page. `KeptBench.showEconomy` now carries the
+same temporary selection through the real show path. The route control asserts
+that scroller and content remain the same attached page before it changes
+padding. Both controls prove their surviving words move exactly32 px in content
+and keep their screen position. This retains the0.5 px cause tolerance and
+1.5 px scroll tolerance, rather than accepting a detached reading.
+
+Final fixture-only DAADD control: `KAN1-final-kept--20261213-011757-806`
+under that clone, 67 OK/6 FAIL, actual batch4. The6 are the two old-duplicate
+readings, clipped ghost, missing post-layout correction, Economy route and
+Household route. All attachment and32 px growth premises pass. The independent
+Frame control `KAN1-final-frame--20261213-002613-993` supplies the other two
+review findings: both duplicate cases return NaN for240 px below, and the
+shorter viewport invents30 px above. Console's control
+`KAN1-final-named-UiSteadyCheck-20261213-003101-564` supplies the first two
+production findings: both capped readers move and debt arrival hides its head.
+Those four assertions are red with cap, height, travel and fitting premises
+green. They occur before its old extra model month; the final fixture uses the
+clock's same redraw route instead, adding no played-city month to the suite.
+
+On the mended source, `target/KAN1-final-kept--20261213-012120-145` is73 OK,
+0 FAIL, actual0: all GSS1/MA2, basic log and anchor, clip and route controls.
+Economy's word moves132 to164 in content, screen12.5 to12.5; Household's
+moves129 to161, screen9 to9. The ghost leaves the real word155 to155 at
+scroll625. The final focused console run
+`target/KAN1-final-named-UiSteadyCheck-20261213-012435-829` is24 assertions
+OK, actual0. The built reader stays16.5 to16.5 while its content moves614.4
+to652.8; demolished52.1 to52.1 while content moves924.8 to979.2.
+Full Frame `target/KAN1-final-frame--20261213-010416-359` passes210 OK lines;
+full UiSteady `target/KAN1-final-named-UiSteadyCheck-20261213-010808-400`
+passes847 OK lines. Both have normal all-OK and renderer shutdown footers.
+The subsequent console-only change removes the new fixture's extra model month;
+its final focused pass checks that exact redraw. Every run's retained native
+identities have an independent closed-generation receipt; no process was
+ended by name. Full final Kept, hard box timing and refreshed pictures remain
+to be measured on this review delta; the12 December measurements stay historical.
+
+Operationally, one Where query for a constructor also matched its containing
+type and printed too much. It was not used to make a whole-file source review;
+subsequent reads name individual methods. One closure query found a reused PID
+belonging to a later process; the preserved failed receipt and the corrected
+birth-bounded descendant receipt distinguish it from the terminated run.
 
 ## For the manual
 

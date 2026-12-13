@@ -2133,7 +2133,8 @@ public class KeptCheck {
             java.lang.reflect.Field scene = ui.getClass().getDeclaredField("scene");
             scene.setAccessible(true);
             Object was = scene.get(ui);
-            scene.set(ui, bench.shownScroller().getScene());
+            // A wide page can use Frame's outer scroller without an inner scroller in the column.
+            scene.set(ui, ((javafx.scene.Node) healthcareField(bench, "column")).getScene());
             try {
                 show.run();
             } finally {
@@ -2144,6 +2145,47 @@ public class KeptCheck {
         }
     }
 
+    static void economyDraw(KeptBench bench, KeptBench.Page page) {
+        realDraw(bench, bench::showEconomy);
+    }
+
+    static void householdDraw(KeptBench bench, KeptBench.Page page) {
+        realDraw(bench, bench::showHousehold);
+    }
+
+    /** The monthly checks must use the same hold as these real pages, including later layout growth. */
+    static void monthlyRouteProof(Game g) throws Exception {
+        for (boolean household : new boolean[]{false, true}) fx(() -> {
+            KeptBench bench = new KeptBench(g);
+            if (household) bench.narrow(true);
+            KeptBench.Page page = household ? bench.householdMoney() : bench.economy("Economy route fixture");
+            bench.home(page);
+            bench.drawKept(page);
+            bench.passes();
+            javafx.scene.control.ScrollPane scroll = bench.shownScroller();
+            javafx.scene.Parent root = footTravel(scroll, 240);
+            scroll.setVvalue(.5);
+            footSettle(root);
+            KeptScrollReading reading = KeptScrollReading.take(scroll);
+            var content = (javafx.scene.layout.Region) scroll.getContent();
+            double before = content.getHeight(), px = offset(scroll);
+            if (household) householdDraw(bench, page); else economyDraw(bench, page);
+            boolean same = bench.shownScroller() == scroll && scroll.getContent() == content && content.getScene() == root.getScene();
+            check((household ? "Household money" : "The economy") + " route redraws the same attached page and scroller", same);
+            if (!same) return null;
+            var pad = content.getPadding();
+            content.setPadding(new javafx.geometry.Insets(pad.getTop() + 32, pad.getRight(), pad.getBottom(), pad.getLeft()));
+            footSettle(root);
+            String lost = reading.lost(scroll, 1.5);
+            String name = household ? "Household money" : "The economy";
+            check(name + " route fixture moves its surviving word exactly 32 px in the content (height delta "
+                            + (content.getHeight() - before) + "; " + reading.witness(scroll) + ")",
+                    content.getHeight() > before && Math.abs(reading.expected(scroll) - px - 32) < .5);
+            check(name + " monthly route holds words through 32 px of later growth above", lost == null, String.valueOf(lost));
+            return null;
+        });
+    }
+
     /** Cause the original row/height transition, with the empty-lines sentence still wrapped.
      * 37 px of short-page travel is the original finding's measured room; adding the real
      * Business tax row gives 88 px. Nothing in the original city's sequence is changed. */
@@ -2151,6 +2193,7 @@ public class KeptCheck {
         for (var result : fx(ham.citybuildersim.ui.KeptAnchorBench::run)) check(result.label(), result.ok());
         System.out.println("\n--- Government: a disappearing Revenue row keeps top, middle and bottom through the real show path ---");
         Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-revenue-place"), null));
+        monthlyRouteProof(g);
         for (int intent = 0; intent < 3; intent++) {
             final int at = intent;
             fx(() -> {
@@ -2175,7 +2218,7 @@ public class KeptCheck {
                 old.setRoot(new javafx.scene.Group());
                 javafx.scene.Scene scene = new javafx.scene.Scene(root, old.getWidth(), height);
                 scene.getStylesheets().setAll(old.getStylesheets());
-                for (int pass = 0; pass < 4; pass++) { root.applyCss(); root.layout(); }
+                footSettle(root);
                 String label = "Revenue shrinking-row fixture, " + new String[]{"top", "middle", "bottom"}[at];
                 check(label + ": actual page has 37 px of travel", Math.abs(farthest(scroll) - 37) < .01);
                 scroll.setVvalue(new double[]{0, .5, 1}[at]);
@@ -2186,7 +2229,7 @@ public class KeptCheck {
                     Map<String, javafx.scene.Node> parts = bench.shownParts();
                     business.setDouble(na, present ? 1_000_000 : 0);
                     ux20GovernmentDraw(bench);
-                    for (int pass = 0; pass < 4; pass++) { root.applyCss(); root.layout(); }
+                    footSettle(root);
                     List<javafx.scene.Node> nodes = new ArrayList<>();
                     governmentPlaceNodes(content, nodes);
                     boolean row = nodes.stream().anyMatch(n -> n instanceof javafx.scene.control.Label l && l.getText().equals("Business tax"));
@@ -2446,15 +2489,21 @@ public class KeptCheck {
     }
 
     /** The page laid out as a frame's pulses would lay it out, four times over (governmentPlaceProof's). */
-    static void footSettle(javafx.scene.Parent root) {
-        for (int pass = 0; pass < 4; pass++) {
-            root.applyCss();
-            root.layout();
+    static void footSettle(javafx.scene.Parent root) throws Exception {
+        int[] pulses = {0};
+        Runnable observed = () -> pulses[0]++;
+        javafx.scene.Scene scene = root.getScene();
+        scene.addPostLayoutPulseListener(observed);
+        try {
+            for (int pass = 0; pass < 4; pass++) KeptBench.passes(scene, root);
+        } finally {
+            scene.removePostLayoutPulseListener(observed);
         }
+        if (pulses[0] < 4) throw new IllegalStateException("place fixture did not observe four Scene post-layout pulses: " + pulses[0]);
     }
 
     /** The page's scene made again at the height that leaves its scroller `travel` px to scroll (governmentPlaceProof's way), and laid out. */
-    static javafx.scene.Parent footTravel(javafx.scene.control.ScrollPane scroll, double travel) {
+    static javafx.scene.Parent footTravel(javafx.scene.control.ScrollPane scroll, double travel) throws Exception {
         javafx.scene.Scene old = scroll.getScene();
         javafx.scene.Parent root = old.getRoot();
         double height = old.getHeight() + scroll.getContent().getLayoutBounds().getHeight() - travel - scroll.getViewportBounds().getHeight();
@@ -2567,7 +2616,7 @@ public class KeptCheck {
                     Ux20Toggles toggleWas = ux20Toggles(bench);
                     month(g);
                     if (government) ux20GovernmentDraw(bench);
-                    else bench.drawKept(page);
+                    else economyDraw(bench, page);
                     bench.passes();
                     int h = 0, s = 0;
                     List<String> made = new ArrayList<>();
@@ -14131,7 +14180,7 @@ public class KeptCheck {
     static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPane> scroller, String what, List<String> kept,
                             java.util.function.Supplier<String> view,
                             java.util.function.Function<List<String>, String> fault, int[] scrolls) throws Exception {
-        homesMonths(g, bench, page, scroller, what, kept, view, fault, scrolls, () -> bench.drawKept(page));
+        homesMonths(g, bench, page, scroller, what, kept, view, fault, scrolls, () -> householdDraw(bench, page));
     }
 
     /** ...each month's redraw made by `redraw`: the Bank's through its real show path (bankDraw, GSS1), the hold on the place a month's redraw has in the game. */

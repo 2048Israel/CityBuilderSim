@@ -25,17 +25,19 @@ public final class KeptAnchorBench {
         fixture(results, .5, true, false, true);
         fixture(results, 0, false, false, true);
         duplicateArrives(results);
+        duplicateChanges(results);
         clearanceDuringMonth(results);
         firstOverflow(results, true);
         firstOverflow(results, false);
         descendantReorder(results);
         pulseOwnership(results);
         clippedWord(results);
+        lateLayout(results);
         Kept.Places.letGo();
         return results;
     }
 
-    private static void firstOverflow(List<Result> results, boolean log) {
+    private static void firstOverflow(List<Result> results, boolean log) throws Exception {
         VBox content = new VBox(row("A fresh log"));
         ScrollPane pane = new ScrollPane(content);
         if (log) Kept.followEnd(pane);
@@ -53,7 +55,7 @@ public final class KeptAnchorBench {
         Kept.Places.letGo();
     }
 
-    private static void clearanceDuringMonth(List<Result> results) {
+    private static void clearanceDuringMonth(List<Result> results) throws Exception {
         VBox content = new VBox();
         for (int i = 0; i < 24; i++) content.getChildren().add(row("Clearance row " + i));
         ScrollPane pane = new ScrollPane(content);
@@ -73,7 +75,7 @@ public final class KeptAnchorBench {
         Kept.Places.letGo();
     }
 
-    private static void duplicateArrives(List<Result> results) {
+    private static void duplicateArrives(List<Result> results) throws Exception {
         VBox content = new VBox();
         for (int i = 0; i < 24; i++) content.getChildren().add(row("Stable row " + i));
         ScrollPane pane = new ScrollPane(content);
@@ -96,6 +98,59 @@ public final class KeptAnchorBench {
         Kept.Places.letGo();
     }
 
+    /** A changing first alert must not be confused with its old words just above the window. */
+    private static void duplicateChanges(List<Result> results) throws Exception {
+        VBox content = new VBox();
+        for (int i = 0; i < 24; i++) content.getChildren().add(row("Stable alert " + i));
+        ScrollPane pane = new ScrollPane(content);
+        StackPane root = new StackPane(pane);
+        new Scene(root, 400, 160);
+        benchmarkPasses(root);
+        pane.setVvalue(.5);
+        benchmarkPasses(root);
+        int first = (int) Math.ceil(px(pane) / ROW);
+        ((Label) content.getChildren().get(first - 1)).setText("40%");
+        ((Label) content.getChildren().get(first)).setText("40%");
+        benchmarkPasses(root);
+        double before = px(pane);
+        var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+        Kept.Places hold = Kept.Places.of(pane, null);
+        ((Label) content.getChildren().get(first)).setText("41%");
+        hold.hold(pane.getScene());
+        benchmarkPasses(root);
+        results.add(new Result("a changed 40% alert skips its old duplicate above the window", Math.abs(px(pane) - before) < .5));
+        results.add(new Result("the independent reading skips that same old duplicate", Math.abs(reading.expected(pane) - before) < .5));
+        Kept.Places.letGo();
+    }
+
+    /** The verdict is taken after the Scene's post-layout correction, including a later layout. */
+    private static void lateLayout(List<Result> results) throws Exception {
+        VBox content = new VBox();
+        for (int i = 0; i < 24; i++) content.getChildren().add(row("Late row " + i));
+        ScrollPane pane = new ScrollPane(content);
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 160);
+        settle(root);
+        pane.setVvalue(.5);
+        settle(root);
+        double before = px(pane);
+        int[] pulses = {0};
+        Runnable late = () -> {
+            if (++pulses[0] == 1) content.getChildren().add(0, row("Arrives after the first layout"));
+        };
+        Kept.Places hold = Kept.Places.of(pane, null);
+        hold.hold(scene);
+        scene.addPostLayoutPulseListener(late);
+        try {
+            settle(root);
+            results.add(new Result("basic fixtures observe post-layout correction and later content", pulses[0] >= 2
+                    && Math.abs(px(pane) - before - ROW) < .5));
+        } finally {
+            scene.removePostLayoutPulseListener(late);
+            Kept.Places.letGo();
+        }
+    }
+
     private static Label row(String text) {
         Label label = new Label(text);
         label.setMinHeight(ROW);
@@ -104,7 +159,7 @@ public final class KeptAnchorBench {
         return label;
     }
 
-    private static void fixture(List<Result> results, double at, boolean below, boolean repeated, boolean log) {
+    private static void fixture(List<Result> results, double at, boolean below, boolean repeated, boolean log) throws Exception {
         VBox content = new VBox();
         for (int i = 0; i < 24; i++) content.getChildren().add(row("Unique row " + i));
         ScrollPane pane = new ScrollPane(content);
@@ -181,12 +236,12 @@ public final class KeptAnchorBench {
     private static void clippedWord(List<Result> results) throws Exception {
         Label ghost = row("clipped offscreen ghost"), word = row("unique actual visible word");
         ghost.setManaged(false);
-        ghost.resizeRelocate(16, 700, 320, ROW);
+        ghost.resizeRelocate(16, 100, 320, ROW);
         word.setManaged(false);
         word.resizeRelocate(16, 780, 320, ROW);
         var clipped = new javafx.scene.layout.Pane(ghost);
         clipped.setManaged(false);
-        clipped.resizeRelocate(0, 0, 380, 50);
+        clipped.resizeRelocate(0, 600, 380, 50);
         clipped.setClip(new javafx.scene.shape.Rectangle(380, 50));
         var content = new javafx.scene.layout.Pane(clipped, word);
         content.setMinHeight(1800); content.setPrefHeight(1800); content.setMaxHeight(1800);
@@ -207,11 +262,11 @@ public final class KeptAnchorBench {
             double height = content.getHeight(), windowHeight = pane.getViewportBounds().getHeight();
             double before = wordBefore.getMinY() - window.getMinY();
             boolean premise = ghost.isVisible() && word.isVisible() && clipped.getHeight() == 50
-                    && clipped.localToScene(clipped.getLayoutBounds()).getMaxY() < window.getMinY()
+                    && clipped.localToScene(clipped.getLayoutBounds()).intersects(window)
                     && window.contains(ghostBefore) && !clipBefore.intersects(ghostBefore)
                     && window.contains(wordBefore) && Math.abs(px(pane) - 625) < .5;
             Kept.Places hold = Kept.Places.of(pane, null);
-            ghost.setLayoutY(730); // The only content mutation: the real visible word and the clip stay still.
+            ghost.setLayoutY(130); // Only an invisible child moves; its clipped parent overlaps the window.
             boolean accepted = hold.hold(scene);
             benchmarkPasses(root);
             var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
@@ -222,7 +277,7 @@ public final class KeptAnchorBench {
             results.add(new Result("moving only a clipped ghost 30 px keeps the actual unique visible word (premise=" + premise
                     + ", screen=" + before + "->" + after + ", scroll=" + px(pane) + ")",
                     premise && accepted && content.getHeight() == height && clipped.getHeight() == 50
-                    && pane.getViewportBounds().getHeight() == windowHeight && ghost.getLayoutY() == 730
+                    && pane.getViewportBounds().getHeight() == windowHeight && ghost.getLayoutY() == 130
                     && word.getLayoutY() == 780 && word.isVisible() && afterWindow.contains(wordAfter)
                     && !clipAfter.intersects(ghostAfter) && Math.abs(after - before) < .5));
         } finally {
@@ -230,7 +285,7 @@ public final class KeptAnchorBench {
         }
     }
 
-    /** Use the benchmark's measured lifecycle; the existing 24 fixtures retain their original settle unchanged. */
+    /** Use the benchmark's full Scene lifecycle, including its post-layout listeners. */
     private static void benchmarkPasses(StackPane root) throws Exception {
         for (int i = 0; i < 4; i++) KeptBench.passes(root.getScene(), root);
     }
@@ -317,7 +372,7 @@ public final class KeptAnchorBench {
     }
 
     private static double px(ScrollPane pane) { return pane.getVvalue() * Kept.Places.run(pane); }
-    private static void settle(StackPane root) {
-        for (int i = 0; i < 4; i++) { root.applyCss(); root.layout(); }
+    private static void settle(StackPane root) throws Exception {
+        benchmarkPasses(root);
     }
 }

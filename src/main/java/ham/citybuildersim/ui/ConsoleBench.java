@@ -21,6 +21,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseEvent;
@@ -60,11 +61,16 @@ public final class ConsoleBench {
             picture(bench, "");
             // The baseline still reports the finding, rather than throwing on a missing field.
             if (!present) return checks.fails;
+            if (Boolean.getBoolean("cbs.consolePlacesOnly")) {
+                section(checks, "console and construction places", () -> places(game, bench, checks));
+                return checks.fails;
+            }
             beforePicture(bench);
             section(checks, "console layout", () -> layout(bench, checks));
             section(checks, "console doors", () -> doors(bench, checks));
             section(checks, "console inset", () -> inset(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
+            section(checks, "console and construction places", () -> places(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally {
             Node oldRoot = bench.read(() -> bench.ui().frame.ground);
@@ -573,6 +579,105 @@ public final class ConsoleBench {
     private static double[] scrollReading(BottomConsole console) {
         return new double[] {Frame.scrollPx(console.scroll), Frame.run(console.scroll), console.scroll.getVvalue(),
                 console.scroll.getViewportBounds().getHeight(), console.body.getLayoutBounds().getHeight()};
+    }
+
+    /** A card arrives at its heading; the two sibling logs keep a reader across their real redraw. */
+    private static void places(Game game, FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- console arrival and capped construction logs hold their words ---");
+        bench.size(1024, 480);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        settle(bench);
+        checks.that("Quick build fits before another card opens", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> { console(bench).scroll.setVvalue(0); console(bench).open("debt"); return null; });
+        settle(bench);
+        checks.that("the arriving debt card has real travel", bench.read(() -> Frame.run(console(bench).scroll) > 10));
+        checks.that("a debt card opened after fitting Quick build starts at zero pixels",
+                bench.read(() -> Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
+        checks.that("the arriving debt heading and close are inside its viewport", bench.read(() -> {
+            BottomConsole c = console(bench);
+            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
+            return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
+        }));
+        bench.read(() -> { console(bench).open(null); return null; });
+        bench.size(1920, 1080);
+        bench.rail("people");
+        boolean opened = bench.constructionOpen();
+        if (!opened) bench.building();
+        List<BuildLog.Entry> built = bench.read(() -> game.getBuildLog().all());
+        List<DemolitionLog.Entry> lost = bench.read(() -> game.getDemolitionLog().all());
+        try {
+            bench.read(() -> {
+                game.getBuildLog().clear(); game.getDemolitionLog().clear();
+                for (int i = 0; i < 40; i++) logEntry(game, i);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            ScrollPane[] logs = bench.read(() -> new ScrollPane[]{constructionLog(bench, "KAN1 Built"), constructionLog(bench, "KAN1 Lost")});
+            checks.that("both construction logs are attached outside the page column", bench.read(() ->
+                    logs[0] != null && logs[1] != null && logs[0].getScene() == bench.ui().constructionPanel.getScene()
+                    && !nodes(bench.ui().rootMenu).contains(logs[0]) && !nodes(bench.ui().rootMenu).contains(logs[1])));
+            if (logs[0] == null || logs[1] == null) return;
+            bench.read(() -> { for (ScrollPane log : logs) log.setVvalue(.43); return null; });
+            settle(bench);
+            LogPlace[] before = bench.read(() -> new LogPlace[]{logPlace(logs[0], game.getBuildLog().size()), logPlace(logs[1], game.getDemolitionLog().size())});
+            bench.read(() -> { logEntry(game, 40); return null; });
+            bench.redraw();
+            settle(bench);
+            for (int i = 0; i < logs.length; i++) {
+                final int at = i;
+                String name = i == 0 ? "built" : "demolished";
+                checks.that("the capped " + name + " log keeps its row count, height and travel", bench.read(() -> {
+                    ScrollPane now = constructionLog(bench, at == 0 ? "KAN1 Built" : "KAN1 Lost");
+                    return now == before[at].pane && now.getContent() == before[at].content
+                            && (at == 0 ? game.getBuildLog().size() : game.getDemolitionLog().size()) == before[at].count
+                            && Math.abs(now.getContent().getLayoutBounds().getHeight() - before[at].height) <= .5
+                            && Math.abs(Frame.run(now) - before[at].run) <= .5 && Frame.run(now) > 10;
+                }));
+                String witness = bench.read(() -> before[at].reading.witness(logs[at]));
+                String fault = bench.read(() -> before[at].reading.lost(logs[at], .5));
+                checks.that("the capped " + name + " log retains a unique reader after prepend and eviction (" + witness + ")",
+                        witness != null && fault == null);
+                if (fault != null) checks.out.println("    " + fault);
+            }
+            bench.read(() -> { for (ScrollPane log : logs) log.setVvalue(log.getVmax()); return null; });
+            settle(bench);
+            bench.read(() -> { logEntry(game, 41); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("both construction logs still follow their foot through the clock's real redraw path", bench.read(() -> {
+                for (ScrollPane log : logs) if (Frame.run(log) <= 10 || Math.abs(Frame.scrollPx(log) - Frame.run(log)) > .5) return false;
+                return true;
+            }));
+        } finally {
+            bench.read(() -> { game.getBuildLog().restore(built); game.getDemolitionLog().restore(lost); return null; });
+            bench.redraw();
+            if (!opened) bench.building();
+            settle(bench);
+        }
+    }
+
+    private record LogPlace(ScrollPane pane, Node content, KeptScrollReading reading, int count, double height, double run) { }
+
+    private static LogPlace logPlace(ScrollPane pane, int count) {
+        return new LogPlace(pane, pane.getContent(), KeptScrollReading.take(pane), count,
+                pane.getContent().getLayoutBounds().getHeight(), Frame.run(pane));
+    }
+
+    private static void logEntry(Game game, int n) {
+        game.getBuildLog().record(String.format(Locale.ROOT, "KAN1 Built %02d", n), 1, game.getMonth());
+        game.getDemolitionLog().record(String.format(Locale.ROOT, "KAN1 Lost %02d", n), 1, "City", game.getMonth(), 0);
+    }
+
+    private static ScrollPane constructionLog(FrameBench bench, String prefix) {
+        return nodes(bench.ui().constructionPanel).stream().filter(n -> n instanceof ScrollPane).map(n -> (ScrollPane) n)
+                .filter(sp -> nodes(sp.getContent()).stream().anyMatch(n -> n instanceof Labeled l && l.getText().contains(prefix))).findFirst().orElse(null);
+    }
+
+    private static boolean inside(ScrollPane pane, Node word) {
+        Node viewport = pane.lookup(".viewport");
+        return word != null && viewport != null && PagePictures.shown(word)
+                && viewport.localToScene(viewport.getBoundsInLocal()).contains(word.localToScene(word.getBoundsInLocal()));
     }
 
     private static List<String> snapshot(Node root) {

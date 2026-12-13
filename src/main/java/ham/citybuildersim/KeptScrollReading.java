@@ -18,6 +18,7 @@ public final class KeptScrollReading {
     private final Node content;
     private final double px, height, window;
     private final List<Word> marks;
+    private final List<Word> beforeWords;
 
     private KeptScrollReading(ScrollPane pane) {
         this.pane = pane;
@@ -26,8 +27,9 @@ public final class KeptScrollReading {
         height = content == null ? 0 : content.getLayoutBounds().getHeight();
         window = pane == null ? 0 : pane.getViewportBounds().getHeight();
         List<Word> all = words(content);
+        beforeWords = all;
         java.util.Map<String, Integer> counts = new java.util.HashMap<>();
-        for (Word word : all) if (word.y >= px && word.y <= px + window) counts.merge(word.text, 1, Integer::sum);
+        for (Word word : all) if (word.y >= px - 2 * window && word.y <= px + 3 * window) counts.merge(word.text, 1, Integer::sum);
         marks = all.stream().filter(w -> w.y >= px && w.y <= px + window)
                 .filter(w -> counts.get(w.text) == 1)
                 .sorted(Comparator.comparingDouble(Word::y)).limit(8).toList();
@@ -58,6 +60,8 @@ public final class KeptScrollReading {
                 : now.getContent().getLayoutBounds().getHeight()) - height) + window
                 + (now == null ? 0 : now.getViewportBounds().getHeight());
         for (Word mark : marks) {
+            if (beforeWords.stream().filter(w -> w.text.equals(mark.text)
+                    && w.y >= px - reach && w.y <= px + window + reach).count() != 1) continue;
             List<Word> matches = all.stream().filter(w -> w.text.equals(mark.text)
                     && w.y >= px - reach && w.y <= px + window + reach).toList();
             if (matches.size() != 1) continue;
@@ -93,6 +97,11 @@ public final class KeptScrollReading {
 
     private static void collect(Node content, Node node, List<Word> result) {
         if (!node.isVisible() || node instanceof ScrollPane && node != content) return;
+        javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
+        for (Node ancestor = node; ancestor != null; ancestor = ancestor.getParent()) {
+            if (ancestor.getClip() != null && !ancestor.localToScene(ancestor.getClip().getBoundsInParent()).intersects(bounds)) return;
+            if (ancestor == content) break;
+        }
         String text = node instanceof Labeled l ? l.getText()
                 : node instanceof Text t ? t.getText() : null;
         if (text != null && !text.isBlank()) {

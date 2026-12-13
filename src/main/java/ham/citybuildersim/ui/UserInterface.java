@@ -5388,8 +5388,10 @@ public class UserInterface extends Application {
      * building it shows, the logs - so a site that finishes takes its own nodes with it.
      */
     void refreshConstructionPanel() {
+        Kept.Places places = Kept.Places.within(constructionPanel);
         if (sitesPool.holds()) dropFocusIn(constructionPanel);
         Kept.draw(sitesPool, this::drawConstructionPanel);
+        places.hold(constructionPanel.getScene());
     }
 
     private void drawConstructionPanel() {
