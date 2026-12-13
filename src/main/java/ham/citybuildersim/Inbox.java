@@ -441,8 +441,9 @@ public class Inbox {
         take(null, month, "autosave", !result.whole(), title, body);
     }
 
-    /** Reconcile the source slot independently, returning whether its restored history may be continued. */
-    boolean savedPairLoaded(int slot, int cityMonth, String cityToken, HistorySave history, boolean historyAvailable) {
+    /** Only a full source-pair read can clear a failed save; a graph reload can only raise a warning. */
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, HistorySave history,
+                            boolean historyAvailable, boolean fullPair) {
         Integer historyMonth = null;
         if (historyAvailable && history != null) {
             List<Integer> months = history.getMonth();
@@ -450,19 +451,26 @@ public class Inbox {
             if (months != null && !months.isEmpty()) historyMonth = months.get(months.size() - 1);
             else if (months != null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
         }
-        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.isUntrusted();
-        boolean proven = validAxis && cityToken != null && cityToken.equals(history.getSavePairToken());
-        boolean knownFailure = slot == GameFiles.AUTOSAVE_SLOT
-                ? live("autosave") != null || live("autosave-attempt") != null : live("saved-history") != null;
-        boolean legacy = validAxis && cityToken == null && history.getSavePairToken() == null;
-        boolean trusted = proven || (legacy && !knownFailure);
+        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.isUntrusted()
+                && !SavedHistory.aheadOf(cityMonth, history);
+        boolean proven = validAxis && cityToken != null && cityToken.equals(history.getSavePairToken())
+                && SavedHistory.owned(cityId, cityToken, history.getCityId(), history.getSavePairToken());
+        if (!fullPair && proven) return true;
+        boolean trusted = fullPair && proven;
         String label = GameFiles.slotLabel(slot);
         String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
         String detail;
         if (historyAvailable && history != null && !history.orderedAxis())
-            detail = ". The history's recorded months are not in increasing order.";
+            detail = ". The history's recorded months are not in increasing order; graphs start at the city's month."
+                    + " The original is kept before any overwrite.";
         else if (historyMonth == null)
             detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
+        else if (!SavedHistory.owned(cityId, cityToken, history.getCityId(), history.getSavePairToken()))
+            detail = ". This history could not be confirmed as this city's; graphs start at the city's month."
+                    + " The original is kept before any overwrite.";
+        else if (SavedHistory.aheadOf(cityMonth, history))
+            detail = ". The history extends past the saved city; only observations through the city's month are used."
+                    + " The original is kept before any overwrite.";
         else if (historyMonth != cityMonth)
             detail = ". The saved city and history are from different months.";
         else if (cityToken != null || history.getSavePairToken() != null)
@@ -473,9 +481,9 @@ public class Inbox {
                 + (historyMonth == null ? "" : ", history month " + historyMonth) + detail, BODY_COLUMNS);
         if (slot == GameFiles.AUTOSAVE_SLOT) {
             // A known failure needs a matching write identity; equal month numbers alone prove no repair.
-            if (proven) take(null, cityMonth, "autosave-attempt", false, "", List.of());
+            if (trusted) take(null, cityMonth, "autosave-attempt", false, "", List.of());
             take(null, cityMonth, "autosave", !trusted, title, body);
-            take(null, cityMonth, "saved-history", false, "", List.of());
+            if (fullPair) take(null, cityMonth, "saved-history", false, "", List.of());
         } else {
             // Autosave notices refer to slot 0, even when carried by a numbered Save As.
             take(null, cityMonth, "saved-history", !trusted, title, body);

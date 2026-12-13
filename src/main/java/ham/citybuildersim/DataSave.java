@@ -39,6 +39,8 @@ public class DataSave implements Cloneable {
     private long savedAt;
     /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
     private String savePairToken;
+    /** Stable identity of the founded city, independent of a save job or destination slot. */
+    private String cityId;
 
     /*
      * THE FOUNDING RECORD (0.7.10): the city's name, its money's five names
@@ -986,6 +988,8 @@ public class DataSave implements Cloneable {
     public long getSavedAt()       { return savedAt; }
     public String getSavePairToken() { return savePairToken; }
     void setSavePairToken(String token) { savePairToken = token; }
+    public String getCityId() { return cityId; }
+    void setCityId(String id) { cityId = id; }
 
     public void setHouseholdSavings(double value)  { this.householdSavings = value; }
     public double getHouseholdSavings()            { return householdSavings; }

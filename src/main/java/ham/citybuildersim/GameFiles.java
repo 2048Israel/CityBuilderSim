@@ -457,7 +457,7 @@ public final class GameFiles {
         else loadProtections.put(city, accepted);
     }
 
-    /** A successful public history reload also supersedes earlier graph-recovery protection. */
+    /** A verified safe history reload supersedes its old digest, retaining any conversion obligation. */
     void clearUnreadableHistory(int slot) {
         loadProtections.computeIfPresent(saveFile(slot).toAbsolutePath().normalize(), (city, previous) ->
                 previous.conversion() == null ? null : new LoadProtection(previous.conversion(), null));
@@ -478,13 +478,47 @@ public final class GameFiles {
     private synchronized void preserveBeforeWrite(Path file) throws IOException {
         Path target = file.toAbsolutePath().normalize();
         discoverConversionProtection(target);
+        discoverHistoryProtection(target);
+        Path targetLock = writeLockFile(target);
         for (var entry : loadProtections.entrySet()) {
             LoadProtection protection = entry.getValue();
             ConversionProtection conversion = protection.conversion();
             if (conversion != null && conversion.targets.contains(target)) preserveConversionOriginals(conversion);
             HistoryProtection history = protection.history();
-            if (history != null && (entry.getKey().equals(target) || history.file.equals(target)))
+            if (history != null && targetLock != null && targetLock.equals(writeLockFile(entry.getKey()))) {
+                // A converted bundle already keeps these exact bytes; do not make a fourth original.
+                if (conversion != null && history.original == null) {
+                    for (ConversionOriginal input : conversion.originals) {
+                        if (input.file().equals(history.file) && java.util.Objects.equals(input.hash(), history.hash)) {
+                            history.original = conversionOriginal(input.file(), input.format(), input.hash());
+                            history.originalHash = input.hash();
+                            break;
+                        }
+                    }
+                }
                 preserveUnreadableHistory(history);
+            }
+        }
+    }
+
+    /** Rediscover quarantined native history after a restart or a write through another GameFiles instance. */
+    private void discoverHistoryProtection(Path target) throws IOException {
+        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+            Path city = saveFile(slot).toAbsolutePath().normalize();
+            Path history = historyFile(slot).toAbsolutePath().normalize();
+            if (!target.equals(city) && !target.equals(history) && !target.equals(mapFile(slot).toAbsolutePath().normalize())) continue;
+            LoadProtection previous = loadProtections.get(city);
+            // An accepted input still owes its original bytes; rediscovery cannot excuse their replacement.
+            if (previous != null && previous.history() != null && previous.history().original == null) return;
+            if (previous != null && previous.conversion() != null && !previous.conversion().kept) return;
+            if (!SavedHistory.destinationNeedsPreservation(city, history)) return;
+            String hash = fileHash(history);
+            if (previous != null && previous.history() != null) {
+                preserveUnreadableHistory(previous.history());
+                if (hash.equals(previous.history().hash)) return;
+            }
+            protectUnreadableHistory(slot, hash);
+            return;
         }
     }
 
@@ -568,6 +602,8 @@ public final class GameFiles {
             Path file = protection.file;
             String hash = protection.hash == null ? fileHash(file) : protection.hash;
             Path original = file.resolveSibling(file.getFileName() + ".unreadable-history." + hash + ".original");
+            if (!hash.equals(fileHash(file)))
+                throw new IOException("The history input changed before preserving " + file);
             preserveFileOriginal(file, original, hash);
             protection.originalHash = hash;
             protection.original = original;

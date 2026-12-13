@@ -394,6 +394,9 @@ public class Game {
         buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();
         historySave = new HistorySave();
+        String cityId = java.util.UUID.randomUUID().toString();
+        dataSave.setCityId(cityId);
+        historySave.setCityId(cityId);
         // Rebuilt here rather than reset, for the reason buildWorld exists: a
         // new city has to be identical to a freshly started one by
         // construction, and a cleared list is one more thing to remember.
@@ -20066,9 +20069,7 @@ public class Game {
     /** Replay's history: a parsed history put in place of the copy's, as loadHistory() does with the file's, and the partner trade's years with it. A game that is not a replay copy keeps its own. */
     public void replayHistory(HistorySave h) {
         if (!replayCopy || h == null) return;
-        historySave.restoreFrom(h);
-        PartnerTrade backTo = partnerTrade;
-        if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
+        if (restoreOwnedHistory(h)) historySave.recordMonth(this);
     }
 
     /**
@@ -23512,6 +23513,7 @@ public class Game {
         double restoredCityInterest = 0;
         double restoredCityForeignInterest = 0;
         DataSave restoredFlows = null;
+        boolean freshHistory = false;
 
         try {
             DataSave loaded = prepared.data();
@@ -23534,6 +23536,7 @@ public class Game {
             this.cash = loaded.getCash();
             this.month = loaded.getMonth();
             dataSave.setSavePairToken(loaded.getSavePairToken());
+            dataSave.setCityId(loaded.getCityId());
             // The yard, in units. One unit has been $18,000 since format 20,
             // and every save this build reads is 21 or later.
             buildingManager.setConstructionMaterials(loaded.getConstructionMaterials());
@@ -24435,9 +24438,10 @@ public class Game {
             restoreCellBonds(loaded);
             economyManager.getBusinessDebtManager().restoreBondWrittenOff(loaded.getBondWrittenOff());
 
-            loadHistory(slot, prepared);
-            reconcileSavedHistory(slot, loaded.getSavePairToken(),
-                    prepared.historyPresent() && prepared.historyProblem() == null);
+            // Notices judge the untouched source pair, before quarantine or a new current-month point.
+            inbox.savedPairLoaded(slot, month, loaded.getCityId(), loaded.getSavePairToken(), prepared.history(),
+                    prepared.historyPresent() && prepared.historyProblem() == null, true);
+            freshHistory = loadHistory(slot, prepared);
 
             if (!validatingSave) System.out.println("Game loaded successfully.");
 
@@ -24764,7 +24768,10 @@ public class Game {
             // (0.7.31; NationalAccounts.seedHistory()): every "of GDP" on the
             // Government tab and the header's GDP tile read one month after a
             // load, scaled up, until a year had been played again.
-            economyManager.getNationalAccounts().seedHistory(historySave.getGdp());
+            if (restoredFlows.getGdpRolling() == null) {
+                economyManager.getNationalAccounts().seedHistory(historySave.getMonth().isEmpty()
+                        ? List.of(economyManager.getMonthGdp()) : historySave.getGdp());
+            }
             // ...and from the save's own exact copy where it carries one (0.7.81, DataSave.gdpRolling): the graph
             // keeps thousands to two places, and automatic building's debt limit reads the year in the month
             // (AutoBuilder.annualGdp()), so a loaded city reads the year the live one did.
@@ -25053,6 +25060,8 @@ public class Game {
         // ...the month's trade in units for a save from before them (0.7.63): every price is back now.
         // See Sector.deriveCarriedTrade().
         for (Sector s : getSectors().all()) s.deriveCarriedTrade();
+        // A recovered history starts at this city's restored month, after its saved flows and prices are back.
+        if (freshHistory) historySave.recordMonth(this);
         // ...and, last, the fund's cost basis for a save from before it (0.7.39): every price is back now.
         if (fund.needsLedgerSeed()) seedFundLedger();
         // ...and an older save's contracts on site, read as their owners' (OLD CONTRACTS), last of all (FB3, RT2-L): the share of the
@@ -25081,35 +25090,47 @@ public class Game {
 
 
     /** The history already parsed and converted before the world was rebuilt. */
-    private void loadHistory(int slot, SaveConversions.Prepared prepared) {
+    private boolean loadHistory(int slot, SaveConversions.Prepared prepared) {
         if (!prepared.historyPresent()) {
             clearLoadedHistory();
             if (!validatingSave) System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
-            return;
+            return true;
         }
         if (prepared.historyProblem() != null) {
             clearLoadedHistory();
             if (!validatingSave) GameLog.failure("Could not read the history for " + GameFiles.slotLabel(slot)
                     + " - graphs will start empty", prepared.historyProblem());
-            return;
+            return true;
         }
-        historySave.restoreFrom(prepared.history());
-        PartnerTrade backTo = partnerTrade;
-        if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
+        boolean fresh = restoreOwnedHistory(prepared.history());
         if (!validatingSave) System.out.println("History loaded successfully.");
+        return fresh;
     }
 
     /** An optional history that cannot be read starts empty, including the partner years already in memory. */
     private void clearLoadedHistory() {
+        if (dataSave.getCityId() == null) dataSave.setCityId(java.util.UUID.randomUUID().toString());
         historySave.restoreFrom(new HistorySave());
+        historySave.setCityId(dataSave.getCityId());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
     }
 
-    /** Keep retained source history unchanged, but block its continuation until a real matched pair is loaded. */
-    private void reconcileSavedHistory(int slot, String cityToken, boolean historyAvailable) {
-        boolean trusted = inbox.savedPairLoaded(slot, month, cityToken, historySave, historyAvailable);
-        if (historyAvailable) historySave.trustLoadedPair(trusted);
+    /** Only observations proven to belong to this city reach model readers or the partner record. */
+    private boolean restoreOwnedHistory(HistorySave loaded) {
+        boolean owned = loaded != null && SavedHistory.owned(dataSave, loaded)
+                && loaded.orderedAxis() && !loaded.isUntrusted();
+        if (dataSave.getCityId() == null) dataSave.setCityId(owned && loaded.getCityId() != null
+                ? loaded.getCityId() : java.util.UUID.randomUUID().toString());
+        if (!owned) {
+            clearLoadedHistory();
+            return true;
+        }
+        historySave.restoreFrom(SavedHistory.aheadOf(month, loaded) ? loaded.cutAt(month) : loaded);
+        historySave.setCityId(dataSave.getCityId());
+        PartnerTrade backTo = partnerTrade;
+        if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
+        return !historySave.endsAt(month);
     }
 
     public void loadHistory(int slot) {
@@ -25118,8 +25139,8 @@ public class Game {
         try {
             if (!Files.exists(path)) {
                 clearLoadedHistory();
-                gameFiles.clearUnreadableHistory(slot);
-                reconcileSavedHistory(slot, dataSave.getSavePairToken(), false);
+                inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), null, false, false);
+                historySave.recordMonth(this);
                 System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
                 return;
             }
@@ -25138,12 +25159,12 @@ public class Game {
             // live game. HistoryCheck saves a played city and compares every
             // series after a reload, so a line missing from restoreFrom() fails
             // out loud rather than quietly losing a decade of a graph.
-            historySave.restoreFrom(loaded);
-            // ...and the years of trade by partner behind the city (WN3) go back to the record that tallies the next.
-            PartnerTrade backTo = partnerTrade;
-            if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
-            gameFiles.clearUnreadableHistory(slot);
-            reconcileSavedHistory(slot, dataSave.getSavePairToken(), true);
+            if (!sourceHash.equals(GameFiles.fileHash(path)))
+                throw new IOException("The history input changed while reading " + path);
+            inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), loaded, true, false);
+            if (SavedHistory.needsPreservation(dataSave, loaded)) gameFiles.protectUnreadableHistory(slot, sourceHash);
+            else gameFiles.clearUnreadableHistory(slot);
+            if (restoreOwnedHistory(loaded)) historySave.recordMonth(this);
             System.out.println("History loaded successfully.");
 
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
@@ -25157,7 +25178,8 @@ public class Game {
             // a whole city down over a graph.
             clearLoadedHistory();
             gameFiles.protectUnreadableHistory(slot, sourceHash);
-            reconcileSavedHistory(slot, dataSave.getSavePairToken(), false);
+            inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), null, false, false);
+            historySave.recordMonth(this);
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
         }

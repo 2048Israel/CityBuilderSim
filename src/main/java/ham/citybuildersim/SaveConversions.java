@@ -327,7 +327,7 @@ public final class SaveConversions {
                     originals.add(new GameFiles.ConversionOriginal(historySource.path(), from, historySource.hash()));
                 if (map != null) originals.add(new GameFiles.ConversionOriginal(map.path(), from, map.hash()));
             }
-            files.acceptLoadProtection(slot, originals, historyProblem != null,
+            files.acceptLoadProtection(slot, originals, historyProblem != null || SavedHistory.needsPreservation(data, history),
                     historySource == null ? null : historySource.hash());
             if (from == to) return;
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from

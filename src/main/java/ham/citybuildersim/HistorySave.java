@@ -97,6 +97,8 @@ public class HistorySave {
 
     /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
     private String savePairToken;
+    /** The founded city whose observations these are; absent in legacy files. */
+    private String cityId;
 
     /** A restored history whose ownership or ordering failed validation; catching up cannot repair it. */
     private transient boolean untrusted;
@@ -1283,6 +1285,7 @@ public class HistorySave {
         settle();
 
         savePairToken = loaded.savePairToken;
+        cityId = loaded.cityId;
         untrusted = loaded.untrusted;
         month = copy(loaded.month);
         // ...and how many months each folded year holds (0.7.55); none in an
@@ -1512,6 +1515,10 @@ public class HistorySave {
     /** How many finished years of trade by partner the history holds. */
     public int tradeYears() { return tradeByPartner == null ? 0 : tradeByPartner.size(); }
 
+    boolean hasTradeAtOrAfter(int year) {
+        return tradeByPartner != null && tradeByPartner.stream().anyMatch(t -> t != null && t.year() >= year);
+    }
+
     /** Sets the finished years (Game, when a year finishes): a copy of the list; the tables are immutable. */
     public void setTradeByPartner(List<PartnerTrade.Table> years) {
         settle();
@@ -1669,7 +1676,7 @@ public class HistorySave {
             dropEmpty(copy.researchSeries);
             dropEmpty(copy.powerSeries);
         }
-        if (dropped > 0 && copy.tradeByPartner != null) {
+        if (copy.tradeByPartner != null) {
             int thisYear = CityCalendar.yearOf(lastMonth);
             copy.tradeByPartner.removeIf(t -> t.year() >= thisYear);
         }
@@ -1697,6 +1704,12 @@ public class HistorySave {
     public List<Integer> getMonth() { return month; }
 
     String getSavePairToken() { return savePairToken; }
+    String getCityId() { return cityId; }
+
+    void setCityId(String id) {
+        settle();
+        cityId = id;
+    }
 
     /** Metadata changes settle older lazy snapshots before touching their source. */
     void setSavePairToken(String token) {
@@ -2313,6 +2326,7 @@ public class HistorySave {
     public HistorySave slim(java.util.Set<String> keep) {
         HistorySave out = new HistorySave();
         out.savePairToken = savePairToken;
+        out.cityId = cityId;
         out.untrusted = untrusted;
         out.month = copy(month);
         out.foldedMonths = copy(foldedMonths);
@@ -2396,7 +2410,7 @@ public class HistorySave {
             List<? extends Number> list = series.get(name);
             if (list != null) wanted.add(list);
         }
-        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken"));
+        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken", "cityId"));
         for (Field f : HistorySave.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             try {
