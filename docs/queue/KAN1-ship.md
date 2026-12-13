@@ -4,8 +4,10 @@
 Kept pages hold a surviving unique word in place when rows above the window change,
 including at the foot; repeated words cannot choose an anchor. A page at the top
 stays there, and logs and the same console card follow their end; a different card
-opens at its heading. Changing log ages keep their entry, and a dock redraw keeps
-the sibling logs held. The scroll checks state this content law. Native photographs
+opens at its heading through repeated draws before layout. Changing log ages and
+debt countdowns keep their entry, and a dock redraw keeps the sibling logs held.
+The scroll checks state this content law, including the unseen word at the foot
+and words hidden by intersecting clips. Native photographs
 are retained with their source pins; final box verification follows review approval.
 ## cost
 model: untouched
