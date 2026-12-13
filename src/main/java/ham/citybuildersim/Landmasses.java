@@ -189,7 +189,7 @@ public final class Landmasses {
         linkedSet.add(0);
     }
 
-    /** Owner-thread snapshot for splits on a draft worker's or rehearsal's copy of the land: no live books, ports, joins or stock (WN5c, SPD1-L). */
+    /** Owner-thread snapshot for splits on a draft worker's copy of the land: no live books, ports, joins or stock (WN5c, SPD1-L). */
     Landmasses forOffers() {
         Landmasses copy = new Landmasses();
         copy.keepsSplits = false;
@@ -197,6 +197,27 @@ public final class Landmasses {
         copy.active = active;
         copy.version = version;
         copy.linkedSet = new TreeSet<>(linkedSet);
+        return copy;
+    }
+
+    /** AP9: Seed the rehearsal's own cache for the offers it restores, on a fresh CityLand.copy() of the source. */
+    Landmasses forRehearsal(CityLand source, CityLand land, LandParcel[] offers) {
+        Landmasses copy = forOffers();
+        copy.keepsSplits = true;
+        if (!active || splits.isEmpty()) return copy;
+        LandGrid sourceGrid = source.grid(), grid = land.grid();
+        World.Key world = source.key();
+        int fills = grid.fills();
+        SortedSet<Integer> linked = new TreeSet<>(copy.linkedSet);
+        for (LandParcel offer : offers) {
+            if (offer == null) continue;
+            SplitKey key = SplitKey.of(offer);
+            Split kept = keptSplit(key, source, sourceGrid, world);
+            if (kept != null) {
+                copy.splits.put(key, new Split(land, grid, fills, land.key(), copy.home, linked,
+                        kept.dry(), kept.buildable(), kept.forest(), kept.largest()));
+            }
+        }
         return copy;
     }
 
@@ -705,16 +726,13 @@ public final class Landmasses {
     void offerSplit(World world, CityLand land, LandParcel p) {
         p.setUnlinked(0, 0, 0);
         if (!active || world == null || land == null || !world.hasLandmasses()) return;
-        long x0 = Math.max(0, p.getX0()), y0 = Math.max(0, p.getY0()), x1 = Math.min(World.SIDE, p.getX1()), y1 = Math.min(World.SIDE, p.getY1());
+        SplitKey key = SplitKey.of(p);
+        long x0 = key.x0(), y0 = key.y0(), x1 = key.x1(), y1 = key.y1();
         if (x0 >= x1 || y0 >= y1 || onlyHome(world, x0, y0, x1, y1)) return;
         LandGrid grid = land.grid();
-        boolean flat = LandMarket.allFlat(p);
         // (SPD1-L) The split worked out before for the same rectangle, where nothing it read has moved since.
-        SplitKey key = new SplitKey(x0, y0, x1, y1, flat);
-        Split kept = keepsSplits ? splits.get(key) : null;
-        boolean holds = kept != null && kept.land() == land && kept.grid() == grid && kept.home() == home && kept.key().equals(world.key())
-                && kept.linked().equals(linkedSet) && !grid.filledWithin(kept.fills(), x0, y0, x1 - 1, y1 - 1);
-        if (holds) {
+        Split kept = keptSplit(key, land, grid, world.key());
+        if (kept != null) {
             SPLITS_HELD.incrementAndGet();
             if (!verifyKept) {
                 p.setUnlinked(kept.dry() * World.KM2_PER_PLOT, kept.buildable() * World.KM2_PER_PLOT, kept.forest() * World.KM2_PER_PLOT, kept.largest());
@@ -757,13 +775,13 @@ public final class Landmasses {
             long d = 0;
             for (long r : e.getValue()) d += r;
             dry += d;
-            buildable += flat ? d : e.getValue()[World.FLAT] + e.getValue()[World.FOOTHILL];
+            buildable += key.flat() ? d : e.getValue()[World.FLAT] + e.getValue()[World.FOOTHILL];
             if (d > most) {
                 most = d;
                 largest = e.getKey();
             }
         }
-        if (holds && (kept.dry() != dry || kept.buildable() != buildable || kept.forest() != forest || kept.largest() != largest)) KEPT_ASTRAY.incrementAndGet();
+        if (kept != null && (kept.dry() != dry || kept.buildable() != buildable || kept.forest() != forest || kept.largest() != largest)) KEPT_ASTRAY.incrementAndGet();
         if (keepsSplits) {
             if (splits.size() >= SPLITS_KEPT) splits.clear();
             splits.put(key, new Split(land, grid, grid.fills(), world.key(), home, new TreeSet<>(linkedSet), dry, buildable, forest, largest));
@@ -772,11 +790,24 @@ public final class Landmasses {
                 forest * World.KM2_PER_PLOT, largest);
     }
 
+    /** The split still valid on this land, used both to answer an offer and to seed a fresh copy of that land. */
+    private Split keptSplit(SplitKey key, CityLand land, LandGrid grid, World.Key world) {
+        Split kept = keepsSplits ? splits.get(key) : null;
+        return kept != null && kept.land() == land && kept.grid() == grid && kept.home() == home && kept.key().equals(world)
+                && kept.linked().equals(linkedSet) && !grid.filledWithin(kept.fills(), key.x0(), key.y0(), key.x1() - 1, key.y1() - 1)
+                ? kept : null;
+    }
+
     /** (SPD1-L) The offers' splits kept before the memory is cleared: 4,096 rectangles (a market lists a few dozen). */
     static final int SPLITS_KEPT = 4096;
 
     /** (SPD1-L) A rectangle offerSplit() has worked out, and whether its offer reads as flat ground. */
-    private record SplitKey(long x0, long y0, long x1, long y1, boolean flat) { }
+    private record SplitKey(long x0, long y0, long x1, long y1, boolean flat) {
+        static SplitKey of(LandParcel p) {
+            return new SplitKey(Math.max(0, p.getX0()), Math.max(0, p.getY0()), Math.min(World.SIDE, p.getX1()),
+                    Math.min(World.SIDE, p.getY1()), LandMarket.allFlat(p));
+        }
+    }
 
     /** (SPD1-L) Its split, and what the split read: the land, its grid and that grid's fills then, the world, home and the linked set. */
     private record Split(CityLand land, LandGrid grid, int fills, World.Key key, int home, SortedSet<Integer> linked,
@@ -785,8 +816,8 @@ public final class Landmasses {
     /**
      * (SPD1-L) The offers' splits by rectangle, kept while nothing they read moves: restateOffers() splits every offer listed
      * again after each purchase, which read every tile of each from the Earth again (slot 6: 5.1 s a purchase); a purchase
-     * elsewhere moves none of them. Off for drafts and rehearsals on copied land (forOffers()), so they cannot displace
-     * live splits or keep their simulated grids in memory.
+     * elsewhere moves none of them. Draft workers keep none (forOffers()). A rehearsal keeps splits in its own cache
+     * on its own land (forRehearsal()).
      */
     private final java.util.HashMap<SplitKey, Split> splits = new java.util.HashMap<>();
     private boolean keepsSplits = true;
