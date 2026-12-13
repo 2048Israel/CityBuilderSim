@@ -2145,9 +2145,10 @@ public final class HomeMarket {
                 carryOf[d.at] = new HomeLoan.Carry(d.charge.tax(), d.charge.fee(), d.charge.ownerCost(), d.charge.heat(), parking.quote(d.key, d.dwelling, s.cars(), 1));
                 scoreOf[d.at] = HousingChoice.score(s.demand(), d.offer);
             }
-            HomeLoan.Needs n = new HomeLoan.Needs(s.buyer(), carryOf[d.at], offs[oi].terms);
-            if (!reach.any(n)) return false;
-            needs[oi] = n;
+            HomeLoan.Terms terms = offs[oi].terms;
+            HomeLoan.Carry carry = carryOf[d.at];
+            if (!reach.canBuy(carry, terms)) return false;
+            needs[oi] = new HomeLoan.Needs(s.buyer(), carry, terms);
             score[oi] = scoreOf[d.at];
             return true;
         }
@@ -2243,16 +2244,19 @@ public final class HomeMarket {
             }
             double scale = !s.traders() ? all : able > 0 ? all / Math.max(able, s.pass()) : 0;
             for (int set = 0; set < p.size(); set++) {
-                int k = 0;
-                for (int j = 0; j < n; j++) if (p.holds(set, column[j])) k++;
-                int[] choices = new int[k];
-                double[] own = new double[k];
-                double[] down = new double[k * steps];
+                int size = 0;
+                for (int j = 0; j < n; j++) if (p.holds(set, column[j])) size++;
+                int[] choices = new int[size];
+                double[] own = null;
+                double[] down = new double[size * steps];
                 double mass = p.mass(set);
-                k = 0;
+                int k = 0;
                 for (int j = 0; j < n; j++) if (p.holds(set, column[j])) {
                     choices[k] = homes.get(j);
-                    if (offs[choices[k]].occupied) own[k] = tenants.get(choices[k]) / all;
+                    if (offs[choices[k]].occupied) {
+                        if (own == null) own = new double[size];
+                        own[k] = tenants.get(choices[k]) / all;
+                    }
                     for (int d = 0; d < steps; d++) down[k * steps + d] = p.down(set, column[j], d) / mass;
                     k++;
                 }
@@ -2395,7 +2399,7 @@ public final class HomeMarket {
             HomeLoan.Request q = requests.get(shared.of[a]);
             if (!(shared.need[a] > 1e-12 * q.quantity())) continue;
             int first = 0;
-            while (first < q.choices().length && q.own()[first] > 0 && (first != shared.own[a] || offs[q.choices()[first]].exitLet)) first++;
+            while (first < q.choices().length && q.own() != null && q.own()[first] > 0 && (first != shared.own[a] || offs[q.choices()[first]].exitLet)) first++;
             if (first < q.choices().length) row(infos.get(offs[q.choices()[first]].key)).wanted += shared.need[a];
         }
         List<Purchase> out = new ArrayList<>(sold);

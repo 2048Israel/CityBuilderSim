@@ -264,7 +264,11 @@ public final class HomeLoan {
             this.b = b;
             savings = t.savings;
             for (int j = 0; j < income.length; j++)
-                income[j] = Math.max(gds(b, c, t.stress[j], t.gdsAt[j]), Math.max(tds(b, c, t.stress[j], t.tdsAt[j]), cash(b, c, t.contract[j])));
+                income[j] = incomeAt(b, c, t, j);
+        }
+
+        private static double incomeAt(Buyer b, Carry c, Terms t, int j) {
+            return Math.max(gds(b, c, t.stress[j], t.gdsAt[j]), Math.max(tds(b, c, t.stress[j], t.tdsAt[j]), cash(b, c, t.contract[j])));
         }
 
         private double share(int which, int j) {
@@ -301,7 +305,7 @@ public final class HomeLoan {
 
     /** ...under the city's rules. */
     public static boolean reachable(Buyer b, Offer o, double rate, CreditRules r) {
-        return new Reach(b).any(new Needs(b, o.carry(), new Terms(o.price(), rate, r)));
+        return new Reach(b).canBuy(o.carry(), new Terms(o.price(), rate, r));
     }
 
     /** A cell's reach: its 99.9th percentiles of savings and of income, struck once, so an offer is judged from them alone (a closed form is read only within a billionth of them). */
@@ -321,16 +325,19 @@ public final class HomeLoan {
             return b.savingsMean() > 0 && least < Double.POSITIVE_INFINITY && least <= savings * (1 + 1e-9);
         }
 
-        boolean any(Needs n) {
+        /** Read only tiers within the savings cutoff before opening the full set of income cuts for a buyer. */
+        boolean canBuy(Carry carry, Terms terms) {
             if (!(b.savingsMean() > 0)) return false;
-            for (int j = 0; j < n.income.length; j++)
-                if (under(n.savings[j], savings, n, 0, j) && under(n.income[j], income, n, 2, j)) return true;
+            for (int j = 0; j < terms.savings.length; j++) {
+                if (under(terms.savings[j], savings, b.savingsMean(), b.savingsSigma())
+                        && under(Needs.incomeAt(b, carry, terms, j), income, 1, b.incomeSigma())) return true;
+            }
             return false;
         }
 
-        private static boolean under(double x, double cut, Needs n, int which, int j) {
+        private static boolean under(double x, double cut, double mean, double sigma) {
             if (!(x < Double.POSITIVE_INFINITY)) return false;
-            return x < cut * (1 - 1e-9) || x <= cut * (1 + 1e-9) && n.share(which, j) >= TAIL;
+            return x < cut * (1 - 1e-9) || x <= cut * (1 + 1e-9) && CellSpread.above(x, mean, sigma) >= TAIL;
         }
     }
 
