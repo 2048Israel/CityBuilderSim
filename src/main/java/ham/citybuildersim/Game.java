@@ -3482,7 +3482,7 @@ public class Game {
         String by = soldByWords(sold);
         if (!by.isEmpty()) lastLandReceipt += " " + by;
         tallyLandBought(parcel, sold);
-        mapLandDirty = true;
+        mapLandDirty = cityMap != null;
         // ...and (ET5; a sentence of its own since WN5b) when the ground bought lies on a landmass no port links: "It lies on Island 2, which no port links."
         String island = LandmassView.receiptWords(parcel, landManager.getLandmasses());
         if (!island.isEmpty()) lastLandReceipt += " " + island;
