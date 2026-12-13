@@ -5555,47 +5555,47 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 38 | `BottomConsole.CROWN` | `110, END = 82, SHARE =.60, KNOB = 36` | The shell's crown and ends, and its share of the window (Jerus's confirmed mock-03). |
-| 40 | `BottomConsole.FOLD_WIDTH` | `168, FOLD_TALL = 44` | Folded, the shell is a small half-disc this wide and tall, holding the knob and the two wings' icons (UX14's mock-02). |
-| 42 | `BottomConsole.FOLD_DROP` | `10, FOLD_ICON = 16` | ...its two icons' row this far under the cap's top, and the icons this size, PAD under its shoulders (UX27). |
-| 44 | `BottomConsole.INSET` | `56` | The wings stand this far in from the shell's ends, clear of its round shoulders (UX14's mock-01). |
-| 46 | `BottomConsole.SEAM` | `30` | ...and this far either side of the seam under the knob. |
-| 51 | `BottomConsole.PAD` | `8` | No word or door stands nearer than this to the shell's outline, its foot or a card's edge (Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside, which is unprofessional"); pa... |
-| 53 | `BottomConsole.WING_TOP` | `30` | The wings' top in the shell: the shoulders' edge is at about 21 px where a head starts, HEAD_EASE in, and PAD under it. |
-| 58 | `BottomConsole.WING_TALL` | `CROWN - WING_TOP - PAD` | ...so the wings' height above PAD of foot: a 12 px head, then the tiles and their names, or the figures and the doors, in 70-71 px with 1-2 to spare, for at 125% and 150% a screen rounds each line ... |
-| 60 | `BottomConsole.HEAD_EASE` | `30` | A wing's head stands this far in from the wing's outer end, where the shoulder curves down to PAD over its words. |
-| 62 | `BottomConsole.SIDE` | `16, ABOVE = 12` | Space beside the panel and zoom, and between the shell and a card. |
-| 64 | `BottomConsole.CARD_HEIGHT` | `474` | Cards take their content's height, up to this much, leaving the map around a short list. |
-| 66 | `BottomConsole.TILE` | `32, TILE_WIDTH = 70` | A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). |
-| 68 | `BottomConsole.MORE_WIDTH` | `TILE_WIDTH - 16` | More ›'s tile, narrower than a pick's: its name is one short word. |
-| 70 | `BottomConsole.DIVIDER_SIDE` | `8` | The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. |
-| 72 | `BottomConsole.NAME_TALL` | `23` | A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). |
-| 74 | `BottomConsole.BUTTON_TALL` | `20, BUTTON_ICON = 13` | Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). |
-| 76 | `BottomConsole.CAPTION_TALL` | `12, CHOOSER = 16` | A wing's caption line, where the wing's chooser stands at CHOOSER square. |
-| 81 | `BottomConsole.FIGURE_TALL` | `34` | A figure's block, and its lines' baselines in it: the caption, the figure, its note (UX27). |
-| 82 | `BottomConsole.FIGURE_LINES` | `{ 7, 21, 31.5 }` |  |
-| 84 | `BottomConsole.GAUGE_TALL` | `56` | ...and a gauge's: the caption, the gauge's foot, the figure, its note. |
-| 85 | `BottomConsole.GAUGE_LINES` | `{ 7, 31, 43.5, 54 }` |  |
-| 87 | `BottomConsole.CELL_PAD` | `18, FIRST_PAD = 8` | A figure's cell: its words' width and this much padding and hairline beside them, the first only its right padding. |
-| 89 | `BottomConsole.BUYBACK_MIN_WIDTH` | `240` | The buyback door appears when the money wing has this much width. |
-| 91 | `BottomConsole.ROLLOVER_MIN_WIDTH` | `340` | The rollover door appears when the money wing has this much width. |
-| 93 | `BottomConsole.INFLATION_SPAN` | `.10` | The inflation gauge spans this many rate points on either side of the player's target. |
-| 95 | `BottomConsole.UNEMPLOYMENT_MAX` | `.30` | The unemployment gauge reaches its full arc at this share of the labour force. |
-| 97 | `BottomConsole.RATE_MAX` | `.15` | The borrowing and policy-rate gauges reach their full arcs at this yearly rate. |
-| 100 | `BottomConsole.LOOK` | `"console.look"` |  |
-| 102 | `BottomConsole.BARE` | `"console.bare"` | A button bare at rest (a fold icon): its icon, not its pointer's ground, is what must keep PAD clear. |
-| 104 | `BottomConsole.LINE` | `.42` | The border's opacity: the accent's line along the shell and around a card, a quiet one. |
-| 531 | `BottomConsole.DEBTS` | `"debts: "` | What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". |
-| 534 | `BottomConsole.NO_DEBTS` | `"no debts"` | ...and what it says while the city owes none (TOUR1: it said "no city paper"). |
-| 537 | `BottomConsole.OWED_NOTE` | `"to repay"` | What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. |
-| 734 | `BottomConsole.ADVICE_HEAD` | `"THE ADVICE", LAST_HEAD = "YOUR LAST"` | The two groups' captions. |
-| 737 | `BottomConsole.NEXT_WIDTH` | `3 * TILE_WIDTH` | The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). |
-| 740 | `BottomConsole.NEXT_LINES` | `4` | The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. |
-| 743 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
-| 1003 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
-| 1020 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 1383 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
-| 1386 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
+| 44 | `BottomConsole.CROWN` | `110, END = 82, SHARE =.60, KNOB = 36` | The shell's crown and ends, and its share of the window (Jerus's confirmed mock-03). |
+| 46 | `BottomConsole.FOLD_WIDTH` | `168, FOLD_TALL = 44` | Folded, the shell is a small half-disc this wide and tall, holding the knob and the two wings' icons (UX14's mock-02). |
+| 48 | `BottomConsole.FOLD_DROP` | `10, FOLD_ICON = 16` | ...its two icons' row this far under the cap's top, and the icons this size, PAD under its shoulders (UX27). |
+| 50 | `BottomConsole.INSET` | `56` | The wings stand this far in from the shell's ends, clear of its round shoulders (UX14's mock-01). |
+| 52 | `BottomConsole.SEAM` | `30` | ...and this far either side of the seam under the knob. |
+| 57 | `BottomConsole.PAD` | `8` | No word or door stands nearer than this to the shell's outline, its foot or a card's edge (Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside, which is unprofessional"); pa... |
+| 59 | `BottomConsole.WING_TOP` | `30` | The wings' top in the shell: the shoulders' edge is at about 21 px where a head starts, HEAD_EASE in, and PAD under it. |
+| 64 | `BottomConsole.WING_TALL` | `CROWN - WING_TOP - PAD` | ...so the wings' height above PAD of foot: a 12 px head, then the tiles and their names, or the figures and the doors, in 70-71 px with 1-2 to spare, for at 125% and 150% a screen rounds each line ... |
+| 66 | `BottomConsole.HEAD_EASE` | `30` | A wing's head stands this far in from the wing's outer end, where the shoulder curves down to PAD over its words. |
+| 68 | `BottomConsole.SIDE` | `16, ABOVE = 12` | Space beside the panel and zoom, and between the shell and a card. |
+| 70 | `BottomConsole.CARD_HEIGHT` | `474` | Cards take their content's height, up to this much, leaving the map around a short list. |
+| 72 | `BottomConsole.TILE` | `32, TILE_WIDTH = 70` | A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). |
+| 74 | `BottomConsole.MORE_WIDTH` | `TILE_WIDTH - 16` | More ›'s tile, narrower than a pick's: its name is one short word. |
+| 76 | `BottomConsole.DIVIDER_SIDE` | `8` | The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. |
+| 78 | `BottomConsole.NAME_TALL` | `23` | A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). |
+| 80 | `BottomConsole.BUTTON_TALL` | `20, BUTTON_ICON = 13` | Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). |
+| 82 | `BottomConsole.CAPTION_TALL` | `12, CHOOSER = 16` | A wing's caption line, where the wing's chooser stands at CHOOSER square. |
+| 87 | `BottomConsole.FIGURE_TALL` | `34` | A figure's block, and its lines' baselines in it: the caption, the figure, its note (UX27). |
+| 88 | `BottomConsole.FIGURE_LINES` | `{ 7, 21, 31.5 }` |  |
+| 90 | `BottomConsole.GAUGE_TALL` | `56` | ...and a gauge's: the caption, the gauge's foot, the figure, its note. |
+| 91 | `BottomConsole.GAUGE_LINES` | `{ 7, 31, 43.5, 54 }` |  |
+| 93 | `BottomConsole.CELL_PAD` | `18, FIRST_PAD = 8` | A figure's cell: its words' width and this much padding and hairline beside them, the first only its right padding. |
+| 95 | `BottomConsole.BUYBACK_MIN_WIDTH` | `240` | The buyback door appears when the money wing has this much width. |
+| 97 | `BottomConsole.ROLLOVER_MIN_WIDTH` | `340` | The rollover door appears when the money wing has this much width. |
+| 99 | `BottomConsole.INFLATION_SPAN` | `.10` | The inflation gauge spans this many rate points on either side of the player's target. |
+| 101 | `BottomConsole.UNEMPLOYMENT_MAX` | `.30` | The unemployment gauge reaches its full arc at this share of the labour force. |
+| 103 | `BottomConsole.RATE_MAX` | `.15` | The borrowing and policy-rate gauges reach their full arcs at this yearly rate. |
+| 106 | `BottomConsole.LOOK` | `"console.look"` |  |
+| 108 | `BottomConsole.BARE` | `"console.bare"` | A button bare at rest (a fold icon): its icon, not its pointer's ground, is what must keep PAD clear. |
+| 110 | `BottomConsole.LINE` | `.42` | The border's opacity: the accent's line along the shell and around a card, a quiet one. |
+| 611 | `BottomConsole.DEBTS` | `"debts: "` | What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". |
+| 614 | `BottomConsole.NO_DEBTS` | `"no debts"` | ...and what it says while the city owes none (TOUR1: it said "no city paper"). |
+| 617 | `BottomConsole.OWED_NOTE` | `"to repay"` | What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. |
+| 814 | `BottomConsole.ADVICE_HEAD` | `"THE ADVICE", LAST_HEAD = "YOUR LAST"` | The two groups' captions. |
+| 817 | `BottomConsole.NEXT_WIDTH` | `3 * TILE_WIDTH` | The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). |
+| 820 | `BottomConsole.NEXT_LINES` | `4` | The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. |
+| 823 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
+| 1083 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
+| 1100 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
+| 1463 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
+| 1466 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
 
 ### Branding.java ([map](map/Branding.md))
 
@@ -6079,8 +6079,8 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 37 | `FrameBench.ARRIVE_MS` | `600` | The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). |
-| 854 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
+| 38 | `FrameBench.ARRIVE_MS` | `600` | The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). |
+| 871 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
 
 ### FundScreen.java ([map](map/FundScreen.md))
 

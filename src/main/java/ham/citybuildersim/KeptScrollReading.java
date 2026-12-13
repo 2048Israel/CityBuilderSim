@@ -77,11 +77,15 @@ public final class KeptScrollReading {
         double reach = Math.abs((now == null || now.getContent() == null ? 0
                 : now.getContent().getLayoutBounds().getHeight()) - height) + window
                 + (now == null ? 0 : now.getViewportBounds().getHeight());
+        var candidates = marks.stream().collect(java.util.stream.Collectors.groupingBy(Word::text, java.util.stream.Collectors.counting()));
+        var oldByText = beforeWords.stream().collect(java.util.stream.Collectors.groupingBy(Word::text));
+        var newByText = all.stream().collect(java.util.stream.Collectors.groupingBy(Word::text));
         for (Word mark : marks) {
-            if (beforeWords.stream().filter(w -> w.text.equals(mark.text)
-                    && w.y >= px - reach && w.y <= px + window + reach).count() != 1) continue;
-            List<Word> matches = all.stream().filter(w -> w.text.equals(mark.text)
-                    && w.y >= px - reach && w.y <= px + window + reach).toList();
+            if (candidates.get(mark.text) != 1) continue;
+            double low = Math.min(px - reach, mark.y - reach), high = Math.max(px + window + reach, mark.y + reach);
+            if (oldByText.get(mark.text).stream().filter(w -> w.y >= low && w.y <= high).count() != 1) continue;
+            List<Word> matches = newByText.getOrDefault(mark.text, List.of()).stream()
+                    .filter(w -> w.y >= low && w.y <= high).toList();
             if (matches.size() != 1) continue;
             return new Anchor(mark, matches.get(0));
         }
@@ -116,7 +120,7 @@ public final class KeptScrollReading {
     private static void collect(Node content, Node node, List<Word> result) {
         if (!node.isVisible() || node instanceof ScrollPane && node != content) return;
         String text = node instanceof Labeled l ? l.getText()
-                : node instanceof Text t ? t.getText() : null;
+                : node instanceof Text t && independentText(t) ? t.getText() : null;
         if (text != null && !text.isBlank()) {
             // A parent's own bounds do not clip children overflowing back into an ancestor's clip.
             javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
@@ -140,8 +144,15 @@ public final class KeptScrollReading {
                 result.add(new Word(text, y, new javafx.geometry.BoundingBox(left, top, right - left, bottom - top)));
             }
         }
-        if (node instanceof Labeled) return; // its skin's Text repeats the label
         if (node instanceof Parent parent)
             for (Node child : parent.getChildrenUnmodifiable()) collect(content, child, result);
+    }
+
+    private static boolean independentText(Text text) {
+        Node branch = text;
+        for (Node parent = text.getParent(); parent != null; branch = parent, parent = parent.getParent()) {
+            if (parent instanceof Labeled label) return label.getGraphic() == branch;
+        }
+        return true;
     }
 }

@@ -4,17 +4,23 @@ import ham.citybuildersim.*;
 import ham.citybuildersim.GamePrefs.ConsoleFigure;
 import ham.citybuildersim.GamePrefs.ConsoleWing;
 import java.util.*;
+import javafx.event.Event;
+import javafx.event.EventDispatchChain;
+import javafx.event.EventDispatcher;
+import javafx.event.EventTarget;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.control.ButtonBase;
+import javafx.scene.control.Control;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
-import javafx.scene.input.TouchEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
@@ -135,6 +141,8 @@ final class BottomConsole {
     private Runnable arrivalPulse;
     private long arrivalGeneration;
     private boolean arrivalTaken, arrivalWriting;
+    private Kept.Places arrivalPlace;
+    private double arrivalBarValue = Double.NaN;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
     private double adviceInvoice;
@@ -195,18 +203,8 @@ final class BottomConsole {
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
         Kept.followEnd(scroll);
-        // Input owns the pending card even before layout gives it travel; skin normalization is not input.
-        scroll.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            switch (e.getCode()) {
-                case HOME, END, PAGE_UP, PAGE_DOWN, UP, DOWN -> takeArrival();
-                default -> { }
-            }
-        });
-        scroll.addEventFilter(ScrollEvent.SCROLL, e -> {
-            if (e.getDeltaY() != 0 || e.getTextDeltaY() != 0) takeArrival();
-        });
-        scroll.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> takeArrival());
-        scroll.addEventFilter(TouchEvent.TOUCH_PRESSED, e -> takeArrival());
+        EventDispatcher dispatcher = scroll.getEventDispatcher();
+        scroll.setEventDispatcher((event, tail) -> arrivalInput(dispatcher, event, tail));
         scroll.sceneProperty().addListener((o, was, now) -> { cancelArrival(); awaitCardLayout(); });
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
@@ -227,7 +225,7 @@ final class BottomConsole {
         on = shown;
         panel = inPanel;
         showIf(box, on);
-        if (!on) { surface = null; cardSurface = null; arrivalTaken = false; cancelArrival(); }
+        if (!on) { surface = null; cardSurface = null; resetArrival(); cancelArrival(); }
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
@@ -323,7 +321,7 @@ final class BottomConsole {
     void fold() {
         folded = !folded;
         surface = null;
-        arrivalTaken = false;
+        resetArrival();
         knob.setAccessibleText(folded ? "Unfold console" : "Fold console");
         knobIcon();
         place(on, panel);
@@ -349,7 +347,7 @@ final class BottomConsole {
         pool.forget();
         cardPool.forget();
         rollover.leaveCity();
-        if (!keep) { surface = null; cardSurface = null; arrivalTaken = false; cancelArrival(); }
+        if (!keep) { surface = null; cardSurface = null; resetArrival(); cancelArrival(); }
     }
 
     void open(String next) {
@@ -360,8 +358,8 @@ final class BottomConsole {
         }
         if (!Objects.equals(surface, next)) {
             cancelArrival(); cardSurface = null;
-            arrivalTaken = false;
-            cardPool.forget(); Kept.Places.release(scroll); arrivalHeading();
+            resetArrival();
+            cardPool.forget(); arrivalHeading();
         }
         surface = next;
         if (next != null && (!on || Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName()))) {
@@ -385,7 +383,7 @@ final class BottomConsole {
             surface = "debt";
             cardPool.forget();
             cancelArrival(); cardSurface = null;
-            arrivalTaken = false;
+            resetArrival();
         }
         buildsRead = false;
         Kept.draw(pool, () -> {
@@ -396,7 +394,9 @@ final class BottomConsole {
         });
         card.setVisible(surface != null);
         if (surface != null) {
-            if (Objects.equals(cardSurface, surface) || arrivalTaken) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+            if (Objects.equals(cardSurface, surface) || arrivalTaken && arrivalTravel())
+                Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
+            else if (arrivalTaken) Kept.draw(cardPool, this::drawCard);
             else {
                 // A different card arrives at its heading even if the old fitting card was at its foot.
                 Kept.Places.release(scroll);
@@ -406,14 +406,96 @@ final class BottomConsole {
             awaitCardLayout();
         } else {
             cardSurface = null;
-            arrivalTaken = false;
+            resetArrival();
             cancelArrival();
         }
     }
 
-    /** A player's key, wheel or press takes this arrival, regardless of its current layout. */
-    private void takeArrival() {
-        if (!arrivalWriting && surface != null && !Objects.equals(cardSurface, surface)) arrivalTaken = true;
+    /**
+     * Player intent moves or asks to move this pane while it has scroll travel: a vertical wheel, scrolling key
+     * (including Home or End), scrollbar movement or panning drag. A plain press that cannot move it is not intent.
+     * Read the position after native dispatch, so child-owned navigation counts only when this pane actually moves.
+     */
+    private Event arrivalInput(EventDispatcher dispatcher, Event event, EventDispatchChain tail) {
+        String arriving = surface;
+        javafx.scene.Scene scene = scroll.getScene();
+        long generation = arrivalGeneration;
+        boolean pending = !arrivalWriting && on && arriving != null && !Objects.equals(cardSurface, arriving);
+        if (!pending && arrivalPlace == null) return dispatcher.dispatchEvent(event, tail);
+        boolean usable = pending && arrivalTravel();
+        double before = scroll.getVvalue();
+        boolean key = event instanceof KeyEvent e && e.getEventType() == KeyEvent.KEY_PRESSED && switch (e.getCode()) {
+            case HOME, END, PAGE_UP, PAGE_DOWN, UP, DOWN -> true;
+            default -> false;
+        };
+        boolean wheel = event instanceof ScrollEvent e && e.getEventType() == ScrollEvent.SCROLL
+                && (e.getDeltaY() != 0 || e.getTextDeltaY() != 0);
+        boolean bar = verticalBar(event.getTarget());
+        boolean mouse = event instanceof MouseEvent e && (bar
+                && (e.getEventType() == MouseEvent.MOUSE_PRESSED || e.getEventType() == MouseEvent.MOUSE_DRAGGED
+                    || e.getEventType() == MouseEvent.MOUSE_RELEASED)
+                || scroll.isPannable() && e.getEventType() == MouseEvent.MOUSE_DRAGGED);
+        boolean release = event instanceof MouseEvent e && e.getEventType() == MouseEvent.MOUSE_RELEASED;
+        if (event instanceof MouseEvent e && e.getEventType() == MouseEvent.MOUSE_PRESSED)
+            arrivalBarValue = usable && bar ? before : Double.NaN;
+        double barStart = arrivalBarValue;
+        Event result = dispatcher.dispatchEvent(event, tail);
+        if (usable && !arrivalWriting && generation == arrivalGeneration && scroll.getScene() == scene && Objects.equals(arriving, surface)
+                && !Objects.equals(cardSurface, surface) && arrivalTravel()) {
+            boolean moved = scroll.getVvalue() != before;
+            boolean asked = (key || wheel) && (paneNavigation(event) || moved);
+            if (asked || mouse && moved || release && !Double.isNaN(barStart) && scroll.getVvalue() != barStart) {
+                arrivalTaken = true;
+                Kept.Places.release(scroll);
+                arrivalPlace = Kept.Places.capture(scroll);
+                armArrivalPlace();
+            }
+        }
+        if (release) {
+            arrivalBarValue = Double.NaN;
+            // A thumb or panning drag cannot be held until the native dispatch has released it.
+            if (arrivalPlace != null) {
+                if (arrivalTravel()) arrivalPlace = Kept.Places.capture(scroll);
+                armArrivalPlace();
+            }
+        }
+        return result;
+    }
+
+    /** A fitting card supplies no scroll intent, including the old card's still-fitting geometry. */
+    private boolean arrivalTravel() {
+        return scroll.getViewportBounds().getWidth() > 0 && scroll.getViewportBounds().getHeight() > 0 && Frame.run(scroll) > 0;
+    }
+
+    /** Controls with their own navigation keep an unmoving key or wheel; plain content can ask this pane to move. */
+    private boolean paneNavigation(Event event) {
+        boolean pageKey = event instanceof KeyEvent e && switch (e.getCode()) {
+            case HOME, END, PAGE_UP, PAGE_DOWN -> true;
+            default -> false;
+        };
+        for (Node n = event.getTarget() instanceof Node node ? node : null; n != null && n != scroll; n = n.getParent())
+            if (n instanceof Control && !(n instanceof Label)
+                    && !(n instanceof ButtonBase && (pageKey || event instanceof ScrollEvent))) return false;
+        return true;
+    }
+
+    private boolean verticalBar(EventTarget target) {
+        for (Node n = target instanceof Node node ? node : null; n != null && n != scroll; n = n.getParent())
+            if (n instanceof ScrollBar bar && bar.getParent() == scroll
+                    && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL) return true;
+        return false;
+    }
+
+    private void armArrivalPlace() {
+        if (arrivalPlace != null && arrivalPlace.hold(scroll.getScene())) arrivalPlace = null;
+    }
+
+    /** Only a new card or a closed console retires the player's arrival and its pane-scoped hold. */
+    private void resetArrival() {
+        arrivalTaken = false;
+        arrivalPlace = null;
+        arrivalBarValue = Double.NaN;
+        Kept.Places.release(scroll);
     }
 
     /** Own heading writes cannot take an arrival, and yield once the player has taken it. */
@@ -438,8 +520,10 @@ final class BottomConsole {
             if (card.isNeedsLayout() || scroll.isNeedsLayout() || body.isNeedsLayout()
                     || scroll.getViewportBounds().getWidth() <= 0 || scroll.getViewportBounds().getHeight() <= 0) return;
             cardSurface = arriving;
-            Kept.Places.release(scroll);
-            arrivalHeading();
+            if (!arrivalTaken) {
+                Kept.Places.release(scroll);
+                arrivalHeading();
+            }
             cancelArrival();
         };
         scene.addPostLayoutPulseListener(arrivalPulse);

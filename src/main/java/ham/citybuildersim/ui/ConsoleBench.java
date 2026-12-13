@@ -26,6 +26,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
@@ -726,6 +727,124 @@ public final class ConsoleBench {
         settle(bench);
         pendingArrivalInput(bench, checks, false);
         pendingArrivalInput(bench, checks, true);
+        pendingFittingInput(bench, checks, "Home");
+        pendingFittingInput(bench, checks, "plain label press");
+        pendingFittingInput(bench, checks, "vertical wheel");
+        pendingArrivalPosition(bench, checks);
+    }
+
+    /** A fitting old card supplies no scrolling intent to the new card before its first layout. */
+    private static void pendingFittingInput(FrameBench bench, Checks checks, String input) throws Exception {
+        String at = input + " before the arriving debt card's layout";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field arrivalScene = BottomConsole.class.getDeclaredField("arrivalScene");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        for (Field field : List.of(pulse, arrivalScene, settled)) field.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            checks.that(at + ": Quick really fits at zero before debt opens", Frame.run(c.scroll) <= 0
+                    && c.scroll.getVvalue() == c.scroll.getVmin() && Math.abs(Frame.scrollPx(c.scroll)) <= .5);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            checks.that(at + ": debt still has fitting geometry and its first Scene listener is pending", pending != null
+                    && arrivalScene.get(c) == scene && settled.get(c) == null && Frame.run(c.scroll) <= 0
+                    && c.scroll.getVvalue() == c.scroll.getVmin());
+            Node target = "plain label press".equals(input) ? logWord(c.scroll, "The city's paper") : c.scroll;
+            int[] routed = {0};
+            javafx.event.EventHandler<Event> heard = e -> {
+                if (e.getTarget() == target && ("Home".equals(input) && e instanceof KeyEvent key
+                        && key.getEventType() == KeyEvent.KEY_PRESSED && key.getCode() == KeyCode.HOME
+                        || "plain label press".equals(input) && e.getEventType() == MouseEvent.MOUSE_PRESSED
+                        || "vertical wheel".equals(input) && e.getEventType() == ScrollEvent.SCROLL)) routed[0]++;
+            };
+            c.scroll.addEventFilter(Event.ANY, heard);
+            try {
+                if ("Home".equals(input)) {
+                    c.scroll.requestFocus();
+                    checks.that(at + ": Home targets the actual Scene focus", scene.getFocusOwner() == target);
+                    Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.HOME, false, false, false, false));
+                    Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.HOME, false, false, false, false));
+                } else if ("plain label press".equals(input)) {
+                    checks.that(at + ": the press targets an attached plain heading", target instanceof javafx.scene.control.Label
+                            && target.getScene() == scene && target.getOnMousePressed() == null && target.getOnMouseClicked() == null);
+                    Event.fireEvent(target, FrameBench.mouse(target, MouseEvent.MOUSE_PRESSED, true));
+                    Event.fireEvent(target, FrameBench.mouse(target, MouseEvent.MOUSE_RELEASED, false));
+                } else {
+                    Event.fireEvent(target, new ScrollEvent(ScrollEvent.SCROLL, 0, 0, 0, 0, false, false, false, false,
+                            false, false, 0, -40, 0, -40, ScrollEvent.HorizontalTextScrollUnits.NONE, 0,
+                            ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+                }
+                checks.that(at + ": the real input routes once with zero travel before the callback", routed[0] == 1
+                        && Frame.run(c.scroll) <= 0 && Math.abs(Frame.scrollPx(c.scroll)) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                c.draw();
+                checks.that(at + ": the explicit draw still awaits that first Scene callback",
+                        pulse.get(c) == pending && settled.get(c) == null && Math.abs(Frame.scrollPx(c.scroll)) <= .5);
+            } finally {
+                c.scroll.removeEventFilter(Event.ANY, heard);
+            }
+            return null;
+        });
+        postLayout(bench);
+        checks.that(at + ": the Scene callback actually settled debt", bench.read(() ->
+                "debt".equals(settled.get(console(bench))) && pulse.get(console(bench)) == null));
+        debtArrival(bench, checks, at);
+    }
+
+    /** Native Down establishes a middle position before this real pane fits and regrows in the same FX turn. */
+    private static void pendingArrivalPosition(FrameBench bench, Checks checks) throws Exception {
+        String at = "a pending arrival's middle position through fitting geometry";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        pulse.setAccessible(true); settled.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double expected = bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            scene.getRoot().applyCss(); scene.getRoot().layout();
+            double width = c.scroll.getWidth(), height = c.scroll.getHeight();
+            int[] routed = {0};
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.DOWN) routed[0]++;
+            };
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                // Only this real pane's viewport changes; its words, Scene and pending callback remain the same.
+                c.scroll.resize(width, Math.min(height, 80)); c.scroll.layout();
+                checks.that(at + ": the laid-out debt pane has travel while its first callback is pending", pending != null
+                        && pulse.get(c) == pending && settled.get(c) == null && Frame.run(c.scroll) > 10);
+                c.scroll.requestFocus();
+                checks.that(at + ": Down targets the actual Scene focus", scene.getFocusOwner() == c.scroll);
+                Event.fireEvent(c.scroll, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.DOWN, false, false, false, false));
+                Event.fireEvent(c.scroll, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.DOWN, false, false, false, false));
+                double px = Frame.scrollPx(c.scroll);
+                checks.that(at + ": native Down routes once and establishes a genuine middle position", routed[0] == 1
+                        && px > .5 && px < Frame.run(c.scroll) - .5 && pulse.get(c) == pending && settled.get(c) == null);
+                c.scroll.resize(width, c.body.getLayoutBounds().getHeight() + 24); c.scroll.layout();
+                checks.that(at + ": the same pane now fits before any Scene callback", Frame.run(c.scroll) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                c.draw();
+                c.scroll.resize(width, height); c.scroll.layout();
+                checks.that(at + ": a draw while fitting and regrowth preserve those input pixels", Frame.run(c.scroll) > 10
+                        && Math.abs(Frame.scrollPx(c.scroll) - px) <= .5 && pulse.get(c) == pending && settled.get(c) == null);
+                return px;
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                c.scroll.resize(width, height); c.scroll.layout();
+            }
+        });
+        postLayout(bench);
+        checks.that(at + ": the actual Scene callback preserves the middle position", bench.read(() -> {
+            BottomConsole c = console(bench);
+            return "debt".equals(settled.get(c)) && pulse.get(c) == null && Frame.run(c.scroll) > 10
+                    && expected > .5 && expected < Frame.run(c.scroll) - .5 && Math.abs(Frame.scrollPx(c.scroll) - expected) <= .5;
+        }));
     }
 
     /** End goes through the real Scene while the arrival is still pending, with and without another draw. */

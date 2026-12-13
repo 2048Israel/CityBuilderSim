@@ -3682,6 +3682,72 @@ the orchestrator's explicit HOLD until a delta says SHIP. No box action,
 ensemble or dry run was started. The older native Sankey evidence remains
 pinned and unexempted as recorded above.
 
+## Review delta 5: scroll intent, tall words and graphics, 13 December
+
+REV-KAN1's delta4 on eae2e1cd8 found two production faults and one oracle
+gap. All three now have fixture-only controls against that exact reviewed
+commit. No tolerance changed. These decisions supersede the earlier
+description of blanket arrival input filters.
+
+★ Player intent moves or asks to move this pane's scroll while it has
+travel: vertical wheel, a scrolling key (Home and End included), scrollbar
+movement or panning. A plain label press and Home while the old card still
+fits cannot take an arrival. The console delegates native input first,
+then captures the resulting position; child-owned navigation counts only
+if this pane moved. Actual input is held immediately, including a middle
+position through a fitting redraw and subsequent regrowth. A drag's
+snapshot can arm when native release finishes. The final arrival callback
+yields to that hold. A new card, close, fold or discarded city retires it.
+
+★ Added the pane-scoped `Kept.Places.capture` beside `of`. Unlike `of`, it
+does not call global `letGo`: taking console input must not retire the
+construction logs' sibling holds. A taken arrival whose current geometry
+fits redraws without capturing that fitting geometry as bottom intent.
+The same-card end rule and both prior real End controls remain intact.
+
+★ An anchor matches by its identity and its own original top. Its matching
+band includes both that top and the existing viewport band, expanded by
+the same size change and window heights as before. Old duplicate coverage
+is preserved; multiple visible candidates sharing an identity are also
+ambiguous. Position lists are indexed once by identity, and each eligible
+identity is scanned once, rather than searching the whole page per mark.
+This covers a wrapped label taller than the viewport whose top lies above
+the old band, while retaining nearby-duplicate rejection.
+
+★ All three walkers include a Labeled control's graphic subtree. Each
+independently classifies Text by its nearest Labeled owner: the caption's
+skin Text is already represented by the caption, while Text in that
+owner's graphic remains independent words. The oracles no longer stop at
+textless buttons containing labels. Positive common area, half-open edges,
+partial visibility and ancestor-clip intersection retain the preceding
+rule and tolerances.
+
+The fixture-only control is `target/KAN1-delta5-red214/clone`, detached at
+eae2e1cd8d0e06fe3934432a8d64ead497cc0b31. Its six-file manifest is
+`target/KAN1-baseline215/manifest.json`: only ConsoleBench and
+KeptAnchorBench differ; Kept, BottomConsole and both oracle production
+files remain byte-exact reviewed blobs. The LF fixture patch has SHA256
+87b74522615deb11eee36171457cbac0eb3d3721ef36d3b57baedeaf457e891b.
+
+Baseline focused Kept083703 is170 OK/17 FAIL; candidate083228 is187 OK/0
+FAIL. Baseline focused console084104 is79 OK/8 FAIL; candidate083441 is87
+OK/0 FAIL. Counts exclude footers. All274 paired assertion texts and lines
+match, with25 improvements and no candidate regression; all41 separately
+counted targeted premises pass on the baseline. The tall-word cases give
+nine improvements, graphic/skin cases eight, fitting Home/label/wheel six,
+and middle-position fit/regrow two. The controls also cover nearby and
+distant duplicates, multiple visible tall duplicates, direct and nested
+Text graphics, caption skin duplication, and a clipped graphic ghost.
+Every listed run has an independent whole-closure receipt. An initial
+Fast compile found one missing Map import in FrameBench; that import was
+mended before the successful compile and checks.
+
+Final combined-source validation follows the newly fetched MVF1 main
+0.9.327, c22a6f614, below. The box remains on the orchestrator's explicit
+HOLD until review says SHIP; no box reservation, watch, timing, ensemble or
+dry run was started. The earlier native Sankey evidence stays pinned and
+unexempted as recorded above.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

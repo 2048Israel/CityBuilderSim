@@ -1252,7 +1252,7 @@ public final class Kept {
                 }
                 attached[i] = true;
                 String w = at instanceof javafx.scene.control.Labeled l ? l.getText()
-                        : at instanceof javafx.scene.text.Text t && !(at.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
+                        : at instanceof javafx.scene.text.Text t && textWords(t) ? t.getText() : null;
                 if (w != null && !w.isBlank()) {
                     javafx.geometry.Bounds seen = n.sceneToLocal(at.localToScene(at.getLayoutBounds()));
                     double top = seen.getMinY() - n.getLayoutBounds().getMinY();
@@ -1271,7 +1271,7 @@ public final class Kept {
         private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents) {
             if (!n.isVisible() || n instanceof ScrollPane) return;
             boolean word = n instanceof javafx.scene.control.Labeled
-                    || n instanceof javafx.scene.text.Text && !(n.getParent() instanceof javafx.scene.control.Labeled);
+                    || n instanceof javafx.scene.text.Text text && textWords(text);
             if (!word && !(n instanceof javafx.scene.Parent)) return;
             int index = nodes.size();
             nodes.add(n);
@@ -1283,6 +1283,15 @@ public final class Kept {
                 nodes.remove(index);
                 parents.remove(index);
             }
+        }
+
+        /** A Labeled owns its caption's skin text; text inside its graphic remains independent words. */
+        private static boolean textWords(javafx.scene.text.Text text) {
+            Node child = text;
+            for (Node owner = text.getParent(); owner != null; child = owner, owner = owner.getParent()) {
+                if (owner instanceof javafx.scene.control.Labeled labeled) return labeled.getGraphic() == child;
+            }
+            return true;
         }
 
         /**
@@ -1337,7 +1346,7 @@ public final class Kept {
 
         /**
          * What grew under the first unambiguous surviving mark, or NaN when none survives. Combined with total growth this
-         * gives movement above that mark. Search its old viewport band expanded by the size change and the two windows;
+         * gives movement above that mark. Search its old viewport band and original top, expanded by the size change and the two windows;
          * two matches are ambiguous, even if one lies closer to zero growth (REV-GSS1 3).
          */
         private static double grownUnder(Place p) {
@@ -1346,21 +1355,35 @@ public final class Kept {
             double reach = Math.abs(foot - p.foot) + p.markWindow + p.at.getViewportBounds().getHeight();
             List<Object> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
-            words(p.content, p.px - reach, p.px + p.markWindow + reach, w, t, null);
-            Map<Object, Integer> before = new HashMap<>(), matches = new HashMap<>();
-            Map<Object, Double> afterTop = new HashMap<>();
+            words(p.content, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, w, t, null);
+            Map<Object, Integer> candidates = new HashMap<>();
+            for (Object mark : p.marks) candidates.merge(mark, 1, Integer::sum);
+            Map<Object, List<Double>> before = new HashMap<>(), after = new HashMap<>();
             for (int j = 0; j < p.beforeWords.size(); j++) {
-                double top = p.beforeTops.get(j);
-                if (top >= p.px - reach && top <= p.px + p.markWindow + reach)
-                    before.merge(p.beforeWords.get(j), 1, Integer::sum);
+                Object key = p.beforeWords.get(j);
+                if (candidates.getOrDefault(key, 0) == 1)
+                    before.computeIfAbsent(key, k -> new ArrayList<>()).add(p.beforeTops.get(j));
             }
             for (int j = 0; j < w.size(); j++) {
-                matches.merge(w.get(j), 1, Integer::sum);
-                afterTop.put(w.get(j), t.get(j));
+                Object key = w.get(j);
+                if (candidates.getOrDefault(key, 0) == 1)
+                    after.computeIfAbsent(key, k -> new ArrayList<>()).add(t.get(j));
             }
             for (int i = 0; i < p.marks.length; i++) {
-                if (before.getOrDefault(p.marks[i], 0) == 1 && matches.getOrDefault(p.marks[i], 0) == 1)
-                    return foot - afterTop.get(p.marks[i]) - p.under[i];
+                Object key = p.marks[i];
+                if (candidates.get(key) != 1) continue;
+                double oldTop = p.foot - p.under[i];
+                double low = Math.min(p.px - reach, oldTop - reach);
+                double high = Math.max(p.px + p.markWindow + reach, oldTop + reach);
+                int copies = 0;
+                for (double top : before.getOrDefault(key, List.of())) if (top >= low && top <= high) copies++;
+                if (copies != 1) continue;
+                copies = 0;
+                double found = Double.NaN;
+                for (double top : after.getOrDefault(key, List.of())) {
+                    if (top >= low && top <= high) { copies++; found = top; }
+                }
+                if (copies == 1) return foot - found - p.under[i];
             }
             return Double.NaN;
         }
@@ -1484,6 +1507,13 @@ public final class Kept {
         static Places of(ScrollPane page, Node column) {
             letGo();
             Places p = within(column);
+            if (page != null) p.take(page);
+            return p;
+        }
+
+        /** One pane's actual input position, captured without retiring any sibling's pending hold. */
+        static Places capture(ScrollPane page) {
+            Places p = new Places();
             if (page != null) p.take(page);
             return p;
         }

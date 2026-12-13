@@ -19,6 +19,7 @@ import javafx.stage.StageStyle;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -360,11 +361,18 @@ public final class FrameBench {
         Node content = sp.getContent();
         double height = content.getLayoutBounds().getHeight();
         double reach = Math.abs(height - before.height) + before.window + sp.getViewportBounds().getHeight();
-        double low = before.top - reach, high = before.top + before.window + reach;
         List<Word> after = wordTops(content);
+        Map<String, Integer> candidates = new java.util.HashMap<>();
+        Map<String, List<Word>> oldWords = new java.util.HashMap<>(), newWords = new java.util.HashMap<>();
+        for (Word mark : before.visible) candidates.merge(mark.text, 1, Integer::sum);
+        for (Word word : before.all) oldWords.computeIfAbsent(word.text, k -> new ArrayList<>()).add(word);
+        for (Word word : after) newWords.computeIfAbsent(word.text, k -> new ArrayList<>()).add(word);
         for (Word mark : before.visible) {
-            if (before.all.stream().filter(w -> w.text.equals(mark.text) && w.y >= low && w.y <= high).count() != 1) continue;
-            List<Word> matches = after.stream().filter(w -> w.text.equals(mark.text) && w.y >= low && w.y <= high).toList();
+            if (candidates.get(mark.text) != 1) continue;
+            double low = Math.min(before.top - reach, mark.y - reach);
+            double high = Math.max(before.top + before.window + reach, mark.y + reach);
+            if (oldWords.get(mark.text).stream().filter(w -> w.y >= low && w.y <= high).count() != 1) continue;
+            List<Word> matches = newWords.getOrDefault(mark.text, List.of()).stream().filter(w -> w.y >= low && w.y <= high).toList();
             if (matches.size() != 1) continue;
             return (height - matches.get(0).y) - (before.height - mark.y);
         }
@@ -439,7 +447,7 @@ public final class FrameBench {
             Node n = todo.pop();
             if (!n.isVisible() || n instanceof ScrollPane && n != content) continue;
             String said = n instanceof javafx.scene.control.Labeled l ? l.getText()
-                    : n instanceof javafx.scene.text.Text t && !(t.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
+                    : n instanceof javafx.scene.text.Text t && graphicText(t) ? t.getText() : null;
             if (said != null && !said.isBlank()) {
                 var bounds = n.localToScene(n.getLayoutBounds());
                 double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
@@ -470,10 +478,19 @@ public final class FrameBench {
                     out.add(new Word(said, y, shown));
                 }
             }
-            if (n instanceof javafx.scene.control.Labeled) continue;
             if (n instanceof javafx.scene.Parent p) todo.addAll(p.getChildrenUnmodifiable());
         }
         return out;
+    }
+
+    private static boolean graphicText(javafx.scene.text.Text text) {
+        Node below = text;
+        Node owner = text.getParent();
+        while (owner != null && !(owner instanceof javafx.scene.control.Labeled)) {
+            below = owner;
+            owner = owner.getParent();
+        }
+        return owner == null || ((javafx.scene.control.Labeled) owner).getGraphic() == below;
     }
 
     /** The page's scroller put at this many pixels from its top. */

@@ -30,6 +30,12 @@ public final class KeptAnchorBench {
         bottomEdge(results);
         partialTop(results);
         movingContentMinimum(results);
+        tallWord(results, 200, "none");
+        tallWord(results, -2000, "none");
+        tallWord(results, 200, "nearby");
+        tallWord(results, 200, "distant");
+        tallWord(results, -2000, "visible");
+        for (String kind : List.of("labels", "clipped", "caption", "direct", "nested")) graphicWords(results, kind);
         for (String edge : List.of("top", "bottom", "left", "right")) {
             viewportEdge(results, edge, false);
             viewportEdge(results, edge, true);
@@ -160,6 +166,186 @@ public final class KeptAnchorBench {
             benchmarkPasses(root);
             results.add(new Result("the Group reading rejects a forced 32 px slide caused only by its coordinate minimum",
                     premise && changed && Math.abs(px(pane) - 432) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** A selected wrapped word's original top stays in its own matching band, however far above the viewport. */
+    private static void tallWord(List<Result> results, double top, String duplicate) throws Exception {
+        double height = 432 - top;
+        String text = "Tall wrapped " + top + " " + duplicate + " survivor. "
+                + "These words wrap through the row being read. ".repeat((int) (height / 12));
+        Label word = new Label(text), fallback = row("Stable tall-word fallback");
+        word.setWrapText(true); word.setAlignment(javafx.geometry.Pos.TOP_LEFT); word.setManaged(false);
+        word.setMinHeight(height); word.setPrefHeight(height); word.setMaxHeight(height);
+        word.resizeRelocate(16, top, 320, height);
+        fallback.setManaged(false); fallback.resizeRelocate(16, 448, 320, ROW);
+        var content = new javafx.scene.layout.Pane(word, fallback);
+        Label copy = null;
+        if (!duplicate.equals("none")) {
+            double copyTop = duplicate.equals("nearby") ? 100 : duplicate.equals("distant") ? -500 : -4000;
+            double copyHeight = duplicate.equals("visible") ? 432 - copyTop : ROW;
+            copy = new Label(text); copy.setManaged(false); copy.resizeRelocate(16, copyTop, 320, copyHeight);
+            content.getChildren().add(copy);
+        }
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200); content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true); pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 80);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = content.sceneToLocal(viewport.localToScene(viewport.getLayoutBounds()));
+            var bounds = content.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+            double reach = ROW + 2 * window.getHeight();
+            double low = Math.min(400 - reach, top - reach);
+            boolean ambiguous = duplicate.equals("nearby") || duplicate.equals("visible");
+            boolean premise = word.isWrapText() && content.getClip() == null && content.getHeight() == 1200
+                    && window.getHeight() == 80 && Math.abs(window.getMinY() - 400) < 1e-6 && Math.abs(window.getMaxY() - 480) < 1e-6
+                    && bounds.getMinY() == top && bounds.getMaxY() == 432 && top < 400 - reach && height > reach
+                    && Math.abs(px(pane) - 400) < .5;
+            if (copy != null) {
+                var copyBounds = content.sceneToLocal(copy.localToScene(copy.getLayoutBounds()));
+                premise &= duplicate.equals("visible") ? copyBounds.getMinY() == -4000 && copyBounds.getMaxY() == 432
+                        : copyBounds.getMaxY() < window.getMinY() && (duplicate.equals("nearby")
+                            ? copyBounds.getMinY() >= low && copyBounds.getMinY() < 400 - reach : copyBounds.getMinY() < low);
+            }
+            String label = "wrapped row " + top + "..432, " + duplicate + " duplicate";
+            results.add(new Result(label + " has 32 visible pixels in [400,480), with its original top below the ordinary matching band", premise));
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            javafx.scene.Node target = ambiguous ? fallback : word;
+            var targetBefore = target.localToScene(target.getLayoutBounds());
+            var windowBefore = viewport.localToScene(viewport.getLayoutBounds());
+            double screenBefore = targetBefore.getMinY() - windowBefore.getMinY();
+            Kept.Places hold = Kept.Places.of(pane, null);
+            Label inserted = row("Inserted above the wrapped reading");
+            inserted.setManaged(false); inserted.resizeRelocate(16, Math.min(0, top - ROW), 320, ROW);
+            content.getChildren().add(0, inserted);
+            word.setLayoutY(top + ROW);
+            if (duplicate.equals("visible")) copy.setLayoutY(-4000 + ROW);
+            if (!ambiguous) { fallback.setLayoutY(480); fallback.setText("Changed tall-word fallback"); }
+            content.setMinHeight(1232); content.setPrefHeight(1232); content.setMaxHeight(1232);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            boolean changed = content.getHeight() == 1232 && word.getLayoutY() == top + ROW
+                    && fallback.getLayoutY() == (ambiguous ? 448 : 480)
+                    && (copy == null || copy.getLayoutY() == (duplicate.equals("visible") ? -3968 : duplicate.equals("nearby") ? 100 : -500));
+            results.add(new Result(label + " gains 32 pixels while the selected identity's top and fallback take their stated positions", premise && changed));
+            double expected = ambiguous ? 400 : 432;
+            var afterWord = target.localToScene(target.getLayoutBounds());
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            results.add(new Result(label + (ambiguous ? " rejects the ambiguous wrapped identity and keeps its fallback" : " holds the surviving wrapped word"),
+                    premise && changed && accepted && Math.abs(px(pane) - expected) < .5
+                    && Math.abs(afterWord.getMinY() - afterWindow.getMinY() - screenBefore) < .5));
+            String witness = reading.witness(pane);
+            String expectedText = ambiguous ? "'Stable tall-word fallback'" : "'Tall wrapped ";
+            results.add(new Result(label + " agrees in both independent oracles",
+                    premise && changed && witness != null && witness.contains(expectedText) && Math.abs(reading.expected(pane) - expected) < .5
+                    && reading.lost(pane, .5) == null && band != null && Math.abs(FrameBench.under(pane, band) - (ambiguous ? ROW : 0)) < .5));
+            Kept.Places.letGo();
+            double wrong = ambiguous ? 432 : 400;
+            pane.setVvalue(wrong / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result(label + " rejects the forced wrong offset " + wrong,
+                    premise && changed && Math.abs(px(pane) - wrong) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** Real Button skins: captions count once, while visible words anywhere in a graphic remain readable. */
+    private static void graphicWords(List<Result> results, String kind) throws Exception {
+        var button = new javafx.scene.control.Button();
+        Label actual = row(kind + " graphic survivor");
+        javafx.scene.Node target = actual;
+        String expectedText = actual.getText();
+        javafx.scene.layout.Pane clipped = null;
+        Label ghost = null;
+        if (kind.equals("caption")) {
+            button.setText("Caption skin survivor"); target = button; expectedText = button.getText();
+        } else if (kind.equals("direct") || kind.equals("nested")) {
+            var text = new javafx.scene.text.Text(kind + " Text graphic survivor");
+            target = text; expectedText = text.getText();
+            button.setGraphic(kind.equals("direct") ? text : new VBox(text));
+        } else if (kind.equals("clipped")) {
+            ghost = row("Clipped graphic ghost"); ghost.setManaged(false); ghost.resizeRelocate(0, 0, 300, ROW);
+            clipped = new javafx.scene.layout.Pane(ghost);
+            clipped.setMinSize(300, ROW); clipped.setPrefSize(300, ROW); clipped.setMaxSize(300, ROW);
+            clipped.setClip(new javafx.scene.shape.Rectangle(0, ROW, 300, 16));
+            button.setGraphic(new VBox(clipped, actual));
+        } else button.setGraphic(new VBox(actual, row("Second visible graphic line")));
+        button.setAlignment(javafx.geometry.Pos.TOP_LEFT); button.setManaged(false); button.resizeRelocate(16, 420, 340, 128);
+        var content = new javafx.scene.layout.Pane(button);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200); content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true); pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var bounds = target.localToScene(target.getLayoutBounds());
+            double oldTop = content.sceneToLocal(bounds).getMinY();
+            double screenBefore = bounds.getMinY() - window.getMinY();
+            boolean premise = content.getHeight() == 1200 && pane.getViewportBounds().getHeight() == 256
+                    && window.contains(bounds) && bounds.getWidth() > 0 && bounds.getHeight() > 0 && Math.abs(px(pane) - 400) < .5;
+            if (kind.equals("caption")) premise &= button.getGraphic() == null && button.lookupAll(".text").stream()
+                    .filter(n -> n instanceof javafx.scene.text.Text t && button.getText().equals(t.getText())).count() == 1;
+            else premise &= button.getText().isBlank() && button.getGraphic() != null && (kind.equals("direct")
+                    ? button.getGraphic() == target : button.getGraphic() instanceof VBox);
+            if (clipped != null) {
+                var ghostBounds = ghost.localToScene(ghost.getLayoutBounds());
+                var clip = clipped.localToScene(clipped.getClip().getBoundsInParent());
+                premise &= window.contains(ghostBounds) && ghostBounds.getMaxY() == clip.getMinY()
+                        && Math.min(ghostBounds.getMaxX(), clip.getMaxX()) > Math.max(ghostBounds.getMinX(), clip.getMinX());
+            }
+            results.add(new Result(kind + " Button fixture lays out its visible words, graphic ownership and caption skin independently", premise));
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            boolean clipping = clipped != null;
+            if (clipping) clipped.setTranslateY(ROW);
+            else {
+                Label inserted = row("Inserted above the graphic button");
+                inserted.setManaged(false); inserted.resizeRelocate(16, 0, 320, ROW); content.getChildren().add(0, inserted);
+                button.setLayoutY(420 + ROW);
+                content.setMinHeight(1232); content.setPrefHeight(1232); content.setMaxHeight(1232);
+            }
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterTarget = target.localToScene(target.getLayoutBounds());
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            boolean changed = content.getHeight() == (clipping ? 1200 : 1232) && button.getLayoutY() == (clipping ? 420 : 452)
+                    && Math.abs(content.sceneToLocal(afterTarget).getMinY() - oldTop - (clipping ? 0 : ROW)) < 1e-6;
+            if (clipping) {
+                var ghostAfter = ghost.localToScene(ghost.getLayoutBounds());
+                var clipAfter = clipped.localToScene(clipped.getClip().getBoundsInParent());
+                changed &= clipped.getTranslateY() == ROW && ghostAfter.getMaxY() == clipAfter.getMinY();
+            }
+            results.add(new Result(kind + " Button fixture causes only its stated 32 px insertion or clipped-ghost movement", premise && changed));
+            double expected = clipping ? 400 : 432;
+            results.add(new Result(kind + " Button words retain their physical reading position",
+                    premise && changed && accepted && Math.abs(px(pane) - expected) < .5
+                    && Math.abs(afterTarget.getMinY() - afterWindow.getMinY() - screenBefore) < .5));
+            String witness = reading.witness(pane);
+            results.add(new Result(kind + " Button words have one surviving identity in both independent oracles",
+                    premise && changed && witness != null && witness.contains("'" + expectedText + "'")
+                    && Math.abs(reading.expected(pane) - expected) < .5 && reading.lost(pane, .5) == null
+                    && band != null && Math.abs(FrameBench.under(pane, band)) < .5));
+            Kept.Places.letGo();
+            double wrong = clipping ? 432 : 400;
+            pane.setVvalue(wrong / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result(kind + " Button oracle rejects the forced wrong offset " + wrong,
+                    premise && changed && Math.abs(px(pane) - wrong) < .5 && reading.lost(pane, .5) != null));
         } finally {
             Kept.Places.letGo();
         }
