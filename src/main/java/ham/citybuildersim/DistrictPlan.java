@@ -7368,6 +7368,9 @@ public final class DistrictPlan {
         int joinFromSmall() {
             int[] lab = scratchLab, prev = scratchPrev, q = queue;
             boolean[] parted = scratchParted;
+            // Street joins leave the buildings and their arrival order alone. A new pass can have moved or added boxes.
+            wallRanksReady = false;
+            nWallCandidates = -1;
             clearParted();
             int joined = 0;
             for (int round = 0; round < JOIN_ROUNDS; round++) {
@@ -7446,6 +7449,11 @@ public final class DistrictPlan {
 
         /** The arrival rank of the building on each plot (rankArrivals(): 0 for the first batch's, the box's place in the order placed, from 1, after it), Integer.MAX_VALUE for a plot with none. */
         int[] wallRank;
+        boolean wallRanksReady;
+
+        /** The distinct positive ranks present on occupied plots, in rank order. A negative count marks an unread pass. */
+        int[] wallCandidates = new int[0];
+        int nWallCandidates;
 
         /** The first batch's boxes still standing, the first of the placed arrays: what ranks 0; every box when the plan has no events (set by the events' pass, start() resets it). */
         int wallBatchBoxes = Integer.MAX_VALUE;
@@ -7472,6 +7480,17 @@ public final class DistrictPlan {
                 before[bPlaced] = liveRank;
                 for (int c = 0; c < CELLS; c++) cellBorn[c] = cellOpenBox[c] >= wallBatchBoxes ? before[cellOpenBox[c]] : 0;
             }
+        }
+
+        void findWallCandidates() {
+            boolean[] present = new boolean[bPlaced + 2];
+            for (int p = 0; p < AREA; p++) {
+                int r = wallRank[p];
+                if (occ[p] > 0 && r > 0 && r != Integer.MAX_VALUE) present[r] = true;
+            }
+            if (wallCandidates.length < present.length) wallCandidates = new int[present.length];
+            nWallCandidates = 0;
+            for (int r = 1; r < present.length; r++) if (present[r]) wallCandidates[nWallCandidates++] = r;
         }
 
         /** The rank of the last boxes placed before piece pc's latest cell was opened: boxes of that rank or before stood when the piece was born (0 where all its streets are the first batch's). */
@@ -7516,21 +7535,22 @@ public final class DistrictPlan {
         }
 
         int wallJoin(int pc, int[] lab, int[] prev) {
-            rankArrivals();
+            if (!wallRanksReady) {
+                rankArrivals();
+                wallRanksReady = true;
+            }
             int least = pieceBorn(pc, lab) + 1;
             if (wallWalk(pc, lab, prev, least, false) >= 0) {
-                boolean[] present = new boolean[bPlaced + 2];
-                for (int p = 0; p < AREA; p++) if (occ[p] > 0 && wallRank[p] > least && wallRank[p] != Integer.MAX_VALUE) present[wallRank[p]] = true;
-                int n = 0;
-                int[] ranks = new int[bPlaced + 2];
-                ranks[n++] = least;
-                for (int r = 0; r < present.length; r++) if (present[r]) ranks[n++] = r;
-                int lo = 0, hi = n - 1;
+                if (nWallCandidates < 0) findWallCandidates();
+                int at = Arrays.binarySearch(wallCandidates, 0, nWallCandidates, least);
+                int first = at >= 0 ? at + 1 : -at - 1;
+                // This piece's own threshold was already reached. Search only the ranked plots above it.
+                int lo = first - 1, hi = nWallCandidates - 1;
                 while (lo < hi) {
                     int mid = (lo + hi + 1) >>> 1;
-                    if (wallWalk(pc, lab, prev, ranks[mid], false) >= 0) lo = mid; else hi = mid - 1;
+                    if (wallWalk(pc, lab, prev, wallCandidates[mid], false) >= 0) lo = mid; else hi = mid - 1;
                 }
-                least = ranks[lo];
+                if (lo >= first) least = wallCandidates[lo];
             }
             return wallWalk(pc, lab, prev, least, true);
         }
