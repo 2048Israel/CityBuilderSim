@@ -138,6 +138,8 @@ against off: more people at one year in 16 of 16, at thirty years in 11 of
   3,011 s. MapCheck's 12 timing assertions were soft, as always on the
   laptop. Stale then found two orphaned javadocs left by this batch's own
   edits. Both are fixed, and `--fast` again shows 0 firm.
+- After merging KAN1 and AP4 from main: `--fast` green (Stale 0 firm) and
+  FirstHourCheck all OK again on the merged tree.
 - The scope is `simulation`, so the gate runs the whole suite. FirstHour
   and FirstGoal sit in the model package, though nothing in the month
   reads them.
@@ -153,9 +155,9 @@ city's walk and the later city's last button. No harness was added.
 
 ## Pictures
 
-Outside the repository, both on main 2722db74b. Each was taken by
-FirstHourCheck with `-Dcbs.tour.pictures`, the before from a spare worktree
-at origin/main.
+Outside the repository, both on main 89589fa9c (after KAN1 and AP4 were
+merged in). Each was taken by FirstHourCheck with `-Dcbs.tour.pictures`,
+the before from a spare worktree at origin/main; both runs were all OK.
 
 - Before: `C:/Users/Jerus/cbs/scratch/tour2-pictures/before`: the offer and
   stop-01 to stop-18, at 1536 x 864 and 1920 x 1080.
