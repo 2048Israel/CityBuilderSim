@@ -22,9 +22,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -242,6 +244,7 @@ public final class SaveCompatibilityCheck {
         check("the temporary test registry is restored", SaveConversions.canRead(GameVersion.SAVE_FORMAT)
                 && SaveConversions.isFromNewerBuild(GameVersion.SAVE_FORMAT + 1));
         recordingLockChecks(nativeSave, nativeHistory, map);
+        busyAutosaveChecks(nativeCity, files);
     }
 
     /** Menu projection must neither run a full converter nor open optional history. */
@@ -660,6 +663,180 @@ public final class SaveCompatibilityCheck {
         check("a slot becomes writable again after the stalled JVM owner releases it", ownerResult.get() != null
                 && ownerResult.get().ok && files.write(files.saveFile(10), "retry after JVM owner release").ok);
         stalledOsWriterCheck();
+        delayedFreeLockChecks();
+    }
+
+    /** Setup time may exhaust the contention budget without either lock ever having been busy. */
+    private static void delayedFreeLockChecks() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-slow-free-slot-lock");
+        Files.createDirectories(files.savesDirectory());
+        Path lockFile = files.savesDirectory().resolve("slot-10.write.lock").toAbsolutePath().normalize();
+        ConcurrentMap<Path, ReentrantLock> locks = writeLocks();
+        SetupDelayLock mutex = new SetupDelayLock(GameFiles.WRITE_LOCK_WAIT_MILLIS + 100);
+        ReentrantLock previous = locks.putIfAbsent(lockFile, mutex);
+        if (previous != null) throw new IllegalStateException("SAVE1 delayed lock fixture did not get a fresh slot");
+        boolean[] entered = { false };
+        try {
+            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                 var free = channel.tryLock()) {
+                check("slow setup fixture starts with a free JVM mutex and a free OS slot lock", free != null && !mutex.isLocked());
+            }
+            GameFiles.Result result = files.write(files.saveFile(10), out -> { entered[0] = true; out.write("after slow setup"); });
+            check("setup pause really consumes the shared budget after the free JVM mutex is acquired",
+                    mutex.acquired == 1 && mutex.pausedNanos >= TimeUnit.MILLISECONDS.toNanos(GameFiles.WRITE_LOCK_WAIT_MILLIS));
+            check("slow setup still tries the free OS slot lock once and writes instead of reporting busy",
+                    result.ok && entered[0] && Files.readString(files.saveFile(10)).equals("after slow setup"));
+        } finally { locks.remove(lockFile, mutex); }
+
+        // Reserve an absent map entry while the writer looks it up: no JVM or OS lock is held.
+        GameFiles lookupFiles = GameFiles.scratch("SAVE1-slow-free-mutex-lookup");
+        Path lookupKey = lookupFiles.savesDirectory().resolve("slot-10.write.lock").toAbsolutePath().normalize();
+        SetupDelayLock freeMutex = new SetupDelayLock(0);
+        CountDownLatch reserved = new CountDownLatch(1), release = new CountDownLatch(1);
+        AtomicReference<Throwable> fixtureFailure = new AtomicReference<>();
+        AtomicReference<GameFiles.Result> lookupResult = new AtomicReference<>();
+        Thread setup = new Thread(() -> {
+            try {
+                locks.compute(lookupKey, (key, old) -> {
+                    if (old != null) throw new IllegalStateException("SAVE1 lookup fixture did not get a fresh slot");
+                    reserved.countDown();
+                    try { awaitWriterLatch(release); }
+                    catch (IOException e) { throw new IllegalStateException(e); }
+                    return freeMutex;
+                });
+            } catch (Throwable failure) { fixtureFailure.set(failure); }
+        }, "SAVE1-slow-lock-map-setup");
+        Thread writer = new Thread(() -> lookupResult.set(lookupFiles.write(lookupFiles.saveFile(10), "after slow mutex lookup")),
+                "SAVE1-slow-lock-map-writer");
+        setup.start();
+        try {
+            if (!reserved.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("SAVE1 lookup fixture never reserved its map entry");
+            writer.start();
+            long began = System.nanoTime();
+            boolean blocked = false;
+            while (!blocked && writer.isAlive() && System.nanoTime() - began < TimeUnit.SECONDS.toNanos(5)) {
+                blocked = writer.getState() == Thread.State.BLOCKED && Arrays.stream(writer.getStackTrace())
+                        .anyMatch(frame -> frame.getClassName().equals("java.util.concurrent.ConcurrentHashMap")
+                                && frame.getMethodName().equals("computeIfAbsent"));
+                if (!blocked) Thread.sleep(10);
+            }
+            check("slow lookup fixture stalls inside mutex lookup before attempting either free lock", blocked
+                    && freeMutex.attempts == 0 && !freeMutex.isLocked());
+            if (blocked) Thread.sleep(GameFiles.WRITE_LOCK_WAIT_MILLIS + 100);
+            release.countDown(); joinWriter(setup); joinWriter(writer);
+            if (fixtureFailure.get() != null) throw new IllegalStateException("SAVE1 lookup fixture failed", fixtureFailure.get());
+            check("expired setup budget still attempts the free JVM mutex once and writes",
+                    blocked && freeMutex.attempts > 0 && lookupResult.get() != null && lookupResult.get().ok
+                            && Files.readString(lookupFiles.saveFile(10)).equals("after slow mutex lookup"));
+        } finally {
+            release.countDown(); joinWriter(setup);
+            if (writer.getState() != Thread.State.NEW) joinWriter(writer);
+            locks.remove(lookupKey, freeMutex);
+        }
+    }
+
+    /** Both acquisition forms pause after success, so an immediate-first implementation exercises the same setup delay. */
+    private static final class SetupDelayLock extends ReentrantLock {
+        private final long pauseMillis;
+        private int attempts, acquired;
+        private long pausedNanos;
+
+        SetupDelayLock(long pauseMillis) { this.pauseMillis = pauseMillis; }
+
+        @Override public boolean tryLock() { attempts++; return afterAcquire(super.tryLock()); }
+
+        @Override public boolean tryLock(long timeout, TimeUnit unit) throws InterruptedException {
+            attempts++;
+            return afterAcquire(super.tryLock(timeout, unit));
+        }
+
+        private boolean afterAcquire(boolean locked) {
+            if (locked && getHoldCount() == 1) {
+                acquired++;
+                long began = System.nanoTime();
+                try { Thread.sleep(pauseMillis); }
+                catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                pausedNanos += System.nanoTime() - began;
+            }
+            return locked;
+        }
+    }
+
+    /** A refused outer Job never reaches any of its three writes; its actual autosave report must say so. */
+    private static void busyAutosaveChecks(Game city, GameFiles files) throws Exception {
+        quiet(city::getCityMap);
+        quiet(() -> { city.autosave("SAVE1 previous whole autosave"); city.awaitSaves(); return null; });
+        List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> original = new ArrayList<>();
+        for (Path path : bundle) original.add(Files.readAllBytes(path));
+        Map<Path, byte[]> artifacts = new java.util.HashMap<>();
+        for (Path path : bundle) for (String suffix : List.of(".tmp", ".bak")) {
+            Path artifact = path.resolveSibling(path.getFileName() + suffix);
+            if (Files.exists(artifact)) artifacts.put(artifact, Files.readAllBytes(artifact));
+        }
+        check("busy autosave fixture begins with a whole city, history and real map", city.getLastSaveResult() != null
+                && city.getLastSaveResult().whole() && CityMap.stampIn(original.get(2)) != 0);
+        city.setCashForTest(city.getCash() + 12345);
+        Path lockFile = files.savesDirectory().resolve("autosave.write.lock");
+        try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             var held = channel.lock()) {
+            quiet(() -> { city.autosave("SAVE1 whole job refused"); city.awaitSaves(); return null; });
+        }
+        GameFiles.Result refused = city.getLastSaveResult();
+        boolean intact = refused != null && !refused.ok && refused.historyError == null;
+        for (int i = 0; i < bundle.size(); i++) {
+            Path path = bundle.get(i);
+            intact &= Arrays.equals(original.get(i), Files.readAllBytes(path));
+            for (String suffix : List.of(".tmp", ".bak")) {
+                Path artifact = path.resolveSibling(path.getFileName() + suffix);
+                intact &= artifacts.containsKey(artifact) ? Files.exists(artifact)
+                        && Arrays.equals(artifacts.get(artifact), Files.readAllBytes(artifact)) : Files.notExists(artifact);
+            }
+        }
+        check("busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact", intact);
+        check("busy autosave refusal names Autosave instead of Slot 0", refused != null && refused.error != null
+                && refused.error.startsWith(GameFiles.slotLabel(0) + " is busy") && !refused.error.contains("Slot 0"));
+        Notice notice = city.getInbox().live("autosave");
+        String body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
+        check("busy autosave notice says the previous autosave is intact without claiming history was written or mismatched",
+                notice != null && body.contains("previous autosave") && body.contains("intact")
+                        && !body.contains("different months") && !body.contains("history is written") && !body.contains("older history"));
+
+        Path historyTmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
+        Files.createDirectory(historyTmp);
+        Path historyBlocker = historyTmp.resolve("SAVE1-write-obstacle");
+        Files.writeString(historyBlocker, "a nonempty directory refuses the real history write");
+        try {
+            quiet(() -> { city.autosave("SAVE1 history alone fails"); city.awaitSaves(); return null; });
+            GameFiles.Result partial = city.getLastSaveResult();
+            notice = city.getInbox().live("autosave");
+            body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
+            check("real history-only autosave failure still reports its older history beside the newly written city", partial != null
+                    && partial.ok && !partial.whole() && partial.historyError != null
+                    && Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
+                    && !Arrays.equals(original.get(0), Files.readAllBytes(files.saveFile(0)))
+                    && notice != null && notice.getTitle().equals("The autosave's history could not be written")
+                    && body.contains("older history") && !body.contains("previous autosave"));
+        } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
+
+        Path saveTmp = files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".tmp");
+        Files.createDirectory(saveTmp);
+        Path saveBlocker = saveTmp.resolve("SAVE1-write-obstacle");
+        Files.writeString(saveBlocker, "a nonempty directory refuses only the real city write");
+        byte[] savedCity = Files.readAllBytes(files.saveFile(0));
+        try {
+            quiet(() -> { ReplayCheck.clockMonth(city); city.autosave("SAVE1 city alone fails"); city.awaitSaves(); return null; });
+            GameFiles.Result partial = city.getLastSaveResult();
+            notice = city.getInbox().live("autosave");
+            body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
+            check("real city-only autosave failure still warns that its successfully written history may be from another month", partial != null
+                    && !partial.ok && partial.historyError == null && Arrays.equals(savedCity, Files.readAllBytes(files.saveFile(0)))
+                    && !Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
+                    && body.contains("different months") && body.contains("history is written") && !body.contains("previous autosave"));
+        } finally { Files.deleteIfExists(saveBlocker); Files.deleteIfExists(saveTmp); }
+        quiet(() -> { city.autosave("SAVE1 retry lands whole"); city.awaitSaves(); return null; });
+        check("the next whole autosave settles its real writer failure notice", city.getLastSaveResult() != null
+                && city.getLastSaveResult().whole() && city.getInbox().live("autosave") == null);
     }
 
     private static boolean busyWithinTwoSeconds(GameFiles.Result result, long elapsed) {
@@ -782,11 +959,16 @@ public final class SaveCompatibilityCheck {
     }
 
     private static long cachedWriteLocksUnder(Path folder) throws Exception {
-        var field = GameFiles.class.getDeclaredField("WRITE_LOCKS");
-        field.setAccessible(true);
-        Map<?, ?> locks = (Map<?, ?>) field.get(null);
+        Map<?, ?> locks = writeLocks();
         Path root = folder.toAbsolutePath().normalize();
         return locks.keySet().stream().filter(key -> key instanceof Path path && path.startsWith(root)).count();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception {
+        var field = GameFiles.class.getDeclaredField("WRITE_LOCKS");
+        field.setAccessible(true);
+        return (ConcurrentMap<Path, ReentrantLock>) field.get(null);
     }
 
     private static long permanentWriteLockFiles(Path folder) throws IOException {
