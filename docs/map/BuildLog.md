@@ -28,7 +28,7 @@
 
 **Uses:** [DemolitionLog](DemolitionLog.md) (1)
 
-**Used by (5):** [CalendarCheck](CalendarCheck.md), [DataSave](DataSave.md), [Game](Game.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
+**Used by (6):** [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [Game](Game.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

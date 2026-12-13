@@ -5495,8 +5495,10 @@ public class UserInterface extends Application {
      * building it shows, the logs - so a site that finishes takes its own nodes with it.
      */
     void refreshConstructionPanel() {
+        Kept.Places places = Kept.Places.within(constructionPanel);
         if (sitesPool.holds()) dropFocusIn(constructionPanel);
         Kept.draw(sitesPool, this::drawConstructionPanel);
+        places.hold(constructionPanel.getScene());
     }
 
     private void drawConstructionPanel() {
@@ -5747,7 +5749,7 @@ public class UserInterface extends Application {
             int ago = entry.monthsAgo(game.getMonth());
             String shade = (ago <= 1) ? Palette.BAD : (ago <= 6) ? Palette.TEXT_LABEL : Palette.TEXT_FAINT;
 
-            Label when = monoLabel("  " + entry.sector + ", " + entry.when(game.getMonth()));
+            Label when = Kept.anchor(monoLabel("  " + entry.sector + ", " + entry.when(game.getMonth())), entry);
             when.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 10px;"
                     + " -fx-text-fill: " + shade + ";");
 
@@ -5771,6 +5773,7 @@ public class UserInterface extends Application {
         }
 
         javafx.scene.control.ScrollPane scroller = keptPanelScroller("demolition", list);
+        Kept.followEnd(scroller);
         scroller.setFitToWidth(true);
         scroller.setPrefHeight(Math.min(190, 62 * lost.size() + 8));
         scroller.setStyle("-fx-background-color:transparent; -fx-background:transparent;");
@@ -5822,8 +5825,8 @@ public class UserInterface extends Application {
             int ago = entry.monthsAgo(game.getMonth());
             String shade = (ago <= 1) ? Palette.BUILDING : (ago <= 6) ? Palette.TEXT_LABEL : Palette.TEXT_FAINT;
 
-            Label when = monoLabel("  opened " + entry.when(game.getMonth())
-                    + " (" + CityCalendar.formatShort(entry.month) + ")");
+            Label when = Kept.anchor(monoLabel("  opened " + entry.when(game.getMonth())
+                    + " (" + CityCalendar.formatShort(entry.month) + ")"), entry);
             when.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 10px;"
                     + " -fx-text-fill: " + shade + ";");
 
@@ -5834,6 +5837,7 @@ public class UserInterface extends Application {
         }
 
         javafx.scene.control.ScrollPane scroller = keptPanelScroller("build", list);
+        Kept.followEnd(scroller);
         scroller.setFitToWidth(true);
         scroller.setPrefHeight(Math.min(190, 44 * built.size() + 8));
         scroller.setStyle("-fx-background-color:transparent; -fx-background:transparent;");

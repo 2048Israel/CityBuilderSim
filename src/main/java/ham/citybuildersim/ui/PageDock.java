@@ -145,20 +145,22 @@ final class PageDock {
             shownKey = key;
             scroller.setVvalue(0);
         }
-        Kept.Places held = another || scroller.getScene() == null ? null : Kept.Places.of(scroller, null);
-        Kept.draw(pool, () -> {
-            List<Node> want = new ArrayList<>();
-            for (int i = 0; i < cards.size(); i++) {
-                Supplier<Node> card = cards.get(i);
-                Node n = Kept.scope(page + "/" + i, card);
-                if (n != null) want.add(n);
-            }
-            Kept.set(box.getChildren(), want);
-        });
-        // The cards may have grown or shrunk: the scroller is as tall as they are, so it is asked again at the next layout.
-        scroller.requestLayout();
-        lay();
-        if (held != null) held.hold(scroller.getScene());
+        Runnable draw = () -> {
+            Kept.draw(pool, () -> {
+                List<Node> want = new ArrayList<>();
+                for (int i = 0; i < cards.size(); i++) {
+                    Supplier<Node> card = cards.get(i);
+                    Node n = Kept.scope(page + "/" + i, card);
+                    if (n != null) want.add(n);
+                }
+                Kept.set(box.getChildren(), want);
+            });
+            // The cards may have grown or shrunk: the scroller is as tall as they are, so it is asked again at the next layout.
+            scroller.requestLayout();
+            lay();
+        };
+        if (another || scroller.getScene() == null) draw.run();
+        else Kept.Places.across(scroller, draw);
     }
 
     /** Nothing docked: the page on show has no card beside the panel. */
