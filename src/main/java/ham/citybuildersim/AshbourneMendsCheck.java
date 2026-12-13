@@ -752,7 +752,7 @@ public class AshbourneMendsCheck {
     static final int WINDOW_STAFFED = 4, WINDOW_FROM = 5, WINDOW_TO = 10;
     /** How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. */
     static final double WINDOW_DEARER = 1e6;
-    /** Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. */
+    /** Where the door fixture's window opens: the first count beyond what the till buys. */
     static final int HALVING_FROM = 6;
 
     /**
@@ -835,25 +835,36 @@ public class AshbourneMendsCheck {
                             && line.startsWith("Declined") && line.contains(WINDOW_CLOSES + " that close the town's gap"),
                     (builtOf(g, stall) - before) + " built");
 
-            // THE DOOR'S HALVING: the staffing gate passing to the window's top, the window opening at HALVING_FROM so the
-            // half of its top fails its interest, the bank lending nothing more, and a till at the door - the order's own
-            // raise, which reaches it before the search - that pays for that half and not the top.
+            // The door cannot borrow and the largest count the till pays for fails its interest.
+            // Keep the register from raising enough to pay for an order inside the window.
             g.setOrderGate(windowGate(bi, stall, HALVING_FROM, WINDOW_TO));
             BusinessDebtManager credit = em.getBusinessDebtManager();
             credit.setCapitalRule(0, false);
             long half = WINDOW_TO / 2;
+            int listing = Equity.indexOf(shop);
+            for (int m = 0; m < Equity.RECORD_MONTHS; m++) g.getEquity().recordMonth(listing, -1, 0);
             g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
-            em.setSectorCash(shop, Math.max(0, OrderDoorCheck.door(g, stall, half) - brings(g, stall, WINDOW_CLOSES)));
+            double[] doorPrices = new double[WINDOW_CLOSES + 1];
+            for (int n = 1; n <= WINDOW_CLOSES; n++) doorPrices[n] = OrderDoorCheck.door(g, stall, n);
+            em.setSectorCash(shop, (doorPrices[(int) half] + doorPrices[HALVING_FROM]) / 2);
             before = builtOf(g, stall);
             OrderDoorCheck.consider(g, wide);
             line = g.getLastInvestment(shop);
-            double till = watched[0], halfAtTheDoor = OrderDoorCheck.door(g, stall, half), topAtTheDoor = OrderDoorCheck.door(g, stall, WINDOW_TO);
+            double till = watched[0];
+            int mostCash = 0, mostCashAndInterest = 0;
+            for (int n = 1; n <= WINDOW_CLOSES; n++) {
+                if (doorPrices[n] > till) continue;
+                mostCash = n;
+                if (wide.staffs(n) && g.sliceFor(new BusinessInvestment.Decision(shop, stall, n, "", true), till, watched[1])
+                        .quantity() == n) mostCashAndInterest = n;
+            }
             System.out.printf("   the bank lends nothing more, a till of %.4f judged (%d at the door %.4f, %d %.4f): \"%s\"%n",
-                    till, half, halfAtTheDoor, WINDOW_TO, topAtTheDoor, line);
-            check("fixture: the till pays for half the window's top at the door, and not its top", till >= halfAtTheDoor && till < topAtTheDoor);
-            report("the door's halving holds the window's " + WINDOW_TO + ", not the " + half + " its till pays for that fail their interest",
+                    till, half, doorPrices[(int) half], HALVING_FROM, doorPrices[HALVING_FROM], line);
+            check("fixture: the till buys five stalls and no count the money window and staffing gate pass",
+                    mostCash == half && mostCashAndInterest == 0 && credit.projectFundingCeiling(shop) == 0);
+            report("the quote finds the window's " + WINDOW_TO + " and the door holds because its till buys no passing size",
                     builtOf(g, stall) == before && found[0] != null && found[0].quantity() == WINDOW_TO
-                            && line.startsWith("Holding: the lender would not finance " + WINDOW_TO + " "),
+                            && line.startsWith("Holding: the lender would not finance "),
                     (builtOf(g, stall) - before) + " built");
 
             // BOTH SIDES: the same order with a till for all of it: the window's top is built.

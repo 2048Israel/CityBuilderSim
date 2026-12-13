@@ -300,11 +300,9 @@ public class BusinessInvestment {
          * EVERY COUNT BUILT PASSES THE GATES IT WAS ORDERED UNDER, ASKED OF THAT COUNT (REV-ASH3, its third look, 2026-11-28).
          * An order the money cuts (Game.consider(): the slice that carries its interest and a retry at the door; the landlords'
          * halving in considerOnMortgage()) is cut to a count that passes each gate itself, never one inferred from a
-         * neighbour: neither the shops' staffing (the share of the job lifts the count that closes the town's gap, so their
-         * pass runs in two stretches, Sector.staffableCount()) nor the interest test (a bond's cheaper rate opens a window of
-         * slices past the till's that fail, Game.largestSlice()) is a run from one. So an order carries its planner's own
-         * staffing test, asked of each count (Retail.plan(): the gate itself); an order with none is one whose planner's
-         * pass is a run from one (the share falls as the order grows, the band test does not depend on it). The second look
+         * neighbour. The shops' closing count can pass on its own, and changes in the crew and migration draw can let
+         * a larger order pass after a smaller one fails (Sector.staffableCount()). A bond's cheaper rate can likewise
+         * open an interest window past the till's. An order carries its planner's staffing test of each count. The second look
          * cut a shop's order under its closing count to the most of the first stretch, and that count could fail the
          * interest test the order passed: a Retail order whose slices 5 to 10 pass on a bond, 1 to 4 failing, cut to 4.
          */
@@ -312,12 +310,18 @@ public class BusinessInvestment {
         /** The count that closes the town's gap of a shop's order at or past it (Retail.plan(); the advisor's words); 0 for every other order. */
         public final long closes;
 
-        /** The planner's staffing test, asked of a count of this order (Retail.plan()); null where its pass is a run from one. */
+        /** The planner's staffing test, asked of each count that might be built. */
         private final java.util.function.LongPredicate staffedBy;
 
-        /** This order, carrying its planner's staffing test of a count and the count that closes the town's gap, 0 for none (Retail.plan()). */
+        /** This order, carrying its planner's staffing test and the count that closes the town's gap (zero for none). */
         public Decision staffedBy(long closes, java.util.function.LongPredicate staffs) {
             return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, staffs);
+        }
+
+        /** A planner's smaller limit on this order, with the gate it was ordered under. */
+        public Decision withQuantity(long count) {
+            return new Decision(sector, template, count, reason, build, landBlocked, heldForStaff, piece,
+                    closes <= count ? closes : 0, staffedBy);
         }
 
         /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
@@ -475,11 +479,10 @@ public class BusinessInvestment {
     /**
      * An order of {@code wanted} of {@code t} for {@code sector}, the gap its plan measured (OG1, THE ORDER IS THE GAP):
      * no more than the plots the city has for it nor than it could staff together (Sector.staffableCount()), and at
-     * least one, which the plan has passed both of.
+     * zero when none can be built.
      */
     public long gapOrder(Sector sector, BuildingsTemplate t, long wanted) {
-        long n = Math.max(1, Math.min(wanted, plotsAvailableFor(t)));
-        return Math.max(1, sector.staffableCount(t, n));
+        return sector.staffableCount(t, Math.min(wanted, plotsAvailableFor(t)));
     }
 
     /*
@@ -1141,9 +1144,9 @@ public class BusinessInvestment {
         double demand = terms.value();
 
         BuildingsTemplate best = null;
-        NewUnit bestUnit = null;
         double bestScore = 0;
         double demandAtOpening = 0;
+        int bestQuantity = 0;
         Sector.Staffing staffingHold = null;
 
         /*
@@ -1204,11 +1207,16 @@ public class BusinessInvestment {
 
             if (projected <= currentOutput * (1 + TARGET_HEADROOM)) continue;
 
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Sector.Staffing staffing = sector.staffing(t);
-            if (!staffing.passes()) {
-                staffingHold = Sector.Staffing.held(staffingHold, staffing);
-                continue;
+            int wanted = orderSize(projected - currentOutput, unit.makes(good), t);
+            // A first plant is one plant. Give the new trade a month of its own before sizing a batch.
+            if (currentOutput <= 0 && wanted > 1) wanted = 1;
+            int staffed = sector.staffableCount(t, wanted);
+            if (staffed == 0) {
+                Sector.Staffing one = sector.staffing(t);
+                if (wanted > 0 || !one.passes()) {
+                    staffingHold = Sector.Staffing.held(staffingHold, one);
+                    continue;
+                }
             }
 
             double monthlyIncome = estimatedMonthlyProfit(sector, unit);
@@ -1219,7 +1227,7 @@ public class BusinessInvestment {
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
-                bestUnit = unit;
+                bestQuantity = staffed;
                 demandAtOpening = projected;
             }
         }
@@ -1229,27 +1237,16 @@ public class BusinessInvestment {
                     : Decision.no(key, "output ahead of demand");
         }
 
-        int quantity = orderSize(demandAtOpening - currentOutput, bestUnit.makes(good), best);
-        if (quantity <= 0) return Decision.noLand(key, landReason(best));
-        // No more of them than the city could staff together (0.7.18).
-        quantity = sector.staffableCount(best, quantity);
-        /*
-         * A FIRST PLANT IS ONE PLANT. A sector with nothing running has no
-         * month of its own to size an order by; the first long run's
-         * seventh sector opened with three at once against a burst, and
-         * sold all three back inside a year. It builds one, runs it, and
-         * comes back for more with a record.
-         */
-        if (currentOutput <= 0) quantity = 1;
+        if (bestQuantity <= 0) return Decision.noLand(key, landReason(best));
 
         double pipeline = sector.getPipeline(good);
-        return new Decision(key, best, quantity,
+        return sector.staffedOrder(new Decision(key, best, bestQuantity,
                 pipeline > 0
                         ? String.format("%,.0f %s/mo forecast against %,.0f made and %,.0f coming",
                                 demandAtOpening, Formats.plural(good.unit()), currentOutput - pipeline, pipeline)
                         : String.format("%,.0f %s/mo forecast against %,.0f made",
                                 demandAtOpening, Formats.plural(good.unit()), currentOutput),
-                true);
+                true));
     }
 
     /**

@@ -421,7 +421,12 @@ public final class Agriculture extends Sector {
                         "the city is short of homes - and the fields' zone holds too little for a " + wanted.template.getName());
             }
             if (inZone < wanted.quantity) {
-                wanted = new BusinessInvestment.Decision(wanted.sector, wanted.template, inZone, wanted.reason, true);
+                long staffed = staffableCount(wanted.template, inZone);
+                if (staffed == 0) {
+                    Staffing held = staffing(wanted.template, inZone);
+                    return BusinessInvestment.Decision.unstaffed(key(), held, held.why());
+                }
+                wanted = wanted.withQuantity(staffed);
             }
         }
 

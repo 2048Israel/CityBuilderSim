@@ -2139,6 +2139,110 @@ public final class NewUnitCheck {
                 !actualCut.isEmpty() && saysActual && !saysFleet, makes + "actual " + actualCut + ", fleet " + fleetCut);
     }
 
+    static void staffingSizes() throws Exception {
+        section("the staffing gate and the shop planner keep a passing count past earlier refusals");
+        Game direct = earlyShops("SCH1-staffing-sizes", 12, 0);
+        Sector shops = direct.getSectors().retail();
+        BuildingsTemplate store = direct.getBuildingManager().getTemplateByName("Convenience Store");
+        Sector.Staffing three = shops.staffing(store, 3), five = shops.staffing(store, 5);
+        check("three pre-PB2 stores miss the staffing cutoff and five meet it",
+                near(three.share, 14.0 / 18) && !three.passes()
+                        && near(five.share, 24.0 / 30) && five.passes(),
+                three.share + " vs " + five.share);
+        check("every requested size returns the largest order that itself passes",
+                exhaustiveStaffing(shops, store, 48) && shops.staffableCount(store, 5) == 5,
+                "the order of five returned " + shops.staffableCount(store, 5));
+        long start = System.nanoTime();
+        long large = shops.staffableCount(store, (long) Integer.MAX_VALUE);
+        double elapsed = (System.nanoTime() - start) / 1e6;
+        check("the largest planner request does not wrap the quantity or lose the window of five", large == 5,
+                large + " in " + elapsed + " ms");
+        out.printf("   %,d requested stores, %,d staffable in %.3f ms%n", Integer.MAX_VALUE, large, elapsed);
+
+        Game town = earlyShops("SCH1-staffing-formats", 2, 5);
+        var retail = town.getSectors().retail();
+        store = town.getBuildingManager().getTemplateByName("Convenience Store");
+        retail.setStoreSellPrice(2 * retail.getFoodPrice());
+        retail.setWaterRatio(.07);
+        BusinessInvestment plans = town.getBusinessInvestment();
+        double forecast = retail.forecasts(plans, town, List.of(store))[0];
+        int wanted = plans.orderSize(forecast * (1 + BusinessInvestment.TARGET_HEADROOM) - retail.plannedSupply(),
+                store.getCoverage() * retail.getOperatingRate(), store);
+        check("two stores have a shortage at the operating rate without a nameplate gap, and the forecast asks for at least six",
+                wanted >= 6 && !retail.townGoesShort() && !retail.staffing(store, 1).passes() && retail.staffing(store, 5).passes(),
+                wanted + " wanted, nameplate gap " + retail.basketsShort());
+        BusinessInvestment.Decision order = AshbourneMendsCheck.planWithOnly(town, retail, store);
+        check("the native shop planner chooses the order of five and checks smaller financing cuts",
+                order.build && order.template == store && order.quantity == 5 && order.staffs(5) && !order.staffs(4)
+                        && !order.staffs(1) && exhaustiveStaffing(retail, store, 24),
+                order.quantity + " " + order.reason);
+
+        // The shops' fill rule runs up to the town's gap. Give the same real stores a
+        // large census, holding the workers available at the example's tight market.
+        int belowClose = 1_000_000;
+        double customers = 2.0 * belowClose * store.getCoverage();
+        double scale = customers / town.getHouseholdBalance().groceriesNeeded();
+        town.getHouseholdBalance().forEach(h -> h.households *= scale);
+        long closes = ((Sector) retail).unitsAtTheFill(store);
+        long mostAtFill = AshbourneMendsCheck.everyCount(retail, store, 256);
+        start = System.nanoTime();
+        long foundAtFill = retail.staffableCount(store, belowClose);
+        elapsed = (System.nanoTime() - start) / 1e6;
+        check("a million pre-close sizes find the same staffed quantity as the individual fill and draw gates",
+                closes > belowClose && mostAtFill > 0 && foundAtFill == mostAtFill
+                        && exhaustiveStaffing(retail, store, 48),
+                foundAtFill + " vs " + mostAtFill + ", gap closes at " + closes);
+        out.printf("   %,d pre-close sizes, %,d staffable in %.3f ms%n", belowClose, foundAtFill, elapsed);
+
+        PopulationManager people = direct.getPopulationManager();
+        people.getSkilledHeads()[WageBand.COLLEGE.ordinal()] = 0;
+        start = System.nanoTime();
+        long nobody = shops.staffableCount(direct.getBuildingManager().getTemplateByName("Convenience Store"), belowClose);
+        elapsed = (System.nanoTime() - start) / 1e6;
+        check("a genuinely unfillable diploma band vetoes the whole range", nobody == 0,
+                nobody + " in " + elapsed + " ms");
+        out.printf("   %,d sizes with no diploma source, %,d staffable in %.3f ms%n", belowClose, nobody, elapsed);
+    }
+
+    private static Game earlyShops(String label, int count, int months) throws Exception {
+        HungerCheck.quiet = HistoricalRecipeCheck.quiet;
+        Game game = HungerCheck.found(label, Founding.defaults().withUnfitted(true));
+        game.getBusinessInvestment().holdSector(Sectors.RETAIL);
+        if (months > 0) silent(() -> game.simulateMonths(months));
+        at(game, ResearchCatalog.knownFrom("PB2") - 1);
+        BuildingManager buildings = game.getBuildingManager();
+        BuildingsTemplate store = buildings.getTemplateByName("Convenience Store");
+        silent(() -> buildings.addStack(store, count, true));
+        BuildingsStacks stack = buildings.getStack(store);
+        stack.setUnfitted("barcode-scanner", count);
+        run(game);
+        PopulationManager people = game.getPopulationManager();
+        people.setStudying(null);
+        people.setImprisoned(0);
+        people.setOwners(0);
+        long[] jobs = new long[JobType.values().length];
+        jobs[JobType.NO_DIPLOMA.ordinal()] = stack.getTotalJobs(JobType.NO_DIPLOMA);
+        jobs[JobType.DIPLOMA.ordinal()] = stack.getTotalJobs(JobType.DIPLOMA);
+        // One employed graduate keeps diploma postings eligible without adding any spare graduate.
+        jobs[JobType.COLLEGE_BUSINESS.ordinal()] = 1;
+        people.updateJobs(jobs);
+        Arrays.fill(people.getSkilledHeads(), 0);
+        people.getSkilledHeads()[WageBand.DIPLOMA.ordinal()] = jobs[JobType.DIPLOMA.ordinal()];
+        people.getSkilledHeads()[WageBand.COLLEGE.ordinal()] = 1;
+        people.restoreWorkforce(Arrays.stream(jobs).sum() + 24);
+        for (WageBand band : WageBand.values()) game.getMigration().holdArrivals(band);
+        return game;
+    }
+
+    private static boolean exhaustiveStaffing(Sector sector, BuildingsTemplate template, int most) {
+        long largest = 0;
+        for (int count = 1; count <= most; count++) {
+            if (sector.staffing(template, count).passes()) largest = count;
+            if (sector.staffableCount(template, count) != largest) return false;
+        }
+        return true;
+    }
+
     public static void main(String[] args) throws Exception {
         quietRun = Arrays.asList(args).contains("-q");
         // The fixture towns are the sibling harnesses': their model chatter goes to the same quiet stream.
@@ -2152,6 +2256,7 @@ public final class NewUnitCheck {
             rejectedRobot(cars);
             heldForInvestment(cars, modern);
             staffingBoundary(cars);
+            staffingSizes();
             pulpChoice();
             bankClerks();
             matching(cars);

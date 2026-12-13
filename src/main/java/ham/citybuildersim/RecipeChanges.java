@@ -116,8 +116,8 @@ public final class RecipeChanges {
             int transfer = JobQualifications.transferred(jobs[JobType.DIPLOMA.ordinal()], diplomaShare);
             for (JobType job : JobType.values()) {
                 int i = job.ordinal();
-                if (fleetJobs == null) total[i] = quantity * jobs[i];
-                total[i] += quantity * JobQualifications.posts(job, 0, transfer);
+                if (fleetJobs == null) total[i] = Math.multiplyExact(quantity, jobs[i]);
+                total[i] = Math.addExact(total[i], Math.multiplyExact(quantity, JobQualifications.posts(job, 0, transfer)));
             }
             return total;
         }
@@ -147,18 +147,110 @@ public final class RecipeChanges {
         int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
         int basicCrew = jobs[hands] + jobs[diplomas];
         long qualified = Math.round(diplomaPosts);
-        long ordinary = quantity * basicCrew - qualified;
+        long ordinary = Math.subtractExact(Math.multiplyExact(quantity, basicCrew), qualified);
         if (qualified < 0 || ordinary < 0) throw new IllegalArgumentException("invalid crew on " + t.getName());
         jobs[diplomas] = (int) Math.round(qualified / all);
         jobs[hands] = basicCrew - jobs[diplomas];
         long[] fleet = null;
         if (qualified != quantity * jobs[diplomas]) {
             fleet = new long[jobs.length];
-            for (int i = 0; i < jobs.length; i++) fleet[i] = quantity * jobs[i];
+            for (int i = 0; i < jobs.length; i++) fleet[i] = Math.multiplyExact(quantity, jobs[i]);
             fleet[diplomas] = qualified;
             fleet[hands] = ordinary;
         }
         return new Crew(jobs, fleet, diplomaPosts);
+    }
+
+    /** Outward-rounded intervals in the same operations as the fleet's crew calculation. */
+    record CrewRange(double low, double high) {
+        static CrewRange point(double value) { return new CrewRange(value, value); }
+
+        CrewRange plus(CrewRange other) {
+            return new CrewRange(Math.nextDown(low + other.low), Math.nextUp(high + other.high));
+        }
+
+        CrewRange minus(CrewRange other) {
+            return new CrewRange(Math.nextDown(low - other.high), Math.nextUp(high - other.low));
+        }
+
+        CrewRange times(double factor) { return times(point(factor)); }
+
+        CrewRange times(CrewRange other) {
+            double a = low * other.low, b = low * other.high, c = high * other.low, d = high * other.high;
+            return new CrewRange(Math.nextDown(Math.min(Math.min(a, b), Math.min(c, d))),
+                    Math.nextUp(Math.max(Math.max(a, b), Math.max(c, d))));
+        }
+
+        CrewRange over(CrewRange positive) {
+            return times(new CrewRange(Math.nextDown(1 / positive.high), Math.nextUp(1 / positive.low)));
+        }
+
+        CrewRange rounded() { return new CrewRange(Math.round(low), Math.round(high)); }
+    }
+
+    /** Bounds on each job over a sequence of openings against fixed saved equipment counts. */
+    static CrewRange[] crewRange(Game game, BuildingsTemplate t, Map<String, Long> first, Map<String, Long> last,
+                                 long lo, long hi, String[] ids) {
+        CrewRange quantity = new CrewRange(lo, hi);
+        String piece = t.recipePieceId();
+        long oldLo = piece == null ? 0 : first.getOrDefault(piece, 0L);
+        long oldHi = piece == null ? 0 : last.getOrDefault(piece, 0L);
+        CrewRange fitted = new CrewRange(lo - oldLo, hi - oldHi);
+        CrewRange unfitted = new CrewRange(oldLo, oldHi);
+        Recipe a = base(t, ids[0]), b = base(t, ids[1]);
+        boolean same = oldHi == 0 || lo == oldLo && hi == oldHi || a.getId().equals(b.getId());
+        if (lo == oldLo && hi == oldHi) a = b;
+        JobType[] types = JobType.values();
+        CrewRange[] jobs = new CrewRange[types.length];
+        for (JobType job : types) jobs[job.ordinal()] = same ? CrewRange.point(a.physicalJobs(job))
+                : fitted.times(a.physicalJobs(job)).plus(unfitted.times(b.physicalJobs(job))).over(quantity);
+
+        // Each missing fraction is (committed + either zero or the new count) / quantity.
+        // Between the two endpoints this fraction is monotone. Dependencies multiply two such fractions.
+        Absences start = absencesAt(game, t, first, lo, ids, false), end = absencesAt(game, t, last, hi, ids, false);
+        CrewRange diploma = same ? quantity.times(a.unroundedDiplomaPosts())
+                : fitted.times(a.unroundedDiplomaPosts()).plus(unfitted.times(b.unroundedDiplomaPosts()));
+        for (RecipeChange change : t.getRecipeChanges()) {
+            CrewRange share = fractions(start, end, change.code());
+            CrewRange affected = new CrewRange(start.count(change.code()), end.count(change.code()));
+            if (change.after() != null) {
+                share = share.times(CrewRange.point(1).minus(fractions(start, end, change.after())));
+                affected = share.times(quantity);
+            }
+            for (var e : change.jobs().entrySet())
+                jobs[e.getKey().ordinal()] = jobs[e.getKey().ordinal()].plus(share.times(e.getValue()));
+            diploma = diploma.plus(affected.times(change.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - change.diplomaTransfer()));
+        }
+        int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
+        for (int i = 0; i < jobs.length; i++) jobs[i] = jobs[i].rounded();
+        // The no-undo, homogeneous case uses the catalogue's whole crew, even if its recipe carries fractions.
+        if (same && t.getRecipeChanges().isEmpty()) {
+            int whole = a.getJobs(JobType.DIPLOMA);
+            int transfer = t.qualificationsByYear() ? JobQualifications.transferred(whole, JobQualifications.share(game.getMonth())) : 0;
+            for (JobType job : types) jobs[job.ordinal()] = quantity.times(JobQualifications.posts(job, a.getJobs(job), transfer));
+            return jobs;
+        }
+        CrewRange basic = jobs[hands].plus(jobs[diplomas]).times(quantity);
+        diploma = diploma.rounded();
+        if (t.qualificationsByYear()) {
+            CrewRange perUnit = diploma.over(quantity).rounded();
+            double share = JobQualifications.share(game.getMonth());
+            // transfer(x) = x - round(x * share) is nondecreasing for nonnegative whole x and 0 <= share <= 1.
+            CrewRange transfer = new CrewRange(JobQualifications.transferred((int) Math.max(0, perUnit.low), share),
+                    JobQualifications.transferred((int) Math.max(0, perUnit.high), share));
+            diploma = diploma.minus(quantity.times(transfer));
+        }
+        for (int i = 0; i < jobs.length; i++) jobs[i] = jobs[i].times(quantity);
+        jobs[hands] = basic.minus(diploma);
+        jobs[diplomas] = diploma;
+        return jobs;
+    }
+
+    private static CrewRange fractions(Absences first, Absences last, String code) {
+        double a = first.count(code) / first.quantity(), b = last.count(code) / last.quantity();
+        // For long stacks each cast and the division can round in the same direction.
+        double min = Math.min(a, b), max = Math.max(a, b);
+        return new CrewRange(min - 4 * Math.ulp(min), max + 4 * Math.ulp(max));
     }
 
     private static boolean has(String id, String code) {
@@ -521,7 +613,7 @@ public final class RecipeChanges {
                 long[] posts = new long[JobType.values().length];
                 int transfer = JobQualifications.transferred(a.getJobs(JobType.DIPLOMA), share);
                 for (JobType job : JobType.values())
-                    posts[job.ordinal()] = quantity * JobQualifications.posts(job, a.getJobs(job), transfer);
+                    posts[job.ordinal()] = Math.multiplyExact(quantity, JobQualifications.posts(job, a.getJobs(job), transfer));
                 return posts;
             }
         }

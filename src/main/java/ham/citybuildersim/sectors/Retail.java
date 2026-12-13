@@ -735,7 +735,7 @@ public final class Retail extends Sector {
         Staffing staffingHold = null;
         BuildingsTemplate best = null;
         double bestScore = 0, demandAtOpening = 0;
-        long bestCloses = 0;
+        int bestQuantity = 0;
 
         /*
          * EVERY FORMAT IS WEIGHED ON ONE SHORTAGE, AND ORDERED WITH THE HEADROOM TO SPARE (ASH3, Ashbourne finding 6).
@@ -761,19 +761,21 @@ public final class Retail extends Sector {
             if (t.getCoverage() <= 0 || !shortSomewhere) continue;
 
             double monthlyIncome = t.getCoverage() * rate * (storeSellPrice - getFoodPrice());
-            // ...and one the city could staff (0.7.18; see Sector.staffing()), or the order that closes the town's gap
-            // could, where one could not (REV-ASH3; Sector.staffableCount(): with 500 baskets short one 480-basket store at
-            // 79% fails, and the pair that closes the gap, at 75%, does all of it).
-            Staffing staffing = staffing(t);
+            int wanted = plans.orderSize(forecast * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
+                    t.getCoverage() * rate, t);
             long closes = unitsAtTheFill(t);
-            boolean atItsClose = false;
-            if (!staffing.passes() && closes > 1) {
-                Staffing closing = staffing(t, closes);
-                if (closing.passes()) atItsClose = true;
-            }
-            if (!staffing.passes() && !atItsClose) {
-                staffingHold = Staffing.held(staffingHold, staffing);
-                continue;
+            // A store that can meet the hunger gate only at the close may order that many (REV-ASH3).
+            Staffing one = closes > wanted || wanted == 0 ? staffing(t) : null;
+            boolean atItsClose = one != null && !one.passes() && closes > Math.max(1, wanted)
+                    && staffing(t, closes).passes();
+            if (atItsClose) wanted = (int) Math.min(closes, plans.plotsAvailableFor(t));
+            int staffed = staffableCount(t, wanted);
+            if (staffed == 0) {
+                if (one == null) one = staffing(t);
+                if (wanted > 0 || !(one.passes() || atItsClose)) {
+                    staffingHold = Staffing.held(staffingHold, one);
+                    continue;
+                }
             }
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
@@ -782,7 +784,7 @@ public final class Retail extends Sector {
                 bestScore = score;
                 best = t;
                 demandAtOpening = forecast;
-                bestCloses = atItsClose ? closes : 0;
+                bestQuantity = staffed;
             }
         }
 
@@ -793,28 +795,10 @@ public final class Retail extends Sector {
             return BusinessInvestment.Decision.no(sector, "what the shops can hand over is ahead of what is wanted");
         }
 
-        int quantity = plans.orderSize(demandAtOpening * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
-                best.getCoverage() * rate, best);
-        if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        // A format the city could staff only as the order that closes the gap is ordered at least that many, as the land
-        // allows (REV-ASH3)...
-        if (bestCloses > quantity) quantity = (int) Math.min(bestCloses, plans.plotsAvailableFor(best));
-        // No more of them than the city could staff together (0.7.18)...
-        quantity = staffableCount(best, quantity);
-        // ...and none where the land holds fewer than close the gap: held as the one store is.
-        if (quantity <= 0) {
-            Staffing one = staffing(best);
-            return BusinessInvestment.Decision.unstaffed(sector, one, one.why());
-        }
-
-        BusinessInvestment.Decision order = new BusinessInvestment.Decision(sector, best, quantity,
+        if (bestQuantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, bestQuantity,
                 String.format("%,.0f baskets forecast against %,.0f the shops can hand over", demandAtOpening, supply),
-                true);
-        // ...carrying the gate itself, asked of each count the money would cut it to, and the count that closes the gap where
-        // the order is at or past it (REV-ASH3's third look; BusinessInvestment.Decision.staffs()): the pass is two stretches.
-        long closesBest = unitsAtTheFill(best);
-        BuildingsTemplate format = best;
-        return order.staffedBy(closesBest > 1 && quantity >= closesBest ? closesBest : 0, n -> staffing(format, n).passes());
+                true));
     }
 
     /**
@@ -1302,17 +1286,19 @@ public final class Retail extends Sector {
         if (!(forecast > supply * (1 + BusinessInvestment.TARGET_HEADROOM))) {
             return BusinessInvestment.Decision.no(sector, "the stations can sell what the drivers burn");
         }
-        Staffing staffing = staffing(best);
-        if (!staffing.passes()) return BusinessInvestment.Decision.unstaffed(sector, staffing, staffing.why(best.getName()));
+        int wanted = plans.orderSize(forecast - supply, best.pumpLitres() * rate, best);
+        int quantity = staffableCount(best, wanted);
+        if (quantity <= 0) {
+            Staffing one = staffing(best);
+            if (wanted > 0 || !one.passes()) return BusinessInvestment.Decision.unstaffed(sector, one, one.why(best.getName()));
+        }
         if (!(stationEarns(best, plans) > 0) || plans.getCostOf(best, 1) <= 0) {
             return BusinessInvestment.Decision.no(sector, "no wholesale petrol price to sell at");
         }
-        int quantity = plans.orderSize(forecast - supply, best.pumpLitres() * rate, best);
-        if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        quantity = staffableCount(best, quantity);
-        return new BusinessInvestment.Decision(sector, best, quantity,
+        if (wanted <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, quantity,
                 String.format("%,.0f L of petrol a month forecast against %,.0f L the stations can sell", forecast, supply),
-                true);
+                true));
     }
 
     /* ===================================================================

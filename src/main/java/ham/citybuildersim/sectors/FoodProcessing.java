@@ -254,9 +254,9 @@ public final class FoodProcessing extends Sector {
                 if (fill >= bestFill) { bestFill = fill; fullest = t.getName(); }
                 continue;
             }
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
+            // A passing one admits the format. A failed one still leaves the rest of its order to try.
             Staffing staffing = staffing(t);
-            if (!staffing.passes()) {
+            if (!staffing.passes() && staffableFoodOrder(plans, unit) == 0) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
@@ -301,12 +301,18 @@ public final class FoodProcessing extends Sector {
             return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
         }
         // ...as many as the city eats, each FILLED with the ones before it counted (OG1), and no more than the plots or the staff.
-        NewUnit unit = plans.newUnit(best);
-        long eaten = BusinessInvestment.largestThatPasses(plans.plotsAvailableFor(best), n -> fillFor(unit, n - 1) >= FILLED);
-        long quantity = plans.gapOrder(this, best, eaten);
-        return new BusinessInvestment.Decision(sector, best, quantity,
+        long quantity = staffableFoodOrder(plans, plans.newUnit(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, quantity,
                 quantity > 1 ? String.format("the city already eats what %,d would make", quantity)
-                        : "the city already eats what one would make", true);
+                        : "the city already eats what one would make", true));
+    }
+
+    private long staffableFoodOrder(BusinessInvestment plans, NewUnit unit) {
+        BuildingsTemplate t = unit.template();
+        int plots = plans.plotsAvailableFor(t);
+        if (plots <= 0) return 0;
+        long eaten = BusinessInvestment.largestThatPasses(plots, n -> fillFor(unit, n - 1) >= FILLED);
+        return plans.gapOrder(this, t, eaten);
     }
 
     /* =====================================================================

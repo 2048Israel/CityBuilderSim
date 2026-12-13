@@ -941,8 +941,12 @@ public final class Construction extends Sector {
             Staffing staffing = staffing(t);
             double staffable = staffing.share;
             if (!staffing.passes()) {
-                staffingHold = Staffing.held(staffingHold, staffing);
-                continue;
+                long n = depotsForTheQueue(t, plans, forSites, remaining, staffing);
+                if (n <= 0) {
+                    staffingHold = Staffing.held(staffingHold, staffing);
+                    continue;
+                }
+                staffable = staffing(t, n).share;
             }
 
             double cost = plans.getCostOf(t, 1);
@@ -973,9 +977,9 @@ public final class Construction extends Sector {
         }
 
         long depots = depotsForTheQueue(best, plans, forSites, remaining);
-        return new BusinessInvestment.Decision(sector, best, depots,
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, depots,
                 backlogMonths == Double.MAX_VALUE ? "the repairs take every crew it has"
-                        : String.format("%.1f months of work queued", backlogMonths), true);
+                        : String.format("%.1f months of work queued", backlogMonths), true));
     }
 
     /**
@@ -1009,15 +1013,20 @@ public final class Construction extends Sector {
      * of a month (BuildersFirstCheck's trap).
      */
     public long depotsForTheQueue(BuildingsTemplate t, BusinessInvestment plans, double forSites, double remaining) {
+        return depotsForTheQueue(t, plans, forSites, remaining, staffing(t));
+    }
+
+    private long depotsForTheQueue(BuildingsTemplate t, BusinessInvestment plans, double forSites, double remaining,
+                                    Staffing one) {
         double typical = plans.typicalMonthOfSiteWork();
-        if (!(forSites > 0) || !(typical > 0)) return 1;
+        if (!(forSites > 0) || !(typical > 0)) return one.passes() ? 1 : 0;
         double gap = sitesMonthWanted(typical, remaining, forSites) - forSites;
-        double each = plans.newUnit(t).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, staffing(t).share));
-        double wanted = each > 0 ? Math.ceil(gap / each) : 1;
+        double each = plans.newUnit(t).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, one.share));
+        double wanted = each > 0 ? Math.ceil(gap / each) : gap > 0 ? Double.POSITIVE_INFINITY : 1;
         double share = BuildersShort.premium(remaining / forSites) * forSites;
         double batch = Math.floor(share / Math.max(1, t.getConstructionPoints()));
         long n = (long) Math.max(1, Math.min(Math.min(wanted, batch), plans.plotsAvailableFor(t)));
-        return Math.max(1, staffableCount(t, n));
+        return staffableCount(t, n);
     }
 
     /**

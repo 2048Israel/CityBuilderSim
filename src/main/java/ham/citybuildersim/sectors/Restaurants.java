@@ -386,6 +386,7 @@ public class Restaurants extends Sector {
         Staffing staffingHold = null;
         BuildingsTemplate best = null;
         double bestScore = 0;
+        int bestQuantity = 0;
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
             if (t.getCoverage() <= 0) continue;
             /*
@@ -395,11 +396,14 @@ public class Restaurants extends Sector {
              * would value it at three times what it is worth.
              */
             double monthlyIncome = t.getCoverage() * (sellPrice - rFoodCost);
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
-            if (!staffing.passes()) {
-                staffingHold = Staffing.held(staffingHold, staffing);
-                continue;
+            int wanted = plans.orderSize(queue - seats, t.getCoverage(), t);
+            int staffed = staffableCount(t, wanted);
+            if (staffed == 0) {
+                Staffing one = staffing(t);
+                if (wanted > 0 || !one.passes()) {
+                    staffingHold = Staffing.held(staffingHold, one);
+                    continue;
+                }
             }
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
@@ -407,6 +411,7 @@ public class Restaurants extends Sector {
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
+                bestQuantity = staffed;
             }
         }
         if (best == null) {
@@ -416,14 +421,10 @@ public class Restaurants extends Sector {
             return BusinessInvestment.Decision.no(sector, "nothing worth building");
         }
 
-        int quantity = plans.orderSize(queue - seats, best.getCoverage(), best);
-        if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        // No more of them than the city could staff together (0.7.18).
-        quantity = staffableCount(best, quantity);
-
-        return new BusinessInvestment.Decision(sector, best, quantity,
+        if (bestQuantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, bestQuantity,
                 String.format("%,.0f meals a month came against %,d the kitchens can serve", queue, seats),
-                true);
+                true));
     }
 
     /**

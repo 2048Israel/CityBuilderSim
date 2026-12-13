@@ -392,6 +392,9 @@ public abstract class Sector implements Shipper {
         static final Staffing ANY = new Staffing(1, 1, new double[0], new double[0], new double[0], new boolean[0],
                 new double[0], null, null, 0);
 
+        static final Staffing OVERFLOW = new Staffing(0, 0, new double[0], new double[0], new double[0], new boolean[0],
+                new double[0], null, null, 0);
+
         /**
          * @param wanted   the building's posts per band
          * @param spare    each band's supply less its posts, from the fill
@@ -674,47 +677,149 @@ public abstract class Sector implements Shipper {
 
     /**
      * The largest order of up to {@code wanted} of these that still passes,
-     * counted as one building of that many times the posts; 0 when not even
-     * one does (0.7.18). An order of ten grocery stores is ten stores' posts,
-     * and the planners that order more than one at a time - the shops, the
-     * kitchens, the luxury counters and the makers - are held to all of them.
-     * The share falls as the order grows and the unfillable band does not
-     * depend on it, so the answer is found by halving.
+     * or zero when none does. The test reads the crew added at that count.
      */
     public int staffableCount(BuildingsTemplate t, int wanted) {
         // never more than wanted, so it fits the int it came in as
         return (int) staffableCount(t, (long) wanted);
     }
 
-    /**
-     * ...for an order or a stack that may pass 2^31 (SQ1).
-     *
-     * THE CLOSING COUNT IS ASKED ON ITS OWN (REV-ASH3, 2026-11-28). A shop's share of its job (jobShareAtTheFill())
-     * lifts only the order that closes the town's gap, unitsAtTheFill()'s count: below it the order's nameplate is
-     * under the gap and its job is its posts, and above it the order is read whole. So the pass runs in two stretches,
-     * the counts below the closing one and the counts from it, each falling as the order grows, and the closing count
-     * can pass where one shop fails: with 500 baskets short, one 480-basket store staffed at 79% is short of the 80%,
-     * and two at 75% do the whole job. Halving from one never reached the pair. Each stretch is halved alone, the
-     * closing one first. With no closing count past one (every sector but the shops) the search is the one above.
-     */
+    /** The exact largest passing count, even when rounding or the migration draw opens a later passing window. */
     public long staffableCount(BuildingsTemplate t, long wanted) {
         if (wanted <= 0) return 0;
         NewUnit u = newUnit(t);
-        long closes = unitsAtTheFill(t);
-        if (closes > 1 && closes <= wanted && staffing(u, closes, true, false).passes()) {
-            return largestPassing(u, closes, wanted);
+        if (u == null || game == null) return wanted;
+        if (staffing(u, wanted, true, false).passes()) return wanted;
+        if (wanted == 1) return 0;
+        StaffingSearch search = new StaffingSearch(u);
+        long most = Math.min(wanted, search.crew.room());
+        if (most == wanted) most--;
+        // Only the close can receive the extra lift for doing its whole job. A failure there
+        // says nothing about the orders above or below it (REV-ASH3, SCH1).
+        long closes = search.closes;
+        if (closes > 0 && closes <= most) {
+            long above = closes < most ? search.largest(closes + 1, most) : 0;
+            if (above > 0) return above;
+            if (search.passes(closes)) return closes;
+            most = closes - 1;
         }
-        if (!staffing(u, 1, true, false).passes()) return 0;
-        return largestPassing(u, 1, closes > 1 ? Math.min(wanted, closes - 1) : wanted);
+        return search.largest(1, most);
     }
 
-    /** The largest count from `lo`, which passes, up to `hi` that still passes, by halving (staffableCount()). */
-    private long largestPassing(NewUnit u, long lo, long hi) {
-        while (lo < hi) {
-            long mid = (lo + hi + 1) >>> 1;
-            if (staffing(u, mid, true, false).passes()) lo = mid; else hi = mid - 1;
+    private final class StaffingSearch {
+        private final NewUnit unit;
+        private final StackCrew.Opening crew;
+        private final PopulationManager people;
+        private final double[] posts;
+        private final double[] spare;
+        private final boolean[] nobody;
+        private final double workers;
+        private final double existing;
+        private final long closes;
+        private final Migration migration;
+        private final boolean arrivals;
+
+        StaffingSearch(NewUnit unit) {
+            this.unit = unit;
+            crew = new StackCrew.Opening(game, unit);
+            people = game.getPopulationManager();
+            posts = staffingPosts(people, unit.template(), true, false);
+            spare = posts == null ? null : people.supplyByBand(posts);
+            closes = unitsAtTheFill(unit.template());
+            migration = game.getMigration();
+            WageBand[] bands = WageBand.values();
+            double[] own = people.workforceByBand();
+            nobody = new boolean[bands.length];
+            boolean admitsAnyone = false;
+            double above = 0, offers = 0;
+            if (spare != null) {
+                for (int b = bands.length - 1; b >= 0; b--) {
+                    boolean admits = migration != null ? migration.admits(bands[b]) : bands[b].arrivalCeiling() > 0;
+                    admitsAnyone |= admits;
+                    spare[b] = Math.max(0, spare[b] - posts[b]);
+                    nobody[b] = Staffing.nobodyCanFill(spare[b], above, admits);
+                    above += Math.max(0, own[b]);
+                    offers += Math.max(0, posts[b]);
+                }
+            }
+            workers = above;
+            existing = offers;
+            arrivals = migration != null && admitsAnyone;
         }
-        return lo;
+
+        boolean passes(long count) {
+            try {
+                return staffing(unit.template(), count, people, posts, crew.at(count), closes).passes();
+            } catch (ArithmeticException overflow) {
+                return false;
+            }
+        }
+
+        long largest(long lo, long hi) {
+            if (lo > hi) return 0;
+            if (passes(hi)) return hi;
+            return below(lo, hi - 1);
+        }
+
+        private long below(long lo, long hi) {
+            if (lo > hi) return 0;
+            if (hi - lo < 8) {
+                for (long count = hi; count >= lo; count--) if (passes(count)) return count;
+                return 0;
+            }
+            if (!mayPass(lo, hi)) return 0;
+            long mid = lo + (hi - lo) / 2;
+            long high = below(mid + 1, hi);
+            return high > 0 ? high : below(lo, mid);
+        }
+
+        private boolean mayPass(long lo, long hi) {
+            if (spare == null) return true;
+            RecipeChanges.CrewRange[] bands = new RecipeChanges.CrewRange[WageBand.values().length];
+            java.util.Arrays.fill(bands, RecipeChanges.CrewRange.point(0));
+            RecipeChanges.CrewRange[] jobs = crew.range(lo, hi);
+            for (JobType job : JobType.values()) {
+                int b = WageBand.of(job).ordinal();
+                bands[b] = bands[b].plus(jobs[job.ordinal()]);
+            }
+            double lower = 0, upper = 0;
+            boolean releases = false;
+            for (RecipeChanges.CrewRange band : bands) {
+                releases |= band.low() < -0.5;
+                lower = Math.nextDown(lower + Math.max(0, band.low()));
+                upper = Math.nextUp(upper + Math.max(0, band.high()));
+            }
+            // A release can change the baseline fill and the spares of several bands.
+            if (releases) return true;
+            for (int b = 0; b < bands.length; b++) if (nobody[b] && bands[b].low() > 0) return false;
+            if (hi < closes) {
+                double orderShare = 0;
+                for (int b = 0; b < bands.length; b++) {
+                    double added = Math.max(0, bands[b].high());
+                    if (added > 0) orderShare = Math.max(orderShare, added / (posts[b] + added));
+                }
+                double atFill = orderShare * people.fillCeiling(existing + upper, workers);
+                if (!(atFill < (MIN_STAFFABLE_TO_ORDER - DRAWN_SHARE_GRID) * lower)) return true;
+            }
+            double drawn = arrivals ? migration.workersDrawn(upper, people, GATE_DRAW_MONTHS) : 0;
+            double required = 0, available = 0;
+            for (int b = bands.length - 1; b >= 0; b--) {
+                required = Math.nextDown(required + Math.max(0, bands[b].low()));
+                available = Math.nextUp(available + spare[b]);
+                // These posts can take spare workers of their own bands and no more than the whole draw.
+                // A shortfall beyond the permitted share of even the largest crew excludes the whole range.
+                if (required - available - drawn > (1 - MIN_STAFFABLE_TO_ORDER + DRAWN_SHARE_GRID) * upper) return false;
+            }
+            return true;
+        }
+    }
+
+    /** A finance or lender cut must pass the planner's staffing gate at the trimmed count. */
+    protected BusinessInvestment.Decision staffedOrder(BusinessInvestment.Decision order) {
+        BuildingsTemplate t = order.template;
+        long closes = unitsAtTheFill(t);
+        return order.staffedBy(closes > 1 && closes <= order.quantity ? closes : 0,
+                count -> order.staffs(count) && staffing(t, count).passes());
     }
 
     /**
@@ -780,8 +885,19 @@ public abstract class Sector implements Shipper {
         BuildingsTemplate t = u == null ? null : u.template();
         if (t == null || game == null || count <= 0) return Staffing.ANY;
         PopulationManager people = game.getPopulationManager();
+        double[] posts = staffingPosts(people, t, crewsSpokenFor, ownSitesInCount);
+        try {
+            long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, count) : StackCrew.opening(game, u, count);
+            return staffing(t, count, people, posts, crew, unitsAtTheFill(t));
+        } catch (ArithmeticException overflow) {
+            return Staffing.OVERFLOW;
+        }
+    }
+
+    private double[] staffingPosts(PopulationManager people, BuildingsTemplate t, boolean crewsSpokenFor,
+                                   boolean ownSitesInCount) {
         double[] posts  = people.staffablePostsByBand();
-        if (posts == null) return Staffing.ANY;
+        if (posts == null) return null;
         // ...every post, the laid-off posts included (0.7.17), but an idle
         // builder's (IC1, above): the people laid off for want of work go back
         // to those posts when the work comes, so they are not spare for a new
@@ -819,8 +935,13 @@ public abstract class Sector implements Shipper {
             }
             posts = withSites;
         }
+        return posts;
+    }
+
+    private Staffing staffing(BuildingsTemplate t, long count, PopulationManager people, double[] posts, long[] crew,
+                              long closes) {
+        if (posts == null) return Staffing.ANY;
         double[] wanted = new double[WageBand.values().length];
-        long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, count) : StackCrew.opening(game, u, count);
         for (JobType job : JobType.values()) wanted[WageBand.of(job).ordinal()] += crew[job.ordinal()];
         double total = 0;
         boolean released = false;
@@ -875,7 +996,7 @@ public abstract class Sector implements Shipper {
         if (fromDrawn > 0) share = Math.round(share / DRAWN_SHARE_GRID) * DRAWN_SHARE_GRID;
         // ...or, for an order of a building the town goes without no larger than its gap (HG1, unitsAtTheFill()), the share
         // the city's fill would staff it at, or the share of its job that staffing would do (ASH3, jobShareAtTheFill()).
-        if (count <= unitsAtTheFill(t)) {
+        if (count <= closes) {
             double atTheFill = shareAtTheFill(people, posts, wanted, total);
             share = Math.max(share, Math.max(atTheFill, jobShareAtTheFill(t, Math.max(1, count), atTheFill)));
         }

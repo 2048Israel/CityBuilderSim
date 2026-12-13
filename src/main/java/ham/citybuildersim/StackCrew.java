@@ -41,25 +41,70 @@ final class StackCrew {
         BuildingsTemplate t = unit.template();
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         long pending = pending(game, t, stack);
-        return change(game, t, stack, unit, pending, pending + count);
+        return change(game, t, stack, unit, pending, Math.addExact(pending, count));
     }
 
     /** A sequence of fresh quotes against the same standing and committed fleet. */
     static LongFunction<long[]> openingProjection(Game game, NewUnit unit) {
-        BuildingsTemplate t = unit.template();
-        if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return count -> opening(game, unit, count);
-        BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        long standing = stack == null ? 0 : stack.getQuantity();
-        long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(t.getId()));
-        long pending = pending(game, t, stack);
-        long[] before = project(game, t, stack, unit, pending, pending);
-        Map<String, Long> committed = equipmentAbsences(stack, unit.fitted(), standing, remaining, pending);
-        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : unit.recipeIds();
-        return count -> {
-            Map<String, Long> counts = new TreeMap<>(committed);
-            countAbsences(t, unit.fitted(), count, counts);
-            return subtract(RecipeChanges.crewAt(game, t, counts, remaining + pending + count, ids), before);
-        };
+        return new Opening(game, unit)::at;
+    }
+
+    /** Fixed inputs of a batch of quotes, with bounds from the same saved equipment and recipes. */
+    static final class Opening {
+        private final Game game;
+        private final NewUnit unit;
+        private final BuildingsTemplate template;
+        private final long[] before;
+        private final long committed;
+        private final Map<String, Long> unfitted;
+        private final String[] ids;
+
+        Opening(Game game, NewUnit unit) {
+            this.game = game;
+            this.unit = unit;
+            template = unit.template();
+            BuildingsStacks stack = game.getBuildingManager().getStack(template);
+            long standing = stack == null ? 0 : stack.getQuantity();
+            long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(template.getId()));
+            long queued = pending(game, template, stack);
+            committed = Math.addExact(remaining, queued);
+            if (unit.proposed() && game.foundedUnfitted() && template.hasRecipeChoice()) {
+                before = project(game, template, stack, unit, queued, queued);
+                unfitted = equipmentAbsences(stack, unit.fitted(), standing, remaining, queued);
+                ids = template.hasRunningRecipes() ? template.runningRecipeIds() : unit.recipeIds();
+            } else {
+                before = null;
+                unfitted = null;
+                ids = null;
+            }
+        }
+
+        long room() { return Long.MAX_VALUE - committed; }
+
+        long[] at(long count) {
+            if (count > room()) throw new ArithmeticException("stack quantity overflow");
+            if (before == null) return linear(template, count);
+            return subtract(RecipeChanges.crewAt(game, template, with(count), committed + count, ids), before);
+        }
+
+        RecipeChanges.CrewRange[] range(long lo, long hi) {
+            if (before == null) {
+                RecipeChanges.CrewRange[] jobs = new RecipeChanges.CrewRange[JOBS.length];
+                RecipeChanges.CrewRange quantity = new RecipeChanges.CrewRange(lo, hi);
+                for (JobType job : JOBS) jobs[job.ordinal()] = quantity.times(template.getJobs(job));
+                return jobs;
+            }
+            RecipeChanges.CrewRange[] jobs = RecipeChanges.crewRange(game, template, with(lo), with(hi),
+                    committed + lo, committed + hi, ids);
+            for (int j = 0; j < jobs.length; j++) jobs[j] = jobs[j].minus(RecipeChanges.CrewRange.point(before[j]));
+            return jobs;
+        }
+
+        private Map<String, Long> with(long count) {
+            Map<String, Long> result = new TreeMap<>(unfitted);
+            countAbsences(template, unit.fitted(), count, result);
+            return result;
+        }
     }
 
     /** The site's opening crew by itself, after closures already ordered. */
@@ -108,7 +153,7 @@ final class StackCrew {
         long standing = stack == null ? 0 : stack.getQuantity();
         long closing = game.getBuildingManager().getControl().closingOf(t.getId());
         long remaining = Math.max(0, standing - closing + Math.min(0, count));
-        long quantity = remaining + Math.max(0, count);
+        long quantity = Math.addExact(remaining, Math.max(0, count));
         if (quantity == 0) return new long[JOBS.length];
         if (quantity == standing && count <= 0 && closing == 0) {
             long[] posts = new long[JOBS.length];
@@ -145,12 +190,12 @@ final class StackCrew {
 
     private static long[] linear(BuildingsTemplate t, long count) {
         long[] posts = new long[JOBS.length];
-        for (JobType job : JOBS) posts[job.ordinal()] = count * t.getJobs(job);
+        for (JobType job : JOBS) posts[job.ordinal()] = Math.multiplyExact(count, t.getJobs(job));
         return posts;
     }
 
     private static long[] subtract(long[] after, long[] before) {
-        for (int i = 0; i < after.length; i++) after[i] -= before[i];
+        for (int i = 0; i < after.length; i++) after[i] = Math.subtractExact(after[i], before[i]);
         return after;
     }
 }
