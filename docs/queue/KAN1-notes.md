@@ -3,9 +3,16 @@
 Builder KAN1, Codex (GPT-6.1-Sol), `batch/KAN1`, starting main `98a7b0ab5` (0.9.310).
 Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-GSS1 1–3.
 
-## Current verdict: merged native picture checks remain open
+## Current verdict: full Kept and hard box timing pass
 
-The FRZ1 merge passes the fast check. Its full native KeptCheck now closes normally with the anchor, clipped-word, GSS1, foot, signature and spoiled-figure controls passing. The three strict picture failures have independent pristine-main witnesses: Government and Chain match complete saved operands; Household matches every violating pixel and channel exactly. The whole picked run remains active, and its earlier BankCheck stopped on a missing scratch save, which still needs a short rerun. Main's YS1/PKR1 merges, final native pictures and hard box timing remain owed. No tolerance has changed and no final acceptance is claimed.
+On clean pushed 10f6c12db (main97870b40e, SCT1 merged), the full unchanged
+KeptCheck finishes normally: 8,768 OK, zero FAIL, 624.5 seconds. All34 hard
+KeptTiming budgets pass on the quiet reserved box. Eight final native D3D
+monthly pictures were captured in one laptop JVM, each original inspected,
+and copied with verified hashes to the trailer folder. Current FrameCheck
+passes202 assertions. SankeyCheck's single native transition-picture red
+still needs its isolated current-main control; the five ownership laws and
+all tolerances remain. This is not yet a ready or mends claim.
 
 ### Earlier comparator evidence (superseded)
 
@@ -3125,6 +3132,102 @@ C176 evidence is target/KAN1-box176-run-20261212-220457; helper174's
 read-only diagnoses retain actual native PID/birth/exits. The next run
 uses this clean pushed SCT1 merge and fresh source/fast evidence. Eight
 native monthly Spending/Lending pictures still remain.
+
+## Final box and native monthly evidence, 12 December
+
+The actual orchestrator go is 20261212-210435-962. The accepted run is
+ target/KAN1-box178-run-20261212-221606, source10f6c12db8ce841ec69f3822ceb1f757455e3e75
+on main97870b40ea3d6e3131ccc0551130ce55c63d84da. Its new scratch clone used
+box Adoptium21.0.13, native box data, Monocle software rendering and the
+unaltered full Kept fixture, then exact ./batch-check.sh --timing --here.
+Full Kept: actual0, normal ALL OK, 8,768 OK/0 FAIL, 624.5s. Household83,
+Rankings87, Services panel/wide, homes115 and the final split63 finish;
+Services' caused Safety figure changes from 2 unheld to in hand, and the
+fresh-page comparisons report0 differences. Earlier laptop timeouts and
+strict picture failures retain their historical provenance; they are not
+silently promoted to this completed verdict.
+
+Hard KeptTiming:71 OK/0 FAIL; all34 measured/budget pairs below are ms.
+
+| Work | Measured | Hard budget |
+|---|---:|---:|
+| Month | 3.33222 | 12 |
+| Chrome | 1.16392 | 4 |
+| Whole chrome | 1.57908 | 8 |
+| History | 3.74321 | 13 |
+| Infrastructure | 1.12237 | 9 |
+| Services | 2.76819 | 13 |
+| Land | 1.86032 | 5 |
+| Build Overview | 3.30558 | 12 |
+| Build Healthcare | 2.99256 | 12 |
+| Industry open | 6.39163 | 40 |
+| Industry wide | 9.68211 | 40 |
+| Construction | 1.21901 | 4 |
+| Sectors list | 4.3333 | 18 |
+| Retail | 6.24775 | 15 |
+| Industry statement | 3.57457 | 15 |
+| Wood Products | 2.86929 | 15 |
+| Real Estate | 5.99708 | 15 |
+| Bank statement | 4.93981 | 12 |
+| Bank panel | 3.44822 | 12 |
+| Finances | 5.28202 | 18 |
+| Borrow | 5.14375 | 18 |
+| Fund | 22.8703 | 92 |
+| Government | 2.30422 | 7 |
+| Trade Overview | 3.37071 | 10 |
+| Trade vault | 3.56689 | 10 |
+| Trade panel Overview | 2.87676 | 10 |
+| Trade panel vault | 3.06327 | 10 |
+| Policy hub | 1.19366 | 10 |
+| Profit policy | 0.590503 | 10 |
+| Currency policy | 0.659243 | 10 |
+| Household | 4.20818 | 8 |
+| Household open cell | 4.57324 | 8 |
+| Rankings | 1.69335 | 7 |
+| Rankings all open | 1.91715 | 7 |
+
+The full hard timing call records18 harnesses,15 pass/3 named known reds,
+483s, actual3. SaveSlotCheck FS3 measures35.4924>25ms; MapCheck MSC1
+measures542.828 and593.536>500ms; PlanCheck MPL1 repeats the crescent-band
+assertion. NEW reds0. These are existing precise bodies in main's records,
+not Kept timing exemptions. The supervisor records1,121 sequential quiet
+samples on one boot, maximum gap2s; every standard heavy sample is blank
+with actual0. No timing.VOID exists. Root independently verifies archive
+SHA25689606eb5aca5dc9325a94c7801f5a9bfe4a55d097f6818344a63d3749ce855c3,
+payload hash, sealed owned exit0/empty PGID+session and all local known
+generations absent; standard reservation release exits0. Full evidence and
+root-acceptance.json remain together. This is the required hard box result.
+
+The final native photo run is target/KAN1-photo179, one Oracle21.0.4 JVM,
+Intel D3D, committed61.7246% immediately before start, actual Java exit0.
+Four real turns: Spending middle20->21, foot21->22, Lending middle22->23,
+foot23->24. All four independent lost-word reports are null at the existing
+1.5px tolerance. Root viewed all eight original PNGs: Spending's Buildings,
+paid-out, debt/services and footer words hold; Lending's cards/mortgages,
+sold-loan block, pricing rows and footer hold while the figures change.
+The exact17 source files, primary Kept/KeptCheck classes and actual runtime
+classpath match before/after. Both retained capture generations are closed.
+
+The photo wrapper's expected606-610 filenames were stale: its own exit1 is
+preserved. The successful native capture has the actual current fixture's
+20-24 filenames. Root qualifies these four consecutive pairs directly;
+there is no second capture, altered image, changed fixture or rewritten
+wrapper result. Its oversized PowerShell metadata JSON is not the evidence
+index; the small root-photo-acceptance.json records actual facts separately.
+Eight originals were copied byte-for-byte, hash-verified, to
+ Documents/Civic Ledger/trailer-pictures/KAN1/10f6c12db-native-final-20261212.
+The older sixteen public before-main/after-kan1 photos remain untouched.
+
+Current native FrameCheck passes202 assertions/17 headings, actual0,
+ target/KAN1-final-named-FrameCheck-20261212-225242-313. Current native
+SankeyCheck completes160 OK/1 FAIL, actual4,
+ target/KAN1-final-named-SankeyCheck-20261212-225008-824. Root independently
+closes eight generations for each. The Sankey failure is its section5 pixel
+comparison only; pane identity, graphic ownership and signatures pass.
+Its source/renderers match current main, but the changed full-scene pulse
+in KeptBench executes on this path. Therefore historical main witnesses
+alone are insufficient to label the current red inherited. An isolated
+unchanged current-main section5 control is the next required proof.
 
 ## For the manual
 

@@ -167,3 +167,21 @@ Evidence: `target/KAN1-verdict144`, 49-file index SHA256
 `2245e5c02881db858de9bf162f198d64c6fc2595c27c8cff753ee7bac5b760e5`;
 `household-over64-witnesses.json` retains every strict Household witness.
 The whole picked run and final timing/picture acceptance remain open.
+
+## Final native monthly photographs, 12 December
+
+Current source10f6c12db/main97870b40e; one native Windows D3D JVM, actual0.
+Root viewed every original; four monthly lost-word reports null at1.5px.
+Exact copied output: Documents/Civic Ledger/trailer-pictures/KAN1/10f6c12db-native-final-20261212.
+The old sixteen pictures remain. Wrapper1 preserves its stale606-name error; actual pairs20-24 are qualified independently. No image was edited or captured again.
+
+| Original file | SHA256 |
+|---|---|
+| spending-middle-1-month-20.png | f63d458c2d739d469b92d7ebf37a1030f5c71c372939b405a03be11aa2ad93c5 |
+| spending-middle-2-month-21.png | 6e87cb629bebc11c93f5aa86fefa65fb92473984777470c2cc0e7140ed6b1757 |
+| spending-foot-1-month-21.png | 8e959f66a3284179db41c7960bbd837042c54f0654bce12a564ae7d365f86218 |
+| spending-foot-2-month-22.png | 009bf4de7451b2933ce8782eda88db78fd09e9c855b7ba9cda4fced01ac46820 |
+| lending-middle-1-month-22.png | c44613726431ca5c5bd501dfbc5a9818d56e5d0d60ade14da839c7c4b7fa869c |
+| lending-middle-2-month-23.png | 4783b19c2aa88c86cb785700d1978f614852f4fb4b9b70448246ece668b7030c |
+| lending-foot-1-month-23.png | f84c2e82fd4986ed5178812b18194213015e5f7364dab0ffbcca017c0d24eb18 |
+| lending-foot-2-month-24.png | b88ce8d1badfa349ba4e6b7d0ce51215d6f987fdd5ba94d74543ddc9f2b04965 |
