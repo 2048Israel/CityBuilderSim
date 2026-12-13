@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,509 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,511 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -48,7 +48,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
 | [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, SankeyCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
@@ -1579,60 +1579,60 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L578 ...and bare ground only: no field bought for its ore (
   - L586 ...nor spends the cash under a month's tax, the reserve (
   - L587 essential works in the remit never acquire a payback veto
-- **L924 4. a saved city plays on as the one it was saved from**
-  - L938 fixture: the decades' city, auto-build on, saved
-  - L948 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
-  - L953 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
-  - L955 ...the debt it reads the limit against (0.7.81)
-  - L956 ...and the year of GDP it sets the debt against
-  - L968 fixture: the saved city turned people away from general care for its fee
-  - L1009 fixture: ...and it placed orders in those months (
-  - L1024 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
-  - L1053 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
-- **L1092 5. what holds it back, caused**
-  - L1109 fixture: the town short of road, its cash at a month's tax
-  - L1111 a debt limit of 0%: it holds and borrows nothing
-  - L1165 a first police station is a service it keeps where there is none, however far past the need one goes
-  - L1199 the first warranted school is essential and ordered without a payback veto
-  - L1204 the inbox does not invent a payback refusal for the essential school
-  - L1218 the twin with fiscal room also orders its first school without weighing a payback
-  - L1234 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
-- **L1255 6. essential cards carry no payback veto, including after a save**
-  - L1264 fixture: the missing elementary school has a category card before the essential order is placed
-  - L1268 the deficit town orders its warranted school without weighing payback
-  - L1272 the card carries no payback hold after the essential order
-  - L1273 no payback appraisal was retained for the essential card
-  - L1276 the inbox also carries no invented payback refusal
-  - L1281 saved and loaded mid-month, the essential card still has no payback hold
-  - L1284 switched off, it holds nothing back, and the card carries no line
-  - L1288 fiscal room does not reintroduce a payback veto on work already ordered
-- **L1431 7. a young city refused for a small sum keeps building (FW4)**
-  - L1499 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
-  - L1622 fixture: the elementary demand warrants a first school and stays below half its places
-  - L1733 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
-  - L1757 ...and its log says the first was more than the money would pay for
-  - L1793 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
-  - L1798 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
-  - L1831 fixture: the town short of a service, with no ground free
-  - L1846 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
-  - L1852 ...its log's order carries the ground: its square feet, price and places
-  - L1860 fixture: the zero-limit town owes central-bank advances
-  - L1876 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
-  - L1877 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
-  - L1900 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
-  - L1934 over the limit it buys no ground and places nothing, and borrows nothing
-  - L1974 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
-  - L1976 it buys none of them - no field for its ore - and holds the order for want of ground
-  - L1979 ...and the inbox says so, naming the land office
-  - L1982 ...settled the month it is switched off
-  - L2058 fixture: the funding-page bond actually puts the town over its debt limit
-  - L2082 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
-  - L2140 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
-  - L2165 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
-  - L2170 ...and the inbox says the city is over the limit, and names Build from cash anyway
-  - L2201 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
-- **L2218 8. care of every kind is essential, on a deficit (CC1-S)**
-  - L2259 a school is essential too: the same deficit does not hold it for payback
+- **L925 4. a saved city plays on as the one it was saved from**
+  - L939 fixture: the decades' city, auto-build on, saved
+  - L949 it loads on, at the same margin, limit and Build from cash anyway, with the same log, totals and holds
+  - L954 ...what a resident pays the city, as the payback reads it (0.7.104; the revenue it read the budget against until
+  - L956 ...the debt it reads the limit against (0.7.81)
+  - L957 ...and the year of GDP it sets the debt against
+  - L969 fixture: the saved city turned people away from general care for its fee
+  - L1010 fixture: ...and it placed orders in those months (
+  - L1025 its state through the save's own Gson: the same settings, log and totals, the ground it bought among them,
+  - L1054 fixture: the town with no ground free, auto-build on, saved and loaded on, with the same ground
+- **L1093 5. what holds it back, caused**
+  - L1110 fixture: the town short of road, its cash at a month's tax
+  - L1112 a debt limit of 0%: it holds and borrows nothing
+  - L1166 a first police station is a service it keeps where there is none, however far past the need one goes
+  - L1200 the first warranted school is essential and ordered without a payback veto
+  - L1205 the inbox does not invent a payback refusal for the essential school
+  - L1219 the twin with fiscal room also orders its first school without weighing a payback
+  - L1235 a first essential school follows the debt and funding rules, without a first-kind cash-only veto
+- **L1256 6. essential cards carry no payback veto, including after a save**
+  - L1265 fixture: the missing elementary school has a category card before the essential order is placed
+  - L1269 the deficit town orders its warranted school without weighing payback
+  - L1273 the card carries no payback hold after the essential order
+  - L1274 no payback appraisal was retained for the essential card
+  - L1277 the inbox also carries no invented payback refusal
+  - L1282 saved and loaded mid-month, the essential card still has no payback hold
+  - L1285 switched off, it holds nothing back, and the card carries no line
+  - L1289 fiscal room does not reintroduce a payback veto on work already ordered
+- **L1432 7. a young city refused for a small sum keeps building (FW4)**
+  - L1500 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
+  - L1623 fixture: the elementary demand warrants a first school and stays below half its places
+  - L1734 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
+  - L1758 ...and its log says the first was more than the money would pay for
+  - L1794 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
+  - L1799 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
+  - L1832 fixture: the town short of a service, with no ground free
+  - L1847 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
+  - L1853 ...its log's order carries the ground: its square feet, price and places
+  - L1861 fixture: the zero-limit town owes central-bank advances
+  - L1877 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
+  - L1878 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
+  - L1901 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
+  - L1935 over the limit it buys no ground and places nothing, and borrows nothing
+  - L1975 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
+  - L1977 it buys none of them - no field for its ore - and holds the order for want of ground
+  - L1980 ...and the inbox says so, naming the land office
+  - L1983 ...settled the month it is switched off
+  - L2059 fixture: the funding-page bond actually puts the town over its debt limit
+  - L2083 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
+  - L2141 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
+  - L2166 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
+  - L2171 ...and the inbox says the city is over the limit, and names Build from cash anyway
+  - L2202 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
+- **L2219 8. care of every kind is essential, on a deficit (CC1-S)**
+  - L2260 a school is essential too: the same deficit does not hold it for payback
 
 ## BankCheck.java - 642 labelled assertions
 
@@ -30148,156 +30148,156 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L4153 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
 - **L4208 AND EVERYTHING THAT IS A PURCHASE.**
 - **L4592 AND THE BEST OF THEM WINS.**
-- **L8020 founding: a few months at a time, by hand**
-- **L8117 then the real rhythm**
-- **L8257 the report**
-- **L8280 ==**
-- **L8378 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L9697 what the advisor tried, and what happened**
-- **L9705 findings**
-- **L9725 HA1 money audit fixtures**
-- **L10419 1. a city that prospers**
-  - L10445 a founding city conserves money to within 0.01% of what moved
-- **L10464 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L10501 an industrial city conserves money to within 0.01% of what moved
-  - L10503 ...and it really did carry passengers, so the fare was really charged
-  - L10520 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L10529 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L10539 land bought out of the vault: nothing moves the audit cannot see**
-  - L10549 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L10553 a city that paid for land out of the vault conserves money
-  - L10555 ...and nothing moved a pool after any month's audit
-- **L10558 2. a city under stress**
-  - L10585 a stressed city conserves money to within 0.01% of what moved
-  - L10616 fixture: retail went under whole, and was restructured
-  - L10618 a restructure moves no cash the audit cannot see
-- **L10621 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L10639 a city paying over the world: the money that arrives is audited**
-  - L10660 fixture: the rate actually brought money in
-  - L10662 ...and the audit saw it cross the border
-  - L10665 a city conserves money with hot money flowing
-  - L10668 ...and nothing moved after the audit struck
-- **L10670 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L10684 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L10714 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L10717 ...and bought consumables abroad, inside their imports
-  - L10719 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L10721 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L10725 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L10737 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L10775 fixture: the yard bought old steel from the households and from a sector
-  - L10777 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L10779 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10783 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L10794 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L10796 the households' books close in every one of the yard's months (worst residual
-  - L10798 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L10801 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L10812 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L10843 fixture: the refinery bought old copper from the households and from a sector
-  - L10845 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L10847 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10857 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L10859 the households' books close in every one of the refinery's months (worst residual
-  - L10861 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L10864 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L10893 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L10919 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L10965 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L10966 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L10968 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L10970 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L10972 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L10974 ...and nothing moved a pool after any month's audit struck
-  - L10975 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L10977 ...and it is the cash coupons the budget calls its cash interest
-- **L10979 12. the services' upkeep is bought of Business Services**
-  - L11000 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L11003 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L11005 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L11016 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L11028 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L11030 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L11033 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L11036 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L11041 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L11044 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L11049 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L11062 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L11066 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L11071 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L11073 13. the households' books close**
-  - L11082 fixture: the longest city this file plays gave at least 24 months to read
-  - L11084 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L11096 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
-  - L11102 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
-  - L11105 ...and every seller took a share back in some month (
-  - L11113 fixture: the city's college took students under the tuition grant, and the grant was paid them
-  - L11115 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
-- **L11118 14. a cent that vanishes from a household is seen**
-  - L11130 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L11135 the theft took what it was meant to: the savings fell by X, to the cent
-  - L11141 the game's own strike, whose opening figure was read after the theft, closes
-  - L11142 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L11145 15. a bond's face that no cell holds is named**
-  - L11186 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L11195 fixture: the bond town has real wires for its billed and closing peaks
-  - L11213 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L11214 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L11227 the press's record date made the bond's record its cells' own:
-  - L11229 ...the face no cell held is held from abroad, as a leaver's is: stranded
-  - L11231 ...so no coupon is orphaned:
-  - L11232 ...the own line is silent
-  - L11233 ...and the households' books close with nothing named
-  - L11260 the bond matured within its term (m
-  - L11262 ...every month on the way closed its households' books
-  - L11264 ...no drift was left the press before it matured (
-  - L11266 ...so the month it matured nothing is orphaned: the line
-  - L11268 ...and the households' books close that month, the principal paid to the cells that hold it
-- **L11272 16. what comes off the payslips is in transit a press**
-  - L11292 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L11314 fixture: the treasury banked all three that press
-  - L11317 ...by the lines the pools' identity reads
-  - L11328 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L11329 the households' books close in every one of the
-  - L11330 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
-- **L11340 17. the lines no measured city exercised have a caused month (HL2)**
-  - L11431 fixture:
-  - L11432 ...and the households' books close in that month
-  - L11435 ...every one of the
-  - L11436 ...and the pools' books closed in every one of them (
-- **L11456 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
-  - L11472 the schools
-- **L11475 the research payroll: struck in the months a grant's posts are filled (HL2)**
-  - L11485 fixture: the grants bought posts in the fields (
-  - L11486 research
-- **L11489 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
-  - L11490 fixture: no grant on tuition is set, so the students borrow
-  - L11495 the student loans
-- **L11498 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
-  - L11502 the student grants
-- **L11505 the food assistance: struck in the months the treasury pays a voucher (HL2)**
-  - L11510 the food assistance
-- **L11513 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
-  - L11520 the fuel duty
-- **L11523 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
-  - L11535 fixture: the city paid cash into its fund (
-  - L11552 fixture: the fund holds shares of the market to offer the households (
-  - L11554 the fund's trades with the households
-- **L11557 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
-  - L11563 fixture: the households hold a piece of the paper the treasury sold
-  - L11580 fixture: the buyback paid the households something between the presses (
-  - L11584 the month after declares what the households were paid between the presses
-  - L11585 the city's buyback
-- **L11588 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
-  - L11594 fixture: the households hold some of the city's term paper for the central bank to buy
-  - L11599 the central bank's purchase
-- **L11618 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
-- **L11626 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
-  - L11634 fixture: the month closes and its own sum is nought (own
-  - L11636 ...and the two lines stand at
-  - L11638 the own lines are not nought that month: each line is held, so the pair is caught
-  - L11640 ...and a month with every line at nought passes
+- **L8013 founding: a few months at a time, by hand**
+- **L8110 then the real rhythm**
+- **L8250 the report**
+- **L8273 ==**
+- **L8371 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9690 what the advisor tried, and what happened**
+- **L9698 findings**
+- **L9718 HA1 money audit fixtures**
+- **L10412 1. a city that prospers**
+  - L10438 a founding city conserves money to within 0.01% of what moved
+- **L10457 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L10494 an industrial city conserves money to within 0.01% of what moved
+  - L10496 ...and it really did carry passengers, so the fare was really charged
+  - L10513 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L10522 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L10532 land bought out of the vault: nothing moves the audit cannot see**
+  - L10542 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L10546 a city that paid for land out of the vault conserves money
+  - L10548 ...and nothing moved a pool after any month's audit
+- **L10551 2. a city under stress**
+  - L10578 a stressed city conserves money to within 0.01% of what moved
+  - L10609 fixture: retail went under whole, and was restructured
+  - L10611 a restructure moves no cash the audit cannot see
+- **L10614 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L10632 a city paying over the world: the money that arrives is audited**
+  - L10653 fixture: the rate actually brought money in
+  - L10655 ...and the audit saw it cross the border
+  - L10658 a city conserves money with hot money flowing
+  - L10661 ...and nothing moved after the audit struck
+- **L10663 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L10677 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10707 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10710 ...and bought consumables abroad, inside their imports
+  - L10712 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10714 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10718 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L10730 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L10768 fixture: the yard bought old steel from the households and from a sector
+  - L10770 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L10772 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10776 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L10787 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L10789 the households' books close in every one of the yard's months (worst residual
+  - L10791 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L10794 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L10805 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L10836 fixture: the refinery bought old copper from the households and from a sector
+  - L10838 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L10840 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10850 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L10852 the households' books close in every one of the refinery's months (worst residual
+  - L10854 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L10857 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10886 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10912 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10958 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10959 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10961 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10963 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10965 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10967 ...and nothing moved a pool after any month's audit struck
+  - L10968 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10970 ...and it is the cash coupons the budget calls its cash interest
+- **L10972 12. the services' upkeep is bought of Business Services**
+  - L10993 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L10996 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L10998 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L11009 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L11021 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L11023 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L11026 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L11029 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L11034 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L11037 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L11042 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L11055 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L11059 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L11064 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L11066 13. the households' books close**
+  - L11075 fixture: the longest city this file plays gave at least 24 months to read
+  - L11077 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L11089 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
+  - L11095 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
+  - L11098 ...and every seller took a share back in some month (
+  - L11106 fixture: the city's college took students under the tuition grant, and the grant was paid them
+  - L11108 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
+- **L11111 14. a cent that vanishes from a household is seen**
+  - L11123 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L11128 the theft took what it was meant to: the savings fell by X, to the cent
+  - L11134 the game's own strike, whose opening figure was read after the theft, closes
+  - L11135 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L11138 15. a bond's face that no cell holds is named**
+  - L11179 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L11188 fixture: the bond town has real wires for its billed and closing peaks
+  - L11206 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L11207 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L11220 the press's record date made the bond's record its cells' own:
+  - L11222 ...the face no cell held is held from abroad, as a leaver's is: stranded
+  - L11224 ...so no coupon is orphaned:
+  - L11225 ...the own line is silent
+  - L11226 ...and the households' books close with nothing named
+  - L11253 the bond matured within its term (m
+  - L11255 ...every month on the way closed its households' books
+  - L11257 ...no drift was left the press before it matured (
+  - L11259 ...so the month it matured nothing is orphaned: the line
+  - L11261 ...and the households' books close that month, the principal paid to the cells that hold it
+- **L11265 16. what comes off the payslips is in transit a press**
+  - L11285 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L11307 fixture: the treasury banked all three that press
+  - L11310 ...by the lines the pools' identity reads
+  - L11321 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L11322 the households' books close in every one of the
+  - L11323 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L11333 17. the lines no measured city exercised have a caused month (HL2)**
+  - L11424 fixture:
+  - L11425 ...and the households' books close in that month
+  - L11428 ...every one of the
+  - L11429 ...and the pools' books closed in every one of them (
+- **L11449 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
+  - L11465 the schools
+- **L11468 the research payroll: struck in the months a grant's posts are filled (HL2)**
+  - L11478 fixture: the grants bought posts in the fields (
+  - L11479 research
+- **L11482 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
+  - L11483 fixture: no grant on tuition is set, so the students borrow
+  - L11488 the student loans
+- **L11491 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
+  - L11495 the student grants
+- **L11498 the food assistance: struck in the months the treasury pays a voucher (HL2)**
+  - L11503 the food assistance
+- **L11506 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
+  - L11513 the fuel duty
+- **L11516 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
+  - L11528 fixture: the city paid cash into its fund (
+  - L11545 fixture: the fund holds shares of the market to offer the households (
+  - L11547 the fund's trades with the households
+- **L11550 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
+  - L11556 fixture: the households hold a piece of the paper the treasury sold
+  - L11573 fixture: the buyback paid the households something between the presses (
+  - L11577 the month after declares what the households were paid between the presses
+  - L11578 the city's buyback
+- **L11581 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
+  - L11587 fixture: the households hold some of the city's term paper for the central bank to buy
+  - L11592 the central bank's purchase
+- **L11611 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
+- **L11619 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
+  - L11627 fixture: the month closes and its own sum is nought (own
+  - L11629 ...and the two lines stand at
+  - L11631 the own lines are not nought that month: each line is held, so the pair is caught
+  - L11633 ...and a month with every line at nought passes
 
 ## LuxuryRetailCheck.java - 14 labelled assertions
 
@@ -38478,7 +38478,7 @@ _(no printed sections or labelled assertions found)_
   - L1701 ...and it put somebody in the ring
   - L1704 a ring is refused whole when the width does not match its names
 
-## PortCheck.java - 171 labelled assertions
+## PortCheck.java - 173 labelled assertions
 
 > The city's ports and their boats (0.7.86, batch O9; docs/studies/spec-oil.md
 > 2.9, 2.10 and 4's PortCheck; runs/research-freight.md 5).
@@ -38494,190 +38494,193 @@ _(no printed sections or labelled assertions found)_
 >      writes it; the ships' cargoes [P30][P40][P42][P46]; a tanker the
 > ...
 
-- **L281 1. the freight rule: each kind's sea freight against a lorry's, at 5,000 km, from the research's rows**
-  - L291 each kind's constant is its own: liquid .08, dry bulk .07, containers .16, general cargo .20
-  - L298 SEA IS USED ONLY WHERE IT IS CHEAPER: every kind's sea freight is under the railway's floor, so the
-- **L305 2. the cargo, the ships and the terminals**
-  - L321 liquid is crude, the eight litre goods and bitumen; dry bulk iron, crops, grains, materials and coke;
-  - L323 ...containers the rest of what the goods stream carries
-  - L324 ...and no kind for a good that never crosses the boundary as freight
-  - L325 the ships carry the research's cargoes: MR 37,500 t, LR1 60,000, Aframax 75,000, LR2 82,500, Suezmax
-  - L339 THE CLASS FITS THE FREE ROOM: a tanker is the largest whose cargo the room takes, none under an MR's
-  - L342 ...and a bulk carrier a Capesize when the month's tonnes fill one, a Panamax when not (the Bulk Terminal's classes)
-  - L347 the Bulk Berth's ships are dry bulk carriers [P37]: a Handysize 32,500 t and a Supramax 57,500, the middles of
-  - L353 ...with the Bulk Berth's classes a month's tonnes one way go in a Supramax when they fill one, else a Handysize
-  - L358 ...with the Bulk Terminal's, a Capesize at its cargo and a Panamax under it, as before FR3
-  - L366 THE BULK TERMINAL'S CLASSES ARE TODAY'S RULE EXACTLY: tonnes >= a Capesize's cargo is a Capesize, else a Panamax,
-  - L371 THE LARGEST DRY BULK BERTH STANDING DECIDES: with none, the Bulk Terminal's classes (today's rule)
-  - L375 ...a tanker or a general cargo berth is not a dry bulk berth, and decides nothing
-  - L378 ...a Bulk Berth alone: Handysize and Supramax
-  - L380 ...a Bulk Terminal beside it, the larger berth: Panamax and Capesize
-  - L386 ...and a Bulk Terminal alone, the same
-  - L407 four terminals, ids 94-97, the city's, large and modern (SL1) - liquid 30 Mt, dry bulk 50 Mt, boxes 2.7M TEU,
-  - L409 ...a terminal's month is its year over twelve
-  - L410 WORTH_A_BERTH, the test player's line, is the railway's own MIN_LINE_UTILISATION
-- **L417 the Bulk Berth (FR3)**
-  - L436 id 142 is the Bulk Berth, in the code and in the file alike: the city's, PORTS, a DRY_BULK berth of 2.5 Mt a year,
-  - L439 ...the Bulk Terminal's \"ships\" line is Panamax and Capesize, in the code and in the file
-  - L449 ...a terminal with no list takes every class of its kind: the tanker, container and general terminals, unchanged
-  - L450 ...and a building that is not a berth takes none
-  - L462 ONE BULK BERTH STANDING ADDS 2,500,000 / 12 TONNES A MONTH to the dry bulk berths and nothing to any other kind
-  - L465 ...two add twice that, and the same beside a Bulk Terminal's 50,000,000 / 12
-  - L479 THE SCHEDULE CALLS IN THE CLASSES IT IS GIVEN: three Supramaxes' tonnes in with a Bulk Berth standing are three calls
-  - L481 ...a schedule given no classes is the Bulk Terminal's, as before FR3
-- **L499 2c. a terminal of several berths (SL1): its cost moved with its tonnes, and the count the tonnes pay back**
-  - L527 EACH TERMINAL'S COST LINES MOVED BY ITS TONNES' RATIO, in the code and in the file: the ground and every job line are main's times
-  - L529 ...so a tonne a year costs what it did, to the rounding (the port dues a tonne are the price over the tonnes)
-  - L531 ...and the Bulk Berth, dry bulk's small terminal for the young city, is as it was: 2.5 Mt a year, D$60M
-  - L537 fixture: the default dial is 1, so the break-even is WORTH_A_BERTH of a month; 2.6 months leave the line after two
-  - L542 JUST UNDER THE BREAK-EVEN: no terminal pays back
-  - L543 AT THE BREAK-EVEN: one
-  - L544 ...one still a hair under the second's break-even (a month more), two at it
-  - L546 2.6 MONTHS OF A TERMINAL'S TONNES: three, each counted after the ones before it (the third faces .60 of a month left)
-  - L549 THE DIAL AT 2 HALVES THE THRESHOLD: none a hair under half a month's .60, one at it, where the default dial pays none
-  - L552 ...2.6 months at the dial 2 are three and 3.3 months four, the dial 3 a third of the line
-  - L555 NO DUES, NO BERTH, NO TONNES: none - the dial at 0 or under it or NaN, a terminal of no month or NaN, the tonnes NaN or negative
-  - L588 berthPaysBack() IS payingCount() >= 1 and is the old line, to the bit, on a sweep of dials, terminals and tonnes, edges a hair either side
-  - L590 ...and payingCount() is the largest n with the tonnes less the n - 1 before it at the line - n pays, n + 1 does not - and never falls as the tonnes rise
-  - L597 fixture: main's 35 berths' worth of general cargo, 35 x 450,000 / 12 t a month, is between 7 and 8 of the catalogue's General Cargo Terminal's month,
-  - L602 THE SAME TRADE TAKES 8 GENERAL CARGO TERMINALS, not main's 35: under a quarter of them, enough to carry it, and not one more than the tonnes pay for
-  - L604 ...payingTerminal() picks the General Cargo Terminal for it, the kind's only terminal, and orderCount() orders those 8
-  - L607 ...and the first waits for .60 of its month, 100,000 t a month: two of main's berths' worth (75,000) is none yet
-  - L619 fixture: 3.5 Bulk Berths' month uncovered pays a Bulk Berth back (three, each after the ones before it) and not a Bulk Terminal;
-  - L625 A TRADE PAST THE BULK TERMINAL'S BREAK-EVEN WITH A FEW BULK BERTHS' MONTH UNCOVERED: the Bulk Terminal, and ONE of it - the uncovered
-  - L629 THE SAME UNCOVERED WITH THE TRADE UNDER IT (all of the trade uncovered): the Bulk Berth, and as many of it as Ports.payingCount()
-  - L632 ...the trade a hair under the Bulk Terminal's break-even is Bulk Berths still, at it the Bulk Terminal
-  - L635 NO NEED, NOTHING: the uncovered a hair under a Bulk Berth's break-even is none, however large the trade (its berths stand), and no tonnes or no dues the same
-  - L640 ...at a Bulk Berth's break-even exactly there is a need, and a trade past the Terminal's has it a Bulk Terminal
-  - L643 A TERMINAL PASSED OVER (skip) LEAVES THE OTHER: the Bulk Terminal skipped is the Bulk Berth, both skipped none, and a Bulk Berth skipped has the need
-  - L649 THE DIAL AT 2 HALVES BOTH LINES: the trade at half the Bulk Terminal's break-even is Bulk Berths at the default dial, the Bulk Terminal at 2
-  - L652 ...a trade is never taken for less than what is left uncovered of it (a caller's lower figure is held to it), and the order is one at least
-- **L660 3. the factor equals its formula, and nothing at sea is the railway's band, to the bit**
-  - L673 THE FACTOR EQUALS ITS FORMULA EXACTLY: 1 - rail - sea + sea x SEA_FREIGHT_SHARE, every share on a grid
-  - L674 ...and with nothing at sea it is the railway's own 1 - rail, to the bit
-  - L685 WITH NO PORT the railway's share of every good is its carried share and the ships' nothing, to the bit
-  - L687 ...and the road's rail share is its carried share, the ships' nothing
-- **L700 4. the shares: berths shared by tonnes; before the railway, or after it; crude and its room**
-  - L719 A KIND'S BERTHS ARE SHARED AMONG ITS GOODS BY THEIR TONNES: steel and machinery each go by sea in the
-  - L722 ...under the quote, before the railway: the railway hauls its carried share of what the berths leave
-  - L724 ...and the tonnes they take come off what the railway is offered, by stream, with their lorry freight
-  - L726 a kind with no berth goes nowhere by sea, and the railway's share of it is its carried share
-  - L730 CRUDE WITH NO TANK ROOM IS HELD BACK: the tanker berth takes the other liquids, all of the petrol, and the
-  - L737 ...and the road's two shares are what the berths take of each stream, before the railway and in all
-  - L746 WITH ROOM FOR A CARGO crude goes by sea in the largest class the room takes, an LR2 in 100,000 t, the
-  - L758 A KIND NOT UNDER THE QUOTE GOES AFTER THE RAILWAY: it takes nothing off what the railway is offered
-  - L760 ...its berths shared over what the railway leaves, and the railway's share its carried share, whole
-- **L800 5. no port gives a bit-identical band: a town with a railway and no terminal**
-  - L812 fixture: two steel foundries and a rail spur stood
-  - L836 fixture: the railway carries the town's freight, and no terminal stands
-  - L840 EVERY GOOD'S BAND IS 0.7.85'S: 1 - carried and carried x the quote, to the bit
-  - L844 ...the road's rail share the railway's carried share and the ships' nothing
-  - L846 ...and nothing went by sea, and no boat called
-- **L855 6. a port on a town: the coast, the band, the road, the crews, the calls, the audit**
-  - L869 fixture: the town's two foundries ship steel and land iron, and it owns no sea
-  - L873 A TERMINAL WITH NO SEA IS REFUSED NO_COAST, before land and money
-  - L875 ...the card's verdict says so before the click
-  - L879 ...and a run stops at it
-  - L881 fixture: the city buys an offer that runs out to the sea
-  - L883 WITH SEA THE ORDER PASSES THE COAST
-  - L889 fixture: the terminal stood
-  - L904 ITS KIND GOES BY SEA IN ITS SHARE: the berth's month over the general cargo that crossed the boundary
-  - L926 EACH GOOD'S BAND IS ITS FORMULA: Ports.factor() of its rail and sea shares, to the bit
-  - L927 ...narrower than the lorries': it lands cheaper and ships dearer than the world's delivered prices
-  - L929 ...and a kind with no berth keeps the lorries' band
-  - L932 THE ROAD IS TOLD THE SHIPS' SHARE of each stream, relieved at the railway's RAIL_ROAD_RELIEF
-  - L947 ITS CREWS ARE PAID BY FREIGHT: a town with no line pays only its terminal's upkeep with transit's, Freight's wage bill
-  - L961 CALLS = TONNES ÷ CARGO: the month's general cargo by sea, each way, over a 5,500 t ship, whole
-  - L965 ...the month's sea tonnes are the share that was in force while it moved, of what crossed
-  - L972 ...and the audit closes every month of a year with the port: its residual within MoneyAudit.tolerance() of
-- **L980 7. crude needs room: held back without a Tank Farm, in the largest class the room takes with one**
-  - L1003 fixture: a refinery on imported crude, a tanker berth, and no Tank Farm
-  - L1008 ITS CRUDE IS HELD BACK FOR ROOM: none by sea, what the berth would take held back
-  - L1015 ...and the refiners' page says so
-  - L1025 A TANK FARM IS WEIGHED while a port holds the refiners' crude back for room: their part of it, at the freight a
-  - L1035 ...and the refiners order it only when it passes every gate and earns more on its cost than any unit
-  - L1049 ...a Crude Unit's crude held back pays for one where an Oil Refinery's does not (a fixture's gates); nothing
-  - L1058 fixture: a Tank Farm stood beside it
-  - L1068 WITH A TANK FARM ITS CRUDE GOES BY SEA, in the largest class the free room takes
-  - L1072 ...its calls in that class
-  - L1085 fixture: one Crude Unit's month beside one Tank Farm's room: kept as far as the room held it (until 0.7.105) it
-  - L1095 THE ROOM AN MR'S CARGO NEEDS IS KEPT FREE (Refining.CARGO_KEPT_FREE): the refiners keep the rest of the room,
-  - L1104 ...one tonne under an MR's cargo free, no tanker lands and the crude is held back for room
-  - L1111 ...and a month on, the store kept, its crude goes by sea in an MR, none held back for room
-  - L1131 A FRACTION OF A CALL IS A WHOLE ONE in the share of months it says: 12,345 t in 5,500 t ships is 2 or 3
-  - L1134 ...no tonnes, no call
-  - L1146 the schedule is pure in the month and the trade: built twice, the same calls
-  - L1148 ...each call's whole visit inside its month, on a quay of its own kind
-  - L1150 ...and another month hashes its arrivals afresh
-  - L1152 A LANE RUNS STRAIGHT OUT TO SEA AWAY FROM THE SITE, LANE_PLOTS long
-  - L1169 A BOAT IS PURE IN (CALL, t): asked twice, the same place; on the water only from a leg before it berths to
-  - L1171 ...halfway in, halfway along its lane; at the quay while it berths; halfway out on the way back
-  - L1182 ...an import comes in loaded and leaves empty, an export the other way, a box ship loaded both ways
-  - L1204 A FRAME TOUCHES ONLY THE ROUTES ON SCREEN, and finds every boat on them, a district and eight by eight
-- **L1255 9. the shares and the month cross a save; a save from before them has nothing at sea**
-  - L1269 the shares in force and the month's tonnes cross a save, to the bit
-  - L1280 ...the band put back on every market, and the road's two shares, to the bit
-  - L1281 ...the month's boats the same
-  - L1285 ...and a month on the city and its reload ship the same tonnes by sea and strike the same shares, to the bit
-  - L1299 A SAVE FROM BEFORE 0.7.86 (no portMonth) loads with nothing at sea
-  - L1302 ...and its terminal takes its share the first month it plays, the audit closing
-- **L1359 10. the harbour's quay (HB1): from the detail zoom in a boat at its berth lies alongside its quay and the terminals' quays are one wall**
-  - L1371 the dial: the bar reads 1,000 m at DETAIL_FROM, 500 m at 1% past it, 1,000 m just under it
-  - L1421 alongside: the heading is along the quay face, the sea's direction turned a quarter the same way every time
-  - L1422 ...every hull point seaward of the face, none in the work's box or its quay's plots
-  - L1423 ...the hull's side on the face, its far side a beam out (hulls narrower and wider than a plot)
-  - L1424 ...the boat on the berth's line out from the work, its call, load and docking as they were
-  - L1440 ...at DETAIL_FROM and below, for a boat afloat, and for a berth whose side is not known: the boat itself
-  - L1455 the berth carries its work's side from CityShore.berths(), -1 for a berth made by hand
-  - L1479 walls: two works side by side within the gap (WALL_JOIN_GAP, from CLEAR), on each of the four sides: one wall over both sea sides and the gap
-  - L1480 ...the same two farther apart than the gap: two walls, the gap not covered
-  - L1493 ...a third facing another way has its own, the same side on another line has its own, a pier of its own and a tank farm have none
-  - L1505 ...no plot of any work's box is in a wall: a box in a strip cuts the wall round it, the rest of the strip still walled
-  - L1519 ...made again when a work is laid (a third joins the wall), the same in whatever order they were laid, asked by the window
-- **L1661 10b. (HB1 slice E) the boats lie alongside, else stern-to, else as placed, only where their hulls cross no box, wall or other docked boat**
-  - L1669 slice E: from the detail zoom in boats are drawn at true size (ShipShapes.TRUE_FROM is DETAIL_FROM), so the fixtures' scales draw a Capesize one length
-  - L1692 three Capesizes at Bulk Berths side by side facing one way, 5 plots apart and 6, at 4 px and 8: no two drawn hulls overlap, none alongside or stern-to crosse...
-  - L1694 ...5 apart a neighbour's hull as placed lies across every one's place alongside (a Capesize is more than 5 plots long), but each is clear stern-to: all three...
-  - L1696 ...6 apart, a box and CLEAR: the first and third of a row lie alongside (a neighbour's hull as placed clears them by less than the tolerance) and the middle ...
-  - L1720 two Capesizes 8 plots apart, a pitch between where a bow-out hull is clear of the other's place and where two lie nose to tail: the first to arrive lies alon...
-  - L1722 ...the answer is the same whatever order the boats are handed in (the order they arrived decides, not the list's)
-  - L1738 the same three Bulk Berths spaced far apart (a Capesize's length and beam and a plot): every boat alongside, as alongside() gives it, none crossing anything
-  - L1760 a lone berth: the boat lies alongside exactly as alongside() gives it, on each side, for five classes of ship, at three scales (slice C's case unchanged)
-  - L1798 stern-to: the heading is the sea's direction, the hull's stern on the quay's face (least depth the face, its length the drawn length), on the berth's line ou...
-  - L1799 ...none of the hull in the work's box, the call, load and docking as they were; the boat itself at DETAIL_FROM and below, afloat, and for a side not known
-  - L1824 a box in the way, or a neighbour's wall (its box clear): a Capesize lies stern-to, crossing nothing, though alone it lies alongside; a Panamax, which clears ...
-  - L1840 a box on the water straight out from the berth, across both its place alongside and its stern-to place: a Capesize and a Panamax stay as the schedule placed ...
-  - L1862 a corner, two works at right angles with 3 plots between a wall and a box, where the ships lying alongside would cross: no two drawn hulls overlap, none laid...
-  - L1864 ...the east ship, clear of the south's place, lies alongside; the south ship lies stern-to when the east ship came first, and as placed when it came second (...
-  - L1884 at DETAIL_FROM and below every boat comes back as given (the list itself); above it a boat afloat is untouched, and a boat whose berth's side is not known st...
-  - L1943 the window, a bay of
-  - L1946 ...berthed() over a window's boats alone would have turned some of them (the window matters, so drawn() weighs every boat docked):
-  - L1963 a frame's boats drawn() over the whole bay of 64 berths take no more than MapCheck.BOAT_FRAME_MS (0.5 ms)
-- **L2060 11. the yard's picture (HB2): a work's box painted, its stock by the level, the quay track, lead and train by the rail bits, the cells be...**
-  - L2098 a picture is w*PX by h*PX, opaque and the same on a second call, for each of the five kinds, a small box and a large, on all four sea sides
-  - L2099 ...and the work's own: the same box at another place, or of another type, is another picture (the seed), for the yards that scatter: boxes, heaps and crates
-  - L2142 the yard fills: for each port kind, stock at step k (the pixels that differ from step 0's) holds step k-1's, step 1 has some and step LEVELS shows more, bare...
-  - L2144 ...a level below nothing is step 0 and one above LEVELS is step LEVELS
-  - L2145 ...a tank farm (TANKS) has its tanks on the ground and shows the same picture at every step and with every rail bit
-  - L2166 step(): 0 at no busy, at least 1 for any busy above 0 however small, LEVELS at 1 and beyond
-  - L2167 ...never falling as busy rises from 0 to 2, and every step from 0 to LEVELS is the step of some busy
-  - L2217 the quay track (RAIL \| OPEN_LOW \| OPEN_HIGH): the box's LOW and HIGH edge lines hold steel in the sea-most plot row, at the same offsets, and the rails run u...
-  - L2219 ...with RAIL alone neither edge holds any (the buffer stops); OPEN_LOW opens the LOW end only, OPEN_HIGH the HIGH
-  - L2220 ...OPEN_LOW changes pixels only within the first plot along the shore and OPEN_HIGH only within the last
-  - L2221 ...without RAIL no rail bit changes a picture and the sea-most row holds no track at the edges
-  - L2222 ...no stock stands in the track's rows: the sea-most plot row, and at a box 10 plots deep the two, are the same at step 0 and at LEVELS
-  - L2253 the lead (RAIL \| LEAD_LOW, LEAD_HIGH): the land edge line holds steel inside the LOW column's plot (the HIGH's) and nowhere else, and none with no lead
-  - L2255 ...its rails run unbroken from the land edge to the quay track's land-side rail, which they join
-  - L2256 ...and the yard gives its column up: the lead's plot column is the same at step 0 and at LEVELS
-  - L2286 a train (TRAIN with RAIL) changes pixels, and only inside the track rows: the sea-most plot row, and at a box 10 plots deep the two
-  - L2287 ...and without RAIL TRAIN changes nothing
-  - L2334 gapCell() and leadCell() are PX by PX, transparent (0) off the track and opaque on it, on each side
-  - L2335 a gap cell's two shore-wise edge lines hold steel at the offsets of an open picture's edge line in its sea-most row, and its track where the picture's is
-  - L2336 a lead cell's land-side and sea-side edge lines hold steel at the offsets of the picture's land edge line in the LOW (HIGH) lead's column, and its track wher...
-  - L2363 kindOf(): each terminal of the catalogue is the kind of its berth's cargo, a tank farm (shore()) is TANKS, any other type is null, and null is null
-  - L2387 Ports.busy(): a kind's sea tonnes both ways over its berths' month - 150 of 300 t is 0.5, exactly the berths' is 1, three times is 1, no berth standing is 0,...
-  - L2397 ...and never falls as the tonnes rise nor leaves 0 to 1; with step() the kind at its berths' month shows full
-  - L2413 painting the large box's picture (a full container yard, RAIL \| OPEN_LOW \| TRAIN) takes no more than HarbourYard.PICTURE_MS (0.5 ms)
+- **L286 1. the freight rule: each kind's sea freight against a lorry's, at 5,000 km, from the research's rows**
+  - L296 each kind's constant is its own: liquid .08, dry bulk .07, containers .16, general cargo .20
+  - L303 SEA IS USED ONLY WHERE IT IS CHEAPER: every kind's sea freight is under the railway's floor, so the
+- **L310 2. the cargo, the ships and the terminals**
+  - L326 liquid is crude, the eight litre goods and bitumen; dry bulk iron, crops, grains, materials and coke;
+  - L328 ...containers the rest of what the goods stream carries
+  - L329 ...and no kind for a good that never crosses the boundary as freight
+  - L330 the ships carry the research's cargoes: MR 37,500 t, LR1 60,000, Aframax 75,000, LR2 82,500, Suezmax
+  - L344 THE CLASS FITS THE FREE ROOM: a tanker is the largest whose cargo the room takes, none under an MR's
+  - L347 ...and a bulk carrier a Capesize when the month's tonnes fill one, a Panamax when not (the Bulk Terminal's classes)
+  - L352 the Bulk Berth's ships are dry bulk carriers [P37]: a Handysize 32,500 t and a Supramax 57,500, the middles of
+  - L358 ...with the Bulk Berth's classes a month's tonnes one way go in a Supramax when they fill one, else a Handysize
+  - L363 ...with the Bulk Terminal's, a Capesize at its cargo and a Panamax under it, as before FR3
+  - L371 THE BULK TERMINAL'S CLASSES ARE TODAY'S RULE EXACTLY: tonnes >= a Capesize's cargo is a Capesize, else a Panamax,
+  - L376 THE LARGEST DRY BULK BERTH STANDING DECIDES: with none, the Bulk Terminal's classes (today's rule)
+  - L380 ...a tanker or a general cargo berth is not a dry bulk berth, and decides nothing
+  - L383 ...a Bulk Berth alone: Handysize and Supramax
+  - L385 ...a Bulk Terminal beside it, the larger berth: Panamax and Capesize
+  - L391 ...and a Bulk Terminal alone, the same
+  - L412 four terminals, ids 94-97, the city's, large and modern (SL1) - liquid 30 Mt, dry bulk 50 Mt, boxes 2.7M TEU,
+  - L414 ...a terminal's month is its year over twelve
+  - L415 WORTH_A_BERTH, the test player's line, is the railway's own MIN_LINE_UTILISATION
+- **L422 the Bulk Berth (FR3)**
+  - L441 id 142 is the Bulk Berth, in the code and in the file alike: the city's, PORTS, a DRY_BULK berth of 2.5 Mt a year,
+  - L444 ...the Bulk Terminal's \"ships\" line is Panamax and Capesize, in the code and in the file
+  - L454 ...a terminal with no list takes every class of its kind: the tanker, container and general terminals, unchanged
+  - L455 ...and a building that is not a berth takes none
+  - L467 ONE BULK BERTH STANDING ADDS 2,500,000 / 12 TONNES A MONTH to the dry bulk berths and nothing to any other kind
+  - L470 ...two add twice that, and the same beside a Bulk Terminal's 50,000,000 / 12
+  - L484 THE SCHEDULE CALLS IN THE CLASSES IT IS GIVEN: three Supramaxes' tonnes in with a Bulk Berth standing are three calls
+  - L486 ...a schedule given no classes is the Bulk Terminal's, as before FR3
+- **L504 2c. a terminal of several berths (SL1): its cost moved with its tonnes, and the count the tonnes pay back**
+  - L532 EACH TERMINAL'S COST LINES MOVED BY ITS TONNES' RATIO, in the code and in the file: the ground and every job line are main's times
+  - L534 ...so a tonne a year costs what it did, to the rounding (the port dues a tonne are the price over the tonnes)
+  - L536 ...and the Bulk Berth, dry bulk's small terminal for the young city, is as it was: 2.5 Mt a year, D$60M
+  - L542 fixture: the default dial is 1, so the break-even is WORTH_A_BERTH of a month; 2.6 months leave the line after two
+  - L547 JUST UNDER THE BREAK-EVEN: no terminal pays back
+  - L548 AT THE BREAK-EVEN: one
+  - L549 ...one still a hair under the second's break-even (a month more), two at it
+  - L551 2.6 MONTHS OF A TERMINAL'S TONNES: three, each counted after the ones before it (the third faces .60 of a month left)
+  - L554 THE DIAL AT 2 HALVES THE THRESHOLD: none a hair under half a month's .60, one at it, where the default dial pays none
+  - L557 ...2.6 months at the dial 2 are three and 3.3 months four, the dial 3 a third of the line
+  - L560 NO DUES, NO BERTH, NO TONNES: none - the dial at 0 or under it or NaN, a terminal of no month or NaN, the tonnes NaN or negative
+  - L593 berthPaysBack() IS payingCount() >= 1 and is the old line, to the bit, on a sweep of dials, terminals and tonnes, edges a hair either side
+  - L595 ...and payingCount() is the largest n with the tonnes less the n - 1 before it at the line - n pays, n + 1 does not - and never falls as the tonnes rise
+  - L602 fixture: main's 35 berths' worth of general cargo, 35 x 450,000 / 12 t a month, is between 7 and 8 of the catalogue's General Cargo Terminal's month,
+  - L607 THE SAME TRADE TAKES 8 GENERAL CARGO TERMINALS, not main's 35: under a quarter of them, enough to carry it, and not one more than the tonnes pay for
+  - L609 ...payingTerminal() picks the General Cargo Terminal for it, the kind's only terminal, and orderCount() orders those 8
+  - L612 ...and the first waits for .60 of its month, 100,000 t a month: two of main's berths' worth (75,000) is none yet
+  - L623 fixture: 3.5 Bulk Berths' month uncovered pays a Bulk Berth back (three, each after the ones before it) and not a Bulk Terminal;
+  - L629 A TRADE PAST THE BULK TERMINAL'S BREAK-EVEN WITH A FEW BULK BERTHS' MONTH UNCOVERED: the Bulk Terminal, and ONE of it - the uncovered
+  - L633 THE SAME UNCOVERED WITH THE TRADE UNDER IT (all of the trade uncovered): the Bulk Berth, and as many of it as Ports.payingCount()
+  - L636 ...the trade a hair under the Bulk Terminal's break-even is Bulk Berths still, at it the Bulk Terminal
+  - L639 NO NEED, NOTHING: the uncovered a hair under a Bulk Berth's break-even is none, however large the trade (its berths stand), and no tonnes or no dues the same
+  - L644 ...at a Bulk Berth's break-even exactly there is a need, and a trade past the Terminal's has it a Bulk Terminal
+  - L647 A TERMINAL PASSED OVER (skip) LEAVES THE OTHER: the Bulk Terminal skipped is the Bulk Berth, both skipped none, and a Bulk Berth skipped has the need
+  - L653 THE DIAL AT 2 HALVES BOTH LINES: the trade at half the Bulk Terminal's break-even is Bulk Berths at the default dial, the Bulk Terminal at 2
+  - L656 ...a trade is never taken for less than what is left uncovered of it (a caller's lower figure is held to it), and the order is one at least
+- **L664 3. the factor equals its formula, and nothing at sea is the railway's band, to the bit**
+  - L677 THE FACTOR EQUALS ITS FORMULA EXACTLY: 1 - rail - sea + sea x SEA_FREIGHT_SHARE, every share on a grid
+  - L678 ...and with nothing at sea it is the railway's own 1 - rail, to the bit
+  - L689 WITH NO PORT the railway's share of every good is its carried share and the ships' nothing, to the bit
+  - L691 ...and the road's rail share is its carried share, the ships' nothing
+- **L704 4. the shares: berths shared by tonnes; before the railway, or after it; crude and its room**
+  - L723 A KIND'S BERTHS ARE SHARED AMONG ITS GOODS BY THEIR TONNES: steel and machinery each go by sea in the
+  - L726 ...under the quote, before the railway: the railway hauls its carried share of what the berths leave
+  - L728 ...and the tonnes they take come off what the railway is offered, by stream, with their lorry freight
+  - L730 a kind with no berth goes nowhere by sea, and the railway's share of it is its carried share
+  - L734 CRUDE WITH NO TANK ROOM IS HELD BACK: the tanker berth takes the other liquids, all of the petrol, and the
+  - L741 ...and the road's two shares are what the berths take of each stream, before the railway and in all
+  - L750 WITH ROOM FOR A CARGO crude goes by sea in the largest class the room takes, an LR2 in 100,000 t, the
+  - L762 A KIND NOT UNDER THE QUOTE GOES AFTER THE RAILWAY: it takes nothing off what the railway is offered
+  - L764 ...its berths shared over what the railway leaves, and the railway's share its carried share, whole
+- **L804 5. no port gives a bit-identical band: a town with a railway and no terminal**
+  - L816 fixture: two steel foundries and a rail spur stood
+  - L840 fixture: the railway carries the town's freight, and no terminal stands
+  - L844 EVERY GOOD'S BAND IS 0.7.85'S: 1 - carried and carried x the quote, to the bit
+  - L848 ...the road's rail share the railway's carried share and the ships' nothing
+  - L850 ...and nothing went by sea, and no boat called
+- **L859 6. a port on a town: the coast, the band, the road, the crews, the calls, the audit**
+  - L873 fixture: the town's two foundries ship steel and land iron, and it owns no sea
+  - L877 A TERMINAL WITH NO SEA IS REFUSED NO_COAST, before land and money
+  - L879 ...the card's verdict says so before the click
+  - L883 ...and a run stops at it
+  - L885 fixture: the city buys an offer that runs out to the sea
+  - L887 WITH SEA THE ORDER PASSES THE COAST
+  - L893 fixture: the terminal stood
+  - L908 ITS KIND GOES BY SEA IN ITS SHARE: the berth's month over the general cargo that crossed the boundary
+  - L930 EACH GOOD'S BAND IS ITS FORMULA: Ports.factor() of its rail and sea shares, to the bit
+  - L931 ...narrower than the lorries': it lands cheaper and ships dearer than the world's delivered prices
+  - L933 ...and a kind with no berth keeps the lorries' band
+  - L936 THE ROAD IS TOLD THE SHIPS' SHARE of each stream, relieved at the railway's RAIL_ROAD_RELIEF
+  - L951 ITS CREWS ARE PAID BY FREIGHT: a town with no line pays only its terminal's upkeep with transit's, Freight's wage bill
+  - L965 CALLS = TONNES ÷ CARGO: the month's general cargo by sea, each way, over a 5,500 t ship, whole
+  - L969 ...the month's sea tonnes are the share that was in force while it moved, of what crossed
+  - L976 ...and the audit closes every month of a year with the port: its residual within MoneyAudit.tolerance() of
+- **L984 7. crude needs room: held back without a Tank Farm, in the largest class the room takes with one**
+  - L1007 fixture: a refinery on imported crude, a tanker berth, and no Tank Farm
+  - L1012 ITS CRUDE IS HELD BACK FOR ROOM: none by sea, what the berth would take held back
+  - L1019 ...and the refiners' page says so
+  - L1029 A TANK FARM IS WEIGHED while a port holds the refiners' crude back for room: their part of it, at the freight a
+  - L1039 ...and the refiners order it only when it passes every gate and earns more on its cost than any unit
+  - L1053 ...a Crude Unit's crude held back pays for one where an Oil Refinery's does not (a fixture's gates); nothing
+  - L1062 fixture: a Tank Farm stood beside it
+  - L1072 WITH A TANK FARM ITS CRUDE GOES BY SEA, in the largest class the free room takes
+  - L1076 ...its calls in that class
+  - L1089 fixture: one Crude Unit's month beside one Tank Farm's room: kept as far as the room held it (until 0.7.105) it
+  - L1099 THE ROOM AN MR'S CARGO NEEDS IS KEPT FREE (Refining.CARGO_KEPT_FREE): the refiners keep the rest of the room,
+  - L1108 ...one tonne under an MR's cargo free, no tanker lands and the crude is held back for room
+  - L1115 ...and a month on, the store kept, its crude goes by sea in an MR, none held back for room
+  - L1135 A FRACTION OF A CALL IS A WHOLE ONE in the share of months it says: 12,345 t in 5,500 t ships is 2 or 3
+  - L1138 ...no tonnes, no call
+  - L1150 the schedule is pure in the month and the trade: built twice, the same calls
+  - L1152 ...each call's whole visit inside its month, on a quay of its own kind
+  - L1154 ...and another month hashes its arrivals afresh
+  - L1156 A LANE RUNS STRAIGHT OUT TO SEA AWAY FROM THE SITE, LANE_PLOTS long
+  - L1173 A BOAT IS PURE IN (CALL, t): asked twice, the same place; on the water only from a leg before it berths to
+  - L1175 ...halfway in, halfway along its lane; at the quay while it berths; halfway out on the way back
+  - L1186 ...an import comes in loaded and leaves empty, an export the other way, a box ship loaded both ways
+  - L1208 A FRAME TOUCHES ONLY THE ROUTES ON SCREEN, and finds every boat on them, a district and eight by eight
+- **L1259 9. the shares and the month cross a save; a save from before them has nothing at sea**
+  - L1273 the shares in force and the month's tonnes cross a save, to the bit
+  - L1284 ...the band put back on every market, and the road's two shares, to the bit
+  - L1285 ...the month's boats the same
+  - L1289 ...and a month on the city and its reload ship the same tonnes by sea and strike the same shares, to the bit
+  - L1303 A SAVE FROM BEFORE 0.7.86 (no portMonth) loads with nothing at sea
+  - L1306 ...and its terminal takes its share the first month it plays, the audit closing
+- **L1363 10. the harbour's quay (HB1): from the detail zoom in a boat at its berth lies alongside its quay and the terminals' quays are one wall**
+  - L1375 the dial: the bar reads 1,000 m at DETAIL_FROM, 500 m at 1% past it, 1,000 m just under it
+  - L1425 alongside: the heading is along the quay face, the sea's direction turned a quarter the same way every time
+  - L1426 ...every hull point seaward of the face, none in the work's box or its quay's plots
+  - L1427 ...the hull's side on the face, its far side a beam out (hulls narrower and wider than a plot)
+  - L1428 ...the boat on the berth's line out from the work, its call, load and docking as they were
+  - L1444 ...at DETAIL_FROM and below, for a boat afloat, and for a berth whose side is not known: the boat itself
+  - L1459 the berth carries its work's side from CityShore.berths(), -1 for a berth made by hand
+  - L1483 walls: two works side by side within the gap (WALL_JOIN_GAP, from CLEAR), on each of the four sides: one wall over both sea sides and the gap
+  - L1484 ...the same two farther apart than the gap: two walls, the gap not covered
+  - L1497 ...a third facing another way has its own, the same side on another line has its own, a pier of its own and a tank farm have none
+  - L1509 ...no plot of any work's box is in a wall: a box in a strip cuts the wall round it, the rest of the strip still walled
+  - L1523 ...made again when a work is laid (a third joins the wall), the same in whatever order they were laid, asked by the window
+- **L1665 10b. (HB1 slice E) the boats lie alongside, else stern-to, else as placed, only where their hulls cross no box, wall or other docked boat**
+  - L1673 slice E: from the detail zoom in boats are drawn at true size (ShipShapes.TRUE_FROM is DETAIL_FROM), so the fixtures' scales draw a Capesize one length
+  - L1696 three Capesizes at Bulk Berths side by side facing one way, 5 plots apart and 6, at 4 px and 8: no two drawn hulls overlap, none alongside or stern-to crosse...
+  - L1698 ...5 apart a neighbour's hull as placed lies across every one's place alongside (a Capesize is more than 5 plots long), but each is clear stern-to: all three...
+  - L1700 ...6 apart, a box and CLEAR: the first and third of a row lie alongside (a neighbour's hull as placed clears them by less than the tolerance) and the middle ...
+  - L1724 two Capesizes 8 plots apart, a pitch between where a bow-out hull is clear of the other's place and where two lie nose to tail: the first to arrive lies alon...
+  - L1726 ...the answer is the same whatever order the boats are handed in (the order they arrived decides, not the list's)
+  - L1742 the same three Bulk Berths spaced far apart (a Capesize's length and beam and a plot): every boat alongside, as alongside() gives it, none crossing anything
+  - L1764 a lone berth: the boat lies alongside exactly as alongside() gives it, on each side, for five classes of ship, at three scales (slice C's case unchanged)
+  - L1802 stern-to: the heading is the sea's direction, the hull's stern on the quay's face (least depth the face, its length the drawn length), on the berth's line ou...
+  - L1803 ...none of the hull in the work's box, the call, load and docking as they were; the boat itself at DETAIL_FROM and below, afloat, and for a side not known
+  - L1828 a box in the way, or a neighbour's wall (its box clear): a Capesize lies stern-to, crossing nothing, though alone it lies alongside; a Panamax, which clears ...
+  - L1844 a box on the water straight out from the berth, across both its place alongside and its stern-to place: a Capesize and a Panamax stay as the schedule placed ...
+  - L1866 a corner, two works at right angles with 3 plots between a wall and a box, where the ships lying alongside would cross: no two drawn hulls overlap, none laid...
+  - L1868 ...the east ship, clear of the south's place, lies alongside; the south ship lies stern-to when the east ship came first, and as placed when it came second (...
+  - L1888 at DETAIL_FROM and below every boat comes back as given (the list itself); above it a boat afloat is untouched, and a boat whose berth's side is not known st...
+  - L1947 the window, a bay of
+  - L1950 ...berthed() over a window's boats alone would have turned some of them (the window matters, so drawn() weighs every boat docked):
+  - L1967 a frame's boats drawn() over the whole bay of 64 berths take no more than MapCheck.BOAT_FRAME_MS (0.5 ms)
+- **L2064 11. the yard's picture (HB2): a work's box painted, its stock by the level, the quay track, lead and train by the rail bits, the cells be...**
+  - L2102 a picture is w*PX by h*PX, opaque and the same on a second call, for each of the five kinds, a small box and a large, on all four sea sides
+  - L2103 ...and the work's own: the same box at another place, or of another type, is another picture (the seed), for the yards that scatter: boxes, heaps and crates
+  - L2146 the yard fills: for each port kind, stock at step k (the pixels that differ from step 0's) holds step k-1's, step 1 has some and step LEVELS shows more, bare...
+  - L2148 ...a level below nothing is step 0 and one above LEVELS is step LEVELS
+  - L2149 ...a tank farm (TANKS) has its tanks on the ground and shows the same picture at every step and with every rail bit
+  - L2170 step(): 0 at no busy, at least 1 for any busy above 0 however small, LEVELS at 1 and beyond
+  - L2171 ...never falling as busy rises from 0 to 2, and every step from 0 to LEVELS is the step of some busy
+  - L2221 the quay track (RAIL \| OPEN_LOW \| OPEN_HIGH): the box's LOW and HIGH edge lines hold steel in the sea-most plot row, at the same offsets, and the rails run u...
+  - L2223 ...with RAIL alone neither edge holds any (the buffer stops); OPEN_LOW opens the LOW end only, OPEN_HIGH the HIGH
+  - L2224 ...OPEN_LOW changes pixels only within the first plot along the shore and OPEN_HIGH only within the last
+  - L2225 ...without RAIL no rail bit changes a picture and the sea-most row holds no track at the edges
+  - L2226 ...no stock stands in the track's rows: the sea-most plot row, and at a box 10 plots deep the two, are the same at step 0 and at LEVELS
+  - L2257 the lead (RAIL \| LEAD_LOW, LEAD_HIGH): the land edge line holds steel inside the LOW column's plot (the HIGH's) and nowhere else, and none with no lead
+  - L2259 ...its rails run unbroken from the land edge to the quay track's land-side rail, which they join
+  - L2260 ...and the yard gives its column up: the lead's plot column is the same at step 0 and at LEVELS
+  - L2290 a train (TRAIN with RAIL) changes pixels, and only inside the track rows: the sea-most plot row, and at a box 10 plots deep the two
+  - L2291 ...and without RAIL TRAIN changes nothing
+  - L2338 gapCell() and leadCell() are PX by PX, transparent (0) off the track and opaque on it, on each side
+  - L2339 a gap cell's two shore-wise edge lines hold steel at the offsets of an open picture's edge line in its sea-most row, and its track where the picture's is
+  - L2340 a lead cell's land-side and sea-side edge lines hold steel at the offsets of the picture's land edge line in the LOW (HIGH) lead's column, and its track wher...
+  - L2367 kindOf(): each terminal of the catalogue is the kind of its berth's cargo, a tank farm (shore()) is TANKS, any other type is null, and null is null
+  - L2391 Ports.busy(): a kind's sea tonnes both ways over its berths' month - 150 of 300 t is 0.5, exactly the berths' is 1, three times is 1, no berth standing is 0,...
+  - L2401 ...and never falls as the tonnes rise nor leaves 0 to 1; with step() the kind at its berths' month shows full
+  - L2417 painting the large box's picture (a full container yard, RAIL \| OPEN_LOW \| TRAIN) takes no more than HarbourYard.PICTURE_MS (0.5 ms)
+- **L2424 12. PTW1: first and repeat Bulk Terminal orders on the coast**
+  - L2435 PTW1 fixture: only Bulk Berths stand; the first upgrade relies on the whole trade
+  - L2445 PTW1 fixture: a completed Bulk Terminal stands; just below its line the smaller berth pays
 
 ## PostwarRecipeCheck.java - 64 labelled assertions
 
@@ -42386,44 +42389,44 @@ _(no printed sections or labelled assertions found)_
   - L894 a local discovery does not make the cracker a candidate before the discovery's month
   - L896 a local discovery makes the cracker a candidate before history's date
   - L900 fixture: enough container trade pays back the actual Container Terminal
-  - L902 the berth planner never chooses that unknown terminal in 1900
-  - L905 on its date the berth planner chooses that paying terminal
-  - L915 a directly placed unknown order is refused before a site, cash or ground changes
-  - L917 the instant-build route refuses it too
-  - L918 a funded private order also refuses it before charging its payer
-  - L920 the run's preflight refuses an unknown order too
-  - L923 on its date the direct order succeeds and puts the building on site
-  - L925 on its date the private order also succeeds and charges its payer
-  - L938 fixture: the city has a power load and no generation to cover it
-  - L943 fixture: the city's power shortage actually selects a Wind Farm when known
-  - L946 the city's works never choose the same unknown Wind Farm in 1900
-  - L960 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
-  - L962 a default city's direct order for the December 1900 arc furnace succeeds in January
-- **L969 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
-  - L986 every entry is projected exactly when its world month is after HISTORY_ENDS (
-  - L987 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
-  - L988 no history entry has a window
-  - L989 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
-  - L993 a history entry's dateWords() is its world column and its mark is empty
-  - L994 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
-  - L995 FE4's date words as the screens print them:
-  - L1000 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
-  - L1003 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
-  - L1021 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
-  - L1023 every near-future code starts with F and every F code is near-future
-  - L1024 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
-  - L1027 ...and for a history row's code: E1, PE1, PL12 and L5
-  - L1029 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
-  - L1032 the Research screens' count of what a city founded the default way never knows is the near future's rows (
-- **L1039 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
-  - L1047 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
-  - L1052 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
-  - L1054 ...and knows the oxide Leach & SX-EW Plant, which it always did
-  - L1055 ...neither near-future building is a candidate of its sector there, and the oxide plant is
-  - L1057 ...and a direct order for the Hydrogen Steel Works is refused as not known
-  - L1067 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
-  - L1072 ...and the Hydrogen Steel Works from FE4's month (
-  - L1073 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
+  - L903 the berth planner never chooses that unknown terminal in 1900
+  - L906 on its date the berth planner chooses that paying terminal
+  - L916 a directly placed unknown order is refused before a site, cash or ground changes
+  - L918 the instant-build route refuses it too
+  - L919 a funded private order also refuses it before charging its payer
+  - L921 the run's preflight refuses an unknown order too
+  - L924 on its date the direct order succeeds and puts the building on site
+  - L926 on its date the private order also succeeds and charges its payer
+  - L939 fixture: the city has a power load and no generation to cover it
+  - L944 fixture: the city's power shortage actually selects a Wind Farm when known
+  - L947 the city's works never choose the same unknown Wind Farm in 1900
+  - L961 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
+  - L963 a default city's direct order for the December 1900 arc furnace succeeds in January
+- **L970 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
+  - L987 every entry is projected exactly when its world month is after HISTORY_ENDS (
+  - L988 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
+  - L989 no history entry has a window
+  - L990 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
+  - L994 a history entry's dateWords() is its world column and its mark is empty
+  - L995 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
+  - L996 FE4's date words as the screens print them:
+  - L1001 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
+  - L1004 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
+  - L1022 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
+  - L1024 every near-future code starts with F and every F code is near-future
+  - L1025 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
+  - L1028 ...and for a history row's code: E1, PE1, PL12 and L5
+  - L1030 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
+  - L1033 the Research screens' count of what a city founded the default way never knows is the near future's rows (
+- **L1040 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
+  - L1048 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
+  - L1053 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
+  - L1055 ...and knows the oxide Leach & SX-EW Plant, which it always did
+  - L1056 ...neither near-future building is a candidate of its sector there, and the oxide plant is
+  - L1058 ...and a direct order for the Hydrogen Steel Works is refused as not known
+  - L1068 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
+  - L1073 ...and the Hydrogen Steel Works from FE4's month (
+  - L1074 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
 
 ## ResearchPreviewCheck.java - 82 labelled assertions
 

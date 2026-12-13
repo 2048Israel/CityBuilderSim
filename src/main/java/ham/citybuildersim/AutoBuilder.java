@@ -86,12 +86,14 @@ import java.util.Set;
  *     time as the tonnes pay back (SL1, 2026-10-28; it was one), of the
  *     terminal of its kind that pays back on the port dues
  *     (Ports.berthPaysBack(): the uncovered tonnes reach the dues'
- *     break-even share of its month, so there is a need; the terminal is the
- *     largest the kind's whole trade pays back, Ports.payingTerminal();
- *     Ports.orderCount(): how many, each counted after the ones before it,
- *     and one at least - the card's count), and it is held by the debt limit, the
- *     money, the ground and the coast alone - its crews are Freight's, not
- *     the treasury's, so no payback of its own weighs it (orderable()).
+ *     break-even share of its month, so there is a need). Ports.payingTerminal()
+ *     chooses the largest known terminal that pays back. A template's first
+ *     terminal can qualify on whole trade, and repeats must pay back on
+ *     uncovered tonnes. Ports.orderCount() gives the card's count, each
+ *     terminal counted after the ones before it, with a minimum of one.
+ *     The order is held by the debt limit, the money, the ground and the coast
+ *     alone - its crews are Freight's, so no payback of its own weighs it
+ *     (orderable()).
  *   - THE ORDER: the advice's own card for the measure at the player's
  *     margin (BuildAdvice.suggestFor(..., slack)) - nothing while what
  *     stands and what is on site keep it ahead of the demand it will have
