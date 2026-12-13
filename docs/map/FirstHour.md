@@ -1,4 +1,4 @@
-# FirstHour.java - 348 lines · 14 methods · 45 constants · model
+# FirstHour.java - 351 lines · 14 methods · 45 constants · model
 
 `ham/citybuildersim/FirstHour.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -56,20 +56,20 @@
 | 162 | · 4. short of cash? borrow |
 | 186 | · 5. you set the rules |
 | 195 | · 6. the town will complain |
-| 217 | · 7. the rest of the rail |
-| 242 | · 8. go |
-| 284 | THE ADVICE BOX'S NEXT STEP |
+| 220 | · 7. the rest of the rail |
+| 245 | · 8. go |
+| 287 | THE ADVICE BOX'S NEXT STEP |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 291 | `FirstHour.Step.PLAY` |  |
-| 291 | `FirstHour.Step.WARNING` |  |
-| 291 | `FirstHour.Step.BUILD` |  |
-| 291 | `FirstHour.Step.DEBT` |  |
-| 291 | `FirstHour.Step.POLICIES` |  |
-| 291 | `FirstHour.Step.QUIET` |  |
+| 294 | `FirstHour.Step.PLAY` |  |
+| 294 | `FirstHour.Step.WARNING` |  |
+| 294 | `FirstHour.Step.BUILD` |  |
+| 294 | `FirstHour.Step.DEBT` |  |
+| 294 | `FirstHour.Step.POLICIES` |  |
+| 294 | `FirstHour.Step.QUIET` |  |
 
 ## Constants
 
@@ -111,21 +111,21 @@
 | 197 | `FirstHour.WARNINGS_TITLE` | `"The town will complain"` |  |
 | 198 | `FirstHour.WARNINGS` | `"Red can’t wait; yellow can, a little.Press one to see what fixes it."` |  |
 | 201 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |
-| 207 | `FirstHour.EXAMPLES` | `List.of(new Example(Alerts.Kind.FOOD, true, "6% hungry"), new Example(Alerts....` | The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's. |
-| 209 | `FirstHour.FOR_EXAMPLE` | `"For example"` |  |
-| 219 | `FirstHour.RAIL_TITLE` | `"Want to know more? It’s on the left"` |  |
-| 220 | `FirstHour.RAIL_WORDS` | `"Open these when you get curious.Nothing here needs you yet."` |  |
-| 226 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
-| 229 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "buy ground"), new RailLine("popu...` | The rail in its order less OWN_CARDS, a line each. |
-| 248 | `FirstHour.GOAL_WHERE` | `"Your score sits under Needs, on the right."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
-| 251 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →"...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
-| 335 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
+| 210 | `FirstHour.EXAMPLES` | `List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"), new Example(Alerts...` | The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's, each in the tone the game would give it: hunger red from CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TO... |
+| 212 | `FirstHour.FOR_EXAMPLE` | `"For example"` |  |
+| 222 | `FirstHour.RAIL_TITLE` | `"Want to know more? It’s on the left"` |  |
+| 223 | `FirstHour.RAIL_WORDS` | `"Open these when you get curious.Nothing here needs you yet."` |  |
+| 229 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
+| 232 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "buy ground"), new RailLine("popu...` | The rail in its order less OWN_CARDS, a line each. |
+| 251 | `FirstHour.GOAL_WHERE` | `"Your score sits under Needs, on the right."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
+| 254 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →"...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
+| 338 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 304 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11; the tour in eight cards, TOUR2... |
+| 45 | 307 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11; the tour in eight cards, TOUR2... |
 | 47 | 1 | `private FirstHour()` |  |
 
 ### THE ADVICE BOX'S WORDS (each a next step: short, and true of the game) (lines 49-72)
@@ -159,36 +159,36 @@
 
 ### 5. you set the rules (lines 186-194)
 
-### 6. the town will complain (lines 195-216)
+### 6. the town will complain (lines 195-219)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 204 | 1 | **type** `public record Example(Alerts.Kind kind, boolean red, String words)` | A warning drawn as an example where the city's row has none: its kind (its icon), red or amber, and its words. |
-| 212 | 4 | `public static List<Alerts.Alert> warningsShown(Alerts.View row)` | The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). |
+| 215 | 4 | `public static List<Alerts.Alert> warningsShown(Alerts.View row)` | The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). |
 
-### 7. the rest of the rail (lines 217-241)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 223 | 1 | **type** `public record RailLine(String key, String name, String words)` | One rail entry on the card: the rail key (UserInterface's Tab key), its name on the rail, and what is there. |
-
-### 8. go (lines 242-283)
+### 7. the rest of the rail (lines 220-244)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 245 | 1 | `public static String goTitle(Game g)` | The last card's title, in the city's own year. |
-| 254 | 4 | `public static String goWords(Game g)` | The last card's words: the city's goal (FG1: FirstGoal.tourLine(), live) and where its card is. |
-| 260 | 1 | `public static String lastButton(Game g)` | The last card's button, which starts the clock: START on a city that has not run a month, RUN on one that has. |
-| 263 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the last card (FirstGoal.tourLine()); null past the top. |
-| 266 | 17 | `public static List<Card> cards(Game g)` | The tour, in its order: what you build, what investors build, automatic building, borrowing, the rules, the warnings, the rail, go. |
+| 226 | 1 | **type** `public record RailLine(String key, String name, String words)` | One rail entry on the card: the rail key (UserInterface's Tab key), its name on the rail, and what is there. |
 
-### THE ADVICE BOX'S NEXT STEP (lines 284-348)
+### 8. go (lines 245-286)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 291 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
-| 294 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
-| 297 | 1 | `public static String warningWords(Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
-| 316 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
-| 338 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
+| 248 | 1 | `public static String goTitle(Game g)` | The last card's title, in the city's own year. |
+| 257 | 4 | `public static String goWords(Game g)` | The last card's words: the city's goal (FG1: FirstGoal.tourLine(), live) and where its card is. |
+| 263 | 1 | `public static String lastButton(Game g)` | The last card's button, which starts the clock: START on a city that has not run a month, RUN on one that has. |
+| 266 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the last card (FirstGoal.tourLine()); null past the top. |
+| 269 | 17 | `public static List<Card> cards(Game g)` | The tour, in its order: what you build, what investors build, automatic building, borrowing, the rules, the warnings, the rail, go. |
+
+### THE ADVICE BOX'S NEXT STEP (lines 287-351)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 294 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
+| 297 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
+| 300 | 1 | `public static String warningWords(Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
+| 319 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
+| 341 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,761 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,775 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -10779,7 +10779,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L109 tier groups plus the explicitly untiered residents foot to the city
   - L112 aggregate disposable income keeps a negative cell's actual contribution
 
-## DemoCapCheck.java - 56 labelled assertions
+## DemoCapCheck.java - 58 labelled assertions
 
 > CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city
 > on scratch, and the paid build plays on, a save made at the cap included.
@@ -10795,70 +10795,72 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      January 1950 with the closing screen up: the city's fifty years, the save carrying over, the
 > ...
 
-- **L87 1. the switch is the build's, and the cap is January 1950**
-  - L88 no JVM is the demo build unless it sets the switch: this one is not
-  - L89 ...and is no player's game
-  - L90 this classpath carries no demo marker
-  - L91 the paid build's resources carry none: src/main/resources has no file at the marker's path
-  - L93 DemoCap's own main, which Build EXE.bat runs on the jar, says full here
-  - L101 a jar or folder with the marker reads as the demo build
-  - L102 one without it as the paid build
-  - L105 the cap is January 1950
-  - L107 fifty years after every city's founding, January 1900
-  - L111 the paid build stops at no month
-  - L117 the demo build plays every month before the cap
-  - L118 and none at the cap or past it (a city an older demo played on)
-  - L120 the store is the full game's Steam app, 5571850, over https
-  - L132 only CityBuilderSim.main reads the build's switch
-  - L133 and nothing but this harness sets it or the player's-game flag: no harness, bench, LongPlaytest or the 80 runs as the demo
-  - L150 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
-  - L152 the demo branch is the argument demo's alone, and the paid build is the default
-  - L155 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
-  - L162 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
-- **L169 2. the demo build's clock stops at January 1950, the closing screen up**
-  - L180 the played city stands before the cap, the paid build having played it there
-  - L185 its city is open in the window
-  - L199 the window's own clock, its play button pressed at the top speed, stops by itself
-  - L200 at January 1950, the cap, and not a month past it
-  - L201 with the closing screen up
-  - L204 it says the demo ends at January 1950
-  - L205 it gives the city's fifty years, January 1900 to January 1950
-  - L206 it says to continue this city in the full game: the save carries over
-  - L207 it says every screen and the history stay open, and only the months have stopped
-  - L208 its table heads the founding's date and the cap's
-  - L211 and has a row each for the people, the jobs, the output and the treasury, from the city's history
-  - L212 it names the store
-  - L213 Read the city is the button Enter presses; Save this city and Open the store page beside it
-- **L216 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
-- **L226 4. no month past the cap**
-  - L228 play at the cap runs no month and leaves the clock stopped
-  - L229 it brings the closing screen back
-  - L231 Game's own month is refused at the cap
-  - L233 and a skip plays none of its months, and counts none
-- **L235 5. the store button: the browser in a player's game alone**
-  - L239 it asks for the store's address, once
-  - L240 and, this being no player's game, nothing reaches the browser's door
-  - L247 in a player's game the same press hands the browser the store's address, once
-- **L249 6. every screen stays open to read**
-  - L251 Read the city goes back to the city, off the game's menus
-  - L252 where the line under the clock says the demo stops at January 1950
-  - L253 and is not cut short
-  - L255 the History tab opens and has words on show
-  - L256 and the city is still at January 1950
-  - L259 Save this city opens the save menu
-  - L262 and writes nothing: no slot 1-9 in the scratch folder
-- **L265 7. a save made at the cap: the demo holds it there, the paid build plays on**
-  - L268 the city at the cap saves to the scratch slot
-  - L271 in the demo build it loads, at January 1950
-  - L273 and stays there
-  - L278 in the paid build it loads, the same city at January 1950
-  - L282 and plays on: February, then March 1950
-  - L285 and into 1951, its people still there
-- **L288 8. a new city in the demo build plays its own fifty years**
-  - L291 a new city is founded in the demo build, at January 1900
-  - L301 its clock runs
-  - L302 and no cap's line under its clock: the old city's cap did not come with it
-  - L305 in the whole run nothing reached the browser's door but the player's-game press
+- **L89 1. the switch is the build's, and the cap is January 1950**
+  - L90 no JVM is the demo build unless it sets the switch: this one is not
+  - L91 ...and is no player's game
+  - L92 this classpath carries no demo marker
+  - L93 the paid build's resources carry none: src/main/resources has no file at the marker's path
+  - L95 DemoCap's own main, which Build EXE.bat runs on the jar, says full here
+  - L103 a jar or folder with the marker reads as the demo build
+  - L104 one without it as the paid build
+  - L107 the cap is January 1950
+  - L109 fifty years after every city's founding, January 1900
+  - L113 the paid build stops at no month
+  - L119 the demo build plays every month before the cap
+  - L120 and none at the cap or past it (a city an older demo played on)
+  - L122 the store is the full game's Steam app, 5571850, over https
+  - L134 only CityBuilderSim.main reads the build's switch
+  - L135 and nothing but this harness sets it or the player's-game flag: no harness, bench, LongPlaytest or the 80 runs as the demo
+  - L152 Build EXE.bat puts the marker in the packaged jar's copy only inside its demo branch
+  - L154 the demo branch is the argument demo's alone, and the paid build is the default
+  - L157 both builds ask DemoCap's main of the jar they package, and a wrong answer stops the build before jpackage
+  - L164 docs/steam/demo.md gives the demo build's steps: Build EXE.bat demo, the demo's app and the full game's
+- **L171 2. the demo build's clock stops at January 1950, the closing screen up**
+  - L182 the played city stands before the cap, the paid build having played it there
+  - L187 its city is open in the window
+  - L201 the window's own clock, its play button pressed at the top speed, stops by itself
+  - L202 at January 1950, the cap, and not a month past it
+  - L203 with the closing screen up
+  - L206 it says the demo ends at January 1950
+  - L207 it gives the city's fifty years, January 1900 to January 1950
+  - L208 it says to continue this city in the full game: the save carries over
+  - L209 it says every screen and the history stay open, and only the months have stopped
+  - L210 its table heads the founding's date and the cap's
+  - L213 and has a row each for the people, the jobs, the output and the treasury, from the city's history
+  - L214 it names the store
+  - L215 Read the city is the button Enter presses; Save this city and Open the store page beside it
+- **L218 3. the closing screen fits at 1536 x 864 and 1920 x 1080**
+- **L228 4. no month past the cap**
+  - L230 play at the cap runs no month and leaves the clock stopped
+  - L231 it brings the closing screen back
+  - L233 Game's own month is refused at the cap
+  - L235 and a skip plays none of its months, and counts none
+- **L237 5. the store button: the browser in a player's game alone**
+  - L241 it asks for the store's address, once
+  - L242 and, this being no player's game, nothing reaches the browser's door
+  - L249 in a player's game the same press hands the browser the store's address, once
+- **L251 6. every screen stays open to read**
+  - L253 Read the city goes back to the city, off the game's menus
+  - L254 where the line under the clock says the demo stops at January 1950
+  - L255 and is not cut short
+  - L258 the tutorial walked to its last card and its button pressed at the cap: the closing screen comes back, no month, the clock stopped
+  - L262 ...and Read the city goes back to the screen the tour began on (
+  - L264 the History tab opens and has words on show
+  - L265 and the city is still at January 1950
+  - L268 Save this city opens the save menu
+  - L271 and writes nothing: no slot 1-9 in the scratch folder
+- **L274 7. a save made at the cap: the demo holds it there, the paid build plays on**
+  - L277 the city at the cap saves to the scratch slot
+  - L280 in the demo build it loads, at January 1950
+  - L282 and stays there
+  - L287 in the paid build it loads, the same city at January 1950
+  - L291 and plays on: February, then March 1950
+  - L294 and into 1951, its people still there
+- **L297 8. a new city in the demo build plays its own fifty years**
+  - L300 a new city is founded in the demo build, at January 1900
+  - L310 its clock runs
+  - L311 and no cap's line under its clock: the old city's cap did not come with it
+  - L314 in the whole run nothing reached the browser's door but the player's-game press
 
 ## DenominationCheck.java - 122 labelled assertions
 
@@ -14567,7 +14569,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 112 labelled assertions
+## FirstHourCheck.java - 124 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14583,125 +14585,137 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   2. The defaults button: on a first city (no saved city in any slot nor the autosave of the window's save folder) the
 > ...
 
-- **L129 1. the quick start: a fresh profile founds a city in one click**
-  - L191 Random spot: the quick start's spot is there and measured before it is pressed
-  - L196 Random spot: pressed again it picks another place (
-  - L197 Random spot: the city is named for the new place while nobody typed a name
-  - L203 Random spot: once a name is typed, another spot picked leaves it alone
-  - L206 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
-  - L208 the generated world: its chip opens the seed's page, as it did
-  - L209 ...and Found the city is lit at once with the typed name, no spot asked for
-  - L211 ...one press founds Ashford on a generated world, not on the Earth
-  - L224 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
-  - L226 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
-- **L233 2. the defaults button: a first city starts on the form's defaults in one click**
-  - L274 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
-  - L275 the button's city and \"Start the city\" with nothing staged
-  - L276 the button's city and \"Start as it stands\"
-  - L277 the button's city and the city newGame() founds, no window at all
-  - L278 the button's city and \"Start the city\" with nothing staged are the same save
-  - L279 the button's city and \"Start as it stands\" are the same save
-  - L286 the twin started by \"
-  - L288 ...its city opens on its map
-  - L299 Enter on a first city's popup, nothing staged, opens the city as it was founded
-  - L306 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
-  - L309 ...and Enter starts the city with the dial staged, as it always did: food assistance is
-  - L317 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
-  - L331 fixture: the scratch folder holds a saved city in
-- **L376 3. the advice box always names a next step, the game's own action**
-  - L414 fixture: the city founded stands at its founding month with nothing on its row
-  - L416 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
-  - L418 ...whatever the player has seen: PLAY is the first thing a founded city asks
-  - L420 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
-  - L423 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
-  - L428 past the founding month,
-  - L430 ...Build seen: Borrow is suggested only if a project needs funding,
-  - L433 ...Build and Borrow seen: POLICIES,
-  - L435 ...Build, Borrow and Policy seen, the clock paused: PLAY again
-  - L437 ...Build, Borrow and Policy seen, the clock running: QUIET
-  - L442 automatic building on stands for Build seen: DEBT with nothing seen
-  - L444 ...and Borrow seen after it: POLICIES
-  - L448 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
-  - L450 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
-  - L458 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
-  - L460 ...owing stands for Borrow seen: with Build seen, POLICIES
-  - L466 fixture: a real policy setter logged a decision (a standing subsidy for
-  - L467 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
-  - L469 ...and QUIET with the clock running
-  - L484 never none:
-  - L537 fixture: the played city's row carried several kinds (
-  - L539 fixture: months with a warning on the row were played (
-  - L540 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
-  - L542 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
-  - L544 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
-  - L548 the box names only pages the Alerts model gives:
-- **L754 4. the tutorial is offered when a city is founded, and only then**
-  - L805 asked at every founding: a second city founded in the same window is offered the tutorial again
-  - L808 ...and its Skip leaves it on its map with no tour up
-  - L817 Enter takes the offer: the tour is on its first card (
-  - L819 ...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu
-  - L827 fixture: the offer is up before Esc
-  - L829 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
-  - L842 fixture: the scratch folder holds the city in slot 10 and in the autosave
-  - L847 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
-  - L856 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
-- **L910 5. eight cards, each on its own control where it has one**
-  - L914 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
-  - L921 ...each has a title and its words,
-  - L925 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
-  - L932 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
-  - L943 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
-  - L945 ...and automatic building's words name the same six
-  - L951 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
-  - L960 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
-  - L961 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
-  - L966 the rail card's entries are the rail less
-  - L969 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
-  - L972 the warnings card shows none of the city's own where its row is empty (the examples instead)
-  - L976 ...and where it has some, its first
-  - L981 the last card's words are the city's goal, FirstGoal's, and where its card stands:
-  - L982 ...its title is the city's own year (
-  - L1008 a card whose control the window cannot show (
-  - L1012 ...with its buttons, so the player is not stuck:
-  - L1015 ...and
-  - L1022 ...and with the goal card off show, the last card points at its fallback
-  - L1153 fixture: the city played month by month in the window until its alert row has alerts (month
-  - L1164 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
-  - L1166 ...and the ring goes round the row's chips, not the strip the row may fill
-  - L1201 a press on the highlighted control (
-  - L1204 ...and a press on the last card's control (
-  - L1231 the automatic building card, the switch off: it says so, recommends it, and offers
-  - L1239 ...and nothing else of the city changes: the same month, money and buildings
-  - L1241 ...and it stays on once the tour is skipped
-  - L1264 Enter at the automatic building card is its main button,
-  - L1275 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
-  - L1281 ...and pressed again turns it off, a second decision, the card as it was
-  - L1295 a city with automatic building on already is told so:
-  - L1298 ...and its Enter moves on and leaves it on, no decision made
-  - L1308 fixture: the automatic building card is up
-- **L1314 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
-  - L1368 fixture: Policy is on show
-  - L1374 fixture: started over Policy, three cards on, the tour is up on another page (the borrow card opened Finances)
-  - L1376 ...and Skip tour puts back the page that was on show: Policy again
-  - L1389 fixture (
-  - L1393 (
-  - L1399 (
-  - L1402 (
-  - L1407 (
-  - L1417 fixture: the city is a month past its founding
-  - L1426 a city past its founding month: the last card's button is
-  - L1429 ...and
-  - L1438 with no city open the main menu has no
-  - L1502 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1508 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1514 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1516 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1517 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1522 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1526 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1533 7. the first hour's labels say it plainly, found by their ids**
-  - L1585 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1586 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L153 1. the quick start: a fresh profile founds a city in one click**
+  - L215 Random spot: the quick start's spot is there and measured before it is pressed
+  - L220 Random spot: pressed again it picks another place (
+  - L221 Random spot: the city is named for the new place while nobody typed a name
+  - L227 Random spot: once a name is typed, another spot picked leaves it alone
+  - L230 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
+  - L232 the generated world: its chip opens the seed's page, as it did
+  - L233 ...and Found the city is lit at once with the typed name, no spot asked for
+  - L235 ...one press founds Ashford on a generated world, not on the Earth
+  - L248 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
+  - L250 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
+- **L257 2. the defaults button: a first city starts on the form's defaults in one click**
+  - L298 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
+  - L299 the button's city and \"Start the city\" with nothing staged
+  - L300 the button's city and \"Start as it stands\"
+  - L301 the button's city and the city newGame() founds, no window at all
+  - L302 the button's city and \"Start the city\" with nothing staged are the same save
+  - L303 the button's city and \"Start as it stands\" are the same save
+  - L310 the twin started by \"
+  - L312 ...its city opens on its map
+  - L323 Enter on a first city's popup, nothing staged, opens the city as it was founded
+  - L330 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
+  - L333 ...and Enter starts the city with the dial staged, as it always did: food assistance is
+  - L341 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
+  - L355 fixture: the scratch folder holds a saved city in
+- **L400 3. the advice box always names a next step, the game's own action**
+  - L441 fixture: the city founded stands at its founding month with nothing on its row
+  - L443 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
+  - L445 ...whatever the player has seen: PLAY is the first thing a founded city asks
+  - L447 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
+  - L450 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
+  - L455 past the founding month,
+  - L457 ...Build seen: Borrow is suggested only if a project needs funding,
+  - L460 ...Build and Borrow seen: POLICIES,
+  - L462 ...Build, Borrow and Policy seen, the clock paused: PLAY again
+  - L464 ...Build, Borrow and Policy seen, the clock running: QUIET
+  - L469 automatic building on stands for Build seen: DEBT with nothing seen
+  - L471 ...and Borrow seen after it: POLICIES
+  - L475 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
+  - L477 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
+  - L485 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
+  - L487 ...owing stands for Borrow seen: with Build seen, POLICIES
+  - L493 fixture: a real policy setter logged a decision (a standing subsidy for
+  - L494 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
+  - L496 ...and QUIET with the clock running
+  - L511 never none:
+  - L564 fixture: the played city's row carried several kinds (
+  - L566 fixture: months with a warning on the row were played (
+  - L567 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
+  - L569 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
+  - L571 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
+  - L575 the box names only pages the Alerts model gives:
+- **L781 4. the tutorial is offered when a city is founded, and only then**
+  - L844 asked at every founding: a second city founded in the same window is offered the tutorial again
+  - L847 ...and its Skip leaves it on its map with no tour up
+  - L856 Enter takes the offer, held down (
+  - L859 ...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu
+  - L867 fixture: the offer is up before Esc
+  - L869 Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu
+  - L882 fixture: the scratch folder holds the city in slot 10 and in the autosave
+  - L887 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
+  - L896 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
+- **L950 5. eight cards, each on its own control where it has one**
+  - L954 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
+  - L961 ...each has a title and its words,
+  - L965 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
+  - L972 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
+  - L983 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
+  - L985 ...and automatic building's words name the same six
+  - L991 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
+  - L1000 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
+  - L1001 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
+  - L1006 the rail card's entries are the rail less
+  - L1009 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
+  - L1012 the warnings card shows none of the city's own where its row is empty (the examples instead)
+  - L1016 ...and where it has some, its first
+  - L1036 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
+  - L1041 the last card's words are the city's goal, FirstGoal's, and where its card stands:
+  - L1042 ...its title is the city's own year (
+  - L1070 fixture: at
+  - L1074 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
+  - L1096 a card whose control the window cannot show (
+  - L1100 ...with its buttons, so the player is not stuck:
+  - L1103 ...and
+  - L1109 fixture: the map's key, out since before the tour, covers the goal card's place at
+  - L1110 ...and with the goal card aside, the last card points at its fallback
+  - L1117 fixture: at
+  - L1118 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
+  - L1255 fixture: the city played month by month in the window until its alert row has alerts (month
+  - L1266 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
+  - L1268 ...and the ring goes round the row's chips, not the strip the row may fill
+  - L1303 a press on the highlighted control (
+  - L1306 ...and a press on the last card's control (
+  - L1333 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1341 ...and nothing else of the city changes: the same month, money and buildings
+  - L1343 ...and it stays on once the tour is skipped
+  - L1366 Enter at the automatic building card is its main button,
+  - L1381 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
+  - L1386 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1392 ...and pressed again turns it off, a second decision, the card as it was
+  - L1406 a city with automatic building on already is told so:
+  - L1409 ...and its Enter moves on and leaves it on, no decision made
+  - L1419 fixture: the automatic building card is up
+- **L1425 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1483 fixture: Build is on show on
+  - L1488 started over Build >
+  - L1494 ...and automatic building's card stands on its own control there, ringed and whole
+  - L1497 ...and Skip tour puts back Build on
+  - L1504 fixture:
+  - L1511 fixture: started over
+  - L1514 ...and left there,
+  - L1528 fixture (
+  - L1532 (
+  - L1538 (
+  - L1541 (
+  - L1546 (
+  - L1559 fixture: the city is in its second year (
+  - L1569 its borrow card marks the city's own letter,
+  - L1573 ...and its last card's button is
+  - L1576 ...and
+  - L1585 with no city open the main menu has no
+  - L1649 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1655 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1661 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1663 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1664 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1669 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1673 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1680 7. the first hour's labels say it plainly, found by their ids**
+  - L1732 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1733 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
 ## FitoutCheck.java - 75 labelled assertions
 
