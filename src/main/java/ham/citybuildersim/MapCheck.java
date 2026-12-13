@@ -5557,7 +5557,7 @@ public class MapCheck {
         Game back, next, stale, plain, badLog;
         byte[] first, second, goodBytes, badBytes;
         long stampInSave;
-        boolean nextSame, readSame;
+        boolean nextSame, readSame, readDeferred;
         String plainJson;
         // CL3's log across the reload: the plan of every district on both maps, box for box, and the logs record by record.
         int districtsPlanned = 0, plansDiffer = 0, logsDiffer = 0, logsPastBatch = 0;
@@ -5567,6 +5567,8 @@ public class MapCheck {
             stampInSave = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(3)), DataSave.class).getMapStamp();
             back = new Game(files);
             back.loadGameSave(3);
+            readDeferred = !back.hasCityMap();
+            back.getCityMap();
             readSame = back.hasCityMap() && back.getCityMap().same(g.getCityMap());
             if (back.hasCityMap()) {
                 CityMap was = g.getCityMap(), read = back.getCityMap();
@@ -5618,6 +5620,7 @@ public class MapCheck {
         }
         out.printf("      the city's sidecar: %,d bytes for %d districts%n", first.length, g.getCityMap().districts().size());
         check("the save carries the sidecar's stamp as mapStamp", stampInSave == CityMap.stampIn(first));
+        check("a load leaves its sidecar deferred until the map is requested", readDeferred);
         check("a load reads the map back from its sidecar: the same map", readSame);
         check("...and saved again, the sidecar is the same file byte for byte", Arrays.equals(first, second));
         check("...and the next month plays to the same map in both", nextSame);
@@ -5637,6 +5640,8 @@ public class MapCheck {
         check("a map saved and read back plans every district box for box as the map it was saved from (each plan made from its input, log and all)",
                 districtsPlanned > 0 && plansDiffer == 0);
         check("...and each district's log round-trips: its records and its first batch, which same() compares (the check above)", logsDiffer == 0);
+        check("a load leaves its stale sidecar deferred until the map is requested", !stale.hasCityMap());
+        stale.getCityMap();
         CityMap canonical = CityMap.canonical(stale.getCityLand(), stale.getLandManager()::remainingByHolding,
                 stale.getMapTypes(), stale.getMapCounts(), stale.getMonth());
         check("a stale sidecar is not read: the load draws the map again canonically", stale.hasCityMap()
@@ -5650,6 +5655,8 @@ public class MapCheck {
                 !Arrays.equals(goodBytes, badBytes) && CityMap.stampIn(goodBytes) != CityMap.stampIn(badBytes) && goodRead != null);
         check("...every log of a sidecar read back sums, type by type, to its district's counts", logsAddUp(goodRead) && logsAddUp(back.getCityMap()));
         check("a log that does not sum to its district's counts is not read: readSidecar answers null, stamp and month right", badRead == null);
+        check("a load leaves its invalid log deferred until the map is requested", !badLog.hasCityMap());
+        badLog.getCityMap();
         CityMap canonicalBad = CityMap.canonical(badLog.getCityLand(), badLog.getLandManager()::remainingByHolding,
                 badLog.getMapTypes(), badLog.getMapCounts(), badLog.getMonth());
         check("...and the load draws the map again canonically", badLog.hasCityMap() && badLog.getCityMap().same(canonicalBad));
@@ -5687,6 +5694,8 @@ public class MapCheck {
         } finally {
             System.setOut(real);
         }
+        check("a load leaves its unreadable old sidecar deferred until the map is requested", !fromOlder.hasCityMap());
+        fromOlder.getCityMap();
         CityMap redrawn = CityMap.canonical(fromOlder.getCityLand(), fromOlder.getLandManager()::remainingByHolding,
                 fromOlder.getMapTypes(), fromOlder.getMapCounts(), fromOlder.getMonth());
         check("a save with an unreadable old sidecar redraws its map canonically at the save's month", fromOlder.hasCityMap()

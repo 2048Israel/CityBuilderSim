@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,587 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 40,593 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -30626,7 +30626,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L869 an absent older-save field has no invented operating history
   - L871 a new game starts without a losing record
 
-## MapCheck.java - 863 labelled assertions
+## MapCheck.java - 867 labelled assertions
 
 > The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's street plan and paints the same pixels from the same inputs, the drawn raster itself is one street network with + junctions apart and every building within reach, the sidecar comes back byte for byte, and a screen costs what the screen holds, never what the city does - at Jerus's size and at five and ten billion people.
 > FS6 fixtures use founded ground, iron bought by makeRoom, independent shelves,
@@ -30906,647 +30906,651 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L5544 ...in the cell along it nearest a mine that had room: rail terminals near mines
   - L5545 ...each drawn once, as the Rail Terminal it is
 - **L5553 4. the sidecar: a save and a load, byte for byte, and a stale one drawn again**
-  - L5620 the save carries the sidecar's stamp as mapStamp
-  - L5621 a load reads the map back from its sidecar: the same map
-  - L5622 ...and saved again, the sidecar is the same file byte for byte
-  - L5623 ...and the next month plays to the same map in both
-  - L5634 fixture: the played city's logs go on past their first batch (a log worth a round trip)
-  - L5637 a map saved and read back plans every district box for box as the map it was saved from (each plan made from its input, log and all)
-  - L5639 ...and each district's log round-trips: its records and its first batch, which same() compares (the check above)
-  - L5642 a stale sidecar is not read: the load draws the map again canonically
-  - L5649 fixture: the same month's sidecar with one record moved by one is another file, its stamp its own, and the one beside it reads back
-  - L5651 ...every log of a sidecar read back sums, type by type, to its district's counts
-  - L5652 a log that does not sum to its district's counts is not read: readSidecar answers null, stamp and month right
-  - L5655 ...and the load draws the map again canonically
-  - L5661 ...each district's log then one batch of its counts at the month it was drawn
-  - L5662 a city never asked for its map saves no stamp, and loads with none
-  - L5664 ...and a sidecar that is not one is read as none
-  - L5668 the oldest readable sidecar carries the dated wall and unit journals
-  - L5673 a FORMAT
-  - L5692 a save with an unreadable old sidecar redraws its map canonically at the save's month
-  - L5706 at
+  - L5622 the save carries the sidecar's stamp as mapStamp
+  - L5623 a load leaves its sidecar deferred until the map is requested
+  - L5624 a load reads the map back from its sidecar: the same map
+  - L5625 ...and saved again, the sidecar is the same file byte for byte
+  - L5626 ...and the next month plays to the same map in both
+  - L5637 fixture: the played city's logs go on past their first batch (a log worth a round trip)
+  - L5640 a map saved and read back plans every district box for box as the map it was saved from (each plan made from its input, log and all)
+  - L5642 ...and each district's log round-trips: its records and its first batch, which same() compares (the check above)
+  - L5643 a load leaves its stale sidecar deferred until the map is requested
+  - L5647 a stale sidecar is not read: the load draws the map again canonically
+  - L5654 fixture: the same month's sidecar with one record moved by one is another file, its stamp its own, and the one beside it reads back
+  - L5656 ...every log of a sidecar read back sums, type by type, to its district's counts
+  - L5657 a log that does not sum to its district's counts is not read: readSidecar answers null, stamp and month right
+  - L5658 a load leaves its invalid log deferred until the map is requested
+  - L5662 ...and the load draws the map again canonically
+  - L5668 ...each district's log then one batch of its counts at the month it was drawn
+  - L5669 a city never asked for its map saves no stamp, and loads with none
+  - L5671 ...and a sidecar that is not one is read as none
+  - L5675 the oldest readable sidecar carries the dated wall and unit journals
+  - L5680 a FORMAT
+  - L5697 a load leaves its unreadable old sidecar deferred until the map is requested
+  - L5701 a save with an unreadable old sidecar redraws its map canonically at the save's month
   - L5715 at
-  - L5717 ...and is written and read back in no more than SIDECAR_MS (
-- **L5729 4b. the source history's rectangles hold at the district's edges: a whole district, a whole row and the last column (DM2-C)**
-  - L5735 CityMap.DISTRICT is within DISTRICT_MOST, the longest side whose plan frame packs its last plot into a positive run record,
-  - L5767 fixture: the history records both months, the whole district and then its spans at the edges, as rectangles
-  - L5768 the codec writes the four rectangles the spans make: the whole district, the whole row, the half row under it and the last column
-  - L5770 ...and reads back the same dated transitions, plot for plot, written again byte for byte
-- **L5875 5. the cost follows the screen, never the population**
-  - L5931 a 1,389 x 868 L0 screen paints and rasters from its districts' plans in no more than 80 ms, at every size
-  - L5932 ...and x 1, x 10,000 and 10B within 1.5 times the 5B copy's, the first all city: it follows the screen
-  - L5996 at
-  - L5998 ...and its districts still sum to the counts exactly
-  - L5999 ...and after every month every district's log sums to its counts, and the room the walks read is each district's own
-  - L6004 at
-  - L6005 ...and the digest as kept is the digest worked out afresh
-- **L6021 5b. the 10B copy once it is full: what no district has room for, every month**
-  - L6066 the 10B copy fills within
-  - L6067 ...and every one of the
-  - L6068 ...and after every one the districts sum to the counts exactly, every log sums to its district's counts and the room the walks read is each district's own
-- **L6117 27. every site stands once on its box: the coast's, and the Earth's at Tom Price**
-  - L6122 -D
-  - L6253 ...the coast's iron box at
-  - L6255 ...some stand across two districts:
-  - L6256 ...and some carry different works, or one a works and one none:
-  - L6259 no box stands twice in one district's list in
-  - L6260 ...and none in two districts' lists:
-  - L6262 every walked box of
-  - L6263 ...and the listed count
-  - L6265 the boxes with a works are the same walked and listed in
-  - L6267 ...and a box is owned when any of its sites is:
-  - L6284 the walked sites carry each sited type as the districts' runs lay it in
-  - L6285 ...and asking the lists moves no total of the map's
-  - L6287 a list asked again is the list, in all
-- **L6322 7. the view's pure half: where it looks, the level it draws, what a click picks, what a tile repaints**
-  - L6339 a screen point and its plot go back and forth exactly
-  - L6349 a notch of the wheel zooms by 1.25 and the plot under the pointer stays under it
-  - L6352 a drag moves the ground with the pointer
-  - L6360 zoom stops at 16 px a plot, and at the whole world across the view
-  - L6363 ...and a drag never takes the view's centre off the world
-  - L6364 the levels change at the mockup's thresholds: L0 from 3.2 px a plot, L1 from 1.4, L2 below
-  - L6367 ...L0's tiles at 4 px a plot, at 8 past 6 px a plot; L1's blocks of 4, L2's of 8
-  - L6378 L2 draws its tiles while the view holds no more than 1,024 of them, the far nodes past that
-  - L6384 a 1,389 x 868 L0 screen asks for no more tiles than section 5 times
-  - L6391 a far node's pixel is a power of two plots, shown 1 to 2 screen pixels wide
-  - L6400 the scale bar is 1, 2 or 5 times a power of ten metres, between 48 and 120 px
-  - L6401 ...and says so: \"500 m\", \"2 km\", \"1,000 km\"
-  - L6443 fixture: the plots tried cover owned ground, bought ground, offers and the world
-  - L6444 a plot picks as the city's exactly when the model says it owns it
-  - L6445 ...in its offer's side and place, else the side and place GridOffers.sidePlace() puts it in
-  - L6446 ...a bought plot names the purchase whose rectangle holds it, its holding on the grid
-  - L6447 ...and a plot picked as an offer is a free plot inside that offer's rectangle as the map outlines it
-  - L6461 a free plot of every offer's rectangle picks that offer
-  - L6486 the city's outline runs along plot edges between its ground and the world's, every such edge once
-  - L6501 the land office's small map opens on the whole city: every point of its outline in view
-  - L6514 the hover names the centre, an offer by its side and place, and ground not the city's
-  - L6528 ...and a field under the pointer, its sites and tonnes
-  - L6576 each run of the city's edge has the city's ground on its right and the world's on its left (clockwise)
-  - L6577 ...and is the whole straight stretch: no run goes on where another the same way ends
-  - L6587 the land office opens at its fit, or closer while its smallest offer would be drawn under OPENING_OFFER_PX - to that, on the
-  - L6622 drawn crisp at the opening zoom: every run a pixel long on whole pixels, a pixel thick, on the pixels just inside the city's ground
-  - L6624 ...and each run meets the next at a corner pixel, shared or touching: a stepped line with no gap
-  - L6645 an offer's box lies on its edges' pixel lines, clipped to the view, and two offers side by side share theirs
-  - L6670 an offer out of view is not drawn; one larger than the view is drawn over all of it, as the corners' test did not
-  - L6692 fixture: a rectangle across the city's edge holds some of its ground
-  - L6693 an offer's hatch is its rectangle less the city's ground in it - inside it, never overlapping: exactly its free plots
-  - L6714 the city's block lines show from 6 px a block, a block's width apart, on the blocks' own lines, and none off the world
-  - L6773 an offer's number stands on its whole rectangle when all of it is free, else in its block with the most free ground - on a
-  - L6776 the opening zoom numbers every offer it shows whole by its number, one to each place across the city (1 to OFFERS), as its
-  - L6877 a map drawn on a copy of the land on another thread, kept, is the map drawn on the city
-  - L6878 ...one with a month and a purchase between the draft and its keeping sums to the month's counts
-  - L6880 ...and holds the purchase's ground as a map drawn afresh measures it
-  - L6881 another city's draft is not kept, nor one for land drawn again since
-  - L6882 a draft drawn on another thread and one drawn here are the same map; the second kept is the first
-  - L6904 a tile's stamp holds while nothing it is painted from moves
-  - L6930 one more building moves the map's changes, which the view stamps its tiles again on
-  - L6931 ...and restamps only tiles drawn from a district plan it moved (its district's, those its chain carries on to, their
-  - L6965 the view's own path for a 1,389 x 868 L0 screen takes no more than 80 ms, x 1 and x 10,000
-  - L6966 ...and no more than section 5's at either size: the view adds nothing a tile
-  - L6981 every cache of the view, the district plans it paints from among them, fits the design's 48 MB at 1,389 x 868
-  - L7004 a far node tints the city's built ground by its districts and dims the rest
-- **L7129 9b. the coast: the berths gathered into one or two harbours, the rest of the shore beach (MF1, item 8)**
-  - L7142 fixture: terminals and tank farms are ordered month by month, five or more are laid, and more were asked than the harbours hold (some are counted short)
-  - L7154 THE HARBOUR: the berthed works and the tank farms stand in at most HARBOURS_MOST harbours
-  - L7155 ...the works of a harbour all within the reach of its first, so within two reaches of one another
-  - L7156 ...a second harbour opened, a stretch of beach from the first: the first harbour was full, and the second's first work lies at least HARBOUR_APART from it
-  - L7187 ...the rest of the coast stays beach: the owned shore beyond the harbours' reach (and a box) is not nothing, and not one plot of it holds a work or a quay
-  - L7196 ...no work on a pier of its own: every terminal's quay is the harbour's, HARBOUR_QUAY_PLOTS, the berths side by side on one line
-  - L7203 ...nothing laid earlier moves: each round's works begin with the works of the round before
-  - L7225 ...every berth in the harbours has its route to the offing and the abyss, the lane the next berth beside it joins
-  - L7226 ...and no lane crosses a work: not one point along any route lies in a work's box
-  - L7235 fixture: with the harbour rule off the same orders are laid on the whole coast, in more than HARBOURS_MOST clusters, each terminal on a pier of its own longe...
-- **L7277 9c. the harbour bundled: each work laid side by side with the harbour's (HB1)**
-  - L7334 fixture: terminals and tank farms are laid one at a time, most of them in a harbour that already holds a work
-  - L7335 in a harbour that already holds a work, the spot nearest the harbour's works is never farther from them than the spot MF1's order finds on the same map, and ...
-  - L7337 fixture: MF1's order finds a spot farther from the harbour's works than the nearest in at least one lay:
-  - L7383 the harbours' works are those CityShore.harbours() counts to them: harbourPlots() has a pair for each, in every harbour of the four maps
-  - L7384 fixture: the small coast lays every General Cargo Terminal ordered with the switch on and off, in the same number of harbours, and there are works after the ...
-  - L7386 fixture: with the switch off a work of a harbour has no neighbour side by side (
-  - L7388 THE BUNDLE: with the switch on more works stand side by side with another of their harbour (
-  - L7508 fixture: harbour works are laid in a harbour that holds one, across districts that plan buildings, and at least one box stood on a work's ground:
-  - L7510 the plots a harbour work fixes are those of the work (CityShore.blocks()):
-  - L7511 a harbour work laid across a district's planned buildings moves off it the boxes under it and no others: in each of
-  - L7513 ...each box that moved has a plot among the month's journal records, so the layout watch counts it moved off a run (
-  - L7514 ...and the district's journal dates the work that month: its records of the month are the plots the work fixed and no others, and each district's journal grew (
-  - L7540 fixture: the harbours of the small coast fill - terminals are laid, and some come up short, three taken away leave it three fewer
-  - L7541 a search from where the last found room finds the spot the search from the harbour's first tile finds, for each terminal laid one at a time until the harbour...
-  - L7543 ...and looks at fewer tiles than the search from the first tile does
-  - L7573 fixture: the lagoons take terminals in the harbour, and the floods meet a shut water as wide as the reach
-  - L7574 ...a search from where the last found room finds the spot the search from the harbour's first tile finds there too, with some taken and laid again
-  - L7616 fixture: with the walks not kept the harbour rule lays a work on a spine arm's walk (a box, verge or quay on a plot the world line's walk reads)
-  - L7617 THE ARMS' WALKS: laid by the rule, the same orders put no work on any spine arm's walk, and as many works are laid: the harbour is opened elsewhere
-  - L7619 ...and the coast's world line is what the same coast with no works has: no work makes or ends it
-  - L7658 blocks() and at() answer as the loops over every work did on the harbours' coast too, at every plot of every work's box, verge and quay and two plots about each
-  - L7661 fixture: both coasts hold every General Cargo Terminal asked of them, in harbours, and the big one holds the months' too
-  - L7678 fixture: each of those months laid the terminal asked on both coasts, none came up short
-  - L7680 a month that lays one more terminal on the harbours takes no more than SHORE_GROWTH times as long with 60 standing as with 10
-  - L7801 fixture: the town has a General Cargo Terminal and a Container Terminal
-  - L7819 fixture: both coasts hold every General Cargo Terminal asked of them, the cost is of that many standing
-  - L7824 fixture: the plots asked are boxes, verges and quays that block and plots about them that do not
-  - L7826 blocks() and at() answer as the loops over every work did, at every plot of every work's box, verge and quay and two plots about each,
-  - L7848 ...and as they did through works laid after it was built, works taken, and a work too wide to keep by cell
-  - L7858 fixture: three terminals taken from the coast that filled leave it three fewer
-  - L7863 fixture: the coast fills - terminals are laid, and some come up short
-  - L7864 a search from where the last found room finds the spot the search from the nearest finds, for each terminal laid one at a time
-  - L7867 ...and looks at fewer tiles than the search from the nearest does
-  - L7898 fixture: the lagoons take terminals, and the floods meet a shut water as wide as the reach
-  - L7899 ...a search from where the last found room finds the spot the search from the nearest finds there too, with some taken and laid again
-  - L7918 fixture: each of those months laid the terminal asked on both coasts, none came up short
-  - L7920 a month that lays one more terminal takes no more than SHORE_GROWTH times as long with 300 standing as with 10
-- **L7925 9. at sea and on the shore: the refinery's campus, the terminals at the water, the oil at sea, the routes and the boats**
-  - L7940 THE CAMPUS: drawn canonically, the refinery's units all stand in one district
-  - L7947 ...one more unit, a month on, goes to the district holding the refinery's ground
-  - L7973 ...its plan places the deal's units first of its industry (the unit a month on as it came, CL3), every one, in cells that touch one another: one campus
-  - L7986 ...a FORMAT 5 sidecar is refused rather than migrating its campus units
-  - L7989 ...the current writer catches up the moved campus counts' logs, and both districts round trip unchanged
-  - L8026 THE SHORE: every terminal and tank farm the model has is laid at the water, or counted short
-  - L8028 ...each box on owned dry ground, inside one cell's interior, no run on it, no highway beside it, a plot clear of every other work
-  - L8030 ...each terminal's quay of its cargo's QUAY_PLOTS out over owned water, that opens to the sea
-  - L8048 ...laid month by month, nothing laid moves: a terminal more is laid and the rest stand; two fewer take the newest two
-  - L8056 ...kept in the current sidecar: the same works and bytes round trip, while FORMAT 5 is refused
-  - L8087 ...each work drawn once on the tiles, on its own box, and every plot of its quay once
-  - L8124 THE ROUTES: one a terminal, each leg on the sea's cells (past its berth's own)
-  - L8125 ...each to its offing, the city's radius plus OFFING_M out from its berth (this coast is open), and on into the abyss: ABYSS_M,
-  - L8127 ...a call's last leg turned no more than SPREAD_DEG, where the fan keeps to the sea
-  - L8158 THE BOATS: a boat is pure in (call, t), fading only in the abyss; a frame finds every boat on the routes on screen, touching only those
-  - L8187 ...at 10 billion a frame's boats take no more than BOAT_FRAME_MS (0.5 ms): an L0 screen, an L1 one and the prototype's 8 districts
-  - L8279 fixture: the coast has several terminals and some stand within JOIN_M by water of the lane of another
-  - L8280 SHARED LANES: one route a terminal, fewer searched than routes, the rest joined to a lane
-  - L8284 ...each joined route goes on from its join point as a lane's own points, point for point: its offing the lane's, its spread too
-  - L8285 ...the lanes drawn are fewer legs than the routes' legs summed, and every leg of the routes is drawn
-  - L8287 ...the map's routes are these, and its lanes drawn the same legs
-  - L8313 fixture: two terminals a few cells apart on a straight shore, a headland wider than JOIN_CELLS between two more, the sea round the berths
-  - L8334 fixture: the terminal across the headland and the far one stand farther than JOIN_CELLS from every cell a route before them covers
-  - L8335 LANES ON A MASK: two terminals on one shore share one lane: the first is searched, the second joins it and goes on as its points
-  - L8337 ...the terminal across a headland wider than JOIN_M, and the one farther than JOIN_M along the shore, each have a lane of their own
-  - L8341 ...a berth with no sea within reach has the straight lane, which no one joins
-  - L8350 FOUND ONCE: the routes of a prefix of the berths and the rest routed onto them are those of the whole, point for point, the prefix's the same objects
-  - L8363 fixture: the coast's routes are found, current and the same list when asked again, with their lanes
-  - L8371 fixture: a terminal laid is one berth more, and the routes are not current until they are found
-  - L8380 FOUND ONCE: a terminal laid is routed alone onto the routes kept: one route new, none searched again, the kept routes the same objects
-  - L8382 ...they are those a fresh find makes, point for point, and asked again nothing is found
-  - L8387 fixture: the terminal taken is one berth fewer
-  - L8394 ...the newest terminal taken drops its own route only: the rest kept, none searched
-  - L8402 fixture: a tank farm laid moves the shore and no berth
-  - L8404 ...it finds nothing: the routes stand, the same list, once the berths are seen to be the same
-  - L8410 fixture: a plot more ground all round moves the radius and not the band
-  - L8411 ...the routes stand: the band is the same
-  - L8417 fixture: ground a band wide all round moves the radius to another band, and the routes are not current
-  - L8428 ...a new band finds them all again: none of the old routes kept, each to its offing past the new radius, those a fresh find makes
-  - L8492 fixture: 20,000 berths along the coast, most of them joined to a lane, the lanes drawn fewer legs than the routes had
-  - L8494 AT 10B: every route found from scratch takes no more than ROUTES_ALL_MS (a month at normal speed)
-  - L8495 ...a month's new terminals routed onto the kept ones take no more than ROUTES_MONTH_MS (a month at the top speed), and the routes are those found whole
-  - L8497 ...a frame's lanes, the legs on an L0 screen and an L1 one and the map's routes asked for, take no more than BOAT_FRAME_MS
-  - L8524 fixture: the yard city has a gateway, its railway's world line, yards and a freight station
-  - L8592 THE TRAINS' ROUTES: one a yard the railway's way reaches and a clear siding of its own (a depot's, a terminal's; the yard's wagons keep the others), every ya...
-  - L8594 ...each from WORLD_PLOTS out along the world line, faded in to where the line leaves the city's ground
-  - L8596 ...then on track every quarter plot, or beside it where a curve cuts a corner (FX5), from the gate arm's end to its yard's box (CityRuns.wayTo())
-  - L8597 ...and its ladder and siding inside the yard's box, the freight station's routes marked so
-  - L8598 ...kept against the map's changes: asked again, the same list
-  - L8605 the spec's worked example: 200,000 t of bulk is 25 unit trains, one for one
-  - L8611 ...boxes go both ways in one train: 9 trains' boxes in and 4 out is 9 intermodal trains
-  - L8616 ...1,000,000 t is 125 trains, so each of the 25 drawn stands for 5 (MOST_A_MONTH 30)
-  - L8618 ...and a city that rails nothing has no trains
-  - L8641 ...boxes and general cargo to the freight station, bulk to the other yards while the station is a container yard
-  - L8643 ...and with no boxes, to every yard the station among them
-  - L8667 TRAINS: pure in (call, t), each vehicle's fade within [0, 1]
-  - L8668 ...on its siding every vehicle there, whole past the world line's part
-  - L8669 ...nothing of it on the line at either end of its visit, so none appears or vanishes
-  - L8670 ...an import in full and out empty, an export the other way, boxes loaded both ways
-  - L8702 ...a frame finds every train with a vehicle on screen, looking at no train off the line
-  - L8734 ...at 10 billion a frame's trains take no more than TRAIN_FRAME_MS (0.5 ms): an L0 screen and an L1 one
-  - L8751 ...and the played city's railway moved no boxes, so its freight station is no container yard (TrainSchedule.boxesByRail())
-  - L8840 a train is drawn at its real length: a unit train 80 wagons and 41.4 plots (its payload over WAGON_TONNES, no cap), an intermodal train 50 and 26.4, a mixed ...
-  - L8862 no train is longer than the siding of its route (a unit train, 41.4 plots, is not drawn on a siding of 18)
-  - L8863 ...a standing train's rear vehicle lies on its siding, between the siding's start and its end
-  - L8864 ...no two trains are on one siding at once, at 2,001 moments through the month
-  - L8866 ...nor with fewer trains (a train that finds its siding busy takes another or waits)
-  - L8870 ...and a kind no siding holds is not drawn: a unit train on a yard of sidings of 18 plots, counted by unfit()
-  - L8871 ...every train is drawn or counted unfit, none twice:
-  - L8884 ...the yard city's trains, every kind: none longer than the siding of its route, each standing rear on its siding
-  - L8885 ...and no two of the yard city's trains on one siding at once
-  - L8897 a leg takes the route's length over TRAIN_PLOTS_A_SECOND seconds, no less than LEG_SECONDS and no more than LEG_MOST: 100 plots 6 s, 400 plots 8, 700 plots 10
-  - L8905 ...a train eases in: its front moves less in a leg's last second than in its first
-  - L8906 ...and eases out: it moves less in its first second away from the stand than in its last
-  - L8913 ...it stands DWELL_SECONDS and so much a wagon (DWELL_A_WAGON): a unit train 5 s, an intermodal 4.25, a mixed 3.375
-  - L8923 ...and every train's visit, its leg in, its stand and its leg out, lies inside the month
-  - L8968 a yard's wagons standing (
-  - L8969 ...so no train stands on a siding wagons stand on
-  - L8970 ...the routes kept against the map's changes and its picture: asked again, the same list
-  - L9038 (a) no two neighbouring vehicles of a train differ in heading by more than
-  - L9040 ...and on a yard's ladder no more than
-  - L9074 (b) every vehicle shown whole has its middle on the track the tiles draw: its pixel or one of its eight neighbours is BALLAST, a SLEEPER or STEEL
-  - L9187 ...at 10 billion a frame's trucks take no more than TRUCK_FRAME_MS (0.5 ms): an L0 screen where every trip passes
-  - L9310 fixture: WellCheck's sea town buys the ground over its sea field
-  - L9341 THE OIL AT SEA: the game hands the map its platform - the jacket amid its slotted sites, its wells on them - and its pipe from the
-  - L9375 ...on the tiles the jacket drawn once, each well once on its site, the 500 m ring and the pipe through every plot they cross once
-- **L9407 10. the map on Earth: the far nodes from the data's vectors, the seam, the void past the rim, the hover's place and geology**
-  - L9409 EarthCheck's fixture is beside the classes (
-  - L9430 a generated world's far node is its region, at every stride from 1 to
-  - L9445 Rotterdam's far node is the same twice, and from a world made afresh from its key
-  - L9456 ...drawn in no more than SCREEN_MS (
-  - L9479 past the planet's rim the far node's pixels are the void, and nowhere else
-  - L9503 the hover names the nearest of the data's places by distance and direction - the window's own city - after whose the ground is
-  - L9504 ...and the province under the spot with its class (EarthTerrainCheck 11's), after it
-  - L9506 ...past the rim it says the map runs off the planet; and a generated city's card has no such lines
-  - L9724 the full file's longest river segment is EarthTerrain.LONGEST_SEGMENT_M, which RIM_M is drawn from
-  - L9764 on the full file, every stride's far node over Rotterdam is drawn in no more than SCREEN_MS
-  - L9791 a far node's small lakes, discs at their pixels' centres, hold their own area within EarthTerrainCheck.LAKE_AREA, each drawn
-- **L9811 11. the district pictures (0.7.128, batch MM1): each district from its plan, kept by its plots; the far nodes from them**
-  - L9881 each built district's picture is its plan's, pixel for pixel: each pixel the plot its fixed hash ranks among its
-  - L9883 ...each kind of building's share of its pixels within
-  - L9885 ...and the plan it is drawn from holds the district's counts, each on its whole plots (its own, carried in and on)
-  - L9904 a district's plan drawn again to the same plots keeps its picture - the same object, none drawn
-  - L9982 every month redraws the pictures of the districts whose plots moved, and only those
-  - L9984 ...and every district whose plots did not move keeps its picture, the same object
-  - L10020 a far node with districts PICTURE_FROM_PX of its pixels across asks for the pictures it lacks, and once drawn samples them
-  - L10022 ...and with districts smaller asks for none
-  - L10055 a district under PICTURE_FROM_PX pixels is dithered by its shares: each kind's pixels within
-  - L10097 a far node over the city - its pictures sampled, or its shares dithered - drawn in no more than SCREEN_MS (
-  - L10103 a far view of more built districts than the map keeps pictures of (PICTURES_KEPT) asks for none; of fewer, it asks
-  - L10154 at the widest view every pixel a highway or the track crosses is drawn as it, and no other
-  - L10155 ...the city's edge on every pixel of its own beside one that is not, and a pixel where it holds ground smaller than one
-  - L10157 ...so a city smaller than a pixel there is still drawn a pixel
-  - L10166 the pictures are not saved: the map's sidecar is the same bytes with them and without
-- **L10279 12. the minimap (0.7.134, batch MM2): the stamp frames the built-up ground, from the pictures, in a few milliseconds**
-  - L10337 the stamp's built-up ground is the ground owned in each district with buildings - found again from the grid's leaves
-  - L10338 ...framed with the city's centre and MARGIN of their longer side round them each way
-  - L10342 a city of one district frames its founding ground whole, smaller than its district, not the district's square
-  - L10344 every view at the least whole number of plots a pixel whose multiples hold the frame, its corner on one, holding it whole
-  - L10345 ...so the city - its built-up ground and centre - is at least half the stamp across but for the margin, or drawn a plot a pixel
-  - L10354 fixture: the far block is a district of the played city's own, nothing built on it, its owned ground past the frame
-  - L10356 owned ground with nothing built on it is left out: the far block's city framed as before it
-  - L10410 the stamp draws no plan on the screen's thread: none held, no picture kept; it asks for the pictures of the built districts it shows
-  - L10412 ...and once they are drawn aside it samples them, pixel for pixel, asking for none
-  - L10413 ...and at a stride where a district is under PICTURE_FROM_PX pixels it dithers, asking for none and drawing nothing
-  - L10458 fixture: the Earth's fixture is beside the classes, and x 1 stands on it
-  - L10459 the stamp - its frame and its node - drawn in no more than MiniMapFrame.STAMP_MS (
-  - L10461 ...on Earth the city's plane round it: no pixel the void past the planet's rim
-  - L10471 a click opens the expanded map on the stamp's frame, centred and whole, where the land office's opening shrinks it for the far block
-- **L10527 13. the globe on screen: the keys, the hover at the handoff, the legend by tier, the plane's nodes through the camera, the founding globe**
-  - L10561 W, A, S and D held a second move the plane's ground KEY_PX_A_SECOND px, the way each looks, at every zoom
-  - L10562 ...two at once diagonally at that speed, opposite keys cancelling; a frame held up moves KEY_STEP_MOST_S's worth; the square stops it
-  - L10567 EarthCheck's fixture is beside the classes, for the globe
-  - L10599 ...and turn the globe as much under its middle, in every tier
-  - L10604 ...and on the plane D held goes on past the reach as the pixels say, the view the GROUND tier past it (MS1: it stopped at the reach, the wall)
-  - L10626 the legend on the globe is the seven kinds of ground, the city's ring and its edge, the GROUND tier's its offers too
-  - L10627 ...and from the handoff in, the plane's whole legend, as before
-  - L10651 the hover's words on the globe at the handoff are the plane's for the same point, wherever the plane draws
-  - L10677 ...past it the ground drawn there, \"Not the city's\", and the place and the province by latitude and longitude
-  - L10679 ...which are the plot's own at its centre; and off the planet it says nothing
-  - L10743 closer than the handoff, 2,000 km out, the hover is the plane's words for the plot under the pointer, and the legend the plane's - the GROUND tier it is draw...
-  - L10745 ...to the world's square's edge, past the hand-over (MS3): the globe's words on both sides of it, the charts drawing the ground the square holds as the groun...
-  - L10746 ...and at the hand-over's circle: the plane's words for the plot inside it, the globe's past it, no point wrong
-  - L10762 the composed matrix finds the plot under a pixel within MATRIX_PLOTS of the camera's and the plane's projections
-  - L10804 the GROUND tier at
-  - L10854 the ground a painted tile (L0, and L1's blocks) and the far node at one plot a pixel give a plot are one colour, away from the city: the near view past the r...
-  - L10875 a far node at the strides of the near scales - ground, relief and colours - is drawn in no more than SCREEN_MS (
-  - L10898 the last picture is carried to its own pixels: a point's place on an older view's screen, by the cameras' turn alone
-  - L10902 the swap crossfades: the globe whole at the handoff and wider, gone CROSSFADE_NOTCHES notches in, half way between
-  - L10914 ...and the roll eases back to north up over ROLL_EASE_KM past the reach, with no step at its edge
-  - L10948 the founding screen's globe is the model's frame: its pixels the planet's picture's, space off the disc
-  - L10950 ...and closer, the far rule's through the globe's camera (GlobeFrame.groundCodes(): its classes groundPiece()'s, its relief the far rule's), as the map's GRO...
-  - L10956 ...handing off to the ground round its centre at FOUNDING_HANDOFF_KM, half a pixel at its corners (halfPixelKm())
-  - L11071 fixture: the city bought toward the iron field until an offer held it
-  - L11075 fixture: the founded shelf lists four offers or more
-  - L11102 the card for one offer has its row's figures - its price listed and at today's rate, its km2 by kind, its dry ground,
-  - L11134 fixture: some offers hold fields
-  - L11135 the fields the card rings are the offer's own: their sites and tonnes its row's, each site's square one the hover names
-  - L11155 for several: their sums, \"Buy the best N\"'s totals, in the order picked, one picked twice and an id not on offer left out
-  - L11219 fixture: the boxes take offers, several at once, and every offer is taken by some and missed by others
-  - L11222 a box takes exactly the offers whose free ground it meets - every plot under it tried - in the order given
-  - L11224 ...and a box inside one free plot of an offer takes that offer alone, for every offer
-  - L11245 fixture: the rectangle takes in some of the city's ground
-  - L11246 an offer's free cells are exactly its free plots, and a box over the city's own ground inside its rectangle takes nothing
-  - L11293 fixture: the globe's view is in the GROUND tier and its boxes take offers
-  - L11294 through the globe's camera a box takes every offer a point of its free ground puts inside it, and none it cannot reach
-  - L11309 the picks: a click takes one alone, shift adds one and drops it again, a box adds what it takes in order, a chip's x drops one
-  - L11344 fixture: neither needed a loan, and both were bought
-  - L11345 what the card says the cash will be is the treasury's once bought, and the vault's from the vault, no cash moving
-  - L11347 ...and an offer bought falls out of the picks, the rest kept in order
-  - L11372 fixture: three offers the treasury is short of
-  - L11377 fixture: the bank's injected capital covers the land card's bond and note
-  - L11378 short, the card's bond is the funding page's first: the
-  - L11380 ...and issued, the card's bond buys them all
-  - L11393 fixture: the vault is short of every offer
-  - L11394 ...and the card's loans from the vault are the dollar bond and note for its gap, or none while the window abroad is shut
-  - L11434 fixture: picks stood before the month and the load, the month turned, and the load kept the month and the offers
-  - L11436 a month drops no pick whose offer is still on the shelf (MS1: it dropped every pick, and at 50x a month is a fraction of a second)
-  - L11438 the picks drop on a load into the same Game; clear() - Esc, a click off the offers, the map collapsed -
-  - L11489 fixture: the founded shelf lists offers enough to pick
-  - L11495 fixture:
-  - L11515 fixture: each office update relisted a place, and the picked offers stood on the shelf throughout
-  - L11517 picks on
-  - L11519 ...and nothing was dropped or carried, so the screen has nothing to say (dropNote() null)
-  - L11523 with every picked id listed, live() returns the same list, again and again, and no note
-  - L11531 fixture: the offer to be bought is picked, last
-  - L11535 fixture: the city bought the picked offer, and its ground is the city's wholly
-  - L11537 a pick whose ground the city bought is dropped at the next live(), the rest kept in order
-  - L11538 ...and dropNote() names it as the land office does, and says the city bought it
-  - L11541 ...the note stands while nothing changes (live() runs every frame), and a click clears it
-  - L11547 fixture: two more offers to buy
-  - L11552 two picks whose ground the city bought are dropped together, and the note counts them
-  - L11577 a pick whose offer left the shelf, its ground offered under none, is dropped and named as no longer offered
-  - L11585 fixture: the office listed the place again over the same free ground, under a new id
-  - L11595 fixture: the place listed again over the ground picked, under a new id
-  - L11600 a pick whose id left the shelf, its ground for sale still under a new id, is carried onto it where it stood in the order
-  - L11602 ...and dropNote() says carried, naming the offers as the land office does
-  - L11605 ...and a change by hand (add here; toggle, only, drop and clear too) clears the note
-  - L11626 fixture: the world is wide enough that a quarter of its side from the city is on it
-  - L11627 a MapFrame set a quarter of the world's side from the city at MOST_PX_A_PLOT stays there, no clamp pulling it back
-  - L11632 ...and drags on outward there,
-  - L11637 ...and a wheel notch out and in at a pointer there leaves the plot under it where it was
-  - L11654 the L0 tile there has its ground (the world's classes, not nothing) and is drawn in it, none of it the map's void
-  - L11701 fixture: every offer listed has a free plot the model's pick calls its own, the centre is the city's, a plot at its east edge
-  - L11705 a press on an offer's free ground boxes, no modifier needed, for every offer listed
-  - L11707 a press on the city's own ground - its centre, a plot at its edge - pans
-  - L11708 a press on ground no offer holds pans where it joins nothing: a quarter of the world out
-  - L11717 ...and the plot beside an offer's rectangle where none holds it boxes exactly when its block may be picked now (widened by BL1: 14f), else it pans
-  - L11720 Shift boxes from all of them: an offer's free ground, the city's centre and edge, nobody's ground
-  - L11738 inside the offers' rectangles a plot the city owns pans and a free plot of an offer's boxes
-- **L11996 14e. blocks picked: joined to the city, an offer wholly picked is the offer, cut into rectangles, outlined (BL1)**
-  - L11999 blockAt() names the block a plot lies in at a level, and none for a plot outside the world
-  - L12004 ...a block's key holds its column and its row (the world's last block at the finest level too), and blockRect() is its plots
-  - L12029 fixture: the hand-made city has a block it owns whole, one it owns in part and a free one with an owned plot across an edge
-  - L12032 a block the city owns whole is not pickable
-  - L12033 a block the city owns in part is: it touches its own ground (the frontier's rule, GridOffers.onFrontier())
-  - L12035 a free block with an owned plot across one of its edges is: the frontier's other half
-  - L12037 a block outside the world is not
-  - L12039 fixture: three free blocks in a row run out from the hand-made city's frontier, the second and third not touching it
-  - L12043 a block two away from the city's ground, alone, is not pickable
-  - L12045 ...joined through a picked block it is: the next one out
-  - L12046 ...but not the one after that, two away from the picked block, until that is picked too
-  - L12048 a block already picked is not pickable again
-  - L12068 fixture: an offer on the shelf has a free block across an edge of its ground that does not touch the city
-  - L12072 a block beside a picked offer's free ground, touching nothing of the city's, is pickable (the offer's ground is picked ground)
-  - L12074 ...and a block on the offer's own free ground is not: the offer pick has it
-  - L12086 a solid 3 x 3 of blocks is one rectangle of its plots
-  - L12087 a run merges with the run under it when they span the same columns: a 6 x 2 is one rectangle, two runs a block apart over two rows two (one each), an L two, ...
-  - L12098 the rectangles of each set (those and 400 scattered blocks) cover exactly its blocks
-  - L12099 ...and no block twice, and no set cut into more rectangles than it has blocks (none at all for none)
-  - L12107 the edge of picked blocks - a 3 x 3, an L, a ring with its hole, two runs a block apart, 400 scattered - closes, keeps the picked ground on its right
-  - L12109 ...as the city's own edge does (outline(CityLand), the shape MapFrame.runOnScreen() draws): the same test passes it
-  - L12111 ...and a block set with none is no runs
-  - L12141 fixture: the hand-made offer takes in owned ground, so an outline of its free ground has runs a plain rectangle's has not
-  - L12143 an offer drawn beside owned ground has no owned plot inside its fill: its free cells (freeCells()) hold no plot the city owns, plot by plot
-  - L12144 ...and its outline (freeOutline()) is that ground's own edge for every offer - closed, its free ground on its right, none of it the city's, enclosing exactly...
-  - L12153 fixture: no draft stands in the played city's office
-  - L12155 fixture: three free blocks in a row run out from the played city's frontier, the second and third not touching it
-  - L12161 a plain click on a block that may be picked picks it alone, and the picks name one draft for it (a negative id)
-  - L12165 ...a draft of that block's plots, priced as the office prices an offer of them now, and nothing in the listing but the offers (no draft, no new number)
-  - L12169 ...the card's figure for it is the draft's
-  - L12172 live() runs every frame and drafts only when the blocks or the ground changed: the same list, the very draft
-  - L12173 a block two away from it is not pickable (picks.pickable()), the one beside it is, and a click on the first leaves the picks as they were
-  - L12175 a shift click on the next block out picks it, and then the third
-  - L12179 ...cut into the one rectangle the three make: a run of blocks is one draft, its plots the three blocks' box
-  - L12181 every block picked joins the city, as an independent walk of the set from the frontier finds
-  - L12184 dropping the first block drops the two that joined through it, and the note says so (
-  - L12190 dropping the middle one drops the one beyond it alone: the note names one block (
-  - L12193 clear() - Esc, a click off the offers, the map collapsed - drops the blocks and the drafts with the offers
-  - L12198 fixture: a second chain of three runs out of the frontier away from the first
-  - L12209 two separate pickings are two drafts; adding a block to one gives it another rectangle and another id, the other draft keeps its id (a card is keyed by them)
-  - L12229 a box over the city and a block's margin takes exactly the free blocks of it that join the city, as a flood worked out apart finds them - the blocks of the o...
-  - L12231 ...and every offer wholly picked has its blocks out of the block set (picks and blocks never hold one plot twice)
-  - L12235 ...and the rectangles it is cut into, the ones the office drafts, cover its blocks exactly once each
-  - L12240 a box over ground well clear of the city and the picks joins nothing: it takes none
-  - L12247 a box from the city's east edge along its site's row, five blocks out and one deep, takes the free blocks joined through its own (
-  - L12253 a box over the third block alone, two from the picked one, takes none; over the second and third it takes both, joined through the first
-  - L12258 a box over the whole world takes at most
-  - L12277 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own
-  - L12292 picked block by block from the city's edge (
-  - L12293 ...and then it is: its id is the pick (an offer wholly picked is the offer), its blocks are out of the block set and no draft is left for them
-  - L12295 ...bought at its listed price: the card's figure is the offer's
-  - L12297 ...and its ground is not a block's: a click on one of its blocks picks none, a box over it adds none of them
-  - L12322 fixture: the offer to be bought, and a block bought after it, leave the city's blocks the size they are (level
-  - L12325 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own, to be bought from under a pick
-  - L12330 fixture: one of its blocks may be picked, and picking it, the offer is not wholly picked: a draft stands for that block
-  - L12339 the city's buying the offer over a picked block drops the block it owns whole, and the draft that held it, named (
-  - L12341 ...the note stands while nothing changes (live() runs every frame), and a click clears it
-  - L12349 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own, to bite
-  - L12353 fixture: one of its blocks may be picked
-  - L12366 a draft bought through Game.buyLandParcel() makes its block the city's and the picks drop it:
-  - L12368 ...and the offer whose ground it bit (
-  - L12386 fixture: a block is picked in a new city, and its draft stands
-  - L12393 the city's blocks changing size (its level rose from
-  - L12465 fixture: the hand-made city has a block it owns in part, a free one with an owned plot across an edge, three free blocks in a row out of its frontier, and no...
-  - L12479 fixture: the half-owned block holds a plot the city owns and a free one
-  - L12483 a press on a free plot of a block that may be picked boxes with no key held: one beside the city's ground, and a free plot of a block it owns part of
-  - L12486 ...but the city's own plot in that half-owned block pans: it is not ground the player may pick
-  - L12488 a press on a block two away from the city's ground, nothing picked, pans - the second and third of a row out of the frontier, which join nothing yet - and on...
-  - L12491 ...with the first picked, the second boxes (it joins through the picked block) and the third, still two away, pans
-  - L12494 a press on a picked block boxes, though it may not be picked again; Shift boxes from the third block too
-  - L12507 fixture: three free blocks in a row run out of the played city's frontier
-  - L12517 Picks.pressBoxes() reads the blocks and offers picked as they stand: a free plot of the picked block boxes, ground a quarter of the world out pans, Shift box...
-  - L12524 the blocks a box would take (Picks.boxBlocks()) are worked out and nothing is picked: no block, no draft, no card figure
-  - L12528 ...and the release takes exactly them (
-  - L12530 ...and over the same box again the preview takes none: what is picked is not taken twice
-  - L12533 the blocks the drafts hold, counted by draftBlocks() (
-  - L12547 the picked blocks' fill (LandMap.freeCells()) holds no plot the city owns, and exactly the plots of the blocks it does not own (
-  - L12550 ...and its edge (freeOutline()) is that ground's own: closed, the ground on its right, none of it the city's, enclosing exactly its free plots
-  - L12556 on the hand-made city's half-owned block and the free one beside it: the fill holds none of the city's plots, the edge is the free ground's, and the blocks' own
-  - L12561 freeCells() and ownedIn() of a rectangle are the offer's of that rectangle: the same cells, the owned leaves cut out
-  - L12569 the edge of two touching parcels' free ground is one shape, the seam between them no run: a rectangle's four; none for none
-  - L12576 a box's plots (plotBox()) run from the least corner's plot to one past the greatest's, whatever order the corners come in: the plot under every corner is in
-  - L12579 the bounds of picked blocks hold all of them and no more, and none for none
-  - L12592 the card's title names one offer by its place, several as a count, the drafts together as \"Your ground - N blocks\", and both joined:
-  - L12602 the hover card's words over a block that may be picked: its area by kind, led by its area, fresh or sea water only where the block holds some, and its price ...
-  - L12606 ...over a picked block what is picked in all (\"
-  - L12616 two separate pickings are two drafts, and dropping each draft's id in turn (the one chip's ×) leaves no block, no draft and no pick
-  - L12654 fixture: a fresh city has an offer and a block that may be picked sharing no ground with it and completing no offer
-  - L12660 a block picked first and an offer after: the card's ids put the offer before the draft - the order they are bought in, so no draft's purchase can take the of...
-  - L12668 ...and the card's Buy buys both through Game.buyLandParcels() (
-- **L12778 15. the materials drawn as themselves (0.8.0): each kind its own look, every works on its own sites by type, each industry's works one ca...**
-  - L12804 every building of the nine materials industries has a look of its own - none a plain mine's or industry's box
-  - L12805 ...and every one on a resource's sites stands on its template's: the resource, its type of field, as many sites as it takes
-  - L12836 fixture: its square holds sites enough of every type for all its works
-  - L12837 its districts sum to its counts exactly, every type on its sites among them (coal's, stone's and copper's first types were placed nowhere until 0.8.0)
-  - L12843 every building drawn once - each type as many as the model has, a works on its sites once for all of them, none twice, none missing
-  - L12871 a works of twenty sites is drawn on twenty sites - every works on all of its sites - and each site under a works is of its type of field
-  - L12888 ...one more Iron Mine takes one more hematite site, and no works placed before it moves
-  - L12912 ...the
-  - L12965 each look is drawn on its tiles in its own colours - a pit's benches, a shaft's headframe, a quarry's stone, a leach plant's pond,
-  - L12969 with no zone set no district is tinted
-  - L13001 each zone's districts cover its ground, and one fewer would not: the tint where a zone is and nowhere else, no district twice
-  - L13003 ...the district holding the most of a zone's sector's buildings is the zone's (the map picks where they stand)
-  - L13004 ...and each zone in its sector's own colour
-  - L13038 a 1,389 x 868 L0 screen over the industry paints and rasters in no more than 80 ms of
-  - L13327 fixture: the avenues run open for steps across a district's seam and a tile's edge, on every arm
-  - L13328 THE LINE: along every arm's line between two open cells, every sample is the street's colour - across the tile edges and the seams, no gap and no staircase
-  - L13329 ...and the line's two sides, as far out as the street is wide less a pixel, are the street's too: no step where the band crosses an edge or a seam, no narrowing
-  - L13359 fixture: the tiles about the origin have avenues about them
-  - L13360 THE SAME PIXELS: each such tile rastered twice paints the same; its kept copy (MapTiles.copy) the same, with the same stamp
-  - L13361 ...and a copy whose mark beside the tile moved has another stamp: a tile repaints when an avenue plot beside it is laid
-  - L13382 ...and a tile of an avenue from a twin map built alike paints the same pixels
-  - L13406 NO BUILDING ON THE BAND: not one staircase plot and not one outer plot (the ground the band crosses) is under a building, and no sample of the line is a buil...
-  - L13417 CROSSINGS: a staircase's plots alone are no junction - an avenue's arm with no street across it draws no box, no zebra, no ring (and is drawn: its paved band...
-  - L13424 ...an avenue across an arterial is a signal: the box on the avenue's two plots in the arterial's column, a zebra on each of the arterial's arms, no ring (fou...
-  - L13430 ...two arterials crossing with no avenue: a signal, the box at the corner, no ring
-  - L13434 ...the avenue through that corner (
-  - L13439 ...the origin where the four arms meet and a street runs along each axis (eight roads): one ring about the origin's plot, ISLAND exactly within ROUNDABOUT_IS...
-  - L13442 ...and the four arms alone (four roads): a signal, the box on the origin's plot, no ring
-  - L13446 ...and the arms' second diagonal is drawn across the origin's plots from the origin's place (the plots a step of the other arm flanks: (16, 15) and (16, 17),...
-  - L13478 fixture: the tiles about the origin read crossings, roundabouts among them
-  - L13479 ...the ring of street codes each was handed is the map's streetAt() on all
-  - L13480 A CROSSING IS ONE CROSSING: wherever two tiles' reads of a crossing overlap they are the same rectangle and the same verdict - no half roundabout
-  - L13512 THE SCREEN: the dense screen at the founding site, the four avenues across it (tiles with avenues about them:
-  - L13857 fixture: the far districts hold crescents and shore curves, shore curves that cross a tile's edge and some that bend, and their plans are drawn (a Drawn coun...
-  - L13859 ...the curves' bytes are a small share of the plans' (compact: the geometry as numbers, the plots as one list of ints): at most 15%
-  - L13893 THE LINE at
-  - L13895 ...the band's middle stays within
-  - L13897 ...and between samples
-  - L13916 THE CONTROL: the same crescents drawn without the curves, as the staircase of bars they were, fail the audit - the band's middle off the line, its width wron...
-  - L13956 fixture: the tiles about the first crescents and shore curves have curves about them
-  - L13957 THE SAME PIXELS: each such tile rastered twice paints the same; its kept copy (MapTiles.copy) the same, with the same stamp
-  - L13958 ...and a copy with a curve mark added beside the tile has another stamp: a tile repaints when a curve plot beside it is laid
-  - L13979 ...and a tile of a curve from a twin map built alike paints the same pixels
-  - L14030 NO BUILDING UNDER OR OVER A CURVE: not one plot a curve is laid on or reaches is under a building of the plan (a works at the water, which CityShore places o...
-  - L14042 CROSSINGS: a crescent's plots alone are no junction - between its two rings it draws no box, no zebra, no ring (and is drawn: its paved band is on its apex p...
-  - L14054 ...a street that crosses it runs on across the band: along the long street's row, over the plots the arc crosses and three each side, its colour at the middl...
-  - L14062 ...and an arterial crossing another with the crescent in the tile is a signal as it was: the box on the crossing's plot, nowhere else, no ring
-  - L14071 ...and over a bridge a street along a cut is drawn through: its colour along the whole line from its first plot's middle to its last's, the deck on the four ...
-  - L14115 THE SCREEN: the dense screen over the far districts where curves are thickest, curves across it (tiles with curves about them:
-  - L14835 fixture:
-  - L14837 in the months that laid a run at
-  - L14880 the runs index enters a stretch of any heading, at any scale and start (on a node's edge, beside it, inside it), at exactly the nodes stroke()'s clip draws i...
-  - L14916 the runs key of a far node from the scale's index is the key the walk of every stretch and dot gives it, on x 1, x 80 and 5B, at six scales
-  - L15057 fixture: every month reconciled (the map was not restated), on x 1, x 80, 5B and the played city
-  - L15060 fixture: the chain settled - no job left to hand out - within
-  - L15061 the minimap's picture after a month - the stamp and the preview, from the kept nodes - equals a full redraw of the same map, pixel for pixel, asking the same...
-  - L15063 ...the played city before its land purchase and after it
-  - L15074 fixture: months left far nodes held (their key unmoved) on x 1, x 80 and 5B, to compare
-  - L15075 the far view's nodes whose key did not move hold the pixels a fresh nodePixels() gives them, every month on x 1, x 80 and 5B
-  - L15096 fixture:
-  - L15099 the stamp's static layer is not redrawn by a month that adds no run, and a month that lays a highway or a stretch of track redraws it once (its pixels equal ...
-  - L15104 fixture: the block lies inside the built-up ground's box, so inside the stamp's frame, the city owns it after its purchase and the frame is the one it was
-  - L15106 the land layer is drawn again by a purchase and only then: once in the month of the purchase, never in the
-  - L15117 stampOf and the margins' hash from the cache equal a fresh one for every link kept after each of
-  - L15142 fixture: x 80 has months in which a district's carry on moved (the district after it had to be planned again) and months in which none did
-  - L15143 every plan job the chain was handed was kept as a plan made, a link taken as it stood, or a job that could do neither (x 1, x 80)
-  - L15157 the jobs the map counts as handed out lazy are the plan jobs the month's rounds were handed with no input and a link to take, every month on
-  - L15158 a band whose lazy job failed hands none lazy at its next hand-out:
-  - L15159 a band that had a quiet eager hand-out (a job that took its link, none that failed, none that planned) hands the first round of jobs that could take their li...
-  - L15168 fixture: x 80's band, with the link of district
-  - L15181 fixture: x 80 has a used district after district
-  - L15199 a link whose carry in is not the one arriving makes the lazy try fail, and the band hands its jobs out with the input gathered from then on: a district's car...
-  - L15202 ...at the next epoch none is handed lazy and none fails: the plans of the district let go and of the one whose link carried the other carry in are made (
-  - L15205 ...and at the epoch after, in which nothing moved but the link let go: none lazy, only that plan made (
-  - L15216 a district's link gone and nothing else moved: the chain plans that district and takes the link of every district after it, none planned that need not be -
-  - L15219 ...the links of every district after it gone too, it plans each one (the chain before the early exit), the same pictures current:
-  - L15224 a district's link gone and nothing else moved: the reserves are found again as kept -
-  - L15226 ...and the sites kept for every region are the ones a fresh find gives, after that round (
-  - L15227 a band that had a quiet eager epoch is lazy again at the next, and stays lazy while nothing fails (the chain that let its link go handed its jobs lazy, and t...
-  - L15232 the links and plans kept after
-  - L15251 fixture:
-  - L15253 an own stamp kept against its key equals ownStamp() worked out afresh for every district whose key held, after each of
-  - L15287 fixture: x 80's months ask the reserves (a median of
-  - L15289 the sites kept for every region are the ones a fresh find gives, after every month of x 80 (
-  - L15290 the guard's kept digest is the one worked out afresh from the shore's works and the districts' mined sites after every month of x 80 - no writer of a mine or...
-  - L15292 a month in which the guard's version did not move empties the cache by it never:
-  - L15293 ...and one in which it moved, with the reserves asked after it, empties the cache by it at least once:
-  - L15305 a month's FX-side map work at 5B - the stamp, the far view's screen, an L0 screen re-stamped and the chain's handing out and adopting - takes no more than
-  - L15329 a land purchase moves the key of every tile over the ground bought, in what the city owns of the tile, and of no tile about it
-  - L15337 fixture: the L0 screen on x 1, x 80 and 5B has tiles whose key held through a month, to compare, and tiles whose key moved, read again
-  - L15339 a tile whose key did not move holds the stamp a fresh input() gives it, every month on x 1, x 80 and 5B
-  - L15356 fixture:
-  - L15360 a month that places in one district re-colours only the far nodes over that district and its neighbours - at least one, all within the 3 x 3 districts round ...
-  - L15375 fixture:
-  - L15377 a month that places in one district re-colours only the far nodes over that district and its neighbours, pictures on, at
-  - L15382 ...the chain re-plans the district that moved and those whose carry or edges moved, and no other:
-  - L15659 a plot is painted by its cover and relief: flat ground its cover's colour; grass, the beach and the desert on a slope its grey, foothill lightest to very ste...
-  - L15661 ...forest on a slope its green shaded toward its slope's grey (neither forest's own nor the grey), ice white whatever the slope, water as it is
-  - L15689 Medellin's hills in the fixture: every plot painted by its relief, and the three greys and the three shades of forest all on the screen
-  - L15707 the map's tile input carries the world's relief (CityMap.tileInput(), MapTiles.input()), and the plots about Medellin's centre hold some
-  - L15720 a generated world is flat everywhere and paints its cover's colour at every plot, byte for byte as before (D19)
-  - L15752 a far node's cover is the same with its relief asked for, and its relief is on dry ground alone, all four classes present over Medellin
-  - L15754 ...its pixels painted by cover and relief (TileRaster.colour()), the city's ground and edge aside; with no relief, or all flat, the pixels as before; the kep...
-  - L15765 ...the node and its pixels drawn in no more than SCREEN_MS (
-  - L15771 a generated world's far node asked for its relief is all flat, its cover the same
-- **L15777 11 (ET1 slice D). the district pictures over relief: the far node's own ground under a built city is painted by its relief**
-  - L15806 a far node over a built city on Medellin's hills draws the city's own bare ground by its relief, undimmed, and the rest dimmed - no pixel but a building's, a...
-  - L15833 on an Earth world with relief the hover's first line is the plot's ground and grade: \"Foothill\" and its grade on open ground, \"Forest on steep ground\" an...
-  - L15847 on the sea the first line carries the depth: the Narrows \"Shallow sea\" and its metres, Bedford Basin \"Sea\" and its
-  - L15860 a generated world's hover first line is its ground's words, as before, and only the fixture's Earth worlds are drawn with relief (LandMap.reliefDrawn())
-  - L15877 the globe's hover past the plane says the ground it drew by its code: the class and its grade, ice as it is, the sea with its depth
-  - L15893 the legend on an Earth world with relief has the three greys, forest on a slope and the shallow sea, in the globe's tiers and the plane's; without, as it was
-  - L15901 the globe's colour table is a colour for every code - a class and its relief - the map's own, and the world off the city's land dimmed as the far nodes dim it
-- **L15931 19. the borders on the city's plane: only where a border crosses the city's ground (WN2)**
-  - L15933 WorldDataCheck's fixture is beside the classes (
-  - L15954 a box of the city's ground round Baarle-Nassau is crossed by the Belgium-Netherlands line, and each line crossing() gives has a segment meeting the box
-  - L15955 crossing() misses no line that has a segment meeting the box (each segment sampled a thousand times)
-  - L15956 the same box round Rotterdam is crossed by no line
-  - L15957 crossing() keeps its answer for the same box and spot, and gives a new one for another spot
-  - L15970 planeBorders() of the Baarle lines on a
-  - L15984 at the closest view, on one of the line's vertices, the line that runs far off the canvas is cut to its margin (
-  - L15986 the plane's level of detail is the coarsest whose tolerance is no more than LOD_PX of a pixel at PLOT_M / 1000 / scale km (level
-  - L15989 borders and nations are drawn on an Earth world and on none a generated one makes
-- **L16064 20. the one rail yard is dealt to the district whose frame holds it: a Rail Depot arriving in a district earlier in the map's order moves...**
-  - L16075 fixture: one Rail Depot lays one yard (
-  - L16096 fixture: the district that stands the yard counts its depot and has no room for another (
-  - L16104 fixture: the second Rail Depot arrives in the district ahead in the map's order (
-  - L16109 the yard's share stays with the district that stands it: it is dealt
-  - L16111 ...every yard laid is dealt to some district (
-  - L16118 no box of the district that stands the yard moves, and it gains none: its depot is still its yard's (
-  - L16120 no box of the district ahead moves, and the arrival is its one new box, drawn in its plan (
-- **L16219 21. ground bought inside a built district with large works standing moves no box of its plan (MF2; WN3-M(b))**
-  - L16225 fixture: the district is built to
-  - L16238 fixture: the
-  - L16240 ground bought inside a built district moves none of the boxes that stand:
-  - L16246 ...and six months of arrivals after it, large works among them, move none either (
-- **L16250 22. a Convenience Store that leaves takes only its own box out of the plan (MF2; HD1-M)**
-  - L16254 fixture: the district is built to
-  - L16270 a Convenience Store leaving takes one box out of the plan and no other moves:
-- **L16292 23. a Rail Depot leaving the district that stands the yard takes only its own box out of the plan (MF2; main's playtest, m2396)**
-  - L16310 fixture: one yard in the frame of the district that counts both Rail Depots (
-  - L16322 fixture: one Rail Depot leaves the district that stands the yard, and the yard stays its (
-  - L16324 a Rail Depot leaving takes its own box out of the plan and no other box moves or is new (
-- **L16447 LM1: the deposits zoomed out**
-  - L16476 fixture: a view at the cut-off within
-  - L16484 fixture: the frame is at the cut-off - its level() is FAR (more than
-  - L16486 fixture: the frame's box holds deposits, of
-  - L16493 every deposit LandMap.fieldsIn finds in the frame's box is drawn, or shares its
-  - L16495 ...no two icons share a square, and every icon is of a deposit the search found
-  - L16505 two fields in one square keep the one with more sites, whichever comes first; the next square keeps its own; a field off the screen is not drawn
-  - L16508 ...and two of equal sites in one square keep the earlier of the list
-  - L16522 fixture: a view
-  - L16524 ...every deposit in its box is drawn or covered by a larger one in its square, one icon to a square, and none more than squares are on the screen
-  - L16539 a drag of a few pixels keeps the same deposits drawn: of
-  - L16555 every resource in fields has a mark of its own, none empty (
-  - L16557 ...written dark on a light colour and white on a dark one: each resource's ink has at least the contrast of the other against its colour
-  - L16570 fixture: a box just inside
-  - L16572 past
-  - L16598 a view panned a quarter of its size inside the searched box does not search again (
-  - L16599 ...one that leaves the box searches (
-  - L16600 ...a new land key searches (
-  - L16632 finding and thinning the frame's deposits takes a median of
-  - L16633 ...a second frame panned inside the searched box does not search again, and thins in a median of
-  - L16659 a new GamePrefs reads resourcesOnMap on, and its setter flips it off and on again
-- **L16722 24. frontage avenues crossing another avenue away from the founding origin: both strokes and one junction**
-  - L16787 fixture: both frontage sides cross a founding arm away from its origin, both slopes and both staircase phases
-  - L16788 both avenue strokes are continuous through every crossing, also on a tile corner (
-  - L16789 the crossing keeps each band wide to its street width less a pixel (
-  - L16790 each four-road avenue crossing is a signal, every tile agreeing, and the same pixels on redraw
-- **L16843 25. a Rail Depot and no Rail Spur: the line the runs lay for the station is the station's, counted as such in the law (HL1-M; FX5)**
-  - L16851 fixture: before any depot the city holds no track and the runs lay none (
-  - L16863 fixture: one Rail Depot and no model track lays a yard, a railway and no surplus (
-  - L16865 ...the case the old law had no place for: the plots drawn and the surplus (
-  - L16866 the railway is the depot's main line and nothing else: every plot laid is on a spine, no siding, no branch, no quay spur - and the painter draws every plot o...
-  - L16868 the law counts that line as the station's: stationLine() is all of it (
-  - L16880 ...and exactly that: the same line with no station standing (
-  - L16885 fixture: the line is longer than one Rail Spur (
-  - L16892 the first plots of the line are the model's track, the station's own is what is past it (
-  - L16902 with more track than the line holds the station's own line is nothing and the rest is the surplus (
-  - L16910 the depot and the track gone, the yard stands idle, drawn still as the yard its building left (MF1), and holds the line, which is still the station's - the r...
-  - L16917 ...and once its time is up the yard is taken up and the line with it: no station, no plots of track the model does not hold, the law exact on nothing
-- **L17039 26. an old works its plan sent on is not the district's to stand: the oldest-works watch counts the works sent on, and still names a draw...**
-  - L17064 the fixture: the city's first bakery found no estate cell and its plan sent it on at its arrival; the second, on the cell bought, is the one drawn when the o...
-  - L17090 the control: the older bakery sent on is the term (1), and still the boxes as drawn are no finding by either law, and the drawn old bakery moved a plot while...
-  - L17111 the event: the count fell to the one sent on, so the placed bakery left; the district draws a bakery again, not where the old one stood
-  - L17113 ...and the law as it stood names it an old works moved, its own count's oldest taken for drawn ones (the section fails before RN1-H-M)
-  - L17114 ...and the law as it stands does not: the oldest of its own count was sent on, not its to stand, and no box moved
-  - L17117 the term: the oldest sent on and the lowest since one, it is the one (1); the newer sent on, none (0)
-  - L17119 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
-  - L17122 ...and none sent on, or a count fallen to none, is no term (0)
+  - L5724 at
+  - L5726 ...and is written and read back in no more than SIDECAR_MS (
+- **L5738 4b. the source history's rectangles hold at the district's edges: a whole district, a whole row and the last column (DM2-C)**
+  - L5744 CityMap.DISTRICT is within DISTRICT_MOST, the longest side whose plan frame packs its last plot into a positive run record,
+  - L5776 fixture: the history records both months, the whole district and then its spans at the edges, as rectangles
+  - L5777 the codec writes the four rectangles the spans make: the whole district, the whole row, the half row under it and the last column
+  - L5779 ...and reads back the same dated transitions, plot for plot, written again byte for byte
+- **L5884 5. the cost follows the screen, never the population**
+  - L5940 a 1,389 x 868 L0 screen paints and rasters from its districts' plans in no more than 80 ms, at every size
+  - L5941 ...and x 1, x 10,000 and 10B within 1.5 times the 5B copy's, the first all city: it follows the screen
+  - L6005 at
+  - L6007 ...and its districts still sum to the counts exactly
+  - L6008 ...and after every month every district's log sums to its counts, and the room the walks read is each district's own
+  - L6013 at
+  - L6014 ...and the digest as kept is the digest worked out afresh
+- **L6030 5b. the 10B copy once it is full: what no district has room for, every month**
+  - L6075 the 10B copy fills within
+  - L6076 ...and every one of the
+  - L6077 ...and after every one the districts sum to the counts exactly, every log sums to its district's counts and the room the walks read is each district's own
+- **L6126 27. every site stands once on its box: the coast's, and the Earth's at Tom Price**
+  - L6131 -D
+  - L6262 ...the coast's iron box at
+  - L6264 ...some stand across two districts:
+  - L6265 ...and some carry different works, or one a works and one none:
+  - L6268 no box stands twice in one district's list in
+  - L6269 ...and none in two districts' lists:
+  - L6271 every walked box of
+  - L6272 ...and the listed count
+  - L6274 the boxes with a works are the same walked and listed in
+  - L6276 ...and a box is owned when any of its sites is:
+  - L6293 the walked sites carry each sited type as the districts' runs lay it in
+  - L6294 ...and asking the lists moves no total of the map's
+  - L6296 a list asked again is the list, in all
+- **L6331 7. the view's pure half: where it looks, the level it draws, what a click picks, what a tile repaints**
+  - L6348 a screen point and its plot go back and forth exactly
+  - L6358 a notch of the wheel zooms by 1.25 and the plot under the pointer stays under it
+  - L6361 a drag moves the ground with the pointer
+  - L6369 zoom stops at 16 px a plot, and at the whole world across the view
+  - L6372 ...and a drag never takes the view's centre off the world
+  - L6373 the levels change at the mockup's thresholds: L0 from 3.2 px a plot, L1 from 1.4, L2 below
+  - L6376 ...L0's tiles at 4 px a plot, at 8 past 6 px a plot; L1's blocks of 4, L2's of 8
+  - L6387 L2 draws its tiles while the view holds no more than 1,024 of them, the far nodes past that
+  - L6393 a 1,389 x 868 L0 screen asks for no more tiles than section 5 times
+  - L6400 a far node's pixel is a power of two plots, shown 1 to 2 screen pixels wide
+  - L6409 the scale bar is 1, 2 or 5 times a power of ten metres, between 48 and 120 px
+  - L6410 ...and says so: \"500 m\", \"2 km\", \"1,000 km\"
+  - L6452 fixture: the plots tried cover owned ground, bought ground, offers and the world
+  - L6453 a plot picks as the city's exactly when the model says it owns it
+  - L6454 ...in its offer's side and place, else the side and place GridOffers.sidePlace() puts it in
+  - L6455 ...a bought plot names the purchase whose rectangle holds it, its holding on the grid
+  - L6456 ...and a plot picked as an offer is a free plot inside that offer's rectangle as the map outlines it
+  - L6470 a free plot of every offer's rectangle picks that offer
+  - L6495 the city's outline runs along plot edges between its ground and the world's, every such edge once
+  - L6510 the land office's small map opens on the whole city: every point of its outline in view
+  - L6523 the hover names the centre, an offer by its side and place, and ground not the city's
+  - L6537 ...and a field under the pointer, its sites and tonnes
+  - L6585 each run of the city's edge has the city's ground on its right and the world's on its left (clockwise)
+  - L6586 ...and is the whole straight stretch: no run goes on where another the same way ends
+  - L6596 the land office opens at its fit, or closer while its smallest offer would be drawn under OPENING_OFFER_PX - to that, on the
+  - L6631 drawn crisp at the opening zoom: every run a pixel long on whole pixels, a pixel thick, on the pixels just inside the city's ground
+  - L6633 ...and each run meets the next at a corner pixel, shared or touching: a stepped line with no gap
+  - L6654 an offer's box lies on its edges' pixel lines, clipped to the view, and two offers side by side share theirs
+  - L6679 an offer out of view is not drawn; one larger than the view is drawn over all of it, as the corners' test did not
+  - L6701 fixture: a rectangle across the city's edge holds some of its ground
+  - L6702 an offer's hatch is its rectangle less the city's ground in it - inside it, never overlapping: exactly its free plots
+  - L6723 the city's block lines show from 6 px a block, a block's width apart, on the blocks' own lines, and none off the world
+  - L6782 an offer's number stands on its whole rectangle when all of it is free, else in its block with the most free ground - on a
+  - L6785 the opening zoom numbers every offer it shows whole by its number, one to each place across the city (1 to OFFERS), as its
+  - L6886 a map drawn on a copy of the land on another thread, kept, is the map drawn on the city
+  - L6887 ...one with a month and a purchase between the draft and its keeping sums to the month's counts
+  - L6889 ...and holds the purchase's ground as a map drawn afresh measures it
+  - L6890 another city's draft is not kept, nor one for land drawn again since
+  - L6891 a draft drawn on another thread and one drawn here are the same map; the second kept is the first
+  - L6913 a tile's stamp holds while nothing it is painted from moves
+  - L6939 one more building moves the map's changes, which the view stamps its tiles again on
+  - L6940 ...and restamps only tiles drawn from a district plan it moved (its district's, those its chain carries on to, their
+  - L6974 the view's own path for a 1,389 x 868 L0 screen takes no more than 80 ms, x 1 and x 10,000
+  - L6975 ...and no more than section 5's at either size: the view adds nothing a tile
+  - L6990 every cache of the view, the district plans it paints from among them, fits the design's 48 MB at 1,389 x 868
+  - L7013 a far node tints the city's built ground by its districts and dims the rest
+- **L7138 9b. the coast: the berths gathered into one or two harbours, the rest of the shore beach (MF1, item 8)**
+  - L7151 fixture: terminals and tank farms are ordered month by month, five or more are laid, and more were asked than the harbours hold (some are counted short)
+  - L7163 THE HARBOUR: the berthed works and the tank farms stand in at most HARBOURS_MOST harbours
+  - L7164 ...the works of a harbour all within the reach of its first, so within two reaches of one another
+  - L7165 ...a second harbour opened, a stretch of beach from the first: the first harbour was full, and the second's first work lies at least HARBOUR_APART from it
+  - L7196 ...the rest of the coast stays beach: the owned shore beyond the harbours' reach (and a box) is not nothing, and not one plot of it holds a work or a quay
+  - L7205 ...no work on a pier of its own: every terminal's quay is the harbour's, HARBOUR_QUAY_PLOTS, the berths side by side on one line
+  - L7212 ...nothing laid earlier moves: each round's works begin with the works of the round before
+  - L7234 ...every berth in the harbours has its route to the offing and the abyss, the lane the next berth beside it joins
+  - L7235 ...and no lane crosses a work: not one point along any route lies in a work's box
+  - L7244 fixture: with the harbour rule off the same orders are laid on the whole coast, in more than HARBOURS_MOST clusters, each terminal on a pier of its own longe...
+- **L7286 9c. the harbour bundled: each work laid side by side with the harbour's (HB1)**
+  - L7343 fixture: terminals and tank farms are laid one at a time, most of them in a harbour that already holds a work
+  - L7344 in a harbour that already holds a work, the spot nearest the harbour's works is never farther from them than the spot MF1's order finds on the same map, and ...
+  - L7346 fixture: MF1's order finds a spot farther from the harbour's works than the nearest in at least one lay:
+  - L7392 the harbours' works are those CityShore.harbours() counts to them: harbourPlots() has a pair for each, in every harbour of the four maps
+  - L7393 fixture: the small coast lays every General Cargo Terminal ordered with the switch on and off, in the same number of harbours, and there are works after the ...
+  - L7395 fixture: with the switch off a work of a harbour has no neighbour side by side (
+  - L7397 THE BUNDLE: with the switch on more works stand side by side with another of their harbour (
+  - L7517 fixture: harbour works are laid in a harbour that holds one, across districts that plan buildings, and at least one box stood on a work's ground:
+  - L7519 the plots a harbour work fixes are those of the work (CityShore.blocks()):
+  - L7520 a harbour work laid across a district's planned buildings moves off it the boxes under it and no others: in each of
+  - L7522 ...each box that moved has a plot among the month's journal records, so the layout watch counts it moved off a run (
+  - L7523 ...and the district's journal dates the work that month: its records of the month are the plots the work fixed and no others, and each district's journal grew (
+  - L7549 fixture: the harbours of the small coast fill - terminals are laid, and some come up short, three taken away leave it three fewer
+  - L7550 a search from where the last found room finds the spot the search from the harbour's first tile finds, for each terminal laid one at a time until the harbour...
+  - L7552 ...and looks at fewer tiles than the search from the first tile does
+  - L7582 fixture: the lagoons take terminals in the harbour, and the floods meet a shut water as wide as the reach
+  - L7583 ...a search from where the last found room finds the spot the search from the harbour's first tile finds there too, with some taken and laid again
+  - L7625 fixture: with the walks not kept the harbour rule lays a work on a spine arm's walk (a box, verge or quay on a plot the world line's walk reads)
+  - L7626 THE ARMS' WALKS: laid by the rule, the same orders put no work on any spine arm's walk, and as many works are laid: the harbour is opened elsewhere
+  - L7628 ...and the coast's world line is what the same coast with no works has: no work makes or ends it
+  - L7667 blocks() and at() answer as the loops over every work did on the harbours' coast too, at every plot of every work's box, verge and quay and two plots about each
+  - L7670 fixture: both coasts hold every General Cargo Terminal asked of them, in harbours, and the big one holds the months' too
+  - L7687 fixture: each of those months laid the terminal asked on both coasts, none came up short
+  - L7689 a month that lays one more terminal on the harbours takes no more than SHORE_GROWTH times as long with 60 standing as with 10
+  - L7810 fixture: the town has a General Cargo Terminal and a Container Terminal
+  - L7828 fixture: both coasts hold every General Cargo Terminal asked of them, the cost is of that many standing
+  - L7833 fixture: the plots asked are boxes, verges and quays that block and plots about them that do not
+  - L7835 blocks() and at() answer as the loops over every work did, at every plot of every work's box, verge and quay and two plots about each,
+  - L7857 ...and as they did through works laid after it was built, works taken, and a work too wide to keep by cell
+  - L7867 fixture: three terminals taken from the coast that filled leave it three fewer
+  - L7872 fixture: the coast fills - terminals are laid, and some come up short
+  - L7873 a search from where the last found room finds the spot the search from the nearest finds, for each terminal laid one at a time
+  - L7876 ...and looks at fewer tiles than the search from the nearest does
+  - L7907 fixture: the lagoons take terminals, and the floods meet a shut water as wide as the reach
+  - L7908 ...a search from where the last found room finds the spot the search from the nearest finds there too, with some taken and laid again
+  - L7927 fixture: each of those months laid the terminal asked on both coasts, none came up short
+  - L7929 a month that lays one more terminal takes no more than SHORE_GROWTH times as long with 300 standing as with 10
+- **L7934 9. at sea and on the shore: the refinery's campus, the terminals at the water, the oil at sea, the routes and the boats**
+  - L7949 THE CAMPUS: drawn canonically, the refinery's units all stand in one district
+  - L7956 ...one more unit, a month on, goes to the district holding the refinery's ground
+  - L7982 ...its plan places the deal's units first of its industry (the unit a month on as it came, CL3), every one, in cells that touch one another: one campus
+  - L7995 ...a FORMAT 5 sidecar is refused rather than migrating its campus units
+  - L7998 ...the current writer catches up the moved campus counts' logs, and both districts round trip unchanged
+  - L8035 THE SHORE: every terminal and tank farm the model has is laid at the water, or counted short
+  - L8037 ...each box on owned dry ground, inside one cell's interior, no run on it, no highway beside it, a plot clear of every other work
+  - L8039 ...each terminal's quay of its cargo's QUAY_PLOTS out over owned water, that opens to the sea
+  - L8057 ...laid month by month, nothing laid moves: a terminal more is laid and the rest stand; two fewer take the newest two
+  - L8065 ...kept in the current sidecar: the same works and bytes round trip, while FORMAT 5 is refused
+  - L8096 ...each work drawn once on the tiles, on its own box, and every plot of its quay once
+  - L8133 THE ROUTES: one a terminal, each leg on the sea's cells (past its berth's own)
+  - L8134 ...each to its offing, the city's radius plus OFFING_M out from its berth (this coast is open), and on into the abyss: ABYSS_M,
+  - L8136 ...a call's last leg turned no more than SPREAD_DEG, where the fan keeps to the sea
+  - L8167 THE BOATS: a boat is pure in (call, t), fading only in the abyss; a frame finds every boat on the routes on screen, touching only those
+  - L8196 ...at 10 billion a frame's boats take no more than BOAT_FRAME_MS (0.5 ms): an L0 screen, an L1 one and the prototype's 8 districts
+  - L8288 fixture: the coast has several terminals and some stand within JOIN_M by water of the lane of another
+  - L8289 SHARED LANES: one route a terminal, fewer searched than routes, the rest joined to a lane
+  - L8293 ...each joined route goes on from its join point as a lane's own points, point for point: its offing the lane's, its spread too
+  - L8294 ...the lanes drawn are fewer legs than the routes' legs summed, and every leg of the routes is drawn
+  - L8296 ...the map's routes are these, and its lanes drawn the same legs
+  - L8322 fixture: two terminals a few cells apart on a straight shore, a headland wider than JOIN_CELLS between two more, the sea round the berths
+  - L8343 fixture: the terminal across the headland and the far one stand farther than JOIN_CELLS from every cell a route before them covers
+  - L8344 LANES ON A MASK: two terminals on one shore share one lane: the first is searched, the second joins it and goes on as its points
+  - L8346 ...the terminal across a headland wider than JOIN_M, and the one farther than JOIN_M along the shore, each have a lane of their own
+  - L8350 ...a berth with no sea within reach has the straight lane, which no one joins
+  - L8359 FOUND ONCE: the routes of a prefix of the berths and the rest routed onto them are those of the whole, point for point, the prefix's the same objects
+  - L8372 fixture: the coast's routes are found, current and the same list when asked again, with their lanes
+  - L8380 fixture: a terminal laid is one berth more, and the routes are not current until they are found
+  - L8389 FOUND ONCE: a terminal laid is routed alone onto the routes kept: one route new, none searched again, the kept routes the same objects
+  - L8391 ...they are those a fresh find makes, point for point, and asked again nothing is found
+  - L8396 fixture: the terminal taken is one berth fewer
+  - L8403 ...the newest terminal taken drops its own route only: the rest kept, none searched
+  - L8411 fixture: a tank farm laid moves the shore and no berth
+  - L8413 ...it finds nothing: the routes stand, the same list, once the berths are seen to be the same
+  - L8419 fixture: a plot more ground all round moves the radius and not the band
+  - L8420 ...the routes stand: the band is the same
+  - L8426 fixture: ground a band wide all round moves the radius to another band, and the routes are not current
+  - L8437 ...a new band finds them all again: none of the old routes kept, each to its offing past the new radius, those a fresh find makes
+  - L8501 fixture: 20,000 berths along the coast, most of them joined to a lane, the lanes drawn fewer legs than the routes had
+  - L8503 AT 10B: every route found from scratch takes no more than ROUTES_ALL_MS (a month at normal speed)
+  - L8504 ...a month's new terminals routed onto the kept ones take no more than ROUTES_MONTH_MS (a month at the top speed), and the routes are those found whole
+  - L8506 ...a frame's lanes, the legs on an L0 screen and an L1 one and the map's routes asked for, take no more than BOAT_FRAME_MS
+  - L8533 fixture: the yard city has a gateway, its railway's world line, yards and a freight station
+  - L8601 THE TRAINS' ROUTES: one a yard the railway's way reaches and a clear siding of its own (a depot's, a terminal's; the yard's wagons keep the others), every ya...
+  - L8603 ...each from WORLD_PLOTS out along the world line, faded in to where the line leaves the city's ground
+  - L8605 ...then on track every quarter plot, or beside it where a curve cuts a corner (FX5), from the gate arm's end to its yard's box (CityRuns.wayTo())
+  - L8606 ...and its ladder and siding inside the yard's box, the freight station's routes marked so
+  - L8607 ...kept against the map's changes: asked again, the same list
+  - L8614 the spec's worked example: 200,000 t of bulk is 25 unit trains, one for one
+  - L8620 ...boxes go both ways in one train: 9 trains' boxes in and 4 out is 9 intermodal trains
+  - L8625 ...1,000,000 t is 125 trains, so each of the 25 drawn stands for 5 (MOST_A_MONTH 30)
+  - L8627 ...and a city that rails nothing has no trains
+  - L8650 ...boxes and general cargo to the freight station, bulk to the other yards while the station is a container yard
+  - L8652 ...and with no boxes, to every yard the station among them
+  - L8676 TRAINS: pure in (call, t), each vehicle's fade within [0, 1]
+  - L8677 ...on its siding every vehicle there, whole past the world line's part
+  - L8678 ...nothing of it on the line at either end of its visit, so none appears or vanishes
+  - L8679 ...an import in full and out empty, an export the other way, boxes loaded both ways
+  - L8711 ...a frame finds every train with a vehicle on screen, looking at no train off the line
+  - L8743 ...at 10 billion a frame's trains take no more than TRAIN_FRAME_MS (0.5 ms): an L0 screen and an L1 one
+  - L8760 ...and the played city's railway moved no boxes, so its freight station is no container yard (TrainSchedule.boxesByRail())
+  - L8849 a train is drawn at its real length: a unit train 80 wagons and 41.4 plots (its payload over WAGON_TONNES, no cap), an intermodal train 50 and 26.4, a mixed ...
+  - L8871 no train is longer than the siding of its route (a unit train, 41.4 plots, is not drawn on a siding of 18)
+  - L8872 ...a standing train's rear vehicle lies on its siding, between the siding's start and its end
+  - L8873 ...no two trains are on one siding at once, at 2,001 moments through the month
+  - L8875 ...nor with fewer trains (a train that finds its siding busy takes another or waits)
+  - L8879 ...and a kind no siding holds is not drawn: a unit train on a yard of sidings of 18 plots, counted by unfit()
+  - L8880 ...every train is drawn or counted unfit, none twice:
+  - L8893 ...the yard city's trains, every kind: none longer than the siding of its route, each standing rear on its siding
+  - L8894 ...and no two of the yard city's trains on one siding at once
+  - L8906 a leg takes the route's length over TRAIN_PLOTS_A_SECOND seconds, no less than LEG_SECONDS and no more than LEG_MOST: 100 plots 6 s, 400 plots 8, 700 plots 10
+  - L8914 ...a train eases in: its front moves less in a leg's last second than in its first
+  - L8915 ...and eases out: it moves less in its first second away from the stand than in its last
+  - L8922 ...it stands DWELL_SECONDS and so much a wagon (DWELL_A_WAGON): a unit train 5 s, an intermodal 4.25, a mixed 3.375
+  - L8932 ...and every train's visit, its leg in, its stand and its leg out, lies inside the month
+  - L8977 a yard's wagons standing (
+  - L8978 ...so no train stands on a siding wagons stand on
+  - L8979 ...the routes kept against the map's changes and its picture: asked again, the same list
+  - L9047 (a) no two neighbouring vehicles of a train differ in heading by more than
+  - L9049 ...and on a yard's ladder no more than
+  - L9083 (b) every vehicle shown whole has its middle on the track the tiles draw: its pixel or one of its eight neighbours is BALLAST, a SLEEPER or STEEL
+  - L9196 ...at 10 billion a frame's trucks take no more than TRUCK_FRAME_MS (0.5 ms): an L0 screen where every trip passes
+  - L9319 fixture: WellCheck's sea town buys the ground over its sea field
+  - L9350 THE OIL AT SEA: the game hands the map its platform - the jacket amid its slotted sites, its wells on them - and its pipe from the
+  - L9384 ...on the tiles the jacket drawn once, each well once on its site, the 500 m ring and the pipe through every plot they cross once
+- **L9416 10. the map on Earth: the far nodes from the data's vectors, the seam, the void past the rim, the hover's place and geology**
+  - L9418 EarthCheck's fixture is beside the classes (
+  - L9439 a generated world's far node is its region, at every stride from 1 to
+  - L9454 Rotterdam's far node is the same twice, and from a world made afresh from its key
+  - L9465 ...drawn in no more than SCREEN_MS (
+  - L9488 past the planet's rim the far node's pixels are the void, and nowhere else
+  - L9512 the hover names the nearest of the data's places by distance and direction - the window's own city - after whose the ground is
+  - L9513 ...and the province under the spot with its class (EarthTerrainCheck 11's), after it
+  - L9515 ...past the rim it says the map runs off the planet; and a generated city's card has no such lines
+  - L9733 the full file's longest river segment is EarthTerrain.LONGEST_SEGMENT_M, which RIM_M is drawn from
+  - L9773 on the full file, every stride's far node over Rotterdam is drawn in no more than SCREEN_MS
+  - L9800 a far node's small lakes, discs at their pixels' centres, hold their own area within EarthTerrainCheck.LAKE_AREA, each drawn
+- **L9820 11. the district pictures (0.7.128, batch MM1): each district from its plan, kept by its plots; the far nodes from them**
+  - L9890 each built district's picture is its plan's, pixel for pixel: each pixel the plot its fixed hash ranks among its
+  - L9892 ...each kind of building's share of its pixels within
+  - L9894 ...and the plan it is drawn from holds the district's counts, each on its whole plots (its own, carried in and on)
+  - L9913 a district's plan drawn again to the same plots keeps its picture - the same object, none drawn
+  - L9991 every month redraws the pictures of the districts whose plots moved, and only those
+  - L9993 ...and every district whose plots did not move keeps its picture, the same object
+  - L10029 a far node with districts PICTURE_FROM_PX of its pixels across asks for the pictures it lacks, and once drawn samples them
+  - L10031 ...and with districts smaller asks for none
+  - L10064 a district under PICTURE_FROM_PX pixels is dithered by its shares: each kind's pixels within
+  - L10106 a far node over the city - its pictures sampled, or its shares dithered - drawn in no more than SCREEN_MS (
+  - L10112 a far view of more built districts than the map keeps pictures of (PICTURES_KEPT) asks for none; of fewer, it asks
+  - L10163 at the widest view every pixel a highway or the track crosses is drawn as it, and no other
+  - L10164 ...the city's edge on every pixel of its own beside one that is not, and a pixel where it holds ground smaller than one
+  - L10166 ...so a city smaller than a pixel there is still drawn a pixel
+  - L10175 the pictures are not saved: the map's sidecar is the same bytes with them and without
+- **L10288 12. the minimap (0.7.134, batch MM2): the stamp frames the built-up ground, from the pictures, in a few milliseconds**
+  - L10346 the stamp's built-up ground is the ground owned in each district with buildings - found again from the grid's leaves
+  - L10347 ...framed with the city's centre and MARGIN of their longer side round them each way
+  - L10351 a city of one district frames its founding ground whole, smaller than its district, not the district's square
+  - L10353 every view at the least whole number of plots a pixel whose multiples hold the frame, its corner on one, holding it whole
+  - L10354 ...so the city - its built-up ground and centre - is at least half the stamp across but for the margin, or drawn a plot a pixel
+  - L10363 fixture: the far block is a district of the played city's own, nothing built on it, its owned ground past the frame
+  - L10365 owned ground with nothing built on it is left out: the far block's city framed as before it
+  - L10419 the stamp draws no plan on the screen's thread: none held, no picture kept; it asks for the pictures of the built districts it shows
+  - L10421 ...and once they are drawn aside it samples them, pixel for pixel, asking for none
+  - L10422 ...and at a stride where a district is under PICTURE_FROM_PX pixels it dithers, asking for none and drawing nothing
+  - L10467 fixture: the Earth's fixture is beside the classes, and x 1 stands on it
+  - L10468 the stamp - its frame and its node - drawn in no more than MiniMapFrame.STAMP_MS (
+  - L10470 ...on Earth the city's plane round it: no pixel the void past the planet's rim
+  - L10480 a click opens the expanded map on the stamp's frame, centred and whole, where the land office's opening shrinks it for the far block
+- **L10536 13. the globe on screen: the keys, the hover at the handoff, the legend by tier, the plane's nodes through the camera, the founding globe**
+  - L10570 W, A, S and D held a second move the plane's ground KEY_PX_A_SECOND px, the way each looks, at every zoom
+  - L10571 ...two at once diagonally at that speed, opposite keys cancelling; a frame held up moves KEY_STEP_MOST_S's worth; the square stops it
+  - L10576 EarthCheck's fixture is beside the classes, for the globe
+  - L10608 ...and turn the globe as much under its middle, in every tier
+  - L10613 ...and on the plane D held goes on past the reach as the pixels say, the view the GROUND tier past it (MS1: it stopped at the reach, the wall)
+  - L10635 the legend on the globe is the seven kinds of ground, the city's ring and its edge, the GROUND tier's its offers too
+  - L10636 ...and from the handoff in, the plane's whole legend, as before
+  - L10660 the hover's words on the globe at the handoff are the plane's for the same point, wherever the plane draws
+  - L10686 ...past it the ground drawn there, \"Not the city's\", and the place and the province by latitude and longitude
+  - L10688 ...which are the plot's own at its centre; and off the planet it says nothing
+  - L10752 closer than the handoff, 2,000 km out, the hover is the plane's words for the plot under the pointer, and the legend the plane's - the GROUND tier it is draw...
+  - L10754 ...to the world's square's edge, past the hand-over (MS3): the globe's words on both sides of it, the charts drawing the ground the square holds as the groun...
+  - L10755 ...and at the hand-over's circle: the plane's words for the plot inside it, the globe's past it, no point wrong
+  - L10771 the composed matrix finds the plot under a pixel within MATRIX_PLOTS of the camera's and the plane's projections
+  - L10813 the GROUND tier at
+  - L10863 the ground a painted tile (L0, and L1's blocks) and the far node at one plot a pixel give a plot are one colour, away from the city: the near view past the r...
+  - L10884 a far node at the strides of the near scales - ground, relief and colours - is drawn in no more than SCREEN_MS (
+  - L10907 the last picture is carried to its own pixels: a point's place on an older view's screen, by the cameras' turn alone
+  - L10911 the swap crossfades: the globe whole at the handoff and wider, gone CROSSFADE_NOTCHES notches in, half way between
+  - L10923 ...and the roll eases back to north up over ROLL_EASE_KM past the reach, with no step at its edge
+  - L10957 the founding screen's globe is the model's frame: its pixels the planet's picture's, space off the disc
+  - L10959 ...and closer, the far rule's through the globe's camera (GlobeFrame.groundCodes(): its classes groundPiece()'s, its relief the far rule's), as the map's GRO...
+  - L10965 ...handing off to the ground round its centre at FOUNDING_HANDOFF_KM, half a pixel at its corners (halfPixelKm())
+  - L11080 fixture: the city bought toward the iron field until an offer held it
+  - L11084 fixture: the founded shelf lists four offers or more
+  - L11111 the card for one offer has its row's figures - its price listed and at today's rate, its km2 by kind, its dry ground,
+  - L11143 fixture: some offers hold fields
+  - L11144 the fields the card rings are the offer's own: their sites and tonnes its row's, each site's square one the hover names
+  - L11164 for several: their sums, \"Buy the best N\"'s totals, in the order picked, one picked twice and an id not on offer left out
+  - L11228 fixture: the boxes take offers, several at once, and every offer is taken by some and missed by others
+  - L11231 a box takes exactly the offers whose free ground it meets - every plot under it tried - in the order given
+  - L11233 ...and a box inside one free plot of an offer takes that offer alone, for every offer
+  - L11254 fixture: the rectangle takes in some of the city's ground
+  - L11255 an offer's free cells are exactly its free plots, and a box over the city's own ground inside its rectangle takes nothing
+  - L11302 fixture: the globe's view is in the GROUND tier and its boxes take offers
+  - L11303 through the globe's camera a box takes every offer a point of its free ground puts inside it, and none it cannot reach
+  - L11318 the picks: a click takes one alone, shift adds one and drops it again, a box adds what it takes in order, a chip's x drops one
+  - L11353 fixture: neither needed a loan, and both were bought
+  - L11354 what the card says the cash will be is the treasury's once bought, and the vault's from the vault, no cash moving
+  - L11356 ...and an offer bought falls out of the picks, the rest kept in order
+  - L11381 fixture: three offers the treasury is short of
+  - L11386 fixture: the bank's injected capital covers the land card's bond and note
+  - L11387 short, the card's bond is the funding page's first: the
+  - L11389 ...and issued, the card's bond buys them all
+  - L11402 fixture: the vault is short of every offer
+  - L11403 ...and the card's loans from the vault are the dollar bond and note for its gap, or none while the window abroad is shut
+  - L11443 fixture: picks stood before the month and the load, the month turned, and the load kept the month and the offers
+  - L11445 a month drops no pick whose offer is still on the shelf (MS1: it dropped every pick, and at 50x a month is a fraction of a second)
+  - L11447 the picks drop on a load into the same Game; clear() - Esc, a click off the offers, the map collapsed -
+  - L11498 fixture: the founded shelf lists offers enough to pick
+  - L11504 fixture:
+  - L11524 fixture: each office update relisted a place, and the picked offers stood on the shelf throughout
+  - L11526 picks on
+  - L11528 ...and nothing was dropped or carried, so the screen has nothing to say (dropNote() null)
+  - L11532 with every picked id listed, live() returns the same list, again and again, and no note
+  - L11540 fixture: the offer to be bought is picked, last
+  - L11544 fixture: the city bought the picked offer, and its ground is the city's wholly
+  - L11546 a pick whose ground the city bought is dropped at the next live(), the rest kept in order
+  - L11547 ...and dropNote() names it as the land office does, and says the city bought it
+  - L11550 ...the note stands while nothing changes (live() runs every frame), and a click clears it
+  - L11556 fixture: two more offers to buy
+  - L11561 two picks whose ground the city bought are dropped together, and the note counts them
+  - L11586 a pick whose offer left the shelf, its ground offered under none, is dropped and named as no longer offered
+  - L11594 fixture: the office listed the place again over the same free ground, under a new id
+  - L11604 fixture: the place listed again over the ground picked, under a new id
+  - L11609 a pick whose id left the shelf, its ground for sale still under a new id, is carried onto it where it stood in the order
+  - L11611 ...and dropNote() says carried, naming the offers as the land office does
+  - L11614 ...and a change by hand (add here; toggle, only, drop and clear too) clears the note
+  - L11635 fixture: the world is wide enough that a quarter of its side from the city is on it
+  - L11636 a MapFrame set a quarter of the world's side from the city at MOST_PX_A_PLOT stays there, no clamp pulling it back
+  - L11641 ...and drags on outward there,
+  - L11646 ...and a wheel notch out and in at a pointer there leaves the plot under it where it was
+  - L11663 the L0 tile there has its ground (the world's classes, not nothing) and is drawn in it, none of it the map's void
+  - L11710 fixture: every offer listed has a free plot the model's pick calls its own, the centre is the city's, a plot at its east edge
+  - L11714 a press on an offer's free ground boxes, no modifier needed, for every offer listed
+  - L11716 a press on the city's own ground - its centre, a plot at its edge - pans
+  - L11717 a press on ground no offer holds pans where it joins nothing: a quarter of the world out
+  - L11726 ...and the plot beside an offer's rectangle where none holds it boxes exactly when its block may be picked now (widened by BL1: 14f), else it pans
+  - L11729 Shift boxes from all of them: an offer's free ground, the city's centre and edge, nobody's ground
+  - L11747 inside the offers' rectangles a plot the city owns pans and a free plot of an offer's boxes
+- **L12005 14e. blocks picked: joined to the city, an offer wholly picked is the offer, cut into rectangles, outlined (BL1)**
+  - L12008 blockAt() names the block a plot lies in at a level, and none for a plot outside the world
+  - L12013 ...a block's key holds its column and its row (the world's last block at the finest level too), and blockRect() is its plots
+  - L12038 fixture: the hand-made city has a block it owns whole, one it owns in part and a free one with an owned plot across an edge
+  - L12041 a block the city owns whole is not pickable
+  - L12042 a block the city owns in part is: it touches its own ground (the frontier's rule, GridOffers.onFrontier())
+  - L12044 a free block with an owned plot across one of its edges is: the frontier's other half
+  - L12046 a block outside the world is not
+  - L12048 fixture: three free blocks in a row run out from the hand-made city's frontier, the second and third not touching it
+  - L12052 a block two away from the city's ground, alone, is not pickable
+  - L12054 ...joined through a picked block it is: the next one out
+  - L12055 ...but not the one after that, two away from the picked block, until that is picked too
+  - L12057 a block already picked is not pickable again
+  - L12077 fixture: an offer on the shelf has a free block across an edge of its ground that does not touch the city
+  - L12081 a block beside a picked offer's free ground, touching nothing of the city's, is pickable (the offer's ground is picked ground)
+  - L12083 ...and a block on the offer's own free ground is not: the offer pick has it
+  - L12095 a solid 3 x 3 of blocks is one rectangle of its plots
+  - L12096 a run merges with the run under it when they span the same columns: a 6 x 2 is one rectangle, two runs a block apart over two rows two (one each), an L two, ...
+  - L12107 the rectangles of each set (those and 400 scattered blocks) cover exactly its blocks
+  - L12108 ...and no block twice, and no set cut into more rectangles than it has blocks (none at all for none)
+  - L12116 the edge of picked blocks - a 3 x 3, an L, a ring with its hole, two runs a block apart, 400 scattered - closes, keeps the picked ground on its right
+  - L12118 ...as the city's own edge does (outline(CityLand), the shape MapFrame.runOnScreen() draws): the same test passes it
+  - L12120 ...and a block set with none is no runs
+  - L12150 fixture: the hand-made offer takes in owned ground, so an outline of its free ground has runs a plain rectangle's has not
+  - L12152 an offer drawn beside owned ground has no owned plot inside its fill: its free cells (freeCells()) hold no plot the city owns, plot by plot
+  - L12153 ...and its outline (freeOutline()) is that ground's own edge for every offer - closed, its free ground on its right, none of it the city's, enclosing exactly...
+  - L12162 fixture: no draft stands in the played city's office
+  - L12164 fixture: three free blocks in a row run out from the played city's frontier, the second and third not touching it
+  - L12170 a plain click on a block that may be picked picks it alone, and the picks name one draft for it (a negative id)
+  - L12174 ...a draft of that block's plots, priced as the office prices an offer of them now, and nothing in the listing but the offers (no draft, no new number)
+  - L12178 ...the card's figure for it is the draft's
+  - L12181 live() runs every frame and drafts only when the blocks or the ground changed: the same list, the very draft
+  - L12182 a block two away from it is not pickable (picks.pickable()), the one beside it is, and a click on the first leaves the picks as they were
+  - L12184 a shift click on the next block out picks it, and then the third
+  - L12188 ...cut into the one rectangle the three make: a run of blocks is one draft, its plots the three blocks' box
+  - L12190 every block picked joins the city, as an independent walk of the set from the frontier finds
+  - L12193 dropping the first block drops the two that joined through it, and the note says so (
+  - L12199 dropping the middle one drops the one beyond it alone: the note names one block (
+  - L12202 clear() - Esc, a click off the offers, the map collapsed - drops the blocks and the drafts with the offers
+  - L12207 fixture: a second chain of three runs out of the frontier away from the first
+  - L12218 two separate pickings are two drafts; adding a block to one gives it another rectangle and another id, the other draft keeps its id (a card is keyed by them)
+  - L12238 a box over the city and a block's margin takes exactly the free blocks of it that join the city, as a flood worked out apart finds them - the blocks of the o...
+  - L12240 ...and every offer wholly picked has its blocks out of the block set (picks and blocks never hold one plot twice)
+  - L12244 ...and the rectangles it is cut into, the ones the office drafts, cover its blocks exactly once each
+  - L12249 a box over ground well clear of the city and the picks joins nothing: it takes none
+  - L12256 a box from the city's east edge along its site's row, five blocks out and one deep, takes the free blocks joined through its own (
+  - L12262 a box over the third block alone, two from the picked one, takes none; over the second and third it takes both, joined through the first
+  - L12267 a box over the whole world takes at most
+  - L12286 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own
+  - L12301 picked block by block from the city's edge (
+  - L12302 ...and then it is: its id is the pick (an offer wholly picked is the offer), its blocks are out of the block set and no draft is left for them
+  - L12304 ...bought at its listed price: the card's figure is the offer's
+  - L12306 ...and its ground is not a block's: a click on one of its blocks picks none, a box over it adds none of them
+  - L12331 fixture: the offer to be bought, and a block bought after it, leave the city's blocks the size they are (level
+  - L12334 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own, to be bought from under a pick
+  - L12339 fixture: one of its blocks may be picked, and picking it, the offer is not wholly picked: a draft stands for that block
+  - L12348 the city's buying the offer over a picked block drops the block it owns whole, and the draft that held it, named (
+  - L12350 ...the note stands while nothing changes (live() runs every frame), and a click clears it
+  - L12358 fixture: an offer of the city's own level holds two or more blocks of free ground, each wholly its own, to bite
+  - L12362 fixture: one of its blocks may be picked
+  - L12375 a draft bought through Game.buyLandParcel() makes its block the city's and the picks drop it:
+  - L12377 ...and the offer whose ground it bit (
+  - L12395 fixture: a block is picked in a new city, and its draft stands
+  - L12402 the city's blocks changing size (its level rose from
+  - L12474 fixture: the hand-made city has a block it owns in part, a free one with an owned plot across an edge, three free blocks in a row out of its frontier, and no...
+  - L12488 fixture: the half-owned block holds a plot the city owns and a free one
+  - L12492 a press on a free plot of a block that may be picked boxes with no key held: one beside the city's ground, and a free plot of a block it owns part of
+  - L12495 ...but the city's own plot in that half-owned block pans: it is not ground the player may pick
+  - L12497 a press on a block two away from the city's ground, nothing picked, pans - the second and third of a row out of the frontier, which join nothing yet - and on...
+  - L12500 ...with the first picked, the second boxes (it joins through the picked block) and the third, still two away, pans
+  - L12503 a press on a picked block boxes, though it may not be picked again; Shift boxes from the third block too
+  - L12516 fixture: three free blocks in a row run out of the played city's frontier
+  - L12526 Picks.pressBoxes() reads the blocks and offers picked as they stand: a free plot of the picked block boxes, ground a quarter of the world out pans, Shift box...
+  - L12533 the blocks a box would take (Picks.boxBlocks()) are worked out and nothing is picked: no block, no draft, no card figure
+  - L12537 ...and the release takes exactly them (
+  - L12539 ...and over the same box again the preview takes none: what is picked is not taken twice
+  - L12542 the blocks the drafts hold, counted by draftBlocks() (
+  - L12556 the picked blocks' fill (LandMap.freeCells()) holds no plot the city owns, and exactly the plots of the blocks it does not own (
+  - L12559 ...and its edge (freeOutline()) is that ground's own: closed, the ground on its right, none of it the city's, enclosing exactly its free plots
+  - L12565 on the hand-made city's half-owned block and the free one beside it: the fill holds none of the city's plots, the edge is the free ground's, and the blocks' own
+  - L12570 freeCells() and ownedIn() of a rectangle are the offer's of that rectangle: the same cells, the owned leaves cut out
+  - L12578 the edge of two touching parcels' free ground is one shape, the seam between them no run: a rectangle's four; none for none
+  - L12585 a box's plots (plotBox()) run from the least corner's plot to one past the greatest's, whatever order the corners come in: the plot under every corner is in
+  - L12588 the bounds of picked blocks hold all of them and no more, and none for none
+  - L12601 the card's title names one offer by its place, several as a count, the drafts together as \"Your ground - N blocks\", and both joined:
+  - L12611 the hover card's words over a block that may be picked: its area by kind, led by its area, fresh or sea water only where the block holds some, and its price ...
+  - L12615 ...over a picked block what is picked in all (\"
+  - L12625 two separate pickings are two drafts, and dropping each draft's id in turn (the one chip's ×) leaves no block, no draft and no pick
+  - L12663 fixture: a fresh city has an offer and a block that may be picked sharing no ground with it and completing no offer
+  - L12669 a block picked first and an offer after: the card's ids put the offer before the draft - the order they are bought in, so no draft's purchase can take the of...
+  - L12677 ...and the card's Buy buys both through Game.buyLandParcels() (
+- **L12787 15. the materials drawn as themselves (0.8.0): each kind its own look, every works on its own sites by type, each industry's works one ca...**
+  - L12813 every building of the nine materials industries has a look of its own - none a plain mine's or industry's box
+  - L12814 ...and every one on a resource's sites stands on its template's: the resource, its type of field, as many sites as it takes
+  - L12845 fixture: its square holds sites enough of every type for all its works
+  - L12846 its districts sum to its counts exactly, every type on its sites among them (coal's, stone's and copper's first types were placed nowhere until 0.8.0)
+  - L12852 every building drawn once - each type as many as the model has, a works on its sites once for all of them, none twice, none missing
+  - L12880 a works of twenty sites is drawn on twenty sites - every works on all of its sites - and each site under a works is of its type of field
+  - L12897 ...one more Iron Mine takes one more hematite site, and no works placed before it moves
+  - L12921 ...the
+  - L12974 each look is drawn on its tiles in its own colours - a pit's benches, a shaft's headframe, a quarry's stone, a leach plant's pond,
+  - L12978 with no zone set no district is tinted
+  - L13010 each zone's districts cover its ground, and one fewer would not: the tint where a zone is and nowhere else, no district twice
+  - L13012 ...the district holding the most of a zone's sector's buildings is the zone's (the map picks where they stand)
+  - L13013 ...and each zone in its sector's own colour
+  - L13047 a 1,389 x 868 L0 screen over the industry paints and rasters in no more than 80 ms of
+  - L13336 fixture: the avenues run open for steps across a district's seam and a tile's edge, on every arm
+  - L13337 THE LINE: along every arm's line between two open cells, every sample is the street's colour - across the tile edges and the seams, no gap and no staircase
+  - L13338 ...and the line's two sides, as far out as the street is wide less a pixel, are the street's too: no step where the band crosses an edge or a seam, no narrowing
+  - L13368 fixture: the tiles about the origin have avenues about them
+  - L13369 THE SAME PIXELS: each such tile rastered twice paints the same; its kept copy (MapTiles.copy) the same, with the same stamp
+  - L13370 ...and a copy whose mark beside the tile moved has another stamp: a tile repaints when an avenue plot beside it is laid
+  - L13391 ...and a tile of an avenue from a twin map built alike paints the same pixels
+  - L13415 NO BUILDING ON THE BAND: not one staircase plot and not one outer plot (the ground the band crosses) is under a building, and no sample of the line is a buil...
+  - L13426 CROSSINGS: a staircase's plots alone are no junction - an avenue's arm with no street across it draws no box, no zebra, no ring (and is drawn: its paved band...
+  - L13433 ...an avenue across an arterial is a signal: the box on the avenue's two plots in the arterial's column, a zebra on each of the arterial's arms, no ring (fou...
+  - L13439 ...two arterials crossing with no avenue: a signal, the box at the corner, no ring
+  - L13443 ...the avenue through that corner (
+  - L13448 ...the origin where the four arms meet and a street runs along each axis (eight roads): one ring about the origin's plot, ISLAND exactly within ROUNDABOUT_IS...
+  - L13451 ...and the four arms alone (four roads): a signal, the box on the origin's plot, no ring
+  - L13455 ...and the arms' second diagonal is drawn across the origin's plots from the origin's place (the plots a step of the other arm flanks: (16, 15) and (16, 17),...
+  - L13487 fixture: the tiles about the origin read crossings, roundabouts among them
+  - L13488 ...the ring of street codes each was handed is the map's streetAt() on all
+  - L13489 A CROSSING IS ONE CROSSING: wherever two tiles' reads of a crossing overlap they are the same rectangle and the same verdict - no half roundabout
+  - L13521 THE SCREEN: the dense screen at the founding site, the four avenues across it (tiles with avenues about them:
+  - L13866 fixture: the far districts hold crescents and shore curves, shore curves that cross a tile's edge and some that bend, and their plans are drawn (a Drawn coun...
+  - L13868 ...the curves' bytes are a small share of the plans' (compact: the geometry as numbers, the plots as one list of ints): at most 15%
+  - L13902 THE LINE at
+  - L13904 ...the band's middle stays within
+  - L13906 ...and between samples
+  - L13925 THE CONTROL: the same crescents drawn without the curves, as the staircase of bars they were, fail the audit - the band's middle off the line, its width wron...
+  - L13965 fixture: the tiles about the first crescents and shore curves have curves about them
+  - L13966 THE SAME PIXELS: each such tile rastered twice paints the same; its kept copy (MapTiles.copy) the same, with the same stamp
+  - L13967 ...and a copy with a curve mark added beside the tile has another stamp: a tile repaints when a curve plot beside it is laid
+  - L13988 ...and a tile of a curve from a twin map built alike paints the same pixels
+  - L14039 NO BUILDING UNDER OR OVER A CURVE: not one plot a curve is laid on or reaches is under a building of the plan (a works at the water, which CityShore places o...
+  - L14051 CROSSINGS: a crescent's plots alone are no junction - between its two rings it draws no box, no zebra, no ring (and is drawn: its paved band is on its apex p...
+  - L14063 ...a street that crosses it runs on across the band: along the long street's row, over the plots the arc crosses and three each side, its colour at the middl...
+  - L14071 ...and an arterial crossing another with the crescent in the tile is a signal as it was: the box on the crossing's plot, nowhere else, no ring
+  - L14080 ...and over a bridge a street along a cut is drawn through: its colour along the whole line from its first plot's middle to its last's, the deck on the four ...
+  - L14124 THE SCREEN: the dense screen over the far districts where curves are thickest, curves across it (tiles with curves about them:
+  - L14844 fixture:
+  - L14846 in the months that laid a run at
+  - L14889 the runs index enters a stretch of any heading, at any scale and start (on a node's edge, beside it, inside it), at exactly the nodes stroke()'s clip draws i...
+  - L14925 the runs key of a far node from the scale's index is the key the walk of every stretch and dot gives it, on x 1, x 80 and 5B, at six scales
+  - L15066 fixture: every month reconciled (the map was not restated), on x 1, x 80, 5B and the played city
+  - L15069 fixture: the chain settled - no job left to hand out - within
+  - L15070 the minimap's picture after a month - the stamp and the preview, from the kept nodes - equals a full redraw of the same map, pixel for pixel, asking the same...
+  - L15072 ...the played city before its land purchase and after it
+  - L15083 fixture: months left far nodes held (their key unmoved) on x 1, x 80 and 5B, to compare
+  - L15084 the far view's nodes whose key did not move hold the pixels a fresh nodePixels() gives them, every month on x 1, x 80 and 5B
+  - L15105 fixture:
+  - L15108 the stamp's static layer is not redrawn by a month that adds no run, and a month that lays a highway or a stretch of track redraws it once (its pixels equal ...
+  - L15113 fixture: the block lies inside the built-up ground's box, so inside the stamp's frame, the city owns it after its purchase and the frame is the one it was
+  - L15115 the land layer is drawn again by a purchase and only then: once in the month of the purchase, never in the
+  - L15126 stampOf and the margins' hash from the cache equal a fresh one for every link kept after each of
+  - L15151 fixture: x 80 has months in which a district's carry on moved (the district after it had to be planned again) and months in which none did
+  - L15152 every plan job the chain was handed was kept as a plan made, a link taken as it stood, or a job that could do neither (x 1, x 80)
+  - L15166 the jobs the map counts as handed out lazy are the plan jobs the month's rounds were handed with no input and a link to take, every month on
+  - L15167 a band whose lazy job failed hands none lazy at its next hand-out:
+  - L15168 a band that had a quiet eager hand-out (a job that took its link, none that failed, none that planned) hands the first round of jobs that could take their li...
+  - L15177 fixture: x 80's band, with the link of district
+  - L15190 fixture: x 80 has a used district after district
+  - L15208 a link whose carry in is not the one arriving makes the lazy try fail, and the band hands its jobs out with the input gathered from then on: a district's car...
+  - L15211 ...at the next epoch none is handed lazy and none fails: the plans of the district let go and of the one whose link carried the other carry in are made (
+  - L15214 ...and at the epoch after, in which nothing moved but the link let go: none lazy, only that plan made (
+  - L15225 a district's link gone and nothing else moved: the chain plans that district and takes the link of every district after it, none planned that need not be -
+  - L15228 ...the links of every district after it gone too, it plans each one (the chain before the early exit), the same pictures current:
+  - L15233 a district's link gone and nothing else moved: the reserves are found again as kept -
+  - L15235 ...and the sites kept for every region are the ones a fresh find gives, after that round (
+  - L15236 a band that had a quiet eager epoch is lazy again at the next, and stays lazy while nothing fails (the chain that let its link go handed its jobs lazy, and t...
+  - L15241 the links and plans kept after
+  - L15260 fixture:
+  - L15262 an own stamp kept against its key equals ownStamp() worked out afresh for every district whose key held, after each of
+  - L15296 fixture: x 80's months ask the reserves (a median of
+  - L15298 the sites kept for every region are the ones a fresh find gives, after every month of x 80 (
+  - L15299 the guard's kept digest is the one worked out afresh from the shore's works and the districts' mined sites after every month of x 80 - no writer of a mine or...
+  - L15301 a month in which the guard's version did not move empties the cache by it never:
+  - L15302 ...and one in which it moved, with the reserves asked after it, empties the cache by it at least once:
+  - L15314 a month's FX-side map work at 5B - the stamp, the far view's screen, an L0 screen re-stamped and the chain's handing out and adopting - takes no more than
+  - L15338 a land purchase moves the key of every tile over the ground bought, in what the city owns of the tile, and of no tile about it
+  - L15346 fixture: the L0 screen on x 1, x 80 and 5B has tiles whose key held through a month, to compare, and tiles whose key moved, read again
+  - L15348 a tile whose key did not move holds the stamp a fresh input() gives it, every month on x 1, x 80 and 5B
+  - L15365 fixture:
+  - L15369 a month that places in one district re-colours only the far nodes over that district and its neighbours - at least one, all within the 3 x 3 districts round ...
+  - L15384 fixture:
+  - L15386 a month that places in one district re-colours only the far nodes over that district and its neighbours, pictures on, at
+  - L15391 ...the chain re-plans the district that moved and those whose carry or edges moved, and no other:
+  - L15668 a plot is painted by its cover and relief: flat ground its cover's colour; grass, the beach and the desert on a slope its grey, foothill lightest to very ste...
+  - L15670 ...forest on a slope its green shaded toward its slope's grey (neither forest's own nor the grey), ice white whatever the slope, water as it is
+  - L15698 Medellin's hills in the fixture: every plot painted by its relief, and the three greys and the three shades of forest all on the screen
+  - L15716 the map's tile input carries the world's relief (CityMap.tileInput(), MapTiles.input()), and the plots about Medellin's centre hold some
+  - L15729 a generated world is flat everywhere and paints its cover's colour at every plot, byte for byte as before (D19)
+  - L15761 a far node's cover is the same with its relief asked for, and its relief is on dry ground alone, all four classes present over Medellin
+  - L15763 ...its pixels painted by cover and relief (TileRaster.colour()), the city's ground and edge aside; with no relief, or all flat, the pixels as before; the kep...
+  - L15774 ...the node and its pixels drawn in no more than SCREEN_MS (
+  - L15780 a generated world's far node asked for its relief is all flat, its cover the same
+- **L15786 11 (ET1 slice D). the district pictures over relief: the far node's own ground under a built city is painted by its relief**
+  - L15815 a far node over a built city on Medellin's hills draws the city's own bare ground by its relief, undimmed, and the rest dimmed - no pixel but a building's, a...
+  - L15842 on an Earth world with relief the hover's first line is the plot's ground and grade: \"Foothill\" and its grade on open ground, \"Forest on steep ground\" an...
+  - L15856 on the sea the first line carries the depth: the Narrows \"Shallow sea\" and its metres, Bedford Basin \"Sea\" and its
+  - L15869 a generated world's hover first line is its ground's words, as before, and only the fixture's Earth worlds are drawn with relief (LandMap.reliefDrawn())
+  - L15886 the globe's hover past the plane says the ground it drew by its code: the class and its grade, ice as it is, the sea with its depth
+  - L15902 the legend on an Earth world with relief has the three greys, forest on a slope and the shallow sea, in the globe's tiers and the plane's; without, as it was
+  - L15910 the globe's colour table is a colour for every code - a class and its relief - the map's own, and the world off the city's land dimmed as the far nodes dim it
+- **L15940 19. the borders on the city's plane: only where a border crosses the city's ground (WN2)**
+  - L15942 WorldDataCheck's fixture is beside the classes (
+  - L15963 a box of the city's ground round Baarle-Nassau is crossed by the Belgium-Netherlands line, and each line crossing() gives has a segment meeting the box
+  - L15964 crossing() misses no line that has a segment meeting the box (each segment sampled a thousand times)
+  - L15965 the same box round Rotterdam is crossed by no line
+  - L15966 crossing() keeps its answer for the same box and spot, and gives a new one for another spot
+  - L15979 planeBorders() of the Baarle lines on a
+  - L15993 at the closest view, on one of the line's vertices, the line that runs far off the canvas is cut to its margin (
+  - L15995 the plane's level of detail is the coarsest whose tolerance is no more than LOD_PX of a pixel at PLOT_M / 1000 / scale km (level
+  - L15998 borders and nations are drawn on an Earth world and on none a generated one makes
+- **L16073 20. the one rail yard is dealt to the district whose frame holds it: a Rail Depot arriving in a district earlier in the map's order moves...**
+  - L16084 fixture: one Rail Depot lays one yard (
+  - L16105 fixture: the district that stands the yard counts its depot and has no room for another (
+  - L16113 fixture: the second Rail Depot arrives in the district ahead in the map's order (
+  - L16118 the yard's share stays with the district that stands it: it is dealt
+  - L16120 ...every yard laid is dealt to some district (
+  - L16127 no box of the district that stands the yard moves, and it gains none: its depot is still its yard's (
+  - L16129 no box of the district ahead moves, and the arrival is its one new box, drawn in its plan (
+- **L16228 21. ground bought inside a built district with large works standing moves no box of its plan (MF2; WN3-M(b))**
+  - L16234 fixture: the district is built to
+  - L16247 fixture: the
+  - L16249 ground bought inside a built district moves none of the boxes that stand:
+  - L16255 ...and six months of arrivals after it, large works among them, move none either (
+- **L16259 22. a Convenience Store that leaves takes only its own box out of the plan (MF2; HD1-M)**
+  - L16263 fixture: the district is built to
+  - L16279 a Convenience Store leaving takes one box out of the plan and no other moves:
+- **L16301 23. a Rail Depot leaving the district that stands the yard takes only its own box out of the plan (MF2; main's playtest, m2396)**
+  - L16319 fixture: one yard in the frame of the district that counts both Rail Depots (
+  - L16331 fixture: one Rail Depot leaves the district that stands the yard, and the yard stays its (
+  - L16333 a Rail Depot leaving takes its own box out of the plan and no other box moves or is new (
+- **L16456 LM1: the deposits zoomed out**
+  - L16485 fixture: a view at the cut-off within
+  - L16493 fixture: the frame is at the cut-off - its level() is FAR (more than
+  - L16495 fixture: the frame's box holds deposits, of
+  - L16502 every deposit LandMap.fieldsIn finds in the frame's box is drawn, or shares its
+  - L16504 ...no two icons share a square, and every icon is of a deposit the search found
+  - L16514 two fields in one square keep the one with more sites, whichever comes first; the next square keeps its own; a field off the screen is not drawn
+  - L16517 ...and two of equal sites in one square keep the earlier of the list
+  - L16531 fixture: a view
+  - L16533 ...every deposit in its box is drawn or covered by a larger one in its square, one icon to a square, and none more than squares are on the screen
+  - L16548 a drag of a few pixels keeps the same deposits drawn: of
+  - L16564 every resource in fields has a mark of its own, none empty (
+  - L16566 ...written dark on a light colour and white on a dark one: each resource's ink has at least the contrast of the other against its colour
+  - L16579 fixture: a box just inside
+  - L16581 past
+  - L16607 a view panned a quarter of its size inside the searched box does not search again (
+  - L16608 ...one that leaves the box searches (
+  - L16609 ...a new land key searches (
+  - L16641 finding and thinning the frame's deposits takes a median of
+  - L16642 ...a second frame panned inside the searched box does not search again, and thins in a median of
+  - L16668 a new GamePrefs reads resourcesOnMap on, and its setter flips it off and on again
+- **L16731 24. frontage avenues crossing another avenue away from the founding origin: both strokes and one junction**
+  - L16796 fixture: both frontage sides cross a founding arm away from its origin, both slopes and both staircase phases
+  - L16797 both avenue strokes are continuous through every crossing, also on a tile corner (
+  - L16798 the crossing keeps each band wide to its street width less a pixel (
+  - L16799 each four-road avenue crossing is a signal, every tile agreeing, and the same pixels on redraw
+- **L16852 25. a Rail Depot and no Rail Spur: the line the runs lay for the station is the station's, counted as such in the law (HL1-M; FX5)**
+  - L16860 fixture: before any depot the city holds no track and the runs lay none (
+  - L16872 fixture: one Rail Depot and no model track lays a yard, a railway and no surplus (
+  - L16874 ...the case the old law had no place for: the plots drawn and the surplus (
+  - L16875 the railway is the depot's main line and nothing else: every plot laid is on a spine, no siding, no branch, no quay spur - and the painter draws every plot o...
+  - L16877 the law counts that line as the station's: stationLine() is all of it (
+  - L16889 ...and exactly that: the same line with no station standing (
+  - L16894 fixture: the line is longer than one Rail Spur (
+  - L16901 the first plots of the line are the model's track, the station's own is what is past it (
+  - L16911 with more track than the line holds the station's own line is nothing and the rest is the surplus (
+  - L16919 the depot and the track gone, the yard stands idle, drawn still as the yard its building left (MF1), and holds the line, which is still the station's - the r...
+  - L16926 ...and once its time is up the yard is taken up and the line with it: no station, no plots of track the model does not hold, the law exact on nothing
+- **L17048 26. an old works its plan sent on is not the district's to stand: the oldest-works watch counts the works sent on, and still names a draw...**
+  - L17073 the fixture: the city's first bakery found no estate cell and its plan sent it on at its arrival; the second, on the cell bought, is the one drawn when the o...
+  - L17099 the control: the older bakery sent on is the term (1), and still the boxes as drawn are no finding by either law, and the drawn old bakery moved a plot while...
+  - L17120 the event: the count fell to the one sent on, so the placed bakery left; the district draws a bakery again, not where the old one stood
+  - L17122 ...and the law as it stood names it an old works moved, its own count's oldest taken for drawn ones (the section fails before RN1-H-M)
+  - L17123 ...and the law as it stands does not: the oldest of its own count was sent on, not its to stand, and no box moved
+  - L17126 the term: the oldest sent on and the lowest since one, it is the one (1); the newer sent on, none (0)
+  - L17128 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
+  - L17131 ...and none sent on, or a count fallen to none, is no term (0)
 
 ## MapHooksCheck.java - 250 labelled assertions
 
@@ -43436,7 +43440,7 @@ _(no printed sections or labelled assertions found)_
   - L1171 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
   - L1178 first map request after saving and reopening a deferred native map restores the exact native sidecar
 
-## SaveFileCheck.java - 1076 labelled assertions
+## SaveFileCheck.java - 1078 labelled assertions
 
 > Verifies where saves go and how they are written.
 > 
@@ -44277,310 +44281,312 @@ _(no printed sections or labelled assertions found)_
   - L4828 fixture: a generated city saved
   - L4832 a generated city writes none of the four Earth fields
   - L4844 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
-  - L4848 ...its land and map the city's that wrote it
-  - L4850 saved again
-  - L4853 ...and writes its own bytes back, but for this build's stamp: its format, version and time
-  - L4856 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
-  - L4863 fixture: EarthCheck's fixture is beside the classes
-  - L4879 fixture: a city founded on the real Earth, played four months
-  - L4881 saved
-  - L4883 the save carries its kind, its spot and its data, and its seed (0.7.121)
-  - L4888 ...read back as the same key
-  - L4892 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
-  - L4895 saved again
-  - L4898 ...and writes the same bytes but its time
-  - L4901 two months on: the treasury
-  - L4902 ...the households' savings
-  - L4905 ...and every sector's till
-  - L4906 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
-  - L4912 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
-  - L4917 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
-  - L4921 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
-  - L4928 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
-  - L4938 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
-  - L4948 fixture: Perth's window
-  - L4958 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
-  - L4964 fixture: the land with its relief wrote itself
-  - L4969 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
-  - L4977 ...each holding's own row, the foothill in this one and the shallow sea in that
-  - L4984 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
-  - L4990 a save without the three keys has none of them
-  - L5000 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
-  - L5007 a relief row of the wrong width reads that holding flat and leaves the rest as saved
-  - L5016 a land office restoring an offer reads its relief row, and with none reads it all flat
-  - L5026 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
-  - L5031 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
-  - L5044 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
-  - L5046 saved
-  - L5049 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
-  - L5056 read back, the terminal stands on the island again and the land is the same
-  - L5059 saved again
-  - L5062 ...and writes the same bytes but its time
-  - L5070 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
-  - L5085 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
-  - L5097 an Earth save of the format before the landmasses (
-  - L5099 an Earth save of the format before the landmasses (
-  - L5108 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
-  - L5128 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
-  - L5131 saved
-  - L5133 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
-  - L5137 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
-  - L5141 saved again
-  - L5144 ...and writes the same bytes but its time
-  - L5151 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
-  - L5166 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
-  - L5191 a save with
-  - L5193 ...nothing of it applied, and every file as it was
-- **L5211 and a refused save loaded into a running city leaves that city as it was**
-  - L5222 fixture: the city is loaded and running, past month 1
-  - L5223 fixture: slot 2 is below the floor and slot 5 from a newer build
-  - L5231 the save below the floor is refused, naming the build that still opens it
-  - L5233 ...and the city in play is the same city: its managers the same objects, its month and cash
-  - L5238 the newer build's save is refused, naming the build that opens it
-  - L5240 ...words that name that build and this one
-  - L5243 ...and the city in play is still the same city
-  - L5252 ...and what it saves after both refusals is what it saved before them, key for key
-- **L5289 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
-  - L5299 fixture: a young city where some went hungry and some came since the sale
-  - L5301 saved
-  - L5307 the slot for the people holds everybody here, as a save of this format always did
-  - L5310 ...and the measured have their own value beside it
-  - L5315 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
-  - L5325 a save from before the value, of a city that has made a sale, loads
-  - L5327 ...measured on everybody it counted, so its share is the one it read itself, to the bit
-  - L5330 ...and nobody of them is missing from it
-  - L5332 ...until its next month, which strikes what the live city's does, to the bit
-  - L5341 a founding city saved
-  - L5346 its save from before the value has no reading
-  - L5349 fixture: the town of people no shop has asked yet, saved
-  - L5353 ...nor has theirs, whatever the count of them says
-- **L5379 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
-  - L5387 fixture: paper sold between the presses, the households' part allotted and not yet settled
-  - L5389 fixture: owner families whose outgoings are above their take-home
-  - L5391 the city with its sale pending saved
-  - L5394 ...and loaded
-  - L5409 every cell's month's outgoings cross the save to the bit (
-  - L5410 ...and so every cell's cushion
-  - L5412 the households' allotment pending at the save crosses it, cash and face, to the bit
-  - L5415 ...and the households' spare for paper is the live city's, to the bit
-  - L5432 fixture: the settlement took something from the owners
-  - L5433 the pending settlement takes what the live city's takes, to the bit
-  - L5434 ...from every cell what the live city's takes, to the bit
-  - L5435 a load blind to the slot would take more of it from the owners: the check can fail
-- **L5437 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
-  - L5441 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
-  - L5452 the save at the old width loads
-  - L5460 every other position of every cell is where the full-width load puts it, to the bit
-  - L5468 its cells read no outgoings until the month plans
-  - L5469 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
-  - L5470 fixture: which for the owners is less than today's
-  - L5472 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
-- **L5483 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
-  - L5485 fixture: 3 C08 and 4 C07 stand at once
-  - L5491 fixture: the housing market is active, bays are let (
-  - L5504 fixture: the statement has a nonzero parking line (tier
-  - L5505 the city with its bays billed saves
-  - L5509 ...and loads
-  - L5510 (a) the month's parking bill reloads to the bit (
-  - L5520 (b) every statement of the loaded city is the live city's before any press, to the bit (
-  - L5526 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
-  - L5527 (b) ...a line that is not nothing (
-  - L5532 the save carries the figure by name, to the bit
-  - L5539 (c) a save without the key loads, and its month's parking bill is none
-- **L5552 the homes' power crosses a save (PW8)**
-  - L5561 fixture: the households were billed power (
-  - L5564 the city with its power billed saves
-  - L5568 ...and loads
-  - L5575 fixture: the loaded city's House draws what the live city's does (
-  - L5582 fixture: the month after plays on both and bills power (
-- **L5642 FRW1: the native rent aggregates cross a save to the bit**
-  - L5645 FRW1 fixture: before the first press the native market is inactive and rent is zero
-  - L5647 FRW1: the native founding saves
-  - L5650 FRW1: the inactive native founding loads as before
-  - L5655 FRW1 fixture: family apartments and studios stand together
-  - L5674 FRW1 fixture: the native typed match really carries subtraction dust
-  - L5678 FRW1: the native city saves
-  - L5680 FRW1: the file carries the actual total
-  - L5681 FRW1: the file carries the actual studio half
-  - L5686 FRW1: existing extras carry the exact family half
-  - L5691 FRW1 fixture: Real Estate's saved family key exists
-  - L5696 FRW1: the native typed save loads
-  - L5701 FRW1: the direct reader loads
-  - L5712 FRW1 month on
-- **L5738 HO1: the homes the households own, the home market and its sellers cross a save**
-  - L5754 (b) ...some households owe on homes they lost (
-  - L5759 (b) fixture: the households own homes (
-  - L5766 (b) ...a seller cohort stands, aged by its months, with its claims
-  - L5769 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
-  - L5770 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
-  - L5772 (b) the owner city saves
-  - L5777 (b) ...and loads at its month
-  - L5779 (b) the titles: every holder's homes, occupied and listed, exactly
-  - L5780 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
-  - L5782 (b) ...and what is owed on them, insured and not
-  - L5784 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
-  - L5787 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
-  - L5789 (b) the seller cohorts, exactly
-  - L5790 (b) the common accounts, exactly
-  - L5791 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
-  - L5796 (b) RES5: ...and every seller cohort's own ask
-  - L5797 (b) the month's flows, exactly
-  - L5800 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
-  - L5803 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
-  - L5806 (b) the bank's home book
-  - L5807 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
-  - L5816 (c) the next month's owner bills are the same to the bit, cell by cell (billed
-  - L5819 (c) ...the market's quotes, listings and charges after it
-  - L5820 (c) ...its seller cohorts
-  - L5821 (c) ...its common accounts
-  - L5822 (c) ...its month's flows
-  - L5823 (c) ...the positions
-  - L5824 (c) ...the titles
-  - L5825 (c) ...the first post-load allocation of the bays
-  - L5826 (c) ...the housing market's leases
-  - L5827 (c) ...the bank's home flows
-  - L5831 (c) ...and the month after, the next owner bill included
-  - L5832 (c) ...and the market after it
-  - L5833 (c) ...and the positions after it
-  - L5834 (c) ...and the contracts
-  - L5839 (a) a village nobody has bought a home in saves
-  - L5841 (a) the save names the home market and the positions
-  - L5853 (a) a save without the keys loads (no failure, the month it was saved in)
-  - L5854 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
-  - L5858 (a) ...and plays its next month, striking the market anew, the books exact (residual
-- **L5914 LP1: the bank's sold packages**
-  - L5929 (a) fixture: the bank has sold packages of all three kinds (insured
-  - L5932 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
-  - L5935 (e) fixture: the player's order for packages stands (
-  - L5936 (e) fixture: ...and an order of each kind (LP4:
-  - L5940 (a) the city that sold them saves
-  - L5945 (a) ...and loads at its month
-  - L5948 (a) every live package, every field (
-  - L5949 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
-  - L5951 (a) the yearly default rates seen, how many, and where the ring stands
-  - L5952 (a) the home market's pool as the last step left it (
-  - L5953 (a) the laxity of each uninsured contract (
-  - L5955 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
-  - L5958 (a) the book whole
-  - L5959 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
-  - L5960 (a) fixture: it was something (
-  - L5968 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
-  - L5977 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
-  - L5986 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
-  - L5992 (a) ...but a month's loss on a sale (its gain below zero) is kept
-  - L5998 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
-  - L6003 (b) the bank's book, weighted book and equity read the same after the load as before it (
-  - L6009 (b) ...and what is sold of each kind, and what each buyer holds
-  - L6014 (e) the fund's package sums (bought
-  - L6021 (e) what is held abroad (
-  - L6022 (e) LP4: the player's order of each kind survives the load (
-  - L6028 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
-  - L6038 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
-  - L6045 (d) the save names the book (loanPackages)
-  - L6053 (d) a save without the key loads (no failure, the month it was saved in)
-  - L6056 (d) ...with no packages and an empty book, as a bank that has sold nothing
-  - L6057 (d) ...none live, nothing sold of any kind (the saved city's bank had
-  - L6058 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
-  - L6076 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
-  - L6077 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
-  - L6078 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
-  - L6081 (c) ...the fund's sums and abroad's stock after it, and the order spent
-  - L6085 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
-  - L6086 (c) ...and the bank's book, weighted book and equity after it
-  - L6089 (d) ...and the city with no packages plays its next month
-- **L6137 HL2: the fees nobody paid cross a save, and a save from before them reads none**
-  - L6145 fixture: the government block is 59 long, the fees nobody paid its last (
-  - L6147 the fees nobody paid are saved and read back (
-  - L6148 ...and a save from before HL2, its block 58 long, reads none (
-- **L6159 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
-  - L6182 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
-  - L6185 LE1: the city saves
-  - L6191 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
-  - L6208 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
-  - L6217 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
-  - L6220 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
-  - L6292 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
-  - L6304 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
-  - L6313 HO4 a new city founded after every lending rule was moved starts with every rule at its default
-- **L6383 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L6385 fixture: the twelve-nation world file is beside the classes
-  - L6442 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L6443 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L6446 fixture: with the file named, the city built a market and solved the year it is in (
-  - L6450 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L6453 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L6456 fixture: the month's cells by good and nation are on file, so the round trip carries them (
-  - L6461 fixture: the house order past the yard was placed (
-  - L6465 saved
-  - L6467 the save writes the market's year, its prices and scales, and the trade by partner
-  - L6472 fixture: the city built the world's moneys with the market, in the city's month
-  - L6477 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L6481 fixture: the city built the policy rates with the moneys, in the city's month
-  - L6485 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L6487 fixture: the city's price of money is the US's policy rate (
-  - L6489 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L6492 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L6493 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L6498 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L6509 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L6522 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L6527 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L6530 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L6533 ...and saved again it is a full array (
-  - L6542 a currency whose gold broke (
-  - L6546 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L6547 ...and the city's own, which never broke off gold, saves 0
-  - L6555 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L6560 ...a restore returns both to the bit, and what it saves is what it read
-  - L6564 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L6566 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L6570 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L6575 ...and the history writes each finished year's table by partner and good (1)
-  - L6583 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L6589 a load builds the market and restores its year
-  - L6592 ...its mill prices and supply scales bit for bit
-  - L6599 ...restored and not solved again: no sweeps in the loaded market (
-  - L6602 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L6604 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L6607 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L6610 ...and the history's policy series as they were
-  - L6627 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L6628 ...the trade by partner, the month and the year to date, as it was
-  - L6629 ...the finished years in the history
-  - L6631 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
-  - L6645 ...and every good's market stands at the band it was struck at (
-  - L6648 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L6650 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L6655 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L6659 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L6672 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L6685 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L6687 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L6696 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L6711 fixture: with no world file the city has no market and no partner record
-  - L6713 ...no moneys either, and its D$ has no world (WN4)
-  - L6715 saved
-  - L6717 ...and its save writes none of the new keys, in the markets or beside them
-  - L6721 ...no policy rates, and its price of money is the constant (XR4)
-  - L6725 ...every market on the goods' literals
-- **L6750 current-format land repair and refusal**
-  - L6766 a current-format save's changed land figure loads and redraws its actual ground
-  - L6790 ...and the refused save is untouched
-- **L6915 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L6947 
-  - L6953 ...and matches the city that was saved
-  - L6979 
-  - L6982 ...and it is back at month one
-- **L6984 5. WHAT A RELOAD MUST NOT FORGET**
-  - L7023 the mine has a payroll at all after a load
-  - L7024 ...and it is the payroll it was working
-  - L7028 utility income survives a load
-  - L7030 the residents' statement is not blank after a load
-  - L7032 ...and the government's revenue block is not either
-  - L7040 ...and rebuilding it does not book the month twice
-  - L7048 the population trend survives, so forecasts are not flat
-  - L7056 every sector's losing streak survives a load
-  - L7063 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L4848 the generated city's load leaves its map deferred until requested
+  - L4850 ...its land and map the city's that wrote it
+  - L4852 saved again
+  - L4855 ...and writes its own bytes back, but for this build's stamp: its format, version and time
+  - L4858 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
+  - L4865 fixture: EarthCheck's fixture is beside the classes
+  - L4881 fixture: a city founded on the real Earth, played four months
+  - L4883 saved
+  - L4885 the save carries its kind, its spot and its data, and its seed (0.7.121)
+  - L4890 ...read back as the same key
+  - L4894 the Earth city's load leaves its map deferred until requested
+  - L4896 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
+  - L4899 saved again
+  - L4902 ...and writes the same bytes but its time
+  - L4905 two months on: the treasury
+  - L4906 ...the households' savings
+  - L4909 ...and every sector's till
+  - L4910 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
+  - L4916 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
+  - L4921 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
+  - L4925 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
+  - L4932 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
+  - L4942 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
+  - L4952 fixture: Perth's window
+  - L4962 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
+  - L4968 fixture: the land with its relief wrote itself
+  - L4973 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
+  - L4981 ...each holding's own row, the foothill in this one and the shallow sea in that
+  - L4988 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
+  - L4994 a save without the three keys has none of them
+  - L5004 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
+  - L5011 a relief row of the wrong width reads that holding flat and leaves the rest as saved
+  - L5020 a land office restoring an offer reads its relief row, and with none reads it all flat
+  - L5030 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
+  - L5035 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
+  - L5048 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
+  - L5050 saved
+  - L5053 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
+  - L5060 read back, the terminal stands on the island again and the land is the same
+  - L5063 saved again
+  - L5066 ...and writes the same bytes but its time
+  - L5074 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
+  - L5089 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
+  - L5101 an Earth save of the format before the landmasses (
+  - L5103 an Earth save of the format before the landmasses (
+  - L5112 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
+  - L5132 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
+  - L5135 saved
+  - L5137 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
+  - L5141 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
+  - L5145 saved again
+  - L5148 ...and writes the same bytes but its time
+  - L5155 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
+  - L5170 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
+  - L5195 a save with
+  - L5197 ...nothing of it applied, and every file as it was
+- **L5215 and a refused save loaded into a running city leaves that city as it was**
+  - L5226 fixture: the city is loaded and running, past month 1
+  - L5227 fixture: slot 2 is below the floor and slot 5 from a newer build
+  - L5235 the save below the floor is refused, naming the build that still opens it
+  - L5237 ...and the city in play is the same city: its managers the same objects, its month and cash
+  - L5242 the newer build's save is refused, naming the build that opens it
+  - L5244 ...words that name that build and this one
+  - L5247 ...and the city in play is still the same city
+  - L5256 ...and what it saves after both refusals is what it saved before them, key for key
+- **L5293 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
+  - L5303 fixture: a young city where some went hungry and some came since the sale
+  - L5305 saved
+  - L5311 the slot for the people holds everybody here, as a save of this format always did
+  - L5314 ...and the measured have their own value beside it
+  - L5319 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
+  - L5329 a save from before the value, of a city that has made a sale, loads
+  - L5331 ...measured on everybody it counted, so its share is the one it read itself, to the bit
+  - L5334 ...and nobody of them is missing from it
+  - L5336 ...until its next month, which strikes what the live city's does, to the bit
+  - L5345 a founding city saved
+  - L5350 its save from before the value has no reading
+  - L5353 fixture: the town of people no shop has asked yet, saved
+  - L5357 ...nor has theirs, whatever the count of them says
+- **L5383 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
+  - L5391 fixture: paper sold between the presses, the households' part allotted and not yet settled
+  - L5393 fixture: owner families whose outgoings are above their take-home
+  - L5395 the city with its sale pending saved
+  - L5398 ...and loaded
+  - L5413 every cell's month's outgoings cross the save to the bit (
+  - L5414 ...and so every cell's cushion
+  - L5416 the households' allotment pending at the save crosses it, cash and face, to the bit
+  - L5419 ...and the households' spare for paper is the live city's, to the bit
+  - L5436 fixture: the settlement took something from the owners
+  - L5437 the pending settlement takes what the live city's takes, to the bit
+  - L5438 ...from every cell what the live city's takes, to the bit
+  - L5439 a load blind to the slot would take more of it from the owners: the check can fail
+- **L5441 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
+  - L5445 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
+  - L5456 the save at the old width loads
+  - L5464 every other position of every cell is where the full-width load puts it, to the bit
+  - L5472 its cells read no outgoings until the month plans
+  - L5473 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
+  - L5474 fixture: which for the owners is less than today's
+  - L5476 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
+- **L5487 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
+  - L5489 fixture: 3 C08 and 4 C07 stand at once
+  - L5495 fixture: the housing market is active, bays are let (
+  - L5508 fixture: the statement has a nonzero parking line (tier
+  - L5509 the city with its bays billed saves
+  - L5513 ...and loads
+  - L5514 (a) the month's parking bill reloads to the bit (
+  - L5524 (b) every statement of the loaded city is the live city's before any press, to the bit (
+  - L5530 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
+  - L5531 (b) ...a line that is not nothing (
+  - L5536 the save carries the figure by name, to the bit
+  - L5543 (c) a save without the key loads, and its month's parking bill is none
+- **L5556 the homes' power crosses a save (PW8)**
+  - L5565 fixture: the households were billed power (
+  - L5568 the city with its power billed saves
+  - L5572 ...and loads
+  - L5579 fixture: the loaded city's House draws what the live city's does (
+  - L5586 fixture: the month after plays on both and bills power (
+- **L5646 FRW1: the native rent aggregates cross a save to the bit**
+  - L5649 FRW1 fixture: before the first press the native market is inactive and rent is zero
+  - L5651 FRW1: the native founding saves
+  - L5654 FRW1: the inactive native founding loads as before
+  - L5659 FRW1 fixture: family apartments and studios stand together
+  - L5678 FRW1 fixture: the native typed match really carries subtraction dust
+  - L5682 FRW1: the native city saves
+  - L5684 FRW1: the file carries the actual total
+  - L5685 FRW1: the file carries the actual studio half
+  - L5690 FRW1: existing extras carry the exact family half
+  - L5695 FRW1 fixture: Real Estate's saved family key exists
+  - L5700 FRW1: the native typed save loads
+  - L5705 FRW1: the direct reader loads
+  - L5716 FRW1 month on
+- **L5742 HO1: the homes the households own, the home market and its sellers cross a save**
+  - L5758 (b) ...some households owe on homes they lost (
+  - L5763 (b) fixture: the households own homes (
+  - L5770 (b) ...a seller cohort stands, aged by its months, with its claims
+  - L5773 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
+  - L5774 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
+  - L5776 (b) the owner city saves
+  - L5781 (b) ...and loads at its month
+  - L5783 (b) the titles: every holder's homes, occupied and listed, exactly
+  - L5784 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
+  - L5786 (b) ...and what is owed on them, insured and not
+  - L5788 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
+  - L5791 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
+  - L5793 (b) the seller cohorts, exactly
+  - L5794 (b) the common accounts, exactly
+  - L5795 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
+  - L5800 (b) RES5: ...and every seller cohort's own ask
+  - L5801 (b) the month's flows, exactly
+  - L5804 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
+  - L5807 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
+  - L5810 (b) the bank's home book
+  - L5811 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
+  - L5820 (c) the next month's owner bills are the same to the bit, cell by cell (billed
+  - L5823 (c) ...the market's quotes, listings and charges after it
+  - L5824 (c) ...its seller cohorts
+  - L5825 (c) ...its common accounts
+  - L5826 (c) ...its month's flows
+  - L5827 (c) ...the positions
+  - L5828 (c) ...the titles
+  - L5829 (c) ...the first post-load allocation of the bays
+  - L5830 (c) ...the housing market's leases
+  - L5831 (c) ...the bank's home flows
+  - L5835 (c) ...and the month after, the next owner bill included
+  - L5836 (c) ...and the market after it
+  - L5837 (c) ...and the positions after it
+  - L5838 (c) ...and the contracts
+  - L5843 (a) a village nobody has bought a home in saves
+  - L5845 (a) the save names the home market and the positions
+  - L5857 (a) a save without the keys loads (no failure, the month it was saved in)
+  - L5858 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
+  - L5862 (a) ...and plays its next month, striking the market anew, the books exact (residual
+- **L5918 LP1: the bank's sold packages**
+  - L5933 (a) fixture: the bank has sold packages of all three kinds (insured
+  - L5936 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
+  - L5939 (e) fixture: the player's order for packages stands (
+  - L5940 (e) fixture: ...and an order of each kind (LP4:
+  - L5944 (a) the city that sold them saves
+  - L5949 (a) ...and loads at its month
+  - L5952 (a) every live package, every field (
+  - L5953 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
+  - L5955 (a) the yearly default rates seen, how many, and where the ring stands
+  - L5956 (a) the home market's pool as the last step left it (
+  - L5957 (a) the laxity of each uninsured contract (
+  - L5959 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
+  - L5962 (a) the book whole
+  - L5963 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
+  - L5964 (a) fixture: it was something (
+  - L5972 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
+  - L5981 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
+  - L5990 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
+  - L5996 (a) ...but a month's loss on a sale (its gain below zero) is kept
+  - L6002 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
+  - L6007 (b) the bank's book, weighted book and equity read the same after the load as before it (
+  - L6013 (b) ...and what is sold of each kind, and what each buyer holds
+  - L6018 (e) the fund's package sums (bought
+  - L6025 (e) what is held abroad (
+  - L6026 (e) LP4: the player's order of each kind survives the load (
+  - L6032 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
+  - L6042 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
+  - L6049 (d) the save names the book (loanPackages)
+  - L6057 (d) a save without the key loads (no failure, the month it was saved in)
+  - L6060 (d) ...with no packages and an empty book, as a bank that has sold nothing
+  - L6061 (d) ...none live, nothing sold of any kind (the saved city's bank had
+  - L6062 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
+  - L6080 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
+  - L6081 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
+  - L6082 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
+  - L6085 (c) ...the fund's sums and abroad's stock after it, and the order spent
+  - L6089 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
+  - L6090 (c) ...and the bank's book, weighted book and equity after it
+  - L6093 (d) ...and the city with no packages plays its next month
+- **L6141 HL2: the fees nobody paid cross a save, and a save from before them reads none**
+  - L6149 fixture: the government block is 59 long, the fees nobody paid its last (
+  - L6151 the fees nobody paid are saved and read back (
+  - L6152 ...and a save from before HL2, its block 58 long, reads none (
+- **L6163 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
+  - L6186 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
+  - L6189 LE1: the city saves
+  - L6195 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
+  - L6212 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
+  - L6221 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
+  - L6224 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
+  - L6296 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
+  - L6308 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
+  - L6317 HO4 a new city founded after every lending rule was moved starts with every rule at its default
+- **L6387 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L6389 fixture: the twelve-nation world file is beside the classes
+  - L6446 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L6447 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L6450 fixture: with the file named, the city built a market and solved the year it is in (
+  - L6454 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L6457 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L6460 fixture: the month's cells by good and nation are on file, so the round trip carries them (
+  - L6465 fixture: the house order past the yard was placed (
+  - L6469 saved
+  - L6471 the save writes the market's year, its prices and scales, and the trade by partner
+  - L6476 fixture: the city built the world's moneys with the market, in the city's month
+  - L6481 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L6485 fixture: the city built the policy rates with the moneys, in the city's month
+  - L6489 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L6491 fixture: the city's price of money is the US's policy rate (
+  - L6493 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L6496 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L6497 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L6502 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L6513 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L6526 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L6531 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L6534 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L6537 ...and saved again it is a full array (
+  - L6546 a currency whose gold broke (
+  - L6550 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L6551 ...and the city's own, which never broke off gold, saves 0
+  - L6559 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L6564 ...a restore returns both to the bit, and what it saves is what it read
+  - L6568 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L6570 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L6574 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L6579 ...and the history writes each finished year's table by partner and good (1)
+  - L6587 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L6593 a load builds the market and restores its year
+  - L6596 ...its mill prices and supply scales bit for bit
+  - L6603 ...restored and not solved again: no sweeps in the loaded market (
+  - L6606 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L6608 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L6611 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L6614 ...and the history's policy series as they were
+  - L6631 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L6632 ...the trade by partner, the month and the year to date, as it was
+  - L6633 ...the finished years in the history
+  - L6635 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
+  - L6649 ...and every good's market stands at the band it was struck at (
+  - L6652 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L6654 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L6659 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L6663 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L6676 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L6689 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L6691 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L6700 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L6715 fixture: with no world file the city has no market and no partner record
+  - L6717 ...no moneys either, and its D$ has no world (WN4)
+  - L6719 saved
+  - L6721 ...and its save writes none of the new keys, in the markets or beside them
+  - L6725 ...no policy rates, and its price of money is the constant (XR4)
+  - L6729 ...every market on the goods' literals
+- **L6754 current-format land repair and refusal**
+  - L6770 a current-format save's changed land figure loads and redraws its actual ground
+  - L6794 ...and the refused save is untouched
+- **L6919 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L6951 
+  - L6957 ...and matches the city that was saved
+  - L6983 
+  - L6986 ...and it is back at month one
+- **L6988 5. WHAT A RELOAD MUST NOT FORGET**
+  - L7027 the mine has a payroll at all after a load
+  - L7028 ...and it is the payroll it was working
+  - L7032 utility income survives a load
+  - L7034 the residents' statement is not blank after a load
+  - L7036 ...and the government's revenue block is not either
+  - L7044 ...and rebuilding it does not book the month twice
+  - L7052 the population trend survives, so forecasts are not flat
+  - L7060 every sector's losing streak survives a load
+  - L7067 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
 ## SaveSlotCheck.java - 229 labelled assertions
 

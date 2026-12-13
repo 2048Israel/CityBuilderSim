@@ -4845,6 +4845,8 @@ public class SaveFileCheck {
                 older.getLoadFailure() == null && !older.getFounding().isOnEarth()
                         && older.getFounding().getWorldKey().equals(World.Key.generated(seed)) && older.getWorld() == World.of(seed)
                         && older.getCityLand().key().equals(World.Key.generated(seed)) && older.getMonth() == plain.getMonth());
+        assertTrue("the generated city's load leaves its map deferred until requested", !older.hasCityMap());
+        older.getCityMap();
         assertTrue("...its land and map the city's that wrote it", older.getCityLand().same(plain.getCityLand())
                 && older.hasCityMap() && older.getCityMap().same(plain.getCityMap()));
         assertTrue("saved again", quietlyGet(() -> older.saveGame(3, "plain")).ok);
@@ -4889,6 +4891,8 @@ public class SaveFileCheck {
                 && read.getEarthLat() == lat && read.getEarthLon() == lon && id.equals(read.getEarthData()) && read.earthProblem() == null);
         Game back = new Game(earthFiles);
         quietly(() -> back.loadGameSave(1));
+        assertTrue("the Earth city's load leaves its map deferred until requested", !back.hasCityMap());
+        back.getCityMap();
         assertTrue("an Earth city reloaded stands on the same Earth world, its land the same, its map read back",
                 back.getLoadFailure() == null && back.getFounding().getWorldKey().equals(key) && back.getWorld() == World.of(key)
                         && back.getCityLand().same(city.getCityLand()) && back.hasCityMap() && back.getCityMap().same(city.getCityMap()));
