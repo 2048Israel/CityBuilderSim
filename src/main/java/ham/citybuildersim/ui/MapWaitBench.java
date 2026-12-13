@@ -718,6 +718,25 @@ public final class MapWaitBench {
     /** How many Buy pills the window draws for an offer. */
     public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception { return fx(() -> buyPills(p).size()); }
 
+    /** The affordable pills and Best N control in the office, including those waiting for the first warm. */
+    public boolean officeBuys(ham.citybuildersim.LandParcel p, boolean cold) throws Exception {
+        return fx(() -> {
+            List<javafx.scene.control.Button> pills = buyPills(p);
+            List<Pieces.ActionButton> best = new ArrayList<>();
+            walk(stage.getScene().getRoot(), n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main().startsWith("Buy the best ")) best.add(b);
+            });
+            if (pills.isEmpty() || best.size() != 1 || best.get(0).isDisabled() != cold
+                    || pills.stream().anyMatch(pill -> pill.isDisabled() != cold)) return false;
+            if (cold) {
+                pills.forEach(javafx.scene.control.Button::fire);
+                javafx.event.Event.fireEvent(best.get(0), mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                        0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            }
+            return true;
+        });
+    }
+
     /** The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. False where the window has not exactly one. */
     public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception {
         return fx(() -> {

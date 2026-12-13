@@ -1863,8 +1863,7 @@ public final class MapWaitCheck {
             CityLand land = c.g.getCityLand();
             LandMarket market = c.lm.getMarket();
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
-            check("fixture: the office is drawn in the panel beside the plain ground map", b.panelOffice());
-            b.settle(false);
+            firstOfficeBuy(fixture, c, b, gate);
             officeBounds(b, land, market);
             showOffer(b, land, market, true);
             LandParcel panelClick = clickable(b, land, market, listed, true);
@@ -1882,6 +1881,33 @@ public final class MapWaitCheck {
             b.settle(false);
         }
         generatedOfficeRows();
+    }
+
+    /** Open the real office before any rows or card have warmed the shelf. */
+    static void firstOfficeBuy(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
+        LandParcel best = c.g.landShelf().get(0);
+        check("fixture: the best offer and the initial Best N both pay out of cash",
+                !c.g.landNeedsFunding(List.of(best.getId())) && !c.g.landNeedsFunding(c.g.nextLandParcels(1)));
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        Run<Boolean> open = Run.start("first office draw", b::panelOffice);
+        boolean returned = inputReturns(open, gate);
+        check("fixture: the office is drawn in the panel beside the plain ground map", returned && Boolean.TRUE.equals(open.got));
+        boolean pending = returned && gate.stuck(1) && b.rowsPending();
+        check("the first office draw returns while the worker is still warming its shelf", pending);
+        if (pending) {
+            MapWaitBench.PurchaseState before = b.purchaseState();
+            Run<Boolean> press = Run.start("cold office Buy and Best N", () -> b.officeBuys(best, true));
+            boolean pressed = inputReturns(press, gate);
+            check("on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing",
+                    pressed && Boolean.TRUE.equals(press.got) && before.equals(b.purchaseState()));
+        }
+        gate.letGo();
+        check("the office opens without waiting for the warm to finish", open.ends() && open.threw == null);
+        b.settle(false);
+        check("the worker's answer enables the Buy pills and Best N without another input",
+                b.officeBuys(best, false) && !b.rowsPending());
+        check("the first office draw and its answered redraw read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
     }
 
     /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
@@ -1906,6 +1932,8 @@ public final class MapWaitCheck {
         check("the " + form + " office: the click read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
         check("the " + form + " office: the click picked the offer's side and place, and the office stays in the same form",
                 returned && b.officeSide() == clicked.getSide() && b.officePlace() == clicked.getPlace() && b.narrow() == panel);
+        check("the " + form + " office: the warm shelf's Buy pills and Best N stay enabled while the rows read",
+                returned && b.officeBuys(c.g.landShelf().get(0), false));
         List<String> unread = returned ? b.tooltips() : List.of();      // a screen's thread held in a read answers nothing
         check("the " + form + " office: each typed deposit of the clicked side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
         check("the " + form + " office: no row says a count of types it has not read", returned && !anyRowSays(unread, complete));

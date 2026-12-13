@@ -1074,7 +1074,7 @@ final class LandScreen {
             for (LandParcel p : market.offersOn(best.getSide())) if (p.getId() == best.getId()) apart = p;
             if (apart != null) offers.add(apart);
         }
-        List<java.util.Map<Resource, long[]>> types = offers.isEmpty() ? List.of() : mapView().rowTypes(offers);
+        List<java.util.Map<Resource, long[]>> types = mapView().rowTypes(offers);
         List<Row> out = new ArrayList<>();
         for (int at = 0, i = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
             LandParcel p = market.offerIn(side, at);
@@ -2105,10 +2105,25 @@ final class LandScreen {
     /** "Buy the best N" (or "... on credit"): next's own words, the action both forms have; with nothing listed it is not drawn. */
     private Pieces.ActionButton bestBuy(Next next) {
         List<Integer> ids = next.ids();
-        Pieces.ActionButton buy = actionButton(Icons.LAND, Palette.BUILDING, ACTION_INLINE, next.button(), () -> buyOrFund(ids));
+        Pieces.ActionButton buy = officeBuyAction(ACTION_INLINE, next.button(), () -> buyOrFund(ids), next.funding() ? ids : null);
         showIf(buy, !ids.isEmpty());
         Kept.tip(buy, next.buttonTip(), 250);
         return buy;
+    }
+
+    /** A funding door can open while the worker prepares the ground for a purchase. */
+    private Pieces.ActionButton officeBuyAction(double tall, Pieces.Press press, Runnable go, List<Integer> fundingDoor) {
+        boolean cold = fundingDoor == null && !mapView().officePurchaseReady();
+        Pieces.Press words = cold ? new Pieces.Press(Pieces.Look.HELD, press.main(), press.sub()) : press;
+        Runnable action = cold || go == null ? null : () -> pressOfficeBuy(go, fundingDoor);
+        Pieces.ActionButton buy = actionButton(Icons.LAND, Palette.BUILDING, tall, words, action);
+        Kept.give(buy.disableProperty(), cold);
+        return buy;
+    }
+
+    private void pressOfficeBuy(Runnable go, List<Integer> fundingDoor) {
+        if ((fundingDoor != null && ui.game.landNeedsFunding(fundingDoor)) || mapView().liveOfficePurchaseReady()) go.run();
+        else showLandMenu();
     }
 
     /** What the best offers say with none listed on any side. */
@@ -2432,7 +2447,9 @@ final class LandScreen {
         buy.setMaxWidth(roomy ? Region.USE_PREF_SIZE : Double.MAX_VALUE);
         buy.setMinWidth(Region.USE_PREF_SIZE);
         List<Integer> just = List.of(r.parcel().getId());
-        Kept.give(buy.onActionProperty(), e -> buyOrFund(just));
+        boolean cold = !r.funding() && !mapView().officePurchaseReady();
+        Kept.give(buy.disableProperty(), cold);
+        Kept.give(buy.onActionProperty(), cold ? null : e -> pressOfficeBuy(() -> buyOrFund(just), r.funding() ? just : null));
         // The press is the button's: the row under it does not pick its offer over the page the button opened.
         Kept.give(buy.onMouseClickedProperty(), javafx.event.Event::consume);
         Kept.tip(buy, r.buttonTip(), 250);
@@ -2895,8 +2912,9 @@ final class LandScreen {
 
     /** One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little; a cash paper's card carries its term's dropdown under its name (UX16). */
     private VBox loanCard(Offer o, List<Integer> ids) {
-        return coverCash(offerCard(o.name(), o.info(), o.quote(), o.rate(), o.tone(), o.ending(), o.action(), Icons.LAND, Palette.BUILDING,
-                o.issue(), o.written(), o.way() == null ? null : termPicker(o, ids)), o.quote());
+        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, o.action(), o.issue(), null);
+        return coverCash(offerCard(o.name(), o.info(), o.quote(), o.rate(), o.tone(), o.ending(),
+                go, o.written(), o.way() == null ? null : termPicker(o, ids)), o.quote());
     }
 
     /** What a card is kept by (UX16): a cash paper by its way, so a term picked keeps the card's nodes; a dollar loan by its name, as it was. */
@@ -2943,7 +2961,7 @@ final class LandScreen {
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
-        Pieces.ActionButton go = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids) : null);
+        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids) : null, null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
@@ -2964,8 +2982,8 @@ final class LandScreen {
                 ? new Pieces.Press(Pieces.Look.HELD, "Only what the cash covers", "the cash covers none of them")
                 : new Pieces.Press(Pieces.Look.CHOOSE, "Buy " + covered.size() + " of " + ids.size() + " plots · "
                         + paid(game.landPriceLocal(covered), covered.size()) + ", nothing borrowed", "only what the cash covers");
-        Pieces.ActionButton cashOnly = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, press,
-                covered.isEmpty() ? null : () -> buyOrFund(covered));
+        Pieces.ActionButton cashOnly = officeBuyAction(ACTION_TALL, press,
+                covered.isEmpty() ? null : () -> buyOrFund(covered), null);
         HBox.setHgrow(cashOnly, Priority.ALWAYS);
         cashOnly.setMaxWidth(Double.MAX_VALUE);
         HBox door = doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
@@ -3048,8 +3066,7 @@ final class LandScreen {
                 offerLine("...at today's rate", money(game.landTopUpLocal(ids)), Palette.TEXT_BODY));
         Region push = Kept.region();
         VBox.setVgrow(push, Priority.ALWAYS);
-        Pieces.ActionButton topUp = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, topUpPress(ids),
-                () -> buyOnTheLoan(ids, null));
+        Pieces.ActionButton topUp = officeBuyAction(ACTION_TALL, topUpPress(ids), () -> buyOnTheLoan(ids, null), null);
         VBox card = Kept.column(6, title, figures, line, push, topUp);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setMaxHeight(Double.MAX_VALUE);

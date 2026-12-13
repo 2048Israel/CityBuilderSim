@@ -513,6 +513,7 @@ final class MapView {
     private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
     /** The land office's rows: their answer draws the office again while it is the page on show. */
     private final MapRead<List<java.util.Map<Resource, long[]>>> rowRead = new MapRead<>(WORKER, Platform::runLater, this::rowsReady);
+    private PurchaseShelf officeShelf, warmedShelf;
 
     private void rowsReady() {
         if ("showLandMenu".equals(ui.currentScreen)) ui.landScreen.showLandMenu();
@@ -523,6 +524,8 @@ final class MapView {
     private record GlobePoint(double lat, double lon, byte drawn) { }
     private record OfferRead(int listing, List<Integer> ids) { }
     private record RowRead(int listing, List<Integer> ids) { }
+    /** The worker warms the whole shelf, independent of the month and the rows on display. */
+    private record PurchaseShelf(CityLand land, long stamp, int listing) { }
     private record IslandRead(Game game, World.Key world, long stamp, Set<Integer> unlinked) { }
 
     private ReadKey readKey(Object at) {
@@ -4426,6 +4429,18 @@ final class MapView {
         return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(ids));
     }
 
+    boolean officePurchaseReady() {
+        return officeShelf == null || officeShelf.equals(warmedShelf);
+    }
+
+    /** A clock month can land between the last office draw and a press. */
+    boolean liveOfficePurchaseReady() {
+        CityLand land = ui.game.getCityLand();
+        return !land.key().earth() || warmedShelf != null && warmedShelf.land() == land
+                && warmedShelf.stamp() == land.stamp()
+                && warmedShelf.listing() == ui.game.getLandManager().getMarket().getNextOfferId();
+    }
+
     /**
      * The office's rows' sites by type, one map per offer in their order, or null while the worker reads them (MWT2): every
      * redraw that draws an offer row - a click on the map, the panel's, the wide page's, the one after a purchase - takes them
@@ -4434,15 +4449,28 @@ final class MapView {
     List<java.util.Map<Resource, long[]>> rowTypes(List<LandParcel> offers) {
         CityLand land = ui.game.getCityLand();
         List<LandParcel> parcels = List.copyOf(offers);
-        if (!land.key().earth()) return landReads(land).types(land, parcels);
+        if (!land.key().earth()) {
+            officeShelf = null;
+            return landReads(land).types(land, parcels);
+        }
+        LandMarket market = ui.game.getLandManager().getMarket();
+        if (parcels.isEmpty() && market.getListing().isEmpty() && market.getDrafts().isEmpty()) {
+            officeShelf = null;
+            return List.of();
+        }
         List<Integer> ids = new ArrayList<>();
         for (LandParcel p : parcels) ids.add(p.getId());
-        return rowRead.get(readKey(new RowRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
+        int listing = market.getNextOfferId();
+        ReadKey key = readKey(new RowRead(listing, List.copyOf(ids)));
+        officeShelf = new PurchaseShelf(land, key.stamp(), listing);
+        List<java.util.Map<Resource, long[]>> types = rowRead.get(key, () -> {
             CityLand copy = land.copy();
             List<LandReads.Purchase.Ground> ground = purchaseGround();
             LandReads reader = landReads(land);
             return () -> reader.preparePurchase(copy, ground, purchaseReads, () -> reader.types(copy, parcels));
         });
+        if (types != null) warmedShelf = officeShelf;
+        return types;
     }
 
     /** The card put away. */
