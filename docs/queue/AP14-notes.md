@@ -1,5 +1,31 @@
 # AP14 — the first month after loading a large city
 
+## After AP4 shipped
+
+On the archived city of 19.1 million people, the first month after loading
+took **13.24 seconds, down from 34.37**. The map found the connected pieces
+of land in 1.78 seconds, down from 21.50. All 119,808 tile decisions matched
+in the separate comparison below.
+
+The final comparison alternated main 89589fa9c (A) with AP14 318332e33 (B)
+on the same laptop. Times are seconds. CPU is the driving thread. The runs
+column includes the pieces scan. Each JVM started with its own fresh copy
+of the archived save. The evidence is in %TEMP%/cbs-AP14-evidence/integrated-1213.
+
+| Run | Load wall / CPU | Month 2484 wall / CPU | Runs / scan wall | Months 2485–89 wall range |
+|---|---:|---:|---:|---:|
+| A with JFR | 110.73 / 60.05 | 34.46 / 20.83 | 21.37 / 21.24 | 1.15–3.12 |
+| B with JFR | 93.30 / 60.72 | 15.49 / 9.48 | 2.35 / 2.13 | 1.33–2.61 |
+| A plain | 86.59 / 63.30 | 34.37 / 22.58 | 21.75 / 21.50 | 1.09–2.66 |
+| B plain | 82.73 / 60.13 | 13.24 / 9.89 | 1.95 / 1.78 | 2.00–2.21 |
+
+The plain pair saved 12.69 seconds of first-month CPU. JFR samples in the
+scan fell from 1,313 of 1,923 to 136 of 775. No later month needed a full
+scan. The four runs matched byte for byte on figures, all seven run exports,
+the final map and the history. Removing just the digits of the top-level
+savedAt left identical save JSON. The figures also matched those in the
+earlier measurement below.
+
 ## What the first month does
 
 On AP13's scratch copy of slot 6, all 106 highway arms kept their identity and
@@ -70,7 +96,7 @@ World.sampleTerrain through terrainAt passed both byte checks and failed
 the new assertion alone. The restored EarthTerrainCheck passed with full
 data. See %TEMP%/spd1l-scratchpad/ap14-earth-cache-proof-sQmGaQeO.
 
-## Slot 6, before and after
+## Slot 6, prototype and tile comparison
 
 The archived JSON has MD5 712490ca0b94e4ca936469a8d3d3680c. We used it with
 its own map and history, through GameFiles with scratch data and home folders.
@@ -78,8 +104,8 @@ The input was copied for each JVM. Evidence and rerun scripts are in
 %TEMP%/cbs-AP14-evidence, series paired-1213b. A ran 06b7a4ac1. B ran the
 same source plus d116f0a36 and the reviewed CityMap2.diff in a detached
 checkout while AP4 held CityMap. The two pairs ran back to back on the
-shared laptop. Values are seconds. CPU is the driving thread. Runs includes
-the pieces scan.
+shared laptop. Values are seconds. CPU is the driving thread. The runs column
+includes the pieces scan.
 
 | Run | Load wall / CPU | Month 2484 wall / CPU | Runs / scan wall | Months 2485–89 wall range |
 |---|---:|---:|---:|---:|
@@ -113,3 +139,48 @@ Only the top-level savedAt digits differed in the raw save JSON.
 | 2487 | 19,117,341 | 41f69e6317cb5463 |
 | 2488 | 19,123,890 | 41f6ba435fc982bb |
 | 2489 | 19,129,346 | 41f6f04bea154e4c |
+
+## Checks on the integrated change
+
+We merged 89589fa9c, the AP4 release, and applied the reviewed pieces change
+at 318332e33. The two offsets in LinkedMask were the lines AP4 had added
+above it. The same sample, ownership, shore and linked-set tests apply.
+The fast build passed. The maps regenerated cleanly and Stale reported
+zero firm findings and 262 soft.
+
+On the box all ten named checks passed. EarthTerrainCheck and WorldCheck
+covered the ground readers. LandmassCheck and IslandLinkCheck covered the
+islands. IslandNetCheck, IslandRailCheck, GatewayCheck and BridgeMapCheck
+covered the networks. MapCheck and SaveFileCheck covered the sidecar and
+game round trips. The log is in target/ap14/final-named.log.
+
+MapCheck recorded three soft timing misses. Its 5-billion sidecar read took
+747 ms. The 10-billion write and read took 1,085 and 2,042 ms. Both sidecars
+round-tripped exactly. MSC1 owns the 500 ms target. The 10-billion monthly
+change took 5.3 ms of CPU against 5 ms. All limits stand.
+
+## Default playtest
+
+Both LongPlaytest runs passed, at 3,805,288 people in month 2405. We compared
+89589fa9c with 318332e33. Each row gives the raw MD5 on both revisions.
+The eight files also matched byte for byte. The unchanged trace requires
+no 80-city ensemble. The comparison is in target/ap14/trace/pair-VLe27Ybh.
+The raw traces and MD5s are also preserved in the integrated-1213 evidence
+under trace. We released the disposable checkouts after the comparison.
+
+| CSV | Main and AP14 |
+|---|---|
+| bank.csv | 4ac380e2307d84ffb4bda2c80353822e |
+| bonds.csv | 47ab72c755016fd5fe04a33582421263 |
+| borrow.csv | f3248fb019b1ea6c1baf0d8b66380035 |
+| build.csv | 16450fa5738ce765c98d75ecbfddb19c |
+| house.csv | 3e7713cedd7e86f0064208610af1899b |
+| labour.csv | 6d57c4911192c7d4f96df0d9eabc65e6 |
+| month.csv | 4b5358808cdce58312b0c6ba5153f750 |
+| pop.csv | e0fc68b1800d516ef5940060572bf1a6 |
+
+## For the manual
+
+After loading a large Earth city, the first month spends less time finding
+the connected pieces of land. The rules for building, the routes shown on
+the map and the save format are unchanged. No player action is needed.
