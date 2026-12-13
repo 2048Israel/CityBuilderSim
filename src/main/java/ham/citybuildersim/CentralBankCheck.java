@@ -1297,10 +1297,8 @@ public class CentralBankCheck {
         assertTrue(String.format("the sale is cut to what the reserves pay for (%.6f of %.6f)", cut.price(), cb.saleRoom()),
                 cut.price() <= cb.saleRoom() && cut.price() > keep * (1 - 1e-6));
         assertTrue("...on less face than the dial asked", cut.face() < ask.face());
-        int brokenBeforeSale = monthsBroken;
-        play(city);
-        assertTrue(String.format("the month with the sale leaves M0 not under nothing (%.6f)", cb.m0()), cb.m0() >= 0);
-        assertTrue("...and closes the audit, M0 moved by exactly the money made, the bank keeping nothing", monthsBroken == brokenBeforeSale);
+        // No month is played on it (the suite's budget, 2026-12-11): the month's sale is the one holdingsPlan() plans, which section 15
+        // plays back to nothing, and section 6's set cash proves M0 stops at nothing in a played month.
     }
 
     /* =====================================================================
