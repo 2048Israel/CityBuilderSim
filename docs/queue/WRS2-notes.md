@@ -427,6 +427,137 @@ trees were scratch checkouts and the reservation was released at
 the end of the pair. Local logs are in `target/wrs2/ap9-box-main`
 and `target/wrs2/ap9-box-wrs2`.
 
+## Rows and people in the yardstick city
+
+The default gate replay finishes at month 2,405 with 513 → 677
+for-sale cohorts (+32.0%) and 5,337,853 → 3,701,222 people (−30.7%).
+The mean across the 400 timed calls is 688.4 → 765.1 rows (+11.1%)
+and 3,147,527 → 2,637,656 people (−16.2%). The cohort peak goes from
+3,381 to 6,074.
+
+★ Observe each market stage in a scratch pair of LongPlaytest runs
+on `f60888074` and `6e7159570`, using the default seed and extending
+the same play to month 3,200. Both passed on the box as
+`check-check.PXZvHK` and `check-check.lWOSc0`. The observed window
+ends at month 2,400, reproduces the earlier window's mean row and
+population counts, and matches the saved WRS2 population trace
+through month 2,401. The longer run takes a different final skip,
+so its month 2,405 is a continuation of the extended replay.
+The probes and outputs are under `target/wrs2/findings.py` and
+`target/wrs2/findings-{main,wrs2}/`.
+
+| Mean over the 400 calls ending at months 2,001–2,400 | Main | WRS2 |
+|---|---:|---:|
+| Cohorts at the market's opening | 690.9 | 765.0 |
+| Cohorts after intake and listing | 1,921.5 | 2,683.8 |
+| Cohorts after sales and before markdown | 689.2 | 769.6 |
+| Distinct cohort keys after ordinary markdown and the WRS1 cap | 688.4 | 766.8 |
+| Final cohort rows | 688.4 | 765.1 |
+| Seller groups (kind, cell, dwelling class and insured) | 558.4 | 645.7 |
+| Default rows at close | 241.0 | 294.0 |
+| Trade rows at close | 171.4 | 193.7 |
+| Estate rows at close | 260.1 | 259.4 |
+| Outbound rows at close | 16.0 | 18.0 |
+
+The additional default and trade rows account for 75.4 of the
+76.7 extra rows per month. The book starts with more rows, adds
+more at intake, and closes more in the sale. The listing wait
+applies to the extra markdown only. Ordinary sales, markdown,
+and equal-price meetings still run. The extra meeting removes
+676 row occurrences on nine calls, an average of 1.69 per
+timed month. Rows per seller group, calculated from the two
+means, fall from 1.23 to 1.18, while seller groups grow by 15.6%.
+In the original phase pair the city sold 71,031 → 87,918 homes
+in the window. Real Estate accounted for 24,293 of the additional
+sales, while estate and outbound sales fell by 2,585 and 5,341.
+
+WRS2 is below main on 155 of the 400 calls. The longest such
+stretch is months 2,132–2,184. It is below main on only 24
+of the last 200 calls. The extended replay shows no lasting
+crossover through month 3,200.
+
+| Month | Main rows | WRS2 rows |
+|---|---:|---:|
+| 2,000 | 1,532 | 654 |
+| 2,200 | 313 | 508 |
+| 2,400 | 527 | 722 |
+| 2,700 | 1,207 | 1,765 |
+| 3,000 | 1,183 | 4,937 |
+| 3,200 | 1,680 | 2,966 |
+
+The small Danzik city from KeptCheck follows another path. The
+reviewed replay first shows a fall below main between checkpoints
+1,734 (8,135 → 14,948 rows) and 2,233 (20,941 → 19,060).
+At 1,734 both cities had about 645–649 homes for sale. The
+extra rows were concentrated in the combined outbound, spare and
+trade group (2,267 → 10,182). Above-quote rows were 163 → 4,782
+there, then 8,785 → 4,770 at 2,233. The swing in above-quote
+rows explains 8,634 of the 8,694-row swing between checkpoints.
+By 2,734, WRS2 held 12,239 rows to main's 32,901. The sparse
+checkpoints leave the exact crossing month in this replay open.
+
+### Population and the ensemble
+
+In the default seed's 400-month window, arrivals fall from
+5.679 million to 3.933 million and departures fall from
+4.959 million to 3.869 million. Net arrivals drop from 719,451
+to 64,420, and births less deaths fall from 2.408 million to
+2.050 million. Mean jobs go from 1.372 million to 1.153 million,
+and mean comfortable housing capacity from 3.93 million to
+3.36 million. Migration reads both in its target, which falls
+from a mean of 3.59 million to 2.99 million. Its rent
+affordability multiplier is 1.000 on both paths throughout
+the window. In the original gate-length logs, net arrivals
+from founding fall by 1.131 million, about 69% of the
+1.637 million population gap at month 2,405. Existing
+resident home purchases are recorded by seller kind. The
+logs have no sale-to-newcomer measure.
+
+The unpaired ensemble comparison uses the 16 runs per policy
+from WRS2 `cf319079b` and the official 0.9.324 PTW1 archive
+(`a12e02f09`). The WRS2 folder is `target/ensemble/WRS2-r3/`.
+The baseline CSVs are under
+`/home/jerus/cbs/tools/a12e02f09a04819e796cf5b52c6f7fda277b6f60/target/ensemble/PTW1/`.
+The policy runs have different lengths, so the full window
+has 16 observations on each build.
+
+| AUTO2 month or per-run window average | Baseline median | WRS2 median | Change |
+|---|---:|---:|---:|
+| 2,000 | 3,328,678 | 3,494,268 | +5.0% |
+| 2,100 | 3,697,995 | 4,012,186 | +8.5% |
+| 2,200 | 4,353,473 | 4,397,546 | +1.0% |
+| 2,300 | 4,937,256 | 5,431,476 | +10.0% |
+| 2,400 (end) | 6,397,245 | 6,475,821 | +1.2% |
+| Mean over 2,000–2,400 per run | 4,448,170 | 4,687,719 | +5.4% |
+
+The interquartile range of the AUTO2 window means is
+3.972–5.100 million on the baseline and 4.032–6.263 million
+on WRS2. Their full ranges are 3.215–7.267 million and
+3.186–7.267 million. At month 2,400 the full ranges are
+4.634–10.141 million and 4.982–10.141 million. WRS2's
+population medians are higher at all five checkpoints.
+
+| Other policy | Final month | Baseline median | WRS2 median |
+|---|---:|---:|---:|
+| ZERO_SLACK | 2,040 | 3,554,898 | 3,607,626 |
+| ZERO_HOT | 402 | 4,784 | 4,784 |
+| SHOCK | 840 | 59,608 | 59,608 |
+| HIGH | 720 | 27,553 | 28,136 |
+
+ZERO_SLACK has a median per-run mean of 3,425,652 → 3,528,826
+over its observed part of the window (2,000–2,040). The
+ensemble CSVs record population, peak population and rent.
+Cohort rows, home sales and migration are unobserved, so the
+80 cannot date a row crossover or attribute population changes
+to a particular housing flow.
+
+**The batch misses its purpose in the gate window.** The
+local meetings shrink some sellers' books. The resulting
+city carries 11.1% more rows on average while serving 16.2%
+fewer people. Its extended replay still carries more rows
+after month 2,700. The saving observed in KeptCheck belongs
+to that different city.
+
 ## For the manual
 
 Estates, departing households, lenders and households selling an extra or
