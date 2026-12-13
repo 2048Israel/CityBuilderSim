@@ -96,6 +96,8 @@ final class SavedHistory {
                 }
             }
             json.endObject();
+            if (json.peek() != JsonToken.END_DOCUMENT)
+                throw new com.google.gson.stream.MalformedJsonException("Trailing content after saved metadata");
         }
         return result;
     }
