@@ -37,9 +37,11 @@ The raw row trace is target/wrs2/trace-base.out.
 - ★ Keep individual asks through one quote cycle. After the month's sales,
   regular markdown and WRS1 market cut, unsold rows below the market and
   above the tick can share the cheapest existing ask in their 12-point
-  band. The band's width uses the 12-month quote lag. No meeting raises
-  an ask or cuts more than 11 markdown steps (10.47%) at once. The tick
-  takes homes that reach it on their existing markdown, as before.
+  band. The band's width uses the 12-month quote lag. The most recent
+  intake's offered months determine eligibility, including when it joins
+  at the exact ask of an older row. No meeting raises an ask. A home's
+  meetings can give up at most nine steps in total, an 8.65% extra cut.
+  The tick takes homes that reach it on their existing markdown.
 - ★ Group by seller kind, cell, class and insurance. Owners who would go
   short at the meeting price keep their scheduled asks. The usual rekey
   carries every claim, balance, home and homes-weighted age to the merged
@@ -47,20 +49,25 @@ The raw row trace is target/wrs2/trace-base.out.
   Exits still follow their individual schedules. Sales earlier in the month
   see their original lots and prices. Later sales charge the individual lot
   price exactly, including the price of a merged lot.
-- The ordinary save fields already describe a merged row and all its claims.
-  An earlier save loads its rows and prices as stored. The subsequent market
-  month handles them the same way as the live book. Save format stays 68.
+- ★ Save the newest homes' offered months and the largest extra markdown
+  already spent by any homes in a row. A meeting takes the shorter listing
+  history and the larger used allowance. Earlier saves load their prices
+  and claims as stored with a fresh waiting period and unused allowance.
+  The new fields default to zero. Save format stays 68.
 - ★ RES5Check 19 now reads and checks intake against the actual intake flows.
   Inferring it from closing quantities mistook a meeting of older offers
   for missing intake and made its WRS1 cut counter fall to zero. The same
   120-month path now passes its exact exit schedule, leaver schedule after
   independently predicted repricings, grid, and no-rise checks. The falling
-  year still causes 12 cuts in 12 months. It also causes seasoned meetings
-  in 22 months. Section 18 still holds fresh offers' schedules beside an
+  year still causes 12 cuts in 12 months. The revised rules cause seasoned
+  meetings in 17 months. The oracle keeps a separate WRS1 schedule throughout
+  and witnesses exactly nine steps of extra discount. Section 18 still holds fresh offers' schedules beside an
   older, cheaper row and beside an ancient row at the tick.
 
-## Paired sweep
+## Paired sweep before the review mends
 
+This pair measured the original band rule at 57ea7c0bc, before the two
+pricing safeguards below. Its figures are retained as prototype evidence.
 The laptop ran main first and the batch immediately after. The box was
 serving gates. Both ran on c80f5dc72 (FRZ2) outside the home market, with the
 main market overlaid for the first JVM, and the WRS2 algorithm in the second
@@ -125,11 +132,40 @@ Neither run used a player save.
   harnesses passed. Fast returned 0, with zero firm Stale findings.
   The same pick on aeb8ee2a7 (PTW1) again returned 3 for that line alone.
   Fast again returned 0 with zero firm Stale findings.
-- The paired trace changed. The 80 and the simulation gate are still owed.
+
+## REV-WRS2
+
+- P1, cumulative discount. Two successive meetings could move the same half
+  home nine extra grid points each under a held quote. Section 12 reproduces
+  both meetings on 57ea7c0bc, reloading after the first. The new rule keeps
+  the first meeting and rejects the second. Merlo and Ortalo-Magné's English
+  listings averaged 5.3% and 4.4% for their first and second cuts, or 9.47%
+  compounded. Nine 1% steps are 8.65%, the largest whole number of steps
+  within that figure. The model uses it as a cumulative limit on extra
+  meetings. [Bargaining over Residential Real Estate, Table 4](https://www.econ.upenn.edu/sites/default/files/filevault/working-papers/04-020.pdf#page=13)
+- P1, fresh intake. Section 13 joined a fresh half home to an older half
+  home of the same ask, producing a row already averaging twelve months.
+  57ea7c0bc cut its price to the older offer's on the first listing. The new
+  rule kept the price on the ordinary schedule through month 11 and met the
+  lower ask in month 12. The fixture reloads the book both after intake and
+  after its first listing.
+- P2, claims. Section 11 checks each basis, principal, rate weight, interest,
+  fee, tax, owner cost and bank arrears against both opening rows plus the
+  month's accrual. A mutant shifted 1.63451613547 from the common fee to the
+  owner cost at the meeting. Both creditor checks failed while the buyer's
+  outlay still reconciled. The original production claim transfer was correct.
+- On 97870b40e (SCT1), HomeRowsCheck passed 153 checks and RES5Check passed
+  144. The ten-harness pick returned 3 for HomePowerCheck's existing BTL1
+  alone. Fast returned 0 with zero firm Stale findings.
+- The first 80 had already finished on 57ea7c0bc when the hold arrived. It
+  passed all ten hard criteria with 80 of 80 on the box against 0.9.324.
+  Its result in target/ensemble/WRS2 is for the superseded pricing rule.
+  The review mends require a fresh ensemble and gate.
 
 ## For the manual
 
 Estates, departing households, lenders and households selling an extra or
-previous home can combine old unsold offers below the market. After a year,
-offers from the same seller for the same class can take the lowest price
-within their discount band. A household's debt can keep its price separate.
+previous home can combine old unsold offers below the market. Once all the
+homes in an offer have been listed for a year, it can take the lowest price
+within its seller's discount band. Meetings have a cumulative discount
+limit. A household's debt can keep its price separate.
