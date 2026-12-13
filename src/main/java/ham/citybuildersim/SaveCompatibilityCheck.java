@@ -835,6 +835,24 @@ public final class SaveCompatibilityCheck {
                     && body.contains("older history") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
         refusedAfterPartialAutosave(city, files, "history-only", "older history");
+        byte[] beforeHistoryRetry = Files.readAllBytes(files.historyFile(0));
+        byte[] beforeCityRetry = Files.readAllBytes(files.saveFile(0));
+        Files.createDirectory(historyTmp);
+        Files.writeString(historyBlocker, "the real history write still cannot land after the busy refusal");
+        try {
+            quiet(() -> { ReplayCheck.clockMonth(city); city.autosave("SAVE1 history fails again after busy"); city.awaitSaves(); return null; });
+            GameFiles.Result partial = city.getLastSaveResult();
+            String savedWords = savedAutosaveWords(files, 0);
+            check("history failure again after partial and busy really writes only the newer city", partial != null
+                    && partial.ok && !partial.whole() && partial.historyError != null
+                    && Arrays.equals(beforeHistoryRetry, Files.readAllBytes(files.historyFile(0)))
+                    && !Arrays.equals(beforeCityRetry, Files.readAllBytes(files.saveFile(0))));
+            check("city saved beside another failed history names this failure without the stale no-files attempt",
+                    savedWords.contains("month " + city.getMonth() + "'s autosave") && savedWords.contains("older history")
+                            && !savedWords.contains("changed no files"));
+            check("another partial autosave keeps the exact prior city in its backup",
+                    Arrays.equals(beforeCityRetry, Files.readAllBytes(files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".bak"))));
+        } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
 
         Path saveTmp = files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".tmp");
         Files.createDirectory(saveTmp);
@@ -851,14 +869,107 @@ public final class SaveCompatibilityCheck {
                     && body.contains("different months") && body.contains("history is written") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(saveBlocker); Files.deleteIfExists(saveTmp); }
         refusedAfterPartialAutosave(city, files, "city-only", "different months");
-        quiet(() -> { city.autosave("SAVE1 retry lands whole"); city.awaitSaves(); return null; });
+        String beforeSaveAs = liveAutosaveWords(city);
+        GameFiles.Result numbered = quiet(() -> city.saveGame(10, "SAVE1 numbered copy while autosave is mismatched"));
+        Game numberedCity = new Game(files);
+        quiet(() -> { numberedCity.loadGameSave(10); return null; });
+        check("numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt", numbered.whole()
+                && liveAutosaveWords(city).equals(beforeSaveAs) && savedAutosaveWords(files, 10).equals(beforeSaveAs)
+                && numberedCity.getLoadFailure() == null && liveAutosaveWords(numberedCity).equals(beforeSaveAs));
+        wholeAutosaveReopenChecks(city, files);
+    }
+
+    /** A whole retry must stay repaired when Quit and Resume run before another monthly autosave. */
+    private static void wholeAutosaveReopenChecks(Game city, GameFiles files) throws Exception {
+        SaveWriter writer = SaveWriter.shared();
+        SaveWriter.Job retry;
+        var gson = new GsonBuilder().create();
+        JsonObject queuedData;
+        List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> before = new ArrayList<>();
+        for (Path path : bundle) before.add(Files.readAllBytes(path));
+        String outstanding = liveAutosaveWords(city);
+        String queuedInbox = gson.toJson(city.getInbox().all());
+        writer.hold();
+        try {
+            quiet(() -> { city.autosave("SAVE1 retry lands whole"); return null; });
+            check("queued whole retry leaves its live mismatch and refused-attempt notices unresolved until the writer finishes",
+                    outstanding.contains("different months") && outstanding.contains("changed no files")
+                            && liveAutosaveWords(city).equals(outstanding));
+            // Read the exact job submitted by public autosave, rather than a second fill at the same month.
+            synchronized (writer) {
+                var waitingField = SaveWriter.class.getDeclaredField("waiting");
+                waitingField.setAccessible(true);
+                Object waiting = ((Map<?, ?>) waitingField.get(writer)).get(files.saveFile(0));
+                var jobField = waiting.getClass().getDeclaredField("job");
+                jobField.setAccessible(true);
+                retry = (SaveWriter.Job) jobField.get(waiting);
+                queuedData = gson.toJsonTree(retry.data()).getAsJsonObject();
+            }
+        } finally { writer.release(); }
+        quiet(() -> { writer.awaitIdle(); return null; });
+        check("writer completion leaves its submitted snapshot and live inbox unchanged before the report is drained",
+                queuedData.equals(gson.toJsonTree(retry.data())) && queuedInbox.equals(gson.toJson(city.getInbox().all())));
+        quiet(() -> { city.awaitSaves(); return null; });
         check("the next whole autosave settles its real writer failure notice", city.getLastSaveResult() != null
                 && city.getLastSaveResult().whole() && liveAutosaveWords(city).isEmpty());
+        String expectedHistory = historyDigest(retry.history());
+        JsonObject expectedData = queuedData.deepCopy();
+        // Independently specify the sole successful-write difference; all text, read state, pause and other fields stay exact.
+        for (var element : expectedData.getAsJsonArray("notices")) {
+            JsonObject notice = element.getAsJsonObject();
+            String key = notice.get("key").getAsString();
+            if ((key.equals("autosave") || key.equals("autosave-attempt")) && notice.get("resolved").getAsInt() <= 0)
+                notice.addProperty("resolved", retry.data().getMonth());
+        }
+        check("whole retry writes its actual Job city, history and map with only autosave notices settled",
+                object(Files.readAllBytes(files.saveFile(0))).equals(expectedData)
+                        && object(Files.readAllBytes(files.historyFile(0))).equals(gson.toJsonTree(retry.history()))
+                        && Arrays.equals(retry.map(), Files.readAllBytes(files.mapFile(0))));
+        boolean backups = true;
+        for (int i = 0; i < bundle.size(); i++) {
+            Path path = bundle.get(i);
+            backups &= Arrays.equals(before.get(i), Files.readAllBytes(path.resolveSibling(path.getFileName() + ".bak")));
+        }
+        check("whole retry keeps the exact prior city, history and map in their backups", backups);
+        Game resumed = new Game(files);
+        Game retryReopened = resumed;
+        quiet(() -> { retryReopened.loadGameSave(0); return null; });
+        check("whole retry reopens its actual city and history without another simulated month", resumed.getLoadFailure() == null
+                && resumed.getMonth() == retry.data().getMonth() && resumed.getCash() == retry.data().getCash()
+                && historyDigest(resumed.getHistorySave()).equals(expectedHistory));
+        check("reopened whole retry has no unresolved autosave failure or refused-attempt notice", liveAutosaveWords(resumed).isEmpty());
+        Alerts.Reading alert = Alerts.measure(resumed).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+        check("reopened whole retry does not raise AUTOSAVE", alert != null && !alert.holds());
+        for (int cycle = 0; cycle < 2; cycle++) {
+            Game quitting = resumed;
+            quiet(() -> { quitting.saveForQuit(); return null; });
+            check("quit after whole retry " + cycle + " lands whole and settles its live autosave notices", quitting.getLastSaveResult() != null
+                    && quitting.getLastSaveResult().whole() && liveAutosaveWords(quitting).isEmpty());
+            resumed = new Game(files);
+            Game reopening = resumed;
+            quiet(() -> { reopening.loadGameSave(0); return null; });
+            check("quit and reopen after whole retry " + cycle + " keeps the same city and history", resumed.getLoadFailure() == null
+                    && resumed.getMonth() == retry.data().getMonth() && resumed.getCash() == retry.data().getCash()
+                    && historyDigest(resumed.getHistorySave()).equals(expectedHistory));
+            check("quit and reopen after whole retry " + cycle + " keeps repaired autosave notices resolved", liveAutosaveWords(resumed).isEmpty());
+            alert = Alerts.measure(resumed).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+            check("quit and reopen after whole retry " + cycle + " does not raise AUTOSAVE", alert != null && !alert.holds());
+        }
     }
 
     /** Inspect the condition's words without prescribing whether refusal and partial failure share a notice key. */
     private static String liveAutosaveWords(Game city) {
-        return city.getInbox().all().stream().filter(n -> !n.isResolved() && n.getKey().startsWith("autosave"))
+        return autosaveWords(city.getInbox().all());
+    }
+
+    private static String savedAutosaveWords(GameFiles files, int slot) throws IOException {
+        Notice[] notices = new GsonBuilder().create().fromJson(object(Files.readAllBytes(files.saveFile(slot))).get("notices"), Notice[].class);
+        return autosaveWords(Arrays.asList(notices));
+    }
+
+    private static String autosaveWords(List<Notice> notices) {
+        return notices.stream().filter(n -> !n.isResolved() && n.getKey().startsWith("autosave"))
                 .flatMap(n -> n.getBody().stream()).collect(java.util.stream.Collectors.joining(" "))
                 .toLowerCase(java.util.Locale.ROOT);
     }
