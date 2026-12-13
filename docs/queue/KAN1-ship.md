@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KAN1, A kept page holds the words in view — 2026-12-13, ready, see docs/queue/KAN1-notes.md
 Kept pages hold a surviving unique word when rows above the window change,
