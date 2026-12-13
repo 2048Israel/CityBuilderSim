@@ -1315,8 +1315,8 @@ final class ConstructionScreen {
         out.add(effect("Ground freed", LandManager.areaWords(q.landSqFt()),
                 "back on the land office's books when the work is done", Palette.TEXT_HEAD));
         if (q.posts() > 0) {
-            out.add(effect("Staff let go", String.format("%,d", q.posts()),
-                    "the month starts without their posts", Palette.WARN));
+            out.add(effect("Posts removed", String.format("%,d", q.posts()),
+                    "gone at the start of the month", Palette.WARN));
         }
         if (q.homes() > 0) {
             out.add(effect("Homes closed", String.format("%,d", q.homes()),
@@ -1329,7 +1329,7 @@ final class ConstructionScreen {
         }
         if (q.runningCost() > 0) {
             out.add(effect("Running cost saved", money(q.runningCost()) + " a month",
-                    "its staff and its upkeep", Palette.TEXT_HEAD));
+                    Ports.isPort(t) ? "the city's upkeep for the berth" : "payroll at today's staffing, plus upkeep", Palette.TEXT_HEAD));
         }
         // ...the share of its material a demolition recovers (0.7.106, ConstructionControl.SALVAGE_SHARE).
         String recovered = String.format("%.0f%% of its material comes back", ConstructionControl.SALVAGE_SHARE * 100);

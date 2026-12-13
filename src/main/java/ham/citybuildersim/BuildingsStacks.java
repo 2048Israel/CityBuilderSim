@@ -502,13 +502,29 @@ public class BuildingsStacks {
     /** The city's fitting queue hears every removal, retirement and a harness's immediate removal included, after the counts are lowered (R1d). */
     void setOnScrap(java.util.function.Consumer<BuildingsStacks> listener) { onScrap = listener; }
 
-    /** After the quantity fell from `before`: the buildings scrapped were the unfitted ones first (the older plants), and no count stays above what stands. */
+    /** The fitting counts that would remain after scrapping buildings, without moving the stack or the fitting queue. */
+    java.util.Map<String, Long> unfittedAfterScrapping(long removed, long remaining) {
+        if (unfitted.isEmpty()) return java.util.Map.of();
+        java.util.Map<String, Long> counts = new java.util.TreeMap<>();
+        unfitted.forEach((id, missing) -> {
+            long n = remainingUnfitted(missing, removed, remaining);
+            if (n > 0) counts.put(id, n);
+        });
+        return counts;
+    }
+
+    /** Scrapping takes the unfitted buildings first (the older plants), bounded by the stock that remains. */
+    private static long remainingUnfitted(long missing, long removed, long remaining) {
+        return Math.min(Math.max(0, missing - Math.max(0, removed)), remaining);
+    }
+
+    /** Updates the fitting counts and queue after the quantity fell from `before`. */
     private void lowerUnfitted(long before) {
         long removed = before - quantity;
         java.util.Iterator<java.util.Map.Entry<String, Long>> it = unfitted.entrySet().iterator();
         while (it.hasNext()) {
             java.util.Map.Entry<String, Long> e = it.next();
-            long n = Math.min(Math.max(0, e.getValue() - Math.max(0, removed)), quantity);
+            long n = remainingUnfitted(e.getValue(), removed, quantity);
             if (n <= 0) it.remove();
             else e.setValue(n);
         }

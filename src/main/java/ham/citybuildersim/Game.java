@@ -10984,21 +10984,37 @@ public class Game {
         long homes = (long) t.getDwellings() * n;
         double totalHomes = buildingManager.getTotalHomes();
         double occupancy = totalHomes > 0 ? Math.min(1, families.homesNeeded() / totalHomes) : 0;
-        long posts = n * t.getTotalJobs();
+        BuildingsStacks stack = buildingManager.getStack(t);
+        long standing = stack == null ? 0 : stack.getQuantity();
+        long removed = Math.min(standing, n), remaining = standing - removed;
+        long posts = 0;
         double wages = 0;
-        double[] rates = economyManager.getWageRates();
-        for (JobType job : JobType.values()) {
-            if (job.ordinal() < rates.length) wages += n * t.averageJobs(job) * rates[job.ordinal()];
+        if (removed > 0) {
+            Recipe survivors = remaining > 0 && foundedUnfitted() && t.hasRecipeChoice()
+                    ? RecipeChanges.recipeAt(this, t, stack.unfittedAfterScrapping(removed, remaining), remaining,
+                            t.runningRecipeIds()) : null;
+            int transfer = survivors != null && t.qualificationsByYear()
+                    ? JobQualifications.transferred(survivors.getJobs(JobType.DIPLOMA), JobQualifications.share(month)) : 0;
+            // A berth's crews are Freight's since FR3 (docs/queue/FR3.md 3; portsBill()): the city saves its upkeep alone.
+            boolean cityPayroll = !t.isOwnedBySector() && !Ports.isPort(t);
+            double[] rates = cityPayroll ? economyManager.getWageRates() : null;
+            double[] fill = cityPayroll ? populationManager.getJobFillRate() : null;
+            for (JobType job : JobType.values()) {
+                int slot = job.ordinal();
+                long after = survivors == null ? t.standingJobs(job, remaining)
+                        : survivors.fleetJobs(job, remaining) + remaining * JobQualifications.posts(job, 0, transfer);
+                long lost = stack.getTotalJobs(job) - after;
+                posts += lost;
+                if (cityPayroll && slot < rates.length && slot < fill.length) wages += lost * fill[slot] * rates[slot];
+            }
         }
         double places = (t.getTeaches() != null && t.getTeaches() != EducationType.NONE)
                 || (t.getCare() != null && t.getCare() != CareType.NONE)
                 || (t.getSafety() != null && t.getSafety() != SafetyType.NONE)
                 ? t.getCapacity() * (double) n : 0;
-        // A berth's crews are Freight's since FR3 (docs/queue/FR3.md 3; portsBill()): the city saves its upkeep alone.
-        if (Ports.isPort(t)) wages = 0;
         return new DemolitionQuote(t, n, points, price, units, unitPrice, affordable,
                 t.getLandSqFt() * n, months, homes, homes * occupancy, places, posts,
-                t.isOwnedBySector() ? 0 : wages + t.getUpkeep() * n);
+                t.isOwnedBySector() ? 0 : wages + t.getUpkeep() * removed);
     }
 
     /** A shell's demolition: DEMOLITION_SHARE of the work it holds, SALVAGE_SHARE of the material it drew to salvage (since 0.7.106; all of it until then), its ground. Reads. */

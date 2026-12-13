@@ -1209,26 +1209,99 @@ public final class NewUnitCheck {
                 near(dispatched, 2 * coal.getProduction1() * exact),
                 dispatched + " against " + 2 * coal.getProduction1() * exact + " kW");
 
-        Game.DemolitionQuote removal = g.quoteDemolition(coal, 1);
-        double[] rates = g.getEconomyManager().getWageRates();
-        double payroll = (97 * rates[NO] + 23 * rates[diploma]
-                + 12 * rates[JobType.COLLEGE_ENGINEERING.ordinal()] + 4 * rates[JobType.UNIV_SCIENCE.ordinal()]) / 2;
-        double removalCost = payroll + coal.getUpkeep();
-        check("a one-plant demolition quote prices its share of the standing payroll and reports whole posts",
-                removal.posts() == 68 && near(removal.runningCost(), removalCost)
-                        && apart(removalCost, removalCost + (rates[diploma] - rates[NO]) / 2),
-                removal.posts() + " posts, " + removal.runningCost() + " against " + removalCost);
+        demolitionPayroll(g, coal, stack);
+    }
 
-        stack.removeQuantity(1);
+    static void demolitionPayroll(Game g, BuildingsTemplate coal, BuildingsStacks stack) {
+        BuildingManager bm = g.getBuildingManager();
+        PopulationManager people = g.getPopulationManager();
+        double[] rates = g.getEconomyManager().getWageRates();
+        int diploma = JobType.DIPLOMA.ordinal(), college = JobType.COLLEGE_ENGINEERING.ordinal();
+        int science = JobType.UNIV_SCIENCE.ordinal();
+        long[] posts = new long[rates.length];
+        for (JobType job : JobType.values()) posts[job.ordinal()] = stack.getTotalJobs(job);
+        people.updateJobs(posts);
+        people.setStudying(null);
+        people.setImprisoned(0);
+        people.setOwners(0);
+        Arrays.fill(people.getLicensedHeads(), 0);
+        people.getLicensedHeads()[science] = posts[science];
+        double upkeep = coal.getUpkeep();
+        long[] diplomaHolders = {posts[diploma], 2, 0};
+        String[] staffing = {"full", "partial", "vacant"};
+        Game.DemolitionQuote[] quotes = new Game.DemolitionQuote[staffing.length];
+        double[][] fills = new double[staffing.length][];
+        double[] payrollBefore = new double[staffing.length];
+        for (int i = 0; i < staffing.length; i++) {
+            long ordinary = diplomaHolders[i] > 0 ? posts[NO] : 0;
+            long engineers = diplomaHolders[i] > 0 ? posts[college] : 0;
+            long scientists = diplomaHolders[i] > 0 ? posts[science] : 0;
+            double[] heads = new double[WageBand.values().length];
+            heads[WageBand.of(JobType.DIPLOMA).ordinal()] = diplomaHolders[i];
+            heads[WageBand.of(JobType.COLLEGE_ENGINEERING).ordinal()] = engineers;
+            heads[WageBand.of(JobType.UNIV_SCIENCE).ordinal()] = scientists;
+            people.restoreSkilledHeads(heads);
+            people.restoreWorkforce(ordinary + diplomaHolders[i] + engineers + scientists);
+            double[] fill = people.getJobFillRate();
+            fills[i] = fill;
+            boolean expectedFill = switch (staffing[i]) {
+                case "full" -> fill[NO] == 1 && fill[diploma] == 1 && fill[college] == 1 && fill[science] == 1;
+                case "partial" -> fill[NO] == 1 && fill[diploma] > 0 && fill[diploma] < 1
+                        && fill[college] > 0 && fill[college] < 1 && apart(fill[diploma], fill[college])
+                        && fill[science] == 1;
+                case "vacant" -> fill[NO] == 0 && fill[diploma] == 0 && fill[college] == 0 && fill[science] == 0;
+                default -> throw new AssertionError(staffing[i]);
+            };
+            check("fixture: actual " + staffing[i] + " staffing of the four coal job types",
+                    expectedFill, Arrays.toString(fill));
+            quotes[i] = g.quoteDemolition(coal, 1);
+            payrollBefore[i] = electricityPayroll(g, rates, fill);
+            double payrollSaved = 57 * fill[NO] * rates[NO] + 3 * fill[diploma] * rates[diploma]
+                    + 6 * fill[college] * rates[college] + 2 * fill[science] * rates[science];
+            check("a one-plant demolition removes 68 posts and prices the older crew at " + staffing[i] + " fill",
+                    quotes[i].posts() == 68 && near(quotes[i].runningCost(), upkeep + payrollSaved),
+                    quotes[i].posts() + " posts, " + quotes[i].runningCost() + " against " + (upkeep + payrollSaved));
+        }
+        Game.DemolitionQuote both = g.quoteDemolition(coal, 2);
+        Game.DemolitionQuote more = g.quoteDemolition(coal, 3);
+        check("at zero fill, removing the whole fleet (or asking for more) saves only the standing plants' upkeep",
+                both.posts() == 136 && more.posts() == 136 && near(both.runningCost(), 2 * upkeep)
+                        && near(more.runningCost(), both.runningCost()) && more.buildings() == 3
+                        && more.price().total > both.price().total,
+                both.posts() + "/" + more.posts() + " posts, " + both.runningCost() + "/" + more.runningCost());
+        check("quoting the plant's demolition leaves its fleet and fitting counts intact",
+                stack.getQuantity() == 2 && stack.getUnfittedView().equals(Map.of("steam-turbine", 1L))
+                        && stack.getTotalJobs(JobType.NO_DIPLOMA) == 97 && stack.getTotalJobs(JobType.DIPLOMA) == 23, "");
+
+        check("the city can retire one of the two plants", bm.retire(coal, 1) == 1, "");
         check("after a plant closes, the standing per-building crew and hiring use the same snapshot before recipes run",
                 near(coal.averageJobs(JobType.NO_DIPLOMA), stack.getTotalJobs(JobType.NO_DIPLOMA))
                         && near(coal.averageJobs(JobType.DIPLOMA), stack.getTotalJobs(JobType.DIPLOMA)),
                 coal.averageJobs(JobType.NO_DIPLOMA) + "/" + stack.getTotalJobs(JobType.NO_DIPLOMA));
-        run(g);
-        check("the next recipe apply reads the remaining fitted plant's crew",
-                stack.getTotalJobs(JobType.NO_DIPLOMA) == 40 && stack.getTotalJobs(JobType.DIPLOMA) == 20
+        silent(() -> g.getRecipes().apply(g));
+        check("demolition takes the older plant first and the next recipe apply reads the fitted plant's crew",
+                !stack.hasUnfitted() && stack.getTotalJobs(JobType.NO_DIPLOMA) == 40 && stack.getTotalJobs(JobType.DIPLOMA) == 20
                         && near(coal.averageJobs(JobType.NO_DIPLOMA), 40) && near(coal.averageJobs(JobType.DIPLOMA), 20),
                 coal.averageJobs(JobType.NO_DIPLOMA) + "/" + coal.averageJobs(JobType.DIPLOMA));
+        for (int i = 0; i < staffing.length; i++) {
+            double saved = payrollBefore[i] - electricityPayroll(g, rates, fills[i]);
+            check("the quote's wage saving equals the actual electricity payroll decrease at " + staffing[i] + " fill",
+                    near(quotes[i].runningCost() - upkeep, saved), (quotes[i].runningCost() - upkeep) + " against " + saved);
+        }
+        bm.retire(coal, 1);
+        Game.DemolitionQuote empty = g.quoteDemolition(coal, 1);
+        check("an empty stack quotes the request's price with no crew or upkeep saved, and zero is refused",
+                empty.posts() == 0 && empty.runningCost() == 0 && empty.price().total > 0
+                        && g.quoteDemolition(coal, 0) == null, empty.posts() + " posts, " + empty.runningCost());
+    }
+
+    /** The utilities' actual wage bill, holding the labour market fixed across the removal. */
+    static double electricityPayroll(Game g, double[] wages, double[] fill) {
+        ServicesManager services = g.getServicesManager();
+        services.updateServiceWages(wages);
+        services.updateJobFillRate(fill);
+        silent(services::updateServices);
+        return services.getUtilitiesHandler().getElectricityPayroll();
     }
 
     /* ---------------- 12 ---------------- */
