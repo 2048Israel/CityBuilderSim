@@ -1,10 +1,10 @@
-# gate of Merge batch/SPD1-L: faster land purchases in large cities, 0.9.326
+# gate of Merge batch/MVF1: the map's visible faults (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"): MRL1 (the map's railway: ML1, RH1, PW2-T), MPL1 (the plan's boxes and streets: PW2-B, BMV1, MSNC1) and RIM1 (the map's packed rim: the homes no district's plan holds, packed and drawn at the city's edge); each part's row and brief in the brief, 0.9.327
 # date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java, CityRuns.java, EarthData.java, +9 more
+# selection: the whole suite - the simulation: CityMap.java, CityRuns.java, DistrictPlan.java, +2 more
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 318 harnesses run in 2409s: 303 passed, 15 failed
-# cost: on box: month 13.72 yardsticks (main 15.26, -10.1%), -4.6% at matched load (main scaled to 14.38, the yardstick 6.06 ms against 7.30), 83.2 ms (main 111.4, -25.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.8 s a harness (main 26.0, +7.1%), 8590 s summed, 2409 s wall
+# suite: 323 harnesses run in 2306s: 310 passed, 13 failed
+# cost: on box: month 14.13 yardsticks (main 13.72, +3.0%), +2.1% at matched load (main scaled to 13.84, the yardstick 6.23 ms against 6.06), 88.1 ms (main 83.2, +5.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 27.8, +1.9%), 8751 s summed, 2306 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -30,12 +30,6 @@ DenominationCheck | a decade on, the currency is the same                       
 DenominationCheck | a decade on, the treasury is the same                          FAIL  259.1674482678 != 259.1653964855  (7.92e-06 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
 DenominationCheck | 7 FAILED
-RailDrawCheck | exit 1
-RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
-RailDrawCheck | 1 FAILED
-PlanCheck | exit 1
-PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
-PlanCheck | 1 FAILED
 KeptCheck | exit 2
 KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
 KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (2 of 4, at the foot) FAIL
@@ -48,8 +42,7 @@ OilCheck | a town with no station, its drivers' petrol all past the stations at 
 OilCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 4.8 minutes; its output: /tmp/citybuildersim-tmp/2767548/copperrefiningcheck-rodmills15303425613569382642/seed1.log
-CopperRefiningCheck | 2 FAILED
+CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
