@@ -4310,8 +4310,15 @@ final class PolicyScreen {
         String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
         return plan.centralBankBuys()
                 ? "At the next press the commercial bank gives up " + money(plan.face()) + " of its paper to it: " + shown + " on what it carries" + tail
-                : "At the next press the commercial bank takes " + money(plan.face()) + " of paper from it at the market: " + shown + " against what that paper is carried at" + tail;
+                : "At the next press the commercial bank takes " + money(plan.face()) + " of paper from it at the market"
+                        + (plan.roomCut() ? ROOM_CUT_WORDS : "") + ": " + shown + " against what that paper is carried at" + tail;
     }
+
+    /**
+     * What the holdings line adds when the reserves cut the next press's sale (GM1, REV-GM1 delta 2; Game.pressRoom()): the figure is a
+     * floor, since the month settles with the central bank before the press and only what that leaves is sold, and the month may leave more.
+     */
+    static final String ROOM_CUT_WORDS = " (at least that: the month's repayments to the central bank come first, and it sells the reserves they leave)";
 
     /** The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). */
     static String capitalFromTo(double before, double after) {

@@ -1355,6 +1355,7 @@ public class GoldStandardCheck {
         });
         toTheBit();
         theCutSumsItsPieces();
+        theRoomInTheMonthsOrder();
         CentralBank none = madeAndRetired(false);
         same("an open-market sale may fetch the reserves and no more (saleRoom(); Game.holdingsPlan() sizes it, CentralBankCheck 15b)", none.saleRoom(), none.getReserves());
         none.repayFromTreasury(MADE);
@@ -1380,6 +1381,25 @@ public class GoldStandardCheck {
             same("   " + names[i] + " of 0.45 on reserves of 0.09 (REV-GM1): the bank took the 0.09", paid, FEW);
             same("   ...and M0 is nothing to the bit", cb.m0(), 0);
         }
+    }
+
+    /**
+     * REV-GM1 delta 2's first case: reserves of 1, gold of 0.7 and a buyback of 0.3 due at the top of the month. The month settles the
+     * buyback first (Game, settleRedemptions() before settleGoldRedeemed()), which leaves exactly nothing; the gold taken off first quoted
+     * 2^-54. The quote is the room the settlement leaves, to the bit.
+     */
+    static void theRoomInTheMonthsOrder() {
+        CentralBank cb = new CentralBank();
+        cb.advanceToTreasury(1);
+        cb.startMonth();
+        cb.paperBoughtBack(.3, .3);
+        cb.goldPaidOut(.7);
+        double quoted = cb.saleRoom();
+        cb.settleRedemptions();
+        cb.settleGoldRedeemed();
+        same("reserves of 1 with 0.3 of buyback and 0.7 of gold due: the room quoted is what the top of the month leaves, to the bit (REV-GM1 delta 2)",
+                quoted, cb.getReserves());
+        same("...which is nothing", quoted, 0);
     }
 
     /** REV-GM1's case for the sale's cut: par faces 0.75 and 1.25 cut to a room of 1, whose total scaled apart came out a ULP over its pieces. */

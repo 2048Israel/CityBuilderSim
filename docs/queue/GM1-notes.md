@@ -306,6 +306,78 @@ for line. Its one moved figure is the third press's residual in the press
 probe, 4.988e-12 against main's 1.236e-12, which section 5 explains (the
 cap binding in the probe's city). Still no ensemble.
 
+## 8. REV-GM1 delta 2: the quote's room, mended again (on 8a7779f87)
+
+The review confirmed mends 1-4 and asked again on 5. Two cases broke it:
+
+- **The order.** `saleRoom()` took the gold off before the buyback, while the
+  month settles the buyback first (L15247, then L15254). With reserves of 1,
+  0.7 of gold and 0.3 of buyback due, the quote left 2^-54, and the
+  settlement leaves exactly nothing.
+- **The flows in between.** `settleTreasury()` charges the advances' interest
+  and takes the treasury's repayment out of the reserves before the holdings
+  step. With 10 in reserves, 10 owed and 10 in cash, the quote promised a sale
+  and nothing sold.
+
+The mend is one source:
+
+- **`CentralBank.saleRoom()`** is the bank's part, in the month's order and
+  arithmetic: the buyback first, then the gold, each the settlement's own
+  `r - min(due, r)`.
+- **`Game.pressRoom()`** is the one figure the quote and the sale both read
+  (`holdingsPlan()`).
+  - Until `settleTreasury()` has run (the new month phase `treasuryAhead`,
+    not saved, since a save is between months), it also takes off the
+    advances' interest at the dial's ceiling (`DebtManager.MAX_POLICY_RATE`)
+    and everything the treasury owes.
+  - The ceiling is used because the month sets its rate after the screen reads
+    it: the autopilot, the regimes, the dial followed.
+  - What the month adds before the press is left out: the remittance, the
+    vault's dollars at the edge or the floor, an advance, the purchases at
+    issue. Their size is the month's to find, and leaving them out keeps the
+    quote a floor.
+  - At the press the treasury is settled, and it is the reserves, as before.
+    The month's sale is unchanged, to the bit.
+- ★ **The quote is a floor, and the screen says so.** When the room cuts the
+  next press's sale, the Policy screen's holdings line (and the dials' card,
+  which shares it) adds `PolicyScreen.ROOM_CUT_WORDS`: "(at least that: the
+  month's repayments to the central bank come first, and it sells the reserves
+  they leave)". An exact figure would mean running the month (the
+  auto-builder, the fund's transfer, the rate the month sets, the purchases at
+  issue). `HoldingsPlan.roomCut()` says when the room cut it.
+
+The checks, comparing the quote with the booked sale:
+
+- GoldStandardCheck 16 (`theRoomInTheMonthsOrder`): the first case, on a bare
+  bank. The room quoted is the reserves the settlement leaves, to the bit, and
+  nothing. Mutated back to the gold first, both lines are red at 5.551e-17
+  against 0.
+- CentralBankCheck 15b plays the second case, its one played month: the
+  treasury owes all the reserves and more and holds the cash. The quote is no
+  sale, and the month books no less. It is played before the coupon fixture,
+  which books the bank's income outside a month, where no month's profit sees
+  it (played after it, the month's "keeps nothing" broke at 0.0021). With the
+  quote blind to the treasury's part, both lines are red: the quote 0.001418
+  against 0, and the month booked 0.
+- Every month CentralBankCheck plays (`play()`, all its sections) holds the
+  quote taken between months against the month (`pressAudit()`). The room the
+  quote read is no more than the press met (`Game.getPressRoomMet()`, a
+  check's figure, not saved), and a quoted sale is no more than the month
+  booked. 120 months: 112 with room quoted, 10 quoting a sale, none over.
+  With the treasury's part mutated away, both are red: section 6's overdraft
+  city quoted a room of 48,900.72 at m82 where the press met 0, and a quoted
+  sale passed the booked one. The extra per-month quote leaves every other
+  figure in the log unchanged.
+- Green on the box: GoldStandardCheck and CentralBankCheck after the
+  reorder. The first run on this mend was also green for GoldMiningCheck,
+  AshbourneMendsCheck, AutoBuildCheck, BankRulesCheck, CentralBankCostCheck,
+  CurrencyCheck, CurrencyRegimeCheck, GovernmentViewCheck, HoldersCheck,
+  SaveFileCheck, TreasuryCheck, CentralBankPaceCheck and PolicyCheck.
+
+The trace after this mend (the 1900 way, against main 06b7a4ac1): all eight
+CSVs byte-identical, and the report is delta 2's line for line. At the press
+the room is the reserves, as before. Still no ensemble.
+
 ## For the manual
 
 Not this batch's edition. For the next one:
@@ -318,6 +390,10 @@ Not this batch's edition. For the next one:
   - The overdraft's repayment stops where the money runs out, and the rest stays
     owed.
   - An open-market sale fetches no more than the money there is to pay for it.
+  - The Policy screen's holdings line quotes the next press's sale from the money
+    the month will leave the central bank. When that cuts the sale, it says "at
+    least that": the month's repayments to the central bank come first, and they
+    may leave it more to sell.
 - *The mint:* a city's gold mine selling to the central bank under Gold is paid in
   new money. The bank's books carry it as part of what its vault was bought with,
   so its equity still squares.

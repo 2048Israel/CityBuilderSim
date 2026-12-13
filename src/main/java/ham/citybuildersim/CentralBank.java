@@ -782,13 +782,21 @@ public final class CentralBank {
     }
 
     /**
-     * The most an open-market sale may fetch: the reserves it is paid in (NO MORE THAN IT MADE), never under nothing, less what the top
-     * of the next month takes back of them before the sale: the gold the mint paid out at the reprice (settleGoldRedeemed()) and a buyback
-     * of the paper it holds (settleRedemptions()). Game.holdingsPlan() sizes a sale to it. In the month, at the sale, both are settled and
-     * it is the reserves; between months it is what the screen's next press can sell (REV-GM1: quoted on the reserves alone, the Policy
-     * screen promised the commercial bank paper a pending gold retirement left no reserves to sell).
+     * This bank's part of what an open-market sale may fetch: the reserves it is paid in (NO MORE THAN IT MADE), never under nothing,
+     * less what the top of the next month takes back of them first, in the month's own order and the settlements' own arithmetic: a buyback
+     * of the paper it holds (settleRedemptions(), first), then the gold the mint paid out at the reprice (settleGoldRedeemed()). In the
+     * month, at the sale, both are settled and it is the reserves. Game.pressRoom() takes the treasury's part off it, and that is the one
+     * figure the Policy screen's quote and the sale read.
+     * WHY in that order and that arithmetic (REV-GM1, delta 2): the gold taken off first quoted 2^-54 on reserves of 1 with 0.7 of gold and
+     * 0.3 of buyback due, where the settlement leaves exactly nothing; and quoted on the reserves alone (delta 1), the screen promised paper
+     * a pending gold retirement left no reserves to sell.
      */
-    public double saleRoom() { return Math.max(0, reserves - goldRedeemDue - redemptionDue); }
+    public double saleRoom() {
+        double r = reserves;
+        r -= Math.min(Math.max(0, redemptionDue), Math.max(0, r));
+        r -= Math.min(Math.max(0, goldRedeemDue), Math.max(0, r));
+        return Math.max(0, r);
+    }
 
     /** ...and sells it back, which destroys the price; its own discount on the face leaves with it pro rata to the book (see the next). */
     public double sellPaper(double price, double face) {

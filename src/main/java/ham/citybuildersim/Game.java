@@ -15326,6 +15326,8 @@ public class Game {
         // term paper toward its target, after the settle above and before the
         // market is priced. See THE HOLDINGS DIAL, AT THE TOP OF THE MONTH.
         openMarketOperation();
+        // The next press is next month's: its settlement with the treasury is ahead again (pressRoom(); GM1).
+        treasuryAhead = true;
 
         /*
          * THE STUDENTS' GRANT, PAID IN THE MONTH IT IS CREDITED (0.7.1). The
@@ -20822,6 +20824,7 @@ public class Game {
         // What ran off past its dial at this month's press (CBK2), read once: the pace a player set counts it.
         double ranOff = centralBankRanOff;
         centralBankRanOff = 0;
+        pressRoomMet = pressRoom();
         HoldingsPlan plan = holdingsPlan(ranOff);
         // Nothing to aim at and nothing held, or a move too small to make: no move, as it always read.
         if (plan.isEmpty()) return;
@@ -20871,10 +20874,10 @@ public class Game {
      * the businesses and the world are asked for, and they are not here: the commercial bank is not party to them.
      */
     public record HoldingsPlan(double move, double face, double price, double unearned, double weight,
-                               java.util.List<Debt> pieces, double[] faceOf, double[] priceOf) {
+                               java.util.List<Debt> pieces, double[] faceOf, double[] priceOf, boolean roomCut) {
 
         /** A step that moves nothing. */
-        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0], new double[0]);
+        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0], new double[0], false);
 
         /** True when the dial moves nothing at the press. */
         public boolean isEmpty() { return move == 0; }
@@ -20962,10 +20965,11 @@ public class Game {
                 weight += Bank.cityPaperWeight(f, d.getRemainingMonths());
             }
         }
-        // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than there are (saleRoom()). Past
+        // NO MORE THAN IT MADE (GM1; CentralBank): a sale is paid in reserves, so it fetches no more than the press meets (pressRoom()). Past
         // them every piece is cut by the same share (cutSaleToRoom()). A sale within them is the one above, to the bit.
-        double room = centralBank.saleRoom();
-        if (move < 0 && price > room) {
+        double room = pressRoom();
+        boolean roomCut = move < 0 && price > room;
+        if (roomCut) {
             int[] months = new int[pieces.size()];
             for (int i = 0; i < months.length; i++) months[i] = pieces.get(i).getRemainingMonths();
             double[] cut = cutSaleToRoom(room, price, faceOf, priceOf, months);
@@ -20974,8 +20978,42 @@ public class Game {
             unearned = cut[2];
             weight = cut[3];
         }
-        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf, priceOf);
+        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf, priceOf, roomCut);
     }
+
+    /*
+     * ----- THE ROOM THE NEXT PRESS MEETS (GM1, REV-GM1 delta 2, 2026-12-13) -----
+     */
+
+    /**
+     * The most the next open-market sale may fetch, the one figure the Policy screen's quote and the press's sale both read (holdingsPlan()):
+     * the central bank's reserves, projected in the month's own order from where the month stands to the holdings step. The top of the
+     * month settles a buyback and then the gold (CentralBank.saleRoom()); settleTreasury() then charges the advances' interest and takes the
+     * treasury's repayment out of the reserves, before openMarketOperation(). Until it has (treasuryAhead), both are taken off here at the
+     * most they can be: the interest at the dial's ceiling (DebtManager.MAX_POLICY_RATE, since the month sets its rate after the screen
+     * reads it: the autopilot, the regimes, the dial followed) and every unit the treasury owes. What the month adds before the press (the
+     * remittance, the vault's dollars at the edge or the floor, an advance, the purchases at issue) is left out, since its size is the
+     * month's to find; so the quote never promises more than the press meets, and the screen says it is a floor. At the press it is the
+     * reserves, to the bit, as it always was.
+     * WHY (REV-GM1, delta 2): quoted on the reserves less the gold and the buyback due, the screen promised a sale of reserves the treasury's
+     * repayment takes first: with 10 in reserves, 10 owed and 10 in cash, it quoted a sale and nothing sold.
+     */
+    public double pressRoom() {
+        double r = centralBank.saleRoom();
+        if (!treasuryAhead) return r;
+        r -= Math.min(Math.max(0, centralBank.advancesInterestDue(DebtManager.MAX_POLICY_RATE)), r);
+        r -= Math.min(Math.max(0, centralBank.getAdvancesToTreasury()), r);
+        return Math.max(0, r);
+    }
+
+    /** True from the end of a month's press until settleTreasury() in the next has settled its interest and repayment with the central bank (pressRoom()): a month's phase, not saved, since a save is between months. */
+    private boolean treasuryAhead = true;
+
+    /** The room the last press met (pressRoom() at openMarketOperation()), for the checks: CentralBankCheck holds every played month's quote under it. Not saved. */
+    private double pressRoomMet;
+
+    /** ...read. */
+    double getPressRoomMet() { return pressRoomMet; }
 
     /**
      * A central bank's sale of its paper cut to the reserves it is paid in (NO MORE THAN IT MADE, GM1): every piece's face cut in place by
@@ -22059,6 +22097,8 @@ public class Game {
             cash += advanced;
             treasuryJournal.record("Advanced by the central bank (printed)", advanced);
         }
+        // The month's interest and repayment to the central bank are settled: the press meets the reserves they left (pressRoom(); GM1).
+        treasuryAhead = false;
     }
 
     /**

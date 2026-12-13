@@ -5,10 +5,11 @@ A central bank takes back no more money than it made (REV-FB14's first finding).
 past the reserves the gold's sales left (a coupon, the overdraft's interest, paper falling due, a buyback)
 is lent back on the treasury's overdraft, printed, on its own journal line. The overdraft's repayment stops
 at the reserves, the rest still owed, and an open-market sale fetches no more than the reserves it is paid
-in (Game.holdingsPlan). So M0 never goes under nothing, and the cover never reads a negative M0 as covered.
+in (Game.pressRoom, which the Policy screen's quote reads too: projected in the month's order, a floor, and
+the screen says so). So M0 never goes under nothing, and the cover never reads a negative M0 as covered.
 The audit stays unbroken and the bank keeps nothing. GD4's mint is a term of vaultInNewMoney() (the second
 finding): a month under Gold with a gold mine keeps nothing (GoldMiningCheck 5, 7). New: GoldStandardCheck
-16, CentralBankCheck 15b; CentralBankCheck 6 restated (its set cash took M0 to D$-65k). No saved field.
-Suite: unit fixtures and plan assertions only, no month added (15b's played month cut to keep the budget).
+16, CentralBankCheck 15b and a quote audit on every month it plays; CentralBankCheck 6 restated (its set
+cash took M0 to D$-65k). No saved field. Suite: unit fixtures, and one month played in 15b (REV-GM1).
 ## cost
 The month runs main's arithmetic unless a payment or a sale asks the central bank for more than its reserves; the default city's trace is byte-identical, both ways (notes, section 5).
