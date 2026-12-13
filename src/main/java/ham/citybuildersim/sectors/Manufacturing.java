@@ -320,10 +320,11 @@ public final class Manufacturing extends Sector {
         Staffing staffingHold = null;
 
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
+            NewUnit unit = plans.newUnit(t);
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            Staffing staffing = staffing(unit, 1);
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
@@ -334,11 +335,10 @@ public final class Manufacturing extends Sector {
             if (cost <= 0) continue;
             // ...the Wire & Cable Works' lorries with it (0.7.133, ★ as every works of the materials chains is weighed).
             // ...of one new works as it would open (QN1, NewUnit): its own vans and earnings.
-            NewUnit unit = plans.newUnit(t);
             if (t.getId() == WIRE_CABLE_WORKS) cost += fleetCapital(unit);
             // Still discounted as well as floored: the floor says whether any
             // of them is worth opening, the weight says which.
-            double score = estimatedMonthlyProfit(unit, plans) * staffable / cost;
+            double score = plans.estimatedMonthlyProfit(this, unit) * staffable / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;

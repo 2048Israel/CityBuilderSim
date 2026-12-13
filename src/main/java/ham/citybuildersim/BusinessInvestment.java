@@ -1710,12 +1710,12 @@ public class BusinessInvestment {
 
     /**
      * What a new branch's own crew costs over a later branch's cached cost (QN1; Bank.newBranchCost()): the proposed
-     * branch's wage bill less the bill of the posts the standing branches have, 0 where the proposal is the template as it
-     * stands. Only the branch being opened carries it; the standing branches keep the cost they paid.
+     * branch's added payroll less one share of the standing branches' payroll. Only the branch being opened carries it;
+     * the standing branches keep the cost they paid.
      */
     double newBranchExtra(NewUnit branch) {
         if (branch == null || !branch.proposed()) return 0;
-        return wageBillFor(branch) - standingWageBill(branch.template());
+        return wageBillFor(openingUnit(newUnitGame, branch)) - standingWageBill(branch.template());
     }
 
     /** What one of these would cost to staff, at what the city pays today. */
@@ -1727,7 +1727,9 @@ public class BusinessInvestment {
     public double wageBillFor(NewUnit t) {
         if (t.quote() != null) return t.quote().payrollPerUnit();
         // A recipe or fitting is being appraised as supplied before a physical opening is selected.
-        if (newUnitGame == null || NewUnit.resolving() || LicenceFees.pricing()) return standingWageBill(t.template());
+        if (!t.proposed() || newUnitGame == null || NewUnit.resolving() || LicenceFees.pricing()) {
+            return standingWageBill(t.template());
+        }
         return wageBill(StackCrew.opening(newUnitGame, t, 1));
     }
 

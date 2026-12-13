@@ -208,7 +208,7 @@ public final class Automotive extends Sector {
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            Staffing staffing = staffing(unit, 1);
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
@@ -217,7 +217,7 @@ public final class Automotive extends Sector {
 
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
-            double score = estimatedMonthlyProfit(unit, plans) * staffable / cost;
+            double score = plans.estimatedMonthlyProfit(this, unit) * staffable / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;

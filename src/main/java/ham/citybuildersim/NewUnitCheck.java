@@ -660,8 +660,10 @@ public final class NewUnitCheck {
         double[] full = new double[JobType.values().length];
         Arrays.fill(full, 1);
         int diploma = JobType.DIPLOMA.ordinal();
+        int college = JobType.COLLEGE_BUSINESS.ordinal();
         wages[NO] = 1;
         wages[diploma] = 2;
+        wages[college] = 4;
         long[] jobs = bm.getJobArrayByName("Commercial Bank");
         econ.updateJobFillRate(full);
         econ.updateWages(wages, jobs);
@@ -675,12 +677,146 @@ public final class NewUnitCheck {
         check("fixture: one missing computer makes the bank hire 14 ordinary and 22 diploma staff, at different wages",
                 jobs[NO] == 14 && jobs[diploma] == 22 && near(later * 3, expectedStanding),
                 jobs[NO] + "/" + jobs[diploma] + ", three branches cost " + later * 3 + " against " + expectedStanding);
-        double addedPayroll = 0;
+        BusinessInvestment plans = g.getBusinessInvestment();
+        double standingShare = plans.wageBillFor(NewUnit.standing(branch));
+        check("a standing branch is priced at its share of the bank's actual payroll",
+                near(standingShare, expectedStanding / 3), standingShare + " against " + expectedStanding / 3);
         long[] nextCrew = hiringWhenAdded(g, stack, 1);
-        for (JobType job : JobType.values()) addedPayroll += nextCrew[job.ordinal()] * wages[job.ordinal()];
+        double addedPayroll = payroll(nextCrew, wages);
+        check("the fourth branch without either machine hires 19 ordinary, one diploma and 18 college business workers",
+                nextCrew[NO] == 19 && nextCrew[diploma] == 1 && nextCrew[college] == 18,
+                nextCrew[NO] + "/" + nextCrew[diploma] + "/" + nextCrew[college]);
         double newCost = bank.newBranchCost();
         check("the branch quote replaces the actual standing payroll with the payroll the order adds to hiring",
                 near(newCost, addedPayroll), newCost + " against " + addedPayroll);
+        threshold = 3 * later + addedPayroll - exempt.getDouble(bank);
+        double standaloneThreshold = threshold - wages[NO] - wages[college];
+        fees.setDouble(bank, (standaloneThreshold + threshold) / 2);
+        below = bank.getAccountFees();
+        coversBelow = bank.feesWouldCoverAnother();
+        fees.setDouble(bank, threshold + (threshold - standaloneThreshold) / 2);
+        above = bank.getAccountFees();
+        coversAbove = bank.feesWouldCoverAnother();
+        check("the real bank refuses the lower fee that covered a standalone crew, then accepts the higher fee",
+                standaloneThreshold < below && below < threshold && threshold < above && !coversBelow && coversAbove,
+                "standalone " + standaloneThreshold + ", fees " + below + "/" + above + ", actual hurdle " + threshold
+                        + ", covers " + coversBelow + "/" + coversAbove);
+        quote = plans.estimatedMonthlyProfit(branch.getSector(), branch);
+        expected = bank.feesPerBranchWithAnother(3) - addedPayroll;
+        check("the investors' fourth-branch estimate prices the same payroll once", near(quote, expected), quote + " against " + expected);
+        stack.removeQuantity(3);
+        long[] inIsolation = hiringWhenAdded(g, stack, 1);
+        check("the standalone branch hires 18 ordinary, one diploma and 17 college business workers",
+                inIsolation[NO] == 18 && inIsolation[diploma] == 1 && inIsolation[college] == 17
+                        && near(threshold - standaloneThreshold, addedPayroll - payroll(inIsolation, wages)),
+                inIsolation[NO] + "/" + inIsolation[diploma] + "/" + inIsolation[college]);
+    }
+
+    private static double payroll(long[] crew, double[] wages) {
+        double bill = 0;
+        for (JobType job : JobType.values()) bill += crew[job.ordinal()] * wages[job.ordinal()];
+        return bill;
+    }
+
+    static void plannerMargins(Cars c) throws Exception {
+        section("the vehicle and machinery planners price the jobs added to their stacks");
+        Game g = c.game;
+        allExcept(g, "");
+        BuildingsTemplate supply = HistoricalLicenceCheck.stand(g, "Fabrication Works", 3);
+        BuildingsTemplate machine = HistoricalLicenceCheck.stand(g, "Machine Works", 1);
+        BuildingManager bm = g.getBuildingManager();
+        bm.setTemplateKnown(t -> t == c.works || t == machine);
+        c.stack.removeQuantity(c.stack.getQuantity());
+        bm.getStack(machine).removeQuantity(1);
+        priceForBothReaders(g, Good.CARS, 500);
+        MaterialsCheck.handWorkers(g);
+        g.getBusinessInvestment().setLandAvailable(400_000_000, 0);
+        run(g);
+        check("fixture: the standing fabricators can feed the vehicle candidate",
+                g.getSectors().automotive().biggestDrawAllowed(Good.FABRICATED_STEEL, g) >= c.works.uses(Good.FABRICATED_STEEL),
+                supply.getName());
+        check("fixture: the next Vehicle Works rejects the robot", rejectRobot(c), "machinery " + c.rejectedAt);
+        plannerMargin(g, c.works, false);
+        priceForBothReaders(g, Good.MACHINERY, 1000);
+        run(g);
+        plannerMargin(g, machine, true);
+    }
+
+    /** The actual crews on both sides of the new opening, then the planner with those first units standing or on site. */
+    private static void plannerMargin(Game g, BuildingsTemplate t, boolean queued) {
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsStacks stack = bm.getStack(t);
+        Sector owner = g.getSectors().byKey(t.getSector());
+        BusinessInvestment plans = g.getBusinessInvestment();
+        long[] inIsolation = hiringWhenAdded(g, stack, 1);
+        Set<String> missing = rejected(g, t);
+        int preceding = queued ? 2 : 1;
+        stack.increaseQuantity(preceding);
+        if (queued) for (String piece : missing) stack.setUnfitted(piece, 1);
+        silent(() -> g.getRecipes().apply(g));
+        long[] added = hiringWhenAdded(g, stack, 1);
+        if (queued) {
+            stack.removeQuantity(preceding);
+            stack.startConstruction(1, Fitout.without(t, missing));
+            stack.startConstruction(1, Fitout.without(t, List.of()));
+            silent(() -> g.getRecipes().apply(g));
+        }
+
+        EconomyManager economy = g.getEconomyManager();
+        double[] wages = economy.getWageRates();
+        double addedPayroll = payroll(added, wages);
+        double payrollGap = addedPayroll - payroll(inIsolation, wages);
+        NewUnit unit = plans.newUnit(t);
+        NewUnit measured = new NewUnit(unit, new NewUnit.OpeningQuote() {
+            @Override public long[] crew() { return added; }
+            @Override public double payrollPerUnit() { return addedPayroll; }
+        });
+        double[] rent = { 0 };
+        plans.setLicenceCost(u -> u.template() == t ? rent[0] : 0);
+        double beforeRent = owner.estimatedMonthlyProfit(measured, plans);
+        double halfGap = Math.abs(payrollGap) / 2;
+        double cost = plans.getCostOf(t, 1);
+        check("fixture: " + t.getName() + " can be staffed and built, and its added hires differ from an isolated crew",
+                owner.staffing(unit, 1).passes() && plans.plotsAvailableFor(t) >= 1 && cost > 0 && halfGap > 0
+                        && (queued ? stack.getUnderConstruction() == preceding : stack.getQuantity() == preceding),
+                "staffable " + owner.staffing(unit, 1).share + ", plots " + plans.plotsAvailableFor(t) + ", cost " + cost
+                        + ", ordinary hires " + inIsolation[NO] + " vs " + added[NO] + ", payroll difference " + payrollGap
+                        + ", missing fittings " + missing);
+
+        rent[0] = beforeRent - halfGap;
+        BusinessInvestment.Decision above = owner.plan(plans, g);
+        double aboveEarnings = BuildCard.appraise(g, t).estimate();
+        rent[0] = beforeRent + halfGap;
+        BusinessInvestment.Decision below = owner.plan(plans, g);
+        double belowEarnings = BuildCard.appraise(g, t).estimate();
+        check(t.getName() + " orders one when the added crew earns a surplus and holds when it would lose money",
+                above.build && above.template == t && above.quantity == 1 && !below.build,
+                "quote " + aboveEarnings + "/" + belowEarnings + ", isolated " + (payrollGap + halfGap) + "/"
+                        + (payrollGap - halfGap) + ", decisions " + above.reason + " / " + below.reason);
+        check(t.getName() + " quotes both sides of the planner's boundary at the opened payroll",
+                near(aboveEarnings, halfGap) && near(belowEarnings, -halfGap), aboveEarnings + "/" + belowEarnings);
+
+        economy.setSectorCash(owner.key(), 0);
+        double needs = g.interestTest(owner.key(), t, 1, beforeRent, cost).needs();
+        rent[0] = beforeRent - needs + Math.copySign(halfGap, payrollGap);
+        BuildCard.Appraisal appraisal = BuildCard.appraise(g, t);
+        double quote = appraisal.estimate();
+        Game.InterestTest debt = g.interestTest(owner.key(), t, 1, quote, cost);
+        Game.InterestTest isolatedDebt = g.interestTest(owner.key(), t, 1, quote + payrollGap, cost);
+        check(t.getName() + " and its card use the opened payroll on the deciding side of the debt hurdle",
+                needs > 0 && near(quote, needs - Math.copySign(halfGap, payrollGap))
+                        && debt.carries() == (payrollGap < 0) && debt.carries() != isolatedDebt.carries()
+                        && appraisal.at(BuildCard.GateKind.INTEREST) == (debt.carries() ? BuildCard.Mark.PASS : BuildCard.Mark.FAIL),
+                "quote " + quote + ", hurdle " + needs + ", isolated " + (quote + payrollGap)
+                        + ", debt " + debt.carries() + "/" + isolatedDebt.carries());
+        plans.setLicenceCost(null);
+        if (queued) {
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+            run(g);
+            check("the Machine Works queue finishes with the same added hires used in the planner fixture",
+                    stack.getUnderConstruction() == 0 && stack.getQuantity() == preceding
+                            && Arrays.equals(added, hiringWhenAdded(g, stack, 1)), "standing " + stack.getQuantity());
+        }
     }
 
     /* ---------------- 6 ---------------- */
@@ -1605,6 +1741,7 @@ public final class NewUnitCheck {
             pulpChoice();
             bankClerks();
             matching(cars);
+            plannerMargins(cars);
             identitiesAndSite();
             Queued kilns = changedDraw();
             crewDemand();
