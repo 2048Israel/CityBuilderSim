@@ -2202,6 +2202,24 @@ public final class NewUnitCheck {
         check("a genuinely unfillable diploma band vetoes the whole range", nobody == 0,
                 nobody + " in " + elapsed + " ms");
         out.printf("   %,d sizes with no diploma source, %,d staffable in %.3f ms%n", belowClose, nobody, elapsed);
+
+        BuildingsTemplate mixedStore = direct.getBuildingManager().getTemplateByName("Convenience Store");
+        BuildingsStacks mixed = direct.getBuildingManager().getStack(mixedStore);
+        allExcept(direct, "PB2");
+        priceForBothReaders(direct, Good.MACHINERY, 1e9);
+        mixed.setUnfitted("barcode-scanner", mixed.getQuantity() / 2);
+        run(direct);
+        shopWorkers(direct, mixed);
+        long mixedExpected = AshbourneMendsCheck.everyCount(shops, mixedStore, 256);
+        start = System.nanoTime();
+        long mixedLarge = shops.staffableCount(mixedStore, (long) Integer.MAX_VALUE);
+        elapsed = (System.nanoTime() - start) / 1e6;
+        check("a mixed scanner fleet and an unfitted opening return the same answer through a long search",
+                mixed.getUnfitted("barcode-scanner") == mixed.getQuantity() / 2
+                        && !NewUnit.of(direct, mixedStore).fitted().contains("barcode-scanner")
+                        && mixedLarge == mixedExpected && exhaustiveStaffing(shops, mixedStore, 48),
+                mixedLarge + " vs " + mixedExpected);
+        out.printf("   %,d sizes on the half-fitted fleet, %,d staffable in %.3f ms%n", Integer.MAX_VALUE, mixedLarge, elapsed);
     }
 
     private static Game earlyShops(String label, int count, int months) throws Exception {
@@ -2216,6 +2234,11 @@ public final class NewUnitCheck {
         BuildingsStacks stack = buildings.getStack(store);
         stack.setUnfitted("barcode-scanner", count);
         run(game);
+        shopWorkers(game, stack);
+        return game;
+    }
+
+    private static void shopWorkers(Game game, BuildingsStacks stack) {
         PopulationManager people = game.getPopulationManager();
         people.setStudying(null);
         people.setImprisoned(0);
@@ -2231,7 +2254,6 @@ public final class NewUnitCheck {
         people.getSkilledHeads()[WageBand.COLLEGE.ordinal()] = 1;
         people.restoreWorkforce(Arrays.stream(jobs).sum() + 24);
         for (WageBand band : WageBand.values()) game.getMigration().holdArrivals(band);
-        return game;
     }
 
     private static boolean exhaustiveStaffing(Sector sector, BuildingsTemplate template, int most) {
