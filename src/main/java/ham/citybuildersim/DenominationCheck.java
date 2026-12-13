@@ -62,6 +62,8 @@ import java.nio.file.Path;
 public class DenominationCheck {
 
     static int fails = 0;
+    /** The scratch slot the bus town is saved to and reloaded from (REV-CUR1 12): a scratch folder, never a player's. */
+    static final int FARE_SLOT = 10;
     /** Retain the exact inputs that exposed the former monetary-key cutoff. */
     private static final long FORMER_HOUSING_MONEY_GROUP_STEPS = 1_000_000_000L;
     static PrintStream out;
@@ -359,6 +361,17 @@ public class DenominationCheck {
                 plain.getLabourMarket().getMinimumWage() / factor, 1e-9);
         close("a House costs a hundredth as many dollars",
                 cost(lopped, "House"), cost(plain, "House") / factor, 1e-9);
+        // REV-CUR1 1: the last closed month, which the next opens on and the surplus-share grant pays a share of. Left in the
+        // old money, the month equal at the press and divided only by the next close, and the grant a hundred times over.
+        assertTrue("fixture: the town has closed a treasury month with a surplus",
+                plain.hasTreasuryMonth() && Math.abs(plain.getTreasuryCashSurplus()) > 0);
+        close("the last month's closing balance divided", lopped.getTreasuryClosing(), plain.getTreasuryClosing() / factor, 1e-9);
+        close("...its raising and repaying divided", lopped.getTreasuryRaised() + lopped.getTreasuryRepaid(),
+                (plain.getTreasuryRaised() + plain.getTreasuryRepaid()) / factor, 1e-9);
+        close("...and its surplus, the grant's basis, divided", lopped.getTreasuryCashSurplus(), plain.getTreasuryCashSurplus() / factor, 1e-9);
+        close("a surplus-share grant pays a hundredth as many dollars",
+                lopped.studentGrantBillUnder(TaxPolicy.GrantBasis.SURPLUS_SHARE, .5),
+                plain.studentGrantBillUnder(TaxPolicy.GrantBasis.SURPLUS_SHARE, .5) / factor, 1e-9);
 
         /* =================================================================
            ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT
@@ -551,47 +564,24 @@ public class DenominationCheck {
         emptyHeldAfterReform = emptyHolding;
         stepBoth(plain, lopped, 1);
         sameCity("a month on", plain, lopped, factor, 1e-9);
+        // REV-CUR1 3: the month recorded after the reform is rounded in the founding money's cents, the grid the months
+        // before it were rebased to, so the rollover and the fund read one history in either unit. To today's cents, the
+        // month after a reform by a hundred was recorded to a founding dollar, and the rate to a hundredth of its places.
+        double centsApart = 0;
+        for (String s : new String[] { "revenue", "surplus", "retiredGain", "debtExchange", "cityCapital", "gdp", "cash", "totalWage" }) {
+            double[] p = plain.getHistorySave().aligned(s), q = lopped.getHistorySave().aligned(s);
+            centsApart = Math.max(centsApart, Math.abs(p[p.length - 1] - q[q.length - 1] * factor) - 1e-9 * Math.abs(p[p.length - 1]));
+        }
+        assertTrue(String.format("the month after the reform is recorded to the founding money's cents (%.4f apart)", centsApart),
+                centsApart <= .01 + 1e-12);
+        relative("...so the rollover's month of spending is the same", lopped.monthOfSpending() * factor, plain.monthOfSpending(), 1e-9);
+        relative("...and so is the year's surplus the fund reads", lopped.surplusOverLastYear() * factor, plain.surplusOverLastYear(), 1e-9);
+        double[] fxPlain = plain.getHistorySave().aligned("fxRate"), fxLopped = lopped.getHistorySave().aligned("fxRate");
+        close("...and the rate to the founding money's four places", fxLopped[fxLopped.length - 1] * factor, fxPlain[fxPlain.length - 1], 1e-12);
 
         out.println("\n--- ...and the same city a year later ---");
         stepBoth(plain, lopped, 11);
         sameCity("a year on", plain, lopped, factor, 1e-9);
-
-        /* ============ 3b. THE MONEYS' OWN REFORM IS THE SAME REFORM (CUR1) ============
-
-           Jerus, 2026-12-13: the moneys reform themselves at a shared date
-           every 150 years. The city's half goes through reformCurrency() at
-           the start of the month (Game.reformTheMoneys()), not between presses
-           from a dialog, in one step of ten to the zeros the city's prices
-           gained. The zeros here are the one a city drops when its prices
-           have gone up tenfold: a real date leaves the figures between one
-           and ten times the founding's, never smaller (MoneyReform's rule),
-           and any count takes the same one call. The date and the count are
-           MoneyReformCheck's, held still on MoneyReform; this is the twin law
-           across it, on the pair while it is still exact (the year on, before
-           the decade's inherited drift, HCT2), the reformed copy now ten times
-           further on. Off, the same call does nothing. The decade below then
-           falls in the same month as before, across both reforms.
-           ================================================================= */
-        out.println("\n--- ...and the moneys' own reform, at a month's start, is the same city too ---");
-        int autoZeros = 1;
-        double autoFactor = factor * Math.pow(10, autoZeros), autoUnitBefore = lopped.getDenomination().getUnit();
-        lopped.getMoneyReform().setOn(false);
-        lopped.reformTheMoneysNextMonthForTest(autoZeros);
-        stepBoth(plain, lopped, 1);
-        close("off, the date drops nothing", lopped.getDenomination().getUnit(), autoUnitBefore, 1e-12);
-        sameCity("the month the switch was off", plain, lopped, factor, 1e-9);
-        lopped.getMoneyReform().setOn(true);
-        lopped.reformTheMoneysNextMonthForTest(autoZeros);
-        stepBoth(plain, lopped, 1);
-        close("on, the unit moves by ten to the zeros, in one step", lopped.getDenomination().getUnit(), autoUnitBefore * Math.pow(10, autoZeros), 1e-9);
-        Notice told = lopped.getInbox().latest("moneys-reformed");
-        assertTrue("...and the inbox says so, once, with nothing to choose",
-                told != null && told.getRaised() == lopped.getMonth() && plain.getInbox().latest("moneys-reformed") == null);
-        sameCity("the month of the moneys' own reform", plain, lopped, autoFactor, 1e-9);
-        stepBoth(plain, lopped, 11);
-        sameCity("a year after the moneys' own reform", plain, lopped, autoFactor, 1e-9);
-        // 3b's thirteen months come out of the decade's 88, so it still falls a hundred months after the button's reform.
-        int toDecade = 88 - 13;
 
         out.println("\n--- ...and the same city a decade later ---");
         /*
@@ -600,29 +590,29 @@ public class DenominationCheck {
          * resolution floor read in the founding unit (Bank.resolutionExitEquity).
          */
         if (Boolean.getBoolean("denom.trace")) {
-            for (int m = 0; m < toDecade; m++) {
+            for (int m = 0; m < 88; m++) {
                 stepBoth(plain, lopped, 1);
-                double a = plain.getBank().equity(), b = lopped.getBank().equity() * autoFactor;
-                double ca = plain.getCash(), cb = lopped.getCash() * autoFactor;
+                double a = plain.getBank().equity(), b = lopped.getBank().equity() * factor;
+                double ca = plain.getCash(), cb = lopped.getCash() * factor;
                 long pa = plain.getPopulationManager().getPopulation(), pb = lopped.getPopulationManager().getPopulation();
                 out.printf("   m%d bank %.6f vs %.6f | cash %.6f vs %.6f | pop %d vs %d | matOwed %.3f vs %.3f | bankCash %.6f vs %.6f%n", plain.getMonth(), a, b, ca, cb, pa, pb,
                         plain.getBuildingManager().getMaterialsOwed(), lopped.getBuildingManager().getMaterialsOwed(),
-                        plain.getBank().getCash(), lopped.getBank().getCash() * autoFactor);
+                        plain.getBank().getCash(), lopped.getBank().getCash() * factor);
                 if (Math.abs(a - b) > 1e-3 * Math.max(1, Math.abs(a))) {
                     for (String s : Sectors.KEYS) {
                         out.printf("      %s debt %.3f vs %.3f cash %.3f vs %.3f | %s || %s%n", s,
-                                plain.getEconomyManager().getBusinessDebtManager().getPrincipal(s), lopped.getEconomyManager().getBusinessDebtManager().getPrincipal(s) * autoFactor,
-                                plain.getEconomyManager().getSectorCash(s), lopped.getEconomyManager().getSectorCash(s) * autoFactor,
+                                plain.getEconomyManager().getBusinessDebtManager().getPrincipal(s), lopped.getEconomyManager().getBusinessDebtManager().getPrincipal(s) * factor,
+                                plain.getEconomyManager().getSectorCash(s), lopped.getEconomyManager().getSectorCash(s) * factor,
                                 plain.getLastInvestment(s), lopped.getLastInvestment(s));
                     }
                     out.printf("      bank branches %.0f vs %.0f | city debt %.3f vs %.3f | bank book %.3f vs %.3f | securities %.3f vs %.3f%n",
-                            plain.getBank().getBranches(), lopped.getBank().getBranches(), plain.getDebtManager().getAllPrincipal(), lopped.getDebtManager().getAllPrincipal() * autoFactor,
-                            plain.getBank().getBook(), lopped.getBank().getBook() * autoFactor, plain.getBank().getSecurities(), lopped.getBank().getSecurities() * autoFactor);
+                            plain.getBank().getBranches(), lopped.getBank().getBranches(), plain.getDebtManager().getAllPrincipal(), lopped.getDebtManager().getAllPrincipal() * factor,
+                            plain.getBank().getBook(), lopped.getBank().getBook() * factor, plain.getBank().getSecurities(), lopped.getBank().getSecurities() * factor);
                     break;
                 }
             }
         } else {
-            stepBoth(plain, lopped, toDecade);
+            stepBoth(plain, lopped, 88);
         }
 
         out.printf("   plain  pop %,d  GDP %,.2f  rent %.6f  index %.4f%n",
@@ -633,7 +623,7 @@ public class DenominationCheck {
                 lopped.getPopulationManager().getPopulation(),
                 lopped.getEconomyManager().getMonthGdp(), rent(lopped),
                 lopped.getPriceIndex().getIndex());
-        sameCity("a decade on", plain, lopped, autoFactor, 1e-9);
+        sameCity("a decade on", plain, lopped, factor, 1e-9);
 
         /* ============ 3a. POSITIONS HAVE FINANCIAL OWNERS ============
 
@@ -767,6 +757,57 @@ public class DenominationCheck {
         out.printf("   %d working rows clear their fixed bills unreformed; %d of them do not, reformed%n", working, wentNegative);
         assertTrue("no working row's income after fixed bills goes negative across a reform",
                 working > 0 && wentNegative == 0 && plainCells.size() == reformedCells.size());
+
+        // REV-CUR1 12: the fare edited between presses reaches the riders at the month's 6d; until then the network reads the
+        // dial the last month told it. The load told it the policy's dial, the edit, so a reloaded city counted its riders at
+        // a fare the live city's had not seen yet. The save carries the applied dial (DataSave.appliedFare).
+        double toldBefore = buses.getInfrastructureManager().getFareDial();
+        TaxPolicy busPolicy = buses.getEconomyManager().getTaxPolicy();
+        busPolicy.setTransitFare(Math.min(busPolicy.maxTransitFare(), toldBefore * 1.5));
+        Game reloaded = new Game(GameFiles.scratch("denom-buses-reload"));
+        assertTrue("fixture: the fare is edited between two presses", busPolicy.getTransitFare() != toldBefore);
+        java.nio.file.Path savedFrom = buses.getGameFiles().saveFile(FARE_SLOT).getParent(), savedTo = reloaded.getGameFiles().saveFile(FARE_SLOT).getParent();
+        quietly(() -> buses.saveGame(FARE_SLOT, "fare"));
+        buses.awaitSaves();
+        java.nio.file.Files.createDirectories(savedTo);
+        try (var held = java.nio.file.Files.list(savedFrom)) {
+            for (java.nio.file.Path p : held.filter(java.nio.file.Files::isRegularFile).toList())
+                java.nio.file.Files.copy(p, savedTo.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        quietly(() -> reloaded.loadGameSave(FARE_SLOT));
+        assertTrue("fixture: the edited bus town reloads at its month", reloaded.getLoadFailure() == null && reloaded.getMonth() == buses.getMonth());
+        assertTrue("the reloaded network reads the dial the month told it, not the edit waiting for the press",
+                reloaded.getInfrastructureManager().getFareDial() == toldBefore
+                        && reloaded.getInfrastructureManager().getFareShare() == buses.getInfrastructureManager().getFareShare()
+                        && reloaded.getInfrastructureManager().getChoiceRiders() == buses.getInfrastructureManager().getChoiceRiders());
+
+        /* ----- the moneys' own reform inside a skip (CUR1; REV-CUR1 2 and 14) -----
+           The button's twin above stays the button's. The moneys' own reform is
+           here, forced to the plain bus town's next month inside a skip:
+           off, it drops and tells nothing; on, one step of ten, told once. The
+           skip's report reads one unit, today's (TimeSkipReport.redenominate()),
+           where it opened in the old unit and summed the change across two.
+           LongPlaytest plays the real date against its twin. */
+        out.println("\n--- the moneys' own reform, its switch, and a skip across it ---");
+        double unitOnDate = buses.getDenomination().getUnit();
+        buses.getMoneyReform().setOn(false);
+        buses.reformTheMoneysNextMonthForTest(1);
+        quietly(() -> buses.simulateMonths(1));
+        assertTrue("off, the date drops nothing and tells nothing",
+                buses.getDenomination().getUnit() == unitOnDate && buses.getInbox().latest("moneys-reformed") == null);
+        buses.getMoneyReform().setOn(true);
+        buses.reformTheMoneysNextMonthForTest(1);
+        int skipFrom = buses.getMonth();
+        double cashOnDate = buses.getCash();
+        quietly(() -> buses.simulateMonths(3));
+        TimeSkipReport skip = buses.getSkipReport();
+        close("on, the unit moves by ten, in one step", buses.getDenomination().getUnit(), unitOnDate * 10, 1e-9);
+        long told = buses.getInbox().all().stream().filter(n -> n.getKey().equals("moneys-reformed")).count();
+        Notice notice = buses.getInbox().latest("moneys-reformed");
+        assertTrue("...told once, in the skip's first month, with nothing to choose", told == 1 && notice.getRaised() == skipFrom + 1);
+        relative("the skip's report opens on the cash before it, in today's unit", skip.getStartCash() * 10, cashOnDate, 1e-12);
+        close("...and its change is the close less that opening, in one unit", skip.getCashChange(), buses.getCash() - cashOnDate / 10,
+                1e-9 * Math.abs(cashOnDate));
 
         /* ============ 7. THE TRADE BY PARTNER (DZ1, 2026-11-02) ============
 

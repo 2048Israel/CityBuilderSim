@@ -155,6 +155,8 @@ public class MoneyReformCheck {
 
         /* ----- 7. a page says today's units ----- */
         pageInTodaysUnits();
+        yearBookUnits();
+        playtestInFoundingMoney();
 
         out.println();
         if (fails == 0) {
@@ -198,6 +200,52 @@ public class MoneyReformCheck {
             rows = Math.abs(a.worthUsd() - b.worthUsd() / 100) <= 1e-12 * Math.max(1, Math.abs(b.worthUsd())) && a.worthD() == b.worthD();
         }
         assertTrue("...and every row's US$ is the model's over a hundred, its city money as it was", rows);
+    }
+
+    /**
+     * The year book's foreign series in today's units (REV-CUR1 15): a nation's money to the dollar moves when the dollar alone drops
+     * zeros (it was left as it was unless the nation's own money had), and the US price level, a ratio of two prices in one money, never.
+     */
+    static void yearBookUnits() {
+        out.println("\n--- the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never ---");
+        MoneyReform r = new MoneyReform();
+        MoneyReform.Reform done = r.step(2, true, 0, Map.of(Nations.DOLLAR, 100.0));
+        assertTrue("fixture: the dollar alone dropped two zeros", done != null && r.zerosOf(Nations.DOLLAR) == 2 && r.zeros().size() == 1);
+        double[] founding = { 1.25, 0.8 };
+        double[] euro = YearBook.inTodaysUnits(HistorySave.worldRateKey("EUR"), founding, r);
+        close("a nation's money to the dollar is a hundred times the founding's figure", euro[1], founding[1] * 100, 1e-12);
+        close("the US price level is the same ratio", YearBook.inTodaysUnits("usPrices", founding, r)[1], founding[1], 0);
+        close("...and the market's gap to fair and the months of cover are not moneys",
+                YearBook.inTodaysUnits("fxMarket", founding, r)[1] + YearBook.inTodaysUnits("fxCover", founding, r)[1], 2 * founding[1], 0);
+        close("...while the dollars themselves are a hundredth", YearBook.inTodaysUnits("reservesUsd", founding, r)[1], founding[1] / 100, 1e-12);
+    }
+
+    /**
+     * LongPlaytest's own floors and audit cents in founding money (REV-CUR1 4 and 11): its households' chain flags the same real gap
+     * in either unit, where the cent and the floor under the move in today's money let a reformed city's gap a thousand times the
+     * founding's pass; and its minimum borrowing is the same real sum.
+     */
+    static void playtestInFoundingMoney() {
+        out.println("\n--- the playtest's floors and audit cents are founding money in every unit ---");
+        double[] flagged = new double[2];
+        double[] units = { 1, 1000 };
+        for (int i = 0; i < units.length; i++) {
+            double u = units[i], gap = 10 * MoneyAudit.CENT / u, moved = gap, close = 5_000 / u;
+            LongPlaytest.findings.clear();
+            LongPlaytest.chainLast = MoneyAudit.Households.NONE;
+            LongPlaytest.chainActs = 0;
+            LongPlaytest.chainOpen(100, new MoneyAudit.Households(100, close, close, 0, 0, 0, "", null), 1, u);
+            LongPlaytest.chainOpen(101, new MoneyAudit.Households(101, close + gap, close + gap, moved, 0, 0, "", null), 1, u);
+            flagged[i] = LongPlaytest.findings.containsKey("the households' open is not their last close") ? 1 : 0;
+        }
+        LongPlaytest.findings.clear();
+        LongPlaytest.chainLast = MoneyAudit.Households.NONE;
+        assertTrue("the households' chain flags a gap of ten founding cents at the founding unit", flagged[0] == 1);
+        assertTrue("...and the same real gap after a reform by a thousand", flagged[1] == 1);
+        Game g = new Game(GameFiles.scratch("money-reform-floors"));
+        g.getDenomination().restore(new double[] { 1000, 1 });
+        close("the playtest's minimum borrowing is the founding's sum in today's unit", LongPlaytest.founding(g, 5000 * PriceLevel.FACTOR) * 1000,
+                5000 * PriceLevel.FACTOR, 1e-12);
     }
 
     /** Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. */

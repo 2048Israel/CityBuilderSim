@@ -5049,6 +5049,9 @@ public class Game {
      */
     private double carriedCaptiveShare = -1, carriedFuel = -1;
 
+    /** The fare dial the network was told by the saved month (DataSave.appliedFare, REV-CUR1 12); NaN for a save from before it, told the policy's. */
+    private double carriedFare = Double.NaN;
+
     /** ...and the drivers' fuel as 6d drew it (0.7.62): bill, imported part, litres - DataSave.householdFuel; null for a save from before it. */
     private double[] carriedFuelMonth;
 
@@ -19550,6 +19553,8 @@ public class Game {
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
         dataSave.setCaptiveShare(getInfrastructureManager().getCaptiveShare());
         dataSave.setFuelPerJourney(getInfrastructureManager().getFuelPerJourney());
+        // ...and the fare dial the network was told, which an edit since the press does not reach until 6d (REV-CUR1 12).
+        dataSave.setAppliedFare(getInfrastructureManager().getFareDial());
         // ...and the drivers' fuel as 6d drew it (0.7.62). See carriedFuelMonth.
         dataSave.setHouseholdFuel(new double[] { motoring.getFuelBill(), motoring.getFuelImports(), motoring.getFuelLitres() });
         // ...and the homes' lamp oil and coal as 6d struck them for the next bill (R0e); null, so no key, in a month that struck none.
@@ -23003,7 +23008,8 @@ public class Game {
      */
     getInfrastructureManager().setCommute(carriedCaptiveShare >= 0 ? carriedCaptiveShare : householdBalance.captiveShare(),
             carriedFuel >= 0 ? carriedFuel : Motoring.CAR_FUEL_PER_JOURNEY * foreign.getRate());
-    servicesManager.updateTransitFare(economyManager.getTaxPolicy().getTransitFare());
+    // The dial as the saved month told it (REV-CUR1 12): the policy's, edited since the press, reaches the riders at 6d, as live.
+    servicesManager.updateTransitFare(Double.isNaN(carriedFare) ? economyManager.getTaxPolicy().getTransitFare() : carriedFare);
     /*
      * ...and the drivers' fuel as 6d drew it (0.7.62): the bill, its imported
      * part and the litres, carried (carriedFuelMonth) - a draw is a month
@@ -23759,6 +23765,7 @@ public class Game {
             handOnWageTax = loaded.getHandOnWageTax();
             carriedCaptiveShare = loaded.getCaptiveShare();
             carriedFuel = loaded.getFuelPerJourney();
+            carriedFare = loaded.getAppliedFare() != null ? loaded.getAppliedFare() : Double.NaN;
             carriedFuelMonth = loaded.getHouseholdFuel();
             carriedHomeFuelSale = loaded.getHomeFuelSale();
             getInfrastructureManager().setRememberedThroughput(loaded.getRememberedCommute());
@@ -24901,6 +24908,7 @@ public class Game {
         carriedTransitBill = -1;
         carriedCaptiveShare = -1;
         carriedFuel = -1;
+        carriedFare = Double.NaN;
         carriedFuelMonth = null;
         carriedHomeFuelSale = null;
 
@@ -25201,6 +25209,12 @@ public class Game {
         treasuryRaisedSoFar *= scale;
         retiredGainSoFar *= scale;
         treasuryNotCash *= scale;
+        // ...and the last closed month, which the next month opens on and the surplus-share grant pays a share of (REV-CUR1 1):
+        // left in the old money, a reform by a hundred paid a hundred times the grant and opened the bridge on the old balance.
+        treasuryOpening *= scale;  treasuryClosing *= scale;
+        treasuryRaised *= scale;   treasuryRepaid *= scale;  treasurySurplus *= scale;
+        // ...and a skip's report, whose opening and sums a reform inside the skip would leave in the old unit (REV-CUR1 14).
+        skipReport.redenominate(scale);
         treasuryJournal.redenominate(scale);
 
         economyManager.redenominate(scale);
@@ -25430,7 +25444,7 @@ public class Game {
                 + done.zeros().size() + " foreign moneys " + done.zeros());
     }
 
-    /** The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's twin (the count is MoneyReformCheck's). */
+    /** The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). */
     void reformTheMoneysNextMonthForTest(int cityZeros) { cityZerosForTest = Math.max(0, cityZeros); }
 
     private int cityZerosForTest = -1;

@@ -700,14 +700,15 @@ public final class YearBook {
     /**
      * A foreign series, as the graphs draw it since the moneys reform themselves (CUR1; HistoryScreen.historyValues()): HistorySave keeps the
      * in-game dollar's figures and every rate to it in the founding's units, so the dollar's amounts and price level are divided by the dollar's
-     * unit, the city's money to the dollar is multiplied by it, and a nation's money to the dollar by the dollar's over its own. Any other series,
-     * and every series with no reform to read the units from (null), as it was.
+     * unit, the city's money to the dollar is multiplied by it, and a nation's money to the dollar by the dollar's over its own, whichever of
+     * the two dropped zeros (REV-CUR1 15: a nation's rate was left as it was when the dollar alone had). Any other series, and every series
+     * with no reform to read the units from (null), as it was; and the US price level (usPrices) always, a ratio of two prices in one money.
      */
-    private static double[] inTodaysUnits(String name, double[] series, MoneyReform reform) {
+    static double[] inTodaysUnits(String name, double[] series, MoneyReform reform) {
         if (reform == null) return series;
         double factor;
         switch (name) {
-            case "reservesUsd": case "foreignDebtUsd": case "custodyUsd": case "landPrice": case "usPrices":
+            case "reservesUsd": case "foreignDebtUsd": case "custodyUsd": case "landPrice":
                 factor = 1 / reform.usdUnit();
                 break;
             case "fxRate": case "fxParity": case "fxFair": case "fxShadow":
@@ -715,7 +716,8 @@ public final class YearBook {
                 break;
             default: {
                 String code = name.startsWith("fx") ? name.substring(2) : "";
-                if (code.isEmpty() || !reform.zeros().containsKey(code) || !HistorySave.worldRateKey(code).equals(name)) return series;
+                // A money is three capitals (fxMarket and fxCover are not one); the rate of one that dropped none still moves with the dollar.
+                if (code.length() != 3 || !code.equals(code.toUpperCase(java.util.Locale.ROOT)) || !HistorySave.worldRateKey(code).equals(name)) return series;
                 factor = reform.usdUnit() / reform.unit(code);
             }
         }

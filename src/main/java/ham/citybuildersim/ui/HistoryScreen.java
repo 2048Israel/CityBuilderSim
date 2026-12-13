@@ -2694,7 +2694,8 @@ final class HistoryScreen implements TimeChart.Source {
              * reform, when the series is returned as it is). foreignDebtLocal above multiplies two founding series
              * into the city's money and is left as it was.
              */
-            case "reservesUsd": case "foreignDebtUsd": case "landPrice": case "usPrices":
+            // Not usPrices, the US price level: a ratio of two prices in one money, which no unit divides (REV-CUR1 15).
+            case "reservesUsd": case "foreignDebtUsd": case "landPrice":
                 return scaled(h.aligned(key), 1 / ui.game.getMoneyReform().usdUnit());
             case "fxRate": case "fxParity":
                 return scaled(h.aligned(key), ui.game.getMoneyReform().usdUnit());

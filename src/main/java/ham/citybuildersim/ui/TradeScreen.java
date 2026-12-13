@@ -2412,7 +2412,7 @@ final class TradeScreen {
             // Where the city has the nations' moneys the dollar's prices are the US's own, on its path (WN4, D29).
             c.getChildren().add(Kept.scope("world", () -> said(String.format("%s %s their founding level, %s %.2f%% a year.",
                     world.isOnUsPath() ? "US prices are" : "The world's prices are",
-                    Formats.times(mr().shownUsd(world.getPriceLevel())), world.getInflation() >= 0 ? "rising" : "falling",
+                    Formats.times(world.getPriceLevel()), world.getInflation() >= 0 ? "rising" : "falling",
                     Math.abs(world.getInflation()) * 100), WORLD_INFO)));
         }
         // UX12: the table of every good's prices is the wide page's.

@@ -2660,6 +2660,17 @@ public class DataSave implements Cloneable {
     public double getFuelPerJourney()       { return fuelPerJourney; }
 
     /**
+     * The fare dial the network was last told (REV-CUR1 12), in today's unit: an edit since
+     * the press is the player's policy, which reaches the riders at the month's 6d, so a
+     * reloaded city's riders read the dial the live city's read. Null, a save from before
+     * it, is told the policy's dial, as before.
+     */
+    private Double appliedFare;
+
+    public void setAppliedFare(Double v) { this.appliedFare = v; }
+    public Double getAppliedFare()       { return appliedFare; }
+
+    /**
      * ...and the drivers' fuel as 6d drew it (0.7.62, batch K): the bill, the
      * part of it imported and the litres - a draw off the refiners' shelf is
      * a month passing and cannot be run again by a load. Null in a save from
