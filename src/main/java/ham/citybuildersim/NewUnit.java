@@ -2,8 +2,11 @@ package ham.citybuildersim;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 
 /**
  * One new building of a template, as it would run (QN1): the recipe, posts, utility draw, output and input of a building
@@ -82,31 +85,40 @@ public final class NewUnit {
      * city founded the default way, for a building with one way to run, for no game, and inside another pricing (a
      * licence's or a proposal's own: they price the states they are given); otherwise the pieces fittedForNew() keeps on
      * the process newChoices() gives, by RecipeChanges.apply()'s own sum for a stack of one (RecipeChanges.newUnit()). While one
-     * piece of advice reads the city (heldWhile()), a template's fitted unit is the one this gave it first in that reading.
+     * piece of advice or investment plan reads the city (hold()), a template's fitted unit is the one this gave it first.
      */
     public static NewUnit of(Game game, BuildingsTemplate t) {
         if (t == null) return null;
         if (game == null || !game.foundedUnfitted() || !t.hasRecipeChoice() || RESOLVING.get() || LicenceFees.pricing())
             return standing(t);
-        Held held = HELD.get();
-        if (held == null || held.game() != game) return fitted(game, t);
-        NewUnit unit = held.units().get(t);
-        if (unit == null) {
-            unit = fitted(game, t);
-            held.units().put(t, unit);
-        }
-        return unit;
+        HeldFit held = heldFit(game, t);
+        if (held == null) return fitted(game, t);
+        if (held.unit == null) held.unit = fitted(game, t);
+        return held.unit;
     }
 
     /** The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). */
     private static NewUnit fitted(Game game, BuildingsTemplate t) {
-        return standingWhile(() -> RecipeChanges.newUnit(game, t, EquipmentFit.fittedForNew(game, t)));
+        Set<String> pieces = EquipmentFit.fittedForNew(game, t);
+        return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
     }
 
-    /* ----- held while one piece of advice reads the city (R1g) ----- */
+    /* ----- held while advice or an investment decision reads the city (R1g, AP9) ----- */
 
-    /** One reading's fitted units, by template, for the one game it reads. */
-    private record Held(Game game, Map<BuildingsTemplate, NewUnit> units) { }
+    private static final class HeldFit {
+        Set<String> pieces;
+        NewUnit unit;
+    }
+
+    /** One reading's equipment choices and fitted units, by template identity, for the one game it reads. */
+    static final class Held implements AutoCloseable {
+        private final Game game;
+        private final Map<BuildingsTemplate, HeldFit> fits = new IdentityHashMap<>(4);
+
+        private Held(Game game) { this.game = game; }
+
+        @Override public void close() { HELD.remove(); }
+    }
 
     /**
      * The new units of() has fitted in the reading under way on this thread (heldWhile()); null outside one. WHY (R1g, 2026-11-20): the
@@ -114,29 +126,47 @@ public final class NewUnit {
      * at every count it tries (WorksValue.pendingLoads() and pendingPowerLoad(), through BuildAdvice.count()'s doubling and halving), each a
      * whole fit (EquipmentFit.fittedForNew()) of a city that does not change while it is read; once a city founded the 1900 way grew, that
      * was most of its month (thread dumps of R1g's 1900 playtest at month 1757, five in six inside EquipmentFit.priced()). A unit is a value
-     * (final fields, unmodifiable maps), so the one fitted first is the one every later ask in the reading would have built.
+     * (final fields, unmodifiable maps), so the one fitted first is the one every later ask in the reading would have built. AP9: the
+     * investor's staffing, cost and profit reads share the equipment choice too, so Fitout.of() prices the pieces NewUnit.of() uses.
      */
     private static final ThreadLocal<Held> HELD = new ThreadLocal<>();
 
     /**
-     * Runs a reading of the city that changes nothing in it (BuildAdvice.suggestFor()) with each template's fitted unit held after of()
-     * first builds it, and lets them go at its end. A reading inside another holds into the outer one; outside any, of() is fresh each call.
+     * Holds fits through one reading that changes nothing in the city. A reading inside another uses the outer hold;
+     * by game identity the fits only serve the game that opened it. The default city opens no hold.
      */
-    static <T> T heldWhile(Game game, java.util.function.Supplier<T> reading) {
-        if (game == null || HELD.get() != null) return reading.get();
-        HELD.set(new Held(game, new java.util.IdentityHashMap<>()));
-        try {
+    static Held hold(Game game) {
+        if (game == null || !game.foundedUnfitted() || HELD.get() != null) return null;
+        Held held = new Held(game);
+        HELD.set(held);
+        return held;
+    }
+
+    static <T> T heldWhile(Game game, Supplier<T> reading) {
+        try (var held = hold(game)) {
             return reading.get();
-        } finally {
-            HELD.remove();
         }
+    }
+
+    private static HeldFit heldFit(Game game, BuildingsTemplate t) {
+        Held held = HELD.get();
+        if (held == null || held.game != game) return null;
+        return held.fits.computeIfAbsent(t, ignored -> new HeldFit());
+    }
+
+    /** Shares the chosen pieces between quotes and proposals at the top level of a reading. */
+    static Set<String> fittedPieces(Game game, BuildingsTemplate t, BiFunction<Game, BuildingsTemplate, Set<String>> price) {
+        HeldFit held = resolving() || LicenceFees.pricing() ? null : heldFit(game, t);
+        if (held == null) return price.apply(game, t);
+        if (held.pieces == null) held.pieces = price.apply(game, t);
+        return held.pieces;
     }
 
     /**
      * Runs a pricing with every proposal it asks for read as the template stands: fittedForNew()'s verdicts and the
      * process choice price the states they are given, exactly as before QN1, wherever they are asked from.
      */
-    static <T> T standingWhile(java.util.function.Supplier<T> pricing) {
+    static <T> T standingWhile(Supplier<T> pricing) {
         boolean nested = RESOLVING.get();
         RESOLVING.set(true);
         try {

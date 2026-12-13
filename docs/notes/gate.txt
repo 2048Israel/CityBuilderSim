@@ -1,10 +1,10 @@
-# gate of Merge batch/MVF1: the map's visible faults (Jerus, 2026-12-11, from the desk chat, cutting the queue to 12 rows until the launch, 23:11: "Yes, cut it"): MRL1 (the map's railway: ML1, RH1, PW2-T), MPL1 (the plan's boxes and streets: PW2-B, BMV1, MSNC1) and RIM1 (the map's packed rim: the homes no district's plan holds, packed and drawn at the city's edge); each part's row and brief in the brief, 0.9.327
+# gate of Merge batch/AP9: faster months in a large city, 0.9.328
 # date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java, CityRuns.java, DistrictPlan.java, +2 more
+# selection: the whole suite - the simulation: BondMarket.java, EquipmentFit.java, Game.java, +5 more
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 323 harnesses run in 2306s: 310 passed, 13 failed
-# cost: on box: month 14.13 yardsticks (main 13.72, +3.0%), +2.1% at matched load (main scaled to 13.84, the yardstick 6.23 ms against 6.06), 88.1 ms (main 83.2, +5.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 27.8, +1.9%), 8751 s summed, 2306 s wall
+# suite: 314 harnesses run in 2184s: 301 passed, 13 failed
+# cost: on box: month 13.20 yardsticks (main 14.13, -6.6%), -6.9% at matched load (main scaled to 14.17, the yardstick 6.30 ms against 6.23), 83.1 ms (main 88.1, -5.7%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 28.3, -0.1%), 8746 s summed, 2184 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
