@@ -180,6 +180,10 @@ public final class HomeMarket {
          */
         public double lateLoan, lateRate, lateInterest;
         public int age;
+        /** Months offered since the most recent intake, capped at the waiting period. Old saves start at zero. */
+        public int youngestListing;
+        /** The most extra markdown steps any homes now in this row have given up in meetings. */
+        public int joinedMarkdownSteps;
         /** RES5: the ask per home (saved), which the row is keyed by: homes of a seller and class at another ask are another row. */
         public double ask;
         public Cohort() { }
@@ -196,6 +200,8 @@ public final class HomeMarket {
             c.homes = homes; c.basis = basis; c.balance = balance; c.rateWeight = rateWeight;
             c.owedLoan = owedLoan; c.owedFee = owedFee; c.owedTax = owedTax; c.owedCost = owedCost;
             c.lateLoan = lateLoan; c.lateRate = lateRate; c.lateInterest = lateInterest;      // LP1
+            c.youngestListing = youngestListing;
+            c.joinedMarkdownSteps = joinedMarkdownSteps;
             c.ask = ask;
             return c;
         }
@@ -218,6 +224,8 @@ public final class HomeMarket {
             double before = homes * Math.max(0, ask) + o.homes * Math.max(0, o.ask);
             ask = meanAsk(homes, ask, o.homes, o.ask);
             age = monthsOf(homes, age, o.homes, o.age);
+            youngestListing = Math.min(youngestListing, o.youngestListing);
+            joinedMarkdownSteps = Math.max(joinedMarkdownSteps, o.joinedMarkdownSteps);
             homes += o.homes; basis += o.basis; balance += o.balance; rateWeight += o.rateWeight;
             owedLoan += o.owedLoan; owedFee += o.owedFee; owedTax += o.owedTax; owedCost += o.owedCost;
             lateLoan += o.lateLoan; lateRate += o.lateRate; lateInterest += o.lateInterest;   // LP1
@@ -1211,6 +1219,7 @@ public final class HomeMarket {
             // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book; the row's months listed its
             // homes' mean, the fresh ones none (monthsOf), not the oldest's.
             c.age = monthsOf(c.homes, c.age, homes, 0);
+            c.youngestListing = 0;
             c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
             add(COHORT_HOMES_IN, homes); add(COHORT_VALUE_IN, homes * c.ask);    // what came in at its ask, apart from the markdown (0 not struck: the listing books it)
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
@@ -1305,8 +1314,12 @@ public final class HomeMarket {
         add(EXIT_HOMES_SOLD, sold); add(EXIT_VALUE_SOLD, gross); add(EXIT_MONTHS_SOLD, sold * e.age);
     }
 
-    /** A quote cycle gives fresh asks time to sell and limits how far one meeting can cut a seasoned ask. */
+    /** A quote cycle gives fresh asks time to sell before their row can reprice into a cheaper one. */
+    static final int DISCOUNT_WAIT = (int) QUOTE_LAG;
+    /** A band of asks spans one quote cycle's worth of ordinary markdown steps. */
     static final int DISCOUNT_BAND_STEPS = (int) QUOTE_LAG;
+    /** Nine extra steps give up 8.65%, within two typical UK listing cuts compounded (5.3% and 4.4%, Merlo and Ortalo-Magné, Table 4). */
+    static final int JOINED_MARKDOWN_LIMIT = 9;
 
     /**
      * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
@@ -1327,19 +1340,21 @@ public final class HomeMarket {
      */
     void markAsksDown() {
         double cut = 1 - markdown;
-        Map<DiscountBand, Cohort> cheapest = new HashMap<>();
+        Map<DiscountBand, Integer> cheapest = new HashMap<>();
         List<Cohort> seasoned = new ArrayList<>();
         for (Cohort c : cohorts.values()) {
             if (c.offered && c.homes > 0) {
                 c.age++;                                                     // a month listed, as an exit's
+                if (c.youngestListing < DISCOUNT_WAIT) c.youngestListing++;
                 if (c.ask > tick) {
                     double was = c.ask;
                     c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
                     double market = struck(c.key());
                     if (market > 0 && c.ask > market) c.ask = Math.min(c.ask, Math.max(market, owesPoint(c)));     // WRS1: ...never over the market's point, an owner's never under its debts' (P1)
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
-                    if (c.age >= QUOTE_LAG && c.ask > tick && c.ask < market && c.ask >= owesPoint(c)) {
-                        cheapest.merge(discountBand(c), c, (a, b) -> a.ask <= b.ask ? a : b);
+                    if (c.youngestListing >= DISCOUNT_WAIT && c.ask > tick && c.ask < market && c.ask >= owesPoint(c)) {
+                        int point = stepOf(c.ask);
+                        cheapest.merge(discountBand(c, point), point, Math::min);
                         seasoned.add(c);
                     }
                 }
@@ -1362,21 +1377,26 @@ public final class HomeMarket {
         rekey();
     }
 
-    private DiscountBand discountBand(Cohort c) {
-        return new DiscountBand(c.kind, c.cell, c.key(), c.insured, stepOf(c.ask) / DISCOUNT_BAND_STEPS);
+    private DiscountBand discountBand(Cohort c, int point) {
+        return new DiscountBand(c.kind, c.cell, c.key(), c.insured, point / DISCOUNT_BAND_STEPS);
     }
 
     /**
      * WRS2: after the month's sales and ordinary markdown, offers unsold for a quote cycle can meet at the lowest ask of their
-     * own band. Their prices only fall, and at most one band's width at a meeting. The tick, fresh listings, and owners who owe
-     * more than the proposed ask keep their own schedules. Equal asks then meet by the usual rekey, carrying all their claims.
+     * own band. No home gives up more than its cumulative extra markdown allowance, even if its row meets several times, and
+     * no owner is cut below what they owe. Equal asks then meet by the usual rekey, carrying all their claims.
      */
-    private void meetDiscounted(List<Cohort> seasoned, Map<DiscountBand, Cohort> cheapest) {
+    private void meetDiscounted(List<Cohort> seasoned, Map<DiscountBand, Integer> cheapest) {
         for (Cohort c : seasoned) {
-            double target = cheapest.get(discountBand(c)).ask;
-            if (c.ask > target && target >= owesPoint(c)) {
-                add(MARKDOWN_COHORTS, c.homes * (c.ask - target));
-                c.ask = target;
+            int point = stepOf(c.ask);
+            int target = cheapest.get(discountBand(c, point));
+            int steps = point - target;
+            if (steps <= 0 || steps > JOINED_MARKDOWN_LIMIT - c.joinedMarkdownSteps) continue;
+            double ask = askAt(target);
+            if (ask >= owesPoint(c)) {
+                add(MARKDOWN_COHORTS, c.homes * (c.ask - ask));
+                c.ask = ask;
+                c.joinedMarkdownSteps += steps;
             }
         }
     }
@@ -3100,7 +3120,10 @@ public final class HomeMarket {
                 rows.put(r.key(), r.copy());
             }
             for (Cohort c : s.cohorts == null ? List.<Cohort>of() : s.cohorts) {
-                if (c == null || c.kind == null || c.dwelling == null || c.age < 0) throw new IllegalArgumentException("Invalid home market cohort");
+                if (c == null || c.kind == null || c.dwelling == null || c.age < 0
+                        || c.youngestListing < 0 || c.youngestListing > DISCOUNT_WAIT
+                        || c.joinedMarkdownSteps < 0 || c.joinedMarkdownSteps > JOINED_MARKDOWN_LIMIT)
+                    throw new IllegalArgumentException("Invalid home market cohort");
                 finite(c.homes, "homes"); finite(c.basis, "basis"); finite(c.balance, "balance"); finite(c.rateWeight, "rate weight");
                 finite(c.owedLoan, "owed loan"); finite(c.owedFee, "owed fee");
                 finite(c.owedTax, "owed tax"); finite(c.owedCost, "owed cost");

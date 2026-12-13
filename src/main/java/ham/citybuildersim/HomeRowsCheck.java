@@ -64,6 +64,8 @@ import java.util.Set;
  *     the month's accrual, is not sold short: nothing from its owners' savings, nothing owed still. This FAILS without HomeMarket.owesPoint().
  * 11. two of one seller's asks survive a rising market, then meet within a discount band after a quote cycle; the price, age, homes and claims
  *     of the meeting hold through a save and the next sale, while another cell, insurance or an owner's debt keeps its own row.
+ * 12. a row with a discount already taken stays within the same allowance through a second possible meeting, including after reload;
+ * 13. fresh homes keep a quote cycle of their own schedule, even after joining an older row whose average age already exceeds that cycle.
  *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
@@ -127,6 +129,10 @@ public class HomeRowsCheck {
         livesOn();
         section("11. seasoned rows of one seller under the market meet, with their money, floor and saved book intact");
         seasonedRows();
+        section("12. a second meeting cannot spend the discount already taken at the first");
+        cumulativeDiscount();
+        section("13. intake keeps its own quote cycle even when it joins an older row at the same price");
+        freshInAnOldRow();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -204,9 +210,15 @@ public class HomeRowsCheck {
 
     /** Takes a row in, as a leaver's, an estate's or a default's homes come in: its claims in multiples of `ask`, the lot's ask per home. */
     static void takeIn(Book b, Row r, double ask) {
+        takeIn(b, r, ask, 0);
+    }
+
+    static void takeIn(Book b, Row r, double ask, double lateShare) {
         HomeKey hk = new HomeKey(b.key.recipe(), b.key.dwelling(), r.insured());
         HomePosition p = HomeMarketCheck.totalPosition(r.homes(), ask, r.loan() * ask, b.rate, r.owedLoan() * ask * r.homes(), r.owedFee() * ask * r.homes(),
                 r.owedTax() * ask * r.homes(), r.owedCost() * ask * r.homes());
+        p.latePrincipal = lateShare * p.balance;
+        p.lateRate = lateShare * p.rateWeight;
         b.hm.takeIn(b.g, List.of(new HomeFlow(b.cellName(r), hk, p)), r.kind());
     }
 
@@ -944,8 +956,9 @@ public class HomeRowsCheck {
         Book b = book("wrs2-seasoned", false, 2);
         if (b == null) return;
         HomeMarket hm = b.hm;
-        int cycle = (int) HomeMarket.QUOTE_LAG;
-        int band = b.n0 / cycle * cycle;
+        int cycle = HomeMarket.DISCOUNT_WAIT;
+        int width = HomeMarket.DISCOUNT_BAND_STEPS;
+        int band = b.n0 / width * width;
         double oldAsk = hm.askAt(band + 1), newAsk = hm.askAt(band + cycle - 2);
         double firstQuote = hm.askAt(band + cycle + 2), secondQuote = hm.askAt(band + 2 * cycle - 2);
         double highQuote = hm.askAt(band + 3 * cycle);
@@ -956,10 +969,12 @@ public class HomeRowsCheck {
         Row oldTrade = Row.plain(Kind.TRADE, 0, 0, .75);
         Row wetTrade = wet(Kind.TRADE, 0, false, .82);
         quote(b, firstQuote);
-        for (Row r : List.of(older, oldTrade)) takeIn(b, r, firstQuote);
+        takeIn(b, older, firstQuote, .1);
+        takeIn(b, oldTrade, firstQuote);
         hm.month(b.g);
         quote(b, secondQuote);
-        for (Row r : List.of(newer, insured, neighbour, wetTrade)) takeIn(b, r, secondQuote);
+        takeIn(b, newer, secondQuote, .2);
+        for (Row r : List.of(insured, neighbour, wetTrade)) takeIn(b, r, secondQuote);
         quote(b, highQuote);
         for (int month = 1; month < cycle; month++) hm.month(b.g);
 
@@ -968,6 +983,8 @@ public class HomeRowsCheck {
                 && hm.stepOf(newAsk) - hm.stepOf(oldAsk) > HomeMarket.JOIN_STEPS
                 && before.stream().allMatch(c -> c.ask < hm.gridFloor(highQuote)));
         if (before.size() != 6) return;
+        List<Cohort> estates = before.stream().filter(c -> c.kind == Kind.ESTATE && !c.insured && b.cellName(older).equals(c.cell)).toList();
+        HomeMarket.ClassRow charges = hm.snapshot().classes.stream().filter(r -> r.key().equals(b.key)).findFirst().orElseThrow();
         EconomyManager em = b.g.getEconomyManager();
         String re = b.g.getSectors().realEstate().key();
         double cash = em.getSectorCash(re), savings = HomeMarketCheck.citySavings(b.g);
@@ -978,6 +995,7 @@ public class HomeRowsCheck {
         check("one uninsured estate row for the seller, with all its homes at the older ask to the bit", after.size() == 5
                 && joined != null && bits(joined.homes, older.homes() + newer.homes()) && bits(joined.ask, oldAsk)
                 && joined.age == HomeMarket.monthsOf(older.homes(), cycle + 1, newer.homes(), cycle));
+        if (joined != null && estates.size() == 2) claimsAfterMeeting(estates.get(0), estates.get(1), charges, joined);
         check("the other cell and insurance keep their own prices to the bit", bits(at(b, after, insured).ask, newAsk)
                 && bits(at(b, after, neighbour).ask, newAsk));
         List<Cohort> trades = after.stream().filter(c -> c.kind == Kind.TRADE).toList();
@@ -997,5 +1015,96 @@ public class HomeRowsCheck {
         check("the reloaded lot closes its full quantity at the kept ask to the bit",
                 bits(sale.closed().homes(), older.homes() + newer.homes()) && bits(sale.closed().value(), oldAsk));
         close("the buyer's payment is exactly the sellers' claims and net to rounding", sale.reFall(), sale.booked(), 1e-9);
+    }
+
+    static void claimsAfterMeeting(Cohort a, Cohort b, HomeMarket.ClassRow charges, Cohort joined) {
+        check("fixture: both opening rows carry principal, interest, fees, taxes, costs and bank arrears",
+                positiveClaims(a) && positiveClaims(b));
+        double homes = a.homes + b.homes;
+        close("the joined row keeps both purchase bases", joined.basis, a.basis + b.basis, TOL);
+        close("the joined row keeps both loan balances", joined.balance, a.balance + b.balance, TOL);
+        close("the joined row keeps the rate weight of both loans", joined.rateWeight, a.rateWeight + b.rateWeight, TOL);
+        close("the joined row keeps both loan-interest claims plus this month's accrual",
+                joined.owedLoan, a.owedLoan + b.owedLoan + (a.rateWeight + b.rateWeight) / 12, TOL);
+        close("the joined row keeps both common-fee claims plus this month's accrual", joined.owedFee, a.owedFee + b.owedFee + homes * charges.fee, TOL);
+        close("the joined row keeps both property-tax claims plus this month's accrual", joined.owedTax, a.owedTax + b.owedTax + homes * charges.tax, TOL);
+        close("the joined row keeps both owner-cost claims plus this month's accrual", joined.owedCost, a.owedCost + b.owedCost + homes * charges.ownerCost, TOL);
+        close("the joined row keeps both bank arrears balances", joined.lateLoan, a.lateLoan + b.lateLoan, TOL);
+        close("the joined row keeps both bank arrears rates", joined.lateRate, a.lateRate + b.lateRate, TOL);
+        close("the joined row keeps both bank interest claims plus this month's accrual",
+                joined.lateInterest, a.lateInterest + b.lateInterest + (a.lateRate + b.lateRate) / 12, TOL);
+    }
+
+    static boolean positiveClaims(Cohort c) {
+        return c.balance > 0 && c.owedLoan > 0 && c.owedFee > 0 && c.owedTax > 0 && c.owedCost > 0
+                && c.lateLoan > 0 && c.lateRate > 0 && c.lateInterest > 0;
+    }
+
+    static void putEstate(Book b, int point) {
+        double ask = b.hm.askAt(point);
+        quote(b, ask);
+        takeIn(b, Row.plain(Kind.ESTATE, 0, 0, .5), ask);
+    }
+
+    static void listAt(Book b, int quotePoint, int months) {
+        quote(b, b.hm.askAt(quotePoint));
+        for (int i = 0; i < months; i++) b.hm.month(b.g);
+    }
+
+    static boolean offers(Book b, int point, double homes) {
+        return b.hm.cohorts().stream().anyMatch(c -> bits(c.ask, b.hm.askAt(point)) && bits(c.homes, homes));
+    }
+
+    /** At a band boundary, the same half home would use up its allowance twice in two months without a cumulative limit. */
+    static void cumulativeDiscount() {
+        Book b = book("wrs2-repeat-markdown", false, 1);
+        if (b == null) return;
+        int cycle = HomeMarket.DISCOUNT_WAIT, width = HomeMarket.DISCOUNT_BAND_STEPS, limit = HomeMarket.JOINED_MARKDOWN_LIMIT;
+        int band = b.n0 / width * width, held = band + 4 * width;
+        int middle = band + 1, highest = middle + limit, lowest = middle - limit;
+        putEstate(b, lowest + cycle + 1);
+        listAt(b, held, 1);
+        putEstate(b, middle + cycle);
+        listAt(b, held, 1);
+        putEstate(b, highest + cycle - 1);
+        listAt(b, held, cycle - 1);
+        check("fixture: three unsold opening asks in two neighbouring bands",
+                offers(b, lowest, .5) && offers(b, middle, .5) && offers(b, highest, .5));
+        b.hm.month(b.g);
+        check("the upper two rows meet at their scheduled lower ask the first month", offers(b, middle - 1, 1) && offers(b, lowest - 1, .5));
+        Game reload = HomeMarketCheck.reloaded(b.g, "wrs2 repeat markdown");
+        Book back = new Book(reload, b.key);
+        check("the book with its first discount round-trips", HomeMarketCheck.identical(b.hm.snapshot(), back.hm.snapshot()));
+        back.hm.month(back.g);
+        check("after a reload the higher homes stay exactly at their cumulative allowance below their WRS1 schedule",
+                offers(back, highest - 2 - limit, 1) && offers(back, lowest - 2, .5));
+    }
+
+    static void freshInAnOldRow() {
+        Book b = book("wrs2-fresh-in-old-row", false, 1);
+        if (b == null) return;
+        int cycle = HomeMarket.DISCOUNT_WAIT, width = HomeMarket.DISCOUNT_BAND_STEPS;
+        int band = b.n0 / width * width, held = band + 4 * width;
+        int lower = band + 1, higher = lower + HomeMarket.JOINED_MARKDOWN_LIMIT;
+        putEstate(b, higher + 2 * cycle);
+        listAt(b, held, cycle + 1);
+        putEstate(b, lower + cycle - 1);
+        listAt(b, held, cycle - 1);
+        check("fixture: the opening book holds two separate half homes", offers(b, higher, .5) && offers(b, lower, .5));
+        putEstate(b, higher);
+        check("fixture: fresh intake joined the higher ask to the bit and the row already averages a quote cycle in age",
+                offers(b, higher, 1) && b.hm.cohorts().stream().anyMatch(c -> bits(c.homes, 1) && c.age == cycle));
+        Game reload = HomeMarketCheck.reloaded(b.g, "wrs2 fresh joined to old row");
+        Book back = new Book(reload, b.key);
+        back.hm.month(back.g);
+        check("fresh homes in a reloaded old row still stay at the WRS1 step during their first month",
+                offers(back, higher - 1, 1) && offers(back, lower - 1, .5));
+        Game firstMonth = HomeMarketCheck.reloaded(back.g, "wrs2 fresh offered one month");
+        back = new Book(firstMonth, b.key);
+        listAt(back, held, cycle - 2);
+        check("fresh homes keep their own schedule for all months before a quote cycle elapses",
+                offers(back, higher - cycle + 1, 1) && offers(back, lower - cycle + 1, .5));
+        back.hm.month(back.g);
+        check("the same two prices can meet as soon as the newest homes finish the quote cycle", offers(back, lower - cycle, 1.5));
     }
 }
