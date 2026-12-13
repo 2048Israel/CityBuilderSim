@@ -911,12 +911,32 @@ public class LandmassCheck {
         market.putOffers(List.of(draft));
         Landmasses live = c.books();
         long liveRead = live.plotsRead();
+        int liveFills = land.grid().fills();
+        hits = Landmasses.SPLITS_HELD.get();
         LandManager.Rehearsal rehearsal = c.lm.rehearse(0);
         LandParcel simulated = rehearsal == null ? null : rehearsal.market().find(draft.getId());
-        check("rehearsal restores the island offer's price and split on its copied land",
-                simulated != null && rehearsal.market().getLand() != land && simulated != draft
-                        && Arrays.equals(draft.offerRow(), simulated.offerRow()) && unlinked.equals(splitFigures(simulated)));
-        check("rehearsal reads no plots through the live landmass books", live.plotsRead() == liveRead);
+        check("rehearsal restores the island offer's price and hits the warm split on identical copied land",
+                simulated != null && rehearsal.market().getLand().grid() != land.grid() && land.same(rehearsal.market().getLand())
+                        && simulated != draft && simulated.same(draft) && unlinked.sameBits(splitFigures(simulated))
+                        && Landmasses.SPLITS_HELD.get() == hits + 1);
+        if (simulated != null) {
+            LandMarket copy = rehearsal.market();
+            long x = dry[0] + 2, y = dry[1];
+            LandParcel next = copy.measure(new GridOffers.Rect(0, 0, land.level(), x, y, x + 1, y + 1));
+            copy.getLand().extend(next, c.g.getMonth(), 0);
+            hits = Landmasses.SPLITS_HELD.get();
+            LandMarket afterClaim = copy.rehearsal();
+            LandParcel claimed = afterClaim.find(draft.getId());
+            check("an overlapping fill in rehearsal invalidates its split for another copy",
+                    copy.getLand().ownsPlot(x, y) && Landmasses.SPLITS_HELD.get() == hits && claimed != null
+                            && claimed.getUnlinkedDryKm2() == (square.onId() - 3) * World.KM2_PER_PLOT
+                            && splitMatchesBare(live, c.w, afterClaim.getLand(), claimed));
+            copy.restateOffers();
+            check("the rehearsal itself recalculates the split after its overlapping fill",
+                    Landmasses.SPLITS_HELD.get() == hits && claimed != null && splitFigures(simulated).sameBits(splitFigures(claimed)));
+        }
+        check("the rehearsal leaves the live grid, offer and landmass reads alone", land.grid().fills() == liveFills
+                && !land.ownsPlot(dry[0] + 2, dry[1]) && live.plotsRead() == liveRead && unlinked.sameBits(splitFigures(draft)));
         hits = Landmasses.SPLITS_HELD.get();
         SplitFigures liveSplit = splitKept(live, c, draft);
         check("rehearsal leaves the live offer's kept split in place",
@@ -940,6 +960,11 @@ public class LandmassCheck {
         report("the replacement grid invalidates the draft's split even at the same fill count",
                 Landmasses.SPLITS_HELD.get() == hits && redrawn.dry() == (square.onId() - 3) * World.KM2_PER_PLOT
                         && redrawn.equals(bareSplit), redrawn.dry() + " kept and " + bareSplit.dry() + " bare square kilometres");
+        LandMarket afterRedraw = market.rehearsal();
+        LandParcel redrawnOffer = afterRedraw.find(draft.getId());
+        check("rehearsal rejects a warm split from the grid before the redraw and agrees with the bare split bit for bit",
+                Landmasses.SPLITS_HELD.get() == hits && redrawnOffer != null && redrawn.sameBits(splitFigures(redrawnOffer))
+                        && splitMatchesBare(live, c.w, afterRedraw.getLand(), redrawnOffer));
 
         int mark = land.grid().fills(), version = kept.version();
         joins = id -> id == home ? new int[] { island } : new int[0];
@@ -950,6 +975,15 @@ public class LandmassCheck {
         check("linking the island replaces the draft's split without a purchase", land.grid().fills() == mark && kept.version() == version + 1
                 && Landmasses.SPLITS_HELD.get() == hits && linked.equals(new SplitFigures(0, 0, 0, 0))
                 && linked.equals(splitKept(kept.forOffers(), c, draft)));
+        splitKept(live, c, draft);
+        live.setJoins(joins);
+        live.refresh();
+        hits = Landmasses.SPLITS_HELD.get();
+        LandMarket afterLink = market.rehearsal();
+        LandParcel linkedOffer = afterLink.find(draft.getId());
+        check("rehearsal rejects a warm split from before the island was linked",
+                Landmasses.SPLITS_HELD.get() == hits && linkedOffer != null && linked.sameBits(splitFigures(linkedOffer))
+                        && splitMatchesBare(live, c.w, afterLink.getLand(), linkedOffer));
 
         kept.forgetKept();
         check("forgetting the kept recount makes the next count read every tile the bare one reads",
@@ -977,7 +1011,19 @@ public class LandmassCheck {
         return bare.plotsRead() - read;
     }
 
-    private record SplitFigures(double dry, double buildable, double forest, int largest) { }
+    private record SplitFigures(double dry, double buildable, double forest, int largest) {
+        boolean sameBits(SplitFigures other) {
+            return largest == other.largest && Double.doubleToRawLongBits(dry) == Double.doubleToRawLongBits(other.dry)
+                    && Double.doubleToRawLongBits(buildable) == Double.doubleToRawLongBits(other.buildable)
+                    && Double.doubleToRawLongBits(forest) == Double.doubleToRawLongBits(other.forest);
+        }
+    }
+
+    private static boolean splitMatchesBare(Landmasses books, World world, CityLand land, LandParcel offer) {
+        LandParcel bare = LandParcel.fromOfferRow(offer.offerRow(), offer.reliefRow());
+        books.forOffers().offerSplit(world, land, bare);
+        return splitFigures(offer).sameBits(splitFigures(bare));
+    }
 
     private static SplitFigures splitKept(Landmasses books, City c, LandParcel draft) {
         books.offerSplit(c.w, c.lm.getCityLand(), draft);

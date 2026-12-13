@@ -1552,7 +1552,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
                 double w = weight[i] / all;
                 if (!(w > 0)) continue;
                 Household c = cells[i];
-                String who = CELL + c.key();
+                String who = c.bondParticipant();
                 double spare = households.bondSpare(c);
                 double spend = 0;
                 java.util.Arrays.fill(q, 0);
@@ -1738,7 +1738,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     double sellForCell(Household cell, double needPer, double borrowingRate) {
         if (households == null || cell == null || !(needPer > 0) || !(cell.bonds > 0) || cell.households() <= 0) return 0;
         int month = readings == null ? 0 : readings.month();
-        String who = CELL + cell.key();
+        String who = cell.bondParticipant();
         double need = needPer * cell.households();
         selling = cell;
         raised = 0;
@@ -1954,7 +1954,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
 
     /** The cell a participant's name is, or null. */
     private Household cellOf(String who) {
-        return households == null ? null : households.cellByKey(who.substring(CELL.length()));
+        return households == null ? null : households.cellByBondParticipant(who);
     }
 
     /* =========================== the people who leave =========================== */

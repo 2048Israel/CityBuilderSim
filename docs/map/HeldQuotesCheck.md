@@ -50,6 +50,8 @@
 
 **Uses:** [WorksValue](WorksValue.md) (107), [Auction](Auction.md) (81), [BuildAdvice](BuildAdvice.md) (74), [Game](Game.md) (49), [BuildingsTemplate](BuildingsTemplate.md) (29), [NewUnit](NewUnit.md) (26), [InfrastructureManager](InfrastructureManager.md) (11), [WorksFinanceCheck](WorksFinanceCheck.md) (8), [YieldCurve](YieldCurve.md) (7), [GameFiles](GameFiles.md) (6), [LongPlaytest](LongPlaytest.md) (6), [ConstructionControl](ConstructionControl.md) (5), [Traffic](Traffic.md) (5), [Sector](Sector.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [AutoBuilder](AutoBuilder.md) (3), [HistorySave](HistorySave.md) (3), [BuildingType](BuildingType.md) (3), [LicenceFees](LicenceFees.md) (2), [BuildingManager](BuildingManager.md) (2), [CallTree](CallTree.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [Sectors](Sectors.md) (1), [Household](Household.md) (1), [DebtManager](DebtManager.md) (1), [LandManager](LandManager.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildCard](BuildCard.md) (1)... and 2 more
 
+**Used by (1):** [NewUnitCheck](NewUnitCheck.md)
+
 ## Sections
 
 | line | section |
