@@ -19,6 +19,7 @@ import javafx.stage.StageStyle;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -216,62 +217,280 @@ public final class FrameBench {
     /** Whether the clock runs. */
     public boolean clockRunning() throws Exception { return read(() -> ui.clockRunning); }
 
-    /** The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top, its run and its window's height, {px, run, window}; null with none. */
+    /** The page's scroller (the one the frame files, Frame.scroller()): {px, run, window height, content height}; null with none. */
     public double[] scroll() throws Exception {
-        return read(() -> {
-            ScrollPane sp = ui.frame.scroller();
-            return sp == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp), sp.getViewportBounds().getHeight()};
-        });
+        return read(() -> scroll(ui.frame.scroller()));
     }
 
-    /**
-     * The first words in the page's window, at or under its top, and the page's height under them, px (GSS1: a place at the
-     * foot follows what grows under the words at the window's top, Kept.Places); null with no page or no words in view.
-     */
-    public Object[] wordsAtTop() throws Exception {
-        return read(() -> {
-            ScrollPane sp = ui.frame.scroller();
-            if (sp == null || sp.getContent() == null) return null;
-            Node content = sp.getContent();
-            double top = content.getLayoutBounds().getMinY() + Frame.scrollPx(sp);
-            String words = null;
-            double at = Double.POSITIVE_INFINITY;
-            for (Object[] w : wordTops(content)) {
-                double y = (Double) w[1];
-                if (y >= top - 0.5 && y < at) { at = y; words = (String) w[0]; }
+    private static double[] scroll(ScrollPane sp) {
+        return sp == null || sp.getContent() == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp),
+                sp.getViewportBounds().getHeight(), sp.getContent().getLayoutBounds().getHeight()};
+    }
+
+    /** Independent word-position oracle for a real month, whose alerts may also change (KAN1). */
+    public ham.citybuildersim.KeptScrollReading scrollReading() throws Exception {
+        return read(() -> ham.citybuildersim.KeptScrollReading.take(ui.frame.scroller()));
+    }
+
+    public boolean holdsWords(ham.citybuildersim.KeptScrollReading before, double tolerance) throws Exception {
+        return read(() -> before.lost(ui.frame.scroller(), tolerance) == null);
+    }
+
+    /** The same independent law, with a surviving word required by a caused monthly fixture. */
+    public record WordHold(String lost, String witness) { }
+
+    public WordHold wordsHeld(ham.citybuildersim.KeptScrollReading before, double tolerance) throws Exception {
+        return read(() -> new WordHold(before.lost(ui.frame.scroller(), tolerance), before.witness(ui.frame.scroller())));
+    }
+
+    /** Native section 13 control: same-height descendant reorder on the actual Frame scroller, no model month. */
+    public record ReorderHold(boolean fixed, boolean visible, boolean held, boolean ordered, boolean restored, String words) { }
+
+    public ReorderHold descendantReorder() throws Exception {
+        Scene on = FollowBench.fx(stage::getScene);
+        ScrollPane pane = FollowBench.fx(() -> ui.frame.scroller());
+        if (pane == null) throw new IllegalStateException("the native reorder control needs the open page's scroller");
+        Node original = FollowBench.fx(pane::getContent);
+        double value = FollowBench.fx(pane::getVvalue);
+        int month = FollowBench.fx(g::getMonth);
+        var f = FollowBench.fx(KeptAnchorBench.ReorderFixture::new);
+        Runnable pre = () -> f.order.add("pre"), post = () -> f.order.add("post");
+        boolean fixed = false, visible = false, held = false, ordered = false;
+        String words = null;
+        Throwable failure = null;
+        try {
+            nativePulses(on, () -> {
+                if (ui.clockRunning || pane.getScene() != on) throw new IllegalStateException("the native reorder requires its paused, shown Frame");
+                on.addPreLayoutPulseListener(pre); on.addPostLayoutPulseListener(post);
+                pane.setContent(f.content);
+            });
+            nativePulses(on, () -> {
+                double run = Frame.run(pane);
+                double from = Math.min(360, (run - 96) / 2);
+                if (!(from > 0 && from + 96 < run)) throw new IllegalStateException("the native reorder needs 96 px of unclamped travel: " + run);
+                pane.setVvalue(from / run);
+            });
+            Object[] before = FollowBench.fx(() -> new Object[] {f.content.getHeight(), f.group.getHeight(), pane.getViewportBounds().getHeight(),
+                    Frame.scrollPx(pane), f.y(pane), f.visible(), ham.citybuildersim.KeptScrollReading.take(pane)});
+            nativePulses(on, () -> {
+                Kept.Places hold = Kept.Places.of(pane, null);
+                f.order.clear(); f.reorder();
+                if (!hold.hold(on)) throw new IllegalStateException("the native reorder did not obtain its ordinary page hold");
+            });
+            ReorderHold measured = FollowBench.fx(() -> {
+                var reading = (ham.citybuildersim.KeptScrollReading) before[6];
+                double screen = (double) before[4] - (double) before[3];
+                String witness = reading.witness(pane);
+                return new ReorderHold((double) before[0] == 1112 && (double) before[1] == 128 && f.content.getHeight() == (double) before[0]
+                        && f.group.getHeight() == 128 && pane.getViewportBounds().getHeight() == (double) before[2] && f.y(pane) - (double) before[4] == 96
+                        && g.getMonth() == month, (boolean) before[5] && f.visible(), witness != null && witness.contains("'unique visible anchor'")
+                        && reading.lost(pane, .5) == null && Math.abs(f.viewportY(pane) - screen) < .5, f.ordered(), false,
+                        witness + "; scroll " + before[3] + " -> " + Frame.scrollPx(pane) + "; window " + before[2] + "; phases " + f.order);
+            });
+            fixed = measured.fixed(); visible = measured.visible(); held = measured.held(); ordered = measured.ordered(); words = measured.words();
+        } catch (Exception | Error e) {
+            failure = e;
+            throw e;
+        } finally {
+            try {
+                nativePulses(on, () -> {
+                    Kept.Places.letGo();
+                    on.removePreLayoutPulseListener(pre); on.removePostLayoutPulseListener(post);
+                    pane.setContent(original); pane.setVvalue(value);
+                });
+            } catch (Exception | Error cleanup) {
+                if (failure != null) failure.addSuppressed(cleanup);
+                else throw cleanup;
             }
-            return words == null ? null : new Object[] {words, content.getLayoutBounds().getMaxY() - at};
-        });
+        }
+        boolean restored = FollowBench.fx(() -> pane.getContent() == original && pane.getVvalue() == value && g.getMonth() == month);
+        return new ReorderHold(fixed, visible, held, ordered, restored, words);
     }
 
-    /** The page's height under the visible words that say this, px, of those the nearest to `near` (GSS1); NaN where none say it. */
-    public double under(String said, double near) throws Exception {
-        return read(() -> {
-            ScrollPane sp = ui.frame.scroller();
-            if (sp == null || sp.getContent() == null) return Double.NaN;
-            Node content = sp.getContent();
-            double best = Double.NaN;
-            for (Object[] w : wordTops(content)) {
-                double under = content.getLayoutBounds().getMaxY() - (Double) w[1];
-                if (w[0].equals(said) && (Double.isNaN(best) || Math.abs(under - near) < Math.abs(best - near))) best = under;
+    /** Two actual shown-Scene post-layout pulses, not the stageless benchmark or manual layout. */
+    private void nativePulses(Scene on, Runnable change) throws Exception {
+        var done = new java.util.concurrent.CompletableFuture<Void>();
+        int[] seen = {0}; Runnable[] barrier = {null};
+        barrier[0] = () -> {
+            if (++seen[0] < 2) javafx.application.Platform.requestNextPulse();
+            else if (seen[0] == 2) javafx.application.Platform.runLater(() -> done.complete(null));
+        };
+        try {
+            FollowBench.fx(() -> {
+                change.run(); // hold is registered first, so the completion barrier follows its actual post-layout work
+                on.addPostLayoutPulseListener(barrier[0]); javafx.application.Platform.requestNextPulse(); return null;
+            });
+            done.get(30, java.util.concurrent.TimeUnit.SECONDS);
+        } finally { FollowBench.fx(() -> { on.removePostLayoutPulseListener(barrier[0]); return null; }); }
+    }
+
+    private record Word(String text, double y, boolean shown) { }
+
+    /** Visible candidates and the original text band: uniqueness is checked in the same band before and after. */
+    public static final class WordBand {
+        private final List<Word> visible, all;
+        private final double top, window, height;
+
+        private WordBand(List<Word> visible, List<Word> all, double top, double window, double height) {
+            this.visible = visible; this.all = all; this.top = top; this.window = window; this.height = height;
+        }
+    }
+
+    /** Visible word candidates for the foot proof, in top-to-bottom order; null with no words in view. */
+    public WordBand wordsAtTop() throws Exception {
+        return read(() -> wordsAtTop(ui.frame.scroller()));
+    }
+
+    static WordBand wordsAtTop(ScrollPane sp) {
+        if (sp == null || sp.getContent() == null) return null;
+        Node content = sp.getContent();
+        double top = Frame.scrollPx(sp), window = sp.getViewportBounds().getHeight();
+        List<Word> all = wordTops(content, sp);
+        List<Word> visible = all.stream().filter(Word::shown)
+                .sorted(java.util.Comparator.comparingDouble(Word::y)).toList();
+        return visible.isEmpty() ? null : new WordBand(visible, all, top, window, content.getLayoutBounds().getHeight());
+    }
+
+    /** Growth below the saved visible words, using the same oracle as the foot assertion. */
+    public double under(WordBand before) throws Exception {
+        return read(() -> under(ui.frame.scroller(), before));
+    }
+
+    static double under(ScrollPane sp, WordBand before) {
+        if (before == null || sp == null || sp.getContent() == null) return Double.NaN;
+        Node content = sp.getContent();
+        double height = content.getLayoutBounds().getHeight();
+        double reach = Math.abs(height - before.height) + before.window + sp.getViewportBounds().getHeight();
+        List<Word> after = wordTops(content);
+        Map<String, Integer> candidates = new java.util.HashMap<>();
+        Map<String, List<Word>> oldWords = new java.util.HashMap<>(), newWords = new java.util.HashMap<>();
+        for (Word mark : before.visible) candidates.merge(mark.text, 1, Integer::sum);
+        for (Word word : before.all) oldWords.computeIfAbsent(word.text, k -> new ArrayList<>()).add(word);
+        for (Word word : after) newWords.computeIfAbsent(word.text, k -> new ArrayList<>()).add(word);
+        for (Word mark : before.visible) {
+            if (candidates.get(mark.text) != 1) continue;
+            double low = Math.min(before.top - reach, mark.y - reach);
+            double high = Math.max(before.top + before.window + reach, mark.y + reach);
+            if (oldWords.get(mark.text).stream().filter(w -> w.y >= low && w.y <= high).count() != 1) continue;
+            List<Word> matches = newWords.getOrDefault(mark.text, List.of()).stream().filter(w -> w.y >= low && w.y <= high).toList();
+            if (matches.size() != 1) continue;
+            return (height - matches.get(0).y) - (before.height - mark.y);
+        }
+        return Double.NaN;
+    }
+
+    /** Model-free controls for the foot oracle: real laid-out words and viewport, with their offset deliberately fixed. */
+    public record FootOracle(String change, double[] before, double[] after, double below, double pixelBefore,
+                             double pixelAfter, boolean caused) { }
+
+    public static List<FootOracle> footOracleFixtures(double growth, double shorter) throws Exception {
+        return FollowBench.fx(() -> {
+            List<FootOracle> readings = new ArrayList<>();
+            for (int change = 0; change < 3; change++) {
+                var first = new Label("Foot oracle first visible word");
+                var next = new Label("Foot oracle next unique visible word");
+                var repeat = new Label(first.getText());
+                var body = new javafx.scene.layout.Pane(first, next);
+                body.setMinHeight(6000); body.setPrefHeight(6000); body.setMaxHeight(6000);
+                var pane = new ScrollPane(body);
+                pane.setFitToWidth(true);
+                pane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+                pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                var root = new javafx.scene.layout.StackPane(pane);
+                new Scene(root, 480, 400);
+                root.resize(480, 400); root.applyCss(); root.layout();
+                pane.setVvalue(pane.getVmax()); root.layout();
+                double top = Frame.scrollPx(pane);
+                first.setManaged(false); next.setManaged(false); repeat.setManaged(false);
+                first.resizeRelocate(20, top + 20, 320, 24);
+                next.resizeRelocate(20, top + 70, 320, 24);
+                repeat.resizeRelocate(20, change == 0 ? 100 : top + 45, 320, 24);
+                if (change == 0) body.getChildren().add(repeat);
+                root.applyCss(); root.layout();
+                WordBand words = wordsAtTop(pane);
+                double[] before = scroll(pane);
+                Node viewport = pane.lookup(".viewport");
+                double pixelBefore = viewport.sceneToLocal(next.localToScene(0, 0)).getY();
+                long copiesBefore = wordTops(body).stream().filter(w -> first.getText().equals(w.text)).count();
+                if (change == 1) body.getChildren().add(repeat);
+                body.setMinHeight(6000 + growth); body.setPrefHeight(6000 + growth); body.setMaxHeight(6000 + growth);
+                root.resize(480, change == 2 ? 400 - shorter : 400);
+                root.applyCss(); root.layout();
+                // This is a control of the oracle: deliberately keep the original offset while only its inputs change.
+                pane.setVvalue(before[0] / Frame.run(pane)); root.layout();
+                double[] after = scroll(pane);
+                double pixelAfter = viewport.sceneToLocal(next.localToScene(0, 0)).getY();
+                long copiesAfter = wordTops(body).stream().filter(w -> first.getText().equals(w.text)).count();
+                boolean caused = before[0] == before[1] && before[1] > 0 && Math.abs(after[3] - before[3] - growth) < .5
+                        && Math.abs(after[2] - before[2] + (change == 2 ? shorter : 0)) < .5
+                        && copiesBefore == (change == 0 ? 2 : 1) && copiesAfter == (change == 2 ? 1 : 2)
+                        && (change != 0 || top - repeat.getLayoutY() > 2 * before[2] + growth);
+                readings.add(new FootOracle(change == 0 ? "a duplicate far outside the saved window" : change == 1
+                        ? "the first word gains a local duplicate while the next stays unique" : "only growth below and a shorter viewport",
+                        before, after, under(pane, words), pixelBefore, pixelAfter, caused));
             }
-            return best;
+            return readings;
         });
     }
 
-    /** Every visible label's and lone text's words on the page, with its top in the page, {words, y}. */
-    private static List<Object[]> wordTops(Node content) {
-        List<Object[]> out = new ArrayList<>();
+    /** Matching words retain their original tops, including words outside the owner's viewport. */
+    private static List<Word> wordTops(Node content) {
+        return wordTops(content, null);
+    }
+
+    private static List<Word> wordTops(Node content, ScrollPane initial) {
+        List<Word> out = new ArrayList<>();
+        Node viewport = initial == null ? null : initial.lookup(".viewport");
+        javafx.geometry.Bounds view = viewport == null ? null : viewport.localToScene(viewport.getLayoutBounds());
         java.util.ArrayDeque<Node> todo = new java.util.ArrayDeque<>(List.of(content));
         while (!todo.isEmpty()) {
             Node n = todo.pop();
-            if (!n.isVisible()) continue;
+            if (!n.isVisible() || n instanceof ScrollPane && n != content) continue;
             String said = n instanceof javafx.scene.control.Labeled l ? l.getText()
-                    : n instanceof javafx.scene.text.Text t && !(t.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
-            if (said != null && !said.isBlank()) out.add(new Object[] {said, content.sceneToLocal(n.localToScene(0, n.getLayoutBounds().getMinY())).getY()});
+                    : n instanceof javafx.scene.text.Text t && graphicText(t) ? t.getText() : null;
+            if (said != null && !said.isBlank()) {
+                var bounds = n.localToScene(n.getLayoutBounds());
+                double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
+                for (Node ancestor = n; ancestor != null; ancestor = ancestor.getParent()) {
+                    if (ancestor.getClip() != null) {
+                        var clip = ancestor.localToScene(ancestor.getClip().getBoundsInParent());
+                        left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                        top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+                    }
+                    if (ancestor == content) break;
+                }
+                if (right > left && bottom > top) {
+                    double y = content.sceneToLocal(bounds).getMinY() - content.getLayoutBounds().getMinY();
+                    boolean shown = false;
+                    if (view != null) {
+                        left = Math.max(left, view.getMinX()); right = Math.min(right, view.getMaxX());
+                        top = Math.max(top, view.getMinY()); bottom = Math.min(bottom, view.getMaxY());
+                        for (Node ancestor = content.getParent(); ancestor != null; ancestor = ancestor.getParent()) {
+                            if (!ancestor.isVisible()) { right = left; break; }
+                            if (ancestor.getClip() != null) {
+                                var clip = ancestor.localToScene(ancestor.getClip().getBoundsInParent());
+                                left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                                top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+                            }
+                        }
+                        shown = right > left && bottom > top;
+                    }
+                    out.add(new Word(said, y, shown));
+                }
+            }
             if (n instanceof javafx.scene.Parent p) todo.addAll(p.getChildrenUnmodifiable());
         }
         return out;
+    }
+
+    private static boolean graphicText(javafx.scene.text.Text text) {
+        Node below = text;
+        Node owner = text.getParent();
+        while (owner != null && !(owner instanceof javafx.scene.control.Labeled)) {
+            below = owner;
+            owner = owner.getParent();
+        }
+        return owner == null || ((javafx.scene.control.Labeled) owner).getGraphic() == below;
     }
 
     /** The page's scroller put at this many pixels from its top. */
@@ -419,6 +638,76 @@ public final class FrameBench {
             stage.setWidth(width);
             stage.setHeight(height);
         });
+    }
+
+    /** A fitting native page: real routed End, then only the window becomes shorter, under the existing hold. */
+    public Object[] fittingBoundary(double shorten) throws Exception {
+        ScrollPane pane = read(() -> ui.frame.scroller());
+        if (pane == null) throw new IllegalStateException("fitting boundary: no native frame scroller");
+        Node original = read(pane::getContent), oldFocus = read(() -> stage.getScene().getFocusOwner());
+        double oldValue = read(pane::getVvalue), height = read(() -> pane.getViewportBounds().getHeight() - shorten / 2);
+        double[] win = window();
+        if (!read(() -> height > 2 * shorten && win[1] - shorten >= stage.getMinHeight()))
+            throw new IllegalStateException("fitting boundary: insufficient native window room");
+        Node[] fixture = read(() -> {
+            var target = new javafx.scene.control.Button("Fitting boundary key target");
+            var word = new Label("Fitting boundary unique visible witness");
+            var body = new javafx.scene.layout.VBox(target, word);
+            body.setSpacing(shorten);
+            body.setMinHeight(height); body.setPrefHeight(height); body.setMaxHeight(height);
+            return new Node[] {body, target, word};
+        });
+        var body = (javafx.scene.layout.VBox) fixture[0];
+        var target = (javafx.scene.control.Button) fixture[1];
+        Label word = (Label) fixture[2];
+        int[] routed = new int[2];
+        javafx.event.EventHandler<KeyEvent> heard = e -> {
+            if (e.getTarget() == target && e.getCode() == KeyCode.END) routed[0]++;
+            if (e.getTarget() == target && e.getCode() == KeyCode.HOME) routed[1]++;
+        };
+        boolean[] held = new boolean[1];
+        int beforeMonth = read(g::getMonth);
+        try {
+            act(() -> {
+                pane.setContent(body);
+                pane.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+                stage.requestFocus();
+                target.requestFocus();
+            });
+            key(KeyCode.HOME);
+            double[] homeFit = read(() -> fittingShot(pane, body, word, target));
+            key(KeyCode.END);
+            double[] endFit = read(() -> fittingShot(pane, body, word, target));
+            act(() -> held[0] = Kept.Places.across(pane, () -> stage.setHeight(win[1] - shorten)));
+            double[] crossed = read(() -> fittingShot(pane, body, word, target));
+            key(KeyCode.HOME);
+            double[] homeLong = read(() -> fittingShot(pane, body, word, target));
+            return new Object[] {new double[][] {homeFit, endFit, crossed, homeLong}, routed.clone(), held[0],
+                    read(() -> stage.getWidth() == win[0]), beforeMonth == read(g::getMonth)};
+        } finally {
+            act(() -> {
+                pane.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                Kept.Places.letGo();
+                pane.setContent(original);
+                stage.setWidth(win[0]); stage.setHeight(win[1]);
+            });
+            // Restoration only: the fixture above obtains its values exclusively through Home/End.
+            act(() -> { pane.setVvalue(oldValue); if (oldFocus != null) oldFocus.requestFocus(); });
+        }
+    }
+
+    /** Read the real viewport/content/word transforms, independently of vvalue-to-pixel and Places helpers. */
+    private static double[] fittingShot(ScrollPane pane, Node content, Label word, Node target) {
+        Node viewport = pane.lookup(".viewport");
+        if (viewport == null) throw new IllegalStateException("fitting boundary: no skin viewport");
+        Bounds page = viewport.sceneToLocal(content.localToScene(content.getLayoutBounds()));
+        Bounds mark = viewport.sceneToLocal(word.localToScene(word.getLayoutBounds()));
+        int[] unique = new int[1];
+        walk(content, n -> { if (n instanceof Labeled l && word.getText().equals(l.getText())) unique[0]++; });
+        return new double[] {content.getLayoutBounds().getHeight(), viewport.getLayoutBounds().getHeight(),
+                pane.getVvalue(), -page.getMinY(), mark.getMinY(), mark.getMaxY(), unique[0],
+                pane.getVmin(), pane.getVmax(), pane.getScene().getFocusOwner() == target ? 1 : 0,
+                pane.getContent() == content ? 1 : 0, target.isFocused() ? 1 : 0};
     }
 
     /** What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). */
