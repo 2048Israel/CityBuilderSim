@@ -3842,6 +3842,96 @@ ALL, with the same threading/UI-wide review line and conservative whole
 simulation gate scope. No new exemption or queue row was added, and no
 helper or owned job remains.
 
+## SHIP and the final quiet box hour, 13 December
+
+REV-KAN1 delta 6 on a5cc3c5a9 says SHIP: its remaining observations are P3
+or losses shared with main. No production or fixture code changed after
+that approval. The orchestrator reserved a quiet hour and explicitly
+required exact a5cc3c5a9ab20245767e1a2ebd50191e9326796d, whose merged main
+is 24b995bce18eff555b55a5db70b6d64f120f58aa (AP9, 0.9.328).
+★ Keep that approved source frozen while newer main advances; this
+successor changes documentation alone, and the publisher judges its merge.
+The extra upstream-equality guard in the ignored operational launcher was
+removed; exact approved commit, ancestry, source pins and whole program
+tree checks remain. No checked-in launcher or acceptance limit changed.
+
+The completed stages used one box scratch clone:
+`cbs/runs/KAN1box237-04348c280e7544b3b515a13a7a0069db/clone`.
+The original full KeptCheck, without section selectors, passed 8,890
+assertions, zero FAIL, one ALL OK at line 12683, exit 0 in 620.7 s. Its command
+was `env CBS_CHECK_PART=suite ./batch-check.sh --here KeptCheck`; the
+same clone's compile and runtime inputs were already pinned. All original
+months and picture tolerances remained. This is the Linux box's
+SWPipeline/Monocle verdict, separate from the native Windows pictures.
+Its 637 consecutive quiet samples have a maximum epoch gap of 2 s and no
+observed foreign heavy work. All 19 source pins match before and after;
+the complete program-tree diff is empty.
+
+The following hard `./batch-check.sh --timing --here` passed all 70
+KeptTimingCheck assertions and all 34 measured budgets, zero FAIL and
+ALL OK. The largest budget fraction is Household money 4.3/8.0 ms,
+53.75%, leaving 3.7 ms or 46.25%. The smallest absolute spare is the
+construction page 1.3/4.0 ms, leaving 2.7 ms. Lending in the panel is
+3.0/12.0 ms; Government Overview 3.0/7.0 ms. Its 492 consecutive quiet
+samples have a maximum gap of 2 s, no foreign heavy work, and unchanged
+source/program checks. The suite runs 18 harnesses in 488 s: 16 pass and
+two have only already-recognized reds, batch exit 3, no NEW:
+
+- SaveSlotCheck: `the median due month, 35.2 ms, holds the clock at most CLOCK_MS (25 ms) FAIL`.
+- MapCheck, twice: `...and is written and read back in no more than SIDECAR_MS (500 ms) each       FAIL`.
+  The 5B write/read measurements are 387/532 ms; 10B 581/895 ms.
+
+Those exact red lines were mailed immediately, before any mend, in
+20261213-123016-983-KAN1-ed89. No exception, queued row, workload change
+or tolerance change was added. Main's existing judge recognizes them;
+the ship file's known-reds section remains empty.
+
+The local archives are `target/KAN1-box239-kept-run` and
+`target/KAN1-box239-timing-run`; their archive SHA256 values are,
+respectively, 3447f338db34b3e42e3a78631452e1ae5e4a5fe91d00f01f7326898ad0720bcc
+and 23f569412e93baac22f39e99d576a4e4b7f56f5473acd97c0a46e913ce256698.
+Each has an independent root closure receipt, native controllers actual 0
+and unforced, and an empty owned remote session. The Kept closure checks
+eight captured local records and timing checks six; these counts are
+records, not necessarily distinct identities. Bounded independent proofs
+are `target/KAN1-boxproof240/verdict.json` and `timing-verdict.json`.
+The reviewed operational index is 660ab8b46a9fdfe3bdf935bced9a9f603671d94c84104d07a221397dc2fe9ead.
+
+Earlier interrupted attempts are not verdicts. Box231 stopped before
+checkout/JVM on the superseded fetched-main guard. Box234 stopped before
+Kept's footer when foreign javac 2979633, parent 2846898, appeared under
+desk-auto's `/tmp/autorun.sh`. Box237 stopped when SAVE1's admission
+session 3237449, parent 3237448, was mistaken for a workload; it launched
+no foreign JVM. These were reported with their parents and left closed
+own sessions, not completed test outcomes. ★ Exclude the benign
+`check-box.sh --serve` admission from that extra operational detector;
+actual foreign Java/javac and gate/dry/nightly/ensemble priority monitoring
+remain. Nobody else's process was stopped. The subsequent 239 stages
+completed under the renewed 75-minute reservation without such overlap.
+
+Eight fresh photographs now pin the same exact a5/main24b source. One
+native Oracle 21.0.4 Windows D3D JVM captured Spending and Lending at the
+middle and foot across months 20–24. Immediately before its birth, committed
+memory was 69.67254%, below 80%; an earlier 86.3641% attempt launched no JVM.
+All 19 sources and 11 finite runtime inputs are identical before/after.
+The controller, JVM and three Git processes each have actual 0, unforced
+closure and same-birth absence. Root viewed every original; the four
+existing lost-word reports are null at the unchanged 1.5 px law. Unedited
+originals and independent acceptance were copied with verified hashes to
+`Documents/Civic Ledger/trailer-pictures/KAN1/a5cc3c5a9-native-final-20261213`.
+`KAN1-picture-evidence.md` records the concrete files, pins and hashes.
+★ Preserve the launcher's candidate-only capture record unchanged; root's
+visual acceptance is a separate receipt, not a rewritten launch claim.
+
+The reservation was released successfully by `target/KAN1-release243`:
+`box KAN1's reservation is gone`, actual 0, unforced. All our jobs and
+helpers are closed. The final code is still a5; only these records and the
+ship file follow it. No new harness or longer played-city fixture was
+added. The older 624.5 s result is historical, not a matched speed comparison.
+The model/trace is untouched, so no new ensemble is claimed. Under the
+orchestrator's explicit order, he runs the pick-46 dry alone next; no dry
+was started here, and the provisional marker stays until his green result.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

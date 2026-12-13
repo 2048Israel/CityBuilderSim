@@ -195,3 +195,53 @@ condition, samePane, signatures and all graphic/detachment counts pass.
 Original main KeptBench is unmodified. Root closes all nine known generations.
 This supports the single SCW1/UIW1 named assertion, with all five laws kept.
 It establishes neither current raw cross-arm identity nor the raster mechanism.
+
+## Approved a5 native photographs, 13 December
+
+These eight originals were freshly rendered after REV-KAN1's SHIP on
+source a5cc3c5a9ab20245767e1a2ebd50191e9326796d, main ancestor
+24b995bce18eff555b55a5db70b6d64f120f58aa. The capture used one native
+Oracle Java 21.0.4 Windows D3D JVM, actual exit 0, without Monocle. Its
+fresh committed-memory sample was 69.67254%, 37.2203 ms before JVM birth,
+below the 80% guard. No save slot or player's saves folder was used.
+
+All 19 source pins and 11 finite runtime inputs match before and after.
+The independent metadata proof qualifies five unique native identities:
+controller 45208, JVM 33432 and Git 27808/48868/42120, each actual 0,
+unforced and absent at the recorded birth. Its SHA256 is
+0d4b761d7f6dc22c61b731daef169e7d71278ea2eff009d0f840f25d0c19085e.
+The unchanged candidate capture manifest SHA256 is
+76b39b856fdb896d3b184a60458f16b381b57e56eabb50645e653a85218eeb55.
+Root separately viewed all eight originals and accepted the four pairs:
+readable Spending cards/links and Lending rows/links hold their vertical
+positions while figures change. All four existing reading reports are
+null at the unchanged 1.5 px tolerance.
+
+The unedited copies and their metadata are in
+`Documents/Civic Ledger/trailer-pictures/KAN1/a5cc3c5a9-native-final-20261213`.
+Earlier directories and their source pins remain historical. These fresh
+PNGs happen to match the earlier 20–24 encoded pictures exactly; their
+current source/runtime/closure receipts establish this new capture.
+
+| Original file | SHA256 |
+|---|---|
+| spending-middle-1-month-20.png | f63d458c2d739d469b92d7ebf37a1030f5c71c372939b405a03be11aa2ad93c5 |
+| spending-middle-2-month-21.png | 6e87cb629bebc11c93f5aa86fefa65fb92473984777470c2cc0e7140ed6b1757 |
+| spending-foot-1-month-21.png | 8e959f66a3284179db41c7960bbd837042c54f0654bce12a564ae7d365f86218 |
+| spending-foot-2-month-22.png | 009bf4de7451b2933ce8782eda88db78fd09e9c855b7ba9cda4fced01ac46820 |
+| lending-middle-1-month-22.png | c44613726431ca5c5bd501dfbc5a9818d56e5d0d60ade14da839c7c4b7fa869c |
+| lending-middle-2-month-23.png | 4783b19c2aa88c86cb785700d1978f614852f4fb4b9b70448246ece668b7030c |
+| lending-foot-1-month-23.png | f84c2e82fd4986ed5178812b18194213015e5f7364dab0ffbcca017c0d24eb18 |
+| lending-foot-2-month-24.png | b88ce8d1badfa349ba4e6b7d0ce51215d6f987fdd5ba94d74543ddc9f2b04965 |
+
+Private source evidence is `target/KAN1-photo233`: reviewed index
+2072e02de4df77dc3b9e1469a6ffb0e76b2014f07ee5903d216f7abf0f3f236a,
+successful receipts `receipts-20261213-162914-e8a2a7f5688542c2bd76448edcdc75ab`,
+`capture.json`, `capture.sha256`, `root-metadata-proof.json`,
+`root-photo-acceptance.json` and `root-public-copy.json`.
+Root acceptance SHA256 is
+b2974c6380fc69946e0985dc703f6b0f77ac0eaccf91b39ffbd39e1e3e990a12;
+the public `publication.sha256` hash is
+6fd3572a61ddf71fd4be52fdd32207506199d2b19353b5a88ef31e2434433412.
+The launcher's photosAccepted=false remains its original pending-review
+metadata; the separate root acceptance records the completed visual review.
