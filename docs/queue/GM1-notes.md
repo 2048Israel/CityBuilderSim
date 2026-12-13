@@ -338,7 +338,8 @@ The mend is one source:
     quote a floor.
   - At the press the treasury is settled, and it is the reserves, as before.
     The month's sale is unchanged, to the bit.
-- ★ **The quote is a floor, and the screen says so.** When the room cuts the
+- ★ **The quote is a floor, and the screen says so** (replaced in delta 3,
+  section 9: the room is a floor, the face it buys is not). When the room cuts the
   next press's sale, the Policy screen's holdings line (and the dials' card,
   which shares it) adds `PolicyScreen.ROOM_CUT_WORDS`: "(at least that: the
   month's repayments to the central bank come first, and it sells the reserves
@@ -378,6 +379,77 @@ The trace after this mend (the 1900 way, against main 06b7a4ac1): all eight
 CSVs byte-identical, and the report is delta 2's line for line. At the press
 the room is the reserves, as before. Still no ensemble.
 
+## 9. REV-GM1 delta 3: an estimate, not a promise (on 9f720e2b8)
+
+The review asked for one P1 and two more:
+
+1. **P1: "at least that" was a promise the press breaks.** The month restrikes
+   the curve (L15308) before the press prices the paper. With a room of 10 and
+   11 of face offered at par, the quote is about 10 of face. At 1.10 a unit
+   the same room buys 9.09, and at 0.90 the whole sale fetches 9.90.
+   - The orchestrator's call: the simple way, an estimate with no "at least".
+   - ★ The words moved into the model so a check can read the screen's own
+     line: `HoldingsPlan.saleWords(face)`. Where the room cuts the sale it
+     reads "about $X of paper from it at today's prices (the month's
+     repayments to the central bank come first, and the price is set at the
+     press)". Otherwise it is "$X of paper from it at the market", as before.
+     `PolicyScreen.holdingsBankWords()` (and the dials' card through it) uses
+     it, and `ROOM_CUT_WORDS` is gone.
+   - The room itself is still a floor in money (`pressRoom()`, delta 2), and
+     every played month still holds it to the press.
+2. **The audit compared the proceeds alone, and allowed no capped quote.**
+   - `pressAudit()` now holds the screen's words for every sale the room cut:
+     no bound (`BOUND_WORDS`: at least, at most, no more than, up to, ...) and
+     the estimate's "about". It counts the months whose booked face moved off
+     the quote. The proceeds comparison is gone: a rate rise lowers them under
+     any quote, so they are no promise either.
+   - The summary now requires a capped quote among the played months.
+   - 15b plays a capped sale across a rate cut (the dial to
+     `MIN_POLICY_RATE`, the autopilot off) before the reviewer's second case.
+     It asserts that the press priced the paper anew, a unit of face booked
+     against quoted, and that the words claim no bound and give the estimate.
+     15b's city now plays two months.
+   - Green: the capped month is the reviewer's case. It quoted 0.000647 of
+     face for 0.000709, and the press, its rate cut, booked 0.000633 of face
+     for the same 0.000709 (1.095866 a unit of face quoted, 1.121071 booked).
+     So delta 3's "at least" broke by 0.000014 of face. Over the played months:
+     121 played, 113 with room quoted, 11 quoting a sale, 1 cut to the room,
+     and the face booked moved off the quote in 1.
+   - Red before, delta 3's words put back (mutation A): the fixture's two
+     word lines, the audit at m73 ("F of paper from it at the market (at
+     least that: ...)", F = 0.000641; the press booked 0.000633 for
+     0.000709), and the summary.
+   - Red before, the plan never saying the room cut it (mutation B): "the
+     sale is cut", the capped fixture, the estimate's line, and the summary
+     (0 cut to the room).
+3. **`treasuryAhead` was the instance's,** so a press interrupted between the
+   treasury's settlement and the sale left it false on a reused Game.
+   - `Game.startBetweenMonths()` puts the phase back (and the check's figures
+     with it) in `buildWorld()` and `readTheSave()`.
+   - ★ `buildWorld()` already reset it: its `forgetTheCity()` puts every field
+     of the city's back to its initialiser (`THE_CITYS`, all but the
+     `@OutlivesTheCity` ones), `treasuryAhead = true` with them. A probe on
+     the classes with the reset taken out of `startBetweenMonths()` read
+     false after the interruption and true after `newGame()`. So the call
+     there only states the order. The gap was the load: `loadGame(slot)` on a
+     Game already playing goes through `readTheSave()` alone, and there the
+     call is the reset.
+   - CentralBankCheck, at its new game after a load: a press interrupted
+     (`interruptPressForTest()`), then a new game, then interrupted again and
+     a load on the same Game (`loadGame(7)`). Both begin with the treasury's
+     settlement ahead.
+   - Red before, the reset taken out of `startBetweenMonths()` (mutation A):
+     the load's line alone. The new game's stays green through
+     `forgetTheCity()`. With the field also tagged `@OutlivesTheCity`, out of
+     that reach (mutation C), both are red.
+
+- Green on the box (delta 4): GoldStandardCheck, CentralBankCheck,
+  PolicyCheck, AshbourneMendsCheck and SaveFileCheck. Since then only
+  `startBetweenMonths()`'s javadoc has changed.
+- The trace after these mends (the 1900 way, against main 06b7a4ac1): all
+  eight CSVs byte-identical, and the report is delta 3's in all but its
+  timings. The words and the phase move no figure. Still no ensemble.
+
 ## For the manual
 
 Not this batch's edition. For the next one:
@@ -391,9 +463,9 @@ Not this batch's edition. For the next one:
     owed.
   - An open-market sale fetches no more than the money there is to pay for it.
   - The Policy screen's holdings line quotes the next press's sale from the money
-    the month will leave the central bank. When that cuts the sale, it says "at
-    least that": the month's repayments to the central bank come first, and they
-    may leave it more to sell.
+    the month will leave the central bank. When that cuts the sale, it gives the
+    paper as "about" so much at today's prices: the month's repayments to the
+    central bank come first, and the price is set at the press.
 - *The mint:* a city's gold mine selling to the central bank under Gold is paid in
   new money. The bank's books carry it as part of what its vault was bought with,
   so its equity still squares.
