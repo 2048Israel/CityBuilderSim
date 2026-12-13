@@ -813,10 +813,9 @@ public abstract class Sector implements Shipper {
         if (bm != null && bm.getUnderConstructionBySector(key()) > 0) {
             double[] withSites = posts.clone();
             // ...less t's own on site where they are among the count asked (staffingWithOwnSites()).
-            BuildingsStacks own = ownSitesInCount ? bm.getStack(t) : null;
-            long ownOnSite = own == null ? 0 : Math.max(0, own.getUnderConstruction());
+            double[] sitePosts = bm.siteJobArray(key(), ownSitesInCount ? t : null);
             for (JobType job : JobType.values()) {
-                withSites[WageBand.of(job).ordinal()] += bm.postsOnSite(key(), job) - (double) u.getJobs(job) * ownOnSite;
+                withSites[WageBand.of(job).ordinal()] += sitePosts[job.ordinal()];
             }
             posts = withSites;
         }
@@ -825,8 +824,9 @@ public abstract class Sector implements Shipper {
 
         double[] wanted = new double[WageBand.values().length];
         double total = 0;
+        long units = Math.max(1, count);
         for (JobType job : JobType.values()) {
-            double n = u.getJobs(job) * (double) Math.max(1, count);
+            double n = u.proposed() ? u.jobs(job, units) : u.getJobs(job) * (double) units;
             if (n <= 0) continue;
             wanted[WageBand.of(job).ordinal()] += n;
             total += n;

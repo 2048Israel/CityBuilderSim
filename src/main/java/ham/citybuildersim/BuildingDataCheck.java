@@ -243,14 +243,14 @@ public class BuildingDataCheck {
                 for (int stage = 0; stage < stages.size(); stage++) {
                     Recipe main = stages.get(stage), other = stages.get((stage + 1) % stages.size());
                     String label = template.getName() + " " + main.getId() + " fleet of " + quantity;
-                    Map<String, Double> absent = new HashMap<>();
+                    Map<String, Long> absent = new HashMap<>();
                     Map<String, Double> absentProposed = new HashMap<>();
                     double diploma = (quantity - 1L) * main.getJobs(JobType.DIPLOMA) + other.getJobs(JobType.DIPLOMA);
                     double proposedDiploma = main.getJobs(JobType.DIPLOMA);
                     for (int i = 0; i < changes.size(); i++) {
                         RecipeChange change = changes.get(i);
                         int missing = (stage + i + 1) % quantity + 1;
-                        absent.put(change.code(), missing / (double) quantity);
+                        absent.put(change.code(), (long) missing);
                         double qualificationDelta = change.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - change.diplomaTransfer();
                         diploma += missing * qualificationDelta;
                         if (missing % 2 == 1) {

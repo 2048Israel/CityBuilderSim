@@ -180,15 +180,15 @@ public class RecipeCheck {
 
     /** R2d: the original process-mix law, with every independent equipment undo composed on it. */
     static String notMixWithChanges(Game g, BuildingsTemplate t, Recipe fitted, long nf, Recipe unfitted, long nu) {
-        Map<String, Double> absent = new java.util.TreeMap<>();
+        Map<String, Long> absent = new java.util.TreeMap<>();
         BuildingsStacks stack = g.getBuildingManager().getStack(t);
         long n = stack == null ? 0 : stack.getQuantity();
         List<String> fittedChoice = List.of(fitted.getId().split("~"));
         List<String> unfittedChoice = List.of(unfitted.getId().split("~"));
         for (RecipeChange c : t.getRecipeChanges()) {
-            double missing = c.piece() == null
-                    ? ((fittedChoice.contains(c.code()) ? nf : 0) + (unfittedChoice.contains(c.code()) ? nu : 0)) / (double) (nf + nu)
-                    : !c.knownAt(g.getMonth(), g.getResearch()) ? 1 : n == 0 ? 0 : (double) stack.getUnfitted(c.piece()) / n;
+            long missing = c.piece() == null
+                    ? (fittedChoice.contains(c.code()) ? nf : 0) + (unfittedChoice.contains(c.code()) ? nu : 0)
+                    : !c.knownAt(g.getMonth(), g.getResearch()) ? nf + nu : n == 0 ? 0 : stack.getUnfitted(c.piece());
             absent.put(c.code(), missing);
         }
         double share = t.qualificationsByYear() ? JobQualifications.share(g.getMonth()) : 1;

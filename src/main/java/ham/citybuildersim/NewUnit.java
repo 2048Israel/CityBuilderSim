@@ -171,6 +171,17 @@ public final class NewUnit {
         return recipe == null ? template.averageJobs(type) : getJobs(type);
     }
 
+    /** Posts for a cohort opening together, or the requested share of a standing crew. */
+    public double jobs(JobType type, long count) {
+        if (recipe == null || count < 0) return count * averageJobs(type);
+        return recipe.openingJobs(type, count) + count * JobQualifications.posts(type, 0, calendarDiplomaTransfer);
+    }
+
+    /** Whether counting the whole opening can differ from scaling its rounded one-building crew. */
+    boolean roundsOpeningCrew() {
+        return recipe != null && recipe.unroundedDiplomaPosts() != recipe.getJobs(JobType.DIPLOMA);
+    }
+
     /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */
     public int getTotalJobs() {
         if (recipe == null) return template.getTotalJobs();

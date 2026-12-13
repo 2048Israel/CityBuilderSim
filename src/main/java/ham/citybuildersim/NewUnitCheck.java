@@ -362,6 +362,89 @@ public final class NewUnitCheck {
                 "bar " + bar[NO] + ", fleet " + old[NO]);
     }
 
+    static void furnaceOrder(Game g) throws Exception {
+        section("two unfitted furnaces open with one crew for the order");
+        allExcept(g, "E9");
+        at(g, ResearchCatalog.knownFrom("E9") - 1);
+        run(g);
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate furnace = bm.getTemplateByName("Electric Arc Furnace");
+        Sector owner = g.getSectors().byKey(furnace.getSector());
+        Map<BuildingsTemplate, Long> order = Map.of(furnace, 2L);
+        int diploma = JobType.DIPLOMA.ordinal();
+        int handsBand = WageBand.of(JobType.NO_DIPLOMA).ordinal(), diplomaBand = WageBand.of(JobType.DIPLOMA).ordinal();
+        long[] before = bm.getJobArrayBySector(owner.key());
+        check("fixture: no standing furnaces, and the one-unit bar still says 37 ordinary and 2 diploma posts",
+                bm.getQuantity(furnace.getId()) == 0 && BuildAdvice.needs(g, Map.of(furnace, 1L))[NO] == 37
+                        && BuildAdvice.needs(g, Map.of(furnace, 1L))[diploma] == 2, "");
+        double[] bar = BuildAdvice.needs(g, order);
+        Sector.Staffing empty = owner.staffing(furnace, 2);
+        PopulationManager people = g.getPopulationManager();
+        double[] wageRates = people.getWagesPerType(), wages = wageRates.clone(), fill = people.getJobFillRate().clone();
+        BuildAdvice.Ahead opening = BuildAdvice.opening(g, 0);
+        double quoted = BuildAdvice.runningChange(g, Map.of(), order, opening);
+        double withoutPay;
+        Arrays.fill(wageRates, 0);
+        try {
+            withoutPay = BuildAdvice.runningChange(g, Map.of(), order, opening);
+        } finally {
+            System.arraycopy(wages, 0, wageRates, 0, wages.length);
+        }
+        String down = toolkit();
+        boolean shown = down != null || KeptCheck.fx(() -> {
+            KeptBench bench = new KeptBench(g);
+            KeptBench.Page page = bench.build("Build, two furnaces", BuildAdvice.categoryOf(furnace).name(), Map.of(furnace.getName(), 2L));
+            bench.home(page);
+            bench.buildPick(furnace.getName());
+            bench.drawKept(page);
+            bench.passes();
+            return bench.buildBarSays(unskilled(75)) && !bench.buildBarSays(unskilled(74));
+        });
+        if (down != null) out.println("  (no order bar display: the JavaFX toolkit cannot start here - " + down + ")");
+
+        Game.BuildResult[] placed = new Game.BuildResult[1];
+        silent(() -> placed[0] = g.buildStack(furnace, 2, false));
+        BuildingsStacks stack = bm.getStack(furnace);
+        check("fixture: both furnaces go through the build queue", placed[0] == Game.BuildResult.SUCCESS
+                && stack != null && stack.getUnderConstruction() == 2, String.valueOf(placed[0]));
+        if (stack == null || stack.getUnderConstruction() != 2) return;
+        double siteHands = bm.postsOnSite(owner.key(), JobType.NO_DIPLOMA), siteDiplomas = bm.postsOnSite(owner.key(), JobType.DIPLOMA);
+        Sector.Staffing onSite = owner.staffingWithCrewsSpare(furnace, 1);
+        Sector.Staffing included = owner.staffingWithOwnSites(furnace, 2);
+        double[] claimed = people.staffablePostsByBand();
+        for (int month = 0; month < 24 && stack.getUnderConstruction() > 0; month++)
+            silent(() -> g.fitWhatFinished(bm.advanceConstruction(1_000_000)));
+        run(g);
+        long hands = stack.getTotalJobs(JobType.NO_DIPLOMA), diplomas = stack.getTotalJobs(JobType.DIPLOMA);
+        check("two furnaces actually finish without casters and hire 75 ordinary and 3 diploma posts",
+                stack.getQuantity() == 2 && stack.getUnderConstruction() == 0 && stack.getUnfitted("continuous-caster") == 2
+                        && hands == 75 && diplomas == 3, hands + "/" + diplomas);
+        check("the order bar uses the crew of the actual openings", bar[NO] == hands && bar[diploma] == diplomas && shown,
+                bar[NO] + "/" + bar[diploma] + ", shown " + shown);
+        check("the staffing gate and the posts on site use the crew of the actual openings",
+                empty.wanted()[handsBand] == hands && empty.wanted()[diplomaBand] == diplomas
+                        && siteHands == hands && siteDiplomas == diplomas,
+                "gate " + empty.wanted()[handsBand] + "/" + empty.wanted()[diplomaBand] + ", site " + siteHands + "/" + siteDiplomas);
+        long[] after = bm.getJobArrayBySector(owner.key());
+        double payroll = 0;
+        boolean agreed = true;
+        for (JobType job : JobType.values()) {
+            int slot = job.ordinal();
+            long opened = after[slot] - before[slot];
+            agreed &= opened == stack.getTotalJobs(job);
+            claimed[WageBand.of(job).ordinal()] += opened;
+            payroll += opened * wages[slot] * fill[slot];
+        }
+        double[] supply = people.supplyByBand(claimed);
+        for (int band = 0; band < supply.length; band++) supply[band] -= claimed[band];
+        check("the staffing gate counts the two on-site furnaces once",
+                Arrays.equals(empty.spare(), included.spare()) && Arrays.equals(onSite.spare(), supply),
+                "spare diploma workers " + onSite.spare()[diplomaBand] + " vs " + supply[diplomaBand]
+                        + "; included " + included.spare()[diplomaBand] + " vs " + empty.spare()[diplomaBand]);
+        check("the order's monthly operating cost includes the exact opened crew's payroll",
+                agreed && near(quoted - withoutPay, payroll), (quoted - withoutPay) + " vs " + payroll);
+    }
+
     /* ---------------- 4 ---------------- */
 
     static void pulpChoice() throws Exception {
@@ -1151,8 +1234,9 @@ public final class NewUnitCheck {
     /* ---------------- 12 ---------------- */
 
     static void cardGoods() throws Exception {
-        section("12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so");
         Game g = HistoricalLicenceCheck.town("QN1-goods", true);
+        furnaceOrder(g);
+        section("12. the card's goods: a furnace without its caster burns fuel oil, a camp without its chainsaw cuts less, and the card says so");
         allExcept(g, "");
         at(g, Math.max(ResearchCatalog.knownFrom("E9"), ResearchCatalog.knownFrom("PE26")));
         BuildingsTemplate furnace = HistoricalLicenceCheck.stand(g, "Electric Arc Furnace", 1);

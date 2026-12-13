@@ -22,15 +22,15 @@ public final class RecipeChanges {
     /** Saved recipe decisions only; equipment remains on the stack's own counts. */
     static String choose(BuildingsTemplate t, String base, int month, Research found, Recipes.Prices p) {
         StringBuilder id = new StringBuilder(base);
-        Map<String, Double> absent = new TreeMap<>();
-        for (RecipeChange c : t.getRecipeChanges()) absent.put(c.code(), c.knownAt(month, found) ? 0.0 : 1.0);
+        Map<String, Long> absent = new TreeMap<>();
+        for (RecipeChange c : t.getRecipeChanges()) absent.put(c.code(), c.knownAt(month, found) ? 0L : 1L);
         for (RecipeChange c : t.getRecipeChanges()) {
             if (c.piece() != null) continue;
             boolean known = c.knownAt(month, found);
-            double gross = known ? gain(t, c, p, absent, base(t, base)) : 0;
+            double gross = known ? gain(t, c, p, new Absences(1, absent), base(t, base)) : 0;
             if (!known || gross - LicenceFees.onGain(c.since(), month, found, gross) < 0) {
                 id.append('~').append(c.code());
-                absent.put(c.code(), 1.0);
+                absent.put(c.code(), 1L);
             }
         }
         return id.toString();
@@ -58,12 +58,17 @@ public final class RecipeChanges {
 
     /** A fresh recipe with the stated fractions of each undo. Order is immaterial. */
     public static Recipe compose(BuildingsTemplate t, Recipe base, Map<String, Double> absent, String id) {
-        return compose(t, base, 1, base, 0, absent, id);
+        return compose(t, base, 1, base, 0, new Absences(1, absent), id);
     }
 
-    /** Mixes the unrounded process contributions and independent undos, then rounds once. */
+    /** Mixes the unrounded process contributions given the actual missing counts, before dependencies limit their overlap. */
     public static Recipe compose(BuildingsTemplate t, Recipe a, long na, Recipe b, long nb,
-                                 Map<String, Double> absent, String id) {
+                                 Map<String, Long> absent, String id) {
+        long quantity = Math.max(1, Math.max(0, na) + Math.max(0, nb));
+        return compose(t, a, na, b, nb, new Absences(quantity, absent), id);
+    }
+
+    private static Recipe compose(BuildingsTemplate t, Recipe a, long na, Recipe b, long nb, Absences absent, String id) {
         na = Math.max(0, na);
         nb = Math.max(0, nb);
         if (na + nb == 0) na = 1;
@@ -91,16 +96,16 @@ public final class RecipeChanges {
         double water = same ? a.getWater() : (na * a.getWater() + nb * b.getWater()) / all;
         double consumables = same ? a.getConsumables() : (na * a.getConsumables() + nb * b.getConsumables()) / all;
         int hands = JobType.NO_DIPLOMA.ordinal(), diplomas = JobType.DIPLOMA.ordinal();
-        double diplomaPosts = same ? quantity * a.getJobs(JobType.DIPLOMA)
-                : na * a.getJobs(JobType.DIPLOMA) + nb * b.getJobs(JobType.DIPLOMA);
+        double diplomaPosts = same ? quantity * a.unroundedDiplomaPosts()
+                : na * a.unroundedDiplomaPosts() + nb * b.unroundedDiplomaPosts();
         for (RecipeChange c : t.getRecipeChanges()) {
-            double share = share(c, absent);
+            double share = absent.share(c);
             if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("undo share " + share);
             if (share == 0) continue;
             for (var e : c.makes().entrySet()) made.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.uses().entrySet()) used.merge(e.getKey(), share * e.getValue(), Double::sum);
             for (var e : c.jobs().entrySet()) posts[e.getKey().ordinal()] += share * e.getValue();
-            diplomaPosts += (share * quantity) * (c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - c.diplomaTransfer());
+            diplomaPosts += absent.affected(c, share) * (c.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - c.diplomaTransfer());
             draw += share * c.electricity();
             gen += share * c.gen();
             water += share * c.water();
@@ -124,17 +129,34 @@ public final class RecipeChanges {
             fleet[hands] = ordinary;
         }
         return new Recipe(id, a.getName(), a.getSince(), a.getNeedsEquipment(), false,
-                made, used, jobs, (int) Math.round(draw), gen, water, consumables, fleet, quantity);
+                made, used, jobs, (int) Math.round(draw), gen, water, consumables, fleet, quantity, quantity == 1 ? diplomaPosts : Double.NaN);
     }
 
     private static boolean has(String id, String code) {
         return id != null && java.util.Arrays.asList(id.split("~")).contains(code);
     }
 
-    /** A later process improvement affects only the share running its prerequisite. */
-    private static double share(RecipeChange change, Map<String, Double> absent) {
-        double missing = absent.getOrDefault(change.code(), 0.0);
-        return change.after() == null ? missing : missing * (1 - absent.getOrDefault(change.after(), 0.0));
+    /** Missing buildings are counted directly. A dependent process can have fractional overlap with its prerequisite. */
+    private record Absences(long quantity, Map<String, ? extends Number> counts) {
+        double count(String code) {
+            Number missing = counts.get(code);
+            return missing == null ? 0 : missing.doubleValue();
+        }
+
+        double share(RecipeChange change) {
+            double share = count(change.code()) / quantity;
+            return change.after() == null ? share : share * (1 - count(change.after()) / quantity);
+        }
+
+        double affected(RecipeChange change, double share) {
+            return change.after() == null ? count(change.code()) : share * quantity;
+        }
+
+        Absences with(String code, long count) {
+            Map<String, Number> copy = new TreeMap<>(counts);
+            copy.put(code, count);
+            return new Absences(quantity, copy);
+        }
     }
 
     private static Recipe base(BuildingsTemplate t, String id) {
@@ -146,36 +168,22 @@ public final class RecipeChanges {
     static boolean apply(Game game, BuildingsTemplate t, BuildingsStacks stack, String[] picked) {
         if (t.getRecipeChanges().isEmpty()) return false;
         long quantity = stack == null ? 0 : stack.getQuantity();
-        long without = stack == null || t.recipePieceId() == null ? 0 : Math.min(quantity, stack.getUnfitted(t.recipePieceId()));
-        long na = quantity - without, nb = without;
-        if (na + nb == 0) na = 1;
-        double all = na + (double) nb;
-        String first = picked == null ? t.defaultRecipe().getId() : picked[0];
-        String second = picked == null ? t.defaultRecipe().getId() : picked[1];
-        Map<String, Double> absent = new TreeMap<>();
+        String[] ids = picked == null ? new String[] {t.defaultRecipe().getId(), t.defaultRecipe().getId()} : picked;
+        Map<String, Long> counts = stack == null ? Map.of() : stack.getUnfittedView();
+        Absences absent = absencesAt(game, t, counts, quantity, ids, false);
         double production = t.recipeProduction(), land = t.recipeLand(), steamRail = 0, petrol = 0.55;
         double dig = t.recipeSite() == null ? 0 : t.recipeSite().dig();
         for (RecipeChange c : t.getRecipeChanges()) {
-            double share;
-            if (c.piece() == null) {
-                share = (na * (has(first, c.code()) ? 1.0 : 0) + nb * (has(second, c.code()) ? 1.0 : 0)) / all;
-            } else {
-                share = !c.knownAt(game.getMonth(), game.getResearch()) ? 1
-                        : quantity == 0 ? 0 : (double) Math.min(quantity, stack.getUnfitted(c.piece())) / quantity;
-            }
-            absent.put(c.code(), share);
-        }
-        for (RecipeChange c : t.getRecipeChanges()) {
-            double share = share(c, absent);
+            double share = absent.share(c);
             production += share * c.production();
             land += share * c.land();
             steamRail += share * c.steamRail();
             petrol += share * c.crackerPetrol();
             dig += share * c.dig();
         }
-        Recipe composed = compose(t, base(t, first), na, base(t, second), nb, absent, first);
+        Recipe composed = recipeAt(t, counts, quantity, ids, absent);
         t.runRecipes(composed, 1, composed, 0);
-        t.setRunningRecipeIds(new String[] { first, second });
+        t.setRunningRecipeIds(ids);
         t.runRecipeExtras(production, land, steamRail, petrol, dig);
         return true;
     }
@@ -189,7 +197,12 @@ public final class RecipeChanges {
     /** The actual process with this entry present minus the process without it. */
     static double gainOf(Game game, BuildingsTemplate t, RecipeChange entry) {
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        return gain(t, entry, absences(game, t, false), missing -> running(game, t, missing),
+        BuildingsStacks stack = game.getBuildingManager().getStack(t);
+        long quantity = stack == null ? 0 : stack.getQuantity();
+        Map<String, Long> counts = stack == null ? Map.of() : stack.getUnfittedView();
+        String[] ids = t.runningRecipeIds();
+        Absences absent = absencesAt(game, t, counts, quantity, ids);
+        return gain(t, entry, absent, missing -> recipeAt(t, counts, quantity, ids, missing),
                 recipe -> Recipes.value(recipe, prices), c -> extraValue(t, c, prices, t.feedPerMonth()));
     }
 
@@ -297,13 +310,12 @@ public final class RecipeChanges {
             return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, prices.diplomaShare());
         }
         Map<String, Long> counts = counts(t, fitted);
-        Map<String, Double> absent = absencesAt(game, t, counts, 1, ids);
-        long unfitted = t.recipePieceId() == null ? 0 : Math.min(1, counts.getOrDefault(t.recipePieceId(), 0L));
-        Recipe composed = compose(t, base(t, ids[0]), 1 - unfitted, base(t, ids[1]), unfitted, absent, ids[0]);
+        Absences absent = absencesAt(game, t, counts, 1, ids);
+        Recipe composed = recipeAt(t, counts, 1, ids, absent);
         double production = t.recipeProduction(), steamRail = 0, petrol = 0.55;
         double dig = t.recipeSite() == null ? 0 : t.recipeSite().dig();
         for (RecipeChange c : t.getRecipeChanges()) {
-            double share = share(c, absent);
+            double share = absent.share(c);
             production += share * c.production();
             steamRail += share * c.steamRail();
             petrol += share * c.crackerPetrol();
@@ -326,9 +338,9 @@ public final class RecipeChanges {
     static double productionAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
         if (t.getRecipeChanges().isEmpty()) return t.getProduction1();
         String[] chosen = ids == null ? new String[] {t.defaultRecipe().getId(), t.defaultRecipe().getId()} : ids;
-        Map<String, Double> absent = absencesAt(game, t, counts, quantity, chosen);
+        Absences absent = absencesAt(game, t, counts, quantity, chosen);
         double production = t.recipeProduction();
-        for (RecipeChange c : t.getRecipeChanges()) production += share(c, absent) * c.production();
+        for (RecipeChange c : t.getRecipeChanges()) production += absent.share(c) * c.production();
         return production;
     }
 
@@ -340,19 +352,16 @@ public final class RecipeChanges {
     static double electricityAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
         if (t.getRecipeChanges().isEmpty()) return t.getElectricityConsumption();
         String[] chosen = ids == null ? new String[] {t.defaultRecipe().getId(), t.defaultRecipe().getId()} : ids;
-        Map<String, Double> absent = absencesAt(game, t, counts, quantity, chosen);
-        long unfitted = t.recipePieceId() == null ? 0 : Math.min(quantity, counts.getOrDefault(t.recipePieceId(), 0L));
-        return compose(t, base(t, chosen[0]), quantity - unfitted, base(t, chosen[1]), unfitted, absent, chosen[0]).getElectricity();
+        return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen)).getElectricity();
     }
 
     private static double valueAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity,
                                   String[] ids, Recipes.Prices prices, boolean proposed) {
-        Map<String, Double> absent = absencesAt(game, t, counts, quantity, ids);
-        long unfitted = t.recipePieceId() == null ? 0 : Math.min(quantity, counts.getOrDefault(t.recipePieceId(), 0L));
-        Recipe recipe = compose(t, base(t, ids[0]), quantity - unfitted, base(t, ids[1]), unfitted, absent, ids[0]);
+        Absences absent = absencesAt(game, t, counts, quantity, ids);
+        Recipe recipe = recipeAt(t, counts, quantity, ids, absent);
         double value = Recipes.value(recipe, prices);
         for (RecipeChange change : t.getRecipeChanges())
-            value += share(change, absent) * extraValue(t, change, prices, t.feedPerMonth());
+            value += absent.share(change) * extraValue(t, change, prices, t.feedPerMonth());
         double total = value * quantity - horseCostAt(game, t, counts, quantity, recipe, prices, proposed);
         for (Equipment piece : t.getEquipment()) {
             if (piece.getEnds() != Equipment.Form.STEAM || !piece.knownAt(game.getMonth(), game.getResearch())) continue;
@@ -399,18 +408,39 @@ public final class RecipeChanges {
         return Math.min(quantity, missing);
     }
 
-    private static Map<String, Double> absencesAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
+    /** The crew and recipe of a specified fleet, with no change to its standing template. */
+    static Recipe recipeAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
+        String[] chosen = ids == null ? new String[] {t.defaultRecipe().getId(), t.defaultRecipe().getId()} : ids;
+        return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen, false));
+    }
+
+    private static Recipe recipeAt(BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids, Absences absent) {
         long unfitted = t.recipePieceId() == null ? 0 : Math.min(quantity, counts.getOrDefault(t.recipePieceId(), 0L));
-        Map<String, Double> absent = new TreeMap<>();
-        for (RecipeChange change : t.getRecipeChanges()) {
-            double missing;
-            if (!change.knownAt(game.getMonth(), game.getResearch())) missing = 1;
-            else if (change.piece() != null) missing = (double) Math.min(quantity, counts.getOrDefault(change.piece(), 0L)) / quantity;
-            else missing = ((quantity - unfitted) * (has(ids[0], change.code()) ? 1.0 : 0)
-                    + unfitted * (has(ids[1], change.code()) ? 1.0 : 0)) / quantity;
-            absent.put(change.code(), missing);
+        Recipe a = base(t, ids[0]), b = base(t, ids[1]);
+        if (t.getRecipeChanges().isEmpty()) {
+            if (quantity > 0 && unfitted == quantity) return b;
+            if (unfitted == 0 || a.getId().equals(b.getId())) return a;
         }
-        return absent;
+        return compose(t, a, quantity - unfitted, b, unfitted, absent, ids[0]);
+    }
+
+    private static Absences absencesAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
+        return absencesAt(game, t, counts, quantity, ids, true);
+    }
+
+    private static Absences absencesAt(Game game, BuildingsTemplate t, Map<String, Long> counts,
+                                      long quantity, String[] ids, boolean assumeUnknownProcessesMissing) {
+        long unfitted = t.recipePieceId() == null ? 0 : Math.min(quantity, counts.getOrDefault(t.recipePieceId(), 0L));
+        long all = Math.max(1, quantity);
+        Map<String, Long> absent = new TreeMap<>();
+        for (RecipeChange change : t.getRecipeChanges()) {
+            long missing;
+            if ((change.piece() != null || assumeUnknownProcessesMissing) && !change.knownAt(game.getMonth(), game.getResearch())) missing = all;
+            else if (change.piece() != null) missing = Math.min(quantity, counts.getOrDefault(change.piece(), 0L));
+            else missing = (has(ids[0], change.code()) ? all - unfitted : 0) + (has(ids[1], change.code()) ? unfitted : 0);
+            if (missing > 0) absent.put(change.code(), missing);
+        }
+        return new Absences(all, absent);
     }
 
     /** Every royalty on the same rounded physical state used to judge a fitting. */
@@ -438,9 +468,9 @@ public final class RecipeChanges {
                 bill += LicenceFees.recipeFee(t, recipe, game.getMonth(), prices, game.getResearch()) * n;
             if (n > 0) charged.add(recipe.getSince());
         }
-        Map<String, Double> absent = absencesAt(game, t, counts, quantity, ids);
+        Absences absent = absencesAt(game, t, counts, quantity, ids);
         for (RecipeChange change : t.getRecipeChanges()) {
-            if (change.piece() != null || absent.getOrDefault(change.code(), 0.0) >= 1
+            if (change.piece() != null || absent.count(change.code()) >= quantity
                     || !change.knownAt(game.getMonth(), game.getResearch()) || !charged.add(change.since())) continue;
             double benefit = gain(t, change, absent,
                     missing -> compose(t, base(t, ids[0]), quantity - unfitted, base(t, ids[1]), unfitted, missing, ids[0]),
@@ -460,61 +490,25 @@ public final class RecipeChanges {
         return bill;
     }
 
-    /** The missing fractions in the actual fleet or a new building's known process. */
-    private static Map<String, Double> absences(Game game, BuildingsTemplate t, boolean newBuilding) {
-        BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        long quantity = stack == null ? 0 : stack.getQuantity();
-        long unfitted = stack == null || t.recipePieceId() == null ? 0 : Math.min(quantity, stack.getUnfitted(t.recipePieceId()));
-        String[] ids = t.runningRecipeIds();
-        if (newBuilding) {
-            String selected = Recipes.best(t, true, game.getMonth(), Recipes.pricesOf(game, t), game.getResearch()).getId();
-            selected = choose(t, selected, game.getMonth(), game.getResearch(), Recipes.pricesOf(game, t));
-            ids = new String[] {selected, selected};
-        }
-        Map<String, Double> absent = new TreeMap<>();
-        for (RecipeChange c : t.getRecipeChanges()) {
-            double missing;
-            if (!c.knownAt(game.getMonth(), game.getResearch())) missing = 1;
-            else if (c.piece() != null) missing = newBuilding || quantity == 0 ? 0
-                    : (double) Math.min(quantity, stack.getUnfitted(c.piece())) / quantity;
-            else if (newBuilding || quantity == 0) missing = has(ids[0], c.code()) ? 1 : 0;
-            else missing = ((quantity - unfitted) * (has(ids[0], c.code()) ? 1.0 : 0)
-                    + unfitted * (has(ids[1], c.code()) ? 1.0 : 0)) / quantity;
-            absent.put(c.code(), missing);
-        }
-        return absent;
-    }
-
-    /** Recompose the unrounded process mix at the counterfactual missing fractions. */
-    private static Recipe running(Game game, BuildingsTemplate t, Map<String, Double> absent) {
-        BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        long quantity = stack == null ? 0 : stack.getQuantity();
-        long unfitted = stack == null || t.recipePieceId() == null ? 0 : Math.min(quantity, stack.getUnfitted(t.recipePieceId()));
-        String[] ids = t.runningRecipeIds();
-        return compose(t, base(t, ids[0]), quantity - unfitted, base(t, ids[1]), unfitted, absent, ids[0]);
-    }
-
     /** The benefit of removing this undo at the stated prices, without mutating a template. */
     public static double gain(BuildingsTemplate t, RecipeChange c, Recipes.Prices p) {
-        return gain(t, c, p, Map.of(), t.defaultRecipe());
+        return gain(t, c, p, new Absences(1, Map.of()), t.defaultRecipe());
     }
 
-    private static double gain(BuildingsTemplate t, RecipeChange c, Recipes.Prices p, Map<String, Double> absent, Recipe base) {
-        return gain(t, c, absent, missing -> compose(t, base, missing, base.getId()),
+    private static double gain(BuildingsTemplate t, RecipeChange c, Recipes.Prices p, Absences absent, Recipe base) {
+        return gain(t, c, absent, missing -> compose(t, base, 1, base, 0, missing, base.getId()),
                 recipe -> Recipes.value(recipe, p), change -> extraValue(t, change, p, t.feedPerMonth()));
     }
 
     /** One counterfactual for choices, fitting, appraisal and captured rent, including every scoped dependent. */
-    private static double gain(BuildingsTemplate t, RecipeChange entry, Map<String, Double> absent,
-                               java.util.function.Function<Map<String, Double>, Recipe> recipes,
+    private static double gain(BuildingsTemplate t, RecipeChange entry, Absences absent,
+                               java.util.function.Function<Absences, Recipe> recipes,
                                java.util.function.ToDoubleFunction<Recipe> value,
                                java.util.function.ToDoubleFunction<RecipeChange> extras) {
-        Map<String, Double> without = new TreeMap<>(absent), with = new TreeMap<>(absent);
-        without.put(entry.code(), 1.0);
-        with.put(entry.code(), 0.0);
+        Absences without = absent.with(entry.code(), absent.quantity()), with = absent.with(entry.code(), 0);
         double result = value.applyAsDouble(recipes.apply(with)) - value.applyAsDouble(recipes.apply(without));
         for (RecipeChange change : t.getRecipeChanges())
-            result += (share(change, with) - share(change, without)) * extras.applyAsDouble(change);
+            result += (with.share(change) - without.share(change)) * extras.applyAsDouble(change);
         return result;
     }
 
@@ -534,13 +528,18 @@ public final class RecipeChanges {
 
     static double recipeFee(Game game, BuildingsTemplate t, Sector owner, Recipe recipe,
                             boolean standing, double rate, java.util.Set<String> charged, java.util.Set<String> proposed) {
-        if (recipe == null || !(rate > 0)) return 0;
+        if (recipe == null || !(rate > 0) || t.getRecipeChanges().isEmpty()) return 0;
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        Map<String, Double> absent = absences(game, t, !standing);
-        if (proposed != null) for (RecipeChange c : t.getRecipeChanges()) if (c.piece() != null)
-            absent.put(c.code(), proposed.contains(c.piece()) ? 0.0 : 1.0);
-        for (RecipeChange c : t.getRecipeChanges()) if (c.piece() == null)
-            absent.put(c.code(), has(recipe.getId(), c.code()) ? 1.0 : 0.0);
+        BuildingsStacks stack = standing ? game.getBuildingManager().getStack(t) : null;
+        long quantity = stack == null ? 1 : Math.max(1, stack.getQuantity());
+        Map<String, Long> counts = stack != null ? stack.getUnfittedView() : proposed == null ? Map.of() : counts(t, proposed);
+        Map<String, Long> absentCounts = new TreeMap<>();
+        for (RecipeChange c : t.getRecipeChanges()) {
+            long missing = c.piece() == null ? (has(recipe.getId(), c.code()) ? quantity : 0)
+                    : !c.knownAt(game.getMonth(), game.getResearch()) ? quantity : counts.getOrDefault(c.piece(), 0L);
+            if (missing > 0) absentCounts.put(c.code(), missing);
+        }
+        Absences absent = new Absences(quantity, absentCounts);
         Recipe process = base(t, recipe.getId());
         var values = ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets());
         double feed = t.feedPerMonth();
@@ -560,7 +559,7 @@ public final class RecipeChanges {
                     || c.after() != null && has(recipe.getId(), c.after())
                     || !c.knownAt(game.getMonth(), game.getResearch())
                     || !LicenceFees.payable(c.since(), game.getMonth(), game.getResearch()) || !charged.add(c.since())) continue;
-            double benefit = gain(t, c, absent, missing -> compose(t, process, missing, process.getId()),
+            double benefit = gain(t, c, absent, missing -> compose(t, process, quantity, process, 0, missing, process.getId()),
                     r -> standing ? standingValue(t, owner, r, prices, values, rate) : Recipes.value(r, prices) * rate,
                     change -> extraValue(t, change, extra, actualFeed) * rate);
             bill += LicenceFees.onGain(c.since(), game.getMonth(), game.getResearch(), benefit);

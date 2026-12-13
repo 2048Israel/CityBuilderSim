@@ -641,7 +641,7 @@ public final class HistoricalRecipeCheck {
                 branches.getQuantity() == 9 && branches.getUnfitted("business-computer") == 0
                         && branches.getUnfitted("cash-machine") == 1, "");
         Recipe modern = bank.defaultRecipe();
-        Recipe mixed = RecipeChanges.compose(bank, modern, 9, modern, 0, Map.of("B3", 1.0 / 9), modern.getId());
+        Recipe mixed = RecipeChanges.compose(bank, modern, 9, modern, 0, Map.of("B3", 1L), modern.getId());
         checkFleetCrew(g, branches, mixed, "nine branches before the last cash machine", 108, 78);
         double quotedGain = RecipeChanges.grossGainForRefit(g, bank, bank.getEquipment("cash-machine"));
         branches.setUnfitted("cash-machine", 0);
@@ -650,6 +650,27 @@ public final class HistoricalRecipeCheck {
         double payrollGain = 12 * wages[JobType.NO_DIPLOMA.ordinal()] - 3 * wages[JobType.DIPLOMA.ordinal()];
         check("the last cash machine's refit quote includes its actual twelve fewer ordinary posts and three more diploma posts",
                 HistoricalLicenceCheck.near(quotedGain, payrollGain), quotedGain + " vs " + payrollGain);
+
+        BuildingsTemplate furnace = g.getBuildingManager().getTemplateByName("Electric Arc Furnace");
+        RecipeCheck.stand(g, furnace, 100, new int[1]);
+        BuildingsStacks furnaces = g.getBuildingManager().getStack(furnace);
+        furnaces.setUnfitted("continuous-caster", 55);
+        run(g);
+        long diploma = furnaces.getTotalJobs(JobType.DIPLOMA);
+        check("55 unfitted casters in a fleet of 100 round 622.5 diploma posts up to 623",
+                furnaces.getQuantity() == 100 && furnaces.getUnfitted("continuous-caster") == 55 && diploma == 623, "posts " + diploma);
+        double quote = RecipeChanges.grossGainForRefit(g, furnace, furnace.getEquipment("continuous-caster"));
+        g.getEconomyManager().updateWages(new double[wages.length], new long[wages.length]);
+        double noPayroll = RecipeChanges.grossGainForRefit(g, furnace, furnace.getEquipment("continuous-caster"));
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        long hands = furnaces.getTotalJobs(JobType.NO_DIPLOMA);
+        furnaces.setUnfitted("continuous-caster", 54);
+        run(g);
+        long nextDiploma = furnaces.getTotalJobs(JobType.DIPLOMA);
+        double actual = (diploma - nextDiploma) * wages[JobType.DIPLOMA.ordinal()]
+                + (hands - furnaces.getTotalJobs(JobType.NO_DIPLOMA)) * wages[JobType.NO_DIPLOMA.ordinal()];
+        check("the caster refit quote uses the change in the actual crew's payroll",
+                nextDiploma == 633 && HistoricalLicenceCheck.near(quote - noPayroll, actual), (quote - noPayroll) + " vs " + actual);
     }
 
     private static void coalCrew(Game game, BuildingsStacks mines, int quantity, int cutters, int loaders,
@@ -664,7 +685,7 @@ public final class HistoricalRecipeCheck {
                 && mines.getUnfitted("longwall-shields") == 0, "");
         Recipe machine = mine.getRecipe("machine-cut"), hand = mine.getRecipe("hand-cut");
         Recipe mixed = RecipeChanges.compose(mine, machine, quantity - cutters, hand, cutters,
-                Map.of("PE15", loaders / (double) quantity), machine.getId());
+                Map.of("PE15", (long) loaders), machine.getId());
         checkFleetCrew(game, mines, mixed, label, physical, diplomas);
     }
 

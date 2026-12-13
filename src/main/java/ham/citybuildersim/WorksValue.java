@@ -59,12 +59,13 @@ public final class WorksValue {
         double monthlyRate = Math.max(0, BuildAdvice.lifeRate(g)) / 12;
         double factor = annuity(monthlyRate, Math.max(0, BuildAdvice.LIFE_MONTHS - lead))
                 * Math.pow(1 + monthlyRate, -lead);
-        double jobs = 0, payroll = 0, returned = 0;
+        double jobs = 0, unfilled = 0, payroll = 0, returned = 0;
         PopulationManager people = g.getPopulationManager();
         double[] wages = people.getWagesPerType(), fill = people.getJobFillRate();
         for (JobType job : JobType.values()) {
-            double posts = count * u.averageJobs(job);
+            double posts = u.jobs(job, count);
             jobs += posts;
+            unfilled += posts * Math.max(0, 1 - fill[job.ordinal()]);
             double paid = posts * wages[job.ordinal()] * fill[job.ordinal()];
             payroll += paid;
             returned += paid * g.getEconomyManager().getTaxPolicy().payslipShare(WageBand.of(job));
@@ -79,7 +80,7 @@ public final class WorksValue {
         return new Value(q.total, BuildAdvice.landValue(g, t, footprint, usableGround), relief.futureCapital(),
                 relief.futureUnits(), relief.financing(), relief.running(),
                 relief.avoided(), payroll, returned * factor + returned / count * relief.futureMonths(),
-                jobs, count * BuildAdvice.unfilledPosts(u, fill), lead, relief.used());
+                jobs, unfilled, lead, relief.used());
     }
 
     /** A paving is the whole replacement plan, including the ground freed and running-cost difference. */

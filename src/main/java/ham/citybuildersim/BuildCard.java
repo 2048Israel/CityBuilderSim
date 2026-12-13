@@ -532,15 +532,20 @@ public final class BuildCard {
 
     /** ...of one new building already resolved (QN1): its own posts; its upkeep is the template's. BuildAdvice.rawRunningCostAt() asks it so. */
     public static double runningCost(Game game, NewUnit u) {
+        return runningCost(game, u, 1);
+    }
+
+    /** Upkeep and filled posts at today's wages for an entire opening crew. */
+    static double runningCost(Game game, NewUnit u, long count) {
         double[] wages = game.getPopulationManager().getWagesPerType();
         double[] fill = game.getPopulationManager().getJobFillRate();
         double bill = 0;
         for (JobType job : JobType.values()) {
-            double n = u.averageJobs(job);
+            double n = u.jobs(job, count);
             if (n == 0) continue;
             if (wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()] * fill[job.ordinal()];
         }
-        return u.template().getUpkeep() + bill;
+        return count * u.template().getUpkeep() + bill;
     }
 
     /** The same full-horizon sum the advice uses, exposed to every city work's card (HW1). */

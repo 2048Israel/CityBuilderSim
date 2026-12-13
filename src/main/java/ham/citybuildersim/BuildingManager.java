@@ -9240,12 +9240,26 @@ public class BuildingManager {
     }
 
     /**
-     * The posts of one tier that a sector's buildings under construction will offer when they open: buildings on site
-     * times the jobs of that tier each will open with (BA1; QN1, newUnit()). Sector.staffing() counts them as spoken for, since with more than
+     * The posts of one tier that a sector's buildings under construction will offer when they open.
+     * Sector.staffing() counts them as spoken for, since with more than
      * one order on site two of them must not be staffed from the same spare workers.
      */
     public double postsOnSite(String sector, JobType job) {
-        return underConstructionOfNew(sector, u -> u.getJobs(job));
+        return siteJobArray(sector, null)[job.ordinal()];
+    }
+
+    /** Each site's full opening crew, tabulated in one pass with any site already in the staffing request omitted. */
+    double[] siteJobArray(String sector, BuildingsTemplate excluded) {
+        double[] posts = new double[JobType.values().length];
+        for (BuildingsStacks stack : stacks) {
+            BuildingsTemplate t = stack.getBuilding();
+            long count = stack.getUnderConstruction();
+            if (t == excluded || !t.getSector().equals(sector) || count <= 0) continue;
+            NewUnit u = newUnit(t);
+            for (JobType job : JobType.values())
+                posts[job.ordinal()] += u.proposed() ? u.jobs(job, count) : count * (double) u.getJobs(job);
+        }
+        return posts;
     }
 
     /**
