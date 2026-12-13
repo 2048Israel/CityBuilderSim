@@ -21,9 +21,12 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
@@ -60,11 +63,16 @@ public final class ConsoleBench {
             picture(bench, "");
             // The baseline still reports the finding, rather than throwing on a missing field.
             if (!present) return checks.fails;
+            if (Boolean.getBoolean("cbs.consolePlacesOnly")) {
+                section(checks, "console and construction places", () -> places(game, bench, checks));
+                return checks.fails;
+            }
             beforePicture(bench);
             section(checks, "console layout", () -> layout(bench, checks));
             section(checks, "console doors", () -> doors(bench, checks));
             section(checks, "console inset", () -> inset(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
+            section(checks, "console and construction places", () -> places(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally {
             Node oldRoot = bench.read(() -> bench.ui().frame.ground);
@@ -108,6 +116,25 @@ public final class ConsoleBench {
                 return null;
             });
         }
+    }
+
+    /** Observe a real Scene post-layout pulse, including repacking draws the frame makes during layout. */
+    private static void postLayout(FrameBench bench) throws Exception {
+        var laid = new java.util.concurrent.CompletableFuture<Void>();
+        bench.read(() -> {
+            javafx.scene.Scene scene = console(bench).box.getScene();
+            scene.addPostLayoutPulseListener(new Runnable() {
+                @Override public void run() {
+                    Runnable pulse = this;
+                    javafx.application.Platform.runLater(() -> scene.removePostLayoutPulseListener(pulse));
+                    laid.complete(null);
+                }
+            });
+            javafx.application.Platform.requestNextPulse();
+            return null;
+        });
+        laid.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        settle(bench);
     }
 
     private static BottomConsole console(FrameBench bench) { return bench.ui().frame.console; }
@@ -573,6 +600,582 @@ public final class ConsoleBench {
     private static double[] scrollReading(BottomConsole console) {
         return new double[] {Frame.scrollPx(console.scroll), Frame.run(console.scroll), console.scroll.getVvalue(),
                 console.scroll.getViewportBounds().getHeight(), console.body.getLayoutBounds().getHeight()};
+    }
+
+    /** A card arrives at its heading; the two sibling logs keep a reader across their real redraw. */
+    private static void places(Game game, FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- console arrival and capped construction logs hold their words ---");
+        bench.size(1024, 480);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        settle(bench);
+        checks.that("Quick build fits before another card opens", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> { console(bench).scroll.setVvalue(0); console(bench).open("debt"); return null; });
+        settle(bench);
+        checks.that("the arriving debt card has real travel", bench.read(() -> Frame.run(console(bench).scroll) > 10));
+        checks.that("a debt card opened after fitting Quick build starts at zero pixels",
+                bench.read(() -> Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
+        checks.that("the arriving debt heading and close are inside its viewport", bench.read(() -> {
+            BottomConsole c = console(bench);
+            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
+            return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
+        }));
+        repeatedArrivals(bench, checks);
+        debtFoot(game, bench, checks);
+        quietDebtCountdown(game, bench, checks);
+        bench.read(() -> { console(bench).open(null); return null; });
+        bench.size(1920, 1080);
+        bench.rail("population");
+        boolean opened = bench.constructionOpen();
+        if (!opened) bench.building();
+        List<BuildLog.Entry> built = bench.read(() -> game.getBuildLog().all());
+        List<DemolitionLog.Entry> lost = bench.read(() -> game.getDemolitionLog().all());
+        try {
+            bench.read(() -> { bench.ui().constructionScreen.showTab(ConstructionScreen.PULL_DOWN); return null; });
+            settle(bench);
+            PageDock dock = bench.read(() -> bench.ui().frame.dock);
+            String dockKey = bench.read(dock::page);
+            checks.that("the construction log redraw has a real attached Pull down dock", bench.read(() ->
+                    ConstructionScreen.SCREEN.equals(bench.ui().currentScreen) && bench.ui().constructionScreen.docked()
+                    && dock.showing() && dock.scroller.getScene() != null && PagePictures.shown(dock.scroller)
+                    && (ConstructionScreen.PULL_DOCK.equals(dockKey) || ConstructionScreen.STAGED_DOCK.equals(dockKey))));
+            bench.read(() -> {
+                game.getBuildLog().clear(); game.getDemolitionLog().clear();
+                for (int i = 0; i < 40; i++) logEntry(game, i);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            ScrollPane[] logs = bench.read(() -> new ScrollPane[]{constructionLog(bench, "KAN1 Built"), constructionLog(bench, "KAN1 Lost")});
+            checks.that("both construction logs are attached outside the page column", bench.read(() ->
+                    logs[0] != null && logs[1] != null && logs[0].getScene() == bench.ui().constructionPanel.getScene()
+                    && !nodes(bench.ui().rootMenu).contains(logs[0]) && !nodes(bench.ui().rootMenu).contains(logs[1])));
+            if (logs[0] == null || logs[1] == null) return;
+            bench.read(() -> { for (ScrollPane log : logs) log.setVvalue(.43); return null; });
+            settle(bench);
+            LogPlace[] before = bench.read(() -> new LogPlace[]{logPlace(logs[0], game.getBuildLog().size()), logPlace(logs[1], game.getDemolitionLog().size())});
+            long dockDraws = bench.read(() -> dock.pool.totalDraws());
+            bench.read(() -> { logEntry(game, 40); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("the capped prepend actually redraws the attached dock under the same page key", bench.read(() ->
+                    dock.pool.totalDraws() > dockDraws && Objects.equals(dockKey, dock.page())
+                    && dock.showing() && PagePictures.shown(dock.scroller)));
+            for (int i = 0; i < logs.length; i++) {
+                final int at = i;
+                String name = i == 0 ? "built" : "demolished";
+                checks.that("the capped " + name + " log keeps its row count, height and travel", bench.read(() -> {
+                    ScrollPane now = constructionLog(bench, at == 0 ? "KAN1 Built" : "KAN1 Lost");
+                    return now == before[at].pane && now.getContent() == before[at].content
+                            && (at == 0 ? game.getBuildLog().size() : game.getDemolitionLog().size()) == before[at].count
+                            && Math.abs(now.getContent().getLayoutBounds().getHeight() - before[at].height) <= .5
+                            && Math.abs(Frame.run(now) - before[at].run) <= .5 && Frame.run(now) > 10;
+                }));
+                String witness = bench.read(() -> before[at].reading.witness(logs[at]));
+                String fault = bench.read(() -> before[at].reading.lost(logs[at], .5));
+                checks.that("the capped " + name + " log retains a unique reader after prepend and eviction (" + witness + ")",
+                        witness != null && fault == null);
+                if (fault != null) checks.out.println("    " + fault);
+            }
+            bench.read(() -> { for (ScrollPane log : logs) log.setVvalue(log.getVmax()); return null; });
+            settle(bench);
+            bench.read(() -> { logEntry(game, 41); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("both construction logs still follow their foot through the clock's real redraw path", bench.read(() -> {
+                for (ScrollPane log : logs) if (Frame.run(log) <= 10 || Math.abs(Frame.scrollPx(log) - Frame.run(log)) > .5) return false;
+                return true;
+            }));
+            firstOverflowLogs(game, bench, checks, logs);
+            quietLogAge(game, bench, checks);
+        } finally {
+            bench.read(() -> { game.getBuildLog().restore(built); game.getDemolitionLog().restore(lost); return null; });
+            bench.redraw();
+            if (!opened) bench.building();
+            settle(bench);
+        }
+    }
+
+    /** An arrival remains an arrival when another draw or the panel's repacking precedes its first layout. */
+    private static void repeatedArrivals(FrameBench bench, Checks checks) throws Exception {
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        settle(bench);
+        checks.that("the double-draw arrival starts with fitting Quick build", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.scroll.setVvalue(0);
+            c.open("debt");
+            c.draw(); // Deliberately in this FX turn, before either draw can be laid out.
+            return null;
+        });
+        postLayout(bench);
+        debtArrival(bench, checks, "two draws before the debt card's first layout");
+
+        bench.size(1536, 480);
+        bench.rail("population");
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double panelRoom = bench.read(() -> console(bench).shell.getWidth());
+        checks.that("the routed arrival starts with fitting Quick build beside the real narrow panel", bench.read(() ->
+                bench.ui().frame.inPanel() && Math.abs(bench.ui().frame.sheet.getWidth() - Frame.PANEL_WIDTH) <= .5
+                && PagePictures.shown(console(bench).card) && Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> { console(bench).scroll.setVvalue(0); console(bench).open("debt"); return null; });
+        postLayout(bench);
+        checks.that("opening debt really routes the panel to the ground and changes the console's room", bench.read(() ->
+                "ground".equals(bench.ui().frame.modeName()) && console(bench).shell.getWidth() > panelRoom + .5));
+        debtArrival(bench, checks, "the panel-to-ground repacking arrival");
+        bench.size(1024, 480);
+        settle(bench);
+        pendingArrivalInput(bench, checks, false);
+        pendingArrivalInput(bench, checks, true);
+        pendingFittingInput(bench, checks, "Home");
+        pendingFittingInput(bench, checks, "plain label press");
+        pendingFittingInput(bench, checks, "vertical wheel");
+        pendingArrivalPosition(bench, checks);
+        pendingArrivalModifiedEnd(bench, checks);
+    }
+
+    /** A fitting old card supplies no scrolling intent to the new card before its first layout. */
+    private static void pendingFittingInput(FrameBench bench, Checks checks, String input) throws Exception {
+        String at = input + " before the arriving debt card's layout";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field arrivalScene = BottomConsole.class.getDeclaredField("arrivalScene");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        for (Field field : List.of(pulse, arrivalScene, settled)) field.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            checks.that(at + ": Quick really fits at zero before debt opens", Frame.run(c.scroll) <= 0
+                    && c.scroll.getVvalue() == c.scroll.getVmin() && Math.abs(Frame.scrollPx(c.scroll)) <= .5);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            checks.that(at + ": debt still has fitting geometry and its first Scene listener is pending", pending != null
+                    && arrivalScene.get(c) == scene && settled.get(c) == null && Frame.run(c.scroll) <= 0
+                    && c.scroll.getVvalue() == c.scroll.getVmin());
+            Node target = "plain label press".equals(input) ? logWord(c.scroll, "The city's paper") : c.scroll;
+            int[] routed = {0};
+            javafx.event.EventHandler<Event> heard = e -> {
+                if (e.getTarget() == target && ("Home".equals(input) && e instanceof KeyEvent key
+                        && key.getEventType() == KeyEvent.KEY_PRESSED && key.getCode() == KeyCode.HOME
+                        || "plain label press".equals(input) && e.getEventType() == MouseEvent.MOUSE_PRESSED
+                        || "vertical wheel".equals(input) && e.getEventType() == ScrollEvent.SCROLL)) routed[0]++;
+            };
+            c.scroll.addEventFilter(Event.ANY, heard);
+            try {
+                if ("Home".equals(input)) {
+                    c.scroll.requestFocus();
+                    checks.that(at + ": Home targets the actual Scene focus", scene.getFocusOwner() == target);
+                    Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.HOME, false, false, false, false));
+                    Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.HOME, false, false, false, false));
+                } else if ("plain label press".equals(input)) {
+                    checks.that(at + ": the press targets an attached plain heading", target instanceof javafx.scene.control.Label
+                            && target.getScene() == scene && target.getOnMousePressed() == null && target.getOnMouseClicked() == null);
+                    Event.fireEvent(target, FrameBench.mouse(target, MouseEvent.MOUSE_PRESSED, true));
+                    Event.fireEvent(target, FrameBench.mouse(target, MouseEvent.MOUSE_RELEASED, false));
+                } else {
+                    Event.fireEvent(target, new ScrollEvent(ScrollEvent.SCROLL, 0, 0, 0, 0, false, false, false, false,
+                            false, false, 0, -40, 0, -40, ScrollEvent.HorizontalTextScrollUnits.NONE, 0,
+                            ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+                }
+                checks.that(at + ": the real input routes once with zero travel before the callback", routed[0] == 1
+                        && Frame.run(c.scroll) <= 0 && Math.abs(Frame.scrollPx(c.scroll)) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                c.draw();
+                checks.that(at + ": the explicit draw still awaits that first Scene callback",
+                        pulse.get(c) == pending && settled.get(c) == null && Math.abs(Frame.scrollPx(c.scroll)) <= .5);
+            } finally {
+                c.scroll.removeEventFilter(Event.ANY, heard);
+            }
+            return null;
+        });
+        postLayout(bench);
+        checks.that(at + ": the Scene callback actually settled debt", bench.read(() ->
+                "debt".equals(settled.get(console(bench))) && pulse.get(console(bench)) == null));
+        debtArrival(bench, checks, at);
+    }
+
+    /** Native Down establishes a middle position before this real pane fits and regrows in the same FX turn. */
+    private static void pendingArrivalPosition(FrameBench bench, Checks checks) throws Exception {
+        String at = "a pending arrival's middle position through fitting geometry";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        pulse.setAccessible(true); settled.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double expected = bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            scene.getRoot().applyCss(); scene.getRoot().layout();
+            double width = c.scroll.getWidth(), height = c.scroll.getHeight();
+            int[] routed = {0};
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.DOWN) routed[0]++;
+            };
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                // Only this real pane's viewport changes; its words, Scene and pending callback remain the same.
+                c.scroll.resize(width, Math.min(height, 80)); c.scroll.layout();
+                checks.that(at + ": the laid-out debt pane has travel while its first callback is pending", pending != null
+                        && pulse.get(c) == pending && settled.get(c) == null && Frame.run(c.scroll) > 10);
+                c.scroll.requestFocus();
+                checks.that(at + ": Down targets the actual Scene focus", scene.getFocusOwner() == c.scroll);
+                Event.fireEvent(c.scroll, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.DOWN, false, false, false, false));
+                Event.fireEvent(c.scroll, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.DOWN, false, false, false, false));
+                double px = Frame.scrollPx(c.scroll);
+                checks.that(at + ": native Down routes once and establishes a genuine middle position", routed[0] == 1
+                        && px > .5 && px < Frame.run(c.scroll) - .5 && pulse.get(c) == pending && settled.get(c) == null);
+                c.scroll.resize(width, c.body.getLayoutBounds().getHeight() + 24); c.scroll.layout();
+                checks.that(at + ": the same pane now fits before any Scene callback", Frame.run(c.scroll) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                c.draw();
+                c.scroll.resize(width, height); c.scroll.layout();
+                checks.that(at + ": a draw while fitting and regrowth preserve those input pixels", Frame.run(c.scroll) > 10
+                        && Math.abs(Frame.scrollPx(c.scroll) - px) <= .5 && pulse.get(c) == pending && settled.get(c) == null);
+                return px;
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                c.scroll.resize(width, height); c.scroll.layout();
+            }
+        });
+        postLayout(bench);
+        checks.that(at + ": the actual Scene callback preserves the middle position", bench.read(() -> {
+            BottomConsole c = console(bench);
+            return "debt".equals(settled.get(c)) && pulse.get(c) == null && Frame.run(c.scroll) > 10
+                    && expected > .5 && expected < Frame.run(c.scroll) - .5 && Math.abs(Frame.scrollPx(c.scroll) - expected) <= .5;
+        }));
+    }
+
+    /** Shift+End has no native ScrollPane mapping, so an unchanged pane cannot claim its pending arrival. */
+    private static void pendingArrivalModifiedEnd(FrameBench bench, Checks checks) throws Exception {
+        String at = "Shift+End before the arrival callback";
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double[] before = bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            int[] pulses = {0}, routed = {0};
+            Runnable pulse = () -> pulses[0]++;
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.END && e.isShiftDown()) routed[0]++;
+            };
+            scene.addPostLayoutPulseListener(pulse);
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                scene.getRoot().applyCss(); scene.getRoot().layout();
+                // Establish an unclaimed offset without a navigation event; only the key below can claim the arrival.
+                c.scroll.setVvalue(c.scroll.getVmin() + .35 * (c.scroll.getVmax() - c.scroll.getVmin()));
+                double px = Frame.scrollPx(c.scroll), value = c.scroll.getVvalue(), run = Frame.run(c.scroll);
+                c.scroll.requestFocus();
+                checks.that(at + ": positive travel and an unclaimed middle offset precede the first Scene callback",
+                        pulses[0] == 0 && run > 10 && px > .5 && px < run - .5 && scene.getFocusOwner() == c.scroll);
+                Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.END, true, false, false, false));
+                Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.END, true, false, false, false));
+                double after = Frame.scrollPx(c.scroll);
+                checks.out.printf(Locale.ROOT, "Shift+End native pixels %.6f -> %.6f, run %.6f%n", px, after, run);
+                checks.that(at + ": the native mapping leaves both pixels and value unchanged", routed[0] == 1
+                        && pulses[0] == 0 && c.scroll.getVvalue() == value && Math.abs(after - px) <= .5);
+                return new double[]{px, run};
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+                scene.removePostLayoutPulseListener(pulse);
+            }
+        });
+        postLayout(bench);
+        double after = bench.read(() -> Frame.scrollPx(console(bench).scroll));
+        checks.out.printf(Locale.ROOT, "Shift+End arrival pixels %.6f -> %.6f, old run %.6f%n", before[0], after, before[1]);
+        checks.that(at + ": an unmoving modified key leaves the heading arrival intact", Math.abs(after) <= .5);
+    }
+
+    /** End goes through the real Scene while the arrival is still pending, with and without another draw. */
+    private static void pendingArrivalInput(FrameBench bench, Checks checks, boolean redraw) throws Exception {
+        String at = redraw ? "End before a pending arrival redraw" : "End before the arrival callback";
+        Field pulse = BottomConsole.class.getDeclaredField("arrivalPulse");
+        Field arrivalScene = BottomConsole.class.getDeclaredField("arrivalScene");
+        Field settled = BottomConsole.class.getDeclaredField("cardSurface");
+        for (Field field : List.of(pulse, arrivalScene, settled)) field.setAccessible(true);
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.open("debt");
+            javafx.scene.Scene scene = c.scroll.getScene();
+            Object pending = pulse.get(c);
+            checks.that(at + ": a Scene listener is pending before manual layout", pending != null
+                    && arrivalScene.get(c) == scene && settled.get(c) == null);
+            scene.getRoot().applyCss(); scene.getRoot().layout();
+            checks.that(at + ": manual layout gives travel before that Scene listener runs", Frame.run(c.scroll) > 10
+                    && c.scroll.getViewportBounds().getHeight() > 0 && pulse.get(c) == pending && settled.get(c) == null);
+            c.scroll.requestFocus();
+            Node target = scene.getFocusOwner();
+            int[] routed = {0};
+            javafx.event.EventHandler<KeyEvent> heard = e -> {
+                if (e.getTarget() == c.scroll && e.getCode() == KeyCode.END) routed[0]++;
+            };
+            c.scroll.addEventFilter(KeyEvent.KEY_PRESSED, heard);
+            try {
+                checks.that(at + ": the actual Scene focus is the console scroller", target == c.scroll);
+                Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.END, false, false, false, false));
+                Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.END, false, false, false, false));
+                checks.that(at + ": routed End reaches the foot before the Scene callback", routed[0] == 1
+                        && c.scroll.getVvalue() == c.scroll.getVmax() && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5
+                        && pulse.get(c) == pending && settled.get(c) == null);
+                if (redraw) {
+                    c.draw();
+                    checks.that(at + ": the explicit draw keeps the foot while the listener is pending",
+                            c.scroll.getVvalue() == c.scroll.getVmax() && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5
+                                    && pulse.get(c) == pending && settled.get(c) == null);
+                }
+            } finally {
+                c.scroll.removeEventFilter(KeyEvent.KEY_PRESSED, heard);
+            }
+            return null;
+        });
+        postLayout(bench);
+        checks.that(at + ": the actual Scene callback settles debt without undoing End", bench.read(() -> {
+            BottomConsole c = console(bench);
+            return "debt".equals(settled.get(c)) && pulse.get(c) == null && arrivalScene.get(c) == null
+                    && Frame.run(c.scroll) > 10 && Math.abs(Frame.scrollPx(c.scroll) - Frame.run(c.scroll)) <= .5;
+        }));
+    }
+
+    private static void debtArrival(FrameBench bench, Checks checks, String at) throws Exception {
+        checks.that(at + ": the debt card has real travel and starts at zero pixels", bench.read(() ->
+                Frame.run(console(bench).scroll) > 10 && Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
+        checks.that(at + ": the heading and close are inside the viewport", bench.read(() -> {
+            BottomConsole c = console(bench);
+            Node heading = logWord(c.scroll, "The city's paper");
+            return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
+        }));
+    }
+
+    /** Equal issue-yield notes leave the changing countdown as the first unique mark on its visible line. */
+    private static void quietDebtCountdown(Game game, FrameBench bench, Checks checks) throws Exception {
+        List<Debt> debts = bench.read(() -> game.getDebtManager().getDebt());
+        Rollover.Mode mode = bench.read(game::getRolloverMode);
+        Field month = Game.class.getDeclaredField("month");
+        month.setAccessible(true);
+        int beforeMonth = bench.read(game::getMonth);
+        try {
+            Debt[] paper = bench.read(() -> {
+                double face = game.minimumIssueSize();
+                Debt four = new ShortTermTBill(face, 4, beforeMonth), five = new ShortTermTBill(face, 5, beforeMonth);
+                Debt later = new ShortTermTBill(face, 48, beforeMonth);
+                game.getDebtManager().setDebt(new ArrayList<>(List.of(four, five, later)));
+                game.setRolloverMode(Rollover.Mode.MANUAL);
+                console(bench).open("debt");
+                return new Debt[]{four, five, later};
+            });
+            bench.redraw();
+            postLayout(bench);
+            ScrollPane pane = bench.read(() -> console(bench).scroll);
+            Node[] reading = bench.read(() -> {
+                String title = FinancesScreen.kindNoun(paper[0]) + " · " + CityCalendar.formatShort(paper[0].getMaturityMonth());
+                String next = FinancesScreen.kindNoun(paper[1]) + " · " + CityCalendar.formatShort(paper[1].getMaturityMonth());
+                return new Node[]{logWord(pane, "in 4 months"), logWord(pane, title), logWord(pane, "in 5 months"), logWord(pane, next)};
+            });
+            bench.read(() -> {
+                double px = Frame.scrollPx(pane) + wordTop(reading[0]) - wordTop(pane.lookup(".viewport")) - 2;
+                pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
+                return null;
+            });
+            settle(bench);
+            double[] before = bench.read(() -> new double[]{wordTop(reading[0]), wordTop(reading[1]), Frame.run(pane)});
+            checks.that("the countdown fixture has equal issue yields, real travel and its four-month note first in view", bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                String yield = "issue yield " + Money.pct2(paper[0].getEffectiveRate());
+                return paper[0].getEffectiveRate() == paper[1].getEffectiveRate() && Frame.run(pane) > 10
+                        && nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && yield.equals(l.getText())).count() == paper.length
+                        && Math.abs(wordTop(reading[0]) - edge - 2) <= .5
+                        && pane.getContent().sceneToLocal(reading[0].localToScene(reading[0].getLayoutBounds())).getMinY()
+                                >= Frame.scrollPx(pane) + pane.getContent().getLayoutBounds().getMinY()
+                        && wordTop(reading[1]) < edge && inside(pane, reading[3]);
+            }));
+            bench.read(() -> { month.setInt(game, beforeMonth + 1); return null; });
+            bench.redraw();
+            postLayout(bench);
+            checks.that("the quiet month transfers the unique four-month words to the next bill without changing travel", bench.read(() ->
+                    "in 3 months".equals(((Labeled) reading[0]).getText()) && "in 4 months".equals(((Labeled) reading[2]).getText())
+                    && Math.abs(Frame.run(pane) - before[2]) <= .5));
+            checks.that("the same debt's countdown and title keep their pixels when those words transfer", bench.read(() ->
+                    Math.abs(wordTop(reading[0]) - before[0]) <= .5 && Math.abs(wordTop(reading[1]) - before[1]) <= .5));
+        } finally {
+            bench.read(() -> {
+                month.setInt(game, beforeMonth);
+                game.getDebtManager().setDebt(debts);
+                game.setRolloverMode(mode);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+        }
+    }
+
+    /** The same debt card gains a longer real rollover plan beneath a reader already at its foot. */
+    private static void debtFoot(Game game, FrameBench bench, Checks checks) throws Exception {
+        List<Debt> debts = bench.read(() -> game.getDebtManager().getDebt());
+        Rollover.Mode mode = bench.read(game::getRolloverMode);
+        try {
+            bench.read(() -> {
+                double face = 4 * Math.max(game.minimumIssueSize(), Math.max(game.getCash(), game.operatingSurplusOverLastYear()));
+                List<Debt> fixture = new ArrayList<>(debts);
+                fixture.add(new ShortTermTBill(face, 1, game.getMonth()));
+                game.getDebtManager().setDebt(fixture);
+                game.setRolloverMode(Rollover.Mode.MANUAL);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            checks.that("the debt-foot fixture has a real positive next-month maturity", bench.read(() -> game.rolloverPlan().due() > 0));
+            double before = bench.read(() -> {
+                ScrollPane pane = console(bench).scroll;
+                pane.setVvalue(pane.getVmax());
+                return Frame.run(pane);
+            });
+            settle(bench);
+            bench.read(() -> { game.setRolloverMode(Rollover.Mode.SAME_STRUCTURE); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("changing rollover mode really adds a longer plan to the same overflowing debt card", bench.read(() ->
+                    !game.rolloverPlan().issues().isEmpty() && before > 10 && Frame.run(console(bench).scroll) > before + .5));
+            checks.that("the same debt card follows its foot after that rollover plan grows", bench.read(() ->
+                    Math.abs(Frame.scrollPx(console(bench).scroll) - Frame.run(console(bench).scroll)) <= .5));
+        } finally {
+            bench.read(() -> { game.getDebtManager().setDebt(debts); game.setRolloverMode(mode); return null; });
+            bench.redraw();
+            settle(bench);
+        }
+    }
+
+    /** Cross from fitting to overflowing content, where an unchanged capped run cannot conceal a lost hold. */
+    private static void firstOverflowLogs(Game game, FrameBench bench, Checks checks, ScrollPane[] capped) throws Exception {
+        double[] room = bench.read(() -> new double[]{capped[0].getViewportBounds().getHeight(), capped[1].getViewportBounds().getHeight()});
+        bench.read(() -> {
+            game.getBuildLog().clear(); game.getDemolitionLog().clear();
+            logEntry(game, 0); logEntry(game, 1);
+            return null;
+        });
+        bench.redraw();
+        settle(bench);
+        ScrollPane[] logs = bench.read(() -> new ScrollPane[]{constructionLog(bench, "KAN1 Built"), constructionLog(bench, "KAN1 Lost")});
+        double[] before = bench.read(() -> {
+            // A fitting log's top and foot coincide; zero prevents a stale End fraction proving nothing.
+            for (ScrollPane pane : logs) pane.setVvalue(pane.getVmin());
+            return new double[]{Frame.run(logs[0]), Frame.run(logs[1])};
+        });
+        int additions = bench.read(() -> {
+            int enough = 0;
+            for (int i = 0; i < logs.length; i++) {
+                ScrollPane pane = logs[i];
+                String prefix = i == 0 ? "KAN1 Built " : "KAN1 Lost ";
+                Node a = logWord(pane, prefix + "00"), b = logWord(pane, prefix + "01");
+                double step = Math.abs(wordTop(a) - wordTop(b));
+                if (!(step > 0)) throw new IllegalStateException("the fitting log has two distinct rows");
+                enough = Math.max(enough, 2 + (int) Math.ceil((room[i] + 10 - pane.getContent().getLayoutBounds().getHeight()) / step));
+            }
+            return enough;
+        });
+        settle(bench);
+        bench.read(() -> { for (int i = 2; i < 2 + additions; i++) logEntry(game, i); return null; });
+        bench.redraw();
+        settle(bench);
+        for (int i = 0; i < logs.length; i++) {
+            final int at = i;
+            String name = i == 0 ? "built" : "demolished";
+            checks.that("the " + name + " log first crosses from fitting to real overflow", bench.read(() ->
+                    before[at] <= .5 && Frame.run(logs[at]) > 10));
+            checks.that("the newly overflowing " + name + " log follows its foot through the real redraw", bench.read(() ->
+                    Math.abs(Frame.scrollPx(logs[at]) - Frame.run(logs[at])) <= .5));
+        }
+    }
+
+    /** A unique relative age can become another entry's words without any row being inserted or removed. */
+    private static void quietLogAge(Game game, FrameBench bench, Checks checks) throws Exception {
+        // Isolate aging from the dock's independent hold-cancellation defect: this route must arm the log hold.
+        bench.read(() -> { bench.ui().peopleScreen.showPopulationInfoMenu(); return null; });
+        settle(bench);
+        checks.that("quiet log aging redraws the real undocked People page", bench.read(() ->
+                "showPopulationInfoMenu".equals(bench.ui().currentScreen) && !bench.ui().frame.dock.showing()));
+        Field month = Game.class.getDeclaredField("month");
+        month.setAccessible(true);
+        int beforeMonth = bench.read(game::getMonth);
+        try {
+            bench.read(() -> {
+                game.getBuildLog().clear(); game.getDemolitionLog().clear();
+                for (int age = 14; age >= 1; age--)
+                    game.getDemolitionLog().record(String.format(Locale.ROOT, "KAN1 Quiet %02d", age), 1, "City", beforeMonth - age, 0);
+                return null;
+            });
+            bench.redraw();
+            settle(bench);
+            ScrollPane pane = bench.read(() -> constructionLog(bench, "KAN1 Quiet"));
+            Node[] words = bench.read(() -> {
+                Node age = nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null
+                        && "City, 4 months ago".equals(l.getText().strip())).findFirst().orElseThrow();
+                return new Node[]{age, logWord(pane, "KAN1 Quiet 04"), logWord(pane, "KAN1 Quiet 05")};
+            });
+            bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                double px = Frame.scrollPx(pane) + wordTop(words[0]) - edge - 2;
+                pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
+                return null;
+            });
+            settle(bench);
+            double[] before = bench.read(() -> new double[]{wordTop(words[0]), wordTop(words[1]), Frame.run(pane), pane.getContent().getLayoutBounds().getHeight()});
+            checks.that("the unique four-month age is the first visible word with a stable later title available", bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                Node first = nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()
+                        && wordTop(n) >= edge && wordTop(n) <= edge + pane.getViewportBounds().getHeight())
+                        .min(java.util.Comparator.comparingDouble(ConsoleBench::wordTop)).orElse(null);
+                double logicalTop = pane.getContent().sceneToLocal(words[0].localToScene(words[0].getLayoutBounds())).getMinY();
+                return Frame.run(pane) > 10 && first == words[0] && Math.abs(wordTop(words[0]) - edge - 2) <= .5
+                        && logicalTop >= Frame.scrollPx(pane) + pane.getContent().getLayoutBounds().getMinY() && inside(pane, words[2]);
+            }));
+            bench.read(() -> { month.setInt(game, beforeMonth + 1); return null; });
+            bench.redraw();
+            settle(bench);
+            checks.that("the quiet month changes ages without changing log rows, height or travel", bench.read(() ->
+                    game.getDemolitionLog().size() == 14 && "City, 5 months ago".equals(((Labeled) words[0]).getText().strip())
+                    && Math.abs(Frame.run(pane) - before[2]) <= .5
+                    && Math.abs(pane.getContent().getLayoutBounds().getHeight() - before[3]) <= .5));
+            checks.that("the same demolition entry stays at its pixel when its unique relative age changes", bench.read(() ->
+                    logWord(pane, "KAN1 Quiet 04") == words[1] && Math.abs(wordTop(words[1]) - before[1]) <= .5
+                    && Math.abs(wordTop(words[0]) - before[0]) <= .5));
+        } finally {
+            bench.read(() -> { month.setInt(game, beforeMonth); return null; });
+        }
+    }
+
+    private static Node logWord(ScrollPane pane, String text) {
+        return nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && l.getText() != null && l.getText().contains(text)).findFirst().orElseThrow();
+    }
+
+    private static double wordTop(Node word) { return word.localToScene(word.getLayoutBounds()).getMinY(); }
+
+    private record LogPlace(ScrollPane pane, Node content, KeptScrollReading reading, int count, double height, double run) { }
+
+    private static LogPlace logPlace(ScrollPane pane, int count) {
+        return new LogPlace(pane, pane.getContent(), KeptScrollReading.take(pane), count,
+                pane.getContent().getLayoutBounds().getHeight(), Frame.run(pane));
+    }
+
+    private static void logEntry(Game game, int n) {
+        game.getBuildLog().record(String.format(Locale.ROOT, "KAN1 Built %02d", n), 1, game.getMonth());
+        game.getDemolitionLog().record(String.format(Locale.ROOT, "KAN1 Lost %02d", n), 1, "City", game.getMonth(), 0);
+    }
+
+    private static ScrollPane constructionLog(FrameBench bench, String prefix) {
+        return nodes(bench.ui().constructionPanel).stream().filter(n -> n instanceof ScrollPane).map(n -> (ScrollPane) n)
+                .filter(sp -> nodes(sp.getContent()).stream().anyMatch(n -> n instanceof Labeled l && l.getText().contains(prefix))).findFirst().orElse(null);
+    }
+
+    private static boolean inside(ScrollPane pane, Node word) {
+        Node viewport = pane.lookup(".viewport");
+        return word != null && viewport != null && PagePictures.shown(word)
+                && viewport.localToScene(viewport.getBoundsInLocal()).contains(word.localToScene(word.getBoundsInLocal()));
     }
 
     private static List<String> snapshot(Node root) {

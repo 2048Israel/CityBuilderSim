@@ -23,8 +23,9 @@ import java.util.function.DoubleConsumer;
  * page, so it is there only while a toast is. A page that grows by a padding while the player is part way
  * down it does not jump: the ScrollPane keeps the pixel offset itself when its content changes height, but only
  * to its pixel grid's steps, and up to 0.8 px off (F3). So the padding is changed under the hold Kept's draws use
- * (Kept.Places.across(), UX2, 2026-11-29), which puts the pixel back as the layout gives the page its new height:
- * at its top it stays at its top, at its foot it follows the foot, and a place the player takes hold of is the
+ * (Kept.Places.clearance(), KAN1), which holds the visible words as layout gives the page its new height:
+ * at its top it stays at its top; at its foot only this temporary padding delta follows, clearing the last control.
+ * Ordinary monthly content uses its word anchor, and a place the player takes hold of is the
  * player's. A first version moved the scroll itself, to the fraction the new height wanted, before the layout had
  * given the page that height, and put the page 15 px out. It also tells the window the fraction the page will be
  * at once laid out (placeAt): the window keeps the player's place as a fraction (UserInterface.pageScrollAt) and a
@@ -126,12 +127,13 @@ public final class ToastRoom {
         double w = width > 0 ? width : -1;
         double offset = scroller.getVvalue() * Math.max(0, page.prefHeight(w) - view);
 
+        double delta = want - room;
         room = want;
         boolean foot = scroller.getVvalue() >= scroller.getVmax() - Kept.AT_END;
         Runnable give = () -> page.setPadding(new Insets(base.getTop(), base.getRight(), base.getBottom() + room, base.getLeft()));
         boolean held = false;
         if (rebuilding.getAsBoolean()) give.run();
-        else held = Kept.Places.across(scroller, give);
+        else held = Kept.Places.clearance(scroller, delta, give);
 
         if (view <= 0) return;   // nothing laid out yet: there is no place to keep
         double span = page.prefHeight(w) - view;
