@@ -765,8 +765,26 @@ public final class SaveCompatibilityCheck {
     /** A refused outer Job never reaches any of its three writes; its actual autosave report must say so. */
     private static void busyAutosaveChecks(Game city, GameFiles files) throws Exception {
         quiet(city::getCityMap);
-        quiet(() -> { city.autosave("SAVE1 previous whole autosave"); city.awaitSaves(); return null; });
         List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        Path lockFile = files.savesDirectory().resolve("autosave.write.lock");
+        GameFiles firstFiles = GameFiles.scratch("SAVE1-first-busy");
+        SaveWriter.Job snapshot = city.prepareSaveForChecks(10, "SAVE1 city before its first autosave");
+        quiet(() -> new SaveWriter.Job(firstFiles, 10, snapshot.data(), snapshot.history(), snapshot.map()).write());
+        Game firstCity = new Game(firstFiles);
+        quiet(() -> { firstCity.loadGameSave(10); return null; });
+        List<Path> firstBundle = List.of(firstFiles.saveFile(0), firstFiles.historyFile(0), firstFiles.mapFile(0));
+        check("first refused autosave fixture has no predecessor", firstCity.getLoadFailure() == null
+                && firstBundle.stream().allMatch(Files::notExists));
+        try (FileChannel channel = FileChannel.open(firstFiles.savesDirectory().resolve("autosave.write.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             var held = channel.lock()) {
+            quiet(() -> { firstCity.autosave("SAVE1 first job refused"); firstCity.awaitSaves(); return null; });
+        }
+        GameFiles.Result firstRefused = firstCity.getLastSaveResult();
+        String body = liveAutosaveWords(firstCity);
+        check("first refused autosave changes no files and claims no intact predecessor", firstRefused != null
+                && !firstRefused.ok && firstRefused.unchanged && firstBundle.stream().allMatch(Files::notExists)
+                && body.contains("changed no files") && !body.contains("previous autosave") && !body.contains("intact"));
+        quiet(() -> { city.autosave("SAVE1 previous whole autosave"); city.awaitSaves(); return null; });
         List<byte[]> original = new ArrayList<>();
         for (Path path : bundle) original.add(Files.readAllBytes(path));
         Map<Path, byte[]> artifacts = new java.util.HashMap<>();
@@ -777,7 +795,6 @@ public final class SaveCompatibilityCheck {
         check("busy autosave fixture begins with a whole city, history and real map", city.getLastSaveResult() != null
                 && city.getLastSaveResult().whole() && CityMap.stampIn(original.get(2)) != 0);
         city.setCashForTest(city.getCash() + 12345);
-        Path lockFile = files.savesDirectory().resolve("autosave.write.lock");
         try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              var held = channel.lock()) {
             quiet(() -> { city.autosave("SAVE1 whole job refused"); city.awaitSaves(); return null; });
@@ -796,10 +813,9 @@ public final class SaveCompatibilityCheck {
         check("busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact", intact);
         check("busy autosave refusal names Autosave instead of Slot 0", refused != null && refused.error != null
                 && refused.error.startsWith(GameFiles.slotLabel(0) + " is busy") && !refused.error.contains("Slot 0"));
-        Notice notice = city.getInbox().live("autosave");
-        String body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
-        check("busy autosave notice says the previous autosave is intact without claiming history was written or mismatched",
-                notice != null && body.contains("previous autosave") && body.contains("intact")
+        body = liveAutosaveWords(city);
+        check("busy autosave notice says this attempt changed no files without claiming history was written or mismatched",
+                body.contains("changed no files") && !body.contains("previous autosave") && !body.contains("intact")
                         && !body.contains("different months") && !body.contains("history is written") && !body.contains("older history"));
 
         Path historyTmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
@@ -807,10 +823,10 @@ public final class SaveCompatibilityCheck {
         Path historyBlocker = historyTmp.resolve("SAVE1-write-obstacle");
         Files.writeString(historyBlocker, "a nonempty directory refuses the real history write");
         try {
-            quiet(() -> { city.autosave("SAVE1 history alone fails"); city.awaitSaves(); return null; });
+            quiet(() -> { ReplayCheck.clockMonth(city); city.autosave("SAVE1 history alone fails"); city.awaitSaves(); return null; });
             GameFiles.Result partial = city.getLastSaveResult();
-            notice = city.getInbox().live("autosave");
-            body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
+            Notice notice = city.getInbox().live("autosave");
+            body = liveAutosaveWords(city);
             check("real history-only autosave failure still reports its older history beside the newly written city", partial != null
                     && partial.ok && !partial.whole() && partial.historyError != null
                     && Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
@@ -818,6 +834,7 @@ public final class SaveCompatibilityCheck {
                     && notice != null && notice.getTitle().equals("The autosave's history could not be written")
                     && body.contains("older history") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(historyBlocker); Files.deleteIfExists(historyTmp); }
+        refusedAfterPartialAutosave(city, files, "history-only", "older history");
 
         Path saveTmp = files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".tmp");
         Files.createDirectory(saveTmp);
@@ -827,16 +844,67 @@ public final class SaveCompatibilityCheck {
         try {
             quiet(() -> { ReplayCheck.clockMonth(city); city.autosave("SAVE1 city alone fails"); city.awaitSaves(); return null; });
             GameFiles.Result partial = city.getLastSaveResult();
-            notice = city.getInbox().live("autosave");
-            body = notice == null ? "" : String.join(" ", notice.getBody()).toLowerCase(java.util.Locale.ROOT);
+            body = liveAutosaveWords(city);
             check("real city-only autosave failure still warns that its successfully written history may be from another month", partial != null
                     && !partial.ok && partial.historyError == null && Arrays.equals(savedCity, Files.readAllBytes(files.saveFile(0)))
                     && !Arrays.equals(original.get(1), Files.readAllBytes(files.historyFile(0)))
                     && body.contains("different months") && body.contains("history is written") && !body.contains("previous autosave"));
         } finally { Files.deleteIfExists(saveBlocker); Files.deleteIfExists(saveTmp); }
+        refusedAfterPartialAutosave(city, files, "city-only", "different months");
         quiet(() -> { city.autosave("SAVE1 retry lands whole"); city.awaitSaves(); return null; });
         check("the next whole autosave settles its real writer failure notice", city.getLastSaveResult() != null
-                && city.getLastSaveResult().whole() && city.getInbox().live("autosave") == null);
+                && city.getLastSaveResult().whole() && liveAutosaveWords(city).isEmpty());
+    }
+
+    /** Inspect the condition's words without prescribing whether refusal and partial failure share a notice key. */
+    private static String liveAutosaveWords(Game city) {
+        return city.getInbox().all().stream().filter(n -> !n.isResolved() && n.getKey().startsWith("autosave"))
+                .flatMap(n -> n.getBody().stream()).collect(java.util.stream.Collectors.joining(" "))
+                .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** A refusal cannot repair an older partial bundle, nor erase its warning, even when repeated or restored. */
+    private static void refusedAfterPartialAutosave(Game city, GameFiles files, String direction, String warning) throws Exception {
+        List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
+        List<byte[]> before = new ArrayList<>();
+        for (Path path : bundle) before.add(Files.readAllBytes(path));
+        JsonObject savedHistory = object(before.get(1));
+        var months = savedHistory.getAsJsonArray("month");
+        check(direction + " partial autosave fixture has different city and history months", months != null && !months.isEmpty()
+                && object(before.get(0)).get("month").getAsInt() != months.get(months.size() - 1).getAsInt());
+        Path lockFile = files.savesDirectory().resolve("autosave.write.lock");
+        String firstBody = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            if (attempt == 1) {
+                // Gson round trip is the inbox's actual saved representation, including any old partial warning.
+                var gson = new GsonBuilder().create();
+                Notice[] restored = gson.fromJson(gson.toJson(city.getInbox().all()), Notice[].class);
+                city.getInbox().restoreFrom(Arrays.asList(restored));
+            }
+            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                 var held = channel.lock()) {
+                quiet(() -> { city.autosave("SAVE1 refused after " + direction + " partial"); city.awaitSaves(); return null; });
+            }
+            GameFiles.Result refused = city.getLastSaveResult();
+            boolean intact = refused != null && !refused.ok && refused.unchanged && refused.historyError == null;
+            for (int i = 0; i < bundle.size(); i++) intact &= Arrays.equals(before.get(i), Files.readAllBytes(bundle.get(i)));
+            check(direction + " partial then busy " + attempt + " leaves the mismatched bundle byte-for-byte unchanged", intact);
+            String body = liveAutosaveWords(city);
+            check(direction + " partial then busy " + attempt + " retains the unresolved mismatch and says this attempt changed no files",
+                    body.contains(warning) && body.contains("changed no files")
+                            && !body.contains("previous autosave") && !body.contains("intact"));
+            if (attempt == 0) {
+                firstBody = body;
+                Alerts.Reading alert = Alerts.measure(city).stream().filter(r -> r.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
+                String said = alert == null ? "" : String.join(" ", alert.said()).toLowerCase(java.util.Locale.ROOT);
+                check(direction + " partial then busy alert retains both the mismatch and this attempt's no-files fact", alert != null
+                        && alert.holds() && alert.bad() && said.contains(warning) && said.contains("changed no files"));
+                city.getAlerts().seen(city, Alerts.Kind.AUTOSAVE);
+                check(direction + " partial and busy notices route to Autosaves and are read together", city.getInbox().all().stream()
+                        .filter(n -> !n.isResolved() && n.getKey().startsWith("autosave"))
+                        .allMatch(n -> n.isRead() && Alerts.kindsOf(n.getKey()).contains(Alerts.Kind.AUTOSAVE)));
+            } else check(direction + " repeated busy report does not grow duplicate warning text", body.equals(firstBody));
+        }
     }
 
     private static boolean busyWithinTwoSeconds(GameFiles.Result result, long elapsed) {
