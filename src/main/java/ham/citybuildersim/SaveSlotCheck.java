@@ -1283,9 +1283,9 @@ public class SaveSlotCheck {
      * (HistorySave.appendMonth(), which ends in the fold recordMonth() ends
      * in), each series given its own last recorded value, or 0 for an empty
      * one. The months added sit after the city's real ones on the axis: they
-     * are length, not play. Nothing in 7c.2 to 7c.7 reads what the axis says,
-     * only how long it is (7c.4's and 7c.6's read-backs, 7c.3's load); they
-     * time the clock and compare files.
+     * are length, not play. The caller aligns the fixture's clock with that
+     * endpoint before saving: native loads bound observations by the saved
+     * city's month, and the held-writer comparisons must capture one date.
      */
     static void padHistory(HistorySave history) {
         Map<String, Double> last = new HashMap<>();
@@ -1362,6 +1362,7 @@ public class SaveSlotCheck {
         long ownBytes = Files.size(files.historyFile(9));
 
         padHistory(history);
+        ResearchCheck.atMonth(city, history.getMonth().get(history.months() - 1));
         assertEquals("fixture: the history holds MONTHLY_KEPT months", history.months(), HistorySave.MONTHLY_KEPT);
 
         // The old way, for the figure that is the condition: the whole save written on this thread.
