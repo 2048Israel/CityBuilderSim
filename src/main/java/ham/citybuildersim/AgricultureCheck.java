@@ -439,6 +439,8 @@ public class AgricultureCheck {
         assertTrue("...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)",
                 PriceLevel.FACTOR < 1);
 
+        twoFarmsInZone(city, grain);
+
         out.println();
         if (fails == 0) {
             out.println("Agriculture works: the mills buy what they used to conjure, the world "
@@ -447,6 +449,69 @@ public class AgricultureCheck {
             out.println(fails + " check(s) failed.");
         }
         System.exit(fails);
+    }
+
+    private static void twoFarmsInZone(Game city, BuildingsTemplate grain) throws Exception {
+        out.println("\n--- the export floor finances two zoned farms ---");
+        BuildingsTemplate farm = city.getBuildingManager().getTemplateByName(grain.getName());
+        Agriculture fields = city.getSectors().agriculture();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        EconomyManager economy = city.getEconomyManager();
+        plans.holdSector(city.getSectors().realEstate().key());
+        plans.holdSector(fields.key());
+        city.setCashForTest(city.getCash() + 10_000_000);
+        quietly(() -> {
+            for (BuildingsTemplate home : city.getBuildingManager().getTemplatesBySector(city.getSectors().realEstate().key())) {
+                long n = city.demolishable(home);
+                if (n > 0) city.buyOutAndDemolish(home, n - n / 10);
+            }
+            city.simulateMonths(1);
+            city.setZone(fields.key(), Zoning.Size.KM2, 2.5 * farm.getLandSqFt() / LandManager.sqFt(1), 0);
+        });
+        plans.releaseSector(fields.key());
+        city.getBuildingManager().setTemplateKnown(t -> t == farm);
+        MaterialsCheck.handWorkers(city);
+
+        Good crop = fields.planningGood();
+        GoodsMarket crops = city.getMarkets().get(crop);
+        NewUnit unit = plans.newUnit(farm);
+        double demand = fields.getCapacity(crop) + fields.getPipeline(crop) + 10 * unit.makes(crop);
+        double[] history = crops.getTakenHistory();
+        java.util.Arrays.fill(history, demand);
+        crops.restoreTakenHistory(history);
+        crops.restoreStrike(0, 0, demand);
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        credit.updateRates();
+        double cost = plans.getCostOf(farm, 2);
+        double hurdle = plans.interestHurdle(cost, credit.getRate(fields.key()));
+        double running = plans.runningCostOf(unit) + plans.standingCostOf(fields, farm);
+        double otherHarvest = 0;
+        for (Good good : fields.goodsMade()) {
+            if (good != crop) otherHarvest += unit.makes(good) * Math.max(0, city.getMarkets().get(good).netExportPrice());
+        }
+        double cropFloor = (running + .75 * hurdle - otherHarvest) / unit.makes(crop);
+        crops.setWorldPrices(100 * crop.worldImportPrice(), 0);
+        double freight = -crops.netExportPrice();
+        crops.setWorldPrices(100 * crop.worldImportPrice(), (cropFloor + freight) / city.getMarkets().getExchangeRate());
+        crops.setLocalPrice(10 * crops.netExportPrice());
+        double atFloor = otherHarvest + unit.makes(crop) * crops.netExportPrice() - running;
+        double held = city.getLandManager().heldBy(fields.key());
+        BusinessInvestment.Decision beforeZone = plans.planMaker(fields, city);
+        assertTrue("fixture: homes are short, the grower wants at least two farms, and the zone holds two plots",
+                city.getHouseholdsWantingAHome() > 0 && beforeZone.build && beforeZone.template == farm
+                        && beforeZone.quantity >= 2 && (long) (held / farm.getLandSqFt()) == 2);
+        out.printf("   maker: %d %s; zone %.2f plots, floor %.6f a farm, interest hurdle %.6f%n",
+                beforeZone.quantity, beforeZone.reason, held / farm.getLandSqFt(), atFloor, hurdle);
+        assertTrue("fixture: both full harvests at the export floor cover interest, one does not",
+                atFloor > 0 && !plans.servicesItsOwnDebt(atFloor, cost, credit.getRate(fields.key()))
+                        && plans.servicesItsOwnDebt(2 * atFloor, cost, credit.getRate(fields.key())));
+        BusinessInvestment.Decision zoned = fields.plan(plans, city);
+        assertTrue("the native floor and housing gates approve both zoned farms", zoned.build && zoned.template == farm && zoned.quantity == 2);
+        economy.setSectorCash(fields.key(), 10 * cost);
+        BuildingsStacks stack = city.getBuildingManager().getStack(farm);
+        long onSite = stack.getUnderConstruction();
+        OrderDoorCheck.consider(city, zoned);
+        assertTrue("the approved zoned order puts two farms on site", stack.getUnderConstruction() == onSite + 2);
     }
 
     static double jobsOf(BuildingsTemplate t) {

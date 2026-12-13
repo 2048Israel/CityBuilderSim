@@ -762,6 +762,7 @@ public final class FitoutCheck {
             receipts();
             shell();
             r1dKept();
+            tenthCashMachine();
             runInvoice();
         } catch (Throwable t) {
             out.println("FAIL: " + t);
@@ -770,5 +771,45 @@ public final class FitoutCheck {
         }
         out.println(fails == 0 ? "All FitoutCheck assertions passed (" + checks + ")." : fails + " FAILED of " + checks);
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    private static void tenthCashMachine() throws Exception {
+        section("the tenth cash machine at dear diploma wages");
+        Game g = HistoricalLicenceCheck.town("sch1-tenth-machine", true);
+        HistoricalRecipeCheck.allExcept(g, "");
+        ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("B3"));
+        BuildingsTemplate branch = HistoricalLicenceCheck.stand(g, "Commercial Bank", 9);
+        BuildingsStacks fleet = g.getBuildingManager().getStack(branch);
+        Equipment machine = branch.getEquipment("cash-machine");
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        double[] wages = g.getEconomyManager().getWageRates();
+        wages[ordinary] = 10;
+        wages[diploma] = 20;
+        wages[JobType.COLLEGE_BUSINESS.ordinal()] = 100;
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
+
+        fleet.addQuantity(1);
+        fleet.setUnfitted(machine.getId(), 1);
+        HistoricalRecipeCheck.run(g);
+        long withoutHands = fleet.getTotalJobs(JobType.NO_DIPLOMA);
+        long withoutDiplomas = fleet.getTotalJobs(JobType.DIPLOMA);
+        fleet.setUnfitted(machine.getId(), 0);
+        HistoricalRecipeCheck.run(g);
+        long withHands = fleet.getTotalJobs(JobType.NO_DIPLOMA);
+        long withDiplomas = fleet.getTotalJobs(JobType.DIPLOMA);
+        double savings = (withoutHands - withHands) * wages[ordinary] + (withoutDiplomas - withDiplomas) * wages[diploma];
+        fleet.removeQuantity(1);
+        HistoricalRecipeCheck.run(g);
+
+        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, branch, machine);
+        Fitout fit = g.quoteBuild(branch, 1).fitout();
+        check("fixture: the tenth branch's actual cash machine moves 23/87 to 20/90 and costs more in wages",
+                fleet.getQuantity() == 9 && withoutHands == 23 && withoutDiplomas == 87 && withHands == 20
+                        && withDiplomas == 90 && savings < 0,
+                withoutHands + "/" + withoutDiplomas + " to " + withHands + "/" + withDiplomas);
+        check("the tenth branch refuses the cash machine whose new diploma wages exceed its savings",
+                verdict.kind() == EquipmentFit.Kind.NOT_YET && near(verdict.gain(), savings)
+                        && fit != null && fit.without().equals(Set.of(machine.getId())), verdict + "; fitout " + fit);
     }
 }

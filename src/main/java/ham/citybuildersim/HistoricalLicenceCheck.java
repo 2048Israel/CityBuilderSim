@@ -185,6 +185,39 @@ public final class HistoricalLicenceCheck {
         HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(g.getBuildingManager().advanceConstruction(1_000_000)));
         check("the loose furnace eventually opens without its caster at that price",
                 fleet.getQuantity() == 1 && fleet.getUnfitted(caster.getId()) == 1, "");
+
+        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
+        casterValue(g, fleet, prices, 0);
+        double firstBill = captureCasterBill(g, fleet, mills, rate);
+        NewUnit second = plans.newUnit(furnace);
+        double secondFee = LicenceFees.forNew(g, second);
+        double imported = plans.estimatedMonthlyProfit(mills, second);
+        HistoricalRecipeCheck.allExcept(g, "");
+        double local = plans.estimatedMonthlyProfit(mills, second);
+        HistoricalRecipeCheck.allExcept(g, "E9");
+        fleet.addQuantity(1);
+        casterValue(g, fleet, prices, 0);
+        double bothBills = captureCasterBill(g, fleet, mills, rate);
+        double addedBill = bothBills - firstBill;
+        check("fixture: both fitted fleets actually accrue positive E9 bills at the same run rate",
+                second.fitted().contains(caster.getId()) && firstBill > 0 && addedBill > 0,
+                firstBill + " to " + bothBills + " at " + rate + ", fitted " + second.fitted());
+        check("a second fitted furnace quotes the difference between the two accrued E9 bills",
+                near(secondFee, addedBill), secondFee + " vs " + addedBill);
+        check("the second fitted furnace's financed earnings deduct the accrued E9 difference",
+                near(local - imported, addedBill), (local - imported) + " vs " + addedBill);
+    }
+
+    private static double captureCasterBill(Game g, BuildingsStacks fleet, Sector mills, double rate) {
+        Sector.Output steel = mills.output(Good.STEEL);
+        steel.capacity = fleet.getQuantity() * fleet.getBuilding().makes(Good.STEEL);
+        steel.produced = steel.capacity * rate;
+        steel.exportBound = steel.captive = 0;
+        double before = LicenceFees.accrued(g);
+        LicenceFees.Production production = new LicenceFees.Production(g);
+        production.made(mills, false);
+        production.finish();
+        return LicenceFees.accrued(g) - before;
     }
 
     private static double casterValue(Game g, BuildingsStacks fleet, Recipes.Prices prices, long without) {
