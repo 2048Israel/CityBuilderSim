@@ -9043,8 +9043,8 @@ public final class CityMap {
        work stands on the shore of the landmass its count was placed for
        (shoreSpot(t, mines, L), laid per landmass by layShore()).
 
-       WHEN THE PICTURE MOVES. A change of the linked set re-measures every
-       district once (landmassPicture()), builds the site index again, floods
+       WHEN THE PICTURE MOVES. A change of the linked set re-measures districts
+       whose owned ground changes eligibility (landmassPicture()), builds the site index again, floods
        the pieces from the start and is folded into the sidecar's land stamp
        (writeSidecar()), so a sidecar written under another linked set is never
        read back. The terminals' counts move nothing but layShore().
@@ -9091,18 +9091,34 @@ public final class CityMap {
     /**
      * The landmasses handed over by the game (Game.reconcileMap(), beside railPicture()). A new picture with the stamp the old
      * had changes nothing but the terminals it counts; one with another stamp - a landmass linked, the first ground bought off
-     * home - measures every district again, drops the site index (the reconcile() that follows, or the next ask for it, builds it
-     * again over the land as it then stands) and restamps the tiles.
+     * home - measures the districts whose owned ground changes eligibility, drops the site index (the reconcile() that follows,
+     * or the next ask for it, builds it again over the land as it then stands) and restamps the tiles.
      */
     public void landmassPicture(Landmasses.Picture p) {
+        landmassPicture(p, false);
+    }
+
+    /** The same transition with the original full measurement pass available for an exactness check. */
+    void landmassPicture(Landmasses.Picture p, boolean fullMeasure) {
+        Landmasses.Picture before = landmasses;
         long was = linksStamp();
         landmasses = p;
         long now = linksStamp();
         if (was == now) return;
         mask.reset(p);
         if (!measured) return;
+        List<CityLand.Purchase> bought = land.purchases();
+        fullMeasure |= land.centreStamp() != centreSeen || bought.size() < purchasesSeen;
+        List<CityLand.Purchase> pending = fullMeasure ? List.of() : bought.subList(purchasesSeen, bought.size());
+        World world = fullMeasure ? null : World.of(worldKey);
+        boolean checkLinks = world != null && world.hasLandmasses();
+        int[] ids = checkLinks ? new int[TilePainter.PLOTS] : null;
+        boolean[] owns = checkLinks ? new boolean[TilePainter.PLOTS] : null;
         for (District d : districts) {
-            measure(d, ownership(d.dx, d.dy));
+            int own = ownership(d.dx, d.dy);
+            // Match the old pass even before syncLand() sees a purchase or a site-only district first measures its ground.
+            if (fullMeasure || extendsInto(d, pending) || own != NONE && (d.tileFree != null && d.tileSiteKey == null
+                    || checkLinks && linkEligibilityChanged(d, own, world, before, ids, owns))) measure(d, own);
             moved(d);
         }
         landVersion++;
@@ -9113,9 +9129,46 @@ public final class CityMap {
         if (pyramid != null) pyramid = new Pyramid(this);
     }
 
+    /** A pending purchase reaches this existing district in the same half-open bounds syncLand() uses. */
+    private boolean extendsInto(District d, List<CityLand.Purchase> pending) {
+        long x0 = (baseDX + d.dx) * DISTRICT, y0 = (baseDY + d.dy) * DISTRICT;
+        for (CityLand.Purchase purchase : pending) {
+            LandParcel offer = purchase.offer();
+            if (offer.getX1() > offer.getX0() && offer.getY1() > offer.getY0()
+                    && offer.getX1() > x0 && offer.getX0() < x0 + DISTRICT
+                    && offer.getY1() > y0 && offer.getY0() < y0 + DISTRICT) return true;
+        }
+        return false;
+    }
+
+    /** A tile's nearby ids include every nonzero plot id. Read exact ids and ownership only for tiles that could change. */
+    private boolean linkEligibilityChanged(District d, int own, World world, Landmasses.Picture before, int[] ids, boolean[] owns) {
+        long tx0 = (baseDX + d.dx) * TILES_A_SIDE, ty0 = (baseDY + d.dy) * TILES_A_SIDE;
+        for (int k = 0; k < TILES; k++) {
+            long tx = tx0 + k % TILES_A_SIDE, ty = ty0 + k / TILES_A_SIDE;
+            int tile = own == ALL ? ALL : cover(land.grid().cover(5, tx, ty));
+            if (tile == NONE) continue;
+            boolean near = false;
+            for (int id : world.idsNear(tx, ty)) {
+                if (linkedLandmass(before, id) != linkedLandmass(id)) { near = true; break; }
+            }
+            if (!near) continue;
+            world.tileLandmass(tx, ty, ids);
+            if (tile == SOME) tileOwnership(tx, ty, owns);
+            for (int i = 0; i < TilePainter.PLOTS; i++) {
+                if ((tile == ALL || owns[i]) && linkedLandmass(before, ids[i]) != linkedLandmass(ids[i])) return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether a landmass is one the picture lets the city's buildings stand on: 0 (the sea), home and the linked ids. */
     private boolean linkedLandmass(int id) {
-        return landmasses == null || id == 0 || id == landmasses.home() || Arrays.binarySearch(landmasses.linked(), id) >= 0;
+        return linkedLandmass(landmasses, id);
+    }
+
+    private static boolean linkedLandmass(Landmasses.Picture picture, int id) {
+        return picture == null || id == 0 || id == picture.home() || Arrays.binarySearch(picture.linked(), id) >= 0;
     }
 
     /** A plot's landmass as the map reads it, 0 (no landmass) as home: the id a terminal's shore plot is laid for. The map has no rule of its own for a frayed islet (CL5's case G): it is the world's, World.landmassAt(). */
