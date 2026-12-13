@@ -1,4 +1,4 @@
-# HistoryScreen.java - 3,300 lines · 134 methods · 30 constants · interface
+# HistoryScreen.java - 3,320 lines · 135 methods · 30 constants · interface
 
 `ham/citybuildersim/ui/HistoryScreen.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -59,8 +59,8 @@
 | 2039 | EVERY CHART'S PICKER (UX23-C) |
 | 2117 | FULL SCREEN (0.7.23) |
 | 2320 | WHAT EACH LINE DID (0.7.37) |
-| 2741 | HARD TIMES AND YOUR DECISIONS (0.7.37) |
-| 3102 | PRICES THIS MONTH (0.7.37; EVERY GOOD, ON ONE PAGE before) |
+| 2761 | HARD TIMES AND YOUR DECISIONS (0.7.37) |
+| 3122 | PRICES THIS MONTH (0.7.37; EVERY GOOD, ON ONE PAGE before) |
 
 ## Constants
 
@@ -89,13 +89,13 @@
 | 2196 | `HistoryScreen.FULL_PAD_TOP` | `14, FULL_PAD_SIDE = 22, FULL_PAD_BOTTOM = 12` | The full-screen pane's padding: above the chart, beside it on each side, and below it, in pixels; the chart gets the window less these. |
 | 2508 | `HistoryScreen.MOVE_MILLIS` | `600` | How long a figure takes to slide to a month's new reading, in milliseconds - the range bar's dot; the figure counts on over SectorScreen's own time. |
 | 2537 | `HistoryScreen.AXES_INFO` | `"Lines measured in the same thing are drawn against each other on a real axis...` | PICK WHAT TO DRAW's (i): how the lines share axes. |
-| 2759 | `HistoryScreen.HARD_TIMES_SHOWN` | `5` | At most this many hard times are listed in view; the rest are counted, and in the details. |
-| 2762 | `HistoryScreen.DECISIONS_SHOWN` | `8` | At most this many decisions are listed in view. |
-| 2765 | `HistoryScreen.KINDS` | `{ "recession", "depression", "slump", "epidemic", "financial", "currency", "i...` | The kinds of episode, in the order the details list them. |
-| 2768 | `HistoryScreen.KIND_NAMES` | `{ "Recessions", "Depressions", "Slumps", "Epidemics", "Financial crises", "Cu...` | ...and what the details call each, in that order. |
-| 3125 | `HistoryScreen.AT_END` | `1e-6` | How near an end of its band a price must be to be AT it - a rounding hair of the band (the market strikes an end exactly). |
-| 3128 | `HistoryScreen.BAND_ROOM` | `1.25` | The scale a good's row is drawn on: the band from 0 to 1, and room past its ceiling for the month's trade. |
-| 3131 | `HistoryScreen.GOODS_INFO` | `"What a unit costs here this month, against what the world pays for one and "...` | The section's (i). |
+| 2779 | `HistoryScreen.HARD_TIMES_SHOWN` | `5` | At most this many hard times are listed in view; the rest are counted, and in the details. |
+| 2782 | `HistoryScreen.DECISIONS_SHOWN` | `8` | At most this many decisions are listed in view. |
+| 2785 | `HistoryScreen.KINDS` | `{ "recession", "depression", "slump", "epidemic", "financial", "currency", "i...` | The kinds of episode, in the order the details list them. |
+| 2788 | `HistoryScreen.KIND_NAMES` | `{ "Recessions", "Depressions", "Slumps", "Epidemics", "Financial crises", "Cu...` | ...and what the details call each, in that order. |
+| 3145 | `HistoryScreen.AT_END` | `1e-6` | How near an end of its band a price must be to be AT it - a rounding hair of the band (the market strikes an end exactly). |
+| 3148 | `HistoryScreen.BAND_ROOM` | `1.25` | The scale a good's row is drawn on: the band from 0 to 1, and room past its ceiling for the month's trade. |
+| 3151 | `HistoryScreen.GOODS_INFO` | `"What a unit costs here this month, against what the world pays for one and "...` | The section's (i). |
 
 ## Fields (state)
 
@@ -134,7 +134,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 3239 | **type** `final class HistoryScreen implements TimeChart.Source` | City History: the city as a shape over time. |
+| 62 | 3259 | **type** `final class HistoryScreen implements TimeChart.Source` | City History: the city as a shape over time. |
 | 67 | 1 | `HistoryScreen(UserInterface ui)` |  |
 
 ### THE HISTORY SCREEN (lines 69-589)
@@ -297,7 +297,7 @@
 | 2285 | 16 | `static String unitName(String unit, Currency money)` | What the y-axis is measured in, when every line agrees - the rate in this city's own money (0.7.10). |
 | 2311 | 8 | `static double plotScale(String unit, double v)` | The stored value, in the units the axis is labelled in. |
 
-### WHAT EACH LINE DID (0.7.37) (lines 2320-2740)
+### WHAT EACH LINE DID (0.7.37) (lines 2320-2760)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -312,49 +312,50 @@
 | 2439 | 67 | `VBox readingCard(HistorySave h, String key, String colour, String axis, boolean fresh)` | One line's card: its swatch, name and axis (and "layers" for real GDP alone); its figure and its move; its range bar; the caption. |
 | 2518 | 17 | `String changeText(String unit, double first, double last)` | How far it moved, in terms the unit deserves. |
 | 2542 | 4 | `Trace traceFor(String key)` |  |
-| 2565 | 128 | `double[] historyValues(HistorySave h, String key)` | A series, aligned to the month axis, derived ones included. |
-| 2694 | 5 | `double[] minus(double[] a, double[] b)` |  |
-| 2701 | 39 | `static String fmtUnit(String unit, double v)` | A value in the units it is actually kept in. |
+| 2565 | 140 | `double[] historyValues(HistorySave h, String key)` | A series, aligned to the month axis, derived ones included. |
+| 2707 | 6 | `private static double[] scaled(double[] series, double factor)` | A history series of founding units, in today's: every point times `factor` (the series itself is kept as it was; NaN stays NaN). |
+| 2714 | 5 | `double[] minus(double[] a, double[] b)` |  |
+| 2721 | 39 | `static String fmtUnit(String unit, double v)` | A value in the units it is actually kept in. |
 
-### HARD TIMES AND YOUR DECISIONS (0.7.37) (lines 2741-3101)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2772 | 8 | `static String hardTimesInfo()` | The section's (i): the rules that name an episode, the year book's own. |
-| 2787 | 15 | `List<YearBook.Episode> hardTimesInView(List<YearBook.Episode> episodes, int lastMonth)` | The hard times touching the window, as this page lists them (pure): those still running first, in RUNNING NOW's order, but a chronic one last of all; then those the history closed, the most recently ended first. |
-| 2807 | 3 | `static boolean isDecision(DecisionLog.Entry e)` | Whether a flag's entry is a decision of the player's: the flags carry the city's discoveries beside its decisions (R5; ResearchView.FLAG_KIND), and a discovery is not a decision, so every list and count of "your decis... |
-| 2812 | 5 | `static int decisionsIn(ChartModel.Flag f)` | How many decisions a flag holds (its discoveries left out: isDecision()). |
-| 2823 | 9 | `static List<DecisionLog.Entry> decisionsInView(List<ChartModel.Flag> flags, int from, int to)` | The decisions inside the window, newest first (pure): a founding-month one counts at the history's first month, where its flag stands. |
-| 2834 | 4 | `static String spanWords(YearBook.Episode e, int lastMonth)` | "Jun 2192 – May 2197 · 60 months", or "Aug 2199 – now · 6 months" while it runs. |
-| 2840 | 3 | `static String worstLine(YearBook.Episode e)` | "real output 13.78% below the year before at Feb 2193": the episode's worst, the year book's words. |
-| 2845 | 5 | `String viewWords()` | What the window spans, for an empty list: "these 10 years", "these 18 months", or "the whole history". |
-| 2851 | 73 | `VBox hardTimes(HistorySave h, List<YearBook.Episode> episodes, List<ChartModel.Flag> flags)` |  |
-| 2926 | 3 | `static String decisionKey(DecisionLog.Entry d)` | A decision's name for its scope: its month, kind and words, which do not change as the log grows (an Entry has no equality of its own). |
-| 2931 | 10 | `HBox columnHead(String words, int count)` | A column's head: its words, and how many. |
-| 2943 | 6 | `static Label quiet(String text)` | A quiet line: an empty list's words. |
-| 2951 | 6 | `Label showAll()` | "show All ›": the whole history in view. |
-| 2959 | 10 | `void rowGoes(javafx.scene.layout.Pane row, String tipText, Runnable go)` | A row that moves the chart: the pointer's hand, a ground under it, and the click. |
-| 2975 | 26 | `HBox episodeRow(YearBook.Episode e, int lastMonth)` | One hard time: its kind's icon and tag in its colour (the chart's verdict colours, 0.7.23), its name, its span; under it its worst, in the year book's words. |
-| 3003 | 17 | `HBox decisionRow(DecisionLog.Entry d)` | One decision: its icon in its flag's area colour, its month, its words - wrapping, never cut; "this month" when it is. |
-| 3026 | 13 | `VBox fold(String key, String caption, java.util.function.Supplier<javafx.scene.Node> body)` | A fold on this page (Pieces.details()), its toggle held under the pointer as it opens or closes, a chip's way (D7, D8): the page under it changes length and the scroll memory keeps the bottom. |
-| 3041 | 1 | **type** `record KindRow(String kind, String name, int count, int months, List<YearBook.Episode> episodes)` | One kind of episode in the details, as words (pure): its kind, how many, how long all told, and its episodes. |
-| 3043 | 10 | `static List<KindRow> kindRows(List<YearBook.Episode> episodes)` |  |
-| 3055 | 3 | `static String howLong(int months)` | "42 years" all told, or "9 months" under two years. |
-| 3067 | 34 | `javafx.scene.Node byKind(HistorySave h, List<YearBook.Episode> episodes, List<ChartModel.Flag> flags)` | Every named episode since founding, by kind (0.7.37): a row a kind that has happened, its episodes on one scale of the history's months in their colour - each at least two pixels, its name, span and worst on its toolt... |
-
-### PRICES THIS MONTH (0.7.37; EVERY GOOD, ON ONE PAGE before) (lines 3102-3300)
+### HARD TIMES AND YOUR DECISIONS (0.7.37) (lines 2761-3121)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3137 | 3 | `GoodsMarket market(Good g)` | A good's market, or null. |
-| 3142 | 4 | `Sector seller(Good g)` | The business that sells a seller-priced good: the sector that makes it, or null. |
-| 3148 | 1 | `static String goodPrice(double thousands)` | A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11,454", "$0.0238". |
-| 3151 | 8 | `static String flowWords(GoodsMarket m)` | "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). |
-| 3161 | 3 | `static String units(double v)` | A count of units that crossed: whole ones grouped, or "under 1". |
-| 3166 | 3 | `static String some(int n)` | "1 at", "none at": a count in the summary's words. |
-| 3176 | 17 | `String priceSummary()` | The line over the fold (pure): how many goods trade with the world and where in their bands the both-ways ones stand - at what the world charges, between, at what it pays - how many are open at one end, and how many t... |
-| 3195 | 11 | `VBox prices()` | The section: its head with the (i), the line of counts, and every good behind "details". |
-| 3208 | 1 | **type** `record GoodLine(Good good, String figure, String says, double at, String flow)` | One good as a row of the fold, as words (pure): what the probe reads. |
-| 3211 | 30 | `List<GoodLine> goodLines()` | Every good, as the fold draws it: the both-ways goods with their place in the band, the rest with their words. |
-| 3251 | 49 | `javafx.scene.Node goodsRows()` | The fold: the goods traded both ways on their bands, the world's floor and ceiling a rule through every row; then those open at one end and those their seller prices, in words. |
+| 2792 | 8 | `static String hardTimesInfo()` | The section's (i): the rules that name an episode, the year book's own. |
+| 2807 | 15 | `List<YearBook.Episode> hardTimesInView(List<YearBook.Episode> episodes, int lastMonth)` | The hard times touching the window, as this page lists them (pure): those still running first, in RUNNING NOW's order, but a chronic one last of all; then those the history closed, the most recently ended first. |
+| 2827 | 3 | `static boolean isDecision(DecisionLog.Entry e)` | Whether a flag's entry is a decision of the player's: the flags carry the city's discoveries beside its decisions (R5; ResearchView.FLAG_KIND), and a discovery is not a decision, so every list and count of "your decis... |
+| 2832 | 5 | `static int decisionsIn(ChartModel.Flag f)` | How many decisions a flag holds (its discoveries left out: isDecision()). |
+| 2843 | 9 | `static List<DecisionLog.Entry> decisionsInView(List<ChartModel.Flag> flags, int from, int to)` | The decisions inside the window, newest first (pure): a founding-month one counts at the history's first month, where its flag stands. |
+| 2854 | 4 | `static String spanWords(YearBook.Episode e, int lastMonth)` | "Jun 2192 – May 2197 · 60 months", or "Aug 2199 – now · 6 months" while it runs. |
+| 2860 | 3 | `static String worstLine(YearBook.Episode e)` | "real output 13.78% below the year before at Feb 2193": the episode's worst, the year book's words. |
+| 2865 | 5 | `String viewWords()` | What the window spans, for an empty list: "these 10 years", "these 18 months", or "the whole history". |
+| 2871 | 73 | `VBox hardTimes(HistorySave h, List<YearBook.Episode> episodes, List<ChartModel.Flag> flags)` |  |
+| 2946 | 3 | `static String decisionKey(DecisionLog.Entry d)` | A decision's name for its scope: its month, kind and words, which do not change as the log grows (an Entry has no equality of its own). |
+| 2951 | 10 | `HBox columnHead(String words, int count)` | A column's head: its words, and how many. |
+| 2963 | 6 | `static Label quiet(String text)` | A quiet line: an empty list's words. |
+| 2971 | 6 | `Label showAll()` | "show All ›": the whole history in view. |
+| 2979 | 10 | `void rowGoes(javafx.scene.layout.Pane row, String tipText, Runnable go)` | A row that moves the chart: the pointer's hand, a ground under it, and the click. |
+| 2995 | 26 | `HBox episodeRow(YearBook.Episode e, int lastMonth)` | One hard time: its kind's icon and tag in its colour (the chart's verdict colours, 0.7.23), its name, its span; under it its worst, in the year book's words. |
+| 3023 | 17 | `HBox decisionRow(DecisionLog.Entry d)` | One decision: its icon in its flag's area colour, its month, its words - wrapping, never cut; "this month" when it is. |
+| 3046 | 13 | `VBox fold(String key, String caption, java.util.function.Supplier<javafx.scene.Node> body)` | A fold on this page (Pieces.details()), its toggle held under the pointer as it opens or closes, a chip's way (D7, D8): the page under it changes length and the scroll memory keeps the bottom. |
+| 3061 | 1 | **type** `record KindRow(String kind, String name, int count, int months, List<YearBook.Episode> episodes)` | One kind of episode in the details, as words (pure): its kind, how many, how long all told, and its episodes. |
+| 3063 | 10 | `static List<KindRow> kindRows(List<YearBook.Episode> episodes)` |  |
+| 3075 | 3 | `static String howLong(int months)` | "42 years" all told, or "9 months" under two years. |
+| 3087 | 34 | `javafx.scene.Node byKind(HistorySave h, List<YearBook.Episode> episodes, List<ChartModel.Flag> flags)` | Every named episode since founding, by kind (0.7.37): a row a kind that has happened, its episodes on one scale of the history's months in their colour - each at least two pixels, its name, span and worst on its toolt... |
+
+### PRICES THIS MONTH (0.7.37; EVERY GOOD, ON ONE PAGE before) (lines 3122-3320)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3157 | 3 | `GoodsMarket market(Good g)` | A good's market, or null. |
+| 3162 | 4 | `Sector seller(Good g)` | The business that sells a seller-priced good: the sector that makes it, or null. |
+| 3168 | 1 | `static String goodPrice(double thousands)` | A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11,454", "$0.0238". |
+| 3171 | 8 | `static String flowWords(GoodsMarket m)` | "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). |
+| 3181 | 3 | `static String units(double v)` | A count of units that crossed: whole ones grouped, or "under 1". |
+| 3186 | 3 | `static String some(int n)` | "1 at", "none at": a count in the summary's words. |
+| 3196 | 17 | `String priceSummary()` | The line over the fold (pure): how many goods trade with the world and where in their bands the both-ways ones stand - at what the world charges, between, at what it pays - how many are open at one end, and how many t... |
+| 3215 | 11 | `VBox prices()` | The section: its head with the (i), the line of counts, and every good behind "details". |
+| 3228 | 1 | **type** `record GoodLine(Good good, String figure, String says, double at, String flow)` | One good as a row of the fold, as words (pure): what the probe reads. |
+| 3231 | 30 | `List<GoodLine> goodLines()` | Every good, as the fold draws it: the both-ways goods with their place in the band, the rest with their words. |
+| 3271 | 49 | `javafx.scene.Node goodsRows()` | The fold: the goods traded both ways on their bands, the world's floor and ceiling a rule through every row; then those open at one end and those their seller prices, in words. |
 
