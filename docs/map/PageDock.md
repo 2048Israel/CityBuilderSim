@@ -1,4 +1,4 @@
-# PageDock.java - 201 lines · 12 methods · 4 constants · interface
+# PageDock.java - 229 lines · 14 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/PageDock.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -30,9 +30,9 @@
 > The scroll stays at its pixel through a redraw (Kept.Places holds it: the run changes with the cards, and a vvalue is a
 > fraction of the run), and goes back to the top when another page docks.
 
-**Uses:** [Kept](Kept.md) (6), [BottomConsole](BottomConsole.md) (6), [Pieces](Pieces.md) (3), [AlertRow](AlertRow.md) (2), [UserInterface](UserInterface.md) (2), [BorrowScreen](BorrowScreen.md) (1), [Frame](Frame.md) (1)
+**Uses:** [Kept](Kept.md) (6), [BottomConsole](BottomConsole.md) (6), [AlertRow](AlertRow.md) (3), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [Frame](Frame.md) (2), [NeedsBar](NeedsBar.md) (2), [BorrowScreen](BorrowScreen.md) (1)
 
-**Used by (11):** [BankScreen](BankScreen.md), [ConsoleBench](ConsoleBench.md), [ConstructionBench](ConstructionBench.md), [ConstructionScreen](ConstructionScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [MoneyBench](MoneyBench.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md)
+**Used by (13):** [BankScreen](BankScreen.md), [ConsoleBench](ConsoleBench.md), [ConstructionBench](ConstructionBench.md), [ConstructionScreen](ConstructionScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md)
 
 ## Constants
 
@@ -52,24 +52,27 @@
 | 64 | `final Kept.Pool pool` | Their kept nodes, between redraws. |
 | 66 | `private final UserInterface ui` |  |
 | 69 | `private String screen, page` | The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. |
-| 72 | `private String shownKey` | The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. |
-| 75 | `private double fitted` | The room the scroller was last laid for (NaN: none yet). |
+| 72 | `private double width` | The width the cards are docked at now (HHS1): WIDTH for every page but one that asks for more, which show() sets and forget() puts back. |
+| 75 | `private String shownKey` | The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. |
+| 78 | `private double fitted` | The room the scroller was last laid for (NaN: none yet). |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 159 | **type** `final class PageDock` | A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at the panel's right while a page of Finances, the Bank or Trade is in the panel, as Borrow's quote is (... |
-| 77 | 23 | `PageDock(UserInterface ui)` |  |
-| 105 | 6 | `void standOn(Region stage)` | Told the stage that holds the scroller (UserInterface, where the stage is built): the room changes with the stage's height, with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's acc... |
-| 113 | 4 | `double room()` | The room for the scroller: under its top margin, over the console's top and the gap above it (the stage's foot with no console). |
-| 119 | 5 | `private double foot()` | How much of the stage's foot is taken: the gap, or the console's shell and its knob and the gap above them. |
-| 126 | 6 | `private void fit()` | The scroller laid again where the room is not the one it was laid for. |
-| 137 | 28 | `void show(String page, List<Supplier<Node>> cards)` | Docks a page's cards: `page` names the page (the Kept scopes' key, so another page's cards are never reused for this one), and each supplier draws one card. |
-| 167 | 5 | `void hide()` | Nothing docked: the page on show has no card beside the panel. |
-| 174 | 1 | `String page()` | The page whose cards are docked, or null: what a check reads. |
-| 177 | 3 | `boolean showing()` | Whether the cards are on show: a page docked them, its screen is on show, and it is drawn in the panel. |
-| 182 | 4 | `void place()` | Shows the scroller, or not: at the frame's every placing, and at each show() and hide(). |
-| 187 | 4 | `private void lay()` |  |
-| 193 | 8 | `void forget()` | A new city: nothing kept, nothing docked. |
+| 43 | 187 | **type** `final class PageDock` | A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at the panel's right while a page of Finances, the Bank or Trade is in the panel, as Borrow's quote is (... |
+| 80 | 23 | `PageDock(UserInterface ui)` |  |
+| 108 | 6 | `void standOn(Region stage)` | Told the stage that holds the scroller (UserInterface, where the stage is built): the room changes with the stage's height, with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's acc... |
+| 116 | 4 | `double room()` | The room for the scroller: under its top margin, over the console's top and the gap above it (the stage's foot with no console). |
+| 122 | 5 | `private double foot()` | How much of the stage's foot is taken: the gap, or the console's shell and its knob and the gap above them. |
+| 129 | 6 | `private void fit()` | The scroller laid again where the room is not the one it was laid for. |
+| 140 | 4 | `double across()` | The room for a docked card's width (HHS1): from the dock's left margin, beside the panel, to the Needs column the alert row also keeps clear of (AlertRow's own measure), less the scroller's bar; 0 before the scroller ... |
+| 146 | 3 | `void show(String page, List<Supplier<Node>> cards)` | Docks a page's cards at the dock's own width: the borrow quote's. |
+| 155 | 34 | `void show(String page, List<Supplier<Node>> cards, double width)` | Docks a page's cards at `width` (HHS1; a page that wants more than the quote's width, as the household's books do): `page` names the page (the Kept scopes' key, so another page's cards are never reused for this one), ... |
+| 191 | 5 | `void hide()` | Nothing docked: the page on show has no card beside the panel. |
+| 198 | 1 | `String page()` | The page whose cards are docked, or null: what a check reads. |
+| 201 | 3 | `boolean showing()` | Whether the cards are on show: a page docked them, its screen is on show, and it is drawn in the panel. |
+| 206 | 4 | `void place()` | Shows the scroller, or not: at the frame's every placing, and at each show() and hide(). |
+| 211 | 4 | `private void lay()` |  |
+| 217 | 12 | `void forget()` | A new city: nothing kept, nothing docked. |
 
