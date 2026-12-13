@@ -25377,7 +25377,7 @@ public class Game {
        ===================================================================== */
 
     /** The automatic reform's switch and every foreign money's unit (MoneyReform). */
-    private final MoneyReform moneyReform = new MoneyReform();
+    private MoneyReform moneyReform = new MoneyReform();
 
     public MoneyReform getMoneyReform() { return moneyReform; }
 

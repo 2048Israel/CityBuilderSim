@@ -1,4 +1,4 @@
-# ForeignAccounts.java - 4,058 lines · 269 methods · 58 constants · model
+# ForeignAccounts.java - 4,063 lines · 269 methods · 58 constants · model
 
 `ham/citybuildersim/ForeignAccounts.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -304,7 +304,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 98 | 3961 | **type** `public class ForeignAccounts` | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. |
+| 98 | 3966 | **type** `public class ForeignAccounts` | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. |
 
 ### the rate (lines 100-111)
 
@@ -658,7 +658,7 @@
 | 3358 | 6 | `public double coverWith(double localChange)` | The cover the vault would give with this much local money's worth of dollars bought into it at today's rate (negative: sold out of it) - the Exchange card's "what it would do". |
 | 3366 | 3 | `public double toCover(double months)` | What it would cost in local money, at today's rate, to bring the vault up to this many months of the trailing import bill; nothing when it is there already. |
 
-### carrying (lines 3370-4058)
+### carrying (lines 3370-4063)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -666,5 +666,5 @@
 | 3647 | 211 | `public void restore(double[] saved)` |  |
 | 3860 | 4 | `private static int ordinalOr(double saved, int length, int fallback)` | A saved ordinal, or the fallback's when it is not a whole number inside 0 to length - 1. |
 | 3865 | 105 | `public void reset()` |  |
-| 3997 | 60 | `public void redenominate(double scale)` | Every figure in the city's foreign accounts, in the new unit. |
+| 3997 | 65 | `public void redenominate(double scale)` | Every figure in the city's foreign accounts, in the new unit. |
 

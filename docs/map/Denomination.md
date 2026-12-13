@@ -1,4 +1,4 @@
-# Denomination.java - 194 lines · 11 methods · 3 constants · model
+# Denomination.java - 200 lines · 11 methods · 3 constants · model
 
 `ham/citybuildersim/Denomination.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -62,7 +62,7 @@
 > 
 > ==================== WHEN THE BUTTON APPEARS ====================
 > 
-> ... (3 more lines in the source)
+> ... (9 more lines in the source)
 
 **Uses:** [Currency](Currency.md) (2)
 
@@ -72,42 +72,42 @@
 
 | line | section |
 |---:|---|
-| 183 | · carrying |
+| 189 | · carrying |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 96 | `Denomination.UNLOCK_AT` | `10.0` | How far prices have to have risen before the button appears. |
-| 99 | `Denomination.FACTORS` | `{ 10, 100, 1000 }` | The factors the player may choose between. |
-| 111 | `Denomination.MAX_UNIT` | `1e12` | The ceiling on the unit, and it is a numeric guard rather than a policy. |
+| 102 | `Denomination.UNLOCK_AT` | `10.0` | How far prices have to have risen before the button appears. |
+| 105 | `Denomination.FACTORS` | `{ 10, 100, 1000 }` | The factors the player may choose between. |
+| 117 | `Denomination.MAX_UNIT` | `1e12` | The ceiling on the unit, and it is a numeric guard rather than a policy. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 79 | `private double unit` | How many FOUNDING dollars one of today's dollars is worth. |
-| 82 | `private int reforms` | How many reforms this city has been through. |
+| 85 | `private double unit` | How many FOUNDING dollars one of today's dollars is worth. |
+| 88 | `private int reforms` | How many reforms this city has been through. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 125 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
-| 113 | 1 | `public double getUnit()` |  |
-| 114 | 1 | `public int getReforms()` |  |
-| 123 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
-| 128 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
-| 133 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
-| 142 | 5 | `public void lop(double factor)` | Records the reform. |
-| 159 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
-| 165 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
-| 170 | 12 | `private static String ordinal(int n)` |  |
+| 76 | 125 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
+| 119 | 1 | `public double getUnit()` |  |
+| 120 | 1 | `public int getReforms()` |  |
+| 129 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
+| 134 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
+| 139 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
+| 148 | 5 | `public void lop(double factor)` | Records the reform. |
+| 165 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
+| 171 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
+| 176 | 12 | `private static String ordinal(int n)` |  |
 
-### carrying (lines 183-194)
+### carrying (lines 189-200)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 185 | 3 | `public double[] toSaveArray()` |  |
-| 189 | 5 | `public void restore(double[] saved)` |  |
+| 191 | 3 | `public double[] toSaveArray()` |  |
+| 195 | 5 | `public void restore(double[] saved)` |  |
 

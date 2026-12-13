@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,701 labelled assertions.** AllChecks runs 324 of them.
+**325 harness files, 40,746 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -94,7 +94,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBalance](map/CityBalance.md) | FinancesPanelCheck |
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
-| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
+| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, MoneyReformCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
 | [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
@@ -325,17 +325,18 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Money](map/Money.md) | AlertsCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
 | [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, PolicyPagesCheck |
+| [MoneyReform](map/MoneyReform.md) | MoneyReformCheck |
 | [MonthOrder](map/MonthOrder.md) | **none** |
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HomeMarketCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LargeExposureCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
 | [Motoring](map/Motoring.md) | CarCheck, DenominationCheck, InfrastructureCheck, OilCheck, ReadPathCheck, ScaleCheck, TradeCostCheck |
 | [Names](map/Names.md) | StaleCheck |
 | [NationalAccounts](map/NationalAccounts.md) | AutoBuildCheck, BooksPanelCheck, BorrowCheck, CarCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DiscoveryCheck, EducationCheck, FinancesPanelCheck, FloatLinkCheck, ForeignChoiceCheck, FundCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HistoryCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OilCheck, PolicyPagesCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SlopeCheck, TreasuryCheck, UndemandedFeedCheck, WoodProductsCheck, WorksFinanceCheck |
-| [Nations](map/Nations.md) | AshbourneCheck, BankFailureCheck, CopperRefiningCheck, CurrencyRegimeCheck, DenominationCheck, FittingCheck, GlobeCheck, GoldPriceCheck, GoldStandardCheck, InterestAbroadCheck, LandNationsCheck, LongPlaytest, MoneyPagesCheck, NationsCheck, NewGameCheck, PartnersCheck, PriceLevelCheck, RankingsCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WholesaleFundingCheck, WorldDataCheck, WorldMarketCheck, WorldMoneysCheck |
+| [Nations](map/Nations.md) | AshbourneCheck, BankFailureCheck, CopperRefiningCheck, CurrencyRegimeCheck, DenominationCheck, FittingCheck, GlobeCheck, GoldPriceCheck, GoldStandardCheck, InterestAbroadCheck, LandNationsCheck, LongPlaytest, MoneyPagesCheck, MoneyReformCheck, NationsCheck, NewGameCheck, PartnersCheck, PriceLevelCheck, RankingsCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WholesaleFundingCheck, WorldDataCheck, WorldMarketCheck, WorldMoneysCheck |
 | [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, MoneyPagesCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | CarCheck, GapOrderCheck, HeldQuotesCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
-| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
+| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DenominationCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
 | [Oil](map/Oil.md) | BuildingDataCheck, ChainViewCheck, EarthFoundingCheck, LongPlaytest, MapCheck, OilCheck, OilViewCheck, ReadPathCheck, RefineryViewCheck, SaveFileCheck, SectorStatementCheck, WellCheck |
@@ -518,11 +519,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
-| [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
+| [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, MoneyReformCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
 | [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
-| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, MoneyReformCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
 | [Zoning](map/Zoning.md) | FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
@@ -10858,7 +10859,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L302 and no cap's line under its clock: the old city's cap did not come with it
   - L305 in the whole run nothing reached the browser's door but the player's-game press
 
-## DenominationCheck.java - 122 labelled assertions
+## DenominationCheck.java - 125 labelled assertions
 
 > A currency reform is a change of units, and this is how we know.
 > 
@@ -10917,106 +10918,111 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L547 ...and the month after the reform is the same month**
 - **L555 ...and the same city a year later**
 - **L559 ...and the same city a decade later**
-- **L601 3a. POSITIONS HAVE FINANCIAL OWNERS**
-- **L611 no raw stock without a financial owner, reformed or not**
-  - L612 right after the reform, no absent household holds a position
-  - L615 fixture: the census left cells under half a household
-  - L616 ...and after no month did an absent household hold a position
-- **L618 4. AND NO MONEY WAS MADE OR LOST**
-- **L623 and the books still balance**
-  - L631 a reformed city conserves money like any other
-- **L633 5. AND IT SURVIVES A SAVE**
-  - L656 the unit came back
-  - L657 ...and the money with it
-  - L658 ...and the rent it was charging
-  - L659 ...and a House still costs what it cost
-- **L662 6. AND THE TRAMS (B6, 0.7.47)**
-- **L674 a reform and the buses**
-  - L678 fixture: two bus towns, identical, with riders and a transit bill and fares
-  - L681 fixture: the bus towns' builders raised the list of 400 houses they were given
-  - L692 fixture: the bus town's drivers burn fuel, struck, billed and paid
-  - L694 fixture: the reform by a thousand goes through
-  - L695 a reform scales the month's transit bill and fares
-  - L698 a reform divides the fuel struck and the fuel paid
-  - L702 ...and the fare dial's cap is the founding cap in the new unit
-  - L710 after a reform the riders are what the same real fare drew
-  - L723 no working row's income after fixed bills goes negative across a reform
-- **L726 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
-- **L823 the trade by partner: its history's grid follows the unit**
-  - L830 fixture: the twelve months tallied are one calendar year and the next month is another's
-  - L843 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
-  - L845 fixture: the month and the year held had trade with no partner to divide
-  - L855 a reformed record's history is the plain record's, divided: every cell's value out and in
-  - L857 ...and its units are the plain record's, exactly
-  - L876 a reform in mid-year divides the month held, with its trade that had no partner
-  - L884 ...and the year held: its exports and imports to date are the plain record's, divided
-  - L889 ...and the year it sends to the history is the plain record's, divided
-  - L896 fixture: the year is in the history before the reform
-  - L898 a reform divides the years already finished: their cells are the plain record's, divided
-  - L900 ...with the same year and the same units
-  - L908 fixture: the save's copy holds the finished year
-  - L909 a reform divides the save's trade by partner: its cells are the plain record's, divided
-- **L920 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
-  - L922 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
-  - L923 prices twice as high double it
-  - L924 a reform by a hundred divides it by a hundred
-  - L925 ...and a reform with prices doubled is both
-  - L926 an index or a unit that is not a positive number reads 1
-  - L928 the feed with no money to read it from holds partners to the board's figure as written
-  - L937 unit
-  - L939 unit
-  - L940 unit
-  - L946 unit
-- **L962 the trade by partner: a city on the world fixture, reformed in mid-year**
-  - L964 fixture: the twelve-nation world file is beside the classes
-  - L1087 fixture: both cities have a world market and a trade by partner that has seen a year turn
-  - L1089 fixture: the two cities are the same city before the reform
-  - L1091 fixture: the year behind them has trade (
-  - L1098 fixture: the reform falls in mid-year, not in a January (
-  - L1104 fixture: the year held has trade by then, and so has the month
-  - L1107 fixture: the two cities are still the same city
-  - L1109 the reform took: a hundred old dollars to the new one
-  - L1116 a reform in mid-year divides the month and the year held, by nation and with no partner
-  - L1117 ...and leaves their tonnes and units as they were
-  - L1119 ...and divides the years already finished (
-  - L1120 ...and leaves their units as they were
-  - L1123 fixture: the save's copy holds the finished year in both cities
-  - L1124 ...and the save's copy of them is divided too
-  - L1131 both cities finished a second year, in
-  - L1135 fixture: the year just finished has trade (
-  - L1149 the year finished on the new grid is the plain one's, divided
-  - L1150 ...and its units are the plain one's
-  - L1151 ...and so is every year behind it, the save's copy too
-  - L1227 fixture: both cities are at the same month (
-  - L1237 fixture: the plain city has sold and bought this year (D$
-  - L1246 the plain city's floor is the board's in its prices (index
-  - L1247 the reformed city's is the same, in its money (unit
-  - L1262 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
-  - L1267 fixture: the plain city's month has a partner with a lane and an arrow (
-  - L1270 the
-  - L1273 ...and the same arrows, in the same order (
-  - L1276 the fault: the floor a reform left undivided (D$
-  - L1281 the price index has moved (
-  - L1347 adjacent budget bands keep real served order at every money unit
-  - L1348 adjacent paid-offer bands keep allocation at every money unit
-  - L1349 unit-edge fixture preserves the adjacent hard budget boundary
-  - L1350 unit-edge fixture retains positive incumbent household and bill bits
-  - L1351 unit-edge fixture keeps normal source households accounted for
-- **L1361 the floor's boundary is the floor, no wider**
-  - L1372 fixture: a mature company that earned nothing is struck at the floor, and the desk has no room for it
-  - L1375 a fair value a hair over the floor (5e-13 of it) is not the floor
-  - L1376 ...so the desk has room for it, and it trades
-  - L1378 ...and the floor itself still is, and the desk has none
-- **L1383 housing's served order is independent of its money unit (HCT1)**
-  - L1453 equivalent budget sums share normal homes in every unit and month
-  - L1454 the completion pass shares emergency homes in every unit and month
-  - L1455 equivalent rents and recurring costs share offered homes in every unit
-  - L1456 grouping retains every actual lease's rent in its original unit
-  - L1457 an incompatible ask cannot split equivalent child families
-  - L1458 an incompatible family's budget cannot split equivalent studios
-  - L1459 equivalent budget sums share homes across the money-key boundary
-  - L1460 equivalent rent sums share homes across the money-key boundary
-  - L1461 equivalent recurring sums share homes across the money-key boundary
+- **L601 3b. THE MONEYS' OWN REFORM IS THE SAME REFORM (CUR1)**
+- **L612 ...and the moneys' own reform, at a month's start, is the same city too**
+  - L618 off, the date drops nothing
+  - L623 on, the unit moves by ten to the zeros, in one step
+  - L625 ...and the inbox says so, once, with nothing to choose
+- **L631 3a. POSITIONS HAVE FINANCIAL OWNERS**
+- **L641 no raw stock without a financial owner, reformed or not**
+  - L642 right after the reform, no absent household holds a position
+  - L645 fixture: the census left cells under half a household
+  - L646 ...and after no month did an absent household hold a position
+- **L648 4. AND NO MONEY WAS MADE OR LOST**
+- **L653 and the books still balance**
+  - L661 a reformed city conserves money like any other
+- **L663 5. AND IT SURVIVES A SAVE**
+  - L686 the unit came back
+  - L687 ...and the money with it
+  - L688 ...and the rent it was charging
+  - L689 ...and a House still costs what it cost
+- **L692 6. AND THE TRAMS (B6, 0.7.47)**
+- **L704 a reform and the buses**
+  - L708 fixture: two bus towns, identical, with riders and a transit bill and fares
+  - L711 fixture: the bus towns' builders raised the list of 400 houses they were given
+  - L722 fixture: the bus town's drivers burn fuel, struck, billed and paid
+  - L724 fixture: the reform by a thousand goes through
+  - L725 a reform scales the month's transit bill and fares
+  - L728 a reform divides the fuel struck and the fuel paid
+  - L732 ...and the fare dial's cap is the founding cap in the new unit
+  - L740 after a reform the riders are what the same real fare drew
+  - L753 no working row's income after fixed bills goes negative across a reform
+- **L756 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
+- **L853 the trade by partner: its history's grid follows the unit**
+  - L860 fixture: the twelve months tallied are one calendar year and the next month is another's
+  - L873 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
+  - L875 fixture: the month and the year held had trade with no partner to divide
+  - L885 a reformed record's history is the plain record's, divided: every cell's value out and in
+  - L887 ...and its units are the plain record's, exactly
+  - L906 a reform in mid-year divides the month held, with its trade that had no partner
+  - L914 ...and the year held: its exports and imports to date are the plain record's, divided
+  - L919 ...and the year it sends to the history is the plain record's, divided
+  - L926 fixture: the year is in the history before the reform
+  - L928 a reform divides the years already finished: their cells are the plain record's, divided
+  - L930 ...with the same year and the same units
+  - L938 fixture: the save's copy holds the finished year
+  - L939 a reform divides the save's trade by partner: its cells are the plain record's, divided
+- **L950 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
+  - L952 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
+  - L953 prices twice as high double it
+  - L954 a reform by a hundred divides it by a hundred
+  - L955 ...and a reform with prices doubled is both
+  - L956 an index or a unit that is not a positive number reads 1
+  - L958 the feed with no money to read it from holds partners to the board's figure as written
+  - L967 unit
+  - L969 unit
+  - L970 unit
+  - L976 unit
+- **L992 the trade by partner: a city on the world fixture, reformed in mid-year**
+  - L994 fixture: the twelve-nation world file is beside the classes
+  - L1117 fixture: both cities have a world market and a trade by partner that has seen a year turn
+  - L1119 fixture: the two cities are the same city before the reform
+  - L1121 fixture: the year behind them has trade (
+  - L1128 fixture: the reform falls in mid-year, not in a January (
+  - L1134 fixture: the year held has trade by then, and so has the month
+  - L1137 fixture: the two cities are still the same city
+  - L1139 the reform took: a hundred old dollars to the new one
+  - L1146 a reform in mid-year divides the month and the year held, by nation and with no partner
+  - L1147 ...and leaves their tonnes and units as they were
+  - L1149 ...and divides the years already finished (
+  - L1150 ...and leaves their units as they were
+  - L1153 fixture: the save's copy holds the finished year in both cities
+  - L1154 ...and the save's copy of them is divided too
+  - L1161 both cities finished a second year, in
+  - L1165 fixture: the year just finished has trade (
+  - L1179 the year finished on the new grid is the plain one's, divided
+  - L1180 ...and its units are the plain one's
+  - L1181 ...and so is every year behind it, the save's copy too
+  - L1257 fixture: both cities are at the same month (
+  - L1267 fixture: the plain city has sold and bought this year (D$
+  - L1276 the plain city's floor is the board's in its prices (index
+  - L1277 the reformed city's is the same, in its money (unit
+  - L1292 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
+  - L1297 fixture: the plain city's month has a partner with a lane and an arrow (
+  - L1300 the
+  - L1303 ...and the same arrows, in the same order (
+  - L1306 the fault: the floor a reform left undivided (D$
+  - L1311 the price index has moved (
+  - L1377 adjacent budget bands keep real served order at every money unit
+  - L1378 adjacent paid-offer bands keep allocation at every money unit
+  - L1379 unit-edge fixture preserves the adjacent hard budget boundary
+  - L1380 unit-edge fixture retains positive incumbent household and bill bits
+  - L1381 unit-edge fixture keeps normal source households accounted for
+- **L1391 the floor's boundary is the floor, no wider**
+  - L1402 fixture: a mature company that earned nothing is struck at the floor, and the desk has no room for it
+  - L1405 a fair value a hair over the floor (5e-13 of it) is not the floor
+  - L1406 ...so the desk has room for it, and it trades
+  - L1408 ...and the floor itself still is, and the desk has none
+- **L1413 housing's served order is independent of its money unit (HCT1)**
+  - L1483 equivalent budget sums share normal homes in every unit and month
+  - L1484 the completion pass shares emergency homes in every unit and month
+  - L1485 equivalent rents and recurring costs share offered homes in every unit
+  - L1486 grouping retains every actual lease's rent in its original unit
+  - L1487 an incompatible ask cannot split equivalent child families
+  - L1488 an incompatible family's budget cannot split equivalent studios
+  - L1489 equivalent budget sums share homes across the money-key boundary
+  - L1490 equivalent rent sums share homes across the money-key boundary
+  - L1491 equivalent recurring sums share homes across the money-key boundary
 
 ## DeskCheck.java - 242 labelled assertions
 
@@ -33884,6 +33890,72 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3057 no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge
   - L3060 what the fit is worth: with a figure of
   - L3063 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
+
+## MoneyReformCheck.java - 42 labelled assertions
+
+> The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
+> how often it fires on the real world, without a city. The city's half, that
+> the automatic reform is a change of units and nothing else, is
+> DenominationCheck's twin (its section 3b).
+> 
+> WHY THIS EXISTS. Jerus, 2026-12-13: "every 150 years or something, if one
+> keeps it enabled in settings, all the currencies including yours adjust".
+> What this has to prove:
+>   1. the shared dates fall every 150 years from the founding's month 1,
+>      January 2050 for the 1900 city, and nowhere else;
+>   2. a money drops the whole powers of ten in its prices against the
+>      founding, at DATE_AT and past it at a date, at EARLY_AT between them;
+> ...
+
+- **L50 1. the dates**
+  - L53 the first date is January, 150 years after the founding's
+  - L56 ...for the 1900 city, January 2050
+  - L57 the month before it and the month after are not dates
+  - L59 the founding itself is not a date
+  - L60 the second date is 300 years on
+  - L63 four dates in 600 years
+  - L64 the next date after the founding is the first
+  - L65 ...after the month before it, the first; after it, the second
+- **L68 2. the count**
+  - L71 just under the date's threshold, nothing
+  - L72 at it, one zero
+  - L73 fifty times (the default city's prices at year 150), one
+  - L74 a hundred times, two
+  - L75 27,300 times (Random's worst at 150 years), four
+  - L76 a figure that is not one, nothing
+  - L78 prices that fell, nothing: a unit is never multiplied up
+  - L79 between the dates, just under the early threshold, nothing
+  - L80 ...and at it, all three zeros
+  - L88 at a date, the dollar up fifty times drops one zero
+  - L89 ...a money up nine times keeps its unit
+  - L90 ...a money up 27,300 times drops four in one step
+  - L91 ...and the record names the city's zeros and each money's
+  - L98 after it every money stands between one and ten times its founding
+  - L103 between dates, the dollar at 450 in its new unit waits
+  - L104 ...and the money past a thousand in its new unit drops early: 5,460 times, three more
+  - L106 a month where nothing drops leaves no record
+- **L109 3. off**
+  - L112 a new city has it on
+  - L114 off, a date drops nothing and records nothing
+- **L117 4. shown and typed**
+  - L122 the dollar's rate to itself stays one
+  - L123 a yen holding reads the same in US dollars
+  - L125 ...and in the city's money
+  - L127 a dollar holding reads the same in the city's money
+  - L129 a rate to the dollar and the dollars a unit are inverses
+  - L130 the yen's rate moves by the dollar's unit over its own
+  - L131 a typed dollar figure is the shown one undone
+  - L132 ...a typed yen figure
+  - L133 ...a typed rate in the city's money a dollar
+  - L134 ...and a typed rate in the city's money a yen
+- **L136 5. the real world**
+- **L139 6. the save**
+  - L143 the zeros come back
+  - L144 ...and the switch
+  - L146 a save from before it: on, every money in founding units
+  - L151 ...and a zero or a negative count is no unit
+- **L164 on the real world: how often, and every money under ten times its founding after a date**
+  - L214 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
 
 ## MoneySignCheck.java - 70 labelled assertions
 
