@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.331 — AP14, a faster first month after loading a large city — 2026-12-13, ready, see docs/queue/AP14-notes.md
+After loading an Earth city, the map finds connected land by drawing just the
+plots the search needs from each uncached tile. On a city of 19.1 million
+people this scan took 1.78 seconds, down from 21.50. The first month took
+13.24 seconds, down from 34.37. Six months of figures, routes and the saved
+map matched, as did all eight playtest files. The rules and save format
+are unchanged.
+Cost at the gate: on box: month 12.97 yardsticks (main 13.45, -3.6%), -4.8% at matched load (main scaled to 13.62, the yardstick 6.12 ms against 5.89), 79.4 ms (main 79.2, +0.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.4 s a harness (main 27.9, +1.9%), 8774 s summed, 2167 s wall. EarthTerrainCheck uses its existing 256 pairs of Rotterdam tiles. It checks the four samples against the same full tiles already drawn and verifies that the cold tiles stay cold. No new harness, played month or timing limit.
+
 ### 0.9.330 — AP4, faster island links on the map — 2026-12-13, ready, see docs/queue/AP4-notes.md
 When an island gains or loses a link, the map checks which owned plots change status and
 remeasures the affected districts. On an archived city of 17.3 million, three changes of
