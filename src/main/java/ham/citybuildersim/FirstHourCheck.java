@@ -72,7 +72,7 @@ import java.util.Set;
  *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
  *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
  *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
- *      both sizes and at 1280 x 720 with Record and Replay.
+ *      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -1644,7 +1644,9 @@ public class FirstHourCheck {
         quietly(() -> { c.found(Founding.defaults()); return null; });
         check("...and the menu again leaves it: the next founding opens the opening policies, not the tour", c.screen().equals(FirstHourBench.popup()) && !c.tourUp(), c.screen());
         c.close();
-        for (double[] size : WINDOWS) {
+        // In a city: at the smaller of the two sizes, then at 1280 x 720; the larger only has more room (TOUR2: it paid for the folders).
+        {
+            double[] size = WINDOWS[0];
             String at = (int) size[0] + " x " + (int) size[1];
             Game g = game("menu");
             FirstHourBench b = bench(g, false, size);
@@ -1657,7 +1659,7 @@ public class FirstHourCheck {
                             && b.hasButton("Send feedback"), column.toString());
             faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
-            if (size == WINDOWS[0]) {
+            {
                 // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
                 quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
                 b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);

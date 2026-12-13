@@ -1,4 +1,4 @@
-# FirstHourCheck.java - 1,931 lines · 80 methods · 28 constants · harnesses
+# FirstHourCheck.java - 1,933 lines · 80 methods · 28 constants · harnesses
 
 `ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -58,7 +58,7 @@
 >      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
 >      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
 >      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
->      both sizes and at 1280 x 720 with Record and Replay.
+>      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
 >   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
 >      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
 >      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -77,9 +77,9 @@
 | 779 | · 4 |
 | 922 | · 5 |
 | 1443 | · 6 |
-| 1678 | · 7 |
-| 1859 | · what a city promises, and the saves |
-| 1902 | · the fixtures |
+| 1680 | · 7 |
+| 1861 | · what a city promises, and the saves |
+| 1904 | · the fixtures |
 
 ## Constants
 
@@ -110,9 +110,9 @@
 | 933 | `FirstHourCheck.BONE_TYPES` | `Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(Bui...` | The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). |
 | 938 | `FirstHourCheck.MOST_MONTHS_TO_AN_ALERT` | `48` | The most months the window plays a founded city for its alert row to carry an alert (the warnings card on the row). |
 | 941 | `FirstHourCheck.MOST_SENTENCES` | `2, MOST_WORDS = 25` | The most a card's words may run to (Jerus: one or two sentences, short). |
-| 1681 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
-| 1684 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
-| 1687 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
+| 1683 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
+| 1686 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
+| 1689 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
 
 ## Fields (state)
 
@@ -123,13 +123,13 @@
 | 629 | `double widest, tallest` |  |
 | 630 | `final Map<FirstHour.Step, Integer> steps` |  |
 | 631 | `final List<String> said` |  |
-| 1904 | `static int used` |  |
+| 1906 | `static int used` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 1839 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
+| 93 | 1841 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
 | 132 | 1 | `private FirstHourCheck()` |  |
 | 134 | 24 | `public static void main(String[] args) throws Exception` |  |
 
@@ -216,7 +216,7 @@
 | 1345 | 88 | `static void theSwitch() throws Exception` | Automatic building's card carries the real switch: "Turn it on" turns it on as Build's switch does (AutoBuilder.setOn, a decision in the log) and moves on; "I'll build it myself" and Right move on and leave it off; th... |
 | 1435 | 7 | `static void toTheSwitch(FirstHourBench b) throws Exception` | The tour from the menu, on to automatic building's card. |
 
-### 6 (lines 1443-1677)
+### 6 (lines 1443-1679)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -224,42 +224,42 @@
 | 1457 | 35 | `static void leaves(boolean finish) throws Exception` | The tour over a city founded and paused: finished by the last card's button, or skipped at a middle card by the ×. |
 | 1498 | 41 | `static void startedOverPages() throws Exception` | The tour begun over a page the player chose (REV-TOUR2 1, 8): over Build > Education its cards open Build on its Overview, where their controls are, and ring them, and Skip tour puts Build back on Education; over Fina... |
 | 1541 | 59 | `static void theClock() throws Exception` | The clock: skipped, running at a speed other than 1x runs again at it and paused stays paused; finished, it runs at the speed it had. |
-| 1602 | 75 | `static void theMenu() throws Exception` | The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. |
+| 1602 | 77 | `static void theMenu() throws Exception` | The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. |
 
-### 7 (lines 1678-1858)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1690 | 12 | `static List<String> oldWordsIn(List<String> labels)` | The old words found in these labels on show, each as it was found: none where TOUR1 took them all off. |
-| 1704 | 8 | `static List<String> workLine(Game g)` | What the OUT OF WORK tile's line says for this city, in the wide form and the narrow: none where the line is something else (the count of people, jobs going unfilled). |
-| 1714 | 4 | `static boolean showsAny(List<String> words, List<String> options)` | Whether any label on show is one of these (the longest wording that fits is drawn, so any one is the label). |
-| 1720 | 31 | `static void labelsByBuilders() throws Exception` | The labels as the model and the screens' own builders have them: held through the constants, with no window (where the bench cannot cause the label, the window's checks below leave it to these). |
-| 1752 | 9 | `static void labels() throws Exception` |  |
-| 1763 | 10 | `static void labelsFit(String at, FirstHourBench b) throws Exception` | The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. |
-| 1775 | 34 | `static void labelsFounded(String at, double[] size) throws Exception` | A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. |
-| 1815 | 37 | `static void labelsSecondYear(String at, double[] size) throws Exception` | A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the console's debt link counting the paper - and then with its wealth past five... |
-| 1854 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. |
-
-### what a city promises, and the saves (lines 1859-1901)
+### 7 (lines 1680-1860)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1862 | 5 | `static List<Double> dials(Game g)` | Every dial the popup reads, in its order. |
-| 1869 | 3 | `static List<String> protectedSectors(Game g)` | The sectors protected, by key. |
-| 1874 | 3 | `static List<String> decisions(Game g)` | The decision log, a line an entry. |
-| 1878 | 1 | `static String what(Game g)` |  |
-| 1880 | 3 | `static boolean promisesNothing(Game g)` |  |
-| 1885 | 4 | `static void sameBooks(String label, Game one, Game two)` | Two cities' tax policy (every dial the popup reads), protected sectors and decision log, the same. |
-| 1891 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). |
-| 1897 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 1692 | 12 | `static List<String> oldWordsIn(List<String> labels)` | The old words found in these labels on show, each as it was found: none where TOUR1 took them all off. |
+| 1706 | 8 | `static List<String> workLine(Game g)` | What the OUT OF WORK tile's line says for this city, in the wide form and the narrow: none where the line is something else (the count of people, jobs going unfilled). |
+| 1716 | 4 | `static boolean showsAny(List<String> words, List<String> options)` | Whether any label on show is one of these (the longest wording that fits is drawn, so any one is the label). |
+| 1722 | 31 | `static void labelsByBuilders() throws Exception` | The labels as the model and the screens' own builders have them: held through the constants, with no window (where the bench cannot cause the label, the window's checks below leave it to these). |
+| 1754 | 9 | `static void labels() throws Exception` |  |
+| 1765 | 10 | `static void labelsFit(String at, FirstHourBench b) throws Exception` | The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. |
+| 1777 | 34 | `static void labelsFounded(String at, double[] size) throws Exception` | A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. |
+| 1817 | 37 | `static void labelsSecondYear(String at, double[] size) throws Exception` | A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the console's debt link counting the paper - and then with its wealth past five... |
+| 1856 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. |
 
-### the fixtures (lines 1902-1931)
+### what a city promises, and the saves (lines 1861-1903)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1907 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
-| 1912 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
-| 1919 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
-| 1925 | 1 | `static void check(String label, boolean ok)` |  |
-| 1927 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 1864 | 5 | `static List<Double> dials(Game g)` | Every dial the popup reads, in its order. |
+| 1871 | 3 | `static List<String> protectedSectors(Game g)` | The sectors protected, by key. |
+| 1876 | 3 | `static List<String> decisions(Game g)` | The decision log, a line an entry. |
+| 1880 | 1 | `static String what(Game g)` |  |
+| 1882 | 3 | `static boolean promisesNothing(Game g)` |  |
+| 1887 | 4 | `static void sameBooks(String label, Game one, Game two)` | Two cities' tax policy (every dial the popup reads), protected sectors and decision log, the same. |
+| 1893 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). |
+| 1899 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+
+### the fixtures (lines 1904-1933)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1909 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
+| 1914 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
+| 1921 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
+| 1927 | 1 | `static void check(String label, boolean ok)` |  |
+| 1929 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

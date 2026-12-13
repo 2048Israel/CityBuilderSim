@@ -14720,18 +14720,18 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1636 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
   - L1642 ...a press opens the founding page
   - L1645 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1665 fixture: at
-  - L1668 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1722 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1728 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1734 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1736 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1737 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1742 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1746 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1753 7. the first hour's labels say it plainly, found by their ids**
-  - L1805 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1806 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+  - L1667 fixture: at
+  - L1670 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1724 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1730 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1736 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1738 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1739 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1744 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1748 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1755 7. the first hour's labels say it plainly, found by their ids**
+  - L1807 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1808 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
 
 ## FitoutCheck.java - 75 labelled assertions
 
