@@ -29,7 +29,7 @@ public final class KeptScrollReading {
         List<Word> all = words(content);
         beforeWords = all;
         // Uniqueness depends on the final viewport's band, which is not known yet.
-        marks = all.stream().filter(w -> w.y >= px && w.y <= px + window)
+        marks = all.stream().filter(w -> w.y >= px && w.y < px + window)
                 .sorted(Comparator.comparingDouble(Word::y)).toList();
     }
 
@@ -100,11 +100,18 @@ public final class KeptScrollReading {
         if (text != null && !text.isBlank()) {
             // A parent's own bounds do not clip children overflowing back into an ancestor's clip.
             javafx.geometry.Bounds bounds = node.localToScene(node.getLayoutBounds());
+            double left = bounds.getMinX(), right = bounds.getMaxX(), top = bounds.getMinY(), bottom = bounds.getMaxY();
             boolean visible = true;
             for (Node ancestor = node; ancestor != null; ancestor = ancestor.getParent()) {
-                if (ancestor.getClip() != null && !ancestor.localToScene(ancestor.getClip().getBoundsInParent()).intersects(bounds)) {
-                    visible = false;
-                    break;
+                if (ancestor.getClip() != null) {
+                    // Each ancestor clips the area left by the previous one.
+                    var clip = ancestor.localToScene(ancestor.getClip().getBoundsInParent());
+                    left = Math.max(left, clip.getMinX()); right = Math.min(right, clip.getMaxX());
+                    top = Math.max(top, clip.getMinY()); bottom = Math.min(bottom, clip.getMaxY());
+                    if (right <= left || bottom <= top) {
+                        visible = false;
+                        break;
+                    }
                 }
                 if (ancestor == content) break;
             }

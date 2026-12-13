@@ -1299,7 +1299,7 @@ public final class Kept {
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
             // The redraw's final viewport determines the matching band. A prefilter based on the old
             // viewport can discard its only unique mark; ambiguous candidates must not crowd it out either.
-            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) <= edge + p.window)
+            order = java.util.Arrays.stream(order).filter(i -> t.get(i) >= edge && t.get(i) < edge + p.window)
                     .toArray(Integer[]::new);
             int n = order.length;
             p.marks = new Object[n];

@@ -1,4 +1,4 @@
-# KeptScrollReading.java - 120 lines · 10 methods · 0 constants · model
+# KeptScrollReading.java - 127 lines · 10 methods · 0 constants · model
 
 `ham/citybuildersim/KeptScrollReading.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 107 | **type** `public final class KeptScrollReading` | The words a player was reading, measured independently of Kept's scroll hold (KAN1). |
+| 14 | 114 | **type** `public final class KeptScrollReading` | The words a player was reading, measured independently of Kept's scroll hold (KAN1). |
 | 15 | 1 | **type** `private record Word(String text, double y)` |  |
 | 16 | 1 | **type** `private record Anchor(Word before, Word after)` |  |
 | 23 | 12 | `private KeptScrollReading(ScrollPane pane)` |  |
@@ -33,5 +33,5 @@
 | 80 | 4 | `public static double offset(ScrollPane pane)` |  |
 | 85 | 4 | `private static double travel(ScrollPane pane)` |  |
 | 90 | 5 | `private static List<Word> words(Node content)` |  |
-| 96 | 24 | `private static void collect(Node content, Node node, List<Word> result)` |  |
+| 96 | 31 | `private static void collect(Node content, Node node, List<Word> result)` |  |
 

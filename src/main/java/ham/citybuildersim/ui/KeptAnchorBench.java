@@ -27,6 +27,7 @@ public final class KeptAnchorBench {
         duplicateArrives(results);
         duplicateChanges(results);
         viewportDuplicate(results);
+        bottomEdge(results);
         clearanceDuringMonth(results);
         firstOverflow(results, true);
         firstOverflow(results, false);
@@ -35,6 +36,7 @@ public final class KeptAnchorBench {
         overflowingWord(results);
         clippedWord(results, true);
         clippedWord(results, false);
+        disjointClips(results);
         lateLayout(results);
         Kept.Places.letGo();
         return results;
@@ -169,6 +171,68 @@ public final class KeptAnchorBench {
             benchmarkPasses(root);
             results.add(new Result("the independent reading rejects leaving that word 32 px lower after the viewport change",
                     premise && changed && Math.abs(px(pane) - 400) < .5 && reading.lost(pane, .5) != null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** The viewport is half open: a surviving word exactly at its foot was never on show. */
+    private static void bottomEdge(List<Result> results) throws Exception {
+        var content = new javafx.scene.layout.Pane();
+        List<Label> words = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            Label word = row(i == 8 ? "Offscreen bottom edge word" : "Old visible word " + i);
+            word.setManaged(false); word.resizeRelocate(16, 400 + i * ROW, 320, ROW);
+            words.add(word); content.getChildren().add(word);
+        }
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true);
+        pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var ninth = words.get(8).localToScene(words.get(8).getLayoutBounds());
+            boolean premise = content.getHeight() == 1200 && pane.getViewportBounds().getHeight() == 256
+                    && Math.abs(px(pane) - 400) < .5 && words.get(0).getLayoutY() == 400
+                    && words.get(7).getLayoutY() == 624 && words.get(8).getLayoutY() == 656
+                    && Math.abs(ninth.getMinY() - window.getMaxY()) < .5;
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            var band = FrameBench.wordsAtTop(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            for (int i = 0; i < 8; i++) words.get(i).setText("Changed visible word " + i);
+            Label inserted = row("Inserted at the offscreen bottom edge");
+            inserted.setManaged(false); inserted.resizeRelocate(16, 656, 320, ROW);
+            content.getChildren().add(8, inserted);
+            words.get(8).setLayoutY(688);
+            content.setMinHeight(1200 + ROW); content.setPrefHeight(1200 + ROW); content.setMaxHeight(1200 + ROW);
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            boolean changed = content.getHeight() == 1200 + ROW && pane.getViewportBounds().getHeight() == 256
+                    && inserted.getLayoutY() == 656 && words.get(8).getLayoutY() == 688;
+            for (int i = 0; i < 8; i++) changed &= words.get(i).getLayoutY() == 400 + i * ROW
+                    && words.get(i).getText().equals("Changed visible word " + i);
+            results.add(new Result("the half-open viewport has eight changed visible rows and its unseen ninth moves from 656 to 688",
+                    premise && changed && accepted));
+            results.add(new Result("the frame's visible word band excludes the surviving offscreen ninth word",
+                    premise && changed && band != null && Double.isNaN(FrameBench.under(pane, band))));
+            results.add(new Result("[400,656) keeps its 400 px offset when all eight visible words change and the ninth moves 656 -> 688",
+                    premise && changed && accepted && Math.abs(px(pane) - 400) < .5));
+            results.add(new Result("the independent reading uses pixel fallback when the only surviving word began exactly at 656",
+                    premise && changed && reading.witness(pane) == null && Math.abs(reading.expected(pane) - 400) < .5
+                    && reading.lost(pane, .5) == null));
+            Kept.Places.letGo();
+            pane.setVvalue((400 + ROW) / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result("the independent reading rejects a forced 32 px slide toward that offscreen ninth word",
+                    premise && changed && Math.abs(px(pane) - 400 - ROW) < .5 && reading.lost(pane, .5) != null));
         } finally {
             Kept.Places.letGo();
         }
@@ -388,6 +452,72 @@ public final class KeptAnchorBench {
             results.add(new Result("the independent reading skips the ghost in the " + (overlapping ? "overlapping" : "offscreen")
                     + " clipped parent: " + witness,
                     premise && witness != null && witness.contains("'unique actual visible word'") && reading.lost(pane, .5) == null));
+        } finally {
+            Kept.Places.letGo();
+        }
+    }
+
+    /** Separate word/clip overlaps cannot make a word visible through two disjoint ancestor clips. */
+    private static void disjointClips(List<Result> results) throws Exception {
+        Label ghost = row("disjoint clips ghost"), word = row("unique visible fallback below disjoint clips");
+        ghost.setManaged(false); ghost.resizeRelocate(16, 420, 320, ROW);
+        word.setManaged(false); word.resizeRelocate(16, 500, 320, ROW);
+        var inner = new javafx.scene.layout.Pane(ghost);
+        inner.setManaged(false); inner.resizeRelocate(0, 0, 380, 1200);
+        inner.setClip(new javafx.scene.shape.Rectangle(0, 440, 380, 32));
+        var outer = new javafx.scene.layout.Pane(inner);
+        outer.setManaged(false); outer.resizeRelocate(0, 0, 380, 1200);
+        outer.setClip(new javafx.scene.shape.Rectangle(0, 400, 380, 30));
+        var content = new javafx.scene.layout.Pane(outer, word);
+        content.setMinHeight(1200); content.setPrefHeight(1200); content.setMaxHeight(1200);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true);
+        pane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pane.setStyle("-fx-padding: 0;");
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(400 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var ghostBefore = ghost.localToScene(ghost.getLayoutBounds());
+            var wordBefore = word.localToScene(word.getLayoutBounds());
+            var innerBefore = inner.localToScene(inner.getClip().getBoundsInParent());
+            var outerBefore = outer.localToScene(outer.getClip().getBoundsInParent());
+            double before = wordBefore.getMinY() - window.getMinY();
+            boolean premise = content.getHeight() == 1200 && pane.getViewportBounds().getHeight() == 256
+                    && Math.abs(px(pane) - 400) < .5 && ghost.getLayoutY() == 420
+                    && window.contains(ghostBefore) && window.contains(wordBefore)
+                    && innerBefore.intersects(ghostBefore) && outerBefore.intersects(ghostBefore)
+                    && outerBefore.getMaxY() < innerBefore.getMinY();
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            Kept.Places hold = Kept.Places.of(pane, null);
+            outer.setLayoutY(ROW); // Ghost and both mutually exclusive clips move; the visible fallback does not.
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            var ghostAfter = ghost.localToScene(ghost.getLayoutBounds());
+            var wordAfter = word.localToScene(word.getLayoutBounds());
+            var innerAfter = inner.localToScene(inner.getClip().getBoundsInParent());
+            var outerAfter = outer.localToScene(outer.getClip().getBoundsInParent());
+            boolean changed = content.getHeight() == 1200 && outer.getLayoutY() == ROW && word.getLayoutY() == 500
+                    && innerAfter.intersects(ghostAfter) && outerAfter.intersects(ghostAfter)
+                    && outerAfter.getMaxY() < innerAfter.getMinY() && afterWindow.contains(wordAfter);
+            results.add(new Result("word 420..452 separately meets clips 400..430 and 440..472, but their common area is empty: moving them 32 px keeps the visible fallback",
+                    premise && changed && accepted && Math.abs(px(pane) - 400) < .5
+                    && Math.abs(wordAfter.getMinY() - afterWindow.getMinY() - before) < .5));
+            String witness = reading.witness(pane);
+            results.add(new Result("the independent reading rejects the disjoint-clips ghost and names the visible fallback: " + witness,
+                    premise && changed && witness != null && witness.contains("'unique visible fallback below disjoint clips'")
+                    && Math.abs(reading.expected(pane) - 400) < .5 && reading.lost(pane, .5) == null));
+            Kept.Places.letGo();
+            pane.setVvalue((400 + ROW) / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            results.add(new Result("the independent reading rejects a forced 32 px slide toward the disjoint-clips ghost",
+                    premise && changed && Math.abs(px(pane) - 400 - ROW) < .5 && reading.lost(pane, .5) != null));
         } finally {
             Kept.Places.letGo();
         }

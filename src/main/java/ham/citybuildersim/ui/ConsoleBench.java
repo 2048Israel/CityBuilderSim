@@ -116,6 +116,25 @@ public final class ConsoleBench {
         }
     }
 
+    /** Observe a real Scene post-layout pulse, including repacking draws the frame makes during layout. */
+    private static void postLayout(FrameBench bench) throws Exception {
+        var laid = new java.util.concurrent.CompletableFuture<Void>();
+        bench.read(() -> {
+            javafx.scene.Scene scene = console(bench).box.getScene();
+            scene.addPostLayoutPulseListener(new Runnable() {
+                @Override public void run() {
+                    Runnable pulse = this;
+                    javafx.application.Platform.runLater(() -> scene.removePostLayoutPulseListener(pulse));
+                    laid.complete(null);
+                }
+            });
+            javafx.application.Platform.requestNextPulse();
+            return null;
+        });
+        laid.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        settle(bench);
+    }
+
     private static BottomConsole console(FrameBench bench) { return bench.ui().frame.console; }
 
     private static void click(FrameBench bench, Supplier<Node> node) throws Exception {
@@ -598,10 +617,12 @@ public final class ConsoleBench {
             Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
+        repeatedArrivals(bench, checks);
         debtFoot(game, bench, checks);
+        quietDebtCountdown(game, bench, checks);
         bench.read(() -> { console(bench).open(null); return null; });
         bench.size(1920, 1080);
-        bench.rail("people");
+        bench.rail("population");
         boolean opened = bench.constructionOpen();
         if (!opened) bench.building();
         List<BuildLog.Entry> built = bench.read(() -> game.getBuildLog().all());
@@ -668,6 +689,110 @@ public final class ConsoleBench {
             bench.read(() -> { game.getBuildLog().restore(built); game.getDemolitionLog().restore(lost); return null; });
             bench.redraw();
             if (!opened) bench.building();
+            settle(bench);
+        }
+    }
+
+    /** An arrival remains an arrival when another draw or the panel's repacking precedes its first layout. */
+    private static void repeatedArrivals(FrameBench bench, Checks checks) throws Exception {
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        settle(bench);
+        checks.that("the double-draw arrival starts with fitting Quick build", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> {
+            BottomConsole c = console(bench);
+            c.scroll.setVvalue(0);
+            c.open("debt");
+            c.draw(); // Deliberately in this FX turn, before either draw can be laid out.
+            return null;
+        });
+        postLayout(bench);
+        debtArrival(bench, checks, "two draws before the debt card's first layout");
+
+        bench.size(1536, 480);
+        bench.rail("population");
+        bench.read(() -> { console(bench).open("quick"); return null; });
+        postLayout(bench);
+        double panelRoom = bench.read(() -> console(bench).shell.getWidth());
+        checks.that("the routed arrival starts with fitting Quick build beside the real narrow panel", bench.read(() ->
+                bench.ui().frame.inPanel() && Math.abs(bench.ui().frame.sheet.getWidth() - Frame.PANEL_WIDTH) <= .5
+                && PagePictures.shown(console(bench).card) && Frame.run(console(bench).scroll) <= .5));
+        bench.read(() -> { console(bench).scroll.setVvalue(0); console(bench).open("debt"); return null; });
+        postLayout(bench);
+        checks.that("opening debt really routes the panel to the ground and changes the console's room", bench.read(() ->
+                "ground".equals(bench.ui().frame.modeName()) && console(bench).shell.getWidth() > panelRoom + .5));
+        debtArrival(bench, checks, "the panel-to-ground repacking arrival");
+        bench.size(1024, 480);
+        settle(bench);
+    }
+
+    private static void debtArrival(FrameBench bench, Checks checks, String at) throws Exception {
+        checks.that(at + ": the debt card has real travel and starts at zero pixels", bench.read(() ->
+                Frame.run(console(bench).scroll) > 10 && Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
+        checks.that(at + ": the heading and close are inside the viewport", bench.read(() -> {
+            BottomConsole c = console(bench);
+            Node heading = logWord(c.scroll, "The city's paper");
+            return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
+        }));
+    }
+
+    /** Equal issue-yield notes leave the changing countdown as the first unique mark on its visible line. */
+    private static void quietDebtCountdown(Game game, FrameBench bench, Checks checks) throws Exception {
+        List<Debt> debts = bench.read(() -> game.getDebtManager().getDebt());
+        Rollover.Mode mode = bench.read(game::getRolloverMode);
+        Field month = Game.class.getDeclaredField("month");
+        month.setAccessible(true);
+        int beforeMonth = bench.read(game::getMonth);
+        try {
+            Debt[] paper = bench.read(() -> {
+                double face = game.minimumIssueSize();
+                Debt four = new ShortTermTBill(face, 4, beforeMonth), five = new ShortTermTBill(face, 5, beforeMonth);
+                Debt later = new ShortTermTBill(face, 48, beforeMonth);
+                game.getDebtManager().setDebt(new ArrayList<>(List.of(four, five, later)));
+                game.setRolloverMode(Rollover.Mode.MANUAL);
+                console(bench).open("debt");
+                return new Debt[]{four, five, later};
+            });
+            bench.redraw();
+            postLayout(bench);
+            ScrollPane pane = bench.read(() -> console(bench).scroll);
+            Node[] reading = bench.read(() -> {
+                String title = FinancesScreen.kindNoun(paper[0]) + " · " + CityCalendar.formatShort(paper[0].getMaturityMonth());
+                String next = FinancesScreen.kindNoun(paper[1]) + " · " + CityCalendar.formatShort(paper[1].getMaturityMonth());
+                return new Node[]{logWord(pane, "in 4 months"), logWord(pane, title), logWord(pane, "in 5 months"), logWord(pane, next)};
+            });
+            bench.read(() -> {
+                double px = Frame.scrollPx(pane) + wordTop(reading[0]) - wordTop(pane.lookup(".viewport")) - 2;
+                pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
+                return null;
+            });
+            settle(bench);
+            double[] before = bench.read(() -> new double[]{wordTop(reading[0]), wordTop(reading[1]), Frame.run(pane)});
+            checks.that("the countdown fixture has equal issue yields, real travel and its four-month note first in view", bench.read(() -> {
+                double edge = wordTop(pane.lookup(".viewport"));
+                String yield = "issue yield " + Money.pct2(paper[0].getEffectiveRate());
+                return paper[0].getEffectiveRate() == paper[1].getEffectiveRate() && Frame.run(pane) > 10
+                        && nodes(pane.getContent()).stream().filter(n -> n instanceof Labeled l && yield.equals(l.getText())).count() == paper.length
+                        && Math.abs(wordTop(reading[0]) - edge - 2) <= .5
+                        && pane.getContent().sceneToLocal(reading[0].localToScene(reading[0].getLayoutBounds())).getMinY()
+                                >= Frame.scrollPx(pane) + pane.getContent().getLayoutBounds().getMinY()
+                        && wordTop(reading[1]) < edge && inside(pane, reading[3]);
+            }));
+            bench.read(() -> { month.setInt(game, beforeMonth + 1); return null; });
+            bench.redraw();
+            postLayout(bench);
+            checks.that("the quiet month transfers the unique four-month words to the next bill without changing travel", bench.read(() ->
+                    "in 3 months".equals(((Labeled) reading[0]).getText()) && "in 4 months".equals(((Labeled) reading[2]).getText())
+                    && Math.abs(Frame.run(pane) - before[2]) <= .5));
+            checks.that("the same debt's countdown and title keep their pixels when those words transfer", bench.read(() ->
+                    Math.abs(wordTop(reading[0]) - before[0]) <= .5 && Math.abs(wordTop(reading[1]) - before[1]) <= .5));
+        } finally {
+            bench.read(() -> {
+                month.setInt(game, beforeMonth);
+                game.getDebtManager().setDebt(debts);
+                game.setRolloverMode(mode);
+                return null;
+            });
+            bench.redraw();
             settle(bench);
         }
     }

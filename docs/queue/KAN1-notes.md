@@ -3536,6 +3536,63 @@ queue row after SCW1. No replacement row or broad exemption was invented.
 This inherited native failure remains unexempted for the fresh gate to judge;
 the provisional review delta is not a ready claim or a final box verdict.
 
+## Review delta 3: arrivals, the unseen foot and debt ages, 13 December
+
+REV-KAN1's delta2 on2e09ac1ae left four findings. All four are mended at
+their source; the box remains on HOLD until a review delta says SHIP.
+
+★ A console arrival is pending until its Scene finishes layout with usable
+card geometry. Repeated draws and panel-to-ground repacking before that
+pulse release the old hold and retain zero. Only a laid-out card supplies
+same-card end intent. Scene/card changes cancel the pending generation;
+listener removal is deferred outside the Scene's listener walk. The bench
+also waits for an actual post-layout pulse, including the frame's repacking.
+
+★ The viewport's bottom is exclusive. Kept, the independent reading and
+FrameBench exclude a word starting exactly at the foot. The fixture has
+eight32px words in[400,656), changes all eight texts, then inserts at656
+and moves the unseen ninth to688. A separate green premise proves this
+geometry. With no surviving visible word,400px is the fallback. The Frame
+oracle is tested through two existing static methods made package-visible;
+no public API or tolerance changes. The clip oracle now intersects the area
+remaining through every ancestor clip: separate overlaps are insufficient.
+Its word420..452 meets400..430 and440..472 separately, but sees no common
+area; the real fallback at500 stays at screen100 when the ghost moves32px.
+
+★ The debt countdown is keyed by its Debt, using Kept's existing stable
+anchor seam. Equal-yield bills maturing four and five months out transfer
+the unique words "in4months" next month; the original bill's note/title
+must keep their coordinates. The fixture restores debts, rollover mode and
+the scratch clock. Its2px inset proves both physical and logical visibility
+without changing the0.5px tolerance. The first candidate console run044609
+exposed an invalid fixture rail key, people; both calls now use population.
+That abandoned run's two failed route premises are not baseline evidence.
+
+The fixture-only control is `target/KAN1-delta3-red202/clone`, detached at
+2e09ac1ae. Console run045920 is42 OK/5 FAIL: two assertions each for the
+same-FX-turn double draw and real panel-to-ground arrival, and the debt
+countdown's retained pixels. Every premise passes, including the actual
+route and unchanged travel. Candidate045418 is47 OK/0 FAIL.
+
+The final Kept baseline run051022 is84 OK/6 FAIL: the invisible ninth
+defeats Kept, the reading and the Frame band; the disjoint clips defeat the
+reading's witness and forced-slide rejection. Both geometry premises pass.
+Candidate050540 is90 OK/0 FAIL. The earlier baseline044931 had the same
+causes but no separate bottom premise or Frame assertion; it is superseded.
+`target/KAN1-delta3-red202/final-manifest-proof204.json` pins both identical
+fixture files and proves the baseline keeps the reviewed keeper, console
+and reading. Restoring just two private modifiers recovers the reviewed
+FrameBench blob exactly; its inclusive body was left unchanged.
+
+Fast044127 exits0, Stale0 firm/262 soft. The complete console portion of
+UiSteady051355 passes222 assertions; Frame051702 passes210. All named
+archives use the `target/KAN1-final-` prefix and retain root-start,
+root-exit and independently checked closed-generation receipts. Every
+candidate and baseline JVM is closed. These short laptop checks do not
+replace final full Kept and hard timing on the quiet box, or refreshed
+native pictures. The earlier photographs and box measurements remain
+historical, with their original source pins.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

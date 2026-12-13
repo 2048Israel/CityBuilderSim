@@ -125,8 +125,11 @@ final class BottomConsole {
     private boolean on, panel;
     private double available, lastWidth = -1, lastLeftWidth = -1, lastRightWidth = -1, lastScale = -1;
     private String surface;
-    /** The card actually drawn last: rebuilding its pool is not a new card's arrival. */
+    /** The card laid out last: rebuilding its pool is not a new card's arrival. */
     private String cardSurface;
+    private javafx.scene.Scene arrivalScene;
+    private Runnable arrivalPulse;
+    private long arrivalGeneration;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
     private double adviceInvoice;
@@ -187,6 +190,7 @@ final class BottomConsole {
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
         Kept.followEnd(scroll);
+        scroll.sceneProperty().addListener((o, was, now) -> { cancelArrival(); awaitCardLayout(); });
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
         // The card is unmanaged: a body grown after the card opens (its words' CSS lands a pulse later) asks lay() again, else the
@@ -206,7 +210,7 @@ final class BottomConsole {
         on = shown;
         panel = inPanel;
         showIf(box, on);
-        if (!on) surface = null;
+        if (!on) { surface = null; cardSurface = null; cancelArrival(); }
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
@@ -327,19 +331,20 @@ final class BottomConsole {
         pool.forget();
         cardPool.forget();
         rollover.leaveCity();
-        if (!keep) { surface = null; cardSurface = null; }
+        if (!keep) { surface = null; cardSurface = null; cancelArrival(); }
     }
 
     void open(String next) {
         if (next != null) frame.ticket.close();
+        if ("buyback".equals(next)) {
+            Debt d = ui.financesScreen.soonest();
+            if (d != null) ui.financesScreen.prepareClose(d); else next = "debt";
+        }
         if (!Objects.equals(surface, next)) {
+            cancelArrival(); cardSurface = null;
             cardPool.forget(); Kept.Places.release(scroll); scroll.setVvalue(0);
         }
         surface = next;
-        if (next != null && next.equals("buyback")) {
-            Debt d = ui.financesScreen.soonest();
-            if (d != null) ui.financesScreen.prepareClose(d); else surface = "debt";
-        }
         if (next != null && (!on || Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName()))) {
             frame.leaveMapTools();
             frame.showGround();
@@ -360,6 +365,7 @@ final class BottomConsole {
                 || !ui.game.getDebtManager().getDebt().contains(ui.financesScreen.closing))) {
             surface = "debt";
             cardPool.forget();
+            cancelArrival(); cardSurface = null;
         }
         buildsRead = false;
         Kept.draw(pool, () -> {
@@ -376,9 +382,42 @@ final class BottomConsole {
                 Kept.Places.release(scroll);
                 Kept.draw(cardPool, this::drawCard);
                 scroll.setVvalue(0);
+                awaitCardLayout();
             }
+        } else {
+            cardSurface = null;
+            cancelArrival();
         }
-        cardSurface = surface;
+    }
+
+    /** Repacking can draw twice before layout: old card geometry never supplies the new card's intent. */
+    private void awaitCardLayout() {
+        javafx.scene.Scene scene = scroll.getScene();
+        if (!on || surface == null || Objects.equals(cardSurface, surface) || scene == null) return;
+        if (arrivalScene == scene && arrivalPulse != null) return;
+        cancelArrival();
+        arrivalScene = scene;
+        long generation = arrivalGeneration;
+        String arriving = surface;
+        arrivalPulse = () -> {
+            if (generation != arrivalGeneration || scroll.getScene() != scene || !on || !Objects.equals(arriving, surface)) return;
+            if (card.isNeedsLayout() || scroll.isNeedsLayout() || body.isNeedsLayout()
+                    || scroll.getViewportBounds().getWidth() <= 0 || scroll.getViewportBounds().getHeight() <= 0) return;
+            cardSurface = arriving;
+            Kept.Places.release(scroll);
+            scroll.setVvalue(scroll.getVmin());
+            cancelArrival();
+        };
+        scene.addPostLayoutPulseListener(arrivalPulse);
+    }
+
+    /** Retire a listener outside the Scene's current walk; stale callbacks are inert immediately. */
+    private void cancelArrival() {
+        arrivalGeneration++;
+        javafx.scene.Scene scene = arrivalScene;
+        Runnable pulse = arrivalPulse;
+        arrivalScene = null; arrivalPulse = null;
+        if (scene != null && pulse != null) javafx.application.Platform.runLater(() -> scene.removePostLayoutPulseListener(pulse));
     }
 
     /* ----- the wings ----- */
@@ -1089,10 +1128,10 @@ final class BottomConsole {
             Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
             top.getChildren().addAll(push, Kept.scope("buy", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN, "Open this piece's buyback card", () -> buyback(d))));
             HBox figs = Kept.row(0,
-                    Kept.scope("coupon", () -> cell("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate()) + (d instanceof InflationLinkedBond ? " real" : ""), true)),
-                    Kept.scope("left", () -> cell("LEFT", Money.money(line.face()), CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), false)),
-                    Kept.scope("month", () -> cell("A MONTH", Money.money(line.coupon()), "its coupon", false)),
-                    Kept.scope("closed", () -> cell("IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash", false)));
+                    Kept.scope("coupon", () -> cell("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate()) + (d instanceof InflationLinkedBond ? " real" : ""), true, null)),
+                    Kept.scope("left", () -> cell("LEFT", Money.money(line.face()), CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), false, d)),
+                    Kept.scope("month", () -> cell("A MONTH", Money.money(line.coupon()), "its coupon", false, null)),
+                    Kept.scope("closed", () -> cell("IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash", false, null)));
             VBox piece = Kept.column(6, top, figs);
             piece.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: "
                     + Palette.EDGE + "; -fx-padding: 8 10 8 10;");
@@ -1114,8 +1153,11 @@ final class BottomConsole {
     }
 
     /** One figure of a piece: its caption, the figure and its line, behind a hairline after the first. */
-    private static VBox cell(String label, String value, String note, boolean first) {
-        VBox c = Kept.column(1, caption(label, Palette.MONEY), figure(value, 13, Palette.TEXT_HEAD), words(note, 10, Palette.TEXT_LABEL));
+    private static VBox cell(String label, String value, String note, boolean first, Object noteKey) {
+        Label cap = caption(label, Palette.MONEY), amount = figure(value, 13, Palette.TEXT_HEAD);
+        Label foot = words(note, 10, Palette.TEXT_LABEL);
+        if (noteKey != null) Kept.anchor(foot, noteKey);
+        VBox c = Kept.column(1, cap, amount, foot);
         c.setMinWidth(Region.USE_PREF_SIZE);
         c.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(c, Priority.ALWAYS);

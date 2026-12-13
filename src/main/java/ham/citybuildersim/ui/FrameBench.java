@@ -340,12 +340,12 @@ public final class FrameBench {
         return read(() -> wordsAtTop(ui.frame.scroller()));
     }
 
-    private static WordBand wordsAtTop(ScrollPane sp) {
+    static WordBand wordsAtTop(ScrollPane sp) {
         if (sp == null || sp.getContent() == null) return null;
         Node content = sp.getContent();
         double top = Frame.scrollPx(sp), window = sp.getViewportBounds().getHeight();
         List<Word> all = wordTops(content);
-        List<Word> visible = all.stream().filter(w -> w.y >= top - .5 && w.y <= top + window)
+        List<Word> visible = all.stream().filter(w -> w.y >= top - .5 && w.y < top + window)
                 .sorted(java.util.Comparator.comparingDouble(Word::y)).toList();
         return visible.isEmpty() ? null : new WordBand(visible, all, top, window, content.getLayoutBounds().getHeight());
     }
@@ -355,7 +355,7 @@ public final class FrameBench {
         return read(() -> under(ui.frame.scroller(), before));
     }
 
-    private static double under(ScrollPane sp, WordBand before) {
+    static double under(ScrollPane sp, WordBand before) {
         if (before == null || sp == null || sp.getContent() == null) return Double.NaN;
         Node content = sp.getContent();
         double height = content.getLayoutBounds().getHeight();
