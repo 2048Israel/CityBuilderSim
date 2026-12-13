@@ -161,11 +161,22 @@ Neither run used a player save.
   passed all ten hard criteria with 80 of 80 on the box against 0.9.324.
   Its result in target/ensemble/WRS2 is for the superseded pricing rule.
   The review mends require a fresh ensemble and gate.
+- P1, intake after listing. Section 14 lists two TRADE asks from one seller
+  and takes in another half home at the higher ask, in the order used by
+  the closing. Both asks take the ordinary markdown that month. On
+  0fdf65528, after reload, the first eleven actual listings were enough
+  to meet the lower ask. The listing now credits the newest homes only
+  if they were in it. The asks stay separate through eleven listings,
+  and after another reload they meet on the twelfth with all the homes.
+  HomeRowsCheck passed 159 checks and RES5Check passed 144. The ten-harness
+  pick on 97870b40e again returned 3 for BTL1 alone. Fast returned 0 with
+  zero firm Stale findings.
 
 ## For the manual
 
 Estates, departing households, lenders and households selling an extra or
 previous home can combine old unsold offers below the market. Once all the
 homes in an offer have been listed for a year, it can take the lowest price
-within its seller's discount band. Meetings have a cumulative discount
-limit. A household's debt can keep its price separate.
+within its seller's discount band. A home put up at a closing is first listed
+the following month. Meetings have a cumulative discount limit. A household's
+debt can keep its price separate.
