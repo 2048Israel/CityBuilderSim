@@ -830,7 +830,17 @@ public class CentralBankCheck {
                 owedBuilders > 0 && owedShops >= 500 * PriceLevel.FACTOR);
         city.setCashForTest(advancesOwed * 1.2 + arrearsOwed + 200_000 * PriceLevel.FACTOR);
         play(city);
-        close("the central bank was repaid in full", cb.getAdvancesToTreasury(), 0, 1e-6);
+        /*
+         * ...IN FULL, OR TO THE LAST OF WHAT IT MADE (GM1, 2026-12-13). The
+         * fixture's cash is set, not earned: this city owes D$49,088k and the
+         * bank has made D$48,901k (M0), and the month's interest retires
+         * D$123k more, remitted only at the month's close. The bank takes
+         * back no more than it made: M0 stops at nothing (it was D$-65k here
+         * before GM1) and the rest stays on the overdraft.
+         */
+        assertTrue("the central bank was repaid in full, or to the last of the money it made, the rest still owed",
+                cb.getAdvancesToTreasury() <= 1e-6 || Math.abs(cb.m0()) <= 1e-6);
+        assertTrue("...and M0 is not under nothing", cb.m0() >= -1e-6);
         close("...and then the arrears", city.getArrearsTotal(), grantArrears, 1e-6);
         close("...every dollar of them", city.getArrearsPaidThisMonth(), arrearsOwed - grantArrears, 1e-6);
         /*
