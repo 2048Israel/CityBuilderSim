@@ -1342,10 +1342,10 @@ public final class NewUnitCheck {
         demolitionPayroll(g, coal, stack);
     }
 
-    static void demolitionPayroll(Game g, BuildingsTemplate coal, BuildingsStacks stack) {
+    static void demolitionPayroll(Game g, BuildingsTemplate coal, BuildingsStacks stack) throws ReflectiveOperationException {
         BuildingManager bm = g.getBuildingManager();
         PopulationManager people = g.getPopulationManager();
-        double[] rates = g.getEconomyManager().getWageRates();
+        double[] rates = people.getWagesPerType();
         int diploma = JobType.DIPLOMA.ordinal(), college = JobType.COLLEGE_ENGINEERING.ordinal();
         int science = JobType.UNIV_SCIENCE.ordinal();
         long[] posts = new long[rates.length];
@@ -1413,12 +1413,46 @@ public final class NewUnitCheck {
                 !stack.hasUnfitted() && stack.getTotalJobs(JobType.NO_DIPLOMA) == 40 && stack.getTotalJobs(JobType.DIPLOMA) == 20
                         && near(coal.averageJobs(JobType.NO_DIPLOMA), 40) && near(coal.averageJobs(JobType.DIPLOMA), 20),
                 coal.averageJobs(JobType.NO_DIPLOMA) + "/" + coal.averageJobs(JobType.DIPLOMA));
+        double payrollSingle = electricityPayroll(g, rates, fills[0]);
         for (int i = 0; i < staffing.length; i++) {
             double saved = payrollBefore[i] - electricityPayroll(g, rates, fills[i]);
             check("the quote's wage saving equals the actual electricity payroll decrease at " + staffing[i] + " fill",
                     near(quotes[i].runningCost() - upkeep, saved), (quotes[i].runningCost() - upkeep) + " against " + saved);
         }
-        bm.retire(coal, 1);
+        stack.increaseQuantity(1);
+        stack.setUnfitted("steam-turbine", 1);
+        silent(() -> g.getRecipes().apply(g));
+        people.restoreWorkforce(Arrays.stream(posts).sum());
+        people.inferBandShareFromJobs();
+        Game.DemolitionQuote first = g.quoteDemolition(coal, 1);
+        boolean[] ordered = new boolean[2];
+        silent(() -> ordered[0] = g.demolish(coal, 1));
+        Game.DemolitionQuote second = g.quoteDemolition(coal, 1);
+        Game.DemolitionQuote over = g.quoteDemolition(coal, 2);
+        check("after one order, only the remaining plant counts toward savings on an oversized request",
+                over.posts() == 68 && near(over.runningCost(), second.runningCost()) && over.buildings() == 2
+                        && over.price().total > second.price().total,
+                over.posts() + " posts, " + over.runningCost() + " against " + second.runningCost());
+        silent(() -> ordered[1] = g.demolish(coal, 1));
+        Game.DemolitionQuote reserved = g.quoteDemolition(coal, 1);
+        check("both orders reserve plants before the month starts, with no further crew or upkeep available to save",
+                ordered[0] && ordered[1] && bm.getControl().closingOf(coal.getId()) == 2
+                        && stack.getQuantity() == 2 && stack.getUnfittedView().equals(Map.of("steam-turbine", 1L))
+                        && reserved.posts() == 0 && reserved.runningCost() == 0 && reserved.price().total > 0,
+                reserved.posts() + " posts, " + reserved.runningCost());
+        // Isolate the normal month-start retirements so hiring and the next month's wages stay out of the comparison.
+        var close = Game.class.getDeclaredMethod("closeDemolished");
+        close.setAccessible(true);
+        close.invoke(g);
+        silent(() -> g.getRecipes().apply(g));
+        double payrollAfter = electricityPayroll(g, rates, fills[0]);
+        check("the two ordered plants close and their quotes match the payroll of the older crew then the fitted crew",
+                stack.getQuantity() == 0 && bm.getControl().closingOf(coal.getId()) == 0
+                        && first.posts() == 68 && second.posts() == 68
+                        && near(first.runningCost() - upkeep, payrollBefore[0] - payrollSingle)
+                        && near(second.runningCost() - upkeep, payrollSingle - payrollAfter),
+                (first.runningCost() - upkeep) + "/" + (second.runningCost() - upkeep)
+                        + " against " + (payrollBefore[0] - payrollSingle) + "/" + (payrollSingle - payrollAfter));
         Game.DemolitionQuote empty = g.quoteDemolition(coal, 1);
         check("an empty stack quotes the request's price with no crew or upkeep saved, and zero is refused",
                 empty.posts() == 0 && empty.runningCost() == 0 && empty.price().total > 0

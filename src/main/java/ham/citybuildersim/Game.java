@@ -10989,26 +10989,20 @@ public class Game {
         long homes = (long) t.getDwellings() * n;
         double totalHomes = buildingManager.getTotalHomes();
         double occupancy = totalHomes > 0 ? Math.min(1, families.homesNeeded() / totalHomes) : 0;
-        BuildingsStacks stack = buildingManager.getStack(t);
-        long standing = stack == null ? 0 : stack.getQuantity();
-        long removed = Math.min(standing, n), remaining = standing - removed;
+        long removed = Math.min(demolishable(t), n);
         long posts = 0;
         double wages = 0;
         if (removed > 0) {
-            Recipe survivors = remaining > 0 && foundedUnfitted() && t.hasRecipeChoice()
-                    ? RecipeChanges.recipeAt(this, t, stack.unfittedAfterScrapping(removed, remaining), remaining,
-                            t.runningRecipeIds()) : null;
-            int transfer = survivors != null && t.qualificationsByYear()
-                    ? JobQualifications.transferred(survivors.getJobs(JobType.DIPLOMA), JobQualifications.share(month)) : 0;
+            long[] change = Substations.isSubstation(t)
+                    ? buildingManager.gridPostsOfferedChange(this, t, -removed)
+                    : StackCrew.standingChange(this, t, -removed);
             // A berth's crews are Freight's since FR3 (docs/queue/FR3.md 3; portsBill()): the city saves its upkeep alone.
             boolean cityPayroll = !t.isOwnedBySector() && !Ports.isPort(t);
-            double[] rates = cityPayroll ? economyManager.getWageRates() : null;
+            boolean utility = t.getCategory() == BuildingType.ELECTRICITY || t.getCategory() == BuildingType.WATER;
+            double[] rates = !cityPayroll ? null : utility ? populationManager.getWagesPerType() : economyManager.getWageRates();
             double[] fill = cityPayroll ? populationManager.getJobFillRate() : null;
-            for (JobType job : JobType.values()) {
-                int slot = job.ordinal();
-                long after = survivors == null ? t.standingJobs(job, remaining)
-                        : survivors.fleetJobs(job, remaining) + remaining * JobQualifications.posts(job, 0, transfer);
-                long lost = stack.getTotalJobs(job) - after;
+            for (int slot = 0; slot < change.length; slot++) {
+                long lost = -change[slot];
                 posts += lost;
                 if (cityPayroll && slot < rates.length && slot < fill.length) wages += lost * fill[slot] * rates[slot];
             }

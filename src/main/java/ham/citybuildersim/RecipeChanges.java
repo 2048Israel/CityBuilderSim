@@ -437,12 +437,6 @@ public final class RecipeChanges {
         return Math.min(quantity, missing);
     }
 
-    /** The crew and recipe of a specified fleet, with no change to its standing template. */
-    static Recipe recipeAt(Game game, BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids) {
-        String[] chosen = ids == null ? new String[] {t.defaultRecipe().getId(), t.defaultRecipe().getId()} : ids;
-        return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen, false));
-    }
-
     private static Recipe recipeAt(BuildingsTemplate t, Map<String, Long> counts, long quantity, String[] ids, Absences absent) {
         long unfitted = t.recipePieceId() == null ? 0 : Math.min(quantity, counts.getOrDefault(t.recipePieceId(), 0L));
         Recipe a = base(t, ids[0]), b = base(t, ids[1]);

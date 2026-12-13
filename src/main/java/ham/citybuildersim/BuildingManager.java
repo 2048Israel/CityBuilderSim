@@ -8978,6 +8978,19 @@ public class BuildingManager {
         return postsOffered(gridPosts(type), gridShareNow());
     }
 
+    /** Signed change in grid posts offered at today's share, after both templates' ordered closures. */
+    long[] gridPostsOfferedChange(Game game, BuildingsTemplate unit, long count) {
+        BuildingsTemplate other = getTemplate(unit.getId() == Substations.ID ? Substations.DISTRIBUTION_ID : Substations.ID);
+        long[] before = StackCrew.standing(game, unit, 0);
+        long[] after = StackCrew.standing(game, unit, count);
+        long[] otherPosts = other == null ? new long[before.length] : StackCrew.standing(game, other, 0);
+        double share = gridShareNow();
+        for (int i = 0; i < after.length; i++) {
+            after[i] = postsOffered(after[i] + otherPosts[i], share) - postsOffered(before[i] + otherPosts[i], share);
+        }
+        return after;
+    }
+
     /** getPostsWithheld() over every job type. */
     public long getPostsWithheld() {
         long withheld = 0;
