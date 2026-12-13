@@ -345,6 +345,7 @@ public class Game {
     private void buildWorld(Founding founding) {
 
         forgetTheCity();
+        startBetweenMonths();
 
         // A new city's decisions start empty, and nothing is one until the
         // door into the city is through (0.7.23; see the field).
@@ -20826,6 +20827,7 @@ public class Game {
         centralBankRanOff = 0;
         pressRoomMet = pressRoom();
         HoldingsPlan plan = holdingsPlan(ranOff);
+        pressPlanMet = plan;
         // Nothing to aim at and nothing held, or a move too small to make: no move, as it always read.
         if (plan.isEmpty()) return;
         double move = plan.move(), face = plan.face();
@@ -20887,6 +20889,22 @@ public class Game {
 
         /** True when some face changes hands with the commercial bank. */
         public boolean movesTheBank() { return !isEmpty() && face > 0; }
+
+        /**
+         * The central bank's sale in the Policy screen's words, after "the commercial bank takes" (PolicyScreen.holdingsBankWords()), with
+         * `face` the face as the screen writes money. Where the reserves cut it (roomCut), an estimate at today's prices and no bound: the
+         * month's settlements with the central bank come before the press, and the month restrikes the curve (strikeTheCurve()) before the
+         * press prices the paper, so the face the room buys moves with the rate either way.
+         * WHY no bound (REV-GM1, delta 3): "at least that" was broken by a rate cut. With a room of 10 and 11 of face offered at par, the
+         * quote is about 10 of face; at 1.10 a unit the same room buys 9.09, and at 0.90 the whole sale fetches 9.90.
+         */
+        public String saleWords(String face) {
+            return roomCut ? "about " + face + " of paper from it at today's prices (" + ESTIMATE_WORDS + ")"
+                    : face + " of paper from it at the market";
+        }
+
+        /** Why a sale the reserves cut is quoted as an estimate (saleWords()). */
+        public static final String ESTIMATE_WORDS = "the month's repayments to the central bank come first, and the price is set at the press";
     }
 
     /**
@@ -20993,8 +21011,9 @@ public class Game {
      * most they can be: the interest at the dial's ceiling (DebtManager.MAX_POLICY_RATE, since the month sets its rate after the screen
      * reads it: the autopilot, the regimes, the dial followed) and every unit the treasury owes. What the month adds before the press (the
      * remittance, the vault's dollars at the edge or the floor, an advance, the purchases at issue) is left out, since its size is the
-     * month's to find; so the quote never promises more than the press meets, and the screen says it is a floor. At the press it is the
-     * reserves, to the bit, as it always was.
+     * month's to find; so the room quoted is never more than the press meets. The face it buys is another matter (the press prices the
+     * paper on the month's curve), and the screen gives a sale the room cuts as an estimate (HoldingsPlan.saleWords()). At the press it is
+     * the reserves, to the bit, as it always was.
      * WHY (REV-GM1, delta 2): quoted on the reserves less the gold and the buyback due, the screen promised a sale of reserves the treasury's
      * repayment takes first: with 10 in reserves, 10 owed and 10 in cash, it quoted a sale and nothing sold.
      */
@@ -21014,6 +21033,31 @@ public class Game {
 
     /** ...read. */
     double getPressRoomMet() { return pressRoomMet; }
+
+    /** The plan the last press executed, for the checks: CentralBankCheck holds a quote's words to the face and price booked. Not saved. */
+    private HoldingsPlan pressPlanMet = HoldingsPlan.NONE;
+
+    /** ...read. */
+    HoldingsPlan getPressPlanMet() { return pressPlanMet; }
+
+    /** Whether the next press's settlement with the treasury is still ahead (treasuryAhead), for the checks. */
+    boolean isTreasuryAhead() { return treasuryAhead; }
+
+    /** A month left between the treasury's settlement and the press (an exception, a stopped run), for the checks: the phase it leaves. */
+    void interruptPressForTest() { treasuryAhead = false; }
+
+    /**
+     * The month's phase for the press, put back where a city begins between months: a new world (buildWorld()) and a load (readTheSave()).
+     * buildWorld()'s forgetTheCity() has already put these fields back to their initialisers, so its call says so in the order; a load on
+     * a Game already playing comes through readTheSave() alone, and there this is the reset.
+     * WHY (REV-GM1, delta 3): set per instance, a press interrupted between the treasury's settlement and the sale left it false on a Game
+     * then reused, and the next quote took nothing off for the treasury.
+     */
+    private void startBetweenMonths() {
+        treasuryAhead = true;
+        pressRoomMet = 0;
+        pressPlanMet = HoldingsPlan.NONE;
+    }
 
     /**
      * A central bank's sale of its paper cut to the reserves it is paid in (NO MORE THAN IT MADE, GM1): every piece's face cut in place by
@@ -23478,6 +23522,7 @@ public class Game {
 
     /** The load itself; see loadGame(). */
     private void readTheSave(int slot) {
+        startBetweenMonths();
 
         /*
          * Applied after rebuildSimulationState() rather than inside the try,
