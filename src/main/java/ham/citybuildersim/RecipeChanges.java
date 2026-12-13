@@ -332,14 +332,25 @@ public final class RecipeChanges {
      */
     static NewUnit newUnit(Game game, BuildingsTemplate t, java.util.Set<String> fitted) {
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        String[] ids = newChoices(game, t, prices);
+        return unitWithEquipment(game, t, fitted, newChoices(game, t, prices), true);
+    }
+
+    /** One queued building with its saved equipment, on the processes of the projected operating stack. */
+    static NewUnit siteUnit(Game game, BuildingsTemplate t, java.util.Set<String> without, String[] ids) {
+        java.util.Set<String> fitted = new java.util.HashSet<>();
+        for (Equipment piece : t.getEquipment()) if (!without.contains(piece.getId())) fitted.add(piece.getId());
+        return unitWithEquipment(game, t, fitted, ids, false);
+    }
+
+    private static NewUnit unitWithEquipment(Game game, BuildingsTemplate t, java.util.Set<String> fitted,
+                                           String[] ids, boolean proposed) {
         if (t.getRecipeChanges().isEmpty()) {
             String selected = t.recipePieceId() == null || fitted.contains(t.recipePieceId()) ? ids[0] : ids[1];
             Recipe chosen = selected == null ? null : t.getRecipe(selected);
             return NewUnit.proposed(t, chosen != null ? chosen : t.defaultRecipe(), fitted, ids);
         }
         Map<String, Long> counts = counts(t, fitted);
-        Absences absent = absencesAt(game, t, counts, 1, ids);
+        Absences absent = absencesAt(game, t, counts, 1, ids, proposed);
         Recipe composed = recipeAt(t, counts, 1, ids, absent);
         double production = t.recipeProduction(), steamRail = 0, petrol = 0.55;
         double dig = t.recipeSite() == null ? 0 : t.recipeSite().dig();

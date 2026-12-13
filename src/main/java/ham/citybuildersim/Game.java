@@ -9348,7 +9348,7 @@ public class Game {
                 double borrowed = Math.max(0, gross - inv.getCash());
                 double annual = judged(payer, borrowed).tested();
                 double i = businessInvestment.realTestRate(annual) / 12;
-                double perMonth = businessInvestment.estimatedMonthlyProfit(payer, t) * terms.buildings();
+                double perMonth = businessInvestment.siteEarnings(this, stack, payer, terms.buildings());
                 if (!(perMonth > 0)) continue;
                 double saving = BuildersShort.broughtForward(perMonth, i, terms.monthsAbroad(), terms.monthsHome());
                 double interest = BuildersShort.interestSaved(businessInvestment.getCostOf(t, 1) * terms.buildings(), i,

@@ -1,7 +1,11 @@
 package ham.citybuildersim;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.LongFunction;
 
 /**
  * Capacity planning for the private sector.
@@ -1792,6 +1796,33 @@ public class BusinessInvestment {
         return new OrderEarnings(game, owner, newUnit(decision.template));
     }
 
+    /** A payer owns a points share of the joint site. Equipment belongs to the FIFO lots, which carry no payer. */
+    double siteEarnings(Game game, BuildingsStacks stack, String payer, double shareBuildings) {
+        BuildingsTemplate t = stack.getBuilding();
+        if (!game.foundedUnfitted() || !t.hasRecipeChoice())
+            return estimatedMonthlyProfit(payer, t) * shareBuildings;
+
+        Sector owner = economyManager.getSectors().byKey(payer);
+        long count = stack.getUnderConstruction();
+        long[] posts = StackCrew.onSite(game, stack);
+        SiteCrew crew = new SiteCrew(posts, wageBill(posts) / count);
+        long loose = stack.getLooseOnSite();
+        double monthly = loose == 0 ? 0 : loose * profitAsGiven(owner, new NewUnit(newUnit(t), crew));
+        Map<Set<String>, Long> quantities = new LinkedHashMap<>();
+        for (BuildingsStacks.Lot lot : stack.getLots())
+            quantities.merge(lot.fitOf(t).without(), lot.buildings, Long::sum);
+        if (!quantities.isEmpty()) {
+            String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
+            for (Map.Entry<Set<String>, Long> kind : quantities.entrySet()) {
+                NewUnit unit = RecipeChanges.siteUnit(game, t, kind.getKey(), ids);
+                monthly += kind.getValue() * profitAsGiven(owner, new NewUnit(unit, crew));
+            }
+        }
+        return monthly * (shareBuildings / count);
+    }
+
+    private record SiteCrew(long[] crew, double payrollPerUnit) implements NewUnit.OpeningQuote {}
+
     private double profitAsGiven(Sector owner, NewUnit unit) {
         if (unit == null) return 0;
         BuildingsTemplate t = unit.template();
@@ -1847,6 +1878,7 @@ public class BusinessInvestment {
         private long count = 1;
         private long[] posts;
         private double perUnit;
+        private LongFunction<long[]> projection;
 
         OpeningCrew(Game game, NewUnit unit) {
             this.game = game;
@@ -1855,7 +1887,8 @@ public class BusinessInvestment {
 
         @Override public long[] crew() {
             if (posts == null) {
-                posts = StackCrew.opening(game, unit, count);
+                if (count > 1 && projection == null) projection = StackCrew.openingProjection(game, unit);
+                posts = projection == null ? StackCrew.opening(game, unit, count) : projection.apply(count);
                 perUnit = wageBill(posts) / count;
             }
             return posts;

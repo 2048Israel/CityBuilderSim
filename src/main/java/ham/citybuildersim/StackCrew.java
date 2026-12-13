@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.LongFunction;
 
 /**
  * The whole crew of a projected stack and the signed change between two states.
@@ -22,6 +23,24 @@ final class StackCrew {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         long pending = pending(game, t, stack);
         return change(game, t, stack, unit, pending, pending + count);
+    }
+
+    /** A sequence of fresh quotes against the same standing and committed fleet. */
+    static LongFunction<long[]> openingProjection(Game game, NewUnit unit) {
+        BuildingsTemplate t = unit.template();
+        if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return count -> opening(game, unit, count);
+        BuildingsStacks stack = game.getBuildingManager().getStack(t);
+        long standing = stack == null ? 0 : stack.getQuantity();
+        long remaining = Math.max(0, standing - game.getBuildingManager().getControl().closingOf(t.getId()));
+        long pending = pending(game, t, stack);
+        long[] before = project(game, t, stack, unit, pending, pending);
+        Map<String, Long> committed = equipmentAbsences(stack, unit, standing, remaining, pending);
+        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : unit.recipeIds();
+        return count -> {
+            Map<String, Long> counts = new TreeMap<>(committed);
+            countAbsences(unit, count, counts);
+            return subtract(RecipeChanges.crewAt(game, t, counts, remaining + pending + count, ids), before);
+        };
     }
 
     /** The site's opening crew by itself, after closures already ordered. */
@@ -79,13 +98,19 @@ final class StackCrew {
         }
         if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return linear(t, quantity);
 
-        Map<String, Long> counts = new TreeMap<>();
-        if (remaining > 0) counts.putAll(stack.unfittedAfterScrapping(standing - remaining, remaining));
         long onSite = Math.max(0, Math.min(pending, count));
-        if (onSite > 0) stack.countSiteAbsences(onSite, unit, counts);
+        Map<String, Long> counts = equipmentAbsences(stack, unit, standing, remaining, onSite);
         countAbsences(unit, Math.max(0, count - pending), counts);
         String[] ids = t.hasRunningRecipes() || unit == null || !unit.proposed() ? t.runningRecipeIds() : unit.recipeIds();
         return RecipeChanges.crewAt(game, t, counts, quantity, ids);
+    }
+
+    private static Map<String, Long> equipmentAbsences(BuildingsStacks stack, NewUnit unit, long standing,
+                                                        long remaining, long onSite) {
+        Map<String, Long> counts = new TreeMap<>();
+        if (remaining > 0) counts.putAll(stack.unfittedAfterScrapping(standing - remaining, remaining));
+        if (onSite > 0) stack.countSiteAbsences(onSite, unit, counts);
+        return counts;
     }
 
     static void countAbsences(NewUnit unit, long count, Map<String, Long> counts) {

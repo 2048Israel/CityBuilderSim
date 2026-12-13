@@ -3220,24 +3220,39 @@ public final class BuildAdvice {
     public static double[] fieldEarnings(Game game, LandParcel field) {
         Sector mining = game.getSectors().byKey(Sectors.MINING);
         if (mining == null || field == null) return new double[] { 0, 0 };
+        // Each kind of mine over all the fields it fills, in the order they first come: the staffing test is a kind's.
+        Map<BuildingsTemplate, Long> kinds = new LinkedHashMap<>();
+        for (FieldMines f : fieldMines(game, field)) if (f.mine() != null) kinds.merge(f.mine(), f.count(), Long::sum);
+        return fieldEarnings(game, mining, kinds);
+    }
+
+    private static double[] fieldEarnings(Game game, Sector mining, Map<BuildingsTemplate, Long> kinds) {
         BusinessInvestment plans = game.getBusinessInvestment();
         GoodsMarket ore = game.getEconomyManager().getMarkets().get(Good.IRON);
         double room = Math.max(0, plans.forecast(mining, ore) - mining.getCapacity(Good.IRON) - mining.getPipeline(Good.IRON));
         double abroad = Good.IRON.exportable() ? Math.max(0, ore.netExportPrice()) : 0;
         double perTonneAtHome = (ore.getLocalPrice() - abroad) * BusinessInvestment.operatingRateOf(mining.getOperatingRate());
-        // Each kind of mine over all the fields it fills, in the order they first come: the staffing test is a kind's.
-        Map<BuildingsTemplate, Long> kinds = new LinkedHashMap<>();
-        for (FieldMines f : fieldMines(game, field)) if (f.mine() != null) kinds.merge(f.mine(), f.count(), Long::sum);
         long mines = 0;
         double monthly = 0, home = room;
         for (Map.Entry<BuildingsTemplate, Long> k : kinds.entrySet()) {
-            double units = k.getKey().makes(Good.IRON);
-            double first = plans.estimatedMonthlyProfit(Sectors.MINING, k.getKey());
+            BuildingsTemplate mine = k.getKey();
+            double units = mine.makes(Good.IRON);
             double homeFirst = Math.min(units, room);
-            long staffable = mining.staffableCount(k.getKey(), k.getValue());
+            long staffable = mining.staffableCount(mine, k.getValue());
+            if (staffable == 0) continue;
+            BusinessInvestment.OrderEarnings earnings = plans.new OrderEarnings(game, mining, plans.newUnit(mine));
+            double first = earnings.applyAsDouble(1);
+            double fixed = earnings.fixedProfitPerUnit(), previous = 0;
             for (long i = 0; i < staffable; i++) {
                 double h = Math.max(0, Math.min(units, home));
-                double profit = first + (h - homeFirst) * perTonneAtHome;
+                // The next mine adds the difference between two operating prefixes, including their whole crews.
+                double marginal = fixed;
+                if (Double.isNaN(fixed)) {
+                    double prefix = i == 0 ? first : earnings.applyAsDouble(i + 1);
+                    marginal = prefix - previous;
+                    previous = prefix;
+                }
+                double profit = marginal + (h - homeFirst) * perTonneAtHome;
                 if (!(profit > 0)) break;
                 mines++;
                 monthly += profit;
@@ -3252,9 +3267,8 @@ public final class BuildAdvice {
      * (0.7.67, M3b; moved from LongPlaytest in 0.7.101): {mines, their monthly
      * profit}. The mines are no more than the sites and than the mining
      * sector could staff (Sector.staffableCount()), and each counted would pay
-     * on the sector's own screen (BusinessInvestment.estimatedMonthlyProfit())
-     * with the ones before it lifting: the first is that figure, and each
-     * after it sells at home what the planners' forecast of the mills' demand
+     * on the sector's own screen with the ones before it lifting. Each adds its
+     * share of the opening crew and sells at home what the planners' forecast of the mills' demand
      * leaves of the room (BusinessInvestment.forecast(), less the mines
      * standing and on site) and the rest at the export price, as
      * estimatedMakerProfit() splits it. The first that would not pay ends the
@@ -3265,25 +3279,7 @@ public final class BuildAdvice {
         BuildingsTemplate mine = game.getBuildingManager().getTemplate(ham.citybuildersim.sectors.Mining.IRON_MINE);
         Sector mining = game.getSectors().byKey(Sectors.MINING);
         if (mine == null || mining == null || sites <= 0) return new double[] { 0, 0 };
-        BusinessInvestment plans = game.getBusinessInvestment();
-        GoodsMarket ore = game.getEconomyManager().getMarkets().get(Good.IRON);
-        double units = mine.makes(Good.IRON);
-        double room = Math.max(0, plans.forecast(mining, ore) - mining.getCapacity(Good.IRON) - mining.getPipeline(Good.IRON));
-        double first = plans.estimatedMonthlyProfit(Sectors.MINING, mine);
-        double homeFirst = Math.min(units, room);
-        double abroad = Good.IRON.exportable() ? Math.max(0, ore.netExportPrice()) : 0;
-        double perTonneAtHome = (ore.getLocalPrice() - abroad) * BusinessInvestment.operatingRateOf(mining.getOperatingRate());
-        int staffable = mining.staffableCount(mine, sites);
-        int mines = 0;
-        double monthly = 0;
-        for (int i = 0; i < staffable; i++) {
-            double home = Math.max(0, Math.min(units, room - i * units));
-            double profit = first + (home - homeFirst) * perTonneAtHome;
-            if (!(profit > 0)) break;
-            mines++;
-            monthly += profit;
-        }
-        return new double[] { mines, monthly };
+        return fieldEarnings(game, mining, Map.of(mine, (long) sites));
     }
 
     /**

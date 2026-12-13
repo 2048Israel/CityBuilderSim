@@ -1768,7 +1768,7 @@ public class BuildCardCheck {
      * forest town is Forestry's plan's own words; and the land office's
      * hover by type adds up to its offer's fields.
      */
-    static void theMaterials(Game g, Path root) {
+    static void theMaterials(Game g, Path root) throws Exception {
         out.println("\n--- 12. the materials' cards: where it stands, how its sector weighs it, its power, old metal, buyers, E ---");
         BuildingManager bm = g.getBuildingManager();
         LandManager land = g.getLandManager();
@@ -1844,6 +1844,7 @@ public class BuildCardCheck {
         crewRule(root);
         hoverByType(g);
         paybackByType(g);
+        paybackOfMixedMineCrews();
     }
 
     /** b. A typed field: three hematite sites by fiat - the one-site mine fits, the 20-site works not, each resource named. */
@@ -2138,6 +2139,78 @@ public class BuildCardCheck {
         BuildAdvice.Payback p = BuildAdvice.ironPayback(g, onMag);
         double[] e = BuildAdvice.fieldEarnings(g, onMag);
         assertTrue("Build's payback on the magnetite offer is its by-type earnings", p.mines() == (int) e[0] && p.earns() == e[1]);
+    }
+
+    static void paybackOfMixedMineCrews() throws Exception {
+        Game game = new Game(GameFiles.scratch("field-mixed-crews"), Founding.defaults()
+                .withWorldSeed(MiningCheck.IRON_SEED).withUnfitted(true));
+        HistoricalRecipeCheck.silent(game::run);
+        HistoricalRecipeCheck.allExcept(game, null);
+        MaterialsCheck.handWorkers(game);
+        BuildingManager buildings = game.getBuildingManager();
+        BuildingsTemplate mine = buildings.getTemplate(Mining.IRON_MINE);
+        BuildingsStacks stack = buildings.getStack(mine);
+        if (stack == null) {
+            buildings.addStack(mine, 2, true);
+            stack = buildings.getStack(mine);
+        } else {
+            stack.addQuantity(2 - stack.getQuantity());
+        }
+        String shovel = mine.recipePieceId();
+        stack.setUnfitted(shovel, 2);
+        var economy = game.getEconomyManager();
+        economy.getMarkets().get(Good.MACHINERY).setLocalPrice(0.0001);
+        economy.getMarkets().get(Good.DIESEL).setLocalPrice(0.00001);
+        GoodsMarket ore = economy.getMarkets().get(Good.IRON);
+        ore.setWorldPrices(Double.NaN, Good.IRON.worldExportPrice() * 1000);
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, 0.5);
+        economy.updateWages(wages, new long[wages.length]);
+        HistoricalRecipeCheck.run(game);
+
+        BusinessInvestment plans = game.getBusinessInvestment();
+        Sector mining = game.getSectors().mining();
+        long[] standing = new long[wages.length];
+        for (JobType job : JobType.values()) standing[job.ordinal()] = stack.getTotalJobs(job);
+        mining.updateWages(wages, standing);
+        NewUnit selected = plans.newUnit(mine);
+        double home = plans.forecast(mining, ore) - mining.getCapacity(Good.IRON) - mining.getPipeline(Good.IRON);
+        report("fixture: shovel-loaded openings beside two hand-loaded Iron Mines, with two crews available and no home demand",
+                selected.proposed() && selected.fitted().contains(shovel) && mining.staffableCount(mine, 2) == 2
+                && home <= 0, selected.fitted() + ", staffable " + mining.staffableCount(mine, 2) + ", home " + home);
+
+        World world = World.of(game.getCityLand().key());
+        Deposit hem = unownedNearest(game, world, Resource.IRON, Deposit.FieldType.HEMATITE, 19);
+        LandParcel offer = game.getLandManager().getMarket().measure(new GridOffers.Rect(0, 0, 0, hem.x(), hem.y(), hem.x() + 1, hem.y() + 1));
+        int staffable = mining.staffableCount(mine, hem.sites());
+        double first = plans.estimatedMonthlyProfit(Sectors.MINING, mine);
+        double before = minePayroll(stack, wages);
+        double[] hired = new double[Math.max(2, staffable) + 1];
+        for (int i = 1; i < hired.length; i++) {
+            stack.addQuantity(1);
+            game.getRecipes().apply(game);
+            hired[i] = minePayroll(stack, wages) - before;
+        }
+        stack.removeQuantity(hired.length - 1);
+        stack.setUnfitted(shovel, 2);
+        game.getRecipes().apply(game);
+        double expected = 2 * first + 2 * hired[1] - hired[2];
+        report("fixture: two profitable openings hire a different crew from twice the first", first > 0 && expected > first
+                && Math.abs(hired[2] - 2 * hired[1]) > 1e-6, first + ", opening payrolls " + hired[1] + " and " + hired[2]);
+        double[] projected = BuildAdvice.fieldEarnings(game, 2);
+        report("iron field payback charges for two mines' measured hiring", projected[0] == 2 && Math.abs(projected[1] - expected) < 1e-8,
+                projected[1] + " against " + expected);
+        BuildAdvice.Payback payback = BuildAdvice.ironPayback(game, offer);
+        double forOffer = staffable * (first + hired[1]) - hired[staffable];
+        report("the typed offer shown by Build charges for the actual crew of all its profitable mines",
+                staffable >= 2 && payback.mines() == staffable && Math.abs(payback.earns() - forOffer) < 1e-8,
+                payback.earns() + " against " + forOffer);
+    }
+
+    private static double minePayroll(BuildingsStacks stack, double[] wages) {
+        double cost = 0;
+        for (JobType job : JobType.values()) cost += stack.getTotalJobs(job) * wages[job.ordinal()];
+        return cost;
     }
 
     /** The field of a type nearest the town's founding site whose centre plot nobody owns, of at most `maxSites` sites. */
