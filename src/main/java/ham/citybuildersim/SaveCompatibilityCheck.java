@@ -1569,7 +1569,8 @@ public final class SaveCompatibilityCheck {
             DataSave savedB = reopened.prepareSaveForChecks(0, "R16 reopened stale window").data();
             wholeFork = reopened.getLoadFailure() == null && figuresB.equals(figures(reopened))
                     && historyDigest(ownB).equals(historyDigest(reopened.getHistorySave()))
-                    && r16ForkedAt(savedA.getTimelineId(), early.data().getMonth(), savedB)
+                    && !savedA.getTimelineId().equals(savedB.getTimelineId())
+                    && r16ForkedAt(early.data().getTimelineId(), early.data().getMonth(), savedB)
                     && r15BytesReachable(files, historyA);
         }
         check("R16-1b stale B Quit forks completely or refuses before replacing A's city, never city-only then shorter-history refusal",

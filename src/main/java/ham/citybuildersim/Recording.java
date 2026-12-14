@@ -310,6 +310,18 @@ public final class Recording {
             int last = lastMonth();
             if (last < 0) return null;
             SavedTimeline.Context latest = latestCheckpoint(last);
+            java.util.function.Predicate<SavedTimeline.Context> admitsShown = anchor -> {
+                if (anchor == null || anchor.timelineId() == null || checkpoint.timelineId() == null
+                        || checkpoint.cityId() == null || !checkpoint.cityId().equals(anchor.cityId())) return false;
+                if (SavedTimeline.same(anchor.cityId(), anchor.timelineId(), anchor.pairToken(),
+                        checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken())) return true;
+                Integer cutoff = anchor.ancestors().get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
+                return cutoff != null && shownMonth <= cutoff;
+            };
+            boolean differentBranch = latest != null && latest.timelineId() != null && checkpoint.timelineId() != null
+                    && checkpoint.cityId() != null && checkpoint.cityId().equals(latest.cityId()) && !admitsShown.test(latest);
+            java.util.Map<Integer, SavedTimeline.Context> tips = new java.util.HashMap<>();
+            tips.put(last, latest);
             Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
             record Candidate(SavedHistory.Reference source, int through) { }
             List<Candidate> readable = new ArrayList<>();
@@ -324,10 +336,21 @@ public final class Recording {
                     Integer descendantCut = axis.timelineAncestors.get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
                     if (!same && !(descendantCut != null && shownMonth <= descendantCut)
                             && SavedTimeline.through(checkpoint, axis, shownMonth) != shownMonth) continue;
-                    int through = latest == null ? Math.min(last, shownMonth) : SavedTimeline.through(latest, axis, last);
-                    if (through == Integer.MIN_VALUE && latest != null && java.util.Objects.equals(latest.cityId(), axis.cityId)) {
-                        Integer shared = axis.timelineAncestors.get(SavedTimeline.effective(latest.cityId(), latest.timelineId()));
-                        if (shared != null) through = Math.min(last, shared);
+                    SavedTimeline.Context anchor = latest;
+                    int anchorMonth = last;
+                    if (differentBranch) {
+                        if (axis.lastMonth == null || axis.timelineId == null) continue;
+                        int tipMonth = Math.min(last, axis.lastMonth);
+                        if (!tips.containsKey(tipMonth)) tips.put(tipMonth, latestCheckpoint(tipMonth));
+                        SavedTimeline.Context tip = tips.get(tipMonth);
+                        if (!admitsShown.test(tip) || SavedTimeline.through(tip, axis, tipMonth) != tipMonth) continue;
+                        anchor = tip;
+                        anchorMonth = tipMonth;
+                    }
+                    int through = anchor == null ? Math.min(last, shownMonth) : SavedTimeline.through(anchor, axis, anchorMonth);
+                    if (through == Integer.MIN_VALUE && anchor != null && java.util.Objects.equals(anchor.cityId(), axis.cityId)) {
+                        Integer shared = axis.timelineAncestors.get(SavedTimeline.effective(anchor.cityId(), anchor.timelineId()));
+                        if (shared != null) through = Math.min(anchorMonth, shared);
                     }
                     if (through != Integer.MIN_VALUE) readable.add(new Candidate(next, through));
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
@@ -345,7 +368,7 @@ public final class Recording {
                 }
                 try {
                     HistorySave history = best.source().load().cutAt(best.through());
-                    // Only the latest journal checkpoint can prove which branch owns G's later figures.
+                    // The latest compatible checkpoint, or this retained branch's exact tip, proves G's later figures.
                     // Equal coverage favors the current master; a failed master can use a longer proven fallback.
                     // ReplayCity.historyAt cuts and restamps the separate model prefix at the shown checkpoint.
                     return new ProvenHistory(history, best.source().hash);
