@@ -489,3 +489,14 @@ is not taken. That sum would change financialAssets()'s order of addition, and t
 ratios at zero. Proving main's traces byte-identical would take a run of its own, and the ship file's
 "financialAssets() is byte-identical to main's" holds as it is. 12d holds the five to financialAssets() to 1e-9.
 Main was already in (TXS1-B, 0.9.336, 8dbf4fe7f), so the dry run needed no merge.
+
+## The dry run, 2026-12-14
+- The first start (`cbs-gate-HHS1-OYsBVGAj`) stopped at the records: the ship file had a `## from the picture`
+  heading, which ship.sh does not know. That section is now the notes' "From the picture, as built".
+- The second (`cbs-gate-HHS1-CT58K78t`) had one new red, NewGameCheck 19 (NGR1). `PeopleScreen.booksFlowTall`
+  and `placedFor` held the last city's state after a new city opened. The check is right: the placement is a
+  household's of the last city, which a new city's household under the same cell key would inherit, and the
+  flow's height was converged on the last city's card. Mend: `forget()`, which `anotherCity()` calls, resets both,
+  and `placed`, to the first city's start. Red before: the dry run itself, naming exactly those two fields.
+- On a3d7b6789, on the box: `batch-check.sh NewGameCheck PanelPagesCheck KeptCheck` exit 3. NewGameCheck passes all,
+  19 included; PanelPagesCheck all OK; KeptCheck's one red is CKP1's known General care node.
