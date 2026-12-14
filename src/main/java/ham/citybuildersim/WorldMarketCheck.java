@@ -74,7 +74,8 @@ import java.util.function.Supplier;
  *      output, the same each time.
  *   9. THE PIECES: the fill against a plain water-filling, the allocation
  *      against its volumes, a berth never dearer, a nation's buyer price never
- *      above its own mill price.
+ *      above its own mill price. The no-trade band and the nations' buyer
+ *      prices agree bit for bit with an exhaustive scan, with and without a berth.
  *  10. THE WOOD CASE (full file; printed, not asserted): a Halifax city's
  *      lumber buyers and where the others join.
  *  11. THE TIMINGS: the Base, the founding solve, a January, a month's bands.
@@ -1166,6 +1167,68 @@ public class WorldMarketCheck {
         tally("a berth never makes a nation's buyer price dearer than the same city's without one", berth);
         tally("setBerth gives the legs setSite with the berth gives, to the bit", setters);
         tally("a market that is not told where the city stands stands at the reference site", start);
+        theExactPrices(sc, m, wet);
+    }
+
+    /** Exhaustive no-trade band and nations' buyer prices on the two Halifax markets already solved above. */
+    static void theExactPrices(Scope sc, WorldMarket dry, WorldMarket wet) {
+        WorldMarket.Base base = sc.base;
+        Tally bands = new Tally(), buyers = new Tally();
+        int firstBoundMisses = 0, laterFloors = 0;
+        boolean movedHold = false;
+        for (WorldMarket m : new WorldMarket[] {dry, wet}) {
+            WorldMarket.Legs legs = m == dry ? base.reference
+                    : base.legs(WorldMarket.REFERENCE_LAT, WorldMarket.REFERENCE_LON, true, m.host());
+            int n = m.nationCount();
+            for (int gi = 0; gi < base.traded.length; gi++) {
+                WorldMarket.Traded t = base.traded[gi];
+                double rho = Double.isNaN(t.phi) ? WorldMarket.PHI_FALLBACK : t.phi;
+                double[] p = m.phat(gi), cheapest = new double[n];
+                for (int k : t.makers) p[k] = t.v * p[k];
+                Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
+                double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
+                int ceilingMaker = -1;
+                for (int k : t.makers) {
+                    for (int j : t.users) {
+                        double landed = p[k] + rho * legs.fp()[k * n + j];
+                        if (landed < cheapest[j]) cheapest[j] = landed;
+                    }
+                    double landed = p[k] + rho * legs.fc()[k];
+                    if (landed < ceiling) {
+                        ceiling = landed;
+                        ceilingMaker = k;
+                    }
+                }
+                for (int j : t.users) {
+                    if (cheapest[j] == Double.POSITIVE_INFINITY) continue;
+                    double freight = rho * legs.fc()[j], net = cheapest[j] - freight;
+                    if (ceilingMaker >= 0 && Double.isFinite(floor) && net <= floor
+                            && p[ceilingMaker] + rho * legs.fp()[ceilingMaker * n + j] - freight > floor) firstBoundMisses++;
+                    if (net > floor) {
+                        if (Double.isFinite(floor)) laterFloors++;
+                        floor = net;
+                    }
+                }
+                String where = t.good + (legs.berth() ? " with a berth" : " without a berth");
+                double[] actual = base.bandAt(t, p, rho, legs);
+                double expectedFloor = floor, expectedCeiling = ceiling;
+                bands.see(same(actual[0], floor) && same(actual[1], ceiling), () -> where + ": " + Arrays.toString(actual)
+                        + ", exhaustive [" + expectedFloor + ", " + expectedCeiling + "]");
+                double move = m.heldMove(gi);
+                for (int j = 0; j < n; j++) {
+                    double expected = cheapest[j] == Double.POSITIVE_INFINITY ? Double.NaN : t.sigma * cheapest[j];
+                    int nation = j + 1;
+                    double actualPrice = m.buyerPrice(t.good, nation);
+                    buyers.see(same(actualPrice, expected), () -> where + " in " + m.iso3(nation) + ": " + actualPrice + ", exhaustive " + expected);
+                    movedHold |= Double.isFinite(expected) && Double.isFinite(move) && move != 0;
+                }
+            }
+        }
+        tally("the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit", bands);
+        tally("every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit", buyers);
+        assertTrue("the cheapest maker at the city can miss a buyer another maker rules out (" + firstBoundMisses + ")", firstBoundMisses > 0);
+        assertTrue("a later buyer can raise a floor already set by an earlier buyer (" + laterFloors + ")", laterFloors > 0);
+        if (sc.name.equals("full")) assertTrue("the exhaustive buyer prices cover a good whose city price moved under the hold", movedHold);
     }
 
     /** The great circle distance between two points, km, by the haversine. */

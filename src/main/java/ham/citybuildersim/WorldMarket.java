@@ -780,23 +780,36 @@ public final class WorldMarket {
 
         /** A site's {floor, ceiling} in US$ a tonne at freight scale rho, for prices p, with nothing traded: referenceBand's read on that site's legs (the fill's own at no volume). */
         double[] bandAt(Traded t, double[] p, double rho, Legs legs) {
+            return bandAt(t, p, rho, legs, false);
+        }
+
+        private double[] bandAt(Traded t, double[] p, double rho, Legs legs, boolean ceilingOnly) {
             double[] fc = legs.fc(), fp = legs.fp();
             double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
-            double[] cheapest = new double[n];
-            Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
+            int ceilingMaker = -1;
             for (int k : t.makers) {
-                double pk = p[k];
-                int row = k * n;
-                for (int j : t.users) {
-                    double c = pk + rho * fp[row + j];
-                    if (c < cheapest[j]) cheapest[j] = c;
+                double landed = p[k] + rho * fc[k];
+                if (landed < ceiling) {
+                    ceiling = landed;
+                    ceilingMaker = k;
                 }
-                double landed = pk + rho * fc[k];
-                if (landed < ceiling) ceiling = landed;
             }
+            if (ceilingOnly) return new double[] { floor, ceiling };
+            buyers:
             for (int j : t.users) {
-                if (cheapest[j] == Double.POSITIVE_INFINITY) continue;
-                double net = cheapest[j] - rho * fc[j];
+                double freight = rho * fc[j];
+                // Any maker's offer bounds this buyer's final netback from above. First try the city's cheapest maker.
+                if (ceilingMaker >= 0 && p[ceilingMaker] + rho * fp[ceilingMaker * n + j] - freight <= floor) continue;
+                double cheapest = Double.POSITIVE_INFINITY;
+                for (int k : t.makers) {
+                    double c = p[k] + rho * fp[k * n + j];
+                    if (c < cheapest) {
+                        if (c - freight <= floor) continue buyers;
+                        cheapest = c;
+                    }
+                }
+                if (cheapest == Double.POSITIVE_INFINITY) continue;
+                double net = cheapest - freight;
                 if (net > floor) floor = net;
             }
             return new double[] { floor, ceiling };
@@ -932,7 +945,7 @@ public final class WorldMarket {
         private double off(Traded t, double[] slice, double x, double[] p, double target, Legs legs) {
             double k = exp(x);
             for (int i = 0; i < n; i++) p[i] = t.v * slice[i] * k;
-            double[] fl = bandAt(t, p, t.phi, legs);
+            double[] fl = bandAt(t, p, t.phi, legs, t.fit != Fit.CALIBRATED && t.good.importable());
             if (t.fit == Fit.CALIBRATED) {
                 double f = t.sigma * fl[0] / t.refFloor, ce = t.sigma * fl[1] / t.refCeiling;
                 if (Double.isNaN(f) || Double.isNaN(ce)) return Double.NaN;
@@ -2011,9 +2024,11 @@ public final class WorldMarket {
         if (year < 0 || fillsFresh) return;
         hold();
         for (int gi = 0; gi < goodCount; gi++) {
-            Fill f = fill(gi, met[gi], demand[gi], supply[gi]);
+            Traded t = base.traded[gi];
+            double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
+            Fill f = fill(gi, met[gi], demand[gi], supply[gi], phi);
             // the nations' buyers meet the nations' prices: a held good's view is the city's alone
-            f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : fill(gi, price[gi], demand[gi], supply[gi]).buyerPrice;
+            f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : cheapestBuyerPrices(t, price[gi], phi, null);
             fills[gi] = f;
         }
         // THE CURVES, from the fills just made: each is immutable (a fill and its levels are never written after fill() returns), and the array is
@@ -2046,15 +2061,10 @@ public final class WorldMarket {
         return phi > 0 ? pi * aSolved[gi][k] / phi : 0;
     }
 
-    /** One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). */
-    private Fill fill(int gi, double[] p, double[] d, double[] s) {
-        Traded t = base.traded[gi];
-        Fill f = new Fill();
-        double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
-        double[] fc = legs.fc(), fp = legs.fp();
-        double[] b = new double[n];
+    /** Each buyer's cheapest landed price, recording its first supplier at that price when binder is supplied. */
+    private double[] cheapestBuyerPrices(Traded t, double[] p, double phi, int[] binder) {
+        double[] fp = legs.fp(), b = new double[n];
         Arrays.fill(b, Double.POSITIVE_INFINITY);
-        int[] binder = new int[n];
         for (int k : t.makers) {
             double pk = p[k];
             int row = k * n;
@@ -2062,10 +2072,20 @@ public final class WorldMarket {
                 double c = pk + phi * fp[row + j];
                 if (c < b[j]) {
                     b[j] = c;
-                    binder[j] = k;
+                    if (binder != null) binder[j] = k;
                 }
             }
         }
+        return b;
+    }
+
+    /** One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). */
+    private Fill fill(int gi, double[] p, double[] d, double[] s, double phi) {
+        Traded t = base.traded[gi];
+        Fill f = new Fill();
+        double[] fc = legs.fc();
+        int[] binder = new int[n];
+        double[] b = cheapestBuyerPrices(t, p, phi, binder);
         f.buyerPrice = b;
         int[] order = new int[n];
         double[] bestNet = new double[n];
