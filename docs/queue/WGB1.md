@@ -1,0 +1,63 @@
+# WGB1 - Policy > Wages: names on top of each other, and "workers lifted 0"
+
+A bug from Jerus (2026-12-14, desk chat, with a screenshot: "also another
+bug"). He did not say which part; the picture shows two, both real in main's
+code. His own, before the launch, no place taken (desk-chat's mail
+20261214-184625-603).
+
+The picture: `C:\Users\Jerus\Documents\Civic Ledger\bug-wages-2026-12-14.png`
+(month 38, 250 people, the panel at its normal width, floor $18 in force, $21
+staged).
+
+## 1. Names printed on top of each other
+
+Under the wage line, "unskilled $20" and "going rate $22" share one spot and
+neither can be read.
+
+desk-chat's reading of the code: PolicyScreen.Line.rows() gives each name a
+row by comparing it with the last name put on that row, which only works for
+marks in left-to-right order. wageLine() adds them as adult alone, binds from,
+unskilled, going rate, average, so "adult alone $22" takes row 0 first and
+pushes the others down. The last of the LINE_ROWS = 3 rows is then used with
+no test for room.
+
+Placing the marks in order of position fixes this picture (binds row 0,
+unskilled row 1, adult alone row 0, going rate row 2). It is not enough by
+itself: four wages within a dollar or two, usual in a young city, can still
+need a fourth row. The last row needs a real rule too: another row, or the
+name left to the tooltip as apartNames() does. Credit's bank rules use the
+same Line, so they get the same mend.
+
+The check lays the line out and compares the names' boxes: no two overlap,
+with the marks close together and added in every order, on Wages and on
+Credit's bank rules.
+
+## 2. "Workers lifted 0" is not what happens
+
+The floor goes from $18 to $21 while unskilled work pays $20, and the page says
+0 lifted, pay "-", payroll unchanged. Above it the same page says 83 people,
+66% of the workforce, sit just above the floor and are reached first.
+
+desk-chat's reading: PolicyPreview.floorMoveAt() compares where wages are
+heading (targetWageAt at each floor). Here nobody is out of work, so the
+unskilled wage is already heading past $21 and the two targets match. But
+LabourMarket.advanceMonth() holds every wage at the floor each month
+(Math.max(wage, cashMinimumWage())), so those paid $20 get $21 the next month.
+The long-run answer is right; the near one is missing.
+
+On the page: the people paid under the staged floor today and what they go to
+next month; then, where the market was taking them there anyway, one short
+line saying so. The payroll row gets the same thought. The figures come from
+the model (PolicyPreview), never worked out in the screen.
+
+Display and preview only: the wage rule itself is right, leave it. Not run by
+desk-chat (read from the code and the picture). Reproduce first: a fixture
+with no unemployment, the wage under the staged floor and its target over it.
+
+## The batch
+
+Display and preview only: no rule, save or month change, traces
+byte-identical. Claude builds; a Claude reviewer (PolicyPreview is a money
+preview). The pick: the harnesses that read PolicyScreen and PolicyPreview,
+Credit's page among them. A before/after picture of Policy > Wages at
+1536 x 864 to desk-chat.
