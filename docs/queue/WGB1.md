@@ -61,3 +61,26 @@ byte-identical. Claude builds; a Claude reviewer (PolicyPreview is a money
 preview). The pick: the harnesses that read PolicyScreen and PolicyPreview,
 Credit's page among them. A before/after picture of Policy > Wages at
 1536 x 864 to desk-chat.
+
+## 3. Added 2026-12-14 by the orchestrator: "+2.43 pts for asking this much"
+
+From Jerus's borrowing screenshots (desk chat, 2026-12-14: "also it conflicts
+so much, the difference doesnt it"; files in `C:\Users\Jerus\Documents\Civic
+Ledger\borrow-one-screen-2026-12-14`). The rest of that ask is BRW1's.
+
+Build > Funding's 20-year bond says "Market rate: 6.11% -> 8.54% (+2.43 pts
+for asking this much)". Finances > Borrow, in the same month with nothing
+asked, gives 20 years a fair yield of 8.51%. So asking this much costs about
+0.03 points; the other 2.40 is what 20 years costs anybody.
+
+desk-chat's reading, not run: every quote's rateBefore is
+debtManager.getRate() (Game's quote methods, about lines 13531 to 14025),
+which its own comment calls the short end, "the T-bill rate", with no term
+premium. DebtQuote.creditImpact() subtracts it from the auction's stop at the
+bond's own term. The bill has the same fault, smaller (6 months, +0.45).
+
+Wanted: the same paper at the same term with nothing asked, set against the
+stop. The line also tells the player to ask for less when the term is the
+cost, and its colour follows it. creditImpact() is drawn in one place, Pieces
+(about line 1979), for the offer cards: check who else reads rateBefore.
+Display only: the quote itself and the issue do not change.
