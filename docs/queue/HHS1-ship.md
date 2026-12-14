@@ -7,9 +7,13 @@ household swaps the books; the same one again or the × closes them. Families, t
 families and a tier's head all open there.
 
 The card is four figures, then the month as a flow or a statement, then three columns: this month, what they
-have and owe, and where it goes. The columns hold every line the books had. Lines at nothing are named in one
-line, and a holding worth under a dollar here keeps its line and its face. At 1536 x 958 it is one frame; at
-1536 x 864 the card scrolls.
+have and owe, and where it goes, with a student loan under its own head in the third. Lines at nothing are
+named in one line, and a holding worth under a dollar here keeps its line and its face. No line nets what was
+put by against what was drawn, and none adds the holdings into a worth: the model keeps neither figure.
+
+At 1536 x 958 an ordinary family's books are one frame on either half: savings, a card balance, a student
+loan being repaid, shares, seven fee parts. A ledger with every line at once (money abroad, paper, bonds, all
+eight fee parts) scrolls at 958. At 1536 x 864 the card fits or scrolls.
 
 The basket says its true sources, in Wide too:
 - the full basket is the basket;
@@ -20,10 +24,15 @@ The basket says its true sources, in Wide too:
 
 A month that cost more than came in says so in the flow, without naming what paid for it. Display only.
 ## cost
-model: untouched
+model: display getters alone, for the books (REV-HHS1 delta 2's 1): HouseholdAccounts' Statement.takeHome(),
+wageTaxOf(), contributionsOf() and rowWageTaxRate(); HouseholdBalance's shareValue(), sharesValue(), stakeIn(),
+paperValue() and bondsValue(); Household.studentMonthsToRun(). The month calls none of them, and no line it runs
+changes: financialAssets() is byte-identical to main's. tools/cost.sh counts these files as the model's all the same.
 Suite: PanelPagesCheck 12b (new, 5.7 s laptop) replaces section 12's panel passes over the books, now the dock's
 (6.65 s: four cells, the tier's click, the outside kinds; Wide still reads them all), about 0.9 s less. 12c (new,
-REV-HHS1) draws the fullest ledger at two windows on both halves: 3.8 s on the box.
+REV-HHS1) draws the fullest ledger at two windows on both halves: 3.8 s on the box, 4.1 s on the laptop. 12d (new,
+REV-HHS1 delta 2) draws an ordinary family at 958 on both halves: 1.8 s on the laptop, added - the review asked
+for exactly that family, and no other section draws it.
 KeptCheck: section 114 adds the household's books (one PanelBench frame, one month). UX20's panel case moved there
 with every comparison it made (cell and tier, 4 months each half, fresh draws, switch, camera): 18.1 s on the box.
 That is about what it cost on KeptBench.
@@ -38,11 +47,18 @@ Jerus's rule (12-13): the picture is the starting point; where the game says oth
 - "Spent at the shops" is "At the shops, by head": the city's shop spending shared by head, not the household's.
 - "What they owe" is "What they have and owe": savings, shares, money abroad and bonds stand there too.
 - "Savings, net" is not drawn: put in less drawn out is no model figure. No worth total either: netWorth() is
-  savings less debt() alone.
+  savings less debt() alone, so the Worth line the first build drew is gone.
 - "Card balance / behind" is two lines, "Card balance" and "Behind on payments": each share under its own name.
 - "Interest rate" and "Interest this month" are one line, "Interest at R%", with its figure.
 - A "Full basket" line is added (subsistence()); want() is "Wanted to spend", no longer "a full basket".
+- A "Planned to spend" line is added (planned(), what of the want they could pay for). For the retired and
+  those outside the families, the share of it is "Planned": their ledger keeps a plan, not a shopping bill.
+- "Surprise bills" (emergencyBill()) moves from this month's column to the middle column, with the cards it
+  is paid from.
+- The student loan moves out of the middle column to the third, under its own head, "Student loan": there it
+  keeps an ordinary family's books in one frame.
 - "Baskets got" is added (groceriesGot() of groceriesNeed()), and the shares' basis is named once, "Of take-home".
-- Lines at nothing are named in one line; the notes run across the card under the three columns.
-- At 1536 x 864 the card scrolls: it fits only without lines or below the books' type floor. A ledger with every
+- Lines at nothing are named in one line across the card. A note stands in its column where it fits two of the
+  column's lines, else across under the three.
+- At 1536 x 864 a family's card scrolls: it fits only without lines or below the books' type floor. A ledger with every
   line at once scrolls at 958 too.
