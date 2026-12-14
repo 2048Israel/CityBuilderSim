@@ -594,7 +594,9 @@ public final class GameFiles {
         Path history = target.toAbsolutePath().normalize();
         boolean recording = history.getFileName().toString().equals(Recording.HISTORY_FILE);
         TrimAuthority trim = recording ? recordingTrims.get(history) : slotTrims.get(history);
-        if (trim == null || next.lastMonth == null || next.lastMonth < trim.firstWriteMonth()
+        Integer nextMonth = next.lastMonth;
+        if (nextMonth == null && next.endsAt(Game.FOUNDING_MONTH)) nextMonth = Game.FOUNDING_MONTH;
+        if (trim == null || nextMonth == null || nextMonth < trim.firstWriteMonth()
                 || !SavedHistory.owned(trim.cityId(), trim.token(), next.cityId, next.pairToken)
                 || !prior.aheadOf(trim.cutoff()) || !next.contains(prior.through(trim.cutoff()))) return false;
         TrimSource original = null;
@@ -1051,7 +1053,12 @@ public final class GameFiles {
     private Result swapIn(Path file, Path tmp) throws IOException {
         String name = file.getFileName().toString();
         String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
-        boolean history = base.equals(Recording.HISTORY_FILE) || base.matches("slot-[0-9]{2}-history\\.json");
+        Path target = file.toAbsolutePath().normalize().resolveSibling(base);
+        boolean history = base.equals(Recording.HISTORY_FILE);
+        if (savesDirectory().toAbsolutePath().normalize().equals(target.getParent())) {
+            for (int slot = AUTOSAVE_SLOT; !history && slot <= SLOT_COUNT; slot++)
+                history = target.equals(historyFile(slot).toAbsolutePath().normalize());
+        }
         boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
                 (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
         if (rotate && Files.exists(file)) {

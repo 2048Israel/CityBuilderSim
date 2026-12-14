@@ -469,7 +469,7 @@ public class Inbox {
         boolean proven = validAxis && cityToken != null && cityToken.equals(history.pairToken) && owned;
         if (fullPair && legacyAdopted && validAxis && owned && cityToken == null && history.pairToken == null
                 && live("autosave") == null && live("autosave-attempt") == null && live("saved-history") == null) return true;
-        if (!fullPair && proven) return true;
+        if (!fullPair && validAxis && owned) return true;
         boolean trusted = fullPair && proven;
         String label = GameFiles.slotLabel(slot);
         String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";

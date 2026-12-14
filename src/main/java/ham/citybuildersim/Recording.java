@@ -277,6 +277,7 @@ public final class Recording {
         Path file = folder.resolve(HISTORY_FILE);
         if (!Files.isRegularFile(file) && !Files.isRegularFile(file.resolveSibling(HISTORY_FILE + ".bak"))) return null;
         try {
+            int last = lastMonth();
             List<SavedHistory.Reference> readable = new ArrayList<>();
             for (Path candidate : List.of(file, file.resolveSibling(HISTORY_FILE + ".bak"))) {
                 if (!Files.isRegularFile(candidate)) continue;
@@ -288,7 +289,11 @@ public final class Recording {
             }
             while (!readable.isEmpty()) {
                 SavedHistory.Reference best = readable.get(0);
-                for (var next : readable) if (SavedHistory.better(next.metadata, best.metadata)) best = next;
+                SavedHistory.Metadata bestCoverage = last < 0 ? best.metadata : best.metadata.through(last);
+                for (var next : readable) {
+                    SavedHistory.Metadata coverage = last < 0 ? next.metadata : next.metadata.through(last);
+                    if (SavedHistory.better(coverage, bestCoverage)) { best = next; bestCoverage = coverage; }
+                }
                 try { return best.load(); }
                 catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
             }

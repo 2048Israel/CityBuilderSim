@@ -280,6 +280,9 @@ public final class SaveCompatibilityCheck {
     /** A conversion becomes a write obligation only when one of its three source files is first overwritten. */
     private static void conversionOverwriteChecks(byte[] save, byte[] history, byte[] map,
             SaveConversions.Step restore, int from, Game expected) throws Exception {
+        JsonObject nativeHistory = object(history);
+        restore.convert(object(save), nativeHistory);
+        String completeHistoryReplacement = new String(bytes(nativeHistory), StandardCharsets.UTF_8) + "\n";
         GameFiles readOnly = conversionSource("SAVE1-read-only-conversion", save, history, map);
         List<Path> before;
         try (var paths = Files.list(readOnly.savesDirectory())) { before = paths.sorted().toList(); }
@@ -339,13 +342,15 @@ public final class SaveCompatibilityCheck {
                                                 && historyDigest(expected.getHistorySave()).equals(historyDigest(reopened.getHistorySave())));
                             } else writeFiles = files;
                             Path target = List.of(writeFiles.saveFile(10), writeFiles.historyFile(10), writeFiles.mapFile(10)).get(kind);
+                            String replacementText = kind == 1 ? completeHistoryReplacement : "SAVE1 replacement";
+                            byte[] replacementBytes = replacementText.getBytes(StandardCharsets.UTF_8);
                             boolean[] entered = { false }, safeAtBody = { false };
                             GameFiles.Result result = body ? quiet(() -> writeFiles.write(target, out -> {
                                 entered[0] = true;
                                 safeAtBody[0] = conversionOriginalsMatch(writeFiles, from, save, history, map)
                                         && sameSourceBytes(writeFiles, save, history, map);
-                                out.write("SAVE1 replacement");
-                            })) : quiet(() -> writeFiles.write(target, "SAVE1 replacement".getBytes(StandardCharsets.UTF_8)));
+                                out.write(replacementText);
+                            })) : quiet(() -> writeFiles.write(target, replacementBytes));
                             if (blocked) {
                                 check(label + " refuses before its Body, target, temporary or backup can change", !result.ok && !entered[0]
                                         && sameSourceBytes(files, save, history, map)
@@ -354,7 +359,8 @@ public final class SaveCompatibilityCheck {
                             } else {
                                 check(label + " preserves all three exact originals before writing", result.ok
                                         && conversionOriginalsMatch(files, from, save, history, map)
-                                        && (!body || entered[0] && safeAtBody[0]));
+                                        && (!body || entered[0] && safeAtBody[0])
+                                        && Arrays.equals(replacementBytes, Files.readAllBytes(target)));
                             }
                         } finally { if (blocked) Files.delete(blocker); }
                     }
@@ -445,7 +451,8 @@ public final class SaveCompatibilityCheck {
         check("second old city writes a distinct real month and history", quiet(() ->
                 other.prepareSaveForChecks(10, "different old city").write().whole()));
         byte[] nativeReplacement = Files.readAllBytes(otherFiles.saveFile(10));
-        JsonObject otherSave = object(nativeReplacement), otherHistory = object(Files.readAllBytes(otherFiles.historyFile(10)));
+        byte[] nativeReplacementHistory = Files.readAllBytes(otherFiles.historyFile(10));
+        JsonObject otherSave = object(nativeReplacement), otherHistory = object(nativeReplacementHistory);
         otherSave.add("legacyCash", otherSave.remove("cash"));
         otherHistory.add("legacyPopulation", otherHistory.remove("population"));
         byte[] secondSave = bytes(otherSave), secondHistory = bytes(otherHistory), secondMap = Files.readAllBytes(otherFiles.mapFile(10));
@@ -479,13 +486,15 @@ public final class SaveCompatibilityCheck {
                             Files.writeString(replacement, "SAVE1 replacement after arrival");
                             Path target = writer == 2 ? files.mapFile(10)
                                     : List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10)).get(kind);
+                            String replacementText = writer != 2 && kind == 1
+                                    ? new String(nativeReplacementHistory, StandardCharsets.UTF_8) + "\n" : "SAVE1 arrived replacement";
                             boolean[] entered = { false }, protectedAtBody = { false };
                             try {
-                                GameFiles.Result result = writer == 0 ? files.write(target, "SAVE1 arrived replacement")
+                                GameFiles.Result result = writer == 0 ? files.write(target, replacementText)
                                         : writer == 2 ? files.copy(target, replacement) : files.write(target, out -> {
                                             entered[0] = true;
                                             protectedAtBody[0] = conversionOriginalsMatch(files, from, incomingSave, secondHistory, incomingMap);
-                                            out.write("SAVE1 arrived replacement");
+                                            out.write(replacementText);
                                         });
                                 boolean unchanged = sameSourceBytes(files, incomingSave, secondHistory, incomingMap);
                                 check(label + (blocked ? " refuses a blocked new original before touching the bundle or Body"
@@ -493,7 +502,9 @@ public final class SaveCompatibilityCheck {
                                         conversionOriginalsMatch(files, from, save, history, map)
                                                 && (blocked ? !result.ok && !entered[0] && unchanged
                                                 : result.ok ? conversionOriginalsMatch(files, from, incomingSave, secondHistory, incomingMap)
-                                                        && (writer != 1 || entered[0] && protectedAtBody[0]) : !entered[0] && unchanged));
+                                                        && (writer != 1 || entered[0] && protectedAtBody[0])
+                                                        && (writer == 2 || Arrays.equals(replacementText.getBytes(StandardCharsets.UTF_8),
+                                                                Files.readAllBytes(target))) : !entered[0] && unchanged));
                             } finally { if (blocked) Files.delete(blocker); }
                         }
                     }
@@ -584,10 +595,11 @@ public final class SaveCompatibilityCheck {
             GameFiles first = conversionSource("SAVE1-slot-write-boundary", save, history, map);
             GameFiles second = new GameFiles(first.getDirectory(), first.getDirectory().resolve("no-legacy"));
             Path lockPath = first.savesDirectory().resolve("slot-10.write.lock");
-            JsonObject replacement = object(save);
-            restore.convert(replacement, object(history));
+            JsonObject replacement = object(save), replacementHistory = object(history);
+            restore.convert(replacement, replacementHistory);
             replacement.addProperty("saveFormat", from + 1);
             byte[] firstBytes = bytes(replacement);
+            String secondHistory = new String(bytes(replacementHistory), StandardCharsets.UTF_8) + "\n";
             CountDownLatch firstBody = new CountDownLatch(1), releaseFirst = new CountDownLatch(1);
             CountDownLatch secondStarted = new CountDownLatch(1), secondBody = new CountDownLatch(1);
             AtomicReference<GameFiles.Result> firstResult = new AtomicReference<>(), secondResult = new AtomicReference<>();
@@ -602,7 +614,7 @@ public final class SaveCompatibilityCheck {
                 secondResult.set(second.write(second.historyFile(10), out -> {
                     sawFirstReplacement[0] = Arrays.equals(firstBytes, Files.readAllBytes(first.saveFile(10)));
                     secondBody.countDown();
-                    out.write("second history");
+                    out.write(secondHistory);
                 }));
             }, "SAVE1-second-slot-writer");
             // Open before the writer and close after it: another descriptor's close can release a process's lock on POSIX.
@@ -628,7 +640,8 @@ public final class SaveCompatibilityCheck {
             }
             check("the second writer enters only after the first city replacement completes and both writes land",
                     firstResult.get() != null && firstResult.get().ok && secondResult.get() != null && secondResult.get().ok
-                            && sawFirstReplacement[0] && Arrays.equals(firstBytes, Files.readAllBytes(first.saveFile(10))));
+                            && sawFirstReplacement[0] && Arrays.equals(firstBytes, Files.readAllBytes(first.saveFile(10)))
+                            && Arrays.equals(secondHistory.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(second.historyFile(10))));
 
             GameFiles external = GameFiles.scratch("SAVE1-external-slot-lock");
             Files.createDirectories(external.savesDirectory());
@@ -1015,12 +1028,13 @@ public final class SaveCompatibilityCheck {
     /** Alternate timelines of one founding retain ownership while still requiring a complete matching pair. */
     private static void sameMonthDifferentCityChecks(Game laterCity, SaveWriter.Job earlierCity) throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-same-month-different-city");
+        GameFiles aFiles = GameFiles.scratch("SAVE1-same-month-city-A");
         SaveWriter.Job later = laterCity.prepareSaveForChecks(10, "SAVE1 city A");
         check("same-month city A seed writes its real played snapshot", quiet(() ->
-                new SaveWriter.Job(files, 10, later.data(), later.history(), later.map()).write().whole()));
-        Game cityA = new Game(files);
+                new SaveWriter.Job(aFiles, 10, later.data(), later.history(), later.map()).write().whole()));
+        Game cityA = new Game(aFiles);
         quiet(() -> { cityA.loadGameSave(10); cityA.autosave("SAVE1 city A owns the autosave"); cityA.awaitSaves(); return null; });
-        byte[] saveA = Files.readAllBytes(files.saveFile(0)), historyA = Files.readAllBytes(files.historyFile(0));
+        byte[] historyA = Files.readAllBytes(aFiles.historyFile(0));
         String historyADigest = historyDigest(cityA.getHistorySave());
         check("same-month city B seed writes its actual earlier played fork", quiet(() ->
                 new SaveWriter.Job(files, 10, earlierCity.data(), earlierCity.history(), earlierCity.map()).write().whole()));
@@ -1029,6 +1043,12 @@ public final class SaveCompatibilityCheck {
                         && later.data().getCityId().equals(later.history().getCityId()));
         Game cityB = new Game(files);
         quiet(() -> { cityB.loadGameSave(10); return null; });
+        JsonObject earlierData = new GsonBuilder().create().toJsonTree(earlierCity.data()).getAsJsonObject();
+        check("the earlier fork loads its genuine native month cash and complete history from a fresh slot",
+                cityB.getLoadFailure() == null && cityB.getMonth() == earlierData.get("month").getAsInt()
+                        && Double.compare(cityB.getCash(), earlierData.get("cash").getAsDouble()) == 0
+                        && historyDigest(earlierCity.history()).equals(historyDigest(cityB.getHistorySave()))
+                        && Arrays.equals(historyA, Files.readAllBytes(aFiles.historyFile(0))));
         boolean conserved = cityA.getLoadFailure() == null && cityB.getLoadFailure() == null && cityA.getLastSaveResult().whole();
         while (cityB.getMonth() < cityA.getMonth()) {
             quiet(() -> { ReplayCheck.clockMonth(cityB); return null; });
@@ -1040,6 +1060,10 @@ public final class SaveCompatibilityCheck {
                 && cityA.getMonth() == cityB.getMonth() && cityB.getMonth() <= 22
                 && Double.compare(cityA.getCash(), cityB.getCash()) != 0
                 && !cashA.get(cashA.size() - 1).equals(cashB.get(cashB.size() - 1)));
+        check("the completed city A pair occupies the autosave before the same-month city B failure", quiet(() ->
+                new SaveWriter.Job(files, 0, later.data(), later.history(), later.map()).write().whole()));
+        byte[] saveA = Files.readAllBytes(files.saveFile(0));
+        historyA = Files.readAllBytes(files.historyFile(0));
         JsonObject expected = figures(cityB);
         String historyBDigest = historyDigest(cityB.getHistorySave());
         Path tmp = files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".tmp");
@@ -1471,12 +1495,26 @@ public final class SaveCompatibilityCheck {
                 && object(saveU).get("month").equals(object(saveT).get("month"))
                 && !object(saveU).get("savePairToken").equals(object(historyT).get("savePairToken"))
                 && !Arrays.equals(saveT, saveU) && Arrays.equals(historyT, Files.readAllBytes(files.historyFile(0))));
+        String pendingWords = liveAutosaveWords(city);
         withReadOnlySource(files, 0, () -> { quiet(() -> { city.loadHistory(0); return null; }); });
-        check("direct loadHistory cannot clear the warning or AUTOSAVE alert while actual disk pair remains U/T", autosaveWarning(city)
+        check("direct loadHistory retains the exact warning and AUTOSAVE alert while actual disk pair remains U/T", autosaveWarning(city)
+                && pendingWords.equals(liveAutosaveWords(city))
                 && hash(saveU).equals(fileHash(files.saveFile(0))) && hash(historyT).equals(fileHash(files.historyFile(0)))
                 && hash(mapT).equals(fileHash(files.mapFile(0))));
         System.out.println("SAVE1 direct history evidence: same-month " + city.getMonth() + " disk U/T, warning="
                 + autosaveWarning(city) + ", city=" + hash(saveU) + ", history=" + hash(historyT));
+        quiet(() -> { city.autosave("SAVE1 direct history complete U/U retry"); city.awaitSaves(); return null; });
+        byte[] healthySave = Files.readAllBytes(files.saveFile(0)), healthyHistory = Files.readAllBytes(files.historyFile(0));
+        byte[] healthyMap = Files.readAllBytes(files.mapFile(0));
+        String healthyDigest = historyDigest(city.getHistorySave());
+        check("an actual whole retry replaces the U/T disk pair and resolves its warning", city.getLastSaveResult() != null
+                && city.getLastSaveResult().whole() && savedPairTokenMatches(files, 0) && liveAutosaveWords(city).isEmpty()
+                && !object(saveU).get("savePairToken").equals(object(healthySave).get("savePairToken")));
+        withReadOnlySource(files, 0, () -> { quiet(() -> { city.loadHistory(0); return null; }); });
+        check("public loadHistory of the actual healthy retry keeps exact own graphs and does not invent an autosave warning",
+                healthyDigest.equals(historyDigest(city.getHistorySave())) && liveAutosaveWords(city).isEmpty()
+                        && !autosaveWarning(city) && hash(healthySave).equals(fileHash(files.saveFile(0)))
+                        && hash(healthyHistory).equals(fileHash(files.historyFile(0))) && hash(healthyMap).equals(fileHash(files.mapFile(0))));
     }
 
     /** No load-time state may be needed to protect unsafe destination bytes at the first actual write. */
@@ -2699,6 +2737,7 @@ public final class SaveCompatibilityCheck {
     private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception {
         Currency previous = Currency.writing();
         double[] savedAccounts = fresh.getEconomyManager().getNationalAccountsState();
+        List<PartnerTrade.Table> savedPartners = List.copyOf(fresh.getPartnerTrade().history());
         JsonObject withoutRolling = object(save);
         withoutRolling.remove("gdpRolling");
         try {
@@ -2708,9 +2747,10 @@ public final class SaveCompatibilityCheck {
                 Files.write(files.saveFile(10), save);
                 Files.write(files.historyFile(10), history);
                 quiet(() -> { running.loadGameSave(10); return null; });
-                check(kind + " history fixture begins with its own seeded graphs and the native city's rolling GDP",
+                check(kind + " history fixture begins with its exact native partner tables and its own graphs and rolling GDP",
                         !running.getHistorySave().getMonth().isEmpty() && !running.getHistorySave().getGdp().isEmpty()
-                                && running.getPartnerTrade() != null && running.getPartnerTrade().history().isEmpty()
+                                && running.getPartnerTrade() != null && running.getPartnerTrade().history().equals(savedPartners)
+                                && running.getHistorySave().getTradeByPartner().equals(savedPartners)
                                 && !running.getEconomyManager().getNationalAccounts().getHistory().isEmpty());
                 Files.write(files.saveFile(10), bytes(withoutRolling));
                 if (damaged) Files.writeString(files.historyFile(10), "{damaged native history");
@@ -2902,9 +2942,12 @@ public final class SaveCompatibilityCheck {
             return;
         }
         largeHeaderPair(files);
+        SavedHistory.Metadata rawCity = SavedHistory.read(files.saveFile(10), false);
+        SavedHistory.Metadata rawHistory = SavedHistory.read(files.historyFile(10), true);
         HistorySave rawFolded = SaveConversions.prepare(files, 10).history();
         boolean rawShape = rawFolded.months() == 6003 && rawFolded.yearlyPoints() == 2 && !rawFolded.getDebtSurveys().isEmpty()
-                && rawFolded.getCityId() == null && rawFolded.getSavePairToken() == null;
+                && rawCity.cityId == null && rawCity.pairToken == null && rawHistory.cityId == null && rawHistory.pairToken == null
+                && rawFolded.getCityId() != null && rawFolded.getSavePairToken() == null;
         String rawDigest = historyDigest(rawFolded);
         int rawSurveys = rawFolded.getDebtSurveys().size();
         foldedCoverageChecks(rawFolded);

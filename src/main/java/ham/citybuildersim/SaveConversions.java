@@ -209,16 +209,18 @@ public final class SaveConversions {
             DataSave data = gson.fromJson(converted.save(), DataSave.class);
             DataSave validation = gson.fromJson(converted.save(), DataSave.class);
             HistorySave history = null;
-            Exception historyProblem = null;
             SavedHistory.Metadata convertedMetadata = null;
             if (converted.history() != null) {
-                try { convertedMetadata = SavedHistory.of(converted.history()); }
-                catch (RuntimeException damaged) {
-                    rethrowResourceFailure(damaged); historyProblem = damaged;
-                    convertedMetadata = new SavedHistory.Metadata(); convertedMetadata.ordered = false;
+                // Invalid converter output refuses the whole bundle before either city restore.
+                try {
+                    convertedMetadata = SavedHistory.of(converted.history());
+                    history = gson.fromJson(converted.history(), HistorySave.class);
+                    if (!convertedMetadata.axis || !convertedMetadata.ordered || history == null || !history.orderedAxis())
+                        throw new IOException("The converted history is empty or damaged.");
+                } catch (RuntimeException damaged) {
+                    rethrowResourceFailure(damaged);
+                    throw damaged;
                 }
-                try { history = gson.fromJson(converted.history(), HistorySave.class); }
-                catch (RuntimeException damaged) { rethrowResourceFailure(damaged); historyProblem = damaged; }
             }
             // The trees die with this call; Prepared retains neither trees nor raw bytes.
             Source map = Files.exists(files.mapFile(slot)) ? Source.capture(files.mapFile(slot)) : null;
@@ -231,7 +233,7 @@ public final class SaveConversions {
                 converted.historySource().verify();
             }
             return finishPrepared(files, slot, source, data, validation, history, converted.historySource(), reference,
-                    converted.historySource() != null, historyProblem, from, r, converted.steps(), map);
+                    converted.historySource() != null, null, from, r, converted.steps(), map);
         }
         DataSave data = source.read(reader -> gson.fromJson(reader, DataSave.class));
         DataSave validation = source.read(reader -> gson.fromJson(reader, DataSave.class));

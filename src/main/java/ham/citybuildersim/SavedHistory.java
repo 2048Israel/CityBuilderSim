@@ -484,10 +484,16 @@ final class SavedHistory {
 
     static boolean checkReplacement(Path file, Path incoming, boolean gzip, TrimPermission trim) throws IOException {
         if (Files.notExists(file) && Files.notExists(file.resolveSibling(file.getFileName() + ".bak"))) return true;
-        Metadata next = read(incoming, true, gzip);
         Metadata current = optional(file, gzip), backup = optional(file.resolveSibling(file.getFileName() + ".bak"), gzip);
         Path[] generations = {file, file.resolveSibling(file.getFileName() + ".bak")};
         Metadata[] metadata = {current, backup};
+        boolean proven = false;
+        for (Metadata prior : metadata)
+            proven |= prior != null && prior.axis && prior.ordered && (prior.cityId != null || prior.pairToken != null);
+        // Generic storage may hold arbitrary bytes; ownership protection starts with a proven generation.
+        if (!proven) return true;
+        Metadata next = read(incoming, true, gzip);
+        if (!next.axis || !next.ordered) throw new IOException("The replacement history has no valid ordered month axis.");
         for (int i = 0; i < metadata.length; i++) {
             Metadata prior = metadata[i];
             if (prior != null && prior.axis && prior.ordered && owned(next.cityId, next.pairToken, prior.cityId, prior.pairToken)
