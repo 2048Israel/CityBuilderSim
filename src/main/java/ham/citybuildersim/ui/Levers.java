@@ -57,12 +57,25 @@ public final class Levers {
      * under it (either null: none); anything that sits over the ladder - its
      * chips, a switch (null: none); the ladder, unbuilt, and the value it
      * shows at rest; what it does at any value; the caveat's line and its
-     * whole (null: none); and the nodes at its foot (null: none).
+     * whole (null: none); and the nodes at its foot (null: none). The status
+     * may follow the thumb (statusAt, null: it stands as drawn): TXS1-B, a
+     * sector's own rate says how far it stands from the city's rate, and a
+     * drag that moves the rate moves that line with it.
      */
     public record DialCard(String svg, String colour, String name, String info, String reading, String status,
                            java.util.List<? extends javafx.scene.Node> extras, Ladder ladder, double at,
                            java.util.function.DoubleFunction<java.util.List<Effect>> effectsAt,
-                           String caveat, String caveatWhole, java.util.List<? extends javafx.scene.Node> foot) { }
+                           String caveat, String caveatWhole, java.util.List<? extends javafx.scene.Node> foot,
+                           java.util.function.DoubleFunction<String> statusAt) {
+
+        /** A card whose status stands as drawn: every card but a sector's own rate. */
+        public DialCard(String svg, String colour, String name, String info, String reading, String status,
+                        java.util.List<? extends javafx.scene.Node> extras, Ladder ladder, double at,
+                        java.util.function.DoubleFunction<java.util.List<Effect>> effectsAt,
+                        String caveat, String caveatWhole, java.util.List<? extends javafx.scene.Node> foot) {
+            this(svg, colour, name, info, reading, status, extras, ladder, at, effectsAt, caveat, caveatWhole, foot, null);
+        }
+    }
 
     /** How wide the effects column is held beside the ladder. */
     static final double EFFECTS = 420;
@@ -96,19 +109,22 @@ public final class Levers {
                 return big;
             }));
         }
-        if (d.status() != null) {
-            left.getChildren().add(Kept.scope("status", () -> {
-                Label status = Kept.label(d.status());
-                status.setWrapText(true);
-                status.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-                return status;
-            }));
-        }
+        Label status = d.status() == null ? null : Kept.scope("status", () -> {
+            Label line = Kept.label(d.status());
+            line.setWrapText(true);
+            line.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            return line;
+        });
+        if (status != null) left.getChildren().add(status);
         if (d.extras() != null) for (javafx.scene.Node n : d.extras()) if (n != null) left.getChildren().add(n);
 
         VBox effects = Kept.column(8);
         double effectsWidth = stacked ? ladderWidth : EFFECTS;
         java.util.function.DoubleConsumer fill = v -> {
+            if (status != null && d.statusAt() != null) {
+                String said = d.statusAt().apply(v);
+                if (!said.equals(status.getText())) status.setText(said);
+            }
             effects.getChildren().clear();
             if (d.effectsAt() == null) return;
             Kept.scope("effects", () -> {
