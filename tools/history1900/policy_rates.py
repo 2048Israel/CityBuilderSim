@@ -26,19 +26,24 @@ SOURCES (docs/studies/licences.md, section 2):
         0.5% on advances secured by short government paper. Public domain; read from census.gov's copy,
         transcribed in hsus-x445-x455.tsv beside this.
   pboc  the People's Bank of China's statutory lending rate to state industry (from 1985 its one-year
-        working-capital, benchmark, lending rate) at each change from January 1950 to the BIS's January 1996
-        (PBOC below): to 1981 the Fujian Provincial Gazetteer's Finance Annals (Fujian Local Chronicles
-        Compilation Committee), part 4, chapter 4, section 1, the statutory rates "approved by the State Council
-        or set by the People's Bank under its authority", tables 4-18 to 4-21 and the text between them
-        (data.fjdsfzw.org.cn, pages 342-343 of its online edition); from 1982 the State Council's notices approving the Bank's reports
+        working-capital, benchmark, lending rate) at each change from October 1949 to the BIS's January 1996
+        (PBOC below). To 1958 the national rates as two provinces' annals record them, each a regional proxy:
+        the Shandong Provincial Gazetteer's Finance annals (Shandong Local Chronicles Compilation Committee),
+        "the statutory rates of 1949-1979" (shandong-chorography.org, database section 54, article 308), for
+        October 1949, May 1950 and January 1954; and to 1981 the Fujian Provincial Gazetteer's Finance Annals
+        (Fujian Local Chronicles Compilation Committee), part 4, chapter 4, section 1, the statutory rates
+        "approved by the State Council or set by the People's Bank under its authority", tables 4-18 to 4-21
+        and the text between them (data.fjdsfzw.org.cn, pages 342-343 of its online edition), whose tables
+        open in January 1950 and list, table 4-18's note 1 says, not every change; for January 1956 the Bank's
+        notice in the People's Daily of 4 October 1955, page 2 (cn.govopendata.com's copy); from 1982 the State Council's notices approving the Bank's reports
         as the Guangdong Provincial Government Gazette reprints them (1982 no. 1, Guofa [1981] 176: 7.20%
         from the first quarter of 1982; 1985 no. 5, Guofa [1985] 39: 7.92% from 1 April 1985; gd.gov.cn), the
         Bank's notices in the Hubei Provincial Government Gazette (1988 no. 10, pp. 34-35: 9% from 1 September
         1988; 1989 no. 6, p. 32: 11.34% from 1 February 1989; hubei.gov.cn), then the Bank's table (Fujian
         Statistical Yearbook 2011, table 10-8, "data provided by the People's Bank of China";
         tjj.fujian.gov.cn), whose first line, 1 January 1990, is the 11.34% already in force. A state organ's
-        decisions and official documents (the PRC Copyright Law, article 5); twenty lines transcribed, the
-        annals' figures and dates only, none of their text.
+        decisions and official documents (the PRC Copyright Law, article 5); the annals' and the notices'
+        figures and dates only, none of their text.
 Before a bank's first line PolicyRates fills its months: CAD the US$'s, AUD the pound's, CNY the US$'s
 (the study's call 8), every other bank its first line held (the gap rule; Banking and Monetary Statistics
 1914-1941 has the Bank of England's, the Reichsbank's, the Bank of Japan's and the Swiss National Bank's
@@ -62,23 +67,33 @@ DAILY_MEAN = {'US': ('1954-07', '1985-12'), 'AU': ('1976-04', '1990-01')}
 # the table's own January 2000, which reads it 0).
 BLANK = {'JP': ('1999-03', '1999-12', 0.0)}
 # The yuan's own rate before the BIS's series: each change of the People's Bank of China's statutory lending rate to
-# state industry (from 1985 its one-year working-capital rate) from the first the record gives, January 1950, to the
-# BIS's first month. 1950 to 1981 are the Fujian Finance Annals' tables 4-18 to 4-21 (monthly per mille, times 1.2 for
-# a year's percent; EP1b-A's review, delta 3): January 1950 the 180 per mille the annals' text gives state industry and
-# commerce alike at the start of 1950 (table 4-18 has it for commerce, the industry cell blank); April 1950 the table
-# gives state industry only as "the commercial loan's rate, reduced as fit", so the commercial loan's 42-72 is read,
-# an upper bound; a range at its middle (1951-04 13.5-16.5, 1952-04 13.5-15, 1952-06 6-9, 1953-10 6-9.9, 1955-10
-# 4.65-4.8); 6 from January 1958 (table 4-19) to October 1971, when it was cut to 4.2 (table 4-20; the text: held
-# through 1966-1970); 6 again from 1982 (table 4-21). The 1982 change is the State Council's of the first quarter of
-# 1982 (Guofa [1981] 176 gives the quarter, not the month: taken from January, the quarter's first; the annals' table
-# puts its column in April). The BIS opens in January 1996 on the 12.06% in force since 1 July 1995, and the Bank's
-# table's first line, 1 January 1990, is the 11.34% in force since 1 February 1989, so neither is a change (EP1b-A's
-# review, finding 1 and delta 2). Before January 1950 a gap: no record found of the Central Bank of China's rates
-# (1928-1949) or the People's Bank's of 1949, and PolicyRates fills the months with the US$'s.
-PBOC = [('1950-01', 216.00), ('1950-04', 68.40), ('1950-10', 21.60), ('1951-04', 18.00), ('1952-04', 17.10),
-        ('1952-06', 9.00), ('1953-10', 9.54), ('1955-10', 5.67), ('1958-01', 7.20), ('1971-10', 5.04),
-        ('1982-01', 7.20), ('1985-04', 7.92), ('1988-09', 9.00), ('1989-02', 11.34), ('1990-04', 10.08),
-        ('1990-08', 9.36), ('1991-04', 8.64), ('1993-05', 9.36), ('1993-07', 10.98), ('1995-07', 12.06)]
+# state industry (from 1985 its one-year working-capital rate) from the first the record gives, October 1949, to the
+# BIS's first month, the annals' monthly per mille times 1.2 for a year's percent. To 1958 these are the national
+# rates as two provinces' annals record them, each a regional proxy, and the months between their figures the maker's
+# estimates (EP1b-A's review, deltas 3 and 4). October 1949: Shandong's, the provincial bank's table for October and
+# November 1949, state enterprises' demand loans at 90 per mille (time loans 90-120; Qingdao's 60-420 of December is
+# a city's, for every borrower, and not read). January 1950: Fujian's 180, the annals' figure for state industry and
+# commerce at the start of 1950. Fujian's text then has six cuts in the half year from April 1950, three of them in
+# April, and its table 4-18 (whose note 1 says not every change is listed) gives April's commercial loan at 42-72,
+# state industry below it: April is read at 42 (est.). Shandong has the head office's ceiling of 30 reached by the end
+# of May (May, a proxy), Fujian 18 in October, and June to September are a straight line between the two, 2.4 a month
+# (est.). Then Fujian's ranges at their middle (est.: 1951-04 13.5-16.5, 1952-04 13.5-15, 1952-06 6-9, 1953-10
+# 6-9.9); January 1954 Shandong's 4.65, the national schedule's rate for state industry with no quota distinction
+# (quota loans 4.5, above quota 4.8; Fujian's 1955-10 column, 4.65-4.8, is the same schedule still in force);
+# January 1956 4.8, the Bank's notice in the People's Daily of 4 October 1955 (the state enterprises' new rates from
+# January 1956); 6 from January 1958 (Fujian's table 4-19) to October 1971, when it was cut to 4.2 (table 4-20; the
+# text: held through 1966-1970); 6 again from 1982 (table 4-21). The 1982 change is the State Council's of the first
+# quarter of 1982 (Guofa [1981] 176 gives the quarter, not the month: taken from January, the quarter's first; the
+# annals' table puts its column in April). The BIS opens in January 1996 on the 12.06% in force since 1 July 1995,
+# and the Bank's table's first line, 1 January 1990, is the 11.34% in force since 1 February 1989, so neither is a
+# change (EP1b-A's review, finding 1 and delta 2). Before October 1949 a gap: no record found of the Central Bank of
+# China's rates (1928-1949), and PolicyRates fills the months with the US$'s.
+PBOC = [('1949-10', 108.00), ('1950-01', 216.00), ('1950-04', 50.40), ('1950-05', 36.00), ('1950-06', 33.12),
+        ('1950-07', 30.24), ('1950-08', 27.36), ('1950-09', 24.48), ('1950-10', 21.60), ('1951-04', 18.00),
+        ('1952-04', 17.10), ('1952-06', 9.00), ('1953-10', 9.54), ('1954-01', 5.58), ('1956-01', 5.76),
+        ('1958-01', 7.20), ('1971-10', 5.04), ('1982-01', 7.20), ('1985-04', 7.92), ('1988-09', 9.00),
+        ('1989-02', 11.34), ('1990-04', 10.08), ('1990-08', 9.36), ('1991-04', 8.64), ('1993-05', 9.36),
+        ('1993-07', 10.98), ('1995-07', 12.06)]
 
 
 def months(first, last):
@@ -213,8 +228,9 @@ HEADER = """# The eight central banks' policy rates, January 1900 to December 20
 # (monthly, end of period; an overnight market rate as the month's mean of its days), the Bank of Canada's Bank
 # Rate (Valet V122530; the data came free from the Bank's website) and the US Census Bureau's Historical
 # Statistics of the United States, Colonial Times to 1970, series X 445 and X 454-455 (public domain), and the
-# People's Bank of China's rates as the Fujian Provincial Gazetteer's Finance Annals tabulate them (1950-1981,
-# tables 4-18 to 4-21), as the State Council's and the Bank's notices set them (the Guangdong and Hubei Provincial
+# People's Bank of China's rates as the Shandong and Fujian Provincial Gazetteers' Finance annals record them
+# (1949-1981; Shandong's statutory rates of 1949-1979, Fujian's tables 4-18 to 4-21), as the Bank's notice in the
+# People's Daily of 4 October 1955 gives them, as the State Council's and the Bank's notices set them (the Guangdong and Hubei Provincial
 # Government Gazettes, 1982-1989) and as the Bank's table gives them (Fujian Statistical Yearbook 2011, table 10-8).
 # Readings:
 #   USD  1900-01 to 1914-10 New York prime commercial paper, the year's average (no central bank; est.);
@@ -233,20 +249,26 @@ HEADER = """# The eight central banks' policy rates, January 1900 to December 20
 #        (it stood about 0.02-0.03%), not a sourced change.
 #   GBP  1946-01 on the Bank of England's Bank Rate (Minimum Lending Rate 1972-1981, the Band 1 dealing rate
 #        1981-1997, the repo rate 1997-2006).
-#   CNY  1950-01 on the People's Bank of China's statutory lending rate to state industry (from 1985 its one-year
-#        working-capital, benchmark, lending rate). 1950-01 to 1981-12 the Finance Annals' monthly per mille as a
-#        year's percent (times 1.2), a range at its middle (est.): 216.00 in January 1950 (180 per mille, the annals'
-#        figure for state industry and commerce at the start of 1950, the inflation's last months), 68.40 from
-#        April 1950 (the state commercial loan's 42-72 per mille; state industry's own is given only as below it:
-#        an upper bound, est.), 21.60 from October 1950, 18.00 from April 1951, 17.10 from April 1952, 9.00 from
-#        June 1952, 9.54 from October 1953, 5.67 from October 1955, 7.20 from January 1958, 5.04 from October 1971;
-#        7.20 from the first quarter of 1982 (Guofa [1981] 176 gives the quarter, not the month: the maker takes
+#   CNY  1949-10 on the People's Bank of China's statutory lending rate to state industry (from 1985 its one-year
+#        working-capital, benchmark, lending rate). 1949-10 to 1981-12 the annals' monthly per mille as a year's
+#        percent (times 1.2). To 1958 the national rates as the Shandong and Fujian annals record them, each a
+#        regional proxy, a range at its middle and the months between the sources' figures estimates (est.):
+#        108.00 from October 1949 (proxy: Shandong's provincial table for October and November 1949, 90 per
+#        mille on state enterprises' demand loans), 216.00 from January 1950 (proxy: Fujian's 180 per mille for
+#        state industry and commerce at the start of 1950, the inflation's last months), 50.40 from April 1950
+#        (est.: Fujian has three cuts that April and the state commercial loan at 42-72, industry below it; its
+#        table, note 1, lists not every change), 36.00 from May 1950 (proxy: Shandong, the head office's ceiling
+#        of 30 per mille reached by the end of May), 33.12, 30.24, 27.36 and 24.48 from June to September 1950
+#        (est.: a straight line to October's), 21.60 from October 1950 (proxy: Fujian, 18 per mille), 18.00 from
+#        April 1951, 17.10 from April 1952, 9.00 from June 1952, 9.54 from October 1953 (proxy: Fujian's ranges),
+#        5.58 from January 1954 (proxy: Shandong, 4.65 per mille with no quota distinction), 5.76 from January
+#        1956 (the Bank's notice, People's Daily, 4 October 1955: 4.8 per mille), 7.20 from January 1958, 5.04
+#        from October 1971; 7.20 from the first quarter of 1982 (Guofa [1981] 176 gives the quarter, not the month: the maker takes
 #        January; the annals' table puts it in April), 7.92 from 1 April 1985 (Guofa [1985] 39), 9.00 from
 #        1 September 1988 and 11.34 from 1 February 1989 (the Bank's notices), then each change of the Bank's own
 #        table to 1995-12 (its first line, 1 January 1990, the 11.34 in force), then the BIS's; from August 2019 the
-#        one-year loan prime rate. Before 1950-01 a gap: no record found of the Central Bank of China's rates
-#        (1928-1949) or the People's Bank's of 1949, and the months follow the US$'s (PolicyRates' fill), not a
-#        record.
+#        one-year loan prime rate. Before 1949-10 a gap: no record found of the Central Bank of China's rates
+#        (1928-1949), and the months follow the US$'s (PolicyRates' fill), not a record.
 #   CAD  1935-03 to 1994-05 the Bank of Canada's Bank Rate; then its target for the overnight rate.
 #   AUD  1976-04 to 1990-01 the interbank overnight cash rate, the month's mean; then the Reserve Bank of
 #        Australia's cash rate target.

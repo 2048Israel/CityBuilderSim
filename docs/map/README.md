@@ -4,7 +4,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 845 files, 908,831 lines, 42,315 methods, 9,297 constants. `GameVersion.VERSION` is "0.9.332", `SAVE_FORMAT` 68.
+**The tree:** 845 files, 908,842 lines, 42,315 methods, 9,297 constants. `GameVersion.VERSION` is "0.9.332", `SAVE_FORMAT` 68.
 
 ## model (339 files)
 
@@ -684,7 +684,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [IndustryRingCheck.java](IndustryRingCheck.md) | 284 | 10 | Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands in a ring beyond the homes" (layoutRingFlags, layoutRingBe... | 0 |
 | [IndustryViewCheck.java](IndustryViewCheck.md) | 1,251 | 35 | The materials pictograms' model, checked (0.7.141, batch I11; docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's I11 row): Ind... | 2 |
 | [InfrastructureCheck.java](InfrastructureCheck.md) | 1,184 | 8 | The road network, from the curve up to a city that actually jams. | 0 |
-| [InterestAbroadCheck.java](InterestAbroadCheck.md) | 1,344 | 42 | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, J... | 3 |
+| [InterestAbroadCheck.java](InterestAbroadCheck.md) | 1,355 | 42 | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, J... | 3 |
 | [InterventionCheck.java](InterventionCheck.md) | 607 | 15 | Proves a purchase or sale of dollars moves the D$ a BOUNDED amount (XI1, 2026-11-06): linear up to INTERVENTION_LINEAR of a year's GDP, exactly as ... | 0 |
 | [InvestCheck.java](InvestCheck.md) | 2,452 | 24 | Verifies the private investment engine: forecasting, the demand tests, and the brake. | 0 |
 | [IslandLinkCheck.java](IslandLinkCheck.md) | 815 | 26 | The island link checked (AL1, 2026-11-09; docs/queue/AL1.md): the rule that says what the city should order to link an island it owns ground on, th... | 0 |

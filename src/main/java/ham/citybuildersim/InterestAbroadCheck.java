@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  *   1. THE TABLE FROM 1900 (EP1b-A): each of the eight has a rate in every one of the 1,512 months, January 1900 to December 2025; spot values agree
  *      with the banks' own history, 1900 to 2025; each bank's own first line is the month its records begin (the Fed's predecessor rates from the
  *      first month, the Bank of Canada's from March 1935, the pound's, the yen's and the franc's from 1946, the mark's from July 1948, the cash rate
- *      from April 1976, the yuan's from January 1950); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
+ *      from April 1976, the yuan's from October 1949); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
  *      every other bank's is its first line held, and each gap bank hands over in one step, its own first line less its anchor's the month before;
  *      historical() is NaN outside the table and for a code that is not one of the eight; a table that is not whole is refused naming its line.
  *   2. HISTORICAL REPLAYS THE TABLE, THEN THE RULE: a PolicyRates over a Historical WorldMoneys equals the table in every month from February 1900 to
@@ -243,13 +243,14 @@ public class InterestAbroadCheck {
             for (int t = 0; t < PolicyRates.MONTHS; t++) {
                 final int month = t;
                 double r = PolicyRates.historical(code, t);
-                // the end of China's inflation: the People's Bank lent at 180 per mille a month at the start of 1950 (the PBOC record below, to the month)
-                boolean inflation = code.equals("CNY") && t >= at(1950, 1) && t < at(1950, 10);
+                // the end of China's inflation: the People's Bank lent at 90 per mille a month in October 1949 and 180 at the start of 1950, then cut it
+                // to 18 by October 1950 (the PBOC record below, to the month)
+                boolean inflation = code.equals("CNY") && t >= at(1949, 10) && t < at(1950, 10);
                 every.see(Double.isFinite(r) && r > -.02 && (r < .22 || inflation && r <= 2.16), () -> code + " in month " + month + " is " + r);
             }
         }
         tally("each of the eight has a rate in every one of the " + PolicyRates.MONTHS + " months, a fraction a year between -2% and 22% (the highest the People's Bank's 21.60% of"
-                + " October 1950, then the Bank of Canada's 21.07% of August 1981), save the yuan's first nine months of 1950, the end of China's inflation: 216% and 68.40%", every);
+                + " October 1950, then the Bank of Canada's 21.07% of August 1981), save the yuan's twelve months from October 1949 to September 1950, the end of China's inflation: 108%, 216% from January 1950, then the cuts to 24.48% in September", every);
         Tally spots = new Tally();
         for (Object[] spot : SPOTS) {
             String code = (String) spot[0];
@@ -271,7 +272,7 @@ public class InterestAbroadCheck {
             int wanted = at((Integer) first[1], (Integer) first[2]), got = PolicyRates.firstOwnMonth(code);
             firsts.see(got == wanted, () -> code + "'s first own line is month " + got + ", its records begin in month " + wanted);
         }
-        tally("each bank's own first line is the month its records begin: USD January 1900, CAD March 1935, JPY, GBP and CHF January 1946, EUR July 1948, AUD April 1976, CNY January 1950 (the Fujian Finance Annals: the People's Bank's 180 per mille a month to state industry and commerce at the start of 1950; nothing found before it)", firsts);
+        tally("each bank's own first line is the month its records begin: USD January 1900, CAD March 1935, JPY, GBP and CHF January 1946, EUR July 1948, AUD April 1976, CNY October 1949 (the Shandong annals, a regional proxy: the provincial bank's table for October and November 1949, 90 per mille a month on state enterprises' demand loans; nothing found before it)", firsts);
         assertTrue("...and firstOwnMonth() is -1 for a code that is not one of the eight", PolicyRates.firstOwnMonth("XYZ") == -1);
         Tally gapped = new Tally(), held = new Tally();
         for (int k = 0; k < WorldMoneys.EIGHT.size(); k++) {
@@ -303,8 +304,8 @@ public class InterestAbroadCheck {
                     () -> code + " hands over from " + anchor + " by " + step + ", the file's step is " + wanted);
         }
         out.println("  the handover steps, each gap bank's own first line less its anchor's rate the month before: " + steps);
-        tally("each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Reserve Bank's 1.5%; AUD -1.69, the cash rate's 7.31% under Bank Rate's 9%; CNY +214.50, the People's Bank's 216% of January 1950, the inflation's last months, over the New York Reserve Bank's 1.5%)", handover);
-        // every month from the record's first change (January 1950) to the BIS's first change of its own (October 1997): October 1971's cut, 1982 and
+        tally("each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Reserve Bank's 1.5%; AUD -1.69, the cash rate's 7.31% under Bank Rate's 9%; CNY +106.50, the People's Bank's 108% of October 1949, Shandong's, over the New York Reserve Bank's 1.5%)", handover);
+        // every month from the record's first change (October 1949) to the BIS's first change of its own (October 1997): October 1971's cut, 1982 and
         // July 1995 to April 1996 among them
         Tally pboc = new Tally();
         int firstChange = at((Integer) PBOC_RECORD[0][0], (Integer) PBOC_RECORD[0][1]), lastChange = at((Integer) PBOC_RECORD[PBOC_RECORD.length - 1][0],
@@ -317,10 +318,11 @@ public class InterestAbroadCheck {
             Object[] from = inForce;
             pboc.see(same(got, wanted), () -> "CNY in month " + month + " is " + got + ", the People's Bank's record " + wanted + " in force since " + from[0] + "-" + from[1] + " (" + from[3] + ")");
         }
-        tally("CNY's rate is the People's Bank's record in every month from January 1950 to October 1997 (its statutory lending rate to state industry, from 1985"
-                + " the one-year working-capital rate: 216% in January 1950, ..., 7.20% from January 1958, 5.04% from October 1971, 7.20% from 1982, 7.92% from"
+        tally("CNY's rate is the People's Bank's record in every month from October 1949 to October 1997 (its statutory lending rate to state industry, from 1985"
+                + " the one-year working-capital rate: 108% from October 1949, 216% from January 1950, cut to 50.40% in April and 36% in May 1950, 33.12% to 24.48%"
+                + " June to September (est.), 21.60% from October 1950, ..., 5.58% from January 1954, 5.76% from January 1956, 7.20% from January 1958, 5.04% from October 1971, 7.20% from 1982, 7.92% from"
                 + " April 1985, 9% from September 1988, 11.34% from February 1989, ..., 12.06% from 1 July 1995 through April 1996, 10.98% from 1 May 1996), so neither"
-                + " 1982, nor the Bank's table's first line (1 January 1990), nor the BIS's first month (January 1996) follows the Fed (EP1b-A's review, finding 1, deltas 2 and 3)", pboc);
+                + " 1982, nor the Bank's table's first line (1 January 1990), nor the BIS's first month (January 1996) follows the Fed (EP1b-A's review, finding 1, deltas 2 to 4)", pboc);
         assertTrue("the dials a caller reads are the banks' own: a target and a neutral real rate for each of the eight, NaN for a code that is none",
                 Double.isFinite(PolicyRates.inflationTargetOf("AUD")) && PolicyRates.inflationTargetOf("AUD") == .025 && PolicyRates.neutralRealOf("JPY") == -.005
                         && Double.isNaN(PolicyRates.inflationTargetOf("XYZ")) && Double.isNaN(PolicyRates.neutralRealOf("XYZ")));
@@ -357,24 +359,33 @@ public class InterestAbroadCheck {
 
     /** Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. */
     static final Object[][] FIRST_OWN = {
-        {"USD", 1900, 1}, {"EUR", 1948, 7}, {"JPY", 1946, 1}, {"GBP", 1946, 1}, {"CNY", 1950, 1}, {"CAD", 1935, 3}, {"AUD", 1976, 4}, {"CHF", 1946, 1}
+        {"USD", 1900, 1}, {"EUR", 1948, 7}, {"JPY", 1946, 1}, {"GBP", 1946, 1}, {"CNY", 1949, 10}, {"CAD", 1935, 3}, {"AUD", 1976, 4}, {"CHF", 1946, 1}
     };
 
     /** Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). */
-    static final Object[][] HANDOVER = {{"CAD", .025 - .015}, {"AUD", .0731 - .09}, {"CNY", 2.16 - .015}};
+    static final Object[][] HANDOVER = {{"CAD", .025 - .015}, {"AUD", .0731 - .09}, {"CNY", 1.08 - .015}};
 
     /**
      * Each change of the People's Bank of China's statutory lending rate to state industry (from 1985 its one-year working-capital rate) from the first the
-     * record gives to the BIS's own first change: year, month, the rate after it (a fraction a year), the source. To 1981 the Fujian Provincial Gazetteer's
-     * Finance Annals, tables 4-18 to 4-21, a monthly per mille times 1.2 and a range at its middle; then the State Council's notices in the Guangdong
+     * record gives to the BIS's own first change: year, month, the rate after it (a fraction a year), the source. To 1981 the annals' monthly per mille
+     * times 1.2: to 1958 the national rates as the Shandong and Fujian Provincial Gazetteers' Finance annals record them, each a proxy, a range at its
+     * middle and the months between the sources' figures estimates (est.; EP1b-A's review, delta 4), with the Bank's notice in the People's Daily of
+     * 4 October 1955; to 1981 the Fujian annals' tables 4-18 to 4-21; then the State Council's notices in the Guangdong
      * Provincial Government Gazette, the Bank's in the Hubei one, the Bank's table (Fujian Statistical Yearbook 2011, table 10-8), the BIS's CBPOL
      * (policy-rates.tsv's header).
      */
     static final Object[][] PBOC_RECORD = {
-        {1950, 1, 2.16, "the annals: 180 per mille at the start of 1950, state industry and commerce"}, {1950, 4, .684, "table 4-18: April 1950, commerce's 42-72 per mille"},
-        {1950, 10, .216, "table 4-18: October 1950, 18 per mille"}, {1951, 4, .18, "table 4-18: April 1951, 13.5-16.5 per mille"},
-        {1952, 4, .171, "table 4-18: April 1952, 13.5-15 per mille"}, {1952, 6, .09, "table 4-18: June 1952, 6-9 per mille"},
-        {1953, 10, .0954, "table 4-19: October 1953, 6-9.9 per mille"}, {1955, 10, .0567, "table 4-19: October 1955, 4.65-4.8 per mille"},
+        {1949, 10, 1.08, "proxy, the Shandong annals: October-November 1949, state enterprises' demand loans 90 per mille"},
+        {1950, 1, 2.16, "proxy, the Fujian annals: 180 per mille at the start of 1950, state industry and commerce"},
+        {1950, 4, .504, "est., Fujian table 4-18: April 1950's three cuts, commerce's 42-72 per mille at its low end"},
+        {1950, 5, .36, "proxy, the Shandong annals: the head office's 30 per mille ceiling reached by the end of May 1950"},
+        {1950, 6, .3312, "est.: May's 30 to October's 18 per mille, 2.4 a month"}, {1950, 7, .3024, "est.: 25.2 per mille"},
+        {1950, 8, .2736, "est.: 22.8 per mille"}, {1950, 9, .2448, "est.: 20.4 per mille"},
+        {1950, 10, .216, "proxy, Fujian table 4-18: October 1950, 18 per mille"}, {1951, 4, .18, "proxy, est., table 4-18: April 1951, 13.5-16.5 per mille"},
+        {1952, 4, .171, "proxy, est., table 4-18: April 1952, 13.5-15 per mille"}, {1952, 6, .09, "proxy, est., table 4-18: June 1952, 6-9 per mille"},
+        {1953, 10, .0954, "proxy, est., table 4-19: October 1953, 6-9.9 per mille"},
+        {1954, 1, .0558, "proxy, the Shandong annals: 1 January 1954, 4.65 per mille with no quota distinction"},
+        {1956, 1, .0576, "the Bank's notice, People's Daily, 4 October 1955: 4.8 per mille from January 1956"},
         {1958, 1, .0720, "table 4-19: January 1958, 6 per mille"}, {1971, 10, .0504, "table 4-20: October 1971, 6 cut to 4.2 per mille"},
         {1982, 1, .0720, "Guofa [1981] 176: the first quarter of 1982"}, {1985, 4, .0792, "Guofa [1985] 39: 1 April 1985"},
         {1988, 9, .0900, "the Bank's notice: 1 September 1988"}, {1989, 2, .1134, "the Bank's notice: 1 February 1989"},

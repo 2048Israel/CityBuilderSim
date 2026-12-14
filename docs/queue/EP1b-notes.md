@@ -40,6 +40,8 @@ the moneys are held at 2000-01's.
 | Guangdong Provincial Government Gazette 1982 no. 1 (Guofa [1981] 176) and 1985 no. 5 (Guofa [1985] 39), gd.gov.cn (`ep1b-pboc-gd1982/`, `ep1b-pboc-gd1985/`) | the State Council's notices approving the People's Bank's rate reports: working-capital loans 7.20% from the first quarter of 1982 (monthly 6.0 per mille, from 4.2), 7.92% from 1 April 1985 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
 | Hubei Provincial Government Gazette 1988 no. 10 pp. 34-35 and 1989 no. 6 p. 32, hubei.gov.cn (`ep1b-pboc-hubei1988/`, `ep1b-pboc-hubei1989/`) | the People's Bank's notices: the one-year working-capital rate 7.92% to 9% from 1 September 1988, 9% to 11.34% from 1 February 1989 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
 | Fujian Provincial Gazetteer, Finance Annals, part 4 ch. 4 (interest rates), online edition pages 340-344, data.fjdsfzw.org.cn (`ep1b-fj-finance-annals/`) | tables 4-18 to 4-23: the statutory rates 1950-1988 (state industry and commerce loans, deposits) and the benchmark rates 1985-1988, with the text between them | 2026-12-14 | the State Council's and the Bank's statutory decisions, facts (PRC Copyright Law, article 5); figures and dates transcribed, no text |
+| Shandong Provincial Gazetteer, Finance annals, "the statutory rates of 1949-1979", shandong-chorography.org/database/a/section/54/article/308/ (`ep1b-sd-annals/308.html`) | the provincial bank's October-November 1949 rate table, the cuts to May 1950, the national schedules of 1953-1958 as Shandong applied them | 2026-12-14 | statutory decisions, facts (PRC Copyright Law, article 5); figures and dates transcribed, no text |
+| People's Daily, 4 October 1955, page 2, cn.govopendata.com/renminribao/1955/10/04/2/ (`ep1b-rmrb-1955-10-04/2.html`) | the People's Bank's notice: state industry 4.8 per mille a month, state enterprises' new rates from January 1956 | 2026-12-14 | a state organ's decision, a fact (article 5); one figure and its date transcribed |
 
 Chapter X of HSUS has no text layer; its table was rendered page by page through
 Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.tsv`
@@ -414,3 +416,49 @@ The orchestrator's rulings, each mended or placed:
    OrderDoor, Oil) and WorldMoneysCheck's line awaiting CUR1. The pick is
    ALL (Game.java); the box cannot take the century file, so the whole suite
    waits for the dry run after the re-bake.
+
+## 10. REV-EP1b's delta 4 (2026-12-14) and the mends
+
+The reviewer's bar for the next round: pre-1958 CNY rates within their
+sourced ranges, each labelled est. or proxy, are right; a finer reading of
+the same sources is a finding only if it moves a rate by more than a third,
+or the vault's earnings by a figure a player would see.
+
+1. **April 1950's commercial midpoint held through September** (P1, mended):
+   68.40% paid the vault 5.7% a month all summer. Fujian's text has six cuts
+   in the half year from April 1950, three of them in April, and its table
+   4-18's note 1 says not every change is listed. ★ April is now 50.40% (est.:
+   the commercial 42-72 at its low end, state industry below commerce), May
+   36% (proxy: Shandong has the head office's 30 per mille ceiling reached by
+   the end of May), June to September a straight line to October's 18 per
+   mille, 2.4 a month (est.: 33.12%, 30.24%, 27.36%, 24.48%), October 21.60%.
+2. **9.54% held through September 1955** (P1, mended): ★ January 1954 is
+   5.58% (proxy: Shandong's 1 January 1954 schedule, state industry 4.65 per
+   mille with no quota distinction; quota 4.5, above quota 4.8), January 1956
+   5.76% (the People's Daily of 4 October 1955, page 2: state industry 4.8 per
+   mille, the state enterprises' rates from January 1956; Shandong says the
+   same). The October 1955 line (5.67%) is gone: Fujian's 1955-10 column,
+   4.65-4.8, is the 1954 schedule still in force, since the 1955 decision
+   reached state enterprises only in January 1956.
+3. **The gap overstated** (P2, mended): ★ the record now begins in October
+   1949, 108% (proxy: Shandong's provincial table for October and November
+   1949, 90 per mille a month on state enterprises' and co-operatives' demand
+   loans, time loans 90-120; Qingdao's 60-420 of December is one city's, for
+   every borrower, not read). The header names every pre-1958 figure as a
+   proxy or est. and explains Fujian's cutoff: its tables open in January
+   1950 and list not every change. The gap is now before October 1949: no
+   record found of the Central Bank of China's rates (1928-1949).
+   InterestAbroadCheck: first own line October 1949, handover +106.50 (108%
+   over the New York Reserve Bank's 1.5%), every month October 1949 to
+   October 1997 against the record, and the -2%..22% bound's exception the
+   twelve months October 1949 to September 1950.
+
+Evidence. Red before, one site apart from the tree: b6c3e6538's
+policy-rates.tsv ahead of the mended classes, InterestAbroadCheck 3 FAILED
+(first own line month 600, the record's 597; handover +2.145, the record's
++1.065; 520 of 577 months agree, the 57 the three findings moved: October to
+December 1949, April to September 1950, January 1954 to December 1957). On
+the mended tree, on the century file (--here): compile, maps, Stale 0 firm;
+the eight PolicyRates readers (Ashbourne, DebtMoneys, Globe, InterestAbroad,
+Partners, ReadPath, SaveFile, WorldMoneys) green but WorldMoneysCheck's one
+line awaiting CUR1, as in deltas 1-3.
