@@ -4584,6 +4584,10 @@ public abstract class Sector implements Shipper {
         return plans.makerMarginAtMost(this, unit);
     }
 
+    protected final double makerMarginPerBuilding(NewUnit unit, BusinessInvestment plans, long count) {
+        return plans.makerMarginPerBuilding(this, unit, count);
+    }
+
     /**
      * The demand the spare-capacity rule measures the sector against, and
      * the capacity it measures. Null means the rule does not apply - a

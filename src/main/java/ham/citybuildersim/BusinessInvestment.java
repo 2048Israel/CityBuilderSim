@@ -1393,6 +1393,11 @@ public class BusinessInvestment {
         return marginAtMost(sector, t, makerMargin(sector, t, t.goodsMade(), 1, null));
     }
 
+    /** A fixed recipe's full-output margin per building at this opening count. */
+    double makerMarginPerBuilding(Sector sector, NewUnit unit, long count) {
+        return makerMargin(sector, unit, unit.goodsMade(), count, null) / count;
+    }
+
     private double makerMargin(Sector sector, NewUnit t, Map<Good, Double> made, long count, OpeningOrder order) {
         Markets markets = economyManager.getMarkets();
         double gross = 0;
