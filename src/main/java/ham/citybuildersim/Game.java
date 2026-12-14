@@ -1408,7 +1408,7 @@ public class Game {
             }
             // ...and the loose, decided now.
             if (done.loose <= 0) continue;
-            java.util.Set<String> fitted = EquipmentFit.fittedAtCompletion(this, t, done.loose);
+            java.util.Set<String> fitted = done.looseFit == null ? EquipmentFit.fittedAtCompletion(this, t, done.loose) : done.looseFit;
             for (Equipment piece : t.getEquipment()) {
                 if (fitted.contains(piece.getId())) continue;
                 stack.setUnfitted(piece.getId(), stack.getUnfitted(piece.getId()) + done.loose);
@@ -1617,7 +1617,7 @@ public class Game {
     }
 
     /** The suppliers' sales tax credited on a local draw, weighted exactly as Markets.draw() divides their stock (R1d). */
-    private double fittingSupplierRate(Good good) {
+    double fittingSupplierRate(Good good) {
         double held = 0, taxed = 0;
         for (Sector supplier : getSectors().all()) {
             if (!supplier.isMaker(good) || !(supplier.getStock(good) > 0)) continue;
@@ -1634,12 +1634,7 @@ public class Game {
     }
 
     double quoteFitting(Equipment piece, long quantity) {
-        double net = piece.getWork() * quantity * buildingManager.nonMaterialPricePerPoint();
-        for (java.util.Map.Entry<Good, Double> e : piece.getBuys().entrySet()) {
-            Markets.Draw draw = getMarkets().quote(e.getKey(), e.getValue() * quantity, getSectors());
-            net += draw.cost() - draw.localCost() * fittingSupplierRate(e.getKey());
-        }
-        return net / (1 - buildersSalesRate());
+        return FleetPlan.Delivery.quote(this, java.util.List.of(piece), quantity).total();
     }
 
     /**
@@ -1655,6 +1650,10 @@ public class Game {
      * fleet would otherwise buy them a second time. The count of unfitted does not move until the work is done.
      */
     public String fit(Investor payer, BuildingsStacks stack, Equipment piece) {
+        return fit(payer, stack, piece, null);
+    }
+
+    private String fit(Investor payer, BuildingsStacks stack, Equipment piece, FleetPlan selected) {
         if (payer == null || stack == null || piece == null) return "nothing to fit";
         BuildingsTemplate t = stack.getBuilding();
         String id = piece.getId();
@@ -1666,28 +1665,19 @@ public class Game {
                     : "no " + t.getName() + " lacks the " + piece.getName().toLowerCase(Locale.ROOT);
         }
 
+        if (selected != null && !selected.matchesRefit(this, t, piece)) return "the selected fitting is for a different stack or piece";
+        FleetPlan plan = selected == null ? FleetPlan.refit(this, t, piece) : selected;
         ham.citybuildersim.sectors.Construction builders = getSectors().construction();
-        double work = piece.getWork() * buildingManager.nonMaterialPricePerPoint();
-        double quoted = quoteFitting(piece);
-        if (!(quoted >= 0) || !Double.isFinite(quoted)) return "the " + piece.getName().toLowerCase(Locale.ROOT) + " cannot be priced";
-        double short_ = quoted - payer.getCash();
-        if (short_ > SHORTFALL_DUST * Math.max(1, quoted) && !payer.canBorrow(short_)) {
+        double total = plan.equipmentCost();
+        if (!(total >= 0) || !Double.isFinite(total)) return "the " + piece.getName().toLowerCase(Locale.ROOT) + " cannot be priced";
+        double shortfall = total - payer.getCash();
+        boolean fundsShortfall = shortfall > SHORTFALL_DUST * Math.max(1, total);
+        if (fundsShortfall && !payer.canBorrow(shortfall)) {
             return payer == government
-                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.price(quoted)
-                    : payer.getName() + " could not borrow the " + decisions.amount(short_) + " it is short";
+                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.price(total)
+                    : payer.getName() + " could not borrow the " + decisions.amount(shortfall) + " it is short";
         }
-
-        double goods = 0;
-        for (java.util.Map.Entry<Good, Double> e : piece.getBuys().entrySet()) {
-            double inputRate = fittingSupplierRate(e.getKey());
-            Markets.Draw d = getMarkets().draw(e.getKey(), builders, null, e.getValue(), getSectors());
-            goods += d.cost() - d.localCost() * inputRate;
-            if (piece.getEnds() == Equipment.Form.CART_HORSES && e.getKey() == Good.TRUCKS) getSectors().freight().deliverTrucks(d.units());
-        }
-        double total = (goods + work) / (1 - buildersSalesRate());
-        double over = total - payer.getCash();
-        boolean fundsShortfall = over > SHORTFALL_DUST * Math.max(1, total);
-        if (fundsShortfall) payer.borrow(over, month);
+        if (fundsShortfall) payer.borrow(shortfall, month);
         if (payer == government) {
             // The city's own money goes out through its journal, as the player's buildings do (processBuildOrder()): a capital line.
             total = treasuryPays(TreasuryLine.BUILDINGS, total);
@@ -1701,7 +1691,7 @@ public class Game {
             if (owner != null) owner.recordCapitalPurchase(builders.key(),
                     total * economyManager.taxRecoveredShare(payer.getName(), t, total * buildersSalesRate()));
         }
-        builders.earnFitting(total);
+        plan.delivery().draw(this);
         fittings.add(t.getId(), id, payer.getName(), piece.getWork());
         return null;
     }
@@ -1767,7 +1757,7 @@ public class Game {
     private void considerFitting(BusinessInvestment.Decision decision, Investor payer, String slot) {
         BuildingsStacks stack = decision.template == null ? null : buildingManager.getStack(decision.template);
         String refused = stack == null ? "no " + (decision.template == null ? "building" : decision.template.getName()) + " stands to be fitted"
-                : fit(payer, stack, decision.piece);
+                : fit(payer, stack, decision.piece, decision.refitPlan);
         lastInvestment.put(slot, refused == null
                 ? "Fitted the " + decision.piece.getName().toLowerCase(Locale.ROOT) + " to a " + decision.template.getName() + " - " + decision.reason
                 : "Holding: " + refused);
@@ -10096,6 +10086,8 @@ public class Game {
          */
         public final double allowance;
         public final double total;
+        private final double constructionTotal;
+        private final FleetPlan plan;
         public final double landNeeded;
         public final double landFree;
         /**
@@ -10220,6 +10212,21 @@ public class Game {
                    double worksSqFt, double worksPoints, double worksCost, double[] worksMix,
                    double bridgeLengthM, double bridgePoints, double bridgeCost,
                    double deepWaterDepthM, double deepWaterPoints, double deepWaterCost) {
+            this(quantity, sticker, materialsNeeded, materialsInStock, boughtIn, plantPrice, materialsPrice,
+                    landNeeded, landFree, months, buildersRate, plantRate, bitumen, refinersRate,
+                    prepSqFt, prepPoints, prepCost, worksSqFt, worksPoints, worksCost, worksMix,
+                    bridgeLengthM, bridgePoints, bridgeCost, deepWaterDepthM, deepWaterPoints, deepWaterCost, null);
+        }
+
+        private BuildQuote(long quantity, double sticker, double materialsNeeded, double materialsInStock,
+                           Markets.Draw boughtIn, double plantPrice, double materialsPrice,
+                           double landNeeded, double landFree, double months,
+                           double buildersRate, double plantRate, Markets.Draw bitumen, double refinersRate,
+                           double prepSqFt, double prepPoints, double prepCost,
+                           double worksSqFt, double worksPoints, double worksCost, double[] worksMix,
+                           double bridgeLengthM, double bridgePoints, double bridgeCost,
+                           double deepWaterDepthM, double deepWaterPoints, double deepWaterCost, FleetPlan plan) {
+            this.plan = plan;
             this.deepWaterDepthM = deepWaterDepthM;
             this.deepWaterPoints = deepWaterPoints;
             this.deepWaterCost = deepWaterCost;
@@ -10256,22 +10263,13 @@ public class Game {
             // Summed in the order the price always was - the work, the plant's,
             // the world's - so an untaxed quote is the old one to the last bit;
             // the bitumen last (0.7.83), nothing for every order but a paved road's.
-            this.total = sticker * gross + plantNet * gross + importCost * gross + this.bitumen;
-            this.salesTax = total - sticker - plantCost - importCost - bitumenLocalCost - bitumenImportCost;
+            this.constructionTotal = sticker * gross + plantNet * gross + importCost * gross + this.bitumen;
+            this.total = plan == null ? constructionTotal : constructionTotal + plan.equipmentCost();
+            this.salesTax = constructionTotal - sticker - plantCost - importCost - bitumenLocalCost - bitumenImportCost
+                    + (plan == null ? 0 : plan.delivery().salesTax());
             this.landNeeded = landNeeded;
             this.landFree = landFree;
             this.months = months;
-        }
-
-        /**
-         * The equipment the order's buildings come with (R1e, Fitout.of()): chosen at the quote, priced in its sticker and its wait,
-         * and frozen on site when the order is accepted (BuildingManager.addStack()). Null for a quote of no template's order.
-         */
-        private Fitout fitout;
-
-        BuildQuote withFitout(Fitout fit) {
-            this.fitout = fit;
-            return this;
         }
 
         /**
@@ -10293,7 +10291,10 @@ public class Game {
         }
 
         /** ...that equipment; null for a quote of no template's order (a shell's restart: its buildings keep their own). */
-        public Fitout fitout() { return fitout; }
+        public Fitout fitout() { return plan == null ? null : plan.fit(); }
+
+        /** This order's physical site and delivered equipment. Other construction prices have no opening plan. */
+        public FleetPlan plan() { return plan; }
 
         /** What had to be bought beyond the yard - the plant's and the world's together. */
         public double boughtInCost() { return plantCost + importCost; }
@@ -10412,7 +10413,7 @@ public class Game {
     }
 
     /** The builders' sales tax rate, and the materials plant's: the two the quote is grossed up and credited at. */
-    private double buildersSalesRate() {
+    double buildersSalesRate() {
         return economyManager.getTaxPolicy().effectiveSalesRate(getSectors().construction());
     }
     private double plantSalesRate() {
@@ -10461,8 +10462,10 @@ public class Game {
 
     /** What the orders before one in a run have taken of the ground (ET2): their square feet, the part of it works's (and, ET4, the part runs'), and the foothill their orders prepare (buildRunInvoice()); and (FC1) the points they put on the queue, which the builders' scarcity price reads. */
     private record GroundAhead(double ground, double works, double runs, double prepared, java.util.Map<Integer, Double> islands, double queue, double abroad,
-                               java.util.Map<BuildingsTemplate, Double> site) {
-        GroundAhead(double ground, double works, double runs, double prepared) { this(ground, works, runs, prepared, java.util.Map.of(), 0, 0, java.util.Map.of()); }
+                               java.util.Map<BuildingsTemplate, Double> site, java.util.Map<Good, Double> carried) {
+        GroundAhead(double ground, double works, double runs, double prepared) {
+            this(ground, works, runs, prepared, java.util.Map.of(), 0, 0, java.util.Map.of(), java.util.Map.of());
+        }
     }
 
     private static final GroundAhead NO_GROUND_AHEAD = new GroundAhead(0, 0, 0, 0);
@@ -10497,7 +10500,26 @@ public class Game {
         return quoteBuild(fit, quantity, buildingManager.getConstructionMaterials(), 0, NO_GROUND_AHEAD, Landmasses.CHOSEN);
     }
 
+    FleetPlan planOpening(Fitout fit, long count, int asked) {
+        return planOpening(fit, count, asked, java.util.Map.of());
+    }
+
+    private FleetPlan planOpening(Fitout fit, long count, int asked, java.util.Map<Good, Double> carriedAhead) {
+        BuildingsTemplate t = fit.template();
+        return new FleetPlan(this, fit, count, portLandmassOf(t, asked), orderLandCost(t, count), carriedAhead);
+    }
+
+    BuildQuote quoteBuildWithPlan(FleetPlan plan) {
+        return quoteBuild(plan, buildingManager.getConstructionMaterials(), 0, NO_GROUND_AHEAD);
+    }
+
     private BuildQuote quoteBuild(Fitout fit, long quantity, long yardHolds, double bitumenAhead, GroundAhead ahead, int asked) {
+        return quoteBuild(planOpening(fit, quantity, asked, ahead.carried()), yardHolds, bitumenAhead, ahead);
+    }
+
+    private BuildQuote quoteBuild(FleetPlan plan, long yardHolds, double bitumenAhead, GroundAhead ahead) {
+        Fitout fit = plan.fit();
+        long quantity = plan.count();
         BuildingsTemplate selected = fit.template();
         double needed = selected.constructionMaterials * (double) quantity;
         double yard = yardHolds;
@@ -10508,7 +10530,9 @@ public class Game {
         // ...and a building's foothill preparation (ET2): read here, before allocate() raises the prepared figure by
         // exactly it, so the quote and the charge read one; its money joins the sticker, taxed with the work.
         // ...a sea terminal for an island no port links is cut into that island's foothill, past its flat (ET5; Landmasses.padSqFt()), the ports of its run before it counted.
-        int island = islandPortLandmass(selected, asked);
+        int island = plan.landmass();
+        if (island != Landmasses.NO_LANDMASS && landManager.getLandmasses().linked(island))
+            island = Landmasses.NO_LANDMASS;
         double prepSqFt = island != Landmasses.NO_LANDMASS
                 ? landManager.getLandmasses().padSqFt(island, selected.getLandSqFt() * (double) quantity, ahead.islands().getOrDefault(island, 0.0))
                 : landManager.foothillToPrepareSqFt(selected.getLandSqFt() * (double) quantity,
@@ -10551,7 +10575,8 @@ public class Game {
                 buildingManager.getConstructionMaterialPrice(),
                 selected.getLandSqFt() * (double) quantity,
                 // ...on the ground its sector may build on (0.7.109, Z2): what buildFor()'s canAllocate() asks - a works's any dry ground, steep too (ET2).
-                freeGroundFor(selected, asked),
+                island == Landmasses.NO_LANDMASS ? landManager.freeFor(landManager.groundKeyOf(selected), groundUse(selected))
+                        : landManager.getLandmasses().portRoomSqFt(island),
                 // The city's own order's wait (0.7.22, after the docs pass):
                 // quoteMonths() exactly with no order set and no rush, and with
                 // one, where the order would land in it (quoteCityMonths()) -
@@ -10567,7 +10592,7 @@ public class Game {
                 need == null ? 0 : need.sqFt(), worksPoints, worksCost,
                 need == null ? new double[4] : need.mix(),
                 span == null ? 0 : span.lengthM(), bridgePoints, bridgeCost,
-                deep == null ? 0 : deep.depthM(), deepPoints, deepCost).withFitout(fit)
+                deep == null ? 0 : deep.depthM(), deepPoints, deepCost, plan)
                 .withAbroad(abroadWork(abroad, fit, quantity, prepPoints, worksPoints, bridgePoints, deepPoints,
                         (prepPoints > 0 ? preparationCost(prepPoints) : 0) + (need == null ? 0 : need.cost())
                                 + (span == null ? 0 : span.cost()) + (deep == null ? 0 : deep.cost())));
@@ -11914,7 +11939,7 @@ public class Game {
      * other order rather than around them.
      */
     private void processBuildOrder(BuildingsTemplate selected, long quantity,
-                                   boolean noConstruction, int landmass) {
+                                   boolean noConstruction, int landmass, BuildQuote quote) {
         /*
          * QUOTED AND CHARGED BY THE SAME METHOD.
          *
@@ -11930,7 +11955,6 @@ public class Game {
          * the import count, so it stays - but the money comes from one place.
          */
         // ...of the landmass the order stands on (ET5), so the pad it prices is the pad it is charged and the room it quotes the room it takes.
-        BuildQuote quote = quoteBuildOn(selected, quantity, landmass);
         double totalMaterialsRequired = noConstruction ? 0 : quote.materialsNeeded;
 
         double totalCost = noConstruction
@@ -12017,6 +12041,7 @@ public class Game {
                 double fromYard = deliverYardToSites(selected, totalMaterialsRequired);
                 // ...and a paved road's bitumen, bought by the builders with the
                 // yard's material and billed in the quote (0.7.83; drawBitumen()).
+                quote.plan().delivery().draw(this);
                 drawBitumen(quote.bitumenNeeded);
                 // ...booked to the city, which claims no tax back - its rebate
                 // is the tax coming home to the treasury as the builders remit
@@ -12024,7 +12049,7 @@ public class Game {
                 // CITY'S) - with the material the crews will draw for it and
                 // what the price allowed for that (0.7.19; see MATERIAL AT THE
                 // PRICE WHEN IT IS USED).
-                buildingManager.bookContract(selected, "City", 0, totalCost,
+                buildingManager.bookContract(selected, "City", 0, quote.constructionTotal,
                         Math.max(0, totalMaterialsRequired - fromYard), quote.allowance);
             }
 
@@ -12049,7 +12074,7 @@ public class Game {
                 if (quote.worksPoints > 0) billedPoints += quote.worksPoints;
                 if (quote.bridgePoints > 0) billedPoints += quote.bridgePoints;
                 if (quote.deepWaterPoints > 0) billedPoints += quote.deepWaterPoints;
-                getSectors().construction().bill(totalCost, billedPoints);
+                getSectors().construction().bill(quote.constructionTotal, billedPoints);
                 // ...and its buildings past the threshold handed to the foreign crews now, at what the sticker charged a
                 // point for them (REV-FC2's P1): the builders bill on to the crews what the city paid for that work.
                 getSectors().construction().handAbroad(quote.abroadPoints, quote.abroadShare, quote.abroadPricePerPoint);
@@ -12116,6 +12141,14 @@ public class Game {
         JobType licence = template == null ? null : template.getRequiresLicence();
         if (licence == null) return true;
         return populationManager.spareLicences(licence) >= licencesNeededFor(template, quantity);
+    }
+
+    private boolean hasLicencesFor(FleetPlan plan) {
+        JobType licence = plan.template().getRequiresLicence();
+        if (licence == null) return true;
+        NewUnit unit = NewUnit.withFit(this, plan.fit());
+        long needed = plan.opening(unit).at(plan.count())[licence.ordinal()];
+        return populationManager.spareLicences(licence) >= needed * LICENCE_COVER_TO_OPEN;
     }
 
     /**
@@ -12860,6 +12893,8 @@ public class Game {
 
         if (!buildingManager.isTemplateKnown(template)) return false;
         BuildQuote quote = order == null ? quoteBuild(template, quantity) : order.invoice();
+        FleetPlan plan = quote.plan();
+        if (plan.template() != template || plan.count() != quantity) return false;
 
         double landNeeded = template.getLandSqFt() * quantity;
 
@@ -12867,7 +12902,7 @@ public class Game {
             return false;   // no ground with ore in it to sell them
         }
 
-        if (!hasCoastFor(template, quantity)) {
+        if (!hasCoastFor(template, quantity, plan.landmass())) {
             return false;   // no sea to draw
         }
 
@@ -12883,7 +12918,7 @@ public class Game {
             return false;   // a long bridge is the city's order alone (ET6): its crossing is the card's pick
         }
 
-        if (!hasLicencesFor(template, quantity)) {
+        if (!hasLicencesFor(plan)) {
             return false;   // nobody licensed to practise in it
         }
 
@@ -12892,14 +12927,17 @@ public class Game {
         String zoned = template.getSector();
         // ...a works that may stand anywhere on any ground, steep too (standsAnywhere(), ET2), a run on every class (isRun(), ET4).
         LandManager.Use works = groundUse(template);
-        if (!landManager.canAllocate(landNeeded, zoned, works)) {
+        Landmasses landmasses = landManager.getLandmasses();
+        int landmass = plan.landmass();
+        boolean island = landmass != Landmasses.NO_LANDMASS && !landmasses.linked(landmass);
+        if (island ? !landManager.canAllocateOn(landmass, landNeeded) : !landManager.canAllocate(landNeeded, zoned, works)) {
             return false;   // the city has no plot to sell them
         }
 
         // A business buys its plot from the city. This is the one part of a
         // private build the player actually receives - its zone's part at the
         // zone's price since 0.7.107 (Z3), asked before the zone's ground is taken.
-        double landPrice = order == null ? orderLandCost(template, quantity) : order.landCost();
+        double landPrice = plan.landCost();
 
         double totalCost = quote.total + landPrice;
 
@@ -12925,12 +12963,20 @@ public class Game {
         }
 
         // The land money goes to the city; the rest goes to construction below.
-        landManager.allocate(landNeeded, zoned, works);
+        if (island) landManager.allocateOn(landmass, landNeeded);
+        else landManager.allocate(landNeeded, zoned, works);
         landManager.recordSale(landNeeded, landPrice);
         cash += landPrice;
 
         // ...its buildings' equipment frozen on site as the quote priced it (R1e; BuildQuote.fitout()).
         buildingManager.addStack(template, quantity, false, quote.fitout());
+        if (landmass != Landmasses.NO_LANDMASS) {
+            if (!(landmasses.single() && landmass == landmasses.home())) {
+                landmasses.ordered(template.getId(), landmass, quantity, false);
+                landManager.portsChanged();
+            }
+            landmasses.clearChoice(template.getId());
+        }
         // ...a foothill site's preparation, owed by the stack before its first building finishes (ET2); it is in the quote.
         if (quote.prepPoints > 0) {
             buildingManager.addPreparation(template, quote.prepPoints);
@@ -12945,16 +12991,22 @@ public class Game {
         if (quote.deepWaterPoints > 0) buildingManager.addPreparation(template, quote.deepWaterPoints);
         double fromYard = deliverYardToSites(template, quote.materialsNeeded);
         // ...and a paved road's bitumen, should a business ever order one (0.7.83; drawBitumen()).
+        plan.delivery().draw(this);
         drawBitumen(quote.bitumenNeeded);
+        Sector owner = getSectors().byKey(payer.getName());
+        if (owner != null && plan.equipmentCost() > 0) {
+            owner.recordCapitalPurchase(Sectors.CONSTRUCTION, plan.equipmentCost()
+                    * economyManager.taxRecoveredShare(payer.getName(), template, plan.equipmentCost() * buildersSalesRate()));
+        }
         // ...booked to the business that ordered it, with the share of the
         // tax on it that it gets back - a credit, or a landlord's rebate on a
         // new rental home, on the tax a building of it was charged (0.7.19;
         // see MATERIAL AT THE PRICE WHEN IT IS USED and
         // EconomyManager.taxRecoveredShare()).
-        double taxPerBuilding = (totalCost - landPrice) * economyManager.buildersSalesRate() / Math.max(1, quantity);
+        double taxPerBuilding = quote.constructionTotal * economyManager.buildersSalesRate() / Math.max(1, quantity);
         buildingManager.bookContract(template, payer.getName(),
                 economyManager.taxRecoveredShare(payer.getName(), template, taxPerBuilding),
-                totalCost - landPrice, Math.max(0, quote.materialsNeeded - fromYard), quote.allowance);
+                quote.constructionTotal, Math.max(0, quote.materialsNeeded - fromYard), quote.allowance);
 
         // Construction is paid for the building work only - the land was the
         // city's, not theirs to be paid for. The material beyond the yard is
@@ -12965,7 +13017,7 @@ public class Game {
         if (quote.prepPoints > 0) billedPoints += quote.prepPoints;
         if (quote.worksPoints > 0) billedPoints += quote.worksPoints;
         if (quote.deepWaterPoints > 0) billedPoints += quote.deepWaterPoints;
-        getSectors().construction().bill(totalCost - landPrice, billedPoints);
+        getSectors().construction().bill(quote.constructionTotal, billedPoints);
         // ...and its buildings past the threshold handed to the foreign crews now, at what the payer's sticker charged a
         // point for them (REV-FC2's P1): the builders bill on to the crews what the payer paid for that work.
         getSectors().construction().handAbroad(quote.abroadPoints, quote.abroadShare, quote.abroadPricePerPoint);
@@ -13001,6 +13053,10 @@ public class Game {
      * foot of ground or sells a bond for the order, so an order the builders would refuse moves no money.
      */
     public BuildResult blocker(BuildingsTemplate template, long quantity, int asked) {
+        return blocker(template, quantity, asked, true);
+    }
+
+    private BuildResult blocker(BuildingsTemplate template, long quantity, int asked, boolean licences) {
         if (!buildingManager.isTemplateKnown(template)) {
             return BuildResult.NOT_KNOWN;
         }
@@ -13037,7 +13093,7 @@ public class Game {
         // Licences before land and before money, for the same reason as ore: a
         // firm with nobody to practise is not a funding problem, and offering a
         // bond to fix it would be a lie about what is wrong.
-        if (!hasLicencesFor(template, quantity)) {
+        if (licences && !hasLicencesFor(template, quantity)) {
             return BuildResult.NO_LICENCE;
         }
         return null;
@@ -13050,22 +13106,23 @@ public class Game {
      * (LandManager.canAllocateOn()), not the linked pool's; every other order is asked what it always was.
      */
     public BuildResult buildStack(BuildingsTemplate template, long quantity, boolean noConstruction, int asked){
-        BuildResult blocked = blocker(template, quantity, asked);
+        BuildResult blocked = blocker(template, quantity, asked, noConstruction);
         if (blocked != null) {
             this.hasNewReceipt = false;
             return blocked;
         }
-        double totalCost = noConstruction
-                ? template.getCashCost() * quantity
-                : quoteBuildOn(template, quantity, asked).total;
-
         // Land before money. processBuildOrder() checks it too, but by then the
         // caller has already been offered a T-Bill: without this the player can
         // borrow three hundred million to fund a building the city has nowhere
         // to put, and only find out after the debt is issued.
 
         // ...a sea terminal's landmass, once (ET5): an island no port links holds it on its own room.
-        int landmass = portLandmassOf(template, asked);
+        BuildQuote quote = noConstruction ? null : quoteBuildOn(template, quantity, asked);
+        if (quote != null && !hasLicencesFor(quote.plan())) {
+            this.hasNewReceipt = false;
+            return BuildResult.NO_LICENCE;
+        }
+        int landmass = quote == null ? portLandmassOf(template, asked) : quote.plan().landmass();
         boolean island = landmass != Landmasses.NO_LANDMASS && !landManager.getLandmasses().linked(landmass);
         if (island ? !landManager.canAllocateOn(landmass, template.getLandSqFt() * quantity)
                 : !landManager.canAllocate(template.getLandSqFt() * quantity, landManager.groundKeyOf(template), groundUse(template))) {
@@ -13073,8 +13130,9 @@ public class Game {
             return BuildResult.NO_LAND;
         }
 
+        double totalCost = noConstruction ? template.getCashCost() * quantity : quote.total;
         if(totalCost <= cash + proceedsUnder){
-            processBuildOrder(template, quantity, noConstruction, landmass);
+            processBuildOrder(template, quantity, noConstruction, landmass, quote);
             return BuildResult.SUCCESS;
         } else{
             return BuildResult.NEEDS_FUNDING;
@@ -13148,12 +13206,14 @@ public class Game {
         java.util.Map<Integer, Double> islandsAhead = new java.util.HashMap<>();
         // ...and (REV-FC2, the second review) the points they put on site by template, which the foreign crews' threshold reads.
         java.util.Map<BuildingsTemplate, Double> siteAhead = new java.util.LinkedHashMap<>();
+        java.util.Map<Good, Double> carriedAhead = new java.util.EnumMap<>(Good.class);
         for (java.util.Map.Entry<BuildingsTemplate, Long> e : run.entrySet()) {
             if (e.getKey() == null || e.getValue() == null || e.getValue() <= 0) continue;
             BuildQuote q = quoteBuild(e.getKey(), e.getValue(), yard, bitumenAhead,
                     new GroundAhead(groundAhead, worksAhead, runsAhead, preparedAhead, islandsAhead, queueAhead, abroadAhead,
-                            new java.util.LinkedHashMap<>(siteAhead)));
+                            new java.util.LinkedHashMap<>(siteAhead), carriedAhead));
             total += q.total;
+            q.plan().delivery().goods().forEach((good, line) -> carriedAhead.merge(good, line.quote().local(), Double::sum));
             // ...and the points the order puts on the queue, as bill() is handed them: the next is priced on the queue with them (FC1),
             // its fitout's points a building (R1e, REV-R1e), as processBuildOrder() bills them.
             queueAhead += pointsEach(e.getKey(), q) * (double) e.getValue() + q.prepPoints + q.worksPoints + q.bridgePoints + q.deepWaterPoints;

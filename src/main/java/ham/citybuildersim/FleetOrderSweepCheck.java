@@ -47,7 +47,7 @@ public final class FleetOrderSweepCheck {
 
     private record Books(long[] offered, long[] cityOffered, double hires, double payroll, double fullPayroll) {}
     private record Quote(Fitout fitout, double price, long[] offered, double payroll, long[] oneCard,
-                         double oneCardPayroll, double marketableCrops) {}
+                         double oneCardPayroll, double marketableCrops, double deliveredTrucks) {}
 
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.ROOT);
@@ -146,10 +146,11 @@ public final class FleetOrderSweepCheck {
         Books after = books(game, template, owner, bank);
         String afterForms = forms(game, fixture);
         double crops = marketableCrops(game) - cropsBefore;
+        double delivered = order.equals("physical-site") ? 0 : quoted.deliveredTrucks;
         if (!Arrays.equals(recipes, template.runningRecipeIds())
                 || !Arrays.equals(rates, game.getPopulationManager().getWagesPerType())
-                || trucks != game.getSectors().freight().haulage().trucks()) {
-            throw new IllegalStateException("opening changed the fixed recipe, wage schedule or truck stock");
+                || !near(trucks + delivered, game.getSectors().freight().haulage().trucks())) {
+            throw new IllegalStateException("opening changed the fixed recipe, wage schedule or paid truck delivery");
         }
         long[] offered = minus(after.offered, before.offered), cityOffered = minus(after.cityOffered, before.cityOffered);
         double hires = after.hires - before.hires;
@@ -234,16 +235,16 @@ public final class FleetOrderSweepCheck {
             Fitout fit = Fitout.without(template, Set.of());
             Game.BuildQuote invoice = game.quoteBuildWithFitout(fit, n);
             StackCrew.Opening opening = new StackCrew.Opening(game, template, fitted, template.runningRecipeIds());
-            FleetEconomics change = opening.economics(n);
+            FleetEconomics change = opening.economics(n, 0);
             long[] offered = change.crew();
-            RecipeChanges.CrewRange[] bounds = opening.range(1, 4);
+            RecipeChanges.CrewRange[] bounds = opening.range(1, 4, false);
             for (int i = 0; i < offered.length; i++) {
                 if (offered[i] < bounds[i].low() || offered[i] > bounds[i].high())
                     throw new IllegalStateException("staffing search excludes the actual offer for " + GRADES[i]);
             }
             return new Quote(fit, invoice.total, offered,
                     FleetEconomics.payroll(offered, game.getPopulationManager().getWagesPerType(), null), null, Double.NaN,
-                    farmOutput(template, change));
+                    farmOutput(template, change), 0);
         }
         Game.BuildQuote invoice = game.quoteBuild(template, n);
         double[] orderBar = BuildAdvice.needs(game, Map.of(template, n));
@@ -259,7 +260,7 @@ public final class FleetOrderSweepCheck {
         FleetEconomics change = Sectors.AGRICULTURE.equals(template.getSector())
                 ? new StackCrew.Opening(game, NewUnit.withFit(game, invoice.fitout())).economics(n) : null;
         return new Quote(invoice.fitout(), invoice.total, offered, payroll, card == null ? null : card.crew(),
-                card == null ? Double.NaN : card.fullPayroll(game), farmOutput(template, change));
+                card == null ? Double.NaN : card.fullPayroll(game), farmOutput(template, change), invoice.plan().deliveredTrucks());
     }
 
     private static double farmOutput(BuildingsTemplate t, FleetEconomics change) {

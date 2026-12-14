@@ -198,13 +198,13 @@ public final class EquipmentFit {
     private record Opening(Set<String> fitted, Set<String> looseFitted, long quantity, long completing, boolean legacy,
                            java.util.function.ToDoubleFunction<Fitout> invoice) {}
 
-    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed) {
+    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed, FleetPlan refit) {
         if (!game.foundedUnfitted()) return grossGainOf(game, t, piece) * (proposed == null ? 1 : proposed.quantity());
         boolean recipePiece = piece.getId().equals(t.recipePieceId());
         // A piece that ends a form keeps its form's gain though a recipe needs it (R1c; RecipeCheck 6), but the horse form's gain is a recipe
         // change, the feed and hands it saves less the tractor's fuel (R1d call 7), so the tractor is judged on that comparison, its rent with it.
         if (t.changeNeeds(piece.getId()) || recipePiece || piece.getEnds() != null) {
-            return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece)
+            return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece, refit)
                     : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(),
                             proposed.quantity(), proposed.completing(), proposed.legacy());
         }
@@ -264,7 +264,7 @@ public final class EquipmentFit {
      * judged at a rate of 0. Reads, prices and books nothing; the month never calls it.
      */
     public static Verdict verdict(Game game, BuildingsStacks stack, Equipment piece) {
-        return priced(game, stack.getBuilding(), piece, stack.getUnfitted(piece.getId()), null);
+        return assess(game, stack.getBuilding(), piece, stack.getUnfitted(piece.getId()), null).verdict();
     }
 
     /**
@@ -350,28 +350,34 @@ public final class EquipmentFit {
 
     /** verdict()'s and verdictForNew()'s one pricing: the template, the piece and how many of the buildings asked about lack it (0 for none: FITTED). */
     private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
+        return assess(game, t, piece, unfitted, proposed).verdict();
+    }
+
+    private record Assessment(Verdict verdict, FleetPlan refit) {}
+
+    private static Assessment assess(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         return NewUnit.standingWhile(() -> pricedAsStanding(game, t, piece, unfitted, proposed));
     }
 
-    private static Verdict pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
+    private static Assessment pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         int month = game.getMonth();
         Research found = game.getResearch();
-        if (settled(piece, month, unfitted, found) != null) return judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found);
+        if (settled(piece, month, unfitted, found) != null)
+            return new Assessment(judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found), null);
 
-        double gain = gainOf(game, t, piece, proposed);
-        double cost = proposed == null ? game.quoteFitting(piece) : openingCost(game, t, piece, proposed);
+        FleetPlan refit = proposed == null ? FleetPlan.refit(game, t, piece) : null;
+        double gain = gainOf(game, t, piece, proposed, refit);
+        double cost = refit != null ? refit.equipmentCost() : openingCost(t, piece, proposed);
         Sector sector = game.getSectors().byKey(t.getSector());
         BusinessInvestment plans = game.getBusinessInvestment();
         BusinessDebtManager credit = game.getEconomyManager().getBusinessDebtManager();
         double amount = game.orderGate().testedOn(cost, sector == null ? 0 : sector.getCash());
         double rate = amount > 0 && sector != null && credit != null ? credit.projectRate(sector.key(), amount) : 0;
         double hurdle = amount > 0 ? plans.interestHurdle(amount, rate) : 0;
-        return judge(piece, t, month, unfitted, gain, cost, plans.realTestRate(rate), hurdle, found);
+        return new Assessment(judge(piece, t, month, unfitted, gain, cost, plans.realTestRate(rate), hurdle, found), refit);
     }
 
-    private static double openingCost(Game game, BuildingsTemplate t, Equipment piece, Opening opening) {
-        long quantity = opening.quantity();
-        if (!Fitout.inThePrice(piece)) return game.quoteFitting(piece, quantity);
+    private static double openingCost(BuildingsTemplate t, Equipment piece, Opening opening) {
         Set<String> fitted = new java.util.HashSet<>(opening.fitted());
         fitted.add(piece.getId());
         Set<String> without = new java.util.HashSet<>(fitted);
@@ -391,17 +397,25 @@ public final class EquipmentFit {
      * buildings (choose() ranks them beside new buildings in SpreadPlanner.best()); empty for a sector with none to fit. A fresh list.
      */
     public static List<Verdict> rank(Game game, Sector sector) {
-        List<Verdict> pays = new ArrayList<>();
+        List<Verdict> verdicts = new ArrayList<>();
+        for (Assessment fitting : rankRefits(game, sector)) verdicts.add(fitting.verdict());
+        return verdicts;
+    }
+
+    private static List<Assessment> rankRefits(Game game, Sector sector) {
+        List<Assessment> pays = new ArrayList<>();
         Fittings onSite = game.getFittings();
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
-            if (!stack.hasUnfitted() || !sector.key().equals(stack.getBuilding().getSector())) continue;
-            for (Equipment piece : stack.getBuilding().getEquipment()) {
-                if (stack.getUnfitted(piece.getId()) - onSite.onSite(stack.getBuilding().getId(), piece.getId()) <= 0) continue;
-                Verdict v = verdict(game, stack, piece);
-                if (v.kind() == Kind.PAYS) pays.add(v);
+            BuildingsTemplate template = stack.getBuilding();
+            if (!stack.hasUnfitted() || !sector.key().equals(template.getSector())) continue;
+            for (Equipment piece : template.getEquipment()) {
+                long unfitted = stack.getUnfitted(piece.getId()) - onSite.onSite(template.getId(), piece.getId());
+                if (unfitted <= 0) continue;
+                Assessment fitting = assess(game, template, piece, unfitted, null);
+                if (fitting.verdict().kind() == Kind.PAYS) pays.add(fitting);
             }
         }
-        pays.sort(BEST_FIRST);
+        pays.sort(Comparator.comparing(Assessment::verdict, BEST_FIRST));
         return pays;
     }
 
@@ -427,13 +441,14 @@ public final class EquipmentFit {
             if (stack.hasUnfitted() && sector.key().equals(stack.getBuilding().getSector())) { anyUnfitted = true; break; }
         }
         if (!anyUnfitted) return plan;
-        List<Verdict> ranked = rank(game, sector);
+        List<Assessment> ranked = rankRefits(game, sector);
         if (ranked.isEmpty()) return plan;
 
-        Verdict best = ranked.get(0);
-        BuildingsTemplate fitted = game.getBuildingManager().getTemplate(best.templateId());
-        Equipment piece = fitted == null ? null : fitted.getEquipment(best.pieceId());
-        if (piece == null) return plan;
+        Assessment chosen = ranked.get(0);
+        Verdict best = chosen.verdict();
+        FleetPlan refit = chosen.refit();
+        BuildingsTemplate fitted = refit.template();
+        Equipment piece = refit.refitPiece();
         BusinessInvestment plans = game.getBusinessInvestment();
         SpreadPlanner.Candidate fitting = new SpreadPlanner.Candidate(fitted, best.gain(), best.cost(), null, null, java.util.Map.of(), List.of());
         List<SpreadPlanner.Candidate> weighed = new ArrayList<>();
@@ -445,7 +460,7 @@ public final class EquipmentFit {
         boolean wins = best.cost() > 0 ? SpreadPlanner.best(weighed) == fitting : true;
         if (!wins) return plan;
         String name = fitted.getName(), what = piece.getName();
-        return BusinessInvestment.Decision.fit(sector.key(), fitted, piece, String.format(
+        return BusinessInvestment.Decision.fit(sector.key(), refit, String.format(
                 "the %s on %s %s earns %s a month on %s at the city's prices, %.2f%% a month",
                 what.isEmpty() ? what : Character.toLowerCase(what.charAt(0)) + what.substring(1),
                 "AEIOUaeiou".indexOf(name.isEmpty() ? 'x' : name.charAt(0)) >= 0 ? "an" : "a", name,

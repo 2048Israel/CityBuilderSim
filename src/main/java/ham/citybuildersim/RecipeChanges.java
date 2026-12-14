@@ -331,27 +331,28 @@ public final class RecipeChanges {
 
     /** The next actual one-building refit, over the fleet's same rounded figures as payroll. */
     static double netGainForRefit(Game game, BuildingsTemplate t, Equipment piece) {
-        return gainForRefit(game, t, piece, true);
+        return netGainForRefit(game, t, piece, FleetPlan.refit(game, t, piece));
+    }
+
+    static double netGainForRefit(Game game, BuildingsTemplate t, Equipment piece, FleetPlan plan) {
+        return gainForRefit(game, t, piece, true, plan);
     }
 
     /** The same actual one-building counterfactual before patent rent (R1d). */
     static double grossGainForRefit(Game game, BuildingsTemplate t, Equipment piece) {
-        return gainForRefit(game, t, piece, false);
+        return gainForRefit(game, t, piece, false, FleetPlan.refit(game, t, piece));
     }
 
-    private static double gainForRefit(Game game, BuildingsTemplate t, Equipment piece, boolean net) {
+    private static double gainForRefit(Game game, BuildingsTemplate t, Equipment piece, boolean net, FleetPlan plan) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         if (stack == null || stack.getQuantity() <= 0 || stack.getUnfitted(piece.getId()) <= 0) return 0;
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : newChoices(game, t, prices);
-        FleetEconomics.State before = FleetEconomics.installed(stack, ids);
-        FleetEconomics.State after = before.withMissing(piece.getId(), before.missing(piece.getId()) - 1);
-        FleetEconomics change = new FleetEconomics(game, t, before, after);
+        FleetEconomics change = plan.economics(null);
         Sector owner = game.getSectors().byKey(t.getSector());
         double rate = owner instanceof ProcessingSector works ? works.fittingRun(t) : 1;
         // Production accrues equipment rent on the technical nameplate benefit, in proportion to the measured run.
         double royalty = net && rate > 0 ? rate * change.royalty() : 0;
-        return fittingGross(t, piece, change, prices, before, after, rate) - royalty;
+        return fittingGross(t, piece, change, prices, change.before(), change.after(), rate) - royalty;
     }
 
     /** The whole actual production fleet's benefit from the pieces it really has. */
@@ -405,14 +406,18 @@ public final class RecipeChanges {
         without.remove(piece.getId());
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : newChoices(game, t, prices);
         boolean sector = FleetEconomics.hasSectorForms(t);
-        if (sector && !legacy) looseFitted = StackCrew.looseFit(game, game.getBuildingManager().getStack(t));
-        FleetEconomics.State committed = StackCrew.committed(game, t, looseFitted, completing, ids, sector && legacy);
+        if (!legacy) looseFitted = StackCrew.looseFit(game, game.getBuildingManager().getStack(t));
+        FleetEconomics.State committed = legacy
+                ? StackCrew.committedStanding(game, t, completing, ids)
+                : StackCrew.committed(game, t, looseFitted, completing, ids);
         Map<String, Long> offBefore = counts(t, without), offAfter = counts(t, with);
         FleetEconomics.State before = committed.withOpening(offBefore, count);
         FleetEconomics.State after = committed.withOpening(offAfter, count);
         Map<BuildingsTemplate, FleetEconomics.State> surroundings = sector
                 ? FleetEconomics.surroundings(game, t.getOperator(), t, true, legacy) : null;
-        FleetEconomics change = new FleetEconomics(game, t, before, after, null, surroundings);
+        FleetEconomics change = new FleetEconomics(game, t, before, after, null, surroundings,
+                legacy ? 0 : FleetEconomics.openingTrucks(t, offBefore, count),
+                legacy ? 0 : FleetEconomics.openingTrucks(t, offAfter, count));
         FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
         // A lot has its own prerequisites even when the older buildings lack them.
         double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count), 1);

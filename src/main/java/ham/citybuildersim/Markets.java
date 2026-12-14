@@ -517,11 +517,24 @@ public final class Markets {
         if (!(units > 0)) return new Draw(0, 0, 0, 0, 0);
         GoodsMarket m = markets.get(g);
         Split split = split(g, units, sectors, takenAhead);
-        double price = m.getLocalPrice(), localCost = 0;
+        return priceDraw(g, units, split, m.getLocalPrice(), m.importPrice());
+    }
+
+    /** An accepted capital purchase consumes the supplier quantities and prices it was quoted. */
+    record Purchase(Good good, Draw quote, Split split, double localPrice, double importPrice) {}
+
+    Purchase planPurchase(Good good, double units, Sectors sectors, double takenAhead) {
+        GoodsMarket market = markets.get(good);
+        Split split = split(good, units, sectors, takenAhead);
+        double local = market.getLocalPrice(), imported = market.importPrice();
+        return new Purchase(good, priceDraw(good, units, split, local, imported), split, local, imported);
+    }
+
+    private static Draw priceDraw(Good g, double units, Split split, double price, double importPrice) {
+        double localCost = 0;
         for (double give : split.gives()) if (give > 0) localCost += give * price;
         double imported = g.importable() ? split.beyond() : 0;
-        return new Draw(units, split.local(), imported, localCost,
-                imported * (g.importable() ? m.importPrice() : 0));
+        return new Draw(units, split.local(), imported, localCost, imported * (g.importable() ? importPrice : 0));
     }
 
     /** What a draw takes here: the makers holding the good, what each gives, what those come to as a reader adds them, and the units past all they hold. */
@@ -578,10 +591,18 @@ public final class Markets {
 
         if (!(units > 0)) return new Draw(0, 0, 0, 0, 0);
         GoodsMarket m = markets.get(g);
-        double price = m.getLocalPrice();
-        String who = buyer != null ? buyer.key() : buyerKey;
+        return draw(g, buyer, buyerKey, units, split(g, units, sectors, 0), m.getLocalPrice(), m.importPrice(), false);
+    }
 
-        Split split = split(g, units, sectors, 0);
+    void draw(Purchase purchase, Sector buyer) {
+        draw(purchase.good(), buyer, null, purchase.quote().units(), purchase.split(),
+                purchase.localPrice(), purchase.importPrice(), true);
+    }
+
+    private Draw draw(Good g, Sector buyer, String buyerKey, double units, Split split, double price, double importPrice,
+                      boolean reserved) {
+        GoodsMarket m = markets.get(g);
+        String who = buyer != null ? buyer.key() : buyerKey;
         double local = split.local();
         double localCost = 0;
         for (int i = 0; i < split.gives().length; i++) {
@@ -591,7 +612,8 @@ public final class Markets {
             Trade t = m.record(s.key(), who, give, price);
             m.logDraw(t);   // kept past the clearing (FW5, 2026-10-25)
             s.bookSale(t);
-            s.takeFromStock(g, give);
+            if (reserved && !g.stockable()) s.setStock(g, s.getStock(g) - give);
+            else s.takeFromStock(g, give);
             if (buyer != null) buyer.bookPurchase(t);
             localCost += t.value();
         }
@@ -599,7 +621,7 @@ public final class Markets {
         double imported = 0, importCost = 0;
         double shortfall = split.beyond();
         if (shortfall > 0 && g.importable()) {
-            Trade t = m.record(Trade.WORLD, who, shortfall, m.importPrice());
+            Trade t = m.record(Trade.WORLD, who, shortfall, importPrice);
             m.logDraw(t);
             if (buyer != null) buyer.bookPurchase(t);
             imported = shortfall;

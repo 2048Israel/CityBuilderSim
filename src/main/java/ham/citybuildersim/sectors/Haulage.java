@@ -1163,7 +1163,10 @@ public final class Haulage {
     public record Service(double carried, double dieselLitres, double feedTonnes, double teams, double wear) {}
 
     public Service projectedService(double horseShare, double driverShare, double room) {
-        double held = trucks();
+        return projectedService(horseShare, driverShare, room, trucks());
+    }
+
+    public Service projectedService(double horseShare, double driverShare, double room, double held) {
         double capacity = held * tonnesATruck(driverShare, held, room);
         double byTeam = capacity > 0 || horseShare >= 1 ? horseShare * need : 0;
         double byTruck = Math.min(capacity, need - byTeam);

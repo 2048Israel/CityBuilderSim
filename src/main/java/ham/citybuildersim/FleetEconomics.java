@@ -40,6 +40,7 @@ final class FleetEconomics {
     private final State before, after;
     private final long[] beforeCrew;
     private final Map<BuildingsTemplate, State> surroundings;
+    private final double beforeTrucks, afterTrucks;
     private long[] addedCrew;
     private Projection oldSector, newSector;
 
@@ -53,12 +54,41 @@ final class FleetEconomics {
 
     FleetEconomics(Game game, BuildingsTemplate template, State before, State after, long[] beforeCrew,
                    Map<BuildingsTemplate, State> surroundings) {
+        this(game, template, before, after, beforeCrew, surroundings, 0, 0);
+    }
+
+    FleetEconomics(Game game, BuildingsTemplate template, State before, State after, long[] beforeCrew,
+                   Map<BuildingsTemplate, State> surroundings, double beforeDelivery, double afterDelivery) {
         this.game = game;
         this.template = template;
         this.before = before;
         this.after = after;
         this.beforeCrew = beforeCrew;
         this.surroundings = surroundings;
+        double held = Sectors.FREIGHT.equals(template.getOperator()) ? game.getSectors().freight().haulage().trucks() : 0;
+        this.beforeTrucks = held + beforeDelivery;
+        this.afterTrucks = held + afterDelivery;
+    }
+
+    State before() { return before; }
+    State after() { return after; }
+    double beforeTrucks() { return beforeTrucks; }
+    double afterTrucks() { return afterTrucks; }
+    Map<BuildingsTemplate, State> beforeFleets() { return fleetsWith(before); }
+    Map<BuildingsTemplate, State> afterFleets() { return fleetsWith(after); }
+
+    private Map<BuildingsTemplate, State> fleetsWith(State here) {
+        Map<BuildingsTemplate, State> fleets = new LinkedHashMap<>(surroundings == null ? Map.of() : surroundings);
+        fleets.put(template, here);
+        return java.util.Collections.unmodifiableMap(fleets);
+    }
+
+    static double openingTrucks(BuildingsTemplate template, Map<String, Long> without, long count) {
+        if (without == null || count <= 0 || !Sectors.FREIGHT.equals(template.getOperator())) return 0;
+        double trucks = 0;
+        for (Equipment piece : template.getEquipment())
+            if (!without.containsKey(piece.getId())) trucks += FleetPlan.Delivery.trucksFor(piece, count);
+        return trucks;
     }
 
     long[] crew() {
@@ -119,22 +149,23 @@ final class FleetEconomics {
         SectorTotals newTotals = new SectorTotals(game, sector, other);
         oldTotals.add(template, before);
         newTotals.add(template, after);
-        oldSector = oldTotals.project(oldTotals);
-        newSector = newTotals.project(oldTotals);
+        oldSector = oldTotals.project(oldTotals, beforeTrucks);
+        newSector = newTotals.project(oldTotals, afterTrucks);
     }
 
     static long[] sectorChange(Game game, String sector, Map<BuildingsTemplate, State> before,
                                Map<BuildingsTemplate, State> after) {
         SectorTotals oldTotals = new SectorTotals(game, sector, before);
-        long[] oldPosts = oldTotals.project(oldTotals).posts();
-        long[] posts = new SectorTotals(game, sector, after).project(oldTotals).posts();
+        double held = Sectors.FREIGHT.equals(sector) ? game.getSectors().freight().haulage().trucks() : 0;
+        long[] oldPosts = oldTotals.project(oldTotals, held).posts();
+        long[] posts = new SectorTotals(game, sector, after).project(oldTotals, held).posts();
         for (int i = 0; i < posts.length; i++) posts[i] = Math.subtractExact(posts[i], oldPosts[i]);
         return posts;
     }
 
     /** Conservative grade bounds for the whole sector, including signed layoffs at partial hiring. */
     static CrewRange[] sectorRange(Game game, BuildingsTemplate t, Map<BuildingsTemplate, State> otherFleets,
-                                   State before, State first, State last) {
+                                   State before, State first, State last, double firstDelivery, double lastDelivery) {
         String sector = t.getOperator();
         SectorTotals other = new SectorTotals(game, sector, otherFleets);
         SectorTotals base = new SectorTotals(game, sector, otherFleets);
@@ -142,7 +173,9 @@ final class FleetEconomics {
         base.add(t, before);
         low.add(t, first);
         high.add(t, last);
-        Projection old = base.project(base), left = low.project(base), right = high.project(base);
+        double held = Sectors.FREIGHT.equals(sector) ? game.getSectors().freight().haulage().trucks() : 0;
+        Projection old = base.project(base, held), left = low.project(base, held + firstDelivery),
+                right = high.project(base, held + lastDelivery);
         CrewRange[] raw;
         if (game.foundedUnfitted() && t.hasRecipeChoice()) {
             raw = RecipeChanges.crewRange(game, t, first.unfitted(), last.unfitted(), first.quantity(), last.quantity(), first.recipes());
@@ -174,8 +207,8 @@ final class FleetEconomics {
             long lo = Math.max(0, (long) Math.floor(owned.low())), hi = Math.max(0, (long) Math.ceil(owned.high()));
             CrewRange room = between(left.depotRoom(), right.depotRoom());
             CrewRange drivers = between(left.drivers(), right.drivers());
-            long offeredLo = BuildingManager.postsOffered(lo, Haulage.driverPostsShare(lo, room.high(), haulage.trucks(), drivers.low()));
-            long offeredHi = BuildingManager.postsOffered(hi, Haulage.driverPostsShare(hi, room.low(), haulage.trucks(), drivers.high()));
+            long offeredLo = BuildingManager.postsOffered(lo, Haulage.driverPostsShare(lo, room.high(), left.trucks(), drivers.low()));
+            long offeredHi = BuildingManager.postsOffered(hi, Haulage.driverPostsShare(hi, room.low(), right.trucks(), drivers.high()));
             raw[diploma] = publicPosts.plus(new CrewRange(offeredLo, offeredHi));
         }
         for (int i = 0; i < raw.length; i++) raw[i] = raw[i].minus(CrewRange.point(old.posts()[i]));
@@ -187,7 +220,7 @@ final class FleetEconomics {
     }
 
     private record Projection(long[] posts, double horseShare, double operated, double machines,
-                              double drivers, double depotRoom, double feed) {}
+                              double drivers, double depotRoom, double feed, double trucks) {}
 
     private static final class SectorTotals {
         private final Game game;
@@ -217,7 +250,7 @@ final class FleetEconomics {
             }
         }
 
-        Projection project(SectorTotals before) {
+        Projection project(SectorTotals before, double trucks) {
             EquipmentForms equipment = game.getEquipmentForms();
             boolean farm = sector.equals(Sectors.AGRICULTURE);
             if (farm) {
@@ -225,16 +258,16 @@ final class FleetEconomics {
                 double horse = equipment.horseShare(forms, before.forms, true, fields.getHorseShare());
                 double operated = forms.operatedShare(), machines = forms.machines();
                 return new Projection(Agriculture.formPosts(crew, horse, Agriculture.autonomousMachines(horse, operated, machines)),
-                        horse, operated, machines, 1, 0, Agriculture.horseFeed(horse, crops));
+                        horse, operated, machines, 1, 0, Agriculture.horseFeed(horse, crops), 0);
             }
             Haulage haulage = game.getSectors().freight().haulage();
             double horse = equipment.horseShare(forms, before.forms, false, haulage.getHorseShare());
             double drivers = forms.driverShare();
             int diploma = JobType.DIPLOMA.ordinal();
-            double share = Haulage.driverPostsShare(ownedDiploma, room, haulage.trucks(), drivers);
+            double share = Haulage.driverPostsShare(ownedDiploma, room, trucks, drivers);
             crew[diploma] += BuildingManager.postsOffered(ownedDiploma, share) - ownedDiploma;
             crew[JobType.NO_DIPLOMA.ordinal()] += Haulage.carters(horse, haulage.getNeed());
-            return new Projection(crew, horse, 1, 0, drivers, room, 0);
+            return new Projection(crew, horse, 1, 0, drivers, room, 0, trucks);
         }
     }
 
@@ -288,7 +321,7 @@ final class FleetEconomics {
 
     private double freightValue(Recipes.Prices prices, Projection fleet) {
         Haulage haulage = game.getSectors().freight().haulage();
-        Haulage.Service service = haulage.projectedService(fleet.horseShare(), fleet.drivers(), fleet.depotRoom());
+        Haulage.Service service = haulage.projectedService(fleet.horseShare(), fleet.drivers(), fleet.depotRoom(), fleet.trucks());
         return service.carried() * haulage.getQuote()
                 - service.dieselLitres() * prices.good().applyAsDouble(Good.DIESEL)
                 - service.feedTonnes() * prices.good().applyAsDouble(Good.CROPS)

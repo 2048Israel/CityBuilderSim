@@ -29,6 +29,18 @@ public final class OpeningOrderCheck {
         if (selected.isEmpty() || selected.contains("scanner")) groceryScanner();
         if (selected.isEmpty() || selected.contains("milker")) milkingMachine();
         if (selected.isEmpty() || selected.contains("floor")) farmFloorAndFinance();
+        if (selected.isEmpty() || selected.contains("delivery")) {
+            pendingCaster();
+            legacyScanner();
+            openingDrive();
+            carriedMachinery();
+            carriedTrucks();
+            mixedDeliveryRun();
+        }
+        if (selected.isEmpty() || selected.contains("refit")) {
+            pendingDepotRefit();
+            selectedRefit();
+        }
         System.out.printf("%n%d FAILED%n", failed);
         if (failed > 0) System.exit(1);
     }
@@ -120,6 +132,238 @@ public final class OpeningOrderCheck {
     }
 
     private static String grades(long[] posts) { return posts[HANDS] + "/" + posts[WATCH]; }
+
+    private static void pendingCaster() throws Exception {
+        pendingCaster(false);
+        pendingCaster(true);
+    }
+
+    private static void pendingCaster(boolean fitted) throws Exception {
+        Game city = town("pending-caster", ResearchCatalog.knownFrom("B5") + 300);
+        BuildingsTemplate furnace = standing(city, "Electric Arc Furnace", 1, Set.of("continuous-caster"));
+        Sector owner = city.getSectors().byKey(furnace.getSector());
+        Fitout fit = Fitout.without(furnace, fitted ? Set.of() : Set.of("continuous-caster"));
+        String refusal = city.fitForCity(furnace, "continuous-caster");
+        long[] forecast = city.getBusinessInvestment().order(owner, 1, fit).crew();
+        BuildingsStacks stack = city.getBuildingManager().getStack(furnace);
+        city.workTheFittings();
+        ready(city);
+        long[] before = posts(owner);
+        city.getBuildingManager().addStack(furnace, 1, false, fit);
+        finish(city, furnace);
+        long[] actual = difference(before, posts(owner));
+        check((fitted ? "a fitted" : "an unfitted") + " opening is measured after its already-paid caster is fitted",
+                refusal == null && city.getFittings().isEmpty() && stack.getQuantity() == 2 && Arrays.equals(forecast, actual),
+                grades(forecast) + " vs " + grades(actual));
+    }
+
+    private static void legacyScanner() throws Exception {
+        Game city = scannerTown("legacy-scanner");
+        BuildingsTemplate shop = standing(city, "Small Grocery Store", 1, Set.of(SCANNER));
+        Sector owner = city.getSectors().retail();
+        wages(city, .010, .005);
+        city.getBuildingManager().addStack(shop, 1, false);
+        Fitout pair = Fitout.without(shop, Set.of());
+        long[] forecast = city.getBusinessInvestment().order(owner, 2, pair).crew();
+        finish(city, shop);
+        BuildingsStacks stack = city.getBuildingManager().getStack(shop);
+        long missing = stack.getUnfitted(SCANNER);
+        long[] before = posts(owner);
+        city.getBuildingManager().addStack(shop, 2, false, pair);
+        finish(city, shop);
+        long[] actual = difference(before, posts(owner));
+        check("the new scanned pair opens after the legacy shop's own choice",
+                missing == 2 && stack.getUnfitted(SCANNER) == 2 && stack.getQuantity() == 4 && Arrays.equals(forecast, actual),
+                missing + " legacy scanners absent, " + grades(forecast) + " vs " + grades(actual));
+    }
+
+    private static void openingDrive() throws Exception {
+        Game city = town("opening-drive", 1);
+        city.getEconomyManager().setPricePerWatt(10);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.THERMAL_COAL, .000001);
+        Sector owner = city.getSectors().byKey(Sectors.FOOD_PROCESSING);
+        city.getEconomyManager().setSectorCash(owner.key(), 10_000_000);
+        var build = Game.class.getDeclaredMethod("buildFor", Investor.class, BuildingsTemplate.class, long.class,
+                BusinessInvestment.OpeningOrder.class);
+        build.setAccessible(true);
+        for (String name : Set.of("Meat Works", "Bottling Plant")) {
+            BuildingsTemplate works = standing(city, name, 0, Set.of());
+            Game.BuildQuote quote = city.quoteBuild(works, 1);
+            BusinessInvestment.OpeningOrder order = city.getBusinessInvestment().order(works, 1);
+            Investor payer = city.getSectorInvestor(owner.key());
+            boolean built = (boolean) build.invoke(city, payer, works, 1L, order);
+            BuildingsStacks stack = city.getBuildingManager().getStack(works);
+            double points = stack.pointsOfFirst(1);
+            finish(city, works);
+            check(name + " uses the same drive choice for the paid order, site and opening",
+                    built && !quote.fitout().comesWith("electric-drive") && quote.fitout().points() < works.getConstructionPoints()
+                            && near(points, quote.fitout().points()) && stack.getUnfitted("electric-drive") == 1,
+                    "chosen " + quote.fitout() + ", site points " + points + ", absent " + stack.getUnfitted("electric-drive"));
+        }
+    }
+
+    private static void carriedMachinery() throws Exception {
+        Game city = town("carried-machinery", ResearchCatalog.knownFrom("FE8") - 1);
+        BuildingsTemplate farm = standing(city, "Mixed Farm", 4, Set.of());
+        Sector owner = city.getSectors().agriculture();
+        wages(city, 2, 3);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, .01);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.DIESEL, .000001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.PETROL, .000001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.CROPS, 2);
+        city.getEconomyManager().setSectorCash(owner.key(), 10_000_000);
+        Fitout paid = city.quoteBuild(farm, 2).fitout();
+        Equipment tractor = farm.getEquipment("tractor");
+        Set<String> off = new java.util.HashSet<>(paid.without());
+        off.add(tractor.getId());
+        double bare = city.quoteBuildWithFitout(Fitout.without(farm, off), 2).total;
+        double cost = city.quoteFitting(tractor, 2);
+        BusinessInvestment plans = city.getBusinessInvestment();
+        BusinessInvestment.OpeningOrder single = plans.order(farm, 1);
+        BusinessInvestment.OpeningOrder pair = plans.order(farm, 2);
+        long[] resized = plans.order(single.unit(), 2).crew();
+        long[] resizedHelper = plans.openedUnit(city, single.unit(), 2).quote().crew();
+        check("changing the order quantity rebuilds the whole crew",
+                Arrays.equals(resized, pair.crew()) && Arrays.equals(resizedHelper, pair.crew()),
+                grades(resized) + " / " + grades(resizedHelper) + " vs " + grades(pair.crew()));
+        double cash = city.getCash();
+        Game.BuildResult built = city.buildStack(farm, 2, false);
+        finish(city, farm);
+        check("the selected opening tractors are delivered and paid outside the shell",
+                built == Game.BuildResult.SUCCESS && paid.comesWith(tractor.getId()) && cost > 0
+                        && near(bare + cost, cash - city.getCash())
+                        && city.getBuildingManager().getStack(farm).getUnfitted(tractor.getId()) == 0,
+                "bare " + bare + ", machinery " + cost + ", paid " + (cash - city.getCash()));
+    }
+
+    private static void carriedTrucks() throws Exception {
+        Game city = town("carried-trucks", 1);
+        String motor = "motor-truck";
+        BuildingsTemplate depot = standing(city, "Truck Depot", 1, Set.of(motor, "driverless-kit"));
+        BuildingsStacks stack = city.getBuildingManager().getStack(depot);
+        var freight = city.getSectors().freight();
+        var haulage = freight.haulage();
+        freight.setPantry(Good.TRUCKS, 0);
+        haulage.strikeDrivers();
+        Equipment motorTruck = depot.getEquipment(motor);
+        double trucks = motorTruck.getBuys().get(Good.TRUCKS);
+        long[] before = freightPosts(city);
+        long[] forecast = FleetPlan.refit(city, depot, motorTruck).economics(null).crew();
+        String refused = city.fitForCity(depot, motor);
+        city.workTheFittings();
+        ready(city);
+        haulage.strikeDrivers();
+        long[] after = freightPosts(city);
+        check("a depot retrofit prices the drivers of the trucks the purchase delivers",
+                refused == null && near(trucks, haulage.trucks()) && stack.getUnfitted(motor) == 0
+                        && Arrays.equals(forecast, difference(before, after))
+                        && before[WATCH] == depot.getJobs(JobType.DIPLOMA) - trucks && after[WATCH] == depot.getJobs(JobType.DIPLOMA),
+                "trucks " + haulage.trucks() + ", staff " + grades(before) + " to " + grades(after) + ", quoted change " + grades(forecast));
+
+        Fitout fit = Fitout.without(depot, Set.of("driverless-kit"));
+        var opening = city.getBusinessInvestment().order(freight, 1, fit);
+        long[] quoted = opening.crew();
+        var build = Game.class.getDeclaredMethod("buildFor", Investor.class, BuildingsTemplate.class, long.class,
+                BusinessInvestment.OpeningOrder.class);
+        build.setAccessible(true);
+        city.getEconomyManager().setSectorCash(freight.key(), 10_000_000);
+        double cash = freight.getCash();
+        boolean built = (boolean) build.invoke(city, city.getSectorInvestor(freight.key()), depot, 1L, opening);
+        finish(city, depot);
+        haulage.strikeDrivers();
+        long[] hired = difference(after, freightPosts(city));
+        check("the private opening order pays for the second fleet and adds its drivers",
+                built && near(2 * trucks, haulage.trucks()) && near(cash - freight.getCash(), opening.cashCost())
+                        && Arrays.equals(quoted, hired),
+                "trucks " + haulage.trucks() + ", paid " + (cash - freight.getCash()) + ", billed " + opening.cashCost()
+                        + ", crew " + grades(quoted) + " vs " + grades(hired));
+    }
+
+    private static long[] freightPosts(Game city) {
+        var freight = city.getSectors().freight();
+        freight.updateWages(city.getEconomyManager().getWageRates(), freight.postsPerTier());
+        return freight.postsOfferedPerTier();
+    }
+
+    private static void pendingDepotRefit() throws Exception {
+        Game city = town("pending-depot-refit", 1);
+        String motor = "motor-truck";
+        BuildingsTemplate depot = standing(city, "Truck Depot", 2, Set.of(motor, "driverless-kit"));
+        var haulage = city.getSectors().freight().haulage();
+        Equipment piece = depot.getEquipment(motor);
+        double delivery = piece.getBuys().get(Good.TRUCKS);
+        String first = city.fitForCity(depot, motor);
+        long pending = city.getFittings().onSite(depot.getId(), motor);
+        FleetEconomics next = FleetPlan.refit(city, depot, piece).economics(null);
+        String second = city.fitForCity(depot, motor);
+        city.workTheFittings();
+        long missing = city.getBuildingManager().getStack(depot).getUnfitted(motor);
+        check("the next refit starts after the earlier paid refit and its truck delivery",
+                first == null && second == null && pending == 1 && missing == 0
+                        && next.before().missing(motor) == 1 && next.after().missing(motor) == missing
+                        && near(delivery, next.beforeTrucks()) && near(2 * delivery, next.afterTrucks())
+                        && near(next.afterTrucks(), haulage.trucks()),
+                "forecast missing " + next.before().missing(motor) + " to " + next.after().missing(motor)
+                        + ", actual missing " + missing + ", trucks " + next.beforeTrucks() + " to " + next.afterTrucks());
+    }
+
+    private static void selectedRefit() throws Exception {
+        Game city = town("selected-refit", ResearchCatalog.knownFrom("FE8") - 1);
+        String tractor = "tractor";
+        BuildingsTemplate farm = standing(city, "Mixed Farm", 4, Set.of(tractor));
+        Sector owner = city.getSectors().agriculture();
+        Equipment piece = farm.getEquipment(tractor);
+        wages(city, 20, 2);
+        for (Sector sector : city.getSectors().all())
+            if (sector.isMaker(Good.MACHINERY)) sector.setStock(Good.MACHINERY, 0);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, .01);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.CROPS, 2);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.DIESEL, .000001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.PETROL, .000001);
+        city.getEconomyManager().setSectorCash(owner.key(), 10_000_000);
+        double accepted = EquipmentFit.verdict(city, city.getBuildingManager().getStack(farm), piece).cost();
+        var decision = EquipmentFit.choose(city, owner, BusinessInvestment.Decision.no(owner.key(), "refit fixture"));
+        // Keep stock unchanged and distinguish the chosen quote from a new door quote.
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, 10);
+        double repriced = city.quoteFitting(piece, 1);
+        double cash = owner.getCash();
+        OrderDoorCheck.consider(city, decision);
+        double paid = cash - owner.getCash();
+        check("the winning refit is paid at its selected plan's price through the private door",
+                decision.piece == piece && city.getFittings().onSite(farm.getId(), tractor) == 1
+                        && repriced > accepted && near(accepted, paid),
+                "chosen " + decision.reason + ", selected " + accepted + ", fresh " + repriced + ", paid " + paid);
+    }
+
+    private static void mixedDeliveryRun() throws Exception {
+        Game city = town("machinery-run", ResearchCatalog.knownFrom("FE8") - 1);
+        BuildingsTemplate mixed = standing(city, "Mixed Farm", 4, Set.of());
+        BuildingsTemplate grain = standing(city, "Grain Farm", 4, Set.of());
+        wages(city, 20, 2);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.DIESEL, .000001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.PETROL, .000001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.CROPS, 2);
+        var machinery = city.getMarkets().get(Good.MACHINERY);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, .5);
+        machinery.setLocalPrice(.05);
+        double stock = mixed.getEquipment("tractor").getBuys().get(Good.MACHINERY);
+        Sector maker = city.getSectors().byKey(Sectors.MANUFACTURING);
+        for (Sector sector : city.getSectors().all()) if (sector.isMaker(Good.MACHINERY)) sector.setStock(Good.MACHINERY, 0);
+        maker.setStock(Good.MACHINERY, stock);
+        Map<BuildingsTemplate, Long> run = new java.util.LinkedHashMap<>();
+        run.put(mixed, 1L);
+        run.put(grain, 1L);
+        Fitout mixedFit = city.quoteBuild(mixed, 1).fitout(), grainFit = city.quoteBuild(grain, 1).fitout();
+        boolean fitted = mixedFit.comesWith("tractor") && grainFit.comesWith("tractor");
+        double quote = city.buildRunInvoice(run);
+        double cash = city.getCash();
+        Game.BuildResult first = city.buildStack(mixed, 1, false), second = city.buildStack(grain, 1, false);
+        check("successive farm orders reserve the same limited local machine stock once",
+                fitted && first == Game.BuildResult.SUCCESS && second == Game.BuildResult.SUCCESS
+                        && maker.getStock(Good.MACHINERY) == 0 && near(cash - city.getCash(), quote),
+                first + "/" + second + ", " + mixedFit + "/" + grainFit + ", stock " + maker.getStock(Good.MACHINERY)
+                        + ", quoted " + quote + " vs " + (cash - city.getCash()));
+    }
 
     private static void finish(Game city, BuildingsTemplate template) {
         BuildingManager buildings = city.getBuildingManager();

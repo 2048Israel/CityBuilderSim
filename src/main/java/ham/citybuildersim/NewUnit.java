@@ -145,7 +145,7 @@ public final class NewUnit {
     }
 
     private static boolean choosesPhysicalState(BuildingsTemplate t) {
-        return t.hasRecipeChoice() || FleetEconomics.hasSectorForms(t) && !t.getEquipment().isEmpty();
+        return t.hasRecipeChoice() || !t.getEquipment().isEmpty();
     }
 
     /* ----- held while advice or an investment decision reads the city (R1g, AP9) ----- */

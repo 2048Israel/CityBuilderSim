@@ -5997,13 +5997,18 @@ public class BuildingManager {
                 BuildingsStacks stack = stacks.get(k);
                 String siteKey = ConstructionControl.keyOf(stack.getBuilding());
                 ConstructionControl.Abroad rec = control.abroadOf(siteKey);
+                double abroadOffer = rec == null ? 0 : Math.min(rec.owed, rec.pace);
+                java.util.Set<String> looseFit = null;
+                if (newUnitGame != null && stack.getLooseOnSite() > 0
+                        && stack.getConstructionProgress() + share[k] + abroadOffer >= stack.pointsOfFirst(1))
+                    looseFit = StackCrew.looseFit(newUnitGame, stack);
                 if (rec == null) {
                     stack.advanceConstruction(share[k]);
                     pointsBuilt += stack.getLastApplied();
                 } else {
                     // The part handed to the foreign crews (FC2b) is built at the pace struck at the handover, apart from
                     // the share the city's crews' rule gave the rest: pointsBuilt stays the city's crews' and FC2's pooled work.
-                    stack.advanceConstruction(share[k], Math.min(rec.owed, rec.pace), rec.owed, rec.materials);
+                    stack.advanceConstruction(share[k], abroadOffer, rec.owed, rec.materials);
                     double abroad = stack.getLastAbroadApplied();
                     rec.owed = Math.max(0, rec.owed - abroad);
                     rec.materials = Math.max(0, rec.materials - stack.getLastAbroadMaterials());
@@ -6020,7 +6025,7 @@ public class BuildingManager {
                 if (stack.getLastFinished() > 0) {
                     // ...with what each order's buildings come without, as their lots froze it (R1e), and those no order fitted out.
                     finished.add(new Completion(stack.getBuilding().getName(), stack.getLastFinished(),
-                            stack.getLastFinishedLoose(), stack.getLastFinishedWithout(), stack.getBuilding().getHousingRecipe()));
+                            stack.getLastFinishedLoose(), stack.getLastFinishedWithout(), stack.getBuilding().getHousingRecipe(), looseFit));
                 }
                 // ...and the gravel roads whose paving opened with them (0.7.70).
                 retirePaved(stack);
@@ -8521,6 +8526,8 @@ public class BuildingManager {
         public final long loose;
         /** ...and of the rest, how many came without each piece, by id, as their orders froze them: unmodifiable (R1e). */
         public final java.util.Map<String, Long> without;
+        /** Legacy fit at the start of its opening pass, before newer lots from this stack finish. */
+        final java.util.Set<String> looseFit;
 
         /** `quantity` opened, every one loose: a finish decided at the finish, as before R1e. */
         Completion(String building, long quantity) {
@@ -8532,10 +8539,16 @@ public class BuildingManager {
         }
 
         Completion(String building, long quantity, long loose, java.util.Map<String, Long> without, HousingRecipe housingRecipe) {
+            this(building, quantity, loose, without, housingRecipe, null);
+        }
+
+        Completion(String building, long quantity, long loose, java.util.Map<String, Long> without, HousingRecipe housingRecipe,
+                   java.util.Set<String> looseFit) {
             this.housingRecipe = housingRecipe;
             this.building = building;
             this.quantity = quantity;
             this.loose = Math.max(0, Math.min(quantity, loose));
+            this.looseFit = looseFit;
             this.without = without == null || without.isEmpty() ? java.util.Map.of()
                     : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(without));
         }

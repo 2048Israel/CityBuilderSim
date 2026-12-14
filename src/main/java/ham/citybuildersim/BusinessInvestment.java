@@ -269,20 +269,16 @@ public class BusinessInvestment {
          * every decision that builds or holds. Game.consider() sends a decision with a piece to Game.fit().
          */
         public final Equipment piece;
+        final FleetPlan refitPlan;
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, null);
-        }
-
-        private Decision(String sector, BuildingsTemplate template, long quantity,
-                         String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, null, null, false);
+            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, null, 0, null, null, false, null);
         }
 
         private Decision(String sector, BuildingsTemplate template, long quantity, String reason, boolean build,
                          boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes,
-                         Sector staffingSector, StaffingWindow staffingWindow, boolean farmFloor) {
+                         Sector staffingSector, StaffingWindow staffingWindow, boolean farmFloor, FleetPlan refitPlan) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
@@ -291,6 +287,7 @@ public class BusinessInvestment {
             this.landBlocked = landBlocked;
             this.heldForStaff = heldForStaff;
             this.piece = piece;
+            this.refitPlan = refitPlan;
             this.closes = closes;
             this.staffingSector = staffingSector;
             this.staffingWindow = staffingWindow;
@@ -319,19 +316,19 @@ public class BusinessInvestment {
         /** The fields underwrite every count at the export floor, including a cash-funded trim. */
         public Decision atFarmFloor() {
             return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece,
-                    closes, staffingSector, staffingWindow, true);
+                    closes, staffingSector, staffingWindow, true, refitPlan);
         }
 
         /** This order, carrying its planner's staffing test and the count that closes the town's gap (zero for none). */
         Decision staffedBy(Sector employer, long closes) {
             return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece,
-                    closes, employer, staffingWindow, farmFloor);
+                    closes, employer, staffingWindow, farmFloor, refitPlan);
         }
 
         /** AshbourneMendsCheck's two deliberate staffing windows. */
         Decision withStaffingWindow(long staffedThrough, long closes) {
             return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece,
-                    closes, staffingSector, new StaffingWindow(staffedThrough, closes), farmFloor);
+                    closes, staffingSector, new StaffingWindow(staffedThrough, closes), farmFloor, refitPlan);
         }
 
         private record StaffingWindow(long through, long from) {
@@ -341,7 +338,7 @@ public class BusinessInvestment {
         /** A planner's smaller limit on this order, with the gate it was ordered under. */
         public Decision withQuantity(long count) {
             return new Decision(sector, template, count, reason, build, landBlocked, heldForStaff, piece,
-                    closes <= count ? closes : 0, staffingSector, staffingWindow, farmFloor);
+                    closes <= count ? closes : 0, staffingSector, staffingWindow, farmFloor, refitPlan);
         }
 
         /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
@@ -372,7 +369,11 @@ public class BusinessInvestment {
 
         /** The month's decision is to fit one building of `t` with `piece` (R1b; quantity 1, and `build` is true: it spends); the reason in the planner's words. */
         public static Decision fit(String sector, BuildingsTemplate t, Equipment piece, String reason) {
-            return new Decision(sector, t, 1, reason, true, false, null, piece);
+            return new Decision(sector, t, 1, reason, true, false, null, piece, 0, null, null, false, null);
+        }
+
+        static Decision fit(String sector, FleetPlan plan, String reason) {
+            return new Decision(sector, plan.template(), 1, reason, true, false, null, plan.refitPiece(), 0, null, null, false, plan);
         }
 
         public static Decision no(String sector, String reason) {
@@ -1770,6 +1771,11 @@ public class BusinessInvestment {
         return new OpeningOrder(owner, NewUnit.withFit(newUnitGame, fit), count, fit);
     }
 
+    public OpeningOrder order(Sector owner, Game.BuildQuote invoice) {
+        FleetPlan plan = invoice.plan();
+        return new OpeningOrder(owner, NewUnit.withFit(newUnitGame, plan.fit()), plan.count(), plan.fit(), null, 0, invoice);
+    }
+
     /**
      * Short-lived opening appraisal. Physical, cash and operating reads are lazy and share one
      * fixed fit. Keep it within the planner, display reading or financing attempt that asked for it.
@@ -1779,6 +1785,7 @@ public class BusinessInvestment {
         private final NewUnit unit;
         private final long count;
         private final Fitout fit;
+        private final FleetPlan physicalPlan;
         private final Good promisedGood;
         private final double promisedOutput;
         private Game.BuildQuote paidInvoice;
@@ -1793,20 +1800,34 @@ public class BusinessInvestment {
         }
 
         private OpeningOrder(Sector owner, NewUnit physical, long count, Fitout fit, Good promisedGood, double promisedOutput) {
+            this(owner, physical, count, fit, promisedGood, promisedOutput, null);
+        }
+
+        private OpeningOrder(Sector owner, NewUnit physical, long count, Fitout fit, Good promisedGood, double promisedOutput,
+                             Game.BuildQuote invoice) {
             if (physical == null || count <= 0) throw new IllegalArgumentException("an opening needs a unit and a positive count");
             this.owner = owner;
             this.count = count;
             this.promisedGood = promisedGood;
             this.promisedOutput = promisedOutput;
-            this.unit = openedUnit(newUnitGame, physical, count);
+            if (physical.quote() != null && physical.quote().count() != count) {
+                physical = NewUnit.of(newUnitGame, physical.template(), count);
+            }
             this.fit = fit != null ? fit : physical.fitted() == null ? Fitout.whole(physical.template())
                     : Fitout.fromFitted(physical.template(), physical.fitted());
+            this.paidInvoice = invoice;
+            this.physicalPlan = invoice != null ? invoice.plan() : newUnitGame == null ? null
+                    : newUnitGame.planOpening(this.fit, count, Landmasses.CHOSEN);
+            this.unit = physical.quote() instanceof SiteCrew || newUnitGame == null ? physical
+                    : new NewUnit(physical, new OpeningCrew(newUnitGame, physical, count, physicalPlan));
         }
 
         public NewUnit unit() { return unit; }
         public BuildingsTemplate template() { return unit.template(); }
         public Fitout fit() { return fit; }
         public long count() { return count; }
+        public FleetPlan plan() { return physicalPlan; }
+        FleetEconomics economics() { return unit.quote() == null ? null : unit.quote().economics(); }
 
         public long[] crew() {
             return unit.quote() == null ? StackCrew.linear(template(), count) : unit.quote().crew().clone();
@@ -1836,13 +1857,12 @@ public class BusinessInvestment {
 
         /** The invoice charged at the build door. Zero plant/ground estimate when no city was wired. */
         Game.BuildQuote invoice() {
-            if (paidInvoice == null && newUnitGame != null) paidInvoice = newUnitGame.quoteBuildWithFitout(fit, count);
+            if (paidInvoice == null && physicalPlan != null) paidInvoice = newUnitGame.quoteBuildWithPlan(physicalPlan);
             return paidInvoice;
         }
 
         public double landCost() {
-            if (land == null) land = newUnitGame == null ? groundCostOf(template(), count)
-                    : newUnitGame.orderLandCost(template(), count);
+            if (land == null) land = newUnitGame == null ? groundCostOf(template(), count) : plan().landCost();
             return land;
         }
 
@@ -1948,8 +1968,13 @@ public class BusinessInvestment {
 
     /** A planner's one-building proposal and the wages it adds when it opens. */
     NewUnit openedUnit(Game game, NewUnit unit, long count) {
-        if (game == null || unit == null || unit.quote() != null) return unit;
-        return new NewUnit(unit, new OpeningCrew(game, unit, count));
+        if (game == null || unit == null) return unit;
+        if (unit.quote() != null) {
+            if (unit.quote().count() == count) return unit;
+            unit = NewUnit.of(game, unit.template(), count);
+        }
+        Fitout fit = unit.fitted() == null ? Fitout.whole(unit.template()) : Fitout.fromFitted(unit.template(), unit.fitted());
+        return new NewUnit(unit, new OpeningCrew(game, unit, count, game.planOpening(fit, count, Landmasses.CHOSEN)));
     }
 
     /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
@@ -1969,7 +1994,7 @@ public class BusinessInvestment {
 
         Sector owner = economyManager.getSectors().byKey(payer);
         long loose = stack.getLooseOnSite();
-        Set<String> legacy = FleetEconomics.hasSectorForms(t) ? StackCrew.looseFit(game, stack) : null;
+        Set<String> legacy = StackCrew.looseFit(game, stack);
         NewUnit looseUnit = loose == 0 ? null : legacy != null ? NewUnit.withFit(game, Fitout.fromFitted(t, legacy)) : newUnit(t, loose);
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
         FleetEconomics economics = StackCrew.siteEconomics(game, stack, looseUnit, ids);
@@ -2191,11 +2216,17 @@ public class BusinessInvestment {
         private double perUnit;
         private StackCrew.Opening projection;
         private FleetEconomics economics;
+        private final FleetPlan plan;
 
         OpeningCrew(Game game, NewUnit unit, long count) {
+            this(game, unit, count, null);
+        }
+
+        OpeningCrew(Game game, NewUnit unit, long count, FleetPlan plan) {
             this.game = game;
             this.unit = unit;
             this.count = count;
+            this.plan = plan;
         }
 
         @Override public long[] crew() {
@@ -2208,7 +2239,7 @@ public class BusinessInvestment {
         }
 
         private StackCrew.Opening projection() {
-            if (projection == null) projection = new StackCrew.Opening(game, unit);
+            if (projection == null) projection = plan == null ? new StackCrew.Opening(game, unit) : plan.opening(unit);
             return projection;
         }
 
@@ -2218,7 +2249,7 @@ public class BusinessInvestment {
         }
 
         @Override public FleetEconomics economics() {
-            if (economics == null) economics = projection().economics(count);
+            if (economics == null) economics = plan == null ? projection().economics(count) : plan.economics(unit);
             return economics;
         }
 
