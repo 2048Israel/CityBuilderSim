@@ -95,7 +95,7 @@ import java.util.concurrent.TimeUnit;
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
- * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, each docked beside the panel, drawn, a month played and drawn
+ * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, and a household's books (HHS1), each docked beside the panel, drawn, a month played and drawn
  *      again: the same nodes (none new) and the dock's scroll at its pixel (PageDock).
  * 115. HO5's households' homes: THEIR HOMES on Household money (four figures, stage rows, two sentences) and the families' two books on Lending (THE FAMILIES' CARDS, THE FAMILIES'
  *      MORTGAGES), wide and in the panel, on a city with owners and both books: the page says the view's words, a month played and redrawn keeps the nodes and the scroll and equals a page built new.
@@ -3120,7 +3120,7 @@ public class KeptCheck {
         }
     }
 
-    /** An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month. */
+    /** An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month (Wide; in the panel they dock beside it, HHS1, and section 114 holds them). */
     static void ux20Books(Game g, KeptBench bench, String form) throws Exception {
         System.out.println("\n--- UX20: Household money " + form + ": an open household's books and a tier's across a month ---");
         KeptBench.Page money = fx(() -> bench.householdMoney("Household money " + form));
@@ -3134,6 +3134,30 @@ public class KeptCheck {
         check("fixture: Household money " + form + " has a family cell and a tier with a month to open the books of (" + cell + ", " + tier + ")",
                 cell != null && tier != null);
         if (cell == null || tier == null) return;
+        if ("in the panel".equals(form)) {
+            // HHS1: in the panel a household's books dock beside it (PageDock), not on the page; this bench has no frame to dock them on, so
+            // section 114 makes every comparison below on them, on PanelBench's frame (ux20Docked, REV-HHS1 8), and here the page is read without them.
+            // REV-HHS1-c 5: the list itself, the cell open and outlined, is still kept across a month: one month played and drawn, compared with a page built new.
+            Object[] none = fx(() -> {
+                bench.home(money);
+                bench.householdCell(cell);
+                bench.drawKept(money);
+                bench.passes();
+                boolean noCard = bench.householdBooks() == null, noPane = bench.sankeyPanes().isEmpty();
+                month(g);
+                bench.drawKept(money);
+                bench.passes();
+                String d = againstNewHeld(bench, money, false);
+                Object[] o = {noCard, noPane, d == null ? null : "month " + g.getMonth() + ": " + d};
+                bench.householdCell("");
+                bench.home(money);
+                return o;
+            });
+            check("Household money " + form + ", the cell " + cell + " open: its books are not on the page, which docks them beside the panel (section 114 makes UX20's comparisons there)",
+                    (boolean) none[0] && (boolean) none[1], "no card " + none[0] + ", no pane " + none[1]);
+            check("...and the page with that cell open and outlined, a month played and drawn, equals a page built new", none[2] == null, String.valueOf(none[2]));
+            return;
+        }
         ux20Book(g, bench, money, form, "the cell " + cell, cell);
         ux20Book(g, bench, money, form, "the tier " + tier, tier);
         fx(() -> {
@@ -14365,10 +14389,10 @@ public class KeptCheck {
     /**
      * Section 114 (UX23, slice 18): the pages docked beside the panel, each drawn in the panel (a window short enough that its cards are taller than the room beside the
      * panel, so the dock scrolls), a month played and drawn again: every node of the dock is one it had (none new), and the dock's scroll is at its pixel. Who pays and a
-     * promise's page (Policy's), Pull down's picker with a word typed in its find box (kept as the same box with the same word) and its staging card (Construction's).
+     * promise's page (Policy's), Pull down's picker with a word typed in its find box (kept as the same box with the same word) and its staging card (Construction's); a household's books on Household money (HHS1, PanelBench's).
      */
     static void dockedKept() throws Exception {
-        System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the dock's scroll at its pixel ---");
+        System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card, a household's books, each kept across a month, the dock's scroll at its pixel ---");
         GameFiles files = GameFiles.scratch("keptcheck-docks");
         GamePrefs prefs = GamePrefs.load(files);
         prefs.setFullScreen(false);
@@ -14423,6 +14447,107 @@ public class KeptCheck {
         } finally {
             c.frame.shut();
         }
+        // A household's books (HHS1): a click on Household money's commonest household docks them beside the panel, a family's, open on the flow.
+        ham.citybuildersim.ui.PanelBench h = new ham.citybuildersim.ui.PanelBench(town);
+        try {
+            h.frame.size(1280, 560);
+            h.open("people-household");
+            String cell = h.commonCell();
+            h.openCell(cell);
+            dockHeld("Household money's books (" + cell + ")", ham.citybuildersim.ui.PanelBench.booksDock(), h::docked, h::dockScroll, h::dockScrollTo, h::monthKeeps);
+            check("...and the same household's books stay open through the month", !cell.isEmpty() && cell.equals(h.openKey()), h.openKey());
+            // REV-HHS1 8: every comparison UX20 made of the panel's books (the card, the pane, the switch, the camera, a draw built new, the
+            // statement half, the tier's books), made here, on the dock, where the panel's books now are.
+            long t0 = System.nanoTime();
+            HouseholdAccounts books = town.getHouseholds();
+            String tier = null;
+            for (PayTier t : PayTier.values()) {
+                if (tier == null && books.getRowHouseholds(t.ordinal()) >= .5 && !HouseholdFlow.ofTier(books, t.ordinal()).empty()) tier = ham.citybuildersim.ui.PanelBench.tierKey() + t.ordinal();
+            }
+            check("fixture: the docks' town has a family cell and a tier with a month to open the books of (" + cell + ", " + tier + ")", !cell.isEmpty() && tier != null);
+            if (!cell.isEmpty()) ux20Docked(h, "the cell " + cell, cell);
+            if (tier != null) ux20Docked(h, "the tier " + tier, tier);
+            h.openCell("");
+            System.out.printf("  [a household's docked books, UX20's comparisons (cell and tier, %d months each half) took %.1f s]%n", UX20_MONTHS, (System.nanoTime() - t0) / 1e9);
+        } finally {
+            h.frame.shut();
+        }
+    }
+
+    /**
+     * UX20's comparisons of one book (a cell's or a tier's, by its key) on the docked books (REV-HHS1 8; ux20Book's on the dock, PanelBench's frame):
+     * its flow half across months - the card and the pane the same nodes, the switch's two buttons the same and The flow lit, the camera put by
+     * hand held by a redraw and by every month, the books equal to books drawn new - then its statement half - lit, the pane gone, the card the
+     * same node, nine in ten of its nodes kept, equal to new - then back to the flow at the camera the screen held.
+     */
+    static void ux20Docked(ham.citybuildersim.ui.PanelBench h, String what, String key) throws Exception {
+        String name = "Household money in the panel, " + what + "'s docked books";
+        String flowHalf = ham.citybuildersim.ui.PanelBench.flowHalf(), statementHalf = ham.citybuildersim.ui.PanelBench.statementHalf();
+        h.openCell(key);
+        if (h.dockStatementOn()) h.chip(flowHalf);
+
+        // THE FLOW HALF.
+        javafx.scene.Node card = h.dockCard();
+        ham.citybuildersim.ui.SankeyPane pane = h.dockPane();
+        check(name + ": open on the flow half, the card and a SankeyPane in the dock (card " + (card != null) + ", pane " + (pane != null) + ")", card != null && pane != null);
+        if (card == null || pane == null) return;
+        List<javafx.scene.control.Button> halves = h.dockSwitch();
+        check(name + ": ...the switch lights The flow and the screen holds it", halves.size() == 2 && flowHalf.equals(KeptBench.lit(halves)) && !h.dockStatementOn(), halves.toString());
+        Object[] put = h.putDockCamera();
+        int cardSame = 0, paneSame = 0, switchSame = 0, litStays = 0, cameraStays = 0;
+        String d = null;
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            h.frame.month();
+            if (h.dockCard() == card) cardSame++;
+            if (h.dockPane() == pane) paneSame++;
+            List<javafx.scene.control.Button> hs = h.dockSwitch();
+            if (hs.size() == 2 && halves.size() == 2 && hs.get(0) == halves.get(0) && hs.get(1) == halves.get(1)) switchSame++;
+            if (flowHalf.equals(KeptBench.lit(hs)) && !h.dockStatementOn()) litStays++;
+            if (put != null && put[1].equals(h.dockCamera())) cameraStays++;
+            String x = h.dockAgainstNew();
+            if (x != null && d == null) d = "month " + m + ": " + x;
+        }
+        System.out.printf("  %s: camera put at %s; after %d months %s%n", name, put == null ? null : put[1], UX20_MONTHS, h.dockCamera());
+        check(name + ": the card is the same node after every month's redraw (" + cardSame + " of " + UX20_MONTHS + ")", cardSame == UX20_MONTHS);
+        check("...the flow's SankeyPane is the same pane (" + paneSame + " of " + UX20_MONTHS + ")", paneSame == UX20_MONTHS);
+        check("...the switch of the halves keeps its two buttons and The flow stays lit (" + switchSame + " and " + litStays + " of " + UX20_MONTHS + ")",
+                switchSame == UX20_MONTHS && litStays == UX20_MONTHS);
+        check("...the zoom put by hand is held by a redraw, and the camera is not reset by any month (" + (put != null && (boolean) put[0]) + "; " + cameraStays + " of " + UX20_MONTHS + ")",
+                put != null && (boolean) put[0] && cameraStays == UX20_MONTHS);
+        check("...and the docked books equal books drawn new at each month", d == null, String.valueOf(d));
+
+        // THE STATEMENT HALF: pressed, kept across months, the pane gone while it shows.
+        h.chip(statementHalf);
+        javafx.scene.Node sheet = h.dockCard();
+        boolean lit = statementHalf.equals(KeptBench.lit(h.dockSwitch())) && h.dockStatementOn();
+        boolean noFlow = h.dockPane() == null;
+        int lines = h.dockNodes().size();
+        int sheetSame = 0, sheetLit = 0;
+        long had = 0, kept = 0;
+        String s = null;
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            java.util.Set<javafx.scene.Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            before.addAll(h.dockNodes());
+            h.frame.month();
+            if (sheet != null && h.dockCard() == sheet) sheetSame++;
+            if (statementHalf.equals(KeptBench.lit(h.dockSwitch())) && h.dockStatementOn() && h.dockPane() == null) sheetLit++;
+            for (javafx.scene.Node n : h.dockNodes()) if (before.contains(n)) kept++;
+            had += before.size();
+            String x = h.dockAgainstNew();
+            if (x != null && s == null) s = "month " + m + ": " + x;
+        }
+        check(name + ": pressing The statement lights it, draws the lines (" + lines + " nodes) and takes the flow's pane out of the dock",
+                sheet != null && lit && noFlow && lines > 3);
+        check("...the switch stays on The statement across every month, the card the same node (" + sheetLit + " and " + sheetSame + " of " + UX20_MONTHS + ")",
+                sheetLit == UX20_MONTHS && sheetSame == UX20_MONTHS);
+        check("...each month keeps nine in ten of the statement's nodes, or more (" + kept + " of " + had + ")", kept * 10 >= had * 9 && had > 0);
+        check("...and the docked statement equals books drawn new at each month", s == null, String.valueOf(s));
+
+        // BACK TO THE FLOW: the pane drawn again, at the camera the screen held.
+        h.chip(flowHalf);
+        String at = h.dockCamera();
+        check(name + ": back on The flow, the flow is drawn again and the camera is as it was put, not reset (" + at + ")",
+                flowHalf.equals(KeptBench.lit(h.dockSwitch())) && put != null && put[1].equals(at));
     }
 
     /** One docked page: docked under its key, kept across a month as the same nodes, its scroll (where it has a run) at its pixel. */

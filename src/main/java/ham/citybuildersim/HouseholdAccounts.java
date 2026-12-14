@@ -976,7 +976,27 @@ public class HouseholdAccounts {
     /** One household's month. All figures in the game's thousands. */
     public record Statement(double households, double people,
                             double income, double tax, double rent,
-                            double fees, double shopping, double left) { }
+                            double fees, double shopping, double left) {
+        /** What came in less the tax and contributions on it: the statement's "Take-home", and what its shares are of (REV-HHS1 delta 2's 1: the screen took one from the other itself). */
+        public double takeHome() { return income - tax; }
+    }
+
+    /**
+     * The wage tax's part of a statement's tax, by its tier's own split, rowTax against rowContributions (all of it where the tier paid
+     * neither), so the statement's two lines add up to the tax the household was charged; contributionsOf() is the rest (REV-HHS1 delta 2's 1:
+     * the screen split them itself).
+     */
+    public double wageTaxOf(Statement s, PayTier tier) {
+        int row = tier.ordinal();
+        double tax = rowTax[row], contributions = rowContributions[row];
+        return s.tax() * (tax + contributions > 0 ? tax / (tax + contributions) : 1);
+    }
+
+    /** The pension contributions' part of a statement's tax: what is left of it after wageTaxOf(). */
+    public double contributionsOf(Statement s, PayTier tier) { return s.tax() - wageTaxOf(s, tier); }
+
+    /** A tier's wage tax as a share of its wages, 0 to 1, 0 with no wages: the rate the statement's "Wage tax at" prints. */
+    public double rowWageTaxRate(int row) { return rowWages[row] > 0 ? rowTax[row] / rowWages[row] : 0; }
 
     /** Rent one let home pays, whoever lives in it. Per DOOR since 2026-09-11 - see rowDoors. */
     public double rentPerHousehold() {
