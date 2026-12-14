@@ -96,7 +96,19 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
 - KeptCheck 78: the together dial held with its row's card open; the city's
   profit rate held on top of Who pays on Profit (it was the unlinked profit
   dial on Taxes).
-- PICK
+- `--pick` on the box (854 s): suite OK, 34 harnesses - the pick's 31
+  (BankCheck BooksPanelCheck BorrowScreenCheck ChartFitCheck CurrencyCheck
+  FinancesPanelCheck FormatsCheck FrameCheck HistoryCheck HomeRowsCheck
+  HousingChoiceCheck KeptCheck KeptSizesCheck KeptTextCheck KeptTimingCheck
+  LongPlaytest MapCheck MoneyPagesCheck MoneyWordsCheck NewUnitCheck
+  PolicyPagesCheck ResearchViewCheck SankeyCheck SaveFileCheck
+  SectorPictureCheck SectorsViewCheck ShortSellingCheck StepsCheck TimingCheck
+  ToastCheck UiSteadyCheck) and the three their names pull (CentralBankCheck,
+  YoungBankCheck, BridgeMapCheck); one timing assertion soft there, MapCheck's.
+- The pick's scope: leaves the simulation alone (display and its checks), so
+  the pick at the gate; no dry run owed past it. Review line: the tool says not
+  needed (no money, saves or threading); the brief asks a stranger's review,
+  UI-wide.
 
 ## Suite seconds
 
