@@ -1,4 +1,4 @@
-# AutoBuilder.java - 3,700 lines · 229 methods · 19 constants · model
+# AutoBuilder.java - 3,711 lines · 229 methods · 19 constants · model
 
 `ham/citybuildersim/AutoBuilder.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 
 **Uses:** [BuildAdvice](BuildAdvice.md) (245), [Game](Game.md) (117), [BuildingsTemplate](BuildingsTemplate.md) (67), [LandParcel](LandParcel.md) (31), [DecisionLog](DecisionLog.md) (21), [CityNeeds](CityNeeds.md) (21), [DebtQuote](DebtQuote.md) (17), [WorksValue](WorksValue.md) (14), [LandManager](LandManager.md) (14), [Auction](Auction.md) (10), [Landmasses](Landmasses.md) (9), [LandMarket](LandMarket.md) (9), [CapSetting](CapSetting.md) (8), [ConstructionControl](ConstructionControl.md) (6), [BuildingManager](BuildingManager.md) (5), [NewUnit](NewUnit.md) (5), [Substations](Substations.md) (5), [GameLog](GameLog.md) (5), [NationalAccounts](NationalAccounts.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [Ports](Ports.md) (2), [Formats](Formats.md) (2), [BridgeView](BridgeView.md) (2), [StrategicReserve](StrategicReserve.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1), [LicenceFees](LicenceFees.md) (1)... and 6 more
 
-**Used by (32):** [AdviceValueOracle](AdviceValueOracle.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [DataSave](DataSave.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HydroCheck](HydroCheck.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
+**Used by (33):** [AdviceValueOracle](AdviceValueOracle.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [DataSave](DataSave.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HydroCheck](HydroCheck.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReformFields](ReformFields.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
 
 ## Sections
 
@@ -230,7 +230,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 171 | 3530 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
+| 171 | 3541 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
 
 ### THE SETTINGS (lines 173-291)
 
@@ -525,13 +525,13 @@
 | 3515 | 3 | `private double stillToRaise(Game game, OpenAsk a)` | What an ask has still to raise: its order's cost less its proceeds, or less what the treasury holds for it where that is more (funded()). |
 | 3519 | 3 | `private double stillToRaise(Game game, OpenAsk a, double cost)` |  |
 
-### THE SAVE (lines 3523-3700)
+### THE SAVE (lines 3523-3711)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 3528 | 36 | **type** `public static final class State` | What is saved, under one key (DataSave.autoBuild). |
 | 3565 | 30 | `public State toState()` |  |
 | 3596 | 13 | `private static OpenAsk copyOf(OpenAsk a)` |  |
-| 3611 | 13 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. |
-| 3626 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
+| 3611 | 24 | `public void redenominate(double scale)` | The orders, payback history and running costs in the new unit (Game, THE CURRENCY REFORM). |
+| 3637 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
 

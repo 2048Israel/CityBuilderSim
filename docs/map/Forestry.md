@@ -1,4 +1,4 @@
-# Forestry.java - 655 lines · 39 methods · 9 constants · sectors
+# Forestry.java - 661 lines · 40 methods · 9 constants · sectors
 
 `ham/citybuildersim/sectors/Forestry.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -80,7 +80,7 @@
 | 513 | · where the forest settles (Q13) |
 | 544 | · the page |
 | 597 | · the save |
-| 636 | THE PICTOGRAMS' READS (0.7.141, batch I11; ExtractionSector's, and |
+| 642 | THE PICTOGRAMS' READS (0.7.141, batch I11; ExtractionSector's, and |
 
 ## Constants
 
@@ -113,7 +113,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 96 | 560 | **type** `public final class Forestry extends ExtractionSector` | The crews that cut the city's forest, and the plantations they plant - Forestry (0.7.138, batch I9; docs/studies/spec-materials.md 2.1, 2.11 and 5's I9 row; the study's - materials-chains-research.md - 1.3, 5 and 10's... |
+| 96 | 566 | **type** `public final class Forestry extends ExtractionSector` | The crews that cut the city's forest, and the plantations they plant - Forestry (0.7.138, batch I9; docs/studies/spec-materials.md 2.1, 2.11 and 5's I9 row; the study's - materials-chains-research.md - 1.3, 5 and 10's... |
 | 125 | 8 | `public Forestry()` |  |
 
 ### what each building is (lines 134-180)
@@ -183,7 +183,7 @@
 |---:|---:|---|---|
 | 547 | 49 | `public List<Line> ownLines(Game game)` |  |
 
-### the save (lines 597-635)
+### the save (lines 597-641)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -191,11 +191,12 @@
 | 609 | 9 | `protected void restoreExtras(Map<String, Double> extras)` |  |
 | 620 | 1 | `public int getStandsPlanted()` | Stands planted since the city was founded. |
 | 624 | 11 | `public void reset()` | Everything back to a founding sector: no cut, no salvage, nothing planted. |
+| 637 | 4 | `protected void redenominateExtras(double scale)` |  |
 
-### THE PICTOGRAMS' READS (0.7.141, batch I11; ExtractionSector's, and (lines 636-655)
+### THE PICTOGRAMS' READS (0.7.141, batch I11; ExtractionSector's, and (lines 642-661)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 643 | 3 | `protected String groundRefusal(BuildingsTemplate t)` | A crew's ground is the forest it may cut, in plan()'s words: none at all, or E - room for 120 months of every crew's cut with one more (roomFor(), eWords()). |
-| 649 | 6 | `protected String groundRefusal(NewUnit t)` | ...for one new crew already resolved (QN1): E's room is its own recipe's cut. |
+| 649 | 3 | `protected String groundRefusal(BuildingsTemplate t)` | A crew's ground is the forest it may cut, in plan()'s words: none at all, or E - room for 120 months of every crew's cut with one more (roomFor(), eWords()). |
+| 655 | 6 | `protected String groundRefusal(NewUnit t)` | ...for one new crew already resolved (QN1): E's room is its own recipe's cut. |
 

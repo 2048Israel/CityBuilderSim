@@ -48,7 +48,7 @@
 
 **Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [Game](Game.md) (47), [DebtManager](DebtManager.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (29), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (23), [CentralBank](CentralBank.md) (19), [Bank](Bank.md) (8), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
 
-**Used by (2):** [ExchangeRateCheck](ExchangeRateCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (3):** [ExchangeRateCheck](ExchangeRateCheck.md), [ReformFields](ReformFields.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

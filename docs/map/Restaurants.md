@@ -1,4 +1,4 @@
-# Restaurants.java - 532 lines · 25 methods · 6 constants · sectors
+# Restaurants.java - 538 lines · 26 methods · 6 constants · sectors
 
 `ham/citybuildersim/sectors/Restaurants.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 464 | **type** `public class Restaurants extends Sector` | The kitchens. |
+| 69 | 470 | **type** `public class Restaurants extends Sector` | The kitchens. |
 
 ### WHAT A MEAL IS, AS A SHARE OF A MONTH OF EATING (lines 71-90)
 
@@ -138,11 +138,12 @@
 | 465 | 1 | `public boolean hasPlantBlock()` |  |
 | 468 | 39 | `public List<Line> ownLines(Game game)` |  |
 
-### SAVE, RESET (0.7.43) (lines 507-532)
+### SAVE, RESET (0.7.43) (lines 507-538)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 513 | 4 | `protected void saveExtras(Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
 | 520 | 6 | `protected void restoreExtras(Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its target. |
 | 528 | 4 | `protected void resetExtras()` |  |
+| 534 | 4 | `protected void redenominateExtras(double scale)` |  |
 

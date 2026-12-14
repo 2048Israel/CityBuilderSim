@@ -7072,6 +7072,44 @@ public class HouseholdBalance {
         return Math.max(0, assets);
     }
 
+    /*
+     * The holdings one at a time, for the books (REV-HHS1 delta 2's 1): financialAssets()'s own terms, written again rather than read by it
+     * so the month's sum stays as it was; PanelPagesCheck 12c and 12d hold them to it.
+     */
+
+    /** One company's shares a cell holds, per household, at the quote: financialAssets()'s own term, 0 with no market. */
+    public double shareValue(Household c, int company) {
+        return exchange == null ? 0 : c.shares[company] * Math.max(0, exchange.price(company));
+    }
+
+    /** A cell's shares at the quote, per household: the books' "Shares, at the quote" (REV-HHS1 delta 2's 1: the screen summed them itself). */
+    public double sharesValue(Household c) {
+        double value = 0;
+        for (int company = 0; company < c.shares.length; company++) value += shareValue(c, company);
+        return value;
+    }
+
+    /** A cell's part of one company's shares in issue, per household, 0 to 1: 0 where none are in issue or there is no register. */
+    public double stakeIn(Household c, int company) {
+        double issued = register == null ? 0 : register.getShares(company);
+        return issued > 0 ? c.shares[company] / issued : 0;
+    }
+
+    /**
+     * A cell's money abroad in local money, per household, at the closing rate the assets are marked at: financialAssets()'s own term
+     * (REV-HHS1-c round 2's 2: the books valued it at the settlement's opening rate, and missed the worth by the month's move).
+     */
+    public double abroadValue(Household c) { return c.abroad * Math.max(0, assetExchangeRate.getAsDouble()); }
+
+    /** A cell's city paper at this month's value, per household (THE CITY'S PAPER, AT HOME): financialAssets()'s own term. */
+    public double paperValue(Household c) { return c.paper * Math.max(0, paperRatio); }
+
+    /** A cell's businesses' bonds at this month's value, per household: financialAssets()'s own term. */
+    public double bondsValue(Household c) { return c.bonds * Math.max(0, bondRatio); }
+
+    /** The months a cell's student loan has to run at this month's repayment, per household; infinite where nothing came off it (the books' "left to run", REV-HHS1 delta 2's 1: the screen divided them itself). */
+    public double studentMonthsToRun(Household c) { return c.studentRepaid() > 0 ? c.studentDebt() / c.studentRepaid() : Double.POSITIVE_INFINITY; }
+
     public String[] cellKeys() {
         String[] keys = new String[cells.length];
         for (int i = 0; i < cells.length; i++) keys[i] = cells[i].key();

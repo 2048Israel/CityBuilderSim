@@ -23,7 +23,7 @@
 
 **Uses:** [Nations](Nations.md) (18), [PriceLevel](PriceLevel.md) (2), [WorldMoneys](WorldMoneys.md) (1)
 
-**Used by (12):** [BuildingManager](BuildingManager.md), [Game](Game.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldPriceCheck](GoldPriceCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [Good](Good.md), [Inbox](Inbox.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyScreen](PolicyScreen.md), [Resource](Resource.md), [TradeCostCheck](TradeCostCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
+**Used by (13):** [BuildingManager](BuildingManager.md), [Game](Game.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldPriceCheck](GoldPriceCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [Good](Good.md), [Inbox](Inbox.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyScreen](PolicyScreen.md), [ReformFields](ReformFields.md), [Resource](Resource.md), [TradeCostCheck](TradeCostCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
 ## Sections
 

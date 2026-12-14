@@ -1,4 +1,4 @@
-# PowerDispatch.java - 484 lines · 34 methods · 42 constants · model
+# PowerDispatch.java - 494 lines · 35 methods · 42 constants · model
 
 `ham/citybuildersim/PowerDispatch.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 
 **Uses:** [Good](Good.md) (4), [PriceLevel](PriceLevel.md) (3)
 
-**Used by (33):** [AdviceValueOracle](AdviceValueOracle.md), [AshbourneCheck](AshbourneCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ScaleCheck](ScaleCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterPowerCheck](WaterPowerCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
+**Used by (34):** [AdviceValueOracle](AdviceValueOracle.md), [AshbourneCheck](AshbourneCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReformFields](ReformFields.md), [ScaleCheck](ScaleCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterPowerCheck](WaterPowerCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
 
 ## Sections
 
@@ -27,8 +27,8 @@
 | 27 | FIGURES |
 | 100 | THE YEAR, THE PLACE AND THE CREDIT (PW3, 2026-11-23) |
 | 267 | THE ROWS |
-| 354 | THE CALENDAR AND THE WEATHER |
-| 374 | THE MONTH |
+| 364 | THE CALENDAR AND THE WEATHER |
+| 384 | THE MONTH |
 
 ## Enum constants
 
@@ -83,9 +83,9 @@
 | 247 | `PowerDispatch.FUEL_OIL_MJ_PER_LITRE` | `0.150e6 * MJ_PER_BTU / 3.785412` | Megajoules in a litre of fuel oil [D: 40 CFR 98 subpart C table C-1, residual fuel oil No. |
 | 250 | `PowerDispatch.DIESEL_MJ_PER_LITRE` | `0.138e6 * MJ_PER_BTU / 3.785412` | Megajoules in a litre of diesel [D: 40 CFR 98 subpart C table C-1, distillate fuel oil No. |
 | 253 | `PowerDispatch.PELLETS_MJ_PER_TONNE` | `17.48e6 * MJ_PER_BTU / 0.90718474 * 0.92` | Megajoules in a tonne of wood pellets [E: 40 CFR 98 table C-1's wood and wood residuals, 17.48 MMBtu a short ton dry, 20.33 GJ a tonne, at 8% moisture (x 0.92) = 18.70 GJ; no government figure for pellets was found; s... |
-| 379 | `PowerDispatch.SHORT_KW` | `1e-9` | A half-block left with more than this much unserved is short, kW. |
-| 382 | `PowerDispatch.LEVEL_STEPS` | `40` | Halvings of the water's level, as the prototype loops them. |
-| 385 | `PowerDispatch.LEVEL_EPS` | `1e-6` | The level's resolution, kW. |
+| 389 | `PowerDispatch.SHORT_KW` | `1e-9` | A half-block left with more than this much unserved is short, kW. |
+| 392 | `PowerDispatch.LEVEL_STEPS` | `40` | Halvings of the water's level, as the prototype loops them. |
+| 395 | `PowerDispatch.LEVEL_EPS` | `1e-6` | The level's resolution, kW. |
 
 ## Fields (state)
 
@@ -101,18 +101,18 @@
 | 287 | `public final double upkeepPerKwh` | Its variable upkeep, thousands of the WORLD's money a kWh (paid abroad later); 0 without. |
 | 289 | `public final double[] gen` | kW it ran in each half-block (set by dispatch()). |
 | 291 | `public double kwh, fuelUnits, earned` | The month's kWh, fuel units, and kWh x its half-blocks' prices (set by dispatch()). |
-| 327 | `private List<Integer> meritOrder` | The actual dispatch order, including idle rows; observation only, never read by the dispatch. |
-| 344 | `public final double[] load` | Per half-block: the load asked (kW, losses in), what was left unserved (kW), and the price it cleared at (city money a kWh). |
-| 345 | `public double askedKwh, servedKwh, curtailedKwh` |  |
-| 347 | `public double ratio` | servedKwh / askedKwh, 1 when nothing is asked. |
-| 349 | `public double energyPrice` | City money a kWh DELIVERED: the sum over half-blocks of served kWh x price, over servedKwh, over (1 - GRID_LOSSES); 0 when nothing is served. |
-| 351 | `public double season` | The season the month was dispatched at, its load over the year's mean (SEASON at the city's calendar): a kW drawn is served season x MONTH_HOURS kWh, which the bills charge (PW1-R); 1 in a save from before it, which b... |
+| 337 | `private List<Integer> meritOrder` | The actual dispatch order, including idle rows; observation only, never read by the dispatch. |
+| 354 | `public final double[] load` | Per half-block: the load asked (kW, losses in), what was left unserved (kW), and the price it cleared at (city money a kWh). |
+| 355 | `public double askedKwh, servedKwh, curtailedKwh` |  |
+| 357 | `public double ratio` | servedKwh / askedKwh, 1 when nothing is asked. |
+| 359 | `public double energyPrice` | City money a kWh DELIVERED: the sum over half-blocks of served kWh x price, over servedKwh, over (1 - GRID_LOSSES); 0 when nothing is served. |
+| 361 | `public double season` | The season the month was dispatched at, its load over the year's mean (SEASON at the city's calendar): a kW drawn is served season x MONTH_HOURS kWh, which the bills charge (PW1-R); 1 in a save from before it, which b... |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 462 | **type** `public final class PowerDispatch` | One month's merit order for the city's grid: the rows that make power, the load a month asks of them cut in six half-blocks, and the price each half-block clears at. |
+| 23 | 472 | **type** `public final class PowerDispatch` | One month's merit order for the city's grid: the rows that make power, the load a month asks of them cut in six half-blocks, and the price each half-block clears at. |
 | 25 | 1 | `private PowerDispatch()` |  |
 
 ### FIGURES (lines 27-99)
@@ -141,12 +141,12 @@
 | 240 | 5 | `public static double solarCredit(double lat, boolean tracked, double share)` | A solar farm's firm kW over its production1 at this latitude and share: its peak hours' output at the US fleet's place, scaled by its output in the peak month here over the US fleet's then, falling with the share. |
 | 256 | 10 | `public static double heatContentMJ(Good g)` | MJ of fuel energy in a unit of a good (HHV, the unit the good is sold in), NaN for a good no row burns: thermal coal (PW1), fuel oil, diesel and wood pellets (PW2). |
 
-### THE ROWS (lines 267-353)
+### THE ROWS (lines 267-363)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 270 | 1 | **type** `public enum Kind` | How a row is dispatched: the works' surplus first, wind and sun at their weather, hydro levelling the load, the rest by marginal cost. |
-| 273 | 50 | **type** `public static final class Row` | One row of the month's fleet: what it offers and, after dispatch(), what it ran. |
+| 273 | 60 | **type** `public static final class Row` | One row of the month's fleet: what it offers and, after dispatch(), what it ran. |
 | 293 | 5 | `private Row(String name, Kind kind, double kw, double waterKwh, double marginal, Good fuel, double fuelPerKwh, double upkeepPer...` _(in PowerDispatch.Row)_ |  |
 | 300 | 1 | `public static Row mustRun(String name, double kw)` _(in PowerDispatch.Row)_ | The works' surplus: it takes the load first, whatever the price. |
 | 303 | 1 | `public static Row wind(String name, double averageKw)` _(in PowerDispatch.Row)_ | Wind at its average kW; the weather (windAt) shapes it. |
@@ -154,25 +154,26 @@
 | 309 | 3 | `public static Row hydro(String name, double capKw, double waterKwh, double upkeepPerKwh)` _(in PowerDispatch.Row)_ | Hydro under a cap with a month of water to spend where the load is highest. |
 | 314 | 3 | `public static Row fuelled(String name, double kw, double marginal, Good fuel, double fuelPerKwh, double upkeepPerKwh)` _(in PowerDispatch.Row)_ | A fuelled row, run by marginal cost, each half-block up to its kW. |
 | 319 | 3 | `public Row offering(double kw, double waterKwh)` _(in PowerDispatch.Row)_ | The same row offering another kW and month of water, nothing run yet: a dispatch run again on it leaves this one as it ran (PW1-L). |
-| 325 | 28 | **type** `public static final class Month` | What a month's dispatch came to. |
-| 330 | 1 | `public List<Integer> getMeritOrder()` _(in PowerDispatch.Month)_ | Immutable indices into the supplied rows, in the actual dispatch order, including idle rows. |
-| 333 | 10 | `public Month copy()` _(in PowerDispatch.Month)_ | Detached saved flow, so load need not dispatch an already completed month again. |
+| 324 | 8 | `Row scaled(double scale)` _(in PowerDispatch.Row)_ | The same completed run in the new local unit. |
+| 335 | 28 | **type** `public static final class Month` | What a month's dispatch came to. |
+| 340 | 1 | `public List<Integer> getMeritOrder()` _(in PowerDispatch.Month)_ | Immutable indices into the supplied rows, in the actual dispatch order, including idle rows. |
+| 343 | 10 | `public Month copy()` _(in PowerDispatch.Month)_ | Detached saved flow, so load need not dispatch an already completed month again. |
 
-### THE CALENDAR AND THE WEATHER (lines 354-373)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 357 | 1 | `public static double halfHours(int s)` | Hours in half-block s: its block's share of the month, halved. |
-| 360 | 3 | `public static double season(int monthOfYear)` | The calendar month's load over the year's mean, for 1..12; 1 for anything else (a fixture with no calendar). |
-| 365 | 3 | `public static double windAt(int s)` | Wind's output over its average in half-block s: its block's share, windy in the first half and calm in the second. |
-| 370 | 3 | `public static double solarAt(int s)` | The sun's output over its average in half-block s (PW2): its block's share, sunny in the first half and dark in the second. |
-
-### THE MONTH (lines 374-484)
+### THE CALENDAR AND THE WEATHER (lines 364-383)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 376 | 1 | `private static double nonNegative(double x)` |  |
-| 394 | 3 | `public static Month dispatch(List<Row> rows, double drawKw, double season, double voll)` | One month's merit order: drawKw the grid's draw (kW, before losses), season the calendar month's load over the year's mean, voll what a short half-block clears at. |
-| 399 | 78 | `public static Month dispatch(List<Row> rows, double drawKw, double season, double voll, double carryKw)` | The same dispatch, with the city's wires limiting generation before fuel or water is spent. |
-| 479 | 5 | `private static double use(double[] residual, double cap, double level)` | The water kWh a hydro row of this cap runs above this level of the residual, half-block by half-block. |
+| 367 | 1 | `public static double halfHours(int s)` | Hours in half-block s: its block's share of the month, halved. |
+| 370 | 3 | `public static double season(int monthOfYear)` | The calendar month's load over the year's mean, for 1..12; 1 for anything else (a fixture with no calendar). |
+| 375 | 3 | `public static double windAt(int s)` | Wind's output over its average in half-block s: its block's share, windy in the first half and calm in the second. |
+| 380 | 3 | `public static double solarAt(int s)` | The sun's output over its average in half-block s (PW2): its block's share, sunny in the first half and dark in the second. |
+
+### THE MONTH (lines 384-494)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 386 | 1 | `private static double nonNegative(double x)` |  |
+| 404 | 3 | `public static Month dispatch(List<Row> rows, double drawKw, double season, double voll)` | One month's merit order: drawKw the grid's draw (kW, before losses), season the calendar month's load over the year's mean, voll what a short half-block clears at. |
+| 409 | 78 | `public static Month dispatch(List<Row> rows, double drawKw, double season, double voll, double carryKw)` | The same dispatch, with the city's wires limiting generation before fuel or water is spent. |
+| 489 | 5 | `private static double use(double[] residual, double cap, double level)` | The water kWh a hydro row of this cap runs above this level of the residual, half-block by half-block. |
 

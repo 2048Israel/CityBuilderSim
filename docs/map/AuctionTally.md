@@ -1,4 +1,4 @@
-# AuctionTally.java - 145 lines · 11 methods · 1 constants · model
+# AuctionTally.java - 155 lines · 12 methods · 1 constants · model
 
 `ham/citybuildersim/AuctionTally.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 
 **Uses:** [Auction](Auction.md) (7)
 
-**Used by (5):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (6):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [ReformFields](ReformFields.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
@@ -50,7 +50,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 121 | **type** `public final class AuctionTally` | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point over fair, how often the bids fell short, and the sale last booked. |
+| 25 | 131 | **type** `public final class AuctionTally` | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point over fair, how often the bids fell short, and the sale last booked. |
 | 41 | 2 | **type** `public record Last(Auction.Kind kind, int months, double stop, double tail, double cover, double sold, doub...` | The sale last booked, as the screen shows it. |
 | 56 | 11 | `public void record(Auction.Result r)` | Counts a sale that has been booked. |
 | 69 | 1 | `public int auctionSales()` | Sales booked. |
@@ -60,7 +60,8 @@
 | 81 | 1 | `public int auctionShortSales()` | Sales whose bids did not reach the issue at the highest yield the city took. |
 | 84 | 1 | `public double largestTail()` | The largest tail any sale cleared at, in yield (.01 is a point); nothing before the first sale. |
 | 87 | 1 | `public Last lastAuction()` | The sale last booked, or null for a city that has booked none. |
-| 90 | 9 | `public void clear()` | Nothing counted: a new game, and a save from before the tally. |
-| 106 | 20 | `public double[] toSave()` | The tally as the save holds it: sales, face sold, face asked, tails over a point, short sales, the largest tail, then the last sale - whether there is one, its kind (the ordinal), months, stop, tail, cover, sold and a... |
-| 128 | 17 | `public void restore(double[] saved)` | ...and back. |
+| 90 | 8 | `void redenominate(double scale)` | The faces sold and asked, in the new unit. |
+| 100 | 9 | `public void clear()` | Nothing counted: a new game, and a save from before the tally. |
+| 116 | 20 | `public double[] toSave()` | The tally as the save holds it: sales, face sold, face asked, tails over a point, short sales, the largest tail, then the last sale - whether there is one, its kind (the ordinal), months, stop, tail, cover, sold and a... |
+| 138 | 17 | `public void restore(double[] saved)` | ...and back. |
 

@@ -1,4 +1,4 @@
-# BuildingManager.java - 10,499 lines · 364 methods · 8 constants · model
+# BuildingManager.java - 10,500 lines · 364 methods · 8 constants · model
 
 `ham/citybuildersim/BuildingManager.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -174,7 +174,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19 | 10481 | **type** `public class BuildingManager` | The city's buildings: the catalogue of templates, the stacks standing and on site with the contracts the builders are working to and who placed them, the yard's material, and what the work costs today (nonMaterialCost... |
+| 19 | 10482 | **type** `public class BuildingManager` | The city's buildings: the catalogue of templates, the stacks standing and on site with the contracts the builders are working to and who placed them, the yard's material, and what the work costs today (nonMaterialCost... |
 
 ### THE LABOUR IN A PRICE KEEPS UP WITH WAGES (0.7.19) (lines 83-323)
 
@@ -597,7 +597,7 @@
 | 10127 | 9 | `public void restoreLots(java.util.Map<Integer, List<BuildingsStacks.Lot>> byId)` | ...and back onto the sites the load path has put up (R1e), after their counts (restoreConstruction()): each lot clamped to what is on site, a piece the template no longer carries dropped (Fitout.without()); a template... |
 | 10137 | 9 | `public long[] getUnderConstructionArray()` |  |
 
-### Construction state for the save, keyed by template id. (lines 10147-10499)
+### Construction state for the save, keyed by template id. (lines 10147-10500)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -626,6 +626,6 @@
 | 10451 | 9 | `public BuildingsStacks getStack(BuildingsTemplate template)` |  |
 | 10463 | 4 | `static { ... }` |  |
 | 10468 | 7 | `public void resetBuildingManager()` |  |
-| 10478 | 12 | `public void redenominate(double scale)` | Every template's price, and the materials the city is holding, in the new unit. |
-| 10493 | 5 | `public void seedConstants(double unit)` | Re-seeds every template's price at a given unit - since 0.7.42 the unit over the expected price level, every month (Game.restrikeMoneyConstants()). |
+| 10478 | 13 | `public void redenominate(double scale)` | Every template's price, and the materials the city is holding, in the new unit. |
+| 10494 | 5 | `public void seedConstants(double unit)` | Re-seeds every template's price at a given unit - since 0.7.42 the unit over the expected price level, every month (Game.restrikeMoneyConstants()). |
 

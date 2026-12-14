@@ -1,4 +1,4 @@
-# TreasuryFund.java - 1,436 lines · 188 methods · 15 constants · model
+# TreasuryFund.java - 1,437 lines · 188 methods · 15 constants · model
 
 `ham/citybuildersim/TreasuryFund.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -196,7 +196,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 126 | 1311 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
+| 126 | 1312 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
 
 ### the dials (lines 128-174)
 
@@ -475,7 +475,7 @@
 | 1167 | 9 | `public static double normalCdf(double x)` | The standard normal distribution function: Zelen and Severo's approximation, Abramowitz and Stegun (1964) 26.2.17, to within 7.5e-8. |
 | 1183 | 17 | `public static double annualVolatility(double[] prices)` | A share's volatility, a year, from its monthly prices: the standard deviation of the last VOLATILITY_MONTHS monthly log returns, times the square root of twelve. |
 
-### save and load (lines 1201-1436)
+### save and load (lines 1201-1437)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -485,5 +485,5 @@
 | 1291 | 74 | `public void restore(State s)` | Puts a saved fund back. |
 | 1367 | 1 | `private static double savedSum(double v)` | A saved sum of money: itself, or 0 if it is not a number or is below zero. |
 | 1370 | 30 | `public void reset()` | A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. |
-| 1402 | 34 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
+| 1402 | 35 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
 
