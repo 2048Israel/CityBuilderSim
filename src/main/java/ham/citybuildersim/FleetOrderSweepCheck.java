@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -46,8 +47,11 @@ public final class FleetOrderSweepCheck {
             new Case("Bulk Terminal", "Public harbour"));
 
     private record Books(long[] offered, long[] cityOffered, double hires, double payroll, double fullPayroll) {}
-    private record Quote(Fitout fitout, double price, long[] offered, double payroll, long[] oneCard,
-                         double oneCardPayroll, double marketableCrops, double deliveredTrucks) {}
+    private record Quote(Game.BuildQuote invoice, long[] offered, double payroll, BuildCard.Figures card,
+                         double marketableCrops) {}
+    private record DrawStart(int trades, double requested) {}
+    private record OrderReceipt(String door, double due, double debit, double land, double fitting, int goods,
+                                long yard, double trucks) {}
 
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.ROOT);
@@ -76,6 +80,7 @@ public final class FleetOrderSweepCheck {
                 if (fixedForms && n == 3 && filter.isEmpty()) legacyFarmSite(game);
             }
         }
+        if (filter.isEmpty() && !fixedOnly) red += OrderSettlementCases.run();
         OUT.printf("SUMMARY\tcases=%d\tred=%d\tblocked=%d%n", tried, red, blocked);
         if (tried == 0 || red != 0 || blocked != 0) System.exit(1);
     }
@@ -119,15 +124,17 @@ public final class FleetOrderSweepCheck {
         Books before = books(game, template, owner, bank);
         String[] recipes = template.runningRecipeIds();
         double[] rates = game.getPopulationManager().getWagesPerType().clone();
+        double[] fills = game.getPopulationManager().getJobFillRate().clone();
         double trucks = game.getSectors().freight().haulage().trucks();
         String beforeForms = forms(game, fixture);
         double cropsBefore = marketableCrops(game);
-        Quote quoted = quote(game, template, n, fixedForms);
-        if (quoted.fitout == null || !quoted.fitout.isChosen()) {
-            throw new IllegalStateException("order has no frozen equipment choice");
-        }
-        Set<String> without = new TreeSet<>(quoted.fitout.without());
-        String order = fixedForms ? placePhysical(game, template, n, quoted.fitout) : place(game, template, owner, n, quoted.fitout);
+        Investor payer = owner == null ? null : game.getSectorInvestor(owner.key());
+        if (!fixedForms && owner != null) owner.setCash(100_000_000);
+        Quote quoted = quote(game, template, owner, n, fixedForms);
+        Fitout fit = quoted.invoice.fitout();
+        if (!fit.isChosen()) throw new IllegalStateException("order has no frozen equipment choice");
+        Set<String> without = new TreeSet<>(fit.without());
+        OrderReceipt receipt = place(game, template, n, quoted.invoice, payer, fixedForms);
         if (stack.getUnderConstruction() != n) throw new IllegalStateException("wrong site quantity");
         if (!FitoutCheck.lots(stack).equals(FitoutCheck.lot(n, without))) {
             throw new IllegalStateException("site held different fitted pieces " + FitoutCheck.lots(stack) + " versus " + without);
@@ -146,10 +153,9 @@ public final class FleetOrderSweepCheck {
         Books after = books(game, template, owner, bank);
         String afterForms = forms(game, fixture);
         double crops = marketableCrops(game) - cropsBefore;
-        double delivered = order.equals("physical-site") ? 0 : quoted.deliveredTrucks;
         if (!Arrays.equals(recipes, template.runningRecipeIds())
                 || !Arrays.equals(rates, game.getPopulationManager().getWagesPerType())
-                || !near(trucks + delivered, game.getSectors().freight().haulage().trucks())) {
+                || !near(trucks + receipt.trucks, game.getSectors().freight().haulage().trucks())) {
             throw new IllegalStateException("opening changed the fixed recipe, wage schedule or paid truck delivery");
         }
         long[] offered = minus(after.offered, before.offered), cityOffered = minus(after.cityOffered, before.cityOffered);
@@ -160,16 +166,21 @@ public final class FleetOrderSweepCheck {
         boolean fits = Arrays.equals(quoted.offered, offered) && near(wantHires, hires)
                 && near(quoted.payroll, pay) && near(fullPay, pay);
         boolean harvest = Double.isNaN(quoted.marketableCrops) || near(crops, quoted.marketableCrops);
-        boolean card = fixedForms || n != 1 || Arrays.equals(quoted.oneCard, offered) && near(quoted.oneCardPayroll, pay);
+        boolean card = quoted.card == null || Arrays.equals(quoted.card.crew(), offered)
+                && near(quoted.card.fullPayroll(game), pay)
+                && near(quoted.card.running(), template.getUpkeep() + payrollAtFill(offered, rates, fills));
         if (fixedForms) fixedOracle(fixture, (int) n, offered, pay);
         OUT.printf("%s\t%s\t%s\t%d\t%s\tbaseline=%d,%s\tfrozenOff=%s\tprice=%.9f\tquote=%s\toffered=%s\tcity=%s"
                         + "\tquoteHires=%d\thires=%.9f\tquotePay=%.9f\tpaid=%.9f\tfullPay=%.9f%s\tmonth=%d\trecipes=%s\tworkPasses=%d\tbefore=%s\tafter=%s%s%n",
-                fits && card && harvest ? "PASS" : "FAIL", fixture.sector, fixture.name, n, order,
-                standing, offBefore, without, quoted.price, Arrays.toString(quoted.offered), Arrays.toString(offered),
+                fits && card && harvest ? "PASS" : "FAIL", fixture.sector, fixture.name, n, receipt.door,
+                standing, offBefore, without, quoted.invoice.total, Arrays.toString(quoted.offered), Arrays.toString(offered),
                 Arrays.toString(cityOffered), wantHires, hires, quoted.payroll, pay, fullPay,
-                n == 1 && !fixedForms ? "\tsingleCard=" + Arrays.toString(quoted.oneCard) + "\tsingleCardPay=" + quoted.oneCardPayroll : "",
+                quoted.card == null ? "" : "\tsingleCard=" + Arrays.toString(quoted.card.crew())
+                        + "\tsingleCardPay=" + quoted.card.fullPayroll(game) + "\tsingleCardRunning=" + quoted.card.running(),
                 game.getMonth(), Arrays.toString(recipes), workPasses, beforeForms, afterForms,
-                Double.isNaN(quoted.marketableCrops) ? "" : "\tmarketableCrops=" + crops + "\tquotedCrops=" + quoted.marketableCrops);
+                (Double.isNaN(quoted.marketableCrops) ? "" : "\tmarketableCrops=" + crops + "\tquotedCrops=" + quoted.marketableCrops)
+                        + String.format("\torderDue=%.9f\torderDebit=%.9f\tlandCredit=%.9f\tfittingReceipt=%.9f\tdrawGoods=%d\tyard=%d\tdeliveredTrucks=%.3f",
+                                receipt.due, receipt.debit, receipt.land, receipt.fitting, receipt.goods, receipt.yard, receipt.trucks));
         return fits && card && harvest;
     }
 
@@ -228,7 +239,7 @@ public final class FleetOrderSweepCheck {
         HistoricalRecipeCheck.run(game);
     }
 
-    private static Quote quote(Game game, BuildingsTemplate template, long n, boolean fixedForms) {
+    private static Quote quote(Game game, BuildingsTemplate template, Sector owner, long n, boolean fixedForms) {
         if (fixedForms) {
             Set<String> fitted = new TreeSet<>();
             for (Equipment piece : template.getEquipment()) fitted.add(piece.getId());
@@ -242,9 +253,9 @@ public final class FleetOrderSweepCheck {
                 if (offered[i] < bounds[i].low() || offered[i] > bounds[i].high())
                     throw new IllegalStateException("staffing search excludes the actual offer for " + GRADES[i]);
             }
-            return new Quote(fit, invoice.total, offered,
-                    FleetEconomics.payroll(offered, game.getPopulationManager().getWagesPerType(), null), null, Double.NaN,
-                    farmOutput(template, change), 0);
+            return new Quote(invoice, offered,
+                    FleetEconomics.payroll(offered, game.getPopulationManager().getWagesPerType(), null), null,
+                    Sectors.AGRICULTURE.equals(template.getSector()) ? change.marketable(Good.CROPS) : Double.NaN);
         }
         Game.BuildQuote invoice = game.quoteBuild(template, n);
         double[] orderBar = BuildAdvice.needs(game, Map.of(template, n));
@@ -257,34 +268,87 @@ public final class FleetOrderSweepCheck {
             payroll += orderBar[i] * wages[i];
         }
         BuildCard.Figures card = n == 1 ? BuildCard.of(game, template, null) : null;
-        FleetEconomics change = Sectors.AGRICULTURE.equals(template.getSector())
-                ? new StackCrew.Opening(game, NewUnit.withFit(game, invoice.fitout())).economics(n) : null;
-        return new Quote(invoice.fitout(), invoice.total, offered, payroll, card == null ? null : card.crew(),
-                card == null ? Double.NaN : card.fullPayroll(game), farmOutput(template, change), invoice.plan().deliveredTrucks());
+        double crops = Sectors.AGRICULTURE.equals(template.getSector())
+                ? game.getBusinessInvestment().order(owner, invoice).marketable(Good.CROPS) : Double.NaN;
+        return new Quote(invoice, offered, payroll, card, crops);
     }
 
-    private static double farmOutput(BuildingsTemplate t, FleetEconomics change) {
-        return Sectors.AGRICULTURE.equals(t.getSector()) ? change.marketable(Good.CROPS) : Double.NaN;
-    }
-
-    private static String place(Game game, BuildingsTemplate template, Sector owner, long n, Fitout fitout) {
-        if (owner == null) {
-            if (FitoutCheck.cityOrder(game, template, n)) return "city-door";
-        } else {
-            owner.setCash(100_000_000);
-            boolean[] placed = { false };
-            HistoricalRecipeCheck.silent(() -> placed[0] = game.buildFor(game.getSectorInvestor(owner.key()), template, n));
-            if (placed[0]) return "firm-door";
+    private static OrderReceipt place(Game game, BuildingsTemplate template, long n, Game.BuildQuote invoice,
+                                      Investor payer, boolean fixedForms) {
+        FleetPlan plan = invoice.plan();
+        Map<Good, DrawStart> draws = new EnumMap<>(Good.class);
+        for (Good good : plan.delivery().goods().keySet()) {
+            GoodsMarket market = game.getMarkets().get(good);
+            draws.put(good, new DrawStart(market.monthsDraws().size(), market.getDrawn()));
         }
-        // The native door may refuse a fixture's mineral deposit, water access or
-        // plot. Exercise the same native lot queue and finish with the preserved
-        // physical bid; log the route so it cannot be mistaken for door coverage.
-        return placePhysical(game, template, n, fitout);
+        double treasury = game.getCash(), cash = payer == null ? treasury : payer.getCash();
+        long yard = game.getBuildingManager().getConstructionMaterials();
+        double fitting = game.getSectors().construction().getFittingThisMonth();
+        double trucks = game.getSectors().freight().haulage().trucks();
+        int month = game.getMonth();
+        boolean paid = !fixedForms && placePaid(game, template, n, payer);
+        if (!paid) game.getBuildingManager().addStack(template, n, false, invoice.fitout());
+        if (game.getMonth() != month) throw new IllegalStateException("placing the order advanced the quote's month");
+
+        double land = paid && payer != null ? plan.landCost() : 0;
+        double due = paid ? invoice.total + land : 0;
+        double debit = cash - (payer == null ? game.getCash() : payer.getCash());
+        double cityCredit = game.getCash() - treasury;
+        double fittingReceipts = game.getSectors().construction().getFittingThisMonth() - fitting;
+        long handedOver = yard - game.getBuildingManager().getConstructionMaterials();
+        double deliveredTrucks = game.getSectors().freight().haulage().trucks() - trucks;
+        cents("payer debit", due, debit);
+        if (payer != null) cents("land credited to the city", land, cityCredit);
+        cents("fitting receipts", paid ? plan.equipmentCost() : 0, fittingReceipts);
+        long yardDue = paid ? Math.min(yard, Math.round(invoice.materialsNeeded)) : 0;
+        if (handedOver != yardDue) throw new IllegalStateException("yard gave " + handedOver + " of " + yardDue + " units");
+        if (!near(deliveredTrucks, paid ? plan.deliveredTrucks() : 0))
+            throw new IllegalStateException("different truck delivery at the build door");
+        for (var entry : draws.entrySet()) {
+            Good good = entry.getKey();
+            checkDraw(game.getMarkets().get(good), entry.getValue(), plan.delivery().goods().get(good).quote(), paid);
+        }
+        String door = fixedForms ? "fixed-physical" : !paid ? "refused-door-physical" : payer == null ? "city-door" : "firm-door";
+        return new OrderReceipt(door, due, debit, payer == null ? 0 : cityCredit, fittingReceipts,
+                paid ? draws.size() : 0, handedOver, deliveredTrucks);
     }
 
-    private static String placePhysical(Game game, BuildingsTemplate template, long n, Fitout fitout) {
-        game.getBuildingManager().addStack(template, n, false, fitout);
-        return "physical-site";
+    private static boolean placePaid(Game game, BuildingsTemplate template, long n, Investor payer) {
+        if (payer == null) return FitoutCheck.cityOrder(game, template, n);
+        boolean[] placed = { false };
+        HistoricalRecipeCheck.silent(() -> placed[0] = game.buildFor(payer, template, n));
+        return placed[0];
+    }
+
+    private static void checkDraw(GoodsMarket market, DrawStart start, Markets.Draw quote, boolean paid) {
+        double local = 0, imported = 0, localCost = 0, importCost = 0;
+        List<Trade> ledger = market.monthsDraws();
+        for (Trade trade : ledger.subList(start.trades, ledger.size())) {
+            if (!Sectors.CONSTRUCTION.equals(trade.buyer())) throw new IllegalStateException("wrong equipment buyer " + trade);
+            if (trade.isImport()) {
+                imported += trade.units();
+                importCost += trade.value();
+            } else {
+                local += trade.units();
+                localCost += trade.value();
+            }
+        }
+        if (!near(market.getDrawn() - start.requested, paid ? quote.units() : 0)
+                || !near(local, paid ? quote.local() : 0) || !near(imported, paid ? quote.imported() : 0))
+            throw new IllegalStateException("different supplier units of " + market.good());
+        cents("local " + market.good() + " receipts", paid ? quote.localCost() : 0, localCost);
+        cents("imported " + market.good() + " receipts", paid ? quote.importCost() : 0, importCost);
+    }
+
+    private static void cents(String line, double expected, double actual) {
+        if (!(Math.abs(expected - actual) <= .00001))
+            throw new IllegalStateException(line + ": quoted " + expected + ", booked " + actual);
+    }
+
+    private static double payrollAtFill(long[] actualCrew, double[] wages, double[] fill) {
+        double total = 0;
+        for (int i = 0; i < actualCrew.length; i++) total += actualCrew[i] * wages[i] * fill[i];
+        return total;
     }
 
     private static void fixedOracle(Case fixture, int n, long[] offered, double paid) {
