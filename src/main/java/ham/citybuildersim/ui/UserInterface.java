@@ -13,7 +13,6 @@ import java.util.List;
 import javafx.animation.FadeTransition;
 import javafx.application.Application;
 import javafx.geometry.Pos;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -924,10 +923,8 @@ public class UserInterface extends Application {
         // The icon on the title bar, the taskbar and Alt+Tab (BR1); the exe's own is Build EXE.bat's.
         Branding.dress(stage);
         stage.setMaximized(true);
-        // The least the window shrinks to, or the screen where that is smaller (TOUR2): below it the tour's cards and the pages had no room.
-        Rectangle2D screen = javafx.stage.Screen.getPrimary().getVisualBounds();
-        stage.setMinWidth(Math.min(LEAST_WIDE, screen.getWidth()));
-        stage.setMinHeight(Math.min(LEAST_HIGH, screen.getHeight()));
+        // The least the window shrinks to, or the screen where that is smaller, on whichever screen it is (TOUR2): below it the tour's cards and the pages had no room.
+        LeastWindow.keep(stage);
 
         /* =================================================================
            FULL SCREEN, AND THE TWO THINGS JAVAFX DOES ABOUT IT THAT WE DO NOT
@@ -2072,9 +2069,6 @@ public class UserInterface extends Application {
      * past 5% and red past 25% - three verdicts for one rate (the Trade
      * spec's B9).
      */
-
-    /** The least the window is let be, in logical px: a 1080p screen at 200% scaling (TOUR2). */
-    public static final double LEAST_WIDE = 960, LEAST_HIGH = 540;
 
     /** How wide the clock's date is held, so the tiles do not move as the day's name changes width: "28 September 2151" at the date's size, and a little over (0.7.24: at 17 px, so the money block and five tiles fit a 1,280 window; it was 182 at 19). */
     static final double DATE_WIDTH = 164;

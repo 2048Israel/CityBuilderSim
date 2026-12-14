@@ -2,7 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FirstHourBench;
 import ham.citybuildersim.ui.Palette;
-import ham.citybuildersim.ui.UserInterface;
+import ham.citybuildersim.ui.LeastWindow;
 
 import javafx.scene.input.KeyCode;
 
@@ -60,7 +60,7 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540, no smaller) and windows of
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540 seen, no smaller, on any screen and scale) and windows of
  *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
  *      the window under their own middles, a ring's opening has its middle off the card, and a press by
  *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
@@ -131,10 +131,19 @@ public class FirstHourCheck {
     static final long BENCH_QUIET_MS = 3_000;
 
     /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
-    static final double[] SHORT = {1536, UserInterface.LEAST_HIGH};
+    static final double[] SHORT = {1536, LeastWindow.HIGH};
 
     /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
-    static final double[] LEAST = {UserInterface.LEAST_WIDE, UserInterface.LEAST_HIGH};
+    static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
+
+    /** Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). */
+    static final double[][] SCREENS = {{1366, 768, 1}, {1920, 1080, 1}, {1920, 1080, 1.5}, {1920, 1080, 2}, {3840, 2160, 2}, {3840, 2160, 3}};
+
+    /** The taskbar a screen's visual bounds leave out (logical px): Windows 11's. */
+    static final double TASKBAR = 48;
+
+    /** A window's frame round its scene, {wide, high} in logical px: Windows' edges and title bar, about. */
+    static final double[] FRAME = {16, 39};
 
     /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
     static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
@@ -1350,16 +1359,12 @@ public class FirstHourCheck {
      * first card in both of automatic building's states, set afresh for each. At every card every control lies wholly in the window,
      * under its own middle by the scene's picking, and nothing on the card runs past the window or is cut short; the middle of a ring's
      * opening is off the card and a press there lands in it; and a press by coordinates, there or on the card's main button where it
-     * has no ring, moves the tour on. Nothing is pressed by Button.fire(). First, the window is asked for less than its least.
+     * has no ring, moves the tour on. Nothing is pressed by Button.fire(). First, leastWindow.
      */
     static void smallWindows(FirstHourBench b, Game g) throws Exception {
         List<double[]> sizes = new ArrayList<>(List.of(LEAST));
         sizes.addAll(List.of(SMALL));
-        double[] room = b.screenRoom(), least = {Math.min(LEAST[0], room[0]), Math.min(LEAST[1], room[1])};
-        quietly(() -> { b.resize(least[0] - 160, least[1] - 90); return null; });
-        double[] got = b.windowSize();
-        check("the window goes no smaller than its least: asked for " + (int) (least[0] - 160) + " x " + (int) (least[1] - 90) + ", it is " + (int) least[0] + " x " + (int) least[1]
-                + " (UserInterface's " + (int) LEAST[0] + " x " + (int) LEAST[1] + ", or the screen's room where smaller)", Math.abs(got[0] - least[0]) < .5 && Math.abs(got[1] - least[1]) < .5, java.util.Arrays.toString(got));
+        leastWindow(b);
         List<String> faults = new ArrayList<>(), walkedAt = new ArrayList<>();
         int walked = 0, ringed = 0;
         for (double[] size : sizes) {
@@ -1410,6 +1415,54 @@ public class FirstHourCheck {
                         + " by coordinates in that middle, or on the main button where there is no ring, moves the tour on",
                 faults.isEmpty() && walked == walkedAt.size() * 2 * FirstHour.cards(g).size() && ringed > 0,
                 faults.size() + " faults: " + faults.subList(0, Math.min(6, faults.size())));
+    }
+
+    /**
+     * The window's least (REV-TOUR2 delta 11): LeastWindow.least over SCREENS, the scene LEAST with the frame round it where a
+     * screen's visual bounds hold it, else those bounds, never past them in logical or physical px; LeastWindow following its
+     * stage onto another screen and scale (FirstHourBench.leastFollows); and the game's window, asked for a smaller scene, held at
+     * LEAST, measured on the scene, which is what the player sees.
+     */
+    static void leastWindow(FirstHourBench b) throws Exception {
+        List<String> table = new ArrayList<>(), wrong = new ArrayList<>();
+        boolean clamped = false;
+        for (double[] sc : SCREENS) {
+            double vw = sc[0] / sc[2], vh = sc[1] / sc[2] - TASKBAR;
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, vw, vh), sc[2], sc[2], FRAME[0], FRAME[1]));
+            boolean room = vw >= LEAST[0] + FRAME[0] && vh >= LEAST[1] + FRAME[1];
+            clamped |= !room;
+            String at = (int) sc[0] + " x " + (int) sc[1] + " at " + Math.round(sc[2] * 100) + "%";
+            table.add(at + ": " + (int) l[0] + " x " + (int) l[1] + " (" + (int) l[2] + " x " + (int) l[3] + " px)");
+            boolean fits = l[0] <= vw + 1e-9 && l[1] <= vh + 1e-9 && l[2] <= sc[0] && l[3] <= sc[1] - TASKBAR * sc[2] + 1e-9;
+            boolean right = room ? Math.abs(l[0] - FRAME[0] - LEAST[0]) < 1e-9 && Math.abs(l[1] - FRAME[1] - LEAST[1]) < 1e-9
+                    : Math.abs(l[0] - Math.min(LEAST[0] + FRAME[0], vw)) < 1e-9 && Math.abs(l[1] - Math.min(LEAST[1] + FRAME[1], vh)) < 1e-9;
+            if (!fits || !right) wrong.add(at + (fits ? "" : ", past the screen") + (right ? "" : ", not the least the screen holds"));
+        }
+        check("fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)", clamped);
+        check("the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene " + (int) LEAST[0] + " x " + (int) LEAST[1]
+                + " and the frame where the screen holds them, else the screen's visual bounds, never past them in logical or physical px: " + table, wrong.isEmpty(), wrong.toString());
+
+        List<javafx.geometry.Rectangle2D> pair = List.of(new javafx.geometry.Rectangle2D(0, 0, 1920, 1080), new javafx.geometry.Rectangle2D(1920, 0, 1366, 768));
+        int[] on = {LeastWindow.holding(pair, 2000, 100, 1000, 600), LeastWindow.holding(pair, 1000, 100, 1000, 600), LeastWindow.holding(pair, 1500, 100, 1000, 600), LeastWindow.holding(pair, -5000, 0, 1000, 600)};
+        check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
+                + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
+
+        double[][] visuals = {{1366, 768 - TASKBAR}, {960, 540 - TASKBAR}, {1920, 1080 - TASKBAR}};
+        double[][] r = FirstHourBench.leastFollows(visuals);
+        java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0], visuals[Math.min(i, 2)][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1], visuals[Math.min(i, 2)][1])) < 1e-9;
+        String readings = java.util.Arrays.deepToString(r);
+        check("a stage LeastWindow keeps, shown on 1366 x 768 at 100%, has the least " + (int) LEAST[0] + " x " + (int) LEAST[1], least.apply(0), readings);
+        check("...moved onto 1920 x 1080 at 200%, its least follows: that screen's " + (int) visuals[1][0] + " x " + (int) visuals[1][1], least.apply(1), readings);
+        check("...rescaled to 200% onto 3840 x 2160, it follows again: " + (int) LEAST[0] + " x " + (int) LEAST[1], least.apply(2) && r[2][3] == 2, readings);
+        check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
+                least.apply(3) && r[3][3] == 1 && r[3][2] > r[2][2], readings);
+
+        double[] room = b.leastRoom();
+        check("fixture: the screen the game's window is on holds the least and the window's frame (" + java.util.Arrays.toString(room) + ")", room[0] >= LEAST[0] + room[2] && room[1] >= LEAST[1] + room[3]);
+        quietly(() -> { b.resize(LEAST[0] - 160, LEAST[1] - 90); return null; });
+        double[] got = b.windowSize();
+        check("the game's window goes no smaller than its least: asked for a scene of " + (int) (LEAST[0] - 160) + " x " + (int) (LEAST[1] - 90) + ", the scene, what the player sees, is "
+                + (int) LEAST[0] + " x " + (int) LEAST[1], Math.abs(got[0] - LEAST[0]) < .5 && Math.abs(got[1] - LEAST[1]) < .5, java.util.Arrays.toString(got));
     }
 
     /** The middle of a ring's opening a card never covers where a place leaves it free: FirstHourBench.pressRoom() square round its centre, or the opening where smaller. */
