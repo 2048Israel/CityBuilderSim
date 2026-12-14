@@ -1,4 +1,4 @@
-# TradeScreen.java - 4,636 lines · 206 methods · 80 constants · interface
+# TradeScreen.java - 4,639 lines · 206 methods · 80 constants · interface
 
 `ham/citybuildersim/ui/TradeScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -48,9 +48,9 @@
 > the folds, the river's toggle, the goods' toggle and the exchange's ask
 > all survive a redraw.
 
-**Uses:** [Palette](Palette.md) (471), [Kept](Kept.md) (297), [ForeignAccounts](ForeignAccounts.md) (200), [Money](Money.md) (61), [Icons](Icons.md) (54), [TradeBand](TradeBand.md) (25), [Currency](Currency.md) (22), [VaultFloor](VaultFloor.md) (20), [Sectors](Sectors.md) (18), [PanelPieces](PanelPieces.md) (17), [TimeChart](TimeChart.md) (16), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (15), [CapitalFlows](CapitalFlows.md) (12), [SectorScreen](SectorScreen.md) (10), [BuildScreen](BuildScreen.md) (9), [PartnersView](PartnersView.md) (9), [Good](Good.md) (8), [Pieces](Pieces.md) (7), [HistoryScreen](HistoryScreen.md) (7), [ChartModel](ChartModel.md) (6), [HistorySave](HistorySave.md) (6), [Sector](Sector.md) (5), [TradeRiver](TradeRiver.md) (5), [TradeFlow](TradeFlow.md) (5), [FreightView](FreightView.md) (4), [EconomyManager](EconomyManager.md) (3), [UserInterface](UserInterface.md) (2), [PartnersPage](PartnersPage.md) (2), [VaultTable](VaultTable.md) (2)... and 25 more
+**Uses:** [Palette](Palette.md) (471), [Kept](Kept.md) (297), [ForeignAccounts](ForeignAccounts.md) (200), [Money](Money.md) (61), [Icons](Icons.md) (54), [TradeBand](TradeBand.md) (25), [Currency](Currency.md) (22), [VaultFloor](VaultFloor.md) (20), [Sectors](Sectors.md) (18), [PanelPieces](PanelPieces.md) (17), [TimeChart](TimeChart.md) (16), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (15), [MoneyDraft](MoneyDraft.md) (13), [CapitalFlows](CapitalFlows.md) (12), [SectorScreen](SectorScreen.md) (10), [BuildScreen](BuildScreen.md) (9), [PartnersView](PartnersView.md) (9), [Good](Good.md) (8), [Pieces](Pieces.md) (7), [HistoryScreen](HistoryScreen.md) (7), [ChartModel](ChartModel.md) (6), [HistorySave](HistorySave.md) (6), [Sector](Sector.md) (5), [TradeRiver](TradeRiver.md) (5), [TradeFlow](TradeFlow.md) (5), [FreightView](FreightView.md) (4), [EconomyManager](EconomyManager.md) (3), [UserInterface](UserInterface.md) (2), [PartnersPage](PartnersPage.md) (2)... and 26 more
 
-**Used by (13):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PartnersPage](PartnersPage.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradePanel](TradePanel.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
+**Used by (14):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BorrowBench](BorrowBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PartnersPage](PartnersPage.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradePanel](TradePanel.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
 
 ## Sections
 
@@ -72,12 +72,12 @@
 | 2150 | · the goods by partner, and the month beside them (UX22, mockup 19) |
 | 2468 | · THE BAND IN LEGS (FR4, 2026-10-20) |
 | 2781 | THE VAULT AND THE $ (UX22, mockup 15 of study UX19C; The currency and The reserves until then) |
-| 3038 | UX22: The currency is no page: its cards are the vault page's, drawn by vaultPage() under the cover and beside the te... |
-| 3280 | · what moved it |
-| 3704 | · where the fundamentals hold it |
-| 3923 | · what the rate is doing |
-| 3991 | UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... |
-| 4249 | · the exchange |
+| 3039 | UX22: The currency is no page: its cards are the vault page's, drawn by vaultPage() under the cover and beside the te... |
+| 3281 | · what moved it |
+| 3705 | · where the fundamentals hold it |
+| 3924 | · what the rate is doing |
+| 3992 | UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... |
+| 4250 | · the exchange |
 
 ## Constants
 
@@ -144,25 +144,25 @@
 | 2501 | `TradeScreen.NO_BAND_TRADE` | `"Nothing has crossed the edge in the month the books last struck, so there is...` | ...and while the books have no trade to weigh it by (a city just founded, or a month with nothing across the edge). |
 | 2660 | `TradeScreen.BandBar.BAND` | `26` | The bar's height, in pixels: 26, the Freight page's LegBar's. |
 | 2798 | `TradeScreen.FLOOR_DOCK` | `"trade-vault"` | The floor's dock (PageDock): the order's choices beside the panel while the vault page is in it. |
-| 3020 | `TradeScreen.FLOOR_INFO` | `String.format("A standing order to keep %d or %d months of imports in the vau...` | THE FLOOR's (i): what the order is and what stops it. |
-| 3112 | `TradeScreen.PANEL_RATE_TALL` | `200` | How high the rate's plot is in the panel, under the title, the span chips and the legend. |
-| 3274 | `TradeScreen.FAIR_INFO` | `String.format("The fair level is where the fundamentals alone put the currenc...` | The fair-level gauge's (i): what the level is and why its gauge has no verdict. |
-| 3321 | `TradeScreen.FORCE_LANE` | `104, FORCE_FIGURE = 64` | The width of a force's bar in the panel, its centre line in the middle, and of its figure. |
-| 3631 | `TradeScreen.HOLD_INFO` | `"The part of the month's move the vault's hold made: under a peg the rate sta...` | THE HOLD's (i): what it is, why the six do not stand on their own under it, and what it is outside a band and a peg. |
-| 3650 | `TradeScreen.FORCES_INFO` | `"These parts add to the month's move, in log points of the rate.Parity's tren...` | The forces card's (i): the parts and what each is, the world's among them, and under a band or a peg the hold. |
-| 3660 | `TradeScreen.TREND_INFO` | `"The city's price level against the world's, on the basket with rent held to ...` | ...and each force's own (i): what it is, and the dials behind it. |
-| 3663 | `TradeScreen.REAL_RATE_INFO` | `String.format("A real rate over the world's brings money here and holds the "...` |  |
-| 3668 | `TradeScreen.BALANCE_INFO` | `String.format("A year of the current and the financial account together, agai...` |  |
-| 3672 | `TradeScreen.COVER_FORCE_INFO` | `String.format("An empty vault costs the currency a %.0f%% discount, falling t...` |  |
-| 3675 | `TradeScreen.INTERVENTION_INFO` | `String.format("Dollars the treasury buys cheapen the currency and dollars it ...` |  |
-| 3682 | `TradeScreen.WORLD_FORCE_INFO` | `String.format("The dollar's own swing against every money, money running to s...` |  |
-| 3693 | `TradeScreen.MARKET_INFO` | `String.format("The currency's own swing, drawn from the city's seed so the sa...` |  |
-| 3698 | `TradeScreen.GATE_INFO` | `String.format("How much of the market's swing and of the fundamentals - the r...` | The gate's (i): what it lets through, and what it does not gate. |
-| 3890 | `TradeScreen.FUNDAMENTALS_INFO` | `"The rate built up from parity, one step at a time, each row the rate after "...` | The steps card's (i): how to read the table. |
-| 3898 | `TradeScreen.RULE` | `String.format("The rate is parity's trend, times where the fundamentals put t...` | THE RULE, folded at the page's foot: the board's paragraph in the model's words and dials. |
-| 3986 | `TradeScreen.VAULT_MOVED_INFO` | `"The vault is kept in dollars, so its dollar figure stays put and its local f...` | What the currency does to the vault (the spec's E2 note, both ways). |
-| 4058 | `TradeScreen.ONE_POT_INFO` | `"The vault is one pot — the game does not tag a dollar as borrowed or earned,...` | WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). |
-| 4332 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
+| 3021 | `TradeScreen.FLOOR_INFO` | `String.format("A standing order to keep %d or %d months of imports in the vau...` | THE FLOOR's (i): what the order is and what stops it. |
+| 3113 | `TradeScreen.PANEL_RATE_TALL` | `200` | How high the rate's plot is in the panel, under the title, the span chips and the legend. |
+| 3275 | `TradeScreen.FAIR_INFO` | `String.format("The fair level is where the fundamentals alone put the currenc...` | The fair-level gauge's (i): what the level is and why its gauge has no verdict. |
+| 3322 | `TradeScreen.FORCE_LANE` | `104, FORCE_FIGURE = 64` | The width of a force's bar in the panel, its centre line in the middle, and of its figure. |
+| 3632 | `TradeScreen.HOLD_INFO` | `"The part of the month's move the vault's hold made: under a peg the rate sta...` | THE HOLD's (i): what it is, why the six do not stand on their own under it, and what it is outside a band and a peg. |
+| 3651 | `TradeScreen.FORCES_INFO` | `"These parts add to the month's move, in log points of the rate.Parity's tren...` | The forces card's (i): the parts and what each is, the world's among them, and under a band or a peg the hold. |
+| 3661 | `TradeScreen.TREND_INFO` | `"The city's price level against the world's, on the basket with rent held to ...` | ...and each force's own (i): what it is, and the dials behind it. |
+| 3664 | `TradeScreen.REAL_RATE_INFO` | `String.format("A real rate over the world's brings money here and holds the "...` |  |
+| 3669 | `TradeScreen.BALANCE_INFO` | `String.format("A year of the current and the financial account together, agai...` |  |
+| 3673 | `TradeScreen.COVER_FORCE_INFO` | `String.format("An empty vault costs the currency a %.0f%% discount, falling t...` |  |
+| 3676 | `TradeScreen.INTERVENTION_INFO` | `String.format("Dollars the treasury buys cheapen the currency and dollars it ...` |  |
+| 3683 | `TradeScreen.WORLD_FORCE_INFO` | `String.format("The dollar's own swing against every money, money running to s...` |  |
+| 3694 | `TradeScreen.MARKET_INFO` | `String.format("The currency's own swing, drawn from the city's seed so the sa...` |  |
+| 3699 | `TradeScreen.GATE_INFO` | `String.format("How much of the market's swing and of the fundamentals - the r...` | The gate's (i): what it lets through, and what it does not gate. |
+| 3891 | `TradeScreen.FUNDAMENTALS_INFO` | `"The rate built up from parity, one step at a time, each row the rate after "...` | The steps card's (i): how to read the table. |
+| 3899 | `TradeScreen.RULE` | `String.format("The rate is parity's trend, times where the fundamentals put t...` | THE RULE, folded at the page's foot: the board's paragraph in the model's words and dials. |
+| 3987 | `TradeScreen.VAULT_MOVED_INFO` | `"The vault is kept in dollars, so its dollar figure stays put and its local f...` | What the currency does to the vault (the spec's E2 note, both ways). |
+| 4059 | `TradeScreen.ONE_POT_INFO` | `"The vault is one pot — the game does not tag a dollar as borrowed or earned,...` | WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). |
+| 4333 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
 
 ## Fields (state)
 
@@ -178,7 +178,7 @@
 | 199 | `boolean showRiver` | The month page draws the river rather than the steps (the spec's D2: the steps lead, the river one toggle away), kept while the game runs. |
 | 202 | `boolean byBusiness` | What we trade draws a row a business rather than a row a good (D19), kept while the game runs. |
 | 205 | `boolean tradeBuying` | The exchange: buying foreign money rather than selling it, and how much is asked, in local money. |
-| 206 | `double tradeExchange` |  |
+| 206 | `MoneyDraft tradeExchange` |  |
 | 209 | `String tradeMoney` | ...and in which money (WN4): a code of the nine (the eight and "XAU"), or null for the reserve mix when buying and the largest holding when selling. |
 | 212 | `private String scrollTarget` | Where the page is to be scrolled to once it is drawn - a card's key - or null for its top. |
 | 215 | `private Good popGood` | A good whose popover opens once What we trade is drawn - an Overview row's click - or null. |
@@ -205,7 +205,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 4561 | **type** `final class TradeScreen` | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what a US dollar costs and which way it is going, and the vault - on an Ove... |
+| 76 | 4564 | **type** `final class TradeScreen` | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what a US dollar costs and which way it is going, and the vault - on an Ove... |
 | 87 | 5 | `TradeScreen(UserInterface ui)` |  |
 | 97 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 | 102 | 16 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). |
@@ -430,105 +430,105 @@
 | 2722 | 30 | `private void build()` _(in TradeScreen.BandBar)_ | The parts made afresh, a block, a hatched stripe and (when named) a label a piece. |
 | 2753 | 26 | `protected void layoutChildren()` _(in TradeScreen.BandBar)_ |  |
 
-### THE VAULT AND THE $ (UX22, mockup 15 of study UX19C; The currency and The reserves until then) (lines 2781-3037)
+### THE VAULT AND THE $ (UX22, mockup 15 of study UX19C; The currency and The reserves until then) (lines 2781-3038)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2805 | 62 | `void vaultPage(VBox page)` |  |
 | 2873 | 29 | `VBox coverCard()` | HOW LONG IT WOULD LAST (UX22, mockup 15): the cover on a band with the model's lines at THIN_COVER and COMFORTABLE_COVER months (the floor's own 3 and 6, VaultFloor.MONTHS_CHOICES), what the vault is against a month o... |
-| 2904 | 8 | `private Node stepDoor(double months, double local)` | One of the exchange's steps: "to 3 months +$76.0B", a door that opens the exchange buying that sum. |
-| 2914 | 6 | `private void askAt(double local)` | A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). |
-| 2922 | 22 | `private HBox floorChip()` | The chip that opens the floor: "Keep a floor", and what the order says now - off, or its months. |
-| 2946 | 5 | `private void stageTheOrder()` | The order as it stands, staged: what the floor card opens on. |
-| 2953 | 1 | `static String monthsWords(int months)` | What a months choice says: "off", "3 months". |
-| 2956 | 4 | `static String shareWords(double share)` | A share of the cash a month as it is written: "0.5%", "1%". |
-| 2968 | 50 | `private VBox floorCard(boolean docked)` | A FLOOR UNDER THE VAULT (UX22, mockup 15): the standing order's choices - off, 3 or 6 months of imports (VaultFloor.MONTHS_CHOICES), and at most 0.5%, 1% or 2% of the treasury's cash a month (SHARE_CHOICES) - what it ... |
-| 3027 | 10 | `private HBox howItIsSet()` | HOW IT IS SET (UX22): the regime in a line, and a door to the central bank's dials, where the currency's rule is set. |
+| 2904 | 9 | `private Node stepDoor(double months, double local)` | One of the exchange's steps: "to 3 months +$76.0B", a door that opens the exchange buying that sum. |
+| 2915 | 6 | `private void askAt(double local, int epoch)` | A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). |
+| 2923 | 22 | `private HBox floorChip()` | The chip that opens the floor: "Keep a floor", and what the order says now - off, or its months. |
+| 2947 | 5 | `private void stageTheOrder()` | The order as it stands, staged: what the floor card opens on. |
+| 2954 | 1 | `static String monthsWords(int months)` | What a months choice says: "off", "3 months". |
+| 2957 | 4 | `static String shareWords(double share)` | A share of the cash a month as it is written: "0.5%", "1%". |
+| 2969 | 50 | `private VBox floorCard(boolean docked)` | A FLOOR UNDER THE VAULT (UX22, mockup 15): the standing order's choices - off, 3 or 6 months of imports (VaultFloor.MONTHS_CHOICES), and at most 0.5%, 1% or 2% of the treasury's cash a month (SHARE_CHOICES) - what it ... |
+| 3028 | 10 | `private HBox howItIsSet()` | HOW IT IS SET (UX22): the regime in a line, and a door to the central bank's dials, where the currency's rule is set. |
 
-### UX22: The currency is no page: its cards are the vault page's, drawn by vaultPage() under the cover and beside the te... (lines 3038-3279)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3077 | 33 | `private VBox overTime(HistorySave h, ForeignAccounts fx)` | The rate over time, beside THE RATE: the big chart on the tab's own window, with the notes on what History recorded since which build. |
-| 3120 | 10 | `private static void panelToolbar(TimeChart chart)` | UX12: the big chart's toolbar is one row of the title, the legend and the span chips, which crushes the three in the panel's width. |
-| 3140 | 69 | `VBox rateCard()` | THE RATE: what a US dollar costs at 28 px with its unit; one of ours in theirs; this month's move; the key to reading it (a rising figure is a cheaper currency); then two gauges of one scale either side of their centr... |
-| 3211 | 8 | `private static HBox gaugeLine(String name, String info, Node verdict)` | A gauge's name with its (i) and its verdict chip at the right of them, in the panel (UX12). |
-| 3221 | 4 | `static double gaugeAt(double deviation)` | Where a deviation sits on the two gauges, 0 to 1 across: the centre at nothing, PARITY_SCALE either side at the ends. |
-| 3227 | 9 | `static HBox gaugeEnds()` | The two gauges' ends, named in the scale they share: "‹ 75% stronger" and "75% weaker ›". |
-| 3238 | 7 | `static String compact(double v)` | A number past a thousand written short, so a currency at its guard fits a card: "1,234.5", "12,346", "1.2M", "1.0B". |
-| 3247 | 5 | `static String farFrom(double deviation, String anchor)` | How far a rate sits from a level, in words: "8.3% weaker than the fair level", "at parity", and past a hundredfold "1.2M times parity" - the rate at its guard fits the card. |
-| 3254 | 18 | `static String parityLineInfo(ForeignAccounts fx)` | The parity gauge's (i): which way the rate sits and what that does, then what parity is and what follows it (the spec's Q3). |
-
-### what moved it (lines 3280-3703)
+### UX22: The currency is no page: its cards are the vault page's, drawn by vaultPage() under the cover and beside the te... (lines 3039-3280)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3292 | 27 | `VBox forcesCard()` | WHAT MOVED IT THIS MONTH (XR1; board 1): the month's move by force as the model struck it - parity's trend, the real rate, the balance, the vault's cover, interventions and the market (ForeignAccounts.getMoveTrend() a... |
-| 3324 | 19 | `private static HBox forceHeads()` | The words over the bars' lane in the panel: which way each side of the centre line is (UX12). |
-| 3348 | 43 | `private static HBox forceRow(Force f, double scale)` | One force in the panel (UX12): its name with its (i), which holds the month's sentence and what the force is, and at the right a small bar about a centre line, to the left where it made the {@code D$} stronger, and it... |
-| 3399 | 15 | `List<Force> moveForces()` | The seven forces and their sum as the bars' rows (pure): each its sentence under its name, the (i) behind what the force is. |
-| 3416 | 3 | `boolean showsWorld(ForeignAccounts fx)` | Whether THE WORLD is a row: the city has the world's moneys, or the world moved the rate last month (a pure read of the foreign accounts and the game). |
-| 3421 | 4 | `static boolean showsHold(ForeignAccounts fx)` | Whether THE HOLD is a row: the regime is a band, a peg or the gold, or the hold moved the rate last month (a peg that broke, a regime since left). |
-| 3427 | 6 | `static String pointsOfRate(double move)` | A log move as percentage points of the rate, signed with a true minus: "+0.440%", "−0.120%", and whole past a hundred points so a currency at its guard fits the figure column. |
-| 3435 | 7 | `static String gateWords(ForeignAccounts fx)` | How much of the market and the fundamentals the city's trade lets reach the rate, in words (pure). |
-| 3444 | 5 | `static String heldWords(double log, String subject)` | What a log shift does to the rate, as a sentence's verb: "holds it about 2.4% dearer", "holds the D$ about 10.5% cheaper", "leaves it where it stands". |
-| 3451 | 6 | `static String overUnder(double gap)` | A real rate gap in the sentence's words: "1.0 point over the world's real rate", "level with the world's real rate". |
-| 3459 | 7 | `static String balancePhrase(ForeignAccounts fx)` | The overall balance in words: "a deficit of 0.2% of GDP", "a surplus of 1.4% of GDP", "a balance within 0.05% of GDP", or that no year of output is known yet. |
-| 3468 | 5 | `static String coverPhrase(ForeignAccounts fx)` | The vault in the sentence's words: "an empty vault", "a vault holding 6.2 months of imports", "a vault with no import bill to cover". |
-| 3475 | 10 | `String trendSentence()` | PARITY'S TREND (pure): which way the city's prices ran against the world's this month, and that the rate follows them one for one. |
-| 3487 | 8 | `String realRateSentence()` | THE REAL RATE (pure): the dial, the inflation people expect, the gap to the world's real rate, where that holds the currency, and how fast. |
-| 3497 | 6 | `String balanceSentence()` | THE BALANCE (pure): trade and capital over twelve months against a year of output, and where that holds the currency. |
-| 3505 | 17 | `String coverSentence()` | THE VAULT'S COVER (pure): how many months of imports it holds, the market's discount for the shortfall from THIN_COVER, and whether it moved anything this month. |
-| 3524 | 14 | `String interventionSentence()` | INTERVENTIONS (pure): what the treasury bought or sold this month, what the central bank sold defending the currency, and what is still felt - or that nothing was dealt. |
-| 3543 | 12 | `String worldSentence()` | THE WORLD (WN4; pure): the dollar's own swing against every money, money running to safety, and the prices of what the city sells abroad, each as what it has the currency standing at now (gated by the city's trade, as... |
-| 3557 | 9 | `String marketSentence()` | THE MARKET (pure): the currency's own swing, what is left of the month's move, where it stands and how fast it fades. |
-| 3572 | 57 | `String holdSentence()` | THE HOLD (XR2; pure): what the vault did to the rate beside where the float's rule put it - a peg held, a band's edge held, or the peg letting go - in the month's own figures; or that nothing was held. |
-| 3639 | 9 | `String totalSentence()` | THE MONTH'S MOVE (pure): where US$1 stood and where it stands, which the forces (and the hold, when it is a row) add up to. |
+| 3078 | 33 | `private VBox overTime(HistorySave h, ForeignAccounts fx)` | The rate over time, beside THE RATE: the big chart on the tab's own window, with the notes on what History recorded since which build. |
+| 3121 | 10 | `private static void panelToolbar(TimeChart chart)` | UX12: the big chart's toolbar is one row of the title, the legend and the span chips, which crushes the three in the panel's width. |
+| 3141 | 69 | `VBox rateCard()` | THE RATE: what a US dollar costs at 28 px with its unit; one of ours in theirs; this month's move; the key to reading it (a rising figure is a cheaper currency); then two gauges of one scale either side of their centr... |
+| 3212 | 8 | `private static HBox gaugeLine(String name, String info, Node verdict)` | A gauge's name with its (i) and its verdict chip at the right of them, in the panel (UX12). |
+| 3222 | 4 | `static double gaugeAt(double deviation)` | Where a deviation sits on the two gauges, 0 to 1 across: the centre at nothing, PARITY_SCALE either side at the ends. |
+| 3228 | 9 | `static HBox gaugeEnds()` | The two gauges' ends, named in the scale they share: "‹ 75% stronger" and "75% weaker ›". |
+| 3239 | 7 | `static String compact(double v)` | A number past a thousand written short, so a currency at its guard fits a card: "1,234.5", "12,346", "1.2M", "1.0B". |
+| 3248 | 5 | `static String farFrom(double deviation, String anchor)` | How far a rate sits from a level, in words: "8.3% weaker than the fair level", "at parity", and past a hundredfold "1.2M times parity" - the rate at its guard fits the card. |
+| 3255 | 18 | `static String parityLineInfo(ForeignAccounts fx)` | The parity gauge's (i): which way the rate sits and what that does, then what parity is and what follows it (the spec's Q3). |
 
-### where the fundamentals hold it (lines 3704-3922)
+### what moved it (lines 3281-3704)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3707 | 1 | **type** `record FairStep(String name, String what, double after, boolean total)` | One step of the build-up: its name, what it does in words (null: the name spans), the rate after it, and whether it is a result (the fair level, the rate). |
-| 3717 | 22 | `VBox fundamentalsCard()` | WHERE THE FUNDAMENTALS HOLD IT (XR1; board 1): US$1 in the city's money built up step by step - parity, the real rate, the vault's cover, the balance, parity's trend ahead of (or behind) the month's parity, which make... |
-| 3744 | 25 | `Node fairRows(List<FairStep> steps, double base)` | The steps in the panel (UX12): a step a row - its name, its (i) holding what it does, the rate after it at the right - and under it its thin bar on the same log scale across the card. |
-| 3778 | 40 | `List<FairStep> fairSteps()` | The steps from parity to the rate (pure): each computed from the model's getters, the fair level reached by them and set to getFairLevel() itself (they are equal but for rounding); the market's step is what the rate h... |
-| 3820 | 5 | `static double fairBase(List<FairStep> steps)` | Where the table's bars start: a rate of 1, or the lowest step when a step runs under it. |
-| 3827 | 47 | `Node fairTable(List<FairStep> steps, double base)` | The steps as a table: step, what it does, a thin bar from `base` on a log scale, and the rate after it. |
-| 3876 | 12 | `String fadeSentence()` | How fast a market swing fades, and where it would be halfway back (pure): the rate halfway to the fair level in logs, by the half-life's month. |
-| 3918 | 4 | `static String signedPct3(double v)` | A fraction as a signed per cent to three places, with a true minus: "−0.229%". |
+| 3293 | 27 | `VBox forcesCard()` | WHAT MOVED IT THIS MONTH (XR1; board 1): the month's move by force as the model struck it - parity's trend, the real rate, the balance, the vault's cover, interventions and the market (ForeignAccounts.getMoveTrend() a... |
+| 3325 | 19 | `private static HBox forceHeads()` | The words over the bars' lane in the panel: which way each side of the centre line is (UX12). |
+| 3349 | 43 | `private static HBox forceRow(Force f, double scale)` | One force in the panel (UX12): its name with its (i), which holds the month's sentence and what the force is, and at the right a small bar about a centre line, to the left where it made the {@code D$} stronger, and it... |
+| 3400 | 15 | `List<Force> moveForces()` | The seven forces and their sum as the bars' rows (pure): each its sentence under its name, the (i) behind what the force is. |
+| 3417 | 3 | `boolean showsWorld(ForeignAccounts fx)` | Whether THE WORLD is a row: the city has the world's moneys, or the world moved the rate last month (a pure read of the foreign accounts and the game). |
+| 3422 | 4 | `static boolean showsHold(ForeignAccounts fx)` | Whether THE HOLD is a row: the regime is a band, a peg or the gold, or the hold moved the rate last month (a peg that broke, a regime since left). |
+| 3428 | 6 | `static String pointsOfRate(double move)` | A log move as percentage points of the rate, signed with a true minus: "+0.440%", "−0.120%", and whole past a hundred points so a currency at its guard fits the figure column. |
+| 3436 | 7 | `static String gateWords(ForeignAccounts fx)` | How much of the market and the fundamentals the city's trade lets reach the rate, in words (pure). |
+| 3445 | 5 | `static String heldWords(double log, String subject)` | What a log shift does to the rate, as a sentence's verb: "holds it about 2.4% dearer", "holds the D$ about 10.5% cheaper", "leaves it where it stands". |
+| 3452 | 6 | `static String overUnder(double gap)` | A real rate gap in the sentence's words: "1.0 point over the world's real rate", "level with the world's real rate". |
+| 3460 | 7 | `static String balancePhrase(ForeignAccounts fx)` | The overall balance in words: "a deficit of 0.2% of GDP", "a surplus of 1.4% of GDP", "a balance within 0.05% of GDP", or that no year of output is known yet. |
+| 3469 | 5 | `static String coverPhrase(ForeignAccounts fx)` | The vault in the sentence's words: "an empty vault", "a vault holding 6.2 months of imports", "a vault with no import bill to cover". |
+| 3476 | 10 | `String trendSentence()` | PARITY'S TREND (pure): which way the city's prices ran against the world's this month, and that the rate follows them one for one. |
+| 3488 | 8 | `String realRateSentence()` | THE REAL RATE (pure): the dial, the inflation people expect, the gap to the world's real rate, where that holds the currency, and how fast. |
+| 3498 | 6 | `String balanceSentence()` | THE BALANCE (pure): trade and capital over twelve months against a year of output, and where that holds the currency. |
+| 3506 | 17 | `String coverSentence()` | THE VAULT'S COVER (pure): how many months of imports it holds, the market's discount for the shortfall from THIN_COVER, and whether it moved anything this month. |
+| 3525 | 14 | `String interventionSentence()` | INTERVENTIONS (pure): what the treasury bought or sold this month, what the central bank sold defending the currency, and what is still felt - or that nothing was dealt. |
+| 3544 | 12 | `String worldSentence()` | THE WORLD (WN4; pure): the dollar's own swing against every money, money running to safety, and the prices of what the city sells abroad, each as what it has the currency standing at now (gated by the city's trade, as... |
+| 3558 | 9 | `String marketSentence()` | THE MARKET (pure): the currency's own swing, what is left of the month's move, where it stands and how fast it fades. |
+| 3573 | 57 | `String holdSentence()` | THE HOLD (XR2; pure): what the vault did to the rate beside where the float's rule put it - a peg held, a band's edge held, or the peg letting go - in the month's own figures; or that nothing was held. |
+| 3640 | 9 | `String totalSentence()` | THE MONTH'S MOVE (pure): where US$1 stood and where it stands, which the forces (and the hold, when it is a row) add up to. |
 
-### what the rate is doing (lines 3923-3990)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3926 | 36 | `VBox dollarDebtCard()` | THE DOLLAR DEBT (the spec's Q4): owed abroad in US$, what that is at this rate, and what the currency did to it - or one line when nothing is owed. |
-| 3964 | 20 | `VBox vaultCard()` | THE VAULT (E2): its dollars, what they are worth at this rate, and what the currency did to them - a door to The reserves. |
-
-### UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... (lines 3991-4248)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4016 | 40 | `VBox whoseCard()` | WHOSE IT IS: the claim bar - the dollar paper in the money blue's dark step, the parked money sand, the city's own in the money blue (B7: they were amber, red and green, verdicts on parts of one pot) - and a line a pa... |
-| 4072 | 17 | `VBox claimBar(double gross, double debt, double parked, double wholesale, double own)` | One bar of the vault with the claims against it eaten out of the left (the Trade tab's since 0.7.0), at any width: drawn as one stock with bites taken out, because the question is what is left; when the claims run pas... |
-| 4091 | 33 | `VBox leaveCard()` | THE MONEY THAT CAN LEAVE (the spec's C2): what is parked here, what pulls it, and what it has done before. |
-| 4129 | 15 | `List<Node> riskOffLines(CapitalFlows hot)` | ...and what the risk-offs did to it (XR4; pure): when one has ever sent the hot money or the carry home, a line of the local money it took, the months counted, and this month's share of it where this month was one. |
-| 4146 | 1 | **type** `record Moved(String words, String tone, String info)` | One of WHAT ELSE MOVED THE VAULT's chips, worked out without drawing it (pure): its words, its colour, its (i). |
-| 4154 | 78 | `List<Moved> moved()` | WHAT ELSE MOVED THE VAULT (pure; the spec's E2-E5): the currency's move on its dollars, the central bank's defence - amber the month it sold, an event (section 5) - the land office's dollars out of it, and on a young ... |
-| 4233 | 15 | `VBox movedCard()` |  |
-
-### the exchange (lines 4249-4636)
+### where the fundamentals hold it (lines 3705-3923)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4252 | 1 | **type** `record PastBound(String title, String line, String whole)` | The warning past the bound (XI2): its title, its line and what sits behind its (i). |
-| 4261 | 50 | `PastBound pastBound()` | The warning for an ask that takes the month's dealing past INTERVENTION_LINEAR of a year's output, or null (pure: the model's figures only). |
-| 4313 | 15 | `Press exchangePress()` | What a press on the exchange's button says (pure: the probe reads it): GO with the amount; CHOOSE with nothing asked yet - a press asks the smallest step and prices it, and never trades. |
-| 4338 | 3 | `static String ownMoney(int k, double thousands)` | A balance of one of the nine in its own money, abbreviated and marked: "€3.4M". |
-| 4343 | 3 | `static String goldPrice(double usdPerOunce, String unit)` | Gold's price this month, US$ an ounce (ForeignAccounts.getMoneyUsd(GOLD)), as the screens say it: "US$20.67 an ounce", or with the unit "oz", "US$20.67 an oz". |
-| 4352 | 15 | `FlowPane moneyPicker(ForeignAccounts fx)` | THE MONEY PICKER (WN4, under the toggle): "By the mix" when buying and "The largest" when selling, then the eight that have a rate this month (just the US$ with no world file), and Gold last when it has a price (GD2: ... |
-| 4374 | 42 | `VBox reserveMix(ForeignAccounts fx)` | THE RESERVE MIX (WN4, D20): where a purchase of the treasury's, the strong edge's or a peg's goes - All US$ (the default), Match our trade, or Choose - read from and written to ForeignAccounts; under Choose nine rows ... |
-| 4418 | 10 | `List<double[]> exchangeSteps(double ceiling)` | The exchange's "to N months" steps (pure, D12): buying and short, each cover line the cash can reach, as {months, local money}; the shares, all of it and clear are the card's own. |
-| 4437 | 165 | `VBox exchangeCard()` | BUY OR SELL FOREIGN MONEY (the Exchange page until 0.7.35): the toggle, the first sentence with the rest behind the (i), what can be spent or sold, the ask and its steps, what it would do - before and after, the cover... |
-| 4604 | 32 | `Node claimsGrid()` | The two claims, side by side (the spec's R5, under "details"), and what was walked away from (R6). |
+| 3708 | 1 | **type** `record FairStep(String name, String what, double after, boolean total)` | One step of the build-up: its name, what it does in words (null: the name spans), the rate after it, and whether it is a result (the fair level, the rate). |
+| 3718 | 22 | `VBox fundamentalsCard()` | WHERE THE FUNDAMENTALS HOLD IT (XR1; board 1): US$1 in the city's money built up step by step - parity, the real rate, the vault's cover, the balance, parity's trend ahead of (or behind) the month's parity, which make... |
+| 3745 | 25 | `Node fairRows(List<FairStep> steps, double base)` | The steps in the panel (UX12): a step a row - its name, its (i) holding what it does, the rate after it at the right - and under it its thin bar on the same log scale across the card. |
+| 3779 | 40 | `List<FairStep> fairSteps()` | The steps from parity to the rate (pure): each computed from the model's getters, the fair level reached by them and set to getFairLevel() itself (they are equal but for rounding); the market's step is what the rate h... |
+| 3821 | 5 | `static double fairBase(List<FairStep> steps)` | Where the table's bars start: a rate of 1, or the lowest step when a step runs under it. |
+| 3828 | 47 | `Node fairTable(List<FairStep> steps, double base)` | The steps as a table: step, what it does, a thin bar from `base` on a log scale, and the rate after it. |
+| 3877 | 12 | `String fadeSentence()` | How fast a market swing fades, and where it would be halfway back (pure): the rate halfway to the fair level in logs, by the half-life's month. |
+| 3919 | 4 | `static String signedPct3(double v)` | A fraction as a signed per cent to three places, with a true minus: "−0.229%". |
+
+### what the rate is doing (lines 3924-3991)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3927 | 36 | `VBox dollarDebtCard()` | THE DOLLAR DEBT (the spec's Q4): owed abroad in US$, what that is at this rate, and what the currency did to it - or one line when nothing is owed. |
+| 3965 | 20 | `VBox vaultCard()` | THE VAULT (E2): its dollars, what they are worth at this rate, and what the currency did to them - a door to The reserves. |
+
+### UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... (lines 3992-4249)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4017 | 40 | `VBox whoseCard()` | WHOSE IT IS: the claim bar - the dollar paper in the money blue's dark step, the parked money sand, the city's own in the money blue (B7: they were amber, red and green, verdicts on parts of one pot) - and a line a pa... |
+| 4073 | 17 | `VBox claimBar(double gross, double debt, double parked, double wholesale, double own)` | One bar of the vault with the claims against it eaten out of the left (the Trade tab's since 0.7.0), at any width: drawn as one stock with bites taken out, because the question is what is left; when the claims run pas... |
+| 4092 | 33 | `VBox leaveCard()` | THE MONEY THAT CAN LEAVE (the spec's C2): what is parked here, what pulls it, and what it has done before. |
+| 4130 | 15 | `List<Node> riskOffLines(CapitalFlows hot)` | ...and what the risk-offs did to it (XR4; pure): when one has ever sent the hot money or the carry home, a line of the local money it took, the months counted, and this month's share of it where this month was one. |
+| 4147 | 1 | **type** `record Moved(String words, String tone, String info)` | One of WHAT ELSE MOVED THE VAULT's chips, worked out without drawing it (pure): its words, its colour, its (i). |
+| 4155 | 78 | `List<Moved> moved()` | WHAT ELSE MOVED THE VAULT (pure; the spec's E2-E5): the currency's move on its dollars, the central bank's defence - amber the month it sold, an event (section 5) - the land office's dollars out of it, and on a young ... |
+| 4234 | 15 | `VBox movedCard()` |  |
+
+### the exchange (lines 4250-4639)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4253 | 1 | **type** `record PastBound(String title, String line, String whole)` | The warning past the bound (XI2): its title, its line and what sits behind its (i). |
+| 4262 | 50 | `PastBound pastBound()` | The warning for an ask that takes the month's dealing past INTERVENTION_LINEAR of a year's output, or null (pure: the model's figures only). |
+| 4314 | 15 | `Press exchangePress()` | What a press on the exchange's button says (pure: the probe reads it): GO with the amount; CHOOSE with nothing asked yet - a press asks the smallest step and prices it, and never trades. |
+| 4339 | 3 | `static String ownMoney(int k, double thousands)` | A balance of one of the nine in its own money, abbreviated and marked: "€3.4M". |
+| 4344 | 3 | `static String goldPrice(double usdPerOunce, String unit)` | Gold's price this month, US$ an ounce (ForeignAccounts.getMoneyUsd(GOLD)), as the screens say it: "US$20.67 an ounce", or with the unit "oz", "US$20.67 an oz". |
+| 4353 | 15 | `FlowPane moneyPicker(ForeignAccounts fx)` | THE MONEY PICKER (WN4, under the toggle): "By the mix" when buying and "The largest" when selling, then the eight that have a rate this month (just the US$ with no world file), and Gold last when it has a price (GD2: ... |
+| 4375 | 42 | `VBox reserveMix(ForeignAccounts fx)` | THE RESERVE MIX (WN4, D20): where a purchase of the treasury's, the strong edge's or a peg's goes - All US$ (the default), Match our trade, or Choose - read from and written to ForeignAccounts; under Choose nine rows ... |
+| 4419 | 10 | `List<double[]> exchangeSteps(double ceiling)` | The exchange's "to N months" steps (pure, D12): buying and short, each cover line the cash can reach, as {months, local money}; the shares, all of it and clear are the card's own. |
+| 4438 | 167 | `VBox exchangeCard()` | BUY OR SELL FOREIGN MONEY (the Exchange page until 0.7.35): the toggle, the first sentence with the rest behind the (i), what can be spent or sold, the ask and its steps, what it would do - before and after, the cover... |
+| 4607 | 32 | `Node claimsGrid()` | The two claims, side by side (the spec's R5, under "details"), and what was walked away from (R6). |
 

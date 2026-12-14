@@ -1,4 +1,4 @@
-# BorrowBench.java - 657 lines · 102 methods · 0 constants · interface
+# BorrowBench.java - 760 lines · 124 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/BorrowBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > that finds a word and clicks what it stands on, and the words a quote must be written with, made from a quote the harness strikes
 > itself.
 
-**Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (18), [PagePictures](PagePictures.md) (11), [Borrowing](Borrowing.md) (11), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [PolicyScreen](PolicyScreen.md) (7), [FundScreen](FundScreen.md) (5), [FinancesScreen](FinancesScreen.md) (5), [UserInterface](UserInterface.md) (4), [Pieces](Pieces.md) (4), [Debt](Debt.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (19), [PagePictures](PagePictures.md) (12), [Borrowing](Borrowing.md) (11), [PolicyScreen](PolicyScreen.md) (9), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FundScreen](FundScreen.md) (7), [FinancesScreen](FinancesScreen.md) (6), [Pieces](Pieces.md) (6), [UserInterface](UserInterface.md) (4), [Debt](Debt.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [MoneyDraft](MoneyDraft.md) (1), [Auction](Auction.md) (1), [TradeScreen](TradeScreen.md) (1), [KeptBench](KeptBench.md) (1)
 
 **Used by (4):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [SingleEdgesBench](SingleEdgesBench.md), [SoundCheck](SoundCheck.md)
 
@@ -22,7 +22,8 @@
 | 92 | · what is on show |
 | 175 | · the hand |
 | 429 | · A REFORM UNDER A HELD PRESS (REV-CUR1 delta 3, A, 2026-12-14) |
-| 608 | · what a choice is called, and what a quote must be written with |
+| 574 | · a sum put back after a reform (REV-CUR1 delta 4) |
+| 711 | · what a choice is called, and what a quote must be written with |
 
 ## Enum constants
 
@@ -44,7 +45,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 630 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
+| 28 | 733 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
 | 31 | 1 | **type** `public enum On` | Where a quote is read and a choice pressed: the page in the panel (its quote docked over the map), the page wide, the ticket. |
 | 37 | 4 | `public BorrowBench(Game g) throws Exception` |  |
 | 42 | 1 | `private static<T> T fx(Callable<T> c) throws Exception` |  |
@@ -120,7 +121,7 @@
 | 384 | 5 | `public Drafts drafts() throws Exception` |  |
 | 395 | 33 | `public double[] holdPegFoot(double speed, long ms) throws Exception` | Policy's currency page with the peg staged a step weaker than it stands (REV-CUR1 delta 2, 5), the foot's apply button held down while the clock runs at this speed for this long, then let go as the pointer does (press... |
 
-### A REFORM UNDER A HELD PRESS (REV-CUR1 delta 3, A, 2026-12-14) (lines 429-607)
+### A REFORM UNDER A HELD PRESS (REV-CUR1 delta 3, A, 2026-12-14) (lines 429-573)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -150,28 +151,55 @@
 | 528 | 7 | `private Node first(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which)` |  |
 | 536 | 12 | `private boolean pressOn(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception` |  |
 | 554 | 19 | `private int[] holdAcrossReform(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception` | The mouse put down on the first node on show that answers, the clock run at its top speed until the money's epoch moves (a reform the harness armed for the next month), stopped, and let go as the pointer does (pressed... |
-| 575 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
-| 580 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
-| 591 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
-| 601 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
 
-### what a choice is called, and what a quote must be written with (lines 608-657)
+### a sum put back after a reform (REV-CUR1 delta 4) (lines 574-710)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 610 | 1 | `public static String kindTile(String kind)` |  |
-| 611 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
-| 612 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
-| 613 | 1 | `public static String moneyChip(String code)` |  |
-| 614 | 1 | `public static String homeSegment()` |  |
-| 615 | 1 | `public static String homeTile()` |  |
-| 616 | 1 | `public static String percent(double rate)` |  |
-| 617 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
-| 618 | 1 | `public static String amountText(double amount)` |  |
-| 619 | 1 | `public static String noAsk()` |  |
-| 620 | 1 | `public static String refusal(String typed)` |  |
-| 623 | 6 | `public static String runs(Borrowing.Ask a, DebtQuote q)` | What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. |
-| 631 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
-| 645 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
-| 656 | 1 | `public void shut() throws Exception` | The stage put away. |
+| 581 | 1 | `public int[] holdPreset() throws Exception` | Each press that puts a sum back, held while the next month's reform lands and let go on the page drawn before it: Borrow's "a month's spending" preset, the fund ticket's "by quantity" and "by amount", its "Pay in" lin... |
+| 582 | 1 | `public int[] holdByQuantity() throws Exception` |  |
+| 583 | 1 | `public int[] holdByAmount() throws Exception` |  |
+| 584 | 1 | `public int[] holdPayIn() throws Exception` |  |
+| 585 | 1 | `public int[] holdVaultStep() throws Exception` |  |
+| 587 | 1 | `public boolean pressPreset() throws Exception` | The same presses let go at once, in the money they were drawn in: whether each was on show. |
+| 588 | 1 | `public boolean pressByAmount() throws Exception` |  |
+| 589 | 1 | `public boolean pressPayIn() throws Exception` |  |
+| 590 | 1 | `public boolean pressVaultStep() throws Exception` |  |
+| 592 | 4 | `private static boolean monthPreset(Node n)` |  |
+| 596 | 1 | `private static boolean byQuantity(Node n)` |  |
+| 597 | 1 | `private static boolean byAmount(Node n)` |  |
+| 598 | 4 | `private static boolean payInLink(Node n)` |  |
+| 602 | 3 | `private static boolean vaultStep(Node n)` |  |
+| 607 | 1 | `public boolean vaultStepShown() throws Exception` | Whether the vault's step to cover is on show. |
+| 610 | 1 | `public void vaultPage() throws Exception` | Trade's vault page, where the steps to cover are. |
+| 613 | 13 | `public boolean fundTicket(String key, double figure, boolean byAmount, boolean review) throws Exception` | The fund's ticket on a security, buying by amount, by amount or by quantity, at its first press or at its review: whether its button is on show. |
+| 628 | 1 | `public boolean pressTicket() throws Exception` | The fund ticket's button pressed as a click presses it, whatever it says: whether it was on show. |
+| 631 | 3 | `public String ticketSays() throws Exception` | What the fund ticket's button says now, or null. |
+| 635 | 5 | `private static boolean ticketPress(Node n)` |  |
+| 642 | 1 | `public boolean fundReview() throws Exception` | Whether the fund's order is at its review. |
+| 648 | 28 | `public int[] holdFloorAcrossReform() throws Exception` | Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands - as Space pressed mid-drag runs the clock - then let go (REV-CUR1 delta 4, 6): the epochs at the press and the release,... |
+| 678 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
+| 683 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
+| 694 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
+| 704 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
+
+### what a choice is called, and what a quote must be written with (lines 711-760)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 713 | 1 | `public static String kindTile(String kind)` |  |
+| 714 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
+| 715 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
+| 716 | 1 | `public static String moneyChip(String code)` |  |
+| 717 | 1 | `public static String homeSegment()` |  |
+| 718 | 1 | `public static String homeTile()` |  |
+| 719 | 1 | `public static String percent(double rate)` |  |
+| 720 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
+| 721 | 1 | `public static String amountText(double amount)` |  |
+| 722 | 1 | `public static String noAsk()` |  |
+| 723 | 1 | `public static String refusal(String typed)` |  |
+| 726 | 6 | `public static String runs(Borrowing.Ask a, DebtQuote q)` | What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. |
+| 734 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
+| 748 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
+| 759 | 1 | `public void shut() throws Exception` | The stage put away. |
 

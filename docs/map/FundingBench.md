@@ -1,4 +1,4 @@
-# FundingBench.java - 304 lines · 42 methods · 0 constants · interface
+# FundingBench.java - 350 lines · 47 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > its card shows. This is FrameBench's window with the pages' own handles: what each screen computes for a card (BuildScreen.runOffers(),
 > LandScreen.offers() and cardOffers()), where it opens (placeRun(), buyOrFund()), the terms it holds, and the words of the sheet.
 
-**Uses:** [FrameBench](FrameBench.md) (10), [GapFunding](GapFunding.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Pieces](Pieces.md) (6), [PagePictures](PagePictures.md) (5), [BuildScreen](BuildScreen.md) (3), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [LandScreen](LandScreen.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [Borrowing](Borrowing.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (12), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [PagePictures](PagePictures.md) (6), [Pieces](Pieces.md) (6), [BuildScreen](BuildScreen.md) (4), [LandScreen](LandScreen.md) (4), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [Borrowing](Borrowing.md) (1)
 
 **Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
@@ -23,7 +23,8 @@
 | 145 | · the land office's page |
 | 179 | · what is on show |
 | 223 | · the hand |
-| 284 | · Finances' Borrow page |
+| 284 | · a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) |
+| 330 | · Finances' Borrow page |
 
 ## Enum constants
 
@@ -45,7 +46,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 271 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
+| 34 | 317 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
 | 37 | 1 | **type** `public enum Press` | The buttons a funding page carries, in the order they stand on it: the bond's card, the bill's, the overdraft's, and "only what the cash covers". |
 | 40 | 1 | **type** `public record Card(GapFunding.Way way, int term, String name, DebtQuote quote, String rate, String ending, ...` | One paper card as its screen computes it: its way and term, its name, quote, rate line, ending and the button's words. |
 | 43 | 1 | **type** `public record Look(String main, String sub, boolean held)` | One action button as it stands on the page: its words, the line under them, and whether it is held (no press does anything). |
@@ -111,14 +112,24 @@
 | 264 | 8 | `public void unfold(GapFunding.Way way) throws Exception` | The card's term dropdown unfolded, as a press on its chip unfolds it (a press on it folds it again). |
 | 274 | 9 | `public void pick(GapFunding.Way way, int term) throws Exception` | A term picked in the card's dropdown, through the chips the player presses: unfold it, then press the term. |
 
-### Finances' Borrow page (lines 284-304)
+### a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) (lines 284-329)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 287 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
-| 290 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
-| 293 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
-| 298 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
-| 300 | 1 | `public static String pct2(double rate)` |  |
-| 303 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
+| 287 | 6 | `public Runnable buildAction(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, GapFunding.Way way) throws Exception` | What Build's card of that way runs when pressed, as the page works it out now (its issue, then the build), for a release later. |
+| 295 | 6 | `public Runnable landAction(List<Integer> ids, GapFunding.Way way, boolean map) throws Exception` | ...the land office's card of that way, or the map's (LandScreen.cardOffers(): what MapView's Buy on a loan runs). |
+| 303 | 6 | `public Runnable landDollarAction(List<Integer> ids, boolean bond) throws Exception` | The land office's dollar bond (or note) paid from the vault, as the page works it out now: what its press runs, or null where it is not offered. |
+| 311 | 15 | `public Runnable doorAction(String says) throws Exception` | What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. |
+| 328 | 1 | `public void letGo(Runnable press) throws Exception` | A press kept from an earlier draw let go now, as the hand lets go of it. |
+
+### Finances' Borrow page (lines 330-350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 333 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
+| 336 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
+| 339 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
+| 344 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
+| 346 | 1 | `public static String pct2(double rate)` |  |
+| 349 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
 

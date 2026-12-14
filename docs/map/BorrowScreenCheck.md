@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 865 lines · 34 methods · 4 constants · harnesses
+# BorrowScreenCheck.java - 968 lines · 36 methods · 4 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -52,104 +52,115 @@
 >  13. A REFORM UNDER A HELD PRESS refuses what was drawn in the old money (REV-CUR1 delta 3, A): the book's and the console's Buy back
 >      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
 >      work when pressed in the money they were drawn in); and a focused buyback box holds none of the old digits.
+>  14. A SUM PUT BACK AFTER A REFORM by a press held across it is dropped and the inbox says why (REV-CUR1 delta 4): Borrow's preset, the fund
+>      ticket's "by amount" and "Pay in", the vault's step to cover; a reform clears the review, "Choose an amount" opens none; the wage
+>      floor's dial, the page drawn again under the hand, stages nothing.
 
-**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (56), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Debt](Debt.md) (6), [ForeignAccounts](ForeignAccounts.md) (4), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (57), [BorrowCheck](BorrowCheck.md) (36), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (8), [Debt](Debt.md) (6), [ForeignAccounts](ForeignAccounts.md) (6), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 136 | · 1. every option pressed and quoted |
-| 219 | · 2. the button books what is shown |
-| 338 | · the press at speed |
-| 379 | · what stands where |
-| 775 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
+| 139 | · 1. every option pressed and quoted |
+| 222 | · 2. the button books what is shown |
+| 341 | · the press at speed |
+| 382 | · what stands where |
+| 786 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
+| 877 | · 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 71 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
-| 74 | `BorrowScreenCheck.out` | `System.out` |  |
-| 341 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
-| 342 | `BorrowScreenCheck.HELD_MS` | `150` |  |
+| 74 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
+| 77 | `BorrowScreenCheck.out` | `System.out` |  |
+| 344 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
+| 345 | `BorrowScreenCheck.HELD_MS` | `150` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 73 | `static int fails` |  |
-| 110 | `static Game g` |  |
-| 111 | `static BorrowBench b` |  |
-| 140 | `int options` |  |
-| 141 | `final List<String> wrong` |  |
+| 76 | `static int fails` |  |
+| 113 | `static Game g` |  |
+| 114 | `static BorrowBench b` |  |
+| 143 | `int options` |  |
+| 144 | `final List<String> wrong` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 798 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
-| 76 | 4 | `static void check(String label, boolean ok)` |  |
-| 81 | 4 | `static void check(String label, boolean ok, String said)` |  |
-| 86 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 103 | 1 | **type** `interface Work` | What the model prints while a month is played or a sale booked is kept out of the check's. |
-| 103 | 1 | `void run() throws Exception` _(in BorrowScreenCheck.Work)_ |  |
-| 105 | 4 | `static void quietly(Work work) throws Exception` |  |
-| 114 | 4 | `static void ready()` | The bidders handed what fills a sale, and the window abroad open. |
-| 120 | 9 | `static List<List<String>> missing(On on, Borrowing.Ask a, DebtQuote q) throws Exception` | Each surface's lines of one quote that are not on it, as the harness struck the quote: none where it writes the model's figures. |
-| 131 | 4 | `static boolean now(Borrowing.Effect e)` | The effect's before is the city's own getters now. |
+| 71 | 898 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 79 | 4 | `static void check(String label, boolean ok)` |  |
+| 84 | 4 | `static void check(String label, boolean ok, String said)` |  |
+| 89 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 106 | 1 | **type** `interface Work` | What the model prints while a month is played or a sale booked is kept out of the check's. |
+| 106 | 1 | `void run() throws Exception` _(in BorrowScreenCheck.Work)_ |  |
+| 108 | 4 | `static void quietly(Work work) throws Exception` |  |
+| 117 | 4 | `static void ready()` | The bidders handed what fills a sale, and the window abroad open. |
+| 123 | 9 | `static List<List<String>> missing(On on, Borrowing.Ask a, DebtQuote q) throws Exception` | Each surface's lines of one quote that are not on it, as the harness struck the quote: none where it writes the model's figures. |
+| 134 | 4 | `static boolean now(Borrowing.Effect e)` | The effect's before is the city's own getters now. |
 
-### 1. every option pressed and quoted (lines 136-218)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 139 | 6 | **type** `static class Tally` | What went wrong with the options pressed on one surface, the first few. |
-| 142 | 1 | `void note(String what)` _(in BorrowScreenCheck.Tally)_ |  |
-| 143 | 1 | `String first()` _(in BorrowScreenCheck.Tally)_ |  |
-| 147 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
-| 179 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
-
-### 2. the button books what is shown (lines 219-337)
+### 1. every option pressed and quoted (lines 139-221)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 221 | 1 | `static Borrowing.Ask home(String kind, int term, boolean callable)` |  |
-| 222 | 1 | `static Borrowing.Ask abroad(String kind, String money, int term, boolean hold)` |  |
-| 225 | 32 | `static String press(On on, Borrowing.Ask a) throws Exception` | The ask set, read and Borrow pressed: null where the books are what the quote on show said, else what is not. |
-| 259 | 5 | `static boolean pressBooks(On on, DebtQuote q) throws Exception` | Whether Borrow pressed brings in what that quote says. |
-| 265 | 12 | `static void books(On on) throws Exception` |  |
-| 279 | 7 | `static boolean strip(On on, Borrowing.Effect e) throws Exception` | Whether the page's strip writes the city as the quote's effect has it before the sale, says which debt that is, and what it pays already. |
-| 288 | 18 | `static void reopened() throws Exception` | A line reopened is quoted for the months it has left, by name on each surface. |
-| 307 | 7 | `static void month() throws Exception` |  |
-| 316 | 1 | **type** `record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean...` | A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. |
-| 319 | 18 | `static Moved moved(On on, double dial) throws Exception` | A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. |
+| 142 | 6 | **type** `static class Tally` | What went wrong with the options pressed on one surface, the first few. |
+| 145 | 1 | `void note(String what)` _(in BorrowScreenCheck.Tally)_ |  |
+| 146 | 1 | `String first()` _(in BorrowScreenCheck.Tally)_ |  |
+| 150 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
+| 182 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
 
-### the press at speed (lines 338-378)
+### 2. the button books what is shown (lines 222-340)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 345 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
+| 224 | 1 | `static Borrowing.Ask home(String kind, int term, boolean callable)` |  |
+| 225 | 1 | `static Borrowing.Ask abroad(String kind, String money, int term, boolean hold)` |  |
+| 228 | 32 | `static String press(On on, Borrowing.Ask a) throws Exception` | The ask set, read and Borrow pressed: null where the books are what the quote on show said, else what is not. |
+| 262 | 5 | `static boolean pressBooks(On on, DebtQuote q) throws Exception` | Whether Borrow pressed brings in what that quote says. |
+| 268 | 12 | `static void books(On on) throws Exception` |  |
+| 282 | 7 | `static boolean strip(On on, Borrowing.Effect e) throws Exception` | Whether the page's strip writes the city as the quote's effect has it before the sale, says which debt that is, and what it pays already. |
+| 291 | 18 | `static void reopened() throws Exception` | A line reopened is quoted for the months it has left, by name on each surface. |
+| 310 | 7 | `static void month() throws Exception` |  |
+| 319 | 1 | **type** `record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean...` | A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. |
+| 322 | 18 | `static Moved moved(On on, double dial) throws Exception` | A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. |
 
-### what stands where (lines 379-774)
+### the press at speed (lines 341-381)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 381 | 3 | `static boolean inside(double[] box, double[] in)` |  |
-| 385 | 3 | `static boolean apart(double[] a, double[] c)` |  |
-| 389 | 1 | `static String box(double[] d)` |  |
-| 391 | 33 | `static void stands(String at) throws Exception` |  |
-| 426 | 348 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 348 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
 
-### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 775-865)
+### what stands where (lines 382-785)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 778 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
-| 792 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
-| 795 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
-| 797 | 1 | **type** `interface Held` |  |
-| 797 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
-| 800 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
-| 807 | 1 | `static boolean reformed(int[] held)` |  |
-| 809 | 56 | `static void heldAcrossReform() throws Exception` |  |
+| 384 | 3 | `static boolean inside(double[] box, double[] in)` |  |
+| 388 | 3 | `static boolean apart(double[] a, double[] c)` |  |
+| 392 | 1 | `static String box(double[] d)` |  |
+| 394 | 33 | `static void stands(String at) throws Exception` |  |
+| 429 | 356 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+
+### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 786-876)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 789 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
+| 803 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
+| 806 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
+| 808 | 1 | **type** `interface Held` |  |
+| 808 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
+| 811 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
+| 818 | 1 | `static boolean reformed(int[] held)` |  |
+| 820 | 56 | `static void heldAcrossReform() throws Exception` |  |
+
+### 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) (lines 877-968)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 880 | 1 | `static void drawn() throws Exception` | A draw of the page on show, as the next frame makes it: a draft stale by then is dropped and the inbox says why. |
+| 882 | 86 | `static void putBackAcrossReform() throws Exception` |  |
 

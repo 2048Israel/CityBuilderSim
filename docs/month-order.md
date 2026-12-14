@@ -6,7 +6,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 
 ## Game.nextMonth() - Game.java lines 15083-16097 (1015 lines)
 
-1. **L15091** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L25461)  
+1. **L15091** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L25519)  
    _THE MONEYS REFORM THEMSELVES (CUR1), in the gap between two presses where the player's own reform lands, before anything in the coming month is built, struck or priced: at a shared date every money..._
 2. **L15099** `autoSalesThisMonth.clear();`  
    _AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it on: between the presses, where the player's own Build lands, on the city the last press left and at the prices it was quoted -..._
