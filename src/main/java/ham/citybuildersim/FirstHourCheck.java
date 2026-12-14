@@ -43,7 +43,7 @@ import java.util.Set;
  *      alert's page opens as its card opens it).
  *   4. The tutorial is offered when a city is founded in a player's window, once the opening policies close and the city is
  *      open (FirstHour.OFFER_TITLE and OFFER, its two buttons, the clock standing, whole in a window narrower than its row;
- *      Enter takes it, held down as one press, Esc skips it); Skip is one
+ *      Enter takes it and Esc skips it, section 8's); Skip is one
  *      press and the city is the city a twin founded without the offer has (month, money, buildings, the same save); it is
  *      asked at every founding; a save loaded through the Load page's own load, or by Continue, is never offered it, nor is a
  *      window made as every bench makes it.
@@ -59,9 +59,9 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view. Automatic building's card carries the real switch, off by default: Turn it on (and Enter, held down as
- *      one press) turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right) leaves it off,
- *      the switch turns it either way and a right-click neither way, a city with it on already is told so, and nothing else
+ *      list leaves it wholly below the page's view. Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
+ *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
+ *      the switch turns it either way and a right-click neither way (a double-click once, section 8's), a city with it on already is told so, and nothing else
  *      of the city changes.
  *   6. Skipping leaves the city untouched and the clock as it was: the same month, money, buildings and save, the screen
  *      that was on show with the area the player had open (Build > Education, whose cards still find Build's Overview,
@@ -80,6 +80,12 @@ import java.util.Set;
  *      wealth bands), and none of the old words is on show anywhere in the window; where a label cannot be caused on the
  *      bench it is held through the model or the screen's own builder, and the label says so. The strip, the console and the
  *      page still fit.
+ *   8. The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path (the start screen to the founding page,
+ *      the founding to the first card, a card to the next, the switch's card drawn again, the last card to the running city, a
+ *      card skipped, the city menu's Tutorial, New city's founding to the opening policies, the policies to the offer, the offer
+ *      taken and declined) against a held Enter, a held Esc, a held Right and a double-click: the key's repeats, or the second
+ *      click, act on nothing the change brought (the screen, the tour, the clock and its speed, automatic building, the
+ *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -147,6 +153,7 @@ public class FirstHourCheck {
             cards();
             leavesNothing();
             labels();
+            theFence();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -858,7 +865,6 @@ public class FirstHourCheck {
             t.close();
             b.close();
         }
-        keysOfTheOffer(f);
         savesAreNotOffered(f);
     }
 
@@ -871,34 +877,6 @@ public class FirstHourCheck {
                 b.screen() + ", offer " + b.offerUp());
         quietly(() -> { b.tourPress(FirstHour.SKIP); return null; });
         check("...and its Skip leaves it on its map with no tour up", !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()));
-    }
-
-    /** Enter takes the offer, Esc skips it. */
-    static void keysOfTheOffer(Founding f) throws Exception {
-        Game g = game("offer-keys");
-        FirstHourBench b = bench(g, true, WINDOWS[0]);
-        b.toMenu();
-        foundAndStart(b, f);
-        check("Enter takes the offer, held down (" + HELD_PRESSES + " presses before it is let go) as one press: the tour is on its first card ("
-                + FirstHour.cards(g).get(0).id() + "), not further, the offer gone, Build's page open, the clock standing", offerEnter(b, g) && !b.running(), "card " + b.tourIndex());
-        quietly(() -> { b.key(KeyCode.ESCAPE); return null; });
-        check("...and Esc at a card is Skip tour: nothing is up, the map is back, the clock stands, and Esc opened no menu",
-                !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()) && !b.running(), b.screen() + ", running " + b.running());
-        b.close();
-
-        Game h = game("offer-esc");
-        FirstHourBench c = bench(h, true, WINDOWS[0]);
-        c.toMenu();
-        foundAndStart(c, f);
-        check("fixture: the offer is up before Esc", c.offerUp());
-        quietly(() -> { c.key(KeyCode.ESCAPE); return null; });
-        check("Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu", !c.tourUp() && c.screen().equals(FirstHourBench.mapScreen()), c.screen());
-        c.close();
-    }
-
-    static boolean offerEnter(FirstHourBench b, Game g) throws Exception {
-        quietly(() -> { b.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
-        return b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && FirstHour.cards(g).get(0).id().equals(b.stand().stop()) && b.screen().equals(FirstHourBench.buildScreen());
     }
 
     /** A save loaded (the Load page's own load, and Continue) is never offered the tutorial. */
@@ -1369,29 +1347,16 @@ public class FirstHourCheck {
         check("...and it stays on once the tour is skipped", !b.tourUp() && g.getAutoBuilder().isOn());
         b.close();
 
-        // I'll build it myself, and Right.
-        for (boolean right : List.of(false, true)) {
-            String how = right ? "Right" : FirstHour.MYSELF;
-            Game h = game("switch-myself");
-            FirstHourBench c = bench(h, false, WINDOWS[0]);
-            foundAndStart(c, Founding.defaults());
-            List<String> was = decisions(h);
-            toTheSwitch(c);
-            quietly(() -> { if (right) c.key(KeyCode.RIGHT); else c.tourPress(FirstHour.MYSELF); return null; });
-            check(how + " at the automatic building card moves on to the borrow card and leaves the switch off, no decision made",
-                    c.tourIndex() == 3 && !h.getAutoBuilder().isOn() && decisions(h).equals(was), "card " + c.tourIndex() + ", on " + h.getAutoBuilder().isOn());
-            c.close();
-        }
-
-        // Enter is the main button: on; held down, one press (REV-TOUR2 4).
-        Game e = game("switch-enter");
-        FirstHourBench d = bench(e, false, WINDOWS[0]);
-        foundAndStart(d, Founding.defaults());
-        toTheSwitch(d);
-        quietly(() -> { d.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
-        check("Enter at the automatic building card is its main button, " + FirstHour.TURN_ON + ": on, and the borrow card is up; held down (" + HELD_PRESSES
-                + " presses before it is let go), one press: no card further, the clock standing", e.getAutoBuilder().isOn() && d.tourIndex() == 3 && !d.running(), "card " + d.tourIndex());
-        d.close();
+        // I'll build it myself (Right, and Enter as Turn it on, held down, are section 8's).
+        Game h = game("switch-myself");
+        FirstHourBench c = bench(h, false, WINDOWS[0]);
+        foundAndStart(c, Founding.defaults());
+        List<String> mine = decisions(h);
+        toTheSwitch(c);
+        quietly(() -> { c.tourPress(FirstHour.MYSELF); return null; });
+        check(FirstHour.MYSELF + " at the automatic building card moves on to the borrow card and leaves the switch off, no decision made",
+                c.tourIndex() == 3 && !h.getAutoBuilder().isOn() && decisions(h).equals(mine), "card " + c.tourIndex() + ", on " + h.getAutoBuilder().isOn());
+        c.close();
 
         // The switch itself, both ways.
         Game f = game("switch-flip");
@@ -1419,11 +1384,7 @@ public class FirstHourCheck {
                 !f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 2 && FirstHour.AUTO_OFF.equals(off.words())
                         && off.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)) && s.tourIndex() == 2 && off.same(),
                 "on " + f.getAutoBuilder().isOn() + ", " + off.words() + ", " + off.buttons());
-        // A double-click is one press, as on Build's switch (Pieces' kept button): its second click (a count of two) turns nothing back (REV-TOUR2 delta 2, 2).
-        s.tourSwitch(javafx.scene.input.MouseButton.PRIMARY, 2);
-        check("...and a double-click on it is one press: automatic building on, one decision more, not two",
-                f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 3 && s.tourIndex() == 2,
-                "on " + f.getAutoBuilder().isOn() + ", decisions " + decisions(f).size() + " (were " + was.size() + ")");
+        // A double-click on it is section 8's (the input fence holds its second click).
         s.close();
 
         // Already on.
@@ -1617,9 +1578,9 @@ public class FirstHourCheck {
         List<String> column = c.menuColumn();
         check("an empty folder, no city open (a new player): the column opens on " + FirstHour.MENU_FIRST + ", then New city, no Continue: " + column,
                 column.size() > 2 && column.subList(0, 2).equals(List.of(FirstHour.MENU_FIRST, "New city")) && !column.contains("Continue"), column.toString());
-        check("...it is the filled one, with the focus, its words \"" + FirstHour.MENU_FIRST_UNDER + "\", and taller than New city",
+        check("...it is the filled one, with the focus, its words \"" + FirstHour.MENU_FIRST_UNDER + "\", taller than New city and at least " + (int) FirstHourBench.menuFaceBig() + " px",
                 c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
-                        && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1,
+                        && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1 && c.buttonHeight(FirstHour.MENU_FIRST) >= FirstHourBench.menuFaceBig() - .5,
                 "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
         check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
                 FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
@@ -1913,6 +1874,302 @@ public class FirstHourCheck {
     static String firstOff(List<String> a, List<String> b) {
         for (int i = 0; i < Math.min(a.size(), b.size()); i++) if (!a.get(i).equals(b.get(i))) return a.get(i) + " against " + b.get(i);
         return a.size() + " words against " + b.size();
+    }
+
+    /* ----- 8 ----- */
+
+    /** What carries across a change of screen (REV-TOUR2 delta 3): a key held down, whose repeats come after the change, and a double-click, whose second click does. */
+    enum Held {
+        ENTER("a held Enter", KeyCode.ENTER), ESC("a held Esc", KeyCode.ESCAPE), RIGHT("a held Right", KeyCode.RIGHT), DOUBLE("a double-click", null);
+        final String words;
+        final KeyCode key;
+        Held(String words, KeyCode key) { this.words = words; this.key = key; }
+    }
+
+    /** Every change of screen on the tutorial's path, in its order: the start screen's, the founding page's, the cards', the city menu's, and New city's. */
+    enum Change {
+        START("the start screen to the founding page"),
+        FOUND("the tutorial's founding page to its first card"),
+        CARD("a card to the next"),
+        SWITCH("automatic building's card drawn again by its switch"),
+        LAST("the last card to the city, its clock running"),
+        SKIP("a card to the city, the tour skipped"),
+        MENU("the city's menu to the first card"),
+        NEW_CITY("New city's founding page to the opening policies"),
+        POLICIES("the opening policies to the offer"),
+        TAKE("the offer to the first card"),
+        DECLINE("the offer to the city");
+        final String words;
+        Change(String words) { this.words = words; }
+    }
+
+    /**
+     * The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it
+     * would land. Every other pair of Change by Held, 28 of the 44, theFence() plays: 21 were red before the fence, the other 7 are
+     * INERT (the notes, Review 3).
+     */
+    static final Map<String, String> NOT_A_PAIR = Map.ofEntries(
+            Map.entry("START/ENTER", "Enter presses the start screen's button at its release, so nothing of it is down on the founding page"),
+            Map.entry("START/RIGHT", "Right does nothing on the founding page"),
+            Map.entry("FOUND/ESC", "Esc on the founding page is its way back"),
+            Map.entry("CARD/ESC", "Esc at a card is Skip tour: SKIP's"),
+            Map.entry("SWITCH/ENTER", "Enter at the card is Turn it on and Next: CARD's"),
+            Map.entry("SWITCH/ESC", "Esc at a card is Skip tour: SKIP's"),
+            Map.entry("SWITCH/RIGHT", "Right at a card is Next: CARD's"),
+            Map.entry("LAST/ESC", "Esc at the last card is Skip tour: SKIP's"),
+            Map.entry("SKIP/ENTER", "Enter at a card is its main button: CARD's and LAST's"),
+            Map.entry("SKIP/RIGHT", "Right at a card is Next: CARD's and LAST's"),
+            Map.entry("MENU/ESC", "Esc on the menu closes it"),
+            Map.entry("NEW_CITY/ESC", "Esc on the founding page is its way back"),
+            Map.entry("NEW_CITY/RIGHT", "Right does nothing on the opening policies"),
+            Map.entry("POLICIES/RIGHT", "Right does nothing on the offer"),
+            Map.entry("TAKE/ESC", "Esc on the offer is " + FirstHour.SKIP + ": DECLINE's"),
+            Map.entry("DECLINE/ENTER", "Enter on the offer is " + FirstHour.TAKE + ": TAKE's"));
+
+    /**
+     * The pairs played whose second half lands, at 1536 x 864, on nothing that takes it, so they are not red without the fence: where
+     * the second click lands. Each is played all the same, and the fence must hold it back, as for every pair.
+     */
+    static final Map<String, String> INERT = Map.of(
+            "FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade", "TAKE/DOUBLE", "the tour's shade",
+            "POLICIES/DOUBLE", "the offer's shade", "SKIP/DOUBLE", "the map", "DECLINE/DOUBLE", "the map",
+            "NEW_CITY/DOUBLE", "a row of the opening policies");
+
+    /** The pairs played, each once, in the order played. */
+    static final Set<String> PLAYED = new java.util.LinkedHashSet<>();
+
+    /**
+     * The pair played with the fence let down before its second half, its walk ending there: the mutation that shows each pair red
+     * before the fence. cbs.fence.down names the pairs ("CARD/ENTER,LAST/RIGHT"), or "all" for each in turn; null in the suite.
+     */
+    static String unfenced;
+
+    /** Whether the pair played unfenced went red. */
+    static boolean redUnfenced;
+
+    /** Thrown once the unfenced pair is played: its walk goes no further. */
+    static final class Unfenced extends RuntimeException {
+        Unfenced() { super(null, null, false, false); }
+    }
+
+    /** A window walking part of the tutorial's path, its pairs in order. */
+    interface Walk { void run() throws Exception; }
+
+    static final List<Walk> WALKS = List.of(FirstHourCheck::clicksWalk, FirstHourCheck::keysWalk, FirstHourCheck::newCityWalk);
+
+    /** Where a change's own control is in the scene, for its click: null where it is not on show. */
+    interface Target { double[] at(FirstHourBench b) throws Exception; }
+
+    /** What the window has once the change is made, and must: the founding page lit, the tour up on its card, the popup, the map. */
+    interface Ready { boolean now(FirstHourBench b) throws Exception; }
+
+    static Target button(String... words) {
+        return b -> {
+            for (String w : words) { double[] at = b.buttonAt(w); if (at != null) return at; }
+            return null;
+        };
+    }
+
+    static final String FOUND_IT = "Found the city", AS_IT_STANDS = "Start as it stands";
+    static final Target RING = b -> { double[] r = b.stand().ring(); return r == null ? null : new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2}; };
+    static final Ready LIT = b -> b.enabled(FOUND_IT);
+    static final Ready TOUR_ON = b -> b.tourUp() && !b.offerUp();
+    static final Ready POPUP_ON = b -> b.screen().equals(FirstHourBench.popup());
+    static final Ready AT_THE_MAP = b -> !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()) && !b.running();
+
+    /**
+     * The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path against a held Enter, a held Esc, a held Right
+     * and a double-click, on three windows that walk the path. A pair is the change made by the input's first half (the key's press,
+     * where it is the change's own key; else the key pressed where it does nothing and held through a click on the change's button;
+     * the first click), then its second half on what came: the key's repeats and release, or the second click, a count of two at the
+     * same point, on what is there now. Nothing a stray press could change does (FirstHourBench.mark()). Where the change is the key's
+     * own, it is the change it should be: Enter takes the offer to the first card on Build, Esc skips a card or the offer onto the map,
+     * Enter at automatic building's card turns it on and Right leaves it off, no decision made (section 4's and 5's). With cbs.fence.down, each
+     * pair named is played again with the fence let down before its second half, and goes red.
+     */
+    static void theFence() throws Exception {
+        out.println("--- 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it ---");
+        Map<String, Integer> walkOf = new java.util.LinkedHashMap<>();
+        for (int w = 0; w < WALKS.size(); w++) {
+            WALKS.get(w).run();
+            for (String key : PLAYED) walkOf.putIfAbsent(key, w);
+        }
+        // The table whole: each pair played once or said to be none, with why.
+        List<String> missing = new ArrayList<>();
+        for (Change ch : Change.values()) for (Held in : Held.values()) {
+            String key = ch.name() + "/" + in.name();
+            if (NOT_A_PAIR.containsKey(key)) out.println("    no pair: " + ch.words + ", " + in.words + ": " + NOT_A_PAIR.get(key));
+            else if (!PLAYED.contains(key)) missing.add(key);
+        }
+        check("the table is whole: every change by every input is played or is no pair, with why (" + PLAYED.size() + " played, " + NOT_A_PAIR.size() + " none)",
+                missing.isEmpty() && PLAYED.size() + NOT_A_PAIR.size() == Change.values().length * Held.values().length, missing.toString());
+        String down = System.getProperty("cbs.fence.down");
+        if (down == null) return;
+        out.println("(cbs.fence.down) each pair again, the fence let down before its second half:");
+        for (String key : walkOf.keySet()) {
+            if (!down.equals("all") && !List.of(down.split(",")).contains(key)) continue;
+            if (INERT.containsKey(key)) { out.println("    " + key + ": inert, its second click on " + INERT.get(key)); continue; }
+            PLAYED.clear();
+            unfenced = key;
+            redUnfenced = false;
+            try { WALKS.get(walkOf.get(key)).run(); } catch (Unfenced u) { }
+            check(key + ": red with the fence let down", redUnfenced);
+        }
+        unfenced = null;
+    }
+
+    /** The tutorial from the start screen by double-clicks and Enter, the switch, and Right off the last card. */
+    static void clicksWalk() throws Exception {
+        Game g = game("fence-clicks");
+        FirstHourBench b = bench(g, true, WINDOWS[0]);
+        try {
+            b.toMenu();
+            pair(b, Change.START, Held.DOUBLE, button(FirstHour.MENU_FIRST), LIT);
+            pair(b, Change.FOUND, Held.ENTER, null, TOUR_ON);
+            quietly(() -> { b.tourPress(FirstHour.NEXT); b.tourPress(FirstHour.NEXT); return null; });
+            pair(b, Change.SWITCH, Held.DOUBLE, FirstHourBench::switchAt, null);
+            quietly(b::tourSwitch);
+            // Enter at automatic building's card, the switch off, is its main button, Turn it on: on, and the borrow card up, the clock standing.
+            pair(b, Change.CARD, Held.ENTER, null, x -> g.getAutoBuilder().isOn() && x.tourIndex() == 3 && !x.running());
+            toLastCard(b, g);
+            quietly(() -> { b.clock(false, 0); return null; });
+            pair(b, Change.LAST, Held.RIGHT, null, null);
+        } finally { b.close(); }
+    }
+
+    /**
+     * Keys held through clicks: Esc through the start screen's button, Right through Found and the menu's Tutorial, Enter through it;
+     * Esc off a card, a double-click on Skip tour and on Tutorial over Build's panel; Enter off the last card over Build with an order
+     * pending.
+     */
+    static void keysWalk() throws Exception {
+        Game h = game("fence-keys");
+        FirstHourBench c = bench(h, true, WINDOWS[0]);
+        try {
+            c.toMenu();
+            pair(c, Change.START, Held.ESC, button(FirstHour.MENU_FIRST), LIT);
+            pair(c, Change.FOUND, Held.RIGHT, button(FOUND_IT), TOUR_ON);
+            pair(c, Change.SKIP, Held.ESC, null, AT_THE_MAP);
+            c.menu();
+            pair(c, Change.MENU, Held.RIGHT, button(FirstHour.MENU), null);
+            pair(c, Change.SKIP, Held.DOUBLE, button(FirstHour.SKIP_TOUR), null);
+            c.menu();
+            pair(c, Change.MENU, Held.ENTER, button(FirstHour.MENU), null);
+            quietly(() -> { c.tourPress(FirstHour.SKIP_TOUR); return null; });
+            quietly(() -> { c.openBuild(BuildAdvice.EDUCATION); return null; });
+            String kind = c.firstKind();
+            quietly(() -> { c.order(kind, 1); return null; });
+            c.menu();
+            pair(c, Change.MENU, Held.DOUBLE, button(FirstHour.MENU), null);
+            // Right at automatic building's card moves on to the borrow card and leaves it off, no decision made.
+            quietly(() -> { c.tourPress(FirstHour.NEXT); c.tourPress(FirstHour.NEXT); return null; });
+            int had = h.getDecisions().size();
+            pair(c, Change.CARD, Held.RIGHT, null, x -> x.tourIndex() == 3 && !h.getAutoBuilder().isOn() && h.getDecisions().size() == had);
+            toLastCard(c, h);
+            quietly(() -> { c.clock(false, 0); return null; });
+            pair(c, Change.LAST, Held.ENTER, null, null);
+        } finally { c.close(); }
+    }
+
+    /** Double-clicks on Found and Next, and on the last ring's Play; then New city, its opening policies and the offer, by every input. */
+    static void newCityWalk() throws Exception {
+        Game k = game("fence-new-city");
+        FirstHourBench d = bench(k, true, WINDOWS[0]);
+        try {
+            d.toMenu();
+            quietly(() -> { d.press(FirstHour.MENU_FIRST); return null; });
+            d.until(WAIT_MS, () -> LIT.now(d));
+            pair(d, Change.FOUND, Held.DOUBLE, button(FOUND_IT), TOUR_ON);
+            pair(d, Change.CARD, Held.DOUBLE, button(FirstHour.NEXT), null);
+            toLastCard(d, k);
+            quietly(() -> { d.clock(false, 0); d.mapKey(); return null; });
+            d.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(d.stand().control()));
+            pair(d, Change.LAST, Held.DOUBLE, RING, null);
+            toFounding(d);
+            pair(d, Change.NEW_CITY, Held.ENTER, null, POPUP_ON);
+            pair(d, Change.POLICIES, Held.ENTER, null, null);
+            pair(d, Change.TAKE, Held.ENTER, null, x -> TOUR_ON.now(x) && x.tourIndex() == 0 && x.screen().equals(FirstHourBench.buildScreen()) && !x.running());
+            quietly(() -> { d.tourPress(FirstHour.SKIP_TOUR); d.found(Founding.defaults()); return null; });
+            pair(d, Change.POLICIES, Held.ESC, null, null);
+            pair(d, Change.DECLINE, Held.ESC, null, AT_THE_MAP);
+            quietly(() -> { d.found(Founding.defaults()); return null; });
+            pair(d, Change.POLICIES, Held.DOUBLE, button(FirstHour.DEFAULTS, AS_IT_STANDS), null);
+            pair(d, Change.TAKE, Held.DOUBLE, button(FirstHour.TAKE), null);
+            toOffer(d, true);
+            pair(d, Change.TAKE, Held.RIGHT, button(FirstHour.TAKE), null);
+            toOffer(d, true);
+            pair(d, Change.DECLINE, Held.RIGHT, button(FirstHour.SKIP), null);
+            toOffer(d, false);
+            pair(d, Change.DECLINE, Held.DOUBLE, button(FirstHour.SKIP), null);
+            toFounding(d);
+            pair(d, Change.NEW_CITY, Held.DOUBLE, button(FOUND_IT), POPUP_ON);
+        } finally { d.close(); }
+    }
+
+    /**
+     * One pair: the change made by the input's first half, then its second half on what came; the window as the change left it. Where a
+     * key is held through the change's click it changes nothing before it (a fixture, in the detail where it fails). The pair played
+     * unfenced (cbs.fence.down) has the fence let down before its second half, says whether it went red, and ends its walk; the others
+     * of its walk are played quietly.
+     */
+    static void pair(FirstHourBench b, Change change, Held in, Target target, Ready ready) throws Exception {
+        String key = change.name() + "/" + in.name(), label = change.words + ", " + in.words;
+        boolean down = key.equals(unfenced), quietPair = unfenced != null && !down;
+        if (NOT_A_PAIR.containsKey(key) || !PLAYED.add(key)) { check(label + ": the table plays it once, and it is a pair", false); return; }
+        String before = b.mark();
+        double[] at = target == null ? null : target.at(b);
+        if (target != null && at == null) { check(label + ": fixture: the change's control is on show", false, before); return; }
+        if (in.key != null) quietly(() -> { b.keyDown(in.key); return null; });
+        String quiet = target != null && in.key != null ? b.mark() : before;
+        if (target != null) quietly(() -> b.clickAt(at[0], at[1], 1));
+        if (ready != null) b.until(WAIT_MS, () -> ready.now(b));
+        String after = b.mark(), lands = at == null ? null : b.landsOn(at[0], at[1]);
+        boolean should = ready == null || ready.now(b);
+        int held = b.heldBack();
+        if (down) b.letFenceDown();
+        if (in == Held.DOUBLE) quietly(() -> b.clickAt(at[0], at[1], 2));
+        else quietly(() -> { b.keyRepeatsThenUp(in.key, HELD_PRESSES - 1); return null; });
+        String now = b.mark();
+        boolean made = !after.equals(before) && quiet.equals(before) && should, ok = made && now.equals(after);
+        String detail = (quiet.equals(before) ? "" : "the key changed the page before the click: " + quiet + "; ") + (after.equals(before) ? "no change made; " : should ? "" : "not the change it should be; ")
+                + "now " + now + ", against " + after + (lands == null ? "" : "; the second click on " + lands) + "; held back " + (b.heldBack() - held);
+        if (down) {
+            redUnfenced = made && !ok;
+            out.println("    " + key + (redUnfenced ? " red" : " not red") + ": " + detail);
+            throw new Unfenced();
+        }
+        // The fence held it: the window's own count of presses held back, so no control's guard of its own did.
+        boolean fenced = b.heldBack() > held;
+        if (!quietPair) check(label + ": " + (in == Held.DOUBLE ? "its second click" + (INERT.containsKey(key) ? ", on " + INERT.get(key) + "," : "") : "its repeats")
+                + " held back by the fence, acting on nothing the change brought", ok && fenced, detail);
+    }
+
+    /** The tour walked on to its last card, past automatic building's by I'll build it myself where it is off. */
+    static void toLastCard(FirstHourBench b, Game g) throws Exception {
+        while (b.tourUp() && b.tourIndex() < b.tourCount() - 1) {
+            int i = b.tourIndex();
+            String button = i == 2 && !g.getAutoBuilder().isOn() ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+            if (b.tourIndex() == i) break;
+        }
+    }
+
+    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
+    static void toFounding(FirstHourBench b) throws Exception {
+        if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
+        b.menu();
+        quietly(() -> { b.press("New city"); return null; });
+        b.until(WAIT_MS, () -> LIT.now(b));
+    }
+
+    /** A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. */
+    static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception {
+        if (leaveTour && b.tourUp()) quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+        quietly(() -> {
+            b.found(Founding.defaults());
+            b.press(b.hasButton(FirstHour.DEFAULTS) ? FirstHour.DEFAULTS : AS_IT_STANDS);
+            return null;
+        });
     }
 
     /* ----- the fixtures ----- */

@@ -525,6 +525,9 @@ public final class FirstHourBench {
     public static double railCardWidth() { return Tour.RAIL_WIDTH; }
     public static double cardNarrowest() { return Tour.CARD_NARROWEST; }
 
+    /** The new player's first button's least height on the start screen (px). */
+    public static double menuFaceBig() { return UserInterface.MENU_FACE_BIG; }
+
     /** The ids of the tour's own layer, card and ring. */
     public static String layerId() { return Tour.LAYER_ID; }
 
@@ -810,6 +813,136 @@ public final class FirstHourBench {
                         down && main, false, down && right, true, false, true, null));
             }
         });
+    }
+
+    /* ----- the input fence's table (REV-TOUR2 delta 3) ----- */
+
+    /** Whether the window's input fence is up, and how many presses it has held back since the window was made. */
+    public boolean fenceUp() throws Exception { return read(() -> ui.fence.isUp()); }
+    public int heldBack() throws Exception { return read(() -> ui.fence.heldBack()); }
+
+    /** The fence let down as a fresh press lets it down, with nothing held: the mutation a harness plays a pair under to show it red before the fence. */
+    public void letFenceDown() throws Exception {
+        read(() -> {
+            Field up = InputFence.class.getDeclaredField("up");
+            up.setAccessible(true);
+            up.setBoolean(ui.fence, false);
+            Field stale = InputFence.class.getDeclaredField("staleGesture");
+            stale.setAccessible(true);
+            stale.setBoolean(ui.fence, false);
+            return null;
+        });
+    }
+
+    /**
+     * What a stray press could change, in one line: the screen, the tour (down, the offer, or its card), the clock and its speed,
+     * automatic building, the decisions logged, the founding page's preset, the orders typed on Build, the city open and what it has
+     * built, and a dialog over it. Not the month: a clock a change starts may land one.
+     */
+    public String mark() throws Exception {
+        return read(() -> String.join(" | ",
+                ui.currentScreen,
+                !ui.tour.up() ? "no tour" : ui.tour.offering() ? "the offer" : "card " + (ui.tour.index() + 1),
+                (ui.clockRunning ? "running" : "standing") + " at " + ui.speedIndex,
+                "automatic " + ui.game.getAutoBuilder().isOn(),
+                ui.game.getDecisions().size() + " decisions",
+                "preset " + field("preset"),
+                ui.buildScreen.orderQty.values().stream().mapToLong(Long::longValue).sum() + " ordered",
+                ui.game.getCityName() == null ? "no city" : ui.game.getCityName(),
+                "built " + buildings(ui.game),
+                ui.replayDialog() == null ? "no dialog" : "a dialog"));
+    }
+
+    /** A key pressed and kept down: its press alone. */
+    public void keyDown(KeyCode code) throws Exception { actNow(() -> keyEvent(KeyEvent.KEY_PRESSED, code)); }
+
+    /** The key still down sending its repeats, as a keyboard does while it is held (each in its own pass), then let go. */
+    public void keyRepeatsThenUp(KeyCode code, int repeats) throws Exception {
+        for (int i = 0; i < repeats; i++) {
+            FollowBench.fx(() -> { keyEvent(KeyEvent.KEY_PRESSED, code); return null; });
+            Thread.sleep(POLL_MS);
+        }
+        actNow(() -> keyEvent(KeyEvent.KEY_RELEASED, code));
+    }
+
+    /**
+     * A click at this point of the scene, as a pointer makes one: its press, release and click, all three with this click count (2: a
+     * double-click's second), to the deepest node on show there that takes a pointer, as the scene picks it. What it landed on, by the
+     * button it is part of, else its id or class; null where nothing of the window is there.
+     */
+    public String clickAt(double x, double y, int count) throws Exception {
+        String[] hit = {null};
+        actNow(() -> {
+            Node target = deepAt(x, y);
+            if (target == null) return;
+            hit[0] = describe(target);
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                boolean down = type == MouseEvent.MOUSE_PRESSED;
+                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.PRIMARY, count, false, false, false, false,
+                        down, false, false, false, false, true, null));
+            }
+        });
+        return hit[0];
+    }
+
+    /** What a click at this point would land on, as clickAt() names it. */
+    public String landsOn(double x, double y) throws Exception { return read(() -> { Node n = deepAt(x, y); return n == null ? null : describe(n); }); }
+
+    /** The centre in the scene of the button with these words (or name) on show: on the tour's card or offer while one is up, else on the page; null where none is. */
+    public double[] buttonAt(String words) throws Exception {
+        return read(() -> {
+            Button[] hit = {null};
+            if (ui.tour.card() != null) walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(nameOf(b))) hit[0] = b; });
+            Button b = hit[0] != null ? hit[0] : find(words);
+            if (b == null) return null;
+            Bounds s = b.localToScene(b.getLayoutBounds());
+            return new double[] {s.getCenterX(), s.getCenterY()};
+        });
+    }
+
+    /** The centre in the scene of the card's automatic building switch, null where the card on show has none. */
+    public double[] switchAt() throws Exception {
+        return read(() -> {
+            Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
+            if (sw == null) return null;
+            Bounds s = sw.localToScene(sw.getLayoutBounds());
+            return new double[] {s.getCenterX(), s.getCenterY()};
+        });
+    }
+
+    /** The first kind on Build's category page on show (BuildScreen.pageCards), null where the page has none. */
+    public String firstKind() throws Exception { return read(() -> ui.buildScreen.pageCards.isEmpty() ? null : ui.buildScreen.pageCards.get(0).template().getName()); }
+
+    /** A count typed on a kind's card (BuildScreen.orderQty), as the player's stepper leaves it: an order pending, which Enter builds. */
+    public void order(String kind, long n) throws Exception { act(() -> ui.buildScreen.orderQty.put(kind, n)); }
+
+    /** The deepest node of the window's own layers on show at this point that takes a pointer, the last drawn first, as the scene picks. */
+    private Node deepAt(double x, double y) {
+        Node top = topAt(x, y);
+        return top == null ? null : deepest(top, x, y);
+    }
+
+    private static Node deepest(Node n, double x, double y) {
+        if (n instanceof Parent p) {
+            List<Node> kids = p.getChildrenUnmodifiable();
+            for (int i = kids.size() - 1; i >= 0; i--) {
+                Node k = kids.get(i);
+                if (!k.isVisible() || k.isMouseTransparent()) continue;
+                javafx.geometry.Point2D at = k.sceneToLocal(x, y);
+                if (at == null || !k.contains(at)) continue;
+                Node clip = k.getClip();
+                if (clip != null && !clip.contains(clip.parentToLocal(at))) continue;
+                return deepest(k, x, y);
+            }
+        }
+        return n;
+    }
+
+    /** A node by the button it is part of (its words or name), else its own id, else its class. */
+    private static String describe(Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (at instanceof Button b) return "button " + (buttonWords(b) != null ? buttonWords(b) : nameOf(b) != null ? nameOf(b) : "#" + b.getId());
+        for (Node at = n; at != null; at = at.getParent()) if (at.getId() != null) return at.getId() + (at == n ? "" : " (" + n.getClass().getSimpleName() + ")");
+        return n.getClass().getSimpleName();
     }
 
     /** A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. */
@@ -1154,6 +1287,12 @@ public final class FirstHourBench {
     private void act(Act a) throws Exception {
         FollowBench.fx(() -> { a.run(); return null; });
         Thread.sleep(ARRIVE_MS);
+        settle();
+    }
+
+    /** As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). */
+    private void actNow(Act a) throws Exception {
+        FollowBench.fx(() -> { a.run(); return null; });
         settle();
     }
 
