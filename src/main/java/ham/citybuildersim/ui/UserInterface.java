@@ -214,6 +214,10 @@ public class UserInterface extends Application {
     }
 
     private Stage stage;
+
+    /** The window's input fence (TOUR2, InputFence): raised by every change of what the window shows, so no press begun before it acts after. */
+    final InputFence fence = new InputFence();
+
     VBox rootMenu;
 
     /** The navigation rail down the window's left edge (0.7.21; it was the panel's right edge); see start(). */
@@ -1105,11 +1109,7 @@ public class UserInterface extends Application {
                  * main menu from anywhere, and the main menu is where this
                  * screen came from.
                  */
-                if (foundingScreen.foundIfReady()) {
-                    openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
-                    tour.heldEnter();                   // (TOUR2) ...nor on the tour it started, founded through the start screen's Tutorial
-                    e.consume();
-                }
+                if (foundingScreen.foundIfReady()) e.consume();    // this Enter, still down, acts on nothing it opened: the fence (TOUR2)
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
                     && !isGameMenu(currentScreen)) {
                 /*
@@ -1196,7 +1196,6 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
             // A pan key let go (0.7.135): heard even while typing, so none is left held.
             if (panKeys != null && panKeys.panKey(e.getCode(), false)) e.consume();
-            openingPolicies.released(e.getCode());
         });
 
         // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
@@ -1211,6 +1210,14 @@ public class UserInterface extends Application {
             if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
         holdPresses();
+        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13) ==============================
+         * On the window, before the scene's filters above: a press begun before what
+         * the window shows changed acts on nothing after (InputFence; raised here in
+         * clearMenu() on a new screen, by the tour's cards, offer and end, and by the
+         * quit dialog). The tour's held keys, the opening policies' held Enter and the
+         * card switch's click count were each a guard of one control; this is all of them.
+         */
+        fence.install(stage);
 
         // button actions
         opening(LaunchNote.SHOWN);
@@ -1358,6 +1365,7 @@ public class UserInterface extends Application {
         if (!sameScreen) innerScrollAt.clear();
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
+        if (!sameScreen) fence.raise();     // (TOUR2) a new screen: no press begun on the last acts on this one
         currentScreen = screen;
         noteSeen(screen);
         if (!sameScreen) landScreen.officeLeft();
@@ -4441,6 +4449,7 @@ public class UserInterface extends Application {
         dialogButtons = buttons;
         quitDialog = layer;
         windowStack.getChildren().add(layer);
+        fence.raise();      // (TOUR2) a popup: no press begun before it answers it
         dialogButtons.getFirst().requestFocus();
     }
 
@@ -4448,6 +4457,7 @@ public class UserInterface extends Application {
     private void closeQuitDialog() {
         if (quitDialog == null) return;
         windowStack.getChildren().remove(quitDialog);
+        fence.raise();
         quitDialog = null;
         dialogButtons = List.of();
         if (focusBeforeDialog != null && focusBeforeDialog.getScene() == windowStack.getScene()) focusBeforeDialog.requestFocus();

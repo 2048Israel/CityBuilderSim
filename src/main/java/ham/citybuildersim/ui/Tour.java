@@ -67,7 +67,9 @@ import java.util.function.Consumer;
  * up; a press of the pointer's main button on the highlighted control does what the card's main button does, and the control is not
  * pressed (a right-click does nothing, as Build takes none). Keys: Enter is the card's main button, Right is Next (on the last card, its
  * main button), Esc is Skip tour, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
- * typed characters and releases with them; a key held down acts once, until it is let go. F11 stays the window's own.
+ * typed characters and releases with them. F11 stays the window's own. A key held down acts once, and a double-click once: each card,
+ * the offer and the tour's end raise the window's input fence (UserInterface.fence, InputFence), which holds back every press begun
+ * before them; the tour keeps no guard of its own.
  *
  * THE CLOCK AND THE SCREEN. Paused while the offer or the tour is up. Skipped, the clock is put back as it was (running at the speed it
  * had, or paused); finished, the last card's button starts it at the speed it had. The first hour's seen steps are put back too, so a tour
@@ -147,9 +149,6 @@ final class Tour {
     /** Where the card was last placed for: the window's size and the control's box, so a pulse places it again only when one moved. */
     private double[] placedFor;
 
-    /** The keys pressed and not yet let go while the tour is up: a key held down acts once, its repeats nothing (REV-TOUR2 4). */
-    private final EnumSet<KeyCode> held = EnumSet.noneOf(KeyCode.class);
-
     /** The selections the window's pages had when the tour began, to put back with its screen (REV-TOUR2 8). */
     private Runnable sectionsBack;
 
@@ -198,6 +197,7 @@ final class Tour {
     void offer() {
         if (up()) return;
         begin();
+        ui.fence.raise();       // the offer: the press that opened the city answers nothing on it
         mode = Mode.OFFER;
         buildOffer();
         place();
@@ -246,11 +246,9 @@ final class Tour {
 
     /**
      * A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed
-     * (the caller consumes it). A key already down acts no more until it is let go: Enter held on Show me is one press, not a run
-     * through the cards that turns automatic building on and starts the clock.
+     * (the caller consumes it). Its repeats never come: the card it opened raised the window's fence (REV-TOUR2 4, delta 3).
      */
     void key(KeyCode code) {
-        if (!held.add(code)) return;
         switch (code) {
             case ENTER -> press();
             case RIGHT -> { if (mode == Mode.STOP) next(); }
@@ -258,9 +256,6 @@ final class Tour {
             default -> { }
         }
     }
-
-    /** Enter founded the city the tour opened on, and is down: it acts on no card until it is let go (REV-TOUR2 delta 2, 1). */
-    void heldEnter() { if (up()) held.add(KeyCode.ENTER); }
 
     /**
      * The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the
@@ -282,7 +277,6 @@ final class Tour {
         seenBefore.clear();
         again = null;
         sectionsBack = null;
-        held.clear();
         offerStacked = false;
         placedFor = null;
         scene = null;
@@ -302,6 +296,7 @@ final class Tour {
         ab.setOn(!ab.isOn(), ui.game.getDecisions());
         ui.redraw();
         cards = FirstHour.cards(ui.game);
+        ui.fence.raise();       // the card drawn again: a double-click's second click turns nothing back (delta 2, 2)
         layer.toFront();
         settle();
         control = null;
@@ -323,7 +318,6 @@ final class Tour {
         seenBefore.addAll(ui.seenSteps);
         again = ui.screenAgain();
         sectionsBack = ui.sectionsAgain();
-        held.clear();
         offerStacked = false;
         opened = null;
         control = null;
@@ -365,7 +359,6 @@ final class Tour {
         if (scene != null) {
             // The keys' other halves: UserInterface's filter has the presses; what is typed and let go must reach no field and no shortcut either.
             keyGate = e -> {
-                if (e.getEventType() == KeyEvent.KEY_RELEASED) held.remove(e.getCode());
                 if (topmost() && e.getCode() != KeyCode.F11) e.consume();
             };
             scene.addEventFilter(KeyEvent.ANY, keyGate);
@@ -377,6 +370,7 @@ final class Tour {
 
     /** One card: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. */
     private void show(int at) {
+        ui.fence.raise();       // a card: no press begun on the last acts on this one
         index = at;
         FirstHour.Card c = cards.get(at);
         if (c.page() != null && !c.page().equals(opened)) {
@@ -423,6 +417,7 @@ final class Tour {
         keyGate = null;
         pulse = null;
         ui.windowStack.getChildren().remove(layer);
+        ui.fence.raise();       // the tour gone: no press begun on a card acts on the city under it
         layer = null;
         mode = Mode.DOWN;
         control = null;
@@ -626,8 +621,8 @@ final class Tour {
         toggle.setId(SWITCH_ID);
         toggle.setAccessibleText(FirstHour.AUTO_SWITCH + (on ? ": on" : ": off"));
         toggle.setStyle("-fx-cursor: hand;");
-        // The main button alone, one press a click, as Build's switch (REV-TOUR2 3; delta 2, 2: a double-click's second click is no second press).
-        toggle.setOnMouseClicked(e -> { if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() <= 1) flip(); });
+        // The main button alone, as Build's switch (REV-TOUR2 3); a double-click's second click the fence holds back (flip raises it).
+        toggle.setOnMouseClicked(e -> { if (e.getButton() == MouseButton.PRIMARY) flip(); });
 
         Label name = label(FirstHour.AUTO_SWITCH, Palette.strong(14, Palette.TEXT_HEAD), false);
         Label where = label(FirstHour.AUTO_WHERE, Palette.words(12, Palette.TEXT_MUTED), false);

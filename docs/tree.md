@@ -1119,6 +1119,9 @@ adds its line here, not in `CLAUDE.md`.
                                    effects as AudioClips, the music as MediaPlayers on shuffle from
                                    audio/credits.tsv, on a daemon thread of its own, silent unless
                                    CityBuilderSim.main marked a player's game) with SoundBench.java,
+                                   and InputFence.java (TOUR2, 2026-12-13: a filter on the stage, risen at
+                                   each change of screen, card or popup, so a key held or a double-click
+                                   begun before the change acts on nothing after it),
                                    and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
