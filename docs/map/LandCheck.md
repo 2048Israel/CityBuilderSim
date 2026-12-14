@@ -1,4 +1,4 @@
-# LandCheck.java - 3,912 lines · 64 methods · 5 constants · harnesses
+# LandCheck.java - 3,917 lines · 64 methods · 5 constants · harnesses
 
 `ham/citybuildersim/LandCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > listing, the going rate or a save, re-priced with the month and dropped once the city owns
 > ... (11 more lines in the source)
 
-**Uses:** [LandManager](LandManager.md) (215), [CityLand](CityLand.md) (170), [LandParcel](LandParcel.md) (128), [Resource](Resource.md) (106), [Game](Game.md) (95), [World](World.md) (93), [LandMarket](LandMarket.md) (52), [LongPlaytest](LongPlaytest.md) (35), [Deposit](Deposit.md) (26), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [LandGrid](LandGrid.md) (15), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [GameFiles](GameFiles.md) (11), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [MoneyAudit](MoneyAudit.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Founding](Founding.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [LandMap](LandMap.md) (6), [Good](Good.md) (5), [BuildingManager](BuildingManager.md) (5), [EarthData](EarthData.md) (5), [DebtQuote](DebtQuote.md) (4), [EarthCheck](EarthCheck.md) (4)... and 15 more
+**Uses:** [LandManager](LandManager.md) (215), [CityLand](CityLand.md) (170), [LandParcel](LandParcel.md) (128), [Resource](Resource.md) (106), [Game](Game.md) (95), [World](World.md) (93), [LandMarket](LandMarket.md) (52), [LongPlaytest](LongPlaytest.md) (35), [Deposit](Deposit.md) (26), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [LandGrid](LandGrid.md) (15), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [GameFiles](GameFiles.md) (11), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [MoneyAudit](MoneyAudit.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Founding](Founding.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [LandMap](LandMap.md) (6), [Good](Good.md) (5), [BuildingManager](BuildingManager.md) (5), [Formats](Formats.md) (5), [EarthData](EarthData.md) (5), [DebtQuote](DebtQuote.md) (4)... and 16 more
 
 **Used by (10):** [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [QuarryingCheck](QuarryingCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md)
 
@@ -93,34 +93,34 @@
 | 1189 | 18. CROWDED, NOT BIG, AND THE DOLLAR'S OWN INFLATION (0.7.55) |
 | 1312 | 12. LAND IS PRICED IN DOLLARS (0.7.6) |
 | 1372 | 13. THE TWO WAYS TO PAY (0.7.6) |
-| 1570 | 14. THE OFFICE IN SQUARE KILOMETRES (0.7.13) |
-| 1600 | 24. THE UNITS THE PLAYER READS (0.7.68, batch M4) |
-| 1663 | 15. SHORT OF THE PRICE: THE FUNDING PAGE (0.7.13) |
-| 1792 | 16. THE NEXT N PLOTS, AT ONCE (0.7.13) |
-| 1925 | 17. THE OFFICE'S OWN FIGURES, IN THE MODEL (0.7.26) |
-| 2023 | · the grid's own tests (0.7.67) |
-| 2071 | 19. THE LAND ON THE WORLD (0.7.57) |
-| 2436 | 20. A CITY SAVED AND LOADED IS THE SAME LAND (0.7.57) |
-| 2500 | 21. AN OLDER SAVE'S LAND IS CONVERTED (0.7.57) |
-| 2630 | 22. THE TEST PLAYER KEEPS ITS GROUND AHEAD (0.7.58, batch J1d) |
-| 2713 | 23. THE TEST PLAYER BUYS ITS IRON A WHOLE FIELD AT A TIME (0.7.64, batch L) |
-| 2874 | 25. THE LEDGER WITH ZONES AND THE FOREST LAW (0.7.107, batch Z1) |
-| 2920 | 26. THE GROUND BY TYPE (0.7.110, batch I1; docs/studies/spec-materials.md 2.4) |
-| 3152 | 27. WHERE THE CUT AND THE CLEARING MEET (0.7.138, batch I9; |
-| 3197 | 28. THE BOOKS BY RELIEF (ET1, spec-earth2-terrain 3.3) |
-| 3396 | 29. THE PLAYER'S GROUND: A DRAFT BOUGHT AS AN OFFER IS (BL1) |
-| 3762 | 30. THE ORE CARD, EVERY ORE (I13-L) |
-| 3871 | 31. THE CENTRE'S STAMP (AP2) |
+| 1575 | 14. THE OFFICE IN SQUARE KILOMETRES (0.7.13) |
+| 1605 | 24. THE UNITS THE PLAYER READS (0.7.68, batch M4) |
+| 1668 | 15. SHORT OF THE PRICE: THE FUNDING PAGE (0.7.13) |
+| 1797 | 16. THE NEXT N PLOTS, AT ONCE (0.7.13) |
+| 1930 | 17. THE OFFICE'S OWN FIGURES, IN THE MODEL (0.7.26) |
+| 2028 | · the grid's own tests (0.7.67) |
+| 2076 | 19. THE LAND ON THE WORLD (0.7.57) |
+| 2441 | 20. A CITY SAVED AND LOADED IS THE SAME LAND (0.7.57) |
+| 2505 | 21. AN OLDER SAVE'S LAND IS CONVERTED (0.7.57) |
+| 2635 | 22. THE TEST PLAYER KEEPS ITS GROUND AHEAD (0.7.58, batch J1d) |
+| 2718 | 23. THE TEST PLAYER BUYS ITS IRON A WHOLE FIELD AT A TIME (0.7.64, batch L) |
+| 2879 | 25. THE LEDGER WITH ZONES AND THE FOREST LAW (0.7.107, batch Z1) |
+| 2925 | 26. THE GROUND BY TYPE (0.7.110, batch I1; docs/studies/spec-materials.md 2.4) |
+| 3157 | 27. WHERE THE CUT AND THE CLEARING MEET (0.7.138, batch I9; |
+| 3202 | 28. THE BOOKS BY RELIEF (ET1, spec-earth2-terrain 3.3) |
+| 3401 | 29. THE PLAYER'S GROUND: A DRAFT BOUGHT AS AN OFFER IS (BL1) |
+| 3767 | 30. THE ORE CARD, EVERY ORE (I13-L) |
+| 3876 | 31. THE CENTRE'S STAMP (AP2) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 889 | `LandCheck.BLOCKS_AFTER_POWER_AND_WATER` | `9` | The blocks of the starting land's thirty that power and water leave, to the nearest block: nine (PW2: the Oil-Fired Plant's 30 acres and the water works' 800,000 sq ft). |
-| 2082 | `LandCheck.IRON_IN_THE_GROUND` | `.0004 * PriceLevel.FACTOR` | Iron ore in the ground, a tonne in thousands: US$0.40, the land office's charge since 0.7.57, kept when ore fell to its world price (Jerus's D, 2026-10-08; 0.7.120). |
-| 2526 | `LandCheck.RESEARCH` | `{ new Research("city600 m612", 906013741141069877L, 32_635_000, 10, 36200450....` | The three research saves' land (the autosaves at months 612, 2412 and 1851), and a city whose mines outnumber its sites. |
-| 2628 | `LandCheck.DEAL` | `7` | Read by nothing since 0.7.67: the width of the bands section 19 tiled the plane with until then, 7 plots, which no offer was - the pieces are the holdings and the offers standing now. |
-| 3874 | `LandCheck.DRY_KM2` | `1.0, MORE_KM2 = 4 * DRY_KM2` | The dry ground a section 31 city is founded on, in km2, and what a restatement draws it again to: four times as much, so more blocks. |
+| 2087 | `LandCheck.IRON_IN_THE_GROUND` | `.0004 * PriceLevel.FACTOR` | Iron ore in the ground, a tonne in thousands: US$0.40, the land office's charge since 0.7.57, kept when ore fell to its world price (Jerus's D, 2026-10-08; 0.7.120). |
+| 2531 | `LandCheck.RESEARCH` | `{ new Research("city600 m612", 906013741141069877L, 32_635_000, 10, 36200450....` | The three research saves' land (the autosaves at months 612, 2412 and 1851), and a city whose mines outnumber its sites. |
+| 2633 | `LandCheck.DEAL` | `7` | Read by nothing since 0.7.67: the width of the bands section 19 tiled the plane with until then, 7 plots, which no offer was - the pieces are the holdings and the offers standing now. |
+| 3879 | `LandCheck.DRY_KM2` | `1.0, MORE_KM2 = 4 * DRY_KM2` | The dry ground a section 31 city is founded on, in km2, and what a restatement draws it again to: four times as much, so more blocks. |
 
 ## Fields (state)
 
@@ -132,7 +132,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 3835 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
+| 78 | 3840 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
 | 82 | 7 | `static void check(String label, double actual, double expected)` |  |
 | 90 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 95 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -170,147 +170,147 @@
 |---:|---:|---|---|
 | 1322 | 49 | `static void inDollars()` |  |
 
-### 13. THE TWO WAYS TO PAY (0.7.6) (lines 1372-1569)
+### 13. THE TWO WAYS TO PAY (0.7.6) (lines 1372-1574)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1383 | 6 | `static Game dollarCity(String label)` |  |
 | 1390 | 5 | `static double[] moved(double[] before, double[] after)` |  |
-| 1396 | 173 | `static void bothWays() throws Exception` |  |
+| 1396 | 178 | `static void bothWays() throws Exception` |  |
 
-### 14. THE OFFICE IN SQUARE KILOMETRES (0.7.13) (lines 1570-1599)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1578 | 21 | `static void inSquareKilometres()` |  |
-
-### 24. THE UNITS THE PLAYER READS (0.7.68, batch M4) (lines 1600-1662)
+### 14. THE OFFICE IN SQUARE KILOMETRES (0.7.13) (lines 1575-1604)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1611 | 43 | `static void inThePlayersUnits()` |  |
-| 1656 | 6 | `static boolean readsAs(String words, double squareMetres)` | Whether words like "7,430 m2" or "0.0301 km2" read `squareMetres` to half a percent, never as nothing. |
+| 1583 | 21 | `static void inSquareKilometres()` |  |
 
-### 15. SHORT OF THE PRICE: THE FUNDING PAGE (0.7.13) (lines 1663-1791)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1678 | 113 | `static void whenShort() throws Exception` |  |
-
-### 16. THE NEXT N PLOTS, AT ONCE (0.7.13) (lines 1792-1924)
+### 24. THE UNITS THE PLAYER READS (0.7.68, batch M4) (lines 1605-1667)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1807 | 117 | `static void severalAtOnce() throws Exception` |  |
+| 1616 | 43 | `static void inThePlayersUnits()` |  |
+| 1661 | 6 | `static boolean readsAs(String words, double squareMetres)` | Whether words like "7,430 m2" or "0.0301 km2" read `squareMetres` to half a percent, never as nothing. |
 
-### 17. THE OFFICE'S OWN FIGURES, IN THE MODEL (0.7.26) (lines 1925-2022)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1940 | 70 | `static void theOfficesFigures()` |  |
-| 2012 | 10 | `static java.util.List<LandParcel> handMade(double[] perSqFt, double[] sizes, int n)` | A listing of `n` offers by hand: dry ground of each size at its dollars a square foot, ids from 1, each in its own place on no ground of the grid, no ore. |
-
-### the grid's own tests (0.7.67) (lines 2023-2070)
+### 15. SHORT OF THE PRICE: THE FUNDING PAGE (0.7.13) (lines 1668-1796)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2026 | 3 | `static boolean touchesOwned(LandGrid g, LandParcel p)` | Whether an offer's rectangle holds or borders ground the city owns (GridCheck.touches()). |
-| 2031 | 17 | `static double[] recountOn(CityLand land, Resource kind, java.util.function.BiPredicate<Long, Long> on)` | Every field of a resource whose centre plot passes `on`, within the nine cells round a city's site and its owned box's: its sites and amount, whole - read off the world's cells. |
-| 2050 | 3 | `static double[] offerFields(CityLand land, LandParcel offer, Resource kind)` | An offer's fields of one resource, recounted from the world: every field whose centre plot is one of its rectangle's free plots, whole (spec-land star 12 on the grid). |
-| 2055 | 15 | `static double[] freePlotsCounted(CityLand land, LandParcel p)` | An offer's five areas counted again, plot by plot from the world's tiles: the plots of its rectangle the city does not own (0.7.67, the books to the plot). |
+| 1683 | 113 | `static void whenShort() throws Exception` |  |
 
-### 19. THE LAND ON THE WORLD (0.7.57) (lines 2071-2435)
+### 16. THE NEXT N PLOTS, AT ONCE (0.7.13) (lines 1797-1929)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2084 | 351 | `static void onTheWorld()` |  |
+| 1812 | 117 | `static void severalAtOnce() throws Exception` |  |
 
-### 20. A CITY SAVED AND LOADED IS THE SAME LAND (0.7.57) (lines 2436-2499)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2446 | 53 | `static void savedAndLoaded() throws Exception` |  |
-
-### 21. AN OLDER SAVE'S LAND IS CONVERTED (0.7.57) (lines 2500-2629)
+### 17. THE OFFICE'S OWN FIGURES, IN THE MODEL (0.7.26) (lines 1930-2027)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2523 | 1 | **type** `record Research(String name, long seed, double landOwned, int ironSites, double ironTonnes, int mines)` | One research city's land as its save carries it: its name, its world's seed, its square feet, iron sites and tonnes, and its Iron Mines. |
-| 2533 | 35 | `static void converted() throws Exception` |  |
-| 2570 | 18 | `static Deposit nearestUnowned(CityLand land, Resource kind)` | The iron field nearest a city's site, in the nine cells round it, whose centre the city does not own; null when none. |
-| 2590 | 19 | `static Deposit nearestOnDryGround(CityLand land, Resource kind)` | The field of a resource nearest a city's site, in the nine cells round it, whose centre plot is dry ground and not the city's (0.7.99): where foundedOn() puts a fixture's city. |
-| 2619 | 7 | `static LandManager foundedOn(long x, long y)` | A land office whose city is founded on the default world at plot (x, y) rather than its founding site (0.7.99, batch W1): a centre of whole blocks round it holding a new city's dry ground (CityLand.found()), nothing t... |
+| 1945 | 70 | `static void theOfficesFigures()` |  |
+| 2017 | 10 | `static java.util.List<LandParcel> handMade(double[] perSqFt, double[] sizes, int n)` | A listing of `n` offers by hand: dry ground of each size at its dollars a square foot, ids from 1, each in its own place on no ground of the grid, no ore. |
 
-### 22. THE TEST PLAYER KEEPS ITS GROUND AHEAD (0.7.58, batch J1d) (lines 2630-2712)
+### the grid's own tests (0.7.67) (lines 2028-2075)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2644 | 68 | `static void groundKeptAhead()` |  |
+| 2031 | 3 | `static boolean touchesOwned(LandGrid g, LandParcel p)` | Whether an offer's rectangle holds or borders ground the city owns (GridCheck.touches()). |
+| 2036 | 17 | `static double[] recountOn(CityLand land, Resource kind, java.util.function.BiPredicate<Long, Long> on)` | Every field of a resource whose centre plot passes `on`, within the nine cells round a city's site and its owned box's: its sites and amount, whole - read off the world's cells. |
+| 2055 | 3 | `static double[] offerFields(CityLand land, LandParcel offer, Resource kind)` | An offer's fields of one resource, recounted from the world: every field whose centre plot is one of its rectangle's free plots, whole (spec-land star 12 on the grid). |
+| 2060 | 15 | `static double[] freePlotsCounted(CityLand land, LandParcel p)` | An offer's five areas counted again, plot by plot from the world's tiles: the plots of its rectangle the city does not own (0.7.67, the books to the plot). |
 
-### 23. THE TEST PLAYER BUYS ITS IRON A WHOLE FIELD AT A TIME (0.7.64, batch L) (lines 2713-2873)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2743 | 92 | `static void ironAWholeFieldAtATime()` |  |
-| 2842 | 3 | `static void ironPays(Game g)` | WN3: iron ore at the goods' literal band (Good.worldImportPrice(), worldExportPrice()), set on its market by hand as CopperRefiningCheck sets copper's. |
-| 2847 | 11 | `static Game ironListed(String label)` | A new city at 1.6 to the dollar grown, by hand, toward the iron field nearest its site (nearestUnowned(); its founding field until 0.7.98) - the offer nearest it each time - until an offer holds iron. |
-| 2860 | 13 | `static double[] recount(CityLand land, Resource kind, double out, java.util.function.BiPredicate<Double, Double> in)` | Every field of a resource centred within `out` plots of a city's site (L-infinity) whose centre, seen from the site, passes `in`: its sites and its amount, whole - read off the world's cells, with none of CityLand's s... |
-
-### 25. THE LEDGER WITH ZONES AND THE FOREST LAW (0.7.107, batch Z1) (lines 2874-2919)
+### 19. THE LAND ON THE WORLD (0.7.57) (lines 2076-2440)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2885 | 34 | `static void zonesOnTheLedger()` |  |
+| 2089 | 351 | `static void onTheWorld()` |  |
 
-### 26. THE GROUND BY TYPE (0.7.110, batch I1; docs/studies/spec-materials.md 2.4) (lines 2920-3151)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2942 | 196 | `static void byType()` |  |
-| 3140 | 10 | `static boolean wByType(LandManager land)` | Unowned + the remaining by type + E by type is the world's total, every resource, to the tonne. |
-
-### 27. WHERE THE CUT AND THE CLEARING MEET (0.7.138, batch I9; (lines 3152-3196)
+### 20. A CITY SAVED AND LOADED IS THE SAME LAND (0.7.57) (lines 2441-2504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3164 | 31 | `static void cutAndCleared()` |  |
+| 2451 | 53 | `static void savedAndLoaded() throws Exception` |  |
 
-### 28. THE BOOKS BY RELIEF (ET1, spec-earth2-terrain 3.3) (lines 3197-3395)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3221 | 17 | `static long[] reliefCounted(CityLand land, long x0, long y0, long x1, long y1, java.util.function.BiPredicate<Long, Long> counted)` | Plots by relief counted by another road: {flat, foothill, steep, very steep, shallow sea, dry, sea} over the plots of [x0, x1) x [y0, y1) that `counted` takes - World.terrainAt() and reliefAt() a plot at a time. |
-| 3240 | 8 | `static boolean booked(double[] relief, double dryKm2, double seaKm2, long[] counted)` | Whether a record's relief figures (flat to shallow, km2) are the plots counted again, to the bit, add up to its dry area, and its shallow sea lies in its sea. |
-| 3250 | 3 | `static int hilly(double[] relief)` | 1 where a relief record holds foothill or steeper ground. |
-| 3259 | 32 | `static int[] reliefBooks(String name, CityLand land, java.util.List<LandParcel> offers)` | One city's books by relief held to the plots: the centre's, each purchase's (over the plots the grid gives that holding), the total's, and each of `offers` (over the plots of its rectangle no holding owns). |
-| 3297 | 33 | `static void handBuy(CityLand land, int hills, int shallow)` | Holdings bought by hand on the Earth: windows of 16 x 16 plots round the founding site that hold the most foothill or steeper ground (`hills`) or the most shallow sea (`shallow`), the best that leave the ground they t... |
-| 3331 | 44 | `static void byRelief() throws Exception` |  |
-| 3381 | 14 | `static void earthRelief(String name, World.Key key, boolean coast, boolean steep)` | An Earth city's books by relief held to the plots: a land office's centre and its twenty-four offers as it lists them, then a city founded the same way with holdings bought by hand where the ground has hills (and shal... |
-
-### 29. THE PLAYER'S GROUND: A DRAFT BOUGHT AS AN OFFER IS (BL1) (lines 3396-3761)
+### 21. AN OLDER SAVE'S LAND IS CONVERTED (0.7.57) (lines 2505-2634)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3416 | 3 | `static long[] rectOf(LandParcel p)` | An offer's rectangle as plots {x0, y0, x1, y1}. |
-| 3421 | 3 | `static long plotsOf(LandParcel p)` | An offer's rectangle in plots. |
-| 3426 | 7 | `static boolean sameGround(LandParcel a, LandParcel b)` | Whether two parcels hold the same ground to the plot's figures: the five areas, the sites and amounts of every resource. |
-| 3435 | 11 | `static java.util.Set<Integer> bittenBy(CityLand land, java.util.List<LandParcel> listing, long[] r)` | The standing offers whose free ground the rectangle meets, counted plot by plot: what a draft of it must take off the shelf. |
-| 3447 | 314 | `static void playersGround() throws Exception` |  |
+| 2528 | 1 | **type** `record Research(String name, long seed, double landOwned, int ironSites, double ironTonnes, int mines)` | One research city's land as its save carries it: its name, its world's seed, its square feet, iron sites and tonnes, and its Iron Mines. |
+| 2538 | 35 | `static void converted() throws Exception` |  |
+| 2575 | 18 | `static Deposit nearestUnowned(CityLand land, Resource kind)` | The iron field nearest a city's site, in the nine cells round it, whose centre the city does not own; null when none. |
+| 2595 | 19 | `static Deposit nearestOnDryGround(CityLand land, Resource kind)` | The field of a resource nearest a city's site, in the nine cells round it, whose centre plot is dry ground and not the city's (0.7.99): where foundedOn() puts a fixture's city. |
+| 2624 | 7 | `static LandManager foundedOn(long x, long y)` | A land office whose city is founded on the default world at plot (x, y) rather than its founding site (0.7.99, batch W1): a centre of whole blocks round it holding a new city's dry ground (CityLand.found()), nothing t... |
 
-### 30. THE ORE CARD, EVERY ORE (I13-L) (lines 3762-3870)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3765 | 6 | `static Object landScreen(Game g) throws ReflectiveOperationException` | The land office's screen on the interface bound to the city (no window), by reflection, as ZoningViewCheck reaches Policy's: its `ore()` and `otherOres()` words. |
-| 3773 | 5 | `static Object component(Object record, String name) throws ReflectiveOperationException` | A package-private record's component, by name: the card's words are the ui package's own. |
-| 3780 | 7 | `static java.util.Map<String, Object> otherOres(Object screen) throws ReflectiveOperationException` | The screen's other-ore lines, by name: {name -> record}. |
-| 3788 | 5 | `static Object ironLine(Object screen) throws ReflectiveOperationException` |  |
-| 3794 | 69 | `static void theOreCard() throws Exception` |  |
-| 3865 | 5 | `static boolean listingsAlike(java.util.List<LandParcel> a, java.util.List<LandParcel> b)` | Whether two shelves hold the same offers, field for field, in the same order. |
-
-### 31. THE CENTRE'S STAMP (AP2) (lines 3871-3912)
+### 22. THE TEST PLAYER KEEPS ITS GROUND AHEAD (0.7.58, batch J1d) (lines 2635-2717)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3876 | 35 | `static void theCentresStamp()` |  |
+| 2649 | 68 | `static void groundKeptAhead()` |  |
+
+### 23. THE TEST PLAYER BUYS ITS IRON A WHOLE FIELD AT A TIME (0.7.64, batch L) (lines 2718-2878)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2748 | 92 | `static void ironAWholeFieldAtATime()` |  |
+| 2847 | 3 | `static void ironPays(Game g)` | WN3: iron ore at the goods' literal band (Good.worldImportPrice(), worldExportPrice()), set on its market by hand as CopperRefiningCheck sets copper's. |
+| 2852 | 11 | `static Game ironListed(String label)` | A new city at 1.6 to the dollar grown, by hand, toward the iron field nearest its site (nearestUnowned(); its founding field until 0.7.98) - the offer nearest it each time - until an offer holds iron. |
+| 2865 | 13 | `static double[] recount(CityLand land, Resource kind, double out, java.util.function.BiPredicate<Double, Double> in)` | Every field of a resource centred within `out` plots of a city's site (L-infinity) whose centre, seen from the site, passes `in`: its sites and its amount, whole - read off the world's cells, with none of CityLand's s... |
+
+### 25. THE LEDGER WITH ZONES AND THE FOREST LAW (0.7.107, batch Z1) (lines 2879-2924)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2890 | 34 | `static void zonesOnTheLedger()` |  |
+
+### 26. THE GROUND BY TYPE (0.7.110, batch I1; docs/studies/spec-materials.md 2.4) (lines 2925-3156)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2947 | 196 | `static void byType()` |  |
+| 3145 | 10 | `static boolean wByType(LandManager land)` | Unowned + the remaining by type + E by type is the world's total, every resource, to the tonne. |
+
+### 27. WHERE THE CUT AND THE CLEARING MEET (0.7.138, batch I9; (lines 3157-3201)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3169 | 31 | `static void cutAndCleared()` |  |
+
+### 28. THE BOOKS BY RELIEF (ET1, spec-earth2-terrain 3.3) (lines 3202-3400)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3226 | 17 | `static long[] reliefCounted(CityLand land, long x0, long y0, long x1, long y1, java.util.function.BiPredicate<Long, Long> counted)` | Plots by relief counted by another road: {flat, foothill, steep, very steep, shallow sea, dry, sea} over the plots of [x0, x1) x [y0, y1) that `counted` takes - World.terrainAt() and reliefAt() a plot at a time. |
+| 3245 | 8 | `static boolean booked(double[] relief, double dryKm2, double seaKm2, long[] counted)` | Whether a record's relief figures (flat to shallow, km2) are the plots counted again, to the bit, add up to its dry area, and its shallow sea lies in its sea. |
+| 3255 | 3 | `static int hilly(double[] relief)` | 1 where a relief record holds foothill or steeper ground. |
+| 3264 | 32 | `static int[] reliefBooks(String name, CityLand land, java.util.List<LandParcel> offers)` | One city's books by relief held to the plots: the centre's, each purchase's (over the plots the grid gives that holding), the total's, and each of `offers` (over the plots of its rectangle no holding owns). |
+| 3302 | 33 | `static void handBuy(CityLand land, int hills, int shallow)` | Holdings bought by hand on the Earth: windows of 16 x 16 plots round the founding site that hold the most foothill or steeper ground (`hills`) or the most shallow sea (`shallow`), the best that leave the ground they t... |
+| 3336 | 44 | `static void byRelief() throws Exception` |  |
+| 3386 | 14 | `static void earthRelief(String name, World.Key key, boolean coast, boolean steep)` | An Earth city's books by relief held to the plots: a land office's centre and its twenty-four offers as it lists them, then a city founded the same way with holdings bought by hand where the ground has hills (and shal... |
+
+### 29. THE PLAYER'S GROUND: A DRAFT BOUGHT AS AN OFFER IS (BL1) (lines 3401-3766)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3421 | 3 | `static long[] rectOf(LandParcel p)` | An offer's rectangle as plots {x0, y0, x1, y1}. |
+| 3426 | 3 | `static long plotsOf(LandParcel p)` | An offer's rectangle in plots. |
+| 3431 | 7 | `static boolean sameGround(LandParcel a, LandParcel b)` | Whether two parcels hold the same ground to the plot's figures: the five areas, the sites and amounts of every resource. |
+| 3440 | 11 | `static java.util.Set<Integer> bittenBy(CityLand land, java.util.List<LandParcel> listing, long[] r)` | The standing offers whose free ground the rectangle meets, counted plot by plot: what a draft of it must take off the shelf. |
+| 3452 | 314 | `static void playersGround() throws Exception` |  |
+
+### 30. THE ORE CARD, EVERY ORE (I13-L) (lines 3767-3875)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3770 | 6 | `static Object landScreen(Game g) throws ReflectiveOperationException` | The land office's screen on the interface bound to the city (no window), by reflection, as ZoningViewCheck reaches Policy's: its `ore()` and `otherOres()` words. |
+| 3778 | 5 | `static Object component(Object record, String name) throws ReflectiveOperationException` | A package-private record's component, by name: the card's words are the ui package's own. |
+| 3785 | 7 | `static java.util.Map<String, Object> otherOres(Object screen) throws ReflectiveOperationException` | The screen's other-ore lines, by name: {name -> record}. |
+| 3793 | 5 | `static Object ironLine(Object screen) throws ReflectiveOperationException` |  |
+| 3799 | 69 | `static void theOreCard() throws Exception` |  |
+| 3870 | 5 | `static boolean listingsAlike(java.util.List<LandParcel> a, java.util.List<LandParcel> b)` | Whether two shelves hold the same offers, field for field, in the same order. |
+
+### 31. THE CENTRE'S STAMP (AP2) (lines 3876-3917)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3881 | 35 | `static void theCentresStamp()` |  |
 

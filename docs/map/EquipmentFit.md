@@ -1,4 +1,4 @@
-# EquipmentFit.java - 407 lines · 24 methods · 1 constants · model
+# EquipmentFit.java - 408 lines · 24 methods · 1 constants · model
 
 `ham/citybuildersim/EquipmentFit.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,7 @@
 > Two layers: a pure core (annuityFactor(), steamGain(), cartGain(), driverGain(), operatorGain(), electrolyserGain(), cost(), judge()) that takes its prices as arguments, so a harness can move
 > one across the break-even, and the game layer (verdict(), rank()) that reads the city's.
 
-**Uses:** [Equipment](Equipment.md) (18), [BuildingsTemplate](BuildingsTemplate.md) (15), [Game](Game.md) (12), [Recipes](Recipes.md) (9), [Haulage](Haulage.md) (7), [SpreadPlanner](SpreadPlanner.md) (6), [BusinessInvestment](BusinessInvestment.md) (5), [Sector](Sector.md) (4), [Good](Good.md) (4), [RecipeChanges](RecipeChanges.md) (4), [Agriculture](Agriculture.md) (3), [Research](Research.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [NewUnit](NewUnit.md) (3), [Recipe](Recipe.md) (2), [JobType](JobType.md) (2), [Currency](Currency.md) (2), [HydroSites](HydroSites.md) (1), [Markets](Markets.md) (1), [LicenceFees](LicenceFees.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [Fittings](Fittings.md) (1)
+**Uses:** [Equipment](Equipment.md) (18), [BuildingsTemplate](BuildingsTemplate.md) (15), [Game](Game.md) (12), [Recipes](Recipes.md) (9), [Haulage](Haulage.md) (7), [SpreadPlanner](SpreadPlanner.md) (6), [BusinessInvestment](BusinessInvestment.md) (5), [Sector](Sector.md) (4), [Good](Good.md) (4), [RecipeChanges](RecipeChanges.md) (4), [Agriculture](Agriculture.md) (3), [Research](Research.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [NewUnit](NewUnit.md) (3), [Recipe](Recipe.md) (2), [JobType](JobType.md) (2), [MoneyText](MoneyText.md) (2), [HydroSites](HydroSites.md) (1), [Markets](Markets.md) (1), [LicenceFees](LicenceFees.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [Fittings](Fittings.md) (1)
 
 **Used by (26):** [DiscoveryCheck](DiscoveryCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [Fitout](Fitout.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [KeptCheck](KeptCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeChanges](RecipeChanges.md), [RecipeCheck](RecipeCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorScreen](SectorScreen.md)
 
@@ -53,7 +53,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 371 | **type** `public final class EquipmentFit` | What a piece of equipment would earn a building and what it would cost, and whether that pays: research-design 2.2's rule, steps 1 to 4, and each piece's verdict, read on demand and never in the month. |
+| 37 | 372 | **type** `public final class EquipmentFit` | What a piece of equipment would earn a building and what it would cost, and whether that pays: research-design 2.2's rule, steps 1 to 4, and each piece's verdict, read on demand and never in the month. |
 | 39 | 1 | `private EquipmentFit()` |  |
 | 42 | 10 | **type** `public enum Kind` | Where a piece stands for a stack: the screens' four verdicts (research-design 2.2). |
 | 69 | 2 | **type** `public record Verdict(Kind kind, int templateId, String pieceId, double gain, double cost, int lifeMonths, ...` | One piece on one building of a stack, judged. |
@@ -74,7 +74,7 @@
 | 163 | 4 | `public static Verdict judge(Equipment piece, BuildingsTemplate t, int month, long unfitted, double gain, double cost, double an...` | The verdict from the four steps, given the figures (a harness's, or the game layer's). |
 | 169 | 13 | `public static Verdict judge(Equipment piece, BuildingsTemplate t, int month, long unfitted, double gain, double cost, double an...` | The same in a city whose research may have found the piece's code before history's month (R3: Equipment.knownAt(int, Research)); no research (null) reads history's. |
 
-### THE GAME LAYER: the city's prices, read on demand (lines 183-407)
+### THE GAME LAYER: the city's prices, read on demand (lines 183-408)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -89,5 +89,5 @@
 | 315 | 3 | `private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed)` | verdict()'s and verdictForNew()'s one pricing: the template, the piece and how many of the buildings asked about lack it (0 for none: FITTED). |
 | 319 | 16 | `private static Verdict pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed)` |  |
 | 345 | 14 | `public static List<Verdict> rank(Game game, Sector sector)` | Every piece that pays on the sector's stacks, best first: for each stack of the sector with a building unfitted that is not already being fitted (the unfitted count less the fittings on site, R1b), each such piece who... |
-| 375 | 32 | `public static BusinessInvestment.Decision choose(Game game, Sector sector, BusinessInvestment.Decision plan)` | THE ORDER, ONE AT A TIME (R1b; research-design 2.2 step 5: "It competes with new buildings. |
+| 375 | 33 | `public static BusinessInvestment.Decision choose(Game game, Sector sector, BusinessInvestment.Decision plan)` | THE ORDER, ONE AT A TIME (R1b; research-design 2.2 step 5: "It competes with new buildings. |
 

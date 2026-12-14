@@ -1,4 +1,4 @@
-# Formats.java - 420 lines · 42 methods · 9 constants · model
+# Formats.java - 422 lines · 43 methods · 9 constants · model
 
 `ham/citybuildersim/Formats.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -12,7 +12,7 @@
 
 **Uses:** [Currency](Currency.md) (17), [Good](Good.md) (1)
 
-**Used by (104):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [CarCheck](CarCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainView](ChainView.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [CurrencyCheck](CurrencyCheck.md), [DecisionLog](DecisionLog.md), [EconomyPage](EconomyPage.md), [ExtractionSector](ExtractionSector.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloorView](FloorView.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forestry](Forestry.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [Freight](Freight.md), [FreightViewCheck](FreightViewCheck.md), [FundScreen](FundScreen.md), [Game](Game.md), [HeavyIndustry](HeavyIndustry.md), [HistoryScreen](HistoryScreen.md), [Inbox](Inbox.md), [IndustryView](IndustryView.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourMarket](LabourMarket.md), [LandCheck](LandCheck.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [MoneySignCheck](MoneySignCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md), [NationsMap](NationsMap.md), [Oil](Oil.md), [OilView](OilView.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [Quarrying](Quarrying.md), [RankingsScreen](RankingsScreen.md), [RealEstate](RealEstate.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyPane](SankeyPane.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorsView](SectorsView.md), [ServicesScreen](ServicesScreen.md), [Statement](Statement.md), [StatementView](StatementView.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TaxPolicy](TaxPolicy.md), [TimeChart](TimeChart.md), [TradeCostCheck](TradeCostCheck.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WellCheck](WellCheck.md), [YearBook](YearBook.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
+**Used by (102):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [CarCheck](CarCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainView](ChainView.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [CurrencyCheck](CurrencyCheck.md), [DecisionLog](DecisionLog.md), [EconomyPage](EconomyPage.md), [ExtractionSector](ExtractionSector.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloorView](FloorView.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forestry](Forestry.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [Freight](Freight.md), [FreightViewCheck](FreightViewCheck.md), [FundScreen](FundScreen.md), [Game](Game.md), [HeavyIndustry](HeavyIndustry.md), [HistoryScreen](HistoryScreen.md), [IndustryView](IndustryView.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [MoneySignCheck](MoneySignCheck.md), [MoneyText](MoneyText.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NationsMap](NationsMap.md), [Oil](Oil.md), [OilView](OilView.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [Quarrying](Quarrying.md), [RankingsScreen](RankingsScreen.md), [RealEstate](RealEstate.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyPane](SankeyPane.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorsView](SectorsView.md), [ServicesScreen](ServicesScreen.md), [Statement](Statement.md), [StatementView](StatementView.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TimeChart](TimeChart.md), [TradeCostCheck](TradeCostCheck.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WellCheck](WellCheck.md), [YearBook](YearBook.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -20,7 +20,7 @@
 |---:|---|
 | 30 | THE FIGURES READ ONE WAY (UX8) |
 | 192 | · in a city's own money, for what is kept |
-| 363 | · readable percentages and changes (SX1) |
+| 365 | · readable percentages and changes (SX1) |
 
 ## Enum constants
 
@@ -60,7 +60,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 406 | **type** `public final class Formats` | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. |
+| 15 | 408 | **type** `public final class Formats` | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. |
 | 25 | 4 | `private Formats()` |  |
 
 ### THE FIGURES READ ONE WAY (UX8) (lines 30-191)
@@ -89,7 +89,7 @@
 | 187 | 1 | `public String paid(double thousands, long n)` | What this many of a thing cost, in thousands: one's is its price, several's a total. |
 | 190 | 1 | `public String usd(double thousands)` | A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). |
 
-### in a city's own money, for what is kept (lines 192-362)
+### in a city's own money, for what is kept (lines 192-364)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -106,18 +106,19 @@
 | 284 | 16 | `public String read(String sentence)` | A sentence the model wrote, as a page prints it: each figure of the city's money in it of CENTS_UNTIL dollars or more rewritten as sum() writes it, and a minus the model put after the sign moved before it. |
 | 302 | 12 | `private static java.util.regex.Pattern money(Currency w)` | read()'s pattern of a figure of this money, kept for the last sign it was asked for: the minus before, the minus after, the number, its letter. |
 | 315 | 1 | **type** `private record Figures(String of, java.util.regex.Pattern pattern)` |  |
-| 334 | 7 | `public String cash(double thousands)` | A field in thousands, every dollar of it and its cents under a million: "$502,055.54". |
-| 350 | 8 | `public String rate(double rate)` | An exchange rate - local money per US dollar, a ratio and not money, so it is never read as thousands - written as every screen writes one (Money.fxRate() is this since 0.7.26, so the land office's receipt, written in... |
-| 359 | 3 | `public String pct(double share)` |  |
+| 334 | 1 | `public String cash(double thousands)` | A field in thousands, every dollar of it and its cents under a million: "$502,055.54". |
+| 336 | 7 | `public String cash(double thousands, Currency own)` |  |
+| 352 | 8 | `public String rate(double rate)` | An exchange rate - local money per US dollar, a ratio and not money, so it is never read as thousands - written as every screen writes one (Money.fxRate() is this since 0.7.26, so the land office's receipt, written in... |
+| 361 | 3 | `public String pct(double share)` |  |
 
-### readable percentages and changes (SX1) (lines 363-420)
+### readable percentages and changes (SX1) (lines 365-422)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 366 | 4 | `public String percentage(double share, String pattern)` | A proportion, with the caller's ordinary precision; large ratios are multiples of the base. |
-| 377 | 10 | `public String change(double gain, int months, String pattern)` | A relative change: a multiple includes the starting value (a 1,100% gain is ×12). |
-| 389 | 13 | `private String multiple(double ratio)` | A dimensionless multiple with three significant figures and a named scale, never a wall of digits. |
-| 403 | 4 | `public String count(double n)` |  |
-| 409 | 5 | `public String units(double n, Good g)` | "1,200 tonnes", "1 unit". |
-| 416 | 4 | `public static String plural(String unit)` | "tonnes", "units" - and "kg", which is its own plural (0.7.20). |
+| 368 | 4 | `public String percentage(double share, String pattern)` | A proportion, with the caller's ordinary precision; large ratios are multiples of the base. |
+| 379 | 10 | `public String change(double gain, int months, String pattern)` | A relative change: a multiple includes the starting value (a 1,100% gain is ×12). |
+| 391 | 13 | `private String multiple(double ratio)` | A dimensionless multiple with three significant figures and a named scale, never a wall of digits. |
+| 405 | 4 | `public String count(double n)` |  |
+| 411 | 5 | `public String units(double n, Good g)` | "1,200 tonnes", "1 unit". |
+| 418 | 4 | `public static String plural(String unit)` | "tonnes", "units" - and "kg", which is its own plural (0.7.20). |
 
