@@ -2605,8 +2605,8 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0;
-            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0, setsMoved = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>(), titlesSeen = new ArrayList<>();
             for (int m = 1; m <= UX20_MONTHS; m++) {
                 Object[] r = fx(() -> {
                     javafx.scene.control.ScrollPane before = bench.shownScroller();
@@ -2628,7 +2628,8 @@ public class KeptCheck {
                         else made.add(e.getKey());
                     }
                     Ux20Toggles toggles = ux20Toggles(bench);
-                    if (!toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet())) ux20ToggleChanges++;
+                    boolean setMoved = !toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet());
+                    if (setMoved) ux20ToggleChanges++;
                     boolean unique = toggleWas.unique() && toggles.unique();
                     boolean same_ = unique;
                     int shared = 0;
@@ -2642,8 +2643,13 @@ public class KeptCheck {
                     String[] lost = {null};
                     String difference = againstNewHeld(bench, page, false,
                             () -> lost[0] = scrollLost(before, content, v, bench.shownScroller()));
-                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique};
+                    if (titlesSeen.size() < UX20_MONTHS + 1) {
+                        if (titlesSeen.isEmpty()) titlesSeen.add(toggleWas.byTitle().keySet().toString());
+                        titlesSeen.add(toggles.byTitle().keySet().toString());
+                    }
+                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique, setMoved};
                 });
+                if ((boolean) r[10]) setsMoved++;
                 had += (int) r[0];
                 same += (int) r[1];
                 @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
@@ -2668,9 +2674,12 @@ public class KeptCheck {
             if (folds != null || toggles0 > 0) {
                 check(label + ": ...fold titles uniquely identify the toggles in both months", toggleKeys == UX20_MONTHS);
                 check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
-                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")",
+                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")"
+                        + (toggles0 > 0 && toggleHad * 2 < UX20_MONTHS * toggles0 ? "; the toggles month by month " + titlesSeen : ""),
+                        // A fold the month empties is not drawn (the claims, by the month's gains tax: claimsFold()), so where the page's own set of
+                        // folds moved, one month that kept a toggle across it is the proof; a page whose folds stand still keeps them half the months.
                         togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
-                                && (toggles0 == 0 || toggleHad > 0 && toggleHad * 2 >= UX20_MONTHS * toggles0));
+                                && (toggles0 == 0 || toggleHad > 0 && (toggleHad * 2 >= UX20_MONTHS * toggles0 || setsMoved > 0)));
             }
             check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
         }

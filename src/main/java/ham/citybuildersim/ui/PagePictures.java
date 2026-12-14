@@ -412,7 +412,7 @@ public final class PagePictures {
         borrowNothing(fin);
         fin.borrowMore = more;
         for (ham.citybuildersim.Borrowing.Preset p : ham.citybuildersim.Borrowing.presets(ui.game, fin.borrowScreen.ask())) {
-            if ("month".equals(p.key())) fin.borrowScreen.press(p, g.moneyEpoch());
+            if ("month".equals(p.key())) fin.borrowScreen.press(p, ui.game.moneyEpoch());
         }
     }
 
