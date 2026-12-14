@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -33,6 +34,7 @@ import java.util.function.Consumer;
  *      and the ask is fitted to what the market has.
  *   7. Debt to GDP is the debt over a year's output, a young city's scaled to a year, and the rate and the rating at today's debt are today's.
  *   8. The months after close in the money audit, to its tolerance, with everything above on the books.
+ *   9. A month with a rollover publishes its closing market. Reading it in either order leaves it as posted, and a sale publishes its proceeds.
  */
 public final class BorrowCheck {
 
@@ -591,6 +593,8 @@ public final class BorrowCheck {
         }
         check("three months of each city above", closed);
 
+        closingMarket(poor, fill);
+
         out.printf("%n(%d assertions)%n", asserted);
         out.println(fails == 0 ? "\nWhat the borrow screen quotes is the model's, what it says the quote does is what the books say after, and what is quoted is what is booked."
                 : "\n" + fails + " FAILED");
@@ -599,6 +603,103 @@ public final class BorrowCheck {
 
     static boolean why(Borrowing.Choice c) {
         return !c.offered() && c.why() != null && !c.why().isBlank();
+    }
+
+    /** The five closing figures in marketToSave() order, read live without repricing. */
+    static double[] liveMarket(Game g) {
+        EconomyManager economy = g.getEconomyManager();
+        return new double[] { economy.getMonthGdp(), economy.getTaxIncomeNow(), g.cashShortfall(),
+                g.getCentralBank().getAdvancesToTreasury(), g.getDebtManager().rateOwing(g.getCityDebt(), 0) };
+    }
+
+    static void closingMarket(Game g, Auction.Cap fill) {
+        out.println("--- the closing market after a rollover and between presses ---");
+        DebtManager ledger = g.getDebtManager();
+        press(g);
+        rich(g);
+        Borrowing.Ask small = home(g, "Note", ShortTermTBill.TERMS[0], fill, false);
+        Borrowing.Ask ask = small.with(Math.max(small.amount(), g.getEconomyManager().getMonthGdp()));
+        // Leave a gap after both sales, and a maturity later in the month big enough to reopen it.
+        g.setCashForTest(-3 * ask.amount());
+        check("fixture: the shortest domestic bill was sold", booked(g, ask, games(g, ask)).issued());
+        Debt falling = ledger.getDebt().stream()
+                .filter(d -> d instanceof ShortTermTBill && !d.isForeign() && d.principalDueNextMonth() > 0)
+                .findFirst().orElseThrow();
+        Set<Debt> before = new HashSet<>(ledger.getDebt());
+        g.setRolloverMode(Rollover.Mode.TWELVE_MONTH_BILL);
+        g.setRolloverCap(fill);
+        check("fixture: a domestic bill falls due next press while the treasury is overdrawn", g.cashShortfall() > 0);
+        int month = g.getMonth();
+        double cash = g.getCash();
+        PriceIndex prices = g.getPriceIndex();
+        double inflation = prices.hasRate() ? prices.ruleInflation() : ledger.getInflationTarget();
+        double expected = g.getExpectations().getExpectedInflation();
+        press(g);
+        double[] posted = ledger.marketToSave();
+        double[] live = liveMarket(g);
+        check("the maturing bill left the books and a domestic rollover issue raised cash",
+                !ledger.getDebt().contains(falling) && g.getRollover().getLastRaised() > 0
+                && ledger.getDebt().stream().anyMatch(d -> d instanceof ShortTermTBill && !d.isForeign() && !before.contains(d)));
+        check(String.format("fixture: the month ended with cash moved from %,.2f to %,.2f and advances of %,.2f", cash, g.getCash(), live[3]),
+                g.getMonth() == month + 1 && g.getCash() != cash && live[2] > 0 && live[3] > 0);
+        bit("closing market uses the month's GDP", posted[0], live[0]);
+        bit("closing market uses the month's tax", posted[1], live[1]);
+        bit("closing market uses the closing overdraft", posted[2], live[2]);
+        bit("closing market uses the closing advances", posted[3], live[3]);
+        bit("the short rate is already priced on what the city owes at close", posted[4], live[4]);
+        check("closing market keeps both opening expectations",
+                posted.length == 7 && Double.compare(posted[5], inflation) == 0 && Double.compare(posted[6], expected) == 0);
+
+        // Book another short bill to leave a live rollover for the reads before the next press.
+        rich(g);
+        cash = g.getCash();
+        Borrowing.Ask follow = ask.with(g.cashShortfall() / 2);
+        check("a new sale raises cash between presses", booked(g, follow, games(g, follow)).issued() && g.getCash() > cash);
+        double[] afterSale = ledger.marketToSave();
+        check("the sale publishes the lower overdraft and the rate on the new debt before any read",
+                afterSale[2] < live[2] && Arrays.equals(Arrays.copyOf(afterSale, live.length), liveMarket(g)));
+
+        Debt lineDebt = ledger.getDebt().get(0);
+        Rollover.Plan plan = g.rolloverPlan();
+        DebtQuote quote = games(g, ask);
+        Borrowing.Effect effect = Borrowing.effect(g, ask, quote);
+        BookDesk desk = g.bookDesk();
+        BookDesk.Line line = g.bookLine(lineDebt);
+        double lifeRate = BuildAdvice.lifeRate(g);
+        check("fixture: the next rollover plans a domestic bill",
+                plan.issues().stream().anyMatch(i -> !i.foreign() && "Note".equals(i.type())));
+        check("fixture: the borrowing quote raises cash", Borrowing.raises(quote));
+        bit("the cost over a building's life is unchanged when read first", BuildAdvice.lifeRate(g), lifeRate);
+        check("the book line and desk agree when read in reverse order",
+                line.equals(g.bookLine(lineDebt)) && desk.lines().equals(g.bookDesk().lines()));
+        check("the effect of borrowing agrees when read before its quote", effect.equals(Borrowing.effect(g, ask, quote)));
+        DebtQuote again = games(g, ask);
+        check("the borrowing quote agrees when read before the plan", Borrowing.same(quote, again)
+                && Double.compare(quote.rateBefore(), again.rateBefore()) == 0 && Arrays.equals(quote.schedule(1), again.schedule(1)));
+        check("the rollover plan and its issues agree when read last", plan.equals(g.rolloverPlan()));
+        check("repeated and reordered reads leave every market field as posted", Arrays.equals(afterSale, ledger.marketToSave()));
+
+        // A fresh closing price alone would miss a reader that writes today's inputs back.
+        double[] sentinel = afterSale.clone();
+        for (int i = 0; i < 4; i++) sentinel[i] += ask.amount();
+        sentinel[4] = Math.nextDown(afterSale[4]);
+        try {
+            leavesPostedMarket(ledger, sentinel, "rollover plan", g::rolloverPlan);
+            leavesPostedMarket(ledger, sentinel, "bill quote", () -> games(g, ask));
+            leavesPostedMarket(ledger, sentinel, "borrowing effect", () -> Borrowing.effect(g, ask, quote));
+            leavesPostedMarket(ledger, sentinel, "book desk", g::bookDesk);
+            leavesPostedMarket(ledger, sentinel, "book line", () -> g.bookLine(lineDebt));
+            leavesPostedMarket(ledger, sentinel, "building life rate", () -> BuildAdvice.lifeRate(g));
+        } finally {
+            ledger.restoreMarket(afterSale);
+        }
+        check("the exact market price is restored after the probe", Arrays.equals(afterSale, ledger.marketToSave()));
+    }
+
+    static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read) {
+        ledger.restoreMarket(sentinel);
+        read.run();
+        check("the " + label + " leaves the deliberately different market price posted", Arrays.equals(sentinel, ledger.marketToSave()));
     }
 
     /** What is owed in a money, in its own units. */
