@@ -2063,6 +2063,8 @@ public class Game {
                 passes += market.passes(g);
             }
             System.out.printf("The world market solved %d in %.1f ms (%d sweeps over %d goods).%n", year, market.lastSolveMillis(), passes, goods);
+        } else {
+            market.advanceNextYear(month);
         }
         // ...AND THE WORLD'S MONEYS TO THE MONTH, on the January's terms of trade where it solved (WN4).
         stepTheWorldMoneys(market, solved, year);

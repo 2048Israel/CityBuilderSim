@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.335 — HA1-CLOCK, a shorter pause on the autosave month — 2026-12-14, ready, see docs/queue/HA1-CLOCK-notes.md
+The world market prepares next year's prices over the preceding months.
+Prices still change in January. A new site or berth gets a fresh local
+calculation. With a 6,000-month history on the quiet gate box the median
+autosaving month fell from 34.7 ms to 20.9 and 20.7 ms in two runs,
+under the same 25 ms limit. The other months took 20.5 ms, up from
+19.4 ms. All eight playtest traces matched byte for byte. The save
+format and autosave interval are unchanged.
+Cost at the gate: on box: month 12.73 yardsticks (main 13.51, -5.8%), -4.4% at matched load (main scaled to 13.31, the yardstick 5.79 ms against 6.06), 73.7 ms (main 81.9, -10.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.7 s a harness (main 27.0, +2.9%), 8571 s summed, 2213 s wall. WorldMarketCheck adds exhaustive price comparisons and exercises both adoption and rejection of prepared work. Shorter searches and removing the second sorted market for held goods pay for these cases across the existing years. The box's recorded time for the harness went from 44.0 to 29.5 seconds under different loads. No new harness, content allowance or timing margin. SaveSlotCheck kept every step and write.
+
 ### 0.9.334 — GM1, gold's money: M0 never under nothing, and the mint in the equity identity — 2026-12-13, ready, see docs/queue/GM1-notes.md
 A central bank takes back no more money than it made (REV-FB14's first finding). A treasury payment to it
 past the reserves the gold's sales left (a coupon, the overdraft's interest, paper falling due, a buyback)
