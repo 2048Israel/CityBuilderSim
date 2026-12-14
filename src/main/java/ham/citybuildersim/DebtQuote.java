@@ -91,22 +91,52 @@ public record DebtQuote(
         return "Note".equals(instrument) ? "months" : "years";
     }
 
+    /** Points the size of an ask adds to the yield, past which the offer card's line is coloured as a cost worth weighing (WGB1). */
+    public static final double ASK_NOTICED_POINTS = 0.05;
+
+    /** Points the size of an ask adds to the yield, past which the line tells the player to ask for less, in the bad colour (WGB1). */
+    public static final double ASK_DEAR_POINTS = 0.25;
+
+    /** Points the size of the ask adds: the stop less the same paper at the same term with nothing asked (Game.rateAskingNothing()). */
+    public double askPoints(double askingNothing) {
+        return (marketRate - askingNothing) * 100;
+    }
+
+    /** Points the term adds, whatever is asked: the same paper with nothing asked less the short end this quote stood on (rateBefore). */
+    public double termPoints(double askingNothing) {
+        return (askingNothing - rateBefore) * 100;
+    }
+
     /**
-     * What the borrowing does to the city's credit, as a sentence.
+     * What the borrowing does to the city's credit, as a sentence: the stop
+     * set against the same paper at the same term with nothing asked
+     * (Game.rateAskingNothing()), so the gap is the price of the size of the
+     * ask and nothing else - the number a player should be looking at before
+     * deciding to ask for less. When the term is the larger cost the line says
+     * so, since asking for less would not lower it; NaN (dollar paper, no
+     * auction) gives the rate alone.
      *
-     * The point of showing both rates is that the gap between them is not a
-     * quirk of the display - it is the price of the size of the ask, and it is
-     * the number a player should be looking at before deciding to ask for less.
+     * WHY (WGB1, Jerus's borrowing screenshots of 2026-12-14). Until then the
+     * gap was the stop less rateBefore, the short end: a 20-year bond read
+     * "6.11% → 8.54% (+2.43 pts for asking this much)" where asking cost 0.03
+     * points and 20 years the other 2.40, and Borrow's 8.51% for 20 years
+     * with nothing asked contradicted it.
      */
-    public String creditImpact() {
-        double moved = (marketRate - rateBefore) * 100;
-        if (moved < 0.005) {
-            return String.format("Market rate: %.2f%% (unchanged by this)", marketRate * 100);
+    public String creditImpact(double askingNothing) {
+        if (!Double.isFinite(askingNothing)) return String.format("Market rate: %.2f%%", marketRate * 100);
+        double asked = askPoints(askingNothing), term = termPoints(askingNothing);
+        String length = duration + " " + (duration == 1 ? timeUnit().substring(0, timeUnit().length() - 1) : timeUnit());
+        String termWords = term >= 0.005 && term > asked
+                ? String.format("%s %s %.2f pts over the short rate: a shorter term costs less", length, duration == 1 ? "adds" : "add", term)
+                : null;
+        if (asked < 0.005) {
+            return String.format("Market rate: %.2f%%, unchanged by this ask", marketRate * 100) + (termWords == null ? "" : " (" + termWords + ")");
         }
         // An arrow, not "->" (0.7.32, the Finances spec's B11): the line is
         // printed on the offer cards of the land office, Build and Finances.
-        return String.format("Market rate: %.2f%% → %.2f%%  (+%.2f pts for asking this much)",
-                rateBefore * 100, marketRate * 100, moved);
+        String line = String.format("Market rate: %.2f%% → %.2f%%  (+%.2f pts for asking this much", askingNothing * 100, marketRate * 100, asked);
+        if (asked >= ASK_DEAR_POINTS) return line + ": ask for less and it falls)";
+        return line + (termWords == null ? ")" : "; " + termWords + ")");
     }
 
     /**

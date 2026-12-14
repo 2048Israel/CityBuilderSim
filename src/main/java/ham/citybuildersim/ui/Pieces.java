@@ -1896,6 +1896,23 @@ public final class Pieces {
     }
 
     /**
+     * The offer card's credit line's colour (WGB1): what the SIZE of the ask costs, the stop over the same paper at
+     * the same term with nothing asked - bad past DebtQuote.ASK_DEAR_POINTS (the line says to ask for less), the
+     * warning colour past ASK_NOTICED_POINTS, good under it, however dear the term itself is (the rate's own line
+     * carries that, in rateColour()'s). `fallback` when there is no such figure (dollar paper).
+     *
+     * WHY. The line took the rate's colour until WGB1, so a 20-year bond whose ask cost 0.03 points was painted as
+     * dear as its yield, under a line that blamed the ask (Jerus's borrowing screenshots, 2026-12-14).
+     */
+    public static String askColour(DebtQuote quote, double askingNothing, String fallback) {
+        if (!Double.isFinite(askingNothing)) return fallback;
+        double asked = quote.askPoints(askingNothing);
+        if (asked >= DebtQuote.ASK_DEAR_POINTS) return Palette.BAD;
+        if (asked >= DebtQuote.ASK_NOTICED_POINTS) return Palette.WARN;
+        return Palette.GOOD;
+    }
+
+    /**
      * A loan on offer, as a card (0.7.26): the land office's funding page sets
      * two or three side by side, and Build's two since 0.7.40 (it stacked the
      * same figures as a statement, INSUFFICIENT FUNDS, until then). Its name,
@@ -1903,13 +1920,15 @@ public final class Pieces {
      * verdict rateColour() gives
      * it; the face, the cash it brings, a month's cost and the cost all in,
      * each written by `written`; what happens at the end, in a line; the
-     * credit impact in the rate's colour; and the button across its foot,
+     * credit impact, the stop against `askingNothing` (Game.rateAskingNothing(),
+     * the same paper at the same term with nothing asked), in askColour()'s
+     * colour (WGB1; the rate's until then); and the button across its foot,
      * which books exactly this quote - here a green one saying `action`
      * (Finances' Borrow, the Bank's preferred offer); the land office's has
      * been the action button since 0.7.34, and Build's funding page's since
      * 0.7.40 (the overload below).
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, double askingNothing, String rate, String tone,
                                  String ending, String action, Runnable issue,
                                  java.util.function.DoubleFunction<String> written) {
         // Kept (KP2): the offer cards, their lines and their button come through Kept.
@@ -1920,7 +1939,7 @@ public final class Pieces {
         go.setStyle(Palette.words(Palette.SIZE_LABEL, "white")
                 + " -fx-background-color: " + Palette.CONFIRM + ";");
         Kept.give(go.onActionProperty(), e -> issue.run());
-        return offerCard(name, info, quote, rate, tone, ending, go, written);
+        return offerCard(name, info, quote, askingNothing, rate, tone, ending, go, written);
     }
 
     /**
@@ -1929,28 +1948,28 @@ public final class Pieces {
      * and the paper under it - and since 0.7.40 Build's, whose press borrows
      * and then places the run - "Build 3 orders · $X".
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, double askingNothing, String rate, String tone,
                                  String ending, Press press, String svg, String accent, Runnable issue,
                                  java.util.function.DoubleFunction<String> written) {
-        return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written);
+        return offerCard(name, info, quote, askingNothing, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written);
     }
 
     /**
      * ...with `under` drawn beneath the card's name (UX16): Build's paper cards carry the term's dropdown there (termDropdown()), the
      * card's own piece so that it is the card's nodes' to keep. Null draws the card as the overload above does.
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, double askingNothing, String rate, String tone,
                                  String ending, Press press, String svg, String accent, Runnable issue,
                                  java.util.function.DoubleFunction<String> written, javafx.scene.Node under) {
-        return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written, under);
+        return offerCard(name, info, quote, askingNothing, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written, under);
     }
 
-    static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    static VBox offerCard(String name, String info, DebtQuote quote, double askingNothing, String rate, String tone,
                           String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written) {
-        return offerCard(name, info, quote, rate, tone, ending, go, written, null);
+        return offerCard(name, info, quote, askingNothing, rate, tone, ending, go, written, null);
     }
 
-    static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    static VBox offerCard(String name, String info, DebtQuote quote, double askingNothing, String rate, String tone,
                           String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written,
                           javafx.scene.Node under) {
         return Kept.scope("offerCard", () -> {
@@ -1976,9 +1995,9 @@ public final class Pieces {
             Label end = Kept.label(ending);
             end.setWrapText(true);
             end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            Label impact = Kept.label(quote.creditImpact());
+            Label impact = Kept.label(quote.creditImpact(askingNothing));
             impact.setWrapText(true);
-            impact.setStyle(Palette.words(Palette.SIZE_LABEL, tone) + " -fx-font-weight: bold;");
+            impact.setStyle(Palette.words(Palette.SIZE_LABEL, askColour(quote, askingNothing, tone)) + " -fx-font-weight: bold;");
 
             Region push = Kept.region();
             VBox.setVgrow(push, Priority.ALWAYS);

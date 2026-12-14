@@ -13406,6 +13406,30 @@ public class Game {
         return r;
     }
 
+    /**
+     * The same paper at the same term with nothing asked (WGB1): fair on the curve the city stands on now, as
+     * Finances > Borrow gives a term with nothing asked (DebtManager.fairYield() at no face), plus what the call
+     * costs a bond that may be called, as auctionNow() adds it. A quote's stop less this is what the SIZE of the
+     * ask costs; this less the quote's rateBefore (the short end) is what the term costs anybody. NaN for dollar
+     * paper, which is not sold at auction.
+     *
+     * WHY. Jerus's borrowing screenshots (desk chat, 2026-12-14: "also it conflicts so much, the difference doesnt
+     * it"): Build > Funding's 20-year bond said "Market rate: 6.11% → 8.54% (+2.43 pts for asking this much)" while
+     * Borrow gave 20 years a fair yield of 8.51% with nothing asked: the offer card set the stop against the short
+     * end, and called the term's 2.40 points the price of the ask. Display only: no quote, no sale, nothing booked.
+     */
+    public double rateAskingNothing(DebtQuote q) {
+        Auction.Result r = q == null ? null : q.auction();
+        if (r == null || r.ask() == null) return Double.NaN;
+        Auction.Ask ask = r.ask();
+        YieldCurve curve = debtManager.quoteCurve(0);
+        double fair = DebtManager.fairYieldOn(curve, ask.kind(), ask.months());
+        if (q.callable() && q.firstCallMonth() >= 0 && ask.kind() == Auction.Kind.BOND) {
+            fair += CallTree.optionSpread(curve, rateVolatility(), ask.months(), Math.max(0, q.firstCallMonth() - month));
+        }
+        return fair;
+    }
+
     /** A harness's look at every auction the city runs, a sale or only a quote, with the bidders it ran on (IssueCapCheck, ASH4-A). Null in play. */
     @OutlivesTheCity("a harness's look, hung on the game")
     java.util.function.BiConsumer<Auction.Bidders, Auction.Result> auctionProbeForTest;

@@ -2913,7 +2913,7 @@ final class LandScreen {
     /** One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little; a cash paper's card carries its term's dropdown under its name (UX16). */
     private VBox loanCard(Offer o, List<Integer> ids) {
         Pieces.ActionButton go = officeBuyAction(ACTION_TALL, o.action(), o.issue(), null);
-        return coverCash(offerCard(o.name(), o.info(), o.quote(), o.rate(), o.tone(), o.ending(),
+        return coverCash(offerCard(o.name(), o.info(), o.quote(), ui.game.rateAskingNothing(o.quote()), o.rate(), o.tone(), o.ending(),
                 go, o.written(), o.way() == null ? null : termPicker(o, ids)), o.quote());
     }
 

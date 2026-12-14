@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,919 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,929 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -354,7 +354,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PageDock](map/PageDock.md) | **none** |
 | [PagePictures](map/PagePictures.md) | **none** |
-| [Palette](map/Palette.md) | BuildingDataCheck, FirstHourCheck, HistoryCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck |
+| [Palette](map/Palette.md) | BuildingDataCheck, FirstHourCheck, FundingPageCheck, HistoryCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck |
 | [PanelBench](map/PanelBench.md) | DrawnEdgeCheck, KeptCheck, PanelPagesCheck |
 | [PanelPieces](map/PanelPieces.md) | **none** |
 | [Parking](map/Parking.md) | HomeMarketCheck, HousingMarketCheck, HousingViewCheck, ParkingCheck, SaveFileCheck |
@@ -363,7 +363,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PartnersView](map/PartnersView.md) | MoneyPagesCheck, PartnersCheck |
 | [PayTier](map/PayTier.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, BankCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, DiscoveryCheck, EducationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MarketCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, PolicyPagesCheck, PopulationCheck, PriceLevelCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, StaffingDrawCheck, TradeCostCheck, WageLadderCheck, WoodProductsCheck |
 | [PeopleScreen](map/PeopleScreen.md) | **none** |
-| [Pieces](map/Pieces.md) | BondPremiumCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
+| [Pieces](map/Pieces.md) | BondPremiumCheck, FundingPageCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
 | [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck |
 | [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, WorldMarketCheck |
 | [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
@@ -17839,7 +17839,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1226 ...the fund's other buys on it counted apart, the order waiting and the rule's bid, as a share of the company
   - L1228 ...and the rule's bid makes way for as much of the order as it would otherwise take
 
-## FundingPageCheck.java - 7 labelled assertions
+## FundingPageCheck.java - 17 labelled assertions
 
 > The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window
 > (ui/BuildScreen, ui/LandScreen; ui/FundingBench).
@@ -17855,21 +17855,32 @@ _(this harness does not label its checks through a helper - it prints its findin
 > half; each page in a window of its own):
 > ...
 
-- **L106 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
-- **L341 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
-  - L342 fp-today
-- **L375 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
-  - L376 fp-pick
-- **L463 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
-- **L507 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
-  - L508 fp-overdraft
-  - L541 fp-overdraft-short
-- **L575 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
-- **L691 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
-  - L692 fp-more
-- **L734 7. the months after each press close in the money audit**
-  - L735 the month after closes in the money audit:
-  - L744 fixture:
+- **L113 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
+- **L349 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
+  - L350 fp-today
+- **L384 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
+  - L385 fp-pick
+- **L472 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
+- **L516 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
+  - L517 fp-overdraft
+  - L550 fp-overdraft-short
+- **L584 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
+- **L700 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
+  - L701 fp-more
+- **L743 7. the months after each press close in the money audit**
+  - L744 the month after closes in the money audit:
+  - L753 fixture:
+- **L812 8. the line under each card sets the stop against the same paper at the same term with nothing asked (WGB1)**
+  - L813 fixture: section 1 filed the credit lines of both pages
+  - L819 the screenshot's bond: 8.51% with nothing asked, the ask 0.03, the term the rest - and the line says so
+  - L821 ...in the good colour: the ask costs under the noticed points
+  - L823 an ask past the dear points: the line tells the player to ask for less, and the term's words give way
+  - L825 ...in the bad colour
+  - L827 an ask between the noticed and the dear points is in the warning colour
+  - L828 an ask that moves nothing: unchanged by this ask, and the term's cost
+  - L831 a 6-month bill whose ask costs more than its term: the ask's points, no word of the term
+  - L834 a month's bill on a flat end: unchanged, and nothing said of a term
+  - L835 dollar paper, with no auction to ask nothing of: the rate alone, in the rate's colour
 
 ## GapFundingCheck.java - 66 labelled assertions
 
