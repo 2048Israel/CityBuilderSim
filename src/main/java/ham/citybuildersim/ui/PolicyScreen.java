@@ -2961,13 +2961,11 @@ final class PolicyScreen {
     }
 
     /** P9, the offsets' note. */
-    static final String OFFSET_INFO = "The dial reads the rate it gives, and what it keeps is a move in POINTS off the "
-            + "city's rate: a row at the city's rate is taxed at exactly that and follows it wherever it goes, and a row "
-            + "set apart keeps its distance when the city's rate moves. A wage, profit or sales move is capped at "
+    static final String OFFSET_INFO = "The dial reads the rate a row pays; what it keeps is a move in POINTS off the "
+            + "city's rate, so a row at the city's rate follows it. A wage, profit or sales move is capped at "
             + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property move at "
             + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + ": the property rate itself is held between 0 and "
-            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%, so no move past that could shift it, and a rate "
-            + "the move would take under nothing is held at 0%.";
+            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%. No rate goes under 0%.";
 
     /** The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. */
     Lever baseLever(String which, TaxPolicy live) {
@@ -3268,7 +3266,7 @@ final class PolicyScreen {
                 return list;
             }));
         }
-        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps its distance from the city's rate when that moves.")));
+        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps its distance when the city's rate moves.")));
         // Docked (slice 18) the page's cards stand on a ground of the dock's look, as dockCard's do.
         if (docking) box.setStyle(DOCK_GROUND);
         return box;
