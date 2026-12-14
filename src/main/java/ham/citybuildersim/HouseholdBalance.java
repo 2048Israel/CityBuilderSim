@@ -7059,12 +7059,17 @@ public class HouseholdBalance {
     /** A cell's financial assets at this month's marks, per household (HC2). */
     public double financialAssets(Household c) {
         double assets = c.savings + c.abroad * Math.max(0, assetExchangeRate.getAsDouble())
-                + paperValue(c) + bondsValue(c);
+                + c.paper * Math.max(0, paperRatio) + c.bonds * Math.max(0, bondRatio);
         if (exchange != null) for (int company = 0; company < c.shares.length; company++) {
-            assets += shareValue(c, company);
+            assets += c.shares[company] * Math.max(0, exchange.price(company));
         }
         return Math.max(0, assets);
     }
+
+    /*
+     * The holdings one at a time, for the books (REV-HHS1 delta 2's 1): financialAssets()'s own terms, written again rather than read by it
+     * so the month's sum stays as it was; PanelPagesCheck 12c and 12d hold them to it.
+     */
 
     /** One company's shares a cell holds, per household, at the quote: financialAssets()'s own term, 0 with no market. */
     public double shareValue(Household c, int company) {

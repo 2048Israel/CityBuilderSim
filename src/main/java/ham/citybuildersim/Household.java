@@ -1237,6 +1237,8 @@ public abstract class Household {
     public double studentRepaid()   { return studentRepaid; }
     /** The month's interest on the student loan, per household - paid on top of studentRepaid(). */
     public double studentInterest() { return studentInterest; }
+    /** The months the student loan has to run at this month's repayment, per household; infinite where nothing came off it (the books' "left to run", REV-HHS1 delta 2's 1: the screen divided them itself). */
+    public double studentMonthsToRun() { return studentRepaid > 0 ? studentDebt / studentRepaid : Double.POSITIVE_INFINITY; }
     public double totalStudentDebt(){ return studentDebt * households; }
     public double evicted()         { return evicted; }
     public double rentShare()       { return rentShare; }
