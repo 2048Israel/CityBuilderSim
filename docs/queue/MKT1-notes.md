@@ -90,3 +90,22 @@ load's bootstrap price. There is no new saved field or version change.
 BorrowCheck and CalendarCheck passed on the laptop with the production
 change, before the dial comparison was split. Stale reported zero firm
 findings. The first compile attempt needed JAVA_HOME set for Maven.
+
+## Finances
+
+The hub now reads its doors and ladder before the standing orders.
+The panel can read its alert bands before the heading. The cards and
+controls still appear in the same places.
+
+★ FPA1 and KBQ1 used to need an empty book whose rate only changed
+when the heading asked for it. Keep the same treasury movements and
+the bisection that finds the pin. Require the correct overdraft and
+exact rate before drawing, require every band reading to agree, then
+compare the raw bits of every saved market field afterwards. This
+covers the new and kept pages, in the panel and wide, in both
+directions. The unchanged draws must still make no nodes.
+
+On 8f7f8f9e6 the laptop passed FinancesPanelCheck, HeldQuotesCheck,
+ReadPathCheck, BorrowCheck and CalendarCheck. Stale had zero firm
+findings. Review also found the panel's separate ordering workaround
+and included it with the hub change.
