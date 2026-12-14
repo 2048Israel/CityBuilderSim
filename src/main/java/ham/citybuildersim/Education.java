@@ -224,9 +224,14 @@ public class Education {
      * TUITION_SHARE grant is a share of - see TaxPolicy.grantBill().
      */
     public double studentBodyTuition() {
+        return studentBodyTuition(this::getTuitionScaleOf);
+    }
+
+    /** Prices the current student body at the given policy scales without changing the school's rates. */
+    double studentBodyTuition(java.util.function.ToDoubleFunction<EducationType> scaleOf) {
         double total = 0;
         for (EducationType type : EducationType.values()) {
-            if (type.isAdult()) total += studentBody(type) * feeFor(type);
+            if (type.isAdult()) total += studentBody(type) * (feeAtOne(type) * scaleOf.applyAsDouble(type));
         }
         return total;
     }

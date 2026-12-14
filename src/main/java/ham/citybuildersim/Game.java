@@ -18238,9 +18238,10 @@ public class Game {
     public double studentGrantBillUnder(TaxPolicy.GrantBasis basis, double amount) {
         // A FIXED grant at the expected price level since 0.7.42, like every
         // money constant; at the price index from 0.7.19.
+        TaxPolicy tax = economyManager.getTaxPolicy();
         return TaxPolicy.grantBill(basis, amount,
                 families.getSeekers(FamilyModel.Seeker.STUDENT), unskilledWage(),
-                expectations.getExpectedLevel(), getTreasuryCashSurplus(), education.studentBodyTuition());
+                expectations.getExpectedLevel(), getTreasuryCashSurplus(), education.studentBodyTuition(tax::tuitionScaleOf));
     }
 
     /** What that comes to per student - the bill over this month's students, or nothing with none. */
@@ -18265,7 +18266,7 @@ public class Game {
         switch (basis) {
             case FIXED:         base = expectations.getExpectedLevel(); break;   // a real amount (0.7.19), at the expected level (0.7.42)
             case SURPLUS_SHARE: base = students > 0 ? Math.max(0, getTreasuryCashSurplus()) / students : 0; break;
-            case TUITION_SHARE: base = students > 0 ? education.studentBodyTuition() / students : 0; break;
+            case TUITION_SHARE: base = students > 0 ? education.studentBodyTuition(tax::tuitionScaleOf) / students : 0; break;
             default:            base = unskilledWage(); break;
         }
         if (base > 0 && each > 0) return Math.min(tax.maxGrantAmount(basis), each / base);
