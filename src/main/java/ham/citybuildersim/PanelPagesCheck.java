@@ -3486,6 +3486,17 @@ public class PanelPagesCheck {
                 out.println("  [ordinary at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "]");
             }
             b.chip(PanelBench.flowHalf());
+            // A ledger outside the families with money to spend, so its shares are drawn (12b's kinds have none to spend in this town): the
+            // plan's share is "Planned", never "Shopping" (REV-HHS1 delta 2's 2).
+            Household students = bal.students();
+            f.field(students, "disposable", 1.0);
+            f.field(students, "afterFixed", .7);
+            f.field(students, "planned", .5);
+            b.openCell("OUT:" + students.key());
+            List<String> dw = b.dockWords();
+            check("ordinary at " + size + ": the books of OUT:" + students.key() + ", money to spend forced, draw their shares and name the plan's \""
+                            + PanelBench.planShare() + "\", planned(), never \"" + PanelBench.shoppingShare() + "\" (REV-HHS1 delta 2's 2)",
+                    dw.contains(PanelBench.ofTakeHome()) && dw.contains(PanelBench.planShare()) && !dw.contains(PanelBench.shoppingShare()), dw.toString());
         } finally {
             f.restore();
             b.openCell("");
