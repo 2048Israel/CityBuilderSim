@@ -1225,6 +1225,11 @@ public final class World {
         return classOf(px, py, e, lake, forest);
     }
 
+    /** One scattered plot's ground, drawn without warming a whole Earth tile. */
+    byte sampleTerrain(long x, long y) {
+        return earth != null ? earth.sampleTerrain(x, y) : terrainAt(x, y);
+    }
+
     /**
      * One plot's relief (ET1, spec-earth2-terrain 3.1): FLAT, FOOTHILL, STEEP or VERY_STEEP - the second plane
      * beside terrainAt()'s cover, which it never changes. Only dry ground (dry(): not water, not ice) has
