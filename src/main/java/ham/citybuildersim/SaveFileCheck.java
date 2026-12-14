@@ -6094,15 +6094,14 @@ public class SaveFileCheck {
     /** The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. */
     static final int CITY_WEIGHT_SEED = 22;
     /**
-     * ...the par of each of its three Term bonds, in thousands... MA2: 1,200, not 400: the households sell the desk what they hold of the city's
-     * paper, and at the held world prices they sold it 0.55 at m49 (main 6.6), the two weights never parting by the fixture's 1e-3 in 240 months
-     * (4.4e-4 at most); three times the paper is caused at m50 on main (7.4 bought, 0.150 apart) and m102 on MA2 (34.4 bought, 0.198 apart).
+     * Each auction's requested face in thousands. With a two-year bond among the terms, the desk's month-53 purchase
+     * has a different maturity mix from the bank's own book.
      */
-    static final double CITY_WEIGHT_BORROW = 1200;
+    static final double CITY_WEIGHT_BORROW = 400;
     /** ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. */
-    static final int[] CITY_WEIGHT_YEARS = {30, 10, 5}, CITY_WEIGHT_MONTHS = {12, 20, 28};
+    static final int[] CITY_WEIGHT_YEARS = {30, 5, 2}, CITY_WEIGHT_MONTHS = {12, 20, 28};
     /** ...and the last month the city plays looking for a month the desk bought onto that book. */
-    static final int CITY_WEIGHT_LAST_MONTH = 120;
+    static final int CITY_WEIGHT_LAST_MONTH = 60;
 
     /** The bank's city book as its weight table shows it. */
     static Bank.WeightRow cityRow(Bank b) {
@@ -6197,17 +6196,23 @@ public class SaveFileCheck {
                 edited && old.getLoadFailure() == null && Double.compare(cityRow(o).weighted(), cityWeightRederived(old)) == 0
                         && Double.compare(cityRow(o).weighted(), rederived) == 0 && Double.compare(o.getCityBook(), b.getCityBook()) == 0);
 
-        // A month on: the running city, its reload and the old save's.
-        quietly(g::toggleNextMonth);
-        quietly(back::toggleNextMonth);
-        quietly(old::toggleNextMonth);
-        Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
-        assertTrue("LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
-                java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave()) && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
-                        && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
-        assertTrue("LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month's first refresh struck the running city's book",
-                liveRatio > b.capitalTarget() && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
-                        && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        // The old save reads its re-derived book on the first press, but either weight leaves the lending limit free.
+        boolean legacyLimitUnchanged = liveRatio > b.capitalTarget() && o.capitalRatio() > o.capitalTarget()
+                && Double.compare(o.lendingGrowthLimit(), liveGrowth) == 0;
+        for (int months = 1; months <= 2; months++) {
+            quietly(g::toggleNextMonth);
+            quietly(back::toggleNextMonth);
+            quietly(old::toggleNextMonth);
+            Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
+            assertTrue("LE1: at month +" + months + " the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
+                    java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave())
+                            && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
+                            && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
+            assertTrue("LE1: at month +" + months + " the old save's first refresh has restored the running city's book, bank lines and funding, to the bit",
+                    legacyLimitUnchanged && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
+                            && java.util.Arrays.equals(gn.fundingToSave(), on.fundingToSave())
+                            && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        }
         g.awaitSaves();
         back.awaitSaves();
         old.awaitSaves();

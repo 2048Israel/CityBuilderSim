@@ -57,7 +57,7 @@ import java.io.PrintStream;
  *      equal an identically founded control's month with apprentices off.
  *
  * Every fixture CAUSES its condition: the cities are founded on scratch folders by the playtest's own founding and played by the
- * playtest's own advisor and automatic works; section 3 orders one Paved Road normally in scratch copies without advancing the month,
+ * playtest's own advisor and automatic works; section 3 buys ground if needed and orders one Paved Road in scratch copies without advancing the month,
  * so real paid work calls for existing standing posts, without constructing an exporter through its staffing gate. Section 9 sets fitted
  * counts and section 10 seeds a funded school town and finishing
  * students through the existing fixtures' model restores. Figures are asserted against the
@@ -289,16 +289,19 @@ public class Village1900Check {
             towns[i] = g;
             double[] before = skillState(g);
             BuildingsTemplate road = LongPlaytest.template(g, "Paved Road");
+            double free = g.getLandManager().getAvailableSqFt();
+            if (free < road.getLandSqFt()) {
+                double owned = g.getLandManager().getOwnedSqFt(), landCash = g.getCash(), landDebt = g.getCityDebt();
+                quietly(g::buyLandBlock);
+                double freeAfter = g.getLandManager().getAvailableSqFt();
+                check("fixture " + arm + ": the land office sells enough owned ground for the road without borrowing",
+                        freeAfter >= road.getLandSqFt() && g.getLandManager().getOwnedSqFt() > owned
+                                && g.getCash() < landCash && g.getCityDebt() == landDebt);
+                out.printf("   %s road land free %.0f -> %.0f, cash spent %.6f%n",
+                        arm, free, freeAfter, landCash - g.getCash());
+            }
             Game.BuildQuote invoice = g.quoteBuild(road, 1);
-            /*
-             * MA3 (2026-12-08): the question is the builders' posts a paid order calls for, not whether month 60 left the
-             * treasury the road's price, so the scratch copy is given the invoice where it holds less (the played sample
-             * keeps its own cash, checked below). The price alone pays it: the funding gate keeps no reserve
-             * (Game.buildStack(): the order's cost against the cash and any bond proceeds under way). On MA3's path today's twin held 332.7 against a road of
-             * 380.0 (main 546.3 against 388.1): the path moved, no new line in the treasury. A Fabrication Shop built at
-             * 995 points finished at month 21 rather than 24, and the business, dividend, capital-gains, property and
-             * land taxes that followed came in 136 under main's by month 57, before both cities bought foundries.
-             */
+            // MA3: give the scratch copy the road's invoice if short. The played treasury keeps its own cash.
             if (g.getCash() < invoice.total) g.setCashForTest(invoice.total);
             double cash = g.getCash(), debt = g.getCityDebt(), owed = g.getBuildingManager().getRemainingConstructionPoints();
             long roads = g.getBuildingManager().getQuantity(road.getId()), exporters = standing(g, EXPORTER);
@@ -313,7 +316,7 @@ public class Village1900Check {
             quietly(() -> order[0] = g.buildStack(road, 1, false));
             check("fixture " + arm + ": the normal land, funding and construction gates accept the road", order[0] == Game.BuildResult.SUCCESS);
             check("fixture " + arm + ": cash pays the actual invoice without borrowing",
-                    Math.abs(g.getCash() - (cash - invoice.total)) < 1e-9 * Math.max(1, invoice.total) && g.getCityDebt() == debt);
+                    g.getCash() == cash - invoice.total && g.getCityDebt() == debt);
             check("fixture " + arm + ": the paid order adds real site work, leaving standing roads and exporters unchanged",
                     g.getBuildingManager().getRemainingConstructionPoints() - owed >= road.getConstructionPoints()
                             && g.getBuildingManager().getStack(road).getUnderConstruction() == sites + 1
