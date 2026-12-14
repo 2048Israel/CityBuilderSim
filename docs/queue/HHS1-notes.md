@@ -276,3 +276,49 @@ Checks, delta 3. These ran after merging main 534be608f (MSC1).
     General care's node (CKP1). The docked books and statement equal fresh draws for the cell and the tier.
   - MoneyPagesCheck: all OK.
   - PanelPagesCheck: all OK. 12c took 4.1 s and 12d 2.1 s, on the loaded laptop.
+
+## REV-HHS1 delta 3 (FIX, 3) and the mends, delta 4
+
+1. The books' figures from the model, the screen formats. `HouseholdBooks`, a pure view model beside Household,
+   puts the getters together: the shares of take-home (`taxShare`, `billsShare`, `feesShare`, `shoppingShare`,
+   `keepShare`), `monthsOwed`, the ledger's gap (`ledgerTakeHome`, `ledgerApart`, `ledgerDiffers`), a tier's
+   take-home (`tierTakeHome`, the row's take-home plus its vouchers), the plan below the want (`planBelowWant`,
+   `planCapped`), `groceriesShort`, and a cell's part of the households and people. `HouseholdBooks.of(statement,
+   ledger)` for a family, `outside(ledger)` for the retired and those outside the families. PeopleScreen's
+   `shareOf(part, whole)`, which divided, is gone; `pct(share)` keeps its rounding words.
+   Scope: "the People screen" is taken as the household books, docked and in Wide. The rest of PeopleScreen
+   predates HHS1 and is not in this diff.
+   The arithmetic left in the lines this branch adds to PeopleScreen, and why each is formatting:
+   - a model share or rate as a percentage (`100 * own.revolving()`, `lateShare()`, `rate()`, `shutOut()`,
+     `rowWageTaxRate()`, the contribution rate);
+   - `pct` and `stakePct`: a share in words ("under 1%", one decimal under 10%);
+   - `toDollars`, x 1000: the model's thousands as dollars;
+   - presence tests (`> .005`) and `tierLine`'s `< .005`: a figure that rounds to nothing is left out;
+   - tone thresholds (`burden > .35` and `.25`): a colour;
+   - geometry: the tiles', halves' and columns' widths, a figure's fit in its column, the flow bar's parts;
+   - counts: the companies held and listed, for the shares' note (names, no money).
+   The months of cover are `HouseholdBalance.monthsOfCover()`, as before.
+2. The capped plan is a label. With a plan held below the want and no bill unpaid, the planned line is named
+   "Planned, capped" (`CAPPED_PLAN`; Wide's long name "What they planned to spend, capped at what they could pay
+   for"), not a sentence across the card: Jerus's WRD1, a label where a label will do. The shops' note is shorter
+   ("The shops' line is the city's spending shared by head, not theirs alone."), so it stands in its column.
+   12d's ordinary family now plans 0.6 of its want with no bill unpaid, the short month the review named, with the
+   same seven fees, card debt and student loan.
+3. The ship file says what holds: only a family has all three parts (the retired and the outside kinds the
+   figures and the columns, a tier's head the month); savings pay a surprise bill first and the cards the rest
+   (`Household`'s card shock: `emergencyBill = fromSavings + financed`); at 1536 x 864 the room is 598 px and
+   the ordinary family's card scrolls on either half, measured by a new line in 12d.
+
+Measures, ordinary family with the capped plan, 1536 x 958, room 693 px:
+- on 3a1376160's screen: the flow 732 px, the statement 696 (columns 124, 255, 214, then the note across, 348);
+- on this tree: the flow 660, the statement 624 (columns 158, 255, 214; the shops' note in its column, 276);
+- at 1536 x 864 on this tree: the statement 624 in a room of 598, scrolling, the scroller stopping above the
+  console. The flow keeps 33 px to spare at 958.
+
+Red before. 3a1376160's PeopleScreen compiled apart (javac into its own folder, first on the classpath) with this
+tree's PanelPagesCheck, PanelBench (its `booksShare` shimmed to the base's `shareOf(share, 1)`) and model.
+PanelPagesCheck (people) gave 4 FAIL there: one frame on the flow (732 px) and on the statement (696), and the
+capped label in 12c and 12d. All four are OK on this tree. The shares check is OK on both: the getters preserve
+the shown figures, as the review found, so it is new coverage.
+
+Suite cost of delta 4: 12d took 2.7 s on the laptop with its 1536 x 864 line, from 2.1 s.
