@@ -810,7 +810,6 @@ public final class FirstHourBench {
     public boolean fenceUp() throws Exception { return read(() -> ui.fence.isUp()); }
     public int heldBack() throws Exception { return read(() -> ui.fence.heldBack()); }
 
-    /** The fence let down as a fresh press lets it down, with nothing held: the mutation a harness plays a pair under to show it red before the fence. */
     /** The founding page's place search focused, with these words typed in it. */
     public void searchFor(String words) throws Exception {
         act(() -> { TextField f = (TextField) field("searchField"); f.requestFocus(); f.setText(words); });
@@ -831,6 +830,7 @@ public final class FirstHourBench {
     public boolean consoleCardShowing() throws Exception { return read(() -> ui.frame.console.showingCard()); }
     public boolean inPanel() throws Exception { return read(() -> ui.frame.inPanel()); }
 
+    /** The fence let down as a fresh press lets it down, with nothing held: the mutation a harness plays a pair under to show it red before the fence. */
     public void letFenceDown() throws Exception {
         read(() -> { ui.fence.downAsIfFresh(); return null; });
     }
