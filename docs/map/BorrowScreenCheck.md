@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 714 lines · 27 methods · 4 constants · harnesses
+# BorrowScreenCheck.java - 759 lines · 29 methods · 4 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -47,7 +47,7 @@
 >  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
 >      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
 
-**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (49), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Debt](Debt.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (64), [BorrowBench](BorrowBench.md) (49), [BorrowCheck](BorrowCheck.md) (36), [DebtQuote](DebtQuote.md) (14), [FollowBench](FollowBench.md) (8), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtManager](DebtManager.md) (1), [Debt](Debt.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1)
 
 ## Sections
 
@@ -55,8 +55,8 @@
 |---:|---|
 | 130 | · 1. every option pressed and quoted |
 | 213 | · 2. the button books what is shown |
-| 332 | · the press at speed |
-| 373 | · what stands where |
+| 388 | · the press at speed |
+| 429 | · what stands where |
 
 ## Constants
 
@@ -64,8 +64,8 @@
 |---:|---|---|---|
 | 65 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
 | 68 | `BorrowScreenCheck.out` | `System.out` |  |
-| 335 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
-| 336 | `BorrowScreenCheck.HELD_MS` | `150` |  |
+| 391 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
+| 392 | `BorrowScreenCheck.HELD_MS` | `150` |  |
 
 ## Fields (state)
 
@@ -81,7 +81,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 653 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 62 | 698 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 70 | 4 | `static void check(String label, boolean ok)` |  |
 | 75 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 80 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -102,7 +102,7 @@
 | 141 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
 | 173 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
 
-### 2. the button books what is shown (lines 213-331)
+### 2. the button books what is shown (lines 213-387)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -112,24 +112,26 @@
 | 253 | 5 | `static boolean pressBooks(On on, DebtQuote q) throws Exception` | Whether Borrow pressed brings in what that quote says. |
 | 259 | 12 | `static void books(On on) throws Exception` |  |
 | 273 | 7 | `static boolean strip(On on, Borrowing.Effect e) throws Exception` | Whether the page's strip writes the city as the quote's effect has it before the sale, says which debt that is, and what it pays already. |
-| 282 | 18 | `static void reopened() throws Exception` | A line reopened is quoted for the months it has left, by name on each surface. |
-| 301 | 7 | `static void month() throws Exception` |  |
-| 310 | 1 | **type** `record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean...` | A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. |
-| 313 | 18 | `static Moved moved(On on, double dial) throws Exception` | A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. |
+| 282 | 49 | `static void overdrawnStrip(On on) throws Exception` | Cash publishes the market before the draw. |
+| 332 | 4 | `static boolean sameMarket(double[] a, double[] b)` |  |
+| 338 | 18 | `static void reopened() throws Exception` | A line reopened is quoted for the months it has left, by name on each surface. |
+| 357 | 7 | `static void month() throws Exception` |  |
+| 366 | 1 | **type** `record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean...` | A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. |
+| 369 | 18 | `static Moved moved(On on, double dial) throws Exception` | A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. |
 
-### the press at speed (lines 332-372)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 339 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
-
-### what stands where (lines 373-714)
+### the press at speed (lines 388-428)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 375 | 3 | `static boolean inside(double[] box, double[] in)` |  |
-| 379 | 3 | `static boolean apart(double[] a, double[] c)` |  |
-| 383 | 1 | `static String box(double[] d)` |  |
-| 385 | 33 | `static void stands(String at) throws Exception` |  |
-| 420 | 294 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 395 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
+
+### what stands where (lines 429-759)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 431 | 3 | `static boolean inside(double[] box, double[] in)` |  |
+| 435 | 3 | `static boolean apart(double[] a, double[] c)` |  |
+| 439 | 1 | `static String box(double[] d)` |  |
+| 441 | 33 | `static void stands(String at) throws Exception` |  |
+| 476 | 283 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 
