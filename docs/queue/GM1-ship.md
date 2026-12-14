@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — GM1, gold's money: M0 never under nothing, and the mint in the equity identity — 2026-12-13, ready, see docs/queue/GM1-notes.md
 A central bank takes back no more money than it made (REV-FB14's first finding). A treasury payment to it
