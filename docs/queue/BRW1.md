@@ -28,3 +28,7 @@ FILES: C:\Users\Jerus\Documents\Civic Ledger\borrow-one-screen-2026-12-14 (today
    - The money paths do not change: the same quotes, the same issues, buildFor() and the land office's purchase as they are.
    - The ticket lies over the plain map only today, and a page opened over the map puts it away. An order starts from Build's panel, so it has to stand with that panel open or come back to it after.
    The drawing's quote is his own ($996k, $7,083 a month, 8.54%); the other terms' rates are Borrow's of the same month with nothing asked.
+
+---
+
+Added 2026-12-14: part 2 has his go. Shown the mock-up, he answered "yes" (desk chat), with no change asked. He then gave the land office as another example of the same trouble: "when on credit i press and nothing happens cause you gotta scroll to choose borrowing option which is wierd". So the land office end of the ticket matters to him as much as Build (LND1 takes the rest of the land office, after this).
