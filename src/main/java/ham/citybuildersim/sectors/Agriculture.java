@@ -68,6 +68,11 @@ import java.util.List;
  */
 public final class Agriculture extends Sector {
 
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        return makerEarningsCeiling(u, plans);
+    }
+
     public Agriculture() {
         super("Agriculture", "Agriculture", BuildingType.AGRICULTURE);
         /*

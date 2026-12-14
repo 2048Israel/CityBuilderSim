@@ -689,47 +689,65 @@ public abstract class Sector implements Shipper {
         if (wanted <= 0) return 0;
         NewUnit u = newUnit(t);
         if (u == null || game == null) return wanted;
-        if (staffing(u, wanted, true, false).passes()) return wanted;
-        if (wanted == 1) return 0;
+        BusinessInvestment.OrderWatch watch = game.getBusinessInvestment().orderWatch();
+        long start = watch == null ? 0 : System.nanoTime();
         StaffingSearch search = new StaffingSearch(u);
         long most = Math.min(wanted, search.crew.room());
-        if (most == wanted) most--;
-        // Only the close can receive the extra lift for doing its whole job. A failure there
-        // says nothing about the orders above or below it (REV-ASH3, SCH1).
-        long closes = search.closes;
-        if (closes > 0 && closes <= most) {
-            long above = closes < most ? search.largest(closes + 1, most) : 0;
-            if (above > 0) return above;
-            if (search.passes(closes)) return closes;
-            most = closes - 1;
-        }
-        return search.largest(1, most);
+        if (most < wanted) search.exclude(most + 1, wanted);
+        long found = search.largest(most);
+        if (watch != null) watch.staffingSearched(this, t, new StaffingWork(wanted, found, search.candidates,
+                search.excludedRanges, search.excludedQuantities, System.nanoTime() - start));
+        return found;
     }
 
-    private final class StaffingSearch {
+    public record StaffingWork(long requested, long found, long candidates, long excludedRanges,
+                               long excludedQuantities, long nanos) {}
+
+    StaffingSearch staffingSearch(BuildingsTemplate template) {
+        NewUnit unit = newUnit(template);
+        return unit == null || game == null ? null : new StaffingSearch(unit);
+    }
+
+    final class StaffingSearch {
+        private long findBelow(long most) {
+            // Only the close can receive the extra lift for doing its whole job. A failure there
+            // says nothing about the orders above or below it (REV-ASH3, SCH1).
+            if (closes > 0 && closes <= most) {
+                long above = below(closes + 1, most);
+                if (above > 0) return above;
+                if (passes(closes)) return closes;
+                most = closes - 1;
+            }
+            return below(1, most);
+        }
         private final NewUnit unit;
         private final StackCrew.Opening crew;
         private final PopulationManager people;
         private final double[] posts;
+        private final double[] supply;
         private final double[] spare;
         private final boolean[] nobody;
+        private final boolean[] nobodyAfterReleases;
         private final double workers;
         private final double existing;
         private final long closes;
         private final Migration migration;
         private final boolean arrivals;
+        private long candidates, excludedRanges, excludedQuantities;
 
         StaffingSearch(NewUnit unit) {
             this.unit = unit;
             crew = new StackCrew.Opening(game, unit);
             people = game.getPopulationManager();
             posts = staffingPosts(people, unit.template(), true, false);
-            spare = posts == null ? null : people.supplyByBand(posts);
+            supply = posts == null ? null : people.supplyByBand(posts);
+            spare = supply == null ? null : supply.clone();
             closes = unitsAtTheFill(unit.template());
             migration = game.getMigration();
             WageBand[] bands = WageBand.values();
             double[] own = people.workforceByBand();
             nobody = new boolean[bands.length];
+            nobodyAfterReleases = new boolean[bands.length];
             boolean admitsAnyone = false;
             double above = 0, offers = 0;
             if (spare != null) {
@@ -738,6 +756,7 @@ public abstract class Sector implements Shipper {
                     admitsAnyone |= admits;
                     spare[b] = Math.max(0, spare[b] - posts[b]);
                     nobody[b] = Staffing.nobodyCanFill(spare[b], above, admits);
+                    nobodyAfterReleases[b] = Staffing.nobodyCanFill(own[b], above, admits);
                     above += Math.max(0, own[b]);
                     offers += Math.max(0, posts[b]);
                 }
@@ -748,17 +767,18 @@ public abstract class Sector implements Shipper {
         }
 
         boolean passes(long count) {
+            candidates++;
             try {
-                return staffing(unit.template(), count, people, posts, crew.at(count), closes).passes();
+                return staffing(unit.template(), count, people, posts, crew.at(count), closes, supply).passes();
             } catch (ArithmeticException overflow) {
                 return false;
             }
         }
 
-        long largest(long lo, long hi) {
-            if (lo > hi) return 0;
+        long largest(long hi) {
+            if (hi <= 0) return 0;
             if (passes(hi)) return hi;
-            return below(lo, hi - 1);
+            return findBelow(hi - 1);
         }
 
         private long below(long lo, long hi) {
@@ -767,14 +787,23 @@ public abstract class Sector implements Shipper {
                 for (long count = hi; count >= lo; count--) if (passes(count)) return count;
                 return 0;
             }
-            if (!mayPass(lo, hi)) return 0;
+            if (!mayPass(lo, hi)) return exclude(lo, hi);
             long mid = lo + (hi - lo) / 2;
             long high = below(mid + 1, hi);
             return high > 0 ? high : below(lo, mid);
         }
 
-        private boolean mayPass(long lo, long hi) {
+        private long exclude(long lo, long hi) {
+            excludedRanges++;
+            excludedQuantities += hi - lo + 1;
+            return 0;
+        }
+
+        boolean mayPass(long lo, long hi) {
+            hi = Math.min(hi, crew.room());
+            if (lo > hi) return false;
             if (spare == null) return true;
+            if (lo <= closes && closes <= hi) return true;
             RecipeChanges.CrewRange[] bands = new RecipeChanges.CrewRange[WageBand.values().length];
             java.util.Arrays.fill(bands, RecipeChanges.CrewRange.point(0));
             RecipeChanges.CrewRange[] jobs = crew.range(lo, hi);
@@ -789,9 +818,10 @@ public abstract class Sector implements Shipper {
                 lower = Math.nextDown(lower + Math.max(0, band.low()));
                 upper = Math.nextUp(upper + Math.max(0, band.high()));
             }
-            // A release can change the baseline fill and the spares of several bands.
+            // A release can change spares, but it cannot create a worker in this band or above.
+            boolean[] cannotFill = releases ? nobodyAfterReleases : nobody;
+            for (int b = 0; b < bands.length; b++) if (cannotFill[b] && bands[b].low() > 0) return false;
             if (releases) return true;
-            for (int b = 0; b < bands.length; b++) if (nobody[b] && bands[b].low() > 0) return false;
             if (hi < closes) {
                 double orderShare = 0;
                 for (int b = 0; b < bands.length; b++) {
@@ -818,8 +848,7 @@ public abstract class Sector implements Shipper {
     protected BusinessInvestment.Decision staffedOrder(BusinessInvestment.Decision order) {
         BuildingsTemplate t = order.template;
         long closes = unitsAtTheFill(t);
-        return order.staffedBy(closes > 1 && closes <= order.quantity ? closes : 0,
-                count -> order.staffs(count) && staffing(t, count).passes());
+        return order.staffedBy(this, closes > 1 && closes <= order.quantity ? closes : 0);
     }
 
     /**
@@ -888,7 +917,7 @@ public abstract class Sector implements Shipper {
         double[] posts = staffingPosts(people, t, crewsSpokenFor, ownSitesInCount);
         try {
             long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, count) : StackCrew.opening(game, u, count);
-            return staffing(t, count, people, posts, crew, unitsAtTheFill(t));
+            return staffing(t, count, people, posts, crew, unitsAtTheFill(t), null);
         } catch (ArithmeticException overflow) {
             return Staffing.OVERFLOW;
         }
@@ -939,7 +968,7 @@ public abstract class Sector implements Shipper {
     }
 
     private Staffing staffing(BuildingsTemplate t, long count, PopulationManager people, double[] posts, long[] crew,
-                              long closes) {
+                              long closes, double[] baseSupply) {
         if (posts == null) return Staffing.ANY;
         double[] wanted = new double[WageBand.values().length];
         for (JobType job : JobType.values()) wanted[WageBand.of(job).ordinal()] += crew[job.ordinal()];
@@ -955,7 +984,7 @@ public abstract class Sector implements Shipper {
             total += wanted[b];
         }
         if (total <= 0) return Staffing.ANY;
-        double[] supply = people.supplyByBand(posts);
+        double[] supply = released || baseSupply == null ? people.supplyByBand(posts) : baseSupply;
         if (supply == null) return Staffing.ANY;
 
         int bands = WageBand.values().length;
@@ -4547,6 +4576,20 @@ public abstract class Sector implements Shipper {
         if (t == null) return maker;
         double rate = plannedRate(t);
         return maker - ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
+    }
+
+    /** A sector may supply proved bounds for its earnings expression at varying opening quantities. */
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit unit, BusinessInvestment plans) {
+        return null;
+    }
+
+    /** The basic maker's estimate with its own resolved recipe and ordinary city freight legs. */
+    protected final BusinessInvestment.OperatingCeiling makerEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        var margin = plans.marginAtMost(this, u, plans.makerMargin(this, u, u.goodsMade()));
+        // The city's freight legs are proportional to the rate. A new sector's rate lies in [0,1].
+        double freight = runsNothing() ? Math.min(0, ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, 1, legPrice()))
+                : ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, plannedRate(u), legPrice());
+        return new BusinessInvestment.OperatingCeiling(margin, plans.standingCostOf(this, u.template()), freight, 0);
     }
 
     /**

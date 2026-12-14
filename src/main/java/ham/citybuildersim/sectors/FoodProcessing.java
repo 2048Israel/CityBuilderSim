@@ -380,6 +380,23 @@ public final class FoodProcessing extends Sector {
         BuildingsTemplate t = u == null ? null : u.template();
         if (markets == null || t == null) return 0;
 
+        FoodMargin margin = foodMargin(u);
+        double rate = plannedRate(u);
+        return margin.beforeRate() * rate
+                - plans.runningCostOf(u) - plans.standingCostOf(this, t) - margin.vat();
+    }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        if (markets == null) return null;
+        FoodMargin margin = foodMargin(u);
+        return new BusinessInvestment.OperatingCeiling(plans.marginAtMost(this, u, margin.beforeRate()),
+                plans.standingCostOf(this, u.template()), margin.vat(), 0);
+    }
+
+    private record FoodMargin(double beforeRate, double vat) {}
+
+    private FoodMargin foodMargin(NewUnit u) {
         double revenue = 0, localSales = 0;
         for (java.util.Map.Entry<Good, Double> e : u.goodsMade().entrySet()) {
             Good g = e.getKey();
@@ -423,11 +440,8 @@ public final class FoodProcessing extends Sector {
             }
         }
 
-        double rate = plannedRate(u);
         double vat = tax == null ? 0 : Math.max(0, localSales * tax.effectiveSalesRate(this) - credited);
-
-        return (revenue - inputs) * rate
-                - plans.runningCostOf(u) - plans.standingCostOf(this, t) - vat;
+        return new FoodMargin(revenue - inputs, vat);
     }
 
     /* ------------------------------------------------------------ the screen */

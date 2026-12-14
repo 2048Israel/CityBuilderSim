@@ -221,7 +221,7 @@ public class OrderSearchCheck {
         boolean agrees = true;
         for (long cap = 1; cap <= largest; cap++) {
             var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "grocery payroll window", true);
-            Game.Afford expected = investedByCount(game, order, cash, plans.orderEarnings(game, order));
+            Game.Afford expected = investedByCount(game, order, cash, plans.orderEarnings(game, order)::profitAt);
             Game.SliceWork actual = game.sliceFor(order, cash);
             if (expected.quantity() == cap) passing.add(cap);
             agrees &= actual.result().equals(expected);
@@ -234,7 +234,7 @@ public class OrderSearchCheck {
         retail.setStoreSellPrice(Math.max(retail.getFoodPrice(), .01 / coverage));
         long requested = Integer.MAX_VALUE;
         var order = new BusinessInvestment.Decision(retail.key(), shop, requested, "grocery payroll loss", true);
-        double earnings = plans.orderEarnings(game, order).applyAsDouble(requested);
+        double earnings = plans.orderEarnings(game, order).profitAt(requested);
         long start = System.nanoTime();
         Game.SliceWork loss = game.sliceFor(order, 0);
         double ms = (System.nanoTime() - start) / 1e6;
@@ -242,6 +242,71 @@ public class OrderSearchCheck {
         assertTrue("rejects an int-limit wage-sensitive order within 512 exact candidate tests",
                 earnings < 0 && loss.result().quantity() == 0 && !loss.result().atPrime()
                         && loss.result().deskCalls() == 0 && loss.candidates() <= 512);
+        nativeEarningsBounds(game);
+        historyIndependentSearch(game, shop);
+    }
+
+    private static void nativeEarningsBounds(Game game) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        BuildingManager buildings = game.getBuildingManager();
+        EconomyManager economy = game.getEconomyManager();
+        double[] wages = economy.getWageRates();
+        Arrays.fill(wages, 1_000_000);
+        economy.updateWages(wages, new long[wages.length]);
+        double cash = 1e20;
+        for (String name : List.of("Machine Works", "Mixed Farm", "Meat Works", "Construction Depot", "Commercial Bank")) {
+            BuildingsTemplate t = buildings.getTemplateByName(name);
+            if (t == null) {
+                assertTrue("fixture: there is a " + name, false);
+                continue;
+            }
+            buildings.setConstructionMaterials(t.getConstructionMaterials() * 8);
+            String sector = "Commercial Bank".equals(name) ? Sectors.RETAIL : t.getSector();
+            var order = new BusinessInvestment.Decision(sector, t, 48, "native operating bounds", true);
+            var earns = plans.orderEarnings(game, order);
+            earns.profitAt(1);
+            boolean outward = true, agrees = true;
+            for (long hi = 1; hi <= order.quantity; hi++) {
+                var slice = order.withQuantity(hi);
+                agrees &= game.sliceFor(slice, cash).result().equals(investedByCount(game, slice, cash, earns::profitAt));
+                for (long lo = 1; lo <= hi; lo++) {
+                    double ceiling = earns.upperPerUnit(lo, hi);
+                    outward &= Double.isFinite(ceiling) && earns.profitAt(lo) <= Math.nextUp(ceiling * lo)
+                            && earns.profitAt(hi) <= Math.nextUp(ceiling * hi);
+                }
+            }
+            assertTrue(name + " earnings bounds cover their native quotes and preserve the full verdict", outward && agrees);
+        }
+
+        BuildingsTemplate plant = buildings.getTemplateByName("Machine Works");
+        if (plant == null) return;
+        var order = new BusinessInvestment.Decision(plant.getSector(), plant, 32_768, "native maker payroll loss", true);
+        Game.SliceWork work = game.sliceFor(order, cash);
+        out.printf("  %,d %s, %,d exact tests, %,d proved exclusions in %.3f ms, %s%n",
+                order.quantity, plant.getName(), work.candidates(), work.excludedQuantities(),
+                work.nanos() / 1e6, work.result());
+        assertTrue("a large unprofitable maker's entire range is accounted for with few exact probes",
+                work.result().quantity() == 0 && !work.result().atPrime() && work.candidates() <= 512
+                        && work.candidates() + work.excludedQuantities() == order.quantity);
+    }
+
+    private static void historyIndependentSearch(Game game, BuildingsTemplate shop) {
+        int width = 256;
+        double cash = ScaleCheck.prepareWorstSlice(game, shop, width);
+        Game.SliceWork half = ScaleCheck.quoteWorstSlice(game, shop, width / 2, cash);
+        Game.SliceWork before = ScaleCheck.quoteWorstSlice(game, shop, width, cash);
+        List<DecisionLog.Entry> original = new ArrayList<>(game.getDecisions().entries());
+        try {
+            game.getDecisions().restore(ScaleCheck.moreOrderHistory(game, 10_000));
+            Game.SliceWork after = ScaleCheck.quoteWorstSlice(game, shop, width, cash);
+            assertTrue("native fallback counts grow with the candidate range and do not grow with order history",
+                    half.candidates() == width / 2 && before.candidates() == width && after.candidates() == width
+                            && before.excludedQuantities() == after.excludedQuantities()
+                            && before.result().quantity() == 0 && before.result().equals(after.result())
+                            && game.getDecisions().size() == original.size() + 10_000);
+        } finally {
+            game.getDecisions().restore(original);
+        }
     }
 
     static void run(Path root) throws Exception {

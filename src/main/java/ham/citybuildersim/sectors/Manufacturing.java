@@ -401,6 +401,36 @@ public final class Manufacturing extends Sector {
         return maker - SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff()) - freight;
     }
 
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        BuildingsTemplate t = u.template();
+        double margin = plans.marginAtMost(this, u, plans.makerMargin(this, u, u.goodsMade()));
+        double freight, own;
+        if (!runsNothing() && markets != null) {
+            double rate = plannedRate(u);
+            freight = t.getId() == WIRE_CABLE_WORKS
+                    ? ProcessingSector.freightRunning(u, SpreadPlanner.values(markets), rate, legPrice())
+                    : ProcessingSector.cityLegs(u, rate, legPrice());
+            own = SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff());
+        } else if (t.getId() != WIRE_CABLE_WORKS || markets == null) {
+            // The city legs scale with the first plant's rate, between zero and full output.
+            freight = Math.min(0, ProcessingSector.cityLegs(u, 1, legPrice()));
+            own = 0;
+            if (markets != null) {
+                // The draw offset cannot exceed the whole draw, and sales cannot exceed generation.
+                // These are credits in ownCosts(), even for a first plant with no generator.
+                int draw = u.getElectricityConsumption();
+                double gen = u.getGen();
+                double tariff = powerPriceFor(t), works = worksTariff(), exchange = markets.getExchangeRate();
+                if (!(draw >= 0 && tariff >= 0 && works >= 0 && exchange >= 0)) return null;
+                own = -Math.nextUp(Math.nextUp(draw * tariff) + Math.nextUp(Math.max(0, gen) * works));
+            }
+        } else {
+            return null;
+        }
+        return new BusinessInvestment.OperatingCeiling(margin, plans.standingCostOf(this, t), own, freight);
+    }
+
     /** The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. */
     double fleetCapital(BuildingsTemplate t) {
         return fleetCapital(NewUnit.standing(t));

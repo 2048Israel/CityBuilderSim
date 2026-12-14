@@ -776,7 +776,7 @@ public class AshbourneMendsCheck {
 
     /**
      * The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's,
-     * BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose money
+     * BusinessInvestment.Decision.withStaffingWindow(), here passing 1 to WINDOW_STAFFED and the closing count) and whose money
      * (windowGate()) agree on no count under the order. With a till for the whole order none is built, where cutting the
      * window's 10 to a count the staffing gate passed bought 4 that fail their interest; with the window opening at
      * HALVING_FROM, the bank lending nothing more and a till (the order's own raise) for half the window's top, the door's
@@ -790,9 +790,9 @@ public class AshbourneMendsCheck {
         BusinessInvestment bi = g.getBusinessInvestment();
         java.util.function.LongPredicate staffed = n -> n <= WINDOW_STAFFED || n >= WINDOW_CLOSES;
         BusinessInvestment.Decision order = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
-                .staffedBy(WINDOW_CLOSES, staffed);
+                .withStaffingWindow(WINDOW_STAFFED, WINDOW_CLOSES);
         BusinessInvestment.Decision wide = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
-                .staffedBy(WINDOW_CLOSES, n -> n <= WINDOW_TO || n >= WINDOW_CLOSES);
+                .withStaffingWindow(WINDOW_TO, WINDOW_CLOSES);
         double[] watched = { Double.NaN, Double.NaN };
         Game.Afford[] found = { null };
         List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();

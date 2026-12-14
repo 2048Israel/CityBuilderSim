@@ -429,7 +429,7 @@ public class Game {
         businessInvestment.setNewUnitGame(this);
         buildingManager.setNewUnitGame(this);   // ...and a site's posts, output and input to come
         businessInvestment.setFitout(t -> Fitout.of(this, t));   // ...and the equipment its order would price and keep (R1e)
-        businessInvestment.setLicenceCost(u -> LicenceFees.forNew(this, u));
+        businessInvestment.useLicenceCosts();
         businessInvestment.setStandingLicenceCost(t -> LicenceFees.forStanding(this, t));
         businessInvestment.setRunWorksCost(this::runWorksCost);   // a railway line's cuts, viaducts and tunnels are in its price (ET4)
         businessInvestment.setOrderWaitOutput(this::orderWaitOutput);   // and an order's wait is read at the month the builders and their contractor can give it (BA1)
@@ -7780,10 +7780,11 @@ public class Game {
         }
 
         // The largest slice that carries its whole cost and can be staffed.
-        java.util.function.LongToDoubleFunction earns = businessInvestment.orderEarnings(this, decision);
-        Afford afford = largestSliceThatCarries(decision, cash, earns);
-        if (orderWatch != null) orderWatch.invested(decision, cash, earns, afford);
-        long affordable = afford.quantity();
+        BusinessInvestment.OrderEarnings earns = businessInvestment.orderEarnings(this, decision);
+        Slices slices = new Slices(decision, cash, earns);
+        long affordable = slices.search(decision.quantity, SlicePhase.SEARCH);
+        Afford afford = slices.result(affordable);
+        if (orderWatch != null) orderWatch.invested(decision, cash, earns::profitAt, afford);
         boolean atPrime = afford.atPrime();
         double firstRate = afford.firstRate();
 
@@ -7843,7 +7844,9 @@ public class Game {
                 projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector),
                 limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
         // The watch has seen the quote. Recheck at the door and continue down if its answer changed.
-        long quantity = new Slices(decision, cash, earns).largestAtMost(affordable);
+        // A watch can change the facts on the ground. It gets fresh prices and a fresh staffing snapshot.
+        Slices atDoor = new Slices(decision, cash, orderWatch == null ? earns : businessInvestment.orderEarnings(this, decision));
+        long quantity = atDoor.search(affordable, SlicePhase.RECHECK);
         if (quantity == 0) {
             lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
                     + " asked again before building", decision.template.getName(), affordable));
@@ -7859,8 +7862,9 @@ public class Game {
         while (!built && quantity > 1 && halfMayPass(no)) {
             long under = smallerProjectAtDoor(decision, quantity - 1, payer.getCash(), credit);
             if (under == 0) break;
-            smaller = new Slices(decision, cash, earns);
-            long next = smaller.largestAtMost(under);
+            // The refusal books no order. Reuse the quote context and disjoint, strictly smaller ranges.
+            smaller = atDoor;
+            long next = smaller.search(under, SlicePhase.RETRY);
             if (next == 0) break;
             quantity = next;
             smaller = null;
@@ -8061,23 +8065,21 @@ public class Game {
 
     /** Harnesses only (InvestCheck, 0.7.113; BuildCardCheck 11, 0.7.122): consider()'s answer to an order with `cash` in the till and `perUnitProfit` a building - the largest slice that carries the interest on its whole cost. Books nothing. */
     Afford sliceFor(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
-        return largestSliceThatCarries(decision, cash, n -> perUnitProfit * n);
+        Slices test = new Slices(decision, cash, businessInvestment.new OrderEarnings(perUnitProfit));
+        return test.result(test.largestAtMost(decision.quantity));
     }
 
     /** Harnesses only: the native estimate and the number of exact candidate tests. */
     SliceWork sliceFor(BusinessInvestment.Decision decision, double cash) {
+        long start = System.nanoTime();
         Slices test = new Slices(decision, cash, businessInvestment.orderEarnings(this, decision));
         long quantity = test.largestAtMost(decision.quantity);
-        return new SliceWork(test.result(quantity), test.candidates);
+        return test.work(quantity, System.nanoTime() - start);
     }
 
-    record SliceWork(Afford result, long candidates) {}
-
-    private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash,
-                                           java.util.function.LongToDoubleFunction earns) {
-        Slices test = new Slices(decision, cash, earns);
-        return test.result(test.largestAtMost(decision.quantity));
-    }
+    public enum SlicePhase { SEARCH, RECHECK, RETRY }
+    public record SliceWork(Afford result, long candidates, long staffingCandidates,
+                            long excludedRanges, long excludedQuantities, long nanos) {}
 
     /** The largest passing count when passing counts need not be consecutive. */
     static long largestSlice(long quantity, java.util.function.LongPredicate passes) {
@@ -8102,7 +8104,7 @@ public class Game {
     private final class Slices {
         final BusinessInvestment.Decision decision;
         final double cash;
-        final java.util.function.LongToDoubleFunction earns;
+        final BusinessInvestment.OrderEarnings earns;
         final BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         final boolean banned;
         final double prime;
@@ -8113,10 +8115,15 @@ public class Game {
         double firstRate = Double.NaN;
         int deskCalls;
         long candidates;
+        long staffingCandidates;
+        long excludedRanges;
+        long excludedQuantities;
         boolean unstaffed;
+        boolean readStaffing;
+        Sector.StaffingSearch staffing;
         BondMarket.Bidders bidders;
 
-        Slices(BusinessInvestment.Decision decision, double cash, java.util.function.LongToDoubleFunction earns) {
+        Slices(BusinessInvestment.Decision decision, double cash, BusinessInvestment.OrderEarnings earns) {
             this.decision = decision;
             this.cash = cash;
             this.earns = earns;
@@ -8126,42 +8133,99 @@ public class Game {
             this.costs = businessInvestment.new OrderCosts(decision.template);
         }
 
+        long search(long quantity, SlicePhase phase) {
+            firstRate = Double.NaN;
+            atPrime = false;
+            unstaffedAtPrime = false;
+            unstaffed = false;
+            deskCalls = 0;
+            candidates = 0;
+            staffingCandidates = 0;
+            excludedRanges = 0;
+            excludedQuantities = 0;
+            long start = orderWatch == null ? 0 : System.nanoTime();
+            long found = largestAtMost(quantity);
+            if (orderWatch != null) orderWatch.sliceSearched(decision, phase, work(found, System.nanoTime() - start));
+            return found;
+        }
+
+        SliceWork work(long quantity, long nanos) {
+            return new SliceWork(result(quantity), candidates, staffingCandidates, excludedRanges, excludedQuantities, nanos);
+        }
+
+        private Sector.StaffingSearch staffing() {
+            if (!readStaffing) {
+                readStaffing = true;
+                staffing = decision.staffingSearch();
+            }
+            return staffing;
+        }
+
         long largestAtMost(long quantity) {
             if (quantity <= 0) return 0;
             if (banned && quantity > 1 && businessInvestment.hasMonotoneOrderCost(decision.template)
                     && costs.quote(quantity).total() > cash) {
                 if (quantity == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
-                quantity = largestMonotoneSlice(1, quantity - 1,
+                // For this plain order, every invoice term is nondecreasing in quantity.
+                long funded = largestMonotoneSlice(1, quantity - 1,
                         n -> costs.quote(n).total() <= cash);
+                exclude(funded + 1, quantity);
+                quantity = funded;
             }
             if (quantity == 0 || passesAll(quantity)) return quantity;
             quantity--;
             boolean wholeCost = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
             boolean borrowing = orderGate == ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_BORROWING;
-            if (quantity > COUNTDOWN_SLICES && (wholeCost || borrowing)
-                    && earns instanceof BusinessInvestment.OrderEarnings forecast) {
-                double fixedProfit = forecast.fixedProfitPerUnit();
+            SliceFloor floor = quantity > COUNTDOWN_SLICES && (wholeCost || borrowing) ? new SliceFloor(wholeCost) : null;
+            if (floor != null) {
+                double fixedProfit = earns.fixedProfitPerUnit();
                 if (Double.isFinite(fixedProfit)) {
-                    SliceFloor floor = new SliceFloor(wholeCost);
-                    quantity = largestMonotoneSlice(1, quantity, n -> !(floor.interestPerUnit(n) > fixedProfit));
-                } else {
-                    BusinessInvestment.RetailEarningsRange retail = forecast.retailRange();
-                    if (retail != null) return largestRetailSlice(1, quantity, retail, new SliceFloor(wholeCost));
+                    // The per-unit material after the yard, the cost after spreading the till, and the wait floor only rise.
+                    // The rate floor can only rise when the minimum loan outgrows the bond's funding room.
+                    SliceFloor fixedFloor = floor;
+                    long couldCarry = largestMonotoneSlice(1, quantity, n -> !(fixedFloor.interestPerUnit(n) > fixedProfit));
+                    if (couldCarry < quantity) exclude(couldCarry + 1, quantity);
+                    quantity = couldCarry;
+                    floor = null;
+                } else if (!earns.hasRange()) {
+                    floor = null;
                 }
             }
-            return largestSlice(quantity, this::passesAll);
+            return largestRemaining(1, quantity, floor, borrowing);
         }
 
-        private long largestRetailSlice(long lo, long hi, BusinessInvestment.RetailEarningsRange earnings, SliceFloor floor) {
+        private long largestRemaining(long lo, long hi, SliceFloor floor, boolean borrowing) {
+            if (lo > hi) return 0;
             if (hi - lo < COUNTDOWN_SLICES) {
-                for (long n = hi; n >= lo; n--) if (passesAll(n)) return n;
-                return 0;
+                return countdown(lo, hi);
             }
-            // The cost, wait and rate floors apply at lo and farther up. The crew's own payroll may go either way.
-            if (floor.interestPerUnit(lo) > earnings.upperPerUnit(lo, hi)) return 0;
+            // Until a prime refusal is witnessed, the floor includes both market and prime.
+            if (floor != null && floor.interestPerUnit(lo) > earns.upperPerUnit(lo, hi)) return exclude(lo, hi);
+            if (decision.hasStaffingGate() && (atPrime && unstaffed || borrowing)
+                    && !decision.mayStaff(lo, hi, staffing())) {
+                if (atPrime && unstaffed) return exclude(lo, hi);
+                if (businessInvestment.hasMonotoneOrderCost(decision.template) && costs.quote(hi).total() <= cash) {
+                    // This gate tests only debt. Every count would carry at market and prime, but none can staff.
+                    unstaffed = true;
+                    unstaffedAtPrime = true;
+                    return exclude(lo, hi);
+                }
+            }
+            if (floor == null && !decision.hasStaffingGate()) return countdown(lo, hi);
             long middle = lo + (hi - lo) / 2;
-            long upper = largestRetailSlice(middle + 1, hi, earnings, floor);
-            return upper > 0 ? upper : largestRetailSlice(lo, middle, earnings, floor);
+            long upper = largestRemaining(middle + 1, hi, floor, borrowing);
+            return upper > 0 ? upper : largestRemaining(lo, middle, floor, borrowing);
+        }
+
+        private long countdown(long lo, long hi) {
+            for (long n = hi; n >= lo; n--) if (passesAll(n)) return n;
+            return 0;
+        }
+
+        private long exclude(long lo, long hi) {
+            excludedRanges++;
+            excludedQuantities += hi - lo + 1;
+            return 0;
         }
 
         /** Interest per opening at or above a count, including the prime comparison on a refusal. */
@@ -8169,15 +8233,17 @@ public class Game {
             final boolean wholeCost;
             final double loanFloor;
             final double bondFloor;
+            final double rateRounding;
 
             SliceFloor(boolean wholeCost) {
                 this.wholeCost = wholeCost;
                 // Expected loss only raises the rate. Concentration is signed.
                 double record = credit.getRecordSurcharge(decision.sector);
                 double concentration = credit.getConcentrationCharge(decision.sector);
-                double bankFloor = credit.getPrimeRate() + (record + concentration);
-                loanFloor = Math.min(bankFloor, prime);
+                loanFloor = credit.getPrimeRate() + (record + concentration);
                 bondFloor = banned ? loanFloor : Math.min(loanFloor, bondMarket.projectCouponFloor(decision.sector));
+                // One rounding allowance across both rates keeps their switch nondecreasing even at powers of two.
+                rateRounding = 4 * Math.max(Math.ulp(loanFloor), Math.ulp(bondFloor));
             }
 
             double interestPerUnit(long n) {
@@ -8187,8 +8253,9 @@ public class Game {
                 if (!(on > 0)) return Double.NEGATIVE_INFINITY;
                 double minimumLoan = Math.nextDown(Math.nextDown(unitCost * n) - cash);
                 double rate = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : loanFloor;
+                if (!atPrime) rate = Math.min(rate, prime);
                 // The actual blended rate can round below the smaller of its two component rates.
-                rate -= 4 * Math.ulp(rate);
+                rate -= rateRounding;
                 if (!(businessInvestment.realTestRate(rate) > 0)) return Double.NEGATIVE_INFINITY;
                 double carry = costs.waitCarryFloor(n, rate);
                 double hurdle = businessInvestment.interestHurdle(on * carry, rate);
@@ -8206,12 +8273,16 @@ public class Game {
                 return false;
             }
             double on = orderGate.testedOn(cost, cash);
-            double profit = earns.applyAsDouble(n);
+            double profit = earns.profitAt(n);
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             java.util.function.DoubleUnaryOperator carry = costs.carryByRate(n, quote);
             boolean carries = carriesAtMarket(on, profit, borrowed, rate, carry);
-            if (carries && decision.staffs(n)) return true;
+            if (carries) {
+                if (!decision.hasStaffingGate()) return true;
+                staffingCandidates++;
+                if (decision.staffs(n, staffing())) return true;
+            }
             if (carries) {
                 unstaffed = true;
                 if (!atPrime && !unstaffedAtPrime) unstaffedAtPrime = carriesAtPrime(on, profit, carry);

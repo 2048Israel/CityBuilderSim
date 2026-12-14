@@ -79,6 +79,10 @@ final class StackCrew {
             return fleet == null ? null : new FleetEconomics(game, template, fleet, fleet.withOpening(offTheOrder, count), before);
         }
 
+        double equipmentRoyaltyBefore(double rate) {
+            return fleet == null ? 0 : LicenceFees.fleetEquipmentBill(game, template, fleet, rate, null, false);
+        }
+
         RecipeChanges.CrewRange[] range(long lo, long hi) {
             if (before == null) {
                 RecipeChanges.CrewRange[] jobs = new RecipeChanges.CrewRange[JOBS.length];

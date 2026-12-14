@@ -277,12 +277,12 @@ public class BusinessInvestment {
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, null);
+            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, null, null);
         }
 
         private Decision(String sector, BuildingsTemplate template, long quantity, String reason, boolean build,
                          boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes,
-                         java.util.function.LongPredicate staffedBy) {
+                         Sector staffingSector, StaffingWindow staffingWindow) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
@@ -292,7 +292,8 @@ public class BusinessInvestment {
             this.heldForStaff = heldForStaff;
             this.piece = piece;
             this.closes = closes;
-            this.staffedBy = staffedBy;
+            this.staffingSector = staffingSector;
+            this.staffingWindow = staffingWindow;
         }
 
         /*
@@ -310,22 +311,49 @@ public class BusinessInvestment {
         public final long closes;
 
         /** The planner's staffing test, asked of each count that might be built. */
-        private final java.util.function.LongPredicate staffedBy;
+        private final Sector staffingSector;
+        private final StaffingWindow staffingWindow;
 
         /** This order, carrying its planner's staffing test and the count that closes the town's gap (zero for none). */
-        public Decision staffedBy(long closes, java.util.function.LongPredicate staffs) {
-            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, staffs);
+        Decision staffedBy(Sector employer, long closes) {
+            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece,
+                    closes, employer, staffingWindow);
+        }
+
+        /** AshbourneMendsCheck's two deliberate staffing windows. */
+        Decision withStaffingWindow(long staffedThrough, long closes) {
+            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece,
+                    closes, staffingSector, new StaffingWindow(staffedThrough, closes));
+        }
+
+        private record StaffingWindow(long through, long from) {
+            boolean includes(long lo, long hi) { return lo <= through || hi >= from; }
         }
 
         /** A planner's smaller limit on this order, with the gate it was ordered under. */
         public Decision withQuantity(long count) {
             return new Decision(sector, template, count, reason, build, landBlocked, heldForStaff, piece,
-                    closes <= count ? closes : 0, staffedBy);
+                    closes <= count ? closes : 0, staffingSector, staffingWindow);
         }
 
         /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
         public boolean staffs(long n) {
-            return staffedBy == null || staffedBy.test(n);
+            return (staffingWindow == null || staffingWindow.includes(n, n))
+                    && (staffingSector == null || staffingSector.staffing(template, n).passes());
+        }
+
+        Sector.StaffingSearch staffingSearch() {
+            return staffingSector == null ? null : staffingSector.staffingSearch(template);
+        }
+
+        boolean hasStaffingGate() { return staffingSector != null || staffingWindow != null; }
+
+        boolean staffs(long n, Sector.StaffingSearch search) {
+            return (staffingWindow == null || staffingWindow.includes(n, n)) && (search == null || search.passes(n));
+        }
+
+        boolean mayStaff(long lo, long hi, Sector.StaffingSearch search) {
+            return (staffingWindow == null || staffingWindow.includes(lo, hi)) && (search == null || search.mayPass(lo, hi));
         }
 
         /** The month's decision is to fit one building of `t` with `piece` (R1b; quantity 1, and `build` is true: it spends); the reason in the planner's words. */
@@ -604,6 +632,10 @@ public class BusinessInvestment {
         default void invested(Decision decision, double cash, java.util.function.LongToDoubleFunction earns, Game.Afford found) {
             invested(decision, cash, earns.applyAsDouble(1), found);
         }
+        /** Work done by each independent financing search, with the actual order's kind. */
+        default void sliceSearched(Decision decision, Game.SlicePhase phase, Game.SliceWork work) { }
+        /** The planner's own staffing search, before offering the order to the lender. */
+        default void staffingSearched(Sector sector, BuildingsTemplate template, Sector.StaffingWork work) { }
         /** Game.considerOnMortgage(): what Mortgage.decide() was asked, and its answer. */
         default void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash,
                                double noiPerUnit, double annualRate, Mortgage.Decision found) { }
@@ -619,6 +651,8 @@ public class BusinessInvestment {
 
     /** Harnesses only: see OrderWatch; Game.watchOrders() sets it. */
     public void watchOrders(OrderWatch watch) { this.orderWatch = watch; }
+
+    OrderWatch orderWatch() { return orderWatch; }
 
     /* =====================================================================
        EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02)
@@ -1370,6 +1404,12 @@ public class BusinessInvestment {
 
     /** ...for one new building already resolved (QN1). */
     public double estimatedMakerProfit(Sector sector, NewUnit t, java.util.Map<Good, Double> made) {
+        return makerMargin(sector, t, made) * sector.plannedRate(t)
+                - runningCostOf(t) - standingCostOf(sector, t.template());
+    }
+
+    /** The resolved unit's traded output less traded inputs at full planned production. */
+    public double makerMargin(Sector sector, NewUnit t, java.util.Map<Good, Double> made) {
         Markets markets = economyManager.getMarkets();
         double gross = 0;
         for (java.util.Map.Entry<Good, Double> e : made.entrySet()) {
@@ -1400,8 +1440,12 @@ public class BusinessInvestment {
             if (!g.traded()) continue;
             inputs += e.getValue() * markets.get(g).getLocalPrice();
         }
-        return (gross - inputs) * sector.plannedRate(t)
-                - runningCostOf(t) - standingCostOf(sector, t.template());
+        return gross - inputs;
+    }
+
+    /** The operating rate lies in [0,1] for the first unit and is fixed for a sector already running. */
+    public double marginAtMost(Sector sector, NewUnit unit, double fullMargin) {
+        return sector.runsNothing() ? Math.max(0, fullMargin) : fullMargin * sector.plannedRate(unit);
     }
 
     /**
@@ -1778,7 +1822,7 @@ public class BusinessInvestment {
     /** Monthly profit of the entire order, on the already resolved physical proposal. */
     public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count) {
         if (count <= 0 || unit == null) return 0;
-        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit).applyAsDouble(count);
+        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit).profitAt(count);
         return profitAsGiven(owner, unit) * count;
     }
 
@@ -1838,12 +1882,19 @@ public class BusinessInvestment {
     }
 
     /** The sector's estimate calls for payroll only where its own formula pays it. */
-    final class OrderEarnings implements java.util.function.LongToDoubleFunction {
+    final class OrderEarnings {
         private final Sector owner;
         private final NewUnit priced;
         private final OpeningCrew crew;
         private boolean fixed;
         private double profitPerUnit;
+        private boolean readBounds;
+        private boolean payrollOnly;
+        private boolean branch;
+        private double standingBranchPayroll;
+        private double equipmentRoyalty;
+        private OperatingCeiling ceiling;
+        private double[] wages;
 
         OrderEarnings(Game game, Sector owner, NewUnit unit) {
             this.owner = owner;
@@ -1858,15 +1909,82 @@ public class BusinessInvestment {
             }
         }
 
-        double fixedProfitPerUnit() { return fixed ? profitPerUnit : Double.NaN; }
-
-        RetailEarningsRange retailRange() {
-            if (crew == null || !(owner instanceof ham.citybuildersim.sectors.Retail retail)) return null;
-            return new RetailEarningsRange(retail.grossMargin(priced.template(), BusinessInvestment.this),
-                    economyManager.getWageRates(), crew.projection());
+        OrderEarnings(double fixedProfit) {
+            owner = null;
+            priced = null;
+            crew = null;
+            fixed = true;
+            profitPerUnit = fixedProfit;
         }
 
-        @Override public double applyAsDouble(long n) {
+        double fixedProfitPerUnit() { return fixed ? profitPerUnit : Double.NaN; }
+
+        private void readBounds() {
+            readBounds = true;
+            if (crew == null) return;
+            BuildingsTemplate t = priced.template();
+            if (bank != null && "Commercial Bank".equals(t.getName())) {
+                // The branch's own fee quote is fixed. Its adjustment to the cached cost is signed.
+                double fees = bank.feesPerBranchWithAnother(buildingManager.countByName("Commercial Bank"));
+                double cost = bank.laterBranchCost();
+                double base = cost <= 0 ? t.getUpkeep() : cost;
+                standingBranchPayroll = cost <= 0 ? 0 : standingWageBill(t);
+                ceiling = new OperatingCeiling(fees, base, 0, 0);
+                branch = true;
+                payrollOnly = true;
+            } else if (owner instanceof ham.citybuildersim.sectors.Retail retail) {
+                ceiling = new OperatingCeiling(retail.grossMargin(t, BusinessInvestment.this), 0, 0, 0);
+                payrollOnly = true;
+            } else if (owner != null) {
+                ceiling = owner.openingEarningsCeiling(priced, BusinessInvestment.this);
+                if (ceiling != null && ceiling.payrollShare == null && licenceCost != null) ceiling = null;
+                if (ceiling != null && ceiling.payrollShare == null && nativeLicence && t.isOwnedBySector()) {
+                    Sector royaltyOwner = economyManager.getSectors().byKey(t.getSector());
+                    if (royaltyOwner != null) equipmentRoyalty =
+                            crew.projection().equipmentRoyaltyBefore(royaltyOwner.getOperatingRate());
+                }
+            }
+            if (ceiling != null) wages = economyManager.getWageRates();
+        }
+
+        boolean hasRange() {
+            if (!readBounds) readBounds();
+            return ceiling != null;
+        }
+
+        double upperPerUnit(long lo, long hi) {
+            if (fixed) return profitPerUnit;
+            if (!hasRange() || hi > crew.projection().room()) return Double.NaN;
+            RecipeChanges.CrewRange quantity = new RecipeChanges.CrewRange(lo, hi);
+            RecipeChanges.CrewRange payroll = RecipeChanges.CrewRange.point(0);
+            if (wages != null) {
+                RecipeChanges.CrewRange[] posts = crew.projection().range(lo, hi);
+                // Released posts reduce the payroll of the whole fleet, just as at an exact count.
+                for (int j = 0; j < Math.min(posts.length, wages.length); j++)
+                    payroll = payroll.plus(posts[j].times(wages[j]));
+                payroll = payroll.over(quantity);
+            }
+            if (payrollOnly) {
+                if (branch) {
+                    // The cached branch cost adds (its new payroll less its share of the standing payroll).
+                    return RecipeChanges.CrewRange.point(ceiling.revenue).minus(
+                            RecipeChanges.CrewRange.point(ceiling.standing).plus(
+                                    payroll.minus(RecipeChanges.CrewRange.point(standingBranchPayroll)))).high();
+                }
+                return RecipeChanges.CrewRange.point(ceiling.revenue).minus(payroll).high();
+            }
+            if (ceiling.payrollShare != null) return ceiling.lessRunningCosts(payroll.times(ceiling.payrollShare));
+            // Every other royalty is nonnegative. The equipment bill can fall, by no more than its old bill.
+            RecipeChanges.CrewRange running = payroll
+                    .minus(RecipeChanges.CrewRange.point(equipmentRoyalty).over(quantity))
+                    .plus(RecipeChanges.CrewRange.point(priced.getElectricityConsumption()
+                            * economyManager.getPowerPriceFor(priced.template())))
+                    .plus(RecipeChanges.CrewRange.point(priced.getWaterConsumption()
+                            * economyManager.getPricePerWaterUnit()));
+            return ceiling.lessRunningCosts(running);
+        }
+
+        double profitAt(long n) {
             if (n <= 0) return 0;
             if (!fixed) {
                 crew.count = n;
@@ -1880,18 +1998,23 @@ public class BusinessInvestment {
         }
     }
 
-    /** The upper earnings per opening while the shop's margin and the wage rates stand. */
-    record RetailEarningsRange(double margin, double[] wages, StackCrew.Opening crew) {
-        double upperPerUnit(long lo, long hi) {
-            if (wages == null || hi > crew.room()) return Double.NaN;
-            RecipeChanges.CrewRange[] posts = crew.range(lo, hi);
-            RecipeChanges.CrewRange payroll = RecipeChanges.CrewRange.point(0);
-            // Releases are signed, just as in the order's actual wage bill.
-            for (int j = 0; j < Math.min(posts.length, wages.length); j++) {
-                payroll = payroll.plus(posts[j].times(wages[j]));
-            }
-            return RecipeChanges.CrewRange.point(margin)
-                    .minus(payroll.over(new RecipeChanges.CrewRange(lo, hi))).high();
+    /** An upper operating margin followed by lower costs, subtracted in the same order as the estimate. */
+    public record OperatingCeiling(double revenue, double standing, double otherCost, double freight,
+                                  Double payrollShare) {
+        public OperatingCeiling(double revenue, double standing, double otherCost, double freight) {
+            this(revenue, standing, otherCost, freight, null);
+        }
+
+        /** Use the payroll share directly where every other running cost can only decrease earnings. */
+        public static OperatingCeiling payrollOnly(double revenue, double standing, double payrollShare) {
+            return new OperatingCeiling(revenue, standing, 0, 0, payrollShare);
+        }
+
+        private double lessRunningCosts(RecipeChanges.CrewRange running) {
+            return RecipeChanges.CrewRange.point(revenue).minus(running)
+                    .minus(RecipeChanges.CrewRange.point(standing))
+                    .minus(RecipeChanges.CrewRange.point(otherCost))
+                    .minus(RecipeChanges.CrewRange.point(freight)).high();
         }
     }
 
@@ -1949,12 +2072,20 @@ public class BusinessInvestment {
         return (Double.isFinite(rate) && rate > 0) ? Math.min(1, rate) : 1;
     }
 
-    private java.util.function.ToDoubleFunction<NewUnit> licenceCost = u -> 0;
+    private java.util.function.ToDoubleFunction<NewUnit> licenceCost;
     private java.util.function.ToDoubleFunction<BuildingsTemplate> standingLicenceCost = t -> 0;
+    private boolean nativeLicence;
 
-    /** Game supplies patent rent; a bare planner reads zero. */
+    /** The city's typed opening royalty. */
+    void useLicenceCosts() {
+        nativeLicence = true;
+        licenceCost = null;
+    }
+
+    /** A harness can supply its own rent, with no bound inferred from the native royalty. */
     public void setLicenceCost(java.util.function.ToDoubleFunction<NewUnit> cost) {
-        licenceCost = cost == null ? u -> 0 : cost;
+        nativeLicence = false;
+        licenceCost = cost;
     }
 
     /** The corresponding royalty for an installed building's standing valuation. */
@@ -1973,7 +2104,9 @@ public class BusinessInvestment {
 
     /** ...for one new building already resolved (QN1): its own posts, draw and water, and the rent LicenceFees.forNew() strikes on it. */
     public double runningCostOf(NewUnit t) {
-        return runningCostOf(t, licenceCost.applyAsDouble(t));
+        double fee = nativeLicence ? LicenceFees.forNew(newUnitGame, t)
+                : licenceCost == null ? 0 : licenceCost.applyAsDouble(t);
+        return runningCostOf(t, fee);
     }
 
     /** The whole new order's utilities, wages and royalties. */

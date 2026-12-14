@@ -1060,6 +1060,16 @@ public final class Construction extends Sector {
                 - wages * share - utilities - plans.standingCostOf(this, t);
     }
 
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        double points = u.makes(Good.BUILDING_WORK);
+        if (!(points > 0)) return null;
+        // The depot's estimate tests the staffing of one depot at every quantity. Its other running costs are floored at zero.
+        double share = Math.max(0, Math.min(1, staffing(u, 1).share));
+        return BusinessInvestment.OperatingCeiling.payrollOnly(points * share * buildings.nonMaterialPricePerPoint(),
+                plans.standingCostOf(this, u.template()), share);
+    }
+
     /**
      * Its demand is the repairs and the queue: the city's repair order and
      * the work ordered and not yet done, the queue capped at what the sites
