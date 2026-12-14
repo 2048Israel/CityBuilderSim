@@ -393,3 +393,13 @@ Pictures, delta 5 (`cbs\studies\2026-12-13\HHS1-pictures`, never committed; the 
 Both pairs are on main ece4ac632, month 302 of PagePictures' playtest, with the most common household open. In
 that played city the family's card is one frame at 1536 x 864 too, on the flow: its flow has few labels, so it is
 drawn shorter, from the room (`booksFlowTall`). 12d's family has more labels and cannot shrink.
+
+Checks, delta 5, after merging main ece4ac632 (QUEUE.md only). The box was gating TXS1-B, so these ran on the laptop.
+- `batch-check.sh --fast`: compile, maps, Stale (0 firm; the one firm finding, 12d's javadoc left above the new
+  helpers, is mended) and tree are all clean.
+- `batch-check.sh --here PanelPagesCheck MoneyPagesCheck KeptCheck`: exit 3, known reds only.
+  - PanelPagesCheck and MoneyPagesCheck: all OK.
+  - KeptCheck's three reds are delta 4's: UIW1's picture class (Household money, Sectors' chain) and CKP1's General
+    care node.
+  - UX20's panel case month with the cell open is OK. Section 114's household books took 18.9 s on the laptop.
+    The new month was not timed apart: it is one month and one page built new, like each of UX20's months.
