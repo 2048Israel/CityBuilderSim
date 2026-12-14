@@ -1,16 +1,17 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — SAVE1, cities carry forward from launch — 2026-12-13, ready, see docs/queue/SAVE1-notes.md
+### {next} — SAVE1, cities carry forward from launch — 2026-12-14, ready, see docs/queue/SAVE1-notes.md
 Cities load through explicit converters, with the launch floor pinned to the final distributed demo.
 Restoration validates the active catalogue before changing the city; repeated loads replace stacks.
 Original city, history and map files survive conversion overwrites, restarts and replacement cities.
-Read-only cities can open for Save As. Streamed native loads and headers use less memory.
+Read-only cities open for Save As. Streamed loads and headers use less memory; fixtures stay out of player jars.
 Writers serialize whole jobs, retain partial-write warnings and report refused attempts separately.
-Stable city identities keep foreign graphs out of the model; pair UUIDs prove complete repairs.
-Unproven history is kept aside; owned future observations are trimmed before play and preserved.
-New play records the city's own results. History-only reloads cannot settle an unresolved save failure.
+Honest old saves keep their graphs and gain a stable identity. Proven recordings and backups recover missing graphs.
+Shorter writes cannot discard longer own history; explicit future trims preserve complete originals first.
+Live graphs, economic decisions and replay G use accepted own history; separate earlier graphs carry an unproven label.
+A warning clears only after the complete disk pair proves the repair; history-only reads cannot settle it.
 Map requests and saves reconcile purchased land once, preserving dated layouts without intermediate shifts.
-Optional maps past 16 MiB redraw without the old journal. Frozen test cities stay out of player jars.
+Optional maps past 16 MiB redraw without the old journal.
 
 ## pending
 
@@ -19,6 +20,6 @@ Optional maps past 16 MiB redraw without the old journal. Frozen test cities sta
 ## known-reds
 
 ## cost
-Ambiguous loaded-city graphs and history-dependent decisions now use only the city's own observations; no untouched-model exemption is claimed. Purchase reconciliation is coalesced instead of repeated per parcel. The corrected LongPlaytest has zero movements, all monthly audits and six exact reloads; post-AP14 Map/Earth/Compatibility checks also pass. Final six named harnesses pass 4415 labelled assertions in 2615.5s summed on the laptop; --fast passes. Earlier eighteen corrective checks passed except the two since-mended save classes and CopperRefining's existing FS8 known-only result. Timing-soft and skipped timing blocks are detailed in the notes; functional/display checks ran.
+Loaded-city history recovery can change economic decisions, so no untouched-model exemption is claimed. Purchase reconciliation remains coalesced. Final --fast passes; Compatibility, SaveFile, SaveSlot, Replay and Inbox pass 3,562 labelled assertions in 1,119.3s summed on the admitted laptop (HA1-CLOCK dry run/nightly held the box), with one soft timing and no toolkit skips. The earlier History, ReadPath and Frame checks pass; Kept has only its two existing UIW1 pixel reds. Replay's built-in JavaFX Modena warnings remain visible; the final suite has no red lines. See the notes for exact sources, failures, repairs and evidence.
 
-The accidental 1500 MB broad pick was not a gate: 11930.6s summed on the box, 17 NEW-red classes traced and mended or normally retested, with existing main reds unchanged. Current box compatibility 61.2s and final laptop 366.7s are not matched replacements. The earlier 172.04s of retired repeated laptop setup cannot prove the box budget; required real failure/reopen/archive cases remain. The full gate owes the 3600s suite budget and matched five-percent monthly check. The unchanged publisher's earlier 274/274 selftest and jar-exclusion measurements remain prior evidence. No new ensemble, dry run or full gate has passed this mend.
+The delta adds one real played month while reusing B's existing fixture. The box Compatibility 65.6s and final laptop 357.1s are not matched replacement measurements. Required native failure/reopen/archive cases prevented a safe further retirement; the earlier 172.04s of retired repeated laptop setup cannot establish box-budget replacement. The full gate owes the 3,600s summed box budget and matched five-percent monthly check. No new ensemble, dry run or full-suite success is claimed. Publisher and jar-exclusion checks remain prior reviewed evidence. Both frozen fixture trees are unchanged, the policy check passes, and the ten process files total +237/-187 against main.
