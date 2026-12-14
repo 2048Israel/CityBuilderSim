@@ -881,3 +881,18 @@ Main's observer counted occupied jobs but did not separately record posts offere
 FittingCheck found a real overcredit on 2e284a395. The treasury could pay 0.7107872137611804k of a 0.7107872142611804k quote. Its payment was accepted under the existing cash rule. The new delivery object gave the builders the quoted figure. It now credits exactly the payment the treasury made. The original strict equality and tax-credit checks passed on the frozen pre-review revision and on dfdc158f0. The suppliers settled the selected delivery. See target/SCH1-fitting-receipt.
 
 FitoutCheck found a separate missing line in BusinessInvestment's ordinary forecast. It now values the delivered machinery that the chosen fit retains, including when an order uses a hypothetical deep-water price. Funding at the actual lab purchase door uses the same invoice for its equity requirement and its build. The farm checks independently price machinery from the catalogue and the local and import markets. The city's 81.515652455k payment for three farms split into a 77.353591469k site contract and a 4.162060986k immediately recognised tractor receipt. A private purchase using both suppliers cost 81.270825339k and recovered 12.190623801k at the VAT strike. These checks retain the original site-revenue equality, add both closing entries and reconcile the actual buyer, supplier, builder, treasury and VAT books. See target/SCH1-R8-fitout.
+
+### Search cost on the scaled city
+
+ScaleCheck's 2e284a395 run cleared its accounting and result comparisons but took a median 5.265 s for a month in its second large city. Its private finance search reported a maximum 286,196 exact checks. The native trace in target/SCH1-scale-R8 reproduced the same populations, treasury and project sizes and recorded each search separately.
+
+The staffing bound used to count diploma and university workers even when the proposed job bands could never use them. Sector.StaffingSearch now caps each band's available workers by the most posts of that band the entire candidate range could add. It keeps the original allowance for arrivals, signed releases and jobs offered by earlier sites. A compact Filling Station fixture with 4,097 candidate sizes has two ordinary jobs and one diploma job per forecourt and a zero arrival allowance. The actual gate would fill one third of the jobs. The old search examined 3,425 sizes, the corrected search 33. Direct enumeration confirms the zero answer. The older mixed scanner case still accepts five when three fail.
+
+| Native search | Exact sizes before | Exact sizes after | Largest passing size |
+| --- | ---: | ---: | ---: |
+| Month 227 Meat Works | 2,630,501 | 52 | 0 |
+| Month 227 Snack & Oils Plant | 724,529 | 46 | 0 |
+| Month 227 Bottling Plant | 1,761,945 | 96 | 0 |
+| Month 228 Filling Station | 1,545,803 | 262 | 0 |
+
+The month 227 Bottling Plant search fell from 35.187 s to 4.495 ms in the same scratch state. The compact test runs in NewUnitCheck. The native and mixed control logs are in target/SCH1-R8-stations.
