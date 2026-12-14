@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — TXS1-T, the staged tray fits the panel — 2026-12-13, ready, see docs/queue/TXS1-T-notes.md
 One change waiting on Policy > Taxes in the narrow panel widened the page past the
