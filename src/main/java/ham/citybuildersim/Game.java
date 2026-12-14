@@ -18881,7 +18881,7 @@ public class Game {
         SavedHistory.Reference reference = earlierHistories.get(index);
         var axis = reference.metadata.months;
         String span = axis.isEmpty() ? "no recorded months" : "months " + axis.get(0) + "–" + axis.get(axis.size() - 1);
-        return (index + 1) + "/" + earlierHistories.size() + " · " + reference.path.getFileName() + " · " + span;
+        return "Generation " + (index + 1) + " of " + earlierHistories.size() + " · " + span;
     }
 
     public HistorySave loadEarlierHistory() { return loadEarlierHistory(0); }

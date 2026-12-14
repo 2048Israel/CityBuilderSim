@@ -307,17 +307,32 @@ public final class SaveConversions {
             data.setCityId(id); validation.setCityId(id);
         }
         SavedTimeline.Origin existingOrigin = data.getHistoryOrigin();
+        SavedHistory.Reference nativeOriginReference = null;
         if (existingOrigin != null) {
             for (Path candidate : SavedHistory.candidates(files, slot, data.getRecordingId())) {
                 if (!candidate.getFileName().toString().endsWith(".history-origin." + existingOrigin.snapshotHash + ".original")) continue;
                 try {
                     SavedHistory.Reference nativeOrigin = SavedHistory.Reference.capture(candidate, false);
                     if (existingOrigin.snapshotHash.equals(nativeOrigin.hash)) {
+                        nativeOriginReference = nativeOrigin;
                         existingOrigin = existingOrigin.resolved(nativeOrigin, data);
                         data.setHistoryOrigin(existingOrigin); validation.setHistoryOrigin(existingOrigin);
                         break;
                     }
                 } catch (IOException | RuntimeException damaged) { rethrowResourceFailure(damaged); }
+            }
+        }
+        // A native city may have landed before its converted or adopted source history.
+        // Only those exact raw bytes inherit the preserved native interpretation; other own generations still compete.
+        if (from == r.current() && existingOrigin != null && sourceReference != null
+                && java.util.Objects.equals(existingOrigin.sourceHash, sourceReference.hash)) {
+            if (nativeOriginReference == null) {
+                historyProblem = new IOException("The native origin required to interpret the previous history is missing or damaged.");
+            } else {
+                SavedHistory.Reference nativeOrigin = nativeOriginReference;
+                parsedSource = nativeOrigin.load();
+                recoverySource = SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
+                        SavedHistory.of(parsedSource), actual -> nativeOrigin.load());
             }
         }
         SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem);
