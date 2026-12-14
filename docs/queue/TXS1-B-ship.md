@@ -45,8 +45,11 @@ alone at the same hour on the laptop, main 115-133 s, this branch 85-98 s.
 REV-TXS1-B's mends then added 14 assertions to section 4 (stagedAcross: the
 staged list across Taxes and Who pays, each a fault a player met) and 9 to
 section 10 (the tray at 1280 x 720), replacing nothing: sections 4 and 10 timed
-together at the same hour, 7dcffef63 70 s, the mends 80 s. KeptCheck 78 is
-restated, not grown.
+together at the same hour, 7dcffef63 70 s, the mends 80 s. Delta 2's mends
+added 4 more to section 4 (191 to 195: the Land office's door, the together
+row from a parted Profit, the held move's thumb, line and Apply), replacing
+nothing: section 4 alone 69 s before and after. KeptCheck 78 is restated, not
+grown.
 rise: 0 yardsticks
 content: 0 yardsticks
 model: untouched, the Taxes page, Who pays and their checks

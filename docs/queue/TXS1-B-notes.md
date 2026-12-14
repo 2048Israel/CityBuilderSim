@@ -94,6 +94,30 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
    named (the dock's head, no "press a rate" cue, the open row's button not
    filled).
 
+## REV-TXS1-B delta 2 on af1ec9408: FIX, and the mends
+
+1. P1, Taxes visited, then the Land office's Zoning with the forest law
+   staged, then its farmland line's door to Taxes › Property: Policy still
+   remembered Taxes, so the law's move went into the tax tray and Apply set
+   the law. `open` keeps a proposal only from a tax's page on show
+   (`PolicyScreen.SCREEN`, the window's current screen).
+2. P1, together up twice, then Sales up alone: the together row stepped from
+   the live Profit, so its + put all three at 15.25% under 15.50% staged. The
+   row, its card and Who pays' city rate read the staged policy's income rate
+   and whether the three have parted (`TaxPolicy.getIncomeTaxRate`, the
+   staged Profit once they part, and `incomeRatesSplit`); `togetherAt` and its
+   own tolerance are gone.
+3. P1, a sector staged at 0% from 15%, then the city staged at 14.50%: the
+   dial's ends at the lower rate clamped the thumb and its line to 14.50
+   points under while the chip and Apply kept 15.00. An own dial's ends now
+   take in the move staged as well as the one kept (`ownEnds`), so the thumb,
+   its line ("15.00 points under the city's 14.50%, held at 0.00%"), the chip
+   and Apply read the one staged move.
+4. The shares: `CityNeeds.taxShares(Game)`, each tax's revenue line over
+   `taxRaised`, NaN while the take is nought or under; the rows only format
+   it. The together reading is the model's (2).
+5. Kept, as the review says: the 100 px floor.
+
 ## Checks
 
 - PolicyPagesCheck 4, `stagedAcross` (the young town, the review's five as a
