@@ -243,6 +243,20 @@ public final class PagePictures {
                 ui.redraw();
             }));
         }
+        // TXS1: Who pays on Profit, the top payer's own rate open under its row with two steps down staged (never applied); its wide twin below.
+        out.add(new Page("policy-taxes-own-rate", () -> {
+            ui.pressRail("policy");
+            ui.policyScreen.openWhoPays("Profit");
+            ui.frame.widen(false);
+            ui.redraw();
+            for (PolicyScreen.Payer p : ui.policyScreen.payersOf("Profit", ui.policyScreen.policy())) {
+                if (p.lever() == null) continue;
+                ui.policyScreen.openLines.add("payer:" + p.key());
+                ui.policyScreen.stage(p.lever().key(), Math.max(p.lever().min(), p.lever().current() - 2 * p.lever().step()));
+                break;
+            }
+            ui.redraw();
+        }));
         out.add(new Page("policy-promises-money", () -> {
             ui.pressRail("policy");
             ui.policyScreen.open(PolicyScreen.PROMISES, PolicyScreen.PROMISES_HOME);

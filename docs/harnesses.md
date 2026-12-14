@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,894 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,895 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -47,7 +47,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
-| [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, SankeyCheck |
+| [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, PolicyPagesCheck, SankeyCheck |
 | [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
@@ -38262,7 +38262,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 81 labelled assertions
+## PolicyPagesCheck.java - 82 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -38278,87 +38278,88 @@ _(no printed sections or labelled assertions found)_
 >   1. EVERY DOOR. Each of the five areas opens by its hub tile (pressed as a hand presses it) and by open(area, null), on its first
 > ...
 
-  - L219 Prism reports no renderer faults
-  - L275 closed policy-page fixture windows release after their callers return
-  - L343 the areas are
-  - L346 the hub is on show
-  - L347 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
-  - L350 ...and each is drawn: its title is on the page
-  - L370 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
-  - L376 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
-  - L378 ...and the Land office's Zoning draws (its page has words)
-  - L379 ...and the office's strip puts it back on Buy ground
-  - L429 fixture: every name of today's doors was tried (
-  - L466 fixture:
-  - L469 what the fit is worth: the hub's words held to a letter's width are seen as cut
-  - L652 fixture: food help is
-  - L656 hungry with no food help: a food row, a crisis in red, on the hub
-  - L657 ...its dial says the food help in force and opens Promises > Food
-  - L661 fixture: a bad row and an amber need are both on the hub, so the order has something to order
-  - L666 ...pressing the dial's button lands on Promises > Food
-  - L678 fixture: the shelf's price is back, food help is
-  - L680 fed: the food row is gone from the hub
-  - L697 fixture: no sector is shut out of borrowing, and the hub has no row for it
-  - L716 none shut out again: the row is gone and the Credit tile's badge with it
-  - L722 the scoped borrowing fixture restores the town's entire native credit record
-  - L759 fixture: the floor moved (
-  - L762 ...and the Wages tile's figure is not the figure it had
-  - L780 Taxes with a dial each (
-  - L782 ...the tray's Apply made one decision of the tax's kind (
-  - L791 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
-  - L801 the hub's three decisions are those, newest first (
-  - L802 ...and the one that is not Policy's is not among them
-  - L810 fixture: History's chart shows months
-  - L815 pressing \"
-  - L1069 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1075 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1078 open(Money, Bank rules) lands on Credit's page
-  - L1079 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1086 open(Money,
-  - L1091 open(Money, The currency) lands on Policy's Money > The currency
-  - L1100 open(Zoning,
-  - L1102 ...and the office's strip puts it back on Buy ground
-  - L1284 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1293 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1300 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L1650 fixture: a positive EI promise stages without changing the current rate or the books
-  - L1653 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L1659 fixture: native insured job loss has a positive cheque at the town's wage
-  - L1666 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L1668 fixture: today's native claim differs from the unchanged last-month books
-  - L1675 fixture: the young town has claimants (
-  - L1678 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L1681 ...and the cover says last month's books, the EI paid (
-  - L1684 ...and the row says last month's books with the same figure
-  - L1698 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L1706 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L1795 fixture: food help is
-  - L1804 hungry with no food help: the hungry row's level is the alarm's (
-  - L1808 ...and its figure is the hunger the hub's row names (
-  - L1823 fixture: the shelf's price is back, food help is
-  - L1825 fed: the hungry row's level falls to the alarm's (0), from
-  - L1826 ...the order moved with it (
-  - L1848 fixture: the premiums were at $0 and named a zero (
-  - L1850 the premiums are a node of the drawn flow now, and no zero names them
-  - L1852 the head's raised() is
-  - L1893 fixture:
-  - L1996 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L1998 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2007 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L2165 fixture: the 1900 town has nobody at research (
-  - L2166 the alarm is up on the 1900 town, and the hub's row with it
-  - L2172 CAUSED: a business grant is set where no school hosts the field (room
-  - L2181 CAUSED: a Business School stands (room for
-  - L2192 fixture: somebody is at work on a problem now (
-  - L2195 fixture: no find in medicine yet, so no lane for it
-  - L2197 fixture: the find stands (
-  - L2200 the medicine lane is drawn now
-  - L2203 ...and gone with it
-  - L2205 Research, the 1900 town
-  - L2225 fixture: the town has a zone (
-  - L2227 Taxes
-  - L2228 Promises > Schools
-  - L2229 Zoning, a zone's page
+  - L231 Prism reports no renderer faults
+  - L287 closed policy-page fixture windows release after their callers return
+  - L355 the areas are
+  - L358 the hub is on show
+  - L359 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
+  - L362 ...and each is drawn: its title is on the page
+  - L382 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
+  - L388 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
+  - L390 ...and the Land office's Zoning draws (its page has words)
+  - L391 ...and the office's strip puts it back on Buy ground
+  - L441 fixture: every name of today's doors was tried (
+  - L478 fixture:
+  - L481 what the fit is worth: the hub's words held to a letter's width are seen as cut
+  - L664 fixture: food help is
+  - L668 hungry with no food help: a food row, a crisis in red, on the hub
+  - L669 ...its dial says the food help in force and opens Promises > Food
+  - L673 fixture: a bad row and an amber need are both on the hub, so the order has something to order
+  - L678 ...pressing the dial's button lands on Promises > Food
+  - L690 fixture: the shelf's price is back, food help is
+  - L692 fed: the food row is gone from the hub
+  - L709 fixture: no sector is shut out of borrowing, and the hub has no row for it
+  - L728 none shut out again: the row is gone and the Credit tile's badge with it
+  - L734 the scoped borrowing fixture restores the town's entire native credit record
+  - L771 fixture: the floor moved (
+  - L774 ...and the Wages tile's figure is not the figure it had
+  - L792 Taxes, YOUR TAXES'
+  - L794 ...the tray's Apply made one decision of the tax's kind (
+  - L803 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
+  - L813 the hub's three decisions are those, newest first (
+  - L814 ...and the one that is not Policy's is not among them
+  - L822 fixture: History's chart shows months
+  - L827 pressing \"
+  - L1111 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1117 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1120 open(Money, Bank rules) lands on Credit's page
+  - L1121 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1128 open(Money,
+  - L1133 open(Money, The currency) lands on Policy's Money > The currency
+  - L1142 open(Zoning,
+  - L1144 ...and the office's strip puts it back on Buy ground
+  - L1326 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1335 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1342 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L1972 fixture: a positive EI promise stages without changing the current rate or the books
+  - L1975 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L1981 fixture: native insured job loss has a positive cheque at the town's wage
+  - L1988 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L1990 fixture: today's native claim differs from the unchanged last-month books
+  - L1997 fixture: the young town has claimants (
+  - L2000 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2003 ...and the cover says last month's books, the EI paid (
+  - L2006 ...and the row says last month's books with the same figure
+  - L2020 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2028 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2117 fixture: food help is
+  - L2126 hungry with no food help: the hungry row's level is the alarm's (
+  - L2130 ...and its figure is the hunger the hub's row names (
+  - L2145 fixture: the shelf's price is back, food help is
+  - L2147 fed: the hungry row's level falls to the alarm's (0), from
+  - L2148 ...the order moved with it (
+  - L2170 fixture: the premiums were at $0 and named a zero (
+  - L2172 the premiums are a node of the drawn flow now, and no zero names them
+  - L2174 the head's raised() is
+  - L2215 fixture:
+  - L2318 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2320 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2329 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L2487 fixture: the 1900 town has nobody at research (
+  - L2488 the alarm is up on the 1900 town, and the hub's row with it
+  - L2494 CAUSED: a business grant is set where no school hosts the field (room
+  - L2503 CAUSED: a Business School stands (room for
+  - L2514 fixture: somebody is at work on a problem now (
+  - L2517 fixture: no find in medicine yet, so no lane for it
+  - L2519 fixture: the find stands (
+  - L2522 the medicine lane is drawn now
+  - L2525 ...and gone with it
+  - L2527 Research, the 1900 town
+  - L2547 fixture: the town has a zone (
+  - L2549 Taxes
+  - L2550 Taxes
+  - L2551 Promises > Schools
+  - L2552 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 196 labelled assertions
 
