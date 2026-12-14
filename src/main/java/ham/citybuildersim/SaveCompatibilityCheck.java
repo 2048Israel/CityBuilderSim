@@ -1834,9 +1834,10 @@ public final class SaveCompatibilityCheck {
         if (source.equals("C") || source.equals("R")) {
             recording = files.recordingsDirectory().resolve(Recording.newId(label, 0));
             Path folder = recording;
-            check(label + " writes the native recording checkpoint", quiet(() -> Recording.monthTask(files, folder, null,
+            GameFiles recordingFiles = files;
+            check(label + " writes the native recording checkpoint", quiet(() -> Recording.monthTask(recordingFiles, folder, null,
                     24, later.data(), later.map(), false, () -> {}).write().ok));
-            check(label + " writes the native recording master", quiet(() -> Recording.historyTask(files, folder, later.history()).write().ok));
+            check(label + " writes the native recording master", quiet(() -> Recording.historyTask(recordingFiles, folder, later.history()).write().ok));
             Files.delete(files.historyFile(slot));
         }
         Game city;
