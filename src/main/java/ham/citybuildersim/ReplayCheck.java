@@ -234,6 +234,61 @@ public class ReplayCheck {
                 firstDifference(originalBytes, hashes(original.folder())) == null);
     }
 
+    private static boolean r16Audited(Game city) {
+        MoneyAudit.Result audit = city.getLastMoneyAudit();
+        return audit.month == city.getMonth() && Double.isFinite(audit.residual)
+                && Math.abs(audit.residual) <= MoneyAudit.tolerance(Math.max(Math.abs(audit.before), Math.abs(audit.after)));
+    }
+
+    /** A19 is a native save captured before the real A24 -> A12 -> B15 rewind above. */
+    private static void r16ThirdBranchChecks(GameFiles files, Recording original, HistorySave branchB,
+                                            byte[] abandonedA, Map<Integer, byte[]> checkpointsB,
+                                            Figures figuresB, int m0) throws Exception {
+        Map<String, String> originalBytes = hashes(original.folder());
+        Path folder = files.recordingsDirectory().resolve(original.id());
+        Files.createDirectories(folder);
+        try (var paths = Files.list(original.folder())) {
+            for (Path source : paths.filter(Files::isRegularFile).toList())
+                Files.copy(source, folder.resolve(source.getFileName()));
+        }
+        Recording recording = Recording.at(folder);
+        byte[] masterB = Files.readAllBytes(folder.resolve(Recording.HISTORY_FILE));
+        Game c = new Game(files);
+        c.loadGameSave(ReplayCity.SLOT);
+        c.resumeGame();
+        helper("R16-3 the saved native A19 loads against the real A24/A12/B13-15 recording assets",
+                c.getLoadFailure() == null && c.getMonth() == m0 + 19 && c.isRecording()
+                        && original.id().equals(c.getRecordingId()) && recording.lastMonth() == m0 + 15);
+        c.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        clockMonth(c);
+        c.awaitSaves();
+        c.saveForQuit();
+        c.awaitSaves();
+        helper("R16-3 C20 is one actual newly simulated audited month with a complete Quit and recording",
+                c.getMonth() == m0 + 20 && r16Audited(c) && c.getLastSaveResult() != null
+                        && c.getLastSaveResult().whole() && recording.lastMonth() == m0 + 20
+                        && !sameHistoryFigures(branchB, c.getHistorySave()));
+        ReplayCity replay = new ReplayCity(recording);
+        boolean loadedB = replay.loadWhole(m0 + 15) == null;
+        helper("R16-3 B15 remains selectable with its own complete graph figures while C20 is latest",
+                loadedB && figuresB.equals(figuresOf(replay.game()))
+                        && sameHistoryFigures(branchB, replay.game().getHistorySave())
+                        && sameHistoryFigures(branchB, replay.graphHistory()));
+        helper("R16-3 actual G population and output still draw B15's complete branch after C20",
+                loadedB && graphLayerMatches(replay, branchB));
+        boolean exactCheckpoints = true;
+        for (var checkpoint : checkpointsB.entrySet())
+            exactCheckpoints &= Arrays.equals(checkpoint.getValue(), Files.readAllBytes(recording.monthFile(checkpoint.getKey())));
+        boolean exactA = false, exactB = false;
+        for (Path candidate : SavedHistory.graphCandidates(folder, Recording.HISTORY_FILE)) if (Files.isRegularFile(candidate)) {
+            byte[] raw = Files.readAllBytes(candidate);
+            exactA |= Arrays.equals(abandonedA, raw);
+            exactB |= Arrays.equals(masterB, raw);
+        }
+        helper("R16-3 every old checkpoint and both actual A24 and B15 master byte generations remain exact",
+                exactCheckpoints && exactA && exactB && firstDifference(originalBytes, hashes(original.folder())) == null);
+    }
+
     /** Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). */
     public static Map<String, String> hashes(Path dir) throws Exception {
         Map<String, String> out = new TreeMap<>();
@@ -301,18 +356,24 @@ public class ReplayCheck {
                         && Recording.newId("New  York, NY", 0).startsWith("new-york-ny-") && Recording.newId(null, 0).startsWith("city-"));
 
         Map<Integer, Figures> kept = new TreeMap<>();
+        GameFiles r16Files = GameFiles.scratch("replay-R16-third-branch");
         HistorySave historyAt12 = null;
         int monthAt12 = -1;
         boolean everyMonthTurned = true;
         for (int i = 1; i <= 24; i++) {
             clockMonth(g);
             g.awaitSaves();
-            everyMonthTurned &= g.getMonth() == m0 + i;
+            everyMonthTurned &= g.getMonth() == m0 + i && r16Audited(g);
             kept.put(g.getMonth(), figuresOf(g));
             if (i == 12) {
                 historyAt12 = g.getHistorySave().snapshot();
                 monthAt12 = g.getMonth();
                 g.saveGame(ReplayCity.SLOT, "replaycheck");
+            }
+            if (i == 19) {
+                SaveWriter.Job nativeA19 = g.prepareSaveForChecks(ReplayCity.SLOT, "R16 A19 native checkpoint");
+                helper("R16-3 saves the actual A19 city, map and complete graphs before any rewind",
+                        new SaveWriter.Job(r16Files, ReplayCity.SLOT, nativeA19.data(), nativeA19.history(), nativeA19.map()).write().whole());
             }
         }
         helper("fixture: the clock turned the month 24 times", everyMonthTurned && g.getMonth() == m0 + 24 && monthAt12 == m0 + 12);
@@ -361,9 +422,11 @@ public class ReplayCheck {
         g.getEconomyManager().getTaxPolicy().setPropertyTaxRate(wasRate + 0.0123);
         double newRate = g.getEconomyManager().getTaxPolicy().getPropertyTaxRate();
         helper("fixture: the property tax moved off what the recording has", Math.abs(newRate - wasRate) > 1e-9);
+        boolean rewindAudited = true;
         for (int i = 1; i <= 3; i++) {
             clockMonth(g);
             g.awaitSaves();
+            rewindAudited &= r16Audited(g);
             kept.put(g.getMonth(), figuresOf(g));
         }
         kept.keySet().removeIf(m -> m > m0 + 15);
@@ -397,6 +460,8 @@ public class ReplayCheck {
                 abandonedMasterKept |= Arrays.equals(abandonedMaster, Files.readAllBytes(candidate));
         helper("the longer abandoned master remains separately retained with every original byte",
                 abandonedMasterKept);
+        helper("R16-3 the three real B13-15 rewind months all conserve money", rewindAudited);
+        r16ThirdBranchChecks(r16Files, rec, stopped, abandonedMaster, after, kept.get(m0 + 15), m0);
         int filesBefore = rec.months().length;
         clockMonth(g);
         g.awaitSaves();

@@ -1469,6 +1469,204 @@ public final class SaveCompatibilityCheck {
         r15NumberedWarning(early, later);
         r15AllEarlier(early, later, divergent);
         r15PathMatrix(early, later);
+        r16Regressions(early, files);
+    }
+
+    /** Real native writes exercise stale windows, lost sidecars and a selected rotating backup. */
+    private static void r16Regressions(SaveWriter.Job early, GameFiles forkFiles) throws Exception {
+        r16InterruptedSameMonth(early);
+        r16ConcurrentWindows(early);
+        GameFiles adoptedFiles = GameFiles.scratch("SAVE1-R16-first-adopted-city");
+        r15Legacy(adoptedFiles, 10, early);
+        Game adopted = new Game(adoptedFiles);
+        quiet(() -> { adopted.loadGameSave(10); adopted.saveGame(10, "R16 first adopted save"); return null; });
+        check("R16-2 adopted source is its actual first complete native save", adopted.getLastSaveResult() != null
+                && adopted.getLastSaveResult().whole() && !r15OriginHashes(adoptedFiles).isEmpty());
+        r16CityOnlyRestore("adopted", adoptedFiles, 10);
+        r16CityOnlyRestore("forked", forkFiles, 0);
+        r16SelectedBackupRotation(early);
+    }
+
+    private static void r16Diverge(Game city) {
+        city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        city.getEconomyManager().getTaxPolicy().setIncomeTaxRate(0);
+    }
+
+    private static boolean r16Months(Game city, int through) throws Exception {
+        boolean conserved = true;
+        while (city.getMonth() < through) {
+            quiet(() -> { ReplayCheck.clockMonth(city); city.awaitSaves(); return null; });
+            conserved &= audited(city);
+        }
+        return conserved && city.getMonth() == through;
+    }
+
+    private static void r16InterruptedSameMonth(SaveWriter.Job early) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R16-interrupted-same-month");
+        r15Write(files, 10, early); r15Write(files, 0, early);
+        Game a = new Game(files), b = new Game(files);
+        quiet(() -> { a.loadGameSave(10); b.loadGameSave(10); a.resumeGame(); b.resumeGame(); return null; });
+        int month = early.data().getMonth() + 1;
+        boolean auditedA = r16Months(a, month);
+        SaveWriter.Job first = a.prepareSaveForChecks(0, "R16 A city-only interruption");
+        r15Cut(first, "afterCity");
+        byte[] cityA = Files.readAllBytes(files.saveFile(0));
+        check("R16-1a A's actual city replacement leaves no graph past its saved predecessor", auditedA
+                && object(cityA).get("month").getAsInt() == month
+                && lastHistoryMonth(object(Files.readAllBytes(files.historyFile(0)))) == early.data().getMonth()
+                && lastHistoryMonth(object(Files.readAllBytes(files.historyFile(10)))) == early.data().getMonth());
+        r16Diverge(b);
+        boolean auditedB = r16Months(b, month);
+        String bHistory = historyDigest(b.getHistorySave());
+        check("R16-1a both native month ends are audited and their complete observations actually diverge", auditedB
+                && !historyDigest(a.getHistorySave()).equals(bHistory));
+        quiet(() -> { b.saveForQuit(); return null; });
+        Path kept = r16ExactFile(files.savesDirectory(), cityA);
+        check("R16-1a B Quit completes and durably retains A's exact interrupted city bytes",
+                b.getLastSaveResult() != null && b.getLastSaveResult().whole() && kept != null);
+        if (kept != null) {
+            GameFiles restored = GameFiles.scratch("SAVE1-R16-reopen-kept-A");
+            Files.copy(kept, restored.saveFile(10));
+            Files.copy(files.mapFile(0), restored.mapFile(10));
+            Files.copy(files.historyFile(0), restored.historyFile(10));
+            Game reopened = new Game(restored);
+            quiet(() -> { reopened.loadGameSave(10); return null; });
+            check("R16-1a reopening retained A never accepts B's different same-month graph observations",
+                    reopened.getLoadFailure() == null && reopened.getMonth() == month
+                            && Double.compare(reopened.getCash(), a.getCash()) == 0
+                            && !bHistory.equals(historyDigest(reopened.getHistorySave())));
+        }
+    }
+
+    private static void r16ConcurrentWindows(SaveWriter.Job early) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R16-two-native-windows");
+        r15Write(files, 10, early); r15Write(files, 0, early);
+        Game a = new Game(files), b = new Game(files);
+        quiet(() -> { a.loadGameSave(10); b.loadGameSave(10); a.resumeGame(); b.resumeGame(); return null; });
+        check("R16-1b both windows load the actual earlier native city before either advances",
+                a.getLoadFailure() == null && b.getLoadFailure() == null
+                        && a.getMonth() == early.data().getMonth() && b.getMonth() == early.data().getMonth());
+        boolean conserved = r16Months(a, early.data().getMonth() + 5);
+        quiet(() -> { a.saveForQuit(); return null; });
+        byte[] cityA = Files.readAllBytes(files.saveFile(0));
+        byte[] historyA = Files.readAllBytes(files.historyFile(0));
+        DataSave savedA = new com.google.gson.Gson().fromJson(new String(cityA, StandardCharsets.UTF_8), DataSave.class);
+        r16Diverge(b);
+        conserved &= r16Months(b, early.data().getMonth() + 3);
+        HistorySave ownB = b.getHistorySave().snapshot();
+        JsonObject figuresB = figures(b);
+        quiet(() -> { b.saveForQuit(); return null; });
+        GameFiles.Result result = b.getLastSaveResult();
+        boolean refusedBeforeCity = result != null && !result.ok
+                && Arrays.equals(cityA, Files.readAllBytes(files.saveFile(0)))
+                && Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0)));
+        boolean wholeFork = false;
+        if (result != null && result.whole()) {
+            Game reopened = new Game(files);
+            quiet(() -> { reopened.loadGameSave(0); return null; });
+            DataSave savedB = reopened.prepareSaveForChecks(0, "R16 reopened stale window").data();
+            wholeFork = reopened.getLoadFailure() == null && figuresB.equals(figures(reopened))
+                    && historyDigest(ownB).equals(historyDigest(reopened.getHistorySave()))
+                    && r16ForkedAt(savedA.getTimelineId(), early.data().getMonth(), savedB)
+                    && r15BytesReachable(files, historyA);
+        }
+        check("R16-1b stale B Quit forks completely or refuses before replacing A's city, never city-only then shorter-history refusal",
+                conserved && a.getMonth() > b.getMonth() && (refusedBeforeCity || wholeFork));
+    }
+
+    private static boolean r16ForkedAt(String ancestor, int cutoff, DataSave written) {
+        return ancestor != null && written.getTimelineId() != null && !ancestor.equals(written.getTimelineId())
+                && Integer.valueOf(cutoff).equals(written.getTimelineAncestors().get(ancestor));
+    }
+
+    private static Path r16ExactFile(Path folder, byte[] expected) throws IOException {
+        try (var paths = Files.walk(folder)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                if (Files.size(path) == expected.length && Arrays.equals(expected, Files.readAllBytes(path))) return path;
+        }
+        return null;
+    }
+
+    private static void r16CityOnlyRestore(String kind, GameFiles source, int sourceSlot) throws Exception {
+        byte[] city = Files.readAllBytes(source.saveFile(sourceSlot));
+        byte[] map = Files.readAllBytes(source.mapFile(sourceSlot));
+        DataSave original = new com.google.gson.Gson().fromJson(new String(city, StandardCharsets.UTF_8), DataSave.class);
+        for (String event : List.of("saveAs", "autosave", "quit")) {
+            String label = "R16-2-" + kind + "-" + event;
+            GameFiles files = GameFiles.scratch("SAVE1-" + label);
+            Files.write(files.saveFile(10), city); Files.write(files.mapFile(10), map);
+            Game restored = new Game(files);
+            quiet(() -> { restored.loadGameSave(10); restored.resumeGame(); return null; });
+            JsonObject expected = figures(restored);
+            HistorySave own = restored.getHistorySave().snapshot();
+            check(label + " loads only the copied native city and map with no history or origin archive",
+                    restored.getLoadFailure() == null && restored.getMonth() == original.getMonth()
+                            && !Files.exists(files.historyFile(10)) && r15OriginHashes(files).isEmpty());
+            int target = 0;
+            if (event.equals("saveAs")) quiet(() -> restored.saveGame(target, label));
+            else if (event.equals("autosave")) quiet(() -> { restored.autosave(label); restored.awaitSaves(); return null; });
+            else quiet(() -> { restored.saveForQuit(); return null; });
+            boolean complete = restored.getLastSaveResult() != null && restored.getLastSaveResult().whole();
+            check(label + " completes its actual player write despite the missing accepted origin", complete);
+            if (complete) {
+                Game reopened = new Game(files);
+                quiet(() -> { reopened.loadGameSave(target); return null; });
+                SaveWriter.Job written = reopened.prepareSaveForChecks(target, label + " reopened");
+                check(label + " reopens exact city and graph figures on a new timeline with this save's native origin",
+                        reopened.getLoadFailure() == null && expected.equals(figures(reopened))
+                                && historyDigest(own).equals(historyDigest(reopened.getHistorySave()))
+                                && !java.util.Objects.equals(original.getTimelineId(), written.data().getTimelineId())
+                                && r16OwnOrigin(files, written));
+            }
+        }
+    }
+
+    private static boolean r16OwnOrigin(GameFiles files, SaveWriter.Job job) throws Exception {
+        JsonObject saved = new GsonBuilder().create().toJsonTree(job.data()).getAsJsonObject();
+        if (!saved.has("historyOrigin") || !saved.get("historyOrigin").isJsonObject()) return false;
+        JsonObject origin = saved.getAsJsonObject("historyOrigin");
+        if (!origin.has("snapshotHash") || !origin.has("throughMonth")
+                || origin.get("throughMonth").getAsInt() != job.data().getMonth()) return false;
+        for (var archive : r15OriginHashes(files).entrySet())
+            if (origin.get("snapshotHash").getAsString().equals(archive.getValue())) {
+                HistorySave nativeOrigin = new com.google.gson.Gson().fromJson(Files.readString(Path.of(archive.getKey())), HistorySave.class);
+                return java.util.Objects.equals(job.data().getCityId(), nativeOrigin.getCityId())
+                        && java.util.Objects.equals(job.data().getTimelineId(), nativeOrigin.getTimelineId())
+                        && historyDigest(job.history()).equals(historyDigest(nativeOrigin));
+            }
+        return false;
+    }
+
+    private static void r16SelectedBackupRotation(SaveWriter.Job early) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R16-selected-native-backup");
+        r15Write(files, 0, early);
+        byte[] olderBytes = Files.readAllBytes(files.historyFile(0));
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+        boolean conserved = r16Months(city, early.data().getMonth() + 1);
+        quiet(() -> { city.autosave("R16 ordinary same-timeline advance"); city.awaitSaves(); return null; });
+        Game selected = new Game(files);
+        quiet(() -> { selected.loadGameSave(0); return null; });
+        List<String> labels = new ArrayList<>(), digests = new ArrayList<>();
+        for (int i = 0; i < selected.earlierHistoryCount(); i++) {
+            labels.add(selected.earlierHistoryLabel(i));
+            HistorySave offered = selected.loadEarlierHistory(i);
+            digests.add(offered == null ? null : historyDigest(offered));
+        }
+        String older = historyDigest(early.history());
+        check("R16-5 ordinary same-timeline .bak graphs are actually offered and selected before rotation",
+                conserved && selected.getLoadFailure() == null && digests.contains(older)
+                        && Arrays.equals(olderBytes, Files.readAllBytes(backupOf(files.historyFile(0)))));
+        quiet(() -> { selected.autosave("R16 rotate the selected .bak"); selected.awaitSaves(); return null; });
+        boolean everyOffered = selected.getLastSaveResult() != null && selected.getLastSaveResult().whole();
+        for (int i = 0; i < selected.earlierHistoryCount(); i++) {
+            String label = selected.earlierHistoryLabel(i);
+            HistorySave opened = selected.loadEarlierHistory(i);
+            int prior = labels.indexOf(label);
+            everyOffered &= opened != null && (prior < 0 || digests.get(prior) != null
+                    && digests.get(prior).equals(historyDigest(opened)));
+        }
+        check("R16-5 every still-offered selection opens its exact figures after the actual autosave rotates .bak", everyOffered);
     }
 
     private static void r15LegacyInterrupted(SaveWriter.Job source) throws Exception {
@@ -1820,9 +2018,40 @@ public final class SaveCompatibilityCheck {
             if (path.recording() != null)
                 check(label + " leaves the source recording byte for byte unchanged",
                         path.recordingBytes().equals(ReplayCheck.hashes(path.recording())));
+            if (event.equals("loadOlder")) r16MatrixFork(source, path, other, early, later);
             cells++;
         }
         check("R15 path matrix exercises six source namespaces across thirteen actual events", cells == 78);
+    }
+
+    /** Prefix proof above is followed by the first real divergent month and a completed player write. */
+    private static void r16MatrixFork(String source, R15Path path, int slot,
+                                     SaveWriter.Job early, SaveWriter.Job later) throws Exception {
+        String label = "R16-4-loadOlder-" + source;
+        Game city = path.city(); GameFiles files = path.files();
+        DataSave checkpoint = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
+        HistorySave expected = city.getHistorySave().snapshot();
+        check(label + " retains its initial complete native prefix before the first write",
+                historyDigest(early.history()).equals(historyDigest(expected)));
+        quiet(() -> { city.resumeGame(); return null; });
+        r16Diverge(city);
+        boolean conserved = r16Months(city, early.data().getMonth() + 1);
+        expected.recordMonth(city);
+        JsonObject ownFigures = figures(city);
+        quiet(() -> city.saveGame(slot, label));
+        boolean complete = city.getLastSaveResult() != null && city.getLastSaveResult().whole();
+        check(label + " actually writes its audited divergent month and complete native pair", conserved && complete
+                && !historyDigest(expected).equals(historyDigest(later.history().cutAt(city.getMonth()))));
+        if (complete) {
+            Game reopened = new Game(files);
+            quiet(() -> { reopened.loadGameSave(slot); reopened.resumeGame(); return null; });
+            DataSave written = reopened.prepareSaveForChecks(slot, label + " reopened").data();
+            check(label + " first completed write reopens a new branch with the saved predecessor's exact ancestor cutoff",
+                    reopened.getLoadFailure() == null && ownFigures.equals(figures(reopened))
+                            && historyDigest(expected).equals(historyDigest(reopened.getHistorySave()))
+                            && r16ForkedAt(checkpoint.getTimelineId(), early.data().getMonth(), written)
+                            && !hasFutureHistory(reopened));
+        }
     }
 
     private static void r15EarlierReplay(R15Path path, int earlierSlot, SaveWriter.Job early,
