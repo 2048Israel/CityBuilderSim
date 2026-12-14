@@ -1129,7 +1129,7 @@ public final class SaveCompatibilityCheck {
                 repaired.getLoadFailure() == null && expected.equals(figures(repaired))
                         && historyBDigest.equals(historyDigest(repaired.getHistorySave())) && liveAutosaveWords(repaired).isEmpty());
         foreignHistoryEconomyChecks();
-        sameOwnerFutureYearChecks(cityA);
+        sameOwnerFutureYearChecks(cityA, earlierCity);
         directHistoryAfterPartialChecks(cityB);
     }
 
@@ -1422,6 +1422,7 @@ public final class SaveCompatibilityCheck {
     /* SAVE1 R15: native observations are shared by the six regressions and the path table.
      * The only extra simulation is the three months of an actual divergent fork. */
     private static void r15Regressions(SaveWriter.Job early, SaveWriter.Job later) throws Exception {
+        int earlierMonth = early.data().getMonth(), laterMonth = later.data().getMonth(), forkEnd = earlierMonth + 3;
         GameFiles files = GameFiles.scratch("SAVE1-R15-older-numbered-fork");
         r15Write(files, 10, early); r15Write(files, 0, later);
         byte[] numbered = Files.readAllBytes(files.saveFile(10));
@@ -1434,20 +1435,21 @@ public final class SaveCompatibilityCheck {
         fork.getEconomyManager().getTaxPolicy().setIncomeTaxRate(0);
         HistorySave expected = early.history().snapshot();
         boolean conserved = true;
-        for (int month = 13; month <= 15; month++) {
+        for (int month = earlierMonth + 1; month <= forkEnd; month++) {
             quiet(() -> { ReplayCheck.clockMonth(fork); fork.awaitSaves(); return null; });
             expected.recordMonth(fork);
             conserved &= fork.getMonth() == month && audited(fork) && recordsOwnMonth(fork, expected);
         }
-        SaveWriter.Job divergent = fork.prepareSaveForChecks(0, "SAVE1 R15 genuine divergent month 15");
+        SaveWriter.Job divergent = fork.prepareSaveForChecks(0, "SAVE1 R15 genuine divergent month " + forkEnd);
         String forkDigest = historyDigest(expected);
-        check("R15-1 fixture really diverges at native months 13 to 15 with every money audit", conserved
-                && !forkDigest.equals(historyDigest(later.history().cutAt(15))));
+        check("R15-1 fixture really diverges at native months " + (earlierMonth + 1) + " to " + forkEnd + " with every money audit", conserved
+                && forkEnd < laterMonth && !forkDigest.equals(historyDigest(later.history().cutAt(forkEnd))));
         quiet(() -> { fork.saveForQuit(); return null; });
         Game resumed = new Game(files);
         quiet(() -> { resumed.loadGameSave(0); resumed.resumeGame(); return null; });
-        check("R15-1 numbered 12 over owned autosave 24 Quit and Resume retain every divergent month 13 to 15",
-                resumed.getLoadFailure() == null && resumed.getMonth() == 15
+        check("R15-1 numbered " + earlierMonth + " over owned autosave " + laterMonth
+                        + " Quit and Resume retain every divergent month " + (earlierMonth + 1) + " to " + forkEnd,
+                resumed.getLoadFailure() == null && resumed.getMonth() == forkEnd
                         && figures(fork).equals(figures(resumed))
                         && forkDigest.equals(historyDigest(resumed.getHistorySave()))
                         && expected.getMonth().equals(resumed.getHistorySave().getMonth())
@@ -1512,12 +1514,12 @@ public final class SaveCompatibilityCheck {
         Path folder = files.recordingsDirectory().resolve(Recording.newId("SAVE1 earlier legacy", 0));
         DataSave checkpoint = new com.google.gson.Gson().fromJson(r15Unmarked(early.data()), DataSave.class);
         check("R15-4 fixture writes the genuine earlier unmarked checkpoint and newly stamped master",
-                quiet(() -> Recording.monthTask(files, folder, null, 12, checkpoint, early.map(), false, () -> {}).write().ok)
-                        && quiet(() -> Recording.monthTask(files, folder, null, 24, stamped.data(), stamped.map(), false, () -> {}).write().ok)
+                quiet(() -> Recording.monthTask(files, folder, null, early.data().getMonth(), checkpoint, early.map(), false, () -> {}).write().ok)
+                        && quiet(() -> Recording.monthTask(files, folder, null, later.data().getMonth(), stamped.data(), stamped.map(), false, () -> {}).write().ok)
                         && quiet(() -> Recording.historyTask(files, folder, stamped.history()).write().ok));
         Map<String, String> before = ReplayCheck.hashes(folder);
         ReplayCity replay = new ReplayCity(Recording.at(folder));
-        check("R15-4 earlier legacy checkpoint loads with its own exact accepted prefix", quiet(() -> replay.loadWhole(12)) == null
+        check("R15-4 earlier legacy checkpoint loads with its own exact accepted prefix", quiet(() -> replay.loadWhole(early.data().getMonth())) == null
                 && historyDigest(early.history()).equals(historyDigest(replay.game().getHistorySave())));
         check("R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding",
                 r15GraphLayerMatches(replay, stamped.history())
@@ -1537,7 +1539,7 @@ public final class SaveCompatibilityCheck {
         quiet(() -> { city.autosave("SAVE1 R15 verified zero cannot repair ten"); city.awaitSaves(); return null; });
         JsonObject saved = object(Files.readAllBytes(files.saveFile(0)));
         check("R15-5 slot zero really verifies its current complete native pair", SavedHistory.verifiesWrittenPair(files, 0,
-                24, saved.get("cityId").getAsString(), saved.get("savePairToken").getAsString()));
+                later.data().getMonth(), saved.get("cityId").getAsString(), saved.get("savePairToken").getAsString()));
         Alerts.Reading alert = Alerts.measure(city).stream().filter(a -> a.kind() == Alerts.Kind.AUTOSAVE).findFirst().orElse(null);
         check("R15-5 verified autosave zero keeps the unresolved numbered ten warning and standing alert",
                 city.getLastSaveResult() != null && city.getLastSaveResult().whole() && savedPairTokenMatches(files, 0)
@@ -1678,6 +1680,7 @@ public final class SaveCompatibilityCheck {
 
     /** Each cell starts from a real native source namespace, then takes exactly the named player/write path. */
     private static void r15PathMatrix(SaveWriter.Job early, SaveWriter.Job later) throws Exception {
+        int earlierMonth = early.data().getMonth(), laterMonth = later.data().getMonth();
         List<String> events = List.of("save", "saveAs", "autosave", "loadOlder", "quit", "resume",
                 "beforeOrigin", "afterOrigin", "afterPreserve", "afterCity", "afterMap", "afterHistory", "earlierReplay");
         int cells = 0;
@@ -1687,7 +1690,7 @@ public final class SaveCompatibilityCheck {
             Game city = path.city(); GameFiles files = path.files(); int slot = path.slot(), other = slot == 0 ? 10 : 0;
             String expected = historyDigest(later.history());
             check(label + " accepts every native source observation before its event", city.getLoadFailure() == null
-                    && city.getMonth() == 24 && expected.equals(historyDigest(city.getHistorySave())));
+                    && city.getMonth() == laterMonth && expected.equals(historyDigest(city.getHistorySave())));
             byte[] sourceSave = Files.readAllBytes(files.saveFile(slot));
             byte[] sourceHistory = ReplayCheck.bytesOrNull(files.historyFile(slot));
             byte[] sourceMap = Files.readAllBytes(files.mapFile(slot));
@@ -1741,9 +1744,9 @@ public final class SaveCompatibilityCheck {
             int target = reopen;
             quiet(() -> { reopened.loadGameSave(target); reopened.resumeGame(); return null; });
             check(label + " reopens all exact native graphs and city figures without a hidden future", reopened.getLoadFailure() == null
-                    && reopened.getMonth() == (event.equals("loadOlder") || event.equals("earlierReplay") ? 12 : 24)
+                    && reopened.getMonth() == (event.equals("loadOlder") || event.equals("earlierReplay") ? earlierMonth : laterMonth)
                     && expected.equals(historyDigest(reopened.getHistorySave())) && !hasFutureHistory(reopened)
-                    && Double.compare(reopened.getCash(), (reopened.getMonth() == 12 ? early : later).data().getCash()) == 0
+                    && Double.compare(reopened.getCash(), (reopened.getMonth() == earlierMonth ? early : later).data().getCash()) == 0
                     && strictlyOrdered(reopened.getHistorySave()));
             if (event.equals("saveAs") || event.equals("loadOlder") || event.equals("resume") || event.equals("earlierReplay"))
                 check(label + " preserves every byte of its original source pair",
@@ -1765,14 +1768,14 @@ public final class SaveCompatibilityCheck {
         SaveWriter.Job ownLater = path.city().prepareSaveForChecks(path.slot(), path.label() + " native full master");
         DataSave checkpoint = legacy ? new com.google.gson.Gson().fromJson(r15Unmarked(ownEarly.data()), DataSave.class) : ownEarly.data();
         Path folder = path.files().recordingsDirectory().resolve(Recording.newId(path.label() + " earlier replay", 0));
-        check(path.label() + " records actual native months 12 and 24 and their complete accepted master",
-                quiet(() -> Recording.monthTask(path.files(), folder, null, 12, checkpoint, ownEarly.map(), false, () -> {}).write().ok)
-                        && quiet(() -> Recording.monthTask(path.files(), folder, null, 24, ownLater.data(), ownLater.map(), false, () -> {}).write().ok)
+        check(path.label() + " records actual native months " + early.data().getMonth() + " and " + later.data().getMonth() + " and their complete accepted master",
+                quiet(() -> Recording.monthTask(path.files(), folder, null, early.data().getMonth(), checkpoint, ownEarly.map(), false, () -> {}).write().ok)
+                        && quiet(() -> Recording.monthTask(path.files(), folder, null, later.data().getMonth(), ownLater.data(), ownLater.map(), false, () -> {}).write().ok)
                         && quiet(() -> Recording.historyTask(path.files(), folder, ownLater.history()).write().ok));
         Map<String, String> before = ReplayCheck.hashes(folder);
         ReplayCity replay = new ReplayCity(Recording.at(folder));
         check(path.label() + " loads the actual earlier replay with its full exact accepted prefix",
-                quiet(() -> replay.loadWhole(12)) == null && replay.game().getMonth() == 12
+                quiet(() -> replay.loadWhole(early.data().getMonth())) == null && replay.game().getMonth() == early.data().getMonth()
                         && historyDigest(early.history()).equals(historyDigest(replay.game().getHistorySave()))
                         && Double.compare(early.data().getCash(), replay.game().getCash()) == 0);
         check(path.label() + " draws the actual G overlay from its own complete master without changing recording bytes",
@@ -1836,14 +1839,14 @@ public final class SaveCompatibilityCheck {
             Path folder = recording;
             GameFiles recordingFiles = files;
             check(label + " writes the native recording checkpoint", quiet(() -> Recording.monthTask(recordingFiles, folder, null,
-                    24, later.data(), later.map(), false, () -> {}).write().ok));
+                    later.data().getMonth(), later.data(), later.map(), false, () -> {}).write().ok));
             check(label + " writes the native recording master", quiet(() -> Recording.historyTask(recordingFiles, folder, later.history()).write().ok));
             Files.delete(files.historyFile(slot));
         }
         Game city;
         if (source.equals("R")) {
             ReplayCity replay = new ReplayCity(Recording.at(recording));
-            check(label + " enters the actual replay scratch load path", quiet(() -> replay.loadWhole(24)) == null);
+            check(label + " enters the actual replay scratch load path", quiet(() -> replay.loadWhole(later.data().getMonth())) == null);
             files = replay.files(); city = replay.game(); slot = ReplayCity.SLOT;
         } else {
             city = new Game(files);
@@ -1861,11 +1864,9 @@ public final class SaveCompatibilityCheck {
     }
 
     /** Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. */
-    private static void sameOwnerFutureYearChecks(Game owner) throws Exception {
+    private static void sameOwnerFutureYearChecks(Game owner, SaveWriter.Job early) throws Exception {
         boolean conserved = true;
-        SaveWriter.Job at12 = null;
         while (owner.getMonth() < 24) {
-            if (owner.getMonth() == 12) at12 = owner.prepareSaveForChecks(10, "SAVE1 R15 genuine month 12");
             quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
             conserved &= audited(owner);
         }
@@ -1873,9 +1874,10 @@ public final class SaveCompatibilityCheck {
         SaveWriter.Job december = owner.prepareSaveForChecks(10, "SAVE1 same owner December");
         check("same owner December snapshot writes its actual month 24", owner.getMonth() == 24 && quiet(() ->
                 new SaveWriter.Job(source, 10, december.data(), december.history(), december.map()).write().whole()));
-        check("R15 reuses native month 12 and 24 from the existing annual fixture", at12 != null
-                && at12.data().getMonth() == 12 && december.data().getMonth() == 24);
-        if (at12 != null) r15Regressions(at12, december);
+        check("R15 reuses the same founding's genuine native months " + early.data().getMonth() + " and " + december.data().getMonth(),
+                early.data().getMonth() < december.data().getMonth() && early.data().getCityId() != null
+                        && early.data().getCityId().equals(december.data().getCityId()));
+        r15Regressions(early, december);
         byte[] city24 = Files.readAllBytes(source.saveFile(10)), map24 = Files.readAllBytes(source.mapFile(10));
         quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
         SaveWriter.Job january = owner.prepareSaveForChecks(10, "SAVE1 same owner January");
