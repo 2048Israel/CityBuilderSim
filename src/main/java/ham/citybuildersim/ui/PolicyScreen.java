@@ -3137,7 +3137,6 @@ final class PolicyScreen {
                  double rateNow, double rateThen, double offset, String chip, double before, double after,
                  DoubleFunction<String> rate, DoubleFunction<String> offsetWords) { }
 
-    /** The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. */
     /**
      * A sector's (a band's) own dial: its move off the city's rate, its ends that move's limits narrowed to where the rate it gives
      * reaches 0% and the tax's cap at the city's rate staged, on the limits' own grid (REV-TXS1-B: a press past 0.00% read
@@ -3156,6 +3155,7 @@ final class PolicyScreen {
         return new double[] {Math.min(current, low), Math.max(current, high)};
     }
 
+    /** The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. */
     List<Payer> payersOf(String which, TaxPolicy live) {
         EconomyManager em = ui.game.getEconomyManager();
         SalesTaxLedger vat = em.getSalesTaxLedger();
