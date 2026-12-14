@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 40,974 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,040 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -47,7 +47,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
-| [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, SankeyCheck |
+| [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, PolicyPagesCheck, SankeyCheck |
 | [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
@@ -366,7 +366,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PeopleScreen](map/PeopleScreen.md) | **none** |
 | [Pieces](map/Pieces.md) | BondPremiumCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
 | [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck |
-| [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck |
+| [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, WorldMarketCheck |
 | [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
 | [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
 | [PolicyScreen](map/PolicyScreen.md) | **none** |
@@ -1473,65 +1473,65 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1410 the rollover sold at its own cap, fair plus a point, though automatic building's is Fill it: it booked the face the
   - L1412 ...and raised the cash that quote gave
   - L1413 the maturity is paid in full all the same: the note is off the books and the treasury repaid all that fell due
-  - L1415 ...from the cash: the treasury is not overdrawn, and the central bank advanced nothing
-  - L1419 the log names it: the sale, what it covered of what it needed, its cap, and that the cash paid the maturity's rest
-  - L1424 ...and the inbox says it
-  - L1425 ...and the time skip's report lists the sale, short at its cap, and worries about it
-  - L1437 fixture: a treasury of D$300k, the same room: the sale is short at the default cap, and the treasury cannot pay the rest
-  - L1443 the maturity is paid in full here too: all that fell due is repaid
-  - L1449 ...and the inbox says it
-  - L1451 the treasury ends the month overdrawn
-  - L1460 fixture: the control city, the same treasury and an ample bank, sold in full and named no short sale
-  - L1464 the next settle advanced the treasury more than the control's by what the short sale did not raise
-  - L1466 ...so the maturity was paid by the central bank's advances: it owes them more than the control's
-  - L1475 fixture: the same room, the rollover filled: the sale covers, at a stop above the capped sale's, with a tail past a point
-  - L1479 filled, the rollover covers: no short sale is named, and what it raised pays the maturity's whole share
-  - L1481 ...at the stop the filled quote gave, higher than a capped sale would have stopped at
-  - L1484 the log names the tail it paid: the stop, the basis points over fair, and the cap that allowed it
-  - L1489 ...and the inbox says it
-  - L1490 the sale is entered for the skip's report with its tail, not short
-  - L1493 a rollover that sold with no tail past a point says nothing of one
-- **L1558 10. automatic building's own cap; the ask a short sale keeps open (D28, D30)**
-  - L1577 automatic building's cap is its own: set to fair, the rollover's stays at fair plus a point
-  - L1587 fixture: the builders are not short - no work going abroad and the order price at its base, so a quote does not jump between the passes
-  - L1618 fixture: the town is short of streets and its cash at the reserve; the bank's room used up and the deposit rate
-  - L1641 a short sale opens an ask for the order the money refused: one for the streets' Paved Road, its count one, and at most
-  - L1646 no order is placed on money that is not there: no order, no site, nothing in its log
-  - L1648 the paper sold is in the treasury: the cash rose by what the asks raised
-  - L1651 ...and the city owes the face it sold: the principal rose by it
-  - L1652 it raised less than the order costs, with the rest still to raise (the cost less what is held for it) and the month it opened
-  - L1655 what it raised counts against the order: the cash over the reserve is all asks' money
-  - L1656 ...so the builder has nothing to spend on any other order: AutoBuilder.spendable() is nothing
-  - L1657 every sale was short at the builder's cap of fair, and the skip's report has it
-  - L1662 the inbox says an ask was opened, and that the order waits for the money
-  - L1666 ...and so does the log
-  - L1680 save and load keep the asks, each as it was (the order, what is raised, what is to raise, the month), and automatic
-  - L1690 next month, before the pass ranks anything new, every open ask is offered again at the builder's cap: a sale each in
-  - L1694 ...what the asks raised grew (the bank's D$100k of room, sold again), and no ask raised less than it had
-  - L1696 ...its order is still not placed, and it opened in the month it opened in
-  - L1698 (the pass held the measure on its ask rather than ordering again: one hold, no second ask)
-  - L1707 the room back, the ask is covered by the sale that month and its order is placed on the same path as any other:
-  - L1711 ...paid for by the bond sales it raised: the log shows all of them as its borrowing, the cost of the order covered
-  - L1714 ...and says it waited, and the inbox says the order was placed
-  - L1734 the treasury can pay for what is left of the orders: they are placed with no sale at all - no bond, no new paper,
-  - L1738 ...the streets' log entry shows the bond money its ask had raised, borrowed on an earlier month, and no more
-  - L1753 fixture: the month's bills drew the treasury past what the central bank advances: its cash and the advance are short of
-  - L1768 treasury drawn, the room back: each ask is offered what it still has to raise and sells it in full (the
-  - L1778 ...but the money it raised before was drawn by the month's bills past what the central bank advances: the treasury
-  - L1796 next month, drawn again, the paper already raised is not sold twice: new sales cover only the repriced cost
-  - L1802 ...and the inbox says the month's bills drew the money and that nothing more is borrowed for it
-  - L1809 the cash back in the treasury, the orders are placed, and nothing more is borrowed: no sale, no new bond, no new debt
-  - L1845 fixture: the saved street and care reservations share actual sold proceeds without changing cash or debt
-  - L1861 fixture: the town had a funded ask open for its general care, and then twenty Health Centres stand:
-  - L1868 an ask whose measure is no longer short is withdrawn: the log and the inbox say so, and that what it raised stays in the
-  - L1876 ...the others stay open, and nothing was given back: the cash fell in the pass by no more than the orders it placed
-  - L1884 funded withdrawal retains every dollar: cash changes only by new sales less placed orders
-  - L1886 funded withdrawal retains every bond: principal changes only by newly sold face
-  - L1898 fixture: the debt limit is under what the city owes
-  - L1899 an ask whose next sale would cross the debt limit is withdrawn, and the log says the limit closed on it: none is left
-  - L1912 the panel's withdraw(index) takes one ask off, leaves the others, leaves the cash alone, and is a decision
-  - L1923 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
-  - L1928 ...and its headlines say automatic building came up short at its cap, and how many times it sold
+  - L1418 ...from the cash: the treasury is not overdrawn, and the central bank advanced nothing worth a cent
+  - L1422 the log names it: the sale, what it covered of what it needed, its cap, and that the cash paid the maturity's rest
+  - L1427 ...and the inbox says it
+  - L1428 ...and the time skip's report lists the sale, short at its cap, and worries about it
+  - L1440 fixture: a treasury of D$300k, the same room: the sale is short at the default cap, and the treasury cannot pay the rest
+  - L1446 the maturity is paid in full here too: all that fell due is repaid
+  - L1452 ...and the inbox says it
+  - L1454 the treasury ends the month overdrawn
+  - L1463 fixture: the control city, the same treasury and an ample bank, sold in full and named no short sale
+  - L1467 the next settle advanced the treasury more than the control's by what the short sale did not raise
+  - L1469 ...so the maturity was paid by the central bank's advances: it owes them more than the control's
+  - L1478 fixture: the same room, the rollover filled: the sale covers, at a stop above the capped sale's, with a tail past a point
+  - L1482 filled, the rollover covers: no short sale is named, and what it raised pays the maturity's whole share
+  - L1484 ...at the stop the filled quote gave, higher than a capped sale would have stopped at
+  - L1487 the log names the tail it paid: the stop, the basis points over fair, and the cap that allowed it
+  - L1492 ...and the inbox says it
+  - L1493 the sale is entered for the skip's report with its tail, not short
+  - L1496 a rollover that sold with no tail past a point says nothing of one
+- **L1561 10. automatic building's own cap; the ask a short sale keeps open (D28, D30)**
+  - L1580 automatic building's cap is its own: set to fair, the rollover's stays at fair plus a point
+  - L1590 fixture: the builders are not short - no work going abroad and the order price at its base, so a quote does not jump between the passes
+  - L1621 fixture: the town is short of streets and its cash at the reserve; the bank's room used up and the deposit rate
+  - L1644 a short sale opens an ask for the order the money refused: one for the streets' Paved Road, its count one, and at most
+  - L1649 no order is placed on money that is not there: no order, no site, nothing in its log
+  - L1651 the paper sold is in the treasury: the cash rose by what the asks raised
+  - L1654 ...and the city owes the face it sold: the principal rose by it
+  - L1655 it raised less than the order costs, with the rest still to raise (the cost less what is held for it) and the month it opened
+  - L1658 what it raised counts against the order: the cash over the reserve is all asks' money
+  - L1659 ...so the builder has nothing to spend on any other order: AutoBuilder.spendable() is nothing
+  - L1660 every sale was short at the builder's cap of fair, and the skip's report has it
+  - L1665 the inbox says an ask was opened, and that the order waits for the money
+  - L1669 ...and so does the log
+  - L1683 save and load keep the asks, each as it was (the order, what is raised, what is to raise, the month), and automatic
+  - L1693 next month, before the pass ranks anything new, every open ask is offered again at the builder's cap: a sale each in
+  - L1697 ...what the asks raised grew (the bank's D$100k of room, sold again), and no ask raised less than it had
+  - L1699 ...its order is still not placed, and it opened in the month it opened in
+  - L1701 (the pass held the measure on its ask rather than ordering again: one hold, no second ask)
+  - L1710 the room back, the ask is covered by the sale that month and its order is placed on the same path as any other:
+  - L1714 ...paid for by the bond sales it raised: the log shows all of them as its borrowing, the cost of the order covered
+  - L1717 ...and says it waited, and the inbox says the order was placed
+  - L1737 the treasury can pay for what is left of the orders: they are placed with no sale at all - no bond, no new paper,
+  - L1741 ...the streets' log entry shows the bond money its ask had raised, borrowed on an earlier month, and no more
+  - L1756 fixture: the month's bills drew the treasury past what the central bank advances: its cash and the advance are short of
+  - L1771 treasury drawn, the room back: each ask is offered what it still has to raise and sells it in full (the
+  - L1781 ...but the money it raised before was drawn by the month's bills past what the central bank advances: the treasury
+  - L1799 next month, drawn again, the paper already raised is not sold twice: new sales cover only the repriced cost
+  - L1805 ...and the inbox says the month's bills drew the money and that nothing more is borrowed for it
+  - L1812 the cash back in the treasury, the orders are placed, and nothing more is borrowed: no sale, no new bond, no new debt
+  - L1848 fixture: the saved street and care reservations share actual sold proceeds without changing cash or debt
+  - L1864 fixture: the town had a funded ask open for its general care, and then twenty Health Centres stand:
+  - L1871 an ask whose measure is no longer short is withdrawn: the log and the inbox say so, and that what it raised stays in the
+  - L1879 ...the others stay open, and nothing was given back: the cash fell in the pass by no more than the orders it placed
+  - L1887 funded withdrawal retains every dollar: cash changes only by new sales less placed orders
+  - L1889 funded withdrawal retains every bond: principal changes only by newly sold face
+  - L1901 fixture: the debt limit is under what the city owes
+  - L1902 an ask whose next sale would cross the debt limit is withdrawn, and the log says the limit closed on it: none is left
+  - L1915 the panel's withdraw(index) takes one ask off, leaves the others, leaves the cash alone, and is a decision
+  - L1926 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
+  - L1931 ...and its headlines say automatic building came up short at its cap, and how many times it sold
 
 ## AutoBuildCheck.java - 88 labelled assertions
 
@@ -6803,7 +6803,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L361 ...and made cement, into its silo or straight abroad (the export-bound share leaves from the line)
   - L365 the month's money audit closes
 
-## CentralBankCheck.java - 397 labelled assertions
+## CentralBankCheck.java - 423 labelled assertions
 
 > Proves the central bank's books: that money is made and destroyed on them
 > and nowhere else, every price 0.7.0 hangs off the policy rate, and its two
@@ -6822,425 +6822,453 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L287 fixture:
   - L289 fixture:
   - L291 fixture:
-  - L368 fixture: the bank has failed with a real outstanding loan book and a foreign stock lent while it was sound
-  - L373 the market holds what it lent the sound bank, and lends the failed one nothing more
-  - L378 the existing central-bank standstill charges no window interest
-  - L379 foreign creditors retain their interest claim in resolution, at the rate their stock is locked at
-  - L381 the failed bank's funding quote still records its foreign bill
-  - L384 fixture: resolution still has positive native collateral capacity to test
-  - L386 a resolution draw is clipped at the same raw collateral ceiling Game uses
-  - L387 resolution does not waive the collateral limit
-- **L395 2. reserves earn the policy rate**
-  - L403 its spare cash is paid the policy rate, a month of it
-  - L410 ...at 10% as at 3%
-  - L415 savers are paid the share of the dial its funding asks for, a step of the way there
-  - L417 ...out of what its reserves earn
-  - L419 ...so the deposit rate rises with the dial
-  - L426 ...paid in money the central bank made
-- **L428 3. the window**
-  - L434 an unsupported cash shortfall is not window collateral
-  - L448 fixture: eligible loans cause both secured and foreign funding
-  - L453 fixture: both tranches are actual liabilities before the bill
-  - L459 the secured tranche pays policy plus the penalty
-  - L461 the unsupported tranche pays the wholesale rate abroad
-  - L463 both funding bills add to the whole cost exactly once
-  - L465 the funding rate is the weighted price of its actual two tranches
-  - L468 ...and a borrowing bank has no reserves earning interest
-  - L470 the advance is money made
-  - L471 only the window interest is central-bank income and destroyed
-  - L473 M0 is what it lent less what it was paid
-  - L475 the same collected window cash is retired once
-  - L476 the actual H/F pool closes on funding flows and both paid bills, to the cent
-  - L482 a smaller secured shortfall is a repayment
-  - L487 fixture: the setup month is filed and its previous-month flows are known
-  - L488 the previous month's repayment past the reserves paid the 20 they held
-  - L489 the next month starts with no second repayment
-  - L490 ...and M0 does not go below nothing
-  - L491 ...and the rest stays owed at the window
-  - L492 ...the same 80 is still deferred
-  - L495 ...repaid as reserves come
-  - L496 the current month's repayment is the new 30 reserves, not last month's 20
-  - L497 ...the 50 still owed is deferred and reserves are empty
-  - L498 ...the new repayment does not rewrite the filed 20
-  - L499 a settle the reserves took whole leaves nothing deferred
-  - L509 fixture: real collateral, 80 deferred and no reserves before the next bill
-  - L522 the month after, the bank is charged the window's rate on the advance still owed (80 at 10% is 0.6833) and the past-due increment on it
-  - L524 ...all of it on the advance owed past its tranche, its base and its increment
-  - L526 ...and the central bank books the same interest
-  - L527 ...and sufficient collateral actually collects the complete invoice
-  - L528 ...out of reserves it lends at the window where it has none, so M0 does not go below nothing
-  - L529 ...the interest owed in the bank's own tranche, and the 80 still deferred
-  - L530 the bank's pool, its cash and what it owes the window, moves by what it declared, to the cent
-  - L533 ...and M0 by money made less money destroyed
-  - L543 fixture: 80 deferred and the window holding 80, the tranche grows to
-  - L552 the window's charge is on the 80 it holds, each dollar once, and the increment on the part past the tranche
-  - L554 ...the part past the tranche what the tranche has not grown back into
-  - L556 ...and the central bank books the same interest
-  - L557 ...and sufficient collateral collects that whole invoice
-  - L558 ...the deferred balance down by what the tranche took up
-  - L559 ...the pool moving by what it declared, to the cent
-  - L562 ...and M0 by money made less money destroyed, at or above nothing
-- **L568 4. the city's paper**
-  - L578 the floor is the policy rate itself
-  - L579 ...so a debt-free city is quoted the dial
-  - L583 ...and one that owes, the dial plus both spreads
-  - L586 ...where the spreads are real, not zero
-  - L588 the ceiling sits on the dial too, not under it
-  - L590 what a different dial would be quoted is the same sum
-  - L594 ...and nothing lends the city below what the money costs the bank
-- **L597 the city**
-  - L613 fixture: the city has a bank
-  - L614 fixture: and a year of revenue for the ceiling
-- **L617 1 and 5. every kind of flow**
-  - L630 fixture: the bank has spare cash to be paid on
-  - L632 the central bank paid exactly what the bank booked on its reserves
-  - L634 ...and it paid something
-  - L646 fixture: the treasury sold the bank a bond
-  - L648 the bank bought it at the window
-  - L650 the issue's settled foreign liability is finite and nonnegative
-  - L653 the whole bill is the secured and foreign bills, to the cent
-  - L655 only the secured interest is the central bank's, to the cent
-- **L659 5. a broke treasury draws advances, and repays them first**
-  - L671 the following existing month prices the foreign principal it actually carried at the rate it was locked at
-  - L673 the shortfall is advanced whole, net of the remittance that arrived first
-  - L675 ...and owed
-  - L676 ...and journalled as printing on the bridge
-  - L687 the advances' interest is the policy rate on what was owed
-  - L689 the remittance is last month's profit, as struck
-  - L690 cash above zero repays the advances before anything else
-  - L694 ...the first thing the month's journal records
-  - L697 the month's profit is the interest it took less what reserves cost
-  - L699 ...and it is owed back to the treasury once any loss is made good
-  - L701 ...or carried, if it was a loss
-  - L705 fixture: a profit was struck to remit
-  - L722 a buyback: the bank's share of the price goes to its cash
-  - L724 ...its book drops by its share of the principal
-  - L726 ...and the difference against what it carried the paper at is its gain or loss
-  - L728 ...and was the price quoted
-  - L731 with the bond sold back, the bank repays the window
-  - L732 ...and the month's profit reaches the treasury the month after
-  - L734 ...as a revenue line on its budget
-- **L740 1, closed: every kind of flow, and every month**
-  - L742 the run had
-  - L752 ...and a month with five kinds at once, which is all a month can hold
-- **L757 6. the ceiling and the arrears**
-  - L764 fixture: the advances are past the ceiling
-  - L765 fixture: the city owns something that needs repairing
-  - L767 its repairs were refused, cash being nothing
-  - L770 ...and owed to the builders as arrears
-  - L772 ...who were paid the rest of the bill and not that part
-  - L780 a promise is paid whatever the treasury holds
-  - L782 ...overdrawing it
-  - L784 a discretionary line is refused
-  - L787 ...and the refusal is owed
-  - L788 a purchase is refused and nothing is owed
-  - L794 ...a building the treasury cannot pay for is not ordered
-  - L796 ...nor capital put into the bank
-  - L797 ...nor reserves bought
-  - L800 the promise's overdraft is advanced past the ceiling
-- **L803 ...and the arrears are paid down first when cash returns**
-  - L819 fixture: cash for half what the central bank is owed, and arrears waiting
-  - L820 the cash repays the central bank first, and nothing is paid down while it is owed
-  - L825 fixture: the treasury owes arrears
-  - L829 fixture: the builders are owed their repairs and the shops their subsidy
-  - L833 the central bank was repaid in full
-  - L834 ...and then the arrears
-  - L835 ...every dollar of them
-  - L846 ...on the budget's own line, \"Arrears paid down\": what reached the businesses' tills
-  - L848 ...so the journal names none of it
-- **L854 ...and a sector paid arrears shows them on its statement (0.7.55)**
-  - L857 the builders' cash-flow statement carries the arrears paid them
-  - L859 ...and the shops' theirs
-  - L864 ...on the row its cash-flow statement draws, \"Arrears the city paid\", in its operating cash
-  - L874 ...every dollar paid down to a till is on a statement
-  - L877 ...and every sector's statement reconciles to its cash
-- **L879 7. the autopilot**
-  - L905 fixture: there is a year of prices to read
-  - L906 fixture: the year reads the rise it was given
-  - L907 fixture: ...and so does the rule's reading, the core's (ruleInflation())
-  - L910 fixture: the rule wants something else
-  - L914 with the rule's hand on it, the month opens with the dial where the rule's month says (ruledDial(), read before it)
-  - L916 ...moved from the player's 20% toward the rule's rate, and not past it
-  - L919 the player's hand takes it back
-  - L921 ...and the rule leaves it where the player put it
-  - L930 the toggle survives a save
-  - L937 ...off, too
-  - L938 ...and a dial at 0% reloads at 0%, not the 3% default
-- **L942 9. the save**
-  - L950 fixture: advances and arrears to carry
-  - L961 the central bank's whole balance sheet reloads exactly
-  - L962 ...M0
-  - L963 ...what the treasury owes it
-  - L965 ...the ceiling
-  - L966 ...and the arrears, line by line
-  - L968 ...and M2
-  - L970 ...and a year of M0 behind it
-- **L973 8. a currency reform**
-  - L981 fixture: the reform happened
-  - L982 M0 is a hundredth
-  - L983 ...the treasury's advances
-  - L984 ...the bank's at the window
-  - L985 ...the loss carried
-  - L986 ...printed since founding
-  - L987 ...the ceiling
-  - L988 ...and the arrears
-  - L989 but the policy rate is the policy rate
-  - L990 ...the advances against the ceiling are where they were
-  - L992 ...and M0 against M2
-  - L995 ...and the first month in the new money closes
-- **L997 10. an old save**
-  - L1011 fixture: the bank is in business, so it bids for the note
-  - L1020 fixture: the city carries a note
-  - L1021 fixture: ...sold and not yet settled when the city is saved
-  - L1027 fixture: the save carried
-  - L1036 it loads
-  - L1038 with an empty central bank: nothing made
-  - L1039 ...nothing advanced
-  - L1040 ...nothing printed
-  - L1041 ...nothing owed in arrears
-  - L1042 ...and the player's hand on the dial
-  - L1050 the loaded city owes its buyers what the note's sale left unsettled
-  - L1051 ...so it carries a note to settle
-  - L1057 the note settled after the load: nothing owed, nothing unsettled
-  - L1058 ...and its holders hold all of it
-  - L1061 and it runs, closing the audit and the M0 identity every month
-  - L1065 ...and runs its note off
-  - L1068 a new game after a load founds a fresh central bank
-  - L1070 ...with nothing owed
-- **L1102 11. the holdings dial buys the bank's term paper with money it makes**
-  - L1131 fixture: the treasury sold a twenty-year bond
-  - L1142 fixture: ...and the bank holds all of it
-  - L1144 fixture: ...and the central bank none
-  - L1145 with nothing held, the long end is the table's premium over the note
-  - L1159 after one month the central bank holds QE_SPEED x 30% of it, at face
-  - L1161 ...which is what the paper says it holds
-  - L1162 it paid the market value at the curve
-  - L1163 ...and the bank was paid exactly that
-  - L1164 ...money it made: the audit's issue carries the price
-  - L1167 ...and M0 moved by exactly what it made less what it destroyed
-  - L1169 the bank's book fell by the face
-  - L1170 ...and its book on the bank's own sheet with it
-  - L1171 the bank booked its gain against what it carried the paper at
-  - L1175 ...and the central bank booked nothing for what it bought: no gain or loss on paper
-  - L1177 ...its own discount the face less the price, less the month's step on it (CBAC1)
-  - L1180 compression(240) is the twenty-year premium times the share held over the share it is whole at
-  - L1183 the twenty-year rate sits exactly compression(240) under the table
-  - L1185 ...and the note carries none of it
-  - L1186 ...so the short end is where it was: the dial and the spreads
-- **L1191 12. the coupon on its share is the central bank's, destroyed, and remitted**
-  - L1196 the coupon on its share arrived at the central bank
-  - L1197 ...and was destroyed with the rest of what it took back
-  - L1201 the month's profit carries it
-  - L1203 ...owed back to the treasury once any loss is made good
-  - L1206 ...and remitted the month after
-- **L1209 13. the dial to nothing sells it back, and the curve returns to the table**
-  - L1211 fixture: the central bank holds some of the bond
-  - L1222 the dial to 0 sells it all back within the speed's months
-  - L1223 ...the paper agrees
-  - L1224 ...a step at a time, not in one month
-  - L1225 money retired equals what the bank paid
-  - L1226 ...and the curve returns to the table
-- **L1229 14. the holdings survive a save**
-  - L1233 fixture: holdings to carry
-  - L1239 fixture: the dial was moved, so the setting before it is not the dial
-  - L1249 the paper it holds
-  - L1250 ...the dial
-  - L1251 ...and the setting before it, which sets the pace
-  - L1253 ...so the reloaded city steps at the same pace
-  - L1255 ...what the paper says it holds
-  - L1257 ...and the long end of the curve
-- **L1260 15. a reform scales the holdings and not the dial**
-  - L1265 fixture: the reform happened
-  - L1266 the paper it holds is a hundredth
-  - L1267 ...on the paper too
-  - L1268 the dial does not move
-  - L1269 ...nor the compression it buys
-  - L1272 ...and the first month in the new money closes
-- **L1284 16. the ceiling is the player's dial, up to three years of revenue**
-  - L1302 a city opens at the default
-  - L1304 fixture: a year of revenue to set it on, nothing owed, nothing in arrears
-  - L1313 ...which is DEFAULT_ADVANCES_MONTHS of trailing revenue
-  - L1316 fixture: overdrawn by the whole ceiling, the treasury has no room
-  - L1318 ...so a purchase is refused
-  - L1321 set to twelve months, the ceiling doubles
-  - L1322 ...and the room is the six months it added
-  - L1323 ...so the same purchase is paid, overdrawing further
-  - L1329 a treasury that was at the old ceiling draws past it
-  - L1331 ...and is still inside the new one
-  - L1333 the dial stops at MAX_ADVANCES_CEILING
-  - L1336 ...and at nothing below
-  - L1345 the setting survives a save
-  - L1346 ...and so the ceiling
-  - L1350 fixture: the save carried the dial under its own key
-  - L1357 a save from before the dial reads the default: six months, the constant it was
-  - L1363 fixture: the reform happened
-  - L1364 a reform does not move the dial: months are not money
-  - L1365 ...while the ceiling, which is money, is a hundredth
-- **L1385 17. the dial takes the whole of the paper, and the compression is whole from half**
-  - L1388 the dial takes MAX_QE_SHARE
-  - L1389 ...which is all of the term paper, Jerus's 100%
-  - L1391 ...and no more
-  - L1393 ...as the load path restores it, unclamped at a half
-  - L1398 fixture: twenty-year paper carries the table's twenty-year premium
-  - L1401 at a quarter held, half the premium, as it always was
-  - L1408 ...so the long end over the note is flat at the whole book
-- **L1413 18. the floor is split by who holds the paper**
-  - L1427 fixture: the bank at the window - its cost of funds over the policy rate
-  - L1429 the central bank holding nothing, the floor is 0.7.14's, to the bit
-  - L1431 ...and so is the bank's own floor beside it
-  - L1435 fixture: it holds all the term paper
-  - L1436 ...which is three quarters of the city's paper, the note the bank's
-  - L1438 the floor is the policy rate on its share and the bank's on the rest
-  - L1440 ...and the bank's own floor has not moved
-  - L1441 the short end moves with it: the note sits on the split floor
-  - L1443 ...lower than it was with the bank holding everything
-  - L1445 what another dial would be quoted splits the same way
-  - L1456 in between, proportional: a quarter, a half and three quarters held
-  - L1467 the central bank holding all of it, the floor is the policy rate
-  - L1469 ...whatever the bank's money costs it
-  - L1471 ...even ten points dearer
-- **L1544 19. what the central bank holds of a maturing piece it takes again at issue, par for par**
-  - L1567 fixture: the treasury sold a five-year serial
-  - L1583 fixture: the households, the bank and the central bank each hold part of it
-  - L1589 fixture: the only term piece is the serial and actual inherited face was consolidated
-  - L1591 fixture: the bank bought its dial's share before actual own-paper consolidation
-  - L1611 fixture: a slice falls due next month and the central bank holds part of it
-  - L1613 the plan names its par in what falls due
-  - L1614 ...and, at its dial, rolls all of it
-  - L1615 ...so the market's issue is sized for the rest, less what is netted
-  - L1617 fixture: ...nothing netted, and the rest is issued
-  - L1623 the rollover sold one piece, a serial like the one falling due
-  - L1626 it holds exactly its maturing par of the new paper, from issue
-  - L1627 ...which is what its books say it rolled
-  - L1628 ...paid at the issue's price on each unit of face
-  - L1630 ...under par, as the market paid
-  - L1631 the bank's book of the new issue excludes its par: the bank, the households, the businesses and the world hold the market's face
-  - L1634 ...and the households took part of it
-  - L1635 ...for which they, the businesses, the world and the bank paid what the rollover raised, and no more
-  - L1638 ...which is what the bank's own book carries
-  - L1640 ...and the households' cells hold what the paper says they do
-  - L1642 the treasury repaid it its maturing par, as it always has
-  - L1643 so it holds what it held: the replacement in, the maturing par out
-  - L1648 fixture: the fresh roll records both its actual market sale and central-bank add-on
-  - L1656 fixture: native inherited retirement reduces the old serial's actual principal payment
-  - L1658 the early inherited retirement leaves the newly settled issue whole
-  - L1660 the old serial releases actual cash principal and actual noncash inherited face
-  - L1662 term face conserves the actual gross issue, cash principal and native inherited retirement
-  - L1667 a month on it buys its dial's share of what the roll capitalised less actual consolidated face, and not its par back
-  - L1669 ...which puts it at its dial of the term paper
-  - L1677 by hand, the plan still names its par
-  - L1681 fixture: by hand, the one term loan the player sold in the gap
-  - L1683 the player's issue the month its holding falls due carries its par on top
-  - L1685 ...at that issue's price on each unit of face
-  - L1695 by hand with nothing sold, there is nothing to add it on to
-  - L1696 ...and its holding runs off, repaid it
-  - L1697 ...off its book
-  - L1706 fixture: its dial under what it holds, by more than its par in the slice
-  - L1709 in its QT the plan rolls nothing of its own
-  - L1710 ...all of its par runs off
-  - L1711 ...and the market's issue is sized for all of what falls due, less what is netted
-  - L1714 it takes nothing at issue
-  - L1717 ...holds none of the new paper
-  - L1718 ...and what it held of the slice is repaid it
-  - L1729 fixture: over its dial by less than its par in the slice
-  - L1731 over its dial, it rolls its par less how far over it is
-  - L1732 ...that much runs off
-  - L1733 ...and the market's issue is sized for the rest
-  - L1738 it holds that much of the new paper
-  - L1739 ...so what it held past its dial ran off, and the rest was rolled
-  - L1751 fixture: it holds all of the term paper
-  - L1755 the plan rolls all of what falls due as its own
-  - L1759 ...so there is nothing for the market to be sold
-  - L1762 the rollover issues it one serial like the one falling due
-  - L1765 ...its par exactly, all of it the central bank's
-  - L1766 ...none of it the bank's
-  - L1767 ...paid for at its quote's price on each unit of face
-  - L1769 ...under par, and settled: nobody owes for it
-  - L1771 so it holds what it held, the whole of the term paper
-  - L1772 ...all of it
-  - L1786 through a save: the new paper is there
-  - L1787 ...the central bank's par in it
-  - L1788 ...the households'
-  - L1789 ...its discount still to accrete
-  - L1790 ...the central bank's book
-  - L1791 ...what it has rolled at issue since founding
-  - L1793 ...and paid for it
-  - L1796 a month on, both hold the same
-  - L1797 ...and have made the same money
-  - L1806 fixture: a finite positive holding share can cause the at-dial rollover
-  - L1809 fixture: the at-dial rollover has no holding above its actual target
-  - L1918 fixture: the treasury sold a two-year term bond
-  - L1923 fixture: the central bank took the whole of the first bond, through its dial
-  - L1932 fixture: the treasury sold a new line of the same term with the first bond two months from its end
-  - L1939 fixture: the households and the bank each hold part of the line
-  - L1941 fixture: the first bond is in its last month, and the line is the benchmark the roll will reopen
-  - L1952 fixture: the benchmark line is a two-year line the households and the bank each hold part of
-  - L1954 fixture: the central bank holds the first bond, which falls due next month and is not the line
-  - L1963 fixture: the plan rolls the central bank's whole par, nets none of it and leaves the market nothing
-  - L1966 fixture: nothing is sold between the presses
-  - L1967 fixture: ...and the central bank's book is at its dial, so none of it runs off or is bought on
-  - L1981 fixture: the sale reopened the same line - no new piece - and has yet to settle
-  - L1985 fixture: the households and the bank each hold part of the line, and the central bank the first bond
-  - L1991 fixture: the plan rolls the central bank's whole par, nets none of it, and sells the market nothing more
-  - L1994 fixture: term paper was sold between the presses, and the central bank is at its dial
-- **L2080 20. last year's surplus pays the market's part first, then the central bank's par**
-  - L2120 fixture: the town ran a surplus over its last year to size the serial from
-  - L2124 fixture: the treasury sold a small two-year serial
-  - L2134 fixture: the serial's first slice falls due next month
-  - L2142 fixture: the central bank at its dial holds part of the slice
-  - L2144 fixture: last year's surplus, unused, is more than all of the slice
-  - L2154 S nets all of what falls due
-  - L2155 ...the market's part first, then all of the central bank's par
-  - L2156 ...so it rolls nothing at issue
-  - L2157 ...and nothing is sold to the market
-  - L2160 no add-on is issued
-  - L2161 ...nor any other paper
-  - L2162 its maturing par is paid off, repaid it at the maturity
-  - L2163 ...and off its book
-  - L2164 the one ledger carries what was netted, once
-  - L2165 ...and the serial is down by the slice
-  - L2174 with less, S is what the treasury can net
-  - L2175 ...the market's part netted first, then what is left of S off the central bank's par
-  - L2177 ...and it rolls the remainder
-  - L2178 ...with nothing sold to the market
-  - L2181 the add-on is the remainder
-  - L2183 ...issued it alone, one serial like the one falling due
-  - L2185 ...its face the remainder
-  - L2186 ...all of it the central bank's but what the step then sold on to the bank
-  - L2188 ...at its quote's price on each unit of face
-  - L2190 its whole maturing par is repaid it
-  - L2194 with the market's part paid down, the remainder left it over its dial, and the step sold to the bank
-  - L2196 ...back to its dial's share of the term paper
-  - L2198 ...its book what it held, less the part of its par the surplus paid, less what it sold
-  - L2200 the one ledger carries S, once
-  - L2211 through a save: the paper issued it alone is there
-  - L2212 ...its par the central bank's
-  - L2213 ...the central bank's book
-  - L2214 ...what it has rolled at issue since founding
-  - L2216 ...and the ledger: what the year's surplus has paid
-  - L2220 a month on, both hold the same
-  - L2221 ...and have made the same money
-- **L2350 21. how strict: Standard is the old rule to the bit, loose minds low inflation as Standard does, and neither end spirals**
-  - L2393 ...and a new city's is Standard: its rule, advice, neutral rate and holdingRate() are the old
-  - L2398 very strict aims STRICTEST_AIM under the target
-  - L2399 ...never under MIN_INFLATION_TARGET: at half that target it aims at the bottom
-  - L2420 a strict step on its aim sets the neutral real rate plus the aim
-  - L2421 a loose step holds the neutral rate from the target to the top of its band
-  - L2422 ...and past the top answers only the excess, at its weight
-  - L2453 every step's weight is over one: past its band, inflation makes money dearer
-  - L2454 three points over the target, each step sets more than the one looser
-  - L2455 the words: Standard aims at the target
-  - L2457 ...very strict under it, at its aim:
-  - L2460 ...very loose acts only past its band, or under the target (0.7.81; under the band until then):
-  - L2472 fixture: the city is at its branch, on the rule, at Standard and the default target
-  - L2550 the Policy tab's preview at the step in force is the rule's own, to the bit
-  - L2592 fixture: each city of the set is at its branch, on the rule, at Standard and the default target
-  - L2601 STRICT_SHARE is over a half, so a set that holds the share holds the median too
-  - L2666 setting it is a decision on the central bank's record
-  - L2673 it survives a save
-  - L2676 fixture: the save carries it by name
-  - L2684 a save without it reads Standard
-  - L2686 ...as does a name this build does not know
+  - L426 fixture: the bank has failed with a real outstanding loan book and a foreign stock lent while it was sound
+  - L431 the market holds what it lent the sound bank, and lends the failed one nothing more
+  - L436 the existing central-bank standstill charges no window interest
+  - L437 foreign creditors retain their interest claim in resolution, at the rate their stock is locked at
+  - L439 the failed bank's funding quote still records its foreign bill
+  - L442 fixture: resolution still has positive native collateral capacity to test
+  - L444 a resolution draw is clipped at the same raw collateral ceiling Game uses
+  - L445 resolution does not waive the collateral limit
+- **L453 2. reserves earn the policy rate**
+  - L461 its spare cash is paid the policy rate, a month of it
+  - L468 ...at 10% as at 3%
+  - L473 savers are paid the share of the dial its funding asks for, a step of the way there
+  - L475 ...out of what its reserves earn
+  - L477 ...so the deposit rate rises with the dial
+  - L484 ...paid in money the central bank made
+- **L486 3. the window**
+  - L492 an unsupported cash shortfall is not window collateral
+  - L506 fixture: eligible loans cause both secured and foreign funding
+  - L511 fixture: both tranches are actual liabilities before the bill
+  - L517 the secured tranche pays policy plus the penalty
+  - L519 the unsupported tranche pays the wholesale rate abroad
+  - L521 both funding bills add to the whole cost exactly once
+  - L523 the funding rate is the weighted price of its actual two tranches
+  - L526 ...and a borrowing bank has no reserves earning interest
+  - L528 the advance is money made
+  - L529 only the window interest is central-bank income and destroyed
+  - L531 M0 is what it lent less what it was paid
+  - L533 the same collected window cash is retired once
+  - L534 the actual H/F pool closes on funding flows and both paid bills, to the cent
+  - L540 a smaller secured shortfall is a repayment
+  - L545 fixture: the setup month is filed and its previous-month flows are known
+  - L546 the previous month's repayment past the reserves paid the 20 they held
+  - L547 the next month starts with no second repayment
+  - L548 ...and M0 does not go below nothing
+  - L549 ...and the rest stays owed at the window
+  - L550 ...the same 80 is still deferred
+  - L553 ...repaid as reserves come
+  - L554 the current month's repayment is the new 30 reserves, not last month's 20
+  - L555 ...the 50 still owed is deferred and reserves are empty
+  - L556 ...the new repayment does not rewrite the filed 20
+  - L557 a settle the reserves took whole leaves nothing deferred
+  - L567 fixture: real collateral, 80 deferred and no reserves before the next bill
+  - L580 the month after, the bank is charged the window's rate on the advance still owed (80 at 10% is 0.6833) and the past-due increment on it
+  - L582 ...all of it on the advance owed past its tranche, its base and its increment
+  - L584 ...and the central bank books the same interest
+  - L585 ...and sufficient collateral actually collects the complete invoice
+  - L586 ...out of reserves it lends at the window where it has none, so M0 does not go below nothing
+  - L587 ...the interest owed in the bank's own tranche, and the 80 still deferred
+  - L588 the bank's pool, its cash and what it owes the window, moves by what it declared, to the cent
+  - L591 ...and M0 by money made less money destroyed
+  - L601 fixture: 80 deferred and the window holding 80, the tranche grows to
+  - L610 the window's charge is on the 80 it holds, each dollar once, and the increment on the part past the tranche
+  - L612 ...the part past the tranche what the tranche has not grown back into
+  - L614 ...and the central bank books the same interest
+  - L615 ...and sufficient collateral collects that whole invoice
+  - L616 ...the deferred balance down by what the tranche took up
+  - L617 ...the pool moving by what it declared, to the cent
+  - L620 ...and M0 by money made less money destroyed, at or above nothing
+- **L626 4. the city's paper**
+  - L636 the floor is the policy rate itself
+  - L637 ...so a debt-free city is quoted the dial
+  - L641 ...and one that owes, the dial plus both spreads
+  - L644 ...where the spreads are real, not zero
+  - L646 the ceiling sits on the dial too, not under it
+  - L648 what a different dial would be quoted is the same sum
+  - L652 ...and nothing lends the city below what the money costs the bank
+- **L655 the city**
+  - L671 fixture: the city has a bank
+  - L672 fixture: and a year of revenue for the ceiling
+- **L675 1 and 5. every kind of flow**
+  - L688 fixture: the bank has spare cash to be paid on
+  - L690 the central bank paid exactly what the bank booked on its reserves
+  - L692 ...and it paid something
+  - L704 fixture: the treasury sold the bank a bond
+  - L706 the bank bought it at the window
+  - L708 the issue's settled foreign liability is finite and nonnegative
+  - L711 the whole bill is the secured and foreign bills, to the cent
+  - L713 only the secured interest is the central bank's, to the cent
+- **L717 5. a broke treasury draws advances, and repays them first**
+  - L729 the following existing month prices the foreign principal it actually carried at the rate it was locked at
+  - L731 the shortfall is advanced whole, net of the remittance that arrived first
+  - L733 ...and owed
+  - L734 ...and journalled as printing on the bridge
+  - L745 the advances' interest is the policy rate on what was owed
+  - L747 the remittance is last month's profit, as struck
+  - L748 cash above zero repays the advances before anything else
+  - L752 ...the first thing the month's journal records
+  - L755 the month's profit is the interest it took less what reserves cost
+  - L757 ...and it is owed back to the treasury once any loss is made good
+  - L759 ...or carried, if it was a loss
+  - L763 fixture: a profit was struck to remit
+  - L780 a buyback: the bank's share of the price goes to its cash
+  - L782 ...its book drops by its share of the principal
+  - L784 ...and the difference against what it carried the paper at is its gain or loss
+  - L786 ...and was the price quoted
+  - L789 with the bond sold back, the bank repays the window
+  - L790 ...and the month's profit reaches the treasury the month after
+  - L792 ...as a revenue line on its budget
+- **L798 1, closed: every kind of flow, and every month**
+  - L800 the run had
+  - L810 ...and a month with five kinds at once, which is all a month can hold
+- **L815 6. the ceiling and the arrears**
+  - L822 fixture: the advances are past the ceiling
+  - L823 fixture: the city owns something that needs repairing
+  - L825 its repairs were refused, cash being nothing
+  - L828 ...and owed to the builders as arrears
+  - L830 ...who were paid the rest of the bill and not that part
+  - L838 a promise is paid whatever the treasury holds
+  - L840 ...overdrawing it
+  - L842 a discretionary line is refused
+  - L845 ...and the refusal is owed
+  - L846 a purchase is refused and nothing is owed
+  - L852 ...a building the treasury cannot pay for is not ordered
+  - L854 ...nor capital put into the bank
+  - L855 ...nor reserves bought
+  - L858 the promise's overdraft is advanced past the ceiling
+- **L861 ...and the arrears are paid down first when cash returns**
+  - L877 fixture: cash for half what the central bank is owed, and arrears waiting
+  - L878 the cash repays the central bank first, and nothing is paid down while it is owed
+  - L883 fixture: the treasury owes arrears
+  - L887 fixture: the builders are owed their repairs and the shops their subsidy
+  - L901 fixture: the reserves the repayment met were fewer than the treasury owed
+  - L902 the central bank took back the reserves it met at settlement, and no more
+  - L903 ...the rest is still owed, to the cent: what was owed and advanced, less the repayment
+  - L905 ...a debt, not a balance forgiven
+  - L906 ...and M0 is not under nothing
+  - L907 ...and then the arrears
+  - L908 ...every dollar of them
+  - L919 ...on the budget's own line, \"Arrears paid down\": what reached the businesses' tills
+  - L921 ...so the journal names none of it
+- **L927 ...and a sector paid arrears shows them on its statement (0.7.55)**
+  - L930 the builders' cash-flow statement carries the arrears paid them
+  - L932 ...and the shops' theirs
+  - L937 ...on the row its cash-flow statement draws, \"Arrears the city paid\", in its operating cash
+  - L947 ...every dollar paid down to a till is on a statement
+  - L950 ...and every sector's statement reconciles to its cash
+- **L952 7. the autopilot**
+  - L978 fixture: there is a year of prices to read
+  - L979 fixture: the year reads the rise it was given
+  - L980 fixture: ...and so does the rule's reading, the core's (ruleInflation())
+  - L983 fixture: the rule wants something else
+  - L987 with the rule's hand on it, the month opens with the dial where the rule's month says (ruledDial(), read before it)
+  - L989 ...moved from the player's 20% toward the rule's rate, and not past it
+  - L992 the player's hand takes it back
+  - L994 ...and the rule leaves it where the player put it
+  - L1003 the toggle survives a save
+  - L1010 ...off, too
+  - L1011 ...and a dial at 0% reloads at 0%, not the 3% default
+- **L1015 9. the save**
+  - L1023 fixture: advances and arrears to carry
+  - L1034 the central bank's whole balance sheet reloads exactly
+  - L1035 ...M0
+  - L1036 ...what the treasury owes it
+  - L1038 ...the ceiling
+  - L1039 ...and the arrears, line by line
+  - L1041 ...and M2
+  - L1043 ...and a year of M0 behind it
+- **L1046 8. a currency reform**
+  - L1054 fixture: the reform happened
+  - L1055 M0 is a hundredth
+  - L1056 ...the treasury's advances
+  - L1057 ...the bank's at the window
+  - L1058 ...the loss carried
+  - L1059 ...printed since founding
+  - L1060 ...the ceiling
+  - L1061 ...and the arrears
+  - L1062 but the policy rate is the policy rate
+  - L1063 ...the advances against the ceiling are where they were
+  - L1065 ...and M0 against M2
+  - L1068 ...and the first month in the new money closes
+- **L1070 10. an old save**
+  - L1084 fixture: the bank is in business, so it bids for the note
+  - L1093 fixture: the city carries a note
+  - L1094 fixture: ...sold and not yet settled when the city is saved
+  - L1100 fixture: the save carried
+  - L1109 it loads
+  - L1111 with an empty central bank: nothing made
+  - L1112 ...nothing advanced
+  - L1113 ...nothing printed
+  - L1114 ...nothing owed in arrears
+  - L1115 ...and the player's hand on the dial
+  - L1123 the loaded city owes its buyers what the note's sale left unsettled
+  - L1124 ...so it carries a note to settle
+  - L1130 the note settled after the load: nothing owed, nothing unsettled
+  - L1131 ...and its holders hold all of it
+  - L1134 and it runs, closing the audit and the M0 identity every month
+  - L1138 ...and runs its note off
+  - L1142 a new game after a load founds a fresh central bank
+  - L1144 ...with nothing owed
+  - L1147 ...and the treasury's settlement ahead of the next press, whatever the month before left (REV-GM1 delta 3)
+  - L1151 a load on the same Game begins between months too, the treasury's settlement ahead
+- **L1163 the next press as quoted, over every played month: never more than the press met (GM1, REV-GM1 deltas 2 to 4)**
+- **L1192 11. the holdings dial buys the bank's term paper with money it makes**
+  - L1221 fixture: the treasury sold a twenty-year bond
+  - L1232 fixture: ...and the bank holds all of it
+  - L1234 fixture: ...and the central bank none
+  - L1235 with nothing held, the long end is the table's premium over the note
+  - L1249 after one month the central bank holds QE_SPEED x 30% of it, at face
+  - L1251 ...which is what the paper says it holds
+  - L1252 it paid the market value at the curve
+  - L1253 ...and the bank was paid exactly that
+  - L1254 ...money it made: the audit's issue carries the price
+  - L1257 ...and M0 moved by exactly what it made less what it destroyed
+  - L1259 the bank's book fell by the face
+  - L1260 ...and its book on the bank's own sheet with it
+  - L1261 the bank booked its gain against what it carried the paper at
+  - L1265 ...and the central bank booked nothing for what it bought: no gain or loss on paper
+  - L1267 ...its own discount the face less the price, less the month's step on it (CBAC1)
+  - L1270 compression(240) is the twenty-year premium times the share held over the share it is whole at
+  - L1273 the twenty-year rate sits exactly compression(240) under the table
+  - L1275 ...and the note carries none of it
+  - L1276 ...so the short end is where it was: the dial and the spreads
+- **L1281 12. the coupon on its share is the central bank's, destroyed, and remitted**
+  - L1286 the coupon on its share arrived at the central bank
+  - L1287 ...and was destroyed with the rest of what it took back
+  - L1291 the month's profit carries it
+  - L1293 ...owed back to the treasury once any loss is made good
+  - L1296 ...and remitted the month after
+- **L1299 13. the dial to nothing sells it back, and the curve returns to the table**
+  - L1301 fixture: the central bank holds some of the bond
+  - L1312 the dial to 0 sells it all back within the speed's months
+  - L1313 ...the paper agrees
+  - L1314 ...a step at a time, not in one month
+  - L1315 money retired equals what the bank paid
+  - L1316 ...and the curve returns to the table
+- **L1319 14. the holdings survive a save**
+  - L1323 fixture: holdings to carry
+  - L1329 fixture: the dial was moved, so the setting before it is not the dial
+  - L1339 the paper it holds
+  - L1340 ...the dial
+  - L1341 ...and the setting before it, which sets the pace
+  - L1343 ...so the reloaded city steps at the same pace
+  - L1345 ...what the paper says it holds
+  - L1347 ...and the long end of the curve
+- **L1350 15. a reform scales the holdings and not the dial**
+  - L1355 fixture: the reform happened
+  - L1356 the paper it holds is a hundredth
+  - L1357 ...on the paper too
+  - L1358 the dial does not move
+  - L1359 ...nor the compression it buys
+  - L1362 ...and the first month in the new money closes
+- **L1367 15b. a sale fetches no more than the reserves it is paid in (GM1, CentralBank's NO MORE THAN IT MADE)**
+  - L1370 fixture: with the dial at nothing it plans a sale of the paper it holds
+  - L1376 fixture: the reserves are a fifth of what the sale would fetch
+  - L1380 ...on less face than the dial asked
+  - L1383 ...and the face it books is the face its pieces move, to the bit (REV-GM1)
+  - L1391 ...which is the sale planned once it is retired
+  - L1399 fixture: the next press's sale is cut to the room
+  - L1411 the screen's words for a sale the room cuts claim no bound the booking could break (REV-GM1 delta 3): \"
+  - L1413 ...they give the face as an estimate at today's prices, the price set at the press
+  - L1423 fixture: the mint's payment leaves room for the whole sale
+  - L1436 fixture: the press met the room first, on the month's curve, and booked less face than quoted
+  - L1438 the screen's words for a sale that fits the room today claim no bound either (REV-GM1 delta 4): \"
+  - L1440 ...and give its face as an estimate at today's prices, the price set at the press
+  - L1451 fixture: the treasury owes the bank all its reserves and more, and holds the cash to repay it
+  - L1454 the next press is quoted no sale: the treasury's repayment takes every reserve first (REV-GM1 delta 2)
+  - L1462 fixture: the bank holds reserves for the coupon to pass
+  - L1465 fixture: the central bank holds a piece for a coupon
+  - L1476 fixture: the coupon passes the reserves, and the bank lends the rest back
+  - L1477 the treasury's cash moved by the coupon less what the bank lent it back (its cash, not the bank's word)
+  - L1479 ...and its journal names the advance
+  - L1480 ...and M0 is nothing, to the bit
+- **L1499 16. the ceiling is the player's dial, up to three years of revenue**
+  - L1517 a city opens at the default
+  - L1519 fixture: a year of revenue to set it on, nothing owed, nothing in arrears
+  - L1528 ...which is DEFAULT_ADVANCES_MONTHS of trailing revenue
+  - L1531 fixture: overdrawn by the whole ceiling, the treasury has no room
+  - L1533 ...so a purchase is refused
+  - L1536 set to twelve months, the ceiling doubles
+  - L1537 ...and the room is the six months it added
+  - L1538 ...so the same purchase is paid, overdrawing further
+  - L1544 a treasury that was at the old ceiling draws past it
+  - L1546 ...and is still inside the new one
+  - L1548 the dial stops at MAX_ADVANCES_CEILING
+  - L1551 ...and at nothing below
+  - L1560 the setting survives a save
+  - L1561 ...and so the ceiling
+  - L1565 fixture: the save carried the dial under its own key
+  - L1572 a save from before the dial reads the default: six months, the constant it was
+  - L1578 fixture: the reform happened
+  - L1579 a reform does not move the dial: months are not money
+  - L1580 ...while the ceiling, which is money, is a hundredth
+- **L1600 17. the dial takes the whole of the paper, and the compression is whole from half**
+  - L1603 the dial takes MAX_QE_SHARE
+  - L1604 ...which is all of the term paper, Jerus's 100%
+  - L1606 ...and no more
+  - L1608 ...as the load path restores it, unclamped at a half
+  - L1613 fixture: twenty-year paper carries the table's twenty-year premium
+  - L1616 at a quarter held, half the premium, as it always was
+  - L1623 ...so the long end over the note is flat at the whole book
+- **L1628 18. the floor is split by who holds the paper**
+  - L1642 fixture: the bank at the window - its cost of funds over the policy rate
+  - L1644 the central bank holding nothing, the floor is 0.7.14's, to the bit
+  - L1646 ...and so is the bank's own floor beside it
+  - L1650 fixture: it holds all the term paper
+  - L1651 ...which is three quarters of the city's paper, the note the bank's
+  - L1653 the floor is the policy rate on its share and the bank's on the rest
+  - L1655 ...and the bank's own floor has not moved
+  - L1656 the short end moves with it: the note sits on the split floor
+  - L1658 ...lower than it was with the bank holding everything
+  - L1660 what another dial would be quoted splits the same way
+  - L1671 in between, proportional: a quarter, a half and three quarters held
+  - L1682 the central bank holding all of it, the floor is the policy rate
+  - L1684 ...whatever the bank's money costs it
+  - L1686 ...even ten points dearer
+- **L1759 19. what the central bank holds of a maturing piece it takes again at issue, par for par**
+  - L1782 fixture: the treasury sold a five-year serial
+  - L1798 fixture: the households, the bank and the central bank each hold part of it
+  - L1804 fixture: the only term piece is the serial and actual inherited face was consolidated
+  - L1806 fixture: the bank bought its dial's share before actual own-paper consolidation
+  - L1826 fixture: a slice falls due next month and the central bank holds part of it
+  - L1828 the plan names its par in what falls due
+  - L1829 ...and, at its dial, rolls all of it
+  - L1830 ...so the market's issue is sized for the rest, less what is netted
+  - L1832 fixture: ...nothing netted, and the rest is issued
+  - L1838 the rollover sold one piece, a serial like the one falling due
+  - L1841 it holds exactly its maturing par of the new paper, from issue
+  - L1842 ...which is what its books say it rolled
+  - L1843 ...paid at the issue's price on each unit of face
+  - L1845 ...under par, as the market paid
+  - L1846 the bank's book of the new issue excludes its par: the bank, the households, the businesses and the world hold the market's face
+  - L1849 ...and the households took part of it
+  - L1850 ...for which they, the businesses, the world and the bank paid what the rollover raised, and no more
+  - L1853 ...which is what the bank's own book carries
+  - L1855 ...and the households' cells hold what the paper says they do
+  - L1857 the treasury repaid it its maturing par, as it always has
+  - L1858 so it holds what it held: the replacement in, the maturing par out
+  - L1863 fixture: the fresh roll records both its actual market sale and central-bank add-on
+  - L1871 fixture: native inherited retirement reduces the old serial's actual principal payment
+  - L1873 the early inherited retirement leaves the newly settled issue whole
+  - L1875 the old serial releases actual cash principal and actual noncash inherited face
+  - L1877 term face conserves the actual gross issue, cash principal and native inherited retirement
+  - L1882 a month on it buys its dial's share of what the roll capitalised less actual consolidated face, and not its par back
+  - L1884 ...which puts it at its dial of the term paper
+  - L1892 by hand, the plan still names its par
+  - L1896 fixture: by hand, the one term loan the player sold in the gap
+  - L1898 the player's issue the month its holding falls due carries its par on top
+  - L1900 ...at that issue's price on each unit of face
+  - L1910 by hand with nothing sold, there is nothing to add it on to
+  - L1911 ...and its holding runs off, repaid it
+  - L1912 ...off its book
+  - L1921 fixture: its dial under what it holds, by more than its par in the slice
+  - L1924 in its QT the plan rolls nothing of its own
+  - L1925 ...all of its par runs off
+  - L1926 ...and the market's issue is sized for all of what falls due, less what is netted
+  - L1929 it takes nothing at issue
+  - L1932 ...holds none of the new paper
+  - L1933 ...and what it held of the slice is repaid it
+  - L1944 fixture: over its dial by less than its par in the slice
+  - L1946 over its dial, it rolls its par less how far over it is
+  - L1947 ...that much runs off
+  - L1948 ...and the market's issue is sized for the rest
+  - L1953 it holds that much of the new paper
+  - L1954 ...so what it held past its dial ran off, and the rest was rolled
+  - L1966 fixture: it holds all of the term paper
+  - L1970 the plan rolls all of what falls due as its own
+  - L1974 ...so there is nothing for the market to be sold
+  - L1977 the rollover issues it one serial like the one falling due
+  - L1980 ...its par exactly, all of it the central bank's
+  - L1981 ...none of it the bank's
+  - L1982 ...paid for at its quote's price on each unit of face
+  - L1984 ...under par, and settled: nobody owes for it
+  - L1986 so it holds what it held, the whole of the term paper
+  - L1987 ...all of it
+  - L2001 through a save: the new paper is there
+  - L2002 ...the central bank's par in it
+  - L2003 ...the households'
+  - L2004 ...its discount still to accrete
+  - L2005 ...the central bank's book
+  - L2006 ...what it has rolled at issue since founding
+  - L2008 ...and paid for it
+  - L2011 a month on, both hold the same
+  - L2012 ...and have made the same money
+  - L2021 fixture: a finite positive holding share can cause the at-dial rollover
+  - L2024 fixture: the at-dial rollover has no holding above its actual target
+  - L2133 fixture: the treasury sold a two-year term bond
+  - L2138 fixture: the central bank took the whole of the first bond, through its dial
+  - L2147 fixture: the treasury sold a new line of the same term with the first bond two months from its end
+  - L2154 fixture: the households and the bank each hold part of the line
+  - L2156 fixture: the first bond is in its last month, and the line is the benchmark the roll will reopen
+  - L2167 fixture: the benchmark line is a two-year line the households and the bank each hold part of
+  - L2169 fixture: the central bank holds the first bond, which falls due next month and is not the line
+  - L2178 fixture: the plan rolls the central bank's whole par, nets none of it and leaves the market nothing
+  - L2181 fixture: nothing is sold between the presses
+  - L2182 fixture: ...and the central bank's book is at its dial, so none of it runs off or is bought on
+  - L2196 fixture: the sale reopened the same line - no new piece - and has yet to settle
+  - L2200 fixture: the households and the bank each hold part of the line, and the central bank the first bond
+  - L2206 fixture: the plan rolls the central bank's whole par, nets none of it, and sells the market nothing more
+  - L2209 fixture: term paper was sold between the presses, and the central bank is at its dial
+- **L2295 20. last year's surplus pays the market's part first, then the central bank's par**
+  - L2335 fixture: the town ran a surplus over its last year to size the serial from
+  - L2339 fixture: the treasury sold a small two-year serial
+  - L2349 fixture: the serial's first slice falls due next month
+  - L2357 fixture: the central bank at its dial holds part of the slice
+  - L2359 fixture: last year's surplus, unused, is more than all of the slice
+  - L2369 S nets all of what falls due
+  - L2370 ...the market's part first, then all of the central bank's par
+  - L2371 ...so it rolls nothing at issue
+  - L2372 ...and nothing is sold to the market
+  - L2375 no add-on is issued
+  - L2376 ...nor any other paper
+  - L2377 its maturing par is paid off, repaid it at the maturity
+  - L2378 ...and off its book
+  - L2379 the one ledger carries what was netted, once
+  - L2380 ...and the serial is down by the slice
+  - L2389 with less, S is what the treasury can net
+  - L2390 ...the market's part netted first, then what is left of S off the central bank's par
+  - L2392 ...and it rolls the remainder
+  - L2393 ...with nothing sold to the market
+  - L2396 the add-on is the remainder
+  - L2398 ...issued it alone, one serial like the one falling due
+  - L2400 ...its face the remainder
+  - L2401 ...all of it the central bank's but what the step then sold on to the bank
+  - L2403 ...at its quote's price on each unit of face
+  - L2405 its whole maturing par is repaid it
+  - L2409 with the market's part paid down, the remainder left it over its dial, and the step sold to the bank
+  - L2411 ...back to its dial's share of the term paper
+  - L2413 ...its book what it held, less the part of its par the surplus paid, less what it sold
+  - L2415 the one ledger carries S, once
+  - L2426 through a save: the paper issued it alone is there
+  - L2427 ...its par the central bank's
+  - L2428 ...the central bank's book
+  - L2429 ...what it has rolled at issue since founding
+  - L2431 ...and the ledger: what the year's surplus has paid
+  - L2435 a month on, both hold the same
+  - L2436 ...and have made the same money
+- **L2565 21. how strict: Standard is the old rule to the bit, loose minds low inflation as Standard does, and neither end spirals**
+  - L2608 ...and a new city's is Standard: its rule, advice, neutral rate and holdingRate() are the old
+  - L2613 very strict aims STRICTEST_AIM under the target
+  - L2614 ...never under MIN_INFLATION_TARGET: at half that target it aims at the bottom
+  - L2635 a strict step on its aim sets the neutral real rate plus the aim
+  - L2636 a loose step holds the neutral rate from the target to the top of its band
+  - L2637 ...and past the top answers only the excess, at its weight
+  - L2668 every step's weight is over one: past its band, inflation makes money dearer
+  - L2669 three points over the target, each step sets more than the one looser
+  - L2670 the words: Standard aims at the target
+  - L2672 ...very strict under it, at its aim:
+  - L2675 ...very loose acts only past its band, or under the target (0.7.81; under the band until then):
+  - L2687 fixture: the city is at its branch, on the rule, at Standard and the default target
+  - L2765 the Policy tab's preview at the step in force is the rule's own, to the bit
+  - L2807 fixture: each city of the set is at its branch, on the rule, at Standard and the default target
+  - L2816 STRICT_SHARE is over a half, so a set that holds the share holds the median too
+  - L2881 setting it is a decision on the central bank's record
+  - L2888 it survives a save
+  - L2891 fixture: the save carries it by name
+  - L2899 a save without it reads Standard
+  - L2901 ...as does a name this build does not know
 
 ## CentralBankCostCheck.java - 79 labelled assertions
 
@@ -18734,7 +18762,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3457 a partner under MIN_LANE has no arrow (299 sold; 150 and 149.99 bought), one at MIN_LANE (300 bought) has; no stand-in place, no trade, or a partner on the s...
 - **L3464 13. the city's trade as lanes: the full file's nodes**
 
-## GoldMiningCheck.java - 52 labelled assertions
+## GoldMiningCheck.java - 56 labelled assertions
 
 > Gold Mining from geological fields through the mill to exports and the mint.
 > 
@@ -18778,37 +18806,41 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L159 fixture: Gold is entered with actual cover and no pending endowment deal
   - L166 fixture: the native Gold month accepted positive fine ounces and a positive unpaid price
   - L167 the accepted offer is valued at M
-  - L172 Gold stayed in force and the mint took fine ounces
-  - L174 the mint paid M for all the ounces offered
-  - L179 the settled fine ounces enter the vault
-  - L180 the mint's purchase is a domestic receipt
-  - L181 the mint's metal was kept off the export ledger
-  - L182 a mint purchase uses no treasury reserve-purchase flow
-  - L184 the actual mint month closes MoneyAudit
-  - L186 the mint's new gold is acquired as valuables in investment
-  - L188 investment includes construction, stock and the new valuables
-  - L190 the mint month's GDP identity closes
-- **L195 6. the saved state carries depletion, vault and mint payment**
-  - L198 the mint's acquired valuables survive the national-accounts save
-  - L211 the no-world-market load path keeps gold's post-1933 import quote
-  - L212 the no-world-market load path keeps gold's post-1933 export quote
-  - L216 gold's saved spot quote survives restore separately from ordinary goods
-  - L219 ordinary goods retain the handed exchange factor
-  - L222 the saved month's domestic mint payment survives restore
-  - L223 the lifetime mint payment survives restore
-  - L226 the unsettled mint offer survives sector restore
-  - L231 a currency reform scales the mint's accepted payment
-  - L232 a currency reform keeps the fine ounces
-  - L234 reset clears an accepted mint offer
-  - L237 the vault's minted ounces survive restore
-  - L238 the resource row is widened and old shapes are refused
-- **L244 7. the mint operates through real months**
-  - L255 the mechanic fired in the played run (
-  - L256 all twenty-four money audits close
-  - L259 fixture: leaving Gold has a genuinely positive already accepted offer to settle
-  - L263 leaving Gold still pays the already accepted offer
-  - L265 the transition's money audit closes
-  - L267 after that settlement Float makes no mint payment
+  - L170 fixture: before the mint pays, the bank keeps nothing and nothing has been minted (kept
+  - L176 Gold stayed in force and the mint took fine ounces
+  - L178 the mint paid M for all the ounces offered
+  - L180 the bank keeps nothing after the mint paid: its new money for the gold is a term of the vault's (vaultInNewMoney(), GM1; kept
+  - L182 ...the term is the mint's lifetime payments
+  - L187 the settled fine ounces enter the vault
+  - L188 the mint's purchase is a domestic receipt
+  - L189 the mint's metal was kept off the export ledger
+  - L190 a mint purchase uses no treasury reserve-purchase flow
+  - L192 the actual mint month closes MoneyAudit
+  - L194 the mint's new gold is acquired as valuables in investment
+  - L196 investment includes construction, stock and the new valuables
+  - L198 the mint month's GDP identity closes
+- **L203 6. the saved state carries depletion, vault and mint payment**
+  - L206 the mint's acquired valuables survive the national-accounts save
+  - L219 the no-world-market load path keeps gold's post-1933 import quote
+  - L220 the no-world-market load path keeps gold's post-1933 export quote
+  - L224 gold's saved spot quote survives restore separately from ordinary goods
+  - L227 ordinary goods retain the handed exchange factor
+  - L230 the saved month's domestic mint payment survives restore
+  - L231 the lifetime mint payment survives restore
+  - L234 the unsettled mint offer survives sector restore
+  - L239 a currency reform scales the mint's accepted payment
+  - L240 a currency reform keeps the fine ounces
+  - L242 reset clears an accepted mint offer
+  - L245 the vault's minted ounces survive restore
+  - L246 the resource row is widened and old shapes are refused
+- **L252 7. the mint operates through real months**
+  - L264 the mechanic fired in the played run (
+  - L265 all twenty-four money audits close
+  - L266 the bank kept nothing in all twenty-four, the mint's new money a term of the vault's (GM1;
+  - L269 fixture: leaving Gold has a genuinely positive already accepted offer to settle
+  - L273 leaving Gold still pays the already accepted offer
+  - L275 the transition's money audit closes
+  - L277 after that settlement Float makes no mint payment
 
 ## GoldPriceCheck.java - 65 labelled assertions
 
@@ -18899,7 +18931,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L488 ...about US$798 of 2025
   - L489 2025's US$3,300 is about 4.13 times that
 
-## GoldStandardCheck.java - 234 labelled assertions
+## GoldStandardCheck.java - 249 labelled assertions
 
 > The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the
 > centre that moves with gold, the sale paid in gold first and the purchase made into gold, the cover that breaks it, doubt that grows as the cover thins, the central bank
@@ -18915,257 +18947,273 @@ _(this harness does not label its checks through a helper - it prints its findin
 > to the month the dollar left gold.
 > ...
 
-- **L166 1. entering Gold keeps the D$'s value: the mint price is the day's rate times gold's price**
-  - L170 fixture: a settled currency on Lean at a rate of 1.00, gold rated at GoldPrice.PAR_1900, no mint struck
-  - L174 setRegime(GOLD) enters Gold
-  - L175 ...at the par mintAtToday() said before it was entered (the screen's staged par starts there)
-  - L176 the mint price is the day's rate times gold's US$ price
-  - L177 ...the mint rate is the day's rate
-  - L178 ...and the centre is the day's rate: goldCentre() is getRate()
-  - L179 at a rate of 1.00 the mint price is D$20.6718 an ounce (480 / 23.22 US$ to the ounce: the US$'s own 1.504631 g of fine gold)
-  - L181 the weak edge is the centre plus GOLD_POINTS
-  - L182 ...and the strong edge the centre less GOLD_POINTS
-  - L183 entering Gold leaves the mint not following and no date open
-  - L188 a currency never handed a gold price cannot enter Gold: setRegime(GOLD) is refused, it stays on Lean and no mint is struck
-  - L190 ...and its mintAtToday() is NaN: there is no par to offer
-  - L194 ...nor one handed the eight's rates and not gold's
-  - L198 ...nor one handed a gold price that is no number
-  - L199 ...whose mintAtToday() is NaN too
-  - L202 ...and the refusal cleared nothing: once the price is handed it enters
-  - L207 setMintPrice(30) under Gold: the mint price is the typed price
-  - L208 ...the centre is the typed price over gold's price
-  - L209 ...and the mint rate is that centre
-  - L212 ...a price that is zero, negative or no number changes nothing
-  - L217 outside Gold setMintPrice() does nothing, and no date can be opened
-  - L222 fixture: a currency on Gold whose vault holds gold bought by name
-  - L225 answering FOLLOW closes the date and keeps the mint following the dollar
-  - L227 typing a mint price stops the mint following the dollar
-  - L229 an answer with no date open does nothing
-  - L233 fixture: following the dollar with a date open
-  - L235 leaving Gold clears the following and the open date
-  - L236 ...and keeps the gold in the vault: the ounces are what they were
-  - L237 ...worth gold's price an ounce
-  - L242 goldCoverAt() at the mint price in force is goldCover() (
-  - L243 ...at twice that par, twice the cover
-  - L244 ...and off Gold, the vault's ounces at the par over M0: what entering at it would give
-- **L252 2. the gold points hold the rate: the sale is paid in gold, the purchase made into gold, the US$ untouched; a band of the same width deal...**
-  - L262 fixture: a gold currency and a band of GOLD_POINTS on the same centre and trade, the edges the same
-  - L284 fixture: the shadow stands past the weak edge in every month (
-  - L285 past the weak edge the rate is goldWeakEdge() to the bit, every month (
-  - L286 ...the hold sold dollars in every month (
-  - L287 ...paid out of gold: the ounces fell by getDefenceUsd() over gold's price, every month (worst gap US$
-  - L288 ...and the US$ balance was untouched, to the bit, every month (
-  - L289 a band of GOLD_POINTS on the same centre sold the same dollars, every month (
-  - L313 fixture: the shadow stands past the strong edge in every month (
-  - L314 past the strong edge the rate is goldStrongEdge() to the bit, every month (
-  - L315 ...the hold bought dollars in every month and sold in none (
-  - L316 ...into gold: the ounces rose by getEdgeBoughtUsd() over gold's price, every month (
-  - L317 ...and the US$ balance was untouched, to the bit, every month (
-  - L318 a band of GOLD_POINTS on the same centre bought the same dollars, every month (
-  - L332 exports
-  - L333 ...nothing is dealt in any, the vault is where it was to the bit (
-- **L346 3. the centre moves with gold: the mint price over the month's price; following holds it at the mint rate, staying leaves the mint price**
-  - L354 fixture: three gold currencies struck alike in March 1933 (month
-  - L373 answering FOLLOW re-strikes the mint price at once: the mint rate times the month's price
-  - L390 every month from March 1933 to February 1934 the centre is the mint price over that month's price (
-  - L391 ...the mint price itself never moves, answered STAY or never answered, to the bit (
-  - L392 ...and the rate is held inside the gold points of the centre, every month (
-  - L393 ...the centre falls in each of the
-  - L394 by February 1934 the centre is March 1933's times PAR_1900 / PAR_1934
-  - L395 ...the D$ 69.3% dearer: PAR_1934 over PAR_1900 less one
-  - L396 ...which is the centre's fall: March's over February's centre less one
-  - L397 answering STAY closes the date (and FOLLOW does too), and the mint stops following
-  - L398 the twin that answered FOLLOW keeps the centre at the mint rate in every month after (
-  - L400 ...so in February 1934 its centre is the mint rate, not March's times the ratio
-  - L401 the twin never asked has the same centre as the one that answered STAY, to the bit
-  - L402 ...and the same rate
-- **L410 4. the cover breaks it: a sale that would leave it under COVER_RATIO breaks the month, a purchase never does, the vault's floor is not asked**
-  - L416 fixture: a deficit month's hold sells US$
-  - L432 fixture: before the month both covers stand over the law's (
-  - L439 a sale that would leave the cover under COVER_RATIO breaks the month: BreakCause.COVER, and the regime is Float
-  - L441 ...nothing was sold: no dollars dealt, the ounces and the US$ where they were, to the bit
-  - L443 ...the rate landed where breakLanding() says: the twin that held would have broken at
-  - L444 ...past the shadow on the weak side, the shadow the gold held it under
-  - L445 ...and the mint stops following and the open date closes with the gold
-  - L446 the twin whose sale leaves the cover just over COVER_RATIO holds: Gold, the rate at the weak edge, no break
-  - L448 ...it sold what the probe sold, out of the gold
-  - L449 ...and the cover it is left with, over M0 less the sale retired, is over the law's (
-  - L455 fixture: a cover far under COVER_RATIO (
-  - L459 a purchase at the strong edge with the cover under the floor holds: Gold, the rate at the strong edge, gold bought, no break
-  - L467 fixture: a vault of US$
-  - L472 the peg on that vault breaks for want of it: BreakCause.VAULT
-  - L473 ...the gold on it holds, and sold (US$
-- **L513 5. doubt is scaled by the cover: the peg's chance at the legal cover, none at a full one**
-  - L516 fixture: a gap of
-  - L517 goldHazard(gap, COVER_RATIO) is hazard(gap): the peg's own chance at the legal cover
-  - L518 ...and under the legal cover too
-  - L519 ...and at no cover at all
-  - L520 goldHazard(gap, 1) is nothing: a full cover never doubts
-  - L521 ...nor over a full one
-  - L522 half way between the legal and the full cover it is half of the peg's
-  - L523 a gap under the centre counts as none: goldHazard(-.3, COVER_RATIO) is BREAK_BASE
-  - L530 fixture: held at a gap whose hazard is several percent a month, on the legal twins (a month's hazard averages
-  - L532 fixture: none of the three broke by the cover: the sales are small beside the gold, only doubt is counted (
-  - L533 the currencies at a full cover never break by doubt, and their hazard is nothing every month (
-  - L534 the ones at the legal cover do (
-  - L536 the ones half way between break as often as half the legal chance puts them at (
-  - L538 ...fewer than the legal ones and more than the full ones (
-- **L546 6. Defend the gold sets the dial: a bare DebtManager, the spread the cover asks, the aims, and the aim that goes with a break**
-  - L548 goldSpread() is nothing at GOLD_DEFENCE_FROM
-  - L549 ...and over it
-  - L550 ...and with the gold at infinity over a base of none
-  - L551 goldSpread() is GOLD_DEFENCE at COVER_RATIO
-  - L552 ...and under it
-  - L553 ...and with no cover at all
-  - L554 half way between the two it is half of GOLD_DEFENCE
-  - L562 it rises as the cover falls between: each step of an eighth of the way down asks more than the one before
-  - L563 GOLD_DEFENCE_FROM is twice the legal floor: nothing asked at twice the floor
-  - L578 with the autopilot aiming at the gold, goldRate() is the tie rate plus the spread the cover asks
-  - L579 ...the US's rate (the tie money is the US$) and not the gap's: the gap changes nothing
-  - L581 aiming at the currency it is the tie rate plus CURRENCY_WEIGHT x the gap
-  - L584 ...and aiming at a mix
-  - L587 with the autopilot off it is the player's spread over the tie rate whatever the aim
-  - L591 the dial stays inside its bounds: the spread over a US rate of 95% is clamped to MAX_POLICY_RATE
-  - L595 tiedRate() with the autopilot aiming at the gold reads the player's spread
-  - L600 dropGoldAim() makes the aim Inflation and writes no decision line (
-  - L604 ...and does nothing to another aim
-  - L606 setAim() does write its line: \"
-  - L608 untied, the tie money is none and the tie rate the US's: the autopilot aiming at inflation is the rule's
-- **L701 7. a town on gold through 1933 and 1934**
-  - L709 fixture: the treasury pays all of GOLD_LOCAL for the town's gold, out of its cash
-  - L713 fixture: the town is on Gold, its aim Defend the gold, struck at the D$'s rate of the day times gold's price (D$
-  - L736 fixture: the cover is held at a full one (
-  - L737 the town is still on Gold in March 1933, with a cover over the law's floor
-  - L738 ...its event none, and the centre the entry rate: the mint price over the statute's price (the D$ where it was struck)
-  - L739 saved to the harness's scratch folder
-  - L746 the event of April 1933 is open that month, and the answer is written in the decision log (
-  - L748 leave: the event opens, the answer is written, and the regime goes to Lean with the aim Inflation
-  - L750 stay: still on Gold in February 1934 (world month
-  - L754 stay: the centre in February 1934 is March 1933's times PAR_1900 / PAR_1934
-  - L755 stay: in February 1934 the PAR_1934 event opens
-  - L756 follow: still on Gold, its centre at the mint rate every month, the rate inside the points, and no PAR_1934 event (it follows the dollar already)
-  - L758 follow: the centre in February 1934 is March 1933's
-- **L760 8. the notice**
-  - L761 the notice 'gold:LEFT_1933' is raised the month the event opens (month
-  - L763 ...and is resolved the month after it is answered (raised
-  - L764 ...a leaver's too, the month after it left gold
-  - L765 the notice 'gold:PAR_1934' stands in February 1934 for the city that stayed, and is never raised for the one that followed
-  - L770 a city not on gold in April 1933 has no event and no notice
-- **L774 9. the dial in the town**
-  - L793 saved to the harness's scratch folder
-  - L809 fixture: on Gold, the autopilot on and aiming at the gold, the cover
-  - L830 the month's policy rate is goldRate(currencyGap(), getGoldCover()) as Game struck it, at the cover the month's top holds (read before the month, the gold's d...
-  - L832 ...above the tie (the spread asks something at this cover) and the dial is tied
-  - L835 aiming at inflation the dial is the inflation rule's, untied: isTied() false, and not the gold's
-  - L838 the autopilot off, the dial is the tie plus the player's spread (not the cover's)
-  - L850 forced break: the regime is Float, the cause the cover or doubt, and the aim Inflation
-  - L852 ...and the decision log gained no line about the aim (the city's fate, not a decision)
-- **L856 10. saved mid-gold**
-  - L860 fixture: on Gold with the April 1933 event open, the mint price not following
-  - L862 saved to the scratch folder
-  - L865 round
-  - L870 ...and the second round follows the dollar with no event open
-  - L886 round
-- **L901 11. GD2's two findings**
-  - L910 fixture: a GoldPrice on a US price level that is NaN from 1980 throws on its own at 1990 (the Random rule, from August 1971, walks on it)
-  - L911 (a) Game.priceOrNaN() gives NaN there, no throw, and the price where the level is fine (1940)
-  - L916 (b) Game.eightOf(moneys, \"XAU\") is not the vault's gold (
-  - L923 ...and tradeSharesByMoney never gives gold a share (
-- **L927 12. Lean is the default**
-  - L930 a new town: Lean, the aim Inflation, no mint price, no event, not tied
-  - L933 24 months on: no gold in the vault, no gold event, no mint price, nothing dealt in gold, still Lean and untied
-- **L959 13. the gold's sales retire M0 (FB14; GD3's review, item 6): the next month's top takes back what the vault paid, the audit says so, the ...**
-  - L1004 fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all
-  - L1008 every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (
-  - L1009 ...and the next month's top retires it whole wherever the reserves could pay twice over (
-  - L1010 ...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (
-  - L1011 ...the audit closed every month (
-  - L1012 ...the bank kept nothing every month: equity less the vault plus vaultInNewMoney(), less the remittance due plus the loss carried (
-  - L1014 every sale settled is booked once: retired for gold since the founding plus the bank's equity spent where the reserves could not pay
-  - L1015 ...and most of it was retired, M0 the smaller by it, where GD3 booked all of it as the bank's equity spent (dollarsSold()) and retired none (
-  - L1029 fixture: the bank borrowed reserves at the window, so the reserves have a sale to pay (D$
-  - L1031 a sale of gold is due back, and M0 has not moved before the next month's top
-  - L1033 at the top it is retired: M0 is lower by the sale (GD3 left it where it was)
-  - L1034 ...the retirement is the sale
-  - L1035 ...nothing of it is the bank's equity spent
-  - L1036 ...and the vault's new money is less by it
-  - L1042 a sale past the reserves retires them all
-  - L1043 ...leaving none (
-  - L1044 ...and the rest is the bank's equity spent, as any defence is
-  - L1045 ...nothing left due
-- **L1052 14. the start-on-gold box (FB14; GD3-F): the founding puts the law's cover of the treasury into gold, never more than the vault, and foun...**
-  - L1064 ...nothing stays in dollars (dollarsUsd(), the screen's \"the other\")
-  - L1065 ...the gold's share of the treasury is the vault's at the opening rate, never over the law's (
-  - L1067 ...and the line says the law's 40% only where the vault holds it: Lean and Wealthy do, Standard's whole vault is short (
-  - L1069 ...the city founds with the whole vault in gold
-  - L1070 ...and none in dollars (
-  - L1071 ...on Gold, Defend the gold the aim, the mint the day's rate times gold's price, and nothing in the player's log
-  - L1075 ...a month on it holds the cover: still on Gold, the cover
-  - L1080 fixture: the custom founding is one the screen lets through (
-  - L1085 a custom vault deeper than 40% of the treasury: the gold is 40% of the treasury at the opening rate
-  - L1086 ...the rest stays in dollars
-  - L1087 ...the dollars the box's line quotes (Founding.dollarsUsd()) are those
-  - L1088 ...and its gold is the law's 40% of the treasury
-  - L1089 ...the vault's worth is the founding's
-  - L1090 ...and it is on Gold
-  - L1094 the box off: no gold, the vault in dollars, Lean, the aim Inflation
-  - L1097 ...and none a month on
-  - L1102 a new Game handed the box founds on gold too, its run() the door (the whole vault in gold, on Gold)
-  - L1108 founded the 1900 way with the box: on Gold, not on Canada's peg at par (isCanadaGold() false), the whole vault in gold
-  - L1111 ...where without it the 1900 city is on Canada's peg (OP1), with no gold
-  - L1115 Insane, with no vault, has no gold to found on: the box founds it on dollars (Lean, no gold)
-- **L1124 15. the dates pass it by (FB14; REV-FB14): a 1900 box city stays on its own Gold through August 1914 and July 1926**
-  - L1161 fixture: the city reached July 1926 on Gold, every month of the
-  - L1162 August 1914, Canada's suspension, does not float it: on Gold that month
-  - L1163 ...and July 1926, Canada's return, does not peg it: on Gold that month, and on Canada's peg in none (
-  - L1164 ...and every month the cover it shows is over M0 after the last sale's retirement (Game.getGoldBase()), the one the next reprice reads (
-  - L1170 fixture: a settle the reserves could not take leaves principal owed into a genuinely charged played month (
-  - L1171 every such calendar month accrues each actual window dollar once, with the past-due subset bounded and the central bank booking the window bill (
-  - L1172 ...and the audit closed, M0 at or above nothing (
-- **L1178 15a. a played window bill remains owed, through the full MoneyAudit**
-  - L1180 fixture: the calendar city has a standing bank before the controlled continuation
-  - L1191 fixture: the native bill issue actually raised cash before its normal settlement
-  - L1199 fixture: native paper settlement created a solvent collateral-backed window claim
-  - L1201 fixture: real gold in the vault can pay the reserve redemption
-  - L1207 the reserve retirement has its actual gold-vault leg
-  - L1208 the matched gold redemption actually emptied reserves
-  - L1212 the zero-reserve settle leaves the actual principal deferred
-  - L1234 the played invoice uses actual carried stocks and is booked on both banks once
-  - L1235 the foreign bill uses its own actual carried stock at its locked rate
-  - L1236 the receivable changes by the actual invoice less collection
-  - L1237 both banks report the same unpaid claim
-  - L1238 positive played arrears are visible and the bank's displayed liabilities foot
-  - L1239 a zero window limit issues no unsupported new principal
-  - L1240 the old principal is paid only by its recorded repayment
-  - L1241 the played base changes by issued less retired money
-  - L1242 a second played month actually charges the opening unpaid receivable
-  - L1244 fixture: the controlled continuation has positive played deferred/charged months
-  - L1245 fixture: a full played MoneyAudit actually sees an unpaid window bill
-  - L1246 both played months close the money audit to the cent
-- **L1252 15b. gold retirement leaves collateral-backed window principal owed, priced once on both books**
-  - L1261 fixture: native collateral/stable funding permits the actual 100 window request
-  - L1262 fixture: the issued principal is within native haircut collateral
-  - L1264 the earlier window draw actually issued 100 reserves
-  - L1266 the gold's payment is due before the next top, without a premature retirement
-  - L1267 the next top retires the gold payment
-  - L1270 fixture: only 20 reserves repay, leaving 80 actual principal
-  - L1271 fixture: the full 80 remains deferred, never forgiven
-  - L1272 fixture: no reserve remains to pay it a second time
-  - L1274 fixture: the next native active window request is only 30
-  - L1281 the accrued window bill prices all 80 actual held dollars once, and the 50 past due their increment
-  - L1283 the increment is the past-due principal's alone
-  - L1284 the old balance past the active 30 is a subset, not a second bill
-  - L1285 no foreign stock invents an extra expense in this pure-window case
-  - L1289 the central bank accrues the same complete window invoice
-  - L1290 spare native collateral actually refinances and collects the bill
-  - L1291 collection is cash retired, not an uncollected invoice
-  - L1292 the secured refinance leaves no unpaid interest
-  - L1299 neither principal settle sends a second invoice
-  - L1300 the unreturned principal still stands behind the deferred claim
-  - L1301 no new principal exceeded the bank's haircut collateral
-  - L1302 reserve-capped repayment and collection leave M0 nonnegative
-  - L1303 the commercial pool closes to the cent over both native settles and the single collection
-  - L1308 M0 closes to the cent on native issued less retired, without a negative reserve
+- **L167 1. entering Gold keeps the D$'s value: the mint price is the day's rate times gold's price**
+  - L171 fixture: a settled currency on Lean at a rate of 1.00, gold rated at GoldPrice.PAR_1900, no mint struck
+  - L175 setRegime(GOLD) enters Gold
+  - L176 ...at the par mintAtToday() said before it was entered (the screen's staged par starts there)
+  - L177 the mint price is the day's rate times gold's US$ price
+  - L178 ...the mint rate is the day's rate
+  - L179 ...and the centre is the day's rate: goldCentre() is getRate()
+  - L180 at a rate of 1.00 the mint price is D$20.6718 an ounce (480 / 23.22 US$ to the ounce: the US$'s own 1.504631 g of fine gold)
+  - L182 the weak edge is the centre plus GOLD_POINTS
+  - L183 ...and the strong edge the centre less GOLD_POINTS
+  - L184 entering Gold leaves the mint not following and no date open
+  - L189 a currency never handed a gold price cannot enter Gold: setRegime(GOLD) is refused, it stays on Lean and no mint is struck
+  - L191 ...and its mintAtToday() is NaN: there is no par to offer
+  - L195 ...nor one handed the eight's rates and not gold's
+  - L199 ...nor one handed a gold price that is no number
+  - L200 ...whose mintAtToday() is NaN too
+  - L203 ...and the refusal cleared nothing: once the price is handed it enters
+  - L208 setMintPrice(30) under Gold: the mint price is the typed price
+  - L209 ...the centre is the typed price over gold's price
+  - L210 ...and the mint rate is that centre
+  - L213 ...a price that is zero, negative or no number changes nothing
+  - L218 outside Gold setMintPrice() does nothing, and no date can be opened
+  - L223 fixture: a currency on Gold whose vault holds gold bought by name
+  - L226 answering FOLLOW closes the date and keeps the mint following the dollar
+  - L228 typing a mint price stops the mint following the dollar
+  - L230 an answer with no date open does nothing
+  - L234 fixture: following the dollar with a date open
+  - L236 leaving Gold clears the following and the open date
+  - L237 ...and keeps the gold in the vault: the ounces are what they were
+  - L238 ...worth gold's price an ounce
+  - L243 goldCoverAt() at the mint price in force is goldCover() (
+  - L244 ...at twice that par, twice the cover
+  - L245 ...and off Gold, the vault's ounces at the par over M0: what entering at it would give
+- **L253 2. the gold points hold the rate: the sale is paid in gold, the purchase made into gold, the US$ untouched; a band of the same width deal...**
+  - L263 fixture: a gold currency and a band of GOLD_POINTS on the same centre and trade, the edges the same
+  - L285 fixture: the shadow stands past the weak edge in every month (
+  - L286 past the weak edge the rate is goldWeakEdge() to the bit, every month (
+  - L287 ...the hold sold dollars in every month (
+  - L288 ...paid out of gold: the ounces fell by getDefenceUsd() over gold's price, every month (worst gap US$
+  - L289 ...and the US$ balance was untouched, to the bit, every month (
+  - L290 a band of GOLD_POINTS on the same centre sold the same dollars, every month (
+  - L314 fixture: the shadow stands past the strong edge in every month (
+  - L315 past the strong edge the rate is goldStrongEdge() to the bit, every month (
+  - L316 ...the hold bought dollars in every month and sold in none (
+  - L317 ...into gold: the ounces rose by getEdgeBoughtUsd() over gold's price, every month (
+  - L318 ...and the US$ balance was untouched, to the bit, every month (
+  - L319 a band of GOLD_POINTS on the same centre bought the same dollars, every month (
+  - L333 exports
+  - L334 ...nothing is dealt in any, the vault is where it was to the bit (
+- **L347 3. the centre moves with gold: the mint price over the month's price; following holds it at the mint rate, staying leaves the mint price**
+  - L355 fixture: three gold currencies struck alike in March 1933 (month
+  - L374 answering FOLLOW re-strikes the mint price at once: the mint rate times the month's price
+  - L391 every month from March 1933 to February 1934 the centre is the mint price over that month's price (
+  - L392 ...the mint price itself never moves, answered STAY or never answered, to the bit (
+  - L393 ...and the rate is held inside the gold points of the centre, every month (
+  - L394 ...the centre falls in each of the
+  - L395 by February 1934 the centre is March 1933's times PAR_1900 / PAR_1934
+  - L396 ...the D$ 69.3% dearer: PAR_1934 over PAR_1900 less one
+  - L397 ...which is the centre's fall: March's over February's centre less one
+  - L398 answering STAY closes the date (and FOLLOW does too), and the mint stops following
+  - L399 the twin that answered FOLLOW keeps the centre at the mint rate in every month after (
+  - L401 ...so in February 1934 its centre is the mint rate, not March's times the ratio
+  - L402 the twin never asked has the same centre as the one that answered STAY, to the bit
+  - L403 ...and the same rate
+- **L411 4. the cover breaks it: a sale that would leave it under COVER_RATIO breaks the month, a purchase never does, the vault's floor is not asked**
+  - L417 fixture: a deficit month's hold sells US$
+  - L433 fixture: before the month both covers stand over the law's (
+  - L440 a sale that would leave the cover under COVER_RATIO breaks the month: BreakCause.COVER, and the regime is Float
+  - L442 ...nothing was sold: no dollars dealt, the ounces and the US$ where they were, to the bit
+  - L444 ...the rate landed where breakLanding() says: the twin that held would have broken at
+  - L445 ...past the shadow on the weak side, the shadow the gold held it under
+  - L446 ...and the mint stops following and the open date closes with the gold
+  - L447 the twin whose sale leaves the cover just over COVER_RATIO holds: Gold, the rate at the weak edge, no break
+  - L449 ...it sold what the probe sold, out of the gold
+  - L450 ...and the cover it is left with, over M0 less the sale retired, is over the law's (
+  - L456 fixture: a cover far under COVER_RATIO (
+  - L460 a purchase at the strong edge with the cover under the floor holds: Gold, the rate at the strong edge, gold bought, no break
+  - L468 fixture: a vault of US$
+  - L473 the peg on that vault breaks for want of it: BreakCause.VAULT
+  - L474 ...the gold on it holds, and sold (US$
+- **L514 5. doubt is scaled by the cover: the peg's chance at the legal cover, none at a full one**
+  - L517 fixture: a gap of
+  - L518 goldHazard(gap, COVER_RATIO) is hazard(gap): the peg's own chance at the legal cover
+  - L519 ...and under the legal cover too
+  - L520 ...and at no cover at all
+  - L521 goldHazard(gap, 1) is nothing: a full cover never doubts
+  - L522 ...nor over a full one
+  - L523 half way between the legal and the full cover it is half of the peg's
+  - L524 a gap under the centre counts as none: goldHazard(-.3, COVER_RATIO) is BREAK_BASE
+  - L531 fixture: held at a gap whose hazard is several percent a month, on the legal twins (a month's hazard averages
+  - L533 fixture: none of the three broke by the cover: the sales are small beside the gold, only doubt is counted (
+  - L534 the currencies at a full cover never break by doubt, and their hazard is nothing every month (
+  - L535 the ones at the legal cover do (
+  - L537 the ones half way between break as often as half the legal chance puts them at (
+  - L539 ...fewer than the legal ones and more than the full ones (
+- **L547 6. Defend the gold sets the dial: a bare DebtManager, the spread the cover asks, the aims, and the aim that goes with a break**
+  - L549 goldSpread() is nothing at GOLD_DEFENCE_FROM
+  - L550 ...and over it
+  - L551 ...and with the gold at infinity over a base of none
+  - L552 goldSpread() is GOLD_DEFENCE at COVER_RATIO
+  - L553 ...and under it
+  - L554 ...and with no cover at all
+  - L555 half way between the two it is half of GOLD_DEFENCE
+  - L563 it rises as the cover falls between: each step of an eighth of the way down asks more than the one before
+  - L564 GOLD_DEFENCE_FROM is twice the legal floor: nothing asked at twice the floor
+  - L579 with the autopilot aiming at the gold, goldRate() is the tie rate plus the spread the cover asks
+  - L580 ...the US's rate (the tie money is the US$) and not the gap's: the gap changes nothing
+  - L582 aiming at the currency it is the tie rate plus CURRENCY_WEIGHT x the gap
+  - L585 ...and aiming at a mix
+  - L588 with the autopilot off it is the player's spread over the tie rate whatever the aim
+  - L592 the dial stays inside its bounds: the spread over a US rate of 95% is clamped to MAX_POLICY_RATE
+  - L596 tiedRate() with the autopilot aiming at the gold reads the player's spread
+  - L601 dropGoldAim() makes the aim Inflation and writes no decision line (
+  - L605 ...and does nothing to another aim
+  - L607 setAim() does write its line: \"
+  - L609 untied, the tie money is none and the tie rate the US's: the autopilot aiming at inflation is the rule's
+- **L702 7. a town on gold through 1933 and 1934**
+  - L710 fixture: the treasury pays all of GOLD_LOCAL for the town's gold, out of its cash
+  - L714 fixture: the town is on Gold, its aim Defend the gold, struck at the D$'s rate of the day times gold's price (D$
+  - L737 fixture: the cover is held at a full one (
+  - L738 the town is still on Gold in March 1933, with a cover over the law's floor
+  - L739 ...its event none, and the centre the entry rate: the mint price over the statute's price (the D$ where it was struck)
+  - L740 saved to the harness's scratch folder
+  - L747 the event of April 1933 is open that month, and the answer is written in the decision log (
+  - L749 leave: the event opens, the answer is written, and the regime goes to Lean with the aim Inflation
+  - L751 stay: still on Gold in February 1934 (world month
+  - L755 stay: the centre in February 1934 is March 1933's times PAR_1900 / PAR_1934
+  - L756 stay: in February 1934 the PAR_1934 event opens
+  - L757 follow: still on Gold, its centre at the mint rate every month, the rate inside the points, and no PAR_1934 event (it follows the dollar already)
+  - L759 follow: the centre in February 1934 is March 1933's
+- **L761 8. the notice**
+  - L762 the notice 'gold:LEFT_1933' is raised the month the event opens (month
+  - L764 ...and is resolved the month after it is answered (raised
+  - L765 ...a leaver's too, the month after it left gold
+  - L766 the notice 'gold:PAR_1934' stands in February 1934 for the city that stayed, and is never raised for the one that followed
+  - L771 a city not on gold in April 1933 has no event and no notice
+- **L775 9. the dial in the town**
+  - L794 saved to the harness's scratch folder
+  - L810 fixture: on Gold, the autopilot on and aiming at the gold, the cover
+  - L831 the month's policy rate is goldRate(currencyGap(), getGoldCover()) as Game struck it, at the cover the month's top holds (read before the month, the gold's d...
+  - L833 ...above the tie (the spread asks something at this cover) and the dial is tied
+  - L836 aiming at inflation the dial is the inflation rule's, untied: isTied() false, and not the gold's
+  - L839 the autopilot off, the dial is the tie plus the player's spread (not the cover's)
+  - L851 forced break: the regime is Float, the cause the cover or doubt, and the aim Inflation
+  - L853 ...and the decision log gained no line about the aim (the city's fate, not a decision)
+- **L857 10. saved mid-gold**
+  - L861 fixture: on Gold with the April 1933 event open, the mint price not following
+  - L863 saved to the scratch folder
+  - L866 round
+  - L871 ...and the second round follows the dollar with no event open
+  - L887 round
+- **L902 11. GD2's two findings**
+  - L911 fixture: a GoldPrice on a US price level that is NaN from 1980 throws on its own at 1990 (the Random rule, from August 1971, walks on it)
+  - L912 (a) Game.priceOrNaN() gives NaN there, no throw, and the price where the level is fine (1940)
+  - L917 (b) Game.eightOf(moneys, \"XAU\") is not the vault's gold (
+  - L924 ...and tradeSharesByMoney never gives gold a share (
+- **L928 12. Lean is the default**
+  - L931 a new town: Lean, the aim Inflation, no mint price, no event, not tied
+  - L934 24 months on: no gold in the vault, no gold event, no mint price, nothing dealt in gold, still Lean and untied
+- **L960 13. the gold's sales retire M0 (FB14; GD3's review, item 6): the next month's top takes back what the vault paid, the audit says so, the ...**
+  - L1005 fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all
+  - L1009 every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (
+  - L1010 ...and the next month's top retires it whole wherever the reserves could pay twice over (
+  - L1011 ...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (
+  - L1012 ...the audit closed every month (
+  - L1013 ...the bank kept nothing every month: equity less the vault plus vaultInNewMoney(), less the remittance due plus the loss carried (
+  - L1015 every sale settled is booked once: retired for gold since the founding plus the bank's equity spent where the reserves could not pay
+  - L1016 ...and most of it was retired, M0 the smaller by it, where GD3 booked all of it as the bank's equity spent (dollarsSold()) and retired none (
+  - L1030 fixture: the bank borrowed reserves at the window, so the reserves have a sale to pay (D$
+  - L1032 a sale of gold is due back, and M0 has not moved before the next month's top
+  - L1034 at the top it is retired: M0 is lower by the sale (GD3 left it where it was)
+  - L1035 ...the retirement is the sale
+  - L1036 ...nothing of it is the bank's equity spent
+  - L1037 ...and the vault's new money is less by it
+  - L1043 a sale past the reserves retires them all
+  - L1044 ...leaving none (
+  - L1045 ...and the rest is the bank's equity spent, as any defence is
+  - L1046 ...nothing left due
+- **L1053 14. the start-on-gold box (FB14; GD3-F): the founding puts the law's cover of the treasury into gold, never more than the vault, and foun...**
+  - L1065 ...nothing stays in dollars (dollarsUsd(), the screen's \"the other\")
+  - L1066 ...the gold's share of the treasury is the vault's at the opening rate, never over the law's (
+  - L1068 ...and the line says the law's 40% only where the vault holds it: Lean and Wealthy do, Standard's whole vault is short (
+  - L1070 ...the city founds with the whole vault in gold
+  - L1071 ...and none in dollars (
+  - L1072 ...on Gold, Defend the gold the aim, the mint the day's rate times gold's price, and nothing in the player's log
+  - L1076 ...a month on it holds the cover: still on Gold, the cover
+  - L1081 fixture: the custom founding is one the screen lets through (
+  - L1086 a custom vault deeper than 40% of the treasury: the gold is 40% of the treasury at the opening rate
+  - L1087 ...the rest stays in dollars
+  - L1088 ...the dollars the box's line quotes (Founding.dollarsUsd()) are those
+  - L1089 ...and its gold is the law's 40% of the treasury
+  - L1090 ...the vault's worth is the founding's
+  - L1091 ...and it is on Gold
+  - L1095 the box off: no gold, the vault in dollars, Lean, the aim Inflation
+  - L1098 ...and none a month on
+  - L1103 a new Game handed the box founds on gold too, its run() the door (the whole vault in gold, on Gold)
+  - L1109 founded the 1900 way with the box: on Gold, not on Canada's peg at par (isCanadaGold() false), the whole vault in gold
+  - L1112 ...where without it the 1900 city is on Canada's peg (OP1), with no gold
+  - L1116 Insane, with no vault, has no gold to found on: the box founds it on dollars (Lean, no gold)
+- **L1125 15. the dates pass it by (FB14; REV-FB14): a 1900 box city stays on its own Gold through August 1914 and July 1926**
+  - L1162 fixture: the city reached July 1926 on Gold, every month of the
+  - L1163 August 1914, Canada's suspension, does not float it: on Gold that month
+  - L1164 ...and July 1926, Canada's return, does not peg it: on Gold that month, and on Canada's peg in none (
+  - L1165 ...and every month the cover it shows is over M0 after the last sale's retirement (Game.getGoldBase()), the one the next reprice reads (
+  - L1171 fixture: a settle the reserves could not take leaves principal owed into a genuinely charged played month (
+  - L1172 every such calendar month accrues each actual window dollar once, with the past-due subset bounded and the central bank booking the window bill (
+  - L1173 ...and the audit closed, M0 at or above nothing (
+- **L1179 15a. a played window bill remains owed, through the full MoneyAudit**
+  - L1181 fixture: the calendar city has a standing bank before the controlled continuation
+  - L1192 fixture: the native bill issue actually raised cash before its normal settlement
+  - L1200 fixture: native paper settlement created a solvent collateral-backed window claim
+  - L1202 fixture: real gold in the vault can pay the reserve redemption
+  - L1208 the reserve retirement has its actual gold-vault leg
+  - L1209 the matched gold redemption actually emptied reserves
+  - L1213 the zero-reserve settle leaves the actual principal deferred
+  - L1235 the played invoice uses actual carried stocks and is booked on both banks once
+  - L1236 the foreign bill uses its own actual carried stock at its locked rate
+  - L1237 the receivable changes by the actual invoice less collection
+  - L1238 both banks report the same unpaid claim
+  - L1239 positive played arrears are visible and the bank's displayed liabilities foot
+  - L1240 a zero window limit issues no unsupported new principal
+  - L1241 the old principal is paid only by its recorded repayment
+  - L1242 the played base changes by issued less retired money
+  - L1243 a second played month actually charges the opening unpaid receivable
+  - L1245 fixture: the controlled continuation has positive played deferred/charged months
+  - L1246 fixture: a full played MoneyAudit actually sees an unpaid window bill
+  - L1247 both played months close the money audit to the cent
+- **L1253 15b. gold retirement leaves collateral-backed window principal owed, priced once on both books**
+  - L1262 fixture: native collateral/stable funding permits the actual 100 window request
+  - L1263 fixture: the issued principal is within native haircut collateral
+  - L1265 the earlier window draw actually issued 100 reserves
+  - L1267 the gold's payment is due before the next top, without a premature retirement
+  - L1268 the next top retires the gold payment
+  - L1271 fixture: only 20 reserves repay, leaving 80 actual principal
+  - L1272 fixture: the full 80 remains deferred, never forgiven
+  - L1273 fixture: no reserve remains to pay it a second time
+  - L1275 fixture: the next native active window request is only 30
+  - L1282 the accrued window bill prices all 80 actual held dollars once, and the 50 past due their increment
+  - L1284 the increment is the past-due principal's alone
+  - L1285 the old balance past the active 30 is a subset, not a second bill
+  - L1286 no foreign stock invents an extra expense in this pure-window case
+  - L1290 the central bank accrues the same complete window invoice
+  - L1291 spare native collateral actually refinances and collects the bill
+  - L1292 collection is cash retired, not an uncollected invoice
+  - L1293 the secured refinance leaves no unpaid interest
+  - L1300 neither principal settle sends a second invoice
+  - L1301 the unreturned principal still stands behind the deferred claim
+  - L1302 no new principal exceeded the bank's haircut collateral
+  - L1303 reserve-capped repayment and collection leave M0 nonnegative
+  - L1304 the commercial pool closes to the cent over both native settles and the single collection
+  - L1309 M0 closes to the cent on native issued less retired, without a negative reserve
+- **L1345 16. GM1: a central bank takes back no more than it made: a treasury payment past the reserves the gold left is lent back on the overdraft...**
+  - L1346 fixture: the gold's sales left the bank a tenth of what it made
+  - L1348 its overdraft repaid (repayFromTreasury)
+  - L1349 the interest on its overdraft (chargeAdvances)
+  - L1350 a coupon on the paper the bank holds (takeCoupon)
+  - L1351 the paper's principal at maturity (takePrincipal)
+  - L1352 a buyback of the paper it holds, settled at the top (settleRedemptions)
+  - L1360 an open-market sale may fetch the reserves and no more (saleRoom(); Game.holdingsPlan() sizes it, CentralBankCheck 15b)
+  - L1362 ...and nothing once the reserves are gone
+  - L1381 
+  - L1382 ...and M0 is nothing to the bit
+  - L1400 reserves of 1 with 0.3 of buyback and 0.7 of gold due: the room quoted is what the top of the month leaves, to the bit (REV-GM1 delta 2)
+  - L1402 ...which is nothing
+  - L1409 a sale cut to the reserves books the face its pieces move, to the bit (par 0.75 and 1.25 to a room of 1, REV-GM1)
+  - L1411 ...and the price they fetch
+  - L1412 ...which is within the room
 
 ## GovernmentPlayerCheck.java - 44 labelled assertions
 
@@ -38391,7 +38439,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 81 labelled assertions
+## PolicyPagesCheck.java - 82 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -38407,87 +38455,88 @@ _(no printed sections or labelled assertions found)_
 >   1. EVERY DOOR. Each of the five areas opens by its hub tile (pressed as a hand presses it) and by open(area, null), on its first
 > ...
 
-  - L219 Prism reports no renderer faults
-  - L275 closed policy-page fixture windows release after their callers return
-  - L343 the areas are
-  - L346 the hub is on show
-  - L347 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
-  - L350 ...and each is drawn: its title is on the page
-  - L370 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
-  - L376 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
-  - L378 ...and the Land office's Zoning draws (its page has words)
-  - L379 ...and the office's strip puts it back on Buy ground
-  - L429 fixture: every name of today's doors was tried (
-  - L466 fixture:
-  - L469 what the fit is worth: the hub's words held to a letter's width are seen as cut
-  - L652 fixture: food help is
-  - L656 hungry with no food help: a food row, a crisis in red, on the hub
-  - L657 ...its dial says the food help in force and opens Promises > Food
-  - L661 fixture: a bad row and an amber need are both on the hub, so the order has something to order
-  - L666 ...pressing the dial's button lands on Promises > Food
-  - L678 fixture: the shelf's price is back, food help is
-  - L680 fed: the food row is gone from the hub
-  - L697 fixture: no sector is shut out of borrowing, and the hub has no row for it
-  - L716 none shut out again: the row is gone and the Credit tile's badge with it
-  - L722 the scoped borrowing fixture restores the town's entire native credit record
-  - L759 fixture: the floor moved (
-  - L762 ...and the Wages tile's figure is not the figure it had
-  - L780 Taxes with a dial each (
-  - L782 ...the tray's Apply made one decision of the tax's kind (
-  - L791 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
-  - L801 the hub's three decisions are those, newest first (
-  - L802 ...and the one that is not Policy's is not among them
-  - L810 fixture: History's chart shows months
-  - L815 pressing \"
-  - L1069 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1075 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1078 open(Money, Bank rules) lands on Credit's page
-  - L1079 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1086 open(Money,
-  - L1091 open(Money, The currency) lands on Policy's Money > The currency
-  - L1100 open(Zoning,
-  - L1102 ...and the office's strip puts it back on Buy ground
-  - L1284 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1293 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1300 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L1650 fixture: a positive EI promise stages without changing the current rate or the books
-  - L1653 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L1659 fixture: native insured job loss has a positive cheque at the town's wage
-  - L1666 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L1668 fixture: today's native claim differs from the unchanged last-month books
-  - L1675 fixture: the young town has claimants (
-  - L1678 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L1681 ...and the cover says last month's books, the EI paid (
-  - L1684 ...and the row says last month's books with the same figure
-  - L1698 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L1706 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L1795 fixture: food help is
-  - L1804 hungry with no food help: the hungry row's level is the alarm's (
-  - L1808 ...and its figure is the hunger the hub's row names (
-  - L1823 fixture: the shelf's price is back, food help is
-  - L1825 fed: the hungry row's level falls to the alarm's (0), from
-  - L1826 ...the order moved with it (
-  - L1848 fixture: the premiums were at $0 and named a zero (
-  - L1850 the premiums are a node of the drawn flow now, and no zero names them
-  - L1852 the head's raised() is
-  - L1893 fixture:
-  - L1996 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L1998 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2007 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L2165 fixture: the 1900 town has nobody at research (
-  - L2166 the alarm is up on the 1900 town, and the hub's row with it
-  - L2172 CAUSED: a business grant is set where no school hosts the field (room
-  - L2181 CAUSED: a Business School stands (room for
-  - L2192 fixture: somebody is at work on a problem now (
-  - L2195 fixture: no find in medicine yet, so no lane for it
-  - L2197 fixture: the find stands (
-  - L2200 the medicine lane is drawn now
-  - L2203 ...and gone with it
-  - L2205 Research, the 1900 town
-  - L2225 fixture: the town has a zone (
-  - L2227 Taxes
-  - L2228 Promises > Schools
-  - L2229 Zoning, a zone's page
+  - L231 Prism reports no renderer faults
+  - L287 closed policy-page fixture windows release after their callers return
+  - L355 the areas are
+  - L358 the hub is on show
+  - L359 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
+  - L362 ...and each is drawn: its title is on the page
+  - L382 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
+  - L388 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
+  - L390 ...and the Land office's Zoning draws (its page has words)
+  - L391 ...and the office's strip puts it back on Buy ground
+  - L441 fixture: every name of today's doors was tried (
+  - L478 fixture:
+  - L481 what the fit is worth: the hub's words held to a letter's width are seen as cut
+  - L664 fixture: food help is
+  - L668 hungry with no food help: a food row, a crisis in red, on the hub
+  - L669 ...its dial says the food help in force and opens Promises > Food
+  - L673 fixture: a bad row and an amber need are both on the hub, so the order has something to order
+  - L678 ...pressing the dial's button lands on Promises > Food
+  - L690 fixture: the shelf's price is back, food help is
+  - L692 fed: the food row is gone from the hub
+  - L709 fixture: no sector is shut out of borrowing, and the hub has no row for it
+  - L728 none shut out again: the row is gone and the Credit tile's badge with it
+  - L734 the scoped borrowing fixture restores the town's entire native credit record
+  - L771 fixture: the floor moved (
+  - L774 ...and the Wages tile's figure is not the figure it had
+  - L792 Taxes, YOUR TAXES'
+  - L794 ...the tray's Apply made one decision of the tax's kind (
+  - L803 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
+  - L813 the hub's three decisions are those, newest first (
+  - L814 ...and the one that is not Policy's is not among them
+  - L822 fixture: History's chart shows months
+  - L827 pressing \"
+  - L1111 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1117 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1120 open(Money, Bank rules) lands on Credit's page
+  - L1121 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1128 open(Money,
+  - L1133 open(Money, The currency) lands on Policy's Money > The currency
+  - L1142 open(Zoning,
+  - L1144 ...and the office's strip puts it back on Buy ground
+  - L1326 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1335 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1342 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L1972 fixture: a positive EI promise stages without changing the current rate or the books
+  - L1975 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L1981 fixture: native insured job loss has a positive cheque at the town's wage
+  - L1988 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L1990 fixture: today's native claim differs from the unchanged last-month books
+  - L1997 fixture: the young town has claimants (
+  - L2000 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2003 ...and the cover says last month's books, the EI paid (
+  - L2006 ...and the row says last month's books with the same figure
+  - L2020 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2028 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2117 fixture: food help is
+  - L2126 hungry with no food help: the hungry row's level is the alarm's (
+  - L2130 ...and its figure is the hunger the hub's row names (
+  - L2145 fixture: the shelf's price is back, food help is
+  - L2147 fed: the hungry row's level falls to the alarm's (0), from
+  - L2148 ...the order moved with it (
+  - L2170 fixture: the premiums were at $0 and named a zero (
+  - L2172 the premiums are a node of the drawn flow now, and no zero names them
+  - L2174 the head's raised() is
+  - L2215 fixture:
+  - L2318 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2320 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2329 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L2487 fixture: the 1900 town has nobody at research (
+  - L2488 the alarm is up on the 1900 town, and the hub's row with it
+  - L2494 CAUSED: a business grant is set where no school hosts the field (room
+  - L2503 CAUSED: a Business School stands (room for
+  - L2514 fixture: somebody is at work on a problem now (
+  - L2517 fixture: no find in medicine yet, so no lane for it
+  - L2519 fixture: the find stands (
+  - L2522 the medicine lane is drawn now
+  - L2525 ...and gone with it
+  - L2527 Research, the 1900 town
+  - L2547 fixture: the town has a zone (
+  - L2549 Taxes
+  - L2550 Taxes
+  - L2551 Promises > Schools
+  - L2552 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 196 labelled assertions
 
@@ -49823,7 +49872,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L933 7. a nation for every land cell inside every border tile**
 - **L988 8. the moneys and paths are whole**
 
-## WorldMarketCheck.java - 80 labelled assertions
+## WorldMarketCheck.java - 100 labelled assertions
 
 > The world market (batch WN3; the project's spec-nations.md 4): the nations'
 > January solve held to the equations it solves, the calibration held to the
@@ -49839,88 +49888,108 @@ _(this harness does not label its checks through a helper - it prints its findin
 > and selling the same tonne to itself), a band that does not move with the
 > ...
 
-  - L239 no fixture:
-- **L260 the full file, when it is named**
-  - L262 the file -D
-  - L287 fixture: the data has a stand-in century to move the base year by (
-  - L307 the market reads the table's base year on Historical and the base year less the data's standInYears() on Random
-  - L308 ...the growth it solves against is each nation's output in the year over its output in that year
-  - L309 ...and each good's price target is its real price in the year over its price in that year
-  - L310 ...and on Random the founding's growth is not the table's year's (the cause is there to read)
-  - L536 the solved year is the year asked for
-  - L537 a root's reference band stands on its path: over the band the calibration left it, within ANCHOR_CHECK_TOL (
-  - L539 no year the anchor left (the reference band not above 0 at the solve's prices) on these years:
-  - L540 a made good is its inputs' landed cost (less the copper charge) plus its own part: the part clears and meets the manufactures index's level to SOLVE_TOL, a g...
-  - L542 every maker clears within SOLVE_TOL: a root's sales over supply, a made good's supply over its sales at its price, recomputed from the file's pairs
-  - L548 no good stopped at SOLVE_MAX_PASSES (
-  - L610 the reference city (Halifax, no berth, 2025, Historical) sees the literal on every side the city has, to 1e-9: calibrated goods both, one-sided goods theirs ...
-  - L611 every good the market scales has a price scale and a freight scale above 0
-  - L612 a good that does not calibrate keeps the freight scale the plain pass gave it, and that is its class's median of the plain pass's calibrated goods where the ...
-  - L614 no two-sided good goes uncalibrated:
-  - L615 the reference city stands in Canada (
-  - L644 concentrate and anode in
-  - L656 a city at Rotterdam with a berth does not see the literals: its floor differs from the literal by more than 1% for
-  - L721 the floor is never above the ceiling: every good, 2000-2040, both paths, exports and imports each 0, 0.1%, 1%, 10% and 50% of the world's use, three sites
-  - L722 the same in the game's money, for every good with both sides
-  - L723 the floor falls as the city's exports grow and the ceiling rises as its imports do
-  - L737 past every seller's capacity the ceiling stays finite and over the floor (WorldMarket.SCARCITY_MULTIPLE), every good with sellers
-  - L776 a city selling 0.01% of a good's world use moves its netback by under
-  - L777 a city selling 10% of a good's world use moves its netback by at least
-  - L827 a city selling
-  - L829 a city selling
-  - L899 Random on seeds 1 and 2: some good's band in 2010 differs
-  - L922 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
-  - L923 a third, answered from the solved years the first two left, has them too
-  - L930 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
-  - L945 a market that has solved nothing saves nothing
-  - L951 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
-  - L952 the right prices and scales are taken
-  - L968 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
-  - L969 and its allocations, who took the exports and who sold the imports
-  - L974 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
-  - L994 the same seed gives the same nation, and it is never landlocked, over
-  - L1009 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
-  - L1014 setStandIn puts the city in the nation the seed draws (
-  - L1134 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
-  - L1135 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
-  - L1136 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
-  - L1137 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
-  - L1138 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
-  - L1139 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
-  - L1165 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
-  - L1166 a berth never makes a nation's buyer price dearer than the same city's without one
-  - L1167 setBerth gives the legs setSite with the berth gives, to the bit
-  - L1168 a market that is not told where the city stands stands at the reference site
-  - L1231 the Base on the
-  - L1255 the founding solve (
-  - L1257 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
-  - L1274 a month's bands for every good take under BAND_MONTH_US, the median of
-  - L1376 buildings.json is read
-  - L1385 the works
-  - L1440 rod stands on cathode: rod's floor over its literal export price over cathode's, within ROD_ON_CATHODE (
-  - L1465 every priced works' median feed over its sales (uses at the ceiling, makes at the floor), over all the Januaries read, is within WORKS_MEDIAN (
-- **L1482 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
-  - L1485 buildings.json is read
-  - L1543 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
-  - L1583 ...and the solve ended in
-  - L1584 ...and its answer clears (sales over supply off by
-  - L1609 no good's solve reached SOLVE_MAX_PASSES (
-  - L1638 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
-  - L1659 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
-  - L1661 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
-  - L1662 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
-  - L1665 two Random seeds (1 and 5) swing differently
-  - L1691 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
-  - L1692 ...and anode REFINING_PART of it, to 1e-12
-  - L1693 ...and no other good a charge
-  - L1744 the full file models and prices all
-  - L1813 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
-  - L1815 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
-  - L1816 ...and a city whose berth stands in
-  - L1817 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
-  - L1818 ...and every good not held has its band there of before MA2, bit for bit
-  - L1819 ...and the held goods' band is not that one (
-  - L1820 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L247 no fixture:
+- **L268 the full file, when it is named**
+  - L270 the file -D
+  - L295 fixture: the data has a stand-in century to move the base year by (
+  - L315 the market reads the table's base year on Historical and the base year less the data's standInYears() on Random
+  - L316 ...the growth it solves against is each nation's output in the year over its output in that year
+  - L317 ...and each good's price target is its real price in the year over its price in that year
+  - L318 ...and on Random the founding's growth is not the table's year's (the cause is there to read)
+  - L545 the solved year is the year asked for
+  - L546 a root's reference band stands on its path: over the band the calibration left it, within ANCHOR_CHECK_TOL (
+  - L548 no year the anchor left (the reference band not above 0 at the solve's prices) on these years:
+  - L549 a made good is its inputs' landed cost (less the copper charge) plus its own part: the part clears and meets the manufactures index's level to SOLVE_TOL, a g...
+  - L551 every maker clears within SOLVE_TOL: a root's sales over supply, a made good's supply over its sales at its price, recomputed from the file's pairs
+  - L557 no good stopped at SOLVE_MAX_PASSES (
+  - L619 the reference city (Halifax, no berth, 2025, Historical) sees the literal on every side the city has, to 1e-9: calibrated goods both, one-sided goods theirs ...
+  - L620 every good the market scales has a price scale and a freight scale above 0
+  - L621 a good that does not calibrate keeps the freight scale the plain pass gave it, and that is its class's median of the plain pass's calibrated goods where the ...
+  - L623 no two-sided good goes uncalibrated:
+  - L624 the reference city stands in Canada (
+  - L653 concentrate and anode in
+  - L665 a city at Rotterdam with a berth does not see the literals: its floor differs from the literal by more than 1% for
+  - L730 the floor is never above the ceiling: every good, 2000-2040, both paths, exports and imports each 0, 0.1%, 1%, 10% and 50% of the world's use, three sites
+  - L731 the same in the game's money, for every good with both sides
+  - L732 the floor falls as the city's exports grow and the ceiling rises as its imports do
+  - L746 past every seller's capacity the ceiling stays finite and over the floor (WorldMarket.SCARCITY_MULTIPLE), every good with sellers
+  - L785 a city selling 0.01% of a good's world use moves its netback by under
+  - L786 a city selling 10% of a good's world use moves its netback by at least
+  - L836 a city selling
+  - L838 a city selling
+  - L908 Random on seeds 1 and 2: some good's band in 2010 differs
+  - L931 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
+  - L932 a third, answered from the solved years the first two left, has them too
+  - L939 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
+  - L954 a market that has solved nothing saves nothing
+  - L960 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
+  - L961 the right prices and scales are taken
+  - L977 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
+  - L978 and its allocations, who took the exports and who sold the imports
+  - L983 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
+  - L1003 the same seed gives the same nation, and it is never landlocked, over
+  - L1018 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
+  - L1023 setStandIn puts the city in the nation the seed draws (
+  - L1143 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
+  - L1144 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
+  - L1145 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
+  - L1146 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
+  - L1147 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
+  - L1148 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
+  - L1174 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
+  - L1175 a berth never makes a nation's buyer price dearer than the same city's without one
+  - L1176 setBerth gives the legs setSite with the berth gives, to the bit
+  - L1177 a market that is not told where the city stands stands at the reference site
+  - L1235 the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit
+  - L1236 every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit
+  - L1237 the cheapest maker at the city can miss a buyer another maker rules out (
+  - L1238 a later buyer can raise a floor already set by an earlier buyer (
+  - L1239 the exhaustive buyer prices cover a good whose city price moved under the hold
+  - L1302 the Base on the
+  - L1326 the founding solve (
+  - L1328 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
+  - L1345 a month's bands for every good take under BAND_MONTH_US, the median of
+  - L1447 buildings.json is read
+  - L1456 the works
+  - L1511 rod stands on cathode: rod's floor over its literal export price over cathode's, within ROD_ON_CATHODE (
+  - L1536 every priced works' median feed over its sales (uses at the ceiling, makes at the floor), over all the Januaries read, is within WORKS_MEDIAN (
+- **L1553 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
+  - L1556 buildings.json is read
+  - L1614 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
+  - L1654 ...and the solve ended in
+  - L1655 ...and its answer clears (sales over supply off by
+  - L1680 no good's solve reached SOLVE_MAX_PASSES (
+  - L1709 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
+  - L1730 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
+  - L1732 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
+  - L1733 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
+  - L1736 two Random seeds (1 and 5) swing differently
+  - L1762 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
+  - L1763 ...and anode REFINING_PART of it, to 1e-12
+  - L1764 ...and no other good a charge
+  - L1815 the full file models and prices all
+  - L1884 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
+  - L1886 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
+  - L1887 ...and a city whose berth stands in
+  - L1888 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
+  - L1889 ...and every good not held has its band there of before MA2, bit for bit
+  - L1890 ...and the held goods' band is not that one (
+  - L1891 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L1932 preparation with the target year's path absent leaves that year unread
+  - L1936 an unsolved market leaves preparation empty even with the path year ready
+  - L1942 one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands
+  - L1947 a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone
+  - L1955 while preparation is private, moving the site and opening a berth change the bands of the warm year
+  - L1958 a second market can still prepare the same target from the same warm prices before January
+  - L1971 January's cached answer skips new preparation and takes precedence over a portion already prepared
+  - L1976 January uses the actual partial prices and finishes the chain to the bit at the changed site and berth
+  - L1983 December's completed national prices and city curves stay private even after a refused restore
+  - L1991 January publishes the fully prepared prices and curves, and the prices, passes, bands and allocations match a fresh solve
+  - L2001 restoring different warm prices and scales in the same year discards the portion prepared from the old ones
+  - L2007 the next solve uses the restored start and agrees to the bit with a fresh solve from it
+  - L2018 a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year
+  - L2074 each city input change, between fill tranches or after a completed view, keeps the national work and rebuilds the city
+  - L2082 a skipped November leaves the city view unfinished, with its prepared national prices still used in January
 
 ## WorldMeasuresCheck.java - 91 labelled assertions
 

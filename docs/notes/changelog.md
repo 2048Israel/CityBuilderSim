@@ -18,6 +18,81 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.336 — TXS1-B, a plain way to each tax — 2026-12-14, ready, see docs/queue/TXS1-B-notes.md
+Jerus: "notice how hard and unintuitive it is to manage a specific tax", and the
+side screen he liked was found "purely by accident". Policy > Taxes now has YOUR
+TAXES: a row for each of Profit, Sales, Wage and Property with what it took last
+month, its rate with a step down and up, and "By sector ›" ("By pay band ›" on
+Wage); the row or its button opens Who pays on that tax, and stays marked while it
+is open. "Profit, sales and wage together" is the last row, in place of Unlink and
+Link. Who pays starts with the tax's city rate, so one tax is managed in one
+place, and what is staged on either goes with you between them. A sector's own
+rate, opened under its row, reads as the rate it pays - "15.00% → 14.50%", "0.50
+points under the city's 15.00%", with "Back to the city's rate" - and the tray's
+chip says "Construction's profit tax 15.00% → 14.50%". What it keeps is still its
+move off the city's rate; its dial stops where that rate reaches 0%. Display
+only: no rule, figure, saved field or save format moves.
+
+Departures from his picture (the picture is the start, not law):
+- The dock's head is the page's path, "Taxes › Who pays", as every docked page's
+  is ("Promises › Schools"); the tax is named under it by the switch's lit chip
+  and by "THE CITY'S PROFIT RATE". His picture: "Taxes › Sales tax".
+- No "press a rate to change it" over the payers: a row's chip is its button,
+  the list's foot says "A row opens its own rate", and Taxes keeps one cue,
+  "press a tax to see who pays and set it" (Jerus: where a label will do, add no
+  long text).
+- The open row's "By sector ›" is not filled: the row itself is marked open,
+  ground and edge, the Promises list's way, one mark a row.
+- The city's rate card is titled for its tax, "THE CITY'S PROFIT RATE" (his "THE
+  CITY'S RATE"), and keeps what it would do and its (i)s; Who pays keeps PAID,
+  REFUNDED and NET.
+- The refund's alarm stays above the taxes, where an alarm stands on every page.
+- "13.50 points under the city's 15.00%" stands over the ladder, a dial card's
+  place for its status line; a move held at an end of its range says "held at
+  0.00%", and its tray chip adds the points kept.
+- The tray's caption stays STAGED (TXS1-T), not "1 CHANGE WAITING".
+- Laid wide, the rows' steppers stand at the sheet's right, as OTHER DUTIES'
+  figures do.
+- A band's own rate is "College wage tax" in the tray (a band has no possessive
+  that reads), a sector's "Construction's sales tax".
+- Farmland's relief keeps its card between YOUR TAXES and OTHER DUTIES, where
+  its one dial stands (the Land office's farmland line opens it); his picture
+  has none there.
+- "By sector ›" is a grey stepper, as the rows' − and + are; his picture
+  outlines it in the accent.
+- The together row has the coin, the Taxes tile's icon, so the five rows line
+  up; his picture's row has none.
+- Left as it is: a row's door opens Who pays as a page of its own, so at
+  1280 x 720 with a change staged the panel goes back to its top and the
+  marked row (Property's, Wage's) can stand out of view - every page opens at
+  its top (KP6's page scope), the Promises list's doors too; keeping the
+  scroll across two page scopes is more than a line or two.
+Cost at the gate: on box: month 13.15 yardsticks (main 12.73, +3.3%), +1.3% at matched load (main scaled to 12.99, the yardstick 6.16 ms against 5.79), 81.0 ms (main 73.7, +9.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.0 s a harness (main 27.7, +0.9%), 8648 s summed, 2534 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/CityNeeds.java). No played months, and no new section. PolicyPagesCheck's sections 3 and 4 grew by 16 assertions and lost the three dials and Unlink and Link they swept: timed alone at the same hour on the laptop, main 115-133 s, this branch 85-98 s. REV-TXS1-B's mends then added 14 assertions to section 4 (stagedAcross: the staged list across Taxes and Who pays, each a fault a player met) and 9 to section 10 (the tray at 1280 x 720), replacing nothing: sections 4 and 10 timed together at the same hour, 7dcffef63 70 s, the mends 80 s. Delta 2's mends added 4 more to section 4 (191 to 195: the Land office's door, the together row from a parted Profit, the held move's thumb, line and Apply), replacing nothing: section 4 alone 69 s before and after. KeptCheck 78 is restated, not grown. rise: 0 yardsticks content: 0 yardsticks model: untouched, the Taxes page, Who pays and their checks
+
+### 0.9.335 — HA1-CLOCK, a shorter pause on the autosave month — 2026-12-14, ready, see docs/queue/HA1-CLOCK-notes.md
+The world market prepares next year's prices over the preceding months.
+Prices still change in January. A new site or berth gets a fresh local
+calculation. With a 6,000-month history on the quiet gate box the median
+autosaving month fell from 34.7 ms to 20.9 and 20.7 ms in two runs,
+under the same 25 ms limit. The other months took 20.5 ms, up from
+19.4 ms. All eight playtest traces matched byte for byte. The save
+format and autosave interval are unchanged.
+Cost at the gate: on box: month 12.73 yardsticks (main 13.51, -5.8%), -4.4% at matched load (main scaled to 13.31, the yardstick 5.79 ms against 6.06), 73.7 ms (main 81.9, -10.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.7 s a harness (main 27.0, +2.9%), 8571 s summed, 2213 s wall. WorldMarketCheck adds exhaustive price comparisons and exercises both adoption and rejection of prepared work. Shorter searches and removing the second sorted market for held goods pay for these cases across the existing years. The box's recorded time for the harness went from 44.0 to 29.5 seconds under different loads. No new harness, content allowance or timing margin. SaveSlotCheck kept every step and write.
+
+### 0.9.334 — GM1, gold's money: M0 never under nothing, and the mint in the equity identity — 2026-12-13, ready, see docs/queue/GM1-notes.md
+A central bank takes back no more money than it made (REV-FB14's first finding). A treasury payment to it
+past the reserves the gold's sales left (a coupon, the overdraft's interest, paper falling due, a buyback)
+is lent back on the treasury's overdraft, printed, on its own journal line. The overdraft's repayment stops
+at the reserves, the rest still owed, and an open-market sale fetches no more than the reserves it is paid
+in (Game.pressRoom, which the Policy screen's quote reads too, in the month's order; the screen gives the
+face of every move as an estimate). So M0 never goes under nothing, and the cover never reads a negative M0 as covered.
+The audit stays unbroken and the bank keeps nothing. GD4's mint is a term of vaultInNewMoney() (the second
+finding): a month under Gold with a gold mine keeps nothing (GoldMiningCheck 5, 7). New: GoldStandardCheck
+16, CentralBankCheck 15b and a quote audit on every month it plays; CentralBankCheck 6 restated (its set
+cash took M0 to D$-65k), and AuctionCheck 9's advance to the cent (a town with no reserves has its
+rounding lent back). No saved field. Suite: unit fixtures, and three months played in 15b (REV-GM1).
+Cost at the gate: on box: month 13.51 yardsticks (main 13.03, +3.7%), +4.1% at matched load (main scaled to 12.97, the yardstick 6.06 ms against 6.15), 81.9 ms (main 80.1, +2.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.0 s a harness (main 27.9, -3.4%), 8328 s summed, 1950 s wall. The month runs main's arithmetic unless a payment or a sale asks the central bank for more than its reserves; the default city's trace is byte-identical, both ways (notes, section 5).
+
 ### 0.9.333 — TXS1-T, the staged tray fits the panel — 2026-12-13, ready, see docs/queue/TXS1-T-notes.md
 One change waiting on Policy > Taxes in the narrow panel widened the page past the
 panel's side: the tray of staged changes needed 592 px of the panel's 560, so the

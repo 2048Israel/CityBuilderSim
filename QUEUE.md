@@ -13,8 +13,13 @@ stuff".
   batches under the 12 finish what is built now, not its next round, and are
   not replaced.
 - **No batch adds rows** (`docs/contract.md`, section 1). A row comes in only
-  when Jerus asks or a player hits it, and takes a place among the 12; if none
-  is free, he is asked which leaves.
+  when Jerus asks or a player hits it. A row he adds needs no place: the 12
+  holds against growth on its own, not against him (Jerus, 2026-12-14, asked
+  which row leaves for WRD1-A: "nothing leaves, basically the limit isnt
+  really a hard limit its purely just ao that it doesnt grow out of control,
+  if i add it can get qlot bigger, just it cannot grow organically"). A row
+  for a fault a player hits takes a place among the 12; if none is free, he
+  is asked which leaves.
 - **Everything else is parked** in `docs/queue/parked-2026-12-11.md`. Nobody
   works on it, studies it or re-sorts it. A row comes out when Jerus names it,
   and then takes a place among the 12. One way more (Jerus, 23:14: "if lane is
@@ -52,7 +57,6 @@ stuff".
 | WD1 | Finishing (half-built, 12-11 cut): The world file's makers: FAOSTAT, USGS and EIA downloaded, their output figures in `tools/world/` where the fallback estimate stands now, and a re-bake after LC3's (WN0-M; Jerus, 2026-10-31: "Take all (Recommended)"); with LC3-L's ★1 (the household consumption deflator at the re-bake) and ★3 (R2 read again at its ensemble), and WN3-D (each seller's base-year unit value from BACI's tonnes), folded in from Pending on 2026-11-16 | [WD1](docs/queue/WD1.md) |
 | EP1b | From parked 2026-12-13, his (Jerus, desk chat: "i noticed some other nations rates purely follow USA, so probably means you should move the relevant batch that is parked to the current list"; measured: on Historical 1900-1999 every one of the eight banks' rates follows the Fed's at 0.995-1.000 and the moneys do not move at all, from the stand-in century's US prices): cut in two, EP1b-A first and alone (each nation's own prices, the eight banks' real rates and the moneys from 1900: calls 6 and 8), then EP1b-B (people, output and the 1900 rulers: calls 5 and 7) if the time before the launch allows; its re-bake on WD1's file, after WD1 ships | | [EP1b](docs/queue/EP1b.md) |
 | CUR1 | The moneys reform themselves (Jerus, 2026-12-13, desk chat: "Basically say every 150 years or something, if one keeps it enabled in settings, all the currencies including yours adjust, thus not affecting any charts too much"): one shared date every 150 years from the founding, each money (the city's and every nation's) dropping the whole powers of ten it gained since its last unit, a Settings switch on by default, the player's own reform button unchanged; units only, nothing real moves | [CUR1](docs/queue/CUR1.md) |
-| GM1 | From parked 2026-12-13 (the parked file's "one way more": WRS2 parked, its lane free, none of the 12 able to start in it; his six did not fit: EP1b and FM2 wait on WD1, XC1 and RW1 under desk-chat's studies, CFW1 on SAVE1's and SVS1's save files, CT1 UI-wide across KAN1's): gold's money, two findings of FB14: the start-on-gold box opens M0 under zero (every preset founded on gold the default way goes under from month 161-163, as the bank's coupons, principal and window retire uncapped once the gold's sales have retired M0; never off the box, never the 1900 way), and GD4's mint (goldMintedLifetime) is not a term of the equity identity | docs/queue/FB14-notes.md, sections 5 and 8 |
 
 ## Pending
 

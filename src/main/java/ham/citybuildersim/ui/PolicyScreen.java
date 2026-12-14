@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.function.DoubleFunction;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
@@ -255,6 +256,9 @@ final class PolicyScreen {
     /** How tall the staged tray is taken to be until it is laid out. */
     static final double TRAY_CHROME = 90;
 
+    /** The least height the page keeps over the tray, a few lines: at the smallest window, 1280 x 720, a tray of many changes needs the rest, with its fold open in the panel or stacked laid wide (REV-TXS1-B: at 220 px Apply stood 30 px under the window). */
+    static final double PAGE_LEAST = 100;
+
     /** Whether a page is its area's own page, the one its tile opens, in an area of {@link #AREAS} (UX23): the path line ends at the area ("Policy › Wages"), as an area is one page now; a sub-page ("Policy › Taxes › Who pays") and an old door's page keep their crumb. */
     static boolean firstPage(String area, String page) {
         String[] pages = pagesOf(area);
@@ -289,6 +293,9 @@ final class PolicyScreen {
         };
     }
 
+    /** The window's name for this tab while it is on show (UserInterface.currentScreen). */
+    static final String SCREEN = "showPolicyMenu";
+
     /**
      * The tab's entry point: the hub, or the area and page open. Named for
      * the shell, which calls it from the rail, and for every screen whose
@@ -296,7 +303,7 @@ final class PolicyScreen {
      */
     void showPolicyMenu() {
         // Kept (KP6): the page is drawn over last time's nodes when the same screen is redrawn; the rail's own tab arrives afresh.
-        ui.keepMenu("showPolicyMenu", () -> showPolicyMenu(), pool, this::drawPage);
+        ui.keepMenu(SCREEN, () -> showPolicyMenu(), pool, this::drawPage);
     }
 
     /**
@@ -414,19 +421,30 @@ final class PolicyScreen {
         }
         // A name that has moved lands where the thing is now (homeOf): Money's Bank rules open Credit.
         String[] home = homeOf(area, page);
+        // Only from a tax's page on show: Policy remembers Taxes while the Land office's Zoning stages the forest law in the same set
+        // (REV-TXS1-B delta 2: its farmland line's door to Taxes kept the law's move in the tax tray, and Apply changed the law).
+        boolean fromRates = SCREEN.equals(ui.currentScreen) && onTheRates(policyArea, policyPage);
         policyArea = home[0];
         policyPage = home[1] == null ? pagesOf(home[0])[0] : home[1];
         if (home.length > 2) whoTax = home[2];
-        dropProposal();
+        if (!(fromRates && onTheRates(policyArea, policyPage))) dropProposal();
         ui.innerScrollAt.remove("showPolicyMenu:body");
         toTop();
         showPolicyMenu();
     }
 
+    /**
+     * Whether a page is one of a tax's two places, Taxes or Who pays (TXS1-B): a move goes with the player between them, by a row's door,
+     * the dock's × or a tab, since the tray names it on either (REV-TXS1-B: "By sector ›" cleared a staged rate its row still showed).
+     */
+    static boolean onTheRates(String area, String page) {
+        return TAXES.equals(area) && (POLICY_HOME.equals(page) || WHO_PAYS_PAGE.equals(page));
+    }
+
     /** An area's first page: a chip in the head. */
     void openArea(String area) { open(area, null); }
 
-    /** A page of the open area: a tab. A proposal is about the page it was made on, so it goes. */
+    /** A page of the open area: a tab. A proposal is about the page it was made on, so it goes (but between Taxes and Who pays, onTheRates). */
     void openPage(String page) { open(policyArea == null ? TAXES : policyArea, page); }
 
     /**
@@ -458,7 +476,7 @@ final class PolicyScreen {
             scroller.getProperties().remove(TRAY_NODE);
             scroller.prefHeightProperty().unbind();
             scroller.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
-                    () -> Math.max(220, ui.menuScroller.getHeight()
+                    () -> Math.max(PAGE_LEAST, ui.menuScroller.getHeight()
                             - (frame.getHeight() > 0 ? frame.getHeight() + STAGE_REST : FRAME_CHROME)
                             - (height.get() < 0 ? 0 : (height.get() > 0 ? height.get() : TRAY_CHROME) + 10)),
                     ui.menuScroller.heightProperty(), frame.heightProperty(), height));
@@ -630,13 +648,24 @@ final class PolicyScreen {
        A LinkedHashMap, so the tray lists them in the order they were moved.
        Cleared on every page and area change for the same reason it always
        was: a proposal is about the page you are looking at, and one carried
-       to another page is one nobody can see.
+       to another page is one nobody can see. But for one pair (TXS1-B): Taxes
+       and Who pays are one tax's two places, so a move goes with the player
+       between them, docked or laid wide, and the tray names it and Apply sets
+       it from wherever it is (leverOf).
        ===================================================================== */
     final java.util.LinkedHashMap<String, Double> policyStaged =
             new java.util.LinkedHashMap<>();
 
     /** The money's epoch each staged value was worked out in (REV-CUR1 delta 4): written with it by stage(), and asked at every Apply (stagedCurrent()). */
     private final java.util.HashMap<String, Integer> stagedIn = new java.util.HashMap<>();
+
+    /**
+     * Every lever a staged key was registered by, kept while the key stays staged (TXS1-B). WHY: the tray named and Apply set a key
+     * only through the dials drawn this pass, so a move made on Who pays for one tax, then the switch to another (or the panel laid
+     * wide, Taxes' rows undrawn), stayed in the preview and its chips but left the tray and was skipped by Apply (REV-TXS1-B: the chip
+     * promised 14.75% and Construction got 14.50%).
+     */
+    final java.util.LinkedHashMap<String, Lever> stagedLevers = new java.util.LinkedHashMap<>();
 
     /**
      * Every dial DRAWN this pass, by key.
@@ -666,26 +695,81 @@ final class PolicyScreen {
     /** A value staged as worked out now: read off the city, or let go by a hand that took it in today's units (Ladder). */
     void stage(String key, double value) { stage(key, value, ui.game.moneyEpoch()); }
 
-    /** ...worked out in the money's `epoch`: a step or a chip drawn then. */
+    /**
+     * ...worked out in the money's `epoch`: a step or a chip drawn then. The staged set kept consistent: the together key replaces the three
+     * base keys it covers; one of the three, while the together key stands, parts it first.
+     */
     void stage(String key, double value, int epoch) {
+        if (EVERY_TAX.equals(key)) for (String t : INCOME_TAXES) policyStaged.remove(baseKey(t));
+        else if (isIncomeBase(key)) splitTogether();
         policyStaged.put(key, value);
         stagedIn.put(key, epoch);
+        stagedIn.keySet().retainAll(policyStaged.keySet());
     }
 
+    /** ...and a base key put back to what the city charges parts the together key as well, so the other two keep what it staged; the together key put back puts the three back. */
     void unstage(String key) {
+        if (isIncomeBase(key)) splitTogether();
+        if (EVERY_TAX.equals(key)) for (String t : INCOME_TAXES) policyStaged.remove(baseKey(t));
         policyStaged.remove(key);
-        stagedIn.remove(key);
+        stagedIn.keySet().retainAll(policyStaged.keySet());
+    }
+
+    /**
+     * The lever of a staged key, drawn or not: the one drawn this pass; a tax's own rate or the three together built afresh (a part of
+     * the together move staged where no row is drawn has no other); else the one it was staged by (stagedLevers).
+     */
+    Lever leverOf(String key) {
+        Lever drawn = policyLevers.get(key);
+        if (drawn != null) return drawn;
+        TaxPolicy live = policy();
+        if (EVERY_TAX.equals(key)) return togetherLever(live);
+        for (String tax : TAX_NAMES) {
+            Lever own = baseLever(tax, live);
+            if (own.key().equals(key)) return own;
+        }
+        return stagedLevers.get(key);
+    }
+
+    /** Every staged key's lever drawn this pass is kept for it, and a key no longer staged keeps none. */
+    private void keepStagedLevers() {
+        for (Map.Entry<String, Lever> e : policyLevers.entrySet()) if (isStaged(e.getKey())) stagedLevers.put(e.getKey(), e.getValue());
+        stagedLevers.keySet().retainAll(policyStaged.keySet());
+    }
+
+    /** The three income taxes' names in their keys, profit · sales · wage. */
+    static final String[] INCOME_TAXES = {"profit", "sales", "wage"};
+
+    static boolean isIncomeBase(String key) {
+        for (String t : INCOME_TAXES) if (baseKey(t).equals(key)) return true;
+        return false;
+    }
+
+    /** The together key staged is parted into the three: each it would move is staged on its own at its value, as the Unlink door did, in the money it was staged in. */
+    private void splitTogether() {
+        Double v = policyStaged.remove(EVERY_TAX);
+        Integer in = stagedIn.remove(EVERY_TAX);
+        if (v == null) return;
+        TaxPolicy live = policy();
+        double[] now = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
+        for (int i = 0; i < 3; i++) {
+            if (!moved(v, now[i], STEP_INCOME)) continue;
+            policyStaged.put(baseKey(INCOME_TAXES[i]), v);
+            if (in != null) stagedIn.put(baseKey(INCOME_TAXES[i]), in);
+        }
     }
 
     void dropProposal() {
         policyStaged.clear();
         stagedIn.clear();
+        stagedLevers.clear();
     }
 
     /** The staged values worked out before a reform - what a step or a chip held across it put back - dropped, with the inbox's one line. */
     void dropStale() {
         for (String k : new ArrayList<>(policyStaged.keySet())) {
-            if (!ui.game.current(new MoneyDraft(policyStaged.get(k), stagedIn.getOrDefault(k, ui.game.moneyEpoch())))) unstage(k);
+            Double v = policyStaged.get(k);   // a key an unstage before it parted or put back is gone
+            if (v != null && !ui.game.current(new MoneyDraft(v, stagedIn.getOrDefault(k, ui.game.moneyEpoch())))) unstage(k);
         }
     }
 
@@ -749,7 +833,7 @@ final class PolicyScreen {
         policyLevers.put(lever.key(), lever);
         return Ladder.of(lever.min(), lever.max(), lever.step(), lever.read())
                 .current(lever.current())
-                .showing(bounded(staged(lever.key(), lever.current()), lever))
+                .showing(bounded(baseAt(lever), lever))
                 .offAtCurrent(isStaged(lever.key()) && changesAtCurrent(lever))
                 .itIs(nowReads(lever))
                 .stages(v -> propose(lever, v));
@@ -794,11 +878,64 @@ final class PolicyScreen {
                 || (EVERY_SCHOOL.equals(lever.key()) && policy.tuitionScalesSplit());
     }
 
-    /** What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted. */
+    /** What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted; a sector's (a band's) own dial, the rate it pays today. */
     String nowReads(Lever lever) {
+        if (isOffsetKey(lever.key())) return pct2(offsetRate(policy(), lever.key()));
         if (!changesAtCurrent(lever)) return lever.read().apply(lever.current());
         return EVERY_SCHOOL.equals(lever.key()) ? "a price per school" : "three rates";
     }
+
+    /* ----------------------- a sector's own rate (TXS1) ----------------------- */
+
+    /** Whether a staged key is a sector's (a band's) own move off its tax's city rate: "profit:retail", "sales:", "prop:", "wage:NONE". */
+    static boolean isOffsetKey(String key) {
+        return key.startsWith("profit:") || key.startsWith("sales:") || key.startsWith("prop:") || key.startsWith("wage:");
+    }
+
+    /** The rate a sector (a band) pays on a policy, by its own dial's key: the model's effective rate, its ends and all. */
+    static double offsetRate(TaxPolicy p, String key) {
+        String k = key.substring(key.indexOf(':') + 1);
+        if (key.startsWith("wage:")) return p.effectiveWageRate(WageBand.valueOf(k));
+        if (key.startsWith("profit:")) return p.effectiveProfitRate(k);
+        if (key.startsWith("sales:")) return p.effectiveSalesRate(k);
+        return p.effectivePropertyRate(k);
+    }
+
+    /**
+     * How a sector's (a band's) own dial reads at a move off the city's rate: the rate that move gives, with everything else staged
+     * (TXS1: "15.00% → 1.50%"). WHY: the dial read its move, "−13.50 pts", and a player had to add it to the city's rate to know what
+     * the sector pays. What the dial keeps is still the move, with its limits: only the reading changed.
+     */
+    String offsetReads(String key, double offset) { return pct2(offsetRate(stagedPolicyWith(key, offset), key)); }
+
+    /** A tax's city rate on a policy: Profit, Sales, Wage or Property (a year's). */
+    static double cityRate(String which, TaxPolicy p) {
+        return switch (which) {
+            case "Profit" -> p.getProfitTaxRate();
+            case "Sales" -> p.getSalesTaxRate();
+            case "Wage" -> p.getWageTaxRate();
+            default -> p.getPropertyTaxRate();
+        };
+    }
+
+    /** A move off the city's rate in words, "13.50 points under" or "0.05 points over". */
+    static String pointsOff(double offset) {
+        return String.format("%.2f points %s", Math.abs(offset) * 100, offset < 0 ? "under" : "over");
+    }
+
+    /**
+     * Where a sector's own rate stands against its tax's city rate: "13.50 points under the city's 15.00%", or "At the city's 15.00%.";
+     * where the model holds the rate at an end of its range ("held at 0.00%"), the move is kept and the rate says where it stops.
+     */
+    static String againstCity(double offset, double city, double rate) {
+        String theCity = "the city's " + pct2(city);
+        if (Math.abs(offset) < 1e-12) return "At " + theCity + ".";
+        String said = pointsOff(offset) + " " + theCity;
+        return Math.abs(city + offset - rate) > 1e-9 ? said + ", held at " + pct2(rate) : said;
+    }
+
+    /** An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". */
+    static String ownRateTitle(String name) { return ZoningScreen.possessive(name).toUpperCase() + " OWN RATE"; }
 
     /* ----------------------- the staged set, through a copy ----------------------- */
 
@@ -982,19 +1119,32 @@ final class PolicyScreen {
 
     /** Each staged change the tray lists, in the order moved (pure: the probe reads them). */
     List<TrayItem> trayItems() {
+        keepStagedLevers();
         List<TrayItem> out = new ArrayList<>();
         for (Map.Entry<String, Double> e : policyStaged.entrySet()) {
-            Lever lever = policyLevers.get(e.getKey());
-            if (lever == null) continue;   // not on this page; cannot be described
-            out.add(new TrayItem(e.getKey(), lever.name() + " " + nowReads(lever) + " → " + lever.read().apply(e.getValue())));
+            Lever lever = leverOf(e.getKey());
+            if (lever == null) continue;   // never drawn, so it cannot be described (not a key the tax pages stage)
+            out.add(new TrayItem(e.getKey(), lever.name() + " " + nowReads(lever) + " → " + lever.read().apply(e.getValue()) + heldMove(e.getKey(), e.getValue())));
         }
         return out;
     }
 
-    /** Each staged value through its own dial's setter, then the set is empty. */
+    /**
+     * A sector's (a band's) staged move where the rate it gives is held at an end of its range (the city's rate staged under the move):
+     * " (15.25 points under)", so the chip names what Apply keeps; anything else, nothing (REV-TXS1-B: "0.00% → 0.00%" saved a move).
+     */
+    String heldMove(String key, double v) {
+        if (!isOffsetKey(key)) return "";
+        TaxPolicy after = stagedPolicy();
+        String tax = key.startsWith("profit:") ? "Profit" : key.startsWith("sales:") ? "Sales" : key.startsWith("wage:") ? "Wage" : "Property";
+        return Math.abs(cityRate(tax, after) + v - offsetRate(after, key)) > 1e-9 ? " (" + pointsOff(v) + ")" : "";
+    }
+
+    /** Each staged value through its own dial's setter, drawn on this pass or not, then the set is empty. */
     void applyStaged() {
+        keepStagedLevers();
         for (Map.Entry<String, Double> entry : new ArrayList<>(policyStaged.entrySet())) {
-            Lever lever = policyLevers.get(entry.getKey());
+            Lever lever = leverOf(entry.getKey());
             if (lever != null) lever.apply().accept(entry.getValue());
         }
         dropProposal();
@@ -2057,10 +2207,10 @@ final class PolicyScreen {
     /** The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. */
     static final String[] TAX_RAMP = {Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST};
 
-    /** The four taxes last month, profit · sales · wage · property, as NationalAccounts booked them. */
+    /** The four taxes last month, profit · sales · wage · property: the budget's first four revenue lines (BudgetLines), not summed again here (REV-TXS1-B). */
     double[] taxesBooked() {
-        NationalAccounts na = ui.game.getEconomyManager().getNationalAccounts();
-        return new double[] {na.getTaxBusiness() + na.getTaxIndustrial(), na.getTaxSales(), na.getTaxWage(), na.getPropertyTax()};
+        List<Double> lines = BudgetLines.revenueAmounts(ui.game.getEconomyManager().getNationalAccounts());
+        return new double[] {lines.get(0), lines.get(1), lines.get(2), lines.get(3)};
     }
 
     /** The four taxes by name, profit to property: their cards, the bar's parts and their pages. */
@@ -2335,7 +2485,8 @@ final class PolicyScreen {
 
     /** The policy a card previews at a thumb's value: everything staged, with the card's key at `v` - or exactly what is staged while the thumb rests where nothing of its own is staged (a parted every-tax dial at its current would otherwise preview setting the three to one). */
     TaxPolicy previewFor(String key, double v, double current, double step) {
-        if (!isStaged(key) && !moved(v, current, step)) return stagedPolicy();
+        // An income tax's own rate under the together key is staged in all but name: brought back to the city's rate it parts the together key (unstage).
+        if (!baseStaged(key) && !moved(v, current, step)) return stagedPolicy();
         return stagedPolicyWith(key, v);
     }
 
@@ -2344,8 +2495,15 @@ final class PolicyScreen {
     /** The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). */
     static final String WHO_PAYS_PAGE = "Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains";
 
-    /** What is kept open on Taxes while the game runs (openLines): the three income rates unlinked into a dial each. */
-    static final String UNLINKED = "taxes:unlinked";
+    /** What is kept open on Taxes while the game runs (openLines): the together row's card, with its dial, open under the row. */
+    static final String TOGETHER = "taxes:together";
+
+    /** The keys in a tax row's nodes' properties (the bench reads and presses by them): the row's tax, and on it the open mark, the words, the reading, the steps' sign and the door to who pays. */
+    static final String TAX_ROW_OF = "policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.words",
+            TAX_ROW_READING = "policy.tax.reading", TAX_ROW_STEP = "policy.tax.step", TAX_ROW_BY = "policy.tax.by";
+
+    /** The together row's name in those properties and in the bench. */
+    static final String TOGETHER_ROW = "together";
 
     /** The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. */
     static final double MIN_BAR_SHARE = .02;
@@ -2392,7 +2550,7 @@ final class PolicyScreen {
         return row;
     }
 
-    /** The one page of Taxes: the take, the budget and the payslip; the refund, if any sector is in one; the take by tax; the rates; the other duties. */
+    /** The one page of Taxes: the take, the budget and the payslip; the refund, if any sector is in one; YOUR TAXES; farmland's relief; the other duties. */
     void taxesPage(VBox page) {
         TaxPolicy live = policy();
         page.getChildren().add(Kept.scope("head", () -> takeHead(live)));
@@ -2400,8 +2558,9 @@ final class PolicyScreen {
         if (alarm != null) page.getChildren().add(alarm);
         HBox none = Kept.scope("nothing", this::nothingToTax);
         if (none != null) page.getChildren().add(none);
-        page.getChildren().add(Kept.scope("take", this::takeByTax));
-        page.getChildren().add(Kept.scope("rates", () -> ratesSection(live)));
+        page.getChildren().add(Kept.scope("yourTaxes", () -> yourTaxes(live)));
+        VBox farm = Kept.scope("farmland", () -> farmlandCard(live));
+        if (farm != null) page.getChildren().add(farm);
         page.getChildren().add(Kept.scope("duties", () -> dutiesSection(live)));
     }
 
@@ -2484,102 +2643,175 @@ final class PolicyScreen {
     /** The take's (i). */
     static final String TAKE_INFO = "Last month, by tax. Each has a rate of its own, and three of the four a "
             + "move off it by sector or by band; the fourth is charged on what things "
-            + "are worth rather than on anything anybody earned. A part opens who pays that tax.";
+            + "are worth rather than on anything anybody earned. A row opens who pays that tax.";
 
-    /** THE TAKE, LAST MONTH: the four taxes as one bar, each part with its figure and share under it, each a door to Who pays on that tax. */
-    VBox takeByTax() {
+    /** The room a row's rate reading has ("three rates" and "100.00%" fit in it), so the steppers of the rows stand under each other. */
+    static final double TAX_READING = 88;
+
+    /** The width of a row's door to who pays ("By pay band ›" fits in it), so the steppers of the rows stand under each other. */
+    static final double TAX_DOOR = 104;
+
+    /** YOUR TAXES: a row each for the four taxes - what it took last month, a stepper for its rate, a door to who pays it - and the three income taxes together, whose card opens under its row. */
+    VBox yourTaxes(TaxPolicy live) {
         double[] booked = taxesBooked();
-        double all = 0;
-        for (double v : booked) all += Math.max(0, v);
+        // Each share is of THE TAKE above it, the model's (a net refund on Sales a share under nought): REV-TXS1-B, the shares counted it as nothing.
+        double[] shares = CityNeeds.taxShares(ui.game);
+        // The row whose page is docked beside the panel is marked open, as the Promises list's is; it is a scope of its own, since its style is not the others'.
+        String docked = WHO_PAYS_PAGE.equals(dockedPage()) ? whoTax : null;
         VBox box = Kept.column(6);
-        box.getChildren().add(Kept.scope("head", () -> sectionHead("THE TAKE, LAST MONTH", TAKE_INFO, quiet("each part opens who pays that tax"))));
-        final double total = all;
-        String[] names = {"profit", "sales, net", "wage", "property"};
-        List<Segment> parts = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            final String tax = TAX_NAMES[i];
-            // A part under the smallest share is not drawn, whatever it raised: its words are in the legend.
-            double shown = total > 0 && Math.max(0, booked[i]) / total >= MIN_BAR_SHARE ? Math.max(0, booked[i]) : 0;
-            parts.add(new Segment(shown, TAX_RAMP[i], false, null, null, tax + " tax " + money(booked[i]) + " · opens who pays it", () -> openWhoPays(tax)));
-        }
-        Node[] cells = new Node[4];
-        for (int i = 0; i < 4; i++) {
+        box.getChildren().add(Kept.scope("head", () -> sectionHead("YOUR TAXES", TAKE_INFO, quiet("press a tax to see who pays and set it"))));
+        VBox card = card();
+        for (int i = 0; i < TAX_NAMES.length; i++) {
             final int at = i;
-            cells[i] = Kept.scope("leg:" + TAX_NAMES[i], () -> {
-                HBox top = Kept.row(6, iconSquare(Icons.ofTax(TAX_NAMES[at]), TAX_RAMP[at], 20, 11), figure(money(booked[at]), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD));
-                top.setAlignment(Pos.CENTER_LEFT);
-                VBox cell = Kept.column(2, top, muted(names[at] + (total > 0 ? " · " + pct0(Math.max(0, booked[at]) / total) : "")));
-                cell.setMinWidth(0);
-                cell.setPrefWidth(10);
-                HBox.setHgrow(cell, Priority.ALWAYS);
-                Kept.give(cell.cursorProperty(), javafx.scene.Cursor.HAND);
-                Kept.give(cell.onMouseClickedProperty(), e -> openWhoPays(TAX_NAMES[at]));
-                return cell;
-            });
+            boolean open = TAX_NAMES[i].equals(docked);
+            card.getChildren().add(Kept.scope("row:" + TAX_NAMES[i] + (open ? ":open" : ""), () -> taxRow(at, booked, shares, live, open)));
         }
-        HBox legend = Kept.row(6, cells);
-        VBox card = card(total > 0 ? segmentBar(parts, total, List.of(), 0, 14) : muted("no tax was collected last month"), legend);
+        boolean together = openLines.contains(TOGETHER);
+        card.getChildren().add(Kept.scope("row:together" + (together ? ":open" : ""), () -> togetherRow(live, together)));
+        if (together) card.getChildren().add(Kept.scope(EVERY_TAX, () -> togetherCard(live)));
         box.getChildren().add(card);
         return box;
     }
 
-    /** THE RATES: the three income taxes as one dial, or a dial each once unlinked; property apart, with Farmland's relief under it. */
-    VBox ratesSection(TaxPolicy live) {
-        VBox box = Kept.column(8);
-        box.getChildren().add(Kept.scope("head", () -> sectionHead("THE RATES", null, quiet(CAVEAT_LINE))));
-        boolean parted = live.incomeRatesSplit();
-        boolean apart = parted || openLines.contains(UNLINKED);
-        if (!apart) {
-            box.getChildren().add(Kept.scope(EVERY_TAX, () -> togetherCard(live)));
-        } else {
-            for (String which : new String[] {"Profit", "Sales", "Wage"}) {
-                box.getChildren().add(Kept.scope("base:" + which, () -> baseCard(which, live)));
-            }
-            box.getChildren().add(Kept.scope("link", () -> parted
-                    ? muted("The three have parted. Set them to one number to link them again.")
-                    : link("Link the three ›", this::linkIncome)));
-        }
-        box.getChildren().add(Kept.scope("base:Property", () -> baseCard("Property", live)));
-        VBox farm = Kept.scope("farmland", () -> farmlandCard(live));
-        if (farm != null) box.getChildren().add(farm);
-        return box;
+    /** What a tax took last month and its share of the take, as the old bar's legend said it ("$226k a month · 41%"); Sales is net, Property's rate is a year's. */
+    String takeWords(int i, double[] booked, double[] shares) {
+        if (Math.abs(booked[i]) < .0005) return "nothing last month";
+        return money(booked[i]) + " a month" + ("Sales".equals(TAX_NAMES[i]) ? ", net" : "")
+                + (Double.isNaN(shares[i]) ? "" : " · " + pct0(shares[i]))
+                + ("Property".equals(TAX_NAMES[i]) ? " · rate is a year" : "");
     }
 
-    /** The three income rates as one dial, with the three as chips, and the way to a dial each. */
+    /** One tax's row: its icon in its old bar's colour, what it took, its rate with a step each way, and the door to who pays it by sector (by pay band, on Wage). */
+    HBox taxRow(int i, double[] booked, double[] shares, TaxPolicy live, boolean open) {
+        String tax = TAX_NAMES[i];
+        Lever lever = baseLever(tax, live);
+        // The tray names and applies a staged rate from the register, and the page's dials are not all drawn: every row's registers itself.
+        policyLevers.put(lever.key(), lever);
+        double at = baseAt(lever);
+        Node door = Kept.scope("by", () -> {
+            Button b = Pieces.stepper(("Wage".equals(tax) ? "By pay band" : "By sector") + " ›", TAX_DOOR, () -> openWhoPays(tax));
+            Kept.give(b.onMouseClickedProperty(), e -> e.consume());
+            b.getProperties().put(TAX_ROW_BY, Boolean.TRUE);
+            return b;
+        });
+        return taxRowOf(tax, Icons.ofTax(tax), TAX_RAMP[i], tax + " tax", takeWords(i, booked, shares), lever, at, pct2(at),
+                baseStaged(lever.key()), door, open, () -> openWhoPays(tax));
+    }
+
+    /**
+     * Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and
+     * Who pays' card read the one number. The three together read the staged policy's income rate (TaxPolicy.getIncomeTaxRate: their one
+     * rate, the staged Profit once they part), so their + steps from what is staged (REV-TXS1-B: from the live rate it cut three staged
+     * 15.50%s to 15.25%; delta 2: once Sales had parted, from the live Profit).
+     */
+    double baseAt(Lever lever) {
+        if (EVERY_TAX.equals(lever.key())) return stagedPolicy().getIncomeTaxRate();
+        boolean viaTogether = isIncomeBase(lever.key()) && !isStaged(lever.key()) && isStaged(EVERY_TAX);
+        return viaTogether ? staged(EVERY_TAX, lever.current()) : staged(lever.key(), lever.current());
+    }
+
+    /** ...and whether it is staged at all, by its own key or the together one. */
+    boolean baseStaged(String key) { return isStaged(key) || isIncomeBase(key) && isStaged(EVERY_TAX); }
+
+    /** Whether anything of the three income taxes is staged, together or one by one. */
+    boolean togetherStaged() {
+        if (isStaged(EVERY_TAX)) return true;
+        for (String t : INCOME_TAXES) if (isStaged(baseKey(t))) return true;
+        return false;
+    }
+
+    /** The last row: the three income taxes together, its stepper staging the together key from the rate they hold staged; pressed, it opens its card under it. */
+    HBox togetherRow(TaxPolicy live, boolean open) {
+        Lever lever = togetherLever(live);
+        policyLevers.put(lever.key(), lever);
+        boolean on = togetherStaged();
+        TaxPolicy after = stagedPolicy();
+        double at = after.getIncomeTaxRate();
+        // Where the three have parted the reading says so until the dial is moved: an average of the three would be a rate nobody charges (EVERY_TAX_INFO).
+        String reading = after.incomeRatesSplit() ? "three rates" : pct2(at);
+        Node space = Kept.scope("space", () -> {
+            Region room = Kept.region();
+            room.setMinWidth(TAX_DOOR);
+            room.setPrefWidth(TAX_DOOR);
+            room.setMaxWidth(TAX_DOOR);
+            return room;
+        });
+        return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together", "moves all three to one rate", lever, at, reading,
+                on, space, open, () -> {
+                    if (!openLines.remove(TOGETHER)) openLines.add(TOGETHER);
+                    showPolicyMenu();
+                });
+    }
+
+    /**
+     * A row of YOUR TAXES: the icon, the name and the words under it (which wrap, the column shrinking first), the stepper with its reading - in the
+     * accent while the rate is staged - and the door (or its room) at the right. The whole row is a door but for the buttons, marked while it is open.
+     */
+    private HBox taxRowOf(String of, String svg, String colour, String name, String says, Lever lever, double at, String reading, boolean accent,
+                          Node door, boolean open, Runnable go) {
+        Label title = words(name, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label line = muted(says);
+        line.getProperties().put(TAX_ROW_WORDS, Boolean.TRUE);
+        VBox text = Kept.column(2, title, line);
+        text.setMinWidth(0);
+        text.setPrefWidth(10);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        Label read = figure(reading, Palette.SIZE_BODY + 1, accent ? Palette.ACCENT : Palette.TEXT_HEAD);
+        read.setMinWidth(TAX_READING);
+        read.setPrefWidth(TAX_READING);
+        read.setMaxWidth(TAX_READING);
+        read.setAlignment(Pos.CENTER);
+        read.getProperties().put(TAX_ROW_READING, Boolean.TRUE);
+        HBox steps = Kept.row(4, Kept.scope("down", () -> taxStep("−", -1, lever, at)), read, Kept.scope("up", () -> taxStep("+", 1, lever, at)));
+        steps.setAlignment(Pos.CENTER);
+        steps.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(svg, colour, 30, 16)), text, steps, door);
+        row.setAlignment(Pos.CENTER_LEFT);
+        // Its style set once, whole, as a door card's: the edge lit under the pointer, and the open row's ground and edge kept.
+        String rest = "-fx-padding: 6 8 6 8; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 2; -fx-cursor: hand;"
+                + (open ? " -fx-background-color: " + Palette.PINNED + "; -fx-border-color: " + Palette.ACCENT + ";" : " -fx-border-color: transparent;");
+        String lit = open ? rest : rest.replace("transparent", Palette.EDGE);
+        row.setStyle(row.isHover() ? lit : rest);
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(lit));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+        row.getProperties().put(TAX_ROW_OF, of);
+        if (open) row.getProperties().put(TAX_ROW_OPEN, Boolean.TRUE);
+        return row;
+    }
+
+    /** One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps toward; the click stays its own, not the row's. */
+    private Button taxStep(String glyph, int sign, Lever lever, double from) {
+        Button b = Pieces.stepper(glyph, 26, () -> propose(lever, from + sign * lever.step()));
+        Kept.give(b.disableProperty(), sign < 0 ? from <= lever.min() + 1e-9 : from >= lever.max() - 1e-9);
+        Kept.give(b.onMouseClickedProperty(), e -> e.consume());
+        b.getProperties().put(TAX_ROW_STEP, sign);
+        return b;
+    }
+
+    /** The three income rates as one dial, with the three as chips. */
     VBox togetherCard(TaxPolicy live) {
-        Lever lever = new Lever(EVERY_TAX, "Income taxes, together", live.getIncomeTaxRate(), 0, TaxPolicy.MAX_INCOME_TAX,
-                STEP_INCOME, Money::pct2, live::setIncomeTaxRate);
+        Lever lever = togetherLever(live);
         Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
         String[] names = {"Profit", "Sales", "Wage"};
-        double[] rates = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
+        // The three as staged, as their rows read them (REV-TXS1-B).
+        TaxPolicy after = stagedPolicy();
+        double[] rates = {after.getProfitTaxRate(), after.getSalesTaxRate(), after.getWageTaxRate()};
+        // Parted, applied or staged, its reading says so until it is moved, as its row's does (EVERY_TAX_INFO; REV-TXS1-B-c: it read Profit's rate).
+        if (after.incomeRatesSplit()) ladder.idle("three rates");
         FlowPane three = chips(chip(names[0] + " " + pct2(rates[0]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[0]), Palette.TEXT_LABEL, 12)),
                 chip(names[1] + " " + pct2(rates[1]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[1]), Palette.TEXT_LABEL, 12)),
                 chip(names[2] + " " + pct2(rates[2]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[2]), Palette.TEXT_LABEL, 12)));
+        // What it keeps of a sector set apart is its distance, not its rate (REV-TXS1-B).
         return dialIn(new DialCard(Icons.COIN, Palette.MONEY, "Income taxes, together", EVERY_TAX_INFO, null,
-                "profit, sales and wage as one; a sector's own rate stays", List.of(three), ladder, staged(EVERY_TAX, live.getIncomeTaxRate()),
-                everyTaxEffects(live), "Property is not on this dial.", PROPERTY_NOT + " " + CAVEAT,
-                List.of(Kept.scope("unlink", () -> link("Unlink, set each ›", this::unlinkIncome)))));
+                "profit, sales and wage as one; a sector set apart keeps its distance", List.of(three), ladder, baseAt(lever),
+                everyTaxEffects(live), "Property is not on this dial.", PROPERTY_NOT + " " + CAVEAT, null));
     }
 
-    /** The one dial parted into a dial each: what is staged on it goes to each of the three it would move. */
-    void unlinkIncome() {
-        openLines.add(UNLINKED);
-        if (isStaged(EVERY_TAX)) {
-            double v = staged(EVERY_TAX, 0);
-            unstage(EVERY_TAX);
-            TaxPolicy live = policy();
-            double[] now = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
-            String[] names = {"profit", "sales", "wage"};
-            for (int i = 0; i < 3; i++) if (moved(v, now[i], STEP_INCOME)) stage(baseKey(names[i]), v);
-        }
-        showPolicyMenu();
-    }
-
-    /** A dial each brought back to the one; what was staged on the three is dropped, as the one dial starts from the city's rate. */
-    void linkIncome() {
-        openLines.remove(UNLINKED);
-        for (String t : new String[] {"profit", "sales", "wage"}) unstage(baseKey(t));
-        showPolicyMenu();
+    /** The together dial's lever: the income rate, the three's one number. */
+    Lever togetherLever(TaxPolicy live) {
+        return new Lever(EVERY_TAX, "Income taxes, together", live.getIncomeTaxRate(), 0, TaxPolicy.MAX_INCOME_TAX,
+                STEP_INCOME, Money::pct2, live::setIncomeTaxRate);
     }
 
     /** OTHER DUTIES: the fuel duty, the port dues and the capital gains, each a row with its figure that opens its own page. */
@@ -2855,14 +3087,14 @@ final class PolicyScreen {
     }
 
     /** P9, the offsets' note. */
-    static final String OFFSET_INFO = "A move is in POINTS off the tax's own rate, so a row left at zero is taxed "
-            + "at exactly that rate and follows it wherever it goes. A wage, profit or sales offset is capped at "
-            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property offset at "
+    static final String OFFSET_INFO = "The dial reads the rate a row pays; what it keeps is a move in POINTS off the "
+            + "city's rate, so a row at the city's rate follows it. A wage, profit or sales move is capped at "
+            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property move at "
             + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + ": the property rate itself is held between 0 and "
-            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%, so no offset past that could move it.";
+            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%. No rate goes under 0%.";
 
-    /** A tax's base on a dial card: what it raises and THE BUDGET before and after (and, for profit, the bank at Retail's rate - B5). */
-    VBox baseCard(String which, TaxPolicy live) {
+    /** The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. */
+    Lever baseLever(String which, TaxPolicy live) {
         boolean property = "Property".equals(which);
         String key = property ? "property" : baseKey(which.toLowerCase());
         double current = switch (which) {
@@ -2877,9 +3109,15 @@ final class PolicyScreen {
             case "Wage" -> live::setWageTaxRate;
             default -> live::setPropertyTaxRate;
         };
-        double step = property ? STEP_PROPERTY : STEP_INCOME;
-        Lever lever = new Lever(key, "The " + which.toLowerCase() + " rate", current, 0,
-                property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_INCOME_TAX, step, Money::pct2, apply);
+        return new Lever(key, "The " + which.toLowerCase() + " rate", current, 0,
+                property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_INCOME_TAX, property ? STEP_PROPERTY : STEP_INCOME, Money::pct2, apply);
+    }
+
+    /** A tax's base on a dial card: what it raises and THE BUDGET before and after (and, for profit, the bank at Retail's rate - B5); on Who pays, "THE CITY'S <TAX> RATE". */
+    VBox baseCard(String which, TaxPolicy live) {
+        Lever lever = baseLever(which, live);
+        String key = lever.key();
+        double current = lever.current(), step = lever.step();
         Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
         DoubleFunction<List<Effect>> effects = baseEffects(which, key, current, step, live);
         String status = switch (which) {
@@ -2896,7 +3134,7 @@ final class PolicyScreen {
             default -> PROPERTY_INFO + " " + PROPERTY_STEP_INFO + " " + ROLL_INFO;
         };
         return dialIn(new DialCard(Icons.ofTax(which), Palette.MONEY,
-                "THE " + which.toUpperCase() + " RATE", info, null, status, null, ladder, staged(key, current), effects,
+                "THE CITY'S " + which.toUpperCase() + " RATE", info, null, status, null, ladder, baseAt(lever), effects,
                 "Sales".equals(which) ? "Scaled: exact while every sector's sales rate moves together." : CAVEAT_LINE,
                 ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
     }
@@ -2935,6 +3173,26 @@ final class PolicyScreen {
                  double rateNow, double rateThen, double offset, String chip, double before, double after,
                  DoubleFunction<String> rate, DoubleFunction<String> offsetWords) { }
 
+    /**
+     * A sector's (a band's) own dial: its move off the city's rate, its ends that move's limits narrowed to where the rate it gives
+     * reaches 0% and the tax's cap at the city's rate staged, on the limits' own grid (REV-TXS1-B: a press past 0.00% read
+     * "0.00% → 0.00%" and kept a move that changed future bills) - but never inside a move already kept, nor the move staged, each of
+     * which stays as it is: the thumb, its points line, the tray's chip and Apply read the one staged move (REV-TXS1-B delta 2: a lower
+     * city rate staged after it clamped the thumb and its line to 14.50 points under while the chip and Apply kept 15.00).
+     */
+    Lever ownLever(String key, String name, double current, double limit, double cap, double step, double city,
+                   java.util.function.DoubleConsumer apply) {
+        double[] ends = ownEnds(current, staged(key, current), limit, cap, step, city);
+        return new Lever(key, name, current, ends[0], ends[1], step, o -> offsetReads(key, o), apply);
+    }
+
+    /** ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap, widened to the move kept and the one staged. */
+    static double[] ownEnds(double current, double staged, double limit, double cap, double step, double city) {
+        double low = Math.max(-limit, -limit + Math.ceil((limit - city) / step - 1e-9) * step);
+        double high = Math.min(limit, -limit + Math.floor((cap - city + limit) / step + 1e-9) * step);
+        return new double[] {Math.min(Math.min(current, staged), low), Math.max(Math.max(current, staged), high)};
+    }
+
     /** The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. */
     List<Payer> payersOf(String which, TaxPolicy live) {
         EconomyManager em = ui.game.getEconomyManager();
@@ -2945,18 +3203,17 @@ final class PolicyScreen {
         List<Payer> out = new ArrayList<>();
         DoubleFunction<String> percent = Money::pct2;
         DoubleFunction<String> annual = r -> String.format("%.2f%%", r * 100);
-        DoubleFunction<String> propPts = o -> String.format("%+.2f pts", o * 100).replace('-', '−');
         if ("Wage".equals(which)) {
             for (WageBand band : WageBand.values()) {
                 double payroll = em.payrollIn(band);
                 double paid = now.wage(band);
                 String key = "wage:" + band.name();
-                Lever lever = new Lever(key, band.label() + ", wage", live.getWageOffset(band),
-                        -TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setWageOffset(band, v));
+                Lever lever = ownLever(key, band.label() + " wage tax", live.getWageOffset(band), TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_INCOME_TAX,
+                        STEP_INCOME, staged.getWageTaxRate(), v -> live.setWageOffset(band, v));
                 out.add(new Payer(key, lever, Icons.ofTax("wage"), band.label(), paid,
                         payroll > 0 ? "on " + money(payroll) + " of payroll" : "nobody holds these jobs",
                         live.effectiveWageRate(band), staged.effectiveWageRate(band), live.getWageOffset(band), null,
-                        now.wage(band), then.wage(band), percent, Money::pts));
+                        now.wage(band), then.wage(band), percent, PolicyScreen::pointsOff));
             }
             return out;
         }
@@ -2967,37 +3224,37 @@ final class PolicyScreen {
                     SectorBooks.SectorMonth m = ui.game.getSectorBooks().get(s);
                     double bearing = Math.max(0, m.preTaxIncome());
                     String key = "profit:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", profit", live.getProfitOffset(s), -TaxPolicy.MAX_OFFSET,
-                            TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setProfitOffset(s, v));
+                    Lever lever = ownLever(key, ZoningScreen.possessive(s.label()) + " profit tax", live.getProfitOffset(s), TaxPolicy.MAX_OFFSET,
+                            TaxPolicy.MAX_INCOME_TAX, STEP_INCOME, staged.getProfitTaxRate(), v -> live.setProfitOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), m.tax(),
                             bearing > 0 ? "on " + money(bearing) : "made nothing to be taxed on",
                             live.effectiveProfitRate(s), staged.effectiveProfitRate(s), live.getProfitOffset(s), null,
-                            now.profit(sk), then.profit(sk), percent, Money::pts));
+                            now.profit(sk), then.profit(sk), percent, PolicyScreen::pointsOff));
                 }
                 case "Sales" -> {
                     double sold = vat.getTaxableSales(sk);
                     double net = vat.getNet(sk);
                     boolean refund = vat.isInRefund(sk);
                     String key = "sales:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", sales", live.getSalesOffset(s), -TaxPolicy.MAX_OFFSET,
-                            TaxPolicy.MAX_OFFSET, STEP_INCOME, Money::pts, v -> live.setSalesOffset(s, v));
+                    Lever lever = ownLever(key, ZoningScreen.possessive(s.label()) + " sales tax", live.getSalesOffset(s), TaxPolicy.MAX_OFFSET,
+                            TaxPolicy.MAX_INCOME_TAX, STEP_INCOME, staged.getSalesTaxRate(), v -> live.setSalesOffset(s, v));
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), net,
                             refund ? money(vat.getCredit(sk)) + " credit · " + money(vat.getPayable(sk)) + " owed"
                                    : sold > 0 ? "on " + money(sold) : "sold nothing taxable",
                             live.effectiveSalesRate(s), staged.effectiveSalesRate(s), live.getSalesOffset(s),
-                            refund ? "in refund" : null, now.sales(sk), then.sales(sk), percent, Money::pts));
+                            refund ? "in refund" : null, now.sales(sk), then.sales(sk), percent, PolicyScreen::pointsOff));
                 }
                 default -> {
                     double assessed = em.getAssessedValue(s);
                     String key = "prop:" + sk;
-                    Lever lever = new Lever(key, s.label() + ", property", live.getPropertyOffset(s),
-                            -TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, propPts,
+                    Lever lever = ownLever(key, ZoningScreen.possessive(s.label()) + " property tax", live.getPropertyOffset(s),
+                            TaxPolicy.MAX_PROPERTY_TAX, TaxPolicy.MAX_PROPERTY_TAX, STEP_PROPERTY, staged.getPropertyTaxRate(),
                             v -> live.setPropertyOffset(s, v));
                     double paid = em.getPropertyTaxCharged(sk);
                     out.add(new Payer(key, lever, Icons.ofSector(s), s.label(), paid,
                             assessed > 0 ? "on " + money(assessed) + " assessed" : "owns nothing to assess",
                             live.effectivePropertyRate(s), staged.effectivePropertyRate(s), live.getPropertyOffset(s), null,
-                            now.property(sk), then.property(sk), annual, propPts));
+                            now.property(sk), then.property(sk), annual, PolicyScreen::pointsOff));
                 }
             }
         }
@@ -3006,7 +3263,7 @@ final class PolicyScreen {
             out.add(new Payer("bank", null, Icons.BANK, "The bank", em.getBankTax(), "taxed at Retail's rate, in arrears",
                     live.effectiveProfitRate(ui.game.getSectors().retail()),
                     staged.effectiveProfitRate(ui.game.getSectors().retail()), 0, null, now.bank(), then.bank(),
-                    percent, Money::pts));
+                    percent, PolicyScreen::pointsOff));
         }
         return out;
     }
@@ -3116,7 +3373,9 @@ final class PolicyScreen {
         }
         VBox box = Kept.column(Palette.GAP);
         box.getChildren().add(Kept.scope("switch", () -> chipStrip(TAX_NAMES, WHO_ICONS, tax, Palette.SIZE_LABEL, this::chooseTax)));
-        box.getChildren().add(Kept.scope("books", () -> booksOf(tax, live, paying.size(), refunds.size())));
+        // The tax's own city rate, so one tax is managed in one place; the payers' rows below speak of "the city's 15.00%".
+        box.getChildren().add(Kept.scope("city", () -> baseCard(tax, live)));
+        box.getChildren().add(Kept.scope("books", () -> booksOf(tax, paying.size(), refunds.size())));
         final double top = scale, refundTop = refundScale;
         box.getChildren().add(Kept.scope("payers", () -> {
             VBox list = card();
@@ -3153,7 +3412,7 @@ final class PolicyScreen {
                 return list;
             }));
         }
-        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps it when the dial moves.")));
+        box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps its distance when the city's rate moves.")));
         // Docked (slice 18) the page's cards stand on a ground of the dock's look, as dockCard's do.
         if (docking) box.setStyle(DOCK_GROUND);
         return box;
@@ -3166,23 +3425,18 @@ final class PolicyScreen {
     }
 
     /** PAID, REFUNDED and NET, which reconcile: the sales tax's by the ledger (what the sectors not in refund remitted, what the city paid back, and what was left), the others' the take as it was booked, with nothing refunded. */
-    HBox booksOf(String tax, TaxPolicy live, int paying, int refunded) {
+    HBox booksOf(String tax, int paying, int refunded) {
         boolean sales = "Sales".equals(tax);
         SalesTaxLedger vat = ui.game.getEconomyManager().getSalesTaxLedger();
         double booked = taxesBooked()[java.util.Arrays.asList(TAX_NAMES).indexOf(tax)];
         double in = sales ? vat.totalPaidIn() : booked, back = sales ? vat.totalRefunded() : 0, net = sales ? vat.getTotalRemitted() : booked;
         String unit = "Wage".equals(tax) ? (paying == 1 ? "band" : "bands") : (paying == 1 ? "sector" : "sectors");
-        String rate = switch (tax) {
-            case "Profit" -> pct2(live.getProfitTaxRate());
-            case "Sales" -> pct2(live.getSalesTaxRate());
-            case "Wage" -> pct2(live.getWageTaxRate());
-            default -> pct2(live.getPropertyTaxRate()) + " a year";
-        };
+        // NET says no rate: the city's rate card stands over it (REV-TXS1-B-c: "a month at 15.00%" said its 15.00% again).
         return statRow(
                 Kept.scope("paid", () -> stat("PAID", money(in), Palette.TEXT_HEAD, "by " + paying + " " + unit)),
                 Kept.scope("refunded", () -> stat("REFUNDED", back > 0 ? money(back) : "none", back > 0 ? Palette.WARN : Palette.TEXT_MUTED,
                         back > 0 ? "to " + refunded + " in credit" : "nothing refunded")),
-                Kept.scope("net", () -> stat("NET", money(net), Palette.TEXT_HEAD, "a month at " + rate)));
+                Kept.scope("net", () -> stat("NET", money(net), Palette.TEXT_HEAD, "a month")));
     }
 
     /** A payer's row, and its own dial under it while it is open. */
@@ -3285,15 +3539,25 @@ final class PolicyScreen {
     /** ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. */
     private static final javafx.geometry.Insets OPENED_CARD_ROOM_DOCKED = new javafx.geometry.Insets(2, 0, 8, 0);
 
-    /** A payer's own move, opened in place: its offset's dial, and that payer's tax and THE BUDGET before and after. */
+    /**
+     * A payer's own rate, opened in place: its dial, reading the rate it gives (offsetReads), where that stands against the city's rate
+     * after everything staged ("13.50 points under the city's 15.00%"), "Back to the city's rate" while it is set apart, and that payer's
+     * tax and THE BUDGET before and after. TXS1: it read "ITS MOVE OFF THE RATE", "−13.50 pts" and "Taxed at 1.50% now."; the ladder and
+     * the row's chip say the rate now.
+     */
     VBox offsetCard(Payer p, String which) {
         Lever lever = p.lever();
         Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
         DoubleFunction<List<Effect>> effects = offsetEffects(p, which);
-        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, p.name().toUpperCase() + ": ITS MOVE OFF THE RATE",
-                OFFSET_INFO, null, "Taxed at " + p.rate().apply(p.rateNow()) + " now.", null, ladder,
-                staged(lever.key(), lever.current()), effects, CAVEAT_LINE,
-                ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
+        double at = staged(lever.key(), lever.current());
+        double city = cityRate(which, stagedPolicy());
+        // The points line at any thumb, so a drag moves it with the rate (REV-TXS1-B): the rate that move gives, everything else staged.
+        DoubleFunction<String> standing = v -> againstCity(v, city, offsetRate(stagedPolicyWith(lever.key(), v), lever.key()));
+        List<Node> back = Math.abs(at) < 1e-12 ? null
+                : List.of(Kept.scope("back", () -> link("Back to the city's rate", () -> propose(lever, 0))));
+        // The way back stands at the card's foot, under what it would do, as Jerus's picture has it.
+        VBox c = dialIn(new DialCard(p.svg(), Palette.MONEY, ownRateTitle(p.name()), OFFSET_INFO, null, standing.apply(at), null, ladder, at,
+                effects, CAVEAT_LINE, ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, back, standing));
         Pieces.vMargin(c, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return c;
     }
@@ -3318,7 +3582,7 @@ final class PolicyScreen {
                 default -> { b = now.property(sk); a = then.property(sk); }
             }
             List<Effect> out = new ArrayList<>();
-            out.add(Effect.of(p.name() + "'s " + which.toLowerCase() + " tax, a month", b, a, PolicyScreen::amount).delta(PolicyScreen::moneyMove));
+            out.add(Effect.of(ZoningScreen.possessive(p.name()) + " " + which.toLowerCase() + " tax, a month", b, a, PolicyScreen::amount).delta(PolicyScreen::moneyMove));
             if ("Profit".equals(which) && Sectors.RETAIL.equals(sk)) {
                 out.add(Effect.of("The bank, at Retail's rate, next month", now.bank(), then.bank(), PolicyScreen::amount)
                         .delta(PolicyScreen::moneyMove).info(BANK_INFO));
@@ -4347,8 +4611,9 @@ final class PolicyScreen {
                 : (gain < 0 ? "a loss of " : "a gain of ") + money(Math.abs(gain));
         String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
         return plan.centralBankBuys()
-                ? "At the next press the commercial bank gives up " + money(plan.face()) + " of its paper to it: " + shown + " on what it carries" + tail
-                : "At the next press the commercial bank takes " + money(plan.face()) + " of paper from it at the market: " + shown + " against what that paper is carried at" + tail;
+                ? "At the next press the commercial bank gives up " + plan.buyWords(money(plan.face())) + ": " + shown + " on what it carries" + tail
+                : "At the next press the commercial bank takes " + plan.saleWords(money(plan.face())) + ": " + shown
+                        + " against what that paper is carried at" + tail;
     }
 
     /** The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). */
