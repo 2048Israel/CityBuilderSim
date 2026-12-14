@@ -15,8 +15,9 @@ changes.
 
 This is the desk chat's list. The builder may correct it by playing the quick
 start, and says so in the ship file.
-1. The start screen, the launch note, the founding page and the opening
-   policies.
+1. The launch note. (The start screen, the founding page and the opening
+   policies left this list on 2026-12-14: GLB1 replaces all three, at the
+   same low word count. See `docs/queue/GLB1.md`.)
 2. The map's own panels: the advice box, the alerts and the goal card.
 3. Build: the list and one building's card.
 4. Finances, Bank and Policy as they look when first opened, with no fold
