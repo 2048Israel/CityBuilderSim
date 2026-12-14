@@ -8,7 +8,11 @@ import ham.citybuildersim.sectors.Mining;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Verifies where saves go and how they are written.
@@ -3108,6 +3112,8 @@ public class SaveFileCheck {
         assertTrue("fixture: the save carries the bill and the commute by name",
                 unbilled.has("transitBill") && unbilled.has("captiveShare") && unbilled.has("fuelPerJourney"));
         unbilled.remove("transitBill");
+        unbilled.remove("transitFares");
+        unbilled.remove("transitFareDial");
         unbilled.remove("captiveShare");
         unbilled.remove("fuelPerJourney");
         Files.writeString(buses.getGameFiles().saveFile(2), new com.google.gson.Gson().toJson(unbilled));
@@ -3118,6 +3124,8 @@ public class SaveFileCheck {
                 derived.getBuildingManager().getCategoryPayroll(BuildingType.INFRASTRUCTURE,
                         derived.getPopulationManager().getWagesPerType(), derived.getPopulationManager().getJobFillRate())
                         + derived.getBuildingManager().getUpkeepByCategory(BuildingType.INFRASTRUCTURE));
+
+        monthlyPolicyCrossesASave(buses, college);
 
         /* ============ a recording's switch and id cross a save (TR1, 2026-10-31) ============ */
         System.out.println("\n--- and a recording's switch and id cross a save ---");
@@ -3662,6 +3670,223 @@ public class SaveFileCheck {
         fails += LoadConservation.fails;
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    private static void monthlyPolicyCrossesASave(Game live, Game college) {
+        System.out.println("\n--- monthly policy changes cross a save before settlement ---");
+        EconomyManager economy = live.getEconomyManager();
+        TaxPolicy tax = economy.getTaxPolicy();
+        InfrastructureManager roads = live.getInfrastructureManager();
+        quietly(() -> tax.setTransitFare(tax.maxTransitFare()));
+        for (int i = 0; i < 12; i++) {
+            quietly(() -> live.simulateMonths(1));
+            if (economy.getTransitFares() > 0 && roads.ridersAt(0) > roads.getTransitRiders()) break;
+        }
+        double paid = economy.getTransitFares();
+        double[] riders = transitSplit(live);
+        assertTrue("fare fixture collected fares with seats for more owners at zero",
+                paid > 0 && roads.ridersAt(0) > roads.getTransitRiders());
+
+        DebtManager debt = live.getDebtManager();
+        double beforeDebt = debt.getPricedDebt();
+        quietly(() -> live.handleTBillLogic(policyBillAsk(live), 6, 100 * PriceLevel.FACTOR));
+        assertTrue("fare fixture sold real debt below the revenue spread cap",
+                debt.getPricedDebt() > beforeDebt && debt.revenueSpread() > 0
+                        && debt.revenueSpread() < DebtManager.maxSpreadPerMeasure());
+
+        policyDialCrossesASave("fare", live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
+            tax.setTransitFare(0);
+            same("fare policy is free", tax.getTransitFare(), 0);
+            same("fare change leaves the completed month's collections", economy.getTransitFares(), paid);
+            assertTrue("fare change leaves the completed month's captive riders, choice riders and drivers",
+                    Arrays.equals(transitSplit(live), riders));
+        });
+        same("fare newly struck for the next month is free", economy.getTransitFares(), 0);
+        same("fare settlement charged the completed month's fares", live.getHouseholds().getFares(), paid);
+        assertTrue("free transit still carried riders", roads.getTransitRiders() > 0);
+
+        double incomeRate = TaxPolicy.MAX_INCOME_TAX;
+        taxDialCrossesASave("wage tax", live, TaxPolicy::getWageTaxRate, p -> p.setWageTaxRate(incomeRate * .30));
+        taxDialCrossesASave("combined tax", live,
+                p -> List.of(p.getWageTaxRate(), p.getProfitTaxRate(), p.getSalesTaxRate()),
+                p -> p.setIncomeTaxRate(incomeRate * .35));
+        taxDialCrossesASave("profit tax", live, TaxPolicy::getProfitTaxRate, p -> p.setProfitTaxRate(incomeRate * .30));
+        taxDialCrossesASave("sales tax", live, TaxPolicy::getSalesTaxRate, p -> p.setSalesTaxRate(incomeRate * .25));
+        taxDialCrossesASave("property tax", live, TaxPolicy::getPropertyTaxRate,
+                p -> p.setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX / 4));
+
+        double[] payroll = live.getPopulationManager().getStaffedWagePerType();
+        JobType staffed = JobType.values()[0];
+        for (JobType job : JobType.values()) {
+            if (payroll[job.ordinal()] > payroll[staffed.ordinal()]) staffed = job;
+        }
+        assertTrue("wage offset fixture has a staffed wage band", payroll[staffed.ordinal()] > 0);
+        WageBand band = WageBand.of(staffed);
+        double offset = TaxPolicy.MAX_OFFSET / 10;
+        taxDialCrossesASave("wage offset", live, p -> p.getWageOffset(band), p -> p.setWageOffset(band, offset));
+        taxDialCrossesASave("profit offset", live, p -> p.getProfitOffset(Sectors.RETAIL),
+                p -> p.setProfitOffset(Sectors.RETAIL, offset));
+        taxDialCrossesASave("sales offset", live, p -> p.getSalesOffset(Sectors.RETAIL),
+                p -> p.setSalesOffset(Sectors.RETAIL, offset));
+        taxDialCrossesASave("property offset", live, p -> p.getPropertyOffset(Sectors.RETAIL),
+                p -> p.setPropertyOffset(Sectors.RETAIL, offset));
+        taxDialCrossesASave("farmland relief", live, TaxPolicy::getFarmlandRelief, p -> p.setFarmlandRelief(0));
+        taxDialCrossesASave("CPP", live, TaxPolicy::getContributionRate,
+                p -> p.setContributionRate(TaxPolicy.MAX_CONTRIBUTION / 2));
+        taxDialCrossesASave("pension", live, TaxPolicy::getPensionReplacement,
+                p -> p.setPensionReplacement(TaxPolicy.MAX_REPLACEMENT));
+        taxDialCrossesASave("EI premium", live, TaxPolicy::getEiPremiumRate,
+                p -> p.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM / 2));
+        taxDialCrossesASave("EI benefit", live, TaxPolicy::getEiBenefitRate,
+                p -> p.setEiBenefitRate(TaxPolicy.MAX_EI_BENEFIT));
+        taxDialCrossesASave("health premium", live, TaxPolicy::getHealthPremiumRate,
+                p -> p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2));
+        taxDialCrossesASave("health fee", live, TaxPolicy::getHealthFeeScale,
+                p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
+        taxDialCrossesASave("food assistance", live, TaxPolicy::getFoodAssistance,
+                p -> p.setFoodAssistance(TaxPolicy.MAX_FOOD_ASSISTANCE));
+        taxDialCrossesASave("fuel duty", live, TaxPolicy::getFuelDuty, p -> p.setFuelDuty(p.maxFuelDuty()));
+        taxDialCrossesASave("port dues", live, TaxPolicy::getPortDues, p -> p.setPortDues(TaxPolicy.MAX_PORT_DUES));
+        taxDialCrossesASave("capital gains inclusion", live, TaxPolicy::getCapitalGainsInclusion,
+                p -> p.setCapitalGainsInclusion(TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION * 2));
+
+        // The college fixture's original replay is finished. Release its temporary investment hold
+        // so the policy sweep uses identical investment rules on both sides of each save.
+        college.getBusinessInvestment().releaseSector(Sectors.HEAVY_INDUSTRY);
+        assertTrue("school policy fixture has paying students and student debt",
+                college.getEducation().getFees() > 0 && college.getHouseholdBalance().totalStudentDebt() > 0);
+        taxDialCrossesASave("student grant basis", college, TaxPolicy::getGrantBasis,
+                p -> p.setGrantBasis(TaxPolicy.GrantBasis.TUITION_SHARE));
+        taxDialCrossesASave("student grant amount", college, TaxPolicy::getGrantAmount,
+                p -> p.setGrantAmount(TaxPolicy.MAX_TUITION_GRANT_SHARE / 2));
+        taxDialCrossesASave("student loan rate", college, TaxPolicy::getStudentLoanRate,
+                p -> p.setStudentLoanRate(TaxPolicy.MAX_STUDENT_LOAN_RATE));
+        taxDialCrossesASave("college tuition", college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
+                p -> p.setTuitionScaleOf(EducationType.COLLEGE, TaxPolicy.MAX_TUITION_SCALE / 2));
+        policyDialCrossesASave("tuition subsidy", college, g -> g.getEducation().getTuitionSubsidy(),
+                () -> college.getEducation().setTuitionSubsidy(.50));
+
+        policyDialCrossesASave("sector support", college, g -> g.isAutoSubsidised(Sectors.HEAVY_INDUSTRY),
+                () -> college.setAutoSubsidised(Sectors.HEAVY_INDUSTRY, true));
+        policyDialCrossesASave("minimum wage", live, g -> g.getLabourMarket().getMinimumWage(),
+                () -> live.setMinimumWage(live.getLabourMarket().getMinimumWage() * 2));
+        policyDialCrossesASave("wage floor index", live, g -> g.getLabourMarket().getFloorTie(),
+                () -> live.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE));
+        policyDialCrossesASave("wage floor adjustment", live, g -> g.getLabourMarket().getMinimumWageAdjustment(),
+                () -> live.setMinimumWageAdjustment(.10));
+
+        ResearchCatalog.Field field = ResearchCatalog.Field.ENGINEERING;
+        double post = Research.postCost(field, college.getPopulationManager().getWagesPerType());
+        policyDialCrossesASave("research grant", college, g -> g.getResearch().grant(field),
+                () -> college.getResearch().setGrant(field, 2 * post));
+        policyDialCrossesASave("research prize", college, g -> g.getResearch().prize(field),
+                () -> college.getResearch().setPrize(field, 12 * post));
+
+        policyDialCrossesASave("fund pay-in", live, Game::getFundDial, () -> live.setFundDial(TreasuryFund.MAX_DIAL / 3));
+        policyDialCrossesASave("fund draw", live, Game::getFundWithdrawal,
+                () -> live.setFundWithdrawal(2 * TreasuryFund.WITHDRAWAL_STEP));
+        policyDialCrossesASave("fund draw rule", live, Game::getFundWithdrawalRule,
+                () -> live.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS));
+
+        policyDialCrossesASave("policy rate", live, g -> g.getDebtManager().getPolicyRate(),
+                () -> debt.takeTheDial(DebtManager.NEUTRAL_RATE * 2));
+        policyDialCrossesASave("central bank holdings", live, g -> g.getCentralBank().getTargetShare(),
+                () -> live.getCentralBank().setTargetShare(CentralBank.MAX_QE_SHARE / 2));
+        policyDialCrossesASave("central bank advances", live, g -> g.getCentralBank().getAdvancesCeilingMonths(),
+                () -> live.getCentralBank().setAdvancesCeilingMonths(CentralBank.MAX_ADVANCES_CEILING));
+    }
+
+    private static void taxDialCrossesASave(String dial, Game live, Function<TaxPolicy, ?> read, Consumer<TaxPolicy> move) {
+        policyDialCrossesASave(dial, live, g -> read.apply(g.getEconomyManager().getTaxPolicy()),
+                () -> move.accept(live.getEconomyManager().getTaxPolicy()));
+    }
+
+    private static double[] transitSplit(Game city) {
+        InfrastructureManager roads = city.getInfrastructureManager();
+        return new double[] {roads.getCaptiveRiders(), roads.getChoiceRiders(), roads.getDrivers()};
+    }
+
+    private static double policyBillAsk(Game city) {
+        return Math.max(city.getEconomyManager().getMonthGdp() * .05, 100 * PriceLevel.FACTOR);
+    }
+
+    /** Change one dial between presses, then compare the completed books and the next press with the live city. */
+    private static void policyDialCrossesASave(String dial, Game live, Function<Game, ?> read, Runnable move) {
+        NationalAccounts books = live.getEconomyManager().getNationalAccounts();
+        double[] completed = books.governmentToSave();
+        Object prior = read.apply(live);
+        move.run();
+        Object changed = read.apply(live);
+        assertTrue(dial + " moved", !Objects.equals(prior, changed));
+        assertTrue(dial + " left the completed government snapshot alone", Arrays.equals(completed, books.governmentToSave()));
+
+        boolean saved = quietlyGet(() -> live.saveGame(10, dial)).ok;
+        assertTrue(dial + " saved between presses", saved);
+        if (!saved) return;
+        Game back = new Game(live.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        boolean loaded = back.getLoadFailure() == null && back.getMonth() == live.getMonth();
+        assertTrue(dial + " reloaded in the same month", loaded);
+        if (!loaded) return;
+        assertEquals(dial + " restored the new dial", read.apply(back), changed);
+        assertTrue(dial + " restored the completed government snapshot",
+                Arrays.equals(completed, back.getEconomyManager().getNationalAccounts().governmentToSave()));
+
+        samePolicyBooks(dial + " completed", back, live);
+        double ask = policyBillAsk(live), rounding = 100 * PriceLevel.FACTOR;
+        DebtQuote want = quietlyGet(() -> live.quoteTBill(ask, 6, rounding));
+        DebtQuote got = quietlyGet(() -> back.quoteTBill(ask, 6, rounding));
+        assertTrue(dial + " quotes a nonempty bill", !want.isEmpty() && !got.isEmpty());
+        boolean sameQuote = got.equals(want);
+        assertTrue(dial + " bill quote, before rate and all terms exactly", sameQuote);
+        if (!sameQuote) {
+            System.out.printf("     rates %s -> %s against %s -> %s, face %s against %s%n",
+                    got.rateBefore(), got.marketRate(), want.rateBefore(), want.marketRate(),
+                    got.faceValue(), want.faceValue());
+        }
+
+        assertEquals(dial + " uninterrupted settlement advanced", quietlyGet(() -> live.simulateMonths(1)), 1);
+        assertEquals(dial + " reloaded settlement advanced", quietlyGet(() -> back.simulateMonths(1)), 1);
+        samePolicyBooks(dial + " settled", back, live);
+    }
+
+    private static void samePolicyBooks(String label, Game got, Game want) {
+        EconomyManager gotEconomy = got.getEconomyManager(), wantEconomy = want.getEconomyManager();
+        NationalAccounts back = gotEconomy.getNationalAccounts(), live = wantEconomy.getNationalAccounts();
+        samePolicyAmounts(label + " revenue lines", BudgetLines.REVENUE, BudgetLines.revenueAmounts(back), BudgetLines.revenueAmounts(live));
+        samePolicyAmounts(label + " spending lines", BudgetLines.SPENDING, BudgetLines.spendingAmounts(back), BudgetLines.spendingAmounts(live));
+        samePolicyAmounts(label + " treasury and household amounts", List.of("revenue", "expenses", "interest booked", "standing coupon", "fares struck",
+                        "subsidies paid", "unpaid fees", "student interest", "student loans lent", "student loans repaid",
+                        "student loans written off", "food assistance paid", "fed by assistance", "household fares",
+                        "household health premiums", "household CPP", "household EI premiums", "household disposable income",
+                        "household savings", "treasury surplus", "treasury cash"),
+                policyAmounts(got), policyAmounts(want));
+        assertTrue(label + " captive riders, choice riders and drivers",
+                Arrays.equals(transitSplit(got), transitSplit(want)));
+    }
+
+    private static List<Double> policyAmounts(Game city) {
+        EconomyManager e = city.getEconomyManager();
+        NationalAccounts accounts = e.getNationalAccounts();
+        HouseholdAccounts households = city.getHouseholds();
+        return List.of(accounts.getTotalRevenue(), accounts.getTotalExpenses(), city.getDebtManager().getInterestBooked(),
+                city.getDebtManager().getMonthlyCoupon(), e.getTransitFares(), e.getSubsidiesPaid(),
+                city.getFeesUnpaidToCity(), city.getStudentLoanInterest(), city.getStudentLoansLent(),
+                city.getStudentLoansRepaid(), city.getStudentLoansWrittenOff(), city.getHouseholdBalance().getFoodAssistancePaid(),
+                city.getHouseholdBalance().getFedByAssistance(), households.getFares(), households.getHealthPremiums(),
+                households.getContributions(), households.getEiPremiums(), households.getDisposableIncome(),
+                city.getHouseholdBalance().totalSavings(), city.getTreasurySurplus(), city.getCash());
+    }
+
+    private static void samePolicyAmounts(String label, List<String> names, List<Double> got, List<Double> want) {
+        boolean matched = true;
+        for (int i = 0; i < names.size(); i++) {
+            if (!(Math.abs(got.get(i) - want.get(i)) < 1e-9)) {
+                matched = false;
+                System.out.printf("     %s %s: %,.9f != %,.9f%n", label, names.get(i), got.get(i), want.get(i));
+            }
+        }
+        assertTrue(label + " match", matched);
     }
 
     /** A policy change after the strike must leave the completed month's payroll intact through a save and its settlement. */
