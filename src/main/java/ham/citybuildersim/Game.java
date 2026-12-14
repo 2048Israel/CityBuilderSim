@@ -1691,7 +1691,7 @@ public class Game {
             if (owner != null) owner.recordCapitalPurchase(builders.key(),
                     total * economyManager.taxRecoveredShare(payer.getName(), t, total * buildersSalesRate()));
         }
-        plan.delivery().draw(this);
+        plan.delivery().draw(this, total);
         fittings.add(t.getId(), id, payer.getName(), piece.getWork());
         return null;
     }

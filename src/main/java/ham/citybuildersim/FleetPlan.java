@@ -124,10 +124,14 @@ public final class FleetPlan {
         }
 
         void draw(Game game) {
+            draw(game, total);
+        }
+
+        void draw(Game game, double paid) {
             var builders = game.getSectors().construction();
             goods.values().forEach(purchase -> game.getMarkets().draw(purchase, builders));
             if (trucks > 0) game.getSectors().freight().deliverTrucks(trucks);
-            builders.earnFitting(total);
+            builders.earnFitting(paid);
         }
 
     }
