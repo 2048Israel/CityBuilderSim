@@ -137,3 +137,64 @@ PanelPagesCheck with SAVE1's two checks running; that is not compared with a gat
   family's cell open, taken on main bd978151e after the KAN1 merge. Also the 864 dock drawn whole, to show what scrolls.
 - No ensemble: the diff touches only `ui/` and three harnesses. The model never imports `ui/`, so the default
   trace cannot move (contract, section 4, "the ensemble").
+
+## REV-HHS1 (FIX, 7 P1 + 1 P2) and the mends, delta 2
+
+Every figure now comes through its getter and says what that getter holds, no more.
+1. Zero grouping. A holding is named among the lines of nothing only when both its local value and its face are
+   nothing (`nothingIfBoth`): Kept abroad, City paper and Business bonds keep "$0 (US$2)" and "$0 ($2 of face)".
+2. No Added/Drawn line: banked() and drawn() are the basket's own lines. No Worth total: netWorth() is savings less
+   debt() alone, and a sum of the lines is no model figure. Bills come from Household.bills(), outside the families too.
+3. The flow's short band says "Cost more than came in". Where the band closes into the take-home node, that node says
+   "What the month cost" (`Sankey.Builder.relabel`, `HouseholdFlow.named`). Its figure is then the month's cost, not
+   a take-home. Nothing names savings or loans: the statement is derived from the tier's totals, and no getter says
+   what met the shortfall.
+4. "Baskets got", groceriesGot() of groceriesNeed() at the last sale, is a line. The capped plan's note says a plan
+   stops at what they could pay for and that what they ate is the baskets got. "Nothing funds" and "not bought" are gone.
+5. The shares name their basis once, "Of take-home", with the statement's take-home (income less tax). They keep
+   "They keep" only where a figure gives it (not outside the families).
+6. The statement half at 958 is now measured: 12b asserts one frame on it too. 12c draws the fullest ledger the game
+   makes (every line at once, all eight fee parts, a short month) at 1536 x 958 and at KeptCheck's 1280 x 560, on
+   both halves: no faults, no spills, and it fits or the dock scrolls. ★ The fullest scrolls at 958 (cards 1,074 px
+   on the flow and 1,122 on the statement, in a room of 692). The real cells of the fixture town fit on both halves.
+7. The card line is two lines ("Card balance", "Behind on payments"). A docked row stacks its figure under its name
+   where both do not fit, and column heads and tile captions wrap. `PanelBench.dockSpills` reads any name or figure
+   past its fixed-width box.
+8. KeptCheck section 114 makes every comparison UX20 made, on the docked books (`ux20Docked`), for the cell and the
+   tier: four months on each half, each month against a fresh draw (`PageDock.drawFresh`/`putBack`), the switch,
+   and the camera held through a redraw. This costs 18.1 s on the box: the 16 months UX20's panel case played
+   before delta 1.
+
+Restated by reality. REV-HHS1 7 put the columns at 145 px at 1280. The frame has a floor:
+- At a 1280 x 560 window, the box lays the stage about 1,388 px wide (the Needs column starts at 1,266), so the
+  card is 672 px and its columns 207 px. 6317d55a3's card line fit there.
+- No window this harness can make gives less, but the books' own floor is PageDock.WIDTH (392 px, 113 px columns).
+  12c draws them there through `PanelBench.dockAtLeast` and holds them to their spills only. At 392 the flow's labels
+  and the statement's lines are not drawn, and no window reaches 392.
+- That draw found the stacking's 2 px slack 5 px short (pixel snapping across a row's three nodes):
+  `PeopleScreen.DOCK_ROW_SLACK` is now 8.
+
+Red on 6317d55a3. The scratch tree was 6317d55a3 plus:
+- the new PanelPagesCheck, KeptCheck, PanelBench and PageDock;
+- the bare names `HouseholdFlow.COST_WORDS`, `PeopleScreen.BASKETS_GOT` and `OF_TAKE_HOME`;
+- the `booksAt` hook.
+
+PanelPagesCheck on the laptop gave 8 FAIL:
+- items 1 (two lines), 2, 3, 4 and 5;
+- item 7 on both halves at 392 (9 spills, "10 months" past the card's own box).
+
+Items 6 and 8 are coverage the review found cut. 12c's fit and fault lines pass on 6317d55a3 too. 12b's statement-half fit was written after that
+run, and UX20's docked comparisons (8) were not run on 6317d55a3. Both are green on the mended tree.
+
+Suite cost of delta 2:
+- PanelPagesCheck 12c: 3.8 s on the box. 12b's added checks are one more dockFit and word reads.
+- KeptCheck section 114: +18.1 s on the box (item 8), which puts back what delta 1 had saved.
+
+Checks, delta 2. These ran on the gate box after merging main f53e0174f (WRD1's records).
+- The pick: 32 harnesses, known reds only, exit 1 from Stale's one firm finding. That finding is main's PW8, in
+  UtilitiesHandler's call to DispatchRecord.firmKw(); neither file is in this diff.
+  - KeptCheck: CKP1 only.
+  - HomePowerCheck: premise (i), judged known.
+- PanelPagesCheck (1,660 OK) includes 12b's statement-half fit, 12c at both windows and the 392 px draw.
+- KeptCheck section 114 makes UX20's docked comparisons for the cell and the tier. All are OK: fresh draws at each
+  month on both halves, the switch, and the camera held through the redraw.
