@@ -1,4 +1,4 @@
-# FirstHourBench.java - 1,815 lines · 250 methods · 3 constants · interface
+# FirstHourBench.java - 1,819 lines · 252 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the advice box's readings to this class. A text in a scroller is measured as far as the scroller shows it: a page
 > that scrolls by design (the founding page in a short window) is not faulted for the part it scrolls away.
 
-**Uses:** [Tour](Tour.md) (23), [UserInterface](UserInterface.md) (15), [FollowBench](FollowBench.md) (13), [FirstHour](FirstHour.md) (13), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (8), [AlertRow](AlertRow.md) (7), [Game](Game.md) (6), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [BuildScreen](BuildScreen.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [PolicyScreen](PolicyScreen.md) (1), [LandMarket](LandMarket.md) (1), [LandParcel](LandParcel.md) (1), [LandReads](LandReads.md) (1), [Pieces](Pieces.md) (1)... and 3 more
+**Uses:** [Tour](Tour.md) (25), [UserInterface](UserInterface.md) (15), [FollowBench](FollowBench.md) (13), [FirstHour](FirstHour.md) (13), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (8), [AlertRow](AlertRow.md) (7), [Game](Game.md) (6), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [BuildScreen](BuildScreen.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [PolicyScreen](PolicyScreen.md) (1), [LandMarket](LandMarket.md) (1), [LandParcel](LandParcel.md) (1), [LandReads](LandReads.md) (1), [Pieces](Pieces.md) (1)... and 3 more
 
 **Used by (1):** [FirstHourCheck](FirstHourCheck.md)
 
@@ -30,12 +30,12 @@
 | 356 | · readings: the popup |
 | 361 | · the advice box: the console's quick-build wing (TOUR1) |
 | 520 | · the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) |
-| 815 | · the input fence's table (REV-TOUR2 delta 3) |
-| 866 | · what the fence's two rules are shown on (REV-TOUR2 delta 5) |
-| 1118 | · the pointer, as the scene routes it (REV-TOUR2 delta 5) |
-| 1557 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
-| 1641 | · what is wrong with the page |
-| 1729 | · the machinery |
+| 819 | · the input fence's table (REV-TOUR2 delta 3) |
+| 870 | · what the fence's two rules are shown on (REV-TOUR2 delta 5) |
+| 1122 | · the pointer, as the scene routes it (REV-TOUR2 delta 5) |
+| 1561 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
+| 1645 | · what is wrong with the page |
+| 1733 | · the machinery |
 
 ## Constants
 
@@ -43,7 +43,7 @@
 |---:|---|---|---|
 | 54 | `FirstHourBench.ARRIVE_MS` | `50` | How long a press is left before the window is read (ms). |
 | 57 | `FirstHourBench.POLL_MS` | `50` | How long the screen's thread is polled between readings of a wait (ms). |
-| 1341 | `FirstHourBench.SPOT` | `55` | The middle of the scratch spot, in the scene. |
+| 1345 | `FirstHourBench.SPOT` | `55` | The middle of the scratch spot, in the scene. |
 
 ## Fields (state)
 
@@ -51,20 +51,20 @@
 |---:|---|---|
 | 59 | `private UserInterface ui` |  |
 | 60 | `private Stage stage` |  |
-| 1052 | `private final List<String> heard` | From here, each press, click and typed character the window's own filters hear, by its type and what it went to (describe()); heard() ends it and says them. |
-| 1053 | `private javafx.event.EventHandler<Event> ear` |  |
-| 1128 | `private Node pressTarget` | The node a gesture's first press went to, and what it hung from then, kept while any button is down, as the scene keeps its press target (Scene.MouseHandler's pdrEventTarget, JavaFX 21): a second button's press and ev... |
-| 1129 | `private List<Node> pressHung` |  |
-| 1131 | `private boolean pdr` | The first press is out (Scene's pdrInProgress): a removal from the chain from here on trims it. |
-| 1133 | `private final List<Node> watched` | The chain as the press found it, each node's scene watched for its removal. |
-| 1134 | `private final javafx.beans.value.ChangeListener<Scene> trim` |  |
-| 1135 | `private final java.util.EnumSet<javafx.scene.input.MouseButton> buttonsDown` |  |
+| 1056 | `private final List<String> heard` | From here, each press, click and typed character the window's own filters hear, by its type and what it went to (describe()); heard() ends it and says them. |
+| 1057 | `private javafx.event.EventHandler<Event> ear` |  |
+| 1132 | `private Node pressTarget` | The node a gesture's first press went to, and what it hung from then, kept while any button is down, as the scene keeps its press target (Scene.MouseHandler's pdrEventTarget, JavaFX 21): a second button's press and ev... |
+| 1133 | `private List<Node> pressHung` |  |
+| 1135 | `private boolean pdr` | The first press is out (Scene's pdrInProgress): a removal from the chain from here on trims it. |
+| 1137 | `private final List<Node> watched` | The chain as the press found it, each node's scene watched for its removal. |
+| 1138 | `private final javafx.beans.value.ChangeListener<Scene> trim` |  |
+| 1139 | `private final java.util.EnumSet<javafx.scene.input.MouseButton> buttonsDown` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 1765 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
+| 51 | 1769 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
 | 63 | 17 | `public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 82 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 87 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -173,213 +173,215 @@
 | 500 | 7 | `public List<String> consoleFaults() throws Exception` | What is wrong with the console: words past the window, cut short or over other words (faults()' rules, on the quick-build wing, the left one quickOnLeft() makes), and every word and door of the console nearer than its... |
 | 509 | 10 | `private Labeled adviceBody()` | The advice group's body, a label, or null where the advice shows tiles (or no console is drawn). |
 
-### the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) (lines 520-814)
+### the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) (lines 520-818)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 523 | 1 | `public static double ringPad()` | The tour's own dials, for the harness to assert against: the ring's padding, the card's margin from the window and its gap from the ring, and its width. |
 | 524 | 1 | `public static double cardMargin()` |  |
-| 525 | 1 | `public static double cardGap()` |  |
-| 526 | 1 | `public static double cardWidth()` |  |
-| 527 | 1 | `public static double railCardWidth()` |  |
-| 528 | 1 | `public static double cardNarrowest()` |  |
-| 531 | 1 | `public static double menuFaceBig()` | The new player's first button's least height on the start screen (px). |
-| 534 | 1 | `public static String layerId()` | The ids of the tour's own layer, card and ring. |
-| 537 | 1 | `public static int normalSpeed()` | The speed step the clock starts a city at (1x): a clock run at the slowest step, 0, lands no month while a check is made. |
-| 540 | 1 | `public boolean tourUp() throws Exception` | The offer or a card is up. |
-| 543 | 1 | `public boolean offerUp() throws Exception` | The offer is what is up. |
-| 546 | 1 | `public int tourIndex() throws Exception` | The card on show (0 for the first) and how many cards there are. |
-| 547 | 1 | `public int tourCount() throws Exception` |  |
-| 550 | 1 | `public double[] windowSize() throws Exception` | The window's size, as the scene has it. |
-| 553 | 1 | `public String railPage() throws Exception` | The rail page the screen on show belongs to ("" for none): what a card's page is held against. |
-| 556 | 1 | `public List<String> railKeys() throws Exception` | The rail's own keys, top to foot (UserInterface.railKeys(), from the tabs the rail is drawn from). |
-| 559 | 1 | `public List<String> railLabels() throws Exception` | The rail's own names, top to foot, as its buttons say them (UserInterface.railLabel()). |
-| 562 | 7 | `public List<String> railIds() throws Exception` | The ids on the rail's buttons as the window drew them, top to foot (null for a button with none). |
-| 571 | 7 | `public int carriers(String id) throws Exception` | Every node of the window (under its own layers, not the tour's) that carries this id, shown or not. |
-| 580 | 6 | `public void clock(boolean running, int speed) throws Exception` | The clock set as a player leaves it: running or paused, at this step of the speed ladder. |
-| 588 | 1 | `public int speed() throws Exception` | The clock's step on the speed ladder. |
-| 591 | 1 | `public void menu() throws Exception` | The main menu opened as Esc opens it, over the city. |
-| 594 | 7 | `public void loadSlot(int slot) throws Exception` | A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). |
-| 608 | 3 | **type** `public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, bo...` | What a card stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none): its title, words, the words of its body (chips, letters, warnings, the rail's entries, the keys, the switch's row)... |
-| 618 | 66 | `public Stand stand() throws Exception` | The card on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's own layers, whether it is on show and whole, the ring, the card, the card's word... |
-| 685 | 1 | `private static double[] box(Bounds b)` |  |
-| 688 | 3 | `private static String nameOf(Button b)` | A button by its words, or by its name where it shows none (the card's ×, Skip tour). |
-| 693 | 8 | `public void tourPress(String words) throws Exception` | The tour card's button with these words pressed (Next, Turn it on, Start the city, Show me, Skip, the × by its name Skip tour). |
-| 703 | 1 | `public boolean tourSwitch() throws Exception` | Automatic building's switch on its card, clicked as a pointer clicks it; false where the card on show has none. |
-| 706 | 1 | `public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception` | ...clicked with this button of the pointer (a right-click: SECONDARY). |
-| 709 | 15 | `public boolean tourSwitch(javafx.scene.input.MouseButton button, int clicks) throws Exception` | ...this many times in one go, as a double-click (2) delivers its clicks: counts 1, 2, ..., each to the switch then under the pointer. |
-| 726 | 6 | `public String tourSwitchWords() throws Exception` | The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. |
-| 738 | 16 | `public List<String> warningsExpected() throws Exception` | The warnings card's words as the alert row stands now, from the alerts' own readings and not the card's formatter (REV-TOUR2 11): the row's first FirstHour.WARNINGS_SHOWN, each its reading's figure where it has one an... |
-| 756 | 9 | `public List<String> warningTonesExpected() throws Exception` | The tone each warning should be drawn in, by the alert row (an alert's isBad) or the example's own: "red" or "amber", in order. |
-| 767 | 16 | `public List<String> warningTones() throws Exception` | The tone each warning on the card is drawn in, by its words' colour: "red" (Palette.BAD), "amber" (Palette.WARN) or another colour's name, in order. |
-| 785 | 3 | `public int alertCount() throws Exception` | How many alerts the window's alert row carries now. |
-| 790 | 7 | `public String pickedAt(double x, double y) throws Exception` | The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. |
-| 798 | 8 | `private Node topAt(double x, double y)` |  |
-| 808 | 1 | `public void pressAt(double x, double y) throws Exception` | A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. |
-| 811 | 3 | `public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | ...with this button of the pointer (a right-click: SECONDARY). |
+| 526 | 1 | `public static double pressRoom()` | The middle of a ring's opening a card laid over the ring never covers (px square), Tour's. |
+| 528 | 1 | `public static double ringWidth()` | How thick the ring's line is (px), Tour's. |
+| 529 | 1 | `public static double cardGap()` |  |
+| 530 | 1 | `public static double cardWidth()` |  |
+| 531 | 1 | `public static double railCardWidth()` |  |
+| 532 | 1 | `public static double cardNarrowest()` |  |
+| 535 | 1 | `public static double menuFaceBig()` | The new player's first button's least height on the start screen (px). |
+| 538 | 1 | `public static String layerId()` | The ids of the tour's own layer, card and ring. |
+| 541 | 1 | `public static int normalSpeed()` | The speed step the clock starts a city at (1x): a clock run at the slowest step, 0, lands no month while a check is made. |
+| 544 | 1 | `public boolean tourUp() throws Exception` | The offer or a card is up. |
+| 547 | 1 | `public boolean offerUp() throws Exception` | The offer is what is up. |
+| 550 | 1 | `public int tourIndex() throws Exception` | The card on show (0 for the first) and how many cards there are. |
+| 551 | 1 | `public int tourCount() throws Exception` |  |
+| 554 | 1 | `public double[] windowSize() throws Exception` | The window's size, as the scene has it. |
+| 557 | 1 | `public String railPage() throws Exception` | The rail page the screen on show belongs to ("" for none): what a card's page is held against. |
+| 560 | 1 | `public List<String> railKeys() throws Exception` | The rail's own keys, top to foot (UserInterface.railKeys(), from the tabs the rail is drawn from). |
+| 563 | 1 | `public List<String> railLabels() throws Exception` | The rail's own names, top to foot, as its buttons say them (UserInterface.railLabel()). |
+| 566 | 7 | `public List<String> railIds() throws Exception` | The ids on the rail's buttons as the window drew them, top to foot (null for a button with none). |
+| 575 | 7 | `public int carriers(String id) throws Exception` | Every node of the window (under its own layers, not the tour's) that carries this id, shown or not. |
+| 584 | 6 | `public void clock(boolean running, int speed) throws Exception` | The clock set as a player leaves it: running or paused, at this step of the speed ladder. |
+| 592 | 1 | `public int speed() throws Exception` | The clock's step on the speed ladder. |
+| 595 | 1 | `public void menu() throws Exception` | The main menu opened as Esc opens it, over the city. |
+| 598 | 7 | `public void loadSlot(int slot) throws Exception` | A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). |
+| 612 | 3 | **type** `public record Stand(String stop, String page, String control, int carriers, boolean shown, boolean same, bo...` | What a card stands on in the window now, in the scene's pixels ({x, y, width, height}; null for none): its title, words, the words of its body (chips, letters, warnings, the rail's entries, the keys, the switch's row)... |
+| 622 | 66 | `public Stand stand() throws Exception` | The card on show as the window draws it, read independently of the tour's own idea of it: its control found by its id among the window's own layers, whether it is on show and whole, the ring, the card, the card's word... |
+| 689 | 1 | `private static double[] box(Bounds b)` |  |
+| 692 | 3 | `private static String nameOf(Button b)` | A button by its words, or by its name where it shows none (the card's ×, Skip tour). |
+| 697 | 8 | `public void tourPress(String words) throws Exception` | The tour card's button with these words pressed (Next, Turn it on, Start the city, Show me, Skip, the × by its name Skip tour). |
+| 707 | 1 | `public boolean tourSwitch() throws Exception` | Automatic building's switch on its card, clicked as a pointer clicks it; false where the card on show has none. |
+| 710 | 1 | `public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception` | ...clicked with this button of the pointer (a right-click: SECONDARY). |
+| 713 | 15 | `public boolean tourSwitch(javafx.scene.input.MouseButton button, int clicks) throws Exception` | ...this many times in one go, as a double-click (2) delivers its clicks: counts 1, 2, ..., each to the switch then under the pointer. |
+| 730 | 6 | `public String tourSwitchWords() throws Exception` | The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. |
+| 742 | 16 | `public List<String> warningsExpected() throws Exception` | The warnings card's words as the alert row stands now, from the alerts' own readings and not the card's formatter (REV-TOUR2 11): the row's first FirstHour.WARNINGS_SHOWN, each its reading's figure where it has one an... |
+| 760 | 9 | `public List<String> warningTonesExpected() throws Exception` | The tone each warning should be drawn in, by the alert row (an alert's isBad) or the example's own: "red" or "amber", in order. |
+| 771 | 16 | `public List<String> warningTones() throws Exception` | The tone each warning on the card is drawn in, by its words' colour: "red" (Palette.BAD), "amber" (Palette.WARN) or another colour's name, in order. |
+| 789 | 3 | `public int alertCount() throws Exception` | How many alerts the window's alert row carries now. |
+| 794 | 7 | `public String pickedAt(double x, double y) throws Exception` | The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. |
+| 802 | 8 | `private Node topAt(double x, double y)` |  |
+| 812 | 1 | `public void pressAt(double x, double y) throws Exception` | A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. |
+| 815 | 3 | `public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | ...with this button of the pointer (a right-click: SECONDARY). |
 
-### the input fence's table (REV-TOUR2 delta 3) (lines 815-865)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 818 | 1 | `public int heldBack() throws Exception` | How many presses the window's input fence has held back since the window was made. |
-| 821 | 5 | `public void searchFor(String words) throws Exception` | The founding page's place search focused, and these words typed in it a key at a time, as a keyboard types them (type()). |
-| 828 | 13 | `public void type(char c) throws Exception` | A character typed at the focus as a keyboard sends it: its key's press, the character (KEY_TYPED, what a text field writes), the release. |
-| 843 | 1 | `public void clearSearch() throws Exception` | The founding page's place search emptied, as the player's delete leaves it. |
-| 846 | 1 | `public String searchWords() throws Exception` | What the founding page's place search holds. |
-| 849 | 1 | `public int placesPicked() throws Exception` | How many places the founding search has picked, and whether Found would found a city now. |
-| 850 | 1 | `public boolean readyToFound() throws Exception` |  |
-| 853 | 1 | `public void openTicket() throws Exception` | The frame's popups and sheet: the borrow ticket opened, the console's card of this kind opened, the page on show opened wide, the plain ground. |
-| 854 | 1 | `public void openConsoleCard(String kind) throws Exception` |  |
-| 855 | 1 | `public void openWide() throws Exception` |  |
-| 857 | 1 | `public boolean ticketShowing() throws Exception` |  |
-| 858 | 1 | `public boolean consoleCardShowing() throws Exception` |  |
-| 859 | 1 | `public boolean inPanel() throws Exception` |  |
-| 862 | 3 | `public void letFenceDown() throws Exception` | The fence's memory of what is down and of the gesture let go, as if it had heard none of it: the mutation a harness plays a pair under to show it red without the fence. |
-
-### what the fence's two rules are shown on (REV-TOUR2 delta 5) (lines 866-1117)
+### the input fence's table (REV-TOUR2 delta 3) (lines 819-869)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 869 | 10 | `public double[] buttonMatching(String pattern) throws Exception` | The centre in the scene of the button on show whose words match this pattern, anywhere in the window; null where none does. |
-| 881 | 10 | `public List<String> buttonsMatching(String pattern) throws Exception` | The words of every button in the window matching this pattern, shown or not: what buttonMatching() chose among. |
-| 892 | 5 | `private static double[] centre(Node n)` |  |
-| 899 | 10 | `public int subsidiesStaged() throws Exception` | How many sectors the opening policies' chips have a subsidy staged for that is not today's: what taking the policies would change. |
-| 911 | 9 | `public boolean enterWhileMeasuring() throws Exception` | Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one FX turn so the measure cannot land between: whether it was measuring. |
-| 926 | 20 | `public boolean pickLandEnterDown() throws Exception` | The land office's map opened with its tools on the ground, the first block of an offer that has to be priced picked through the map's own path (MapView.picks, showBuyCard), as a click on it picks it, and Enter pressed... |
-| 947 | 5 | `private static ham.citybuildersim.LandMap.Picks picks(MapView m) throws ReflectiveOperationException` |  |
-| 954 | 1 | `public boolean pricing() throws Exception` | The land office's pick still being priced; and the ground the city owns (ft²), and its debt. |
-| 955 | 1 | `public double landOwned() throws Exception` |  |
-| 956 | 1 | `public double cityDebt() throws Exception` |  |
-| 959 | 12 | `public boolean quoteReady() throws Exception` | The buy box holding a quote Enter would act on, by MapView's own Enter path: priced, the offer read, a card made of it. |
-| 973 | 1 | `public void openPopover() throws Exception` | A popover opened over the page, as a card's dot opens its receipt (Pieces.openPopover); and whether one is showing. |
-| 974 | 3 | `public boolean popoverShowing() throws Exception` |  |
-| 979 | 14 | `public double[] letterAt(ham.citybuildersim.Notice notice) throws Exception` | This letter the inbox's only one, on the Letters tab, folded: the centre of its title, whose click folds it open and shut; and the letter open (UserInterface.inboxExpanded), "" for none. |
-| 993 | 1 | `public String letterOpen() throws Exception` |  |
-| 996 | 1 | `public double[] knobAt() throws Exception` | The centre of the console's knob, which folds it; and whether it is folded. |
-| 997 | 1 | `public boolean consoleFolded() throws Exception` |  |
-| 1000 | 4 | `public double[] legendHeadAt() throws Exception` | The map's key put out, and the centre of its head, which folds it; and whether it is out. |
-| 1004 | 1 | `public boolean legendShown() throws Exception` |  |
-| 1007 | 9 | `public double[] shadeAt() throws Exception` | A point on the tour's shade, off its card and ring, where a press lands on the shade itself; null where no edge of the window is. |
-| 1017 | 5 | `private Node shade() throws ReflectiveOperationException` |  |
-| 1024 | 6 | `public int shadeReleaseFilters() throws Exception` | How many filters for the pointer's release the tour's shade carries, as JavaFX keeps them (the node's EventHandlerManager): the window's own put none there. |
-| 1032 | 18 | `private static int releaseFilters(Node node) throws ReflectiveOperationException` | How many filters for the pointer's release a node carries, as JavaFX keeps them (the node's EventHandlerManager). |
-| 1054 | 14 | `public void listen() throws Exception` |  |
-| 1068 | 7 | `public List<String> heard() throws Exception` |  |
-| 1081 | 13 | `public String mark() throws Exception` | What a stray press could change, in one line: the screen, the tour (down, the offer, or its card), the clock and its speed, automatic building, the decisions logged, the founding page's preset, the orders typed on Bui... |
-| 1096 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed and kept down: its press alone. |
-| 1099 | 7 | `public void keyRepeatsThenUp(KeyCode code, int repeats) throws Exception` | The key still down sending its repeats, as a keyboard does while it is held (each in its own pass), then let go. |
-| 1112 | 5 | `public String clickAt(double x, double y, int count) throws Exception` | A click at this point of the scene, as a pointer makes one: its press, release and click, all three with this click count (2: a double-click's second), as the scene routes them (gesture()). |
+| 822 | 1 | `public int heldBack() throws Exception` | How many presses the window's input fence has held back since the window was made. |
+| 825 | 5 | `public void searchFor(String words) throws Exception` | The founding page's place search focused, and these words typed in it a key at a time, as a keyboard types them (type()). |
+| 832 | 13 | `public void type(char c) throws Exception` | A character typed at the focus as a keyboard sends it: its key's press, the character (KEY_TYPED, what a text field writes), the release. |
+| 847 | 1 | `public void clearSearch() throws Exception` | The founding page's place search emptied, as the player's delete leaves it. |
+| 850 | 1 | `public String searchWords() throws Exception` | What the founding page's place search holds. |
+| 853 | 1 | `public int placesPicked() throws Exception` | How many places the founding search has picked, and whether Found would found a city now. |
+| 854 | 1 | `public boolean readyToFound() throws Exception` |  |
+| 857 | 1 | `public void openTicket() throws Exception` | The frame's popups and sheet: the borrow ticket opened, the console's card of this kind opened, the page on show opened wide, the plain ground. |
+| 858 | 1 | `public void openConsoleCard(String kind) throws Exception` |  |
+| 859 | 1 | `public void openWide() throws Exception` |  |
+| 861 | 1 | `public boolean ticketShowing() throws Exception` |  |
+| 862 | 1 | `public boolean consoleCardShowing() throws Exception` |  |
+| 863 | 1 | `public boolean inPanel() throws Exception` |  |
+| 866 | 3 | `public void letFenceDown() throws Exception` | The fence's memory of what is down and of the gesture let go, as if it had heard none of it: the mutation a harness plays a pair under to show it red without the fence. |
 
-### the pointer, as the scene routes it (REV-TOUR2 delta 5) (lines 1118-1556)
+### what the fence's two rules are shown on (REV-TOUR2 delta 5) (lines 870-1121)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1138 | 3 | `private Node aim(double x, double y)` | Where the scene sends a press or a release now: the gesture's node while a button is down, else the deepest node at this point; null: the scene. |
-| 1143 | 13 | `private void trimToScene()` | The gesture handed to the first of its chain still in the scene, as handleNodeRemoval hands it to what the removed node hung from; none: the scene. |
-| 1157 | 4 | `private void unwatch()` |  |
-| 1163 | 19 | `private Node press(double x, double y, javafx.scene.input.MouseButton button, int count, javafx.scene.input.MouseButton...alsoD...` | A press of this button here, these others down with it, as the scene sends it; what it went to (null: the scene). |
-| 1184 | 12 | `private void release(double x, double y, javafx.scene.input.MouseButton button, int count, boolean click)` | This button let go here, as the scene sends it: picked before it goes, to the gesture's node; its click, where it was down, to the deepest node both the gesture's node (as the release left it) and the one picked hang ... |
-| 1197 | 7 | `private void letGo()` |  |
-| 1205 | 1 | `private javafx.scene.input.MouseButton[] down()` |  |
-| 1214 | 8 | `private String gesture(double x, double y, javafx.scene.input.MouseButton button, int count)` | A gesture of the pointer at this point of the scene, delivered as the scene delivers one (Scene.MouseHandler and its ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer (to the gesture... |
-| 1224 | 6 | `private List<javafx.event.EventTarget> hangsFrom(Node n)` | A node and what it hangs from now, to the scene, as the scene lists a target's hierarchy (the scene last, kept from the press); the scene alone for none. |
-| 1232 | 6 | `private static MouseEvent mouseEvent(javafx.event.EventType<MouseEvent> type, double x, double y, javafx.scene.input.MouseButto...` | A pointer's event at this point with this button, and these buttons down as it happens. |
-| 1240 | 9 | `public String pressOnly(double x, double y, javafx.scene.input.MouseButton button, javafx.scene.input.MouseButton...alsoDown) t...` | A press alone at this point, these buttons down with it, its release not sent: a button held, or a release the window missed. |
-| 1255 | 18 | `public List<String> pressPutBackRelease() throws Exception` | A press on a scratch spot over the window, the spot taken out of its layer and put back while the button is down, then the release: what the press and the release went to, by describe(). |
-| 1278 | 18 | `public boolean heldThroughQuickRepress() throws Exception` | A press on a scratch spot, its release and a second press of the same button, all in one FX turn, the second left down: whether the window still counts it down a turn later, when the release's runLater has run. |
-| 1302 | 16 | `public boolean heldAfterPressTakesItsLayer() throws Exception` | A press on a scratch spot whose layer consumes every pointer event and takes itself out of the window in the press, as the tour's does: whether the window still counts the press down once the release, sent to the spot... |
-| 1323 | 16 | `public int[] pressThenHidden() throws Exception` | A press on a scratch spot left down, then the window hidden, as Stage.close() hides it (its WINDOW_HIDDEN): the release filters on the spot while it is down; whether the window still counts it down after; and the filt... |
-| 1344 | 13 | `private javafx.scene.layout.Region scratchSpot()` | A scratch spot, 30 px a side at 40, 40, on a layer of its own over the window that takes no pointer itself: what a fixture presses where no screen acts. |
-| 1359 | 1 | `public boolean pressHeld() throws Exception` | Whether the window counts a button as down: its clock's redraw held (UserInterface.holdPresses()), read a turn after the last event, so its release's runLater has run. |
-| 1362 | 3 | `public void releaseAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | A button let go at this point, and its click, as the scene sends them (release()). |
-| 1367 | 7 | `public void moveTo(double x, double y) throws Exception` | The pointer moved to this point with no button down, as the scene sends a move: whatever the bench held down is let go unheard, as the scene lets its press target go. |
-| 1376 | 1 | `public String landsOn(double x, double y) throws Exception` | What a click at this point would land on, as clickAt() names it. |
-| 1379 | 10 | `public double[] buttonAt(String words) throws Exception` | The centre in the scene of the button with these words (or name) on show: on the tour's card or offer while one is up, else on the page; null where none is. |
-| 1391 | 8 | `public double[] switchAt() throws Exception` | The centre in the scene of the card's automatic building switch, null where the card on show has none. |
-| 1401 | 1 | `public String firstKind() throws Exception` | The first kind on Build's category page on show (BuildScreen.pageCards), null where the page has none. |
-| 1404 | 1 | `public void order(String kind, long n) throws Exception` | A count typed on a kind's card (BuildScreen.orderQty), as the player's stepper leaves it: an order pending, which Enter builds. |
-| 1407 | 8 | `private Node deepAt(double x, double y)` | The deepest node of the window's own layers on show at this point that takes a pointer, the last drawn first, as the scene picks. |
-| 1421 | 16 | `private static Node pick(Node n, double x, double y)` | The node the scene picks at this point in n, as Node.pickNode does (JavaFX 21, REV-TOUR2 delta 5): shown, taking a pointer, in its clip; a parent's children, the last drawn first, wherever the parent's bounds hold the... |
-| 1439 | 5 | `private static String describe(Node n)` | A node by the button it is part of (its words or name), else its own id, else its class. |
-| 1446 | 8 | `public void scrollAt(double x, double y) throws Exception` | A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. |
-| 1456 | 6 | `public double pageScroll() throws Exception` | The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. |
-| 1464 | 9 | `public double[] centreOf(String id) throws Exception` | The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. |
-| 1475 | 1 | `public void foldConsole() throws Exception` | The console folded, as its own button folds it. |
-| 1478 | 3 | `public void dropId(String id) throws Exception` | The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. |
-| 1483 | 4 | `public boolean belowView(String id) throws Exception` | Whether the first laid node with this id lies wholly below the view of the scroller it stands in: automatic building's card under a short window's fold (REV-TOUR2 2). |
-| 1489 | 13 | `public double[] inView(String id) throws Exception` | The first laid node with this id, its top and foot in the scene, and the top and foot of the scroller's view it stands in; null where it has none. |
-| 1504 | 5 | `private static boolean laid(Node n)` | Whether a node is laid in the window, read here and not through the tour: in the scene, it and every ancestor visible, with a size. |
-| 1511 | 1 | `public void mapKey() throws Exception` | The map's key put out or folded by its button beside the zoom, a click on it as the mouse makes one (FrameBench.zoomButton(2), NeedsBarCheck 10). |
-| 1514 | 1 | `public boolean goalAside() throws Exception` | Whether the goal card stands aside because the map's key, out, covers its place (GoalCard.covered(), REV-TOUR2 7). |
-| 1517 | 1 | `public void openBuild(String category) throws Exception` | Build opened on this category, as its strip opens it; and the category Build keeps, which the rail opens it on. |
-| 1518 | 1 | `public String buildCategory() throws Exception` |  |
-| 1521 | 1 | `public void openFinances(String area) throws Exception` | Finances opened on this area (Borrow), as its hub's door opens it (financeArea() reads it back). |
-| 1524 | 1 | `public void openPolicy(String area) throws Exception` | Policy opened on this area (Taxes), as its hub's door opens it; and the area open (null: the hub). |
-| 1525 | 1 | `public String policyArea() throws Exception` |  |
-| 1528 | 1 | `public int layerCount() throws Exception` | How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). |
-| 1531 | 1 | `public void rail(String key) throws Exception` | A rail page opened as its button opens it. |
-| 1534 | 6 | `public void resize(double width, double height) throws Exception` | The window made another size, and drawn at it. |
-| 1542 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
-| 1548 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
+| 873 | 10 | `public double[] buttonMatching(String pattern) throws Exception` | The centre in the scene of the button on show whose words match this pattern, anywhere in the window; null where none does. |
+| 885 | 10 | `public List<String> buttonsMatching(String pattern) throws Exception` | The words of every button in the window matching this pattern, shown or not: what buttonMatching() chose among. |
+| 896 | 5 | `private static double[] centre(Node n)` |  |
+| 903 | 10 | `public int subsidiesStaged() throws Exception` | How many sectors the opening policies' chips have a subsidy staged for that is not today's: what taking the policies would change. |
+| 915 | 9 | `public boolean enterWhileMeasuring() throws Exception` | Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one FX turn so the measure cannot land between: whether it was measuring. |
+| 930 | 20 | `public boolean pickLandEnterDown() throws Exception` | The land office's map opened with its tools on the ground, the first block of an offer that has to be priced picked through the map's own path (MapView.picks, showBuyCard), as a click on it picks it, and Enter pressed... |
+| 951 | 5 | `private static ham.citybuildersim.LandMap.Picks picks(MapView m) throws ReflectiveOperationException` |  |
+| 958 | 1 | `public boolean pricing() throws Exception` | The land office's pick still being priced; and the ground the city owns (ft²), and its debt. |
+| 959 | 1 | `public double landOwned() throws Exception` |  |
+| 960 | 1 | `public double cityDebt() throws Exception` |  |
+| 963 | 12 | `public boolean quoteReady() throws Exception` | The buy box holding a quote Enter would act on, by MapView's own Enter path: priced, the offer read, a card made of it. |
+| 977 | 1 | `public void openPopover() throws Exception` | A popover opened over the page, as a card's dot opens its receipt (Pieces.openPopover); and whether one is showing. |
+| 978 | 3 | `public boolean popoverShowing() throws Exception` |  |
+| 983 | 14 | `public double[] letterAt(ham.citybuildersim.Notice notice) throws Exception` | This letter the inbox's only one, on the Letters tab, folded: the centre of its title, whose click folds it open and shut; and the letter open (UserInterface.inboxExpanded), "" for none. |
+| 997 | 1 | `public String letterOpen() throws Exception` |  |
+| 1000 | 1 | `public double[] knobAt() throws Exception` | The centre of the console's knob, which folds it; and whether it is folded. |
+| 1001 | 1 | `public boolean consoleFolded() throws Exception` |  |
+| 1004 | 4 | `public double[] legendHeadAt() throws Exception` | The map's key put out, and the centre of its head, which folds it; and whether it is out. |
+| 1008 | 1 | `public boolean legendShown() throws Exception` |  |
+| 1011 | 9 | `public double[] shadeAt() throws Exception` | A point on the tour's shade, off its card and ring, where a press lands on the shade itself; null where no edge of the window is. |
+| 1021 | 5 | `private Node shade() throws ReflectiveOperationException` |  |
+| 1028 | 6 | `public int shadeReleaseFilters() throws Exception` | How many filters for the pointer's release the tour's shade carries, as JavaFX keeps them (the node's EventHandlerManager): the window's own put none there. |
+| 1036 | 18 | `private static int releaseFilters(Node node) throws ReflectiveOperationException` | How many filters for the pointer's release a node carries, as JavaFX keeps them (the node's EventHandlerManager). |
+| 1058 | 14 | `public void listen() throws Exception` |  |
+| 1072 | 7 | `public List<String> heard() throws Exception` |  |
+| 1085 | 13 | `public String mark() throws Exception` | What a stray press could change, in one line: the screen, the tour (down, the offer, or its card), the clock and its speed, automatic building, the decisions logged, the founding page's preset, the orders typed on Bui... |
+| 1100 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed and kept down: its press alone. |
+| 1103 | 7 | `public void keyRepeatsThenUp(KeyCode code, int repeats) throws Exception` | The key still down sending its repeats, as a keyboard does while it is held (each in its own pass), then let go. |
+| 1116 | 5 | `public String clickAt(double x, double y, int count) throws Exception` | A click at this point of the scene, as a pointer makes one: its press, release and click, all three with this click count (2: a double-click's second), as the scene routes them (gesture()). |
 
-### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1557-1640)
+### the pointer, as the scene routes it (REV-TOUR2 delta 5) (lines 1122-1560)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1560 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
-| 1573 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
-| 1576 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
-| 1585 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
-| 1588 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
-| 1589 | 1 | `public static String firstRate()` |  |
-| 1590 | 1 | `public static String firstRateNarrow()` |  |
-| 1593 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
-| 1596 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
-| 1610 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
-| 1613 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
-| 1614 | 1 | `public static String joblessNormal()` |  |
-| 1617 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
-| 1618 | 1 | `public static String growthAt24Narrow()` |  |
-| 1621 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
-| 1622 | 1 | `public static String debts()` |  |
-| 1623 | 1 | `public static String noDebts()` |  |
-| 1624 | 1 | `public static String rollsWords(Game g)` |  |
-| 1625 | 1 | `public static String owedNote()` |  |
-| 1626 | 1 | `public static String owedNote(Game g)` |  |
-| 1629 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
-| 1632 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
-| 1635 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
-| 1636 | 1 | `public static String bankTrust()` |  |
-| 1637 | 1 | `public static String bankCapital()` |  |
-| 1638 | 1 | `public static String firmsBust()` |  |
-| 1639 | 1 | `public static String dollarDebt()` |  |
+| 1142 | 3 | `private Node aim(double x, double y)` | Where the scene sends a press or a release now: the gesture's node while a button is down, else the deepest node at this point; null: the scene. |
+| 1147 | 13 | `private void trimToScene()` | The gesture handed to the first of its chain still in the scene, as handleNodeRemoval hands it to what the removed node hung from; none: the scene. |
+| 1161 | 4 | `private void unwatch()` |  |
+| 1167 | 19 | `private Node press(double x, double y, javafx.scene.input.MouseButton button, int count, javafx.scene.input.MouseButton...alsoD...` | A press of this button here, these others down with it, as the scene sends it; what it went to (null: the scene). |
+| 1188 | 12 | `private void release(double x, double y, javafx.scene.input.MouseButton button, int count, boolean click)` | This button let go here, as the scene sends it: picked before it goes, to the gesture's node; its click, where it was down, to the deepest node both the gesture's node (as the release left it) and the one picked hang ... |
+| 1201 | 7 | `private void letGo()` |  |
+| 1209 | 1 | `private javafx.scene.input.MouseButton[] down()` |  |
+| 1218 | 8 | `private String gesture(double x, double y, javafx.scene.input.MouseButton button, int count)` | A gesture of the pointer at this point of the scene, delivered as the scene delivers one (Scene.MouseHandler and its ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer (to the gesture... |
+| 1228 | 6 | `private List<javafx.event.EventTarget> hangsFrom(Node n)` | A node and what it hangs from now, to the scene, as the scene lists a target's hierarchy (the scene last, kept from the press); the scene alone for none. |
+| 1236 | 6 | `private static MouseEvent mouseEvent(javafx.event.EventType<MouseEvent> type, double x, double y, javafx.scene.input.MouseButto...` | A pointer's event at this point with this button, and these buttons down as it happens. |
+| 1244 | 9 | `public String pressOnly(double x, double y, javafx.scene.input.MouseButton button, javafx.scene.input.MouseButton...alsoDown) t...` | A press alone at this point, these buttons down with it, its release not sent: a button held, or a release the window missed. |
+| 1259 | 18 | `public List<String> pressPutBackRelease() throws Exception` | A press on a scratch spot over the window, the spot taken out of its layer and put back while the button is down, then the release: what the press and the release went to, by describe(). |
+| 1282 | 18 | `public boolean heldThroughQuickRepress() throws Exception` | A press on a scratch spot, its release and a second press of the same button, all in one FX turn, the second left down: whether the window still counts it down a turn later, when the release's runLater has run. |
+| 1306 | 16 | `public boolean heldAfterPressTakesItsLayer() throws Exception` | A press on a scratch spot whose layer consumes every pointer event and takes itself out of the window in the press, as the tour's does: whether the window still counts the press down once the release, sent to the spot... |
+| 1327 | 16 | `public int[] pressThenHidden() throws Exception` | A press on a scratch spot left down, then the window hidden, as Stage.close() hides it (its WINDOW_HIDDEN): the release filters on the spot while it is down; whether the window still counts it down after; and the filt... |
+| 1348 | 13 | `private javafx.scene.layout.Region scratchSpot()` | A scratch spot, 30 px a side at 40, 40, on a layer of its own over the window that takes no pointer itself: what a fixture presses where no screen acts. |
+| 1363 | 1 | `public boolean pressHeld() throws Exception` | Whether the window counts a button as down: its clock's redraw held (UserInterface.holdPresses()), read a turn after the last event, so its release's runLater has run. |
+| 1366 | 3 | `public void releaseAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | A button let go at this point, and its click, as the scene sends them (release()). |
+| 1371 | 7 | `public void moveTo(double x, double y) throws Exception` | The pointer moved to this point with no button down, as the scene sends a move: whatever the bench held down is let go unheard, as the scene lets its press target go. |
+| 1380 | 1 | `public String landsOn(double x, double y) throws Exception` | What a click at this point would land on, as clickAt() names it. |
+| 1383 | 10 | `public double[] buttonAt(String words) throws Exception` | The centre in the scene of the button with these words (or name) on show: on the tour's card or offer while one is up, else on the page; null where none is. |
+| 1395 | 8 | `public double[] switchAt() throws Exception` | The centre in the scene of the card's automatic building switch, null where the card on show has none. |
+| 1405 | 1 | `public String firstKind() throws Exception` | The first kind on Build's category page on show (BuildScreen.pageCards), null where the page has none. |
+| 1408 | 1 | `public void order(String kind, long n) throws Exception` | A count typed on a kind's card (BuildScreen.orderQty), as the player's stepper leaves it: an order pending, which Enter builds. |
+| 1411 | 8 | `private Node deepAt(double x, double y)` | The deepest node of the window's own layers on show at this point that takes a pointer, the last drawn first, as the scene picks. |
+| 1425 | 16 | `private static Node pick(Node n, double x, double y)` | The node the scene picks at this point in n, as Node.pickNode does (JavaFX 21, REV-TOUR2 delta 5): shown, taking a pointer, in its clip; a parent's children, the last drawn first, wherever the parent's bounds hold the... |
+| 1443 | 5 | `private static String describe(Node n)` | A node by the button it is part of (its words or name), else its own id, else its class. |
+| 1450 | 8 | `public void scrollAt(double x, double y) throws Exception` | A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. |
+| 1460 | 6 | `public double pageScroll() throws Exception` | The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. |
+| 1468 | 9 | `public double[] centreOf(String id) throws Exception` | The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. |
+| 1479 | 1 | `public void foldConsole() throws Exception` | The console folded, as its own button folds it. |
+| 1482 | 3 | `public void dropId(String id) throws Exception` | The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. |
+| 1487 | 4 | `public boolean belowView(String id) throws Exception` | Whether the first laid node with this id lies wholly below the view of the scroller it stands in: automatic building's card under a short window's fold (REV-TOUR2 2). |
+| 1493 | 13 | `public double[] inView(String id) throws Exception` | The first laid node with this id, its top and foot in the scene, and the top and foot of the scroller's view it stands in; null where it has none. |
+| 1508 | 5 | `private static boolean laid(Node n)` | Whether a node is laid in the window, read here and not through the tour: in the scene, it and every ancestor visible, with a size. |
+| 1515 | 1 | `public void mapKey() throws Exception` | The map's key put out or folded by its button beside the zoom, a click on it as the mouse makes one (FrameBench.zoomButton(2), NeedsBarCheck 10). |
+| 1518 | 1 | `public boolean goalAside() throws Exception` | Whether the goal card stands aside because the map's key, out, covers its place (GoalCard.covered(), REV-TOUR2 7). |
+| 1521 | 1 | `public void openBuild(String category) throws Exception` | Build opened on this category, as its strip opens it; and the category Build keeps, which the rail opens it on. |
+| 1522 | 1 | `public String buildCategory() throws Exception` |  |
+| 1525 | 1 | `public void openFinances(String area) throws Exception` | Finances opened on this area (Borrow), as its hub's door opens it (financeArea() reads it back). |
+| 1528 | 1 | `public void openPolicy(String area) throws Exception` | Policy opened on this area (Taxes), as its hub's door opens it; and the area open (null: the hub). |
+| 1529 | 1 | `public String policyArea() throws Exception` |  |
+| 1532 | 1 | `public int layerCount() throws Exception` | How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). |
+| 1535 | 1 | `public void rail(String key) throws Exception` | A rail page opened as its button opens it. |
+| 1538 | 6 | `public void resize(double width, double height) throws Exception` | The window made another size, and drawn at it. |
+| 1546 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
+| 1552 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
 
-### what is wrong with the page (lines 1641-1728)
+### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1561-1644)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1648 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
-| 1653 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
-| 1694 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
-| 1717 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
-| 1723 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+| 1564 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
+| 1577 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
+| 1580 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
+| 1589 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
+| 1592 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
+| 1593 | 1 | `public static String firstRate()` |  |
+| 1594 | 1 | `public static String firstRateNarrow()` |  |
+| 1597 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
+| 1600 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
+| 1614 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
+| 1617 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
+| 1618 | 1 | `public static String joblessNormal()` |  |
+| 1621 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
+| 1622 | 1 | `public static String growthAt24Narrow()` |  |
+| 1625 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
+| 1626 | 1 | `public static String debts()` |  |
+| 1627 | 1 | `public static String noDebts()` |  |
+| 1628 | 1 | `public static String rollsWords(Game g)` |  |
+| 1629 | 1 | `public static String owedNote()` |  |
+| 1630 | 1 | `public static String owedNote(Game g)` |  |
+| 1633 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
+| 1636 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
+| 1639 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
+| 1640 | 1 | `public static String bankTrust()` |  |
+| 1641 | 1 | `public static String bankCapital()` |  |
+| 1642 | 1 | `public static String firmsBust()` |  |
+| 1643 | 1 | `public static String dollarDebt()` |  |
 
-### the machinery (lines 1729-1815)
+### what is wrong with the page (lines 1645-1732)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1732 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
-| 1736 | 7 | `private Button find(String words)` |  |
-| 1745 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 1753 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 1767 | 4 | `private static boolean isIn(Node n, Node in)` |  |
-| 1772 | 4 | `private static boolean visible(Node n)` |  |
-| 1777 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 1782 | 1 | **type** `private interface Act` |  |
-| 1782 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
-| 1784 | 5 | `private void act(Act a) throws Exception` |  |
-| 1791 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
-| 1796 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 1802 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 1652 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
+| 1657 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
+| 1698 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
+| 1721 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
+| 1727 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+
+### the machinery (lines 1733-1819)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1736 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
+| 1740 | 7 | `private Button find(String words)` |  |
+| 1749 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 1757 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 1771 | 4 | `private static boolean isIn(Node n, Node in)` |  |
+| 1776 | 4 | `private static boolean visible(Node n)` |  |
+| 1781 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 1786 | 1 | **type** `private interface Act` |  |
+| 1786 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
+| 1788 | 5 | `private void act(Act a) throws Exception` |  |
+| 1795 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
+| 1800 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 1806 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 

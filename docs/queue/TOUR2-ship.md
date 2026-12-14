@@ -3,7 +3,8 @@
 ### {next} — TOUR2, the tutorial in eight cards — 2026-12-13, ready, see docs/queue/TOUR2-notes.md
 The tutorial is eight short cards where it had eighteen stops: build, investors, automatic
 building, borrow, rules, warnings, the rest of the rail, go. Each has an icon, a title, a
-sentence or two, chips and dots, beside its control. Automatic building's card has the real
+sentence or two, chips and dots, beside its control, and never over the ring's middle in a small
+window. Automatic building's card has the real
 switch, marked RECOMMENDED, off until the player turns it on. The thirteen rail stops are one
 card. "Start the city" starts the clock; a × or Esc leaves at any card. Replayed, it leaves
 every page as it was. A held key or a double-click acts only on the screen it began on, a
@@ -26,7 +27,9 @@ on 22af66062, the box quiet; with section 10 (the fence's two rules, one fixture
 under main's), 166 s on the box beside CUR1's two checks; with review 7's corner (the tour replayed to its last
 card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box beside CUR1's and MKT1's four
 checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's line and corners (section 9 25 s on
-the laptop), 178 s on the box beside 26 picked checks. Laptop on main 89589fa9c: DemoCapCheck
+the laptop), 178 s on the box beside 26 picked checks; review 9's four small windows in resizedWalk (about 5 s on the
+laptop, on its own city, paid for by review 8's 5 s), 225 s on the box beside CUR1's two checks (DemoCapCheck 50 s there
+against 27 s). Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending

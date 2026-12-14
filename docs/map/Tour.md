@@ -1,4 +1,4 @@
-# Tour.java - 1,055 lines · 68 methods · 12 constants · interface
+# Tour.java - 1,124 lines · 74 methods · 13 constants · interface
 
 `ham/citybuildersim/ui/Tour.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -47,21 +47,21 @@
 
 | line | section |
 |---:|---|
-| 164 | · what the window and the harness ask |
-| 201 | · the ways in |
-| 291 | · the switch |
-| 313 | · begin, a card, end |
-| 450 | · the cards |
-| 830 | · placing |
-| 948 | · finding the control, and bringing it into view |
+| 167 | · what the window and the harness ask |
+| 204 | · the ways in |
+| 294 | · the switch |
+| 316 | · begin, a card, end |
+| 454 | · the cards |
+| 834 | · placing |
+| 1001 | · finding the control, and bringing it into view |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 121 | `Tour.Mode.DOWN` |  |
-| 121 | `Tour.Mode.OFFER` |  |
-| 121 | `Tour.Mode.STOP` |  |
+| 124 | `Tour.Mode.DOWN` |  |
+| 124 | `Tour.Mode.OFFER` |  |
+| 124 | `Tour.Mode.STOP` |  |
 
 ## Constants
 
@@ -76,144 +76,151 @@
 | 104 | `Tour.MARGIN` | `12` | The least distance from the card to the window's edge (px). |
 | 107 | `Tour.GAP` | `14` | The distance from the ring to the card standing beside it (px). |
 | 110 | `Tour.RING_PAD` | `5, RING_RADIUS = 9, RING_WIDTH = 2.5` | How far the ring stands outside its control, how round its corners are, and how thick its line is (px). |
-| 113 | `Tour.SHADE` | `.66` | How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). |
-| 116 | `Tour.ICON_BOX` | `42, ICON = 22, CHIP_ICON = 16, RAIL_ICON = 16` | The card's icon square and its icon, a chip's icon, and a rail entry's (px). |
-| 119 | `Tour.LETTER_HEIGHT` | `30` | A rating letter's chip height: the line between two letters stands at its middle (px). |
+| 113 | `Tour.PRESS_ROOM` | `24` | The middle of a ring's opening that a card laid over the ring never covers, a square this wide, or the opening where it is smaller (px). |
+| 116 | `Tour.SHADE` | `.66` | How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). |
+| 119 | `Tour.ICON_BOX` | `42, ICON = 22, CHIP_ICON = 16, RAIL_ICON = 16` | The card's icon square and its icon, a chip's icon, and a rail entry's (px). |
+| 122 | `Tour.LETTER_HEIGHT` | `30` | A rating letter's chip height: the line between two letters stands at its middle (px). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 123 | `private final UserInterface ui` |  |
-| 124 | `private Mode mode` |  |
-| 127 | `private Pane layer` | The layer over the window: the shade, the ring and the card, in that order; null while the tour is down. |
-| 128 | `private Shape shade` |  |
-| 129 | `private Rectangle ring` |  |
-| 130 | `private VBox card` |  |
-| 131 | `private Label words` |  |
-| 132 | `private Button primary, quiet` |  |
-| 134 | `private List<FirstHour.Card> cards` |  |
-| 135 | `private int index` |  |
-| 138 | `private String opened` | The rail page the tour opened last: a card for the same page leaves it as it stands (the scroll the last card gave it). |
-| 141 | `private Node control` | The control the card points at, and the hole's and the ring's box in the scene (null: none found, the card stands in the middle). |
-| 142 | `private Bounds ringBox` |  |
-| 145 | `private boolean startedRunning` | What the window looked like when the tour began, to put back: the clock, the first hour's seen steps and how the screen is drawn again. |
-| 146 | `private final EnumSet<FirstHour.Step> seenBefore` |  |
-| 147 | `private Runnable again` |  |
-| 150 | `private double[] placedFor` | Where the card was last placed for: the window's size and the control's box, so a pulse places it again only when one moved. |
-| 153 | `private Runnable sectionsBack` | The selections the window's pages had when the tour began, to put back with its screen (REV-TOUR2 8). |
-| 156 | `private boolean offerStacked` | Whether the offer is drawn stacked, its buttons under its words: a window too narrow for its one row (REV-TOUR2 6). |
-| 158 | `private EventHandler<KeyEvent> keyGate` |  |
-| 159 | `private Runnable pulse` |  |
-| 160 | `private Scene scene` |  |
+| 126 | `private final UserInterface ui` |  |
+| 127 | `private Mode mode` |  |
+| 130 | `private Pane layer` | The layer over the window: the shade, the ring and the card, in that order; null while the tour is down. |
+| 131 | `private Shape shade` |  |
+| 132 | `private Rectangle ring` |  |
+| 133 | `private VBox card` |  |
+| 134 | `private Label words` |  |
+| 135 | `private Button primary, quiet` |  |
+| 137 | `private List<FirstHour.Card> cards` |  |
+| 138 | `private int index` |  |
+| 141 | `private String opened` | The rail page the tour opened last: a card for the same page leaves it as it stands (the scroll the last card gave it). |
+| 144 | `private Node control` | The control the card points at, and the hole's and the ring's box in the scene (null: none found, the card stands in the middle). |
+| 145 | `private Bounds ringBox` |  |
+| 148 | `private boolean startedRunning` | What the window looked like when the tour began, to put back: the clock, the first hour's seen steps and how the screen is drawn again. |
+| 149 | `private final EnumSet<FirstHour.Step> seenBefore` |  |
+| 150 | `private Runnable again` |  |
+| 153 | `private double[] placedFor` | Where the card was last placed for: the window's size and the control's box, so a pulse places it again only when one moved. |
+| 156 | `private Runnable sectionsBack` | The selections the window's pages had when the tour began, to put back with its screen (REV-TOUR2 8). |
+| 159 | `private boolean offerStacked` | Whether the offer is drawn stacked, its buttons under its words: a window too narrow for its one row (REV-TOUR2 6). |
+| 161 | `private EventHandler<KeyEvent> keyGate` |  |
+| 162 | `private Runnable pulse` |  |
+| 163 | `private Scene scene` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 975 | **type** `final class Tour` | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the window draws - the header, the rail, the console, the toasts - that shades the window, ... |
-| 121 | 1 | **type** `private enum Mode` |  |
-| 162 | 1 | `Tour(UserInterface ui)` |  |
+| 81 | 1044 | **type** `final class Tour` | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the window draws - the header, the rail, the console, the toasts - that shades the window, ... |
+| 124 | 1 | **type** `private enum Mode` |  |
+| 165 | 1 | `Tour(UserInterface ui)` |  |
 
-### what the window and the harness ask (lines 164-200)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 167 | 1 | `boolean up()` | Whether the offer or a card is up: the window's keys are the tour's. |
-| 170 | 1 | `boolean offering()` | Whether the offer is what is up. |
-| 173 | 1 | `Pane layer()` | The layer, null while the tour is down. |
-| 176 | 1 | `VBox card()` | The card drawn, null while the tour is down. |
-| 179 | 1 | `Rectangle ring()` | The ring on show (not visible where no control is found), null while the tour is down. |
-| 182 | 1 | `Node control()` | The control the card points at, null where none is found. |
-| 185 | 1 | `int index()` | The card on show (0 for the first), and how many there are. |
-| 188 | 5 | `String inputMeaning()` | What a key or a click means on the tutorial (UserInterface.inputMeaning()): the offer or the card up, its words, its buttons and the control its ring is on. |
-| 193 | 1 | `int count()` |  |
-| 196 | 1 | `FirstHour.Card onShow()` | The card on show, null for the offer and while the tour is down. |
-| 199 | 1 | `boolean topmost()` | Whether the layer is the last of the window's layers: nothing is drawn over it. |
-
-### the ways in (lines 201-290)
+### what the window and the harness ask (lines 167-203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 204 | 7 | `void offer()` | The offer, when a city is founded in a player's window (UserInterface.offerTour): its words and its two buttons, over the shaded city. |
-| 213 | 5 | `void start()` | The tour from its first card: the menu's Tutorial, and the offer's. |
-| 220 | 5 | `private void take()` | The offer's Show me: the first card. |
-| 227 | 7 | `void next()` | Next: the offer's Show me, a card's Next (automatic building's "I'll build it myself" with it), and past the last card its button. |
-| 236 | 11 | `void press()` | The main button of what is up: Show me, Next, Turn it on, or the last card's Start the city. |
-| 249 | 3 | `void skip()` | Skip, one press: the offer's "I'll find my way", or a card's × (Skip tour). |
-| 257 | 8 | `void key(KeyCode code)` | A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). |
-| 271 | 19 | `void drop()` | The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the screen are its own. |
+| 170 | 1 | `boolean up()` | Whether the offer or a card is up: the window's keys are the tour's. |
+| 173 | 1 | `boolean offering()` | Whether the offer is what is up. |
+| 176 | 1 | `Pane layer()` | The layer, null while the tour is down. |
+| 179 | 1 | `VBox card()` | The card drawn, null while the tour is down. |
+| 182 | 1 | `Rectangle ring()` | The ring on show (not visible where no control is found), null while the tour is down. |
+| 185 | 1 | `Node control()` | The control the card points at, null where none is found. |
+| 188 | 1 | `int index()` | The card on show (0 for the first), and how many there are. |
+| 191 | 5 | `String inputMeaning()` | What a key or a click means on the tutorial (UserInterface.inputMeaning()): the offer or the card up, its words, its buttons and the control its ring is on. |
+| 196 | 1 | `int count()` |  |
+| 199 | 1 | `FirstHour.Card onShow()` | The card on show, null for the offer and while the tour is down. |
+| 202 | 1 | `boolean topmost()` | Whether the layer is the last of the window's layers: nothing is drawn over it. |
 
-### the switch (lines 291-312)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 294 | 4 | `private void turnOn()` | Automatic building on, as Build's switch turns it (AutoBuilder.setOn with the decision log). |
-| 300 | 12 | `private void flip()` | The card's switch pressed: automatic building the other way, as Build's switch turns it, the page beneath and the card drawn again for it. |
-
-### begin, a card, end (lines 313-449)
+### the ways in (lines 204-293)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 315 | 61 | `private void begin()` |  |
-| 378 | 15 | `private void show(int at)` | One card: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. |
-| 395 | 7 | `static boolean inOpening(javafx.geometry.Bounds box, double x, double y)` | Whether a point is in a ring's opening: inside its line, the line's inner edge rounded as the line is (RING_RADIUS less half of RING_WIDTH). |
-| 404 | 1 | `private void finish()` | The last card's button: the tour over, and the clock started at the speed it had. |
-| 407 | 18 | `private void end(boolean run)` | The tour over: the layer gone, the first hour's steps and the screen as they were when it began, the clock as it was or started. |
-| 426 | 16 | `private void takeDown()` |  |
-| 444 | 5 | `private void settle()` | The window's styles and layout brought up to date, so the page just drawn has its sizes. |
+| 207 | 7 | `void offer()` | The offer, when a city is founded in a player's window (UserInterface.offerTour): its words and its two buttons, over the shaded city. |
+| 216 | 5 | `void start()` | The tour from its first card: the menu's Tutorial, and the offer's. |
+| 223 | 5 | `private void take()` | The offer's Show me: the first card. |
+| 230 | 7 | `void next()` | Next: the offer's Show me, a card's Next (automatic building's "I'll build it myself" with it), and past the last card its button. |
+| 239 | 11 | `void press()` | The main button of what is up: Show me, Next, Turn it on, or the last card's Start the city. |
+| 252 | 3 | `void skip()` | Skip, one press: the offer's "I'll find my way", or a card's × (Skip tour). |
+| 260 | 8 | `void key(KeyCode code)` | A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). |
+| 274 | 19 | `void drop()` | The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the screen are its own. |
 
-### the cards (lines 450-829)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 453 | 12 | `static String iconOf(String card)` | A card's icon and its tint, by its id (Jerus's picture: the building, the shop, the bolt, the coin, the scales, the warning, the list, the flag). |
-| 466 | 11 | `static String tintOf(String card)` |  |
-| 479 | 19 | `static String chipIcon(String key)` | A chip's icon and its colour, by its key (FirstHour's chips: the city's five, the market's four, Policy's four). |
-| 499 | 11 | `static String chipColour(String key)` |  |
-| 512 | 4 | `static String letterTone(String letter)` | A rating letter's tone: the A's green, the B's that are still near investment grade amber, the rest red (Game.getCreditOutlook()'s words). |
-| 517 | 35 | `private void buildCard(FirstHour.Card c)` |  |
-| 553 | 25 | `private void buildOffer()` |  |
-| 580 | 1 | `private double widthOf(FirstHour.Card c)` | The width a card is first tried at. |
-| 583 | 9 | `private static Region square(String svg, String tint)` | The card's icon in its tinted square. |
-| 594 | 11 | `private Button closeButton()` | The card's × in its corner: the quiet way out, Skip tour by its name. |
-| 607 | 14 | `private static FlowPane chips(List<FirstHour.Chip> list)` | A row of chips, each its icon and its name, wrapping at the card's width. |
-| 623 | 29 | `private HBox switchRow(boolean on)` | Automatic building's row: the switch as it stands (it switches, for real), its name, where it is in the game, and RECOMMENDED. |
-| 654 | 31 | `private static HBox letters(List<FirstHour.Chip> list)` | The rating's letters with a line between each, the city's own filled in its tone and "yours" under it. |
-| 687 | 13 | `private FlowPane warnings()` | The warnings: the city's own, the row's first (its icon, its figure and its chip's name, red or amber), or the examples, said to be. |
-| 702 | 4 | `static String warningWords(Alerts.Alert a)` | A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. |
-| 707 | 8 | `private static HBox warning(Alerts.Kind kind, boolean red, String text)` |  |
-| 717 | 18 | `private GridPane railList(List<FirstHour.Chip> list)` | The rail's other entries in two columns, the rail's order across: each its icon on the rail, its name and a few words. |
-| 737 | 21 | `private static HBox keys(List<FirstHour.Chip> list)` | The clock's keys: each key as a key cap, and what it does. |
-| 760 | 16 | `private static HBox dots(int at, int of)` | How far along: a dot a card, the one on show drawn long in the accent; its words for a reader, "3 of 8". |
-| 778 | 9 | `private static HBox foot(Node dots, Button quietOne, Button main)` | The card's foot: the dots at its left, its buttons at its right (the quiet one first, where it has one). |
-| 789 | 1 | `private static Label label(String text, String style)` | The words as a label that wraps and is never cut short. |
-| 792 | 9 | `private static Label label(String text, String style, boolean wrap)` | ...or one on a line of its own, never cut short. |
-| 802 | 12 | `private static Button button(String text, boolean main)` |  |
-| 816 | 13 | `private VBox cardOf(double width, Node...parts)` | The card: its parts in a column at this width, on the panel's ground and a quiet edge. |
-
-### placing (lines 830-947)
+### the switch (lines 294-315)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 833 | 61 | `private void place()` | The shade with its hole, the ring and the card laid for the window and the control as they stand now. |
-| 896 | 9 | `private double[] beside(double w, double h, Bounds ring, double first)` | The card beside the ring at its first width, or narrower by NARROWER twice down to CARD_NARROWEST; null where none stands clear. |
-| 911 | 16 | `static double[] beside(double winW, double winH, Bounds ring, double cardW, double cardH)` | Where a card of this size goes beside a ring in a window: below it, to its right, above it, to its left, in that order, the first place where the whole card stands MARGIN inside the window and GAP clear of the ring; a... |
-| 928 | 1 | `private static double clamp(double v, double lo, double hi)` |  |
-| 931 | 4 | `private void follow()` | A pulse's look: the card is placed again when the window or the control moved since it was. |
-| 937 | 10 | `private double[] keyNow()` | The window's size and the control's box as they stand (NaN for no control), what place() was made for. |
+| 297 | 4 | `private void turnOn()` | Automatic building on, as Build's switch turns it (AutoBuilder.setOn with the decision log). |
+| 303 | 12 | `private void flip()` | The card's switch pressed: automatic building the other way, as Build's switch turns it, the page beneath and the card drawn again for it. |
 
-### finding the control, and bringing it into view (lines 948-1055)
+### begin, a card, end (lines 316-453)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 955 | 9 | `private Node current()` | The control the card names, where the window lays it: its own, the one held while it is still laid, else the first laid with the id; only where it has none, its fallback's (the goal card back on show takes the ring ba... |
-| 969 | 7 | `private Node find(String id)` | The first node under the window's own layers (not this one) with this id that is laid, or null: below the page's view too, so place() can scroll it in (a short window, or a long list above automatic building's card, R... |
-| 978 | 6 | `static boolean laid(Node n)` | Whether a node is laid in the window: in the scene, it and every ancestor visible, with a size. |
-| 985 | 4 | `private static void walk(Node n, Consumer<Node> each)` |  |
-| 991 | 5 | `static boolean shown(Node n)` | Whether a node is on show: in the scene, every ancestor visible, and some of it inside every scroller it stands in. |
-| 1001 | 14 | `static Bounds ringed(Node n)` | What the ring goes round: the control as the window shows it, or, for a row that takes the pointer on its children alone (a Region whose pickOnBounds is off: the alert row, laid as wide as the strip it may fill), the ... |
-| 1017 | 13 | `static Bounds visibleBounds(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 1035 | 15 | `private static boolean scrollInto(Node n)` | Every scroller the control stands in scrolled so it stands whole in its viewport, centred where it can be; the ones it already stands whole in are left where they are. |
-| 1051 | 4 | `private boolean inCard(Object target)` |  |
+| 318 | 62 | `private void begin()` |  |
+| 382 | 15 | `private void show(int at)` | One card: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. |
+| 399 | 7 | `static boolean inOpening(javafx.geometry.Bounds box, double x, double y)` | Whether a point is in a ring's opening: inside its line, the line's inner edge rounded as the line is (RING_RADIUS less half of RING_WIDTH). |
+| 408 | 1 | `private void finish()` | The last card's button: the tour over, and the clock started at the speed it had. |
+| 411 | 18 | `private void end(boolean run)` | The tour over: the layer gone, the first hour's steps and the screen as they were when it began, the clock as it was or started. |
+| 430 | 16 | `private void takeDown()` |  |
+| 448 | 5 | `private void settle()` | The window's styles and layout brought up to date, so the page just drawn has its sizes. |
+
+### the cards (lines 454-833)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 457 | 12 | `static String iconOf(String card)` | A card's icon and its tint, by its id (Jerus's picture: the building, the shop, the bolt, the coin, the scales, the warning, the list, the flag). |
+| 470 | 11 | `static String tintOf(String card)` |  |
+| 483 | 19 | `static String chipIcon(String key)` | A chip's icon and its colour, by its key (FirstHour's chips: the city's five, the market's four, Policy's four). |
+| 503 | 11 | `static String chipColour(String key)` |  |
+| 516 | 4 | `static String letterTone(String letter)` | A rating letter's tone: the A's green, the B's that are still near investment grade amber, the rest red (Game.getCreditOutlook()'s words). |
+| 521 | 35 | `private void buildCard(FirstHour.Card c)` |  |
+| 557 | 25 | `private void buildOffer()` |  |
+| 584 | 1 | `private double widthOf(FirstHour.Card c)` | The width a card is first tried at. |
+| 587 | 9 | `private static Region square(String svg, String tint)` | The card's icon in its tinted square. |
+| 598 | 11 | `private Button closeButton()` | The card's × in its corner: the quiet way out, Skip tour by its name. |
+| 611 | 14 | `private static FlowPane chips(List<FirstHour.Chip> list)` | A row of chips, each its icon and its name, wrapping at the card's width. |
+| 627 | 29 | `private HBox switchRow(boolean on)` | Automatic building's row: the switch as it stands (it switches, for real), its name, where it is in the game, and RECOMMENDED. |
+| 658 | 31 | `private static HBox letters(List<FirstHour.Chip> list)` | The rating's letters with a line between each, the city's own filled in its tone and "yours" under it. |
+| 691 | 13 | `private FlowPane warnings()` | The warnings: the city's own, the row's first (its icon, its figure and its chip's name, red or amber), or the examples, said to be. |
+| 706 | 4 | `static String warningWords(Alerts.Alert a)` | A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. |
+| 711 | 8 | `private static HBox warning(Alerts.Kind kind, boolean red, String text)` |  |
+| 721 | 18 | `private GridPane railList(List<FirstHour.Chip> list)` | The rail's other entries in two columns, the rail's order across: each its icon on the rail, its name and a few words. |
+| 741 | 21 | `private static HBox keys(List<FirstHour.Chip> list)` | The clock's keys: each key as a key cap, and what it does. |
+| 764 | 16 | `private static HBox dots(int at, int of)` | How far along: a dot a card, the one on show drawn long in the accent; its words for a reader, "3 of 8". |
+| 782 | 9 | `private static HBox foot(Node dots, Button quietOne, Button main)` | The card's foot: the dots at its left, its buttons at its right (the quiet one first, where it has one). |
+| 793 | 1 | `private static Label label(String text, String style)` | The words as a label that wraps and is never cut short. |
+| 796 | 9 | `private static Label label(String text, String style, boolean wrap)` | ...or one on a line of its own, never cut short. |
+| 806 | 12 | `private static Button button(String text, boolean main)` |  |
+| 820 | 13 | `private VBox cardOf(double width, Node...parts)` | The card: its parts in a column at this width, on the panel's ground and a quiet edge. |
+
+### placing (lines 834-1000)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 837 | 62 | `private void place()` | The shade with its hole, the ring and the card laid for the window and the control as they stand now. |
+| 901 | 9 | `private double[] beside(double w, double h, Bounds ring, double first)` | The card beside the ring at its first width, or narrower by NARROWER twice down to CARD_NARROWEST; null where none stands clear. |
+| 912 | 3 | `private static double[] widths(double first)` | The widths a card is tried at beside a control: its first, then narrower by NARROWER twice, down to CARD_NARROWEST. |
+| 917 | 10 | `private double[] docked(double w, double h, Bounds ring, double first)` | The card over a ring nothing beside it has room for, at whichever of beside's widths covers least of the ring; null where none leaves pressRoom free. |
+| 933 | 14 | `static double[] docked(double winW, double winH, Bounds ring, double cardW, double cardH)` | Where a card of this size goes in a window with no room beside the ring: at a corner of the window, or against a side across the ring's middle, MARGIN inside, wherever it covers least of the ring's box and none of pre... |
+| 949 | 4 | `static Bounds pressRoom(Bounds ring)` | The middle of a ring's opening a card never covers where a place leaves it free: PRESS_ROOM square round its centre, or the opening where that is smaller. |
+| 955 | 3 | `private static double covers(double x, double y, double w, double h, Bounds b)` | How much of a box a card at (x, y) of this size covers (px squared). |
+| 964 | 16 | `static double[] beside(double winW, double winH, Bounds ring, double cardW, double cardH)` | Where a card of this size goes beside a ring in a window: below it, to its right, above it, to its left, in that order, the first place where the whole card stands MARGIN inside the window and GAP clear of the ring; a... |
+| 981 | 1 | `private static double clamp(double v, double lo, double hi)` |  |
+| 984 | 4 | `private void follow()` | A pulse's look: the card is placed again when the window or the control moved since it was. |
+| 990 | 10 | `private double[] keyNow()` | The window's size and the control's box as they stand (NaN for no control), what place() was made for. |
+
+### finding the control, and bringing it into view (lines 1001-1124)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1008 | 9 | `private Node current()` | The control the card names, where the window lays it: its own, the one held while it is still laid, else the first laid with the id; only where it has none, its fallback's (the goal card back on show takes the ring ba... |
+| 1022 | 7 | `private Node find(String id)` | The first node under the window's own layers (not this one) with this id that is laid, or null: below the page's view too, so place() can scroll it in (a short window, or a long list above automatic building's card, R... |
+| 1031 | 6 | `static boolean laid(Node n)` | Whether a node is laid in the window: in the scene, it and every ancestor visible, with a size. |
+| 1038 | 4 | `private static void walk(Node n, Consumer<Node> each)` |  |
+| 1044 | 5 | `static boolean shown(Node n)` | Whether a node is on show: in the scene, every ancestor visible, and some of it inside every scroller it stands in. |
+| 1054 | 14 | `static Bounds ringed(Node n)` | What the ring goes round: the control as the window shows it, or, for a row that takes the pointer on its children alone (a Region whose pickOnBounds is off: the alert row, laid as wide as the strip it may fill), the ... |
+| 1073 | 19 | `static Bounds visibleBounds(Node n)` | A node's box in the scene as far as the window and the scrollers it stands in show it; null where they show none of it. |
+| 1097 | 15 | `private static boolean scrollInto(Node n)` | Every scroller the control stands in scrolled so it stands whole in its viewport, centred where it can be; the ones it already stands whole in are left where they are. |
+| 1113 | 4 | `private boolean inCard(Object target)` |  |
+| 1119 | 5 | `private boolean onControl(Object target)` | Whether a node of the card is, or stands in, one of its controls: a button, or automatic building's switch. |
 

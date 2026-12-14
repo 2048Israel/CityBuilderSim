@@ -611,3 +611,36 @@ Red by one-site mutations (each file copied, javac apart in /tmp, sections 9 and
 
 Checks: sections 9 and 10 alone on the laptop, 25 s and 11 s, 0 red (section 9 was 30 s with the replay). The box pick
 on c700dbb66, 27 harnesses, green; FirstHourCheck 178 s (186 s at review 7).
+
+## Review 9 (REV-TOUR2 delta 9 on d103ef7fd): FIX, 1 P1 + 1 P2 noted
+
+1. [x] P1 the tour goes on at every window size. The game sets no least window. Played on the bench, a window narrower
+   than the page lays the page wider and centred, so its sides run out of the window (at 800 x 600 the rail starts at
+   x -257, and the last card's goal card at x 925). Three mends in Tour, one rule: the middle of the opening a player is
+   meant to press is in the window and never under the card, and where it must be under the card the press still reaches it.
+   - visibleBounds clips a control's box to the window. A ring goes round what shows; a control wholly out of the window
+     is not on show, so its card stands in the middle with no ring and moves on by its own button.
+   - docked: where nothing beside the ring has room, the card goes to a corner or a side, MARGIN in, at any of beside's
+     widths. It takes the place that covers least of the ring and none of pressRoom (the middle PRESS_ROOM = 24 px square
+     of the opening, or the opening where it is smaller).
+   - Where no place leaves that middle free (400 x 300), the card's body lets a primary press in the opening through to
+     the ring; the card's buttons and switch keep their own presses (onControl).
+   Fixture: resizedWalk, on its own city, walks the tour from the menu at 800 x 600, 1024 x 640, 640 x 480 and 400 x 300.
+   Every card is pressed in the middle of its ring's opening, or by its main button where the window shows no ring, and
+   each moves on. In the first three, every opening's middle is in the window and lands in the tour's layer, off the card.
+   At 400 x 300 the card lies over it (the fixture's own check), and the press still moves the tour on.
+   At 800 x 600 and 1024 x 640 the old placement already stood beside every ring: the page's overflow leaves the room the
+   mail found missing. But it rang the rail's buttons and the goal card out of the window, where no press can go. 640 x 480
+   is the size where only docking finds a place.
+2. [ ] P2, not this batch's (the mail's word): closing the window mid-tour never calls takeDown, so a scene kept after it
+   keeps the tour's key filter, pulse listener and layer. The process ends at the close, so no player meets it.
+
+Red by one-site mutations (Tour.java copied, javac apart in /tmp, resizedWalk by a driver):
+- no docking (the middle fallback straight after beside): 1 red, 640 x 480's (cards 1 and 3 "on tour-card").
+- the card's body takes every press again (inCard alone): 1 red, 400 x 300's ("stuck at [1 build]").
+- no clip to the window: 3 red, 800 x 600's, 1024 x 640's and 640 x 480's (the borrow, rules and rail rings' middles out
+  of the window, at x -214 and the like).
+
+Checks: resizedWalk alone on the laptop, 0 red, the four windows about 5 s of it. FirstHourCheck and DemoCapCheck on the
+laptop, green (282 s, 88 s). The box pick on 5636460b7, 27 harnesses, green; FirstHourCheck 225 s and DemoCapCheck
+50 s beside CUR1's two checks (27 s at review 8: the box's load, not the walk).
