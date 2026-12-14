@@ -1830,7 +1830,7 @@ public class BusinessInvestment {
             this.physicalPlan = invoice != null ? invoice.plan() : newUnitGame == null ? null
                     : newUnitGame.planOpening(this.fit, count, Landmasses.CHOSEN);
             this.unit = physical.quote() instanceof SiteCrew || newUnitGame == null ? physical
-                    : new NewUnit(physical, new OpeningCrew(newUnitGame, physical, count, physicalPlan));
+                    : new NewUnit(physical, new OpeningCrew(newUnitGame, physical, count, physicalPlan, this));
         }
 
         public NewUnit unit() { return unit; }
@@ -2260,16 +2260,27 @@ public class BusinessInvestment {
         private StackCrew.Opening projection;
         private FleetEconomics economics;
         private final FleetPlan plan;
+        private final OpeningOrder order;
 
         OpeningCrew(Game game, NewUnit unit, long count) {
             this(game, unit, count, null);
         }
 
         OpeningCrew(Game game, NewUnit unit, long count, FleetPlan plan) {
+            this(game, unit, count, plan, null);
+        }
+
+        OpeningCrew(Game game, NewUnit unit, long count, FleetPlan plan, OpeningOrder order) {
             this.game = game;
             this.unit = unit;
             this.count = count;
             this.plan = plan;
+            this.order = order;
+        }
+
+        double capitalPerUnit() {
+            double capital = order == null ? game.quoteBuildWithPlan(plan).total + plan.landCost() : order.cashCost();
+            return capital / count;
         }
 
         @Override public long[] crew() {
@@ -2342,6 +2353,13 @@ public class BusinessInvestment {
     /** A sector's per-building operating bill at the selected count. */
     public double openingRunningCostPerUnit(NewUnit unit) {
         return runningCostOf(quotedOpeningUnit(newUnitGame, unit));
+    }
+
+    /** One building's share of capital at the selected count. */
+    public double openingCapitalPerUnit(NewUnit unit) {
+        if (unit.quote() instanceof OpeningCrew opening && opening.plan != null) return opening.capitalPerUnit();
+        long count = unit.openingCount();
+        return order(unit, count).cashCost() / count;
     }
 
 

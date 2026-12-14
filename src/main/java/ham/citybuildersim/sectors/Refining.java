@@ -1739,7 +1739,7 @@ public final class Refining extends Sector {
             gross *= runWith(o, RefineryFlow.solve(with, o.crude(), o.mix(), o.values(), o.crackerPetrol()));
         }
         double earns = SpreadPlanner.earns(own, gross, city);
-        return SpreadPlanner.judge(t, earns, city.cost(t), feed, city, null);
+        return SpreadPlanner.judge(t, earns, city.openingCost(own), feed, city, null);
     }
 
     /** What `litres` of a kind's feed make with nothing downstream, by Good's ordinal (RefineryFlow.madeAlone()). */
@@ -1773,6 +1773,12 @@ public final class Refining extends Sector {
     /** ...for one new building already resolved (QN1): its own crude and running costs; the units its cuts would feed are the templates'. */
     public static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, NewUnit unit,
                                                           List<BuildingsTemplate> templates, SpreadPlanner.City city) {
+        return packageEstimate(o, before, unit, templates, city, city.openingCost(unit));
+    }
+
+    private static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, NewUnit unit,
+                                                           List<BuildingsTemplate> templates, SpreadPlanner.City city,
+                                                           double ownCost) {
         BuildingsTemplate t = unit.template();
         double add = unit.uses(Good.CRUDE);
         double local = Math.min(add, Math.max(0, o.spareCrude()));
@@ -1788,7 +1794,7 @@ public final class Refining extends Sector {
         double gain = 0;
         for (Good g : PRODUCTS) gain += (after.of(g) - before.of(g)) * values[g.ordinal()];
         double crude = local * o.crudeLocal() + (add - local) * o.crudeImport();
-        double earns = SpreadPlanner.earns(unit, gain - crude, city), cost = city.cost(t);
+        double earns = SpreadPlanner.earns(unit, gain - crude, city), cost = ownCost;
         // ...each building's gross, for the run and the city's imports (0.7.105, R1) below.
         List<Double> gross = new ArrayList<>();
         gross.add(gain - crude);
@@ -1798,7 +1804,7 @@ public final class Refining extends Sector {
         List<BuildingsTemplate> units = new ArrayList<>();
         for (int round = 0; round < PACKAGE_MOST_UNITS; round++) {
             RefineryFlow.Flow f = RefineryFlow.solve(with, run, mix, values, o.crackerPetrol());
-            BuildingsTemplate next = null;
+            NewUnit choice = null;
             double best = 0;
             for (RefineryFlow.Kind k : RefineryFlow.Kind.values()) {
                 BuildingsTemplate u = unitOfSize(k, size, templates);
@@ -1807,17 +1813,19 @@ public final class Refining extends Sector {
                 // ...a lube unit on no more gas oil than the lubricants the world and the city would take (0.7.103).
                 if (k == RefineryFlow.Kind.LUBE) spare = Math.min(spare, lubricantsRoom(f, o.lubricantsHome()) / lubricantsPerLitreOfFeed());
                 if (spare < SpreadPlanner.FEED_GATE * u.feedPerMonth()) continue;
-                double margin = SpreadPlanner.earns(u, f.spread(k) * Math.min(spare, u.feedPerMonth()), city);
+                NewUnit candidate = city.unit(u);
+                double margin = SpreadPlanner.earns(candidate, f.spread(k) * Math.min(spare, u.feedPerMonth()), city);
                 if (margin > best) {
                     best = margin;
-                    next = u;
+                    choice = candidate;
                 }
             }
-            if (next == null) break;
+            if (choice == null) break;
+            BuildingsTemplate next = choice.template();
             gross.add(bestGross(f, next, o));
             with[next.refineryUnit().ordinal()] += next.feedPerMonth();
             earns += best;
-            cost += city.cost(next);
+            cost += city.openingCost(choice);
             units.add(next);
         }
         if (o.run() != null) {
@@ -1973,12 +1981,18 @@ public final class Refining extends Sector {
 
     /** ...for one new building already resolved (QN1): its own crude and running costs weighed at the same outlook. */
     public SpreadPlanner.Candidate appraise(NewUnit own, BusinessInvestment plans) {
+        return appraise(own, plans, null);
+    }
+
+    private SpreadPlanner.Candidate appraise(NewUnit own, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
         BuildingsTemplate t = own.template();
         SpreadPlanner.City city = planner.city(this, plans, game);
         Outlook o = outlook(plans);
         RefineryFlow.Flow flow = RefineryFlow.solve(o.feed(), o.crude(), o.mix(), o.values(), o.crackerPetrol());
-        return isConversionUnit(t) ? unitEstimate(flow, own, city, o.lubricantsHome(), o)
-                : packageEstimate(o, flow, own, buildings.getTemplatesBySector(key()), city);
+        if (isConversionUnit(t)) return unitEstimate(flow, own, city, o.lubricantsHome(), o);
+        // The package models one crude unit and one of each selected conversion unit.
+        double ownCost = order == null ? city.openingCost(own) : order.cashCost() / order.count();
+        return packageEstimate(o, flow, own, buildings.getTemplatesBySector(key()), city, ownCost);
     }
 
     /**
@@ -1995,7 +2009,7 @@ public final class Refining extends Sector {
         if (t == null || markets == null || buildings == null || !(isConversionUnit(t) || isCrudeUnit(t))) {
             return t == null ? 0 : order.makerProfit(madeBy(u));
         }
-        SpreadPlanner.Candidate c = appraise(u, plans);
+        SpreadPlanner.Candidate c = appraise(u, plans, order);
         if (isConversionUnit(t) || !(c.cost() > 0)) return n * c.earns();
         return c.earns() * order.cashCost() / c.cost();
     }

@@ -659,7 +659,11 @@ public class BuildCardCheck {
 
                 // The monthly bill uses the same filled-post basis as payroll.
                 double bill = t.getUpkeep(), fullPayroll = 0, paidPayroll = 0;
-                long[] newCrew = StackCrew.opening(g, NewUnit.of(g, t, 1), 1);
+                // The quoted equipment can deliver trucks before the fleet offers these posts.
+                NewUnit unit = NewUnit.withFit(g, q.fitout());
+                StackCrew.Opening opening = new StackCrew.Opening(g, unit);
+                FleetEconomics change = opening.economics(1, q.plan().deliveredTrucks());
+                long[] newCrew = change == null ? StackCrew.opening(g, unit, 1) : change.crew();
                 for (JobType job : JobType.values()) {
                     if (wages != null && job.ordinal() < wages.length) {
                         double full = newCrew[job.ordinal()] * wages[job.ordinal()];
