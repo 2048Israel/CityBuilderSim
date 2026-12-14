@@ -104,6 +104,8 @@ public final class FirstHourBench {
     public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
     public static String foundingScreen() { return FoundingScreen.SCREEN; }
     public static String popup() { return OpeningPolicies.SCREEN; }
+    /** The tour's layer by the name describe() gives it. */
+    public static String tourLayerId() { return Tour.LAYER_ID; }
     public static String mapScreen() { return Frame.GROUND; }
 
     /** The screens the advice's steps open, by the names clearMenu() is given: Build's, Policy's, the Finances tab's (whose Borrow area is financeArea()) and City History's. */
@@ -1114,26 +1116,43 @@ public final class FirstHourBench {
     /**
      * The node a gesture's first press went to, and what it hung from then, kept while any button is down, as the scene keeps its
      * press target (Scene.MouseHandler's pdrEventTarget, JavaFX 21): a second button's press and every release go to it, not to what is
-     * under the pointer; one of them taken out of the scene after the press hands them to what it hung from (handleNodeRemoval),
-     * the release's click as well; one taken out in its own press keeps them, out of the window. Let go when the last button is, or
-     * the pointer moves with none down.
+     * under the pointer. A node of that chain taken out of the scene once the press is out hands them to the first of the chain
+     * still in it, for good, put back or not (handleNodeRemoval trims the chain it captured at the press), the release's click
+     * as well; one taken out in its own press keeps them, out of the window. Let go when the last button is, or the pointer moves
+     * with none down. The press's node null: the scene.
      */
     private Node pressTarget;
     private List<Node> pressHung = List.of();
-    private boolean pressSettled;
+    /** The first press is out (Scene's pdrInProgress): a removal from the chain from here on trims it. */
+    private boolean pdr;
+    /** The chain as the press found it, each node's scene watched for its removal. */
+    private final List<Node> watched = new ArrayList<>();
+    private final javafx.beans.value.ChangeListener<Scene> trim = (o, was, now) -> { if (now == null && pdr) trimToScene(); };
     private final java.util.EnumSet<javafx.scene.input.MouseButton> buttonsDown = java.util.EnumSet.noneOf(javafx.scene.input.MouseButton.class);
 
     /** Where the scene sends a press or a release now: the gesture's node while a button is down, else the deepest node at this point; null: the scene. */
     private Node aim(double x, double y) {
-        if (buttonsDown.isEmpty() || pressTarget == null) return deepAt(x, y);
-        return pressTargetNow();
+        return buttonsDown.isEmpty() ? deepAt(x, y) : pressTarget;
     }
 
-    /** The gesture's node as the scene holds it now: the press's, or, taken out of the scene after its press, the first of what it hung from still in it; null: the scene. */
-    private Node pressTargetNow() {
-        if (pressTarget == null || !pressSettled || pressTarget.getScene() == stage.getScene()) return pressTarget;
-        for (Node n : pressHung) if (n.getScene() == stage.getScene()) return n;
-        return null;
+    /** The gesture handed to the first of its chain still in the scene, as handleNodeRemoval hands it to what the removed node hung from; none: the scene. */
+    private void trimToScene() {
+        List<Node> chain = new ArrayList<>();
+        if (pressTarget != null) chain.add(pressTarget);
+        chain.addAll(pressHung);
+        for (int i = 0; i < chain.size(); i++)
+            if (chain.get(i).getScene() == stage.getScene()) {
+                pressTarget = chain.get(i);
+                pressHung = new ArrayList<>(chain.subList(i + 1, chain.size()));
+                return;
+            }
+        pressTarget = null;
+        pressHung = List.of();
+    }
+
+    private void unwatch() {
+        for (Node n : watched) n.sceneProperty().removeListener(trim);
+        watched.clear();
     }
 
     /** A press of this button here, these others down with it, as the scene sends it; what it went to (null: the scene). */
@@ -1141,14 +1160,19 @@ public final class FirstHourBench {
         boolean first = buttonsDown.isEmpty();
         Node target = aim(x, y);
         if (first) {
+            unwatch();
+            pdr = false;
             pressTarget = target;
             pressHung = new ArrayList<>();
             for (Node at = target == null ? null : target.getParent(); at != null; at = at.getParent()) pressHung.add(at);
+            if (target != null) watched.add(target);
+            watched.addAll(pressHung);
+            for (Node n : watched) n.sceneProperty().addListener(trim);
         }
         buttonsDown.addAll(List.of(alsoDown));
         buttonsDown.add(button);
         Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, count, down()));
-        if (first) pressSettled = target != null && target.getScene() == stage.getScene();       // the scene keeps its target only once the press is out
+        if (first) pdr = true;       // the scene trims its chain only once the press is out
         return target;
     }
 
@@ -1158,7 +1182,7 @@ public final class FirstHourBench {
         boolean was = buttonsDown.remove(button);
         Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, count, down()));
         if (click && was) {
-            List<javafx.event.EventTarget> pressed = hangsFrom(pressTarget == null ? target : pressTargetNow()), released = hangsFrom(beneath);
+            List<javafx.event.EventTarget> pressed = hangsFrom(pressTarget), released = hangsFrom(beneath);
             javafx.event.EventTarget clicked = null;
             for (int i = pressed.size() - 1, j = released.size() - 1; i >= 0 && j >= 0 && pressed.get(i) == released.get(j); i--, j--) clicked = pressed.get(i);
             if (clicked != null) Event.fireEvent(clicked, mouseEvent(MouseEvent.MOUSE_CLICKED, x, y, button, count, down()));
@@ -1168,6 +1192,8 @@ public final class FirstHourBench {
 
     private void letGo() {
         buttonsDown.clear();
+        unwatch();
+        pdr = false;
         pressTarget = null;
         pressHung = List.of();
     }
@@ -1215,6 +1241,71 @@ public final class FirstHourBench {
             hit[0] = target == null ? "the scene" : describe(target);
         });
         return hit[0];
+    }
+
+    /**
+     * A press on a scratch spot over the window, the spot taken out of its layer and put back while the button is down, then the
+     * release: what the press and the release went to, by describe(). The release goes to the layer, as JavaFX trims the gesture's
+     * chain at a removal for good (handleNodeRemoval); the spot back in the scene does not get it back.
+     */
+    public List<String> pressPutBackRelease() throws Exception {
+        List<String> went = new ArrayList<>();
+        FollowBench.fx(() -> {
+            javafx.scene.layout.Region spot = scratchSpot();
+            javafx.scene.layout.Pane layer = (javafx.scene.layout.Pane) spot.getParent();
+            javafx.event.EventHandler<MouseEvent> ear = e -> went.add(e.getEventType().getName() + " " + describe((Node) e.getTarget()));
+            layer.addEventFilter(MouseEvent.ANY, ear);
+            press(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1);
+            layer.getChildren().remove(spot);
+            layer.getChildren().add(spot);
+            release(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1, false);
+            layer.removeEventFilter(MouseEvent.ANY, ear);
+            ui.windowStack.getChildren().remove(layer);
+            return null;
+        });
+        settle();
+        return went;
+    }
+
+    /**
+     * A press on a scratch spot, its release and a second press of the same button, all in one FX turn, the second left down:
+     * whether the window still counts it down a turn later, when the release's runLater has run. Then let go.
+     */
+    public boolean heldThroughQuickRepress() throws Exception {
+        javafx.scene.layout.Region[] spot = {null};
+        FollowBench.fx(() -> {
+            spot[0] = scratchSpot();
+            press(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1);
+            release(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1, true);
+            press(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 2);
+            return null;
+        });
+        boolean held = read(() -> ui.replayPressHeld());
+        FollowBench.fx(() -> {
+            release(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 2, true);
+            ui.windowStack.getChildren().remove(spot[0].getParent());
+            return null;
+        });
+        settle();
+        return held;
+    }
+
+    /** The middle of the scratch spot, in the scene. */
+    private static final double SPOT = 55;
+
+    /** A scratch spot, 30 px a side at 40, 40, on a layer of its own over the window that takes no pointer itself: what a fixture presses where no screen acts. */
+    private javafx.scene.layout.Region scratchSpot() {
+        javafx.scene.layout.Pane layer = new javafx.scene.layout.Pane();
+        layer.setId("bench-scratch");
+        layer.setPickOnBounds(false);
+        javafx.scene.layout.Region spot = new javafx.scene.layout.Region();
+        spot.setId("bench-spot");
+        spot.setManaged(false);
+        spot.resizeRelocate(40, 40, 30, 30);
+        spot.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(javafx.scene.paint.Color.BLACK, null, null)));
+        layer.getChildren().add(spot);
+        ui.windowStack.getChildren().add(layer);
+        return spot;
     }
 
     /** Whether the window counts a button as down: its clock's redraw held (UserInterface.holdPresses()), read a turn after the last event, so its release's runLater has run. */
