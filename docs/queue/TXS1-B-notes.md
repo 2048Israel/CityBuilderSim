@@ -183,6 +183,9 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
   green; `--pick` on the box (1503 s): 59 harnesses (CityNeeds' readers join
   the 38), PolicyPagesCheck all OK (1356 assertions), known red only:
   RoadCheck's two, main's by docs/notes/gate.txt.
+- REV-TXS1-B-c's P2s: `--fast` green; `--pick` on the box (1457 s): the same
+  59, PolicyPagesCheck all OK (1358 assertions), known red only (RoadCheck's
+  two, main's).
 - The pick's scope: leaves the simulation alone (display and its checks), so
   the pick at the gate; no dry run owed past it. Review line: the tool says not
   needed (no money, saves or threading); the brief asks a stranger's review,
