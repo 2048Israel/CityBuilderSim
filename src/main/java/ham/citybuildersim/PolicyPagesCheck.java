@@ -71,6 +71,9 @@ import java.util.Set;
  *      Profit, Sales, Wage, Property, Fuel, Port dues) lands on its home. The way to each tax (ownRate): a row, or its "By sector ›", opens
  *      Who pays on it and is marked open; the tax's city rate is on top; a sector's own dial reads the rate it gives - now, at its ends, staged,
  *      in the tray's chip and the row's - with where it stands against the city's rate and "Back to the city's rate"; Apply stores the move.
+ *      What is staged there is one list (stagedAcross, REV-TXS1-B): the tray names and Apply sets every move laid wide and with Who pays
+ *      on another tax; a row's door and the dock's × keep it; the three together read and step from the three's staged rates; a sector's
+ *      dial stops where its rate is 0%, its points line follows a drag, and a move held at 0% says its points; each share is of THE TAKE.
  *
  *   5. WAGES (the third slice). The floor's one page in the panel at both windows in both cities with nothing cut: who the floor reaches
  *      first (FloorView.nearTotal() and nearShare()), the floor as a knob on ONE line of the wages that judge it - each mark (one adult's
@@ -116,7 +119,8 @@ import java.util.Set;
  *
  *  10. THE STAGED TRAY IN THE PANEL (TXS1-T, Jerus's shot of 2026-12-13: one change waiting widened the panel). One change staged on
  *      Taxes, Promises > Schools and a zone's page of the Land office's Zoning (a zone made where the town has none), and on Research at
- *      section 8's end (the 1900 town, whose grant is open), in the panel at the laptop's window: the tray lists it, stacked (the changes,
+ *      section 8's end (the 1900 town, whose grant is open), in the panel at the smallest window (1280 x 720; Taxes at the laptop's too):
+ *      the tray lists it, stacked (the changes,
  *      the budget, Apply and Discard side by side), nothing of it or of its page column past either side, no word of it cut short, no two
  *      of its parts - words, (i)s, chips, bars, buttons - over each other (PolicyBench.trayFaults), THE BUDGET between the changes and the
  *      buttons and both buttons inside the window (trayOrder). Taxes laid wide: its row where the tray is as wide as the row needs.
@@ -144,6 +148,9 @@ public class PolicyPagesCheck {
 
     /** The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. */
     static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
+
+    /** The smallest window the game is laid for: the panel is as wide (Frame's 560) and the window shorter, the wide sheet narrower (REV-TXS1-B: the tray was fitted at 1536 x 864 alone). */
+    static final double[] SMALLEST = {1280, 720};
 
     /** How many months the played town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). */
     static final int MONTHS = 14, MOST = 60;
@@ -1379,7 +1386,10 @@ public class PolicyPagesCheck {
             List<RowView> shut = b.payerRows();
             check(city + ": ...and pressing it again shuts it", !shut.isEmpty() && !shut.get(0).open());
         }
-        if (!grown) ownRate(city);
+        if (!grown) {
+            ownRate(city);
+            stagedAcross(city);
+        }
         // The switch: each tax by the same list, the books reconciling with nothing refunded off a tax that has no refund.
         double[] booked = booked();
         String[] taxes = {"Profit", "Sales", "Wage", "Property"};
@@ -1461,10 +1471,12 @@ public class PolicyPagesCheck {
         low.setProfitOffset(s.key(), -TaxPolicy.MAX_OFFSET);
         high.setProfitOffset(s.key(), TaxPolicy.MAX_OFFSET);
         words = b.words();
+        double lowest = Math.max(-TaxPolicy.MAX_OFFSET, -city0), highest = Math.min(TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_INCOME_TAX - city0);
         check(city + ": " + s.label() + "'s own dial reads the rate it gives: " + Money.pct2(policy.effectiveProfitRate(s.key())) + " now, its ends "
-                        + Money.pct2(low.effectiveProfitRate(s.key())) + " and " + Money.pct2(high.effectiveProfitRate(s.key())) + ", and it keeps the move (ends ±" + Money.pct2(TaxPolicy.MAX_OFFSET) + ")",
+                        + Money.pct2(low.effectiveProfitRate(s.key())) + " and " + Money.pct2(high.effectiveProfitRate(s.key())) + ", and it keeps the move, its ends where the rate is 0% and the cap"
+                        + " within ±" + Money.pct2(TaxPolicy.MAX_OFFSET) + " (" + String.format("%.2f points under to %.2f over", -lowest * 100, highest * 100) + ")",
                 own != null && own.readCurrent().equals(Money.pct2(policy.effectiveProfitRate(s.key()))) && own.readMin().equals(Money.pct2(low.effectiveProfitRate(s.key())))
-                        && own.readMax().equals(Money.pct2(high.effectiveProfitRate(s.key()))) && own.min() == -TaxPolicy.MAX_OFFSET && own.max() == TaxPolicy.MAX_OFFSET,
+                        && own.readMax().equals(Money.pct2(high.effectiveProfitRate(s.key()))) && near(own.min(), lowest) && near(own.max(), highest),
                 String.valueOf(own));
         String name = s.label().toUpperCase(), card = name + (name.endsWith("S") ? "'" : "'S") + " OWN RATE";
         check(city + ": ...its card is \"" + card + "\", \"At the city's " + Money.pct2(city0) + ".\", and no way back to it",
@@ -1491,6 +1503,155 @@ public class PolicyPagesCheck {
                         && row.base().endsWith(String.format("%.2f points under", 2 * own.step() * 100)), row == null ? "no row" : row.base());
         change(() -> policy.setProfitOffset(sector.key(), 0));
         b.press(s.label());
+    }
+
+    /**
+     * What is staged on a tax's two places is one list (REV-TXS1-B, five a player would meet): the tray names and Apply sets every move
+     * whether its row is drawn or not - the panel laid wide, Who pays switched to another tax; a row's door to Who pays and the dock's ×
+     * keep what is staged; the three together read the three's staged rates and step from them; a sector's own dial stops where its
+     * rate is 0%, and a move held there by a lower city rate says its points in the tray; each row's share is of THE TAKE above it.
+     */
+    static void stagedAcross(String city) throws Exception {
+        TaxPolicy policy = policy();
+        double profit0 = policy.getProfitTaxRate(), sales0 = policy.getSalesTaxRate(), wage0 = policy.getWageTaxRate(), step = PolicyBench.STEP_INCOME;
+        Runnable putBack = () -> {
+            policy.setProfitTaxRate(profit0);
+            policy.setSalesTaxRate(sales0);
+            policy.setWageTaxRate(wage0);
+        };
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        // The three at one rate, as the review's town had them; put back at the end.
+        change(() -> policy.setIncomeTaxRate(profit0));
+        b.open("Taxes", null);
+        Sector s = null;
+        b.open("Taxes", "Profit");
+        for (RowView r : b.payerRows()) for (Sector c : g.getSectors().all()) if (s == null && c.label().equals(r.name())) s = c;
+        check(city + ": fixture: a sector pays profit tax and stands at the city's rate " + Money.pct2(profit0) + ", so it has an own rate to move",
+                s != null && Math.abs(policy.getProfitOffset(s.key())) < 1e-12);
+        if (s == null) return;
+        final Sector sector = s;
+        String key = "profit:" + s.key(), name = s.label().toUpperCase(), card = name + (name.endsWith("S") ? "'" : "'S") + " OWN RATE";
+
+        // 1. Together + on Taxes and the sector's − twice on Who pays docked beside it; then the panel laid wide and the switch on Sales.
+        b.open("Taxes", null);
+        b.openTaxRow("Profit");
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        openOwn(s);
+        b.pressDialStep(card, -1);
+        b.pressDialStep(card, -1);
+        LeverView ownLever = b.lever(key);
+        String ownName = ownLever == null ? s.label() : ownLever.name();
+        String own = ownName + " " + Money.pct2(profit0) + " → " + Money.pct2(profit0 + step - 2 * step);
+        String together = "Income taxes, together " + Money.pct2(profit0) + " → " + Money.pct2(profit0 + step);
+        List<String> tray = b.trayWords();
+        check(city + ": the three together a step up on Taxes and " + s.label() + " two steps down on Who pays docked: the tray lists both, \"" + own + "\"",
+                "panel".equals(b.frame.mode()) && tray.equals(List.of(together, own)), b.frame.mode() + " " + tray);
+        b.frame.pathButton("Wide");
+        tray = b.trayWords();
+        check(city + ": ...laid wide (Taxes' rows not drawn), the tray still lists both", "wide".equals(b.frame.mode()) && tray.equals(List.of(together, own)), b.frame.mode() + " " + tray);
+        b.pressChip("Sales");
+        tray = b.trayWords();
+        check(city + ": ...and Who pays switched to Sales (Profit's payers not drawn), still both", "Sales".equals(b.whoTax()) && tray.equals(List.of(together, own)), b.whoTax() + " " + tray);
+        // Back on Profit, still wide, Apply pressed as the tray offers it ("Apply it" for one listed, "Apply all 2" for both).
+        b.pressChip("Profit");
+        int listed = b.trayWords().size();
+        if (listed > 0) b.apply(listed);
+        check(city + ": ...Apply, laid wide, sets both: " + s.label() + " pays the " + Money.pct2(profit0 + step - 2 * step) + " its chip promised, the city's profit rate " + Money.pct2(profit0 + step),
+                listed == 2 && near(policy.effectiveProfitRate(s.key()), profit0 - step) && near(policy.getProfitTaxRate(), profit0 + step) && b.stagedValues().isEmpty(),
+                Money.pct2(policy.effectiveProfitRate(s.key())) + " " + Money.pct2(policy.getProfitTaxRate()));
+        b.frame.pathButton("Back to the panel");
+        if (!b.stagedValues().isEmpty()) b.openHub();
+        change(() -> {
+            policy.setIncomeTaxRate(profit0);
+            policy.setProfitOffset(sector.key(), 0);
+        });
+
+        // 2. A row's door to Who pays, and the dock's ×, keep what is staged.
+        b.open("Taxes", null);
+        b.pressTaxStep("Profit", 1);
+        String up = "The profit rate " + Money.pct2(profit0) + " → " + Money.pct2(profit0 + step);
+        b.pressBySector("Profit");
+        TaxRowView row = b.yourTaxes().stream().filter(r -> "Profit".equals(r.tax())).findFirst().orElse(null);
+        check(city + ": Profit a step up, then its \"By sector ›\": Who pays opens beside it and the move stays, in the tray and on the row",
+                "Taxes/Who pays".equals(b.at()) && b.trayWords().equals(List.of(up)) && row != null && row.reading().equals(Money.pct2(profit0 + step)),
+                b.at() + " " + b.trayWords() + " " + row);
+        b.closeDock();
+        check(city + ": ...and Who pays put away, it stays", "Taxes/Taxes".equals(b.at()) && b.trayWords().equals(List.of(up)), b.at() + " " + b.trayWords());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+
+        // 3. Together + twice, then Sales + and −: the three read one staged rate, the together row too, and its + steps from it.
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        b.pressTaxStep("Sales", 1);
+        b.pressTaxStep("Sales", -1);
+        List<TaxRowView> rows = b.yourTaxes();
+        String two = Money.pct2(profit0 + 2 * step), three = Money.pct2(profit0 + 3 * step);
+        check(city + ": the three together up twice, then Sales up and down: Profit, Sales and Wage read " + two + ", and so does the together row",
+                rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(two)), rows.toString());
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        rows = b.yourTaxes();
+        check(city + ": ...its + then puts all three at " + three + ", a step up from what they read",
+                rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three)) && b.stagedValues().size() == 1 && b.stagedValues().containsKey("income") && near(b.stagedValues().get("income"), profit0 + 3 * step),
+                rows + " " + b.stagedValues());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+
+        // 4. A sector's move kept at the city's rate under it: its dial stops at 0%, and a move held there by a lower city rate says its points.
+        change(() -> policy.setProfitOffset(sector.key(), -profit0));
+        b.open("Taxes", "Profit");
+        openOwn(s);
+        LeverView dial = b.lever(key);
+        boolean[] steps = b.dialStepsOn(card);
+        check(city + ": " + s.label() + " kept " + Money.pct2(profit0) + " under the city's " + Money.pct2(profit0) + " pays 0.00%: its dial's lowest move is that one, and its − is off",
+                dial != null && near(dial.min(), -profit0) && steps != null && !steps[0] && steps[1], dial + " " + Arrays.toString(steps));
+        b.pressDialStep(card, -1);
+        check(city + ": ...the − pressed stages nothing", b.stagedValues().isEmpty() && b.trayWords().isEmpty(), b.stagedValues().toString());
+        change(() -> policy.setProfitOffset(sector.key(), 0));
+        openOwn(s);
+        // While its thumb is dragged two steps down, the line over the ladder says where that puts it (REV-TXS1-B: it stood at the rate before the drag).
+        String passing = String.format("%.2f points under the city's %s", 2 * step * 100, Money.pct2(profit0));
+        List<String> dragged = b.dragDial(card, -2 * step);
+        check(city + ": " + s.label() + "'s thumb dragged two steps down and held: the line over its ladder says \"" + passing + "\" as it passes",
+                dragged.contains(passing) && !dragged.contains("At the city's " + Money.pct2(profit0) + "."), dragged.toString());
+        b.frame.redraw();
+        String dialName = dial == null ? s.label() : dial.name();
+        b.stageAll(new LinkedHashMap<>(Map.of(key, -profit0)));
+        b.stageAt("base:profit", profit0 - 2 * step);
+        String held = String.format("(%.2f points under)", profit0 * 100);
+        check(city + ": ...a move to 0.00% staged, then the city's rate two steps down: the rate is held at 0.00%, and its chip says the move Apply keeps " + held,
+                b.trayWords().stream().anyMatch(w -> w.startsWith(dialName + " ") &&w.endsWith(" → 0.00% " + held)), b.trayWords().toString());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+
+        // 5. Each row's share is of THE TAKE, the budget's revenue lines, with a net refund on Sales a share under nought.
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        double[] saved = na.governmentToSave(), refund = saved.clone();
+        refund[2] = -.1 * (saved[0] + saved[1] + saved[3] + saved[6]);
+        change(() -> na.restoreGovernment(refund));
+        b.open("Taxes", null);
+        List<Double> lines = BudgetLines.revenueAmounts(na);
+        double take = CityNeeds.taxRaised(g);
+        rows = b.yourTaxes();
+        boolean shares = rows.size() >= 4 && take > 0;
+        StringBuilder bad = new StringBuilder();
+        for (int i = 0; i < 4 && shares; i++) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("· ([−-]?\\d+)%").matcher(rows.get(i).words());
+            long want = Math.round(100 * lines.get(i) / take);
+            boolean ok = m.find() && Long.parseLong(m.group(1).replace('−', '-')) == want && rows.get(i).words().startsWith(Money.money(lines.get(i)));
+            if (!ok) bad.append(rows.get(i).words()).append(" (want ").append(want).append("%) ");
+            shares &= ok;
+        }
+        check(city + ": with Sales a net refund (" + Money.money(refund[2]) + "), each row's take is the budget's line and its share is of THE TAKE " + Money.money(take) + ", Sales' under nought",
+                shares && lines.get(1) < 0, bad.toString());
+        change(() -> na.restoreGovernment(saved));
+        b.open("Taxes", "Profit");
+        RowView open = b.payerRows().stream().filter(r -> r.name().equals(sector.label())).findFirst().orElse(null);
+        if (open != null && open.open()) b.press(sector.label());
+        change(putBack);
+    }
+
+    /** A sector's row on Who pays opened, if it is not open already (a press shuts an open one). */
+    static void openOwn(Sector s) throws Exception {
+        RowView row = b.payerRows().stream().filter(r -> r.name().equals(s.label())).findFirst().orElse(null);
+        if (row == null || !row.open()) b.press(s.label());
     }
 
     /** The refund alarm caused from both sides through the ledger's own calls: its month cleared (no sector in refund), then one sector's input tax past its sales. */
@@ -2315,7 +2476,7 @@ public class PolicyPagesCheck {
         researchPage("the 1900 town with the find taken away");
         check("...and gone with it", !b.researchPage().lanes().contains("MEDICINE"), b.researchPage().lanes().toString());
         // Section 10's tray on Research, here where the 1900 town has a grant open to stage (TXS1-T).
-        trayOn("Research, the 1900 town", "Research", "Research", false);
+        trayOn("Research, the 1900 town", "Research", "Research", false, SMALLEST);
     }
 
     /* ===== 10. the staged tray in the panel (TXS1-T) ===== */
@@ -2337,9 +2498,10 @@ public class PolicyPagesCheck {
         List<Zoning.Zone> zones = g.getZoning().zones();
         check("fixture: the town has a zone (" + zones.size() + "), so the Land office's Zoning has a zone's page with dials", !zones.isEmpty());
         long began = System.nanoTime();
-        trayOn("Taxes", "Taxes", null, true);
-        trayOn("Promises > Schools", "Promises", "Schools", false);
-        if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()), false);
+        trayOn("Taxes", "Taxes", null, true, WINDOWS[1]);
+        trayOn("Taxes", "Taxes", null, true, SMALLEST);
+        trayOn("Promises > Schools", "Promises", "Schools", false, SMALLEST);
+        if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()), false, SMALLEST);
         trayOfMany();
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         b.openHub();
@@ -2347,17 +2509,18 @@ public class PolicyPagesCheck {
     }
 
     /**
-     * One change staged on the page, in the panel at the laptop's window and, `wideToo`, laid wide: the tray lists it, and trayAsserts.
-     * The wide form is one code path whatever the page (Pieces.TrayPane), so Taxes alone is laid wide.
+     * One change staged on the page, in the panel at a window and, `wideToo`, laid wide: the tray lists it, and trayAsserts. The wide form
+     * is one code path whatever the page (Pieces.TrayPane), so Taxes alone is laid wide, at the laptop's window and the smallest; the
+     * other pages in the panel at the smallest, whose panel is as wide and shorter.
      */
-    static void trayOn(String name, String area, String page, boolean wideToo) throws Exception {
-        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+    static void trayOn(String name, String area, String page, boolean wideToo, double[] window) throws Exception {
+        b.frame.size(window[0], window[1]);
         for (boolean wide : wideToo ? new boolean[] {false, true} : new boolean[] {false}) {
             b.open(area, page);
             if (wide) b.frame.pathButton("Wide");
             String mode = b.frame.mode(), key = stageOne();
             List<String> tray = b.trayWords();
-            String where = name + (wide ? ", laid wide" : ", in the panel");
+            String where = name + " at " + (int) window[0] + "x" + (int) window[1] + (wide ? ", laid wide" : ", in the panel");
             check(where + ": one change staged (" + key + "), and the tray lists it", key != null && tray.size() == 1 && (wide ? "wide" : "panel").equals(mode), mode + " " + tray);
             if (wide) {
                 double[] w = b.trayWidths();
@@ -2390,7 +2553,7 @@ public class PolicyPagesCheck {
      * them took 13 rows of chips and put Apply under an 864 px window).
      */
     static void trayOfMany() throws Exception {
-        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        b.frame.size(SMALLEST[0], SMALLEST[1]);
         b.open("Taxes", "Property");
         java.util.Map<String, Double> all = new java.util.LinkedHashMap<>();
         for (String key : b.leverKeys()) {
@@ -2402,7 +2565,7 @@ public class PolicyPagesCheck {
         int staged = all.size();
         List<String> chips = b.trayChips();
         int earlier = staged - Pieces.TRAY_CHIPS_SHOWN;
-        String where = "Who pays > Property with every sector's rate staged";
+        String where = "Who pays > Property with every sector's rate staged, at " + (int) SMALLEST[0] + "x" + (int) SMALLEST[1];
         check(where + ": fixture: more staged (" + staged + ") than the tray shows (" + Pieces.TRAY_CHIPS_SHOWN + "), each in the tray's list",
                 earlier > 0 && b.trayWords().size() == staged, b.trayWords().size() + " listed");
         check(where + ": ...the tray shows the newest " + Pieces.TRAY_CHIPS_SHOWN + " and \"+" + earlier + " earlier\" first",

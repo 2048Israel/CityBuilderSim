@@ -1006,6 +1006,54 @@ public final class PolicyBench {
         });
     }
 
+    /** The ladder's slider on the dial card with this title, as drawn (in the sheet or the dock), or null with no such card. */
+    private javafx.scene.control.Slider dialSlider(String card) {
+        Node[] title = {null};
+        walkPage(n -> { if (title[0] == null && n instanceof Labeled l && card.equals(l.getText()) && PagePictures.shown(n)) title[0] = n; });
+        for (Node at = title[0]; at != null; at = at.getParent()) {
+            javafx.scene.control.Slider[] bar = {null};
+            FrameBench.walk(at, n -> { if (bar[0] == null && n instanceof javafx.scene.control.Slider s) bar[0] = s; });
+            if (bar[0] != null) return bar[0];
+        }
+        return null;
+    }
+
+    /** The − and the + beside that ladder, or null. */
+    private javafx.scene.control.Button[] dialStepButtons(String card) {
+        javafx.scene.control.Slider bar = dialSlider(card);
+        if (bar == null || !(bar.getParent() instanceof HBox row)) return null;
+        List<javafx.scene.control.Button> steps = new ArrayList<>();
+        for (Node c : row.getChildren()) if (c instanceof javafx.scene.control.Button b) steps.add(b);
+        return steps.size() == 2 ? steps.toArray(new javafx.scene.control.Button[0]) : null;
+    }
+
+    /** A dial card's thumb where a drag passes a value, not let go: the page's words then. Nothing is staged; the next draw puts the thumb back. */
+    public List<String> dragDial(String card, double to) throws Exception {
+        act(() -> {
+            javafx.scene.control.Slider bar = dialSlider(card);
+            if (bar == null) throw new IllegalArgumentException("no dial card " + card + " with a ladder on the page");
+            bar.setValue(to);
+        });
+        return words();
+    }
+
+    /** Whether the − and the + of a dial card's ladder are on, or null with no such card. */
+    public boolean[] dialStepsOn(String card) throws Exception {
+        return FollowBench.fx(() -> {
+            javafx.scene.control.Button[] steps = dialStepButtons(card);
+            return steps == null ? null : new boolean[] {!steps[0].isDisabled(), !steps[1].isDisabled()};
+        });
+    }
+
+    /** The − (sign below nought) or the + of a dial card's ladder pressed as its button is, and the page drawn again; one that is off does nothing, as it would for a hand. */
+    public void pressDialStep(String card, int sign) throws Exception {
+        act(() -> {
+            javafx.scene.control.Button[] steps = dialStepButtons(card);
+            if (steps == null) throw new IllegalArgumentException("no dial card " + card + " with a ladder on the page");
+            steps[sign < 0 ? 0 : 1].fire();
+        });
+    }
+
     /** Who pays' rows, top to bottom: the payers, then the refunds (the rows whose chip says "refund"). */
     public List<RowView> payerRows() throws Exception {
         return FollowBench.fx(() -> {
