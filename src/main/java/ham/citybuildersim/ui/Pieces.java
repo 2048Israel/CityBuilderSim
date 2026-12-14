@@ -6587,44 +6587,307 @@ public final class Pieces {
      * null: none), and the page's Apply and Discard - on the raised ground
      * with an accent edge on top, meant for the foot of the stage, where it
      * stays while the page scrolls. `info` (null: none) is an (i) after its
-     * caption.
+     * caption, STAGED, which heads the changes. Its form is the width's it is
+     * given ({@link TrayPane}): the row, or stacked. Past
+     * {@link #TRAY_CHIPS_SHOWN} changes the newest show and the earlier ones
+     * are one chip, "+N earlier", so the tray never grows past the stage;
+     * pressed, it opens the fold - the earlier changes, each with its ×, in
+     * a scroller no taller than {@link #TRAY_FOLD_MAX} - and shuts it again.
      */
-    public static HBox stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
-                                  javafx.scene.Node discard, String info) {
-        // Kept (KP6): the tray's parts that come and go (the (i), THE BUDGET, the buttons) are a scope each.
+    public static TrayPane stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply,
+                                      javafx.scene.Node discard, String info) {
+        // Kept (KP6): the tray's parts that come and go (the (i), the earlier changes' chip, the fold, THE BUDGET) are a scope each.
+        TrayPane tray = Kept.of(TrayPane.class, TrayPane::new);
+        javafx.scene.layout.FlowPane changes = Kept.flow(8, 6);
+        changes.setAlignment(Pos.CENTER_LEFT);
+        changes.setMinWidth(0);
+        int earlier = Math.max(0, chips.size() - TRAY_CHIPS_SHOWN);
+        // The fold stays open through the draws a × in it makes, and shuts once nothing is folded: the next pile starts shut.
+        if (earlier == 0) tray.foldOpen = false;
+        List<javafx.scene.Node> hidden = List.copyOf(chips.subList(0, earlier));
+        List<javafx.scene.Node> shown = new java.util.ArrayList<>();
+        shown.add(trayHead(info));
+        if (earlier > 0) shown.add(Kept.scope("earlier", () -> earlierChip(tray, hidden)));
+        shown.addAll(chips.subList(earlier, chips.size()));
+        changes.getChildren().setAll(shown);
+        changes.getProperties().put(TRAY_PART, TRAY_CHANGES);
+        // The fold is made by every draw that has earlier changes, open or shut, so the same scroller is handed back through
+        // the clock's redraws and a × taken in it, and Kept holds its place (REV-TXS1-T delta 3: one built by the press, outside
+        // a draw, was replaced by the next draw, and the fold jumped back to its top).
+        Region fold = earlier > 0 ? Kept.scope("fold", () -> foldOf(hidden)) : null;
+        Region money = budget == null ? null : Kept.scope("budget", () -> beforeAfter(budget, 0));
+        if (money != null) money.getProperties().put(TRAY_PART, TRAY_BUDGET);
+        tray.set(changes, fold, money, apply, discard);
+        trayGround(tray);
+        return tray;
+    }
+
+    /** How many staged changes show as chips, the newest: 25 sector rates staged on Who pays > Property made 13 rows of chips and put Apply under an 864 px window (REV-TXS1-T). */
+    public static final int TRAY_CHIPS_SHOWN = 6;
+
+    /** THE BUDGET's width in the row at its narrowest and at its own, as the wide sheet's row had it (0.7.36). */
+    static final double TRAY_BUDGET_MIN = 300, TRAY_BUDGET_PREF = 320;
+
+    /** The width of the row's column of buttons, Apply over Discard. */
+    static final double TRAY_BUTTONS = 220;
+
+    /** The gap between the row's three parts. */
+    static final double TRAY_ROW_GAP = 18;
+
+    /** The gap between Apply and Discard one over the other in the row. */
+    static final double TRAY_BUTTON_GAP = 6;
+
+    /** The gap between Apply and Discard side by side in the stacked tray, and between its three layers. */
+    static final double TRAY_STACK_GAP = 10;
+
+    /** The key in a tray part's properties that names it for the benches, and its values: the changes' flow, THE BUDGET, the earlier changes' chip, the fold's scroller and the flow of chips in it. */
+    public static final String TRAY_PART = "tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget", TRAY_EARLIER = "earlier",
+            TRAY_FOLD = "fold", TRAY_FOLDED = "folded";
+
+    /** The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in an 864 px window (REV-TXS1-T delta 2). */
+    public static final double TRAY_FOLD_MAX = 100;
+
+    /** The gap between the newest changes and the open fold under them. */
+    static final double TRAY_FOLD_GAP = 6;
+
+    /** The earlier changes' chip's words: "+19 earlier" while the fold is shut, "Hide 19 earlier" while it is open. */
+    public static String earlierWords(int n, boolean open) { return (open ? "Hide " : "+") + n + " earlier"; }
+
+    /**
+     * The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; pressed, it opens the
+     * fold under the newest (each change in it with its own ×, REV-TXS1-T delta 2: the shared dial was the only way to take one back),
+     * and shuts it again, without a draw: the fold the last draw made is shown or put away. The tooltip is drawn through Kept.tip,
+     * so a draw that reuses the chip keeps it.
+     */
+    private static Label earlierChip(TrayPane tray, List<javafx.scene.Node> hidden) {
+        Label chip = chip(earlierWords(hidden.size(), tray.foldOpen), Palette.TEXT_LABEL);
+        chip.setMinWidth(Region.USE_PREF_SIZE);
+        StringBuilder all = new StringBuilder("Also staged:");
+        for (javafx.scene.Node n : hidden) all.append("\n").append(wordsOf(n));
+        Kept.tip(chip, all.toString(), 250);
+        Kept.give(chip.cursorProperty(), javafx.scene.Cursor.HAND);
+        Kept.give(chip.onMouseClickedProperty(), e -> {
+            e.consume();
+            tray.foldOpen = !tray.foldOpen;
+            chip.setText(earlierWords(hidden.size(), tray.foldOpen));
+            tray.showFold();
+        });
+        chip.getProperties().put(TRAY_PART, TRAY_EARLIER);
+        return chip;
+    }
+
+    /** The fold: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. */
+    private static javafx.scene.control.ScrollPane foldOf(List<javafx.scene.Node> hidden) {
+        javafx.scene.layout.FlowPane folded = Kept.flow(8, 6);
+        folded.setAlignment(Pos.CENTER_LEFT);
+        folded.setMinWidth(0);
+        folded.getChildren().setAll(hidden);
+        folded.getProperties().put(TRAY_PART, TRAY_FOLDED);
+        javafx.scene.control.ScrollPane fold = Kept.of(javafx.scene.control.ScrollPane.class, javafx.scene.control.ScrollPane::new);
+        if (fold.getContent() != folded) fold.setContent(folded);
+        fold.setFitToWidth(true);
+        fold.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        fold.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        fold.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+        fold.getProperties().put(TRAY_PART, TRAY_FOLD);
+        return fold;
+    }
+
+    /** A chip's words, its × left out. */
+    private static String wordsOf(javafx.scene.Node n) {
+        if (n instanceof javafx.scene.control.Labeled l) return l.getText() == null || "×".equals(l.getText().trim()) ? "" : l.getText().trim();
+        if (n instanceof javafx.scene.text.Text t) return t.getText() == null || "×".equals(t.getText().trim()) ? "" : t.getText().trim();
+        StringBuilder out = new StringBuilder();
+        if (n instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+                String w = wordsOf(c);
+                if (!w.isEmpty()) out.append(out.length() > 0 ? " " : "").append(w);
+            }
+        }
+        return out.toString();
+    }
+
+    /** The tray's caption, STAGED, with its (i) after it: the first thing in the changes' flow. */
+    private static HBox trayHead(String info) {
         Label caption = Kept.label("STAGED");
+        caption.setMinWidth(Region.USE_PREF_SIZE);
         caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         HBox head = Kept.row(Palette.GAP_TIGHT, caption);
         head.setAlignment(Pos.CENTER_LEFT);
         if (info != null) head.getChildren().add(Kept.scope("info", () -> infoButton(info, true)));
-        javafx.scene.layout.FlowPane list = Kept.flow(8, 6);
-        list.getChildren().setAll(chips);
-        VBox left = Kept.column(6, head, list);
-        HBox.setHgrow(left, Priority.ALWAYS);
-        left.setMinWidth(0);
-        left.setMaxWidth(Double.MAX_VALUE);
-        HBox tray = Kept.row(18, left);
-        if (budget != null) {
-            tray.getChildren().add(Kept.scope("budget", () -> {
-                VBox money = beforeAfter(budget, 300);
-                money.setMinWidth(300);
-                money.setPrefWidth(320);
-                money.setMaxWidth(340);
-                return money;
-            }));
-        }
-        VBox buttons = Kept.column(6);
-        buttons.setAlignment(Pos.CENTER);
-        buttons.setMinWidth(220);
-        buttons.setPrefWidth(220);
-        buttons.setMaxWidth(220);
-        if (apply != null) buttons.getChildren().add(apply);
-        if (discard != null) buttons.getChildren().add(discard);
-        tray.getChildren().add(buttons);
-        tray.setAlignment(Pos.CENTER_LEFT);
+        return head;
+    }
+
+    /** The tray's ground: the raised ground with the accent edge on top. */
+    private static void trayGround(Region tray) {
         tray.setStyle("-fx-padding: 10 18 10 18; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-border-color: " + Palette.ACCENT + " transparent transparent transparent; -fx-border-width: 2 0 0 0;");
-        return tray;
+    }
+
+    /**
+     * The staged tray's pane (REV-TXS1-T): its parts laid in the wide sheet's row - the changes, THE BUDGET, then Apply over
+     * Discard - when the width it is given holds the widest change beside THE BUDGET at its narrowest and the buttons, and
+     * stacked when it does not - the changes, then THE BUDGET across, then Apply and Discard side by side, each half. WHY:
+     * TXS1-T chose the form by the panel, so a wide sheet narrowed to 800 px kept the row and left 208 px for a 245 px chip;
+     * laid here, the form is the width's at every layout, with no redraw, and the same nodes serve both forms (Kept).
+     */
+    public static final class TrayPane extends Region {
+        private Region changes, fold, made, budget;
+        private javafx.scene.Node apply, discard;
+
+        /** Whether the earlier changes' fold is open: the tray's own, kept with it from draw to draw (Kept hands the same pane back). */
+        boolean foldOpen;
+
+        /** Its parts, set at every draw (Kept: the list set whole); `made` the fold the draw made (null with nothing folded), shown while it is open. */
+        void set(Region changes, Region made, Region budget, javafx.scene.Node apply, javafx.scene.Node discard) {
+            this.changes = changes;
+            this.made = made;
+            this.fold = foldOpen ? made : null;
+            this.budget = budget;
+            this.apply = apply;
+            this.discard = discard;
+            List<javafx.scene.Node> parts = new java.util.ArrayList<>();
+            parts.add(changes);
+            if (fold != null) parts.add(fold);
+            if (budget != null) parts.add(budget);
+            if (apply != null) parts.add(apply);
+            if (discard != null) parts.add(discard);
+            getChildren().setAll(parts);
+            requestLayout();
+        }
+
+        /** The fold opened or shut by its chip's press, between draws: the last draw's fold shown or put away, the other parts as they are. */
+        void showFold() { set(changes, made, budget, apply, discard); }
+
+        /** The open fold's height at a width: its chips' as they wrap there, held to {@link #TRAY_FOLD_MAX} (the rest scrolls); 0 while it is shut. */
+        private double foldHeight(double width) {
+            if (fold == null) return 0;
+            javafx.scene.Node inside = fold instanceof javafx.scene.control.ScrollPane sp ? sp.getContent() : null;
+            return Math.min(TRAY_FOLD_MAX, inside == null ? fold.prefHeight(width) : inside.prefHeight(width));
+        }
+
+        /** The changes' column at a width: the newest, and the open fold under them. */
+        private double changesHeight(double width) {
+            return changes.prefHeight(width) + (fold == null ? 0 : TRAY_FOLD_GAP + foldHeight(width));
+        }
+
+        /** The least width its row needs, the padding with it: narrower, it is stacked. */
+        double rowWidth() { return snappedLeftInset() + snappedRightInset() + rowNeeds(); }
+
+        /** Whether a tray this wide is stacked: its width, the padding off, short of the row's least. */
+        public boolean stackedAt(double width) { return inner(width) < rowNeeds(); }
+
+        private double inner(double width) { return width - snappedLeftInset() - snappedRightInset(); }
+
+        private boolean hasButtons() { return apply != null || discard != null; }
+
+        /** The widest thing in the changes' flow: the caption or a chip. */
+        private double widest() {
+            double w = 0;
+            for (javafx.scene.Node n : changes.getChildrenUnmodifiable()) w = Math.max(w, n.prefWidth(-1));
+            return w;
+        }
+
+        /** The row's least width: the widest change, THE BUDGET at its narrowest, the buttons' column and the gaps between. */
+        private double rowNeeds() {
+            return widest() + (budget != null ? TRAY_ROW_GAP + TRAY_BUDGET_MIN : 0) + (hasButtons() ? TRAY_ROW_GAP + TRAY_BUTTONS : 0);
+        }
+
+        /** Where each part goes at a width: {x, y, width, height} for the changes, the open fold, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. */
+        private record Laid(double[] changes, double[] fold, double[] budget, double[] apply, double[] discard, double height) { }
+
+        private Laid lay(double width) {
+            double left = snappedLeftInset(), top = snappedTopInset(), w = Math.max(0, inner(width));
+            double[] c, f = null, b = null, a = null, d = null;
+            double bottom;
+            if (!stackedAt(width)) {
+                double buttonsW = hasButtons() ? TRAY_BUTTONS : 0;
+                double room = w - widest() - (hasButtons() ? buttonsW + TRAY_ROW_GAP : 0) - TRAY_ROW_GAP;
+                double budgetW = budget == null ? 0 : Math.max(TRAY_BUDGET_MIN, Math.min(TRAY_BUDGET_PREF, room));
+                double changesW = w - (budget == null ? 0 : budgetW + TRAY_ROW_GAP) - (hasButtons() ? buttonsW + TRAY_ROW_GAP : 0);
+                // The changes' column: the newest, and the open fold under them, as one block beside THE BUDGET and the buttons.
+                double ch = changesHeight(changesW), flowH = changes.prefHeight(changesW), bh = budget == null ? 0 : budget.prefHeight(budgetW);
+                double ah = apply == null ? 0 : apply.prefHeight(buttonsW), dh = discard == null ? 0 : discard.prefHeight(buttonsW);
+                double buttonsH = ah + dh + (apply != null && discard != null ? TRAY_BUTTON_GAP : 0);
+                double h = Math.max(ch, Math.max(bh, buttonsH));
+                double x = left;
+                c = new double[] {x, top + (h - ch) / 2, changesW, flowH};
+                if (fold != null) f = new double[] {x, c[1] + flowH + TRAY_FOLD_GAP, changesW, foldHeight(changesW)};
+                x += changesW + TRAY_ROW_GAP;
+                if (budget != null) {
+                    b = new double[] {x, top + (h - bh) / 2, budgetW, bh};
+                    x += budgetW + TRAY_ROW_GAP;
+                }
+                double y = top + (h - buttonsH) / 2;
+                if (apply != null) {
+                    a = new double[] {x, y, buttonsW, ah};
+                    y += ah + TRAY_BUTTON_GAP;
+                }
+                if (discard != null) d = new double[] {x, y, buttonsW, dh};
+                bottom = top + h;
+            } else {
+                double y = top, ch = changes.prefHeight(w);
+                c = new double[] {left, y, w, ch};
+                y += ch;
+                if (fold != null) {
+                    double fh = foldHeight(w);
+                    y += TRAY_FOLD_GAP;
+                    f = new double[] {left, y, w, fh};
+                    y += fh;
+                }
+                if (budget != null) {
+                    double bh = budget.prefHeight(w);
+                    y += TRAY_STACK_GAP;
+                    b = new double[] {left, y, w, bh};
+                    y += bh;
+                }
+                if (hasButtons()) {
+                    double each = apply != null && discard != null ? (w - TRAY_STACK_GAP) / 2 : w;
+                    double bh = Math.max(apply == null ? 0 : apply.prefHeight(each), discard == null ? 0 : discard.prefHeight(each));
+                    y += TRAY_STACK_GAP;
+                    double x = left;
+                    if (apply != null) {
+                        a = new double[] {x, y, each, bh};
+                        x += each + TRAY_STACK_GAP;
+                    }
+                    if (discard != null) d = new double[] {x, y, each, bh};
+                    y += bh;
+                }
+                bottom = y;
+            }
+            return new Laid(c, f, b, a, d, bottom + snappedBottomInset());
+        }
+
+        @Override public javafx.geometry.Orientation getContentBias() { return javafx.geometry.Orientation.HORIZONTAL; }
+
+        @Override protected double computePrefWidth(double height) { return snappedLeftInset() + snappedRightInset() + rowNeeds(); }
+
+        /** As narrow as its widest chip, or its buttons side by side at their least, whichever is wider: stacked, nothing else needs more. */
+        @Override protected double computeMinWidth(double height) {
+            double least = 0;
+            for (javafx.scene.Node n : changes.getChildrenUnmodifiable()) least = Math.max(least, n.minWidth(-1));
+            if (budget != null) least = Math.max(least, budget.minWidth(-1));
+            double buttons = (apply == null ? 0 : apply.minWidth(-1)) + (discard == null ? 0 : discard.minWidth(-1))
+                    + (apply != null && discard != null ? TRAY_STACK_GAP : 0);
+            return snappedLeftInset() + snappedRightInset() + Math.max(least, buttons);
+        }
+
+        @Override protected double computePrefHeight(double width) { return lay(width < 0 ? computePrefWidth(-1) : width).height(); }
+
+        @Override protected double computeMinHeight(double width) { return computePrefHeight(width); }
+
+        @Override protected void layoutChildren() {
+            Laid l = lay(getWidth());
+            place(changes, l.changes());
+            place(fold, l.fold());
+            place(budget, l.budget());
+            place(apply, l.apply());
+            place(discard, l.discard());
+        }
+
+        private void place(javafx.scene.Node n, double[] box) {
+            if (n != null && box != null) n.resizeRelocate(snapPositionX(box[0]), snapPositionY(box[1]), snapSizeX(box[2]), snapSizeY(box[3]));
+        }
     }
 
     /* =====================================================================
