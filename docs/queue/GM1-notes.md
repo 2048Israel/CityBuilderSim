@@ -504,6 +504,47 @@ quick start and a replay. It asked for two mends:
   clock stamps are stripped. The model's month calls neither method. Still no
   ensemble.
 
+## 11. The gate's AuctionCheck red (cbs-gate-GM1-XddK6pdO, 2026-12-13)
+
+The whole-suite gate stopped on one new line, AuctionCheck section 9: "...from
+the cash: the treasury is not overdrawn, and the central bank advanced nothing"
+(`getAdvancesToTreasury() == 0`). AuctionCheck is in `AllChecks.NIGHTLY`, so an
+ALL pick skips it and none of the named runs had it.
+
+- The cause, from a probe of section 9's short sale on both trees (laptop,
+  main 657ebdf45 and the branch, the probe in `target/probe/auc`):
+  - Main: the town's reserves are -5.8e-13 before the month and after it, with
+    no advance.
+  - The branch: reserves 0, and advances of 2.57e-10 before the month and
+    1.2e-12 after it (2.57e-10 repaid, 6.4e-13 lent back in the month).
+  - The treasury's cash is 25,480.172903382805 on both, to the last digit. The
+    central bank's share of the maturity is nothing.
+  - This town's central bank holds no reserves, so its M0 is nothing. The
+    rounding the months' payments to it leave is an M0 under nothing on main.
+    GM1 lends it back on the overdraft, as it does every payment past the
+    reserves.
+- ★ **Restated, not mended** (the check-reality rule). The lend-back is GM1's
+  rule. Taking the dust from the reserves instead would bring back the M0 under
+  nothing REV-GM1 found (-2^-54, which the cover reads as covered). The line now
+  reads "...and the central bank advanced nothing worth a cent"
+  (`< MoneyAudit.CENT`). A maturity paid by an advance would be hundreds: 543.55
+  fell due.
+- The two other exact-zero reads of the advances, CentralBankCheck 1519 and
+  GovernmentViewCheck 151, were green in the gate, and stand.
+- Runs: every harness that reads the treasury's cash, the central bank's
+  advances or the rollover (a grep of `getAdvancesToTreasury` and the rollover).
+  - On the box, after the merge of main 0.9.333 (3f16bb933), all green, suite OK
+    (9 harnesses, 681 s): AuctionCheck (367 assertions, the restated line OK),
+    KeptCheck, AshbourneMendsCheck, CentralBankPaceCheck,
+    CentralBankStatementCheck, ChartCheck, GovernmentViewCheck,
+    MoneyPagesCheck, TreasuryCheck.
+  - On the laptop, before the merge (it brought MSC1's saves and TXS1-T's tray,
+    no money code), all green: NewGameCheck, GoldStandardCheck, AutoBuildCheck,
+    BorrowCheck, GapFundingCheck, FundingPageCheck, BuybackCheck,
+    FloatLinkCheck, DeskCheck, ForeignDebtCheck, DebtExchangeCheck,
+    DebtMoneysCheck, CentralBankCheck, FundCheck, StepsCheck, ReadPathCheck,
+    SaveFileCheck, SkipReportCheck, FinancesPanelCheck.
+
 ## For the manual
 
 Not this batch's edition. For the next one:

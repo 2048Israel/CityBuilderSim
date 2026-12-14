@@ -10,6 +10,7 @@ face of every move as an estimate). So M0 never goes under nothing, and the cove
 The audit stays unbroken and the bank keeps nothing. GD4's mint is a term of vaultInNewMoney() (the second
 finding): a month under Gold with a gold mine keeps nothing (GoldMiningCheck 5, 7). New: GoldStandardCheck
 16, CentralBankCheck 15b and a quote audit on every month it plays; CentralBankCheck 6 restated (its set
-cash took M0 to D$-65k). No saved field. Suite: unit fixtures, and three months played in 15b (REV-GM1).
+cash took M0 to D$-65k), and AuctionCheck 9's advance to the cent (a town with no reserves has its
+rounding lent back). No saved field. Suite: unit fixtures, and three months played in 15b (REV-GM1).
 ## cost
 The month runs main's arithmetic unless a payment or a sale asks the central bank for more than its reserves; the default city's trace is byte-identical, both ways (notes, section 5).
