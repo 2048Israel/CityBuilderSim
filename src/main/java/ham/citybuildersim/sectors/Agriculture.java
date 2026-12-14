@@ -220,7 +220,6 @@ public final class Agriculture extends Sector {
         return g == Good.CROPS && horseShare > 0;
     }
 
-    /** A tier's posts on a horse farm: the buildings' times 1 + h x (HORSE_POSTS_FACTOR - 1), rounded. */
     /**
      * The posts per tier: the buildings' own at a horse share of 0 and every machine operated, untouched; more hands past them on a horse farm, and
      * (R6d, FE8) the operators of the machines that work by themselves struck, the remote watch added.

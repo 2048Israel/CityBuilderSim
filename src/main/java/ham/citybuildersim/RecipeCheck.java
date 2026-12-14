@@ -16,6 +16,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.ToIntFunction;
 
@@ -921,8 +922,20 @@ public class RecipeCheck {
                 && above.hurdle() == below.hurdle() && above.gain() > below.gain());
         check("...a new building's verdict is the same figure at the price below (NOT_YET)", EquipmentFit.verdictForNew(g, t, kiln, 1).kind() == EquipmentFit.Kind.NOT_YET
                 && Math.abs(EquipmentFit.verdictForNew(g, t, kiln, 1).gain() - below.gain()) <= 1e-9 * below.gain());
-        EquipmentCheck.priceAt(g, Good.BREAD, even * 1.01);
-        check("...and above the break-even a new building's verdict is PAYS", EquipmentFit.verdictForNew(g, t, kiln, 1).kind() == EquipmentFit.Kind.PAYS);
+        EquipmentFit.Verdict opening = EquipmentFit.verdictForNew(g, t, kiln, 1);
+        double fittedInvoice = g.quoteBuildWithFitout(Fitout.without(t, Set.of("other")), 1).total;
+        double bareInvoice = g.quoteBuildWithFitout(Fitout.without(t, Set.of("kiln", "other")), 1).total;
+        near("a new building prices the incremental invoice for the attached kiln", opening.cost(), fittedInvoice - bareInvoice, 1e-9);
+        double openingNeeded = EquipmentCheck.gainNeeded(opening);
+        double openingEven = zeroOf(price -> Recipes.recipeGain(t, g.getMonth(), city.withGoods(g2 -> g2 == Good.BREAD ? price
+                : city.good().applyAsDouble(g2))) - openingNeeded);
+        boolean openingDown = EquipmentCheck.priceAt(g, Good.BREAD, openingEven * .99);
+        EquipmentFit.Verdict openingBelow = EquipmentFit.verdictForNew(g, t, kiln, 1);
+        boolean openingUp = EquipmentCheck.priceAt(g, Good.BREAD, openingEven * 1.01);
+        EquipmentFit.Verdict openingAbove = EquipmentFit.verdictForNew(g, t, kiln, 1);
+        check("the opening crosses its own attached break-even at the two bread prices",
+                openingDown && openingUp && openingBelow.kind() == EquipmentFit.Kind.NOT_YET && openingAbove.kind() == EquipmentFit.Kind.PAYS,
+                openingBelow + " / " + openingAbove);
 
         check("a piece that ends no form and that no recipe needs adds nothing: its gain is 0, and it does not pay",
                 EquipmentFit.verdict(g, stack, other).gain() == 0 && EquipmentFit.verdict(g, stack, other).kind() == EquipmentFit.Kind.NOT_YET);

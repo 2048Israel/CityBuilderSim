@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import ham.citybuildersim.sectors.Refining;
 import ham.citybuildersim.sectors.RefineryFlow;
 import java.util.Map;
+import java.util.function.DoubleConsumer;
 
 /**
  * R2d's independent discoveries meet R2c's captured patent service.
@@ -20,6 +21,29 @@ public final class HistoricalLicenceCheck {
     }
     static boolean near(double a, double b) {
         return Math.abs(a - b) <= 1e-8 * Math.max(1, Math.max(Math.abs(a), Math.abs(b)));
+    }
+
+    /** Move the attached construction invoice without moving the works' crew, inputs, or the founding split. */
+    static DoubleConsumer builderWageMultiple(Game game) {
+        BuildingManager manager = game.getBuildingManager();
+        double today = manager.buildersWagePerPoint();
+        double founding = today / manager.buildersWageIndex();
+        if (!(founding > 0)) throw new IllegalStateException("The fixture must have priced its builders");
+        return multiple -> manager.setBuildersWages(new BuildingManager.BuildersWages() {
+            public double perPointToday() { return today * multiple; }
+            public double perPointAtFounding() { return founding; }
+        });
+    }
+
+    static EquipmentFit.Verdict rejectAttached(Game game, BuildingsTemplate template, Equipment piece, DoubleConsumer wages) {
+        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(game, template, piece, 1);
+        for (int step = 0; step < 24; step++) {
+            if (verdict.kind() == EquipmentFit.Kind.NOT_YET && verdict.gain() > 0
+                    && EquipmentCheck.gainNeeded(verdict) >= 2 * verdict.gain()) return verdict;
+            wages.accept(Math.scalb(1.0, step + 1));
+            verdict = EquipmentFit.verdictForNew(game, template, piece, 1);
+        }
+        return verdict;
     }
     static Game town(String label, boolean historical) {
         return town(label, historical, false);
@@ -176,9 +200,9 @@ public final class HistoricalLicenceCheck {
         HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(g.getBuildingManager().advanceConstruction(1_000_000)));
         fleet.removeQuantity(fleet.getQuantity());
         fleet.startConstruction(1);
-        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, 1_000_000);
         HistoricalRecipeCheck.run(g);
-        EquipmentFit.Verdict loose = EquipmentFit.verdictForNew(g, furnace, caster, 1);
+        DoubleConsumer builderWages = builderWageMultiple(g);
+        EquipmentFit.Verdict loose = rejectAttached(g, furnace, caster, builderWages);
         check("both proposed alternatives use the unfitted crew that the older loose site would open with",
                 fleet.getLooseOnSite() == 1 && loose.kind() == EquipmentFit.Kind.NOT_YET && near(loose.gain(), gain - levy),
                 loose.toString());
@@ -186,7 +210,7 @@ public final class HistoricalLicenceCheck {
         check("the loose furnace eventually opens without its caster at that price",
                 fleet.getQuantity() == 1 && fleet.getUnfitted(caster.getId()) == 1, "");
 
-        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
+        builderWages.accept(1);
         casterValue(g, fleet, prices, 0);
         double firstBill = captureCasterBill(g, fleet, mills, rate);
         NewUnit second = plans.newUnit(furnace, 1);
@@ -211,11 +235,11 @@ public final class HistoricalLicenceCheck {
         HistoricalRecipeCheck.allExcept(g, "PE1");
         ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("PE1"));
         HistoricalRecipeCheck.priceForBothReaders(g, Good.STEEL, 500);
-        HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, 1_000_000);
         wages[JobType.NO_DIPLOMA.ordinal()] = 10;
         wages[JobType.DIPLOMA.ordinal()] = 20;
         economy.updateWages(wages, new long[wages.length]);
         casterValue(g, fleet, prices, 1);
+        EquipmentFit.Verdict earlyCaster = rejectAttached(g, furnace, caster, builderWages);
         NewUnit early = plans.newUnit(furnace, 1);
         long[] crew = StackCrew.opening(g, early, 1);
         double forecastPayroll = FleetEconomics.payroll(crew, economy.getWageRates(), null);
@@ -229,8 +253,9 @@ public final class HistoricalLicenceCheck {
         double rentOnStandingCrew = LicenceFees.onGain("PE1", g.getMonth(), g.getResearch(),
                 beforeRent + forecastPayroll - standingPayroll);
         check("fixture: the second early furnace is casterless and its added crew changes the PE1 rent",
-                !early.fitted().contains(caster.getId()) && expected > 0 && !near(expected, rentOnStandingCrew),
-                java.util.Arrays.toString(crew) + ", fee " + expected + " vs " + rentOnStandingCrew);
+                earlyCaster.kind() == EquipmentFit.Kind.NOT_YET && !early.fitted().contains(caster.getId())
+                        && expected > 0 && !near(expected, rentOnStandingCrew),
+                earlyCaster + ", " + java.util.Arrays.toString(crew) + ", fee " + expected + " vs " + rentOnStandingCrew);
         check("the PE1 card and financed forecast strike the same rent on the actual opening crew",
                 near(card, expected) && near(beforeRent - forecast, expected), card + "/" + (beforeRent - forecast) + " vs " + expected);
     }

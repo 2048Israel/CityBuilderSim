@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleConsumer;
 
 /**
  * The postwar engineering and business discoveries run their sourced earlier
@@ -620,17 +621,18 @@ public final class PostwarRecipeCheck {
         run(game);
         double partial = entryGain(game, large, longChange);
         boolean found = false;
-        double chosenPrice = 0;
-        for (int step = 0; step < 200 && !found; step++) {
-            chosenPrice = .01 * Math.pow(1.15, step);
-            priceForBothReaders(game, Good.MACHINERY, chosenPrice);
+        DoubleConsumer kilnBuilderWages = HistoricalLicenceCheck.builderWageMultiple(game);
+        double chosenWage = 1;
+        for (int step = 0; step < 44 && !found; step++) {
+            chosenWage = Math.pow(1.3, step);
+            kilnBuilderWages.accept(chosenWage);
             EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
             EquipmentFit.Verdict child = EquipmentFit.verdictForNew(game, large, preheater, 1);
             found = paysAt(longKiln, large, game, full, root) && !paysAt(longKiln, large, game, partial, root)
                     && !paysAt(preheater, large, game, heatNet, child);
         }
         check("fixture: full PE4 passes but rejected E2 leaves a real marginal gain below the same life/money gates",
-                found && full > partial && partial > 0, "full " + full + ", partial " + partial + ", machinery " + chosenPrice);
+                found && full > partial && partial > 0, "full " + full + ", partial " + partial + ", builders' wages x" + chosenWage);
         if (found) {
             Set<String> selected = proposedPieces(game, large);
             EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
@@ -638,7 +640,7 @@ public final class PostwarRecipeCheck {
                     !selected.contains("preheater") && !selected.contains("long-kiln") && root.kind() == EquipmentFit.Kind.NOT_YET
                             && HistoricalLicenceCheck.near(root.gain(), partial), selected + ", gain " + root.gain());
             check("the rejected new-plant set accrues no equipment patent appraisal", LicenceFees.forNew(game, large) == 0, "");
-            priceForBothReaders(game, Good.MACHINERY, .001);
+            kilnBuilderWages.accept(1);
             Set<String> cheap = proposedPieces(game, large);
             check("a later read at changed inputs chooses the paying set afresh, without carrying a plan",
                     cheap.contains("long-kiln") && cheap.contains("preheater") && !selected.contains("long-kiln"), cheap.toString());
@@ -651,11 +653,6 @@ public final class PostwarRecipeCheck {
         BuildingsTemplate works = HistoricalLicenceCheck.stand(cars, "Vehicle Works", 1);
         Equipment robot = works.getEquipment("welding-robot");
         run(cars);
-        boolean rejected = false;
-        for (int step = 0; step < 120 && !rejected; step++) {
-            priceForBothReaders(cars, Good.MACHINERY, .01 * Math.pow(1.5, step));
-            rejected = EquipmentFit.verdictForNew(cars, works, robot, 1).kind() == EquipmentFit.Kind.NOT_YET;
-        }
         BuildingsStacks carStack = cars.getBuildingManager().getStack(works);
         carStack.setUnfitted("welding-robot", 1);
         at(cars, assemblyDate - 1);
@@ -667,12 +664,14 @@ public final class PostwarRecipeCheck {
         run(cars);
         double assemblyGain = actualValue(works, prices) - oldValue;
         double rate = Math.max(0, Math.min(1, cars.getSectors().automotive().getOperatingRate()));
+        DoubleConsumer carBuilderWages = HistoricalLicenceCheck.builderWageMultiple(cars);
+        EquipmentFit.Verdict robotOrder = HistoricalLicenceCheck.rejectAttached(cars, works, robot, carBuilderWages);
         Set<String> selected = proposedPieces(cars, works);
         check("fixture: real PE13 is known with B7, the robot is known and rejected, and the no-robot gain saves506 paid posts",
-                rejected && !selected.contains("welding-robot") && cars.getResearch().known("B7", cars.getMonth())
+                robotOrder.kind() == EquipmentFit.Kind.NOT_YET && !selected.contains("welding-robot") && cars.getResearch().known("B7", cars.getMonth())
                         && robot.knownAt(cars.getMonth(), cars.getResearch())
                         && oldPosts - works.getJobs(JobType.NO_DIPLOMA) == 506 && prices.wages()[JobType.NO_DIPLOMA.ordinal()] > 0 && rate > 0,
-                "crew " + oldPosts + " -> " + works.getJobs(JobType.NO_DIPLOMA) + ", rate " + rate);
+                "crew " + oldPosts + " -> " + works.getJobs(JobType.NO_DIPLOMA) + ", rate " + rate + ", " + robotOrder);
         double expected = LicenceFees.onGain("PE13", cars.getMonth(), cars.getResearch(), assemblyGain) * rate;
         double fee = LicenceFees.forNew(cars, works);
         check("real PE13's new-building royalty follows its catalogue's unpatented flag",
@@ -702,12 +701,14 @@ public final class PostwarRecipeCheck {
         run(cars);
         assemblyGain = actualValue(works, prices) - oldValue;
         rate = Math.max(0, Math.min(1, cars.getSectors().automotive().getOperatingRate()));
+        robotOrder = HistoricalLicenceCheck.rejectAttached(cars, works, robot, carBuilderWages);
         selected = proposedPieces(cars, works);
         expected = LicenceFees.onGain("E8", cars.getMonth(), cars.getResearch(), assemblyGain) * rate;
         fee = LicenceFees.forNew(cars, works);
         check("synthetic patented PE13-shaped control has an active fee code and a rejected known dependent",
                 ResearchCatalog.get().entry("E8").fee() && LicenceFees.payable("E8", cars.getMonth(), cars.getResearch())
-                        && !selected.contains("welding-robot") && assemblyGain > 0 && rate > 0, "");
+                        && robotOrder.kind() == EquipmentFit.Kind.NOT_YET && !selected.contains("welding-robot") && assemblyGain > 0 && rate > 0,
+                robotOrder.toString());
         check("synthetic patented recipe pays on the chosen no-robot set's real gain",
                 expected > 0 && HistoricalLicenceCheck.near(fee, expected), fee + " vs " + expected);
 

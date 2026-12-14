@@ -8664,9 +8664,7 @@ public class Game {
     private record LenderReading(java.util.function.LongToDoubleFunction costOf, double insured, double tested, double noi,
                                  java.util.function.LongToDoubleFunction noiOf, Mortgage.Decision decision) { }
 
-    /** The lender's reading of an order of `quantity` with `cash` in hand - the one call the landlords' order (considerOnMortgage()) and the build card (lenderTest()) both make, so they cannot disagree. */
-
-    /** ...on a forecast in hand (KT3), {@code perUnitRent} what one of the {@code quantity} lets for on it. The caller has just read both, and nothing has moved since; no forecast off the typed market. */
+    /** The lender's reading at the door's price, shared by the landlord's order and build card. {@code rentOf} forecasts rent per home at each quantity (KT3). */
     private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash,
                                       java.util.function.LongToDoubleFunction rentOf) {
         double insured = economyManager.getBusinessDebtManager().getInsuredMortgageRate();
