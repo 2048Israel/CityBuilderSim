@@ -715,7 +715,7 @@ in 288 s (DemoCapCheck 30 s); under Monocle the least window, the offer in it, S
 2. [x] P2 the proof measures the scene. FirstHourBench.resize sizes the scene, the stage as much larger as its frame (none
    on a bench's undecorated stage). The bench no longer reads the primary screen: its fixture reads the room LeastWindow
    reads for the window.
-3. [ ] Not this batch's (the orchestrator gives it to WRD1-A): at 960 x 540 the founding tutorial's 1200 px Earth panel
+3. [ ] Not this batch's (GLB1-B's on main's QUEUE.md since 12-14; WRD1-A's before): at 960 x 540 the founding tutorial's 1200 px Earth panel
    has no horizontal scroll, so a random spot can start off its right edge (FoundingScreen); quick start still works.
 
 Checks, FirstHourCheck.leastWindow at the head of smallWindows:
