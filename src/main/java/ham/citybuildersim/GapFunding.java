@@ -30,7 +30,10 @@ public final class GapFunding {
      * costs a month: the overdraft's interest on what it adds, a bond's coupon bill, a bill's discount and cost spread over its months.
      * `room` is the overdraft's room left (zero for paper); `paper` the quote a bill or bond books, null for the overdraft.
      */
-    public record Quote(Way way, int term, double gap, double rate, double monthly, double room, DebtQuote paper) {
+    public record Quote(Way way, int term, double gap, double rate, double monthly, double room, DebtQuote paper, int epoch) {
+
+        /** The gap as the sum it was quoted in: the money's epoch when the quote was struck (REV-CUR1 delta 4). */
+        public MoneyDraft sum() { return new MoneyDraft(gap, epoch); }
 
         /** The overdraft pays the gap when its room holds it; paper when it raises the gap. */
         public boolean covers() {
@@ -65,19 +68,19 @@ public final class GapFunding {
         double drawn = g.overdraftDrawn(invoice);
         double policy = g.getDebtManager().getPolicyRate();
         return new Quote(Way.OVERDRAFT, 0, drawn, CentralBank.advanceRate(policy), CentralBank.interestOn(drawn, policy),
-                g.overdraftRoom(), null);
+                g.overdraftRoom(), null, g.moneyEpoch());
     }
 
     /** A bill for the gap at this term and cap: Game's own quote (quoteTBill(), the borrow screen's for a bill of this cash), the lot the page has always used. */
     public static Quote bill(Game g, double gap, int months, Auction.Cap cap) {
         DebtQuote q = g.quoteTBill(gap, months, g.issueLot("Note"), cap);
-        return new Quote(Way.BILL, months, gap, q.marketRate(), q.isEmpty() || months <= 0 ? 0 : q.totalCost() / months, 0, q);
+        return new Quote(Way.BILL, months, gap, q.marketRate(), q.isEmpty() || months <= 0 ? 0 : q.totalCost() / months, 0, q, g.moneyEpoch());
     }
 
     /** A bond for the gap at this term and cap: Game's own quote sized to raise it (quoteLongBondForCash()), the lot the page has always used. */
     public static Quote bond(Game g, double gap, int years, Auction.Cap cap) {
         DebtQuote q = g.quoteLongBondForCash(gap, years, g.issueLot("Term"), cap);
-        return new Quote(Way.BOND, years, gap, q.marketRate(), q.monthlyInterest(), 0, q);
+        return new Quote(Way.BOND, years, gap, q.marketRate(), q.monthlyInterest(), 0, q, g.moneyEpoch());
     }
 
     /** The paper at this term: a bill's months or a bond's years. */
@@ -90,11 +93,24 @@ public final class GapFunding {
      * booked is what was quoted - and returns Game's receipt; the overdraft issues nothing here (the order draws it, Game.onTheOverdraft()).
      */
     public static String issue(Game g, Quote q, Auction.Cap cap) {
+        if (!g.current(q.sum())) return null;   // a quote struck before a reform raises nothing (REV-CUR1 delta 4)
         return switch (q.way()) {
             case BILL -> g.handleTBillLogic(q.gap(), q.term(), g.issueLot("Note"), cap);
             case BOND -> g.handleLongBondForCash(q.gap(), q.term(), g.issueLot("Term"), cap);
             case OVERDRAFT -> null;
         };
+    }
+
+    /**
+     * The paper and what it pays for, as one (REV-CUR1 delta 4, 1 and 2): the quote's paper issued, then the order or the purchase
+     * run - or, when the quote was struck before a reform, neither, with the one line in the inbox. The build card's, the land office's
+     * and the map's funding all go through here. True if both ran.
+     */
+    public static boolean issueThen(Game g, Quote q, Auction.Cap cap, Runnable then) {
+        if (!g.current(q.sum())) return false;
+        issue(g, q, cap);
+        then.run();
+        return true;
     }
 
     /** "6-month bill", "20-year bond", "the overdraft". */

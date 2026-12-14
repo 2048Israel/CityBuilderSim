@@ -1569,19 +1569,46 @@ public class UserInterface extends Application {
         String units = unitsOf(game);
         boolean moved = draftUnits != null && !units.equals(draftUnits);
         draftUnits = units;
-        if (!moved) return false;
-        financesScreen.borrowAsk = 0;
+        if (!moved) {
+            dropStaleDrafts();
+            return false;
+        }
+        financesScreen.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
         financesScreen.askTyped = null;
         financesScreen.askRefused = null;
-        financesScreen.fundAsk = 0;
-        financesScreen.closeFaceText = "";
+        financesScreen.fundAsk = ham.citybuildersim.MoneyDraft.NONE;
+        financesScreen.closeFace = FinancesScreen.FaceDraft.NONE;
         financesScreen.closeMaxText = "";
-        financesScreen.fundScreen.amount = 0;
-        financesScreen.fundScreen.loansAmount = 0;
-        tradeScreen.tradeExchange = 0;
+        financesScreen.fundScreen.amount = ham.citybuildersim.MoneyDraft.NONE;
+        financesScreen.fundScreen.review = false;   // the order it reviewed is gone with it (REV-CUR1 delta 4, 5)
+        financesScreen.fundScreen.loansAmount = ham.citybuildersim.MoneyDraft.NONE;
+        tradeScreen.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
         policyScreen.dropProposal();
         Kept.unitsMoved();   // ...and the boxes showing them, focused ones too (REV-CUR1 delta 3, A)
         return true;
+    }
+
+    /**
+     * A sum put back after the units moved - by a press held across the reform and let go on the page drawn before it, a preset, a step,
+     * a door or a toggle (REV-CUR1 delta 4, 3 and 4) - is of the old money (MoneyDraft): dropped, with the inbox's one line, before a page
+     * shows it or a press sends it.
+     */
+    private void dropStaleDrafts() {
+        FinancesScreen f = financesScreen;
+        if (!game.current(f.borrowAsk)) {
+            f.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
+            f.askTyped = null;
+            f.askRefused = null;
+        }
+        if (!game.current(f.fundAsk)) f.fundAsk = ham.citybuildersim.MoneyDraft.NONE;
+        if (!game.current(new ham.citybuildersim.MoneyDraft(f.closeFace.text().isBlank() ? 0 : 1, f.closeFace.epoch()))) f.closeFace = FinancesScreen.FaceDraft.NONE;
+        if (!game.current(f.fundScreen.amount)) {
+            f.fundScreen.amount = ham.citybuildersim.MoneyDraft.NONE;
+            f.fundScreen.review = false;
+        }
+        if (!game.current(f.fundScreen.loansAmount)) f.fundScreen.loansAmount = ham.citybuildersim.MoneyDraft.NONE;
+        if (!game.current(tradeScreen.tradeExchange)) tradeScreen.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
+        policyScreen.dropStale();
     }
 
     /** How the screen on show is drawn again (clearMenu's `again`): what the tour puts back when it ends (TOUR1), as Continue puts back the screen Esc was pressed on. */
@@ -5393,9 +5420,9 @@ public class UserInterface extends Application {
         if (frame != null) frame.ticket.open();
     }
 
-    /** Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. */
-    public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask) {
-        financesScreen.borrowScreen.askFor(ask);
+    /** Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. `epoch` is the money the gap was worked out in. */
+    public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask, int epoch) {
+        financesScreen.borrowScreen.askFor(ask, epoch);
         financesScreen.open("Borrow", "At home", null);
     }
 

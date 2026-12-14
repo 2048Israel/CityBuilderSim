@@ -101,7 +101,7 @@ final class TradeScreen {
     /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). */
     void leaveCity() {
         tradeBuying = true;
-        tradeExchange = 0;
+        tradeExchange = MoneyDraft.NONE;
         tradeMoney = null;
         popGood = null;
         drawnMonth = Integer.MIN_VALUE;
@@ -203,7 +203,7 @@ final class TradeScreen {
 
     /** The exchange: buying foreign money rather than selling it, and how much is asked, in local money. */
     boolean tradeBuying = true;
-    double tradeExchange = 0;
+    MoneyDraft tradeExchange = MoneyDraft.NONE;
 
     /** ...and in which money (WN4): a code of the nine (the eight and "XAU"), or null for the reserve mix when buying and the largest holding when selling. Kept as tradeExchange is, so a redraw on the clock leaves it. */
     String tradeMoney = null;
@@ -437,7 +437,7 @@ final class TradeScreen {
 
     /** The exchange card, buying or selling - an ask the other way cleared: the import cover alert's "Buy reserves". */
     void openExchange(boolean buying) {
-        if (buying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
+        if (buying != tradeBuying) { tradeExchange = MoneyDraft.NONE; tradeMoney = null; }
         tradeBuying = buying;
         open(VAULT, EXCHANGE_CARD);
     }
@@ -2902,19 +2902,20 @@ final class TradeScreen {
 
     /** One of the exchange's steps: "to 3 months +$76.0B", a door that opens the exchange buying that sum. */
     private Node stepDoor(double months, double local) {
+        int drawn = ui.game.moneyEpoch();   // the sum is this draw's money (REV-CUR1 delta 4, 3)
         Label step = Kept.label(String.format("to %.0f months  %s", months, signedD(local)));
         step.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT) + " -fx-padding: 5 10 5 10; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-background-color: " + Palette.CONTROL + "; -fx-cursor: hand;");
         step.setMinWidth(Region.USE_PREF_SIZE);
-        Kept.give(step.onMouseClickedProperty(), e -> askAt(local));
+        Kept.give(step.onMouseClickedProperty(), e -> askAt(local, drawn));
         return step;
     }
 
-    /** A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). */
-    private void askAt(double local) {
+    /** A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). `epoch` is the draw that worked it out. */
+    private void askAt(double local, int epoch) {
         tradeBuying = true;
         tradeMoney = null;
-        tradeExchange = local;
+        tradeExchange = new MoneyDraft(local, epoch);
         open(VAULT, EXCHANGE_CARD);
     }
 
@@ -4260,8 +4261,8 @@ final class TradeScreen {
      */
     PastBound pastBound() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        if (!(tradeExchange > 0)) return null;
-        double piece = tradeBuying ? tradeExchange : -tradeExchange;
+        if (!(tradeExchange.amount() > 0)) return null;
+        double piece = tradeBuying ? tradeExchange.amount() : -tradeExchange.amount();
         double total = Math.abs(fx.yearsOfOutputWith(piece));
         if (total <= ForeignAccounts.INTERVENTION_LINEAR) return null;
         String kind = tradeBuying ? "purchase" : "sale";
@@ -4313,16 +4314,16 @@ final class TradeScreen {
     Press exchangePress() {
         int money = ForeignAccounts.moneyIndex(tradeMoney);
         String plural = money < 0 ? null : ForeignAccounts.MONEY_PLURAL[money];
-        if (tradeExchange <= 0) {
+        if (tradeExchange.amount() <= 0) {
             return new Press(Look.CHOOSE, plural != null ? (tradeBuying ? "Buy " : "Sell ") + plural
                     : tradeBuying ? "Buy foreign money" : "Sell foreign money", "choose how much above");
         }
-        return new Press(Look.GO, tradeBuying ? "Buy " + d(tradeExchange) + " of " + (plural != null ? plural : "foreign money")
-                : "Sell " + d(tradeExchange) + " of " + (plural != null ? plural : "the vault"), tradeBuying
-                ? "cash out of the treasury, " + usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange))) + " into the vault"
+        return new Press(Look.GO, tradeBuying ? "Buy " + d(tradeExchange.amount()) + " of " + (plural != null ? plural : "foreign money")
+                : "Sell " + d(tradeExchange.amount()) + " of " + (plural != null ? plural : "the vault"), tradeBuying
+                ? "cash out of the treasury, " + usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange.amount()))) + " into the vault"
                         + (plural != null ? ", as " + plural : "")
                 // Under gold (GD3) a sale of the vault's largest money ships the gold first, whatever else the vault holds (ForeignAccounts.vaultRemove()).
-                : usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange))) + " out of the vault"
+                : usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange.amount()))) + " out of the vault"
                         + (money < 0 && ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD ? ", gold first" : "") + ", cash into the treasury");
     }
 
@@ -4439,7 +4440,7 @@ final class TradeScreen {
         FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"Buy — cash into the vault", "Sell — the vault into cash"},
                 tradeBuying ? "Buy — cash into the vault" : "Sell — the vault into cash", Palette.SIZE_LABEL, pick -> {
                     boolean nowBuying = pick.startsWith("Buy");
-                    if (nowBuying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
+                    if (nowBuying != tradeBuying) { tradeExchange = MoneyDraft.NONE; tradeMoney = null; }
                     tradeBuying = nowBuying;
                     showForeignMenu();
                 }));
@@ -4474,7 +4475,7 @@ final class TradeScreen {
         if (!mixBox.getChildren().isEmpty()) c.getChildren().add(mixBox);
         double ceiling = tradeBuying ? Math.max(0, ui.game.getCash())
                 : money < 0 ? fx.sellableReserves() : fx.sellableReserves(tradeMoney);
-        tradeExchange = Math.max(0, Math.min(tradeExchange, ceiling));
+        tradeExchange = tradeExchange.with(Math.max(0, Math.min(tradeExchange.amount(), ceiling)));
         final int moneyAt = money;
         c.getChildren().add(cardLine(tradeBuying ? "the treasury holds"
                 : money < 0 ? "the vault holds" : "the vault holds in " + ForeignAccounts.MONEY_PLURAL[money], dFull(ceiling), null));
@@ -4490,29 +4491,31 @@ final class TradeScreen {
 
         // Kept (KP6): the ask is a scope of its own, since the card has it (and the steps that follow it) only while there is something to deal.
         final double reach = ceiling;
+        final int drawn = ui.game.moneyEpoch();   // the steps and the reach are this draw's money (REV-CUR1 delta 4, 3)
         VBox askBox = Kept.scope("ask", () -> {
             Label asking = words(tradeBuying ? "HOW MUCH TO BUY" : "HOW MUCH TO SELL", Palette.SIZE_LABEL, Palette.TEXT_LABEL);
-            Label ask = figure(tradeExchange <= 0 ? "nothing yet" : dFull(tradeExchange), 20,
-                    tradeExchange > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
+            Label ask = figure(tradeExchange.amount() <= 0 ? "nothing yet" : dFull(tradeExchange.amount()), 20,
+                    tradeExchange.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
             FlowPane pick = Kept.flow(6, 6);
-            for (double step : ham.citybuildersim.MagnitudeSteps.of(tradeExchange, Math.min(1, reach))) {
+            for (double step : ham.citybuildersim.MagnitudeSteps.of(tradeExchange.amount(), Math.min(1, reach))) {
                 pick.getChildren().add(stepChip("+" + d(step), () -> {
-                    tradeExchange = Math.min(reach, tradeExchange + step);
+                    MoneyDraft s = tradeExchange.plus(step, drawn);
+                    tradeExchange = s.with(Math.min(reach, s.amount()));
                     showForeignMenu();
                 }, false));
             }
             for (double[] to : exchangeSteps(reach)) {
                 pick.getChildren().add(stepChip(String.format("to %.0f months (%s)", to[0], d(to[1])), () -> {
-                    tradeExchange = Math.min(reach, to[1]);
+                    tradeExchange = new MoneyDraft(Math.min(reach, to[1]), drawn);
                     showForeignMenu();
                 }, false));
             }
             pick.getChildren().add(stepChip("all of it", () -> {
-                tradeExchange = reach;
+                tradeExchange = new MoneyDraft(reach, drawn);
                 showForeignMenu();
             }, false));
             pick.getChildren().add(stepChip("clear", () -> {
-                tradeExchange = 0;
+                tradeExchange = MoneyDraft.NONE;
                 showForeignMenu();
             }, true));
             return Kept.column(4, asking, ask, pick);
@@ -4522,37 +4525,37 @@ final class TradeScreen {
         int epoch = ui.game.moneyEpoch();   // the ceiling and the amount are this draw's money (REV-CUR1 delta 3, A)
         button.onPress(() -> {
             if (epoch != ui.game.moneyEpoch()) { ui.game.inMoneyOf(epoch, () -> { }); showForeignMenu(); return; }
-            if (tradeExchange <= 0) {
+            if (tradeExchange.amount() <= 0) {
                 List<double[]> to = exchangeSteps(ceiling);
-                tradeExchange = Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1]));
+                tradeExchange = new MoneyDraft(Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1])), epoch);
                 showForeignMenu();
                 return;
             }
             if (tradeBuying) ui.game.buyForeignCurrency(tradeExchange, tradeMoney);
             else             ui.game.sellForeignCurrency(tradeExchange, tradeMoney);
-            tradeExchange = 0;
+            tradeExchange = MoneyDraft.NONE;
             showForeignMenu();
         });
 
-        if (tradeExchange <= 0) {
+        if (tradeExchange.amount() <= 0) {
             c.getChildren().addAll(askBox, button);
             return c;
         }
 
         double sign = tradeBuying ? 1 : -1;
-        double coverNow = fx.importCover(), coverAfter = fx.coverWith(sign * tradeExchange);
+        double coverNow = fx.importCover(), coverAfter = fx.coverWith(sign * tradeExchange.amount());
         boolean imports = fx.monthlyImports() > 0;
         // Kept (KP6): what it would do is a scope of its own, since the card has it only once something is asked.
         VBox after = Kept.scope("would do", () -> {
             VBox box = Kept.column(6, words("WHAT IT WOULD DO", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                    cardLine("in the vault", d(fx.getReserves()) + "  →  " + d(fx.getReserves() + sign * tradeExchange), null),
-                    cardLine("in the treasury", d(ui.game.getCash()) + "  →  " + d(ui.game.getCash() - sign * tradeExchange), null),
+                    cardLine("in the vault", d(fx.getReserves()) + "  →  " + d(fx.getReserves() + sign * tradeExchange.amount()), null),
+                    cardLine("in the treasury", d(ui.game.getCash()) + "  →  " + d(ui.game.getCash() - sign * tradeExchange.amount()), null),
                     cardLine("import cover", imports ? coverMonths(coverNow) + "  →  " + coverMonths(coverAfter) : "nothing to cover",
                             imports ? coverTone(ForeignAccounts.coverLevel(coverAfter)) : Palette.TEXT_SPENT),
-                    cardLine("in " + Currency.FOREIGN_CODE, usdFull(mr().shownUsd(fx.toUsd(tradeExchange))) + " at " + perUsd(mr().shownLocalPerUsd(fx.getRate())), null));
+                    cardLine("in " + Currency.FOREIGN_CODE, usdFull(mr().shownUsd(fx.toUsd(tradeExchange.amount()))) + " at " + perUsd(mr().shownLocalPerUsd(fx.getRate())), null));
             if (moneyAt >= 0 && fx.getMoneyUsd(moneyAt) > 0) {
                 // A named money: its own balance, in its own units, before and after.
-                double ownChange = fx.toUsd(tradeExchange) / fx.getMoneyUsd(moneyAt);
+                double ownChange = fx.toUsd(tradeExchange.amount()) / fx.getMoneyUsd(moneyAt);
                 // the balance in today's units of the money (gold's is ounces: no money's unit)
                 java.util.function.DoubleUnaryOperator shown = x -> moneyAt == ForeignAccounts.GOLD ? x : mr().shownIn(ForeignAccounts.codeOf(moneyAt), x);
                 box.getChildren().add(2, cardLine("of which " + ForeignAccounts.MONEY_PLURAL[moneyAt], ownMoney(moneyAt, shown.applyAsDouble(fx.getHolding(moneyAt))) + "  →  "

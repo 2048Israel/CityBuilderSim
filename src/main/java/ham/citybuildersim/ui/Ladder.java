@@ -166,7 +166,7 @@ public final class Ladder {
     public Ladder idle(String words) { idle = words; return this; }
 
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
-    private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
+    private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading", PRESSED_IN = "kept.pressedIn";
 
     /** The dial: the row of −, slider, + and reading over the ends line. */
     public VBox build() {
@@ -209,7 +209,11 @@ public final class Ladder {
 
         // Added once, and it reads the ladder and the reading of the latest build: what the first build
         // captured is last month's. The ladder's own sets at a draw are not the player's, and say nothing.
+        // The units the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
+        // the release to the latest ladder, drawn in the new money, while the thumb stands where the old money put it; the press says which.
         if (Kept.isNew(bar)) {
+            bar.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> bar.getProperties().put(PRESSED_IN, Kept.units()));
+            bar.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> bar.getProperties().putIfAbsent(PRESSED_IN, Kept.units()));
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);
@@ -218,7 +222,15 @@ public final class Ladder {
                 if (l.track != null) l.track.accept(v);
             });
         }
-        Runnable commit = () -> hand(bar.getValue());
+        Runnable commit = () -> {
+            Object in = bar.getProperties().remove(PRESSED_IN);
+            if (in instanceof Integer units && units != Kept.units()) {   // taken in the old money: let go, the thumb back where the new money draws it
+                settle(bar, min, max, at);
+                read(reading, at, off);
+                return;
+            }
+            hand(bar.getValue());
+        };
         Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
         bar.setOnKeyReleased(e -> commit.run());
 

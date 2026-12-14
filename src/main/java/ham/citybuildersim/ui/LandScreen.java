@@ -2809,10 +2809,7 @@ final class LandScreen {
                     String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                             bond.duration(), money(bond.faceValue())),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues the " + bondName + ", then buys"),
-                    () -> {
-                        GapFunding.issue(game, bondQ, cap);
-                        buyOnTheLoan(ids, bondName);
-                    }, Money::money, GapFunding.Way.BOND, bondYears));
+                    () -> GapFunding.issueThen(game, bondQ, cap, () -> buyOnTheLoan(ids, bondName)), Money::money, GapFunding.Way.BOND, bondYears));
             out.add(new Offer(noteName, null, note,
                     pct2(note.marketRate()) + " a year, taken as a discount"
                             + (monthly ? "  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due" : ""),
@@ -2822,12 +2819,10 @@ final class LandScreen {
                                     : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                             note.duration(), money(note.faceValue())),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues the " + noteName + ", then buys"),
-                    () -> {
-                        GapFunding.issue(game, noteQ, cap);
-                        buyOnTheLoan(ids, noteName);
-                    }, Money::money, GapFunding.Way.BILL, billMonths));
+                    () -> GapFunding.issueThen(game, noteQ, cap, () -> buyOnTheLoan(ids, noteName)), Money::money, GapFunding.Way.BILL, billMonths));
         } else if (game.foreignWindowOpen()) {
             double gapUsd = card.gap();
+            MoneyDraft gapSum = game.draft(gapUsd);   // the dollar gap as drawn: a press held across a reform issues nothing and buys nothing (REV-CUR1 delta 4, 2)
             DebtQuote bond = card.bond();
             DebtQuote note = card.note();
             out.add(new Offer(Game.BUILD_BOND_YEARS + "-year dollar bond", ABROAD_INFO, bond,
@@ -2837,6 +2832,7 @@ final class LandScreen {
                             + " at the end.", bond.duration(), usd(mr().shownUsd(bond.faceValue()))),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
+                        if (!game.current(gapSum)) return;
                         game.handleForeignForCash("Term", gapUsd, Game.BUILD_BOND_YEARS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Term", "USD"), true);
                         buyOnTheLoan(ids, "dollar bond");
@@ -2848,6 +2844,7 @@ final class LandScreen {
                             note.duration(), usd(mr().shownUsd(note.faceValue()))),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
+                        if (!game.current(gapSum)) return;
                         game.handleForeignForCash("Note", gapUsd, Game.BUILD_NOTE_MONTHS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Note", "USD"), true);
                         buyOnTheLoan(ids, "dollar note");
@@ -3003,7 +3000,7 @@ final class LandScreen {
         HBox.setHgrow(cashOnly, Priority.ALWAYS);
         cashOnly.setMaxWidth(Double.MAX_VALUE);
         HBox door = doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
-                () -> ui.openBorrowFor(GapFunding.moreAsk(game, game.landCashGap(ids), landBondYears, Auction.Cap.DEFAULT)));
+                () -> ui.openBorrowFor(GapFunding.moreAsk(game, game.landCashGap(ids), landBondYears, Auction.Cap.DEFAULT), game.moneyEpoch()));   // the gap read now
         if (narrow) {
             VBox stack = Kept.column(Palette.GAP_LOOSE, cashOnly, door);
             stack.setMaxWidth(Double.MAX_VALUE);

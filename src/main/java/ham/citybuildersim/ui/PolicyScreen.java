@@ -106,7 +106,7 @@ final class PolicyScreen {
 
     /** Another city opened (UserInterface.leaveTheLastCity()): nothing is staged. */
     void leaveCity() {
-        policyStaged.clear();
+        dropProposal();
     }
 
     /* =====================================================================
@@ -635,6 +635,9 @@ final class PolicyScreen {
     final java.util.LinkedHashMap<String, Double> policyStaged =
             new java.util.LinkedHashMap<>();
 
+    /** The money's epoch each staged value was worked out in (REV-CUR1 delta 4): written with it by stage(), and asked at every Apply (stagedCurrent()). */
+    private final java.util.HashMap<String, Integer> stagedIn = new java.util.HashMap<>();
+
     /**
      * Every dial DRAWN this pass, by key.
      *
@@ -660,11 +663,44 @@ final class PolicyScreen {
         return value == null ? current : value;
     }
 
-    void stage(String key, double value) { policyStaged.put(key, value); }
+    /** A value staged as worked out now: read off the city, or let go by a hand that took it in today's units (Ladder). */
+    void stage(String key, double value) { stage(key, value, ui.game.moneyEpoch()); }
 
-    void unstage(String key) { policyStaged.remove(key); }
+    /** ...worked out in the money's `epoch`: a step or a chip drawn then. */
+    void stage(String key, double value, int epoch) {
+        policyStaged.put(key, value);
+        stagedIn.put(key, epoch);
+    }
 
-    void dropProposal() { policyStaged.clear(); }
+    void unstage(String key) {
+        policyStaged.remove(key);
+        stagedIn.remove(key);
+    }
+
+    void dropProposal() {
+        policyStaged.clear();
+        stagedIn.clear();
+    }
+
+    /** The staged values worked out before a reform - what a step or a chip held across it put back - dropped, with the inbox's one line. */
+    void dropStale() {
+        for (String k : new ArrayList<>(policyStaged.keySet())) {
+            if (!ui.game.current(new MoneyDraft(policyStaged.get(k), stagedIn.getOrDefault(k, ui.game.moneyEpoch())))) unstage(k);
+        }
+    }
+
+    /**
+     * Whether these staged values - every one, with no keys - are of today's money (Game.current()): the gate every Apply passes, the
+     * tray's, a dial's own and the currency foot's, so a value put back by a press held across a reform is never set (REV-CUR1 delta 4).
+     */
+    boolean stagedCurrent(String... keys) {
+        List<MoneyDraft> sums = new ArrayList<>();
+        for (Map.Entry<String, Double> e : policyStaged.entrySet()) {
+            if (keys.length > 0 && !List.of(keys).contains(e.getKey())) continue;
+            sums.add(new MoneyDraft(e.getValue(), stagedIn.getOrDefault(e.getKey(), ui.game.moneyEpoch())));
+        }
+        return ui.game.current(sums.toArray(MoneyDraft[]::new));
+    }
 
     /* =====================================================================
        THE LADDER
@@ -927,7 +963,7 @@ final class PolicyScreen {
         int epoch = ui.game.moneyEpoch();   // staged in this draw's money (REV-CUR1 delta 3, A)
         Pieces.ActionButton apply = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, count == 1 ? "Apply it" : "Apply all " + count, null),
-                () -> { ui.game.inMoneyOf(epoch, this::applyStaged); showPolicyMenu(); });
+                () -> { ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent()) applyStaged(); }); dropProposal(); showPolicyMenu(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                 new Press(Look.CHOOSE, "Discard", null), () -> { dropProposal(); showPolicyMenu(); });
         // Research's grants change the budget by the posts' bill, not by a tax (ResearchView.budget()); nothing else staged on its page does.
@@ -1006,7 +1042,7 @@ final class PolicyScreen {
         int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
         Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, label, null), () -> {
-                    ui.game.inMoneyOf(epoch, apply);
+                    ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent()) apply.run(); });
                     dropProposal();
                     ui.redraw();
                 });
@@ -4669,17 +4705,18 @@ final class PolicyScreen {
     /** A figure's − and + steps, staged under `key` against what it is now; `down` and `up` say what each does. */
     private HBox stepper(String key, double now, double step, double lo, double hi, String down, String up) {
         double want = staged(key, now);
+        int drawn = ui.game.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4, 3)
         HBox row = Kept.row(6,
-                stepChip("− " + down, () -> restage(key, now, want - step, step, lo, hi), false),
-                stepChip("+ " + up, () -> restage(key, now, want + step, step, lo, hi), false));
+                stepChip("− " + down, () -> restage(key, now, want - step, step, lo, hi, drawn), false),
+                stepChip("+ " + up, () -> restage(key, now, want + step, step, lo, hi, drawn), false));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
     /** A stepped value staged on the grid of its steps from what it is now, held between its limits, or put back when it is where it started. */
-    private void restage(String key, double now, double to, double step, double lo, double hi) {
+    private void restage(String key, double now, double to, double step, double lo, double hi, int epoch) {
         double next = snapped(Math.max(lo, Math.min(hi, to)), now, step);
-        if (moved(next, now, step)) stage(key, next); else unstage(key);
+        if (moved(next, now, step)) stage(key, next, epoch); else unstage(key);
         showPolicyMenu();
     }
 
@@ -4703,7 +4740,7 @@ final class PolicyScreen {
             int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
             Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                     new Press(Look.GO, label, null), () -> {
-                        ui.game.inMoneyOf(epoch, apply);
+                        ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent(keys)) apply.run(); });
                         for (String k : keys) unstage(k);
                         again.run();
                     });
@@ -5407,8 +5444,9 @@ final class PolicyScreen {
         note.getChildren().add(big);
         // A mint price kept from an earlier time on gold is the old par (Britain's 1925): a chip stages it.
         if (old > 0 && moved(old, day, step)) {
+            int drawn = ui.game.moneyEpoch();   // the old par as drawn (REV-CUR1 delta 4, 3)
             note.getChildren().add(Kept.scope("oldPar", () -> flowOf(6, 4, stepChip("the old par, " + mintWords(old), () -> {
-                stage(XR_MINT, old);
+                stage(XR_MINT, old, drawn);
                 showPolicyMenu();
             }, false, Math.abs(par - old) < 1e-9))));
         }

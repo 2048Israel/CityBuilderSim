@@ -158,7 +158,7 @@ final class FundScreen {
     String ticketKey;
     boolean buy = true;
     boolean byAmount = true;
-    double amount = 0;
+    MoneyDraft amount = MoneyDraft.NONE;
     String priceKind = FAIR;
     int steps = 0;
     boolean review = false;
@@ -196,12 +196,12 @@ final class FundScreen {
         ticketKey = null;
         buy = true;
         byAmount = true;
-        amount = 0;
+        amount = MoneyDraft.NONE;
         priceKind = FAIR;
         steps = 0;
         review = false;
         loansKind = LoanPackage.Kind.INSURED;
-        loansAmount = 0;
+        loansAmount = MoneyDraft.NONE;
         here = false;
         drawnPage = null;
         drawnMonth = -1;
@@ -2383,7 +2383,7 @@ final class FundScreen {
         ticketKey = key;
         buy = true;
         byAmount = true;
-        amount = 0;
+        amount = MoneyDraft.NONE;
         priceKind = FAIR;
         steps = 0;
         review = false;
@@ -2407,13 +2407,15 @@ final class FundScreen {
     VBox ticketCard(Game g, String key) {
         if (!key.equals(ticketKey)) resetTicket(key);
         boolean bond = key.startsWith("B:");
-        Ticket t = ticket(g, key, buy, byAmount, amount, priceKind, steps, review);
+        int drawn = g.moneyEpoch();   // the ticket, its steps and its quote are this draw's money (REV-CUR1 delta 4, 4)
+        MoneyDraft drawnAmount = amount;
+        Ticket t = ticket(g, key, buy, byAmount, amount.amount(), priceKind, steps, review);
         VBox card = card(caption("THE ORDER TICKET", TICKET_INFO));
 
         /* ----- buy or sell; by amount or by quantity ----- */
         HBox side = Settings.cells(new String[] {"Buy", "Sell"}, buy ? "Buy" : "Sell", pick -> {
             boolean b = "Buy".equals(pick);
-            if (b != buy) { buy = b; byAmount = b; amount = 0; review = false; }
+            if (b != buy) { buy = b; byAmount = b; amount = MoneyDraft.NONE; review = false; }
             redraw();
         });
         HBox mode = Settings.cells(new String[] {"by amount", "by quantity"}, byAmount ? "by amount" : "by quantity",
@@ -2421,7 +2423,7 @@ final class FundScreen {
                     boolean a = "by amount".equals(pick);
                     if (a != byAmount && t.quote() != null) {
                         // The toggle converts at the order's price.
-                        amount = a ? t.quote().units() * t.quote().price() : t.quote().units();
+                        amount = new MoneyDraft(a ? t.quote().units() * t.quote().price() : t.quote().units(), drawn);
                     }
                     byAmount = a;
                     review = false;
@@ -2431,29 +2433,29 @@ final class FundScreen {
 
         /* ----- the figure and its steps ----- */
         // Kept (KP5): a step is a scope keyed by its words in its row; what the ticket says only sometimes is a scope of its own.
-        String[] figs = ticketFigure(g, t, bond, byAmount, amount);
-        Label figLabel = figure(figs[0], Palette.SIZE_TITLE, amount > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
+        String[] figs = ticketFigure(g, t, bond, byAmount, amount.amount());
+        Label figLabel = figure(figs[0], Palette.SIZE_TITLE, amount.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
         String other = figs[1];
         card.getChildren().add(figLabel);
         if (other != null) card.getChildren().add(Kept.scope("other", () -> muted(other)));
         FlowPane up = Kept.flow(4, 4), down = Kept.flow(4, 4);
         double held = t.quote() == null ? 0 : t.quote().unitsHeld();
         if (byAmount || bond) {
-            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount, MONEY_STEP)) {
-                up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { amount += s; review = false; redraw(); }, false)));
-                down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
+            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount.amount(), MONEY_STEP)) {
+                up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { amount = amount.plus(s, drawn); review = false; redraw(); }, false)));
+                down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { amount = amount.less(s, drawn); review = false; redraw(); }, true)));
             }
         } else {
-            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount, 1)) {
-                up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + shares(s).replace(".00", ""), () -> { amount += s; review = false; redraw(); }, false)));
-                down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + shares(s).replace(".00", ""), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
+            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount.amount(), 1)) {
+                up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + shares(s).replace(".00", ""), () -> { amount = amount.plus(s, drawn); review = false; redraw(); }, false)));
+                down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + shares(s).replace(".00", ""), () -> { amount = amount.less(s, drawn); review = false; redraw(); }, true)));
             }
         }
         if (!buy && held > 0) {
             for (double part : new double[] {.25, .5, 1}) {
                 String w = part == 1 ? "all" : part == .5 ? "½" : "¼";
                 up.getChildren().add(Kept.scope("up:" + w, () -> stepChip(w, () -> {
-                    amount = byAmount ? held * part * (t.quote() == null ? 0 : t.quote().price()) : held * part;
+                    amount = new MoneyDraft(byAmount ? held * part * (t.quote() == null ? 0 : t.quote().price()) : held * part, drawn);
                     review = false;
                     redraw();
                 }, false)));
@@ -2462,12 +2464,12 @@ final class FundScreen {
         if (buy && g.fundCashFree() > 0) {
             up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> {
                 byAmount = true;
-                amount = g.fundCashFree();
+                amount = g.draft(g.fundCashFree());   // read now
                 review = false;
                 redraw();
             }, false)));
         }
-        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { amount = 0; review = false; redraw(); }, true)));
+        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { amount = MoneyDraft.NONE; review = false; redraw(); }, true)));
         card.getChildren().addAll(up, down);
 
         /* ----- the price ----- */
@@ -2483,14 +2485,14 @@ final class FundScreen {
 
         /* ----- the action ----- */
         int epoch = g.moneyEpoch();   // the ticket is this draw's money: a reform under the press refuses the order (REV-CUR1 delta 3, A)
-        ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, t.press(), () -> press(g, key, t, epoch));
+        ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, t.press(), () -> press(g, key, t, epoch, drawnAmount));
         go.setMaxWidth(Double.MAX_VALUE);
         card.getChildren().add(go);
         if (review) card.getChildren().add(Kept.scope("change", () -> door("Change it", Palette.ACCENT, () -> { review = false; redraw(); })));
         if (t.held() != null) {
             double needs = t.quote() == null ? 0 : Math.max(0, t.quote().money() - g.fundCashFree());
             card.getChildren().add(Kept.scope("payIn", () -> doorPill("Pay in", Icons.COIN, Palette.MONEY, () -> {
-                fin.fundAsk = needs > 0 ? needs : fin.fundAsk;
+                fin.fundAsk = needs > 0 ? new MoneyDraft(needs, drawn) : fin.fundAsk;   // the shortfall as drawn (REV-CUR1 delta 4, 4)
                 go("Rules & cash");
             })));
         }
@@ -2548,36 +2550,42 @@ final class FundScreen {
     }
 
     /** The action button's press: review, then place. */
-    void press(Game g, String key, Ticket t) { press(g, key, t, g.moneyEpoch()); }
+    void press(Game g, String key, Ticket t) { press(g, key, t, g.moneyEpoch(), amount); }
 
-    /** ...the ticket drawn in the money's `epoch`: placed only in it. */
-    void press(Game g, String key, Ticket t, int epoch) {
+    /** ...the ticket drawn in the money's `epoch` from the draft `sum`: placed only in it. */
+    void press(Game g, String key, Ticket t, int epoch, MoneyDraft sum) {
         Press p = t.press();
         if (p.look() == Look.CHOOSE) {
             // Nothing chosen: the first step of the amount.
-            amount = byAmount ? MONEY_STEP : 1;
+            amount = g.draft(byAmount ? MONEY_STEP : 1);
+            review = false;   // a new order is reviewed before it is placed (REV-CUR1 delta 4, 5)
             redraw();
             return;
         }
         if (p.look() != Look.GO || t.quote() == null) return;
+        // A press drawn before a reform is refused whole: the reform took its order and its review with it (REV-CUR1 delta 4, 5).
+        if (!g.inMoneyOf(epoch, () -> { })) { redraw(); return; }
         if (!review) { review = true; redraw(); return; }
-        g.inMoneyOf(epoch, () -> place(g, key, buy, t));
-        amount = 0;
+        place(g, key, buy, t, sum);
+        amount = MoneyDraft.NONE;
         review = false;
         redraw();
     }
 
     /** Places the ticket's order through Game's own calls - what the reviewed press does (the probe's path too): a buy of the quote's money, a sale of its units, at the ticket's price (0 is fair value). */
-    static void place(Game g, String key, boolean buy, Ticket t) {
+    static void place(Game g, String key, boolean buy, Ticket t, MoneyDraft sum) {
         if (t.quote() == null) return;
+        // The ticket is in its draft's money: a buy goes to the model as a draft, a sale only while its draft is current (REV-CUR1 delta 4, 4).
+        MoneyDraft money = new MoneyDraft(t.quote().money(), sum.epoch());
+        if (!buy && !g.current(sum)) return;
         double limit = t.limit();
         int c = FundView.companyOf(key);
         if (c >= 0) {
-            if (buy) g.fundBuyShares(c, t.quote().money(), limit);
+            if (buy) g.fundBuyShares(c, money, limit);
             else g.fundSellShares(c, t.quote().units(), limit);
         } else {
             int id = FundView.bondIdOf(key);
-            if (buy) g.fundBuyBond(id, t.quote().money(), limit);
+            if (buy) g.fundBuyBond(id, money, limit);
             else g.fundSellBond(id, t.quote().units(), limit);
         }
     }
@@ -3114,26 +3122,27 @@ final class FundScreen {
 
     /** What PAY IN, DRAW OUT asks and does: the amount, its steps and the two buttons (UX22: the card's, and the docked rules' too). */
     List<Node> moveRows(Game g) {
+        int drawn = g.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4)
         List<Node> rows = new ArrayList<>();
-        rows.add(figure(fin.fundAsk <= 0 ? "nothing asked for yet" : d(g, fin.fundAsk),
-                Palette.SIZE_TITLE, fin.fundAsk > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
+        rows.add(figure(fin.fundAsk.amount() <= 0 ? "nothing asked for yet" : d(g, fin.fundAsk.amount()),
+                Palette.SIZE_TITLE, fin.fundAsk.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(6, 6), down = Kept.flow(6, 6);
         // Kept (KP5): a step is a scope keyed by its words in its row.
-        for (double step : ham.citybuildersim.MagnitudeSteps.of(fin.fundAsk, MONEY_STEP)) {
-            up.getChildren().add(Kept.scope("up:" + step, () -> stepChip("+" + d(g, step), () -> { fin.fundAsk += step; redraw(); }, false)));
-            down.getChildren().add(Kept.scope("down:" + step, () -> stepChip("−" + d(g, step), () -> { fin.fundAsk = Math.max(0, fin.fundAsk - step); redraw(); }, false)));
+        for (double step : ham.citybuildersim.MagnitudeSteps.of(fin.fundAsk.amount(), MONEY_STEP)) {
+            up.getChildren().add(Kept.scope("up:" + step, () -> stepChip("+" + d(g, step), () -> { fin.fundAsk = fin.fundAsk.plus(step, drawn); redraw(); }, false)));
+            down.getChildren().add(Kept.scope("down:" + step, () -> stepChip("−" + d(g, step), () -> { fin.fundAsk = fin.fundAsk.less(step, drawn); redraw(); }, false)));
         }
-        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { fin.fundAsk = 0; redraw(); }, true)));
+        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { fin.fundAsk = MoneyDraft.NONE; redraw(); }, true)));
         rows.add(up);
         rows.add(down);
-        Press in = payInPress(g, fin.fundAsk), out = drawOutPress(g, fin.fundAsk);
+        Press in = payInPress(g, fin.fundAsk.amount()), out = drawOutPress(g, fin.fundAsk.amount());
         // Each press is this draw's money: a reform under it refuses it (REV-CUR1 delta 3, A).
         int epoch = g.moneyEpoch();
         ActionButton payIn = actionButton(Icons.COIN, Palette.MONEY, ACTION_TALL, in, () -> {
             if (in.look() == Look.GO) { g.inMoneyOf(epoch, () -> g.fundPayIn(fin.fundAsk)); redraw(); }
         });
         ActionButton drawOut = actionButton(Icons.COIN, Palette.MONEY, ACTION_TALL, out, () -> {
-            if (out.look() == Look.GO) { g.inMoneyOf(epoch, () -> g.fundDrawOut(Math.min(fin.fundAsk, g.fundCashFree()))); redraw(); }
+            if (out.look() == Look.GO) { g.inMoneyOf(epoch, () -> g.fundDrawOut(fin.fundAsk.with(Math.min(fin.fundAsk.amount(), g.fundCashFree())))); redraw(); }
         });
         payIn.setMaxWidth(Double.MAX_VALUE);
         drawOut.setMaxWidth(Double.MAX_VALUE);
@@ -3195,7 +3204,7 @@ final class FundScreen {
 
     /** The kind of loans the order is for, and its amount: kept across the clock's redraws as the order ticket's fields are. */
     LoanPackage.Kind loansKind = LoanPackage.Kind.INSURED;
-    double loansAmount = 0;
+    MoneyDraft loansAmount = MoneyDraft.NONE;
 
     /** THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. */
     static final String LOANS_TITLE = "THE BANK'S LOANS";
@@ -3327,6 +3336,7 @@ final class FundScreen {
 
     /** The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. */
     VBox loansTicket(Game g, FundView.PackageDesk desk) {
+        int drawn = g.moneyEpoch();   // the steps and the desk's free cash are this draw's money (REV-CUR1 delta 4)
         VBox box = Kept.column(6);
         LoanPackage.Kind[] kinds = LoanPackage.Kind.values();
         String[] names = new String[kinds.length];
@@ -3335,26 +3345,26 @@ final class FundScreen {
             for (LoanPackage.Kind kind : kinds) if (loansShort(kind).equals(pick)) loansKind = kind;
             redraw();
         }));
-        box.getChildren().add(figure(d(g, loansAmount), Palette.SIZE_TITLE, loansAmount > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
+        box.getChildren().add(figure(d(g, loansAmount.amount()), Palette.SIZE_TITLE, loansAmount.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(4, 4), down = Kept.flow(4, 4);
-        for (double s : MagnitudeSteps.of(loansAmount, MONEY_STEP)) {
-            up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { loansAmount += s; redraw(); }, false)));
-            down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { loansAmount = Math.max(0, loansAmount - s); redraw(); }, true)));
+        for (double s : MagnitudeSteps.of(loansAmount.amount(), MONEY_STEP)) {
+            up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { loansAmount = loansAmount.plus(s, drawn); redraw(); }, false)));
+            down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { loansAmount = loansAmount.less(s, drawn); redraw(); }, true)));
         }
         if (desk.cashFree() > 0) {
-            up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> { loansAmount = desk.cashFree(); redraw(); }, false)));
+            up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> { loansAmount = new MoneyDraft(desk.cashFree(), drawn); redraw(); }, false)));
         }
-        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { loansAmount = 0; redraw(); }, true)));
+        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { loansAmount = MoneyDraft.NONE; redraw(); }, true)));
         box.getChildren().addAll(up, down);
         box.getChildren().add(Kept.scope("free", () -> muted(loansFree(g, desk.cashFree()))));
         box.getChildren().add(Kept.scope("past", () -> muted(loansPastTheRule(desk))));
-        Press press = loansPress(g, desk, loansKind, loansAmount);
+        Press press = loansPress(g, desk, loansKind, loansAmount.amount());
         int epoch = g.moneyEpoch();   // as the transfer's (REV-CUR1 delta 3, A)
         ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, press, () -> {
             // A ticket that cannot go ahead (nothing chosen, no free cash) does nothing, as the order ticket's HELD press does.
             if (press.look() != Look.GO) return;
             g.inMoneyOf(epoch, () -> g.fundBuyPackages(loansKind, loansAmount));
-            loansAmount = 0;
+            loansAmount = MoneyDraft.NONE;
             redraw();
         });
         go.setMaxWidth(Double.MAX_VALUE);

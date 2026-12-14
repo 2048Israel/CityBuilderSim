@@ -6387,10 +6387,7 @@ public final class BuildScreen {
                 String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                         bond.duration(), money(bond.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + bondName + ", then builds"),
-                bookBond, () -> {
-                    bookBond.run();
-                    goAhead(run, from, bondName);
-                }, GapFunding.Way.BOND, fundBondYears));
+                bookBond, () -> GapFunding.issueThen(g, bondQ, cap, () -> goAhead(run, from, bondName)), GapFunding.Way.BOND, fundBondYears));
         out.add(new RunOffer(noteName, note,
                 pct2(note.marketRate()) + " a year, taken as a discount  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due",
                 rateColour(note, g.getDebtManager()),
@@ -6399,10 +6396,7 @@ public final class BuildScreen {
                                 : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                         note.duration(), money(note.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + noteName + ", then builds"),
-                bookNote, () -> {
-                    bookNote.run();
-                    goAhead(run, from, noteName);
-                }, GapFunding.Way.BILL, fundBillMonths));
+                bookNote, () -> GapFunding.issueThen(g, noteQ, cap, () -> goAhead(run, from, noteName)), GapFunding.Way.BILL, fundBillMonths));
         return out;
     }
 
@@ -6710,6 +6704,7 @@ public final class BuildScreen {
 
             // Under the cards, what is not paper: the run cut to what the cash covers, and the borrow screen with the gap filled in (UX16).
             page.getChildren().add(Kept.scope("more", () -> {
+                int drawn = ui.game.moneyEpoch();   // the gap is this draw's money (REV-CUR1 delta 4, 3)
                 java.util.LinkedHashMap<BuildingsTemplate, Long> covered = ui.game.buildRunCovered(w.funded());
                 String words = coveredWords(w.funded(), covered);
                 Pieces.Press press = words == null
@@ -6720,7 +6715,7 @@ public final class BuildScreen {
                 HBox.setHgrow(cashOnly, Priority.ALWAYS);
                 cashOnly.setMaxWidth(Double.MAX_VALUE);
                 HBox more = Kept.row(Palette.GAP_LOOSE, cashOnly, doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
-                        () -> ui.openBorrowFor(GapFunding.moreAsk(ui.game, w.gap(), fundBondYears, fundingCap()))));
+                        () -> ui.openBorrowFor(GapFunding.moreAsk(ui.game, w.gap(), fundBondYears, fundingCap()), drawn)));
                 more.setAlignment(Pos.CENTER_LEFT);
                 more.setMaxWidth(Double.MAX_VALUE);
                 return more;

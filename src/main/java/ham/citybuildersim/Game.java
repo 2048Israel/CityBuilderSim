@@ -25135,6 +25135,64 @@ public class Game {
         return true;
     }
 
+    /** A sum worked out now, in today's money (MoneyDraft): typed into a box on show, or read off the model as it is set. */
+    public MoneyDraft draft(double amount) { return new MoneyDraft(amount, moneyEpoch); }
+
+    /**
+     * Whether every one of these sums is in today's money (REV-CUR1 delta 4): the gate a money-moving call passes its sums through,
+     * both of a pair together. When one was worked out before a reform, nothing is done and the inbox says to enter it again.
+     */
+    public boolean current(MoneyDraft... sums) {
+        for (MoneyDraft s : sums) {
+            // Nothing is nothing in every money.
+            if (s != null && s.amount() != 0 && s.epoch() != moneyEpoch) {
+                inbox.moneyRefused(month);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
+
+    /** fundPayIn() for a drafted sum, or nothing when it is of another money. */
+    public double fundPayIn(MoneyDraft sum) { return current(sum) ? fundPayIn(sum.amount()) : 0; }
+
+    /** fundDrawOut() for a drafted sum, or nothing when it is of another money. */
+    public double fundDrawOut(MoneyDraft sum) { return current(sum) ? fundDrawOut(sum.amount()) : 0; }
+
+    /** fundBuyShares() for a drafted sum. True if the order went in. */
+    public boolean fundBuyShares(int company, MoneyDraft money, double limit) {
+        if (!current(money)) return false;
+        fundBuyShares(company, money.amount(), limit);
+        return true;
+    }
+
+    /** fundBuyBond() for a drafted sum. True if the order went in. */
+    public boolean fundBuyBond(int bondId, MoneyDraft money, double limit) {
+        if (!current(money)) return false;
+        fundBuyBond(bondId, money.amount(), limit);
+        return true;
+    }
+
+    /** fundBuyPackages() for a drafted sum. True if the order went in. */
+    public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money) {
+        if (!current(money)) return false;
+        fundBuyPackages(kind, money.amount());
+        return true;
+    }
+
+    /** buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. */
+    public double buyForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
+
+    /** sellForeignCurrency() for a drafted sum, or nothing when it is of another money. */
+    public double sellForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
+
+    /** buyBack() for a drafted face: nothing taken when it is of another money. */
+    public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100) {
+        return current(face) ? buyBack(debt, face.amount(), maxPer100) : Buyback.Result.none(face.amount());
+    }
+
     /** Whether the reform button should be showing. */
     public boolean canReformCurrency() {
         return denomination.unlocked(priceIndex.getIndex());
