@@ -109,3 +109,29 @@ matrix and changing the order of access to the parents' prices showed
 no speed gain. A different merge of level events saved 0.71 MiB a
 January but showed no clear CPU gain either. Keeping both sorts and
 the existing event sums avoids another proof of rounding and ties.
+
+## The quiet box, first trials
+
+On the reserved box between gates on December 13, SaveSlotCheck ran
+alone with hard timing on 534be608f and three scratch trees based on
+it. Each row includes 73 other steps, two warm-up saves and five timed
+saves. All seven wrote the right month exactly once in each run. All
+four rows failed the unchanged 25 ms clock, the only red.
+
+| Trial | Due steps in ms | Median | Other months, median |
+|---|---|---:|---:|
+| Main | 34.7, 35.5, 34.5, 33.5, 37.2 | 34.7 | 19.4 |
+| Buyer searches and national preparation | 24.7, 25.9, 27.2, 25.0, 27.1 | 25.9 | 20.5 |
+| Plus housing match queue reuse | 25.3, 26.1, 25.0, 23.8, 26.0 | 25.3 | 20.1 |
+| Plus copying bond positions directly in the housing quote | 24.5, 25.5, 25.4, 24.0, 26.3 | 25.4 | 19.8 |
+
+The logs, exact diffs and timing records are under quiet-332 in the
+evidence directory. The national trial had spread the chain over the
+preceding eleven months, leaving every local price and curve to January.
+Its seven saves also matched the laptop control on all 21 hashes.
+
+★ Leave the housing and household code alone. JFR on the 80 steps
+pointed to both of those recurring costs, but the two changes together
+saved only another half millisecond on this sample. The larger spike
+that remained was still in January. The city's part of the market
+still needed its prices, levels and curves all at once.
