@@ -870,6 +870,9 @@ public final class PanelBench {
     public static String tile(int i) { return PeopleScreen.DOCK_TILES[i]; }
     public static String basketsGot() { return PeopleScreen.BASKETS_GOT; }
     public static String ofTakeHome() { return PeopleScreen.OF_TAKE_HOME; }
+    public static String planShare() { return PeopleScreen.PLAN_SHARE; }
+    public static String shoppingShare() { return PeopleScreen.SHOPPING_SHARE; }
+    public static String cappedPlan() { return PeopleScreen.CAPPED_PLAN; }
 
     /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
     public String dockPage() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }

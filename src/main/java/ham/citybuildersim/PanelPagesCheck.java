@@ -2554,15 +2554,15 @@ public class PanelPagesCheck {
         HouseholdAccounts hh = g.getHouseholds();
         HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), shape, tier, stage);
         List<String> out = new ArrayList<>(List.of("What comes in", "Wage tax at"));
-        double income = Money.toDollars(s.income()), taxAll = Money.toDollars(s.tax());
+        double income = Money.toDollars(s.income());
         double pension = RetiredHousehold.pensionersIn(shape) * Money.toDollars(hh.getPensionPerSenior());
         if (shape.earners() > 0) out.add(Money.tightMoney(income - pension));
         if (pension > .005) out.add(Money.tightMoney(pension));
-        double rowTax = hh.getRowTax(tier.ordinal()), rowCont = hh.getRowContributions(tier.ordinal());
-        double split = rowTax + rowCont > 0 ? rowTax / (rowTax + rowCont) : 1;
-        out.add(b.costWords(taxAll * split));
-        if (taxAll * (1 - split) > .005) out.add(b.costWords(taxAll * (1 - split)));
-        out.addAll(List.of("Take-home", Money.tightMoney(income - taxAll), "What the month costs", "Rent", b.costWords(Money.toDollars(s.rent())),
+        // The split, the take-home: the accounts' own (REV-HHS1 delta 2's 1); dockBasket() holds the split to the tier's rows.
+        out.add(b.costWords(Money.toDollars(hh.wageTaxOf(s, tier))));
+        double contributions = Money.toDollars(hh.contributionsOf(s, tier));
+        if (contributions > .005) out.add(b.costWords(contributions));
+        out.addAll(List.of("Take-home", Money.tightMoney(Money.toDollars(s.takeHome())), "What the month costs", "Rent", b.costWords(Money.toDollars(s.rent())),
                 "The shopping basket", b.costWords(Money.toDollars(s.shopping()))));
         for (Object[] line : feeLines(hh.feePartsFor(shape, tier))) {
             double part = (double) line[1];
@@ -3144,6 +3144,12 @@ public class PanelPagesCheck {
                 } else {
                     List<String> lines = b.statementWords(key);
                     check("dock: the books of " + key + " say the statement's lines the model has " + lines, b.dockWords().containsAll(lines) && b.openKey().equals(key), b.dockWords().toString());
+                    // A ledger with no statement keeps what they planned to spend, not a shopping bill: its share is named planned (REV-HHS1 delta 2's 2).
+                    List<String> dw = b.dockWords();
+                    boolean shares = dw.contains(PanelBench.ofTakeHome());
+                    check("dock: the books of " + key + " name the plan's share \"" + PanelBench.planShare() + "\", planned(), never \"" + PanelBench.shoppingShare()
+                            + "\" (REV-HHS1 delta 2's 2)" + (shares ? "" : ": no shares drawn, no money to spend"),
+                            !shares || dw.contains(PanelBench.planShare()) && !dw.contains(PanelBench.shoppingShare()), dw.toString());
                     held("household money with " + key + " open in the dock");
                 }
             }
@@ -3216,8 +3222,17 @@ public class PanelPagesCheck {
         }
         check("dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)",
                 words.stream().noneMatch(x -> x.contains("Nothing funds") || x.contains("not bought")), words.toString());
-        check("dock: the shares name their basis once, with its figure: \"" + PanelBench.ofTakeHome() + "\" " + dollars(s.income() - s.tax())
-                + ", the statement's take-home (REV-HHS1 5)", dollars(s.income() - s.tax()).equals(after(words, PanelBench.ofTakeHome())), words.toString());
+        check("dock: the shares name their basis once, with its figure: \"" + PanelBench.ofTakeHome() + "\" " + dollars(s.takeHome())
+                + ", the statement's take-home, Statement.takeHome() (REV-HHS1 5; delta 2's 1)", dollars(s.takeHome()).equals(after(words, PanelBench.ofTakeHome())), words.toString());
+        // The getters the screen prints through (REV-HHS1 delta 2's 1), held to what they stand for.
+        double rowTax = hh.getRowTax(tier.ordinal()), rowCont = hh.getRowContributions(tier.ordinal());
+        double wageTax = hh.wageTaxOf(s, tier), contributions = hh.contributionsOf(s, tier);
+        check("accounts: the statement's tax splits by its tier's own rows: wageTaxOf() is rowTax's part of tax() (" + dollars(wageTax) + " of " + dollars(s.tax())
+                        + "), contributionsOf() the rest, the two adding to tax(), and takeHome() is income() less tax()",
+                Math.abs(wageTax + contributions - s.tax()) < 1e-9 && Math.abs(s.takeHome() - (s.income() - s.tax())) < 1e-9
+                        && (rowTax + rowCont <= 0 ? wageTax == s.tax() : Math.abs(wageTax - s.tax() * rowTax / (rowTax + rowCont)) < 1e-9)
+                        && Math.abs(hh.rowWageTaxRate(tier.ordinal()) - (hh.getRowWages(tier.ordinal()) > 0 ? rowTax / hh.getRowWages(tier.ordinal()) : 0)) < 1e-12,
+                String.format(java.util.Locale.ROOT, "wage tax %.6f, contributions %.6f, tax %.6f, rows %.4f/%.4f", wageTax, contributions, s.tax(), rowTax, rowCont));
     }
 
     /** Fields of a fixture set by name and put back in the reverse order (section 12c): a field, an element of an array field, any other undo. */
@@ -3325,6 +3340,20 @@ public class PanelPagesCheck {
             for (Object[] l : feeLines(parts)) if ((double) l[1] > .01) feeNames.add((String) l[0]);
             check("fixture: the fullest ledger's tier has all eight fee parts over $10 a household (" + feeNames.size() + "), and its family a student loan, holdings abroad, paper and bonds",
                     feeNames.size() == 8 && own.studentDebt() > 0 && own.abroad() > 0 && own.paper() > 0 && own.bonds() > 0, feeNames.toString());
+            // The holdings the books print, the model's (REV-HHS1 delta 2's 1): the paper and the bonds at a fifth of their face, the shares the sum
+            // of each company's at the quote, a share's stake its part of those in issue, and with the savings within financialAssets().
+            double sharesAt = 0, stakeGap = 0;
+            for (int c = 0; c < Equity.COMPANIES.length; c++) {
+                sharesAt += bal.shareValue(own, c);
+                if (register.getShares(c) > 0) stakeGap = Math.max(stakeGap, Math.abs(bal.stakeIn(own, c) - own.shares(c) / register.getShares(c)));
+            }
+            double holdings = bal.paperValue(own) + bal.bondsValue(own) + bal.sharesValue(own);
+            check("holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares of those in issue, and with the savings they are within financialAssets()",
+                    Math.abs(bal.paperValue(own) - own.paper() * .2) < 1e-12 && Math.abs(bal.bondsValue(own) - own.bonds() * .2) < 1e-12
+                            && Math.abs(bal.sharesValue(own) - sharesAt) < 1e-12 && sharesAt > 0 && stakeGap < 1e-15
+                            && bal.financialAssets(own) >= own.savings() + holdings - 1e-9,
+                    String.format(java.util.Locale.ROOT, "paper %.6f of %.6f, bonds %.6f of %.6f, shares %.6f (%.6f), stake gap %.2e, assets %.6f against %.6f",
+                            bal.paperValue(own), own.paper(), bal.bondsValue(own), own.bonds(), bal.sharesValue(own), sharesAt, stakeGap, bal.financialAssets(own), own.savings() + holdings));
             // ...and a month that cost more than came in (REV-HHS1 3): the drive to work raised until the statement's left over is -$20, so
             // the flow closes a short band into its take-home node.
             HouseholdAccounts.Statement st = hh.statementFor(g.getFamilies(), shape, tier); // the flow's own (HouseholdFlow.of())
@@ -3370,6 +3399,8 @@ public class PanelPagesCheck {
                             check("fullest at " + size + ": the city's paper and the businesses' bonds at a fifth of a $2 face keep their lines and their face (\"($2 of face)\", twice) (REV-HHS1 1)",
                                     words.stream().filter(x -> x.contains("($2 of face)")).count() >= 2, words.toString());
                             check("fullest at " + size + ": the student loan is a line (\"Student loan\") with its note", words.stream().anyMatch(x -> x.startsWith("Student loan")), words.toString());
+                            check("fullest at " + size + ": the capped plan's note says the baskets got are the groceries alone and a meal out feeds them too, not that they are what was eaten (REV-HHS1 delta 2's 2)",
+                                    words.contains(PanelBench.cappedPlan()) && words.stream().noneMatch(x -> x.contains("What they ate is")), words.toString());
                             flowNamed(common, "the fullest ledger at " + size + ", its month short");
                         }
                     }

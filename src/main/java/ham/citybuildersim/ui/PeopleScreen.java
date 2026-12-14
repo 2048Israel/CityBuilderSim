@@ -4112,6 +4112,14 @@ final class PeopleScreen {
     /** The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). */
     static final String BASKETS_GOT = "Baskets got", OF_TAKE_HOME = "Of take-home";
 
+    /**
+     * What the books say under a plan capped below the want with no bill unpaid (REV-HHS1 4): why it stopped, and that the sale's baskets are
+     * the groceries alone - a meal out feeds them too (HouseholdBalance counts what a household ate as its groceries and its meals out, REV-HHS1
+     * delta 2's 2: the note said what they ate was the baskets).
+     */
+    static final String CAPPED_PLAN = "They planned less than they wanted: a plan stops at what they could pay for - what the bills leave, their savings, "
+            + "their paper and the room to borrow. The baskets got are the shops' groceries alone; a meal out feeds them as well.";
+
     /** What the books say under the shops' figure (HHS1): that wanted and planned are the household's own, and the shops' is a head's share of everyone's. */
     static final String PLAN_AND_SHOPS = "Wanted is the basket and a share of income and wealth; planned is what of it they could pay for. The shops' figure is everyone's spending there shared out by head, not this household's own, and the model keeps no figure between it and the plan.";
 
@@ -4562,7 +4570,7 @@ final class PeopleScreen {
 
         // Where the ledger and the month derived from the tier's totals disagree, said so, across the card.
         if (cell != null && ledger.households() >= .5) {
-            String gap = gapWords(ledger, income, taxAll);
+            String gap = gapWords(ledger, toDollars(st.takeHome()));
             if (gap != null) card.getChildren().add(Kept.scope("gap", () -> dockNote(gap, inner)));
         }
 
@@ -4572,18 +4580,18 @@ final class PeopleScreen {
             double shopping = Double.NaN, basis;
             if (cell != null) {
                 shopping = toDollars(st.shopping());
-                basis = ratioBasis(income, taxAll);
-                ratio = ratioRows(ledger, income, taxAll, "Rent takes", toDollars(st.rent()), feesAll, shopping, toDollars(st.left()));
+                basis = toDollars(st.takeHome());
+                ratio = ratioRows(ledger, income, taxAll, basis, "Rent takes", toDollars(st.rent()), feesAll, SHOPPING_TAKES, shopping, toDollars(st.left()));
             } else {
                 // The month's bills are Household.bills(), the model's (REV-HHS1 2); what is left after the plan is no figure it keeps, so
                 // the shares have no "They keep" here (NaN).
                 double spend = toDollars(ledger.disposable());
                 double bills = toDollars(ledger.bills());
-                double ate = toDollars(ledger.planned());
-                basis = ratioBasis(spend, 0);
+                double planned = toDollars(ledger.planned());
+                basis = spend;
                 month.add(lineRow("Rent, fees and interest", "Rent, fees, interest", costMoney(bills),
                         bills > .005 ? Palette.WARN : Palette.TEXT_SPENT, bills));
-                ratio = ratioRows(ledger, spend, 0, "The bills take", bills, 0, ate, Double.NaN);
+                ratio = ratioRows(ledger, spend, 0, basis, "The bills take", bills, 0, PLAN_TAKES, planned, Double.NaN);
             }
             // The shares' basis named once, with its figure, at the head of their column (REV-HHS1 5): each share's "of take-home" is cut to
             // fit the column, and the take-home they are of is the statement's, which may not be the ledger's on the tile above.
@@ -6104,9 +6112,7 @@ final class PeopleScreen {
         // The plan capped below the want with no bill unpaid: Household.plan() stops it at what they could pay for, which can be funded in
         // part (REV-HHS1 4: the note said there was no income and nothing bought, which a capped plan does not mean).
         if (spent < wanted - .5 && shortBy <= .5) {
-            rows.add(noteRow(
-                    "They planned less than they wanted: a plan stops at what they could pay for - what the bills leave, their savings, "
-                    + "their paper and the room to borrow. What they ate is the baskets they got at the sale."));
+            rows.add(noteRow(CAPPED_PLAN));
         }
 
         double drawn = toDollars(cell.drawn());
@@ -6415,25 +6421,22 @@ final class PeopleScreen {
          * founding. At the price - the quote on each company's book (EM2: the
          * middle of it, or the last trade held inside a side that stands), or
          * fair value before its first (0.7.12 round 2; the desk's quote until
-         * then, and book with no bank).
+         * then, and book with no bank). The worth and each stake are the
+         * model's (HouseholdBalance.sharesValue(), stakeIn()).
          */
-        Equity register = ui.game.getEquity();
-        Exchange exchange = ui.game.getExchange();
-        double shareWorth = 0;
         int held = 0;
         StringBuilder holdings = new StringBuilder();
         StringBuilder names = new StringBuilder();
         for (int c = 0; c < Equity.COMPANIES.length; c++) {
-            if (own.shares(c) <= 0 || register.getShares(c) <= 0) continue;
-            double stake = own.shares(c) / register.getShares(c);
-            shareWorth += own.shares(c) * exchange.price(c);
+            double stake = bal.stakeIn(own, c);
+            if (stake <= 0) continue;
             held++;
             if (holdings.length() > 0) holdings.append(", ");
             holdings.append(Equity.COMPANIES[c]).append(' ').append(stakePct(stake));
             if (names.length() > 0) names.append(", ");
             names.append(Equity.COMPANIES[c]);
         }
-        double shares = toDollars(shareWorth);
+        double shares = toDollars(bal.sharesValue(own));
         if (held > 0) {
             rows.add(lineRow(
                     "Shares, at the quote", "Shares",
@@ -6491,7 +6494,7 @@ final class PeopleScreen {
          * over its face. See HouseholdBalance's THE CITY'S PAPER, AT HOME. */
         double bonds = 0;
         if (own.paper() > 0) {
-            bonds = toDollars(own.paper() * bal.getPaperRatio());
+            bonds = toDollars(bal.paperValue(own));
             rows.add(lineRow("The city's own paper", "City paper",
                     tightMoney(bonds) + " (" + tightMoney(toDollars(own.paper()))
                             + " of face)", Palette.GOOD, nothingIfBoth(bonds, toDollars(own.paper()))));
@@ -6511,7 +6514,7 @@ final class PeopleScreen {
          * BondMarket, THE PARTICIPANTS. */
         double corporate = 0;
         if (own.bonds() > 0) {
-            corporate = toDollars(own.bonds() * bal.getBondRatio());
+            corporate = toDollars(bal.bondsValue(own));
             rows.add(lineRow("The businesses' bonds", "Business bonds",
                     tightMoney(corporate) + " (" + tightMoney(toDollars(own.bonds()))
                             + " of face)", Palette.GOOD, nothingIfBoth(corporate, toDollars(own.bonds()))));
@@ -6569,27 +6572,28 @@ final class PeopleScreen {
      * as a tenfold difference and are the same household. The percentages are
      * the comparison the grid above cannot make.
      */
-    /** The take-home the shares are of: what came in less the tax on it, the statement's own take-home (its "Take-home" total), or a ledger's money to spend with no tax given. */
-    static double ratioBasis(double income, double tax) {
-        return income - tax;
-    }
-
-    void ratioBlock(VBox panel, Household own, double income, double tax,
+    void ratioBlock(VBox panel, Household own, double income, double tax, double takeHome,
                             String billsLabel, double bills, double fees,
-                            double shopping, double left) {
-        drawRows(panel, ratioRows(own, income, tax, billsLabel, bills, fees, shopping, left), false);
+                            String shopLabel, double shopping, double left) {
+        drawRows(panel, ratioRows(own, income, tax, takeHome, billsLabel, bills, fees, shopLabel, shopping, left), false);
     }
 
     /**
+     * What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the
+     * retired, whose ledger keeps what they planned to spend and no shopping bill (REV-HHS1 delta 2's 2: it said "The shopping takes" of it).
+     */
+    static final String SHOPPING_TAKES = "The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE = "Shopping", PLAN_SHARE = "Planned";
+
+    /**
      * The same month as shares, as rows (HHS1: written once, drawn twice - by ratioBlock() in Wide and by the docked books, with their brief
-     * names); none where there is no take-home to share. A share has no money to ask whether it is nothing. `left` NaN: no "They keep" (the
+     * names); none where there is no take-home to share. A share has no money to ask whether it is nothing. `takeHome` is the model's, what
+     * the shares are of: the statement's take-home (Statement.takeHome()) or the ledger's money to spend. `left` NaN: no "They keep" (the
      * people outside the families, whose ledger keeps no figure for what is left after the plan, REV-HHS1 2).
      */
-    List<BookRow> ratioRows(Household own, double income, double tax,
+    List<BookRow> ratioRows(Household own, double income, double tax, double takeHome,
                             String billsLabel, double bills, double fees,
-                            double shopping, double left) {
+                            String shopLabel, double shopping, double left) {
         List<BookRow> rows = new ArrayList<>();
-        double takeHome = ratioBasis(income, tax);
         if (takeHome <= .005) return rows;
 
         rows.add(headRow("Where the money goes"));
@@ -6605,7 +6609,7 @@ final class PeopleScreen {
             rows.add(lineRow("Fees and interest take", "Fees and interest",
                     shareOf(fees, takeHome) + " of take-home", null));
         }
-        rows.add(lineRow("The shopping takes", "Shopping",
+        rows.add(lineRow(shopLabel, PLAN_TAKES.equals(shopLabel) ? PLAN_SHARE : SHOPPING_SHARE,
                 shareOf(shopping, takeHome) + " of take-home", null));
         if (!Double.isNaN(left)) {
             rows.add(lineRow("They keep", "They keep",
@@ -6652,7 +6656,7 @@ final class PeopleScreen {
         double spend = toDollars(cell.disposable());
         double after = toDollars(cell.afterFixed());
         double bills = toDollars(cell.bills());
-        double ate = toDollars(cell.planned());
+        double planned = toDollars(cell.planned());
 
         panel.getChildren().add(panelBlockHead("The month"));
         panel.getChildren().add(statementLine("Money to spend",
@@ -6666,7 +6670,7 @@ final class PeopleScreen {
         final Household ledger = cell;
         panel.getChildren().add(Kept.scope("basket", () -> basketBlock(ledger, Double.NaN)));
         Kept.scope("position", () -> positionBlock(panel, bal, ledger, Double.NaN));
-        Kept.scope("ratio", () -> ratioBlock(panel, ledger, spend, 0, "The bills take", bills, 0, ate, Double.NaN));
+        Kept.scope("ratio", () -> ratioBlock(panel, ledger, spend, 0, spend, "The bills take", bills, 0, PLAN_TAKES, planned, Double.NaN));
         return panel;
     }
 
@@ -6793,12 +6797,12 @@ final class PeopleScreen {
              * The house rule, from the reporting audit: a breakdown that
              * silently absorbs its own gap is worse than no breakdown.
              */
-            String gapNote = gapWords(own, income, taxAll);
+            String gapNote = gapWords(own, toDollars(s.takeHome()));
             if (gapNote != null) panel.getChildren().add(note(gapNote));
             panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own, toDollars(s.shopping()))));
             Kept.scope("position", () -> positionBlock(panel, bal, own, bal.monthsOfCover(families, hh, shape, tier, stage)));
-            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, "Rent takes",
-                    toDollars(s.rent()), feesAll, toDollars(s.shopping()), left));
+            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, toDollars(s.takeHome()), "Rent takes",
+                    toDollars(s.rent()), feesAll, SHOPPING_TAKES, toDollars(s.shopping()), left));
         }
 
         VBox holder = Kept.column(0, panel);
@@ -6808,18 +6812,18 @@ final class PeopleScreen {
 
     /**
      * What the books say where the ledger's take-home and the month derived from the tier's totals differ by more than a rounding (the house
-     * rule on the gap above); null where they agree. The docked books say the same words (HHS1).
+     * rule on the gap above); null where they agree. The docked books say the same words (HHS1). `takeHome` is Statement.takeHome(), in dollars.
      */
-    private static String gapWords(Household own, double income, double taxAll) {
+    private static String gapWords(Household own, double takeHome) {
         double ledgerTakeHome = toDollars(own.disposable());
-        double gap = ledgerTakeHome - (income - taxAll);
-        if (Math.abs(gap) <= Math.max(1, Math.abs(income - taxAll) * .01)) return null;
+        double gap = ledgerTakeHome - takeHome;
+        if (Math.abs(gap) <= Math.max(1, Math.abs(takeHome) * .01)) return null;
         return String.format(
                 "The books below are this household's own and they open on %s of "
                 + "take-home, not the %s above - %s apart. The month above is derived "
                 + "from the tier's totals; the ledger was written as the month happened.",
                 tightMoney(ledgerTakeHome),
-                tightMoney(income - taxAll),
+                tightMoney(takeHome),
                 tightMoney(Math.abs(gap)));
     }
 
@@ -6839,7 +6843,6 @@ final class PeopleScreen {
          * from one without. The split is exact - the pension side is seniors
          * times the pension, which is where the sum came from.
          */
-        double income = toDollars(s.income());
         double pensioners = RetiredHousehold.pensionersIn(shape);
         // ...in three since HF1: an out-of-work adult at the table brings EI, not a wage (HouseholdAccounts.incomePartsFor()).
         HouseholdAccounts.IncomeParts in = hh.incomePartsFor(families, shape, tier);
@@ -6869,25 +6872,23 @@ final class PeopleScreen {
          * is not. The share between them is this tier's own - rowTax against
          * rowContributions - so the two lines add up to the tax the cell was
          * actually charged rather than to a number of this screen's invention.
+         * The split, the rate and the take-home are the accounts' own
+         * (wageTaxOf(), contributionsOf(), rowWageTaxRate(), Statement.takeHome()).
          */
-        double taxAll = toDollars(s.tax());
-        double tierTax = hh.getRowTax(tierIndex);
-        double tierCont = hh.getRowContributions(tierIndex);
-        double split = tierTax + tierCont > 0 ? tierTax / (tierTax + tierCont) : 1;
-        double onWages = hh.getRowWages(tierIndex);
+        double wageTax = toDollars(hh.wageTaxOf(s, tier));
+        double contributions = toDollars(hh.contributionsOf(s, tier));
 
         panel.getChildren().add(statementLine(
-                String.format("Wage tax at %.0f%%",
-                        onWages > 0 ? tierTax / onWages * 100 : 0),
-                costMoney(taxAll * split), Palette.WARN));
-        if (taxAll * (1 - split) > .005) {
+                String.format("Wage tax at %.0f%%", hh.rowWageTaxRate(tierIndex) * 100),
+                costMoney(wageTax), Palette.WARN));
+        if (contributions > .005) {
             panel.getChildren().add(statementLine(
                     String.format("Pension contributions at %.1f%%",
                             ui.game.getEconomyManager().getTaxPolicy().getContributionRate() * 100),
-                    costMoney(taxAll * (1 - split)), Palette.WARN));
+                    costMoney(contributions), Palette.WARN));
         }
         panel.getChildren().add(statementTotal("Take-home",
-                tightMoney(income - taxAll), null));
+                tightMoney(toDollars(s.takeHome())), null));
 
         /*
          * WHAT THE MONTH COSTS. The fees line was one figure covering unlike
