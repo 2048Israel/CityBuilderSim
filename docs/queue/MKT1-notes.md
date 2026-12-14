@@ -199,6 +199,13 @@ rides still appear on the next household settlement even if the
 city is saved and opened again. A tuition grant uses the new fees
 when the next month opens.
 
+A wage-tax cut to zero starts with the next payroll. The last
+levy still comes off the pay of the tiers that owed it. A currency
+reform also divides past cash surpluses, so a grant funded from
+last month's surplus keeps the same purchasing power. Format 69
+is the first readable save. Use the earlier build named on a
+refused save to open it there.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -306,11 +313,8 @@ the current policy scales. This preserves the order of the money
 table update, grant and intake. The preceding payment stays on the
 books.
 
-★ No save format change. A save without the optional fare pair still
-derives fares from the policy. It cannot identify a fare changed
-after travel. Older saves without a separate accrued total sum the
-interest by kind. Missing principal flows and basket counts read
-zero. No converter or change to the oldest loadable version.
+The review 2 attempt kept format 68 and used the current fare if
+the save lacked the pair. Review 3 below supersedes that choice.
 
 ### Proof for review 2
 
@@ -361,3 +365,171 @@ still calls for the 80 after review. With the extra aggregate assertions
 the box passed SaveFileCheck, BorrowCheck, ReadPathCheck, EducationCheck,
 BorrowScreenCheck, PolicyCheck and KeptCheck. The fast build on
 5f2f0bbc8 passed with zero firm and 262 soft Stale findings.
+
+## REV-MKT1 review 3 on 81ff2d450
+
+### The last format without a fare receipt
+
+★ Format 68 cannot tell us how much a paying passenger paid once
+the fare is set to zero. It kept the policy, total government
+accounts and the quoted debt market. It kept neither the fare in
+force nor the banked receipt. The journal omits ordinary budget
+flows. The households' last payment belongs to the preceding
+settlement. The price index may skip the fare, history rounds, and
+the market can predate a change to the payroll rates. Even a
+subtraction from an aggregate would lose the low bits. No inverse
+gives both the exact collection and the traveller split. Preserving
+the old market alone would still give households a free ride the
+treasury had already collected for.
+
+Under the pre-launch instruction of 14 December, raise the format
+and reading floor together to 69. No conversion. The refusal test starts
+with a paying month, real borrowing below the cap and a change to
+free travel. Strip the later receipts and applied fare from the
+scratch file, keep its priced market and debt, and give it the
+shipped header. On the 81ff2d450 loader the header, refusal and
+message checks all failed. The new loader must leave the running
+city and both files untouched and name the build and range. The
+native 67 test stays.
+
+### The wage tax already paid
+
+With all offsets zero, going from a positive rate to zero left
+the aggregate levy at 18.986764. The sum on the rows was 0, both
+uninterrupted and through a save. Scaling a zero vector in
+shiftedBy could never put that money on the rows.
+
+★ Keep the pay-tier amounts with the positive levy at keepHandOn,
+using the same payroll and rates as the strike. Copy them into
+DataSave, restore the copy and divide each amount in a reform.
+Use them when no live tier bears tax. Otherwise HL2's existing
+proportional rule applies. The fixture checks the saved vector and
+sums the settled rows against the aggregate and the original levy
+in each arm. The next month must raise no new levy.
+
+### Changing the unit of money
+
+At 100 to 1, a staffed university with a positive cash surplus and
+no non-cash items quoted 647.086596 in grants against 6.47086596.
+The next month paid 264.229737 against 6.47086596. The other
+reproducer was a paid bus month. The reform and reload gave a
+transit spending line of 0.505099446 against 50.509944602 in
+continuous play. The same wrong unit reached the budget totals
+read by automatic building. Both defects predate MKT1.
+
+★ I used two tests. One takes the finished decade city after its
+comparisons, fills empty amounts and inspects the model's declared
+fields. It is never advanced or saved again. The other takes two
+loads of the same played bus town with students, supplies a positive
+cash surplus where necessary and runs a real press in both. Only
+one changes unit. The latter compares the projected and paid grant,
+treasury cash, budget totals, bus receipts, operating bills,
+household spending and each row's bills with the unreformed city
+divided by 100. The tolerance is below half a cent.
+
+ReformFields reads numeric fields directly, including arrays and
+numeric maps. Local money is the default. The unit table names
+exceptions such as head counts, foreign money, rates and the slot
+numbers in mixed ledgers. The check fails on a stale exception
+name or a change to the length of a mixed array. Immutable records
+are read back from the owner's current ledger rather than from a
+discarded reference. Adding a double to a covered owner exercises
+it automatically. Add a new owner to city, ledgers or civicBooks,
+supply a real key for an empty typed map and give a mixed record
+its own samples. There is no universal unit metadata in this model.
+
+The initial sweeps went red on the treasury, NationalAccounts,
+the gold mint and monetary bases, credit records, auction faces,
+utility dispatch, allowance inputs, households, industry reports
+and building orders. Each sector uses the common Sector method.
+The fixture populates that base on Retail, exercises the subclasses'
+own fields separately, and samples a household ledger, its bond
+and the equity listing as well as the aggregate books. It does
+not visit every instance or descend into arbitrary object graphs.
+Temporary buffers consumed inside a locked press, load-only inputs
+and derived rates are outside the money comparison. The original
+trajectory, history and trade checks run independently.
+
+★ Divide the opening, closing, borrowing, repayment and surplus
+together, including the figure read by the next grant. Divide
+published transit spending, fares and inventory write-offs in
+NationalAccounts as well as the operating accounts. Retain the
+faces and actual auction terms, the payback history used by automatic
+building, its orders, the latest power offer, imported fuel costs
+by good, the saved salvage bill, and the sector and household
+receipts at the new scale. Scale the mint's local price and parity
+with the local currency. Leave world upkeep, interest rates,
+maturities, coverage ratios, physical building work and the count
+of traders keeping their homes in their own units. Historical
+payments are never re-struck. Keep the final publication of the
+current debt quote using the new unit's live revenue as load does.
+
+On 95bf5bc2d the box checked 9,524 values, including 3,962 populated
+slots. The new field and next-bill checks passed. All seven existing
+decade differences matched the pre-repair run on the box, down to
+the printed figures. SaveFileCheck, ReadPathCheck and BorrowCheck
+passed.
+
+### The saved controls
+
+★ I kept the individual replays, then added tests that distinguish
+the entries of each indexed control. PolicySaveInventory starts
+with DataSave's serializable declarations, including nullable fields
+absent in the example city. It opens the policy records and checks
+the actual lengths and positions of the mixed policy arrays. The
+holdings, bank and credit rules enumerate their own saved dials.
+The other controls map to named keys or slot ranges. A new key
+or position needs a successful replay or a reason for exclusion.
+Keep these mappings beside the exclusion groups in
+PolicySaveInventory. If an excluded book gains a user control,
+open that carrier there and map the setting.
+
+The exclusions are grouped by owner. Names, display, recording,
+founding choices, dated event replies, the paths of the outside
+world, calculated values, stocks, completed flows and one-off
+orders are outside the policy sweep. These orders include trades,
+injections, manual rescues, per-site construction queues, land
+purchases and foreign exchange. The standing settings that fund
+and govern orders are included.
+
+The 99 individual cases cover the original controls and the zero
+wage rate, wage tie share, monetary rule, currency regimes and
+bands, reserve mix and vault floor, gold, debt rollover and rescue,
+payment source, zoning and forests, building controls, strategic
+reserve, reform and bank rules. Sixteen more saves distinguish
+research grants and prizes, all four wage bands, all three offsets
+for each sector, school prices, and each zone's size, unit, price
+and removal. Five of these saves give each sector's support
+switch a different pattern of on and off values. Only Agriculture
+has the farmland switch. The nine schools each get their own
+tuition. NONE is a sentinel. The bank and deposit insurance have
+no separate sector offset dials.
+
+The first indexed tuition trial had no bidders at the end of the
+college run. Both cities offered zero proceeds on an ask of
+32.83619314353798. Forking the earlier month with paying students
+and bidders let the check require the exact quote and next grant.
+With the four newly added groups of policy calls temporarily
+deleted, SaveFileCheck failed both on the missing moves and on
+the uncovered keys and slots. I removed that mutation. All 115
+save and settlement comparisons passed, each with a nonempty bill.
+
+### Proof for review 3
+
+HHS1 merged at 5d903ccfd. The source merged cleanly and I regenerated
+the conflicting maps. The box ran 19 named checks on e821718b2.
+SaveFileCheck, ReadPathCheck, BorrowCheck, EducationCheck,
+TreasuryCheck, PolicyPreviewCheck, PolicyCheck, AutoBuildCheck,
+AuctionCheck, GoldStandardCheck, ForestryCheck, PowerDispatchCheck,
+LuxuryRetailCheck, HeldQuotesCheck, CalendarCheck and BorrowScreenCheck
+passed. DenominationCheck had just the seven decade comparisons,
+KeptCheck the General care row and HomePowerCheck the month 362
+House premise. All appear in main's known reds. No threshold or
+known-red entry changed.
+
+Windows LongPlaytest passed on e821718b2. The eight CSVs matched
+review 2 by MD5 and byte comparison, including month.csv. See
+%TEMP%/cbs-MKT1-evidence/trace/delta4. The earlier change to
+the debt rate still calls for the 80 after review. The fast build
+on 5406868cf regenerated a clean tree with zero firm and 262 soft
+Stale findings. The pick is ALL, 324 harnesses.
