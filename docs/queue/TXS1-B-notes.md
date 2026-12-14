@@ -58,27 +58,55 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
   payer's own rate open and two steps down staged (its wide twin by the panel
   pages' loop).
 
-## Departures from the picture (Jerus: the picture is the start, not law)
+## REV-TXS1-B on 7dcffef63: FIX, 5 P1 and 3 P2, and the mends
 
-- ★ The refund's alarm stays above the taxes, where an alarm stands on every
-  page, not under them.
-- ★ Who pays keeps PAID, REFUNDED and NET, and the city's rate card keeps what
-  it would do (the tax, the bank, THE BUDGET) and its (i)s: every figure that
-  stands stays. Its title names the tax, "THE CITY'S PROFIT RATE", so the rows
-  below can say "the city's 15.00%".
-- ★ "13.50 points under the city's 15.00%" stands over the ladder, the dial
-  card's place for a status line on every page, not under it.
-- ★ Where the model holds a rate at an end of its range (a move under the city's
-  rate past nought) the line says "held at 0.00%": the move is kept, and the
-  rate says where it stops.
-- ★ The tray's caption stays STAGED (TXS1-T), not "1 CHANGE WAITING".
-- ★ Laid wide, the rows' steppers stand at the right of the sheet, as OTHER
-  DUTIES' figures do on the same page.
-- A band's own rate is "College wage tax" in the tray (a band has no
-  possessive that reads), a sector's "Construction's sales tax" as drawn.
+1. P1, Apply skipped a staged move whose dial was not drawn (Together + on
+   Taxes, Construction − twice on Who pays docked, then Wide: the chip promised
+   14.75%, Construction got 14.50%; the switch to another tax hid moves too).
+   The tray and Apply read every staged key through `leverOf`: the dial drawn
+   this pass, else a tax's own rate or the three together built afresh, else
+   the lever it was staged by (`stagedLevers`, kept while staged).
+2. P1, "By sector ›" cleared a staged rate its row still showed. `open` keeps
+   the proposal between Taxes and Who pays (`onTheRates`): a row's door, the
+   dock's ×, a tab. Any other page drops it, as before.
+3. P1, the together row read the live 15.00% under three staged 15.50%s, and
+   its + cut them to 15.25%. It reads `togetherAt`: the together key, else the
+   three's staged rates while they are one ("three rates" while they part),
+   and steps from there; its card's chips read the staged three; the together
+   key put back puts the three back.
+4. P1, a − past 0.00% read "0.00% → 0.00%" and saved −15.25 points. A
+   sector's (a band's) dial ends where its rate reaches 0% and the cap at the
+   staged city rate, inside ±MAX_OFFSET, on the limits' grid, never inside a
+   move already kept (`ownLever`, `ownEnds`); a move held at an end by a lower
+   city rate staged after it adds its points to the tray chip (`heldMove`).
+5. P1, the screen summed Profit again and counted a net refund on Sales as
+   nothing in the shares. `taxesBooked` reads `BudgetLines.revenueAmounts`;
+   each share is of THE TAKE above it (`taxRaised`), Sales' under nought.
+6. P2: the together card says "a sector set apart keeps its distance" (it said
+   "a sector's own rate stays", which an offset does not); the own card's
+   points line follows a drag (`Levers.DialCard.statusAt`, a status that
+   follows the thumb; every other card's stands as drawn).
+7. P2: section 10 fits the tray at 1280 x 720, the 560 panel and the wide
+   sheet. Red there: with the fold open in the panel, and stacked laid wide,
+   Apply and Discard stood ~30 px under the window, the page held at 220 px.
+   The page's least height over the tray is `PolicyScreen.PAGE_LEAST`, 100 px.
+8. P2: the departures are listed in the ship file, with the three the review
+   named (the dock's head, no "press a rate" cue, the open row's button not
+   filled).
 
 ## Checks
 
+- PolicyPagesCheck 4, `stagedAcross` (the young town, the review's five as a
+  player meets them, 14 assertions): red on 7dcffef63, its PolicyScreen and
+  Levers compiled apart and first on the classpath (12 reds: 1 the tray laid
+  wide, with Who pays on Sales, Apply wide, and the ends; 2 the door and the
+  ×; 3 the three's reading and the +; 4 the − off and nothing staged, and the
+  held chip; 5 Profit's share 42% for 47%); green on the mends. The drag's
+  line (6) is in it too. `ownRate`'s ends restated: where the rate is 0% and
+  the cap, within ±30 points.
+- PolicyPagesCheck 10: the tray at 1280 x 720 for Research, Promises, Zoning
+  and the pile, Taxes at 1536 x 864 and 1280 x 720, in the panel and wide
+  (51 assertions, was 42); red before PAGE_LEAST, green after.
 - PolicyPagesCheck 3 and 4: all OK (366 assertions). Restated for YOUR TAXES:
   section 3's three decisions stage through each row's +; section 4's take by
   tax reads each row's words, icon and rate; the together dial is the card its
@@ -112,6 +140,14 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
 
 ## Suite seconds
 
+The mends: sections 4 and 10 timed together on the laptop at the same hour,
+7dcffef63's harness and screen first on the classpath, then the mends: 70 s
+and 80 s. Section 4 grew by 14 assertions (stagedAcross), section 10 by 9 (the
+1280 x 720 window: Taxes at both windows, the other pages and the pile moved
+from 1536 x 864 to it, a stricter window for both forms). Nothing replaced:
+each is a fault a player met.
+
+Before the review:
 No new section. Sections 3 and 4 grew by 16 assertions (351 to 367: the rows,
 the together card, `ownRate`) and lost the three dials and Unlink and Link they
 swept. Timed alone (`-Dpolicy.only=3,4`, the young town built for each, wall
@@ -141,6 +177,8 @@ as it stands, the after this branch, the same playtest city at month 183,
   under the city's 15.00%", the dial at 14.50%, the row's chip and the tray's
   "Construction's profit tax 15.00% → 14.50%", the Profit row marked open.
 - `*-107` and `*-108-policy-taxes-staged`: the tray, as TXS1-T left it.
+- `B-after-720-*`: the same pages at 1280 x 720 (`-Dpictures.width=1280
+  -Dpictures.height=720`), after the mends.
 
 ## For the manual
 
@@ -153,4 +191,5 @@ opens that dial. Who pays starts with the tax's city rate. A sector's (or a pay
 band's) own rate opens under its row and reads as the rate it pays -
 "15.00% → 14.50%", "0.50 points under the city's 15.00%" - with "Back to the
 city's rate"; what it keeps is its distance from the city's rate, so it moves
-when the city's rate does.
+when the city's rate does. Its dial stops where the rate it gives reaches 0%. What
+is staged on Taxes stays staged on Who pays and back.
