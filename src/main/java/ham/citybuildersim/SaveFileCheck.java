@@ -9,7 +9,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -3688,6 +3690,7 @@ public class SaveFileCheck {
 
     private static void monthlyPolicyCrossesASave(Game live, Game college) throws IOException {
         System.out.println("\n--- monthly policy changes cross a save before settlement ---");
+        PolicySaveSweep sweep = new PolicySaveSweep();
         EconomyManager economy = live.getEconomyManager();
         TaxPolicy tax = economy.getTaxPolicy();
         InfrastructureManager roads = live.getInfrastructureManager();
@@ -3717,7 +3720,7 @@ public class SaveFileCheck {
                 debt.getPricedDebt() > beforeDebt && debt.revenueSpread() > 0
                         && debt.revenueSpread() < DebtManager.maxSpreadPerMeasure());
 
-        Game fareBack = policyDialCrossesASave("fare", live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
+        Game fareBack = sweep.policyDialCrossesASave(PolicyDial.FARE, live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
             tax.setTransitFare(0);
             same("fare policy is free", tax.getTransitFare(), 0);
             same("fare change leaves the completed month's collections", economy.getTransitFares(), paid);
@@ -3731,19 +3734,19 @@ public class SaveFileCheck {
 
         ResearchCatalog.Field field = ResearchCatalog.Field.ENGINEERING;
         double post = Research.postCost(field, live.getPopulationManager().getWagesPerType());
-        policyDialCrossesASave("research grant", live, g -> g.getResearch().grant(field),
+        sweep.policyDialCrossesASave(PolicyDial.RESEARCH_GRANT, live, g -> g.getResearch().grant(field),
                 () -> live.getResearch().setGrant(field, 2 * post));
-        policyDialCrossesASave("research prize", live, g -> g.getResearch().prize(field),
+        sweep.policyDialCrossesASave(PolicyDial.RESEARCH_PRIZE, live, g -> g.getResearch().prize(field),
                 () -> live.getResearch().setPrize(field, 12 * post));
 
         double incomeRate = TaxPolicy.MAX_INCOME_TAX;
-        taxDialCrossesASave("wage tax", live, TaxPolicy::getWageTaxRate, p -> p.setWageTaxRate(incomeRate * .30));
-        taxDialCrossesASave("combined tax", live,
+        sweep.taxDialCrossesASave(PolicyDial.WAGE_TAX, live, TaxPolicy::getWageTaxRate, p -> p.setWageTaxRate(incomeRate * .30));
+        sweep.taxDialCrossesASave(PolicyDial.COMBINED_TAX, live,
                 p -> List.of(p.getWageTaxRate(), p.getProfitTaxRate(), p.getSalesTaxRate()),
                 p -> p.setIncomeTaxRate(incomeRate * .35));
-        taxDialCrossesASave("profit tax", live, TaxPolicy::getProfitTaxRate, p -> p.setProfitTaxRate(incomeRate * .30));
-        taxDialCrossesASave("sales tax", live, TaxPolicy::getSalesTaxRate, p -> p.setSalesTaxRate(incomeRate * .25));
-        taxDialCrossesASave("property tax", live, TaxPolicy::getPropertyTaxRate,
+        sweep.taxDialCrossesASave(PolicyDial.PROFIT_TAX, live, TaxPolicy::getProfitTaxRate, p -> p.setProfitTaxRate(incomeRate * .30));
+        sweep.taxDialCrossesASave(PolicyDial.SALES_TAX, live, TaxPolicy::getSalesTaxRate, p -> p.setSalesTaxRate(incomeRate * .25));
+        sweep.taxDialCrossesASave(PolicyDial.PROPERTY_TAX, live, TaxPolicy::getPropertyTaxRate,
                 p -> p.setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX / 4));
 
         double[] payroll = live.getPopulationManager().getStaffedWagePerType();
@@ -3754,31 +3757,31 @@ public class SaveFileCheck {
         assertTrue("wage offset fixture has a staffed wage band", payroll[staffed.ordinal()] > 0);
         WageBand band = WageBand.of(staffed);
         double offset = TaxPolicy.MAX_OFFSET / 10;
-        taxDialCrossesASave("wage offset", live, p -> p.getWageOffset(band), p -> p.setWageOffset(band, offset));
-        taxDialCrossesASave("profit offset", live, p -> p.getProfitOffset(Sectors.RETAIL),
+        sweep.taxDialCrossesASave(PolicyDial.WAGE_OFFSET, live, p -> p.getWageOffset(band), p -> p.setWageOffset(band, offset));
+        sweep.taxDialCrossesASave(PolicyDial.PROFIT_OFFSET, live, p -> p.getProfitOffset(Sectors.RETAIL),
                 p -> p.setProfitOffset(Sectors.RETAIL, offset));
-        taxDialCrossesASave("sales offset", live, p -> p.getSalesOffset(Sectors.RETAIL),
+        sweep.taxDialCrossesASave(PolicyDial.SALES_OFFSET, live, p -> p.getSalesOffset(Sectors.RETAIL),
                 p -> p.setSalesOffset(Sectors.RETAIL, offset));
-        taxDialCrossesASave("property offset", live, p -> p.getPropertyOffset(Sectors.RETAIL),
+        sweep.taxDialCrossesASave(PolicyDial.PROPERTY_OFFSET, live, p -> p.getPropertyOffset(Sectors.RETAIL),
                 p -> p.setPropertyOffset(Sectors.RETAIL, offset));
-        taxDialCrossesASave("farmland relief", live, TaxPolicy::getFarmlandRelief, p -> p.setFarmlandRelief(0));
-        taxDialCrossesASave("CPP", live, TaxPolicy::getContributionRate,
+        sweep.taxDialCrossesASave(PolicyDial.FARMLAND_RELIEF, live, TaxPolicy::getFarmlandRelief, p -> p.setFarmlandRelief(0));
+        sweep.taxDialCrossesASave(PolicyDial.CPP, live, TaxPolicy::getContributionRate,
                 p -> p.setContributionRate(TaxPolicy.MAX_CONTRIBUTION / 2));
-        taxDialCrossesASave("pension", live, TaxPolicy::getPensionReplacement,
+        sweep.taxDialCrossesASave(PolicyDial.PENSION, live, TaxPolicy::getPensionReplacement,
                 p -> p.setPensionReplacement(TaxPolicy.MAX_REPLACEMENT));
-        taxDialCrossesASave("EI premium", live, TaxPolicy::getEiPremiumRate,
+        sweep.taxDialCrossesASave(PolicyDial.EI_PREMIUM, live, TaxPolicy::getEiPremiumRate,
                 p -> p.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM / 2));
-        taxDialCrossesASave("EI benefit", live, TaxPolicy::getEiBenefitRate,
+        sweep.taxDialCrossesASave(PolicyDial.EI_BENEFIT, live, TaxPolicy::getEiBenefitRate,
                 p -> p.setEiBenefitRate(TaxPolicy.MAX_EI_BENEFIT));
-        taxDialCrossesASave("health premium", live, TaxPolicy::getHealthPremiumRate,
+        sweep.taxDialCrossesASave(PolicyDial.HEALTH_PREMIUM, live, TaxPolicy::getHealthPremiumRate,
                 p -> p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2));
-        taxDialCrossesASave("health fee", live, TaxPolicy::getHealthFeeScale,
+        sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
                 p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
-        taxDialCrossesASave("food assistance", live, TaxPolicy::getFoodAssistance,
+        sweep.taxDialCrossesASave(PolicyDial.FOOD_ASSISTANCE, live, TaxPolicy::getFoodAssistance,
                 p -> p.setFoodAssistance(TaxPolicy.MAX_FOOD_ASSISTANCE));
-        taxDialCrossesASave("fuel duty", live, TaxPolicy::getFuelDuty, p -> p.setFuelDuty(p.maxFuelDuty()));
-        taxDialCrossesASave("port dues", live, TaxPolicy::getPortDues, p -> p.setPortDues(TaxPolicy.MAX_PORT_DUES));
-        taxDialCrossesASave("capital gains inclusion", live, TaxPolicy::getCapitalGainsInclusion,
+        sweep.taxDialCrossesASave(PolicyDial.FUEL_DUTY, live, TaxPolicy::getFuelDuty, p -> p.setFuelDuty(p.maxFuelDuty()));
+        sweep.taxDialCrossesASave(PolicyDial.PORT_DUES, live, TaxPolicy::getPortDues, p -> p.setPortDues(TaxPolicy.MAX_PORT_DUES));
+        sweep.taxDialCrossesASave(PolicyDial.CAPITAL_GAINS_INCLUSION, live, TaxPolicy::getCapitalGainsInclusion,
                 p -> p.setCapitalGainsInclusion(TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION * 2));
 
         // The college fixture's original replay is finished. Release its temporary investment hold
@@ -3786,51 +3789,298 @@ public class SaveFileCheck {
         college.getBusinessInvestment().releaseSector(Sectors.HEAVY_INDUSTRY);
         assertTrue("school policy fixture has paying students and student debt",
                 college.getEducation().getFees() > 0 && college.getHouseholdBalance().totalStudentDebt() > 0);
-        taxDialCrossesASave("student grant basis", college, TaxPolicy::getGrantBasis,
+        sweep.taxDialCrossesASave(PolicyDial.STUDENT_GRANT_BASIS, college, TaxPolicy::getGrantBasis,
                 p -> p.setGrantBasis(TaxPolicy.GrantBasis.TUITION_SHARE));
-        taxDialCrossesASave("student grant amount", college, TaxPolicy::getGrantAmount,
+        sweep.taxDialCrossesASave(PolicyDial.STUDENT_GRANT_AMOUNT, college, TaxPolicy::getGrantAmount,
                 p -> p.setGrantAmount(TaxPolicy.MAX_TUITION_GRANT_SHARE / 2));
-        taxDialCrossesASave("student loan rate", college, TaxPolicy::getStudentLoanRate,
+        sweep.taxDialCrossesASave(PolicyDial.STUDENT_LOAN_RATE, college, TaxPolicy::getStudentLoanRate,
                 p -> p.setStudentLoanRate(TaxPolicy.MAX_STUDENT_LOAN_RATE));
         TaxPolicy collegeTax = college.getEconomyManager().getTaxPolicy();
         double collegeScale = TaxPolicy.MAX_TUITION_SCALE / 2;
         assertTrue("college tuition fixture has an adult college body", college.getEducation().studentBody(EducationType.COLLEGE) > 0);
         double expectedGrant = tuitionGrantAt(college, kind -> kind == EducationType.COLLEGE ? collegeScale : collegeTax.tuitionScaleOf(kind));
-        Game tuitionBack = taxDialCrossesASave("college tuition", college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
+        Game tuitionBack = sweep.taxDialCrossesASave(PolicyDial.COLLEGE_TUITION, college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
                 p -> p.setTuitionScaleOf(EducationType.COLLEGE, collegeScale));
         assertTuitionGrant("college tuition", college, tuitionBack, expectedGrant);
 
         double allScale = TaxPolicy.MAX_TUITION_SCALE / 3;
         expectedGrant = tuitionGrantAt(college, kind -> allScale);
-        tuitionBack = taxDialCrossesASave("all tuition", college,
+        tuitionBack = sweep.taxDialCrossesASave(PolicyDial.ALL_TUITION, college,
                 p -> Arrays.stream(EducationType.values()).filter(kind -> kind != EducationType.NONE)
                         .map(p::tuitionScaleOf).toList(),
                 p -> p.setTuitionScale(allScale));
         assertTuitionGrant("all tuition", college, tuitionBack, expectedGrant);
-        policyDialCrossesASave("tuition subsidy", college, g -> g.getEducation().getTuitionSubsidy(),
+        sweep.policyDialCrossesASave(PolicyDial.TUITION_SUBSIDY, college, g -> g.getEducation().getTuitionSubsidy(),
                 () -> college.getEducation().setTuitionSubsidy(.50));
 
-        policyDialCrossesASave("sector support", college, g -> g.isAutoSubsidised(Sectors.HEAVY_INDUSTRY),
+        sweep.policyDialCrossesASave(PolicyDial.SECTOR_SUPPORT, college, g -> g.isAutoSubsidised(Sectors.HEAVY_INDUSTRY),
                 () -> college.setAutoSubsidised(Sectors.HEAVY_INDUSTRY, true));
-        policyDialCrossesASave("minimum wage", live, g -> g.getLabourMarket().getMinimumWage(),
+        sweep.policyDialCrossesASave(PolicyDial.MINIMUM_WAGE, live, g -> g.getLabourMarket().getMinimumWage(),
                 () -> live.setMinimumWage(live.getLabourMarket().getMinimumWage() * 2));
-        policyDialCrossesASave("wage floor index", live, g -> g.getLabourMarket().getFloorTie(),
+        sweep.policyDialCrossesASave(PolicyDial.WAGE_FLOOR_INDEX, live, g -> g.getLabourMarket().getFloorTie(),
                 () -> live.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE));
-        policyDialCrossesASave("wage floor adjustment", live, g -> g.getLabourMarket().getMinimumWageAdjustment(),
+        sweep.policyDialCrossesASave(PolicyDial.WAGE_FLOOR_ADJUSTMENT, live, g -> g.getLabourMarket().getMinimumWageAdjustment(),
                 () -> live.setMinimumWageAdjustment(.10));
 
-        policyDialCrossesASave("fund pay-in", live, Game::getFundDial, () -> live.setFundDial(TreasuryFund.MAX_DIAL / 3));
-        policyDialCrossesASave("fund draw", live, Game::getFundWithdrawal,
+        sweep.policyDialCrossesASave(PolicyDial.FUND_PAY_IN, live, Game::getFundDial, () -> live.setFundDial(TreasuryFund.MAX_DIAL / 3));
+        sweep.policyDialCrossesASave(PolicyDial.FUND_DRAW, live, Game::getFundWithdrawal,
                 () -> live.setFundWithdrawal(2 * TreasuryFund.WITHDRAWAL_STEP));
-        policyDialCrossesASave("fund draw rule", live, Game::getFundWithdrawalRule,
+        sweep.policyDialCrossesASave(PolicyDial.FUND_DRAW_RULE, live, Game::getFundWithdrawalRule,
                 () -> live.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS));
 
-        policyDialCrossesASave("policy rate", live, g -> g.getDebtManager().getPolicyRate(),
+        sweep.policyDialCrossesASave(PolicyDial.POLICY_RATE, live, g -> g.getDebtManager().getPolicyRate(),
                 () -> debt.takeTheDial(DebtManager.NEUTRAL_RATE * 2));
-        policyDialCrossesASave("central bank holdings", live, g -> g.getCentralBank().getTargetShare(),
+        sweep.policyDialCrossesASave(PolicyDial.CENTRAL_BANK_HOLDINGS, live, g -> g.getCentralBank().getTargetShare(),
                 () -> live.getCentralBank().setTargetShare(CentralBank.MAX_QE_SHARE / 2));
-        policyDialCrossesASave("central bank advances", live, g -> g.getCentralBank().getAdvancesCeilingMonths(),
+        sweep.policyDialCrossesASave(PolicyDial.CENTRAL_BANK_ADVANCES, live, g -> g.getCentralBank().getAdvancesCeilingMonths(),
                 () -> live.getCentralBank().setAdvancesCeilingMonths(CentralBank.MAX_ADVANCES_CEILING));
+        otherBudgetPoliciesCrossASave(sweep, live);
+        currencyPoliciesCrossASave(sweep, live);
+        constructionPoliciesCrossASave(sweep, live);
+        currencyReformCrossesASave(sweep, live);
+        sweep.complete();
+    }
+
+
+    private static void otherBudgetPoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "budget");
+        if (city == null) return;
+        LabourMarket wages = city.getLabourMarket();
+        DebtManager debt = city.getDebtManager();
+        sweep.policyDialCrossesASave(PolicyDial.WAGE_TIE_SHARE, city, g -> g.getLabourMarket().getTieShare(),
+                () -> city.setFloorTie(wages.getFloorTie(), LabourMarket.MIN_TIE_SHARE));
+        sweep.policyDialCrossesASave(PolicyDial.AUTOPILOT, city, g -> g.getDebtManager().isAutopilot(),
+                () -> debt.setAutopilot(!debt.isAutopilot()));
+        sweep.policyDialCrossesASave(PolicyDial.INFLATION_TARGET, city, g -> g.getDebtManager().getInflationTarget(),
+                () -> debt.setInflationTarget(DebtManager.DEFAULT_INFLATION_TARGET * 2));
+        sweep.policyDialCrossesASave(PolicyDial.STRICTNESS, city, g -> g.getDebtManager().getStrictness(),
+                () -> debt.setStrictness(DebtManager.Strictness.STRICT));
+        sweep.policyDialCrossesASave(PolicyDial.POLICY_AIM, city, g -> g.getDebtManager().getAim(),
+                () -> debt.setAim(DebtManager.Aim.MIX));
+        sweep.policyDialCrossesASave(PolicyDial.ROLLOVER_MODE, city, Game::getRolloverMode,
+                () -> city.setRolloverMode(Rollover.Mode.TWELVE_MONTH_BILL));
+        sweep.policyDialCrossesASave(PolicyDial.ROLLOVER_CAP, city, Game::getRolloverCap,
+                () -> city.setRolloverCap(Auction.Cap.FILL));
+        sweep.policyDialCrossesASave(PolicyDial.RESCUE_MODE, city, Game::getRescueMode,
+                () -> city.setRescueMode(city.getRescueMode() == TreasuryFund.RescueMode.BUTTON
+                        ? TreasuryFund.RescueMode.AUTOMATIC : TreasuryFund.RescueMode.BUTTON));
+
+        // These three saved arrays are defined by their own enums.
+        // The auction-share control opens once the city allows direct purchases.
+        HoldingsRules holdings = city.getCentralBank().holdingsRules();
+        sweep.policyDialCrossesASave(HoldingsRules.Dial.DIRECT_PURCHASES, city,
+                g -> g.getCentralBank().holdingsRules().directPurchasesAllowed(),
+                () -> holdings.set(HoldingsRules.Dial.DIRECT_PURCHASES, HoldingsRules.LAW_ON));
+        for (HoldingsRules.Dial dial : HoldingsRules.Dial.values()) {
+            if (dial == HoldingsRules.Dial.DIRECT_PURCHASES) continue;
+            sweep.policyDialCrossesASave(dial, city, g -> g.getCentralBank().holdingsRules().get(dial),
+                    () -> holdings.set(dial, otherDialValue(holdings.get(dial), dial.min, dial.max, dial.step)));
+        }
+        for (BankRules.Dial dial : BankRules.Dial.values()) {
+            BankRules rules = city.getBank().rules();
+            sweep.policyDialCrossesASave(dial, city, g -> g.getBank().rules().get(dial),
+                    () -> rules.set(dial, otherDialValue(rules.get(dial), dial.min, dial.max, dial.step)));
+        }
+        for (CreditRules.Dial dial : CreditRules.Dial.values()) {
+            CreditRules rules = city.getBank().credit();
+            sweep.policyDialCrossesASave(dial, city, g -> g.getBank().credit().get(dial),
+                    () -> rules.set(dial, otherDialValue(rules.get(dial), dial.min, dial.max, dial.step)));
+        }
+    }
+
+    private static double otherDialValue(double current, double min, double max, double step) {
+        return current + step <= max ? current + step : Math.max(min, current - step);
+    }
+
+    private static void currencyPoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game band = policySaveBranch(source, "band");
+        if (band == null) return;
+        ForeignAccounts fx = band.getForeignAccounts();
+        sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REGIME, band, g -> g.getForeignAccounts().getRegime(),
+                () -> band.setCurrencyRegime(ForeignAccounts.Regime.BAND));
+        sweep.policyDialCrossesASave(PolicyDial.BAND_CENTRE, band, g -> g.getForeignAccounts().getBandCentre(),
+                () -> band.setBand(fx.getBandCentre() * 1.01, fx.getBandSlope(), fx.getBandWidth()));
+        sweep.policyDialCrossesASave(PolicyDial.BAND_CRAWL, band, g -> g.getForeignAccounts().getBandSlope(),
+                () -> band.setBand(fx.getBandCentre(), ForeignAccounts.MAX_BAND_SLOPE / 5, fx.getBandWidth()));
+        sweep.policyDialCrossesASave(PolicyDial.BAND_WIDTH, band, g -> g.getForeignAccounts().getBandWidth(),
+                () -> band.setBand(fx.getBandCentre(), fx.getBandSlope(), ForeignAccounts.BAND_WIDTH * 2));
+        sweep.policyDialCrossesASave(PolicyDial.EDGE_PAYER, band, g -> g.getForeignAccounts().getEdgePayer(),
+                () -> band.setEdgePayer(ForeignAccounts.EdgePayer.TREASURY));
+        sweep.policyDialCrossesASave(PolicyDial.RESERVE_MIX, band, g -> g.getForeignAccounts().getReserveMix(),
+                () -> fx.setReserveMix(ForeignAccounts.Mix.CHOSEN));
+        sweep.policyDialCrossesASave(PolicyDial.RESERVE_SHARES, band,
+                g -> Arrays.stream(g.getForeignAccounts().getChosenShares()).boxed().toList(),
+                () -> fx.shiftChosen(ForeignAccounts.moneyIndex("GBP"), .05));
+        sweep.policyDialCrossesASave(PolicyDial.VAULT_FLOOR_MONTHS, band, g -> g.getVaultFloor().getMonths(),
+                () -> band.setVaultFloor(VaultFloor.MONTHS_CHOICES[1], band.getVaultFloor().getShare()));
+        sweep.policyDialCrossesASave(PolicyDial.VAULT_FLOOR_SHARE, band, g -> g.getVaultFloor().getShare(),
+                () -> band.setVaultFloor(band.getVaultFloor().getMonths(), VaultFloor.SHARE_CHOICES[2]));
+
+        Game peg = policySaveBranch(source, "peg");
+        if (peg == null) return;
+        ForeignAccounts pegged = peg.getForeignAccounts();
+        peg.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+        sweep.policyDialCrossesASave(PolicyDial.PEG_ANCHOR, peg, g -> g.getForeignAccounts().getPegAnchorCode(),
+                () -> peg.setPegAnchor("GBP"));
+        assertEquals("fixture still holds a peg for the parity change", pegged.getRegime(), ForeignAccounts.Regime.PEG);
+        sweep.policyDialCrossesASave(PolicyDial.PEG_PARITY, peg, g -> g.getForeignAccounts().getPegPerAnchor(),
+                () -> peg.repeg(pegged.getPegPerAnchor() * 1.01));
+        assertEquals("fixture still holds a peg for the spread change", pegged.getRegime(), ForeignAccounts.Regime.PEG);
+        sweep.policyDialCrossesASave(PolicyDial.PEG_SPREAD, peg, g -> g.getDebtManager().getPegSpread(),
+                () -> peg.getDebtManager().setPegSpread(DebtManager.NEUTRAL_RATE / 10));
+
+        Game gold = policySaveBranch(source, "gold");
+        if (gold == null) return;
+        ForeignAccounts coined = gold.getForeignAccounts();
+        quietly(() -> {
+            gold.buyForeignCurrency(2 * gold.getGoldBase(), "XAU");
+            gold.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
+        });
+        assertEquals("fixture entered gold for the mint price change", coined.getRegime(), ForeignAccounts.Regime.GOLD);
+        sweep.policyDialCrossesASave(PolicyDial.MINT_PRICE, gold, g -> g.getForeignAccounts().getMintPrice(),
+                () -> gold.setMintPrice(coined.getMintPrice() * 1.01));
+    }
+
+    private static void constructionPoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "building");
+        if (city == null) return;
+        sweep.policyDialCrossesASave(PolicyDial.LAND_PAYMENT_SOURCE, city, Game::isLandPaidFromVault,
+                () -> city.setLandPaidFromVault(!city.isLandPaidFromVault()));
+
+        // The farm zone is also the backing state for the reserve.
+        String fields = Zoning.RESERVE_SECTOR;
+        city.setZone(fields, Zoning.Size.SHARE, .02, Zoning.MAX_PRICE_SHARE);
+        sweep.policyDialCrossesASave(PolicyDial.ZONE_SIZE, city, g -> g.getZoning().zone(fields).size(),
+                () -> city.setZone(fields, Zoning.Size.SHARE, .04, city.getZoning().zone(fields).dialShare()));
+        sweep.policyDialCrossesASave(PolicyDial.ZONE_PRICE, city, g -> g.getZoning().zone(fields).dialShare(),
+                () -> city.setZone(fields, Zoning.Size.SHARE, city.getZoning().zone(fields).size(), Zoning.MAX_PRICE_SHARE / 2));
+        sweep.policyDialCrossesASave(PolicyDial.FARMLAND_RESERVE, city, g -> g.getZoning().zone(fields).farmland(),
+                () -> city.setFarmlandReserve(true));
+        sweep.policyDialCrossesASave(PolicyDial.ZONE_SIZE_UNIT, city, g -> g.getZoning().zone(fields).kind(),
+                () -> {
+                    Zoning.Zone zone = city.getZoning().zone(fields);
+                    double dryKm2 = LandManager.km2(city.getLandManager().getLinkedOwnedSqFt());
+                    city.setZone(fields, Zoning.Size.KM2, dryKm2 * zone.size(), zone.dialShare());
+                });
+        sweep.policyDialCrossesASave(PolicyDial.ZONE_REMOVAL, city, g -> g.getZoning().zone(fields) == null,
+                () -> city.removeZone(fields));
+        sweep.policyDialCrossesASave(PolicyDial.FOREST_KEPT, city, g -> g.getZoning().keptShare(),
+                () -> city.setForestLaw(city.getZoning().protectedShare(), .20));
+        sweep.policyDialCrossesASave(PolicyDial.FOREST_PROTECTED, city, g -> g.getZoning().protectedShare(),
+                () -> city.setForestLaw(.10, city.getZoning().keptShare()));
+
+        AutoBuilder builder = city.getAutoBuilder();
+        DecisionLog decisions = city.getDecisions();
+        sweep.policyDialCrossesASave(PolicyDial.BUILD_SLACK, city, g -> g.getAutoBuilder().getSlack(),
+                () -> builder.setSlack(AutoBuilder.DEFAULT_SLACK + AutoBuilder.STEP, decisions));
+        sweep.policyDialCrossesASave(PolicyDial.BUILD_DEBT_LIMIT, city, g -> g.getAutoBuilder().getDebtLimit(),
+                () -> builder.setDebtLimit(AutoBuilder.DEFAULT_DEBT_LIMIT - AutoBuilder.DEBT_STEP, decisions));
+        sweep.policyDialCrossesASave(PolicyDial.BUILD_FROM_CASH, city, g -> g.getAutoBuilder().isCashAnyway(),
+                () -> builder.setCashAnyway(!builder.isCashAnyway(), decisions));
+        sweep.policyDialCrossesASave(PolicyDial.BUILD_CAP, city, g -> g.getAutoBuilder().getCap(),
+                () -> builder.setCap(Auction.Cap.FILL, decisions));
+        sweep.policyDialCrossesASave(PolicyDial.AUTO_BUILD, city, g -> g.getAutoBuilder().isOn(),
+                () -> builder.setOn(!builder.isOn(), decisions));
+
+        quietly(() -> city.buildStack(template(city, "Strategic Reserve"), 1, true));
+        double oil = city.reserveFillMost() / 10;
+        assertTrue("oil reserve fixture has room and cash for crude", oil > 0);
+        sweep.policyDialCrossesASave(PolicyDial.OIL_RESERVE_FILL, city, g -> g.getReserve().getFill(),
+                () -> city.fillReserve(oil));
+        assertTrue("oil reserve fill reached the tank", city.getReserve().getTonnes() > 0);
+        sweep.policyDialCrossesASave(PolicyDial.OIL_RESERVE_RELEASE, city, g -> g.getReserve().getRelease(),
+                () -> city.releaseReserve(city.getReserve().getTonnes() / 10));
+    }
+
+    private static void currencyReformCrossesASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "reform");
+        if (city == null) return;
+        sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REFORM, city, g -> g.getDenomination().getUnit(),
+                () -> {
+                    double factor = Denomination.FACTORS[1];
+                    double unitBefore = city.getDenomination().getUnit();
+                    assertTrue("the chosen reform was issued", city.reformCurrencyForTest(factor));
+                    same("reform installed the chosen unit", city.getDenomination().getUnit(), unitBefore * factor);
+                });
+    }
+
+    /** Leave the preceding city and its slot alone while a group takes its own path. */
+    private static Game policySaveBranch(Game source, String label) throws IOException {
+        boolean saved = quietlyGet(() -> source.saveGame(10, label)).ok;
+        assertTrue(label + " fork saved its source", saved);
+        if (!saved) return null;
+        GameFiles files = GameFiles.scratch("policy-save-" + label);
+        Path slot = files.saveFile(10);
+        Files.createDirectories(slot.getParent());
+        Files.copy(source.getGameFiles().saveFile(10), slot);
+        Game copy = new Game(files);
+        quietly(() -> copy.loadGameSave(10));
+        boolean loaded = copy.getLoadFailure() == null && copy.getMonth() == source.getMonth();
+        assertTrue(label + " fork opened in the source month", loaded);
+        return loaded ? copy : null;
+    }
+
+    /**
+     * Player-set values in TaxPolicy, Research, LabourMarket, Education, TreasuryFund,
+     * DebtManager, CentralBank, ForeignAccounts, Zoning, AutoBuilder, VaultFloor and
+     * StrategicReserve as written by Game's DataSave snapshot. Indexed tax offsets,
+     * tuition, subsidies, zone rows and research fields share their setter/save path.
+     * This inventory omits one-off purchases, trades and rescues, event responses,
+     * display choices, construction-queue edits and founding settings.
+     */
+    private enum PolicyDial {
+        FARE, RESEARCH_GRANT, RESEARCH_PRIZE, WAGE_TAX, COMBINED_TAX, PROFIT_TAX, SALES_TAX, PROPERTY_TAX,
+        WAGE_OFFSET, PROFIT_OFFSET, SALES_OFFSET, PROPERTY_OFFSET, FARMLAND_RELIEF, CPP, PENSION, EI_PREMIUM,
+        EI_BENEFIT, HEALTH_PREMIUM, HEALTH_FEE, FOOD_ASSISTANCE, FUEL_DUTY, PORT_DUES,
+        CAPITAL_GAINS_INCLUSION, STUDENT_GRANT_BASIS, STUDENT_GRANT_AMOUNT, STUDENT_LOAN_RATE,
+        COLLEGE_TUITION, ALL_TUITION, TUITION_SUBSIDY, SECTOR_SUPPORT, MINIMUM_WAGE, WAGE_FLOOR_INDEX,
+        WAGE_FLOOR_ADJUSTMENT, FUND_PAY_IN, FUND_DRAW, FUND_DRAW_RULE, POLICY_RATE, CENTRAL_BANK_HOLDINGS,
+        CENTRAL_BANK_ADVANCES,
+        WAGE_TIE_SHARE, AUTOPILOT, INFLATION_TARGET, STRICTNESS, POLICY_AIM, ROLLOVER_MODE, ROLLOVER_CAP,
+        RESCUE_MODE, CURRENCY_REGIME, BAND_CENTRE, BAND_CRAWL, BAND_WIDTH, EDGE_PAYER, RESERVE_MIX,
+        RESERVE_SHARES, VAULT_FLOOR_MONTHS, VAULT_FLOOR_SHARE, PEG_ANCHOR, PEG_PARITY, PEG_SPREAD,
+        MINT_PRICE, LAND_PAYMENT_SOURCE, ZONE_SIZE, ZONE_PRICE, FARMLAND_RESERVE, ZONE_SIZE_UNIT, ZONE_REMOVAL,
+        FOREST_KEPT, FOREST_PROTECTED, BUILD_SLACK, BUILD_DEBT_LIMIT, BUILD_FROM_CASH, BUILD_CAP, AUTO_BUILD,
+        OIL_RESERVE_FILL, OIL_RESERVE_RELEASE, CURRENCY_REFORM;
+
+        String label() {
+            return switch (this) {
+                case CPP -> "CPP";
+                case EI_PREMIUM -> "EI premium";
+                case EI_BENEFIT -> "EI benefit";
+                default -> name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            };
+        }
+    }
+
+    /** A removed call is a failure even when every remaining replay matches. */
+    private static final class PolicySaveSweep {
+        private final LinkedHashSet<Enum<?>> remaining = new LinkedHashSet<>();
+
+        PolicySaveSweep() {
+            remaining.addAll(List.of(PolicyDial.values()));
+            remaining.addAll(List.of(HoldingsRules.Dial.values()));
+            remaining.addAll(List.of(BankRules.Dial.values()));
+            remaining.addAll(List.of(CreditRules.Dial.values()));
+        }
+
+        Game taxDialCrossesASave(PolicyDial dial, Game live, Function<TaxPolicy, ?> read, Consumer<TaxPolicy> move) {
+            return policyDialCrossesASave(dial, live, g -> read.apply(g.getEconomyManager().getTaxPolicy()),
+                    () -> move.accept(live.getEconomyManager().getTaxPolicy()));
+        }
+
+        Game policyDialCrossesASave(Enum<?> dial, Game live, Function<Game, ?> read, Runnable move) {
+            String label = dial instanceof PolicyDial policy ? policy.label()
+                    : dial.getDeclaringClass().getEnclosingClass().getSimpleName() + " " + dial.name();
+            int before = fails;
+            Game back = SaveFileCheck.policyDialCrossesASave(label, live, read, move, dial == PolicyDial.CURRENCY_REFORM);
+            if (fails == before && back != null) assertTrue(label + " swept once", remaining.remove(dial));
+            return back;
+        }
+
+        void complete() {
+            assertTrue("every saved policy replayed; missing " + remaining, remaining.isEmpty());
+        }
     }
 
     private static boolean payingTransitWithRoom(Game city) {
@@ -3875,28 +4125,38 @@ public class SaveFileCheck {
                 back.getEconomyManager().getNationalAccounts().getStudentGrants(), expected);
     }
 
-    private static Game taxDialCrossesASave(String dial, Game live, Function<TaxPolicy, ?> read, Consumer<TaxPolicy> move) {
-        return policyDialCrossesASave(dial, live, g -> read.apply(g.getEconomyManager().getTaxPolicy()),
-                () -> move.accept(live.getEconomyManager().getTaxPolicy()));
-    }
-
     private static double[] transitSplit(Game city) {
         InfrastructureManager roads = city.getInfrastructureManager();
         return new double[] {roads.getCaptiveRiders(), roads.getChoiceRiders(), roads.getDrivers()};
     }
 
     private static double policyBillAsk(Game city) {
-        return Math.max(city.getEconomyManager().getMonthGdp() * .05, 100 * PriceLevel.FACTOR);
+        return Math.max(city.getEconomyManager().getMonthGdp() * .05, policyBillRounding(city));
+    }
+
+    private static double policyBillRounding(Game city) {
+        return city.getDenomination().money(100 * PriceLevel.FACTOR);
     }
 
     /** Change one dial between presses, then compare the completed books and the next press with the live city. */
-    private static Game policyDialCrossesASave(String dial, Game live, Function<Game, ?> read, Runnable move) {
+    private static Game policyDialCrossesASave(String dial, Game live, Function<Game, ?> read, Runnable move, boolean reform) {
         NationalAccounts books = live.getEconomyManager().getNationalAccounts();
         double[] completed = books.governmentToSave();
+        double originalUnit = live.getDenomination().getUnit();
         Object prior = read.apply(live);
         move.run();
         Object changed = read.apply(live);
         assertTrue(dial + " moved", !Objects.equals(prior, changed));
+        double unit = live.getDenomination().getUnit();
+        if (reform) {
+            // Re-express the completed snapshot in the new unit, including its mixed custody fields.
+            NationalAccounts scaled = new NationalAccounts();
+            scaled.restoreGovernment(completed);
+            scaled.redenominate(originalUnit / unit);
+            completed = scaled.governmentToSave();
+        } else if (originalUnit != unit) {
+            assertEquals(dial + " kept its currency unit", unit, originalUnit);
+        }
         assertTrue(dial + " left the completed government snapshot alone", Arrays.equals(completed, books.governmentToSave()));
 
         boolean saved = quietlyGet(() -> live.saveGame(10, dial)).ok;
@@ -3912,7 +4172,7 @@ public class SaveFileCheck {
                 Arrays.equals(completed, back.getEconomyManager().getNationalAccounts().governmentToSave()));
 
         samePolicyBooks(dial + " completed", back, live);
-        double ask = policyBillAsk(live), rounding = 100 * PriceLevel.FACTOR;
+        double ask = policyBillAsk(live), rounding = policyBillRounding(live);
         DebtQuote want = quietlyGet(() -> live.quoteTBill(ask, 6, rounding));
         DebtQuote got = quietlyGet(() -> back.quoteTBill(ask, 6, rounding));
         boolean placed = !want.isEmpty() && !got.isEmpty();
