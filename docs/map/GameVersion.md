@@ -1,6 +1,6 @@
 # GameVersion.java - 8,453 lines · 6 methods · 5 constants · model
 
-`ham/citybuildersim/GameVersion.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameVersion.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > What build this is, and what shape its saves are.
 > 
@@ -25,7 +25,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.331"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.333"` | Bump on release. |
 | 8382 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8385 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8393 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads. |

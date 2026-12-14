@@ -13,7 +13,7 @@
 
 **Uses:** [HistorySave](HistorySave.md) (1)
 
-**Used by (2):** [ReplayCheck](ReplayCheck.md), [ReplayGraphLayer](ReplayGraphLayer.md)
+**Used by (3):** [ReplayCheck](ReplayCheck.md), [ReplayGraphLayer](ReplayGraphLayer.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 
 ## Constants
 
