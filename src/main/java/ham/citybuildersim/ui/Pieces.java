@@ -6644,7 +6644,7 @@ public final class Pieces {
     public static final String TRAY_PART = "tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget", TRAY_EARLIER = "earlier",
             TRAY_FOLD = "fold", TRAY_FOLDED = "folded";
 
-    /** The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in an 864 px window (REV-TXS1-T delta 2). */
+    /** The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in a 720 px window over PolicyScreen.PAGE_LEAST of page (REV-TXS1-T delta 2, REV-TXS1-B). */
     public static final double TRAY_FOLD_MAX = 100;
 
     /** The gap between the newest changes and the open fold under them. */
