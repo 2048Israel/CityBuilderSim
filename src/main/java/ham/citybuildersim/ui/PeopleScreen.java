@@ -7042,12 +7042,11 @@ final class PeopleScreen {
         // ...or, where the ledger and the statement disagree, the books' note of it in that room (gapWords()), wrapped.
         Label says = Kept.label(gap != null ? gap : statementView ? "the month, line by line" : "every width is its figure");
         says.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        if (gap != null) {
-            says.setWrapText(true);
-            says.setMinWidth(0);
-            says.setMinHeight(Region.USE_PREF_SIZE);
-            says.setMaxWidth(Math.max(0, inner - BOOKS_SWITCH - 8));
-        }
+        // Set both ways: the kept label of a month with the note is the next month's label without it (KeptCheck 114's fresh draw).
+        says.setWrapText(gap != null);
+        says.setMinWidth(gap != null ? 0 : Region.USE_COMPUTED_SIZE);
+        says.setMinHeight(gap != null ? Region.USE_PREF_SIZE : Region.USE_COMPUTED_SIZE);
+        says.setMaxWidth(gap != null ? Math.max(0, inner - BOOKS_SWITCH - 8) : Region.USE_COMPUTED_SIZE);
         HBox row = Kept.row(8, toggle, room, says);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-padding: 4 0 6 0;");
