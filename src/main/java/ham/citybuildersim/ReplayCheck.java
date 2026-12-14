@@ -169,6 +169,71 @@ public class ReplayCheck {
         return first.equals(second);
     }
 
+    /** The actual G layer must draw precisely the prefix whose branch the journal can prove. */
+    private static boolean graphLayerMatches(ReplayCity replay, HistorySave expected) throws Exception {
+        Class<?> type = Class.forName("ham.citybuildersim.ui.ReplayGraphLayer");
+        var constructor = type.getDeclaredConstructors()[0]; constructor.setAccessible(true);
+        Object layer = constructor.newInstance(null, null);
+        var load = type.getDeclaredMethod("load", ReplayCity.class); load.setAccessible(true); load.invoke(layer, replay);
+        for (String field : List.of("people", "output")) {
+            var member = type.getDeclaredField(field); member.setAccessible(true);
+            ReplayGraphs.Line actual = (ReplayGraphs.Line) member.get(layer);
+            ReplayGraphs.Line own = ReplayGraphs.of(expected, actual.key(), replay.recording().firstMonth(),
+                    replay.recording().lastMonth(), field.equals("output"));
+            if (!Arrays.equals(actual.months(), own.months()) || !Arrays.equals(actual.values(), own.values())
+                    || Double.compare(actual.max(), own.max()) != 0) return false;
+        }
+        return true;
+    }
+
+    /** Reuse the real rewind's unchanged old checkpoint, new branch and abandoned master; play no more months. */
+    private static void journalBranchProofChecks(Recording original, int forkMonth, HistorySave oldPrefix,
+                                                 HistorySave newMaster, byte[] abandonedMaster) throws Exception {
+        Map<String, String> originalBytes = hashes(original.folder());
+        for (boolean unreadableCurrent : List.of(true, false)) {
+            String label = unreadableCurrent ? "unreadable current master" : "journal ahead of failed history write";
+            GameFiles files = GameFiles.scratch("replay-branch-proof-" + unreadableCurrent);
+            Path folder = files.recordingsDirectory().resolve(original.id());
+            Files.createDirectories(folder);
+            for (Path source : SavedHistory.graphCandidates(original.folder(), Recording.HISTORY_FILE))
+                if (Files.isRegularFile(source)) Files.copy(source, folder.resolve(source.getFileName()));
+            int latest = unreadableCurrent ? original.lastMonth() : forkMonth + 1;
+            for (int month : new int[] {forkMonth, latest})
+                Files.copy(original.monthFile(month), folder.resolve(original.monthFile(month).getFileName()));
+            Recording recording = Recording.at(folder);
+            DataSave old = new Gson().fromJson(recording.saveJsonOf(forkMonth), DataSave.class);
+            DataSave fresh = new Gson().fromJson(recording.saveJsonOf(latest), DataSave.class);
+            helper(label + ": real checkpoints retain the old owner and explicit new-branch cutoff",
+                    old.getCityId().equals(fresh.getCityId()) && !old.getTimelineId().equals(fresh.getTimelineId())
+                            && fresh.getTimelineAncestors().get(old.getTimelineId()) == forkMonth
+                            && Arrays.equals(abandonedMaster, Files.readAllBytes(folder.resolve(Recording.HISTORY_FILE + ".bak"))));
+            Path current = folder.resolve(Recording.HISTORY_FILE);
+            if (unreadableCurrent) Files.writeString(current, "unreadable current master", java.nio.charset.StandardCharsets.UTF_8);
+            else {
+                Files.write(current, abandonedMaster);
+                Path temporary = folder.resolve(Recording.HISTORY_FILE + ".tmp");
+                Files.createDirectory(temporary);
+                GameFiles.Result failed = Recording.historyTask(files, folder, newMaster.cutAt(latest)).write();
+                Files.deleteIfExists(temporary);
+                helper(label + ": a real refused master write leaves the new month and exact old master in place",
+                        !failed.ok && recording.lastMonth() == latest
+                                && Arrays.equals(abandonedMaster, Files.readAllBytes(current))
+                                && Arrays.equals(Files.readAllBytes(original.monthFile(latest)), Files.readAllBytes(recording.monthFile(latest))));
+            }
+            Map<String, String> beforeRead = hashes(folder);
+            ReplayCity replay = new ReplayCity(recording);
+            helper(label + ": earlier checkpoint loads without claiming the abandoned branch's later figures",
+                    replay.loadWhole(forkMonth) == null && sameHistoryFigures(oldPrefix, replay.graphHistory())
+                            && sameHistoryFigures(oldPrefix, replay.game().getHistorySave()));
+            helper(label + ": actual G population and output use only the proven common prefix",
+                    graphLayerMatches(replay, oldPrefix));
+            helper(label + ": all recorded city, master, backup and original bytes remain unchanged",
+                    firstDifference(beforeRead, hashes(folder)) == null);
+        }
+        helper("branch-proof controls preserve every byte of the original real rewind recording",
+                firstDifference(originalBytes, hashes(original.folder())) == null);
+    }
+
     /** Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). */
     public static Map<String, String> hashes(Path dir) throws Exception {
         Map<String, String> out = new TreeMap<>();
@@ -406,6 +471,8 @@ public class ReplayCheck {
         replay.showHistoryAt(monthAt12);
         helper("...and the copy's charts take it: the copy's history ends at the month shown",
                 replay.game().getHistorySave().getMonth().get(replay.game().getHistorySave().months() - 1) == monthAt12);
+
+        journalBranchProofChecks(rec, monthAt12, historyAt12, stopped, abandonedMaster);
 
         // A history long enough to have folded years: a cut keeps a folded year (it sits at its last month) or drops it whole,
         // and the finished years of trade are those before the month's year.
