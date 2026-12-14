@@ -1,4 +1,4 @@
-# MoneyText.java - 193 lines · 36 methods · 1 constants · model
+# MoneyText.java - 190 lines · 35 methods · 1 constants · model
 
 `ham/citybuildersim/MoneyText.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -13,78 +13,76 @@
 
 | line | constant | says |
 |---:|---|---|
-| 18 | `MoneyText.Style.SUM` |  |
-| 18 | `MoneyText.Style.AMOUNT` |  |
-| 18 | `MoneyText.Style.PRICE` |  |
-| 18 | `MoneyText.Style.RATE` |  |
-| 18 | `MoneyText.Style.CENTS` |  |
-| 18 | `MoneyText.Style.FOUR_PLACES` |  |
-| 18 | `MoneyText.Style.EXCHANGE_RATE` |  |
-| 18 | `MoneyText.Style.WHOLE_THOUSANDS` |  |
-| 18 | `MoneyText.Style.TENTH_THOUSANDS` |  |
-| 18 | `MoneyText.Style.GROUPED_THOUSANDS` |  |
-| 18 | `MoneyText.Style.CASH` |  |
+| 17 | `MoneyText.Style.SUM` |  |
+| 17 | `MoneyText.Style.AMOUNT` |  |
+| 17 | `MoneyText.Style.PRICE` |  |
+| 17 | `MoneyText.Style.RATE` |  |
+| 17 | `MoneyText.Style.CENTS` |  |
+| 17 | `MoneyText.Style.FOUR_PLACES` |  |
+| 17 | `MoneyText.Style.EXCHANGE_RATE` |  |
+| 17 | `MoneyText.Style.WHOLE_THOUSANDS` |  |
+| 17 | `MoneyText.Style.TENTH_THOUSANDS` |  |
+| 17 | `MoneyText.Style.CASH` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 120 | `MoneyText.Writer.END` | `'\uE001'` | Private-use characters survive String.trim() when the amount ends a line. |
+| 118 | `MoneyText.Writer.END` | `'\uE001'` | Private-use characters survive String.trim() when the amount ends a line. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 40 | `private final String before` |  |
-| 41 | `private final Double value` |  |
-| 42 | `private final Style style` |  |
-| 60 | `private final Part[] parts` |  |
-| 61 | `private final String tail` |  |
-| 121 | `private String prefix` |  |
-| 122 | `private Map<String, MoneyText> tokens` |  |
+| 38 | `private final String before` |  |
+| 39 | `private final Double value` |  |
+| 40 | `private final Style style` |  |
+| 58 | `private final Part[] parts` |  |
+| 59 | `private final String tail` |  |
+| 119 | `private String prefix` |  |
+| 120 | `private Map<String, MoneyText> tokens` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 178 | **type** `public final class MoneyText` | A saved line of prose with amounts that are formatted in the city's current money on read. |
-| 17 | 20 | **type** `private enum Style` |  |
-| 20 | 16 | `String render(double value, Currency own)` _(in MoneyText.Style)_ |  |
-| 39 | 20 | **type** `private static final class Part` | Each amount carries its preceding literal. |
-| 44 | 1 | `private Part()` _(in MoneyText.Part)_ |  |
-| 46 | 5 | `private Part(String before, Double value, Style style)` _(in MoneyText.Part)_ |  |
-| 52 | 4 | `public boolean equals(Object other)` _(in MoneyText.Part)_ |  |
-| 57 | 1 | `public int hashCode()` _(in MoneyText.Part)_ |  |
-| 63 | 1 | `private MoneyText()` |  |
-| 65 | 4 | `private MoneyText(Part[] parts, String tail)` |  |
-| 70 | 1 | `public static MoneyText text(String line)` |  |
-| 72 | 1 | `boolean hasAmounts()` |  |
-| 74 | 1 | `public boolean isEmpty()` |  |
-| 76 | 1 | `public String render()` |  |
-| 78 | 10 | `public String render(Currency own)` |  |
-| 89 | 1 | `public MoneyText scaled(double scale)` |  |
-| 91 | 1 | `public MoneyText copy()` |  |
-| 93 | 13 | `private MoneyText duplicate(Double scale)` |  |
-| 107 | 3 | `public boolean equals(Object other)` |  |
-| 111 | 1 | `public int hashCode()` |  |
-| 113 | 1 | `private static String literal(String fragment)` |  |
-| 115 | 1 | `private static Double finite(double value)` |  |
-| 118 | 75 | **type** `public static final class Writer` | Composes lines using ordinary string operations before keeping their numeric amounts. |
-| 124 | 1 | `public String sum(double value)` _(in MoneyText.Writer)_ |  |
-| 125 | 1 | `public String amount(double value)` _(in MoneyText.Writer)_ |  |
-| 126 | 1 | `public String price(double value)` _(in MoneyText.Writer)_ |  |
-| 127 | 1 | `public String paid(double value, long count)` _(in MoneyText.Writer)_ |  |
-| 128 | 1 | `public String rate(double value)` _(in MoneyText.Writer)_ |  |
-| 129 | 1 | `public String cents(double value)` _(in MoneyText.Writer)_ |  |
-| 130 | 1 | `public String fourPlaces(double value)` _(in MoneyText.Writer)_ |  |
-| 131 | 1 | `public String exchangeRate(double value)` _(in MoneyText.Writer)_ |  |
-| 132 | 1 | `public String wholeThousands(double value)` _(in MoneyText.Writer)_ |  |
-| 133 | 1 | `public String tenthThousands(double value)` _(in MoneyText.Writer)_ |  |
-| 134 | 1 | `public String groupedThousands(double value)` _(in MoneyText.Writer)_ |  |
-| 135 | 1 | `public String cash(double value)` _(in MoneyText.Writer)_ |  |
-| 137 | 4 | `public String embed(MoneyText line)` _(in MoneyText.Writer)_ |  |
-| 142 | 3 | `private String number(double value, Style style)` _(in MoneyText.Writer)_ |  |
-| 146 | 9 | `private String token(MoneyText line)` _(in MoneyText.Writer)_ |  |
-| 157 | 23 | `public MoneyText keep(String line)` _(in MoneyText.Writer)_ | Resolves this writer's markers and flattens embedded lines into the saved amounts. |
-| 181 | 11 | `private static void append(MoneyText piece, StringBuilder before, List<Part> parts)` _(in MoneyText.Writer)_ |  |
+| 15 | 176 | **type** `public final class MoneyText` | A saved line of prose with amounts that are formatted in the city's current money on read. |
+| 16 | 19 | **type** `private enum Style` |  |
+| 19 | 15 | `String render(double value, Currency own)` _(in MoneyText.Style)_ |  |
+| 37 | 20 | **type** `private static final class Part` | Each amount carries its preceding literal. |
+| 42 | 1 | `private Part()` _(in MoneyText.Part)_ |  |
+| 44 | 5 | `private Part(String before, Double value, Style style)` _(in MoneyText.Part)_ |  |
+| 50 | 4 | `public boolean equals(Object other)` _(in MoneyText.Part)_ |  |
+| 55 | 1 | `public int hashCode()` _(in MoneyText.Part)_ |  |
+| 61 | 1 | `private MoneyText()` |  |
+| 63 | 4 | `private MoneyText(Part[] parts, String tail)` |  |
+| 68 | 1 | `public static MoneyText text(String line)` |  |
+| 70 | 1 | `boolean hasAmounts()` |  |
+| 72 | 1 | `public boolean isEmpty()` |  |
+| 74 | 1 | `public String render()` |  |
+| 76 | 10 | `public String render(Currency own)` |  |
+| 87 | 1 | `public MoneyText scaled(double scale)` |  |
+| 89 | 1 | `public MoneyText copy()` |  |
+| 91 | 13 | `private MoneyText duplicate(Double scale)` |  |
+| 105 | 3 | `public boolean equals(Object other)` |  |
+| 109 | 1 | `public int hashCode()` |  |
+| 111 | 1 | `private static String literal(String fragment)` |  |
+| 113 | 1 | `private static Double finite(double value)` |  |
+| 116 | 74 | **type** `public static final class Writer` | Composes lines using ordinary string operations before keeping their numeric amounts. |
+| 122 | 1 | `public String sum(double value)` _(in MoneyText.Writer)_ |  |
+| 123 | 1 | `public String amount(double value)` _(in MoneyText.Writer)_ |  |
+| 124 | 1 | `public String price(double value)` _(in MoneyText.Writer)_ |  |
+| 125 | 1 | `public String paid(double value, long count)` _(in MoneyText.Writer)_ |  |
+| 126 | 1 | `public String rate(double value)` _(in MoneyText.Writer)_ |  |
+| 127 | 1 | `public String cents(double value)` _(in MoneyText.Writer)_ |  |
+| 128 | 1 | `public String fourPlaces(double value)` _(in MoneyText.Writer)_ |  |
+| 129 | 1 | `public String exchangeRate(double value)` _(in MoneyText.Writer)_ |  |
+| 130 | 1 | `public String wholeThousands(double value)` _(in MoneyText.Writer)_ |  |
+| 131 | 1 | `public String tenthThousands(double value)` _(in MoneyText.Writer)_ |  |
+| 132 | 1 | `public String cash(double value)` _(in MoneyText.Writer)_ |  |
+| 134 | 4 | `public String embed(MoneyText line)` _(in MoneyText.Writer)_ |  |
+| 139 | 3 | `private String number(double value, Style style)` _(in MoneyText.Writer)_ |  |
+| 143 | 9 | `private String token(MoneyText line)` _(in MoneyText.Writer)_ |  |
+| 154 | 23 | `public MoneyText keep(String line)` _(in MoneyText.Writer)_ | Resolves this writer's markers and flattens embedded lines into the saved amounts. |
+| 178 | 11 | `private static void append(MoneyText piece, StringBuilder before, List<Part> parts)` _(in MoneyText.Writer)_ |  |
 

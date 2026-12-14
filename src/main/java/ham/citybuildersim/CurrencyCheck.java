@@ -1361,11 +1361,15 @@ public class CurrencyCheck {
                 && beforeDefault.equals(lastOf(north, DecisionLog.BORROWING, "Defaulted on ")));
 
         String investmentPrefix = "Sold 1 Convenience Store to the city by compulsory purchase, for ";
-        java.text.NumberFormat investmentFormat = java.text.NumberFormat.getNumberInstance(java.util.Locale.CANADA);
         double compensation = buyOut == null ? 0 : buyOut.compensation();
-        String beforeInvestment = investmentPrefix + own.write(investmentFormat.format(compensation));
-        String afterInvestment = investmentPrefix + own.write(investmentFormat.format(compensation / factor));
+        String beforeCompensation = formats.amount(compensation, own);
+        String afterCompensation = formats.amount(compensation / factor, own);
+        String beforeInvestment = investmentPrefix + beforeCompensation;
+        String afterInvestment = investmentPrefix + afterCompensation;
         String retailer = Sectors.RETAIL;
+        String buyOutPrefix = "Bought out 1 Convenience Store from " + retailer + " for ";
+        String beforeBuyOut = buyOutPrefix + beforeCompensation + ", to demolish";
+        String afterBuyOut = buyOutPrefix + afterCompensation + ", to demolish";
         String originalWord = north.getLastInvestment(retailer);
         assertTrue("fixture: bought a standing Retail shop (shop " + storePlaced + ", depots " + depotsPlaced
                         + ", shops available " + shopsStanding + ", site output " + siteOutput + ", treasury " + treasury
@@ -1373,15 +1377,20 @@ public class CurrencyCheck {
                 storePlaced == Game.BuildResult.SUCCESS && depotsPlaced == Game.BuildResult.SUCCESS
                 && shopsStanding > 0 && siteOutput > 0 && buyOut != null && retailer.equals(buyOut.sector())
                 && treasury >= buyOut.total() && bought && compensation > 0);
-        assertTrue("the investors' line shows the original compensation: " + originalWord,
-                beforeInvestment.equals(originalWord) && !beforeInvestment.equals(afterInvestment));
+        String originalDecision = lastOf(north, DecisionLog.CONSTRUCTION, buyOutPrefix);
+        assertTrue("the investors' line and buyout decision show the original compensation: " + originalWord
+                        + " / " + originalDecision,
+                beforeInvestment.equals(originalWord) && beforeBuyOut.equals(originalDecision)
+                && !beforeInvestment.equals(afterInvestment));
 
         java.util.List<DecisionLog.Entry> snapshot = north.getDecisions().toState();
         java.util.List<String> otherCity = south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
         assertTrue("the Krona is reformed", north.reformCurrencyForTest(factor));
         String reformedWord = north.getLastInvestment(retailer);
-        assertTrue("the investors' line keeps the building count and divides the compensation by 100: " + reformedWord
-                        + " (expected " + afterInvestment + ")", afterInvestment.equals(reformedWord));
+        String reformedDecision = lastOf(north, DecisionLog.CONSTRUCTION, buyOutPrefix);
+        assertTrue("the investors' line and buyout decision keep the building count and divide the compensation by 100: "
+                        + reformedWord + " / " + reformedDecision + " (expected " + afterCompensation + ")",
+                afterInvestment.equals(reformedWord) && afterBuyOut.equals(reformedDecision));
         double expectedCentre = centre / factor;
         double scaledCentre = north.getForeignAccounts().getBandCentre();
         close("the live band centre is divided once by the reform factor", scaledCentre, expectedCentre, Math.ulp(expectedCentre));
@@ -1418,7 +1427,10 @@ public class CurrencyCheck {
                 saved && back.getCurrency().equals(own)
                 && labels.equals(back.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
         String loadedWord = back.getLastInvestment(retailer);
-        assertTrue("slot 10 restores the investors' reformed compensation in Krona with florins on screen: " + loadedWord,
-                saved && afterInvestment.equals(loadedWord) && back.getLastInvestments().equals(north.getLastInvestments()));
+        String loadedBuyOut = lastOf(back, DecisionLog.CONSTRUCTION, buyOutPrefix);
+        assertTrue("slot 10 restores the reformed compensation in Krona in both lines with florins on screen: "
+                        + loadedWord + " / " + loadedBuyOut,
+                saved && afterInvestment.equals(loadedWord) && afterBuyOut.equals(loadedBuyOut)
+                && back.getLastInvestments().equals(north.getLastInvestments()));
     }
 }

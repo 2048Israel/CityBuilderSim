@@ -7434,9 +7434,9 @@ public class Game {
 
         lastInvestment.put(decision.sector, w.keep(String.format("Scrapped %,d %s - %s%s%s",
                 scrapped, decision.template.getName(), w.embed(decision.reasonText()),
-                proceeds > 0 ? " (plot back to the city for " + w.groupedThousands(proceeds) + ")"
+                proceeds > 0 ? " (plot back to the city for " + w.amount(proceeds) + ")"
                         : " (plot abandoned - the city could not pay)",
-                material > 0 ? " (its material to the builders for " + w.groupedThousands(material) + ")" : "")));
+                material > 0 ? " (its material to the builders for " + w.amount(material) + ")" : "")));
 
         // The sector screen carries the reasoning; this is so the loss shows up
         // where the player is actually looking, and keeps showing up for a
@@ -11239,7 +11239,7 @@ public class Game {
         buildingManager.getControl().recordExpropriation(e);
         MoneyText.Writer words = new MoneyText.Writer();
         lastInvestment.put(q.sector(), words.keep(String.format("Sold %,d %s to the city by compulsory purchase, for %s",
-                n, t.getName(), words.groupedThousands(q.compensation()))));
+                n, t.getName(), words.paid(q.compensation(), n))));
         placeDemolition(q.demolition(), q.sector(), q.ground());
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Bought out " + n + " " + t.getName() + " from " + q.sector()
                 + " for " + w.paid(q.compensation(), n) + ", to demolish");

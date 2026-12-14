@@ -1,6 +1,5 @@
 package ham.citybuildersim;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -15,7 +14,7 @@ import java.util.UUID;
  */
 public final class MoneyText {
     private enum Style {
-        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS, TENTH_THOUSANDS, GROUPED_THOUSANDS, CASH;
+        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH;
 
         String render(double value, Currency own) {
             Formats formats = Formats.INSTANCE;
@@ -29,7 +28,6 @@ public final class MoneyText {
                 case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
                 case WHOLE_THOUSANDS -> own.write(String.format("%,.0fk", value));
                 case TENTH_THOUSANDS -> own.write(String.format("%,.1fk", value));
-                case GROUPED_THOUSANDS -> own.write(NumberFormat.getNumberInstance(Locale.CANADA).format(value));
                 case CASH -> formats.cash(value, own);
             };
         }
@@ -131,7 +129,6 @@ public final class MoneyText {
         public String exchangeRate(double value) { return number(value, Style.EXCHANGE_RATE); }
         public String wholeThousands(double value) { return number(value, Style.WHOLE_THOUSANDS); }
         public String tenthThousands(double value) { return number(value, Style.TENTH_THOUSANDS); }
-        public String groupedThousands(double value) { return number(value, Style.GROUPED_THOUSANDS); }
         public String cash(double value) { return number(value, Style.CASH); }
 
         public String embed(MoneyText line) {

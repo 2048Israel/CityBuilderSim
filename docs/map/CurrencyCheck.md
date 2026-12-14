@@ -1,4 +1,4 @@
-# CurrencyCheck.java - 1,424 lines · 34 methods · 10 constants · harnesses
+# CurrencyCheck.java - 1,436 lines · 34 methods · 10 constants · harnesses
 
 `ham/citybuildersim/CurrencyCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      the sale and the equity line. And every month Game hands the currency
 > ... (30 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (61), [Currency](Currency.md) (33), [Game](Game.md) (29), [DecisionLog](DecisionLog.md) (20), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (12), [Formats](Formats.md) (8), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [CentralBank](CentralBank.md) (6), [GameFiles](GameFiles.md) (5), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [MoneyAudit](MoneyAudit.md) (4), [PriceLevel](PriceLevel.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (61), [Currency](Currency.md) (33), [Game](Game.md) (29), [DecisionLog](DecisionLog.md) (23), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (12), [Formats](Formats.md) (8), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [CentralBank](CentralBank.md) (6), [GameFiles](GameFiles.md) (5), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [MoneyAudit](MoneyAudit.md) (4), [PriceLevel](PriceLevel.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (6):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [InterventionCheck](InterventionCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 101 | 1324 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
+| 101 | 1336 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
 | 107 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 112 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 135 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
@@ -176,7 +176,7 @@
 |---:|---:|---|---|
 | 1112 | 55 | `static void theSign()` |  |
 
-### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1168-1424)
+### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1168-1436)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -185,5 +185,5 @@
 | 1192 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
 | 1199 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
 | 1215 | 91 | `static void twoCities()` |  |
-| 1308 | 116 | `static void reformedDecisions(Game north, Game south)` | Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. |
+| 1308 | 128 | `static void reformedDecisions(Game north, Game south)` | Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. |
 

@@ -9809,17 +9809,17 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1299 ...nor the florin's in the Krona's
   - L1357 fixture: a foreign bond was issued and its local value written off
   - L1358 the original decisions show the band, the foreign face and the local write-off in their own units
-  - L1370 fixture: bought a standing Retail shop (shop
-  - L1376 the investors' line shows the original compensation:
-  - L1381 the Krona is reformed
-  - L1383 the investors' line keeps the building count and divides the compensation by 100:
-  - L1387 the live band centre is divided once by the reform factor
-  - L1392 the band decision shows the reformed centre and keeps both percentages and US$:
-  - L1394 reform divides the local write-off once and leaves the US$ face as issued
-  - L1398 reform converts the saved share order's local price per share
-  - L1401 the copy taken for a save still has the previous unit and the other city's log is unchanged
-  - L1417 the save restores every decision in the reformed Krona even with florins on screen
-  - L1421 slot 10 restores the investors' reformed compensation in Krona with florins on screen:
+  - L1374 fixture: bought a standing Retail shop (shop
+  - L1381 the investors' line and buyout decision show the original compensation:
+  - L1388 the Krona is reformed
+  - L1391 the investors' line and buyout decision keep the building count and divide the compensation by 100:
+  - L1396 the live band centre is divided once by the reform factor
+  - L1401 the band decision shows the reformed centre and keeps both percentages and US$:
+  - L1403 reform divides the local write-off once and leaves the US$ face as issued
+  - L1407 reform converts the saved share order's local price per share
+  - L1410 the copy taken for a save still has the previous unit and the other city's log is unchanged
+  - L1426 the save restores every decision in the reformed Krona even with florins on screen
+  - L1431 slot 10 restores the reformed compensation in Krona in both lines with florins on screen:
 
 ## CurrencyRegimeCheck.java - 356 labelled assertions
 
