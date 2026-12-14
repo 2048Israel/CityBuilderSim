@@ -1,6 +1,6 @@
-# OpeningPolicies.java - 612 lines · 34 methods · 13 constants · interface
+# OpeningPolicies.java - 604 lines · 32 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions,
 > EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one page since UX23).
@@ -44,14 +44,14 @@
 
 | line | section |
 |---:|---|
-| 121 | · up and away |
-| 179 | · the keys |
-| 201 | · the dials, as PolicyScreen's Levers have them |
-| 230 | · what is staged |
-| 254 | · the drawing |
-| 318 | · what the city starts paying |
-| 366 | · the four rows, by whom |
-| 563 | · what is changed, and the way out |
+| 118 | · up and away |
+| 175 | · the keys |
+| 193 | · the dials, as PolicyScreen's Levers have them |
+| 222 | · what is staged |
+| 246 | · the drawing |
+| 310 | · what the city starts paying |
+| 358 | · the four rows, by whom |
+| 555 | · what is changed, and the way out |
 
 ## Constants
 
@@ -69,7 +69,7 @@
 | 97 | `OpeningPolicies.ROW` | `"opening.row"` | The property a row of the page carries its name under, for a harness to find it by. |
 | 100 | `OpeningPolicies.DIAL_KEY` | `"opening.dial"` | The property a dial carries its key under, for a harness to find it by. |
 | 103 | `OpeningPolicies.HEAD` | `"opening.head"` | The property the head carries, for a harness to find it by. |
-| 212 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
+| 204 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
 
 ## Fields (state)
 
@@ -79,87 +79,84 @@
 | 110 | `final Kept.Pool pool` | The nodes this popup made at its last draw, handed back to it at the next. |
 | 113 | `private boolean moreOpen` | Whether the sectors past the first few are shown. |
 | 116 | `private boolean firstCity` | Whether this city is the player's first (TOUR1), asked as the popup comes up: the defaults button is on a first city's page only. |
-| 119 | `private boolean enterHeld` | Whether the Enter that founded the city is still held: its repeats start nothing. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 546 | **type** `final class OpeningPolicies` | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one pa... |
+| 67 | 538 | **type** `final class OpeningPolicies` | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one pa... |
 | 107 | 1 | `OpeningPolicies(UserInterface ui)` |  |
 
-### up and away (lines 121-178)
+### up and away (lines 118-174)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 124 | 7 | `void show()` | Up, on the city just founded: nothing staged - nothing of the last city's among it. |
-| 133 | 7 | `private boolean noSavedCity()` | Whether the window's save folder holds no saved city: none readable here in slots 1 to 10, none in the autosave - what YOUR CITIES and Continue read (UserInterface.headerOf()). |
-| 142 | 1 | `private boolean enterIsDefaults()` | Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). |
-| 145 | 5 | `void leaveCity()` | Nothing of the last city's popup: its sectors folded, no Enter held, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). |
-| 152 | 1 | `boolean isUp()` | Whether the popup is what the window shows. |
-| 155 | 5 | `void start()` | "Start the city": the promises staged, put on the city; and the city opens. |
-| 162 | 5 | `void startAsItStands()` | "Start as it stands": nothing put on the city, whatever was staged: it opens as it was founded. |
-| 169 | 1 | `void useDefaults()` | "Use the defaults" (a first city's, TOUR1): what the form's defaults are - nothing staged, the city as founded, so exactly "Start as it stands". |
-| 171 | 7 | `private void leave()` |  |
+| 121 | 7 | `void show()` | Up, on the city just founded: nothing staged - nothing of the last city's among it. |
+| 130 | 7 | `private boolean noSavedCity()` | Whether the window's save folder holds no saved city: none readable here in slots 1 to 10, none in the autosave - what YOUR CITIES and Continue read (UserInterface.headerOf()). |
+| 139 | 1 | `private boolean enterIsDefaults()` | Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). |
+| 142 | 4 | `void leaveCity()` | Nothing of the last city's popup: its sectors folded, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). |
+| 148 | 1 | `boolean isUp()` | Whether the popup is what the window shows. |
+| 151 | 5 | `void start()` | "Start the city": the promises staged, put on the city; and the city opens. |
+| 158 | 5 | `void startAsItStands()` | "Start as it stands": nothing put on the city, whatever was staged: it opens as it was founded. |
+| 165 | 1 | `void useDefaults()` | "Use the defaults" (a first city's, TOUR1): what the form's defaults are - nothing staged, the city as founded, so exactly "Start as it stands". |
+| 167 | 7 | `private void leave()` |  |
 
-### the keys (lines 179-200)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 182 | 1 | `void heldEnter()` | Enter founded the city, and is down: it starts nothing until it is let go. |
-| 185 | 3 | `void released(KeyCode code)` | A key let go. |
-| 190 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. |
-
-### the dials, as PolicyScreen's Levers have them (lines 201-229)
+### the keys (lines 175-192)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 204 | 6 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, double max, d...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
-| 206 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
-| 225 | 4 | `static Dial dial(String key)` | A dial by its key. |
+| 182 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. |
 
-### what is staged (lines 230-253)
+### the dials, as PolicyScreen's Levers have them (lines 193-221)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 233 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
-| 236 | 17 | `List<Change> changes()` | Every staged change: the dials in their rows' order, then the sectors protected as one. |
+| 196 | 6 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, double max, d...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
+| 198 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
+| 217 | 4 | `static Dial dial(String key)` | A dial by its key. |
 
-### the drawing (lines 254-317)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 256 | 3 | `void draw()` |  |
-| 261 | 24 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
-| 286 | 5 | `private Label title()` |  |
-| 297 | 7 | `private Node titleWithDefaults()` | A first city's title row (TOUR1): the title, and at its right FirstHour.DEFAULTS, the one click past the form and the button Enter presses while nothing is staged. |
-| 306 | 11 | `private Button defaults()` | The defaults button: FirstHour.DEFAULTS, pressed it is "Start as it stands". |
-
-### what the city starts paying (lines 318-365)
+### what is staged (lines 222-245)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 324 | 15 | `private Node head()` | What the city starts paying: out of the treasury a month, raised for the promises, and what a payslip loses, each as it stands and then as everything staged would have it - the one preview (PolicyScreen.stagedPolicy()). |
-| 341 | 24 | `private Node cell(Effect e, String line)` | One head figure: its caption, as it stands in muted words and then the staged figure in the accent (the one figure, when nothing moves it), and a line. |
+| 225 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
+| 228 | 17 | `List<Change> changes()` | Every staged change: the dials in their rows' order, then the sectors protected as one. |
 
-### the four rows, by whom (lines 366-562)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 369 | 51 | `private ScrollPane rows()` | The four rows - seniors, the out of work, the hungry, sectors - scrolling where they are taller than their room. |
-| 422 | 30 | `private Node row(String key, String svg, String colour, String name, String says, String basis, List<Effect> pays, Node dials)` | One row: its edge (in the accent once a dial of it is staged), its icon, who it is for and what it pays, and at the right its dials. |
-| 454 | 9 | `private boolean changed(String key)` | Whether a row has a change of its own staged: a dial of it, or a sector. |
-| 465 | 19 | `private Node pays(Effect e)` | One figure of what a row pays: its words, the figure as it stands in muted ink and, once staged, the staged figure in the accent. |
-| 486 | 5 | `private Node dials(String...keys)` | The dials of a row side by side. |
-| 496 | 17 | `private Node dial(PolicyScreen policy, Dial d)` | One dial: its name, and PolicyScreen's own Ladder on its Lever's ends, step and reading, today's value ticked on the track and what is staged in the accent. |
-| 515 | 18 | `private Node sectors()` | The sectors as chips to tick, the first few and "+ more" to open the rest. |
-| 535 | 9 | `private Node sectorChip(Sector sector)` | A sector's chip: ticked when it is to be protected from the first month, in the accent when that is not what it is today. |
-| 546 | 16 | `private Node chip(String words, boolean on, boolean changed, boolean ticked, Runnable press)` | A chip, drawn one way ticked or not: its tick is always there, shown or not, and a change from today is in the accent. |
-
-### what is changed, and the way out (lines 563-612)
+### the drawing (lines 246-309)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 566 | 20 | `private Node staged()` | What is changed, a chip a change that comes out with its ×; its room is held with nothing in it. |
-| 588 | 24 | `private Node bar()` | The keys in words, then "Start as it stands" and "Start the city" at the right - clear of where the founding screen's Found was clicked, so a double click starts nothing. |
+| 248 | 3 | `void draw()` |  |
+| 253 | 24 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
+| 278 | 5 | `private Label title()` |  |
+| 289 | 7 | `private Node titleWithDefaults()` | A first city's title row (TOUR1): the title, and at its right FirstHour.DEFAULTS, the one click past the form and the button Enter presses while nothing is staged. |
+| 298 | 11 | `private Button defaults()` | The defaults button: FirstHour.DEFAULTS, pressed it is "Start as it stands". |
+
+### what the city starts paying (lines 310-357)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 316 | 15 | `private Node head()` | What the city starts paying: out of the treasury a month, raised for the promises, and what a payslip loses, each as it stands and then as everything staged would have it - the one preview (PolicyScreen.stagedPolicy()). |
+| 333 | 24 | `private Node cell(Effect e, String line)` | One head figure: its caption, as it stands in muted words and then the staged figure in the accent (the one figure, when nothing moves it), and a line. |
+
+### the four rows, by whom (lines 358-554)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 361 | 51 | `private ScrollPane rows()` | The four rows - seniors, the out of work, the hungry, sectors - scrolling where they are taller than their room. |
+| 414 | 30 | `private Node row(String key, String svg, String colour, String name, String says, String basis, List<Effect> pays, Node dials)` | One row: its edge (in the accent once a dial of it is staged), its icon, who it is for and what it pays, and at the right its dials. |
+| 446 | 9 | `private boolean changed(String key)` | Whether a row has a change of its own staged: a dial of it, or a sector. |
+| 457 | 19 | `private Node pays(Effect e)` | One figure of what a row pays: its words, the figure as it stands in muted ink and, once staged, the staged figure in the accent. |
+| 478 | 5 | `private Node dials(String...keys)` | The dials of a row side by side. |
+| 488 | 17 | `private Node dial(PolicyScreen policy, Dial d)` | One dial: its name, and PolicyScreen's own Ladder on its Lever's ends, step and reading, today's value ticked on the track and what is staged in the accent. |
+| 507 | 18 | `private Node sectors()` | The sectors as chips to tick, the first few and "+ more" to open the rest. |
+| 527 | 9 | `private Node sectorChip(Sector sector)` | A sector's chip: ticked when it is to be protected from the first month, in the accent when that is not what it is today. |
+| 538 | 16 | `private Node chip(String words, boolean on, boolean changed, boolean ticked, Runnable press)` | A chip, drawn one way ticked or not: its tick is always there, shown or not, and a change from today is in the accent. |
+
+### what is changed, and the way out (lines 555-604)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 558 | 20 | `private Node staged()` | What is changed, a chip a change that comes out with its ×; its room is held with nothing in it. |
+| 580 | 24 | `private Node bar()` | The keys in words, then "Start as it stands" and "Start the city" at the right - clear of where the founding screen's Found was clicked, so a double click starts nothing. |
 
