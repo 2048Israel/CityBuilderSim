@@ -426,7 +426,7 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.grant(f);
         if (research.setGrant(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research grant to " + ui.game.getDecisions().amount(v) + " a month");
+            ui.game.getDecisions().recordWords(DecisionLog.PROMISE, w -> fieldName(f) + " research grant to " + w.amount(v) + " a month");
         }
     }
 
@@ -435,7 +435,7 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.prize(f);
         if (research.setPrize(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research prize to " + ui.game.getDecisions().amount(v) + " a find");
+            ui.game.getDecisions().recordWords(DecisionLog.PROMISE, w -> fieldName(f) + " research prize to " + w.amount(v) + " a find");
         }
     }
 

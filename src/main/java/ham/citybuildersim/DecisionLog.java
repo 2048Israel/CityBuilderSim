@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * What the player decided, and when: every change of a policy and every
@@ -88,6 +90,8 @@ public final class DecisionLog {
         public int month;
         public String kind;
         public String label;
+        private MoneyText words;
+        private transient Currency owner;
 
         /** Gson needs it. */
         public Entry() { }
@@ -100,7 +104,17 @@ public final class DecisionLog {
 
         public int month()    { return month; }
         public String kind()  { return kind == null ? "" : kind; }
-        public String label() { return label == null ? "" : label; }
+        public String label() {
+            if (words != null && !words.isEmpty()) return words.render(owner == null ? Currency.writing() : owner);
+            return label == null ? "" : label;
+        }
+
+        private Entry copy(Currency owner) {
+            Entry copy = new Entry(month, kind, label);
+            copy.words = words == null ? null : words.copy();
+            copy.owner = owner;
+            return copy;
+        }
     }
 
     private final List<Entry> entries = new ArrayList<>();
@@ -112,7 +126,7 @@ public final class DecisionLog {
     private int held;
 
     /** The city's money, which every amount a decision names is written in (UX8). */
-    private final java.util.function.Supplier<Currency> ours;
+    private final Supplier<Currency> ours;
 
     /** A log on no clock - every decision at month 0. For a fixture. */
     public DecisionLog() { this(() -> 0); }
@@ -120,7 +134,7 @@ public final class DecisionLog {
     /** A log of no city, in the money on show. For a fixture. */
     public DecisionLog(IntSupplier clock) { this(clock, Currency::writing); }
 
-    public DecisionLog(IntSupplier clock, java.util.function.Supplier<Currency> ours) {
+    public DecisionLog(IntSupplier clock, Supplier<Currency> ours) {
         this.clock = clock == null ? () -> 0 : clock;
         this.ours = ours;
     }
@@ -145,6 +159,25 @@ public final class DecisionLog {
     public void record(String kind, String label) {
         if (held > 0 || label == null || label.isEmpty()) return;
         entries.add(new Entry(clock.getAsInt(), kind, label));
+    }
+
+    /** Records a decision whose local amounts change unit with the city. */
+    public void recordWords(String kind, Function<MoneyText.Writer, String> build) {
+        if (held > 0) return;
+        MoneyText.Writer writer = new MoneyText.Writer();
+        MoneyText words = writer.keep(build.apply(writer));
+        if (words.isEmpty()) return;
+        Entry entry = new Entry(clock.getAsInt(), kind, null);
+        entry.words = words;
+        entry.owner = ours.get();
+        entries.add(entry);
+    }
+
+    /** Converts the local amounts in earlier decisions to the new currency unit. */
+    public void redenominate(double scale) {
+        for (Entry entry : entries) {
+            if (entry.words != null) entry.words = entry.words.scaled(scale);
+        }
     }
 
     /** Stops recording until the matching release(): a city being built or loaded. Nests. */
@@ -187,7 +220,7 @@ public final class DecisionLog {
     /** For the save: a copy, so the save never holds the live list. */
     public List<Entry> toState() {
         List<Entry> out = new ArrayList<>();
-        for (Entry e : entries) out.add(new Entry(e.month, e.kind, e.label));
+        for (Entry e : entries) out.add(e.copy(e.owner));
         return out;
     }
 
@@ -196,8 +229,10 @@ public final class DecisionLog {
         entries.clear();
         if (saved == null) return;
         for (Entry e : saved) {
-            if (e == null || e.label == null || e.label.isEmpty()) continue;
-            entries.add(new Entry(e.month, e.kind == null ? "" : e.kind, e.label));
+            if (e == null || ((e.label == null || e.label.isEmpty()) && (e.words == null || e.words.isEmpty()))) continue;
+            Entry entry = e.copy(ours.get());
+            if (entry.kind == null) entry.kind = "";
+            entries.add(entry);
         }
     }
 

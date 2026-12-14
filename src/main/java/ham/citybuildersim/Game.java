@@ -5982,7 +5982,7 @@ public class Game {
         if (cancelled[1] > 0) fund.getLedger().warrants("cancelled", 0, cancelled[1], month);
 
         // A press of the Bank tab's button, or the automatic setting's month - the player's setting either way.
-        decisions.record(DecisionLog.BANK, "Bank rescued for its shares: " + decisions.amount(amount)
+        decisions.recordWords(DecisionLog.BANK, w -> "Bank rescued for its shares: " + w.amount(amount)
                 + (fund.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? " (automatic)" : ""));
 
         GameLog.note(String.format("The bank failed. The city took all its shares; the old owners lost everything"
@@ -6076,7 +6076,7 @@ public class Game {
         double warrants = bank.issuePreferred(size, price, capPerShare);
         fund.noteAccepted(month, size);
         fund.getLedger().preferred("bought", size, 0, month);
-        decisions.record(DecisionLog.BANK, "Bought " + decisions.amount(size) + " of the bank's preferred shares");
+        decisions.recordWords(DecisionLog.BANK, w -> "Bought " + w.amount(size) + " of the bank's preferred shares");
         GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five"
                         + " years then %.0f%%, with warrants on %,.0f of its shares at %s.",
                 cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants, cityK("%,.3fk", price)));
@@ -6413,7 +6413,7 @@ public class Game {
         fund.notePaidInByHand(moved);
         fund.getLedger().flow(FundLedger.PAY_IN, moved, true, month);
         treasuryJournal.record("Paid into the fund", -moved);
-        decisions.record(DecisionLog.FUND, "Paid " + decisions.amount(moved) + " into the fund");
+        decisions.recordWords(DecisionLog.FUND, w -> "Paid " + w.amount(moved) + " into the fund");
         GameLog.note(String.format("The city paid %s into its fund.", cityK("%,.0fk", moved)));
         return moved;
     }
@@ -6426,7 +6426,7 @@ public class Game {
         fund.noteDrawnOutByHand(moved);
         fund.getLedger().flow(FundLedger.DRAW_OUT, moved, true, month);
         treasuryJournal.record("Drawn from the fund", moved);
-        decisions.record(DecisionLog.FUND, "Drew " + decisions.amount(moved) + " from the fund");
+        decisions.recordWords(DecisionLog.FUND, w -> "Drew " + w.amount(moved) + " from the fund");
         GameLog.note(String.format("The city drew %s from its fund.", cityK("%,.0fk", moved)));
         publishOverdraftChange();
         return moved;
@@ -6444,8 +6444,8 @@ public class Game {
         double spend = Math.min(money, fundCashFree());
         fund.queue(new TreasuryFund.HandOrder(false, company, -1, true, spend, month, limit));
         if (spend > 0) {
-            decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of "
-                    + Equity.COMPANIES[company] + " shares" + atLimit(limit, false));
+            decisions.recordWords(DecisionLog.FUND, w -> "Order: buy " + w.amount(spend) + " of "
+                    + Equity.COMPANIES[company] + " shares" + atLimit(w, limit, false));
         }
     }
 
@@ -6457,8 +6457,8 @@ public class Game {
         double selling = Math.min(shares, equity.getCityShares(company));
         fund.queue(new TreasuryFund.HandOrder(false, company, -1, false, selling, month, limit));
         if (selling > 0) {
-            decisions.record(DecisionLog.FUND, "Order: sell " + shareCount(selling) + " "
-                    + Equity.COMPANIES[company] + " shares" + atLimit(limit, false));
+            decisions.recordWords(DecisionLog.FUND, w -> "Order: sell " + shareCount(selling) + " "
+                    + Equity.COMPANIES[company] + " shares" + atLimit(w, limit, false));
         }
     }
 
@@ -6469,8 +6469,8 @@ public class Game {
     public void fundBuyBond(int bondId, double money, double limit) {
         double spend = Math.min(money, fundCashFree());
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, true, spend, month, limit));
-        if (spend > 0) decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of bond #" + bondId
-                + atLimit(limit, true));
+        if (spend > 0) decisions.recordWords(DecisionLog.FUND, w -> "Order: buy " + w.amount(spend) + " of bond #" + bondId
+                + atLimit(w, limit, true));
     }
 
     /** Orders this much of the fund's cash spent on the bank's loan packages (LP1), of any kind, at the next month's sale at their price; what is not spent that month is dropped. */
@@ -6478,7 +6478,7 @@ public class Game {
         double spend = Math.min(money, fundCashFree());
         if (!(spend > 0)) return;
         fund.orderPackages(spend);
-        decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's loan packages");
+        decisions.recordWords(DecisionLog.FUND, w -> "Order: buy " + w.amount(spend) + " of the bank's loan packages");
     }
 
     /** LP4: orders this much of the fund's cash spent on the bank's loan packages of one kind alone, at the next month's sale at their price; what is not spent that month is dropped. */
@@ -6486,14 +6486,14 @@ public class Game {
         double spend = Math.min(money, fundCashFree());
         if (!(spend > 0)) return;
         fund.orderPackages(kind, spend);
-        decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's " + packageWords(kind));
+        decisions.recordWords(DecisionLog.FUND, w -> "Order: buy " + w.amount(spend) + " of the bank's " + packageWords(kind));
     }
 
     /** LP4: withdraws the order for packages of one kind before the month's sale takes it; its cash is the rule's again. @return true if there was one */
     public boolean fundCancelPackages(LoanPackage.Kind kind) {
         double was = fund.cancelPackageOrder(kind);
         if (!(was > 0)) return false;
-        decisions.record(DecisionLog.FUND, "Cancelled: buy " + decisions.amount(was) + " of the bank's " + packageWords(kind));
+        decisions.recordWords(DecisionLog.FUND, w -> "Cancelled: buy " + w.amount(was) + " of the bank's " + packageWords(kind));
         return true;
     }
 
@@ -6514,8 +6514,8 @@ public class Game {
         CorporateBond b = bondMarket.bond(bondId);
         double selling = b == null ? 0 : Math.min(face, b.city());
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, false, selling, month, limit));
-        if (selling > 0) decisions.record(DecisionLog.FUND, "Order: sell " + decisions.amount(selling) + " of bond #" + bondId
-                + atLimit(limit, true));
+        if (selling > 0) decisions.recordWords(DecisionLog.FUND, w -> "Order: sell " + w.amount(selling) + " of bond #" + bondId
+                + atLimit(w, limit, true));
     }
 
     /** The fund's cash a new buy may hold: its cash less what the hand's buys already hold (TreasuryFund.handReserve(), 0.7.39). */
@@ -6530,10 +6530,10 @@ public class Game {
     }
 
     /** A decision's words for a named price: " at $101,350", " at 102.80 per 100"; nothing at fair value. */
-    private String atLimit(double limit, boolean bond) {
+    private static String atLimit(MoneyText.Writer w, double limit, boolean bond) {
         if (!(limit > 0)) return "";
         return bond ? String.format(java.util.Locale.ROOT, " at %.2f per 100", limit * 100)
-                : " at " + decisions.price(limit);
+                : " at " + w.price(limit);
     }
 
     /**
@@ -6549,8 +6549,10 @@ public class Game {
         if (o == null) return false;
         String what = o.bond() ? "bond #" + o.bondId()
                 : (o.company() >= 0 && o.company() < Equity.COMPANIES.length ? Equity.COMPANIES[o.company()] : "?") + " shares";
-        String size = o.buy() || o.bond() ? decisions.amount(o.amount()) : shareCount(o.amount());
-        decisions.record(DecisionLog.FUND, "Cancelled: " + (o.buy() ? "buy " : "sell ") + size + " of " + what);
+        decisions.recordWords(DecisionLog.FUND, w -> {
+            String size = o.buy() || o.bond() ? w.amount(o.amount()) : shareCount(o.amount());
+            return "Cancelled: " + (o.buy() ? "buy " : "sell ") + size + " of " + what;
+        });
         return true;
     }
 
@@ -6646,8 +6648,8 @@ public class Game {
         if (spend <= 0) return 0;
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
-        decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + decisions.amount(spend)
-                : "Bought reserves for " + decisions.amount(spend) + foreign.getReserveMix().inWords);
+        decisions.recordWords(DecisionLog.CURRENCY, w -> what != null ? "Bought " + what + " for " + w.amount(spend)
+                : "Bought reserves for " + w.amount(spend) + foreign.getReserveMix().inWords);
         GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
         return spend;
     }
@@ -6692,7 +6694,7 @@ public class Game {
         treasuryJournal.record("Sold reserves", sold);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
-        decisions.record(DecisionLog.CURRENCY, (what != null ? "Sold " + what : "Sold reserves") + " for " + decisions.amount(sold));
+        decisions.recordWords(DecisionLog.CURRENCY, w -> (what != null ? "Sold " + what : "Sold reserves") + " for " + w.amount(sold));
         GameLog.note(String.format("The city sold %s of its %s.", cityK("%,.0fk", sold), what != null ? what : "reserves"));
         publishOverdraftChange();
         return sold;
@@ -6718,7 +6720,7 @@ public class Game {
         ForeignAccounts.Regime now = foreign.getRegime();
         if (now != was) {
             if (now == ForeignAccounts.Regime.GOLD) {
-                decisions.record(DecisionLog.CURRENCY, "Currency regime to Gold at " + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
+                decisions.recordWords(DecisionLog.CURRENCY, w -> "Currency regime to Gold at " + w.fourPlaces(foreign.getMintPrice()) + " an ounce");
                 if (debtManager.getAim() != DebtManager.Aim.GOLD) debtManager.setAim(DebtManager.Aim.GOLD);
             } else {
                 decisions.record(DecisionLog.CURRENCY, "Currency regime to " + foreign.regimeWords());
@@ -6732,7 +6734,7 @@ public class Game {
         double was = foreign.getMintPrice();
         foreign.setMintPrice(price);
         if (DecisionLog.moved(was, foreign.getMintPrice())) {
-            decisions.record(DecisionLog.CURRENCY, "Mint price to " + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
+            decisions.recordWords(DecisionLog.CURRENCY, w -> "Mint price to " + w.fourPlaces(foreign.getMintPrice()) + " an ounce");
         }
     }
 
@@ -6748,8 +6750,8 @@ public class Game {
             return;
         }
         foreign.answerGoldEvent(choice);
-        decisions.record(DecisionLog.CURRENCY, (choice == ForeignAccounts.GoldChoice.STAY ? "Stayed on gold at "
-                : "Moved the mint price with the dollar, to ") + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
+        decisions.recordWords(DecisionLog.CURRENCY, w -> (choice == ForeignAccounts.GoldChoice.STAY ? "Stayed on gold at "
+                : "Moved the mint price with the dollar, to ") + w.fourPlaces(foreign.getMintPrice()) + " an ounce");
     }
 
     /**
@@ -6781,8 +6783,8 @@ public class Game {
         double was = foreign.getPegPerAnchor();
         foreign.repeg(rate);
         if (DecisionLog.moved(was, foreign.getPegPerAnchor())) {
-            decisions.record(DecisionLog.CURRENCY, String.format("%s the peg to %.4f %s per %s",
-                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+            decisions.recordWords(DecisionLog.CURRENCY, w -> (foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued")
+                    + " the peg to " + w.exchangeRate(foreign.getPegPerAnchor()) + " per " + anchorMark());
         }
     }
 
@@ -6798,14 +6800,13 @@ public class Game {
      * from the next (Denmark's krone moving from the mark to the euro in 1999); outside a peg it changes the money the next peg will be kept in.
      */
     public void setPegAnchor(String code) {
-        int k = ForeignAccounts.moneyIndex(code);
         int was = foreign.getPegAnchor();
-        foreign.setPegAnchor(k);
-        if (foreign.getPegAnchor() != was) {
-            k = foreign.getPegAnchor();
+        foreign.setPegAnchor(ForeignAccounts.moneyIndex(code));
+        int k = foreign.getPegAnchor();
+        if (k != was) {
             if (foreign.getRegime() == ForeignAccounts.Regime.PEG) {
-                decisions.record(DecisionLog.CURRENCY, String.format("Re-pegged the %s to %s at %.4f %s per %s",
-                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+                decisions.recordWords(DecisionLog.CURRENCY, w -> "Re-pegged the " + getCurrency().symbol() + " to "
+                        + ForeignAccounts.MONEY_NAME[k] + " at " + w.exchangeRate(foreign.getPegPerAnchor()) + " per " + anchorMark());
             } else {
                 decisions.record(DecisionLog.CURRENCY, "The peg's anchor to " + ForeignAccounts.MONEY_NAME[k]);
             }
@@ -6818,8 +6819,9 @@ public class Game {
         foreign.setBand(centre, slopeAYear, width);
         if (DecisionLog.moved(c, foreign.getBandCentre()) || DecisionLog.moved(s, foreign.getBandSlope())
                 || DecisionLog.moved(w, foreign.getBandWidth())) {
-            decisions.record(DecisionLog.CURRENCY, String.format("Band to %.4f %s per US$, %s either side, crawling %s a year",
-                    foreign.getBandCentre(), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
+            decisions.recordWords(DecisionLog.CURRENCY, words -> "Band to " + words.exchangeRate(foreign.getBandCentre())
+                    + " per US$, " + DecisionLog.pct(foreign.getBandWidth()) + " either side, crawling "
+                    + DecisionLog.pct(foreign.getBandSlope()) + " a year");
         }
     }
 
@@ -11169,8 +11171,8 @@ public class Game {
         DemolitionQuote q = quoteDemolition(t, n);
         if (q.price().total > cash) { lastHandRefusal = "the treasury is short of the quote"; return false; }
         placeDemolition(q, "City", 0);
-        decisions.record(DecisionLog.CONSTRUCTION, "Demolished " + n + " " + t.getName()
-                + " for " + decisions.paid(q.price().total, n));
+        decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Demolished " + n + " " + t.getName()
+                + " for " + w.paid(q.price().total, n));
         GameLog.note(String.format("The city ordered %d %s demolished, for %s.", n, t.getName(),
                 cityK("%,.0fk", q.price().total)));
         return true;
@@ -11212,8 +11214,8 @@ public class Game {
         lastInvestment.put(q.sector(), String.format("Sold %,d %s to the city by compulsory purchase, for %s",
                 n, t.getName(), getCurrency().write(formatter.format(q.compensation()))));
         placeDemolition(q.demolition(), q.sector(), q.ground());
-        decisions.record(DecisionLog.CONSTRUCTION, "Bought out " + n + " " + t.getName() + " from " + q.sector()
-                + " for " + decisions.paid(q.compensation(), n) + ", to demolish");
+        decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Bought out " + n + " " + t.getName() + " from " + q.sector()
+                + " for " + w.paid(q.compensation(), n) + ", to demolish");
         GameLog.note(String.format("The city bought %d %s from %s for %s and ordered them demolished.",
                 n, t.getName(), q.sector(), cityK("%,.0fk", q.compensation())));
         return true;
@@ -11357,8 +11359,8 @@ public class Game {
             landManager.getLandmasses().shellDemolishing(q.template().getId(), d.id);
             landManager.portsChanged();
         }
-        decisions.record(DecisionLog.CONSTRUCTION, "Demolished the " + q.template().getName() + " shell for "
-                + decisions.price(paid));
+        decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Demolished the " + q.template().getName() + " shell for "
+                + w.price(paid));
         return true;
     }
 
@@ -11451,7 +11453,7 @@ public class Game {
         buildingManager.noteContractPoints(t, "City", pointsLeft);
         cityCapitalSpending += paid;
         getSectors().construction().bill(paid, pointsLeft);
-        decisions.record(DecisionLog.CONSTRUCTION, "Restarted " + t.getName() + " for " + decisions.paid(q.total, shell.buildings));
+        decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Restarted " + t.getName() + " for " + w.paid(q.total, shell.buildings));
         GameLog.note(String.format("The city restarted %d %s, for %s.", shell.buildings, t.getName(),
                 cityK("%,.0fk", q.total)));
         return true;
@@ -11550,8 +11552,8 @@ public class Game {
         cityCapitalSpending += paid;
         getSectors().construction().bill(paid, to.getConstructionPoints() * (double) n);
         buildingManager.getControl().addPaving(n, ahead, month);
-        decisions.record(DecisionLog.CONSTRUCTION, "Paved " + n + " " + from.getName()
-                + (n == 1 ? "" : "s") + " for " + decisions.paid(q.total, n));
+        decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Paved " + n + " " + from.getName()
+                + (n == 1 ? "" : "s") + " for " + w.paid(q.total, n));
         GameLog.note(String.format("The city ordered %d %s paved, for %s.", n, from.getName(), cityK("%,.0fk", q.total)));
         return true;
     }
@@ -13594,7 +13596,7 @@ public class Game {
         Debt bill = debtManager.addShortTermTBill(quote.faceValue(), quote.duration(), month);
         bookNewPiece(bill, quote);
         publishDebtMarket();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Borrowed " + w.amount(quote.faceValue())
                 + ": " + quote.duration() + "-month note");
         return "Note issued.\n" + quote.summary();
     }
@@ -13685,7 +13687,7 @@ public class Game {
         Debt bond = debtManager.addMediumTermBond(quote.faceValue(), quote.duration() * 12, month, quote.couponRate());
         bookNewPiece(bond, quote);
         publishDebtMarket();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Borrowed " + w.amount(quote.faceValue())
                 + ": " + quote.duration() + "-year serial bond");
         return "Serial bond issued.\n" + quote.summary();
     }
@@ -13824,7 +13826,7 @@ public class Game {
         }
 
         publishDebtMarket();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Borrowed " + w.amount(quote.faceValue())
                 + ": " + years + "-year " + (quote.callable() ? "callable " : "") + "term bond");
         return "Term bond issued.\n" + quote.summary();
     }
@@ -13953,7 +13955,7 @@ public class Game {
         bookNewPiece(debtManager.addFloatingRateNote(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.getPolicyRate()), quote);
         publishDebtMarket();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Borrowed " + w.amount(quote.faceValue())
                 + ": " + years + "-year floating-rate note");
         return "Floating-rate note issued.\n" + quote.summary();
     }
@@ -14021,7 +14023,7 @@ public class Game {
         bookNewPiece(debtManager.addLinkedBond(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.priceIndexLevel()), quote);
         publishDebtMarket();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Borrowed " + w.amount(quote.faceValue())
                 + ": " + years + "-year inflation-linked bond");
         return "Inflation-linked bond issued.\n" + quote.summary();
     }
@@ -14090,7 +14092,7 @@ public class Game {
         double written = debtManager.repudiateForeignDebt();
         if (written <= 0) return 0;
         // The player's choice; the forced default holds the log (checkForeignSolvency()).
-        decisions.record(DecisionLog.BORROWING, "Defaulted on " + "US" + decisions.amount(written) + " of foreign debt");
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Defaulted on " + w.amount(written) + " of foreign debt");
         foreign.forgiveDebt(written);
         foreign.takeForeignDebt(0, foreign.getRate());
         debtManager.markForeignDefault();
@@ -22635,8 +22637,8 @@ public class Game {
         // The gain on the books (CD3): what the face taken was carried at, less what it cost to clear. Not cash:
         // the price is what the cash paid. The next strike moves it into the month (strikeGovernmentBooks()).
         retiredGainSoFar += deal.gainOnCarrying();
-        decisions.record(DecisionLog.BORROWING, "Bought back " + decisions.amount(deal.takenFace()) + " of "
-                + debt.getType() + " paper for " + decisions.amount(price)
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Bought back " + w.amount(deal.takenFace()) + " of "
+                + debt.getType() + " paper for " + w.amount(price)
                 + String.format(" (%.2f per 100 on average, stop %.2f)", deal.averagePer100(), deal.stopPer100()));
         // Not a repayment - retire() takes it off the books without touching
         // cityPrincipalRepaidThisMonth - so the bridge names it here.
@@ -22823,7 +22825,7 @@ public class Game {
         treasuryPays(TreasuryLine.BUYBACKS, price);
         // The gain on the books (CD3): what the line was carried at, less what the call cost. Not cash.
         retiredGainSoFar += carried - price;
-        decisions.record(DecisionLog.BORROWING, "Called " + decisions.amount(principal) + " of "
+        decisions.recordWords(DecisionLog.BORROWING, w -> "Called " + w.amount(principal) + " of "
                 + debt.getType() + " paper at " + String.format("%.0f", CallTree.CALL_PRICE));
         treasuryJournal.record("Called a bond", -price);
 
@@ -25532,6 +25534,7 @@ public class Game {
         // ...and the homes' power the households are struck and billed (PW8), in money too (the households' own bill figures go with HouseholdBalance).
         homePower.redenominate(scale);
 
+        decisions.redenominate(scale);
         decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
                 "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
         // Post the current debt quote from live revenue in the new unit, as a reload does.

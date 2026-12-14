@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -13,7 +14,7 @@ import java.util.UUID;
  */
 public final class MoneyText {
     private enum Style {
-        SUM, AMOUNT, PRICE, RATE;
+        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE;
 
         String render(double value, Currency own) {
             Formats formats = Formats.INSTANCE;
@@ -22,6 +23,9 @@ public final class MoneyText {
                 case AMOUNT -> Math.abs(value) < 1 ? formats.amount(value, own) : formats.sum(value, own);
                 case PRICE -> formats.amount(value, own);
                 case RATE -> own.write(formats.rate(value));
+                case CENTS -> own.write(String.format(Locale.ROOT, "%.2f", value * 1000));
+                case FOUR_PLACES -> own.write(String.format(Locale.ROOT, "%.4f", value));
+                case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
             };
         }
     }
@@ -105,7 +109,8 @@ public final class MoneyText {
 
     /** Composes lines using ordinary string operations before keeping their numeric amounts. */
     public static final class Writer {
-        private static final char END = '\u0002';
+        // Private-use characters survive String.trim() when the amount ends a line.
+        private static final char END = '\uE001';
         private String prefix;
         private Map<String, MoneyText> tokens;
 
@@ -114,6 +119,9 @@ public final class MoneyText {
         public String price(double value) { return number(value, Style.PRICE); }
         public String paid(double value, long count) { return count == 1 ? price(value) : amount(value); }
         public String rate(double value) { return number(value, Style.RATE); }
+        public String cents(double value) { return number(value, Style.CENTS); }
+        public String fourPlaces(double value) { return number(value, Style.FOUR_PLACES); }
+        public String exchangeRate(double value) { return number(value, Style.EXCHANGE_RATE); }
 
         public String embed(MoneyText line) { return line == null || line.isEmpty() ? "" : token(line); }
 
@@ -123,7 +131,7 @@ public final class MoneyText {
 
         private String token(MoneyText line) {
             if (tokens == null) {
-                prefix = "\u0001" + UUID.randomUUID() + ":";
+                prefix = "\uE000" + UUID.randomUUID() + ":";
                 tokens = new HashMap<>();
             }
             String marker = prefix + tokens.size() + END;

@@ -87,9 +87,6 @@ public class TaxPolicy {
         if (decisions != null) decisions.record(kind, label);
     }
 
-    /** A price as this city's decisions write it (a fare is one); as the page does where there is no log. */
-    private String price(double thousands) { return decisions == null ? Formats.INSTANCE.amount(thousands) : decisions.price(thousands); }
-
     /* =====================================================================
        EVERY LEVER OPEN FROM THE FOUNDING (OP1, 2026-11-19)
 
@@ -666,9 +663,12 @@ public class TaxPolicy {
 
     /** The grant's line in the decision log, when its basis or its amount moved (0.7.23). */
     private void grantDecided(GrantBasis wasBasis, double wasAmount) {
-        if (wasBasis == grantBasis && !DecisionLog.moved(wasAmount, grantAmount)) return;
+        if (decisions == null || (wasBasis == grantBasis && !DecisionLog.moved(wasAmount, grantAmount))) return;
+        if (grantBasis == GrantBasis.FIXED) {
+            decisions.recordWords(DecisionLog.PROMISE, w -> "Student grant to " + w.price(grantAmount) + " a month at founding prices");
+            return;
+        }
         String amount = switch (grantBasis) {
-            case FIXED         -> price(grantAmount) + " a month at founding prices";
             case SURPLUS_SHARE -> DecisionLog.pct(grantAmount) + " of the surplus";
             case TUITION_SHARE -> DecisionLog.pct(grantAmount) + " of tuition";
             default            -> DecisionLog.pct(grantAmount) + " of a wage";
@@ -1073,8 +1073,8 @@ public class TaxPolicy {
     public void setTransitFare(double fare) {
         double was = transitFare;
         this.transitFare = Math.max(0, Math.min(maxTransitFare(), fare));
-        if (DecisionLog.moved(was, transitFare)) {
-            decided(DecisionLog.PROMISE, "Transit fare to " + price(transitFare) + " at founding prices");
+        if (decisions != null && DecisionLog.moved(was, transitFare)) {
+            decisions.recordWords(DecisionLog.PROMISE, w -> "Transit fare to " + w.price(transitFare) + " at founding prices");
         }
     }
 
@@ -1134,9 +1134,8 @@ public class TaxPolicy {
     public void setFuelDuty(double dutyALitre) {
         double was = fuelDuty;
         fuelDuty = Double.isFinite(dutyALitre) ? Math.max(0, Math.min(maxFuelDuty(), dutyALitre)) : 0;
-        if (DecisionLog.moved(was, fuelDuty)) {
-            decided(DecisionLog.TAX, String.format(java.util.Locale.ROOT, "Fuel duty to %s a litre at founding prices",
-                    (decisions == null ? Currency.writing() : decisions.ours()).write(String.format(java.util.Locale.ROOT, "%.2f", fuelDuty * 1000))));
+        if (decisions != null && DecisionLog.moved(was, fuelDuty)) {
+            decisions.recordWords(DecisionLog.TAX, w -> "Fuel duty to " + w.cents(fuelDuty) + " a litre at founding prices");
         }
     }
 

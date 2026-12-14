@@ -91,7 +91,8 @@ import java.nio.file.Path;
  *      program, one of "kr" and one of "€", each deciding and playing months
  *      with the other's money on the window: the peg's anchor is marked, and a
  *      decision, a plot's receipt, the treasury's lines and the investors'
- *      words are written, in the money of the city that keeps them.
+ *      words are written, in the money of the city that keeps them. A reform
+ *      converts the decisions' local amounts and rates, through the save.
  *
  * Numbering is the running order. Money is in thousands, as everywhere.
  *
@@ -1296,9 +1297,80 @@ public class CurrencyCheck {
             assertTrue("fixture: months on, each keeps lines of money: " + ownN + " and " + ownS, ownN >= 3 && ownS >= 3);
             assertTrue("no line the Krona's city kept is in the florin's" + strayN, strayN.length() == 0);
             assertTrue("...nor the florin's in the Krona's" + strayS, strayS.length() == 0);
+            reformedDecisions(north, south);
         } finally {
             System.setOut(out);
             Currency.use(was);
         }
+    }
+
+    /** Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. */
+    static void reformedDecisions(Game north, Game south) {
+        Currency own = north.getCurrency(), shown = south.getCurrency();
+        Currency.use(shown);
+        double factor = 10;
+        double centre = 1.2345, crawl = .02, width = .125;
+        double foreignFace = 20_000 * PriceLevel.FACTOR;
+        double lot = 100 * PriceLevel.FACTOR;
+        double written;
+        String issued;
+        System.setOut(quiet);
+        try {
+            north.setBand(centre, crawl, width);
+            issued = north.handleForeignLogic("Term", foreignFace, 20, lot, true);
+            written = north.defaultOnForeignDebt("currency check");
+        } finally {
+            System.setOut(out);
+        }
+
+        Formats formats = Formats.INSTANCE;
+        String band = " per US$, 12.5% either side, crawling 2% a year";
+        String beforeBand = String.format(java.util.Locale.ROOT, "Band to %.4f kr", centre) + band;
+        String foreign = "Borrowed " + formats.usd(foreignFace, own) + " abroad: 20-year term bond, held as reserves";
+        String beforeDefault = "Defaulted on " + formats.sum(written, own) + " of foreign debt";
+        assertTrue("fixture: a foreign bond was issued and its local value written off", issued.startsWith("Issued abroad") && written > 0);
+        assertTrue("the original decisions show the band, the foreign face and the local write-off in their own units",
+                beforeBand.equals(lastOf(north, DecisionLog.CURRENCY, "Band to "))
+                && foreign.equals(lastOf(north, DecisionLog.BORROWING, " abroad: "))
+                && beforeDefault.equals(lastOf(north, DecisionLog.BORROWING, "Defaulted on ")));
+
+        java.util.List<DecisionLog.Entry> snapshot = north.getDecisions().toState();
+        java.util.List<String> otherCity = south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
+        assertTrue("the Krona is reformed", north.reformCurrencyForTest(factor));
+        double expectedCentre = centre / factor;
+        double scaledCentre = north.getForeignAccounts().getBandCentre();
+        close("the live band centre is divided once by the reform factor", scaledCentre, expectedCentre, Math.ulp(expectedCentre));
+        // Multiplying by the reciprocal can land on the other side of the four-place rounding tie.
+        String afterBand = String.format(java.util.Locale.ROOT, "Band to %.4f kr", scaledCentre) + band;
+        String bandLabel = lastOf(north, DecisionLog.CURRENCY, "Band to ");
+        String afterDefault = "Defaulted on " + formats.sum(written / factor, own) + " of foreign debt";
+        assertTrue("the band decision shows the reformed centre and keeps both percentages and US$: " + bandLabel
+                + " (expected " + afterBand + ")", afterBand.equals(bandLabel));
+        assertTrue("reform divides the local write-off once and leaves the US$ face as issued",
+                afterDefault.equals(lastOf(north, DecisionLog.BORROWING, "Defaulted on "))
+                && foreign.equals(lastOf(north, DecisionLog.BORROWING, " abroad: ")));
+        String afterLimit = " shares at " + formats.amount(10.049 / factor, own);
+        assertTrue("reform converts the saved share order's local price per share",
+                north.getDecisions().entries().stream().anyMatch(e -> DecisionLog.FUND.equals(e.kind())
+                        && e.label().startsWith("Order: buy ") && e.label().endsWith(afterLimit)));
+        assertTrue("the copy taken for a save still has the previous unit and the other city's log is unchanged",
+                snapshot.stream().anyMatch(e -> beforeDefault.equals(e.label()))
+                && otherCity.equals(south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
+
+        java.util.List<String> labels = north.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
+        Game back;
+        boolean saved;
+        System.setOut(quiet);
+        try {
+            saved = north.saveGame(10, "the reformed Krona").ok;
+            back = new Game(north.getGameFiles());
+            back.loadGameSave(10);
+        } finally {
+            System.setOut(out);
+            Currency.use(shown);
+        }
+        assertTrue("the save restores every decision in the reformed Krona even with florins on screen",
+                saved && back.getCurrency().equals(own)
+                && labels.equals(back.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
     }
 }
