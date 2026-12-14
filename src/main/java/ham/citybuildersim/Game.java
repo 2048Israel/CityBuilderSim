@@ -14636,16 +14636,24 @@ public class Game {
     private Rollover rollover = new Rollover();
 
     /** What the month's rollover sold short and did not raise (CD2), in words, for the inbox; the record of a month that has finished, not saved. */
-    private java.util.List<String> rolloverShortNotes = new java.util.ArrayList<>();
+    private java.util.List<MoneyText> rolloverShortNotes = new java.util.ArrayList<>();
 
     /** The rollover's sales that came up short this month, one sentence each; empty when none did. */
-    public java.util.List<String> getRolloverShortNotes() { return java.util.List.copyOf(rolloverShortNotes); }
+    public java.util.List<String> getRolloverShortNotes() {
+        return rolloverShortNotes.stream().map(line -> line.render(getCurrency())).toList();
+    }
+
+    java.util.List<MoneyText> rolloverShortWords() { return java.util.List.copyOf(rolloverShortNotes); }
 
     /** What the month's rollover paid a tail past the default cap for (D29, Filled or capped higher), in words, for the inbox; not saved. */
-    private java.util.List<String> rolloverTailNotes = new java.util.ArrayList<>();
+    private java.util.List<MoneyText> rolloverTailNotes = new java.util.ArrayList<>();
 
     /** The rollover's sales that cleared past the default cap this month, one sentence each; empty when none did. */
-    public java.util.List<String> getRolloverTailNotes() { return java.util.List.copyOf(rolloverTailNotes); }
+    public java.util.List<String> getRolloverTailNotes() {
+        return rolloverTailNotes.stream().map(line -> line.render(getCurrency())).toList();
+    }
+
+    java.util.List<MoneyText> rolloverTailWords() { return java.util.List.copyOf(rolloverTailNotes); }
 
     /**
      * Every automatic sale this month - the rollover's issues and automatic
@@ -14988,6 +14996,7 @@ public class Game {
         // surplus it nets of the same maturity (the proceeds pay the rest, so what they did not raise is the cash's to pay,
         // and past the cash the advances').
         double cashLeft = Math.max(0, plan.cash() - plan.netted());
+        MoneyText.Writer w = new MoneyText.Writer();
         for (RolloverSale s : sales) {
             Auction.Result r = s.quote().auction();
             String name = saleName(s.issue());
@@ -14998,19 +15007,19 @@ public class Game {
                 cashLeft -= fromCash;
                 fromAdvances = shortfall - fromCash;
                 String where = fromAdvances > 0
-                        ? String.format("%s of %s was paid by the central bank's advances", cityK("%,.0fk", fromAdvances), maturity)
-                        : String.format("%s of %s was paid from the treasury's cash", cityK("%,.0fk", shortfall), maturity);
-                String note = String.format("The rollover's %s sale covered %s of the %s it needed, at its cap"
-                        + " of %.2f%%; %s.", name, cityK("%,.0fk", s.brought()), cityK("%,.0fk", s.issue().cash()), r.ceiling() * 100, where);
+                        ? String.format("%s of %s was paid by the central bank's advances", w.wholeThousands(fromAdvances), maturity)
+                        : String.format("%s of %s was paid from the treasury's cash", w.wholeThousands(shortfall), maturity);
+                MoneyText note = w.keep(String.format("The rollover's %s sale covered %s of the %s it needed, at its cap"
+                        + " of %.2f%%; %s.", name, w.wholeThousands(s.brought()), w.wholeThousands(s.issue().cash()), r.ceiling() * 100, where));
                 rolloverShortNotes.add(note);
-                GameLog.note("  " + note);
+                GameLog.note("  " + note.render(getCurrency()));
             } else if (r.tail() > Auction.MAX_TAIL + 1e-9) {
-                String note = String.format("The rollover's %s sale cleared at %.2f%%, a tail of %.0f basis points over fair"
+                MoneyText note = w.keep(String.format("The rollover's %s sale cleared at %.2f%%, a tail of %.0f basis points over fair"
                         + " (%s of face), with its cap set to %s: past the %.0f basis points the default cap takes.",
-                        name, r.stop() * 100, r.tail() * 10_000, cityK("%,.0fk", r.sold()), CapSetting.words(rollover.getCap()),
-                        Auction.MAX_TAIL * 10_000);
+                        name, r.stop() * 100, r.tail() * 10_000, w.wholeThousands(r.sold()), CapSetting.words(rollover.getCap()),
+                        Auction.MAX_TAIL * 10_000));
                 rolloverTailNotes.add(note);
-                GameLog.note("  " + note);
+                GameLog.note("  " + note.render(getCurrency()));
             }
             // A tiny sale is no sale (isTinySale()): its quote is empty, and what the bids would have bought was not sold.
             autoSalesThisMonth.add(new TimeSkipReport.AutoSale("The rollover", month, name, r.ask().face(), s.quote().isEmpty() ? 0 : r.sold(),
@@ -24004,7 +24013,7 @@ public class Game {
                 this.recordingId = null;
                 this.recording = false;
             }
-            inbox.restoreFrom(loaded.getNotices());
+            inbox.restoreFrom(loaded.getNotices(), getCurrency());
             inbox.restoreStories(loaded.getAlertStories());
             // ...and the alert row's standings: none in a save from before it, which reads as nothing dismissed (UX3).
             alerts.restoreFrom(loaded.getAlerts(), loaded.getAlertsTaken());
@@ -25427,6 +25436,9 @@ public class Game {
         debtManager.redenominate(scale);
         // ...and what the treasury's rollover netted and raised (0.7.13).
         rollover.redenominate(scale);
+        rolloverShortNotes.replaceAll(line -> line.scaled(scale));
+        rolloverTailNotes.replaceAll(line -> line.scaled(scale));
+        inbox.redenominate(scale);
         // ...and what automatic building's open asks have raised and still have to (CD2, D30).
         autoBuilder.redenominate(scale);
         // ...and what the next sync hands on as the payers paid it (HL2; NaN stays NaN).

@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 public final class MoneyText {
     private enum Style {
-        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE;
+        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS;
 
         String render(double value, Currency own) {
             Formats formats = Formats.INSTANCE;
@@ -26,6 +26,7 @@ public final class MoneyText {
                 case CENTS -> own.write(String.format(Locale.ROOT, "%.2f", value * 1000));
                 case FOUR_PLACES -> own.write(String.format(Locale.ROOT, "%.4f", value));
                 case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
+                case WHOLE_THOUSANDS -> own.write(String.format("%,.0fk", value));
             };
         }
     }
@@ -122,6 +123,7 @@ public final class MoneyText {
         public String cents(double value) { return number(value, Style.CENTS); }
         public String fourPlaces(double value) { return number(value, Style.FOUR_PLACES); }
         public String exchangeRate(double value) { return number(value, Style.EXCHANGE_RATE); }
+        public String wholeThousands(double value) { return number(value, Style.WHOLE_THOUSANDS); }
 
         public String embed(MoneyText line) { return line == null || line.isEmpty() ? "" : token(line); }
 

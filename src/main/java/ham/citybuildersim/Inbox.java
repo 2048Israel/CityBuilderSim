@@ -95,46 +95,46 @@ public class Inbox {
                 "Your businesses have nowhere to build",
                 landLockBody(game));
 
-        take(game, month, "bank",
+        takeWords(game, month, "bank",
                 game.getBank().isInsolvent(),
                 "The bank has failed",
-                bankBody(game));
+                bankBody(game), false);
 
         // The city resolved it this month (0.7.14): what happened, in the
         // log's words, read once and kept two years like any settled notice.
         TreasuryFund.Resolution resolved = game.getLastResolution();
-        take(game, month, "resolved",
+        takeWords(game, month, "resolved",
                 resolved != null && resolved.month() == month,
                 "The bank failed, and the city took it over",
-                resolvedBody(game, resolved));
+                resolvedBody(game, resolved), false);
 
         // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
-        take(game, month, "preferred",
+        takeWords(game, month, "preferred",
                 game.isPreferredOfferPending(),
                 "The bank asks the city to buy its preferred shares",
-                preferredBody(game));
+                preferredBody(game), false);
 
         // The rollover's sale that came up short at its cap (CD2): the maturity is
         // paid in full all the same, from the cash and the central bank's advances.
-        List<String> rolloverShort = game.getRolloverShortNotes();
-        take(game, month, "rolloverShort",
+        List<MoneyText> rolloverShort = game.rolloverShortWords();
+        takeWords(game, month, "rolloverShort",
                 !rolloverShort.isEmpty(),
                 "The rollover could not sell all it needed",
-                rolloverShort);
+                rolloverShort, false);
 
         // ...and a sale it filled, whose tail passed the point the default cap takes (D29).
-        List<String> rolloverTail = game.getRolloverTailNotes();
-        take(game, month, "rolloverTail",
+        List<MoneyText> rolloverTail = game.rolloverTailWords();
+        takeWords(game, month, "rolloverTail",
                 !rolloverTail.isEmpty(),
                 "The rollover paid a tail to sell",
-                rolloverTail);
+                rolloverTail, false);
 
-        List<String> defaults = defaultsBody(game);
-        take(game, month, "defaults",
+        List<MoneyText> defaults = defaultsBody(game);
+        takeWords(game, month, "defaults",
                 !defaults.isEmpty(),
                 "Businesses are going bust",
-                defaults);
+                defaults, false);
 
         List<String> health = healthcareBody(game);
         take(game, month, "healthcare",
@@ -142,11 +142,11 @@ public class Inbox {
                 "The city is not looking after its people",
                 health);
 
-        List<String> crime = crimeBody(game);
-        take(game, month, "crime",
+        List<MoneyText> crime = crimeBody(game);
+        takeWords(game, month, "crime",
                 !crime.isEmpty(),
                 "Crime is running above Canada's",
-                crime);
+                crime, false);
 
         // The 1918 influenza (R0b): standing for as long as it is killing, October 1918 to March 1920 in the three waves
         // CausesOfDeath gives it, and settled the month the deaths stop, like any condition.
@@ -166,49 +166,37 @@ public class Inbox {
                 "Overtime now costs more than it gains",
                 overtime);
 
-        List<String> demolished = demolishedBody(game);
-        take(game, month, "demolished",
+        List<MoneyText> demolished = demolishedBody(game);
+        takeWords(game, month, "demolished",
                 !demolished.isEmpty(),
                 "A demolition is done",
-                demolished);
+                demolished, false);
 
         // Automatic building (0.7.73): a service below its spare margin that
         // this month's pass could not order for - the builders, the ground,
         // the budget or the player's debt limit, or nothing it could build -
         // a paragraph each, in its own words.
-        List<String> autoBuild = new ArrayList<>();
-        for (String held : game.getAutoBuilder().held()) {
-            if (!autoBuild.isEmpty()) autoBuild.add("");
-            autoBuild.addAll(wrapped(held, BODY_COLUMNS));
-        }
-        take(game, month, "autobuild",
+        List<MoneyText> autoBuild = game.getAutoBuilder().heldWords();
+        takeWords(game, month, "autobuild",
                 game.getAutoBuilder().isOn() && !autoBuild.isEmpty(),
                 "Automatic building is held back",
-                autoBuild);
+                paragraphs(autoBuild), true);
 
         // ...and the ground it bought for its orders this month (0.7.77): which
         // offers, for what, and why those - a paragraph a purchase.
-        List<String> autoLand = new ArrayList<>();
-        for (String line : game.getAutoBuilder().bought()) {
-            if (!autoLand.isEmpty()) autoLand.add("");
-            autoLand.addAll(wrapped(line, BODY_COLUMNS));
-        }
-        take(game, month, "autobuild-land",
+        List<MoneyText> autoLand = game.getAutoBuilder().boughtWords();
+        takeWords(game, month, "autobuild-land",
                 game.getAutoBuilder().isOn() && !autoLand.isEmpty(),
                 "Automatic building bought land",
-                autoLand);
+                paragraphs(autoLand), true);
 
         // ...and its asks (CD2, D30): one opened, placed or withdrawn this month, a paragraph each - what was
         // raised stays in the treasury when one is withdrawn, because the paper is sold and cannot be unsold.
-        List<String> autoAsks = new ArrayList<>();
-        for (String line : game.getAutoBuilder().asked()) {
-            if (!autoAsks.isEmpty()) autoAsks.add("");
-            autoAsks.addAll(wrapped(line, BODY_COLUMNS));
-        }
-        take(game, month, "autobuild-ask",
+        List<MoneyText> autoAsks = game.getAutoBuilder().askedWords();
+        takeWords(game, month, "autobuild-ask",
                 game.getAutoBuilder().isOn() && !autoAsks.isEmpty(),
                 "Automatic building is raising money for an order",
-                autoAsks);
+                paragraphs(autoAsks), true);
 
         takeIslands(game, month);
 
@@ -299,7 +287,7 @@ public class Inbox {
         for (ForeignAccounts.GoldEvent e : ForeignAccounts.GoldEvent.values()) {
             if (e == ForeignAccounts.GoldEvent.NONE) continue;
             boolean open = game.getGoldEvent() == e;
-            take(game, month, "gold:" + e.name(), open, e.words, open ? goldBody(game, e) : new ArrayList<>());
+            takeWords(game, month, "gold:" + e.name(), open, e.words, open ? goldBody(game, e) : List.of(), true);
         }
     }
 
@@ -307,7 +295,7 @@ public class Inbox {
      * What a gold date's notice says, wrapped to the list's width: what the US$ did, where the D$ stands (the mint price, the centre it holds the rate
      * around and the rate itself), and the three answers by their words, answered on Policy › The currency - until the city does, it stays at its mint price.
      */
-    private static List<String> goldBody(Game game, ForeignAccounts.GoldEvent e) {
+    private static List<MoneyText> goldBody(Game game, ForeignAccounts.GoldEvent e) {
         ForeignAccounts fx = game.getForeignAccounts();
         String did = switch (e) {
             case LEFT_1933 -> String.format("The US$ has left gold, and its price of gold will climb from US$%.2f to US$%.2f an ounce over the next %d months.",
@@ -315,15 +303,15 @@ public class Inbox {
             case PAR_1934 -> String.format("The US$ is back on gold, at US$%.2f an ounce: its price of gold stays there until the window closes in 1971.", GoldPrice.PAR_1934);
             default -> "The US$'s gold window has closed: gold is no longer a fixed number of US$, and its price floats.";
         };
-        List<String> lines = wrapped(did, BODY_COLUMNS);
         Currency c = game.getCurrency();
-        lines.addAll(wrapped(String.format("The %s stands on gold at %s an ounce, so its centre is %s to the US$ and the rate %s.",
-                c.symbol(), c.write(String.format("%.4f", fx.getMintPrice())),
-                c.write(String.format("%.4f", fx.goldCentre())), c.write(String.format("%.4f", fx.getRate()))), BODY_COLUMNS));
-        lines.addAll(wrapped(String.format("Answer on Policy › The currency: \"%s\", \"%s\" or \"%s\". Until you do, the %s stays at its mint price.",
-                ForeignAccounts.GoldChoice.STAY.words, ForeignAccounts.GoldChoice.FOLLOW.words, ForeignAccounts.GoldChoice.LEAVE.words,
-                c.symbol()), BODY_COLUMNS));
-        return lines;
+        MoneyText.Writer w = new MoneyText.Writer();
+        return List.of(MoneyText.text(did),
+                w.keep(String.format("The %s stands on gold at %s an ounce, so its centre is %s to the US$ and the rate %s.",
+                        c.symbol(), w.fourPlaces(fx.getMintPrice()),
+                        w.fourPlaces(fx.goldCentre()), w.fourPlaces(fx.getRate()))),
+                MoneyText.text(String.format("Answer on Policy › The currency: \"%s\", \"%s\" or \"%s\". Until you do, the %s stays at its mint price.",
+                        ForeignAccounts.GoldChoice.STAY.words, ForeignAccounts.GoldChoice.FOLLOW.words,
+                        ForeignAccounts.GoldChoice.LEAVE.words, c.symbol())));
     }
 
     /**
@@ -344,10 +332,11 @@ public class Inbox {
             double years = (entry.worldMonth() - month) / 12.0;
             // ...and where the field's prize went, when it has one (R4): the part to the labs that did the work and the part to the schools' grants.
             Research.Purse purse = research.purses().get(code);
-            take(game, month, "found:" + code, true, "Found here: " + entry.name(),
-                    wrapped(ResearchView.marked(entry, String.format("%s found it, %.1f years ahead of the world", capital(entry.field().school()), years))
-                            + String.format(". It touches: %s.", entry.touches())
-                            + (purse == null ? "" : " " + prizeSentence(purse)), BODY_COLUMNS));
+            MoneyText.Writer w = new MoneyText.Writer();
+            MoneyText words = w.keep(ResearchView.marked(entry, String.format("%s found it, %.1f years ahead of the world", capital(entry.field().school()), years))
+                    + String.format(". It touches: %s.", entry.touches())
+                    + (purse == null ? "" : " " + prizeSentence(purse, w)));
+            takeWords(game, month, "found:" + code, true, "Found here: " + entry.name(), List.of(words), true);
         }
         for (String code : arrived) {
             ResearchCatalog.Entry entry = catalogue.entry(code);
@@ -370,10 +359,15 @@ public class Inbox {
      * ("The $12.0M prize: $12.0M to the schools' grants."). The prize is the two parts, which Research.month() splits it into.
      */
     static String prizeSentence(Research.Purse purse) {
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(prizeSentence(purse, w)).render();
+    }
+
+    private static String prizeSentence(Research.Purse purse, MoneyText.Writer w) {
         List<String> parts = new ArrayList<>();
-        if (purse.toLabs() > 0) parts.add(money(purse.toLabs()) + " to the Research Labs");
-        if (purse.toSchools() > 0) parts.add(money(purse.toSchools()) + " to the schools' grants");
-        return "The " + money(purse.toLabs() + purse.toSchools()) + " prize: " + String.join(", ", parts) + ".";
+        if (purse.toLabs() > 0) parts.add(w.sum(purse.toLabs()) + " to the Research Labs");
+        if (purse.toSchools() > 0) parts.add(w.sum(purse.toSchools()) + " to the schools' grants");
+        return "The " + w.sum(purse.toLabs() + purse.toSchools()) + " prize: " + String.join(", ", parts) + ".";
     }
 
     /** "the Medical school" as a sentence starts it: "The Medical school". */
@@ -456,17 +450,20 @@ public class Inbox {
     }
 
     /** The demolitions that finished this month: the material sold to the builders, the ground freed. */
-    private static List<String> demolishedBody(Game game) {
+    private static List<MoneyText> demolishedBody(Game game) {
+        List<ConstructionControl.Completed> completed = game.getControlThisMonth().completed;
+        if (completed.isEmpty()) return List.of();
         List<String> lines = new ArrayList<>();
+        MoneyText.Writer w = new MoneyText.Writer();
         // Each site's own sale, off its event (Game.settleConstructionControl()),
         // not looked up by its building and count: two demolitions of one
         // building and count finishing in one month are two sales.
-        for (ConstructionControl.Completed c : game.getControlThisMonth().completed) {
+        for (ConstructionControl.Completed c : completed) {
             ConstructionControl.Demolition d = c.site();
             lines.add(String.format("%,d %s gone: %,.0f units of material to the builders for %s, %s back to the city.",
-                    d.buildings, d.building, c.unitsSold(), money(c.paid()), LandManager.areaWords(d.landSqFt)));
+                    d.buildings, d.building, c.unitsSold(), w.sum(c.paid()), LandManager.areaWords(d.landSqFt)));
         }
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
 
     /**
@@ -479,18 +476,34 @@ public class Inbox {
      */
     private void take(Game game, int month, String key, boolean nowTrue,
                       String title, List<String> body) {
+        List<MoneyText> words = nowTrue ? body.stream().map(MoneyText::text).toList() : List.of();
+        takeWords(game, month, key, nowTrue, title, words, false);
+    }
 
+    private void takeWords(Game game, int month, String key, boolean nowTrue,
+                           String title, List<MoneyText> body, boolean wrapped) {
         Notice live = live(key);
-
         if (nowTrue) {
+            Currency currency = game == null ? null : game.getCurrency();
             if (live == null) {
-                notices.add(new Notice(key, title, body, month));
+                notices.add(new Notice(key, title, body, month, wrapped, currency));
             } else {
-                live.refresh(title, body);
+                live.refreshWords(title, body, wrapped, currency);
             }
         } else if (live != null) {
             live.markResolved(month);
         }
+    }
+
+    /** Blank lines between paragraphs, kept until their amounts can be rendered and wrapped. */
+    private static List<MoneyText> paragraphs(List<MoneyText> words) {
+        if (words.size() < 2) return words;
+        List<MoneyText> paragraphs = new ArrayList<>();
+        for (MoneyText line : words) {
+            if (!paragraphs.isEmpty()) paragraphs.add(MoneyText.text(""));
+            paragraphs.add(line);
+        }
+        return paragraphs;
     }
 
     /** A body line's most characters (0.7.73): the measure the bodies written by hand keep, inside the list's width in its mono face. */
@@ -621,8 +634,17 @@ public class Inbox {
      * conditions that are still true will say it again.
      */
     public void restoreFrom(List<Notice> loaded) {
+        restoreFrom(loaded, null);
+    }
+
+    void restoreFrom(List<Notice> loaded, Currency currency) {
         notices = loaded == null ? new ArrayList<>() : new ArrayList<>(loaded);
         notices.removeIf(java.util.Objects::isNull);
+        if (currency != null) notices.forEach(notice -> notice.useCurrency(currency));
+    }
+
+    void redenominate(double scale) {
+        notices.forEach(notice -> notice.redenominate(scale));
     }
 
     public void reset() {
@@ -894,11 +916,11 @@ public class Inbox {
         return s == null ? key : s.label();
     }
 
-    private static List<String> bankBody(Game game) {
-
-        List<String> lines = new ArrayList<>();
+    private static List<MoneyText> bankBody(Game game) {
         Bank bank = game.getBank();
-        if (!bank.isInsolvent()) return lines;
+        if (!bank.isInsolvent()) return List.of();
+        List<String> lines = new ArrayList<>();
+        MoneyText.Writer w = new MoneyText.Writer();
 
         // Since 0.7.14 nobody absorbs the hole: the bank carries it at the
         // central bank's window and waits for the city - this notice is only
@@ -909,66 +931,68 @@ public class Inbox {
         lines.add("has stopped building. It carries its hole at the central");
         lines.add("bank's window meanwhile, at the window's rate.");
         lines.add("");
-        lines.add(String.format("To resolve it:      %s", money(bank.recapitalisationNeeded())));
-        lines.add(String.format("The treasury holds: %s", money(game.getCash())));
+        lines.add(String.format("To resolve it:      %s", w.sum(bank.recapitalisationNeeded())));
+        lines.add(String.format("The treasury holds: %s", w.sum(game.getCash())));
         lines.add("");
         lines.add("Resolving it pays the hole and the capital to reopen, from");
         lines.add("the treasury's cash and the rest advanced by the central");
         lines.add("bank. The city takes every share; the old owners lose");
         lines.add("everything.");
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
 
     /** The month the city resolved the bank (0.7.14): the log's sentence, with its figures. */
-    private static List<String> resolvedBody(Game game, TreasuryFund.Resolution r) {
+    private static List<MoneyText> resolvedBody(Game game, TreasuryFund.Resolution r) {
+        if (r == null || r.month() != game.getMonth()) return List.of();
         List<String> lines = new ArrayList<>();
-        if (r == null || r.month() != game.getMonth()) return lines;
+        MoneyText.Writer w = new MoneyText.Writer();
         lines.add("The bank failed. The city took all its shares; the old owners");
-        lines.add(String.format("lost everything (%s at the last price).", money(r.ownersLost())));
+        lines.add(String.format("lost everything (%s at the last price).", w.sum(r.ownersLost())));
         lines.add("");
-        lines.add(String.format("The city put in:    %s", money(r.paid())));
-        lines.add(String.format("  from its cash     %s", money(r.fromCash())));
-        lines.add(String.format("  advanced by the   %s", money(r.advanced())));
+        lines.add(String.format("The city put in:    %s", w.sum(r.paid())));
+        lines.add(String.format("  from its cash     %s", w.sum(r.fromCash())));
+        lines.add(String.format("  advanced by the   %s", w.sum(r.advanced())));
         lines.add("  central bank");
-        lines.add(String.format("The hole:           %s", money(r.shortfall())));
-        lines.add(String.format("Capital to reopen:  %s", money(r.exitCapital())));
+        lines.add(String.format("The hole:           %s", w.sum(r.shortfall())));
+        lines.add(String.format("Capital to reopen:  %s", w.sum(r.exitCapital())));
         if (r.preferredCancelled() > 0) {
-            lines.add(String.format("The city's preferred, %s, went with the hole.", money(r.preferredCancelled())));
+            lines.add(String.format("The city's preferred, %s, went with the hole.", w.sum(r.preferredCancelled())));
         }
         lines.add("");
         lines.add("It reopened the same month. Its new shares go to others, so");
         lines.add("the city's stake falls as it rebuilds.");
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
 
     /** The bank's offer (0.7.14): the popup's sentence, TARP's terms. */
-    private static List<String> preferredBody(Game game) {
+    private static List<MoneyText> preferredBody(Game game) {
+        if (!game.isPreferredOfferPending()) return List.of();
         List<String> lines = new ArrayList<>();
-        if (!game.isPreferredOfferPending()) return lines;
+        MoneyText.Writer w = new MoneyText.Writer();
         Bank bank = game.getBank();
         if (!(game.preferredOfferSize() > 0)) {
             lines.add("The bank's capital is back at its target, and it asks the city");
             lines.add("for nothing this month. Its offer stands with its capital plan:");
             lines.add(String.format("%d of %d months in a row over its minimum, so far.", bank.adequateCapitalMonths(), Bank.RESTORATION_MONTHS));
-            return lines;
+            return lines.stream().map(w::keep).toList();
         }
         lines.add("The bank fell under its minimum capital and asks the city to");
-        lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", money(game.preferredOfferSize()),
+        lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", w.sum(game.preferredOfferSize()),
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
         lines.add(String.format("with warrants on %s of its shares at %s.",
-                money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+                w.sum(game.preferredOfferWarrantValue()), w.sum(game.preferredOfferStrike())));
         if (bank.preferredOfferCapped()) {
             lines.add("");
             lines.add("That is 3% of its risk-weighted assets, the most it may ask;");
             lines.add(String.format("the other %s it leaves to its own share issues.",
-                    money(bank.preferredOfferShortOfTarget())));
+                    w.sum(bank.preferredOfferShortOfTarget())));
         }
         lines.add("");
         lines.add("Accept or decline it on the Bank tab. Declined, it asks again");
         lines.add("in three months while its capital plan holds.");
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
 
     /**
@@ -979,12 +1003,13 @@ public class Inbox {
      * sector went under, or a sector past the default point, where half its
      * firms fail within a year. Empty otherwise, which is the common case.
      */
-    private static List<String> defaultsBody(Game game) {
+    private static List<MoneyText> defaultsBody(Game game) {
         BusinessDebtManager credit = game.getEconomyManager().getBusinessDebtManager();
-        List<String> lines = new ArrayList<>();
         List<String> news = new ArrayList<>();
         for (String s : credit.sectors()) if (credit.defaultsAreNews(s)) news.add(s);
-        if (news.isEmpty()) return lines;
+        if (news.isEmpty()) return List.of();
+        List<String> lines = new ArrayList<>();
+        MoneyText.Writer w = new MoneyText.Writer();
 
         lines.add(news.size() == 1
                 ? "Firms in one sector went bust this month, and the bank"
@@ -994,13 +1019,13 @@ public class Inbox {
         for (String s : news) {
             if (credit.wasRestructuredThisMonth(s)) {
                 lines.add(String.format("%-16s went under whole - %s written off,", s,
-                        money(credit.getWrittenOffThisMonth(s))));
+                        w.sum(credit.getWrittenOffThisMonth(s))));
                 double forgiven = game.getEconomyManager().getOverdraftForgivenThisMonth(s);
-                lines.add(String.format("%-16s %s of unpaid bills forgiven, shut out", "", money(forgiven)));
+                lines.add(String.format("%-16s %s of unpaid bills forgiven, shut out", "", w.sum(forgiven)));
                 lines.add(String.format("%-16s for %d months", "", credit.getBlockedMonths(s)));
             } else {
                 lines.add(String.format("%-16s %.1f%% of its debt defaulted, %s written off", s,
-                        credit.getDefaultShareThisMonth(s) * 100, money(credit.getWrittenOffThisMonth(s))));
+                        credit.getDefaultShareThisMonth(s) * 100, w.sum(credit.getWrittenOffThisMonth(s))));
                 lines.add(String.format("%-16s (%.2fx its assets now: %.0f%% of its firms fail a year)", "",
                         credit.getLeverage(s), credit.getDefaultRate(s) * 100));
             }
@@ -1008,17 +1033,14 @@ public class Inbox {
         lines.add("");
         Bank bank = game.getBank();
         if (bank.getBranches() > 0) {
-            lines.add(String.format("Of all it wrote off this month, the bank had %s", money(bank.getAllowanceUsed())));
+            lines.add(String.format("Of all it wrote off this month, the bank had %s", w.sum(bank.getAllowanceUsed())));
             lines.add("set aside already; the rest came out of its profit.");
             lines.add("");
         }
         lines.add("A sector keeps losing firms while it owes more than its plant");
         lines.add("can carry. It stops when it earns its way back or sheds debt.");
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
-
-    /** Thousands - the unit the model counts in - as every page writes a sum (Formats.sum()): "$1.3M", "$450k". */
-    private static String money(double thousands) { return Formats.INSTANCE.sum(thousands); }
 
     /**
      * Crime at one and a half times Canada's rate or worse, or people the
@@ -1026,12 +1048,13 @@ public class Inbox {
      * first, because they are the only thing that removes it - the police
      * second, and the cells third.
      */
-    private static List<String> crimeBody(Game game) {
+    private static List<MoneyText> crimeBody(Game game) {
         Crime crime = game.getCrime();
-        List<String> lines = new ArrayList<>();
         boolean high = crime.getRateVsCanada() >= CityNeeds.CRIME_RED;
         boolean unheld = crime.getNotHeld() >= CityNeeds.CELLS_YELLOW;
-        if (!high && !unheld) return lines;
+        if (!high && !unheld) return List.of();
+        List<String> lines = new ArrayList<>();
+        MoneyText.Writer w = new MoneyText.Writer();
 
         if (high) {
             lines.add(String.format("%,.0f crimes a year per 100,000 people - %.1f times Canada's.",
@@ -1049,7 +1072,7 @@ public class Inbox {
                     crime.getCoverage() * 100));
             lines.add("the rest - never all of it. Only work, homes and money remove the reasons.");
             lines.add(String.format("%.1f people were killed last month; %s was stolen.",
-                    crime.getKilled(), money(crime.getStolen())));
+                    crime.getKilled(), w.sum(crime.getStolen())));
             lines.add("");
         }
         if (unheld) {
@@ -1057,7 +1080,7 @@ public class Inbox {
                     crime.getNotHeld()));
             lines.add("still on the street. A jail or a penitentiary holds them.");
         }
-        return lines;
+        return lines.stream().map(w::keep).toList();
     }
 
     /**
