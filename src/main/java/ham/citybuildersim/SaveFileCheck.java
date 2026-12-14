@@ -13,8 +13,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /**
  * Verifies where saves go and how they are written.
@@ -3791,6 +3794,7 @@ public class SaveFileCheck {
         TaxPolicy collegeTax = college.getEconomyManager().getTaxPolicy();
         double collegeScale = TaxPolicy.MAX_TUITION_SCALE / 2;
         assertTrue("college tuition fixture has an adult college body", college.getEducation().studentBody(EducationType.COLLEGE) > 0);
+        indexedSchoolPoliciesCrossASave(sweep, college);
         double expectedGrant = tuitionGrantAt(college, kind -> kind == EducationType.COLLEGE ? collegeScale : collegeTax.tuitionScaleOf(kind));
         Game tuitionBack = sweep.taxDialCrossesASave(PolicyDial.COLLEGE_TUITION, college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
                 p -> p.setTuitionScaleOf(EducationType.COLLEGE, collegeScale));
@@ -3831,7 +3835,89 @@ public class SaveFileCheck {
         currencyPoliciesCrossASave(sweep, live);
         constructionPoliciesCrossASave(sweep, live);
         currencyReformCrossesASave(sweep, live);
+        indexedPoliciesCrossASave(sweep, live);
         sweep.complete(live.liveSaveForChecks());
+    }
+
+    private static void indexedPoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "indexed research and taxes");
+        if (city != null) {
+            List<ResearchCatalog.Field> fields = List.of(ResearchCatalog.Field.values());
+            Research research = city.getResearch();
+            double post = Research.postCost(ResearchCatalog.Field.ENGINEERING, city.getPopulationManager().getWagesPerType());
+            sweep.indexedDialCrossesASave(PolicyDial.RESEARCH_GRANT_KEYS, city, fields,
+                    (g, field) -> g.getResearch().grant(field), research::setGrant, i -> post * (i + 1) / 2);
+            sweep.indexedDialCrossesASave(PolicyDial.RESEARCH_PRIZE_KEYS, city, fields,
+                    (g, field) -> g.getResearch().prize(field), research::setPrize, i -> post * (i + 1) * 3);
+
+            List<WageBand> bands = List.of(WageBand.values());
+            TaxPolicy tax = city.getEconomyManager().getTaxPolicy();
+            sweep.indexedDialCrossesASave(PolicyDial.WAGE_OFFSET_KEYS, city, bands,
+                    (g, band) -> g.getEconomyManager().getTaxPolicy().getWageOffset(band),
+                    tax::setWageOffset, i -> -TaxPolicy.MAX_OFFSET * (i + 1) / (8 * bands.size()));
+
+            // The Taxes page has a dial for every sector. The bank and deposit insurance have no separate dials.
+            List<String> sectors = city.getSectors().all().stream().map(Sector::key).toList();
+            double incomeStep = TaxPolicy.MAX_OFFSET / (8 * sectors.size());
+            double propertyStep = TaxPolicy.MAX_PROPERTY_TAX / (8 * sectors.size());
+            sweep.indexedDialCrossesASave(PolicyDial.PROFIT_OFFSET_KEYS, city, sectors,
+                    (g, key) -> g.getEconomyManager().getTaxPolicy().getProfitOffset(key),
+                    tax::setProfitOffset, i -> -incomeStep * (i + 1));
+            sweep.indexedDialCrossesASave(PolicyDial.SALES_OFFSET_KEYS, city, sectors,
+                    (g, key) -> g.getEconomyManager().getTaxPolicy().getSalesOffset(key),
+                    tax::setSalesOffset, i -> incomeStep * (i + 1));
+            sweep.indexedDialCrossesASave(PolicyDial.PROPERTY_OFFSET_KEYS, city, sectors,
+                    (g, key) -> g.getEconomyManager().getTaxPolicy().getPropertyOffset(key),
+                    tax::setPropertyOffset, i -> -propertyStep * (i + 1));
+        }
+        Game support = policySaveBranch(source, "indexed sector support");
+        if (support != null) sweep.sectorSupportKeysCrossASave(support);
+        indexedZonePoliciesCrossASave(sweep, source);
+    }
+
+    private static void indexedSchoolPoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "indexed school prices");
+        if (city == null) return;
+        List<EducationType> schools = Arrays.stream(EducationType.values()).filter(kind -> kind != EducationType.NONE).toList();
+        TaxPolicy tax = city.getEconomyManager().getTaxPolicy();
+        IntFunction<Double> scale = i -> TaxPolicy.DEFAULT_TUITION_SCALE * (i + 1) / (schools.size() + 1);
+        double expectedGrant = tuitionGrantAt(city, kind -> scale.apply(schools.indexOf(kind)));
+        Game back = sweep.indexedDialCrossesASave(PolicyDial.SCHOOL_TUITION_KEYS, city, schools,
+                (g, kind) -> g.getEconomyManager().getTaxPolicy().tuitionScaleOf(kind), tax::setTuitionScaleOf, scale);
+        assertTuitionGrant("school tuition keys", city, back, expectedGrant);
+    }
+
+    private static void indexedZonePoliciesCrossASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "indexed zones");
+        if (city == null) return;
+        List<String> keys = Arrays.stream(Sectors.KEYS).filter(key -> city.getSectors().byKey(key) != null).toList();
+        Zoning zoning = city.getZoning();
+        double dryKm2 = LandManager.km2(city.getLandManager().getLinkedOwnedSqFt());
+        assertTrue("indexed zoning fixture owns dry ground", dryKm2 > 0);
+        for (int i = 0; i < keys.size(); i++) {
+            Zoning.Size kind = i % 2 == 0 ? Zoning.Size.SHARE : Zoning.Size.KM2;
+            city.setZone(keys.get(i), kind, (kind == Zoning.Size.SHARE ? 1 : dryKm2) * .01 / keys.size(), Zoning.MAX_PRICE_SHARE);
+        }
+        sweep.indexedDialCrossesASave(PolicyDial.ZONE_SIZE_KEYS, city, keys,
+                (g, key) -> g.getZoning().zone(key).size(),
+                (key, size) -> city.setZone(key, zoning.zone(key).kind(), size, zoning.zone(key).dialShare()), i -> {
+                    double share = Zoning.MAX_SIZE_SHARE * (i + 1) / (2 * keys.size() * (keys.size() + 1));
+                    return zoning.zone(keys.get(i)).kind() == Zoning.Size.SHARE ? share : dryKm2 * share;
+                });
+        sweep.indexedDialCrossesASave(PolicyDial.ZONE_PRICE_KEYS, city, keys,
+                (g, key) -> g.getZoning().zone(key).dialShare(),
+                (key, price) -> city.setZone(key, zoning.zone(key).kind(), zoning.zone(key).size(), price),
+                i -> Zoning.MAX_PRICE_SHARE * (i + 1) / (keys.size() + 1));
+        double currentDryKm2 = LandManager.km2(city.getLandManager().getLinkedOwnedSqFt());
+        sweep.indexedDialCrossesASave(PolicyDial.ZONE_UNIT_KEYS, city, keys,
+                (g, key) -> g.getZoning().zone(key).kind(), (key, kind) -> {
+                    Zoning.Zone zone = zoning.zone(key);
+                    double size = kind == Zoning.Size.KM2 ? zone.size() * currentDryKm2 : zone.size() / currentDryKm2;
+                    city.setZone(key, kind, size, zone.dialShare());
+                }, i -> i % 2 == 0 ? Zoning.Size.KM2 : Zoning.Size.SHARE);
+        // Only Agriculture can be a farmland reserve, exercised by FARMLAND_RESERVE above.
+        sweep.indexedDialCrossesASave(PolicyDial.ZONE_REMOVAL_KEYS, city, keys,
+                (g, key) -> g.getZoning().zone(key) != null, (key, present) -> city.removeZone(key), i -> false);
     }
 
 
@@ -4027,7 +4113,10 @@ public class SaveFileCheck {
         RESERVE_SHARES, VAULT_FLOOR_MONTHS, VAULT_FLOOR_SHARE, PEG_ANCHOR, PEG_PARITY, PEG_SPREAD,
         MINT_PRICE, LAND_PAYMENT_SOURCE, ZONE_SIZE, ZONE_PRICE, FARMLAND_RESERVE, ZONE_SIZE_UNIT, ZONE_REMOVAL,
         FOREST_KEPT, FOREST_PROTECTED, BUILD_SLACK, BUILD_DEBT_LIMIT, BUILD_FROM_CASH, BUILD_CAP, AUTO_BUILD,
-        OIL_RESERVE_FILL, OIL_RESERVE_RELEASE, CURRENCY_REFORM;
+        OIL_RESERVE_FILL, OIL_RESERVE_RELEASE, CURRENCY_REFORM,
+        RESEARCH_GRANT_KEYS, RESEARCH_PRIZE_KEYS, WAGE_OFFSET_KEYS, PROFIT_OFFSET_KEYS, SALES_OFFSET_KEYS,
+        PROPERTY_OFFSET_KEYS, SCHOOL_TUITION_KEYS, SECTOR_SUPPORT_KEYS, ZONE_SIZE_KEYS, ZONE_PRICE_KEYS,
+        ZONE_UNIT_KEYS, ZONE_REMOVAL_KEYS;
 
         String label() {
             return switch (this) {
@@ -4060,8 +4149,61 @@ public class SaveFileCheck {
                     : dial.getDeclaringClass().getEnclosingClass().getSimpleName() + " " + dial.name();
             int before = fails;
             Game back = SaveFileCheck.policyDialCrossesASave(label, live, read, move, dial == PolicyDial.CURRENCY_REFORM);
-            if (fails == before && back != null) assertTrue(label + " swept once", remaining.remove(dial));
+            if (back != null) recordReplay(dial, label, before);
             return back;
+        }
+
+        <K, V> Game indexedDialCrossesASave(PolicyDial dial, Game live, List<K> keys, BiFunction<Game, K, V> read,
+                                           BiConsumer<K, V> set, IntFunction<V> target) {
+            Function<Game, List<V>> settings = g -> keys.stream().map(key -> read.apply(g, key)).toList();
+            return policyDialCrossesASave(dial, live, settings, () -> {
+                List<V> prior = settings.apply(live);
+                List<V> wanted = new java.util.ArrayList<>();
+                for (int i = 0; i < keys.size(); i++) {
+                    V value = target.apply(i);
+                    wanted.add(value);
+                    set.accept(keys.get(i), value);
+                }
+                List<V> changed = settings.apply(live);
+                assertEquals(dial.label() + " set the specified values", changed, wanted);
+                for (int i = 0; i < keys.size(); i++) {
+                    assertTrue(dial.label() + " " + keys.get(i) + " moved", !Objects.equals(prior.get(i), changed.get(i)));
+                }
+            });
+        }
+
+        void sectorSupportKeysCrossASave(Game city) {
+            List<String> keys = city.getSectors().all().stream().map(Sector::key).toList();
+            Function<Game, List<Boolean>> settings = g -> keys.stream().map(g::isAutoSubsidised).toList();
+            LinkedHashSet<String> moved = new LinkedHashSet<>();
+            PolicyDial dial = PolicyDial.SECTOR_SUPPORT_KEYS;
+            int before = fails;
+            // Across these saves each toggle has the unique nonzero bit pattern of its index plus one.
+            for (int mask = 1; mask <= keys.size(); mask *= 2) {
+                int bit = mask;
+                String label = dial.label() + " bit " + bit;
+                Game back = SaveFileCheck.policyDialCrossesASave(label, city, settings, () -> {
+                    List<Boolean> prior = settings.apply(city);
+                    List<Boolean> wanted = new java.util.ArrayList<>();
+                    for (int i = 0; i < keys.size(); i++) {
+                        boolean on = ((i + 1) & bit) != 0;
+                        wanted.add(on);
+                        city.setAutoSubsidised(keys.get(i), on);
+                    }
+                    List<Boolean> changed = settings.apply(city);
+                    assertEquals(label + " set the specified values", changed, wanted);
+                    for (int i = 0; i < keys.size(); i++) {
+                        if (!prior.get(i).equals(changed.get(i))) moved.add(keys.get(i));
+                    }
+                }, false);
+                if (back == null) return;
+            }
+            assertEquals(dial.label() + " each sector moved", moved, new LinkedHashSet<>(keys));
+            recordReplay(dial, dial.label(), before);
+        }
+
+        private void recordReplay(Enum<?> dial, String label, int before) {
+            if (fails == before) assertTrue(label + " swept once", remaining.remove(dial));
         }
 
         void complete(DataSave saved) {

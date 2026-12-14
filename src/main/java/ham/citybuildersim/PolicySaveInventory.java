@@ -40,7 +40,7 @@ final class PolicySaveInventory {
     }
 
     private void scalarDials() {
-        replay("subsidisedSectors", SECTOR_SUPPORT);
+        replay("subsidisedSectors", SECTOR_SUPPORT, SECTOR_SUPPORT_KEYS);
         replay("policyRate", POLICY_RATE);
         replay("policyAutopilot", AUTOPILOT);
         replay("inflationTarget", INFLATION_TARGET);
@@ -57,8 +57,8 @@ final class PolicySaveInventory {
 
     private void recordDials() {
         record("research");
-        replay("research.grants", RESEARCH_GRANT);
-        replay("research.prizes", RESEARCH_PRIZE);
+        replay("research.grants", RESEARCH_GRANT, RESEARCH_GRANT_KEYS);
+        replay("research.prizes", RESEARCH_PRIZE, RESEARCH_PRIZE_KEYS);
         // Work in progress, discoveries, research posts and flows booked by the month.
         exclude("""
                 research.posts research.piles research.found research.payroll research.costs research.pots
@@ -67,9 +67,9 @@ final class PolicySaveInventory {
                 """);
 
         record("sectorOffsets");
-        replay("sectorOffsets.profit", PROFIT_OFFSET);
-        replay("sectorOffsets.sales", SALES_OFFSET);
-        replay("sectorOffsets.property", PROPERTY_OFFSET);
+        replay("sectorOffsets.profit", PROFIT_OFFSET, PROFIT_OFFSET_KEYS);
+        replay("sectorOffsets.sales", SALES_OFFSET, SALES_OFFSET_KEYS);
+        replay("sectorOffsets.property", PROPERTY_OFFSET, PROPERTY_OFFSET_KEYS);
         exclude("sectorOffsets.sector"); // Row identity for the three offsets.
 
         record("fund");
@@ -106,10 +106,10 @@ final class PolicySaveInventory {
         replay("zoning.keptShare", FOREST_KEPT);
         replay("zoning.protectedShare", FOREST_PROTECTED);
         record("zoning.zones");
-        replay("zoning.zones.sector", ZONE_REMOVAL); // Removing the row removes its sector key.
-        replay("zoning.zones.kind", ZONE_SIZE_UNIT);
-        replay("zoning.zones.size", ZONE_SIZE);
-        replay("zoning.zones.priceShare", ZONE_PRICE);
+        replay("zoning.zones.sector", ZONE_REMOVAL, ZONE_REMOVAL_KEYS); // Removing the row removes its sector key.
+        replay("zoning.zones.kind", ZONE_SIZE_UNIT, ZONE_UNIT_KEYS);
+        replay("zoning.zones.size", ZONE_SIZE, ZONE_SIZE_KEYS);
+        replay("zoning.zones.priceShare", ZONE_PRICE, ZONE_PRICE_KEYS);
         replay("zoning.zones.farmland", FARMLAND_RESERVE);
         // The last struck farmland price, land in use and clearings already made.
         exclude("""
@@ -139,7 +139,7 @@ final class PolicySaveInventory {
         tax.replay(PROPERTY_TAX);
         tax.replay(CPP);
         tax.replay(PENSION);
-        tax.replay(bands, WAGE_OFFSET);
+        tax.replay(bands, WAGE_OFFSET, WAGE_OFFSET_KEYS);
         tax.replay(EI_PREMIUM);
         tax.replay(EI_BENEFIT);
         tax.exclude(1); // Legacy grant share mirrors the current basis and amount below.
@@ -156,8 +156,8 @@ final class PolicySaveInventory {
         tax.replay(WAGE_TAX, WAGE_TAX_ZERO, COMBINED_TAX);
         for (EducationType kind : kinds) {
             if (kind == EducationType.NONE) continue;
-            if (kind == EducationType.COLLEGE) tax.replay(ALL_TUITION, COLLEGE_TUITION);
-            else tax.replay(ALL_TUITION);
+            if (kind == EducationType.COLLEGE) tax.replay(ALL_TUITION, COLLEGE_TUITION, SCHOOL_TUITION_KEYS);
+            else tax.replay(ALL_TUITION, SCHOOL_TUITION_KEYS);
         }
         tax.exclude(2); // Flags for the real grant and fare units.
         tax.replay(FOOD_ASSISTANCE);
