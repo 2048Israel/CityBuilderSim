@@ -3156,6 +3156,7 @@ public class PanelPagesCheck {
             if (jerus) check("fixture: the family's books (" + common + ") are the tallest of the kinds, so the laptop's window measures the tallest", tall.values().stream().allMatch(h -> h <= tall.getOrDefault(common, 0.0) + .5), tall.toString());
         }
         dockFullest(common);
+        dockOrdinary(common);
         b.openCell(common);
         boolean pressed = b.pressInDock(PanelBench.closeBooks());
         check("dock: the books' × (\"" + PanelBench.closeBooks() + "\") closes them", pressed && b.openKey().isEmpty() && b.dockPage() == null, pressed + " " + b.openKey() + " " + b.dockPage());
@@ -3276,6 +3277,38 @@ public class PanelPagesCheck {
     }
 
     /**
+     * The fee parts of `tier` each under $10 a household raised past it (the statement draws a part of $5 or less as no line), the parking to
+     * nothing where `parking` is false; the statement and the flow read these rows (feePartsFor(), statementFor()). Put back by `f`. Returns
+     * the names of the parts over $10 (feeLines()'s), sections 12c and 12d.
+     */
+    static List<String> forceFees(Forced f, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, boolean parking) throws Exception {
+        int t = tier.ordinal();
+        HouseholdAccounts.FeeParts was = hh.feePartsFor(shape, tier);
+        double people = Forced.at(hh, "rowPeople", t), homes = Forced.at(hh, "rowHouseholds", t), doors = Forced.at(hh, "rowDoors", t);
+        if (was.fuel() <= .01) f.element(hh, "rowFuel", t, people * .02);
+        if (was.fares() <= .01) f.element(hh, "rowFares", t, people * .02);
+        if (was.interest() <= .01) f.element(hh, "rowInterest", t, homes * .02);
+        if (was.bankFees() <= .01) f.element(hh, "rowAccountFees", t, homes * .02);
+        if (was.homeFuel() <= .01) {
+            if (doors <= 0) f.element(hh, "rowDoors", t, homes);
+            f.element(hh, "rowHomeFuel", t, Math.max(doors, homes) * .02);
+        }
+        java.util.function.IntToDoubleFunction parked = (java.util.function.IntToDoubleFunction) Forced.find(hh.getClass(), "typedParking").get(hh);
+        java.util.function.IntToDoubleFunction powered = (java.util.function.IntToDoubleFunction) Forced.find(hh.getClass(), "typedPower").get(hh);
+        if (!parking) f.field(hh, "typedParking", (java.util.function.IntToDoubleFunction) r -> r == t ? 0 : parked.applyAsDouble(r));
+        else if (was.parking() <= .01) f.field(hh, "typedParking", (java.util.function.IntToDoubleFunction) r -> r == t ? homes * .02 : parked.applyAsDouble(r));
+        if (was.power() <= .01) f.field(hh, "typedPower", (java.util.function.IntToDoubleFunction) r -> r == t ? homes * .02 : powered.applyAsDouble(r));
+        if (was.careAndSchool() <= .01) {
+            double heads = 0;
+            for (int r = 0; r < hh.getRowCount(); r++) heads += hh.getRowPeople(r);
+            f.field(hh, "healthcare", Forced.get(hh, "healthcare") + heads * .02);
+        }
+        List<String> feeNames = new ArrayList<>();
+        for (Object[] l : feeLines(hh.feePartsFor(shape, tier))) if ((double) l[1] > .01) feeNames.add((String) l[0]);
+        return feeNames;
+    }
+
+    /**
      * Section 12c (REV-HHS1 1, 6 and 7): the fullest ledger the game makes, docked. The common family's cell is given every line the books can
      * draw at once - savings and cards behind, a student loan being repaid, shares in every listed company, money abroad at a rate that rounds US$2
      * to under a dollar, the city's paper and the businesses' bonds at a fifth of their face, the evictions, the lock-out and the capped plan's
@@ -3314,30 +3347,9 @@ public class PanelPagesCheck {
             f.then(() -> bal.setPaperRatio(paperRatio));
             bal.setBondRatio(.2);
             f.then(() -> bal.setBondRatio(bondRatio));
-            // The tier's fee parts, each under $10 a household raised past it (the statement draws a part of $5 or less as no line): the
-            // statement and the flow read these rows (feePartsFor(), statementFor()).
-            HouseholdAccounts.FeeParts was = hh.feePartsFor(shape, tier);
-            double people = Forced.at(hh, "rowPeople", t), homes = Forced.at(hh, "rowHouseholds", t), doors = Forced.at(hh, "rowDoors", t);
-            if (was.fuel() <= .01) f.element(hh, "rowFuel", t, people * .02);
-            if (was.fares() <= .01) f.element(hh, "rowFares", t, people * .02);
-            if (was.interest() <= .01) f.element(hh, "rowInterest", t, homes * .02);
-            if (was.bankFees() <= .01) f.element(hh, "rowAccountFees", t, homes * .02);
-            if (was.homeFuel() <= .01) {
-                if (doors <= 0) f.element(hh, "rowDoors", t, homes);
-                f.element(hh, "rowHomeFuel", t, Math.max(doors, homes) * .02);
-            }
-            java.util.function.IntToDoubleFunction parked = (java.util.function.IntToDoubleFunction) Forced.find(hh.getClass(), "typedParking").get(hh);
-            java.util.function.IntToDoubleFunction powered = (java.util.function.IntToDoubleFunction) Forced.find(hh.getClass(), "typedPower").get(hh);
-            if (was.parking() <= .01) f.field(hh, "typedParking", (java.util.function.IntToDoubleFunction) r -> r == t ? homes * .02 : parked.applyAsDouble(r));
-            if (was.power() <= .01) f.field(hh, "typedPower", (java.util.function.IntToDoubleFunction) r -> r == t ? homes * .02 : powered.applyAsDouble(r));
-            if (was.careAndSchool() <= .01) {
-                double heads = 0;
-                for (int r = 0; r < hh.getRowCount(); r++) heads += hh.getRowPeople(r);
-                f.field(hh, "healthcare", Forced.get(hh, "healthcare") + heads * .02);
-            }
-            HouseholdAccounts.FeeParts parts = hh.feePartsFor(shape, tier);
-            List<String> feeNames = new ArrayList<>();
-            for (Object[] l : feeLines(parts)) if ((double) l[1] > .01) feeNames.add((String) l[0]);
+            // The tier's fee parts, every one raised past $10 a household (forceFees()).
+            double people = Forced.at(hh, "rowPeople", t);
+            List<String> feeNames = forceFees(f, hh, shape, tier, true);
             check("fixture: the fullest ledger's tier has all eight fee parts over $10 a household (" + feeNames.size() + "), and its family a student loan, holdings abroad, paper and bonds",
                     feeNames.size() == 8 && own.studentDebt() > 0 && own.abroad() > 0 && own.paper() > 0 && own.bonds() > 0, feeNames.toString());
             // The holdings the books print, the model's (REV-HHS1 delta 2's 1): the paper and the bonds at a fifth of their face, the shares the sum
@@ -3379,7 +3391,7 @@ public class PanelPagesCheck {
                             faults.isEmpty(), faults.size() + " faults: " + first(faults, 4) + "; " + laid);
                     check("fullest at " + size + ", " + half + ": no name or figure runs past its column, tile or half: each wraps or stacks in its own (REV-HHS1 7)",
                             spills.isEmpty(), spills.size() + " spills: " + first(spills, 4) + "; " + laid);
-                    out.println("  [fullest at " + size + ", " + half + ": " + laid + "; the boxes of fixed width, the fullest first: " + first(b.dockWidest(), 3) + "]");
+                    out.println("  [fullest at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "; the boxes of fixed width, the fullest first: " + first(b.dockWidest(), 3) + "]");
                     if (w == DOCK_WINDOWS[0]) {
                         // ...and drawn at the dock's least width (REV-HHS1 7: a column there is 113 px), the stacking's guard: no name or figure past
                         // its box. Its spills alone: the frame's floor keeps the books 679 px across or more at any window this harness can make
@@ -3412,6 +3424,73 @@ public class PanelPagesCheck {
             b.openCell("");
             b.frame.size(DOCK_WINDOWS[1][0], DOCK_WINDOWS[1][1]);
             out.printf(java.util.Locale.ROOT, "  [the fullest ledger, both windows and halves, took %.1f s]%n", (System.nanoTime() - began) / 1e9);
+        }
+    }
+
+    /**
+     * Section 12d (REV-HHS1 delta 2's 3): an ordinary family, docked. The common family's cell is given what a family in work commonly carries
+     * at once - savings, a card balance with some of it behind, a minimum due and paid, a surprise bill, interest, borrowing and paying off, a
+     * student loan being repaid with interest and its note, shares in every listed company and their dividends, money drawn from savings - and
+     * nothing abroad, no paper, no bonds, no eviction, no lock-out, nothing written off; its tier seven fee parts over $10 a household (all but
+     * the parking). At Jerus's 1536 x 958, on the flow half and the statement half: in one frame, no scrolling, no words over words, none past
+     * a column. Only the fullest ledger (12c) may scroll. Everything forced is put back before the section ends.
+     */
+    static void dockOrdinary(String common) throws Exception {
+        out.println("--- 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3) ---");
+        long began = System.nanoTime();
+        String[] p = common.split(":");
+        FamilyStructure shape = FamilyStructure.valueOf(p[1]);
+        PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        HouseholdBalance bal = g.getHouseholdBalance();
+        HouseholdAccounts hh = g.getHouseholds();
+        Household own = bal.cell(shape, tier, stage);
+        Forced f = new Forced();
+        try {
+            Object[][] fields = {{"savings", 2.5}, {"debt", 1.2}, {"revolving", .4}, {"lateShare", .05}, {"minimumDue", .03}, {"minimumPaid", .02},
+                {"emergencyBill", .1}, {"interest", .02}, {"borrowed", .05}, {"repaid", .04}, {"cardWrittenOff", 0.0},
+                {"studentDebt", 8.0}, {"studentBorrowed", 0.0}, {"studentRepaid", .08}, {"studentInterest", .02},
+                {"dividends", .01}, {"sold", 0.0}, {"abroad", 0.0}, {"sentAbroad", 0.0}, {"broughtHome", 0.0}, {"foreignInterest", 0.0},
+                {"paper", 0.0}, {"paperIncome", 0.0}, {"paperSold", 0.0}, {"bonds", 0.0}, {"bondIncome", 0.0}, {"bondsSold", 0.0},
+                {"evicted", 0.0}, {"shutOut", 0.0}, {"unfunded", 0.0}, {"drawn", .05}, {"banked", 0.0}, {"assistance", 0.0},
+                {"want", .9}, {"planned", .9}, {"subsistence", .5}, {"groceriesGot", 1.0}, {"groceriesNeed", 1.0}};
+            for (Object[] x : fields) f.field(own, (String) x[0], x[1]);
+            Equity register = g.getEquity();
+            for (int c = 0; c < Equity.COMPANIES.length; c++) if (register.getShares(c) > 0) f.element(own, "shares", c, 1);
+            List<String> feeNames = forceFees(f, hh, shape, tier, false);
+            check("fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (" + feeNames.size() + "), and its family a student loan being repaid, shares, and nothing abroad, no paper, no bonds",
+                    feeNames.size() == 7 && !feeNames.contains(feeLines(hh.feePartsFor(shape, tier)).get(6)[0]) && own.studentDebt() > 0 && own.studentRepaid() > 0
+                            && bal.sharesValue(own) > 0 && own.abroad() == 0 && own.paper() == 0 && own.bonds() == 0, feeNames.toString());
+            check("holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)",
+                    Math.abs(bal.financialAssets(own) - Math.max(0, own.savings() + bal.sharesValue(own))) < 1e-9,
+                    String.format(java.util.Locale.ROOT, "financialAssets %.9f, savings %.9f, shares %.9f", bal.financialAssets(own), own.savings(), bal.sharesValue(own)));
+
+            b.frame.size(DOCK_WINDOWS[0][0], DOCK_WINDOWS[0][1]);
+            String size = (int) DOCK_WINDOWS[0][0] + " x " + (int) DOCK_WINDOWS[0][1];
+            b.openCell(common);
+            for (boolean statement : new boolean[] {false, true}) {
+                if (statement) b.chip(PanelBench.statementHalf());
+                String half = statement ? "the statement" : "the flow";
+                double[] fit = b.dockFit();
+                if (fit == null) { check("ordinary at " + size + ", " + half + ": the books stand docked", false, String.valueOf(b.dockPage())); continue; }
+                String laid = String.format(java.util.Locale.ROOT, "cards %.0f px tall, %.0f wide, in a room of %.0f; the scroller %.0f tall", fit[0], fit[7], fit[1], fit[2]);
+                check("ordinary at " + size + ", " + half + ": the books are all in one frame, no scrolling", fit[3] == 0 && fit[0] <= fit[1] + .5, laid + "; " + b.dockBlocks());
+                List<String> faults = b.dockFaults(), spills = b.dockSpills();
+                check("ordinary at " + size + ", " + half + ": no words over words, none cut, none past the dock's sides", faults.isEmpty(), faults.size() + " faults: " + first(faults, 4));
+                check("ordinary at " + size + ", " + half + ": no name or figure runs past its column, tile or half", spills.isEmpty(), spills.size() + " spills: " + first(spills, 4));
+                if (!statement) {
+                    List<String> words = b.dockWords();
+                    check("ordinary at " + size + ": the student loan is a line (\"Student loan\") under its own head (\"" + PanelBench.studentHead() + "\"), with its note",
+                            words.contains(PanelBench.studentHead()) && words.stream().anyMatch(x -> x.startsWith("Student loan")) && words.stream().anyMatch(x -> x.contains("left to run")), words.toString());
+                }
+                out.println("  [ordinary at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "]");
+            }
+            b.chip(PanelBench.flowHalf());
+        } finally {
+            f.restore();
+            b.openCell("");
+            b.frame.size(DOCK_WINDOWS[1][0], DOCK_WINDOWS[1][1]);
+            out.printf(java.util.Locale.ROOT, "  [the ordinary family, both halves, took %.1f s]%n", (System.nanoTime() - began) / 1e9);
         }
     }
 
