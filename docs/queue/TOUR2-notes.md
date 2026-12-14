@@ -699,3 +699,39 @@ review 9's walk was about 19 s.
 Checks: smallWindows alone on the laptop, 0 red, 8.2 s (four windows, 64 cards; review 9's walk was about 19 s, the
 mail's five windows and 80 cards 18 s). resizedWalk alone, 0 red. The box pick, 28 harnesses with UiSteadyCheck, green
 in 288 s (DemoCapCheck 30 s); under Monocle the least window, the offer in it, SHORT and the walk are OK.
+
+## Review 11 (REV-TOUR2 delta 11 on 1d6e94937): FIX, 1 P1 + 1 P2, both from the new least
+
+1. [x] P1 the least follows the window's screen and scale: LeastWindow, new in ui, holds it.
+   - least(Room): the scene WIDE x HIGH (960 x 540) with the frame round it, or the visual bounds of the window's screen
+     where they are smaller; in logical px, and in physical px as JavaFX sends it.
+   - roomOf(stage): the screen holding the most of the window (holding, pure; on none, the primary), the stage's output
+     scale, and the frame (the stage less its scene).
+   - It is set again when the stage moves or resizes, its scene resizes, its output scale changes, or the screens' list is
+     set again (a display's settings). JavaFX sends a least to the native window only as its value changes, in the scale
+     of that moment (WindowStage.setMinimumSize), so on a change of scale it is sent again even where it is the same in
+     logical px.
+   UserInterface calls LeastWindow.keep(stage); the two dials moved there from UserInterface.
+2. [x] P2 the proof measures the scene. FirstHourBench.resize sizes the scene, the stage as much larger as its frame (none
+   on a bench's undecorated stage). The bench no longer reads the primary screen: its fixture reads the room LeastWindow
+   reads for the window.
+3. [ ] Not this batch's (the orchestrator gives it to WRD1-A): at 960 x 540 the founding tutorial's 1200 px Earth panel
+   has no horizontal scroll, so a random spot can start off its right edge (FoundingScreen); quick start still works.
+
+Checks, FirstHourCheck.leastWindow at the head of smallWindows:
+- least over six screens (1366 x 768 at 100%; 1920 x 1080 at 100, 150 and 200%; 3840 x 2160 at 200 and 300%), a 48 px
+  taskbar left out and a 16 x 39 frame round the scene: the scene 960 x 540 where the screen holds it, else the visual
+  bounds, never past them in logical or physical px. A fixture holds that 1920 x 1080 at 200% is clamped (960 x 492).
+- holding over two screens side by side: a window wholly on one, across both either way, and on neither.
+- FirstHourBench.leastFollows: a stage of its own, LeastWindow over rooms the bench gives. It is shown, moved a pixel onto
+  another screen, then rescaled to 2 and to 1 through JavaFX's WindowHelper.notifyScaleChanged, as a move between screens
+  rescales it. The least follows each step, and at the last, the same in logical px, it is set again.
+- the game's window: its screen holds the least (a fixture), and asked for a scene of 800 x 450 its scene is 960 x 540.
+
+Red by one-site mutations (the file copied, javac apart, smallWindows by a driver), each on its own line: the scale
+listeners gone (the two rescale lines), the re-send gone, the x listener gone (the move), the width's clamp gone and the
+frame left out (the table each), the first screen touched taken for the one holding the most (holding), and UserInterface
+without keep (the game's window). Not shown red: the screens' list listener (a display's settings cannot change on a
+bench), and the frame in the bench's resize (its stage has none).
+
+smallWindows is 8.1 s on the laptop with these, against 8.2 s without them.

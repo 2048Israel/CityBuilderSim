@@ -12,7 +12,7 @@ right-click not at all. Tutorial is a row of the menu; with no save file the sta
 opens on "Start with the tutorial", big and blue, into card 1. Where the game differs from
 Jerus's pictures: Lending rules for Interest rate, police among the six, the switch as it
 stands, a ×, the city's own figures (in the notes). The window shrinks no smaller than
-960 x 540, or the screen where that is smaller. No save change.
+960 x 540, or the screen where that is smaller, on whichever screen it is. No save change.
 
 ## cost
 Display only. No simulation and no played months were added to the month. FirstHourCheck's
@@ -30,7 +30,8 @@ card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box
 checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's line and corners (section 9 25 s on
 the laptop), 178 s on the box beside 26 picked checks; review 10's walk in resizedWalk (the least window and three
 more, automatic building off and on, 64 cards pressed by coordinates: 8 s on the laptop, replacing review 9's
-four-window walk of about 19 s). Laptop on main 89589fa9c: DemoCapCheck
+four-window walk of about 19 s; review 11's checks of the window's least, a table and a stage of their own, add
+milliseconds). Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending
