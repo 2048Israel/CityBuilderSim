@@ -960,6 +960,7 @@ public final class SaveCompatibilityCheck {
                 !hasFutureHistory(resumed) && !resumed.getHistorySave().isUntrusted() && autosaveWarning(resumed)
                         && historyDigest(rawHistory.cutAt(savedMonth)).equals(historyDigest(resumed.getHistorySave()))
                         && originalCount(files) == originalsBefore);
+        earlierHistoryChecks("owned future before overwrite", resumed, historyDigest(rawHistory));
         quiet(() -> { ReplayCheck.clockMonth(resumed); return null; });
         check("a real resumed month behind future history conserves money and advances exactly once",
                 resumed.getMonth() == savedMonth + 1 && audited(resumed));
@@ -973,6 +974,7 @@ public final class SaveCompatibilityCheck {
         check("Quit repairs the trimmed history only through its new complete matched pair",
                 resumed.getLastSaveResult() != null && resumed.getLastSaveResult().whole()
                         && savedPairTokenMatches(files, 0) && liveAutosaveWords(resumed).isEmpty());
+        earlierHistoryChecks("owned future after first overwrite", resumed, historyDigest(rawHistory));
         byte[] quitSave = Files.readAllBytes(files.saveFile(0)), quitHistory = Files.readAllBytes(files.historyFile(0));
         Path historyBackup = backupOf(files.historyFile(0));
         boolean historyPreserved = Files.isRegularFile(historyBackup)
@@ -991,6 +993,7 @@ public final class SaveCompatibilityCheck {
                         && Arrays.equals(quitHistory, Files.readAllBytes(files.historyFile(0))));
         check("future continuation reopens its repaired complete pair with no hidden future or warning",
                 strictlyOrdered(reopened.getHistorySave()) && !hasFutureHistory(reopened) && liveAutosaveWords(reopened).isEmpty());
+        earlierHistoryChecks("owned future after restart", reopened, historyDigest(rawHistory));
         boolean conserved = true;
         while (reopened.getMonth() < futureMonth) {
             quiet(() -> { ReplayCheck.clockMonth(reopened); reopened.awaitSaves(); return null; });
@@ -1234,6 +1237,7 @@ public final class SaveCompatibilityCheck {
                         && recordedDigest.equals(historyDigest(resumed.getHistorySave()))
                         && complete.getMonth().equals(resumed.getHistorySave().getMonth())
                         && Arrays.equals(recordedB, Files.readAllBytes(path)));
+        earlierHistoryChecks("foreign A before overwrite", resumed, historyDigest(a.history()));
         quiet(() -> { ReplayCheck.clockMonth(resumed); resumed.awaitSaves(); return null; });
         HistorySave expected = complete.snapshot();
         expected.recordMonth(resumed); // Native recorder supplies every last-month figure and its rounding.
@@ -1244,9 +1248,15 @@ public final class SaveCompatibilityCheck {
         check("recorded B Quit retains every recovered graph after Resume and one played month",
                 expected.getMonth().equals(Recording.at(folder).history().getMonth())
                         && historyDigest(expected).equals(historyDigest(Recording.at(folder).history())));
-        check("recorded B Resume month and Quit never rotate the exact longer good recording out of both generations",
-                exactEitherGeneration(path, recordedB));
+        boolean prefixKept = historyDigest(Recording.at(folder).history().cutAt(22)).equals(recordedDigest);
+        check("recorded B month 23 and Quit preserve every original month 22 observation in a complete native checkpoint",
+                prefixKept && recordedCheckpointKept(path, expected, 22, recordedDigest));
+        earlierHistoryChecks("foreign A after first overwrite", resumed, historyDigest(a.history()));
+        Game restarted = new Game(files);
+        quiet(() -> { restarted.loadGameSave(0); return null; });
+        earlierHistoryChecks("foreign A after restart", restarted, historyDigest(a.history()));
         HistorySave shorter = complete.cutAt(complete.getMonth().get(0));
+        slotHistoryCoverageChecks(b.prepareSaveForChecks(10, "SAVE1 direct slot history guard"));
         for (boolean goodInBackup : List.of(false, true)) {
             GameFiles guard = GameFiles.scratch("SAVE1-recording-longer-" + goodInBackup);
             Path destination = guard.recordingsDirectory().resolve("longer-owned").resolve(Recording.HISTORY_FILE);
@@ -1266,8 +1276,8 @@ public final class SaveCompatibilityCheck {
                                     : Arrays.equals(backup, Files.readAllBytes(backupOf(destination))))
                             && exactEitherGeneration(destination, recordedB));
         }
-        System.out.printf("SAVE1 recorded B recovery evidence: month 22->%d, original rows %d, live rows %d, recording rows %d, exact good generation %s%n",
-                resumed.getMonth(), complete.months(), resumed.getHistorySave().months(), Recording.at(folder).history().months(), exactEitherGeneration(path, recordedB));
+        System.out.printf("SAVE1 recorded B recovery evidence: month 22->%d, original rows %d, live rows %d, recording rows %d, every original observation retained %s%n",
+                resumed.getMonth(), complete.months(), resumed.getHistorySave().months(), Recording.at(folder).history().months(), prefixKept);
         System.out.printf("SAVE1 recorded B raw evidence: good SHA256 %s, current SHA256 %s, backup SHA256 %s%n",
                 hash(recordedB), fileHash(path), Files.exists(backupOf(path)) ? fileHash(backupOf(path)) : "absent");
     }
@@ -1275,6 +1285,51 @@ public final class SaveCompatibilityCheck {
     private static boolean exactEitherGeneration(Path path, byte[] expected) throws IOException {
         return Files.exists(path) && Arrays.equals(expected, Files.readAllBytes(path))
                 || Files.exists(backupOf(path)) && Arrays.equals(expected, Files.readAllBytes(backupOf(path)));
+    }
+
+    /** Either complete native checkpoint may carry the extra month; every original observation must remain exact. */
+    private static boolean recordedCheckpointKept(Path path, HistorySave expected, int prefixMonth, String prefixDigest) throws Exception {
+        String whole = historyDigest(expected);
+        for (Path candidate : List.of(path, backupOf(path))) if (Files.isRegularFile(candidate)) {
+            HistorySave checkpoint = new com.google.gson.Gson().fromJson(
+                    new String(unzip(candidate), StandardCharsets.UTF_8), HistorySave.class);
+            if (expected.getMonth().equals(checkpoint.getMonth()) && whole.equals(historyDigest(checkpoint))
+                    && prefixDigest.equals(historyDigest(checkpoint.cutAt(prefixMonth)))) return true;
+        }
+        return false;
+    }
+
+    /** Opening the reachable separate graph source must preserve every observation without changing accepted model history. */
+    private static void earlierHistoryChecks(String label, Game city, String expected) throws Exception {
+        String accepted = historyDigest(city.getHistorySave());
+        HistorySave earlier = city.loadEarlierHistory();
+        check(label + " keeps the exact earlier graphs reachable separately from model history",
+                city.hasEarlierHistory() && earlier != null && expected.equals(historyDigest(earlier))
+                        && accepted.equals(historyDigest(city.getHistorySave())));
+    }
+
+    /** Direct slot writes have no deliberate rewind authority and cannot destroy the only complete owned generation. */
+    private static void slotHistoryCoverageChecks(SaveWriter.Job source) throws Exception {
+        var gson = new GsonBuilder().create();
+        for (int slot : List.of(0, 10)) for (String arrangement : List.of("current", "backup", "direct backup")) {
+            GameFiles files = GameFiles.scratch("SAVE1-slot-history-coverage-" + slot + "-" + arrangement.replace(' ', '-'));
+            SaveWriter.Job seed = new SaveWriter.Job(files, slot, source.data(), source.history(), source.map());
+            check("slot " + slot + " " + arrangement + " guard begins with a real whole owned pair", quiet(seed::write).whole());
+            Path current = files.historyFile(slot), backup = backupOf(current);
+            byte[] good = Files.readAllBytes(current);
+            HistorySave shortPoint = seed.history().cutAt(seed.history().getMonth().get(0));
+            byte[] shortBytes = gson.toJson(shortPoint).getBytes(StandardCharsets.UTF_8);
+            if (!arrangement.equals("current")) Files.write(backup, good);
+            if (arrangement.equals("backup")) Files.write(current, shortBytes);
+            byte[] beforeCurrent = Files.readAllBytes(current);
+            byte[] beforeBackup = Files.exists(backup) ? Files.readAllBytes(backup) : null;
+            Path target = arrangement.equals("direct backup") ? backup : current;
+            GameFiles.Result result = quiet(() -> files.write(target, shortBytes));
+            check("direct slot " + slot + " shorter history write preserves exact longer owned " + arrangement + " bytes",
+                    !result.ok && Arrays.equals(beforeCurrent, Files.readAllBytes(current))
+                            && (beforeBackup == null ? Files.notExists(backup) : Arrays.equals(beforeBackup, Files.readAllBytes(backup)))
+                            && exactEitherGeneration(current, good));
+        }
     }
 
     /** Exercise the actual G layer's model read: foreign raw master rows must stay outside its population and GDP lines. */
@@ -2852,6 +2907,7 @@ public final class SaveCompatibilityCheck {
                 && rawFolded.getCityId() == null && rawFolded.getSavePairToken() == null;
         String rawDigest = historyDigest(rawFolded);
         int rawSurveys = rawFolded.getDebtSurveys().size();
+        foldedCoverageChecks(rawFolded);
         rawFolded = null;
         check("post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys", rawShape);
         quiet(() -> { loaded.loadGameSave(10); return null; });
@@ -2889,6 +2945,21 @@ public final class SaveCompatibilityCheck {
                         && adoptedIdentity.equals(loaded.getHistorySave().getCityId()));
         check("post-fold continuation never changes the frozen source archives",
                 fixtureArchiveMatches(saveArchive, save) && fixtureArchiveMatches(historyArchive, history));
+    }
+
+    /** Native folded width, expanded months and a real gap distinguish coverage from physical point count. */
+    private static void foldedCoverageChecks(HistorySave nativeHistory) {
+        int end = nativeHistory.getMonth().get(0), width = nativeHistory.monthsIn(0);
+        SavedHistory.Metadata folded = SavedHistory.of(nativeHistory).through(end);
+        SavedHistory.Metadata monthly = new SavedHistory.Metadata(); monthly.axis = true;
+        for (int month = end - width + 1; month <= end; month++) monthly.months.add(month);
+        monthly.lastMonth = end;
+        check("native fold's " + width + " represented months contain and are contained by the same individual months",
+                width > 1 && folded.contains(monthly) && monthly.contains(folded)
+                        && !SavedHistory.better(folded, monthly) && !SavedHistory.better(monthly, folded));
+        monthly.months.remove(monthly.months.size() / 2);
+        check("a gap inside the native folded interval cannot replace its complete coverage despite the same final month",
+                folded.contains(monthly) && !monthly.contains(folded) && SavedHistory.better(folded, monthly));
     }
 
     /** Compare the real native header against the old streaming DTO path on identical warmed input. */

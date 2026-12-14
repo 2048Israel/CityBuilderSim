@@ -293,7 +293,7 @@ public final class Recording {
                 catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
             }
             return null;
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             SaveConversions.rethrowResourceFailure(e);
             return null;
         }
