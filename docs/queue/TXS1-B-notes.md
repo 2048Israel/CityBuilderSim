@@ -164,6 +164,14 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
   PanelPagesCheck) and the three their names pull; 7 timing assertions soft
   there, all MapCheck's. Twelve of the pick's display harnesses ran on the
   laptop too while the box was busy, all OK.
+- Delta 2's mends: PolicyPagesCheck 4 gained three (the Land office's door,
+  the together row from a parted staged Profit, the held move's thumb, line
+  and Apply), all three red on af1ec9408's PolicyScreen first on the
+  classpath (the law's move in the tray, `{forest:protected=0.01}`; Together +
+  from the live Profit; the thumb at -0.145), green on the mends. `--fast`
+  green; `--pick` on the box (1503 s): 59 harnesses (CityNeeds' readers join
+  the 38), PolicyPagesCheck all OK (1356 assertions), known red only:
+  RoadCheck's two, main's by docs/notes/gate.txt.
 - The pick's scope: leaves the simulation alone (display and its checks), so
   the pick at the gate; no dry run owed past it. Review line: the tool says not
   needed (no money, saves or threading); the brief asks a stranger's review,
