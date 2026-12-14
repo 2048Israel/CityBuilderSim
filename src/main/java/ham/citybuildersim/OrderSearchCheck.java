@@ -242,8 +242,38 @@ public class OrderSearchCheck {
         assertTrue("rejects an int-limit wage-sensitive order within 512 exact candidate tests",
                 earnings < 0 && loss.result().quantity() == 0 && !loss.result().atPrime()
                         && loss.result().deskCalls() == 0 && loss.candidates() <= 512);
+        noSiteOutput(game, shop);
         nativeEarningsBounds(game);
         historyIndependentSearch(game, shop);
+    }
+
+    private static void noSiteOutput(Game game, BuildingsTemplate shop) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        var retail = game.getSectors().retail();
+        var credit = game.getEconomyManager().getBusinessDebtManager();
+        long cap = 8L * Game.COUNTDOWN_SLICES;
+        var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "no builders left for sites", true);
+        double cash = 2 * plans.getCostOf(shop, cap);
+        retail.setStoreSellPrice(retail.getFoodPrice() + 100 / retail.unitsOf(shop));
+        plans.setExpectedInflation(0);
+        credit.setPrimeRate(0);
+        double spread = credit.projectRate(retail.key(), 0);
+        for (double rate : new double[]{.05, 0, -.05}) {
+            credit.setPrimeRate(rate - spread);
+            plans.setOrderWaitOutput(null);
+            assertTrue("fixture: the order carries with the wait disabled at rate " + rate,
+                    credit.projectRate(retail.key(), 0) == rate && game.sliceFor(order, cash).result().quantity() == cap);
+            plans.setOrderWaitOutput(() -> 0);
+            Game.Afford counted = investedByCount(game, order, cash, plans.orderEarnings(game, order)::profitAt);
+            Game.SliceWork sized = game.sliceFor(order, cash);
+            out.printf("  site output 0 at rate %g, %,d exact tests, %,d proved exclusions, %s%n",
+                    rate, sized.candidates(), sized.excludedQuantities(), sized.result());
+            assertTrue("an order with all builders on repairs matches exact sizing at rate " + rate,
+                    counted.equals(sized.result()) && counted.quantity() == (rate > 0 ? 0 : cap)
+                            && sized.candidates() == 1 && sized.excludedQuantities() == (rate > 0 ? cap - 1 : 0));
+        }
+        credit.setPrimeRate(.05);
+        plans.setOrderWaitOutput(null);
     }
 
     private static void nativeEarningsBounds(Game game) {

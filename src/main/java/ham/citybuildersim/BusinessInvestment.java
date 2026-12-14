@@ -2211,6 +2211,9 @@ public class BusinessInvestment {
 
         /** Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. */
         double waitCarryFloor(long quantity, double annualRate) {
+            if (orderWaitOutput == null) return 1;
+            // The exact quote reads an endless wait when repairs leave no site output, even at a rush site.
+            if (output <= 0) return waitCarry(annualRate, Double.MAX_VALUE);
             return !canWorkOvertime && fit.points() > 0 && output > 0
                     ? waitCarry(annualRate, quantity * fit.points() / output * (1 - 1e-12)) : 1;
         }
