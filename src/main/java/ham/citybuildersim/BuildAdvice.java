@@ -2729,7 +2729,6 @@ public final class BuildAdvice {
 
     /** ...the real rate it is struck at, a year: the debt market's for LIFE_MONTHS less expected inflation (BusinessInvestment.realTestRate()). */
     public static double lifeRate(Game game) {
-        game.priceTheDebtMarket();
         return game.getBusinessInvestment().realTestRate(game.getDebtManager().quoteRate(0, LIFE_MONTHS));
     }
 

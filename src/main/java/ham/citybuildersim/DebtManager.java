@@ -397,6 +397,7 @@ public class DebtManager {
         double was = baseRate;
         autopilot = false;
         setPolicyRate(rate);
+        if (Double.compare(was, baseRate) != 0) updateInterest();
         if (wasRule || DecisionLog.moved(was, baseRate)) {
             decided(DecisionLog.CENTRAL_BANK, "Central bank rate to " + DecisionLog.pct2(baseRate));
         }
@@ -1691,14 +1692,10 @@ public class DebtManager {
     public AuctionTally.Last lastAuction()     { return auctionTally.lastAuction(); }
 
     /**
-     * THE MARKET'S LAST STRIKE, for the save (0.7.14): the four inputs it was
-     * last handed - a month's output, a month's tax, the overdraft, the
-     * advances - and the rate it struck on them. The month hands them in
-     * before its last price and the treasury's cash moves after it, so a
-     * reloaded city that re-struck them from the cash the save holds priced
-     * its own paper on a different overdraft than the live city it came
-     * from: a basis point apart on a city in deficit, and every curve rate,
-     * quote and mark read off it with it. Carried whole, it is the live one.
+     * THE MARKET'S LAST PUBLICATION, for the save (0.7.14): the four inputs
+     * it was last handed - a month's output, a month's tax, the overdraft and
+     * advances - and the short rate it struck on them. Save them together so
+     * a load returns to the same curve, quotes and marks.
      *
      * Seven slots once the curve's expectations are struck (CD1): the
      * inflation the rule read and the inflation the city expected, which the
@@ -2993,9 +2990,8 @@ public class DebtManager {
        Two histories the state a month ended in cannot give back: each piece's price against its carrying
        value since its sale (Debt.recordPath()), and the curve as it stood in the months behind. Both are
        RECORDED at the close of the month (Game.recordMonth()) by reads alone - marketValue(),
-       priceOfPar(), curveRate() and curve() are pure, and nothing here calls what strikes the market
-       (Game.fairValueOf(), quoteBuyback(), priceTheDebtMarket(), updateInterest()) - so the month's
-       money, rate and debt are what they were without them. The pieces carry their own path through
+       priceOfPar(), curveRate() and curve() read the market Game published before the record.
+       The pieces carry their own path through
        Gson; the curve book is saved beside the interest by kind (curveBookToSave()). */
 
     /** The maturities, in months, the curve is drawn and kept at: three months to fifty years. */

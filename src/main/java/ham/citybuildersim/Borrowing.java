@@ -353,7 +353,6 @@ public final class Borrowing {
      * ratio and the rating are the city's own getters' at that debt and that rate.
      */
     public static Effect effect(Game game, Ask ask, DebtQuote quote) {
-        game.priceTheDebtMarket();
         DebtManager ledger = game.getDebtManager();
         double before = game.getCityDebt(), cash = game.getCash();
         double gdp = game.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
@@ -414,6 +413,7 @@ public final class Borrowing {
         if (ask.abroad() && !game.getDebtManager().foreignWindowOpen()) {
             return new Booked(false, false, null, "No lender abroad will take this paper: " + game.getDebtManager().foreignWindowReason() + ".");
         }
+        game.publishDebtMarket();
         DebtQuote now = quote(game, ask);
         boolean moved = !same(now, shown);
         if (moved && !within(ask, now, shown)) return new Booked(false, true, now, STALE);
@@ -430,8 +430,6 @@ public final class Borrowing {
                     case "Linked" -> game.handleLinkedBondLogic(ask.amount(), ask.term(), lot, ask.cap());
                     default -> throw new IllegalArgumentException("No such instrument: " + ask.kind());
                 };
-        game.priceTheDebtMarket();
-        game.getDebtManager().updateInterest();
         return new Booked(words != null && words.endsWith(now.summary()), moved, now, words);
     }
 }

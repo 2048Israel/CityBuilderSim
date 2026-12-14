@@ -27,6 +27,8 @@ public class Game {
     
     //Game state fields
     private int month;
+    /** The press has passed its opening transactions and will publish the market at close. */
+    private transient boolean settlingMonth;
     private double cash;
     private long population;   
     private long[] jobs = new long[JobType.values().length];
@@ -1181,7 +1183,11 @@ public class Game {
     private void ourMonth() {
         if (DemoCap.stops(month)) return;
         Currency.using(getCurrency(), () -> {
-            nextMonth();
+            try {
+                nextMonth();
+            } finally {
+                settlingMonth = false;
+            }
             return null;
         });
     }
@@ -3151,6 +3157,7 @@ public class Game {
      */
     void setCashForTest(double amount){
         this.cash = amount;
+        publishOverdraftChange();
     }
 
     /**
@@ -6411,6 +6418,7 @@ public class Game {
         treasuryJournal.record("Drawn from the fund", moved);
         decisions.record(DecisionLog.FUND, "Drew " + decisions.amount(moved) + " from the fund");
         GameLog.note(String.format("The city drew %s from its fund.", cityK("%,.0fk", moved)));
+        publishOverdraftChange();
         return moved;
     }
 
@@ -6676,6 +6684,7 @@ public class Game {
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.record(DecisionLog.CURRENCY, (what != null ? "Sold " + what : "Sold reserves") + " for " + decisions.amount(sold));
         GameLog.note(String.format("The city sold %s of its %s.", cityK("%,.0fk", sold), what != null ? what : "reserves"));
+        publishOverdraftChange();
         return sold;
     }
 
@@ -12768,6 +12777,7 @@ public class Game {
         landManager.allocate(landNeeded, zoned, works);
         landManager.recordSale(landNeeded, landPrice);
         cash += landPrice;
+        publishOverdraftChange();
 
         // ...its buildings' equipment frozen on site as the quote priced it (R1e; BuildQuote.fitout()).
         buildingManager.addStack(template, quantity, false, quote.fitout());
@@ -12821,7 +12831,10 @@ public class Game {
     private final Investor government = new Investor() {
         @Override public String getName()  { return "City"; }
         @Override public double getCash()  { return cash; }
-        @Override public void spend(double amount) { cash -= amount; }
+        @Override public void spend(double amount) {
+            cash -= amount;
+            publishOverdraftChange();
+        }
         @Override public boolean canBorrow(double amount) { return false; }
         @Override public void borrow(double amount, int month) { }
     };
@@ -13525,7 +13538,6 @@ public class Game {
     /** ...with the highest yield the city will take, a cap of the caller's. */
     public DebtQuote quoteTBill(double amount, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (amount <= 0 || duration <= 0) return emptyQuote("Note", duration, before);
@@ -13557,6 +13569,7 @@ public class Game {
     /** ...at a cap of the caller's. */
     public String handleTBillLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
+        publishDebtMarket();
         DebtQuote quote = quoteTBill(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueNote(quote);
@@ -13571,7 +13584,7 @@ public class Game {
     private String issueNote(DebtQuote quote) {
         Debt bill = debtManager.addShortTermTBill(quote.faceValue(), quote.duration(), month);
         bookNewPiece(bill, quote);
-        debtManager.updateInterest();
+        publishDebtMarket();
         decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + quote.duration() + "-month note");
         return "Note issued.\n" + quote.summary();
@@ -13619,7 +13632,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public DebtQuote quoteMediumBond(double requestedAmount, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (requestedAmount <= 0 || duration <= 0) return emptyQuote("Serial", duration, before);
@@ -13654,6 +13666,7 @@ public class Game {
     /** ...at a cap of the caller's. */
     public String handleMediumBondLogic(double requestedAmount, int duration, double rounding, Auction.Cap cap) {
 
+        publishDebtMarket();
         DebtQuote quote = quoteMediumBond(requestedAmount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueMediumBond(quote);
@@ -13663,7 +13676,7 @@ public class Game {
     private String issueMediumBond(DebtQuote quote) {
         Debt bond = debtManager.addMediumTermBond(quote.faceValue(), quote.duration() * 12, month, quote.couponRate());
         bookNewPiece(bond, quote);
-        debtManager.updateInterest();
+        publishDebtMarket();
         decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + quote.duration() + "-year serial bond");
         return "Serial bond issued.\n" + quote.summary();
@@ -13701,7 +13714,6 @@ public class Game {
      */
     public DebtQuote quoteLongBond(double amount, int duration, double rounding, Auction.Cap cap, boolean callable) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         // Only the six: any other term is quoted nothing, and
@@ -13725,7 +13737,6 @@ public class Game {
     public double callSpread(DebtQuote quote) {
         if (quote == null || !quote.callable() || quote.auction() == null) return 0;
         Auction.Ask ask = quote.auction().ask();
-        priceTheDebtMarket();
         YieldCurve curve = debtManager.quoteCurve(Math.max(0, ask.face()));
         return Math.max(0, ask.fair() - DebtManager.fairYieldOn(curve, ask.kind(), ask.months()));
     }
@@ -13774,6 +13785,7 @@ public class Game {
 
         if (!LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
         if (callable && !CallTree.canBeCallable(duration)) return CallTree.REFUSAL;
+        publishDebtMarket();
         DebtQuote quote = quoteLongBond(amount, duration, rounding, cap, callable);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLongBond(quote);
@@ -13804,7 +13816,7 @@ public class Game {
             bookNewPiece(debtManager.addLongTermBond(quote.faceValue(), years * 12, month, quote.couponRate()), quote);
         }
 
-        debtManager.updateInterest();
+        publishDebtMarket();
         decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year " + (quote.callable() ? "callable " : "") + "term bond");
         return "Term bond issued.\n" + quote.summary();
@@ -13843,7 +13855,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public DebtQuote quoteLongBondForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (cashNeeded <= 0 || !LongTermBond.isIssuable(duration)) return emptyQuote("Term", duration, before);
@@ -13860,6 +13871,7 @@ public class Game {
     public String handleLongBondForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
         if (!LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
+        publishDebtMarket();
         DebtQuote quote = quoteLongBondForCash(cashNeeded, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLongBond(quote);
@@ -13895,7 +13907,6 @@ public class Game {
     /** ...at a cap of the caller's. Quoted nothing for any term but 2 or 5 years (handleFloatingNoteLogic() says why). */
     public DebtQuote quoteFloatingNote(double amount, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (amount <= 0 || !FloatingRateNote.isIssuable(duration)) return emptyQuote("Float", duration, before);
@@ -13925,6 +13936,7 @@ public class Game {
     public String handleFloatingNoteLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
         if (!FloatingRateNote.isIssuable(duration)) return FloatingRateNote.REFUSAL;
+        publishDebtMarket();
         DebtQuote quote = quoteFloatingNote(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueFloatingNote(quote);
@@ -13935,7 +13947,7 @@ public class Game {
         int years = quote.duration();
         bookNewPiece(debtManager.addFloatingRateNote(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.getPolicyRate()), quote);
-        debtManager.updateInterest();
+        publishDebtMarket();
         decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year floating-rate note");
         return "Floating-rate note issued.\n" + quote.summary();
@@ -13949,7 +13961,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public DebtQuote quoteFloatingNoteForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (cashNeeded <= 0 || !FloatingRateNote.isIssuable(duration)) return emptyQuote("Float", duration, before);
@@ -13965,7 +13976,6 @@ public class Game {
     /** ...at a cap of the caller's. Quoted nothing for any term but 10 or 30 years (handleLinkedBondLogic() says why). */
     public DebtQuote quoteLinkedBond(double amount, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (amount <= 0 || !InflationLinkedBond.isIssuable(duration)) return emptyQuote("Linked", duration, before);
@@ -13995,6 +14005,7 @@ public class Game {
     public String handleLinkedBondLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
         if (!InflationLinkedBond.isIssuable(duration)) return InflationLinkedBond.REFUSAL;
+        publishDebtMarket();
         DebtQuote quote = quoteLinkedBond(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLinkedBond(quote);
@@ -14005,7 +14016,7 @@ public class Game {
         int years = quote.duration();
         bookNewPiece(debtManager.addLinkedBond(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.priceIndexLevel()), quote);
-        debtManager.updateInterest();
+        publishDebtMarket();
         decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year inflation-linked bond");
         return "Inflation-linked bond issued.\n" + quote.summary();
@@ -14019,7 +14030,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public DebtQuote quoteLinkedBondForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (cashNeeded <= 0 || !InflationLinkedBond.isIssuable(duration)) return emptyQuote("Linked", duration, before);
@@ -14080,7 +14090,8 @@ public class Game {
         foreign.forgiveDebt(written);
         foreign.takeForeignDebt(0, foreign.getRate());
         debtManager.markForeignDefault();
-        debtManager.updateInterest();
+        if (settlingMonth) debtManager.updateInterest();
+        else publishDebtMarket();
         GameLog.note(String.format(
                 "THE CITY HAS DEFAULTED ON ITS FOREIGN DEBT - %s repudiated (%s). "
                 + "No lender abroad will touch it for five years.", cityK("%,.0fk", written), because));
@@ -14344,6 +14355,7 @@ public class Game {
         if (!debtManager.offers(code)) return noLenderIn(code);
         if ("Term".equals(type) && !LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
 
+        publishDebtMarket();
         DebtQuote quote = quoteForeign(type, code, requested, duration, rounding);
         if (quote.isEmpty()) return "Nothing issued.";
 
@@ -14409,7 +14421,7 @@ public class Game {
          */
         foreign.takeForeignDebt(debtManager.getForeignPrincipalUsd(), foreign.getRate());
 
-        debtManager.updateInterest();
+        publishDebtMarket();
         // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.amount() writes (Currency.markedIn()).
         String face = decisions.amount(quote.faceValue());
         String written = getCurrency().markedIn(ForeignAccounts.markOf(k, getCurrency()), face);
@@ -14476,7 +14488,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public DebtQuote quoteMediumBondForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
-        priceTheDebtMarket();
         double before = debtManager.getRate();
 
         if (!(cashNeeded > 0) || !(rounding > 0) || duration <= 0) return emptyQuote("Serial", duration, before);
@@ -14508,6 +14519,7 @@ public class Game {
     /** ...in any money of the eight (CD8). */
     public String handleForeignForCash(String type, String money, double cashNeeded, int duration, double rounding,
                                        boolean holdAsReserves) {
+        publishDebtMarket();
         DebtQuote quote = quoteForeignForCash(type, money, cashNeeded, duration, rounding);
         if (quote.isEmpty()) {
             if (!debtManager.foreignWindowOpen()) return "No lender abroad will take this paper: " + debtManager.foreignWindowReason();
@@ -14857,6 +14869,7 @@ public class Game {
             centralBankRanOff = Math.max(0, itsPar - centralBankTender);
             return;
         }
+        publishDebtMarket();
         Rollover.Plan plan = rolloverPlan();
         centralBankTender = plan.centralBankPar();
         centralBankRanOff = plan.centralBankRunsOff();
@@ -15102,6 +15115,7 @@ public class Game {
          */
         fundYearEnd();
         rollMaturities();
+        settlingMonth = true;
 
         updateConstructionCost();
 
@@ -16028,6 +16042,8 @@ public class Game {
             }
         }
 
+        // The month is closed: price its last cash, advances and debt after FX revaluation.
+        publishDebtMarket();
         printEndOfTurn();
         // What each business's borrowing cost it up front this month, deferred to be expensed (0.7.102, A16). Moves no pool.
         deferBorrowingCosts();
@@ -16569,7 +16585,7 @@ public class Game {
      * one. Floored so a brand new city can still borrow at all.
      */
     public double minimumIssueSize() {
-        double annualRevenue = economyManager.getTaxIncome() * 12;
+        double annualRevenue = economyManager.getTaxIncomeNow() * 12;
         return Math.max(MINIMUM_ISSUE_FLOOR, annualRevenue * .05);
     }
 
@@ -16653,12 +16669,30 @@ public class Game {
      * four have to be current before updateInterest() or any quote, which is
      * why this is one call rather than four scattered ones.
      */
-    void priceTheDebtMarket(){
+    void priceTheDebtMarket() {
         debtManager.setGDP(economyManager.getMonthGdp());
-        debtManager.setTaxRevenue(economyManager.getTaxIncome());
+        debtManager.setTaxRevenue(economyManager.getTaxIncomeNow());
         debtManager.setCashPosition(cash);
         // ...and what it owes its central bank (0.7.0) - see DebtManager.setAdvances().
         debtManager.setAdvances(centralBank.getAdvancesToTreasury());
+    }
+
+    /** Publishes the inputs and the standing short rate together. */
+    void publishDebtMarket() {
+        priceTheDebtMarket();
+        debtManager.updateInterest();
+    }
+
+    /** A standalone simulation ends after services. The full press still has settlements to make. */
+    void publishDebtMarketBetweenPresses() {
+        if (!settlingMonth) publishDebtMarket();
+    }
+
+    /** A cash movement between presses matters to the market when it changes the overdraft. */
+    private void publishOverdraftChange() {
+        if (!settlingMonth && Double.compare(cashShortfall(), debtManager.getOverdraft()) != 0) {
+            publishDebtMarket();
+        }
     }
 
     /**
@@ -21697,13 +21731,16 @@ public class Game {
 
     /** Actual unclaimed property or issuer cash; no receivable/mark credits this sink (HT1). */
     private void receiveUnclaimedCash(double amount) {
-        cash += amount; treasuryJournal.record("Unclaimed estates and receipts", amount);
+        cash += amount;
+        treasuryJournal.record("Unclaimed estates and receipts", amount);
+        publishOverdraftChange();
     }
 
     /** The household has paid this cash already, from a fill or its dividend (HT1). */
     private void receiveInvestmentTax(String line, double amount) {
         cash += amount;
         treasuryJournal.record(line, amount);
+        publishOverdraftChange();
     }
 
     /**
@@ -21715,6 +21752,7 @@ public class Game {
         if (!(amount > 0) || !Double.isFinite(amount)) return;
         cash += amount;
         treasuryJournal.record(line, amount);
+        publishOverdraftChange();
     }
 
     /** ...and what its insurance pays the bank on the owners' insured loans: a promise, as the landlords' claims are, journalled for the budget's line. Returns what was paid. */
@@ -22195,6 +22233,7 @@ public class Game {
         cash -= paid;
         double refused = amount - paid;
         if (refused > 0 && line.accruesArrears()) oweArrears(line, payee, refused);
+        if (paid > 0) publishOverdraftChange();
         return paid;
     }
 
@@ -22369,26 +22408,19 @@ public class Game {
      */
     public double fairValueOf(Debt debt) {
         if (debt == null) return 0;
-        priceTheDebtMarket();
-        debtManager.updateInterest();
         return debtManager.marketValue(debt);
     }
 
     /**
-     * THE DEBT DESK (CD6): the book page's figures, a line a piece (BookDesk). The market is struck ONCE for the
-     * whole desk, as fairValueOf() strikes it for a piece, and the desk reads it; the month's recorder
-     * (DebtManager.recordTheBook()) strikes nothing and never calls this.
+     * THE DEBT DESK (CD6): the book page's figures, a line a piece (BookDesk), at the published market.
      */
     public BookDesk bookDesk() {
-        priceTheDebtMarket();
-        debtManager.updateInterest();
         return BookDesk.of(debtManager);
     }
 
     /**
-     * The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried, on the desk as bookDesk() strikes it.
-     * The market is struck before the fund is read, since the fund holds the city's paper at the strike: read the other way round, the first
-     * reading of a month said the fund at last month's strike and every reading after at this month's (KeptCheck 59 and 60 found it).
+     * The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried.
+     * The desk and the fund both value the city's paper at the published market.
      */
     public CityBalance cityBalance() {
         BookDesk desk = bookDesk();
@@ -22400,10 +22432,8 @@ public class Game {
         return BookDesk.cashCovers(cash, quoteBuybackAtRest(debt, buybackOfferable(debt), Double.NaN));
     }
 
-    /** ...and one line of it, for a line's page (CD6): the market struck once, as bookDesk() strikes it, and the line read (BookDesk.line()). */
+    /** ...and one line of it, for a line's page (CD6): at the same published market as bookDesk() (BookDesk.line()). */
     public BookDesk.Line bookLine(Debt debt) {
-        priceTheDebtMarket();
-        debtManager.updateInterest();
         return BookDesk.line(debtManager, debt);
     }
 
@@ -22464,16 +22494,11 @@ public class Game {
      * @param maxPer100 the most to pay per 100 of face, or NaN for any price
      */
     public Buyback.Result quoteBuyback(Debt debt, double face, double maxPer100) {
-        if (debt == null) return Buyback.Result.none(face);
-        priceTheDebtMarket();
-        debtManager.updateInterest();
         return quoteBuybackAtRest(debt, face, maxPer100);
     }
 
     /**
-     * The same CD4 quote on the market already struck, without repricing it (GV1).
-     * Government advice is a read: opening its page must not reset interest or
-     * advance the debt market. The dealing page still uses quoteBuyback().
+     * The CD4 quote at the published market, shared by the dealing page and government advice.
      */
     public Buyback.Result quoteBuybackAtRest(Debt debt, double face, double maxPer100) {
         if (debt == null) return Buyback.Result.none(face);
@@ -22569,6 +22594,7 @@ public class Game {
 
         if (debt == null || !debtManager.getDebt().contains(debt)) return Buyback.Result.none(face);
 
+        publishDebtMarket();
         Buyback.Result deal = quoteBuyback(debt, face, maxPer100);
 
         if (!(deal.takenFace() > 0) || !(deal.paid() > 0) || deal.paid() > cash) {
@@ -22658,8 +22684,7 @@ public class Game {
 
         // Both sides moved - less paper, and less cash - so the market has
         // to be told before anything reads the rate again.
-        priceTheDebtMarket();
-        debtManager.updateInterest();
+        publishDebtMarket();
 
         return deal;
     }
@@ -22730,7 +22755,6 @@ public class Game {
      */
     public double callSaving(Debt debt) {
         if (debt == null) return 0;
-        priceTheDebtMarket();
         return debtManager.callSaving(debt, issuanceFee());
     }
 
@@ -22804,8 +22828,7 @@ public class Game {
             buybackAbroadUnsettled += worldFace;
         }
 
-        priceTheDebtMarket();
-        debtManager.updateInterest();
+        publishDebtMarket();
         return price;
     }
 
@@ -23260,8 +23283,7 @@ public class Game {
     economyManager.updateBusinessCredit(bank.prime(debtManager.getPolicyRate()),
             bank.insuredMortgageRate(debtManager.getPolicyRate()));
 
-    priceTheDebtMarket();
-    debtManager.updateInterest();
+    publishDebtMarket();
 
     /* ---------------- the three the monthly path sets and this did not ----------------
      *
@@ -25002,20 +25024,9 @@ public class Game {
          * strained. A freshly loaded city then quoted five points over what the
          * same city had quoted a moment before it was saved.
          *
-         * AND THE DEBT MARKET WITH IT, which was wrong before the bank went
-         * anywhere near it and is the eighth sighting of the same shape. The
-         * city's GDP, its tax base and its cash are DebtManager's inputs and
-         * are pushed into it by priceTheDebtMarket(), which only nextMonth()
-         * calls - and the standing rate is struck at the end of
-         * processAllDebts(), which only nextMonth() calls either. So a freshly
-         * loaded city priced every bond against a GDP of zero until the player
-         * clicked next month: measured at five points over what the same city
-         * had quoted a moment before it was saved. Deriving it needs these
-         * three lines - and since 0.7.14 the market's last strike, carried in
-         * the save, is put back over them at the end (see below).
-         *
-         * The live path does all of this at the end of nextMonth(); this is
-         * that same sequence, in that same order, at the end of the load.
+         * AND THE DEBT MARKET WITH IT. Rebuild its inputs for the bank refresh,
+         * then strike the rate after the bank's cost of funds is ready. A save
+         * that carries the last published market restores it after this bootstrap.
          */
         /*
          * THE FLEET, READ OFF THE CELLS THAT ARE FINALLY BACK. The rebuild
@@ -25101,15 +25112,9 @@ public class Game {
             economyManager.getBusinessDebtManager().updateRates();
         }
         /*
-         * ...AND THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The
-         * lines above re-strike it from the cash the save holds, and the
-         * treasury's cash moves after the month's last strike: a reloaded
-         * city in deficit priced its own paper a basis point off the live
-         * city's (11.4945% against 11.4846%, a Lean city's month 1475), and
-         * every curve rate, quote and bond mark read off it with it. The
-         * market's inputs and its rate are carried whole
-         * (DebtManager.marketToSave()) and put back last, over the re-strike:
-         * the live city's, exactly. An older save keeps the re-strike.
+         * ...AND THE LAST PUBLISHED MARKET. Restore the inputs, rate and opening
+         * inflation figures over the bootstrap (DebtManager.marketToSave()).
+         * An older save without a market keeps the bootstrap price.
          */
         if (restoredFlows != null) debtManager.restoreMarket(restoredFlows.getDebtMarket());
         // ...and the auctions counted so far (CD2, D33); a save from before the tally loads an empty one.
@@ -25487,6 +25492,7 @@ public class Game {
 
         decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
                 "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
+        publishDebtMarket();
         return true;
     }
 
