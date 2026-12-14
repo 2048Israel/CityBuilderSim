@@ -7487,9 +7487,9 @@ public class LongPlaytest {
        The reform is told once, in its month. They are
        one city in two units: the people to the person and every money figure
        over the factor, to the billionth, from the month before the date to
-       the month before the residue's (TWIN_RESIDUE_AT), each month; then, for
-       the year after, as floating rounding works through the city, the first
-       month they part is said (the pairs by seed judge past it). One copy is
+       the month before the residue's (TWIN_RESIDUE_AT: the whole year after,
+       as measured), each month; past it, the first month they part is said
+       (the pairs by seed judge past it). One copy is
        held at a time beside the played city: the first's months are kept as
        figures. DenominationCheck holds the same law on the button's reform.
        =================================================================== */
@@ -7499,11 +7499,13 @@ public class LongPlaytest {
 
     /**
      * The month after the date in which the played city's twins first part, counted from the date, as LongPlaytest measured it on its own
-     * city (REV-CUR1 delta 2, 11): the residue of a division by a power of ten, not exact in binary, worked up to the billionth. Every month
-     * before it, from the month before the date, is held to the billionth; from it the first parting is said. Twins that part sooner are a
-     * figure the reform left behind.
+     * city (REV-CUR1 delta 2, 11): every month before it, from the month before the date, is held to the billionth; from it the first
+     * parting is said. Measured on the gate box (2026-12-14), the twins never part in the year after (1.25e-10 apart at its last month),
+     * so the whole year is held. Twins that part sooner left a figure in the old money, or met the residue of a division by a power of
+     * ten (a bond face that rounds to nought in one twin and to 1e-22 in the other, BondMarket's settle): the twins' save
+     * (-Dplaytest.twins) replayed tells which, and only the residue moves this to the month it was measured.
      */
-    static final int TWIN_RESIDUE_AT = 2;
+    static final int TWIN_RESIDUE_AT = TWIN_MONTHS - 1;
 
     /** Each twin month's figures: the unit, the people, the price index, the inbox's reform notices that month, then the money (GDP, its year, rent, the rate, cash, debt, deposits). */
     static final int TWIN_MONEY_FROM = 4;
