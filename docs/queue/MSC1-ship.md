@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Keep the SPD1 row at merge. Mark MSC1 shipped, leaving HA1-CLOCK and MKT1. -->
 <!-- scope     simulation - CityMap.java, MapSiteHistory.java: the whole suite at the gate -->
 ## changelog
