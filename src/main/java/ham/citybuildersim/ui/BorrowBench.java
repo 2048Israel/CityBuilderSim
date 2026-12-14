@@ -382,14 +382,14 @@ public final class BorrowBench {
     }
 
     /**
-     * Policy's Money page with the peg staged a step weaker than it stands (REV-CUR1 delta 2, 5), the foot's apply button held down while the clock
+     * Policy's currency page with the peg staged a step weaker than it stands (REV-CUR1 delta 2, 5), the foot's apply button held down while the clock
      * runs at this speed for this long, then let go as the pointer does (pressed, released, clicked): the month the page opened at, the month a
      * month first landed at, the month at the press, the month at the release, the peg staged, and the peg after.
      */
     public double[] holdPegFoot(double speed, long ms) throws Exception {
         double want = fx(() -> ui.game.getForeignAccounts().getPegPerAnchor() * (1 + PolicyScreen.PEG_STEP));
         act(() -> {
-            ui.policyScreen.open(PolicyScreen.MONEY, null);
+            ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE);
             ui.policyScreen.stage(PolicyScreen.XR_PEG, want);
             ui.redraw();
         });
