@@ -35,3 +35,24 @@ month's curve was struck. A closing price needs the final treasury,
 output, tax and book. Reconstructing the opening expectations from
 the price index at close would lose information. The existing save
 already carries all seven figures.
+
+## The finding in the harnesses
+
+The first run used the original model at c66a9cade. BorrowCheck sold a
+short domestic bill, let it mature with the treasury overdrawn, and
+saw the city roll it. Before any preview the ledger still priced zero
+overdraft. The city was short 1,294.1548607892655. Its posted short rate
+was 3.076289778469086% and pricing the closing debt gave
+3.1050798258104043%. GDP, tax, advances and the opening expectations
+agreed. Another sale left a real bill in the next plan.
+
+★ Reading in both orders catches a disappearing or changing figure.
+It can miss a write when two prices happen to be equal. BorrowCheck
+also installs a distinct price before each read, compares the whole
+saved market bit for bit afterwards, and restores the actual price in
+a finally block. The rollover plan, bill quote, borrowing effect, book
+desk, book line and building lifetime rate each overwrote the probe.
+Together with the two closing figures these gave eight failures.
+CalendarCheck separately caught the stale price on return from a
+standalone simulation. The two checks kept all their earlier laws.
+The fixtures are in eb9f63986, before merging GM1.
