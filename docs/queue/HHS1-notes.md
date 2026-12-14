@@ -333,3 +333,58 @@ laptop.
   differ by 508 in the band 36,376 to 1214,586. CUR1's tree, which has none of this diff, gave the same red on
   this laptop two minutes later (492 and 509 pixels, 36,369 to 1214,584). That is UIW1's paint-variance class on
   a fourth Sankey page. The docked books and statement equal fresh draws.
+
+## REV-HHS1-c (FIX, 2 P1 + 4 P2) and the mends, delta 5
+
+1. Lost lines.
+   - (a) The worth is back in Wide and the dock: "Worth, all debts off", `HouseholdBooks.worth()`, is
+     `financialAssets()` less `debt()` and `studentDebt()`. Main's was `financialAssets()` less `debt()` and said
+     nothing of the loan. The ship file's "the model keeps neither figure" is gone.
+   - (b) "Short $X a month, with N of savings behind it" is in the books of every kind.
+     - Families: the matrix's `monthsOfCover()` (5 args).
+     - The retired: their matrix cell's `monthsOfCover()` (4 args), through `RetiredHousehold.formerTier()`.
+       Their `tier()` is null, so the review's `(families, hh, shape, tier)` needs the former tier.
+     - Everyone else: against a full basket, as the grid measures them (`afterFixed() - subsistence()`), the
+       savings over that by `cover()`'s rule (`HouseholdBooks.coverOf`).
+     - `HouseholdBooks.of`/`outside` carry the shortfall and the cover, and `PeopleScreen.shortNote` words them.
+2. One frame for a well-off cell.
+   - 12d gives the ordinary family money abroad, paper and bonds, each paying, and a small card balance.
+   - The holdings leave the middle column for a block of their own ("BONDS AND MONEY ABROAD"). That block, and
+     the student loan's, goes under whichever column is shortest by `tallOf`, the tallest first.
+   - The switch stands on the title's line.
+   - At 958 the well-off card measures the flow 682 and the statement 646 in 693 (columns 247, 289, 241). The
+     ordinary card measures 687 and 651 (columns 158, 274, 214).
+   - 12c's fullest ledger measures 810/763, from 966/919.
+   - Tried and dropped: the card lines as a block of their own. The best placement of five blocks over these
+     heights still leaves a 271 px column, so it gained 2 to 5 px and was reverted.
+3. One name for `debt()`: "Owed on cards" on the tile and in the column. The share line is "Hold a card balance".
+4. 864 and the width.
+   - The card follows the window: `PageDock.show(page, cards, width, resized)` keeps a redraw, run on the
+     stage's width and height. 12d narrows 1536 x 958 to 1400 with no month drawn: the card is the width a draw
+     gives at once.
+   - The flow's height is taken from the room: `booksFlowTall`, measured and drawn once more at fit, between
+     110 and 170. For this family it changes nothing. `Sankey.tallFor` gives the drawing at least one label
+     height per node in its fullest column, so 12d's flow is 204 px plus 40 for the heads and foot, whatever
+     the room.
+   - ★ The statement at 864 is 651 in 598, not the 594 the review expected. The switch row's 30 px did go.
+     But the gap note sat beside the switch, and with the switch on the title's line it takes two lines of its
+     own under the who-line (head 77, from 34 + 30). The worth line that 1a restores adds 19.
+   - The brief lets the dock scroll at 864 ("At 1536 x 864 too if it fits; otherwise the dock scrolls there").
+     12d now holds 864 to 12b and 12c's rule: one frame, or the scroller stops above the console.
+   - Getting under 598 would take about 50 px more. Each way of finding them drops or squeezes something: the
+     four figures, the card's padding, or the gap note into a column, where its five lines break the type floor.
+5. KeptCheck's UX20 panel case plays one month with the cell open and outlined and compares the page with one
+   built new.
+6. The pictures are retaken after the mends, outside the repository.
+
+Red before. Five one-site mutations of this tree, compiled apart (javac into target/rb, first on the classpath;
+the tree and target/classes untouched). PanelPagesCheck (people, Household) gave 10 FAIL, each on its own check:
+- every block under the middle column: ordinary 758/722 and well-off 870/834 at 958;
+- no worth line: 12b's and 12d's worth checks;
+- the tile "Owed to lenders": the one name;
+- `followStage` a no-op: 744 wide narrowed against 679 drawn;
+- no cover outside the families: the retired's and the students' notes.
+All are OK on this tree. KeptCheck's new month is a comparison, with no mutation that would leave the rest standing.
+
+Suite cost of delta 5: 12d 6.3 s on the laptop, from 2.7 s. That buys 864 on both halves, the narrowed window,
+the well-off family and two outside kinds' notes.
