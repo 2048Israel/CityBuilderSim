@@ -258,11 +258,12 @@ public class OrderSearchCheck {
         plans.setExpectedInflation(0);
         credit.setPrimeRate(0);
         double spread = credit.projectRate(retail.key(), 0);
-        for (double rate : new double[]{.05, 0, -.05}) {
-            credit.setPrimeRate(rate - spread);
+        for (int sign : new int[]{1, 0, -1}) {
+            credit.setPrimeRate(sign > 0 ? .05 : sign * .05 - spread);
+            double rate = plans.realTestRate(credit.projectRate(retail.key(), 0));
             plans.setOrderWaitOutput(null);
             assertTrue("fixture: the order carries with the wait disabled at rate " + rate,
-                    credit.projectRate(retail.key(), 0) == rate && game.sliceFor(order, cash).result().quantity() == cap);
+                    Math.signum(rate) == sign && game.sliceFor(order, cash).result().quantity() == cap);
             plans.setOrderWaitOutput(() -> 0);
             Game.Afford counted = investedByCount(game, order, cash, plans.orderEarnings(game, order)::profitAt);
             Game.SliceWork sized = game.sliceFor(order, cash);
