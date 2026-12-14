@@ -401,3 +401,16 @@ The orchestrator's rulings, each mended or placed:
    starts from. LandNationsCheck section 15 (an Ecuadorian seller in the sucre
    in March 2000, in the US$ in September) and RealDollarCheck section 7
    (Ecuador weighed in the sucre with 1999's chain in March 2000) check it.
+3. **The evidence** (`target/ep1b/redbefore3.sh`, one-site, apart from the
+   tree): bd47554b7's table ahead of the classes, InterestAbroadCheck 3
+   FAILED (CNY's first own line month 984, not 600; the handover -0.0517,
+   not +2.145; 190 of 574 months agree). Game.moneyOf as December's money of
+   the moneys' month: LandNationsCheck red in March 2000 (USD). The partners'
+   month code with the year's chain unmatched: RealDollarCheck red (6.25e8).
+   The exact old lines: LandNationsCheck red in September (the old line read
+   the game's year); RealDollarCheck red only in the last bits (the number
+   was right, the code wrong). 44 harnesses that read the changed paths, on
+   the century file: 39 green, main's known reds (HousingDoor, CreditCrunch,
+   OrderDoor, Oil) and WorldMoneysCheck's line awaiting CUR1. The pick is
+   ALL (Game.java); the box cannot take the century file, so the whole suite
+   waits for the dry run after the re-bake.
